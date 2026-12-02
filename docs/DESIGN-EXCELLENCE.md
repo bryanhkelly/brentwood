@@ -23,3 +23,11 @@ Instrument Serif remains the page and major-section voice. Routine dashboard pan
 ## Acceptance and next passes
 
 Review semantic families and button states alongside existing reference compositions, including at narrow widths. Verify exact-token contrast, compiled browser styles and full package CI. Next: shared density and surface rules; canonical icon vocabulary; metric hierarchy and dashboard compositions; learning and operational layouts. Do not lock V7 until rendered acceptance, accessibility and package checks are complete.
+
+## Executive dashboard refinement
+
+StatCard now presents the label before the metric, supports a plain surface and accepts caller-supplied comparison copy with explicit optional severity. Do not assume a positive numeric change is a good outcome. Use the existing report-value-format helper rather than duplicate formatting logic. Percentage changes in rates use percentage points, not relative percent. No comparison is shown when the selected period lacks a baseline. ReportChart offers an opt-in native exact-value disclosure for overview pages; detailed and print presentations retain visible tables by default. The executive reference uses both capabilities and verifies the period change and access to exact values. The semantic color family story is included in the five-width screenshot matrix.
+
+## Canonical icon vocabulary (guidance)
+
+Use Lucide React; keep existing 14/16/20px size roles and a 2px stroke for standard interface marks. Do not use an entity icon as a status icon. Reuse the same semantic mapping in navigation, collections, and record references: overview LayoutDashboard; organization Building2; site MapPin; people Users; programs GraduationCap; class BookOpen; session CalendarClock; assessment ClipboardCheck; reporting ChartNoAxesColumn; evidence FileCheck; settings Settings. Action icons: Plus, Pencil, Search, Trash2, ChevronDown, ArrowLeft. Pair icon-only interactive controls with an accessible name; visible labels should take precedence for unfamiliar concepts. The product shell still accepts caller-owned icon nodes; this is guidance rather than a new icon registry or a forced migration.

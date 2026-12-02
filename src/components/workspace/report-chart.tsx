@@ -43,8 +43,10 @@ export type ReportPresentation="interactive"|"print";
 /** V6.1 visualization composition. The plot is supplementary, never the only
  * route to values. Print presentation deliberately uses exact tables, not SVG.
  */
-export function ReportChart({spec,presentation="interactive",headingLevel="h3",definitions,asOf}:{
-  spec:ReportChartSpec;presentation?:ReportPresentation;definitions?:ReactNode;asOf?:string;headingLevel?:"h2"|"h3"|"h4"|"h5"|"h6";
+export function ReportChart({spec,presentation="interactive",headingLevel="h3",definitions,asOf,exactValues="visible"}:{
+  spec:ReportChartSpec;presentation?:ReportPresentation;definitions?:ReactNode;asOf?:string;
+  /** Compact overview only. Print always exposes values. */
+  exactValues?:"visible"|"disclosure";headingLevel?:"h2"|"h3"|"h4"|"h5"|"h6";
 }){
   const valid=validateReportChart(spec);
   const categorical=spec.kind==="stacked"?spec.series:spec.kind==="distribution"?spec.points:null;
@@ -68,7 +70,11 @@ export function ReportChart({spec,presentation="interactive",headingLevel="h3",d
               </>:<EmptyState title="All reported values are zero" description="No nonzero values to plot." className="p-4"/>}
             </div>}
           </>:<EmptyState title="No reported values available" description="Unavailable evidence is not a measured zero." className="p-4"/>}
-          <ReportExactValues spec={spec}/>
+          {presentation==="interactive"&&exactValues==="disclosure"&&hasReportChartValues(spec)?
+            <details className="border-t border-border pt-3">
+              <summary className="min-h-10 cursor-pointer py-2 text-sm font-medium text-primary focus-visible:outline-2 focus-visible:outline-ring">View exact values for {spec.title}</summary>
+              <ReportExactValues spec={spec}/>
+            </details>:<ReportExactValues spec={spec}/>} 
           {presentation==="interactive"&&definitions }
         </>}
       </div>

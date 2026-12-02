@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { reportValueComparison, formatReportChange } from "../components/workspace/report-value-format";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { BarChart3, CalendarDays, GraduationCap, Home, Users, Settings, Bell } from "lucide-react";
@@ -13,6 +14,9 @@ function ExecutiveDashboard(){
   const [period,setPeriod]=useState<Period>("quarter");
   const [notice,setNotice]=useState(false);
   const d=periods[period];
+  const learnersChange=period==="quarter"?reportValueComparison(d.learners,periods.prior.learners):null;
+  const sitesChange=period==="quarter"?reportValueComparison(d.sites,periods.prior.sites):null;
+  const completionChange=period==="quarter"?reportValueComparison(d.completion,periods.prior.completion,"percent"):null;
   const trend:ReportChartSpec={kind:"trend",title:"Learner participation",description:"Active learners at each monthly snapshot.",valueLabel:"Learners",points:d.months.map((label,i)=>({id:label,label,value:d.trend[i]}))};
   const regions:ReportChartSpec={kind:"comparison",title:"Participation by region",description:"Distinct active learners by assigned region.",valueLabel:"Learners",points:["West","Central","South","East"].map((label,i)=>({id:label,label,value:d.regions[i]}))};
   const outcomes:ReportChartSpec={kind:"distribution",title:"Completion outcomes",description:"Illustrative cohort of 1,000 participants.",valueLabel:"Participants",population:"Participants in the selected reporting cohort",total:1000,points:["Completed","In progress","Not started"].map((label,i)=>({id:label,label,value:d.outcomes[i]}))};
@@ -27,9 +31,13 @@ function ExecutiveDashboard(){
       <Stack gap="relaxed">
       {notice&&<WorkspaceNotice onDismiss={()=>setNotice(false)}>No new reporting notifications.</WorkspaceNotice>}
       
-        <Grid columns={3} gap="standard"><StatCard label="Active learners" value={d.learners.toLocaleString("en-US")} hint="Selected period"/><StatCard label="Participating sites" value={d.sites}/><StatCard label="Completion rate" value={d.completion+"%"} hint="Selected cohort"/></Grid>
-        <ReportChart spec={trend} headingLevel="h2"/>
-        <Grid columns={2} gap="relaxed"><ReportChart spec={regions} headingLevel="h2"/><ReportChart spec={outcomes} headingLevel="h2"/></Grid>
+        <Grid columns={3} gap="standard">
+          <StatCard surface="plain" label="Active learners" value={d.learners.toLocaleString("en-US")} hint="Selected period" comparison={learnersChange?{label:formatReportChange(learnersChange.change)+" vs prior quarter"}:undefined}/>
+          <StatCard surface="plain" label="Participating sites" value={d.sites} comparison={sitesChange?{label:formatReportChange(sitesChange.change)+" vs prior quarter"}:undefined}/>
+          <StatCard surface="plain" label="Completion rate" value={d.completion+"%"} hint="Selected cohort" comparison={completionChange?{label:formatReportChange(completionChange.change,"percent")+" vs prior quarter"}:undefined}/>
+        </Grid>
+        <ReportChart spec={trend} headingLevel="h2" exactValues="disclosure"/>
+        <Grid columns={2} gap="relaxed"><ReportChart spec={regions} headingLevel="h2" exactValues="disclosure"/><ReportChart spec={outcomes} headingLevel="h2" exactValues="disclosure"/></Grid>
       <DashboardPanel title="About this report"><p className="text-sm text-muted-foreground">All values are fictional and intended to demonstrate dashboard composition, not real impact.</p></DashboardPanel>
       </Stack>
     </PageFrame>
@@ -44,7 +52,10 @@ export const Interactive:Story={render:()=> <ExecutiveDashboard/>,play:async({ca
   await expect(canvas.getByRole("main")).toHaveAccessibleName("Community learning overview");
   await expect(canvas.getAllByRole("heading",{level:1})).toHaveLength(1);
   await expect(canvas.getAllByText("12,480",{exact:true})[0]!).toBeVisible();
+  await expect(canvas.getByText("+6 pp vs prior quarter")).toBeVisible();
   await userEvent.selectOptions(canvas.getByRole("combobox",{name:"Reporting period"}),"prior");
+  await expect(canvas.queryByText("+6 pp vs prior quarter")).not.toBeInTheDocument();
+  await userEvent.click(canvas.getByText("View exact values for Learner participation"));
   await expect(canvas.getAllByText("10,800",{exact:true})[0]!).toBeVisible();
   await expect(canvas.getByRole("table",{name:"Learner participation exact values"})).toBeVisible();
   await userEvent.click(canvas.getByRole("button",{name:"Reporting notifications"}));

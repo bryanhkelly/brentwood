@@ -56,6 +56,7 @@ export const DefaultAndEmpty:Story={
 /** Review the same vocabulary in compact records and full-width feedback. */
 export const SemanticColorFamilies:Story={
   render:()=> <Stack gap="relaxed">
+    <h1 className="font-serif text-3xl">Semantic color families</h1>
     <div className="flex flex-wrap gap-2">
       <StatusBadge>Draft</StatusBadge><StatusBadge tone="info">In progress</StatusBadge><StatusBadge tone="success">Verified</StatusBadge><StatusBadge tone="attention">Overdue</StatusBadge><StatusBadge tone="danger">Failed</StatusBadge>
     </div>
