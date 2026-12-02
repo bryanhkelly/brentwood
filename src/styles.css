@@ -23,9 +23,18 @@
   --text-3xs--line-height: 0.875rem;
   --text-2xs: 0.6875rem;
   --text-2xs--line-height: 1rem;
-  --text-section: 1.625rem;
-  --text-section--line-height: 1.15;
+  --text-section: var(--type-section-size);
+  --text-section--line-height: var(--type-section-line);
   --tracking-eyebrow: 0.16em;
+
+  /* Elevation communicates layering, not decoration. */
+  --shadow-2xs: none;
+  --shadow-xs: none;
+  --shadow-sm: var(--elevation-panel);
+  --shadow-md: var(--elevation-floating);
+  --shadow-lg: var(--elevation-floating);
+  --shadow-xl: var(--elevation-overlay);
+  --shadow-2xl: var(--elevation-overlay);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -73,6 +82,25 @@
   --space-standard: 1rem;
   --space-relaxed: 1.5rem;
   --space-section: 2rem;
+  --type-page-size: clamp(1.75rem, 2.1vw, 2.5rem);
+  --type-page-line: 1.15;
+  --type-record-size: 1.5rem;
+  --type-record-line: 1.25;
+  --type-section-size: 1.625rem;
+  --type-section-line: 1.15;
+  --type-subheading-size: 1rem;
+  --type-subheading-line: 1.5;
+  --type-body-size: 0.875rem;
+  --type-body-line: 1.5;
+  --type-reading-size: 1rem;
+  --type-reading-line: 1.65;
+  --type-caption-size: 0.75rem;
+  --type-caption-line: 1.5;
+  --type-metric-size: 1.875rem;
+  --type-metric-line: 1.2;
+  --elevation-panel: none;
+  --elevation-floating: 0 4px 12px rgb(16 29 57 / 10%);
+  --elevation-overlay: 0 12px 36px rgb(16 29 57 / 18%);
   --control-height-compact: 2.25rem;
   --control-height-standard: 2.5rem;
   --control-height-comfortable: 2.75rem;
@@ -174,9 +202,9 @@ body {margin:0;background:var(--background);color:var(--foreground);font-family:
 [data-product-shell] .can-page { min-height:0; }
 .can-eyebrow { font-size:var(--text-2xs); line-height:1rem; font-weight:600; letter-spacing:var(--tracking-eyebrow);
   text-transform:uppercase; color:var(--eyebrow-color); }
-.can-page-title { font-family:var(--font-serif); font-weight:400; font-size:clamp(1.75rem,2.1vw,2.5rem);
-  line-height:1.15; letter-spacing:-.01em; color:var(--foreground); text-wrap:balance; }
-.can-page-title[data-variant="record"] { font-size:var(--text-2xl); line-height:1.25; letter-spacing:0; }
+.can-page-title { font-family:var(--font-serif); font-weight:400; font-size:var(--type-page-size);
+  line-height:var(--type-page-line); letter-spacing:-.01em; color:var(--foreground); text-wrap:balance; }
+.can-page-title[data-variant="record"] { font-size:var(--type-record-size); line-height:var(--type-record-line); letter-spacing:0; }
 .can-dashboard { font-family:var(--font-sans); }
 .can-dashboard :is(h1,h2,h3) { text-wrap:balance; }
 @media (min-width:640px){:root{--page-gutter:1.5rem;--page-pad-top:2.25rem}}
@@ -218,3 +246,18 @@ body {margin:0;background:var(--background);color:var(--foreground);font-family:
 .v7-surface[data-padding="compact"] { padding: var(--space-compact); }
 .v7-surface[data-padding="standard"] { padding: var(--space-standard); }
 .v7-surface[data-padding="relaxed"] { padding: var(--space-relaxed); }
+
+/* Typography roles are independent of document semantics. */
+.v7-type { min-width: 0; overflow-wrap: anywhere; }
+.v7-type[data-type="page"] { font-family: var(--font-serif); font-size: var(--type-page-size); line-height: var(--type-page-line); font-weight: 400; letter-spacing: -.01em; text-wrap: balance; }
+.v7-type[data-type="section"] { font-family: var(--font-serif); font-size: var(--type-section-size); line-height: var(--type-section-line); font-weight: 400; }
+.v7-type[data-type="subheading"] { font-family: var(--font-sans); font-size: var(--type-subheading-size); line-height: var(--type-subheading-line); font-weight: 600; }
+.v7-type[data-type="body"] { font-family: var(--font-sans); font-size: var(--type-body-size); line-height: var(--type-body-line); font-weight: 400; }
+.v7-type[data-type="reading"] { font-family: var(--font-sans); font-size: var(--type-reading-size); line-height: var(--type-reading-line); font-weight: 400; max-inline-size: 70ch; }
+.v7-type[data-type="caption"] { font-family: var(--font-sans); font-size: var(--type-caption-size); line-height: var(--type-caption-line); }
+.v7-type[data-type="metric"] { font-family: var(--font-sans); font-size: var(--type-metric-size); line-height: var(--type-metric-line); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.025em; }
+.v7-type[data-tone="muted"] { color: var(--muted-foreground); }
+.v7-type[data-tone="default"] { color: var(--foreground); }
+.v7-elevation-panel { box-shadow: var(--elevation-panel); }
+.v7-elevation-floating { box-shadow: var(--elevation-floating); }
+.v7-elevation-overlay { box-shadow: var(--elevation-overlay); }
