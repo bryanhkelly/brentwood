@@ -17,6 +17,7 @@ function Example({preview=false}:{preview?:boolean}){
   <PageHeader titleId="assistant-title" title="Ask Becomuna" eyebrow="Example assistant" subtitle="Review supplied evidence and proposed actions. Decisions and execution are separate."/>
   <Stack gap="relaxed" className="mt-6">
    {question&&<section aria-label="Conversation"><Stack>
+    <Typography as="h2" variant="section">Conversation</Typography>
     <AssistantMessage author="user" body={question}/>
     {state==="answered"&&<AssistantMessage author="assistant" body="One example submission is awaiting instructor review. You can inspect the supplied evidence before deciding on a reminder."
       evidence={[{id:"review",label:"Example review queue — one pending submission"}]}
