@@ -77,3 +77,8 @@ NotificationFeed is controlled; filtering affects visibility only, read/unread/d
 ## Action hierarchy
 
 Use Button default for one primary action; outline for an important alternative (navy boundary and inverse hover); secondary for supporting actions with a subtle neutral fill; ghost for low-emphasis actions; destructive for confirmed destructive commands. Keep existing variant names. A strong action outline is not a field border or selected-state treatment. Keep outline buttons disabled or pending with a subdued boundary and no active inverse treatment. Prefer specific labels over visual emphasis alone.
+
+
+## Product context
+
+ProductShell is the application shell; its context and account slots can use ProductContextSwitcher for caller-provided authorized alternatives. The control displays the current choice and detail, opens a named native modal, and requests a change through onChange. The owner determines when the current value actually changes and is responsible for access enforcement, pending/failure feedback and the effect on routes. Never infer a successful account change from a click alone.

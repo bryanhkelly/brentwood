@@ -3,6 +3,13 @@ import { Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { Button } from "../ui/button";
 import { Modal } from "../ui/modal";
 import { cn } from "../../lib/utils";
+import { ProductIcon } from "../ui/product-icon";
+import { Typography } from "../ui/typography";
+
+/** Fixed product wordmark. The compact letter is a typographic shorthand, not a new brand logo. */
+function ProductWordmark({compact=false}:{compact?:boolean}){
+  return compact?<span aria-label="Becomuna" className="inline-flex size-8 shrink-0 items-center justify-center bg-ink font-serif text-2xl text-white">B</span>:<span className="font-serif text-2xl leading-none text-foreground">Becomuna</span>;
+}
 
 export type ProductNavigationItem = {
   id: string;
@@ -35,10 +42,44 @@ export function ProductNavigation({ groups, collapsed = false, onNavigate }: {
   </nav>;
 }
 
-export function ProductShell({ groups, context, actions, footer, children, collapsed, onCollapsedChange, onNavigate }: {
+export type ProductContextOption = {id:string;label:string;detail?:string;disabled?:boolean};
+
+/** Caller-owned choices. This control neither discovers nor grants workspace/account access. */
+export function ProductContextSwitcher({label,kind="workspace",options,value,onChange,disabled=false}:{
+  label:string;kind?:"workspace"|"account";options:readonly ProductContextOption[];value:string;onChange:(id:string)=>void;disabled?:boolean;
+}){
+  const [open,setOpen]=useState(false);
+  const dialogId=useId(),titleId=useId();
+  const selected=options.find(option=>option.id===value);
+  return <>
+    <Button variant="ghost" disabled={disabled||!options.length} aria-label={label+": "+(selected?.label??"Choose context")} aria-haspopup="dialog" aria-expanded={open} aria-controls={open?dialogId:undefined}
+      onClick={()=>setOpen(true)} className="max-w-full justify-start gap-2 px-2 text-left">
+      <span className="flex size-8 shrink-0 items-center justify-center border border-border bg-muted text-foreground" aria-hidden="true"><ProductIcon name={kind==="workspace"?"organization":"people"}/></span>
+      <span className="min-w-0 flex-1"><span className="block break-words text-sm font-semibold">{selected?.label??"Choose context"}</span>{selected?.detail&&<span className="block break-words text-xs font-normal text-muted-foreground">{selected.detail}</span>}</span>
+      <ProductIcon name="expand" size="compact"/>
+    </Button>
+    <Modal id={dialogId} open={open} onClose={()=>setOpen(false)} label={label} labelledBy={titleId}>
+      <header className="flex items-start justify-between gap-3 border-b border-border p-4">
+        <Typography id={titleId} as="h2" variant="section">{label}</Typography>
+        <Button variant="ghost" size="icon" aria-label={"Close "+label.toLowerCase()} onClick={()=>setOpen(false)}><X aria-hidden="true"/></Button>
+      </header>
+      <div className="p-3"><ul className="space-y-1">{options.map(option=><li key={option.id}>
+        <Button variant="ghost" disabled={option.disabled} aria-pressed={option.id===value} onClick={()=>{setOpen(false);if(option.id!==value)onChange(option.id);}} className={cn("w-full justify-start px-3 py-3 text-left",option.id===value&&"bg-accent text-primary")}>
+          <ProductIcon name={kind==="workspace"?"organization":"people"}/>
+          <span className="min-w-0 flex-1"><span className="block break-words text-sm">{option.label}</span>{option.detail&&<span className="block break-words text-xs font-normal text-muted-foreground">{option.detail}</span>}</span>
+          {option.id===value&&<span className="text-xs font-medium">Current</span>}
+        </Button>
+      </li>)}</ul></div>
+    </Modal>
+  </>;
+}
+
+export function ProductShell({ groups, context, actions, account, footer, children, collapsed, onCollapsedChange, onNavigate }: {
   groups: readonly ProductNavigationGroup[];
   context?: ReactNode;
   actions?: ReactNode;
+  /** Persistent, caller-owned account context; available on mobile and desktop. */
+  account?: ReactNode;
   footer?: ReactNode;
   children: ReactNode;
   collapsed?: boolean;
@@ -66,8 +107,8 @@ export function ProductShell({ groups, context, actions, footer, children, colla
       main.scrollIntoView({block:"start"});
     }} className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:bg-card focus:p-3 focus:outline-2">Skip to content</a>
     <aside aria-label="Product sidebar" className="hidden border-r border-border bg-card lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
-      <div className="flex h-[var(--topbar-height)] shrink-0 items-center justify-between gap-2 border-b border-border px-3">
-        {!isCollapsed&&<span className="font-serif text-2xl">Becomuna</span>}
+      <div className={cn("flex shrink-0 items-center justify-between gap-2 border-b border-border px-3",isCollapsed?"flex-col py-3":"h-[var(--topbar-height)]")}>
+        <ProductWordmark compact={isCollapsed}/>
         <Button variant="ghost" size="icon" aria-label={isCollapsed?"Expand navigation":"Collapse navigation"} aria-controls={navId} aria-expanded={!isCollapsed} onClick={toggleCollapsed}>
           {isCollapsed?<PanelLeftOpen aria-hidden="true"/>:<PanelLeftClose aria-hidden="true"/>}
         </Button>
@@ -78,14 +119,15 @@ export function ProductShell({ groups, context, actions, footer, children, colla
     <div className="min-w-0">
       <header aria-label="Product top bar" className="sticky top-0 z-20 flex min-h-[var(--topbar-height)] min-w-0 flex-wrap items-center gap-2 border-b border-border bg-card px-[var(--page-gutter)] py-2">
         <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open navigation" aria-expanded={mobileOpen} aria-controls={mobileOpen?mobileId:undefined} onClick={()=>setMobileOpen(true)}><Menu aria-hidden="true"/></Button>
-        <div className="min-w-0 flex-1">{context??<span className="font-serif text-xl">Becomuna</span>}</div>
+        <div className="min-w-0 flex-1">{context??<ProductWordmark/>}</div>
         {actions&&<div className="flex flex-wrap items-center gap-2">{actions}</div>}
+        {account&&<div className="min-w-0 max-w-full border-l border-border pl-2 sm:pl-3">{account}</div>
       </header>
       <div ref={contentRef} id={contentId} tabIndex={-1} className="min-w-0 focus:outline-none">{children}</div>
     </div>
     <Modal id={mobileId} open={mobileOpen} onClose={()=>setMobileOpen(false)} label="Product navigation" className="fixed inset-y-0 left-0 right-auto m-0 h-dvh max-h-dvh w-[min(20rem,90vw)] max-w-none p-0">
       <div className="flex h-full flex-col">
-        <div className="flex items-center justify-between border-b border-border p-3"><span className="font-serif text-2xl">Becomuna</span><Button variant="ghost" size="icon" aria-label="Close navigation" onClick={()=>setMobileOpen(false)}><X aria-hidden="true"/></Button></div>
+        <div className="flex items-center justify-between border-b border-border p-3"><ProductWordmark/><Button variant="ghost" size="icon" aria-label="Close navigation" onClick={()=>setMobileOpen(false)}><X aria-hidden="true"/></Button></div>
         <ProductNavigation groups={groups} onNavigate={item=>{setMobileOpen(false);onNavigate?.(item);}}/>
         {footer&&<div className="border-t border-border p-3">{footer}</div>}
       </div>
