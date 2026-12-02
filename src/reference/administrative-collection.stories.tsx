@@ -45,7 +45,7 @@ function CollectionWorkspace(){
     </ContextTray>
   </PageFrame>;
 }
-const meta={title:"09 Reference experiences/Administrative collection",parameters:{layout:"fullscreen"}} satisfies Meta;
+const meta={id:"09-reference-experiences-administrative-collection", title:"07 Reference experiences/Administrative collection",parameters:{layout:"fullscreen"}} satisfies Meta;
 export default meta;
 type Story=StoryObj<typeof meta>;
 export const Interactive:Story={render:()=> <CollectionWorkspace/>,play:async({canvasElement})=>{
