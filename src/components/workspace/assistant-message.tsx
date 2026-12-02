@@ -1,0 +1,32 @@
+import {Button} from "../ui/button";
+import {Inline,Stack,Surface} from "../ui/layout";
+import {Typography} from "../ui/typography";
+import {StatusBadge} from "./workspace-panel";
+
+export type AssistantEvidence={id:string;label:string;href?:string};
+export type AssistantProposal={id:string;summary:string;state:"proposed"|"declined"|"confirmed";details?:string};
+/** Plain text and owner-supplied evidence. Confirmed means a decision, not execution. */
+export function AssistantMessage({author,body,evidence=[],proposal,busy=false,onReview,onDecline}:{
+ author:"user"|"assistant"|"system";body:string;evidence?:readonly AssistantEvidence[];
+ proposal?:AssistantProposal;busy?:boolean;onReview?:(id:string)=>void;onDecline?:(id:string)=>void;
+}){
+ const label=author==="user"?"You":author==="assistant"?"Assistant":"System";
+ return <article aria-label={label} className="min-w-0">
+  <Surface tone={author==="user"?"subtle":"panel"} padding="standard" className="min-w-0">
+   <Stack>
+    <Typography as="h3" variant="subheading">{label}</Typography>
+    <Typography as="p" variant="reading" className="whitespace-pre-wrap [overflow-wrap:anywhere]">{body}</Typography>
+    {evidence.length>0&&<section aria-label="Evidence references"><Stack gap="compact">
+      <Typography as="h4" variant="caption" className="font-semibold">Evidence references</Typography>
+      <ul className="space-y-1 text-sm">{evidence.map(ref=><li key={ref.id} className="[overflow-wrap:anywhere]">{ref.href?<a href={ref.href} className="text-primary underline">{ref.label}</a>:ref.label}</li>)}</ul>
+    </Stack></section>}
+    {proposal&&<Surface tone="subtle" padding="standard"><Stack>
+     <Inline justify="between"><Typography as="h4" variant="subheading">Proposed action</Typography><StatusBadge tone={proposal.state==="proposed"?"attention":"neutral"}>{proposal.state==="proposed"?"Decision required":proposal.state==="confirmed"?"Decision confirmed":"Declined"}</StatusBadge></Inline>
+     <Typography as="p" variant="body">{proposal.summary}</Typography>
+     {proposal.details&&<Typography as="p" variant="caption" tone="muted">{proposal.details}</Typography>}
+     {proposal.state==="proposed"&&<Inline><Button disabled={busy||!onReview} onClick={()=>onReview?.(proposal.id)}>Review action</Button><Button variant="outline" disabled={busy||!onDecline} onClick={()=>onDecline?.(proposal.id)}>Not now</Button></Inline>}
+    </Stack></Surface>}
+   </Stack>
+  </Surface>
+ </article>;
+}
