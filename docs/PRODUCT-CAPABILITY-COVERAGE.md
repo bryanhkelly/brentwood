@@ -1,0 +1,44 @@
+# V7 product capability comparison
+
+Source: [CAN OS main e8a513c](https://github.com/bryanhkelly/can-os/tree/e8a513cded5e3140551f92e2ef464444b49f3324), read-only. Baseline registry: [v61-registry.json](https://github.com/bryanhkelly/can-os/blob/e8a513cded5e3140551f92e2ef464444b49f3324/docs/design-coverage/v61-registry.json) and [layout-catalog.md](https://github.com/bryanhkelly/can-os/blob/e8a513cded5e3140551f92e2ef464444b49f3324/docs/design-coverage/layout-catalog.md). The registry explicitly says its classifications are proposed, not evidence of adoption. This pass reconciles all 174 registry entries by layout and samples concrete source components; it is not an exhaustive review of every route's behavior.
+
+## Legacy layout coverage
+
+| V6.1 family | Entries | V7 composition | Gap |
+| --- | ---: | --- | --- |
+| Directory | 58 | Collection, matrix, resources | Entity pickers, distribution and selection results; specialized operations |
+| Guided | 21 | Guided workflow, form | Long-running generation and activation state, multi-audience launch |
+| Record | 16 | Record, matrix | Rich evidence and document rendering |
+| Review | 13 | Master-detail, assessment | Split review, rubric scoring, save draft vs release, return/revision |
+| Public | 12 | Not a product archetype | Public website and partner-brand renderer remain separate; shared auth/access controls only |
+| Communication | 11 | Conversation, form | Notification feed, campaign composer, distribution, Go Links and AI content patterns |
+| Builder | 9 | Form and guided | Explicit editor studio: navigator, editable content, inspector/preview, ordering and publication |
+| Dashboard | 8 | Dashboard | Teacher/facilitator command center, cross-org scope, maps |
+| Learning | 8 | Instructional workspace, assessment | Native media, live/recorded mode, teacher and facilitator session controls, assignment author/review |
+| Settings | 7 | Form, record, collection | Identity/account context, role-specific configuration, no authorization logic in V7 |
+| Report | 5 | Analytical report, matrix | Report document/print/export, geographic presentation and evidence drilldown |
+| Calendar | 3 | ScheduleWeek agenda | Month/week time-grid, date/time input and appointment selection |
+| Non-page | 3 | Out of scope | Routing/API/export boundaries |
+| Total | 174 | 159 entries in the 11 non-public page categories | Proposed classification only |
+
+The 13 current V7 archetypes are an initial set, not a ceiling. Editor studio and split-review composition are required additions to the archetype catalog or explicit variants; do not invent a second form or page framework. No legacy Section entities or Section-specific props should be restored. Use Classes and credit-neutral terms.
+
+## Confirmed component-level gaps and delivery order
+
+| Priority | Capability | Concrete source evidence (relative to source revision) | V7 action |
+| --- | --- | --- | --- |
+| P0 | Reliable build | Latest run 46963387485 | Correct actual failures; verify package and rendered stories |
+| P1 | Rubric and review | src/components/learning/RubricScoreFields.tsx; GradebookScoringEditor.tsx; GradebookReviewActions.tsx; GradebookReviewQueue.tsx | Adapt criterion fields and controlled total; demonstrate draft score and explicit release; preserve missing vs zero |
+| P1 | Editor studio | src/components/workspace/studio-layout.tsx; src/components/launch-studio/CanonicalBlueprintWorkspace.tsx | Extract slot-only editor geometry and demonstrate a curriculum/assessment content builder with ordinary controls |
+| P1 | File selection | src/components/workspace/file-selection-field.tsx; src/components/learning/CurriculumPdfPicker.tsx | Adapt native file chooser and clear, validation and file name; upload transport stays outside V7 |
+| P1 | Instructional media | src/components/learning/ClassVideoPlayer.tsx; ClassroomMediaSurface.tsx; ClassroomMediaStage.tsx; FacilitatedRoomPlayer.tsx | Explicitly activated native media renderer, captions, unavailable/error states, separate live join action; app owns source, resume and attendance |
+| P1 | Teacher/facilitator work | src/components/workspace/persona-layouts.stories.tsx; src/routes/class.tsx; src/routes/teacher.gradebook.tsx | Native Class/session-focused teaching reference, work queue, attendance and review |
+| P1 | Scheduling | docs/design-coverage/layout-catalog.md identifies CalendarMonthGrid, CalendarWeekGrid, LocalDateTimeField and CalendarAgendaList | Inspect and adapt existing primitives; appointment time selection, range navigation, day/week layout; app owns timezone and booking |
+| P1 | Geography and reporting | docs/design-coverage/layout-catalog.md identifies ReportMetricCard; registry reports and ReportDocumentView | Inspect report source; supplied geographic data, legend, accessible table, scope selection and report document |
+| P1 | Communications | Registry communication routes, CalendarInviteesPicker, DistributionDialog and EntityPicker patterns | Reusable recipient selection, notification feed, message composer and delivery feedback |
+| P1 | Launch and setup | src/components/launch-studio/LaunchStudioShell.tsx; LaunchStudioOverviewV61.tsx | Guided multi-stage site setup, progress and asynchronous operations; public rendering separate |
+| P2 | AI and content interaction | src/routes/ask.tsx; registry communication classification | Inspect actual AI answer, sources, streaming and retry presentation before adding primitives |
+
+## Completion definition
+
+For each retained capability record source evidence, V7 canonical component or composition, interaction/visual story, test result at the exact revision, and any application-owned boundary. Do not claim functional parity from route counts, a source port or fictional examples. Keep public exports candidate until acceptance. Verify representative workflows across teacher, learner, guardian, registrar, facilitator, site and national organization views. No APIs, DB, auth/session logic, actual business transactions or public site branding belong in this repo. The original repo remains unchanged.
