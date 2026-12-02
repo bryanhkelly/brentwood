@@ -26,7 +26,7 @@ export function RecordHeader({ eyebrow, title, subtitle, leading, status, action
     <div className="grid min-w-0 items-start gap-4 sm:grid-cols-[minmax(0,1fr)_auto]">
       <div className="flex min-w-0 items-start justify-between gap-4">
         <div className="min-w-0 wrap-break-word">
-          <PageTitle ref={titleRef} data-variant="record" tabIndex={focusOnMount ? -1 : undefined}>{title}</PageTitle>
+          <PageTitle ref={titleRef} data-variant="record" data-arrival-focus={focusOnMount ? "" : undefined} tabIndex={focusOnMount ? -1 : undefined}>{title}</PageTitle>
           {subtitle && <div className="mt-2 text-sm leading-6 text-muted-foreground">{subtitle}</div>}
         </div>
         {leading && <div className="shrink-0">{leading}</div>}
