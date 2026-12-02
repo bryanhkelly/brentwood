@@ -57,20 +57,20 @@ export const Interactive:Story={
   play:async({canvasElement})=>{
     const canvas=within(canvasElement);
     await expect(canvas.getByRole("main")).toHaveAccessibleName("Schedule");
-    await expect(canvas.getByRole("button",{name:/Monday, December 7/})).toHaveAccessibleName("Mon 7 2 events, Monday, December 7");
+    await expect(canvas.getByRole("button",{name:/Mon 7/})).toHaveAccessibleName("Mon 7 2 events");
     await userEvent.click(canvas.getByRole("button",{name:"View details for Family conference"}));
     const dialog=canvas.getByRole("dialog",{name:"Family conference"});
     await expect(within(dialog).getByText("Online meeting")).toBeVisible();
     await userEvent.keyboard("{Escape}");
     await expect(canvas.getByRole("button",{name:"View details for Family conference"})).toHaveFocus();
-    await userEvent.click(canvas.getByRole("button",{name:/Tuesday, December 8/}));
+    await userEvent.click(canvas.getByRole("button",{name:/Tue 8/}));
     await expect(canvas.getByText("No scheduled events")).toBeVisible();
-    await userEvent.click(canvas.getByRole("button",{name:/Wednesday, December 9/}));
+    await userEvent.click(canvas.getByRole("button",{name:/Wed 9/}));
     await expect(canvas.getByRole("button",{name:"View details for Community workshop"})).toBeVisible();
     await userEvent.selectOptions(canvas.getByRole("combobox",{name:"Event type"}),"Class");
     await expect(canvas.getByText("No scheduled events")).toBeVisible();
     await userEvent.click(canvas.getByRole("button",{name:"Next week"}));
-    await expect(canvas.getByRole("button",{name:/Monday, December 14/})).toHaveAttribute("aria-pressed","true");
+    await expect(canvas.getByRole("button",{name:/Mon 14/})).toHaveAttribute("aria-pressed","true");
     await expect(canvas.getByRole("button",{name:"View details for Digital skills class"})).toBeVisible();
   }
 };
