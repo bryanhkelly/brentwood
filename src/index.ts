@@ -40,3 +40,5 @@ export type { ReportValueFormat } from "./components/workspace/report-value-form
 export { ReportSeriesMark, ReportSeriesLegend } from "./components/workspace/report-chart-marks";
 export * from "./components/ui/layout";
 export * from "./components/ui/typography";
+export * from "./components/workspace/schedule-week";
+export * from "./components/workspace/content-tabs";
