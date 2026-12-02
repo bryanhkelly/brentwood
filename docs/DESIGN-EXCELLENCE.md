@@ -89,3 +89,8 @@ Implemented explicit arrival focus for Start activity, View resources and Next l
 ## Controlled context and partial trend quality
 
 ProductContextSwitcher accepts optional owner-controlled pending/failed/unavailable status and recovery. The story exercises retained selection during pending and failure, then a confirmed retry. Metric trends accept null observations; draw separate consecutive runs and isolated points, show how many observations are present, and retain exact accessible labels. Never connect across a missing observation or substitute zero. Reclassify flagship dashboard widgets as candidates rather than experimental; no stable release is implied.
+
+
+## Institutional dashboard families and report documents
+
+The existing executive overview and geographic opportunity reference now share the typed measure-context contract with the analytical report. Added national partnerships and funding and community impact references as two compositions of existing shell, metrics, charts, exact tables, record facts and source tray. The illustrative funding measure distinguishes signed commitments from cash receipt; impact counts engagements, not unique people or causal outcomes. Scope/period updates change all corresponding values, breakdown and evidence records. The community impact document uses the same measure/context and source records with print tables, repeated headers and hidden filters; CI captures print-media visibility and an A4 PDF for review. All values and references are fictional; no real funder/denominational claim, export authorization, aggregation engine or new public runtime component. Actual printed pagination and visual approval remain separate gates.

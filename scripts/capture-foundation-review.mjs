@@ -53,6 +53,9 @@ const cases=[
  {id:"learner-home",file:"learner-home.stories.tsx",story:"visual-review",ready:{role:"main",name:"Your learning"}},
  {id:"guardian-home",file:"guardian-home.stories.tsx",story:"visual-review",ready:{role:"main",name:"Family overview"}},
  {id:"product-shell",file:"product-shell.stories.tsx",story:"visual-review",ready:{role:"main",name:"Workspace overview"}},
+ {id:"national-funding",file:"institutional-reporting.stories.tsx",story:"funding-visual-review",ready:{role:"main",name:"National partnerships & funding"}},
+ {id:"community-impact",file:"institutional-reporting.stories.tsx",story:"impact-visual-review",ready:{role:"main",name:"Community impact report"}},
+ {id:"impact-document",file:"institutional-reporting.stories.tsx",story:"impact-document",ready:{role:"main",name:"Community impact report"}},
  {id:"dashboard",file:"executive-dashboard.stories.tsx",story:"visual-review",ready:{role:"main",name:"Community learning overview"}},
  {id:"record-form",file:"record-form.stories.tsx",story:"visual-review",ready:{role:"main",name:"Edit program information"}},
  {id:"guided-configuration",file:"guided-configuration.stories.tsx",story:"visual-review",ready:{role:"main",name:"Configure a learning program"}},
@@ -199,6 +202,16 @@ try{
           await page.getByRole("table",{name:name+" exact values",exact:true}).waitFor({state:"visible",timeout:3000});
         }
         if(await page.locator("[data-report-chart-plot]").first().isVisible())throw Error("Interactive plot is visible in print");
+      }finally{await page.emulateMedia({media:"screen"});}
+    }
+    if(item.id==="impact-document"){
+      await page.emulateMedia({media:"print"});
+      try{
+        await page.getByRole("table",{name:"Completed engagements by region exact values",exact:true}).waitFor({state:"visible"});
+        await page.getByRole("table",{name:"Evidence records",exact:true}).waitFor({state:"visible"});
+        await page.getByText("Fictional site completion snapshots",{exact:true}).waitFor({state:"visible"});
+        if(await page.getByRole("combobox",{name:"Reporting period"}).isVisible())throw Error("Interactive period filter is visible in print");
+        if(width===1280)await page.pdf({path:resolve(out,"community-impact-report-print.pdf"),format:"A4",printBackground:true});
       }finally{await page.emulateMedia({media:"screen"});}
     }
     if(item.id==="confirmation"){

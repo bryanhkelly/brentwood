@@ -73,3 +73,6 @@ For operations, use the Registrar command center and Site leader command center 
 
 
 See [Composition profiles](./COMPOSITION-PROFILES.md) for the intended learning, operational and intelligence defaults. They are composition contracts, not themes or role authorization.
+
+
+Institutional reporting has four reference families: executive overview, geographic opportunity intelligence, partnerships/funding and community impact. Use ReportMeasureContext for shared metadata and existing chart, metric, geography and record presentation. The impact document is a printable reference composition, not an export service. Reported values and source records must share the same scope and period.

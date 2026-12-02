@@ -390,3 +390,17 @@ dialog[data-v7-modal-active] { visibility: visible; }
 
 /* Larger editorial metric remains DM Sans; do not introduce a second numeric face. */
 [data-metric-emphasis="hero"] { --type-metric-size: var(--type-metric-hero-size); }
+
+/* Report document composition: repeated table headers, no clipped scroll regions. */
+@media print {
+  @page { margin: 14mm; }
+  .v7-report-document { color: #101d39; font-size: 10pt; }
+  .v7-report-document .can-page-frame { max-width: none; }
+  .v7-report-document .v7-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .v7-report-document .v7-table { width:100% !important; min-width:0 !important; table-layout:fixed; overflow-wrap:anywhere; }
+  .v7-report-document .v7-table thead { display:table-header-group; }
+  .v7-report-document .v7-table tr { break-inside:avoid; }
+  .v7-report-document .v7-table :is(th,td) { padding-inline:5px; }
+  .v7-report-document h2, .v7-report-document h3 { break-after:avoid; }
+  .v7-report-document .v7-report-metadata { break-inside:avoid; }
+}
