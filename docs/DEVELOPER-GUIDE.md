@@ -67,3 +67,6 @@ See Learner home and Guardian home under Reference experiences. Compose with Pro
 
 
 For instructional staff, use the Teaching and facilitation command center references. Start with the next assigned session, then show role-appropriate work and attendance. Route into the established delivery workspace rather than duplicating session controls on home. Do not equate instructional media playback, attendance, completed learning and assessment review. Keep facilitator and teacher responsibilities separate.
+
+
+For operations, use the Registrar command center and Site leader command center references. Registrar uses compact tables and explicit filters with contextual record review; site leadership uses authorized scope selection and a concise readiness/operations overview. Keep document review separate from enrollment, readiness separate from approval, publication separate from enabling enrollment, and attendance recording coverage separate from attendance rates.

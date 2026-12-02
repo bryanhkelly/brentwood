@@ -47,6 +47,8 @@ const cases=[
  {id:"semantic-colors",file:"feedback.stories.tsx",story:"semantic-color-families",ready:{role:"heading",name:"Semantic color families"}},
  // Exact name: the row action "Edit Jordan Lee" is also a cell whose name contains that string.
  {id:"collection",file:"administrative-collection.stories.tsx",story:"visual-review",ready:{role:"cell",name:"Jordan Lee",exact:true}},
+ {id:"registrar-home",file:"registrar-home.stories.tsx",story:"visual-review",ready:{role:"main",name:"Registrar command center"}},
+ {id:"site-leader-home",file:"site-leader-home.stories.tsx",story:"visual-review",ready:{role:"main",name:"Site leader command center"}},
  {id:"learner-home",file:"learner-home.stories.tsx",story:"visual-review",ready:{role:"main",name:"Your learning"}},
  {id:"guardian-home",file:"guardian-home.stories.tsx",story:"visual-review",ready:{role:"main",name:"Family overview"}},
  {id:"product-shell",file:"product-shell.stories.tsx",story:"visual-review",ready:{role:"main",name:"Workspace overview"}},
