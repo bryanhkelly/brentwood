@@ -2,6 +2,7 @@ import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cn } from "../../lib/utils";
 import { Inline } from "../ui/layout";
+import { Typography } from "../ui/typography";
 
 /**
  * CAN V6.1 dashboard composition. Presentation only.
@@ -41,8 +42,8 @@ export function DashboardPanel({ title, description, action, children, className
     className={cn("min-w-0 border border-border bg-card", className)}>
     <header className="flex min-w-0 flex-wrap items-start justify-between gap-3 border-b border-border/70 px-4 py-4 sm:px-5">
       <div className="min-w-0 [overflow-wrap:anywhere]">
-        <Heading id={titleId} className="font-serif text-section font-normal leading-tight tracking-normal text-foreground">{title}</Heading>
-        {description && <p className="mt-1 text-xs leading-5 text-muted-foreground">{description}</p>}
+        <Typography as={Heading} id={titleId} variant="section">{title}</Typography>
+        {description && <Typography as="p" variant="caption" tone="muted" className="mt-1">{description}</Typography>}
       </div>
       {action && <Inline className="max-w-full text-sm">{action}</Inline>}
     </header>
