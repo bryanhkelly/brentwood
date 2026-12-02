@@ -13,3 +13,22 @@ export const Stacked:Story={args:{spec:{...base,kind:"stacked",population:"Examp
 export const Funnel:Story={args:{spec:{...base,kind:"funnel",population:"Example cohort",nestedCohort:true,points:[{id:"a",label:"Registered",value:100},{id:"b",label:"Participated",value:80},{id:"c",label:"Completed",value:60}]}}};
 export const InvalidPartition:Story={args:{spec:{...base,kind:"distribution",population:"Example cohort",total:100,points:comparison.points}},play:async({canvasElement})=>{await expect(within(canvasElement).getByText(/Invalid or unbounded chart data/)).toBeVisible();}};
 export const Print:Story={args:{presentation:"print"}};
+
+const comparativeTrend:ReportChartSpec={...base,kind:"trend",title:"Monthly participation comparison",valueLabel:"Current year",axisMax:100,
+  points:[{id:"jan",label:"January",value:62},{id:"feb",label:"February",value:null},{id:"mar",label:"March",value:88},{id:"apr",label:"April",value:94}],
+  comparisonSeries:[{id:"prior",label:"Prior year",points:[{id:"jan",label:"January",value:40},{id:"feb",label:"February",value:48},{id:"mar",label:"March",value:55},{id:"apr",label:"April",value:63}]}]};
+export const ComparativeTrend:Story={args:{spec:comparativeTrend},play:async({canvasElement})=>{
+  const canvas=within(canvasElement);
+  const table=within(canvas.getByRole("table",{name:"Monthly participation comparison exact values"}));
+  await expect(table.getByRole("columnheader",{name:"Prior year"})).toBeVisible();
+  await expect(table.getByText("Unavailable",{exact:true})).toBeVisible();
+  await expect(table.getByText("63",{exact:true})).toBeVisible();
+  await expect(canvas.getByRole("list",{name:"Trend series"})).toBeVisible();
+  await waitFor(()=>{const lines=canvasElement.querySelectorAll(".recharts-line-curve");if(lines.length!==2)throw Error("Expected two rendered series");},{timeout:15000});
+}};
+export const ComparativeTrendPrint:Story={args:{spec:comparativeTrend,presentation:"print"},play:async({canvasElement})=>{
+  await expect(within(canvasElement).getByRole("columnheader",{name:"Prior year"})).toBeVisible();
+}};
+export const ComparativeTrendInvalid:Story={args:{spec:{...comparativeTrend,axisMax:50}},play:async({canvasElement})=>{
+  await expect(within(canvasElement).getByText(/Invalid or unbounded chart data/)).toBeVisible();
+}};
