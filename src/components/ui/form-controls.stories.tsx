@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, within } from "storybook/test";
+import { Field } from "./field";
 import { Input } from "./input";
 import { Label } from "./label";
 import { Select } from "./select";
@@ -32,4 +34,29 @@ export const Disabled: Story = {
     <Label htmlFor="story-disabled">Program</Label>
     <Input id="story-disabled" disabled value="Available after school selection" readOnly />
   </div>,
+};
+
+export const ReadOnlyAndDisabled: Story = {
+  render: () => <div className="grid max-w-xl gap-4">
+    <Field label="Recorded reference" description="Assigned by the system."><Input readOnly defaultValue="REF-2048" /></Field>
+    <Field label="Recorded notes"><Textarea readOnly defaultValue="Previously recorded information." /></Field>
+    <Field label="Unavailable action"><Input disabled defaultValue="Not available" /></Field>
+    <Field label="Editable name"><Input defaultValue="Example" /></Field>
+  </div>,
+  play: async ({canvasElement}) => {
+    const canvas=within(canvasElement);
+    const reference=canvas.getByRole("textbox",{name:"Recorded reference"});
+    const notes=canvas.getByRole("textbox",{name:"Recorded notes"});
+    await expect(reference).not.toBeDisabled();
+    await expect(reference).toHaveAttribute("readonly");
+    reference.focus();
+    await expect(reference).toHaveFocus();
+    await userEvent.keyboard("changed");
+    await expect(reference).toHaveValue("REF-2048");
+    await userEvent.tab();
+    await expect(notes).toHaveFocus();
+    await userEvent.tab();
+    await expect(canvas.getByRole("textbox",{name:"Editable name"})).toHaveFocus();
+    await expect(canvas.getByRole("textbox",{name:"Unavailable action"})).toBeDisabled();
+  }
 };
