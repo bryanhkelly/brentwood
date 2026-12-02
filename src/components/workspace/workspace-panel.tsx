@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Circle, CircleAlert, CircleCheck, Info, TriangleAlert } from "lucide-react";
 import { cn } from "../../lib/utils";
+import { Inline } from "../ui/layout";
 
 export function WorkspacePanel({ title, description, actions, children, className, id, headingLevel: Heading = "h2" }: {
   title: string; description?: string; actions?: ReactNode; children: ReactNode; className?: string; id?: string;
@@ -10,7 +11,7 @@ export function WorkspacePanel({ title, description, actions, children, classNam
     <header className="flex min-w-0 flex-wrap items-start justify-between gap-3 border-b border-border/70 px-4 py-4 sm:px-5 sm:py-5">
       <div className="min-w-0 [overflow-wrap:anywhere]"><Heading className="text-base font-semibold">{title}</Heading>
         {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}</div>
-      {actions && <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <Inline className="max-w-full">{actions}</Inline>}
     </header>
     <div className="min-w-0 p-4 sm:p-6">{children}</div>
   </section>;
