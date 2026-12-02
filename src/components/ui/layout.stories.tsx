@@ -1,0 +1,50 @@
+import type {Meta, StoryObj} from "@storybook/react-vite";
+import {expect,within} from "storybook/test";
+import {Button, Field, Grid, Inline, Input, Select, Stack, Surface} from "../../index";
+
+const meta={title:"01 Foundations/Layout and controls",parameters:{layout:"padded"}} satisfies Meta;
+export default meta;
+type Story=StoryObj<typeof meta>;
+
+export const SpacingAndSurfaces:Story={
+ render:()=> <Stack gap="section">
+   <Stack gap="compact" data-testid="compact-stack"><p>Related content</p><p>Compact spacing</p></Stack>
+   <Grid columns={4} data-testid="responsive-grid">
+     <Surface tone="panel" padding="standard">Panel</Surface>
+     <Surface tone="subtle" padding="standard">Subtle</Surface>
+     <Surface padding="standard" data-testid="plain-surface">Plain</Surface>
+     <Surface tone="panel" padding="standard">A long label that must wrap instead of widening the grid</Surface>
+   </Grid>
+   <Inline data-testid="inline"><Button>Save changes</Button><Button variant="outline">Cancel</Button></Inline>
+ </Stack>,
+ play:async({canvasElement})=>{
+   const canvas=within(canvasElement);
+   const view=canvasElement.ownerDocument.defaultView!;
+   const rootRem=parseFloat(view.getComputedStyle(canvasElement.ownerDocument.documentElement).fontSize);
+   await expect(parseFloat(view.getComputedStyle(canvas.getByTestId("compact-stack")).rowGap)).toBeCloseTo(rootRem/2);
+   await expect(view.getComputedStyle(canvas.getByTestId("inline")).flexWrap).toBe("wrap");
+   await expect(view.getComputedStyle(canvas.getByTestId("plain-surface")).borderTopWidth).toBe("0px");
+   const expectedColumns=view.matchMedia("(min-width: 1024px)").matches?4:view.matchMedia("(min-width: 640px)").matches?2:1;
+   await expect(view.getComputedStyle(canvas.getByTestId("responsive-grid")).gridTemplateColumns.split(" ").length).toBe(expectedColumns);
+ }
+};
+
+export const ControlGeometry:Story={
+ render:()=> <Stack className="max-w-lg">
+   <Field label="Name"><Input /></Field>
+   <Field label="Role"><Select><option>Member</option></Select></Field>
+   <Inline><Button>Continue</Button><Button size="sm" variant="outline">Compact</Button><Button size="lg">Comfortable</Button></Inline>
+   <Inline><Button loading aria-busy={false}>Pending</Button><Button disabled>Unavailable</Button></Inline>
+ </Stack>,
+ play:async({canvasElement})=>{
+   const canvas=within(canvasElement);
+   const view=canvasElement.ownerDocument.defaultView!;
+   const rootRem=parseFloat(view.getComputedStyle(canvasElement.ownerDocument.documentElement).fontSize);
+   for(const el of [canvas.getByRole("textbox",{name:"Name"}),canvas.getByRole("combobox",{name:"Role"}),canvas.getByRole("button",{name:"Continue"})]){
+     await expect(parseFloat(view.getComputedStyle(el).minHeight)).toBeCloseTo(rootRem*2.5);
+   }
+   await expect(parseFloat(view.getComputedStyle(canvas.getByRole("button",{name:"Compact"})).minHeight)).toBeCloseTo(rootRem*2.25);
+   await expect(parseFloat(view.getComputedStyle(canvas.getByRole("button",{name:"Comfortable"})).minHeight)).toBeCloseTo(rootRem*2.75);
+   await expect(canvas.getByRole("button",{name:"Pending"})).toHaveAttribute("aria-busy","true");
+ }
+};
