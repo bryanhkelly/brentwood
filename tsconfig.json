@@ -16,6 +16,8 @@
   "include": [
     "src",
     ".storybook",
-    "vite.config.ts"
+    "vite.config.ts",
+    "vite.library.config.ts",
+    "vitest.storybook.config.ts"
   ]
 }
