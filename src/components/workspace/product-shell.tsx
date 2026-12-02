@@ -45,7 +45,7 @@ export function ProductNavigation({ groups, collapsed = false, onNavigate }: {
 
 export type ProductContextOption = {id:string;label:string;detail?:string;disabled?:boolean};
 /** Owner-observed state. Current value changes only after the application confirms the new scope. */
-export type ProductContextState={kind:"idle"|"pending"}|{kind:"failed"|"unavailable";detail:string};
+export type ProductContextState={kind:"idle"}|{kind:"pending"}|{kind:"failed";detail:string}|{kind:"unavailable";detail:string};
 
 /** Caller-owned choices. This control neither discovers nor grants workspace/account access. */
 export function ProductContextSwitcher({label,kind="workspace",options,value,onChange,disabled=false,state={kind:"idle"},recovery}:{
