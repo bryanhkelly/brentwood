@@ -13,7 +13,7 @@ import { CreateAction } from "./create-action";
 import { PageNavigation } from "./page-navigation";
 
 const meta = {
-  id: "foundations-directory-table", title: "03 Components/Directory table",
+  id: "foundations-directory-table", title: "04 Composites/Directory table",
 } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
