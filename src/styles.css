@@ -135,6 +135,8 @@
   --icon-size-compact: 0.875rem;
   --icon-size-standard: 1rem;
   --icon-size-emphasis: 1.25rem;
+  --icon-size-prominent: 1.5rem;
+  --icon-size-display: 2rem;
   --control-height-compact: 2.25rem;
   --control-height-standard: 2.5rem;
   --control-height-comfortable: 2.75rem;
@@ -341,6 +343,7 @@ dialog[data-v7-modal-active] { visibility: visible; }
 /* Freeze identifying row headers only where enough room remains to work. */
 @media (min-width: 640px) {
   .v7-table[data-freeze-row-header="true"] { border-collapse: separate; border-spacing: 0; }
+  .v7-table[data-freeze-row-header="true"] :is(thead tr,tbody tr:not(:last-child)) > :is(th,td) { border-block-end: 1px solid var(--border); }
   .v7-table[data-freeze-row-header="true"] :is(thead th:first-child,tbody th[scope="row"]:first-child) {
     position: sticky; inset-inline-start: 0; z-index: 1; background: var(--card);
     border-inline-end: 1px solid var(--border);

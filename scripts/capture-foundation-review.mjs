@@ -38,6 +38,7 @@ const cases=[
  {id:"confirmation",file:"action-dialog.stories.tsx",story:"pending-cannot-dismiss",ready:{role:"dialog",name:"Revoke preview"}},
  {id:"typography",file:"typography.stories.tsx",story:"type-roles",ready:{role:"heading",name:"Page title"}},
  {id:"feedback",file:"feedback.stories.tsx",story:"default-and-empty",ready:{role:"status",text:"Loading…"}},
+ {id:"product-icons",file:"product-icon.stories.tsx",story:"vocabulary",ready:{role:"heading",name:"Product iconography"}},
  {id:"table-density",file:"table.stories.tsx",story:"density-and-row-identity",ready:{role:"heading",name:"Table density"}},
  {id:"semantic-colors",file:"feedback.stories.tsx",story:"semantic-color-families",ready:{role:"heading",name:"Semantic color families"}},
  // Exact name: the row action "Edit Jordan Lee" is also a cell whose name contains that string.

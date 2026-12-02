@@ -45,3 +45,8 @@ Review the source-backed capability inventory and mark unsupported capabilities 
 ## Operational density
 
 Choose Table/DirectoryTable density="compact" for dense read-only operational collections, "standard" for routine tables and "comfortable" for lower-density records. RecordMatrix defaults to compact spacing without shrinking input controls. Freeze identifying row headers only in genuine matrices with a named internal scroll region. Never substitute a horizontal page scroll for a contained table.
+
+
+## Iconography
+
+Use ProductIcon with a semantic name for shared product concepts, navigation and actions. The component is decorative: supply visible labels or accessible names on the containing control. Use the searchable Product iconography Storybook foundation to choose the icon. StatusBadge and WorkspaceNotice own status/severity icons; do not substitute entity icons. See [design excellence](DESIGN-EXCELLENCE.md) for size and stroke rules.

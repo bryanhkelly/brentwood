@@ -2,8 +2,7 @@ import { useState } from "react";
 import { reportValueComparison, formatReportChange } from "../components/workspace/report-value-format";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { BarChart3, CalendarDays, GraduationCap, Home, Users, Settings, Bell } from "lucide-react";
-import { ProductShell, PageFrame, PageHeader, Stack, Grid, DashboardPanel, StatCard, ReportChart, Field, Select, Button, WorkspaceNotice, type ReportChartSpec } from "../index";
+import { ProductIcon, ProductShell, PageFrame, PageHeader, Stack, Grid, DashboardPanel, StatCard, ReportChart, Field, Select, Button, WorkspaceNotice, type ReportChartSpec } from "../index";
 
 const periods = {
   quarter: {learners:12480,sites:86,completion:78,regions:[4800,3400,2600,1680],months:["Sep","Oct","Nov"],trend:[9800,11200,12480],outcomes:[780,160,60]},
@@ -21,10 +20,10 @@ function ExecutiveDashboard(){
   const regions:ReportChartSpec={kind:"comparison",title:"Participation by region",description:"Distinct active learners by assigned region.",valueLabel:"Learners",points:["West","Central","South","East"].map((label,i)=>({id:label,label,value:d.regions[i]}))};
   const outcomes:ReportChartSpec={kind:"distribution",title:"Completion outcomes",description:"Illustrative cohort of 1,000 participants.",valueLabel:"Participants",population:"Participants in the selected reporting cohort",total:1000,points:["Completed","In progress","Not started"].map((label,i)=>({id:label,label,value:d.outcomes[i]}))};
   return <ProductShell groups={[
-    {id:"main",label:"Workspace",items:[{id:"home",label:"Home",href:"#home",icon:<Home/>},{id:"report",label:"Reporting",href:"#report",icon:<BarChart3/>,current:true},{id:"people",label:"People",href:"#people",icon:<Users/>},{id:"programs",label:"Programs",href:"#programs",icon:<GraduationCap/>},{id:"calendar",label:"Calendar",href:"#calendar",icon:<CalendarDays/>}]},
-    {id:"settings",label:"Administration",items:[{id:"settings",label:"Settings",href:"#settings",icon:<Settings/>}]}
+    {id:"main",label:"Workspace",items:[{id:"home",label:"Home",href:"#home",icon:<ProductIcon name="home"/>},{id:"report",label:"Reporting",href:"#report",icon:<ProductIcon name="reporting"/>,current:true},{id:"people",label:"People",href:"#people",icon:<ProductIcon name="people"/>},{id:"programs",label:"Programs",href:"#programs",icon:<ProductIcon name="program"/>},{id:"calendar",label:"Calendar",href:"#calendar",icon:<ProductIcon name="calendar"/>}]},
+    {id:"settings",label:"Administration",items:[{id:"settings",label:"Settings",href:"#settings",icon:<ProductIcon name="settings"/>}]}
   ]} context={<div><p className="text-xs font-semibold">National workspace</p><p className="text-xs text-muted-foreground">Executive reporting</p></div>}
-    actions={<Button size="icon" variant="ghost" aria-label="Reporting notifications" onClick={()=>setNotice(!notice)}><Bell aria-hidden="true"/></Button>}>
+    actions={<Button size="icon" variant="ghost" aria-label="Reporting notifications" onClick={()=>setNotice(!notice)}><ProductIcon name="notifications"/></Button>}>
     <PageFrame width="wide" aria-labelledby="report-title">
       <PageHeader titleId="report-title" eyebrow="Reporting" title="Community learning overview" subtitle="Illustrative performance indicators across participating locations."
       actions={<Field label="Reporting period"><Select value={period} onChange={e=>setPeriod(e.target.value as Period)}><option value="quarter">Sep–Nov 2026</option><option value="prior">Jun–Aug 2026</option></Select></Field>}/>

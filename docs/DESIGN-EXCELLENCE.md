@@ -35,3 +35,7 @@ Use Lucide React; keep existing 14/16/20px size roles and a 2px stroke for stand
 ## Operational density and record identity
 
 Table density is an explicit presentation choice: compact (4px vertical cell padding), standard (8px), comfortable (12px). Controls retain their existing accessible geometry; compact does not mean tiny targets. DirectoryTable forwards density; RecordMatrix defaults to compact and freezes the identifying row-header column at widths of 640px and above. At narrow widths the named scroll region remains available without a frozen column consuming the viewport. The default table is unchanged in density and does not freeze its first column. These are table-specific contracts, not a new application-wide theme. Compare the three modes in the semantic table story and capture all five widths.
+
+## Canonical icon implementation
+
+ProductIcon now owns the documented entity, navigation and action mappings; it is decorative and derives its accessible name from adjacent text or its containing control. Existing Lucide imports remain valid for unmapped concepts and the separate status vocabulary. Compact/standard/emphasis use 14/16/20px and stroke 2; prominent/display use 24/32px and stroke 1.5. The executive reference uses the canonical mapping. The searchable Storybook gallery uses the actual same mapping, not a parallel list, and joins the responsive capture matrix. No new icon library or proprietary logo is introduced.
