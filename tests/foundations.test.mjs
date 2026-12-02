@@ -8,6 +8,9 @@ const pairs=[
  ["foreground","background",4.5],["foreground","card",4.5],["muted-foreground","background",4.5],["muted-foreground","muted",4.5],
  ["primary-foreground","primary",4.5],["destructive-foreground","destructive",4.5],["primary","accent",4.5],["input","card",3],["ring","card",3],
  ["success","card",4.5],["warning","card",4.5],["danger","card",4.5],["info","card",4.5],["workspace-accent-ink","background",4.5],
+ ["foreground","secondary",4.5],["foreground","accent",4.5],["popover-foreground","popover",4.5],
+ ["sidebar-foreground","sidebar",4.5],["sidebar-primary-foreground","sidebar-primary",4.5],["sidebar-primary","sidebar-accent",4.5],
+ ["input","background",3],["ring","background",3],
  ...Array.from({length:4},(_,i)=>["report-series-"+(i+1),"card",3])
 ];
 function luminance(hex){
