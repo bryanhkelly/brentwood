@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import { cn } from "../../lib/utils";
+import { Typography } from "../ui/typography";
 
 /**
  * Master/detail explorer for triage-heavy queues (admissions, staff, actions).
  * Selection lives in URL/router state owned by the route, not in this shell.
- * At mobile widths, the selected record follows the queue in DOM order.
+ * At narrow widths the caller controls which pane is visible and supplies a return action.
  */
 export function MasterDetailWorkspace({ title, description, toolbar, list, detail, footer, mobileMode = "list", className }: {
   title: string;
@@ -20,32 +21,36 @@ export function MasterDetailWorkspace({ title, description, toolbar, list, detai
   return <section aria-label={title} className={cn("min-w-0 border border-border bg-card", className)}>
     <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-5 py-4">
       <div className="min-w-0">
-        <h2 className="font-serif text-section font-normal leading-tight">{title}</h2>
+        <Typography as="h2" variant="section">{title}</Typography>
         {description && <p className="mt-1 text-xs text-muted-foreground">{description}</p>}
       </div>
       {toolbar}
     </header>
-    <div className="grid min-w-0 lg:grid-cols-[minmax(16rem,19rem)_minmax(0,1fr)]">
-      <section aria-label="Records in queue" className={cn("min-w-0 border-b border-border lg:block lg:border-b-0 lg:border-r", mobileMode === "detail" && "hidden")}>{list}</section>
-      <section aria-label="Selected record details" className={cn("min-w-0 lg:block", mobileMode === "list" && "hidden")}>{detail}</section>
+    <div className="grid min-w-0 md:grid-cols-[minmax(14rem,18rem)_minmax(0,1fr)]">
+      <section aria-label="Records in queue" className={cn("min-w-0 border-b border-border md:block md:border-b-0 md:border-r", mobileMode === "detail" && "hidden")}>{list}</section>
+      <section aria-label="Selected record details" className={cn("min-w-0 md:block", mobileMode === "list" && "hidden")}>{detail}</section>
     </div>
     {footer && <footer className="border-t border-border px-5 py-3 text-xs text-muted-foreground">{footer}</footer>}
   </section>;
 }
 
-/** Route-controlled selection; use in a real Link, preserving URL search and back-state. */
-export function MasterDetailListItem({ title, description, status, selected = false, href, className }: {
+/** Route links and in-place selection have distinct native semantics. */
+type ListItemProps = {
   title: string;
   description?: string;
   status?: ReactNode;
   selected?: boolean;
-  href: string;
   className?: string;
-}) {
-  return <a href={href} aria-current={selected ? "page" : undefined}
-    className={cn("block border-b border-border border-l-[3px] px-4 py-3 transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-      selected ? "border-l-primary bg-accent/60" : "border-l-transparent", className)}>
-    <div className="flex items-start justify-between gap-2"><h3 className="text-sm font-semibold">{title}</h3>{status}</div>
-    {description && <p className="mt-1 text-xs text-muted-foreground">{description}</p>}
-  </a>;
+} & ({ href: string; onSelect?: never } | { href?: never; onSelect: () => void });
+
+export function MasterDetailListItem({ title, description, status, selected = false, href, onSelect, className }: ListItemProps) {
+  const classes=cn("block w-full min-w-0 border-b border-border border-l-[3px] px-4 py-3 text-left transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+    selected ? "border-l-primary bg-accent/60" : "border-l-transparent", className);
+  const content=<>
+    <span className="flex flex-wrap items-start justify-between gap-2"><span className="min-w-0 text-sm font-semibold [overflow-wrap:anywhere]">{title}</span>{status}</span>
+    {description && <span className="mt-1 block text-xs text-muted-foreground [overflow-wrap:anywhere]">{description}</span>}
+  </>;
+  return href!==undefined
+    ? <a href={href} aria-current={selected ? "page" : undefined} className={classes}>{content}</a>
+    : <button type="button" aria-pressed={selected} onClick={onSelect} className={classes}>{content}</button>;
 }
