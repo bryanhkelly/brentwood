@@ -53,3 +53,26 @@ export const ControlGeometry:Story={
    await expect(canvas.getByRole("button",{name:"Pending"})).toHaveAttribute("aria-busy","true");
  }
 };
+
+/** Verify the actual grid CSS across independent container widths, not just viewport breakpoints. */
+export const ContainerWidths:Story={
+ render:()=> <div className="overflow-x-auto"><Grid columns={4} data-testid="grid-matrix"><Surface>A</Surface><Surface>B</Surface><Surface>C</Surface><Surface>D</Surface></Grid></div>,
+ play:async({canvasElement})=>{
+   const grid=within(canvasElement).getByTestId("grid-matrix");
+   const view=canvasElement.ownerDocument.defaultView!;
+   const rem=parseFloat(view.getComputedStyle(canvasElement.ownerDocument.documentElement).fontSize);
+   const originalWidth=grid.style.width, originalGap=grid.dataset.gap, originalColumns=grid.dataset.columns;
+   try {
+     for(const width of [240,320,390,500,528,640,768,1024,1280,1440]){
+       for(const columns of [1,2,3,4]){
+         for(const [gap,multiple] of [["none",0],["compact",0.5],["standard",1],["relaxed",1.5],["section",2]] as const){
+           grid.style.width=width+"px"; grid.dataset.columns=String(columns); grid.dataset.gap=gap;
+           const expected=Math.min(columns,Math.max(1,Math.floor((width+rem*multiple)/(rem*16+rem*multiple))));
+           await expect(view.getComputedStyle(grid).gridTemplateColumns.split(" ").length).toBe(expected);
+           await expect(grid.scrollWidth).toBeLessThanOrEqual(width);
+         }
+       }
+     }
+   }finally{grid.style.width=originalWidth;grid.dataset.gap=originalGap!;grid.dataset.columns=originalColumns!;}
+ }
+};
