@@ -13,8 +13,9 @@
     "test:foundations": "node --test tests/foundations.test.mjs",
     "test:storybook": "vitest run --config vitest.storybook.config.ts",
     "check": "npm run test:foundations && npm run typecheck && npm run build && npm run test:package && npm run build-storybook && npm run test:storybook",
-    "build": "vite build --config vite.library.config.ts && tsc -p tsconfig.build.json && node scripts/copy-font-licenses.mjs",
-    "test:package": "node scripts/smoke-package.mjs"
+    "build": "vite build --config vite.library.config.ts && tsc -p tsconfig.build.json && node scripts/copy-font-licenses.mjs && npm run build:catalog",
+    "test:package": "node scripts/smoke-package.mjs",
+    "build:catalog": "node scripts/generate-catalog.mjs"
   },
   "dependencies": {
     "@radix-ui/react-label": "2.1.17",
@@ -60,7 +61,8 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./styles.css": "./dist/styles.css"
+    "./styles.css": "./dist/styles.css",
+    "./catalog.json": "./dist/catalog.json"
   },
   "types": "./dist/index.d.ts",
   "sideEffects": [
