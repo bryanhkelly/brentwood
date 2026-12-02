@@ -28,7 +28,7 @@ const exports=checker.getExportsOfModule(moduleSymbol).map(symbol=>{
   const file=path.relative(cwd,declaration.getSourceFile().fileName).split(path.sep).join("/");
   const value=Boolean(target.flags & ts.SymbolFlags.Value);
   const modulePath=file.replace(/^src\/components\//, "").replace(/\.tsx?$/, "");
-  const stability=experimentalModules.has(modulePath)?"experimental":foundationModules.has(modulePath)?"foundation-candidate":"candidate";
+  const stability=(symbol.name==="DirectoryPage"||experimentalModules.has(modulePath))?"experimental":foundationModules.has(modulePath)?"foundation-candidate":"candidate";
   return {
     name:symbol.name,
     source:file,
