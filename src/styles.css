@@ -82,6 +82,7 @@
   --space-standard: 1rem;
   --space-relaxed: 1.5rem;
   --space-section: 2rem;
+  --grid-min-column: 16rem;
   --type-page-size: clamp(1.75rem, 2.1vw, 2.5rem);
   --type-page-line: 1.15;
   --type-record-size: 1.5rem;
@@ -215,12 +216,12 @@ body {margin:0;background:var(--background);color:var(--foreground);font-family:
 .can-entity-card:focus-visible { outline:2px solid var(--ring); outline-offset:3px; }
 
 /* Layout primitives: semantic gaps and surfaces, not page-specific decoration. */
-.v7-layout { min-width: 0; }
-.v7-layout[data-gap="none"] { gap: 0; }
-.v7-layout[data-gap="compact"] { gap: var(--space-compact); }
-.v7-layout[data-gap="standard"] { gap: var(--space-standard); }
-.v7-layout[data-gap="relaxed"] { gap: var(--space-relaxed); }
-.v7-layout[data-gap="section"] { gap: var(--space-section); }
+.v7-layout { min-width: 0; --layout-gap: var(--space-standard); gap: var(--layout-gap); }
+.v7-layout[data-gap="none"] { --layout-gap: 0; }
+.v7-layout[data-gap="compact"] { --layout-gap: var(--space-compact); }
+.v7-layout[data-gap="standard"] { --layout-gap: var(--space-standard); }
+.v7-layout[data-gap="relaxed"] { --layout-gap: var(--space-relaxed); }
+.v7-layout[data-gap="section"] { --layout-gap: var(--space-section); }
 .v7-layout[data-align="start"] { align-items: flex-start; }
 .v7-layout[data-align="center"] { align-items: center; }
 .v7-layout[data-align="end"] { align-items: flex-end; }
@@ -231,14 +232,14 @@ body {margin:0;background:var(--background);color:var(--foreground);font-family:
 .v7-inline[data-justify="between"] { justify-content: space-between; }
 .v7-inline[data-justify="end"] { justify-content: flex-end; }
 .v7-inline[data-justify="center"] { justify-content: center; }
-.v7-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 640px) {
-  .v7-grid[data-columns="2"], .v7-grid[data-columns="3"], .v7-grid[data-columns="4"] { grid-template-columns: repeat(2,minmax(0,1fr)); }
+/* Column count is a maximum, and available container width determines actual columns.
+   This works inside sidebars, split panes and dialogs, not only full-width pages. */
+.v7-grid { display: grid; --grid-columns: 2;
+  grid-template-columns: repeat(auto-fill,minmax(min(100%,max(var(--grid-min-column),calc((100% - (var(--grid-columns) - 1) * var(--layout-gap)) / var(--grid-columns)))),1fr));
 }
-@media (min-width: 1024px) {
-  .v7-grid[data-columns="3"] { grid-template-columns: repeat(3,minmax(0,1fr)); }
-  .v7-grid[data-columns="4"] { grid-template-columns: repeat(4,minmax(0,1fr)); }
-}
+.v7-grid[data-columns="1"] { --grid-columns: 1; }
+.v7-grid[data-columns="3"] { --grid-columns: 3; }
+.v7-grid[data-columns="4"] { --grid-columns: 4; }
 .v7-surface { min-width: 0; overflow-wrap: anywhere; color: var(--foreground); }
 .v7-surface[data-tone="plain"] { background: transparent; }
 .v7-surface[data-tone="panel"] { background: var(--card); border: 1px solid var(--border); }
