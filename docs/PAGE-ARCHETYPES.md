@@ -1,0 +1,44 @@
+# V7 canonical page archetypes
+
+Status: composition specification, not an additional application framework. The accepted foundation candidate at 93d842c passed Actions run 46936047958; merged as 12215e79. Subsequent Storybook changes require their own verification. Keep design system implementation independent of routes, services, permissions and persistence. The application owns data and business actions.
+
+## Common anatomy
+
+- ProductShell provides fixed product identity and navigation where appropriate.
+- Exactly one PageFrame main landmark per full page. Name it from its primary heading when practical; use one h1 via PageHeader or RecordHeader. Embedded content is not another main or full page.
+- PageHeader/RecordHeader supplies context, title, supporting copy and a single primary action where one exists. Use semantic landmarks and heading order.
+- Use Stack, Inline, Grid and Surface for composition. Local navigation is separate from global navigation. Context rail is optional; collapse into normal reading order at narrow widths.
+- QueryState and EmptyState represent loading, error and empty states. Button, Field, Input, Select, Textarea, ActionFooter, ContextTray, ActionDialog and WorkspaceNotice supply common interaction behavior.
+- Keep wide matrices and tables inside named scroll regions. Do not horizontally scroll the document at 320px. Retain readable labels, visible focus, accessible names, keyboard access and usable mobile controls.
+- Record and action state is supplied by the owning feature. Do not infer permission, completion or success from visual decoration.
+
+## Archetype inventory
+
+| Archetype | Use | Composition / next capability | Evidence |
+| --- | --- | --- | --- |
+| Collection | Search/filter/sort/select/paginate people, sites, classes or programs | PageFrame + PageHeader + FilterBar + DirectoryTable; ContextTray for small edits | Existing administrative reference; responsive capture passed |
+| Record | Entity summary, related facts, history and allowed actions | PageFrame + RecordHeader + RecordLayout + RecordFacts + DetailNavigation | Existing applicant record; responsive capture passed |
+| Dashboard | Role-specific operational or executive overview | ProductShell + PageFrame + PageHeader + Grid + StatCard + ReportChart | Existing executive reference; responsive capture passed |
+| Master-detail | Queue, conversations, review work | Named list and detail regions; explicit selection and narrow-screen return navigation | Existing MasterDetailWorkspace example; needs composition and interaction acceptance |
+| Form | Create/edit a record or configure a setting | PageFrame + PageHeader + Field + Stack + ActionFooter; context tray for short edits | Controls and tray exist; full form composition pending |
+| Guided workflow | Establish a site, onboard, configure an offering | PageFrame + progress + step content + actions; draft and navigation supplied by owner | GuidedSetupShell experimental; prove direct composition first |
+| Schedule | Appointments, class sessions, events and availability | Date range controls + calendar/list + contextual record surface | Gap: calendar and date-range interaction |
+| Instructional workspace | Credit or noncredit class experience; lesson and activity delivery | Class context, lesson navigation, media/content, activity tabs and progress | Gap: instructional content and media composition |
+| Assessment | Author, take, submit, review assessment or assignment | Prompt/content, answer controls, progress, submission and review | Gap: assessment interaction and review patterns |
+| Matrix | Attendance, grading, scores, scheduling | Named scroll region, semantic row/column headers, editable or read-only cells | Gap: matrix editing, keyboard traversal, save feedback |
+| Analytical report | Evidence and metric exploration | PageFrame + filters + ReportChart + exact-value tables, definitions | Chart foundations exist; report/drilldown and geography patterns pending |
+| Resource/document workspace | Curriculum, evidence and files | Collection/record composition + document preview and resource actions | Gap: preview and document interaction |
+| Conversation | Messages, announcements and notifications | Collection/master-detail + conversation content + composer | Gap: message composition and delivery states |
+
+These are 13 distinct page composition families, not 13 separate mandatory wrapper components. Use credit-neutral terminology. Noncredit learning can have assessment, scores, attendance and progress. Avoid embedding academic policy in primitives.
+
+## Delivery sequence
+
+1. Reuse the existing collection, record and dashboard examples as the comparison baseline. Align the master-detail and form patterns with direct canonical composition. Exercise actual selection, edit, pending, validation, save and cancellation interactions using fictional data.
+2. Prove guided configuration without requiring experimental wrappers. Introduce scheduling and instructional composition only where a capability cannot be expressed with the current public API.
+3. Add assessment and matrix interaction patterns, then reporting/drilldown, resource and conversation patterns. Reuse canonical primitives instead of duplicating page-specific controls.
+4. Expand flagship references only after their archetype is supported. Maintain one canonical component implementation and documented public maturity. No SDK, routes, database, partner branding or business-service integration.
+
+## Acceptance per archetype
+
+Record source revision, intended components, actual rendered evidence at 320/390/768/1280/1440px, keyboard and focus behavior, normal/loading/error/empty states where applicable, and the interactions executed. Review any new component against existing capabilities before adding exports. Maintain green clean-install/package/Storybook checks. Keep gaps explicit; a planned archetype is not a delivered implementation.
