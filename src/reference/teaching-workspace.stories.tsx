@@ -69,7 +69,7 @@ function DeliveryWorkspace({facilitator=false,commandCenter=false}:{facilitator?
       </Stack>
     </DashboardPanel>
    </Stack>}
-   rail={<DashboardPanel title="Today's schedule"><DashboardTimeline entries={[{id:"session1",time:"9:00 AM",title:"Digital information skills",description:"Room A · 60 minutes",status:<StatusBadge tone={session==="closed"?"success":"neutral"}>{sessionLabel}</StatusBadge>}]}/></DashboardPanel>}/>
+   rail={<DashboardPanel title="Today's schedule"><DashboardTimeline entries={[{id:"session1",time:"9:00 AM",title:"Digital information skills",description:"Room A · 60 minutes",status:<StatusBadge tone={session==="open"?"info":session==="closed"?"success":"neutral"}>{sessionLabel}</StatusBadge>}]}/></DashboardPanel>}/>
    {reviewTray}
    <Typography as="p" variant="caption" tone="muted" className="mt-6">Fictional local reference. The application owns assignments, permissions and persistence.</Typography>
  </PageFrame>);

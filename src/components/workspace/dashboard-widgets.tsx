@@ -43,12 +43,12 @@ export function DashboardTimeline({ entries, emptyMessage = "Nothing scheduled."
     {entries.map(entry => <li key={entry.id} className="grid grid-cols-[5rem_minmax(0,1fr)] gap-3 py-3 first:pt-0">
       <time className="text-xs tabular-nums text-muted-foreground">{entry.time}</time>
       <div className="min-w-0">
-        <div className="flex items-start justify-between gap-2">
-          {entry.href ? <a href={entry.href} className="text-xs font-semibold text-foreground underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">{entry.title}</a>
-            : <h3 className="text-xs font-semibold">{entry.title}</h3>}
+        <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
+          {entry.href ? <a href={entry.href} className="min-w-0 text-sm font-semibold text-foreground [overflow-wrap:anywhere] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">{entry.title}</a>
+            : <h3 className="min-w-0 text-sm font-semibold [overflow-wrap:anywhere]">{entry.title}</h3>}
           {entry.status}
         </div>
-        {entry.description && <p className="mt-0.5 text-xs text-muted-foreground">{entry.description}</p>}
+        {entry.description && <p className="mt-1 text-xs text-muted-foreground [overflow-wrap:anywhere]">{entry.description}</p>}
       </div>
     </li>)}
   </ol>;
