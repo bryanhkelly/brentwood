@@ -1,0 +1,144 @@
+@import "tailwindcss" source(none);
+@source "./";
+@theme inline {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", "Tiempos Headline", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
+
+  /* Type roles. Arbitrary text-[…]/tracking-[…] values are lint errors; add a role here instead. */
+  --text-3xs: 0.625rem;
+  --text-3xs--line-height: 0.875rem;
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+  --text-section: 1.625rem;
+  --text-section--line-height: 1.15;
+  --tracking-eyebrow: 0.16em;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+
+  --color-stone-warm: var(--stone-warm);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  color-scheme: light;
+  --radius: 0px;
+  --shell-pad: 1.5rem;
+  /* Shell geometry: the sidebar brand block and the top bar share one height so
+     their dividers form a single line. Every page frame starts at the same gutter. */
+  --topbar-height: 4.5rem;
+  --sidebar-width: 15rem;
+  --sidebar-collapsed-width: 4.5rem;
+  --page-gutter: 1rem;
+  --page-pad-top: 1.5rem;
+  --page-pad-bottom: 3rem;
+  --content-reading: 48rem;
+  --content-standard: 64rem;
+  --content-wide: 80rem;
+  --content-dashboard: 94.375rem;
+  --eyebrow-color: var(--workspace-accent-ink);
+  --workspace-accent: var(--primary);
+  --workspace-accent-soft: #eaf1ff;
+  --workspace-accent-ink: #104aa9;
+  --student-day-background: #17365b;
+  --student-day-foreground: #ffffff;
+
+  /* Neutral canvas and content surfaces */
+  --background: #f6f8fb;
+  --stone-warm: #eef2f7;
+  --foreground: #101d39;
+  --ink: #101d39;
+  --ink-soft: #52627c;
+
+  --card: #ffffff;
+  --card-foreground: #101d39;
+  --popover: #ffffff;
+  --popover-foreground: #101d39;
+
+  /* Blue is reserved for primary actions, active navigation, and information. */
+  --primary: #135fdb;
+  --primary-foreground: #ffffff;
+
+  /* V6.1 analytical marks are independent of interaction, status and Site brand.
+     Series order is categorical, not an implied rank or outcome. */
+  --report-series-1: #344b69;
+  --report-series-2: #607b94;
+  --report-series-3: #705287;
+  --report-series-4: #276b73;
+  --report-axis: var(--muted-foreground);
+  --report-grid: var(--border);
+  --report-separator: var(--card);
+  --report-hover: var(--muted);
+
+  --secondary: #eef2f7;
+  --secondary-foreground: #101d39;
+  --muted: #eef2f7;
+  --muted-foreground: #52627c;
+  --accent: #eaf1ff;
+  --accent-foreground: #101d39;
+
+  --destructive: #c93232;
+  --destructive-foreground: #ffffff;
+
+  --border: #e2e8f0;
+  --input: #7a899f;
+  --ring: #135fdb;
+
+  --success: #10724d;
+  --warning: #985700;
+  --danger: #c93232;
+  --info: #135fdb;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #101d39;
+  --sidebar-primary: #135fdb;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eaf1ff;
+  --sidebar-accent-foreground: #101d39;
+  --sidebar-border: #e2e8f0;
+  --sidebar-ring: #135fdb;
+}
+
+
+body {margin:0;background:var(--background);color:var(--foreground);font-family:var(--font-sans)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important}}
