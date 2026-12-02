@@ -41,7 +41,7 @@ const cases=[
  {id:"metric-presentation",file:"stat-card.stories.tsx",story:"metric-variants",ready:{role:"heading",name:"Metric presentation"}},
  {id:"product-icons",file:"product-icon.stories.tsx",story:"vocabulary",ready:{role:"heading",name:"Product iconography"}},
  {id:"table-density",file:"table.stories.tsx",story:"density-and-row-identity",ready:{role:"heading",name:"Table density"}},
- {id:"button-hierarchy",file:"button.stories.tsx",story:"action-hierarchy",ready:{role:"heading",name:"Button hierarchy"}},
+ {id:"button-hierarchy",file:"button.stories.tsx",story:"action-hierarchy-visual-review",ready:{role:"heading",name:"Button hierarchy"}},
  {id:"semantic-colors",file:"feedback.stories.tsx",story:"semantic-color-families",ready:{role:"heading",name:"Semantic color families"}},
  // Exact name: the row action "Edit Jordan Lee" is also a cell whose name contains that string.
  {id:"collection",file:"administrative-collection.stories.tsx",story:"visual-review",ready:{role:"cell",name:"Jordan Lee",exact:true}},
@@ -88,18 +88,29 @@ try{
     await page.evaluate(()=>document.fonts.ready.then(()=>true));
     if(item.id==="button-hierarchy"){
       const outline=page.getByRole("button",{name:"Export report",exact:true});
-      const colors=()=>outline.evaluate(el=>{const style=getComputedStyle(el);return [style.backgroundColor,style.color,style.borderTopColor];});
-      const bounds=await outline.boundingBox();
-      if(!bounds)throw Error("Outlined action is not visible");
+      // Wait for the actual CSS state (including a reduced-motion transition),
+      // not a synchronous sample taken immediately after the pointer event.
+      const waitColors=async(expected,state)=>{
+        const element=await outline.elementHandle();
+        try{
+          await page.waitForFunction(({element,expected})=>{
+            const style=getComputedStyle(element);
+            return [style.backgroundColor,style.color,style.borderTopColor].every((color,i)=>color===expected[i]);
+          },{element,expected},{timeout:3000});
+        }catch(error){
+          const actual=await outline.evaluate(el=>{const s=getComputedStyle(el);return [s.backgroundColor,s.color,s.borderTopColor,el.matches(":hover"),el.matches(":active"),matchMedia("(hover: hover)").matches];});
+          throw Error("Outlined action "+state+" mismatch: "+actual.join("|"),{cause:error});
+        }finally{await element?.dispose();}
+      };
       await outline.hover();
-      const hover=await colors();
-      if(hover.join("|")!==["rgb(16, 29, 57)","rgb(255, 255, 255)","rgb(16, 29, 57)"].join("|"))throw Error("Outlined action inverse hover mismatch: "+hover.join("|"));
+      await waitColors(["rgb(16, 29, 57)","rgb(255, 255, 255)","rgb(16, 29, 57)"],"hover");
       await page.mouse.down();
       try{
-        const pressed=await colors();
-        if(pressed.join("|")!==["rgb(52, 75, 105)","rgb(255, 255, 255)","rgb(52, 75, 105)"].join("|"))throw Error("Outlined action pressed mismatch: "+pressed.join("|"));
+        await waitColors(["rgb(52, 75, 105)","rgb(255, 255, 255)","rgb(52, 75, 105)"],"pressed");
       }finally{await page.mouse.up();}
       await page.mouse.move(0,0);
+      await outline.evaluate(el=>el.blur());
+      await waitColors(["rgb(255, 255, 255)","rgb(16, 29, 57)","rgb(16, 29, 57)"],"restored");
     }
     if(item.id==="master-detail-selected"){
       await target.getByRole("button",{name:/Jordan Ellis/}).click();

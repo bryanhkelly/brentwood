@@ -108,8 +108,7 @@ export const SlottedNativeButton: Story = {
 };
 
 /** Strong outlined alternative actions are distinct from subtle actions and field borders. */
-export const ActionHierarchy: Story = {
-  render: () => <div className="min-w-0 space-y-5 bg-background p-4 sm:p-6">
+const renderActionHierarchy = () => <div className="min-w-0 space-y-5 bg-background p-4 sm:p-6">
     <h1 className="font-serif text-3xl">Button hierarchy</h1>
     <div className="flex flex-wrap items-center gap-3">
       <Button>Share report</Button>
@@ -123,7 +122,10 @@ export const ActionHierarchy: Story = {
       <Button variant="outline" asChild disabled><a href="#unavailable">Unavailable preview</a></Button>
       <Button variant="destructive">Delete draft</Button>
     </div>
-  </div>,
+  </div>;
+export const ActionHierarchyVisualReview: Story = {render:renderActionHierarchy};
+export const ActionHierarchy: Story = {
+  render:renderActionHierarchy,
   play: async ({canvasElement}) => {
     const canvas=within(canvasElement),view=canvasElement.ownerDocument.defaultView!;
     const outline=canvas.getByRole("button",{name:"Export report"});
