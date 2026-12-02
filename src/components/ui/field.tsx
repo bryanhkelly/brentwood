@@ -1,5 +1,6 @@
 import { cloneElement, forwardRef, useId, type AriaAttributes, type HTMLAttributes, type ReactElement, type ReactNode } from "react";
 import { Label } from "./label";
+import { Stack } from "./layout";
 import { cn } from "../../lib/utils";
 
 export const FieldError = forwardRef<HTMLParagraphElement, HTMLAttributes<HTMLParagraphElement>>(
@@ -28,7 +29,7 @@ export function Field({ label, description, error, required, children, className
     ...(description ? [descriptionId] : []),
     ...(error ? [errorId] : []),
   ])].join(" ") || undefined;
-  return <div className={cn("min-w-0 space-y-2", className)}>
+  return <Stack gap="compact" className={className}>
     <Label htmlFor={id} className={error ? "text-destructive" : undefined}>
       {label}{isRequired && <span className="ml-1 text-xs text-muted-foreground">{" (required)"}</span>}
     </Label>
@@ -40,5 +41,5 @@ export function Field({ label, description, error, required, children, className
     })}
     {description && <p id={descriptionId} className="text-sm leading-5 text-muted-foreground [overflow-wrap:anywhere]">{description}</p>}
     <FieldError id={errorId}>{error}</FieldError>
-  </div>;
+  </Stack>;
 }
