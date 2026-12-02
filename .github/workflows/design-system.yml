@@ -23,6 +23,8 @@ jobs:
         run: npm ci --no-audit --no-fund
       - run: npm run test:foundations
       - run: npm run typecheck
+      - run: npm run build
+      - run: npm run test:package
       - run: npm run build-storybook
       - run: npx playwright install --with-deps chromium
       - run: npm run test:storybook
@@ -32,6 +34,7 @@ jobs:
           name: verification-evidence
           path: |
             package-lock.json
+            dist/
             artifacts/storybook-interaction-results.json
       - uses: actions/upload-artifact@v4
         if: success()
