@@ -2,4 +2,30 @@
 
 Independent product design system. Public websites, partner branding, authentication, APIs, database and business workflows are out of scope.
 
-Source baseline: [can-os e8a513c](https://github.com/bryanhkelly/can-os/tree/e8a513cded5e3140551f92e2ef464444b49f3324). Initial extraction candidate, not validated. Node 24; npm install; npm run typecheck; npm run storybook; npm run build-storybook.
+Source baseline: [can-os e8a513c](https://github.com/bryanhkelly/can-os/tree/e8a513cded5e3140551f92e2ef464444b49f3324). Status: alpha foundation candidate, not a validated release. See [foundation readiness](docs/FOUNDATION-READINESS.md).
+
+## Development
+
+Use Node 24 (.nvmrc). Until the first resolved lockfile is committed, run `npm install --package-lock-only` then `npm ci`. Thereafter use `npm ci`.
+
+```sh
+npm run storybook
+npm run test:foundations
+npm run typecheck
+npm run build
+npm run test:package
+npm run build-storybook
+npx playwright install chromium
+npm run test:storybook
+```
+
+## Package
+
+`npm run build` produces ESM, TypeScript declarations, compiled CSS and font licenses under dist. Package remains private during foundation review; `npm pack` and `npm run test:package` exercise independent installation.
+
+```tsx
+import "@becomuna/design-system/styles.css";
+import { Button } from "@becomuna/design-system";
+```
+
+The package and Storybook share typography and product tokens. No application-specific imports or external website branding. No additional reference screens until foundation acceptance evidence is complete.
