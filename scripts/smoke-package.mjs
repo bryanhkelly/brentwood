@@ -32,7 +32,7 @@ for(const name of ["Button","Field","Input","PageFrame","PageHeader","Stack","Gr
  assert.ok(api[name],"Missing foundation component: "+name);
  assert.equal(byName.get(name)?.stability,"foundation-candidate",name+" maturity");
 }
-for(const name of ["WorkspaceShell","WorkspaceLinkNavigation","GuidedSetupShell","DashboardProgress"]){
+for(const name of ["DirectoryPage","WorkspaceShell","WorkspaceLinkNavigation","GuidedSetupShell","DashboardProgress"]){
  assert.ok(api[name],"Missing experimental component: "+name);
  assert.equal(byName.get(name)?.stability,"experimental",name+" maturity");
 }
