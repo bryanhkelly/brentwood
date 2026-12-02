@@ -2,6 +2,7 @@ import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 
 import { cn } from "../../lib/utils";
+import { Typography } from "../ui/typography";
 
 type StatCardContent = {
   label: React.ReactNode;
@@ -18,9 +19,9 @@ export type StatCardProps = StatCardContent & (
 function StatCard({ label, value, hint, asChild = false, children, className }: StatCardProps) {
   const Comp = asChild ? Slot : "div";
   const content = <>
-    <span className="block font-sans text-3xl font-semibold tracking-tight tabular-nums">{value}</span>
-    <span className="mt-1 block text-xs text-muted-foreground">{label}</span>
-    {hint && <span className="mt-1 block text-xs text-muted-foreground">{hint}</span>}
+    <Typography variant="metric" className="block">{value}</Typography>
+    <Typography variant="caption" tone="muted" className="mt-1 block">{label}</Typography>
+    {hint && <Typography variant="caption" tone="muted" className="mt-1 block">{hint}</Typography>}
   </>;
   return (
     <Comp className={cn(
