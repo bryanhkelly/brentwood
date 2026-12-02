@@ -22,7 +22,7 @@ function ResourceExample(){
       <FilterBar label="Learning resources" searchLabel="Search resources" query={query} onQueryChange={setQuery}/>
       <DirectoryTable label="Learning resources" caption="Example materials" rows={visible} rowKey={row=>row.id}
         columns={[{id:"title",title:"Title",render:row=>row.title},{id:"type",title:"Type",render:row=><StatusBadge>{row.type}</StatusBadge>},{id:"updated",title:"Updated",render:row=>row.updated}]}
-        rowActions={[{id:"preview",label:"Preview resource",allowed:()=>true,onClick:row=>setOpened(row.id)}]}
+        rowActions={[{id:"preview",label:row=>"Preview "+row.title,allowed:()=>true,onClick:row=>setOpened(row.id)}]}
         empty={<EmptyState kind="matches" actions={<Button variant="outline" onClick={()=>setQuery("")}>Clear search</Button>}/>}/>
     </Stack>
     <ContextTray title={selected?.title??"Resource preview"} open={!!selected} onClose={()=>setOpened(null)}>
@@ -43,7 +43,7 @@ export const Interactive:Story={render:()=> <ResourceExample/>,play:async({canva
   const table=within(canvas.getByRole("table",{name:"Learning resources"}));
   await expect(table.getByRole("cell",{name:"Source evaluation checklist",exact:true})).toBeVisible();
   await expect(table.queryByRole("cell",{name:"Facilitator notes",exact:true})).not.toBeInTheDocument();
-  const trigger=table.getByRole("button",{name:"Preview resource"});
+  const trigger=table.getByRole("button",{name:"Preview Source evaluation checklist"});
   await userEvent.click(trigger);
   const dialog=within(canvas.getByRole("dialog",{name:"Source evaluation checklist"}));
   await expect(dialog.getByText(/Identify the publisher/)).toBeVisible();
