@@ -3,7 +3,7 @@ import { expect, within, waitFor } from "storybook/test";
 import { ReportChart, type ReportChartSpec } from "../../index";
 const base={title:"Participation",description:"Synthetic example.",valueLabel:"Learners"};
 const comparison:ReportChartSpec={...base,kind:"comparison",points:[{id:"a",label:"North",value:40},{id:"b",label:"South",value:25}]};
-const meta={title:"03 Components/Reporting/Charts",component:ReportChart,args:{spec:comparison}} satisfies Meta<typeof ReportChart>;
+const meta={id:"03-components-reporting-charts", title:"04 Composites/Reporting/Charts",component:ReportChart,args:{spec:comparison}} satisfies Meta<typeof ReportChart>;
 export default meta;
 type Story=StoryObj<typeof meta>;
 export const Comparison:Story={play:async({canvasElement})=>{const canvas=within(canvasElement);await expect(canvas.getByRole("table",{name:"Participation exact values"})).toBeVisible();await waitFor(()=>{const svg=canvasElement.querySelector("[data-report-chart-plot] .recharts-surface");if(!svg||svg.getBoundingClientRect().width<=0)throw Error("Plot not rendered");},{timeout:15000});}};
