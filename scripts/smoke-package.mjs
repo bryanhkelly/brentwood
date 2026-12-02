@@ -32,13 +32,17 @@ for(const name of ["Button","Field","Input","PageFrame","PageHeader","Stack","Gr
  assert.ok(api[name],"Missing foundation component: "+name);
  assert.equal(byName.get(name)?.stability,"foundation-candidate",name+" maturity");
 }
-for(const name of ["DirectoryPage","WorkspaceShell","WorkspaceLinkNavigation","GuidedSetupShell","DashboardProgress"]){
+for(const name of ["DirectoryPage","WorkspaceShell","WorkspaceLinkNavigation","GuidedSetupShell"]){
  assert.ok(api[name],"Missing experimental component: "+name);
  assert.equal(byName.get(name)?.stability,"experimental",name+" maturity");
 }
 for(const name of ["buttonVariants","secondaryActionClassName","reportChartDomain","reportSeriesSlot","reportValueComparison","formatReportValue","reportSeriesColors","useReportPaintPrefix"]){
  assert.ok(!(name in api),"Internal export escaped: "+name);
  assert.ok(!byName.has(name),"Internal name in public catalog: "+name);
+}
+for(const name of ["DashboardProgress","DashboardTimeline","DashboardPreviewList","DashboardMediaTile"]){
+ assert.ok(api[name],"Missing dashboard candidate: "+name);
+ assert.equal(byName.get(name)?.stability,"candidate",name+" maturity");
 }
 assert.ok(catalog.exports.every(entry=>["foundation-candidate","experimental","candidate"].includes(entry.stability)),"Catalog entry lacks a maturity classification");
 console.log("Public API acceptance:",JSON.stringify({exports:catalog.exports.length,values:Object.keys(api).length}));

@@ -124,21 +124,24 @@ try{
       const region=page.getByRole("region",{name:"Frozen focus matrix"});
       const first=region.getByRole("button",{name:"Score 1",exact:true});
       await first.focus();
-      for(let i=1;i<=4;i++)await page.keyboard.press("Tab");
-      await page.waitForFunction(()=>{
-        const region=document.querySelector('[aria-label="Frozen focus matrix"][role="region"]');
-        return region&&region.scrollLeft>0&&document.activeElement?.textContent==="Score 5";
-      });
-      for(let i=4;i>=1;i--){
-        await page.keyboard.press("Shift+Tab");
-        await page.waitForFunction(i=>{
-          const el=document.activeElement,region=document.querySelector('[aria-label="Frozen focus matrix"][role="region"]'),identity=region?.querySelector('th[scope="row"]');
-          if(!el||!region||!identity||el.textContent!=="Score "+i)return false;
-          const e=el.getBoundingClientRect(),r=region.getBoundingClientRect(),h=identity.getBoundingClientRect();
-          const left=getComputedStyle(identity).position==="sticky"?Math.max(r.left,h.right):r.left;
-          return e.left>=left-1&&e.right<=r.right+1;
-        },i,{timeout:3000});
-      }
+      const assertFocus=async i=>{
+        try{
+          await page.waitForFunction(i=>{
+            const el=document.activeElement,region=document.querySelector('[aria-label="Frozen focus matrix"][role="region"]'),identity=region?.querySelector('th[scope="row"]');
+            if(!el||!region||!identity||el.textContent!=="Score "+i)return false;
+            const e=el.getBoundingClientRect(),r=region.getBoundingClientRect(),h=identity.getBoundingClientRect();
+            const left=getComputedStyle(identity).position==="sticky"?Math.max(r.left,h.right):r.left;
+            return e.left>=left-1&&e.right<=r.right+1;
+          },i,{timeout:3000});
+        }catch(error){
+          const detail=await region.evaluate(r=>({scrollLeft:r.scrollLeft,active:document.activeElement?.textContent,activeBounds:document.activeElement?.getBoundingClientRect().toJSON(),regionBounds:r.getBoundingClientRect().toJSON(),identity:r.querySelector('th[scope="row"]')?.getBoundingClientRect().toJSON()}));
+          throw Error("Focused Score "+i+" is not visible: "+JSON.stringify(detail),{cause:error});
+        }
+      };
+      await assertFocus(1);
+      for(let i=2;i<=5;i++){await page.keyboard.press("Tab");await assertFocus(i);}
+      if(await region.evaluate(r=>r.scrollLeft)<=0)throw Error("Expected actual horizontal scrolling");
+      for(let i=4;i>=1;i--){await page.keyboard.press("Shift+Tab");await assertFocus(i);}
     }
     if(item.id==="product-shell"){
       await page.getByRole("link",{name:"Skip to content"}).focus();

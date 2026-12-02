@@ -10,11 +10,11 @@ function revealTableFocus(event:React.FocusEvent<HTMLDivElement>){
   requestAnimationFrame(()=>{
     if(target.ownerDocument.activeElement!==target||!region.contains(target))return;
     const row=target.closest("tr"),identity=row?.querySelector<HTMLElement>("th:first-child");
-    if(!identity||identity.contains(target)||getComputedStyle(identity).position!=="sticky")return;
-    const bounds=target.getBoundingClientRect(),frozen=identity.getBoundingClientRect(),viewport=region.getBoundingClientRect();
+    const sticky=identity&&!identity.contains(target)&&getComputedStyle(identity).position==="sticky";
+    const bounds=target.getBoundingClientRect(),frozen=sticky?identity!.getBoundingClientRect():null,viewport=region.getBoundingClientRect();
     const rtl=getComputedStyle(region).direction==="rtl";
-    const left=rtl?viewport.left+4:Math.max(viewport.left,frozen.right)+4;
-    const right=rtl?Math.min(viewport.right,frozen.left)-4:viewport.right-4;
+    const left=!rtl&&frozen?Math.max(viewport.left,frozen.right)+4:viewport.left+4;
+    const right=rtl&&frozen?Math.min(viewport.right,frozen.left)-4:viewport.right-4;
     if(right<=left)return;
     if(bounds.left<left)region.scrollBy({left:bounds.left-left,behavior:"instant"});
     else if(bounds.right>right)region.scrollBy({left:bounds.right-right,behavior:"instant"});
