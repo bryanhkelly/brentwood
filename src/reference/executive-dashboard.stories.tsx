@@ -49,4 +49,22 @@ export const Interactive:Story={render:()=> <ExecutiveDashboard/>,play:async({ca
   await expect(canvas.getByRole("table",{name:"Learner participation exact values"})).toBeVisible();
   await userEvent.click(canvas.getByRole("button",{name:"Reporting notifications"}));
   await expect(canvas.getByText("No new reporting notifications.")).toBeVisible();
+  const skip = canvas.getByRole("link",{name:"Skip to content"});
+  skip.focus();
+  await expect(skip).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await expect(canvas.getByRole("main")).toHaveFocus();
+  const mobileTrigger=canvas.queryByRole("button",{name:"Open navigation"});
+  if(mobileTrigger){
+    await userEvent.click(mobileTrigger);
+    const nav=within(canvas.getByRole("dialog",{name:"Product navigation"}));
+    await expect(nav.getByRole("link",{name:"Reporting"})).toHaveAttribute("aria-current","page");
+    await userEvent.keyboard("{Escape}");
+    await expect(mobileTrigger).toHaveFocus();
+  }else{
+    await userEvent.click(canvas.getByRole("button",{name:"Collapse navigation"}));
+    await expect(canvas.getByRole("link",{name:"Reporting"})).toHaveAttribute("aria-current","page");
+    await expect(canvas.getByRole("button",{name:"Expand navigation"})).toHaveAttribute("aria-expanded","false");
+    await userEvent.click(canvas.getByRole("button",{name:"Expand navigation"}));
+  }
 }};
