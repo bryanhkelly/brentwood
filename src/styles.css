@@ -28,9 +28,9 @@
   --tracking-eyebrow: 0.16em;
 
   /* Elevation communicates layering, not decoration. */
-  --shadow-2xs: none;
-  --shadow-xs: none;
-  --shadow-sm: var(--elevation-panel);
+  --shadow-2xs: 0 0 #0000;
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 0 #0000;
   --shadow-md: var(--elevation-floating);
   --shadow-lg: var(--elevation-floating);
   --shadow-xl: var(--elevation-overlay);
