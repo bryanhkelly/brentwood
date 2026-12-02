@@ -48,9 +48,13 @@ function MatrixExample({attendance=false}:{attendance?:boolean}){
             if(attendance)return <Select aria-label={label} value={value} onChange={event=>update(id,event.target.value)} className="min-w-36">
               <option value="">Not recorded</option><option>Present</option><option>Absent</option><option>Excused</option>
             </Select>;
-            return <Input type="number" min={0} max={maxScore(column.id)} step="any" aria-label={label+" score"} data-score-id={id}
-              aria-invalid={invalid(value,column.id)||undefined} value={value} onChange={event=>update(id,event.target.value)}
-              placeholder="—" className="w-28 tabular-nums"/>;
+            const bad=invalid(value,column.id);
+            const errorId="score-error-"+row.id+"-"+column.id;
+            return <Stack gap="compact" className="w-32"><Input type="number" min={0} max={maxScore(column.id)} step="any" aria-label={label+" score"} data-score-id={id}
+              aria-invalid={bad||undefined} aria-describedby={bad?errorId:undefined} value={value} onChange={event=>update(id,event.target.value)}
+              placeholder="—" className="w-full tabular-nums"/>
+              {bad&&<span id={errorId} className="text-xs text-destructive">Enter 0–{maxScore(column.id)}.</span>}
+            </Stack>;
           }}/>
         <ActionFooter>
           <Button type="submit" disabled={!dirty}>Save changes</Button>
@@ -75,6 +79,7 @@ export const Scores:Story={
     await userEvent.clear(score);await userEvent.type(score,"11");
     await userEvent.click(canvas.getByRole("button",{name:"Save changes"}));
     await expect(score).toHaveFocus();await expect(score).toHaveAttribute("aria-invalid","true");
+    await expect(score).toHaveAccessibleDescription("Enter 0–10.");
     await expect(canvas.getByRole("alert")).toHaveTextContent("Correct the highlighted scores");
     await userEvent.clear(score);await userEvent.type(score,"9");
     await userEvent.click(canvas.getByRole("button",{name:"Save changes"}));
