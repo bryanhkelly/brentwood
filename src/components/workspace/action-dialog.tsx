@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, type FormEvent, type ReactNode } from "react";
+import { useId, useRef, type FormEvent, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Modal } from "../ui/modal";
 import { ActionFooter } from "./action-footer";
+import { Typography } from "../ui/typography";
 
 export function ActionDialog({ open, title, description, confirmLabel, pending = false,
   confirmDisabled = false, destructive = false, pendingLabel = "Saving...", onConfirm, onClose, children }: {
@@ -13,6 +14,7 @@ export function ActionDialog({ open, title, description, confirmLabel, pending =
   confirmDisabled?: boolean;
   destructive?: boolean;
   pendingLabel?: string;
+  /** Set pending immediately for async work; a synchronous callback may keep the dialog open. */
   onConfirm: () => void;
   onClose: () => void;
   children?: ReactNode;
@@ -20,26 +22,20 @@ export function ActionDialog({ open, title, description, confirmLabel, pending =
   const cancel = useRef<HTMLButtonElement>(null);
   const titleId = useId();
   const descriptionId = useId();
-  // Guard the event-handler gap before the parent's pending prop can update.
-  // Reset only after the dialog closes or a pending command settles.
+  // Guard reentrant submission within the current event turn. The owner controls pending for async commands.
   const submitted = useRef(false);
-  const wasPending = useRef(pending);
-  useEffect(() => {
-    if (!open || (wasPending.current && !pending)) submitted.current = false;
-    wasPending.current = pending;
-  }, [open, pending]);
   function confirm(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!open || pending || confirmDisabled || submitted.current) return;
     submitted.current = true;
     try { onConfirm(); }
-    catch (error) { submitted.current = false; throw error; }
+    finally { queueMicrotask(() => { submitted.current = false; }); }
   }
   return <Modal open={open} label={title} labelledBy={titleId} describedBy={descriptionId}
     busy={pending} className="max-w-lg p-6" initialFocus={cancel}
     dismissOnBackdrop={false} dismissible={!pending} onClose={onClose}>
     <form onSubmit={confirm}>
-      <h2 id={titleId} className="font-serif text-2xl">{title}</h2>
+      <Typography as="h2" id={titleId} variant="section">{title}</Typography>
       <div id={descriptionId} className="mt-3 text-sm text-muted-foreground">{description}</div>
       <fieldset disabled={pending} className="mt-4 space-y-3">{children}</fieldset>
       <ActionFooter layout="dialog">
