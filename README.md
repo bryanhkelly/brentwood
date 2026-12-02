@@ -2,7 +2,7 @@
 
 Independent product design system. Public websites, partner branding, authentication, APIs, database and business workflows are out of scope.
 
-Source baseline: [can-os e8a513c](https://github.com/bryanhkelly/can-os/tree/e8a513cded5e3140551f92e2ef464444b49f3324). Status: alpha foundation candidate, not a validated release. See [foundation readiness](docs/FOUNDATION-READINESS.md).
+Source baseline: [can-os e8a513c](https://github.com/bryanhkelly/can-os/tree/e8a513cded5e3140551f92e2ef464444b49f3324). Status: alpha foundation candidate. PR #2 passed the complete verification suite and was merged as 12215e79; merged-revision verification and final release approval remain open. See [foundation readiness](docs/FOUNDATION-READINESS.md).
 
 ## Development
 
@@ -17,6 +17,7 @@ npm run test:package
 npm run build-storybook
 npx playwright install chromium
 npm run test:storybook
+npm run review:foundation
 ```
 
 ## Package
@@ -28,4 +29,4 @@ import "@becomuna/design-system/styles.css";
 import { Button } from "@becomuna/design-system";
 ```
 
-The package and Storybook share typography and product tokens. No application-specific imports or external website branding. No additional reference screens until foundation acceptance evidence is complete.
+The package and Storybook share typography and product tokens. No application-specific imports or external website branding. Use [canonical page archetypes](docs/PAGE-ARCHETYPES.md) and [interaction contracts](docs/INTERACTION-CONTRACTS.md) for composition. Storybook organizes foundations, primitives, components, composites, interaction patterns, page archetypes and reference experiences. The package catalog distinguishes foundation candidates, other candidates and experimental components. Prefer existing primitives over new wrappers.
