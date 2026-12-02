@@ -73,6 +73,12 @@
   --color-danger: var(--danger);
   --color-info: var(--info);
   --color-primary-hover: var(--primary-hover);
+  --color-action-outline: var(--action-outline);
+  --color-action-outline-surface: var(--action-outline-surface);
+  --color-action-outline-hover: var(--action-outline-hover);
+  --color-action-outline-hover-foreground: var(--action-outline-hover-foreground);
+  --color-action-outline-pressed: var(--action-outline-pressed);
+  --color-action-outline-disabled-border: var(--action-outline-disabled-border);
   --color-destructive-hover: var(--destructive-hover);
   --color-status-neutral-foreground: var(--status-neutral-foreground);
   --color-status-neutral-accent: var(--status-neutral-accent);
@@ -179,6 +185,14 @@
   --primary: #135fdb;
   --primary-foreground: #ffffff;
   --primary-hover: #104aa9;
+
+  /* Intentional action boundary, distinct from form-control borders. */
+  --action-outline: #101d39;
+  --action-outline-surface: #ffffff;
+  --action-outline-hover: #101d39;
+  --action-outline-hover-foreground: #ffffff;
+  --action-outline-pressed: #344b69;
+  --action-outline-disabled-border: #cbd5e1;
 
   /* Analytical marks are independent of interaction and status.
      Series order is categorical, not an implied rank or outcome. */

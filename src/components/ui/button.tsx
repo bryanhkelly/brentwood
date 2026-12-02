@@ -12,7 +12,7 @@ const buttonVariants = cva(
       variant: {
         default: "bg-primary text-primary-foreground hover:bg-primary-hover",
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/75",
-        outline: "border border-input bg-card text-foreground hover:bg-muted",
+        outline: "border border-action-outline bg-action-outline-surface text-action-outline hover:border-action-outline-hover hover:bg-action-outline-hover hover:text-action-outline-hover-foreground active:border-action-outline-pressed active:bg-action-outline-pressed active:text-action-outline-hover-foreground",
         "outline-selected": "border border-primary bg-accent text-primary hover:bg-accent",
         ghost: "text-foreground hover:bg-muted",
         destructive: "bg-destructive text-destructive-foreground hover:bg-destructive-hover",
@@ -49,7 +49,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const inactive = disabled || loading || nativeChild?.props.disabled;
     const filled = !variant || variant === "default" || variant === "secondary" || variant === "destructive";
     const classes = cn(buttonVariants({ variant, size }), className,
-      inactive && (filled ? "bg-muted text-muted-foreground hover:bg-muted hover:no-underline" : "text-muted-foreground hover:no-underline"));
+      inactive && (variant === "outline" ? "border-action-outline-disabled-border bg-background text-muted-foreground hover:border-action-outline-disabled-border hover:bg-background hover:text-muted-foreground active:border-action-outline-disabled-border active:bg-background active:text-muted-foreground" : filled ? "bg-muted text-muted-foreground hover:bg-muted hover:no-underline" : "text-muted-foreground hover:no-underline"));
     // Radix Slot requires one element and doesn't confer native button
     // disabled semantics on an <a>. Give slotted actions the same pending
     // guard as native buttons, without emitting an invalid disabled attribute.

@@ -43,3 +43,8 @@ ProductIcon now owns the documented entity, navigation and action mappings; it i
 ## Intelligence metric hierarchy
 
 StatCard now supports a hero metric role, a compact non-interactive trend and an explicit target comparison. The trend uses labeled source points and an accessible exact-value description; it never connects missing points or substitutes zeros. Target values use existing report formatting and attainment utilities, preserve above-target text and cap only the decorative bar. No status is inferred from direction or target attainment. The executive reference shows a monthly participation trend and an 85% completion target using fictional data. The metric story covers above-target, missing and standard/hero presentations at five widths.
+
+
+## Strong outlined secondary action
+
+The existing Button variant="outline" now uses the dedicated action-outline family instead of the input border. Default: 1px midnight navy (#101d39) on white, matching navy text. Hover: navy fill and white text. Pressed: deep slate (#344b69) and white text. Unavailable and pending: canvas surface, muted readable text and light slate border (#cbd5e1). Primary remains filled blue; secondary remains the existing subtle filled variant for compatibility; ghost remains low-emphasis. No new public variant or global border change. Selection chips, input boundaries and ordinary containers retain their existing treatments. The button hierarchy story and five-width capture validate the default, actual pointer hover/pressed, keyboard focus and disabled/pending/slotted states.

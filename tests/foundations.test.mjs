@@ -12,6 +12,9 @@ const pairs=[
  ["sidebar-foreground","sidebar",4.5],["sidebar-primary-foreground","sidebar-primary",4.5],["sidebar-primary","sidebar-accent",4.5],
  ["input","background",3],["ring","background",3],
  ["primary-foreground","primary-hover",4.5],["destructive-foreground","destructive-hover",4.5],
+ ["action-outline","action-outline-surface",4.5],["action-outline","background",3],
+ ["action-outline-hover-foreground","action-outline-hover",4.5],["action-outline-hover-foreground","action-outline-pressed",4.5],
+ ["muted-foreground","background",4.5],
  ...["neutral","info","success","warning","danger"].flatMap(t=>[
   ["status-"+t+"-foreground","status-"+t+"-background",4.5],
   ["status-"+t+"-accent","status-"+t+"-background",3]

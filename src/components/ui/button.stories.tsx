@@ -36,7 +36,7 @@ export const KeyboardFocus: Story = {
   </div>,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("button", { name: "Second action" })).toHaveClass("border-input");
+    await expect(canvas.getByRole("button", { name: "Second action" })).toHaveClass("border-action-outline");
     await userEvent.tab();
     await expect(canvas.getByRole("button", { name: "First action" })).toHaveFocus();
     await userEvent.tab();
@@ -104,5 +104,46 @@ export const SlottedNativeButton: Story = {
     await expect(canvas.getByRole("button",{name:"Unavailable action"})).toBeDisabled();
     await userEvent.click(canvas.getByRole("button",{name:"Submit form"}));
     await expect(action.closest("form")).toHaveAttribute("data-submitted","yes");
+  }
+};
+
+/** Strong outlined alternative actions are distinct from subtle actions and field borders. */
+export const ActionHierarchy: Story = {
+  render: () => <div className="min-w-0 space-y-5 bg-background p-4 sm:p-6">
+    <h1 className="font-serif text-3xl">Button hierarchy</h1>
+    <div className="flex flex-wrap items-center gap-3">
+      <Button>Share report</Button>
+      <Button variant="outline">Export report<ArrowRight aria-hidden="true"/></Button>
+      <Button variant="secondary">Download</Button>
+      <Button variant="ghost">Cancel</Button>
+    </div>
+    <div className="flex flex-wrap items-center gap-3">
+      <Button variant="outline" disabled>Unavailable export</Button>
+      <Button variant="outline" loading loadingLabel="Preparing report…">Prepare report</Button>
+      <Button variant="outline" asChild disabled><a href="#unavailable">Unavailable preview</a></Button>
+      <Button variant="destructive">Delete draft</Button>
+    </div>
+  </div>,
+  play: async ({canvasElement}) => {
+    const canvas=within(canvasElement),view=canvasElement.ownerDocument.defaultView!;
+    const outline=canvas.getByRole("button",{name:"Export report"});
+    const style=view.getComputedStyle(outline);
+    await expect(style.borderTopColor).toBe("rgb(16, 29, 57)");
+    await expect(style.backgroundColor).toBe("rgb(255, 255, 255)");
+    await expect(style.color).toBe("rgb(16, 29, 57)");
+    await expect(style.borderTopWidth).toBe("1px");
+    await expect(style.borderTopLeftRadius).toBe("0px");
+    for(const disabled of [canvas.getByRole("button",{name:"Unavailable export"}),canvas.getByRole("button",{name:"Preparing report…"}),canvas.getByRole("link",{name:"Unavailable preview"})]){
+      const computed=view.getComputedStyle(disabled);
+      await expect(computed.borderTopColor).toBe("rgb(203, 213, 225)");
+      await expect(computed.color).toBe("rgb(82, 98, 124)");
+    }
+    await expect(canvas.getByRole("button",{name:"Unavailable export"})).toBeDisabled();
+    await expect(canvas.getByRole("button",{name:"Preparing report…"})).toHaveAttribute("aria-busy","true");
+    await expect(canvas.getByRole("link",{name:"Unavailable preview"})).toHaveAttribute("aria-disabled","true");
+    await userEvent.tab();
+    await expect(canvas.getByRole("button",{name:"Share report"})).toHaveFocus();
+    await userEvent.tab();
+    await expect(outline).toHaveFocus();
   }
 };

@@ -72,3 +72,8 @@ ActionStateIndicator and SaveAction render caller-owned command outcomes. Only r
 ## Notifications and assistant messages
 
 NotificationFeed is controlled; filtering affects visibility only, read/unread/dismissed are explicit caller-owned states, and timestamps are recorded evidence rather than receipt confirmation. Related-record links must come from authorized destinations. AssistantMessage displays plain text and supplied evidence references; never imply that a supplied reference has been verified by the renderer. Proposed actions are separate from answers and require explicit review/decision. Approval is not execution or delivery. Use ActionDialog and AsyncOperationStatus for confirmation and independently observed outcomes; refresh/reconcile ambiguous or partial results instead of blindly resubmitting. Preserve failed input drafts. The application owns history, provider access, streaming, security, action eligibility and actual execution.
+
+
+## Action hierarchy
+
+Use Button default for one primary action; outline for an important alternative (navy boundary and inverse hover); secondary for supporting actions with a subtle neutral fill; ghost for low-emphasis actions; destructive for confirmed destructive commands. Keep existing variant names. A strong action outline is not a field border or selected-state treatment. Keep outline buttons disabled or pending with a subdued boundary and no active inverse treatment. Prefer specific labels over visual emphasis alone.
