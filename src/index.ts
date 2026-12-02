@@ -43,3 +43,5 @@ export * from "./components/ui/typography";
 export * from "./components/workspace/schedule-week";
 export * from "./components/workspace/content-tabs";
 export * from "./components/workspace/record-matrix";
+export * from "./components/workspace/rubric-score-fields";
+export * from "./components/workspace/file-selection-field";
