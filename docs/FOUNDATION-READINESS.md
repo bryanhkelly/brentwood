@@ -185,3 +185,8 @@ Confirmed full green CI on cd9f42f1 (46969353873), 121 browser stories and 150 c
 ## Notification, AI presentation and developer guidance
 
 Confirmed green f7405004 (run 46971336512), 126 browser stories, 160 captures, 133 exports / 90 runtime values. Added NotificationFeed and AssistantMessage candidates and their types; local notification and AI proposal/recovery examples reuse canonical components. Populated Storybook developer resources and docs/DEVELOPER-GUIDE.md. Capture matrix targets 170 views. Latest CI and visual approval outstanding. No new dependencies, API, database, provider or original repository changes. Remaining work is source-backed coverage gaps (notably report-document/print), public surface consolidation and release acceptance. Do not tag or call V7 stable yet.
+
+
+## Release-candidate visual audit
+
+7654af36 passed all CI stages (46992709305), including 250 screenshots and an actual two-page A4 community-impact PDF. Downloaded verification artifacts for that revision and its green predecessor 604437f6; automated manifests report no document overflow/runtime errors. Reviewed representative desktop/mobile flagship views and both printed pages. Identified mobile context squeeze, split percentages, overly prominent measure facts, print label/value break, and premature lazy-chart capture. Corrections on main await fresh CI and artifact review. Do not interpret zero overflow as visual acceptance. Do not lock/version the baseline until the corrected renders are inspected and unresolved product/API contract decisions are recorded.

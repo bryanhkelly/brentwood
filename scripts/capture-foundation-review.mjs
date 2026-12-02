@@ -173,7 +173,7 @@ try{
       await page.getByRole("tab",{name:"Activity",exact:true}).click();
       await page.getByRole("tabpanel",{name:"Activity",exact:true}).getByRole("textbox",{name:"Your reflection"}).waitFor({state:"visible"});
     }
-    if(item.id==="analytical-report"){
+    if(["analytical-report","national-funding","community-impact"].includes(item.id)){
       await page.waitForFunction(()=>{
         const plot=document.querySelector("[data-report-chart-plot] .recharts-surface");
         return !!plot&&plot.getBoundingClientRect().width>0&&plot.getBoundingClientRect().height>0;
@@ -212,7 +212,7 @@ try{
           await page.getByRole("table",{name:name+" exact values",exact:true}).waitFor({state:"visible",timeout:3000});
         }
         if(await page.locator("[data-report-chart-plot]").first().isVisible())throw Error("Interactive plot is visible in print");
-        await page.getByText("Distinct active learners at the monthly snapshot",{exact:true}).waitFor({state:"visible",timeout:3000});
+        await page.getByText("Distinct active learners at the monthly snapshot",{exact:true}).filter({visible:true}).waitFor({state:"visible",timeout:3000});
       }finally{await page.emulateMedia({media:"screen"});}
     }
     if(item.id==="impact-document"){

@@ -410,3 +410,5 @@ dialog[data-v7-modal-active] { visibility: visible; }
   .v7-measure-facts > div, .v7-report-metadata dl > div { break-inside:avoid; }
   .v7-measure-facts dt, .v7-report-metadata dt { break-after:avoid; }
 }
+
+@media print { html, body { background:white !important; } }
