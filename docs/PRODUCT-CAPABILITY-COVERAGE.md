@@ -42,3 +42,10 @@ The 13 current V7 archetypes are an initial set, not a ceiling. Editor studio an
 ## Completion definition
 
 For each retained capability record source evidence, V7 canonical component or composition, interaction/visual story, test result at the exact revision, and any application-owned boundary. Do not claim functional parity from route counts, a source port or fictional examples. Keep public exports candidate until acceptance. Verify representative workflows across teacher, learner, guardian, registrar, facilitator, site and national organization views. No APIs, DB, auth/session logic, actual business transactions or public site branding belong in this repo. The original repo remains unchanged.
+
+## First implementation pass
+
+- RubricScoreFields and ScoreCriterion adapted from original rubric fields without application imports. Submission-review story exercises out-of-range feedback, recorded zero, private draft, confirmation cancellation and explicit release. No grading rules imported.
+- FileSelectionField adapted from original native picker. Uses Field validation, controlled file selection, clear and focus restoration. Story covers actual browser File selection and reselection, not upload or storage.
+- StudioLayout recovered unchanged from the original independent slot-based layout. Editor studio example exercises selecting, editing, previewing, ordering and saving a fictional draft. Editor studio is now a fourteenth composition family; split review is a specialized variant. No publication engine or partner-brand code introduced.
+- New candidates and stories await CI. Next: instructional media and teacher/facilitator workspace, then calendar grids and appointment interaction. Keep all unverified gaps explicit.
