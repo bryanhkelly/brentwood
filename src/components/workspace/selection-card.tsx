@@ -1,4 +1,4 @@
-import type { ChangeEvent, ReactNode } from "react";
+import { useId, type ChangeEvent, type ReactNode } from "react";
 import { Checkbox, Radio } from "../ui/choice";
 import { Label } from "../ui/label";
 import { cn } from "../../lib/utils";
@@ -27,6 +27,8 @@ export function SelectionCard({
   kind, value, name, title, detail, icon, media, checked, disabled = false,
   onChange, compact = false, className,
 }: SelectionCardProps) {
+  const titleId = useId();
+  const detailId = useId();
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => onChange(event.currentTarget.checked);
   return <Label className={cn(
     "min-w-0 cursor-pointer border bg-card text-sm focus-within:ring-2 focus-within:ring-ring",
@@ -36,12 +38,12 @@ export function SelectionCard({
       checked ? "border-primary bg-accent" : "border-border hover:border-primary/60",
     className,
   )}>
-    {kind === "checkbox" ? <Checkbox value={value} name={name} checked={checked} disabled={disabled} onChange={handleChange} className="mt-0.5"/> : <Radio value={value} name={name} checked={checked} disabled={disabled} onChange={handleChange} className="mt-0.5"/>}
+    {kind === "checkbox" ? <Checkbox value={value} name={name} checked={checked} disabled={disabled} aria-labelledby={titleId} aria-describedby={detail ? detailId : undefined} onChange={handleChange} className="mt-0.5"/> : <Radio value={value} name={name} checked={checked} disabled={disabled} aria-labelledby={titleId} aria-describedby={detail ? detailId : undefined} onChange={handleChange} className="mt-0.5"/>}
     {icon && <span aria-hidden="true" className={cn("shrink-0", disabled ? "text-muted-foreground" : "text-primary")}>{icon}</span>}
     <span className={cn("min-w-0", media && "flex-1")}>
       {media && <span className="mb-2 block">{media}</span>}
-      <span className="block font-semibold">{title}</span>
-      {detail && <span className="mt-1 block text-xs leading-5 text-muted-foreground">{detail}</span>}
+      <span id={titleId} className="block font-semibold">{title}</span>
+      {detail && <span id={detailId} className="mt-1 block text-xs leading-5 text-muted-foreground">{detail}</span>}
     </span>
   </Label>;
 }
