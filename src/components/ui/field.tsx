@@ -39,7 +39,7 @@ export function Field({ label, description, error, required, children, className
       "aria-invalid": error ? true : children.props["aria-invalid"],
       "aria-describedby": describedBy,
     })}
-    {description && <p id={descriptionId} className="text-sm leading-5 text-muted-foreground [overflow-wrap:anywhere]">{description}</p>}
+    {description && <div id={descriptionId} className="text-sm leading-5 text-muted-foreground [overflow-wrap:anywhere]">{description}</div>}
     <FieldError id={errorId}>{error}</FieldError>
   </Stack>;
 }
