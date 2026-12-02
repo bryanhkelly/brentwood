@@ -1,0 +1,15 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, within, waitFor } from "storybook/test";
+import { ReportChart, type ReportChartSpec } from "../../index";
+const base={title:"Participation",description:"Synthetic example.",valueLabel:"Learners"};
+const comparison:ReportChartSpec={...base,kind:"comparison",points:[{id:"a",label:"North",value:40},{id:"b",label:"South",value:25}]};
+const meta={title:"03 Components/Reporting/Charts",component:ReportChart,args:{spec:comparison}} satisfies Meta<typeof ReportChart>;
+export default meta;
+type Story=StoryObj<typeof meta>;
+export const Comparison:Story={play:async({canvasElement})=>{const canvas=within(canvasElement);await expect(canvas.getByRole("table",{name:"Participation exact values"})).toBeVisible();await waitFor(()=>{const svg=canvasElement.querySelector("[data-report-chart-plot] .recharts-surface");if(!svg||svg.getBoundingClientRect().width<=0)throw Error("Plot not rendered");},{timeout:15000});}};
+export const TrendWithMissingValue:Story={args:{spec:{...base,kind:"trend",points:[{id:"a",label:"January",value:20},{id:"b",label:"February",value:null},{id:"c",label:"March",value:40}]}},play:async({canvasElement})=>{await expect(within(canvasElement).getByText("Unavailable",{exact:true})).toBeVisible();}};
+export const Distribution:Story={args:{spec:{...base,kind:"distribution",population:"Example cohort",total:65,points:comparison.points}}};
+export const Stacked:Story={args:{spec:{...base,kind:"stacked",population:"Example cohort",series:[{id:"a",label:"Completed"},{id:"b",label:"In progress"}],rows:[{id:"n",label:"North",total:40,values:[30,10]},{id:"s",label:"South",total:25,values:[15,10]}]}}};
+export const Funnel:Story={args:{spec:{...base,kind:"funnel",population:"Example cohort",nestedCohort:true,points:[{id:"a",label:"Registered",value:100},{id:"b",label:"Participated",value:80},{id:"c",label:"Completed",value:60}]}}};
+export const InvalidPartition:Story={args:{spec:{...base,kind:"distribution",population:"Example cohort",total:100,points:comparison.points}},play:async({canvasElement})=>{await expect(within(canvasElement).getByText(/Invalid or unbounded chart data/)).toBeVisible();}};
+export const Print:Story={args:{presentation:"print"}};
