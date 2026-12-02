@@ -217,7 +217,7 @@ body {margin:0;background:var(--background);color:var(--foreground);font-family:
 
 /* Layout primitives: semantic gaps and surfaces, not page-specific decoration. */
 .v7-layout { min-width: 0; --layout-gap: var(--space-standard); gap: var(--layout-gap); }
-.v7-layout[data-gap="none"] { --layout-gap: 0; }
+.v7-layout[data-gap="none"] { --layout-gap: 0px; }
 .v7-layout[data-gap="compact"] { --layout-gap: var(--space-compact); }
 .v7-layout[data-gap="standard"] { --layout-gap: var(--space-standard); }
 .v7-layout[data-gap="relaxed"] { --layout-gap: var(--space-relaxed); }
