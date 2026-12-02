@@ -10,6 +10,8 @@ const out=resolve("artifacts/foundation-visual-review");
 await mkdir(out,{recursive:true});
 const index=JSON.parse(await readFile(resolve(root,"index.json"),"utf8"));
 const cases=[
+ {id:"launch-overview",file:"launch-studio.stories.tsx",story:"overview",ready:{role:"main",name:"Launch Studio"}},
+ {id:"launch-prepare",file:"launch-studio.stories.tsx",story:"prepare",ready:{role:"region",name:"Content preparation"}},
  {id:"geographic-reporting",file:"geographic-reporting.stories.tsx",story:"visual-review",ready:{role:"main",name:"Geographic opportunity intelligence"}},
  {id:"recipient-distribution",file:"recipient-distribution.stories.tsx",story:"visual-review",ready:{role:"main",name:"Distribute a program update"}},
  {id:"calendar-month",file:"calendar-views.stories.tsx",story:"month-visual-review",ready:{role:"table",name:"Month calendar"}},
