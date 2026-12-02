@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cn } from "../../lib/utils";
+import { Inline } from "../ui/layout";
 
 /**
  * CAN V6.1 dashboard composition. Presentation only.
@@ -43,7 +44,7 @@ export function DashboardPanel({ title, description, action, children, className
         <Heading id={titleId} className="font-serif text-section font-normal leading-tight tracking-normal text-foreground">{title}</Heading>
         {description && <p className="mt-1 text-xs leading-5 text-muted-foreground">{description}</p>}
       </div>
-      {action && <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2 text-sm">{action}</div>}
+      {action && <Inline className="max-w-full text-sm">{action}</Inline>}
     </header>
     <div className="min-w-0 p-4 sm:p-5">{children}</div>
   </section>;
