@@ -142,3 +142,20 @@
 
 body {margin:0;background:var(--background);color:var(--foreground);font-family:var(--font-sans)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important}}
+
+/* V6.1 product composition rules */
+.can-workspace-header { margin-bottom:1.25rem; padding-bottom:1.1rem; }
+.can-page { min-height:100vh; min-width:0; background:var(--background); color:var(--foreground);
+  padding:var(--page-pad-top) var(--page-gutter) var(--page-pad-bottom); }
+.can-page-frame { width:100%; max-width:var(--can-page-width, var(--content-standard)); margin-inline:0; }
+.can-page-frame[data-width="reading"] { --can-page-width:var(--content-reading); }
+.can-page-frame[data-width="wide"] { --can-page-width:var(--content-wide); }
+.can-eyebrow { font-size:var(--text-2xs); line-height:1rem; font-weight:600; letter-spacing:var(--tracking-eyebrow);
+  text-transform:uppercase; color:var(--eyebrow-color); }
+.can-page-title { font-family:var(--font-serif); font-weight:400; font-size:clamp(1.75rem,2.1vw,2.5rem);
+  line-height:1.15; letter-spacing:-.01em; color:var(--foreground); text-wrap:balance; }
+.can-page-title[data-variant="record"] { font-size:var(--text-2xl); line-height:1.25; letter-spacing:0; }
+.can-dashboard { font-family:var(--font-sans); }
+.can-dashboard :is(h1,h2,h3) { text-wrap:balance; }
+@media (min-width:640px){:root{--page-gutter:1.5rem;--page-pad-top:2.25rem}}
+@media (min-width:1280px){:root{--page-gutter:2.5rem}}
