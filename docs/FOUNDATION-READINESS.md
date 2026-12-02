@@ -177,3 +177,7 @@ Latest instructional-delivery run 46967044727 passed build/package checks and 11
 ## Geographic evidence and recipient distribution
 
 Added controlled EntityPicker, ReportGeographyFilter and GeographicEvidence candidates; reused existing selection and confirmation primitives. Geographic example uses explicitly fictional schematic paths and exact table values, not production maps or census data. Distribution example uses fictional local command outcomes, including failure/retry. Two new responsive capture cases bring planned coverage to 150 views. No new dependencies or original repo changes. Actual rendering, CI, production geography data and delivery remain separate requirements. Manual visual acceptance outstanding.
+
+## Launch Studio and operation feedback
+
+Confirmed full green CI on cd9f42f1 (46969353873), 121 browser stories and 150 captures. Recovered the source-backed controlled action and operation feedback components and their types; added gallery, save recovery and Launch Studio reference with simulated independently observed state transitions. Retained V7 stage terminology rather than historical Shape/Share/Launch. Publication and enrollment remain separate example actions. No app dependencies, service logic or original repo changes. New capture matrix targets 160 views; latest verification and manual visual approval remain outstanding.
