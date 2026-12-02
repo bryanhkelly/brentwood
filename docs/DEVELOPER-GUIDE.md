@@ -58,4 +58,4 @@ Review the [analytics contract](ANALYTICS-CONTRACT.md) before composing a dashbo
 
 ## Learning composition
 
-Use the editorial Surface tone sparingly to orient and welcome learners; never substitute it for status or selection. Use the reading typography role, comfortable buttons, one next action, and a clear completion requirement. InstructionalMedia supports a learning presentation without changing playback authorization or persistence. Keep learning progress supplied by the owning feature and never equate a played recording with completion.
+Use cool neutrals for the default composition and the soft-blue editorial Surface tone sparingly to orient and welcome learners; never substitute it for status or selection. Do not introduce sand, ivory or an additional brand color family. Use the reading typography role, comfortable buttons, one next action, and a clear completion requirement. InstructionalMedia supports a learning presentation without changing playback authorization or persistence. Keep learning progress supplied by the owning feature and never equate a played recording with completion.

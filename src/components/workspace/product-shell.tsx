@@ -52,7 +52,7 @@ export function ProductContextSwitcher({label,kind="workspace",options,value,onC
   const dialogId=useId(),titleId=useId();
   const selected=options.find(option=>option.id===value);
   return <>
-    <Button variant="ghost" disabled={disabled||!options.length} aria-label={label+": "+(selected?.label??"Choose context")} aria-haspopup="dialog" aria-expanded={open} aria-controls={open?dialogId:undefined}
+    <Button variant="ghost" disabled={disabled||!options.length} aria-label={label+": "+(selected?.label??"Choose context")+(selected?.detail?" — "+selected.detail:"")} aria-haspopup="dialog" aria-expanded={open} aria-controls={open?dialogId:undefined}
       onClick={()=>setOpen(true)} className="max-w-full justify-start gap-2 px-2 text-left">
       <span className="flex size-8 shrink-0 items-center justify-center border border-border bg-muted text-foreground" aria-hidden="true"><ProductIcon name={kind==="workspace"?"organization":"people"}/></span>
       <span className="min-w-0 flex-1"><span className="block break-words text-sm font-semibold">{selected?.label??"Choose context"}</span>{selected?.detail&&<span className="block break-words text-xs font-normal text-muted-foreground">{selected.detail}</span>}</span>

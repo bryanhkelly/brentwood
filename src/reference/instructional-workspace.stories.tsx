@@ -93,6 +93,9 @@ export const Interactive:Story={
   play:async({canvasElement})=>{
     const canvas=within(canvasElement);
     await expect(canvas.getByRole("main")).toHaveAccessibleName("Digital information skills");
+    const orientation=canvasElement.querySelector('[data-tone="editorial"]');
+    await expect(orientation).not.toBeNull();
+    await expect(orientation).toHaveStyle({backgroundColor:"rgb(245, 248, 255)",borderColor:"rgb(205, 221, 244)"});
     const tablist=within(canvas.getByRole("tablist",{name:"Lesson content"}));
     const lesson=tablist.getByRole("tab",{name:"Lesson"});
     lesson.focus();

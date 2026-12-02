@@ -33,7 +33,7 @@ export function InstructionalMedia({title,state,onActivate,videoRef,presentation
         {state.captions?.map(track=><track key={track.src+":"+track.language} kind="captions" src={track.src}
           srcLang={track.language} label={track.label} default={track.default}/>)}
         Your browser does not support video playback.
-      </video>:<Surface tone={presentation==="learning"?"editorial":"subtle"} padding="relaxed">
+      </video>:<Surface tone="subtle" padding="relaxed">
         {state.kind==="idle"?<Stack align="center" gap="standard" className={presentation==="learning"?"aspect-video min-h-40 justify-center text-center":"min-h-40 justify-center text-center"}>
           {presentation==="learning"&&<span aria-hidden="true" className="flex size-12 items-center justify-center border border-ink text-ink"><Play size={24} strokeWidth={1.5}/></span>}
           <Typography as="p" variant={presentation==="learning"?"reading":"body"}>{state.description??"Open the recording when you are ready to watch."}</Typography>
