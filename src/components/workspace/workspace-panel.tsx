@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { Circle, CircleAlert, CircleCheck, Info, TriangleAlert } from "lucide-react";
+import { statusAppearance, compactIconClass, type StatusTone } from "../ui/status-appearance";
+export type { StatusTone } from "../ui/status-appearance";
 import { cn } from "../../lib/utils";
 import { Inline } from "../ui/layout";
 import { Typography } from "../ui/typography";
@@ -26,27 +27,14 @@ export function DetailNavigation({ label, children, variant = "default" }: { lab
   )}>{children}</nav>;
 }
 
-export type StatusTone = "neutral" | "info" | "attention" | "success" | "danger";
-
-const statusIcons = {
-  neutral: Circle,
-  info: Info,
-  attention: TriangleAlert,
-  success: CircleCheck,
-  danger: CircleAlert,
-};
 
 export function StatusBadge({ children, tone = "neutral" }: {
   children: ReactNode; tone?: StatusTone;
 }) {
-  const Icon = statusIcons[tone];
+  const {icon: Icon, surface, ink} = statusAppearance[tone];
   return <span className={cn("inline-flex min-w-0 max-w-full items-center gap-1.5 border px-2.5 py-1 text-xs font-medium",
-    tone === "info" && "border-info/40 bg-info/10 text-foreground",
-    tone === "attention" && "border-warning/50 bg-warning/10 text-foreground",
-    tone === "success" && "border-success/50 bg-success/10 text-foreground",
-    tone === "danger" && "border-danger/50 bg-danger/10 text-foreground",
-    tone === "neutral" && "bg-muted text-muted-foreground")}>
-    <Icon aria-hidden="true" className="size-3.5 shrink-0" />
+    surface)}>
+    <Icon aria-hidden="true" className={cn(compactIconClass,ink)} strokeWidth={2} />
     <span className="min-w-0 [overflow-wrap:anywhere]">{children}</span>
   </span>;
 }
