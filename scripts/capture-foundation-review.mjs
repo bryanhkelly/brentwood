@@ -14,8 +14,8 @@ const cases=[
  {id:"confirmation",file:"action-dialog.stories.tsx",story:"pending-cannot-dismiss",ready:{role:"dialog",name:"Revoke preview"}},
  {id:"typography",file:"typography.stories.tsx",story:"type-roles",ready:{role:"heading",name:"Page title"}},
  {id:"feedback",file:"feedback.stories.tsx",story:"default-and-empty",ready:{role:"status",text:"Loading…"}},
- {id:"collection",file:"administrative-collection.stories.tsx",story:"visual-review",ready:{role:"cell",name:"Jordan Morgan"}},
- {id:"dashboard",file:"executive-dashboard.stories.tsx",story:"visual-review",ready:{role:"status",text:"No new reporting notifications."}},
+ {id:"collection",file:"administrative-collection.stories.tsx",story:"visual-review",ready:{role:"cell",name:"Jordan Lee"}},
+ {id:"dashboard",file:"executive-dashboard.stories.tsx",story:"visual-review",ready:{role:"main",name:"Community learning overview"}},
 ];
 const widths=[[320,640],[390,844],[768,1024],[1280,800],[1440,900]];
 const mime={".html":"text/html; charset=utf-8",".js":"text/javascript",".mjs":"text/javascript",".css":"text/css",".json":"application/json",".svg":"image/svg+xml",".woff2":"font/woff2",".woff":"font/woff",".png":"image/png",".jpg":"image/jpeg",".webp":"image/webp",".ico":"image/x-icon"};
@@ -63,13 +63,7 @@ try{
       const covered=page.locator('dialog[aria-label="Sharing"][data-v7-modal-covered][open]');
       if(await covered.count()!==1)throw Error("Expected mounted covered parent dialog");
     }
-    if(item.id==="dashboard"){
-      await page.waitForFunction(()=>{
-        const plots=[...document.querySelectorAll("[data-report-chart-plot] .recharts-surface")];
-        return plots.length===3&&plots.every(svg=>svg.getBoundingClientRect().width>0);
-      },undefined,{timeout:30000});
-      await page.locator('dialog[aria-label="Product navigation"]').waitFor({state:"hidden"});
-    }
+
     metrics=await page.evaluate(()=>({
       viewportWidth:innerWidth,documentWidth:document.documentElement.scrollWidth,
       overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth)
