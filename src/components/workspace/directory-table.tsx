@@ -78,7 +78,7 @@ export function DirectoryTable<T>({ label, caption, rows, columns, rowKey, sort,
     onSelectionChange(next);
   }
   return <QueryState loading={loading} error={error} onRetry={onRetry} isEmpty={rows.length === 0 && !pagination} empty={empty}>
-    <div className="mt-6 min-w-0 border bg-card">
+    <div className="mt-6 min-w-0 border border-border bg-card">
       {selectable && bulkActions && bulkActions.length > 0 && <DirectoryBulkActions label={label}
         selectedKeys={selectedKeys!} actions={bulkActions} pending={bulkPending}
         onClear={() => onSelectionChange!(new Set())} />}
@@ -129,7 +129,7 @@ export function DirectoryTable<T>({ label, caption, rows, columns, rowKey, sort,
           </TableRow>;
         })}</TableBody>
       </Table>}
-      {pagination && <div className="border-t p-4">{pagination}</div>}
+      {pagination && <div className="border-t border-border p-4">{pagination}</div>}
     </div>
   </QueryState>;
 }

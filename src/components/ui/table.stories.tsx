@@ -52,6 +52,8 @@ export const ResponsiveGradebookSemantics: Story = {
     const canvas = within(canvasElement);
     const table = canvas.getByRole("table", { name: "Gradebook student assessment grid" });
     await expect(table).toBeVisible();
+    const headerRow=within(table).getAllByRole("row")[0]!;
+    await expect(canvasElement.ownerDocument.defaultView!.getComputedStyle(headerRow).borderBottomColor).toBe("rgb(226, 232, 240)");
     await expect(within(table).getAllByRole("columnheader")).toHaveLength(4);
     await expect(within(table).getAllByRole("rowheader")).toHaveLength(2);
     const submitted = within(table).getAllByRole("button", { name: "Submitted" })[0];
