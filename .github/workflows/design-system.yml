@@ -14,11 +14,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-      - name: Resolve lockfile if not yet committed
-        run: |
-          if [ ! -f package-lock.json ]; then
-            npm install --package-lock-only --no-audit --no-fund
-          fi
       - name: Install exact dependency tree
         run: npm ci --no-audit --no-fund
       - run: npm run test:foundations

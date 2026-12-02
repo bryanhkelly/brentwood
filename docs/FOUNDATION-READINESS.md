@@ -18,18 +18,19 @@ Status: implementation candidate; **not release-ready**. This milestone precedes
 | Gate | Evidence today |
 | --- | --- |
 | Semantic color contrast | 26 specified pairings checked against current CSS values and passed (text >=4.5:1; control/analytical >=3:1). Broader rendered-state accessibility is not established. |
-| Runtime and dependency reproducibility | Node 24 declared in .nvmrc and package engines; direct dependency versions pinned. Lockfile still needs resolution on a network-enabled runner and commit to main. |
-| TypeScript | Configured; no successful run observed. |
-| Package build | ESM, declarations, stylesheet, font licenses and installed-tarball SSR smoke test configured; not executed. |
-| Storybook build | Configured; no successful run observed. |
-| Browser interaction and axe | Vitest/Playwright/addon-a11y configured; no successful run observed. |
-| Typography and geometry | Browser assertions added for fonts, square geometry, control heights and layout behavior; no successful run observed. |
+| Runtime and dependency reproducibility | Node 24 declared in .nvmrc and package engines; direct dependency versions pinned. `package-lock.json` is committed from the Node 24 tree CI resolved. |
+| TypeScript | `tsc --noEmit` passed on CI run 46929013547 for f2365df. |
+| Package build | ESM, declarations, stylesheet, font licenses, and catalog generation passed on that run (128 named exports). |
+| Installed package | That same run failed `test:package`: the stylesheet named the product families and the tarball included font licenses, but `dist/styles.css` contained no `@font-face` rules. Fontsource stylesheets are now imported from `src/styles.css`. The Vite library build embeds the woff2 files as `data:font/woff2`. |
+| Storybook build | Passed on 6017d33 (CI run 46901056073). Later CI runs skipped it after the package smoke failure. The static build also succeeded locally after the font import moved into `src/styles.css`. |
+| Browser interaction and axe | Vitest, Playwright, and addon-a11y are configured. Local `npm run test:storybook` after this font change passed 71 tests, including confirmation retry and feedback recovery. CI has not recorded that run yet. Rendered accessibility beyond those stories is still outstanding. |
+| Typography and geometry | Browser assertions exist for fonts, square geometry, control heights, and layout. The isolated Chromium grid matrix passed earlier. Rendered Storybook review of the current source is outstanding. |
 | Responsive and visual review | 320/390/768/1280/1440 viewports configured; isolated Chromium CSS grid matrix passes; complete rendered Storybook review outstanding. |
 | Independent app integration | Package smoke test only; no real application or SDK integration in this workstream. |
 
-The CI workflow resolves a lockfile if missing, installs via npm ci, runs the checks, and archives the lockfile/build/browser results. Once the generated lockfile is committed, all normal installs should use npm ci. A configured workflow is not evidence of a pass.
+The CI workflow uses the committed lockfile and npm ci, runs the checks, and archives the lockfile/build/browser results. Missing or inconsistent lockfiles fail installation. A configured workflow is not evidence of a pass.
 
-Current execution constraint: local Node 22.16.0 and DNS failures for both GitHub and npm registry. GitHub connector reads/writes source; the push-run lookup for the checked commit returned no runs. Obtain actual Actions logs before declaring foundation ready.
+CI run [46929013547](https://github.com/bryanhkelly/design-system/actions/runs/46929013547) on f2365df passed foundations, typecheck, and the package build, then failed the consumer font check. Storybook was skipped. A configured workflow is not foundation acceptance, and a green step inside a failed run is not either.
 
 ## Exit criteria
 
@@ -63,5 +64,13 @@ Do not expand the catalog to compensate for missing verification. The next gate 
 - EmptyState and QueryState now share typography/layout contracts, visible defaults, and optional specific retry labels.
 - Fixed a synchronous ActionDialog submission latch: separate attempts can proceed when validation leaves the dialog open. For async commands the owner sets pending immediately. Added a regression story for repeated attempts and stories for feedback recovery.
 - Added docs/INTERACTION-CONTRACTS.md for component choice and content conventions.
-- Package build generates a machine-readable catalog from TypeScript public exports. Installed-package smoke test will compare value exports with the catalog. The generator logic ran on an isolated TypeScript fixture (four assertions passed: symbol names, type classification, documentation, alias source). Full package catalog generation remains unexecuted.
-- Rechecked main: no committed lockfile at pass start; explicit push-triggered workflow query returned zero runs. Local Node 22.16.0, npm 10.9.2 and unavailable GitHub/npm DNS reconfirmed. No new screens or runtime dependencies. Do not declare full foundation acceptance without a clean package and Storybook run.
+- Package build generates a machine-readable catalog from TypeScript public exports. CI on f2365df generated 128 named exports. The installed-package check compares value exports with that catalog; it did not run there because the font assertion failed first.
+- f2365df had no committed lockfile. Actions did run. Do not declare full foundation acceptance without a clean package install and a Storybook run on this source.
+
+## Published fonts
+
+The library entry's JavaScript import of `src/typography.ts` never reached the emitted CSS. `src/styles.css` now imports the four Fontsource stylesheets, and Storybook loads that same file. Vite library mode inlines the woff2 payloads. License files are still copied to `dist/licenses`. No new dependencies. Local checks after the change: foundations 26/26, typecheck, package build, installed-package smoke (faces, embedded woff2, and catalog value names), Storybook build, and 71 browser stories. CI still has to record the same run.
+
+## Packaging acceptance follow-up
+
+The installed-package smoke check now validates each required family/style and normal weights 400, 600 and 700 for variable fonts, plus regular and italic Instrument Serif at 400. Every matching face must contain embedded WOFF2 data with the expected file signature. The existing 12-face minimum is retained. The smoke test logs raw, gzip and Brotli stylesheet byte counts to establish a size baseline; no arbitrary size budget is imposed. Five isolated verifier fixture tests passed on Node 22.16.0. The strengthened check against the actual built stylesheet and the complete Node 24 CI run remain to be confirmed. No product styling, dependencies or screens changed in this follow-up.

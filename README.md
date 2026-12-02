@@ -6,7 +6,7 @@ Source baseline: [can-os e8a513c](https://github.com/bryanhkelly/can-os/tree/e8a
 
 ## Development
 
-Use Node 24 (.nvmrc). Until the first resolved lockfile is committed, run `npm install --package-lock-only` then `npm ci`. Thereafter use `npm ci`.
+Use Node 24 (.nvmrc) and `npm ci`.
 
 ```sh
 npm run storybook
@@ -21,7 +21,7 @@ npm run test:storybook
 
 ## Package
 
-`npm run build` produces ESM, TypeScript declarations, compiled CSS and font licenses under dist. Package remains private during foundation review; `npm pack` and `npm run test:package` exercise independent installation.
+`npm run build` produces ESM, TypeScript declarations, compiled CSS, and font licenses under dist. The stylesheet embeds the product webfonts. The package stays private during foundation review; `npm pack` and `npm run test:package` exercise independent installation.
 
 ```tsx
 import "@becomuna/design-system/styles.css";

@@ -1,4 +1,12 @@
 @import "tailwindcss" source(none);
+/* Single font entry for Storybook and the published stylesheet.
+   A JS side-effect import is dropped by the Vite library build, so these
+   faces have to be reached from this CSS file. Library mode embeds the
+   woff2 files as data URIs; the font licenses are copied beside the build. */
+@import "@fontsource-variable/dm-sans";
+@import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource/instrument-serif/400.css";
+@import "@fontsource/instrument-serif/400-italic.css";
 @source "./";
 @theme inline {
   --spacing: 0.25rem;
