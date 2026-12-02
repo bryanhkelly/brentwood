@@ -10,6 +10,10 @@ const out=resolve("artifacts/foundation-visual-review");
 await mkdir(out,{recursive:true});
 const index=JSON.parse(await readFile(resolve(root,"index.json"),"utf8"));
 const cases=[
+ {id:"analytical-report",file:"analytical-report.stories.tsx",story:"visual-review",ready:{role:"table",name:"Participation by region exact values"}},
+ {id:"resource-library",file:"resource-workspace.stories.tsx",story:"visual-review",ready:{role:"table",name:"Learning resources"}},
+ {id:"resource-preview",file:"resource-workspace.stories.tsx",story:"visual-review",ready:{role:"table",name:"Learning resources"}},
+ {id:"conversation",file:"conversation.stories.tsx",story:"visual-review",ready:{role:"region",name:"Records in queue"}},
  {id:"assessment",file:"assessment.stories.tsx",story:"visual-review",ready:{role:"main",name:"Information evaluation"}},
  {id:"score-matrix",file:"record-matrix.stories.tsx",story:"score-visual-review",ready:{role:"table",name:"Score matrix"}},
  {id:"attendance-matrix",file:"record-matrix.stories.tsx",story:"attendance-visual-review",ready:{role:"table",name:"Attendance matrix"}},
@@ -75,6 +79,20 @@ try{
     if(item.id==="instructional-activity"){
       await page.getByRole("tab",{name:"Activity",exact:true}).click();
       await page.getByRole("tabpanel",{name:"Activity",exact:true}).getByRole("textbox",{name:"Your reflection"}).waitFor({state:"visible"});
+    }
+    if(item.id==="analytical-report"){
+      await page.waitForFunction(()=>{
+        const plot=document.querySelector("[data-report-chart-plot] .recharts-surface");
+        return !!plot&&plot.getBoundingClientRect().width>0&&plot.getBoundingClientRect().height>0;
+      },undefined,{timeout:30000});
+    }
+    if(item.id==="resource-preview"){
+      await target.getByRole("button",{name:"Preview Source evaluation checklist",exact:true}).click();
+      await page.getByRole("dialog",{name:"Source evaluation checklist",exact:true}).waitFor({state:"visible"});
+    }
+    if(item.id==="conversation"){
+      await target.getByRole("button",{name:/Digital skills class/}).click();
+      await page.getByRole("textbox",{name:"Message",exact:true}).waitFor({state:"visible"});
     }
     if(item.id==="dashboard"){
       await page.waitForFunction(()=>{
