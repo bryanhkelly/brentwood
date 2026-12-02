@@ -24,7 +24,7 @@ Status: implementation candidate; **not release-ready**. This milestone precedes
 | Storybook build | Configured; no successful run observed. |
 | Browser interaction and axe | Vitest/Playwright/addon-a11y configured; no successful run observed. |
 | Typography and geometry | Browser assertions added for fonts, square geometry, control heights and layout behavior; no successful run observed. |
-| Responsive and visual review | 320/390/768/1280/1440 viewports configured; real rendered review outstanding. |
+| Responsive and visual review | 320/390/768/1280/1440 viewports configured; isolated Chromium CSS grid matrix passes; complete rendered Storybook review outstanding. |
 | Independent app integration | Package smoke test only; no real application or SDK integration in this workstream. |
 
 The CI workflow resolves a lockfile if missing, installs via npm ci, runs the checks, and archives the lockfile/build/browser results. Once the generated lockfile is committed, all normal installs should use npm ci. A configured workflow is not evidence of a pass.
@@ -38,7 +38,7 @@ Commit a resolved lockfile; clean install; green typecheck, package build and co
 ## Foundation pass 2: canonical composition
 
 - Four-pixel base spacing; semantic gap roles: compact 8, standard 16, relaxed 24, section 32 (pixel equivalents at 16px root).
-- Stack, Inline, Grid and Surface provide reusable layout contracts. Inline wraps by default. Grid adapts from one column to two at 640px and requested count at 1024px. Surface defaults to plain, with explicit panel or subtle alternatives. Use native semantic HTML when required. PageFrame remains the page-width contract (reading, standard, wide, dashboard).
+- Stack, Inline, Grid and Surface provide reusable layout contracts. Inline wraps by default. Grid originally used viewport breakpoints; pass 3 replaces this with container-width sizing. Surface defaults to plain, with explicit panel or subtle alternatives. Use native semantic HTML when required. PageFrame remains the page-width contract (reading, standard, wide, dashboard).
 - Field now composes Stack; PageHeader, WorkspacePanel and DashboardPanel use Inline. No replacement of the reference experiences or addition of application screens.
 - Buttons, inputs and select controls share minimum-height tokens: compact 36, standard 40, comfortable 44. Select and text entry share mobile font size. Textarea retains multiline geometry. Buttons preserve busy state even if a conflicting aria-busy value is passed.
 - Added forced-colors focus outlines and completed zero-radius surface roles; genuinely circular marks remain possible. Product-shell pages no longer impose a second full viewport height.
@@ -47,3 +47,12 @@ Commit a resolved lockfile; clean install; green typecheck, package build and co
 - No new dependencies or full-screen references introduced in this pass.
 
 Do not expand the catalog to compensate for missing verification. The next gate is a real clean install and browser run, plus a focused review of typography roles, elevation and responsive behavior.
+
+## Foundation pass 3: type, elevation and container sizing
+
+- Canonical typography roles: page, section, subheading, body, reading, caption and metric. Reading is 16px at a 16px root, 1.65 line height and 70ch maximum measure. Metric figures use tabular numerals. Typography variant and native heading level are independent. Existing dashboard/workspace panels, page subtitles and metrics consume these roles.
+- Flat routine panels and form fields; floating elevation for contextual surfaces and overlay elevation for modal/drawer surfaces. Tailwind shadow utilities are aligned to these levels. These are candidate design decisions, pending visual approval.
+- Grid columns are a maximum, with a 16rem minimum preferred track size and actual container width determining the layout. This avoids squeezing four columns into a narrow pane on a wide screen.
+- Executed an isolated real Chromium CSS test via Python Playwright: ten widths (240–1440px), four maximum column counts and five gap values, 200 combinations. The first matrix exposed 18 zero-gap failures caused by a unitless zero inside CSS arithmetic. Corrected it to 0px; rerun passed 200/200, including no horizontal overflow in the simple fixtures. Test uses the grid CSS rules and native HTML, not the compiled React package. Added equivalent regression coverage to Storybook, still unexecuted.
+- Added typography/elevation stories with computed-style and semantic-heading assertions. Full React/Storybook build, fonts and visual approval remain unverified. No new screens or dependencies.
+- Main still lacks a committed lockfile. Local Node is 22.16.0 and npm DNS lookup fails. GitHub workflow lookup returned no runs. Do not report the foundation as complete.
