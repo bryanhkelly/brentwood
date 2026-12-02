@@ -1,6 +1,6 @@
 # V7 canonical page archetypes
 
-Status: composition specification, not an additional application framework. The accepted foundation candidate at 93d842c passed Actions run 46936047958; merged as 12215e79. Subsequent Storybook changes require their own verification. Keep design system implementation independent of routes, services, permissions and persistence. The application owns data and business actions.
+Status: composition specification, not an additional application framework. The verified foundation candidate at 93d842c passed Actions run 46936047958; merged as 12215e79. Subsequent Storybook changes require their own verification. Keep design system implementation independent of routes, services, permissions and persistence. The application owns data and business actions.
 
 ## Common anatomy
 
@@ -19,9 +19,9 @@ Status: composition specification, not an additional application framework. The 
 | Collection | Search/filter/sort/select/paginate people, sites, classes or programs | PageFrame + PageHeader + FilterBar + DirectoryTable; ContextTray for small edits | Existing administrative reference; responsive capture passed |
 | Record | Entity summary, related facts, history and allowed actions | PageFrame + RecordHeader + RecordLayout + RecordFacts + DetailNavigation | Existing applicant record; responsive capture passed |
 | Dashboard | Role-specific operational or executive overview | ProductShell + PageFrame + PageHeader + Grid + StatCard + ReportChart | Existing executive reference; responsive capture passed |
-| Master-detail | Queue, conversations, review work | Named list and detail regions; explicit selection and narrow-screen return navigation | Existing MasterDetailWorkspace example; needs composition and interaction acceptance |
+| Master-detail | Queue, conversations, review work | Named list and detail regions; explicit selection and narrow-screen return navigation | Interactive queue with native in-place selection, review feedback, narrow return navigation and focus restoration; execution pending |
 | Form | Create/edit a record or configure a setting | PageFrame + PageHeader + Field + Stack + ActionFooter; context tray for short edits | Direct record-form story implements local draft, required validation, save feedback and discard; execution pending |
-| Guided workflow | Establish a site, onboard, configure an offering | PageFrame + progress + step content + actions; draft and navigation supplied by owner | GuidedSetupShell experimental; prove direct composition first |
+| Guided workflow | Establish a site, onboard, configure an offering | PageFrame + progress + step content + actions; draft and navigation supplied by owner | Direct guided configuration story uses existing progress component, validation, step navigation, retained draft and confirmation; execution pending |
 | Schedule | Appointments, class sessions, events and availability | Date range controls + calendar/list + contextual record surface | Gap: calendar and date-range interaction |
 | Instructional workspace | Credit or noncredit class experience; lesson and activity delivery | Class context, lesson navigation, media/content, activity tabs and progress | Gap: instructional content and media composition |
 | Assessment | Author, take, submit, review assessment or assignment | Prompt/content, answer controls, progress, submission and review | Gap: assessment interaction and review patterns |
