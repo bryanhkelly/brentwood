@@ -17,6 +17,10 @@ const cases=[
  // Exact name: the row action "Edit Jordan Lee" is also a cell whose name contains that string.
  {id:"collection",file:"administrative-collection.stories.tsx",story:"visual-review",ready:{role:"cell",name:"Jordan Lee",exact:true}},
  {id:"dashboard",file:"executive-dashboard.stories.tsx",story:"visual-review",ready:{role:"main",name:"Community learning overview"}},
+ {id:"record-form",file:"record-form.stories.tsx",story:"visual-review",ready:{role:"main",name:"Edit program information"}},
+ {id:"guided-configuration",file:"guided-configuration.stories.tsx",story:"visual-review",ready:{role:"main",name:"Configure a learning program"}},
+ {id:"master-detail-queue",file:"master-detail-workspace.stories.tsx",story:"visual-review",ready:{role:"region",name:"Records in queue"}},
+ {id:"master-detail-selected",file:"master-detail-workspace.stories.tsx",story:"visual-review",ready:{role:"region",name:"Records in queue"}},
 ];
 const widths=[[320,640],[390,844],[768,1024],[1280,800],[1440,900]];
 const mime={".html":"text/html; charset=utf-8",".js":"text/javascript",".mjs":"text/javascript",".css":"text/css",".json":"application/json",".svg":"image/svg+xml",".woff2":"font/woff2",".woff":"font/woff",".png":"image/png",".jpg":"image/jpeg",".webp":"image/webp",".ico":"image/x-icon"};
@@ -53,6 +57,15 @@ try{
     if(text)target=target.filter({hasText:text});
     await target.waitFor({state:"visible",timeout:30000});
     await page.evaluate(()=>document.fonts.ready.then(()=>true));
+    if(item.id==="master-detail-selected"){
+      await target.getByRole("button",{name:/Jordan Ellis/}).click();
+      const detail=page.getByRole("region",{name:"Selected record details"});
+      await detail.getByRole("heading",{name:"Jordan Ellis",exact:true}).waitFor({state:"visible"});
+      if(width<768){
+        await detail.getByRole("button",{name:"Back to queue"}).waitFor({state:"visible"});
+        if(await target.isVisible())throw Error("Narrow selected record should hide the queue");
+      }
+    }
     if(item.id==="dashboard"){
       await page.waitForFunction(()=>{
         const plots=[...document.querySelectorAll("[data-report-chart-plot] .recharts-surface")];
