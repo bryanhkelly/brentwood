@@ -10,7 +10,7 @@ const preview: Preview = {
       laptop:{name:"Laptop / 1280",styles:{width:"1280px",height:"800px"}},
       desktop:{name:"Desktop / 1440",styles:{width:"1440px",height:"900px"}}
     }},
-    options:{storySort:{order:["01 Foundations","02 Primitives","03 Components","04 Application patterns","05 Page layouts","09 Reference experiences"]}}
+    options:{storySort:{order:["01 Foundations","02 Primitives","03 Components","04 Composites","05 Interaction patterns","06 Page archetypes","07 Reference experiences","08 Quality lab","09 Developer resources"]}}
   },
   tags:["autodocs"]
 };
