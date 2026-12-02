@@ -111,3 +111,21 @@ Corrections on main:
 - ContextTray uses its visible section heading for its accessible name, does not dismiss on backdrop clicks, and accepts caller-owned pending state to prevent closing during asynchronous save. A new component story exercises draft preservation, pending Escape/close behavior and focus restoration. Explicit close and unsaved-change decisions remain the owner's responsibility.
 - DirectoryPage experimental classification is already checked by the installed-package smoke test. No duplicate check added.
 - No additional application screens or dependencies. The new story and capture changes need the full Node 24 run. Do not declare V7 locked until the latest run and visual review are approved. Prioritize execution and correction over further catalog expansion.
+
+## Foundation acceptance execution
+
+GitHub Actions run [46934745934](https://github.com/bryanhkelly/design-system/actions/runs/46934745934) on 7c08d34 completed foundations, typecheck, package build, installed-package smoke, Storybook build and 75 browser stories, then failed visual capture. The collection readiness check matched both the name cell and the “Edit Jordan Lee” action cell. Local execution on Node 24.23.0 reproduced that failure and then ran the corrected suite.
+
+Corrections:
+- Capture now requires the exact accessible name `Jordan Lee`.
+- StatusBadge keeps its label on one line. The previous `min-width: 0` plus `overflow-wrap: anywhere` reduced “Active” to an 8px column and stacked the letters inside a scrolling table.
+- DirectoryTable sizes to its content (`w-max`, at least the container) so row actions stay on one line and the labeled region scrolls. Document overflow remains a failure; internal table scrolling remains valid.
+- A narrow-container story asserts one status line, one action line, region overflow and no document overflow.
+
+Local Node 24.23.0 result after those corrections: 31 foundation tests, typecheck, package build, installed-package smoke, Storybook build, 76 browser stories and 30/30 screenshots. Installed package: 105 catalog exports, 74 value exports, required foundation and experimental classifications present, internal styling and chart helpers absent. Stylesheet baseline: 403,138 bytes raw, 279,737 bytes gzip, 273,931 bytes Brotli, 12 embedded faces. Every reviewed viewport reported document overflow 0. Dashboard capture waited for three rendered plots. Measured trend ticks at 320px were 0, 6.5K and 13K, matching the 9,800–12,480 series; the scale is abbreviated, not collapsed to 0–1K.
+
+Screenshot inspection at 320, 390, 768, 1280 and 1440 covered the record, pending confirmation, typography, feedback, collection and dashboard stories. Record, confirmation, typography, feedback and dashboard showed the intended hierarchy, focus structure and chart tables. The collection’s status and action columns sit in the scroll region at 320 and 390; they are clipped by the viewport until that region is scrolled, which is the table contract.
+
+Font distribution: the 12 WOFF2 payloads are 208,552 bytes decoded. They account for most of the published stylesheet, and gzip/Brotli land near that binary size because WOFF2 is already compressed. The raw stylesheet moved from 402,585 bytes on the prior green baseline to 403,138 bytes here. No separate font request and no size budget change. Keep the single compiled stylesheet.
+
+Component contract: the interaction guide and catalog maturity rules held under this run. `DirectoryPage` stays experimental. Catalog `status` stays `candidate`. This is not a tagged release and not a lock of V7. Tag the accepted foundation baseline only after this revision is green in CI. Storybook reorganization and page archetypes stay the next milestones; do not add screens to compensate for the remaining tag.

@@ -81,7 +81,7 @@ export function DirectoryTable<T>({ label, caption, rows, columns, rowKey, sort,
       {selectable && bulkActions && bulkActions.length > 0 && <DirectoryBulkActions label={label}
         selectedKeys={selectedKeys!} actions={bulkActions} pending={bulkPending}
         onClear={() => onSelectionChange!(new Set())} />}
-      {rows.length === 0 ? <div className="p-4">{empty ?? <EmptyState title="No records on this page." />}</div> : <Table aria-label={label} scrollLabel={`${label} scroll area`}>
+      {rows.length === 0 ? <div className="p-4">{empty ?? <EmptyState title="No records on this page." />}</div> : <Table aria-label={label} scrollLabel={`${label} scroll area`} className="w-max min-w-full">
         <TableCaption className="px-4 pb-4 text-left">{caption}</TableCaption>
         <TableHeader><TableRow>
           {selectable && <TableHead scope="col" className="w-12 px-4">

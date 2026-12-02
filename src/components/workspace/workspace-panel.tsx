@@ -32,10 +32,10 @@ export function StatusBadge({ children, tone = "neutral" }: {
   children: ReactNode; tone?: StatusTone;
 }) {
   const {icon: Icon, surface, ink} = statusAppearance[tone];
-  return <span className={cn("inline-flex min-w-0 max-w-full items-center gap-1.5 border px-2.5 py-1 text-xs font-medium",
+  return <span className={cn("inline-flex w-max max-w-full items-center gap-1.5 border px-2.5 py-1 text-xs font-medium",
     surface)}>
     <Icon aria-hidden="true" className={cn(compactIconClass,ink)} strokeWidth={2} />
-    <span className="min-w-0 [overflow-wrap:anywhere]">{children}</span>
+    <span className="whitespace-nowrap">{children}</span>
   </span>;
 }
 
