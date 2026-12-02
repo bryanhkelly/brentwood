@@ -24,7 +24,7 @@ export function FilterBar({
 }) {
   return <div role="search" aria-label={`${label} search`}
     className={`mt-6 flex min-w-0 flex-wrap items-end gap-4 ${className}`}>
-    <Field label={searchLabel} className="min-w-0 flex-1 sm:max-w-sm">
+    <Field label={searchLabel} className="min-w-0 flex-[1_1_14rem] sm:max-w-sm">
       <Input type="search" value={query} onChange={event => onQueryChange(event.target.value)}
         placeholder={searchPlaceholder}/>
     </Field>
