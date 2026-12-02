@@ -121,7 +121,7 @@ export function ProductShell({ groups, context, actions, account, footer, childr
         <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open navigation" aria-expanded={mobileOpen} aria-controls={mobileOpen?mobileId:undefined} onClick={()=>setMobileOpen(true)}><Menu aria-hidden="true"/></Button>
         <div className="min-w-0 flex-1">{context??<ProductWordmark/>}</div>
         {actions&&<div className="flex flex-wrap items-center gap-2">{actions}</div>}
-        {account&&<div className="min-w-0 max-w-full border-l border-border pl-2 sm:pl-3">{account}</div>
+        {account&&<div className="min-w-0 max-w-full border-l border-border pl-2 sm:pl-3">{account}</div>}
       </header>
       <div ref={contentRef} id={contentId} tabIndex={-1} className="min-w-0 focus:outline-none">{children}</div>
     </div>
