@@ -5,6 +5,7 @@ import {DashboardPanel} from "./dashboard-layout";
 import {EmptyState} from "./empty-state";
 import {WorkspaceNotice} from "./notice";
 import {QueryState} from "./query-state";
+import {reportSeriesColors} from "./report-chart-palette";
 import {ReportSeriesMark,ReportSeriesLegend} from "./report-chart-marks";
 import {ReportMeasureDetails,ReportMeasureDisclosure,type ReportMeasureContext} from "./report-measure-context";
 const ReportChartPlot=lazy(()=>import("./report-chart-plot"));
@@ -15,6 +16,15 @@ class PlotBoundary extends Component<{children:ReactNode},{failed:boolean}>{
 }
 function SeriesLabel({label,index}:{label:string;index:number}){
   return <span className="inline-flex items-center gap-2 break-words [overflow-wrap:anywhere]"><ReportSeriesMark index={index}/>{label}</span>;
+}
+function TrendLegend({spec}:{spec:Extract<ReportChartSpec,{kind:"trend"}>}){
+  const series=[{id:"primary",label:spec.valueLabel},...(spec.comparisonSeries??[])];
+  return <ul aria-label="Trend series" className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
+    {series.map((s,i)=><li key={s.id} className="inline-flex min-w-0 items-center gap-2">
+      <svg aria-hidden="true" width="26" height="12" viewBox="0 0 26 12" className="shrink-0">
+        <path d="M1 6H25" stroke={reportSeriesColors[i]} strokeWidth="2" strokeDasharray={i===0?undefined:["6 3","2 3","8 3 2 3"][i-1]}/>
+      </svg><span className="break-words [overflow-wrap:anywhere]">{s.label}</span></li>)}
+  </ul>;
 }
 function ReportExactValues({spec}:{spec:ReportChartSpec}){
   const label=spec.title+" exact values";
@@ -31,12 +41,15 @@ function ReportExactValues({spec}:{spec:ReportChartSpec}){
     </Table>;
   }
   if(!spec.points.length)return null;
+  const comparisons=spec.kind==="trend"?spec.comparisonSeries??[]:[];
   return <Table scrollLabel={label} aria-label={label} className="print:text-xs">
     <TableCaption className="sr-only">{label}</TableCaption>
-    <TableHeader><TableRow><TableHead scope="col">Category</TableHead><TableHead scope="col" className="text-right">{spec.valueLabel}</TableHead></TableRow></TableHeader>
+    <TableHeader><TableRow><TableHead scope="col">{spec.kind==="trend"?"Period":"Category"}</TableHead><TableHead scope="col" className="text-right">{spec.valueLabel}</TableHead>
+      {comparisons.map(s=><TableHead key={s.id} scope="col" className="text-right">{s.label}</TableHead>)}</TableRow></TableHeader>
     <TableBody>{spec.points.map((p,i)=><TableRow key={p.id}>
       <TableRowHead className="break-words">{spec.kind==="distribution"?<SeriesLabel label={p.label} index={reportSeriesSlot(spec,p.id,i)}/>:p.label}</TableRowHead>
       <TableCell className="text-right tabular-nums">{formatReportChartValue(p.value,spec.format)}</TableCell>
+      {comparisons.map(s=><TableCell key={s.id} className="text-right tabular-nums">{formatReportChartValue(s.points[i]!.value,spec.format)}</TableCell>)}
     </TableRow>)}</TableBody>
   </Table>;
 }
@@ -60,6 +73,7 @@ export function ReportChart({spec,presentation="interactive",headingLevel="h3",d
           {"population" in spec&&<p className="text-xs text-muted-foreground">Population: {spec.population}{spec.kind==="distribution"?". Total: "+formatReportChartValue(spec.total,spec.format):""}</p>}
           {hasReportChartValues(spec)?<>
             {presentation==="interactive"&&<div className="min-w-0 space-y-3 print:hidden">
+              {spec.kind==="trend"&&!!spec.comparisonSeries?.length&&<TrendLegend spec={spec}/>}
               {categorical&&<ReportSeriesLegend items={categorical.map((item,index)=>({...item,slot:reportSeriesSlot(spec,item.id,index)}))}/>}
               {hasNonzeroReportChartValues(spec)?<>
                 <PlotBoundary key={spec.kind+":"+spec.title}>
