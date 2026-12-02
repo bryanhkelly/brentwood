@@ -1,6 +1,16 @@
 import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 import { cn } from "../../lib/utils";
 
+// Native dialog top-layer order is not DOM order. Track the visible modal per document.
+const modalStacks = new WeakMap<Document, HTMLDialogElement[]>();
+function syncModalStack(stack: HTMLDialogElement[]) {
+  for (const [index, dialog] of stack.entries()) {
+    const active = index === stack.length - 1;
+    dialog.toggleAttribute("data-v7-modal-active", active);
+    dialog.toggleAttribute("data-v7-modal-covered", !active);
+  }
+}
+
 export function Modal({ open, onClose, label, children, className, initialFocus,
   dismissOnBackdrop = true, dismissible = true, keepMounted = false,
   labelledBy, describedBy, busy, id }: {
@@ -28,12 +38,24 @@ export function Modal({ open, onClose, label, children, className, initialFocus,
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog || !open) return;
-    const previous = document.activeElement;
+    const owner = dialog.ownerDocument;
+    const previous = owner.activeElement;
+    const stack = modalStacks.get(owner) ?? [];
+    modalStacks.set(owner, stack);
     dialog.showModal();
+    stack.push(dialog);
+    syncModalStack(stack);
     initialFocus?.current?.focus();
     return () => {
+      const index = stack.indexOf(dialog);
+      const wasActive = index === stack.length - 1;
+      if (index >= 0) stack.splice(index, 1);
+      dialog.removeAttribute("data-v7-modal-active");
+      dialog.removeAttribute("data-v7-modal-covered");
+      syncModalStack(stack);
       dialog.close();
-      if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
+      if (wasActive && previous instanceof HTMLElement && previous.isConnected) previous.focus();
+      if (!stack.length) modalStacks.delete(owner);
     };
   }, [open, initialFocus]);
   return <dialog id={id} ref={ref} aria-label={label} aria-labelledby={labelledBy}
