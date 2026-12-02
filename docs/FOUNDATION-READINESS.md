@@ -19,11 +19,11 @@ Status: implementation candidate; **not release-ready**. This milestone precedes
 | --- | --- |
 | Semantic color contrast | 26 specified pairings checked against current CSS values and passed (text >=4.5:1; control/analytical >=3:1). Broader rendered-state accessibility is not established. |
 | Runtime and dependency reproducibility | Node 24 declared in .nvmrc and package engines; direct dependency versions pinned. `package-lock.json` is committed from the Node 24 tree CI resolved. |
-| TypeScript | `tsc --noEmit` passed on CI run 46929013547 for f2365df. |
-| Package build | ESM, declarations, stylesheet, font licenses, and catalog generation passed on that run (128 named exports). |
-| Installed package | That same run failed `test:package`: the stylesheet named the product families and the tarball included font licenses, but `dist/styles.css` contained no `@font-face` rules. Fontsource stylesheets are now imported from `src/styles.css`. The Vite library build embeds the woff2 files as `data:font/woff2`. |
-| Storybook build | Passed on 6017d33 (CI run 46901056073). Later CI runs skipped it after the package smoke failure. The static build also succeeded locally after the font import moved into `src/styles.css`. |
-| Browser interaction and axe | Vitest, Playwright, and addon-a11y are configured. Local `npm run test:storybook` after this font change passed 71 tests, including confirmation retry and feedback recovery. CI has not recorded that run yet. Rendered accessibility beyond those stories is still outstanding. |
+| TypeScript | Verified green baseline: 580db25, run 46933201220. New revision pending. |
+| Package build | Green baseline 580db25 (128 named exports); reduced API requires new build. |
+| Installed package | Green baseline 580db25 with embedded fonts; new API maturity and internal-symbol checks pending. |
+| Storybook build | Green baseline 580db25; latest candidate pending. |
+| Browser interaction and axe | Green baseline 580db25, 71 reported stories. Latest candidate pending. Manual accessibility acceptance remains open. |
 | Typography and geometry | Browser assertions exist for fonts, square geometry, control heights, and layout. The isolated Chromium grid matrix passed earlier. Rendered Storybook review of the current source is outstanding. |
 | Responsive and visual review | 320/390/768/1280/1440 viewports configured; isolated Chromium CSS grid matrix passes; complete rendered Storybook review outstanding. |
 | Independent app integration | Package smoke test only; no real application or SDK integration in this workstream. |
@@ -87,3 +87,11 @@ Corrections on main:
 - Added assertions to existing record, nested confirmation, typography and feedback stories. Isolated Chromium 144 native fixture passed title-size hierarchy at 320/390/768/1280/1440px and record arrival focus, native modal visibility and focus restoration. Not a compiled React/Storybook test.
 - Public entry now excludes buttonVariants, secondaryActionClassName, chart calculation/formatting helpers, palette and paint implementation details; retained chart specification types, ReportChart, and mark/legend presentation components. Catalog distinguishes foundation-candidate, experimental and remaining candidate exports. The prior 128-export count no longer describes this candidate; regenerate and check the installed module. WorkspaceShell, WorkspaceLinkNavigation, guided setup, dashboard widgets and report mark/legend components are experimental.
 - No new screens, dependencies, or Storybook navigation reorganization. Node 24 build/consumer check, all stories and focused screenshot review required for the new revision before foundation lock.
+
+## Canonical composition and visual evidence
+
+- Independently inspected Actions run 46933201220 job 143647599420: every step succeeded, including clean install, package smoke and Storybook tests. This verifies the prior baseline only.
+- Existing administrative collection and executive dashboard now use PageFrame/PageHeader directly. Dashboard uses Stack/Grid, no WorkspaceShell or DashboardLayout. Collection uses FilterBar and DirectoryTable without DirectoryPage. Existing interactions retained; both stories assert one named main landmark and one h1. No new screens.
+- Installed-package smoke verifies required foundation exports, experimental classifications and absence of internal styling/chart helpers, in addition to catalog/runtime equality.
+- `npm run review:foundation` captures six existing Storybook stories at 320/390/768/1280/1440px (30 planned screenshots), after building Storybook and installing Chromium. CI archives images and measured document overflow with verification evidence. The confirmation sample uses its existing pending story. Screenshot capture does not establish visual approval. New script and assertions are not yet executed on Node 24; review actual artifacts before locking.
+- Local Node 22 and unresolved registry/GitHub hosts still prevent a full independent build. The connector can read a known Actions run but has no workflow-dispatch operation. Latest main run must be triggered by the normal push workflow or dispatched from the execution environment if the push does not trigger it. No dependencies or font distribution changes.
