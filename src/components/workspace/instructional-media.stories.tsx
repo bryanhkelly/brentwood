@@ -31,6 +31,9 @@ export const ActivationAndPlayback:Story={render:()=> <Example/>,play:async({can
  await waitFor(()=>expect(video.readyState).toBeGreaterThanOrEqual(1));
  await expect(video.duration).toBeCloseTo(2);
  await expect(video.querySelector("track")).toHaveAttribute("srclang","en");
+ // This fixture is silent. Muted playback avoids autoplay policy interference
+ // with Storybook synthetic events; production retains native user controls.
+ video.muted=true;
  await video.play();
  await waitFor(()=>expect(canvas.getByText("Playback started")).toBeVisible());
  await waitFor(()=>expect(canvas.getByText("Playback ended")).toBeVisible(),{timeout:6000});
