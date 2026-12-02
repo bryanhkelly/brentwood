@@ -88,3 +88,21 @@ export const FilledHoverContrast: Story = {
     }
   },
 };
+
+export const SlottedNativeButton: Story = {
+  render: () => <form onSubmit={e=>{e.preventDefault(); e.currentTarget.dataset.submitted="yes";}}>
+    <Button asChild><button>Open details</button></Button>
+    <Button asChild disabled><button>Unavailable action</button></Button>
+    <Button asChild type="submit"><button>Submit form</button></Button>
+  </form>,
+  play: async ({canvasElement})=>{
+    const canvas=within(canvasElement);
+    const action=canvas.getByRole("button",{name:"Open details"});
+    await expect(action).toHaveAttribute("type","button");
+    await userEvent.click(action);
+    await expect(action.closest("form")).not.toHaveAttribute("data-submitted");
+    await expect(canvas.getByRole("button",{name:"Unavailable action"})).toBeDisabled();
+    await userEvent.click(canvas.getByRole("button",{name:"Submit form"}));
+    await expect(action.closest("form")).toHaveAttribute("data-submitted","yes");
+  }
+};
