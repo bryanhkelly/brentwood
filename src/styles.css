@@ -1,9 +1,9 @@
 @import "tailwindcss" source(none);
 @source "./";
 @theme inline {
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Instrument Serif", "Tiempos Headline", Georgia, serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 
   --radius-sm: 0px;
   --radius-md: 0px;
@@ -159,3 +159,7 @@ body {margin:0;background:var(--background);color:var(--foreground);font-family:
 .can-dashboard :is(h1,h2,h3) { text-wrap:balance; }
 @media (min-width:640px){:root{--page-gutter:1.5rem;--page-pad-top:2.25rem}}
 @media (min-width:1280px){:root{--page-gutter:2.5rem}}
+
+.can-entity-card { border:1px solid var(--border); background:var(--card); transition:border-color 150ms ease,background-color 150ms ease; }
+.can-entity-card:hover { border-color:var(--primary); background:var(--card); }
+.can-entity-card:focus-visible { outline:2px solid var(--ring); outline-offset:3px; }
