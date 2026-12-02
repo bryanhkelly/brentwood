@@ -119,3 +119,32 @@ export const ReusableFilterBar: Story = {
     await expect(canvas.getByText("Jordan / grid")).toBeVisible();
   },
 };
+
+/** Selection remains stable until a caller-owned bulk command completes. */
+function BulkSelectionExample() {
+  const [selected,setSelected]=useState<ReadonlySet<string>>(new Set(["a"]));
+  const [pending,setPending]=useState(false);
+  return <>
+    <DirectoryTable label="Teachers" caption="Example teachers" rows={fixtures} rowKey={row=>row.id}
+      selectedKeys={selected} onSelectionChange={setSelected} bulkPending={pending}
+      columns={[{id:"name",title:"Teacher",render:row=>row.name}]}
+      bulkActions={[{id:"update",label:"Update selected",onClick:()=>setPending(true)}]}/>
+    {pending&&<Button onClick={()=>setPending(false)}>Complete example update</Button>}
+  </>;
+}
+export const PendingBulkSelection: Story = {
+  render:()=> <BulkSelectionExample/>,
+  play:async({canvasElement})=>{
+    const canvas=within(canvasElement);
+    await expect(canvas.getByRole("button",{name:"Select page"})).toHaveAttribute("aria-pressed","mixed");
+    await userEvent.click(canvas.getByRole("button",{name:"Update selected"}));
+    for(const name of ["Select page","Deselect row a","Select row b","Update selected","Clear selection"]){
+      await expect(canvas.getByRole("button",{name})).toBeDisabled();
+    }
+    await userEvent.click(canvas.getByRole("button",{name:"Complete example update"}));
+    await expect(canvas.getByRole("button",{name:"Select row b"})).toBeEnabled();
+    await userEvent.click(canvas.getByRole("button",{name:"Select row b"}));
+    await expect(canvas.getByRole("button",{name:"Deselect row b"})).toHaveAttribute("aria-pressed","true");
+    await expect(canvas.getByText("2 records selected")).toBeVisible();
+  }
+};
