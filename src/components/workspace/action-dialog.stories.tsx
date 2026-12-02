@@ -5,7 +5,7 @@ import { Button } from "../ui/button";
 import { Modal } from "../ui/modal";
 import { ActionDialog } from "./action-dialog";
 
-const meta = { id: "workspace-action-dialog", title: "04 Application patterns/Action dialog", component: ActionDialog } satisfies Meta<typeof ActionDialog>;
+const meta = { id: "workspace-action-dialog", title: "05 Interaction patterns/Action dialog", component: ActionDialog } satisfies Meta<typeof ActionDialog>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 const args = { open: false, title: "Revoke preview", description: "Existing links will stop working.",
