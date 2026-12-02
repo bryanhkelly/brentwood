@@ -38,3 +38,7 @@ Use the existing national executive and geographic opportunity compositions plus
 
 
 Compact interactive views disclose full measure definitions and evidence on demand. Print always includes the independently rendered definitions, irrespective of the screen disclosure state. Detailed definitions retain label/value grouping across pages.
+
+## Comparative time series
+
+The existing trend chart accepts up to three optional comparison series. The primary and comparison series must use identical ordered period IDs and labels and the same measure units. Supply stable comparison order across views; do not silently reorder a series. The chart validates every observation against its value format and explicit shared axis, including comparison observations. Null observations remain gaps. Color plus line dash distinguishes the series; the exact-value table has a separate named column per series, including in print. Dates are still caller-supplied aligned category periods, not a continuous temporal axis. No query, period alignment or interpolation is performed in V7.
