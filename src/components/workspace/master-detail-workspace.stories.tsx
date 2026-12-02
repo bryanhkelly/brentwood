@@ -3,7 +3,7 @@ import { MasterDetailWorkspace, MasterDetailListItem } from "./master-detail-wor
 import { StatusBadge } from "./workspace-panel";
 import { Button } from "../ui/button";
 
-const meta = { id: "v6-1-templates-master-detail-explorer", title: "05 Page layouts/Master detail explorer", parameters: { layout: "fullscreen" } } satisfies Meta;
+const meta = { id: "v6-1-templates-master-detail-explorer", title: "06 Page archetypes/Master detail explorer", parameters: { layout: "fullscreen" } } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
