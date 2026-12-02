@@ -64,3 +64,6 @@ Use cool neutrals for the default composition and the soft-blue editorial Surfac
 ## Persona home pages
 
 See Learner home and Guardian home under Reference experiences. Compose with ProductShell, PageFrame, DashboardLayout, Surface, DashboardProgress, StatCard and ContextTray. A learner home leads with the next meaningful learning action, not administrative KPIs. A guardian home makes the selected learner explicit and presents authorized facts, updates and schedule in plain language. Do not share progress across selected learners or imply an actual relationship from the presentation control. Keep detailed business workflows in the appropriate application pages.
+
+
+For instructional staff, use the Teaching and facilitation command center references. Start with the next assigned session, then show role-appropriate work and attendance. Route into the established delivery workspace rather than duplicating session controls on home. Do not equate instructional media playback, attendance, completed learning and assessment review. Keep facilitator and teacher responsibilities separate.
