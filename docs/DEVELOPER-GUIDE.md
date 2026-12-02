@@ -1,0 +1,42 @@
+# V7 developer guide
+
+## Start with the package
+
+Use Node 24 and npm ci in this repository. Build with npm run build; install the packed artifact in a consumer using the normal package manager. Import the package's compiled styles exactly once at the product root. Do not copy Tailwind configuration, private source components, fonts or product tokens into each app.
+
+```tsx
+import "@becomuna/design-system/styles.css";
+import { PageFrame, PageHeader, Stack, Button, Field, Input } from "@becomuna/design-system";
+```
+
+## Select a composition before adding a component
+
+1. Choose the closest [page archetype](PAGE-ARCHETYPES.md). Use ProductShell only at the application shell boundary, and exactly one PageFrame/main and one primary heading per page.
+2. Compose using Stack, Inline, Grid and Surface. Use PageHeader or RecordHeader, then reusable presentation components; do not create a second shell for each feature.
+3. Put state and business commands in the owning feature. Pass authorized values, destinations, callbacks and explicit outcomes to the design system. Do not import route, API, database or auth/session logic into this package.
+4. Consult the generated catalog (package subpath `./catalog.json`) and [interaction contracts](INTERACTION-CONTRACTS.md). Candidate is not stable; experimental components need explicit review before wider adoption. Do not deep-import internals.
+5. For new capabilities, first check the [source-backed comparison](PRODUCT-CAPABILITY-COVERAGE.md) and existing stories. Prefer direct composition or a narrow prop extension over parallel implementations.
+
+## Common decisions
+
+| Need | Prefer | Avoid |
+| --- | --- | --- |
+| Record list | FilterBar + DirectoryTable | New table/selection engine |
+| Small record edit | ContextTray + Field + ActionFooter | Nested form frameworks |
+| Full editor | StudioLayout | Route-aware builder framework |
+| Local content switch | ContentTabs | Fake links or route navigation |
+| Navigate to another record | Native link / caller-owned route | Buttons impersonating links |
+| Confirm a command | ActionDialog | Unreviewed automatic actions |
+| Save and recover | SaveAction, ActionStateIndicator | Blind retries after partial or unknown outcomes |
+| Long-running operation | AsyncOperationStatus | Invented progress or completion |
+| Scores and attendance | RecordMatrix + owner-supplied controls | Treating missing as zero or absent |
+| Evidence reporting | ReportChart and exact-value table | Charts as the sole source of information |
+| Notifications and AI proposals | NotificationFeed, AssistantMessage, ActionDialog | Implying delivery, approval or execution from presentation alone |
+
+## Acceptance of a change
+
+Use the established clean-install/typecheck/package/Storybook/visual capture pipeline. Add a focused story for the actual interaction, including disabled/pending and recovery when relevant; do not invent separate QA routes or mock-only application APIs. Preserve keyboard behavior, native semantics, accessible names, focus return, and contained scrolling. Verify 320/390/768/1280/1440 widths where layout matters. Keep the generated catalog and public entry aligned. A green screenshot capture means no capture/runtime/document overflow failures; it does not mean someone has reviewed the visual design.
+
+## Before application integration
+
+Review the source-backed capability inventory and mark unsupported capabilities honestly. Review the public surface for duplicate and experimental abstractions, inspect actual screenshots, record exact green revision and release approval. The original Becomuna repo is a reference, not a dependency. The design system does not implement the database, canonical API or generated SDK. Public site rendering and partner identity remain separate from the Becomuna product identity.
