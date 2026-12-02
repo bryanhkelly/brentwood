@@ -102,6 +102,9 @@
   --elevation-panel: none;
   --elevation-floating: 0 4px 12px rgb(16 29 57 / 10%);
   --elevation-overlay: 0 12px 36px rgb(16 29 57 / 18%);
+  --icon-size-compact: 0.875rem;
+  --icon-size-standard: 1rem;
+  --icon-size-emphasis: 1.25rem;
   --control-height-compact: 2.25rem;
   --control-height-standard: 2.5rem;
   --control-height-comfortable: 2.75rem;
