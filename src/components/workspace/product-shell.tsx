@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { Button } from "../ui/button";
 import { Modal } from "../ui/modal";
@@ -49,6 +49,7 @@ export function ProductShell({ groups, context, actions, footer, children, colla
   const [mobileOpen,setMobileOpen]=useState(false);
   const isCollapsed=collapsed??localCollapsed;
   const navId=useId(), mobileId=useId(), contentId=useId();
+  const contentRef=useRef<HTMLDivElement>(null);
   function toggleCollapsed(){ if(collapsed===undefined)setLocalCollapsed(!isCollapsed);onCollapsedChange?.(!isCollapsed); }
   useEffect(()=>{
     const media=window.matchMedia("(min-width: 1024px)");
@@ -57,7 +58,13 @@ export function ProductShell({ groups, context, actions, footer, children, colla
     return ()=>media.removeEventListener("change",close);
   },[]);
   return <div data-product-shell="" className={cn("min-h-dvh bg-background text-foreground lg:grid",isCollapsed?"lg:grid-cols-[var(--sidebar-collapsed-width)_minmax(0,1fr)]":"lg:grid-cols-[var(--sidebar-width)_minmax(0,1fr)]")}>
-    <a href={"#"+contentId} className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:bg-card focus:p-3 focus:outline-2">Skip to content</a>
+    <a href={"#"+contentId} onClick={event=>{
+      const main=contentRef.current?.querySelector<HTMLElement>("main");
+      if (!main) return; // Retain native link behavior for embedded content.
+      event.preventDefault();
+      main.focus({preventScroll:true});
+      main.scrollIntoView({block:"start"});
+    }} className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:bg-card focus:p-3 focus:outline-2">Skip to content</a>
     <aside aria-label="Product sidebar" className="hidden border-r border-border bg-card lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
       <div className="flex h-[var(--topbar-height)] shrink-0 items-center justify-between gap-2 border-b border-border px-3">
         {!isCollapsed&&<span className="font-serif text-2xl">Becomuna</span>}
@@ -74,7 +81,7 @@ export function ProductShell({ groups, context, actions, footer, children, colla
         <div className="min-w-0 flex-1">{context??<span className="font-serif text-xl">Becomuna</span>}</div>
         {actions&&<div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </header>
-      <div id={contentId} tabIndex={-1} className="min-w-0 focus:outline-none">{children}</div>
+      <div ref={contentRef} id={contentId} tabIndex={-1} className="min-w-0 focus:outline-none">{children}</div>
     </div>
     <Modal id={mobileId} open={mobileOpen} onClose={()=>setMobileOpen(false)} label="Product navigation" className="fixed inset-y-0 left-0 right-auto m-0 h-dvh max-h-dvh w-[min(20rem,90vw)] max-w-none p-0">
       <div className="flex h-full flex-col">
