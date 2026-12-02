@@ -1,0 +1,31 @@
+import type { ComponentProps } from "react";
+import { cn } from "../../lib/utils";
+
+export type LayoutGap = "none" | "compact" | "standard" | "relaxed" | "section";
+export type LayoutAlign = "start" | "center" | "end" | "stretch";
+type LayoutProps = ComponentProps<"div"> & { gap?: LayoutGap; align?: LayoutAlign };
+
+/** Vertical flow with semantic spacing. Keep native HTML when a semantic element is needed. */
+export function Stack({gap="standard",align="stretch",className,...props}:LayoutProps){
+  return <div {...props} data-gap={gap} data-align={align} className={cn("v7-layout v7-stack",className)}/>;
+}
+
+/** Horizontal composition wraps by default so action groups remain usable on narrow screens. */
+export function Inline({gap="compact",align="center",wrap=true,justify="start",className,...props}:LayoutProps & {
+  wrap?:boolean; justify?:"start"|"center"|"end"|"between";
+}){
+  return <div {...props} data-gap={gap} data-align={align} data-wrap={wrap} data-justify={justify}
+    className={cn("v7-layout v7-inline",className)}/>;
+}
+
+/** One column on phones; up to two at 640px and the requested count at 1024px. */
+export function Grid({gap="standard",align="stretch",columns=2,className,...props}:LayoutProps & {columns?:1|2|3|4}){
+  return <div {...props} data-gap={gap} data-align={align} data-columns={columns} className={cn("v7-layout v7-grid",className)}/>;
+}
+
+/** Plain by default: a container does not imply a card, boundary or elevation. */
+export function Surface({tone="plain",padding="none",className,...props}:ComponentProps<"div"> & {
+  tone?:"plain"|"panel"|"subtle"; padding?:"none"|"compact"|"standard"|"relaxed";
+}){
+  return <div {...props} data-tone={tone} data-padding={padding} className={cn("v7-surface",className)}/>;
+}
