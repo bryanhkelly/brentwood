@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { BarChart3, CalendarDays, GraduationCap, Home, Users, Settings, Bell } from "lucide-react";
-import { ProductShell, WorkspaceShell, DashboardLayout, DashboardPanel, StatCard, ReportChart, Field, Select, Button, WorkspaceNotice, type ReportChartSpec } from "../index";
+import { ProductShell, PageFrame, PageHeader, Stack, Grid, DashboardPanel, StatCard, ReportChart, Field, Select, Button, WorkspaceNotice, type ReportChartSpec } from "../index";
 
 const periods = {
   quarter: {learners:12480,sites:86,completion:78,regions:[4800,3400,2600,1680],months:["Sep","Oct","Nov"],trend:[9800,11200,12480],outcomes:[780,160,60]},
@@ -21,15 +21,18 @@ function ExecutiveDashboard(){
     {id:"settings",label:"Administration",items:[{id:"settings",label:"Settings",href:"#settings",icon:<Settings/>}]}
   ]} context={<div><p className="text-xs font-semibold">National workspace</p><p className="text-xs text-muted-foreground">Executive reporting</p></div>}
     actions={<Button size="icon" variant="ghost" aria-label="Reporting notifications" onClick={()=>setNotice(!notice)}><Bell aria-hidden="true"/></Button>}>
-    <WorkspaceShell eyebrow="Reporting" title="Community learning overview" subtitle="Illustrative performance indicators across participating locations." width="wide"
-      actions={<Field label="Reporting period"><Select value={period} onChange={e=>setPeriod(e.target.value as Period)}><option value="quarter">Sep–Nov 2026</option><option value="prior">Jun–Aug 2026</option></Select></Field>}>
+    <PageFrame width="wide" aria-labelledby="report-title">
+      <PageHeader titleId="report-title" eyebrow="Reporting" title="Community learning overview" subtitle="Illustrative performance indicators across participating locations."
+      actions={<Field label="Reporting period"><Select value={period} onChange={e=>setPeriod(e.target.value as Period)}><option value="quarter">Sep–Nov 2026</option><option value="prior">Jun–Aug 2026</option></Select></Field>}/>
+      <Stack gap="relaxed">
       {notice&&<WorkspaceNotice onDismiss={()=>setNotice(false)}>No new reporting notifications.</WorkspaceNotice>}
-      <DashboardLayout primary={<>
-        <div className="grid gap-3 sm:grid-cols-3"><StatCard label="Active learners" value={d.learners.toLocaleString("en-US")} hint="Selected period"/><StatCard label="Participating sites" value={d.sites}/><StatCard label="Completion rate" value={d.completion+"%"} hint="Selected cohort"/></div>
+      
+        <Grid columns={3} gap="standard"><StatCard label="Active learners" value={d.learners.toLocaleString("en-US")} hint="Selected period"/><StatCard label="Participating sites" value={d.sites}/><StatCard label="Completion rate" value={d.completion+"%"} hint="Selected cohort"/></Grid>
         <ReportChart spec={trend} headingLevel="h2"/>
-        <div className="grid min-w-0 gap-5 xl:grid-cols-2"><ReportChart spec={regions} headingLevel="h2"/><ReportChart spec={outcomes} headingLevel="h2"/></div>
-      </>} footer={<DashboardPanel title="About this report"><p className="text-sm text-muted-foreground">All values are fictional and intended to demonstrate dashboard composition, not real impact.</p></DashboardPanel>}/>
-    </WorkspaceShell>
+        <Grid columns={2} gap="relaxed"><ReportChart spec={regions} headingLevel="h2"/><ReportChart spec={outcomes} headingLevel="h2"/></Grid>
+      <DashboardPanel title="About this report"><p className="text-sm text-muted-foreground">All values are fictional and intended to demonstrate dashboard composition, not real impact.</p></DashboardPanel>
+      </Stack>
+    </PageFrame>
   </ProductShell>;
 }
 const meta={title:"09 Reference experiences/Executive dashboard",parameters:{layout:"fullscreen"}} satisfies Meta;
@@ -37,6 +40,9 @@ export default meta;
 type Story=StoryObj<typeof meta>;
 export const Interactive:Story={render:()=> <ExecutiveDashboard/>,play:async({canvasElement})=>{
   const canvas=within(canvasElement);
+  await expect(canvas.getAllByRole("main")).toHaveLength(1);
+  await expect(canvas.getByRole("main")).toHaveAccessibleName("Community learning overview");
+  await expect(canvas.getAllByRole("heading",{level:1})).toHaveLength(1);
   await expect(canvas.getAllByText("12,480",{exact:true})[0]!).toBeVisible();
   await userEvent.selectOptions(canvas.getByRole("combobox",{name:"Reporting period"}),"prior");
   await expect(canvas.getAllByText("10,800",{exact:true})[0]!).toBeVisible();
