@@ -181,3 +181,7 @@ Added controlled EntityPicker, ReportGeographyFilter and GeographicEvidence cand
 ## Launch Studio and operation feedback
 
 Confirmed full green CI on cd9f42f1 (46969353873), 121 browser stories and 150 captures. Recovered the source-backed controlled action and operation feedback components and their types; added gallery, save recovery and Launch Studio reference with simulated independently observed state transitions. Retained V7 stage terminology rather than historical Shape/Share/Launch. Publication and enrollment remain separate example actions. No app dependencies, service logic or original repo changes. New capture matrix targets 160 views; latest verification and manual visual approval remain outstanding.
+
+## Notification, AI presentation and developer guidance
+
+Confirmed green f7405004 (run 46971336512), 126 browser stories, 160 captures, 133 exports / 90 runtime values. Added NotificationFeed and AssistantMessage candidates and their types; local notification and AI proposal/recovery examples reuse canonical components. Populated Storybook developer resources and docs/DEVELOPER-GUIDE.md. Capture matrix targets 170 views. Latest CI and visual approval outstanding. No new dependencies, API, database, provider or original repository changes. Remaining work is source-backed coverage gaps (notably report-document/print), public surface consolidation and release acceptance. Do not tag or call V7 stable yet.
