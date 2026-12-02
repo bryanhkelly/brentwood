@@ -15,6 +15,7 @@ export const SpacingAndSurfaces:Story={
      <Surface padding="standard" data-testid="plain-surface">Plain</Surface>
      <Surface tone="panel" padding="standard">A long label that must wrap instead of widening the grid</Surface>
    </Grid>
+   <div style={{maxWidth:"25rem"}}><Grid columns={4} data-testid="narrow-grid"><Surface>A</Surface><Surface>B</Surface><Surface>C</Surface><Surface>D</Surface></Grid></div>
    <Inline data-testid="inline"><Button>Save changes</Button><Button variant="outline">Cancel</Button></Inline>
  </Stack>,
  play:async({canvasElement})=>{
@@ -24,8 +25,12 @@ export const SpacingAndSurfaces:Story={
    await expect(parseFloat(view.getComputedStyle(canvas.getByTestId("compact-stack")).rowGap)).toBeCloseTo(rootRem/2);
    await expect(view.getComputedStyle(canvas.getByTestId("inline")).flexWrap).toBe("wrap");
    await expect(view.getComputedStyle(canvas.getByTestId("plain-surface")).borderTopWidth).toBe("0px");
-   const expectedColumns=view.matchMedia("(min-width: 1024px)").matches?4:view.matchMedia("(min-width: 640px)").matches?2:1;
-   await expect(view.getComputedStyle(canvas.getByTestId("responsive-grid")).gridTemplateColumns.split(" ").length).toBe(expectedColumns);
+   const grid=canvas.getByTestId("responsive-grid");
+   const width=grid.clientWidth;
+   const gap=parseFloat(view.getComputedStyle(grid).columnGap);
+   const expectedColumns=Math.min(4,Math.max(1,Math.floor((width+gap)/(rootRem*16+gap))));
+   await expect(view.getComputedStyle(grid).gridTemplateColumns.split(" ").length).toBe(expectedColumns);
+   await expect(view.getComputedStyle(canvas.getByTestId("narrow-grid")).gridTemplateColumns.split(" ").length).toBe(1);
  }
 };
 
