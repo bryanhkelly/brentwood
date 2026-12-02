@@ -1,7 +1,7 @@
 /**
- * CAN OS V6.1 form-control geometry and interaction contract.
+ * V7 form-control geometry and interaction contract.
  *
- * Native HTML belongs only to the primitives. Sharing these classes prevents
+ * Use native HTML where it supplies the correct semantics. Sharing these classes prevents
  * Input, Select, Textarea and Choice from quietly diverging on focus, disabled
  * or invalid states. Keep every utility as a static string for Tailwind's scanner.
  */
@@ -14,8 +14,12 @@ export const disabledControlClasses =
 export const invalidFieldClasses =
   "aria-invalid:border-destructive aria-invalid:ring-destructive";
 
+export const standardControlHeight = "min-h-[var(--control-height-standard)]";
+export const compactControlHeight = "min-h-[var(--control-height-compact)]";
+export const comfortableControlHeight = "min-h-[var(--control-height-comfortable)]";
+
 export const fieldSurfaceClasses =
-  "w-full border border-input bg-card px-3 py-2 text-foreground shadow-sm transition-colors";
+  "min-w-0 w-full border border-input bg-card px-3 py-2 text-foreground shadow-sm transition-colors";
 
 export const fieldControlClasses = [
   fieldSurfaceClasses,
