@@ -65,3 +65,6 @@ export const Interactive:Story={render:()=> <CollectionWorkspace/>,play:async({c
   await userEvent.click(dialog.getByRole("button",{name:"Save changes"}));
   await expect(canvas.getByRole("cell",{name:"Jordan Morgan"})).toBeVisible();
 }};
+
+/** The same reference, without scripted mutations during visual review. */
+export const VisualReview:Story={render:()=> <CollectionWorkspace/>};
