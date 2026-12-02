@@ -1,6 +1,7 @@
 import * as React from "react";
 
 import { cn } from "../../lib/utils";
+import { Inline } from "../ui/layout";
 
 export type PageWidth = "reading" | "standard" | "wide" | "dashboard";
 
@@ -43,7 +44,7 @@ export function PageHeader({ eyebrow, title, titleId, subtitle, actions, breadcr
           <PageTitle id={titleId} className="mt-2">{title}</PageTitle>
           {subtitle && <div className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">{subtitle}</div>}
         </div>
-        {actions && <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">{actions}</div>}
+        {actions && <Inline className="max-w-full">{actions}</Inline>}
       </div>
       {children}
     </header>
