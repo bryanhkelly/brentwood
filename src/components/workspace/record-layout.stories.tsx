@@ -51,6 +51,10 @@ export const ApplicantRecord: Story = { render: () => <div className="bg-backgro
     const portrait = canvas.getByRole("img", { name: "Avery Kelly: no profile photo" });
     await expect(heading.getBoundingClientRect().left).toBe(eyebrow.getBoundingClientRect().left);
     await expect(heading).toHaveFocus();
+    const style = heading.ownerDocument.defaultView!.getComputedStyle(heading);
+    await expect(style.outlineStyle).toBe("none");
+    const section = canvas.getByRole("heading", { name: "Application information" });
+    await expect(parseFloat(style.fontSize)).toBeGreaterThan(parseFloat(section.ownerDocument.defaultView!.getComputedStyle(section).fontSize));
     await expect(canvas.getByRole("group", { name: "Record actions" })).toContainElement(canvas.getByRole("button", { name: "Review evidence" }));
     await expect(canvas.getByLabelText("Application facts")).toBeVisible();
     await expect(canvas.getByRole("complementary", { name: "Application review context" })).toBeVisible();
