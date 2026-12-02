@@ -85,3 +85,8 @@ ProductShell is the application shell; its context and account slots can use Pro
 
 
 Context switching accepts owner-observed pending, failed or unavailable state. Keep the current selection visible until a confirmed change. A failed change may be retried through selection; an unavailable outcome requires owner-provided recovery rather than a blind repeat. Pending/unavailable triggers remain focusable but cannot start another request. State feedback is announced and associated with the trigger. No auth or command service is provided.
+
+
+## Non-reporting maturity review
+
+ProductIcon and ContentTabs join the foundation candidates because the shared navigation/action vocabulary and controlled content selection are canonical contracts. ProductContextSwitcher remains in the foundation candidate module with ProductShell. StudioLayout, RecordMatrix, MasterDetailWorkspace, InstructionalMedia and action-state components remain candidates, not experimental, until final integration/visual review. Retain compatibility exports for DirectoryPage, WorkspaceShell, WorkspaceLinkNavigation and GuidedSetupShell, but avoid them for new compositions; no removal or stable designation in this pass. The package smoke check asserts these intended classifications. Reporting classifications are unchanged pending the separate intelligence pass.

@@ -18,9 +18,11 @@ const experimentalModules = new Set([
   "workspace/dashboard-widgets", "workspace/report-chart-marks"
 ]);
 const foundationModules = new Set([
-  "ui/button", "ui/input", "ui/textarea", "ui/label", "ui/select", "ui/choice", "ui/field", "ui/modal", "ui/table", "ui/layout", "ui/typography",
-  "workspace/page-frame", "workspace/notice", "workspace/empty-state", "workspace/query-state", "workspace/directory-bulk-actions", "workspace/filter-bar", "workspace/directory-table", "workspace/create-action", "workspace/page-navigation", "workspace/record-layout", "workspace/workspace-panel", "workspace/action-footer", "workspace/action-dialog", "workspace/context-tray", "workspace/selection-card", "workspace/selection-chip", "workspace/disclosure-section", "workspace/product-shell"
+  "ui/button", "ui/input", "ui/textarea", "ui/label", "ui/select", "ui/choice", "ui/field", "ui/modal", "ui/table", "ui/layout", "ui/typography", "ui/product-icon",
+  "workspace/page-frame", "workspace/notice", "workspace/empty-state", "workspace/query-state", "workspace/directory-bulk-actions", "workspace/filter-bar", "workspace/directory-table", "workspace/create-action", "workspace/page-navigation", "workspace/record-layout", "workspace/workspace-panel", "workspace/action-footer", "workspace/action-dialog", "workspace/context-tray", "workspace/selection-card", "workspace/selection-chip", "workspace/disclosure-section", "workspace/product-shell", "workspace/content-tabs"
 ]);
+// These established flagship widgets retain their existing candidate classification.
+const flagshipCandidates=new Set(["DashboardProgress","DashboardTimeline","TimelineEntry","DashboardPreviewList","DashboardPreviewItem","DashboardMediaTile"]);
 const exports=checker.getExportsOfModule(moduleSymbol).map(symbol=>{
   const target=symbol.flags & ts.SymbolFlags.Alias?checker.getAliasedSymbol(symbol):symbol;
   const declaration=target.valueDeclaration??target.declarations?.[0];
@@ -28,8 +30,7 @@ const exports=checker.getExportsOfModule(moduleSymbol).map(symbol=>{
   const file=path.relative(cwd,declaration.getSourceFile().fileName).split(path.sep).join("/");
   const value=Boolean(target.flags & ts.SymbolFlags.Value);
   const modulePath=file.replace(/^src\/components\//, "").replace(/\.tsx?$/, "");
-    const flagshipCandidates=new Set(["DashboardProgress","DashboardTimeline","TimelineEntry","DashboardPreviewList","DashboardPreviewItem","DashboardMediaTile"]);
-  const stability=flagshipCandidates.has(symbol.name)?"candidate":(symbol.name==="DirectoryPage"||experimentalModules.has(modulePath))?"experimental":foundationModules.has(modulePath)?"foundation-candidate":"candidate";
+   const stability=flagshipCandidates.has(symbol.name)?"candidate":(symbol.name==="DirectoryPage"||experimentalModules.has(modulePath))?"experimental":foundationModules.has(modulePath)?"foundation-candidate":"candidate";
   return {
     name:symbol.name,
     source:file,

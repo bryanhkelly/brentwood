@@ -28,13 +28,17 @@ const catalog=JSON.parse(readFileSync(createRequire(import.meta.url).resolve("@b
 assert.deepEqual(catalog.exports.filter(entry=>entry.kind==="value").map(entry=>entry.name).sort(),Object.keys(api).sort());
 assert.equal(catalog.status,"candidate");
 const byName=new Map(catalog.exports.map(entry=>[entry.name,entry]));
-for(const name of ["Button","Field","Input","PageFrame","PageHeader","Stack","Grid","QueryState","DirectoryTable","RecordHeader","RecordLayout","ProductShell"]){
+for(const name of ["Button","Field","Input","PageFrame","PageHeader","Stack","Grid","QueryState","DirectoryTable","RecordHeader","RecordLayout","ProductShell","ProductIcon","ContentTabs"]){
  assert.ok(api[name],"Missing foundation component: "+name);
  assert.equal(byName.get(name)?.stability,"foundation-candidate",name+" maturity");
 }
 for(const name of ["DirectoryPage","WorkspaceShell","WorkspaceLinkNavigation","GuidedSetupShell"]){
  assert.ok(api[name],"Missing experimental component: "+name);
  assert.equal(byName.get(name)?.stability,"experimental",name+" maturity");
+}
+for(const name of ["StudioLayout","RecordMatrix","MasterDetailWorkspace","InstructionalMedia","ActionStateIndicator","SaveAction","ProductContextSwitcher"]){
+ assert.ok(api[name],"Missing operational or learning component: "+name);
+ assert.equal(byName.get(name)?.stability,name==="ProductContextSwitcher"?"foundation-candidate":"candidate",name+" maturity");
 }
 for(const name of ["buttonVariants","secondaryActionClassName","reportChartDomain","reportSeriesSlot","reportValueComparison","formatReportValue","reportSeriesColors","useReportPaintPrefix"]){
  assert.ok(!(name in api),"Internal export escaped: "+name);

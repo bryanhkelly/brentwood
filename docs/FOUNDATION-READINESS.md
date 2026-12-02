@@ -190,3 +190,8 @@ Confirmed green f7405004 (run 46971336512), 126 browser stories, 160 captures, 1
 ## Release-candidate visual audit
 
 7654af36 passed all CI stages (46992709305), including 250 screenshots and an actual two-page A4 community-impact PDF. Downloaded verification artifacts for that revision and its green predecessor 604437f6; automated manifests report no document overflow/runtime errors. Reviewed representative desktop/mobile flagship views and both printed pages. Identified mobile context squeeze, split percentages, overly prominent measure facts, print label/value break, and premature lazy-chart capture. Corrections on main await fresh CI and artifact review. Do not interpret zero overflow as visual acceptance. Do not lock/version the baseline until the corrected renders are inspected and unresolved product/API contract decisions are recorded.
+
+
+## Non-reporting release preparation
+
+Owner explicitly reserved intelligence/reporting for a separate pass. Program administration and content/assessment editor refinements complete the targeted non-reporting reference additions; do not expand the inventory broadly. Keep all exports compatible; promoted canonical icon and local tab contracts to foundation-candidate, with explicit smoke assertions for operational/learning candidates and legacy experimental wrappers. Do not tag, publish or claim stable status. The latest exact green commit, manual rendered review, intelligence owner approval and consuming-application integration plan remain release prerequisites. See RELEASE-READINESS.md for the single checklist. The shared shell/print/measure correction baseline bb723aa42dfe498f033b1b95d391f86c0931256c passed CI (46993870615); newer commits require verification.

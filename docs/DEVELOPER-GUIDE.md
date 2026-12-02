@@ -84,3 +84,8 @@ Use the Program administration reference for the portfolio-to-offering workflow.
 ## Content creation
 
 The editor studio reference demonstrates content and assessment authoring within a single ordered draft. Use StudioLayout, existing fields, action footer, learner preview and confirmation. Keep optional scoring independent of credit, and save independent of publication. Container width determines studio columns; narrow views retain document order. Application owns curriculum versioning, release and scoring rules.
+
+
+## Candidate release discipline
+
+[Release readiness](./RELEASE-READINESS.md) records the acceptance gates and the reserved intelligence/reporting scope. Prefer ProductShell, PageFrame, ProductIcon and ContentTabs; keep legacy experimental wrappers out of new work. Do not infer stable API status from a candidate classification. Keep the package version unchanged until explicit release approval.

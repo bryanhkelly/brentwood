@@ -10,11 +10,16 @@ export const GettingStarted:Story={render:()=> <PageFrame width="reading" aria-l
    <pre className="min-w-0 overflow-x-auto whitespace-pre-wrap break-all border bg-muted p-4 font-mono text-xs">{"import \"@becomuna/design-system/styles.css\";\nimport { Button, PageFrame, PageHeader } from \"@becomuna/design-system\";"}</pre>
    <Typography as="p" variant="body" className="mt-3">Import compiled styles once. Consult the generated catalog for public names and maturity. Do not deep-import implementation files.</Typography>
   </WorkspacePanel>
+  <WorkspacePanel title="Composition profiles">
+   <RecordFacts columns={1} items={[{label:"Learning",value:"Comfortable actions, readable content, progress and a clear next step."},{label:"Operational",value:"Compact collections, direct tasks, contextual editing and confirmed outcomes."},{label:"Intelligence",value:"Shared reporting components and evidence contracts; reserved for a separate refinement pass."}]}/>
+  </WorkspacePanel>
   <WorkspacePanel title="Choose a composition">
    <RecordFacts columns={1} items={[
     {label:"Collection",value:"PageFrame + PageHeader + FilterBar + DirectoryTable"},
     {label:"Record",value:"RecordHeader + RecordFacts + RecordLayout"},
     {label:"Editing",value:"Field + ActionFooter; ContextTray or StudioLayout when needed"},
+    {label:"Authoring",value:"StudioLayout + ordered content navigation + learner preview; draft is not publication"},
+    {label:"Program operations",value:"Program scope + FilterBar + DirectoryTable + ContextTray for offerings"},
     {label:"Operations",value:"ActionStateIndicator + SaveAction + AsyncOperationStatus"},
     {label:"Reporting",value:"ReportChart + exact values + supplied source and scope"}
    ]}/>
