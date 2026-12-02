@@ -28,5 +28,8 @@ export const fieldControlClasses = [
   invalidFieldClasses,
 ].join(" ");
 
+/** Read-only is distinct from disabled: preserve focus, selection and readable value. */
+export const readOnlyTextClasses = "read-only:bg-muted/50 read-only:cursor-text";
+
 export const textEntryClasses =
   "text-base placeholder:text-muted-foreground md:text-sm";
