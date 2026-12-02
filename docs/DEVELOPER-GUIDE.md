@@ -76,3 +76,7 @@ See [Composition profiles](./COMPOSITION-PROFILES.md) for the intended learning,
 
 
 Institutional reporting has four reference families: executive overview, geographic opportunity intelligence, partnerships/funding and community impact. Use ReportMeasureContext for shared metadata and existing chart, metric, geography and record presentation. The impact document is a printable reference composition, not an export service. Reported values and source records must share the same scope and period.
+
+## Program administration
+
+Use the Program administration reference for the portfolio-to-offering workflow. Keep reusable program definitions separate from site-specific offerings, delivery modes, capacity and enrollment state. Use compact DirectoryTable, explicit scope/filter controls and ContextTray for editing. Existing enrollments constrain capacity in the fictional example. Saving is not publication or enrollment activation; the application owns real policies and transactions.

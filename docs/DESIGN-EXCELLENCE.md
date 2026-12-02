@@ -103,3 +103,7 @@ Downloaded actual CI verification archives for 604437f6 and 7654af36 (235 and 25
 The funding desktop capture was also caught in its lazy plot loading state. Capture readiness now requires rendered nonzero chart geometry for both institutional reports, in addition to the analytical reference. Printed documents do not retain the cool-neutral browser canvas beyond the report body.
 
 The registrar and funding renders also exposed inherited currentColor table borders, creating dark row rules and enclosing frames that compete with the intentional navy secondary actions. Explicitly use border-border on canonical Table rows/header/footer and DirectoryTable frames/pagination. The semantic table story checks the computed border color. Keep strong action and input boundaries unchanged; no global CSS reset or new tokens.
+
+## Program administration reference
+
+Added an operational portfolio and offering composition using existing shell, facts, table, filters, fields and tray. Demonstrates switching programs, editing capacity, creating a draft offering and retaining scope. Example-only state, no application policy or persistence. No new public component or dependency. Added five-width capture and browser interactions; full verification pending. Intelligence/reporting refinement is intentionally deferred to the owner's special pass.
