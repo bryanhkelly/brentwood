@@ -36,3 +36,9 @@ ContextTray is an editing surface: backdrop clicks do not dismiss it; the visibl
 MasterDetailListItem accepts either a route href (link, aria-current) or onSelect (native button, aria-pressed), never both. Use the link for navigation, the button for in-place selection. MasterDetailWorkspace shows both panes at 768px and wider; below that width the owning page supplies the selected pane, return action and focus restoration. The owner controls review outcomes and navigation. Do not use an anchor with a fake route for in-place commands.
 
 For guided configuration, use PageFrame, PageHeader, GuidedSetupProgress (experimental), Field, ActionFooter and ordinary page-owned draft state. Progress is passive unless the owning workflow explicitly supplies navigation; advancing must not imply saved or published state. Validate before moving forward, preserve draft when returning, focus the newly shown step heading and report only the confirmed result. GuidedSetupShell remains experimental.
+
+## Scheduling and instructional content
+
+ScheduleWeek displays an owner-supplied sequence of dates, chronological entries and localized time labels. The owner supplies the selected date, period navigation, filters, timezone, availability and permitted actions. Date buttons use pressed state for selection; the supplied current date is separate. Open event details through a ContextTray or record route. This is an agenda presentation, not a recurrence, collision detection or booking engine.
+
+ContentTabs is a controlled local content selector with named tabs/panels, one tab stop, Left/Right/Home/End keyboard navigation and retained hidden panels. Use it for local lesson, activity or resource content; use DetailNavigation with links for route changes. Keep content and activity state owner-controlled. Credit and noncredit experiences may both have lessons, assignments, scores and completion. Completion never follows merely from switching tabs.
