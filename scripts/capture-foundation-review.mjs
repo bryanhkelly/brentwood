@@ -10,6 +10,9 @@ const out=resolve("artifacts/foundation-visual-review");
 await mkdir(out,{recursive:true});
 const index=JSON.parse(await readFile(resolve(root,"index.json"),"utf8"));
 const cases=[
+ {id:"recorded-learning",file:"instructional-workspace.stories.tsx",story:"recorded-visual-review",ready:{role:"main",name:"Digital information skills"}},
+ {id:"teacher-session",file:"teaching-workspace.stories.tsx",story:"teacher-visual-review",ready:{role:"main",name:"Teaching workspace"}},
+ {id:"facilitator-session",file:"teaching-workspace.stories.tsx",story:"facilitator-visual-review",ready:{role:"main",name:"Room facilitator workspace"}},
  {id:"submission-review",file:"submission-review.stories.tsx",story:"visual-review",ready:{role:"main",name:"Review submitted work"}},
  {id:"editor-studio",file:"editor-studio.stories.tsx",story:"visual-review",ready:{role:"main",name:"Learning content editor"}},
  {id:"analytical-report",file:"analytical-report.stories.tsx",story:"visual-review",ready:{role:"table",name:"Participation by region exact values"}},
@@ -95,6 +98,15 @@ try{
     if(item.id==="conversation"){
       await target.getByRole("button",{name:/Digital skills class/}).click();
       await page.getByRole("textbox",{name:"Message",exact:true}).waitFor({state:"visible"});
+    }
+    if(item.id==="teacher-session"||item.id==="facilitator-session"){
+      await page.getByRole("button",{name:"Open session",exact:true}).click();
+      await page.getByRole("combobox",{name:"Alex Morgan attendance",exact:true}).waitFor({state:"visible"});
+      if(!await page.getByRole("combobox",{name:"Alex Morgan attendance",exact:true}).isEnabled())throw Error("Attendance remains disabled after opening session");
+    }
+    if(item.id==="recorded-learning"){
+      await page.getByRole("button",{name:"Open recording",exact:true}).click();
+      await page.waitForFunction(()=>{const video=document.querySelector("video");return !!video&&video.readyState>=1;},undefined,{timeout:30000});
     }
     if(item.id==="dashboard"){
       await page.waitForFunction(()=>{
