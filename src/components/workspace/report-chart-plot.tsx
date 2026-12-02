@@ -50,6 +50,9 @@ export default function ReportChartPlot({spec}: {spec: ReportChartSpec}){
     </div>;
   }
   const points=spec.points.map(p=>({...p}));
+  const trendRows=spec.kind==="trend"?points.map((p,i)=>({...p,
+    ...Object.fromEntries((spec.comparisonSeries??[]).map((series,j)=>["comparison"+j,series.points[i]!.value]))
+  })):points;
   if(spec.kind==="distribution"){
     return <div aria-hidden="true" className="relative w-full min-w-0" data-report-chart-plot="distribution">
       <ResponsiveContainer {...container} height={reportPlotStyle.distributionHeight}>
@@ -77,7 +80,7 @@ export default function ReportChartPlot({spec}: {spec: ReportChartSpec}){
             <Tooltip content={renderTooltip} cursor={{fill:reportPlotStyle.hover}} isAnimationActive={false}/>
             <Bar dataKey="value" name={spec.valueLabel} fill={reportSeriesColors[0]} {...bar}/>
           </BarChart>
-        : <LineChart data={points} accessibilityLayer={false} margin={margin}>
+        : <LineChart data={trendRows} accessibilityLayer={false} margin={margin}>
             <CartesianGrid {...grid} vertical={false}/>
             <XAxis dataKey="id" {...axisGeometry} minTickGap={20} tickFormatter={(id:unknown)=>truncateReportLabel(labelFor(id),layout.trendLabelChars)}/>
             <YAxis domain={domain} width={layout.numberWidth} {...numberAxis}/>
@@ -86,6 +89,12 @@ export default function ReportChartPlot({spec}: {spec: ReportChartSpec}){
               dot={{r:reportPlotStyle.pointRadius,fill:reportSeriesColors[0],stroke:reportPlotStyle.separator,strokeWidth:1}}
               activeDot={{r:4,fill:reportSeriesColors[0],stroke:reportPlotStyle.separator,strokeWidth:1}}
               connectNulls={false} isAnimationActive={false}/>
+            {(spec.kind==="trend"?spec.comparisonSeries??[]:[]).map((series,i)=>
+              <Line key={series.id} dataKey={"comparison"+i} name={series.label} stroke={reportSeriesColors[i+1]!}
+                strokeWidth={reportPlotStyle.lineWidth} strokeDasharray={["6 3","2 3","8 3 2 3"][i]}
+                dot={{r:reportPlotStyle.pointRadius,fill:reportSeriesColors[i+1]!,stroke:reportPlotStyle.separator,strokeWidth:1}}
+                activeDot={{r:4,fill:reportSeriesColors[i+1]!,stroke:reportPlotStyle.separator,strokeWidth:1}}
+                connectNulls={false} isAnimationActive={false}/>)}
           </LineChart>}
     </ResponsiveContainer>
   </div>;
