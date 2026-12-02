@@ -88,7 +88,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         }}>{guardedChild}</Slot>;
     }
     return <button ref={ref} type={type ?? "button"} disabled={disabled || loading}
-      aria-busy={loading || undefined} className={classes} {...props}>
+      {...props} aria-busy={loading || props["aria-busy"] || undefined} className={classes}>
       {loading && <LoaderCircle aria-hidden="true" className="animate-spin" />}
       {loading && loadingLabel ? loadingLabel : children}
     </button>;
