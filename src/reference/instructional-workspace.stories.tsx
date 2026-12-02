@@ -1,7 +1,8 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { ActionFooter, Button, ContentTabs, Field, Inline, MasterDetailListItem, PageFrame, PageHeader, Stack, StatusBadge, Surface, Textarea, Typography, WorkspaceNotice } from "../index";
+import { ActionFooter, Button, ContentTabs, Field, InstructionalMedia, Inline, MasterDetailListItem, PageFrame, PageHeader, Stack, StatusBadge, Surface, Textarea, Typography, WorkspaceNotice, type InstructionalMediaState } from "../index";
+import {exampleRecording} from "./fixtures/example-media";
 
 const meta={title:"06 Page archetypes/Instructional workspace",parameters:{layout:"fullscreen"}} satisfies Meta;
 export default meta;
@@ -11,7 +12,8 @@ const lessons=[
   {id:"intro",title:"Recognize reliable information",duration:"20 minutes",summary:"Compare the source, evidence and date of a claim before sharing it.",prompt:"Write down two questions you would ask about a new source."},
   {id:"practice",title:"Practice evaluating a claim",duration:"25 minutes",summary:"Apply those questions to a sample message and explain your conclusion.",prompt:"Describe how you would verify the message before forwarding it."}
 ];
-function LearningWorkspace(){
+function LearningWorkspace({recorded=false}:{recorded?:boolean}){
+  const [media,setMedia]=useState<InstructionalMediaState>({kind:"idle"});
   const [lessonId,setLessonId]=useState(lessons[0]!.id);
   const [tab,setTab]=useState("lesson");
   const [completed,setCompleted]=useState<ReadonlySet<string>>(new Set());
@@ -29,7 +31,7 @@ function LearningWorkspace(){
         <Typography id="lesson-list-title" as="h2" variant="section" className="border-b p-4">Class lessons</Typography>
         <ul>{lessons.map(item=><li key={item.id}>
           <MasterDetailListItem title={item.title} description={item.duration}
-            selected={item.id===lessonId} onSelect={()=>{setLessonId(item.id);setTab("lesson");setNotice("");}}
+            selected={item.id===lessonId} onSelect={()=>{setLessonId(item.id);setTab("lesson");setNotice("");setMedia({kind:"idle"});}}
             status={completed.has(item.id)?<StatusBadge tone="success">Complete</StatusBadge>:undefined}/>
         </li>)}</ul>
       </section>
@@ -40,13 +42,15 @@ function LearningWorkspace(){
           <Typography as="p" variant="reading" className="mt-2">{lesson.summary}</Typography>
         </header>
         {notice&&<WorkspaceNotice tone="success" onDismiss={()=>setNotice("")}>{notice}</WorkspaceNotice>}
+        {recorded&&<InstructionalMedia title={lesson.title+" recording"} state={media} onActivate={()=>setMedia(exampleRecording)}
+          onError={()=>setMedia({kind:"error",message:"Recording could not be played."})}/>}
         <ContentTabs label="Lesson content" selected={tab} onChange={setTab} tabs={[
           {id:"lesson",label:"Lesson",content:<Stack gap="relaxed">
             <Surface tone="panel" padding="relaxed">
               <Stack>
                 <Typography as="h3" variant="subheading">Learning material</Typography>
                 <Typography as="p" variant="reading">Check who produced the information, what evidence is offered, and when it was published. Compare independent sources before drawing a conclusion.</Typography>
-                <Typography as="p" variant="caption" tone="muted">This text lesson illustrates the content region; a media player can be supplied here when available.</Typography>
+                <Typography as="p" variant="caption" tone="muted">The written material is available independently of recording playback.</Typography>
               </Stack>
             </Surface>
           </Stack>},
@@ -102,3 +106,15 @@ export const Interactive:Story={
   }
 };
 export const VisualReview:Story={render:()=> <LearningWorkspace/>};
+
+export const RecordedLearning:Story={render:()=> <LearningWorkspace recorded/>,play:async({canvasElement})=>{
+  const canvas=within(canvasElement);
+  await expect(canvasElement.querySelector("video")).toBeNull();
+  await userEvent.click(canvas.getByRole("button",{name:"Open recording"}));
+  await expect(canvasElement.querySelector("video")).toBeInTheDocument();
+  await expect(canvas.getByText("0 of 2 complete")).toBeVisible();
+  await userEvent.click(canvas.getByRole("button",{name:/Practice evaluating a claim/}));
+  await expect(canvasElement.querySelector("video")).toBeNull();
+  await expect(canvas.getByRole("button",{name:"Open recording"})).toBeVisible();
+}};
+export const RecordedVisualReview:Story={render:()=> <LearningWorkspace recorded/>};
