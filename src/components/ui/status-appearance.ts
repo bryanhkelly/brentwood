@@ -4,11 +4,11 @@ export type StatusTone = "neutral" | "info" | "attention" | "success" | "danger"
 
 /** A single visual vocabulary for status indicators and notices. Text always carries meaning. */
 export const statusAppearance = {
-  neutral: {icon:Circle, surface:"border-border bg-muted text-muted-foreground", ink:"text-muted-foreground"},
-  info: {icon:Info, surface:"border-info/40 bg-info/10 text-foreground", ink:"text-info"},
-  attention: {icon:TriangleAlert, surface:"border-warning/50 bg-warning/10 text-foreground", ink:"text-warning"},
-  success: {icon:CircleCheck, surface:"border-success/50 bg-success/10 text-foreground", ink:"text-success"},
-  danger: {icon:CircleAlert, surface:"border-danger/50 bg-danger/10 text-foreground", ink:"text-danger"},
+  neutral: {icon:Circle, surface:"border-status-neutral-border bg-status-neutral-background text-status-neutral-foreground", ink:"text-status-neutral-accent"},
+  info: {icon:Info, surface:"border-status-info-border bg-status-info-background text-status-info-foreground", ink:"text-status-info-accent"},
+  attention: {icon:TriangleAlert, surface:"border-status-warning-border bg-status-warning-background text-status-warning-foreground", ink:"text-status-warning-accent"},
+  success: {icon:CircleCheck, surface:"border-status-success-border bg-status-success-background text-status-success-foreground", ink:"text-status-success-accent"},
+  danger: {icon:CircleAlert, surface:"border-status-danger-border bg-status-danger-background text-status-danger-foreground", ink:"text-status-danger-accent"},
 } as const;
 
 export const compactIconClass = "size-[var(--icon-size-compact)] shrink-0";

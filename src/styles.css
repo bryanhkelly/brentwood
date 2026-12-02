@@ -72,6 +72,28 @@
   --color-warning: var(--warning);
   --color-danger: var(--danger);
   --color-info: var(--info);
+  --color-primary-hover: var(--primary-hover);
+  --color-destructive-hover: var(--destructive-hover);
+  --color-status-neutral-foreground: var(--status-neutral-foreground);
+  --color-status-neutral-accent: var(--status-neutral-accent);
+  --color-status-neutral-border: var(--status-neutral-border);
+  --color-status-neutral-background: var(--status-neutral-background);
+  --color-status-info-foreground: var(--status-info-foreground);
+  --color-status-info-accent: var(--status-info-accent);
+  --color-status-info-border: var(--status-info-border);
+  --color-status-info-background: var(--status-info-background);
+  --color-status-success-foreground: var(--status-success-foreground);
+  --color-status-success-accent: var(--status-success-accent);
+  --color-status-success-border: var(--status-success-border);
+  --color-status-success-background: var(--status-success-background);
+  --color-status-warning-foreground: var(--status-warning-foreground);
+  --color-status-warning-accent: var(--status-warning-accent);
+  --color-status-warning-border: var(--status-warning-border);
+  --color-status-warning-background: var(--status-warning-background);
+  --color-status-danger-foreground: var(--status-danger-foreground);
+  --color-status-danger-accent: var(--status-danger-accent);
+  --color-status-danger-border: var(--status-danger-border);
+  --color-status-danger-background: var(--status-danger-background);
 
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
@@ -150,6 +172,7 @@
   /* Blue is reserved for primary actions, active navigation, and information. */
   --primary: #135fdb;
   --primary-foreground: #ffffff;
+  --primary-hover: #104aa9;
 
   /* Analytical marks are independent of interaction and status.
      Series order is categorical, not an implied rank or outcome. */
@@ -171,15 +194,38 @@
 
   --destructive: #c93232;
   --destructive-foreground: #ffffff;
+  --destructive-hover: #a92323;
 
   --border: #e2e8f0;
   --input: #7a899f;
   --ring: #135fdb;
 
   --success: #10724d;
-  --warning: #985700;
+  --warning: #92400e;
   --danger: #c93232;
   --info: #135fdb;
+
+  /* Explicit semantic surfaces. Border is decorative; text and icon carry meaning. */
+  --status-neutral-foreground: #475569;
+  --status-neutral-accent: #64748b;
+  --status-neutral-border: #cbd5e1;
+  --status-neutral-background: #f8fafc;
+  --status-info-foreground: #104aa9;
+  --status-info-accent: #135fdb;
+  --status-info-border: #bfdbfe;
+  --status-info-background: #eff6ff;
+  --status-success-foreground: #10724d;
+  --status-success-accent: #10724d;
+  --status-success-border: #bbf7d0;
+  --status-success-background: #f0fdf4;
+  --status-warning-foreground: #92400e;
+  --status-warning-accent: #b45309;
+  --status-warning-border: #fcd34d;
+  --status-warning-background: #fffbeb;
+  --status-danger-foreground: #991b1b;
+  --status-danger-accent: #c93232;
+  --status-danger-border: #fecaca;
+  --status-danger-background: #fef2f2;
 
   --sidebar: #ffffff;
   --sidebar-foreground: #101d39;

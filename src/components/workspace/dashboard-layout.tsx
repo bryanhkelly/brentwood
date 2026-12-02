@@ -42,7 +42,7 @@ export function DashboardPanel({ title, description, action, children, className
     className={cn("min-w-0 border border-border bg-card", className)}>
     <header className="flex min-w-0 flex-wrap items-start justify-between gap-3 border-b border-border/70 px-4 py-4 sm:px-5">
       <div className="min-w-0 [overflow-wrap:anywhere]">
-        <Typography as={Heading} id={titleId} variant="section">{title}</Typography>
+        <Typography as={Heading} id={titleId} variant="subheading">{title}</Typography>
         {description && <Typography as="p" variant="caption" tone="muted" className="mt-1">{description}</Typography>}
       </div>
       {action && <Inline className="max-w-full text-sm">{action}</Inline>}

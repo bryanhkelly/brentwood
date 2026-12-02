@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { Button, EmptyState, QueryState, Stack, WorkspaceNotice } from "../../index";
+import { Button, EmptyState, QueryState, Stack, StatusBadge, WorkspaceNotice } from "../../index";
 
 const meta = {id:"04-application-patterns-feedback-and-recovery", title:"05 Interaction patterns/Feedback and recovery", parameters:{layout:"padded"} } satisfies Meta;
 export default meta;
@@ -50,5 +50,33 @@ export const DefaultAndEmpty:Story={
     await expect(canvas.getByText("No records yet")).toBeVisible();
     await expect(canvas.getByText("No matching records")).toBeVisible();
     await expect(canvas.queryByText("Not displayed")).not.toBeInTheDocument();
+  }
+};
+
+/** Review the same vocabulary in compact records and full-width feedback. */
+export const SemanticColorFamilies:Story={
+  render:()=> <Stack gap="relaxed">
+    <div className="flex flex-wrap gap-2">
+      <StatusBadge>Draft</StatusBadge><StatusBadge tone="info">In progress</StatusBadge><StatusBadge tone="success">Verified</StatusBadge><StatusBadge tone="attention">Overdue</StatusBadge><StatusBadge tone="danger">Failed</StatusBadge>
+    </div>
+    <WorkspaceNotice tone="info" announcement="off">Your next session is scheduled.</WorkspaceNotice>
+    <WorkspaceNotice tone="success" announcement="off">The attendance record is verified.</WorkspaceNotice>
+    <WorkspaceNotice tone="attention" announcement="off">Three enrollment records require attention.</WorkspaceNotice>
+    <WorkspaceNotice tone="danger" announcement="off">The changes could not be saved.</WorkspaceNotice>
+  </Stack>,
+  play:async({canvasElement})=>{
+    const canvas=within(canvasElement),view=canvasElement.ownerDocument.defaultView!;
+    const badge=canvas.getByText("Overdue").parentElement!;
+    const notice=canvas.getByText("Three enrollment records require attention.").parentElement!;
+    const probe=canvasElement.ownerDocument.createElement("span");
+    probe.style.backgroundColor="var(--status-warning-background)";
+    probe.style.color="var(--status-warning-foreground)";
+    canvasElement.append(probe);
+    try {
+      await expect(view.getComputedStyle(badge).backgroundColor).toBe(view.getComputedStyle(probe).backgroundColor);
+      await expect(view.getComputedStyle(notice).backgroundColor).toBe(view.getComputedStyle(probe).backgroundColor);
+      await expect(view.getComputedStyle(notice).color).toBe(view.getComputedStyle(probe).color);
+      await expect(badge.querySelector("svg")).toHaveAttribute("aria-hidden","true");
+    } finally {probe.remove();}
   }
 };

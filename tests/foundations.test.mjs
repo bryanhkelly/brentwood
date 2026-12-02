@@ -11,6 +11,11 @@ const pairs=[
  ["foreground","secondary",4.5],["foreground","accent",4.5],["popover-foreground","popover",4.5],
  ["sidebar-foreground","sidebar",4.5],["sidebar-primary-foreground","sidebar-primary",4.5],["sidebar-primary","sidebar-accent",4.5],
  ["input","background",3],["ring","background",3],
+ ["primary-foreground","primary-hover",4.5],["destructive-foreground","destructive-hover",4.5],
+ ...["neutral","info","success","warning","danger"].flatMap(t=>[
+  ["status-"+t+"-foreground","status-"+t+"-background",4.5],
+  ["status-"+t+"-accent","status-"+t+"-background",3]
+ ]),
  ...Array.from({length:4},(_,i)=>["report-series-"+(i+1),"card",3])
 ];
 function luminance(hex){

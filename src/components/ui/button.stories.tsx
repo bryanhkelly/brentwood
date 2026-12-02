@@ -68,14 +68,14 @@ export const UnavailableSaveActions: Story = {
   },
 };
 
-/** Base colors and hover treatment; actual pointer hover is verified by Playwright on the compiled story. */
+/** Filled button base and hover token contracts. */
 export const FilledHoverContrast: Story = {
   render: () => <div className="flex flex-wrap gap-3 bg-background p-6"><Button>Continue</Button><Button variant="destructive">Delete draft</Button></div>,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     for (const name of ["Continue", "Delete draft"]) {
       const button = canvas.getByRole("button", { name });
-      await expect(button).toHaveClass("hover:underline", "underline-offset-4");
+      await expect(button).toHaveClass(name === "Continue" ? "hover:bg-primary-hover" : "hover:bg-destructive-hover");
       const style = getComputedStyle(button);
       const scope = getComputedStyle(button.closest("[data-storybook-theme]") ?? button);
       const token = name === "Continue" ? "--primary" : "--destructive";

@@ -39,6 +39,10 @@ export const SurfaceHierarchy:Story={
  play:async({canvasElement})=>{
    const canvas=within(canvasElement),view=canvasElement.ownerDocument.defaultView!;
    await expect(view.getComputedStyle(canvas.getByRole("region",{name:"Routine workspace panel"})).boxShadow).toBe("none");
+   const panelTitle = canvas.getByRole("heading",{name:"Routine dashboard panel"});
+   const workspaceTitle = canvas.getByRole("heading",{name:"Routine workspace panel"});
+   await expect(panelTitle).toHaveAttribute("data-type","subheading");
+   await expect(view.getComputedStyle(panelTitle).fontFamily).toBe(view.getComputedStyle(workspaceTitle).fontFamily);
    await expect(view.getComputedStyle(canvas.getByTestId("floating")).boxShadow).not.toBe("none");
    await expect(view.getComputedStyle(canvas.getByTestId("overlay")).boxShadow).not.toBe(view.getComputedStyle(canvas.getByTestId("floating")).boxShadow);
  }
