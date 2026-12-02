@@ -59,3 +59,8 @@ Review the [analytics contract](ANALYTICS-CONTRACT.md) before composing a dashbo
 ## Learning composition
 
 Use cool neutrals for the default composition and the soft-blue editorial Surface tone sparingly to orient and welcome learners; never substitute it for status or selection. Do not introduce sand, ivory or an additional brand color family. Use the reading typography role, comfortable buttons, one next action, and a clear completion requirement. InstructionalMedia supports a learning presentation without changing playback authorization or persistence. Keep learning progress supplied by the owning feature and never equate a played recording with completion.
+
+
+## Persona home pages
+
+See Learner home and Guardian home under Reference experiences. Compose with ProductShell, PageFrame, DashboardLayout, Surface, DashboardProgress, StatCard and ContextTray. A learner home leads with the next meaningful learning action, not administrative KPIs. A guardian home makes the selected learner explicit and presents authorized facts, updates and schedule in plain language. Do not share progress across selected learners or imply an actual relationship from the presentation control. Keep detailed business workflows in the appropriate application pages.
