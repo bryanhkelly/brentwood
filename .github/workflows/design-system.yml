@@ -1,18 +1,40 @@
-name: Design system build
+name: Design system verification
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  build:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '24'
-      - run: npm install --no-audit --no-fund
+          node-version-file: .nvmrc
+      - name: Resolve lockfile if not yet committed
+        run: |
+          if [ ! -f package-lock.json ]; then
+            npm install --package-lock-only --no-audit --no-fund
+          fi
+      - name: Install exact dependency tree
+        run: npm ci --no-audit --no-fund
+      - run: npm run test:foundations
       - run: npm run typecheck
       - run: npm run build-storybook
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:storybook
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verification-evidence
+          path: |
+            package-lock.json
+            artifacts/storybook-interaction-results.json
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: storybook-static
+          path: storybook-static/
