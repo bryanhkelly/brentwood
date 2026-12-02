@@ -19,7 +19,7 @@ export const compactControlHeight = "min-h-[var(--control-height-compact)]";
 export const comfortableControlHeight = "min-h-[var(--control-height-comfortable)]";
 
 export const fieldSurfaceClasses =
-  "min-w-0 w-full border border-input bg-card px-3 py-2 text-foreground shadow-sm transition-colors";
+  "min-w-0 w-full border border-input bg-card px-3 py-2 text-foreground transition-colors";
 
 export const fieldControlClasses = [
   fieldSurfaceClasses,
