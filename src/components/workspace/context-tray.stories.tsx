@@ -6,7 +6,7 @@ import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { ContextTray } from "./context-tray";
 
-const meta = {title:"04 Application patterns/Context tray",parameters:{layout:"fullscreen"}} satisfies Meta;
+const meta = {id:"04-application-patterns-context-tray", title:"05 Interaction patterns/Context tray",parameters:{layout:"fullscreen"}} satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
