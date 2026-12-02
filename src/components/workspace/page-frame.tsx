@@ -2,7 +2,7 @@ import * as React from "react";
 
 import { cn } from "../../lib/utils";
 
-export type PageWidth = "reading" | "standard" | "wide";
+export type PageWidth = "reading" | "standard" | "wide" | "dashboard";
 
 /**
  * The only element that may render a workspace `<main>`. It applies the shell
