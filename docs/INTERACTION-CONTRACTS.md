@@ -22,3 +22,7 @@ Use sentence case, plain language and consistent terminology. Prefer “Save cha
 ## Public interface discovery
 
 The package build generates `dist/catalog.json` directly from the TypeScript entry's exported symbols. It lists names, type/value distinction, source paths and available JSDoc. It is a discovery aid, not a declaration that every export is a stable component. All exports remain candidates until foundation acceptance. The installed-package smoke check compares the catalog's value exports with the actual module exports. Use the TypeScript declarations for signatures, this guide for interaction choices, and Storybook for composition and visual review. There is no separate hand-maintained list of export names.
+
+## Public API maturity
+
+Catalog entries now include a stability field. `foundation-candidate` identifies the intended core page, control, feedback, collection and record contract; it is not a locked release. `experimental` covers WorkspaceShell, WorkspaceLinkNavigation, guided setup, dashboard widgets and report mark/legend components. Remaining exports are `candidate` pending review. Styling helpers and chart math/formatting/palette/paint helpers are not package entry exports; the component modules retain them where needed internally. Prefer composition through PageFrame, PageHeader, layout primitives and the canonical controls. Use ReportChart with its public spec types rather than reconstructing plots from internal calculations.
