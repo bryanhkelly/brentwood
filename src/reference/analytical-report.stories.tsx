@@ -45,7 +45,7 @@ export const Interactive:Story={render:()=> <ReportExample/>,play:async({canvasE
   await expect(table.getByRole("rowheader",{name:"West"})).toBeVisible();
   await expect(table.queryByRole("rowheader",{name:"East"})).not.toBeInTheDocument();
   await userEvent.selectOptions(canvas.getByRole("combobox",{name:"Period"}),"prior");
-  await expect(table.getByRole("cell",{name:"100",exact:true})).toBeVisible();
+  await expect(table.getByRole("cell",{name:/^100$/})).toBeVisible();
   await userEvent.click(canvas.getByRole("button",{name:"Clear region"}));
   await expect(table.getByRole("rowheader",{name:"East"})).toBeVisible();
   await expect(canvas.getByText("265",{exact:true})).toBeVisible();
