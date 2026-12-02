@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { ActionDialog, ActionFooter, Button, Field, PageFrame, PageHeader, RecordFacts, SelectionCard, Stack, StatusBadge, Surface, Textarea, Typography, WorkspaceNotice } from "../index";
@@ -14,7 +14,10 @@ function AssessmentExample(){
   const [submitted,setSubmitted]=useState(false);
   const [error,setError]=useState(false);
   const first=useRef<HTMLFieldSetElement>(null);
+  const reasoning=useRef<HTMLTextAreaElement>(null);
+  const result=useRef<HTMLDivElement>(null);
   const answered=Number(Boolean(choice))+Number(Boolean(reflection.trim()));
+  useEffect(()=>{if(submitted)result.current?.querySelector<HTMLElement>("h2")?.focus();},[submitted]);
   return <PageFrame width="reading" aria-labelledby="assessment-title">
     <PageHeader titleId="assessment-title" title="Information evaluation" eyebrow="Example assessment"
       subtitle="Digital information skills · Knowledge check"
@@ -22,17 +25,17 @@ function AssessmentExample(){
     <Stack gap="relaxed" className="mt-6">
       {submitted?<><WorkspaceNotice tone="success">Example assessment submitted.</WorkspaceNotice>
         <Surface tone="panel" padding="relaxed">
-          <Stack>
-            <Typography as="h2" variant="section">Submitted responses</Typography>
+          <div ref={result}><Stack>
+            <Typography as="h2" variant="section" tabIndex={-1}>Submitted responses</Typography>
             <RecordFacts label="Responses" columns={1} items={[{label:"First action",value:choice},{label:"Reasoning",value:reflection}]}/>
             <Typography as="p" variant="body" tone="muted">Responses are recorded for review. No score or credit is implied by submission.</Typography>
-          </Stack>
+          </Stack></div>
         </Surface>
       </>:<>
         <Typography as="p" variant="body" tone="muted" role="status">{answered} of 2 responses completed</Typography>
         <form noValidate onSubmit={event=>{
           event.preventDefault();
-          if(answered!==2){setError(true);first.current?.querySelector<HTMLInputElement>('input:not(:checked)')?.focus();return;}
+          if(answered!==2){setError(true);if(!choice)first.current?.querySelector<HTMLInputElement>('input')?.focus();else reasoning.current?.focus();return;}
           setError(false);setReview(true);
         }}>
           <Stack gap="relaxed">
@@ -47,7 +50,7 @@ function AssessmentExample(){
               <Stack>
                 <Typography as="h2" variant="subheading">2. Explain your reasoning</Typography>
                 <Field label="Your reasoning" required description="Describe how you would evaluate the source and supporting evidence.">
-                  <Textarea value={reflection} onChange={event=>{setReflection(event.target.value);setError(false);}}/>
+                  <Textarea ref={reasoning} value={reflection} onChange={event=>{setReflection(event.target.value);setError(false);}}/>
                 </Field>
               </Stack>
             </Surface>
@@ -82,7 +85,7 @@ export const Interactive:Story={
     dialog=within(canvas.getByRole("dialog",{name:"Submit assessment"}));
     await userEvent.click(dialog.getByRole("button",{name:"Submit responses"}));
     await expect(canvas.getByRole("status")).toHaveTextContent("Example assessment submitted.");
-    await expect(canvas.getByRole("heading",{name:"Submitted responses"})).toBeVisible();
+    await expect(canvas.getByRole("heading",{name:"Submitted responses"})).toHaveFocus();
     await expect(canvas.queryByRole("textbox")).not.toBeInTheDocument();
   }
 };
