@@ -2,15 +2,16 @@ import type { ReactNode } from "react";
 import { Circle, CircleAlert, CircleCheck, Info, TriangleAlert } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { Inline } from "../ui/layout";
+import { Typography } from "../ui/typography";
 
 export function WorkspacePanel({ title, description, actions, children, className, id, headingLevel: Heading = "h2" }: {
   title: string; description?: string; actions?: ReactNode; children: ReactNode; className?: string; id?: string;
   headingLevel?: "h2" | "h3" | "h4" | "h5" | "h6";
 }) {
-  return <section id={id} aria-label={title} className={cn("min-w-0 overflow-hidden border border-border/70 bg-card shadow-sm", className)}>
+  return <section id={id} aria-label={title} className={cn("min-w-0 overflow-hidden border border-border/70 bg-card", className)}>
     <header className="flex min-w-0 flex-wrap items-start justify-between gap-3 border-b border-border/70 px-4 py-4 sm:px-5 sm:py-5">
-      <div className="min-w-0 [overflow-wrap:anywhere]"><Heading className="text-base font-semibold">{title}</Heading>
-        {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}</div>
+      <div className="min-w-0 [overflow-wrap:anywhere]"><Typography as={Heading} variant="subheading">{title}</Typography>
+        {description && <Typography as="p" variant="body" tone="muted" className="mt-1">{description}</Typography>}</div>
       {actions && <Inline className="max-w-full">{actions}</Inline>}
     </header>
     <div className="min-w-0 p-4 sm:p-6">{children}</div>
