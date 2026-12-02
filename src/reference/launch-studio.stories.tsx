@@ -32,7 +32,7 @@ function LaunchExample({initialStage="Overview"}:{initialStage?:Stage}){
    actions={<StatusBadge tone={enrollment?"success":"neutral"}>{enrollment?"Enrollment open":published?"Website published":"Preparing"}</StatusBadge>}/>
   <Stack gap="relaxed" className="mt-6">
    <nav aria-label="Launch stages" className="flex flex-wrap gap-2 border-b pb-3">
-    {stages.map(item=><Button key={item} variant={stage===item?"outline-selected":"ghost"} aria-current={stage===item?"page":undefined} onClick={()=>setStage(item)}>{item}</Button>)}
+    {stages.map(item=><Button key={item} variant={stage===item?"outline-selected":"ghost"} aria-current={stage===item?"step":undefined} onClick={()=>setStage(item)}>{item}</Button>)}
    </nav>
    {stage==="Overview"&&<Stack gap="relaxed">
     <WorkspacePanel title="Your path to launch" description="Saved milestones do not constitute operational approval.">
