@@ -25,6 +25,7 @@ const cases=[
  {id:"teacher-session",file:"teaching-workspace.stories.tsx",story:"teacher-visual-review",ready:{role:"main",name:"Teaching workspace"}},
  {id:"facilitator-session",file:"teaching-workspace.stories.tsx",story:"facilitator-visual-review",ready:{role:"main",name:"Room facilitator workspace"}},
  {id:"submission-review",file:"submission-review.stories.tsx",story:"visual-review",ready:{role:"main",name:"Review submitted work"}},
+ {id:"assessment-authoring",file:"editor-studio.stories.tsx",story:"assessment-visual-review",ready:{role:"heading",name:"Practice activity"}},
  {id:"editor-studio",file:"editor-studio.stories.tsx",story:"visual-review",ready:{role:"main",name:"Learning content editor"}},
  {id:"analytical-report",file:"analytical-report.stories.tsx",story:"visual-review",ready:{role:"table",name:"Participation by region exact values"}},
  {id:"resource-library",file:"resource-workspace.stories.tsx",story:"visual-review",ready:{role:"table",name:"Learning resources"}},

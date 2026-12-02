@@ -412,3 +412,14 @@ dialog[data-v7-modal-active] { visibility: visible; }
 }
 
 @media print { html, body { background:white !important; } }
+
+/* Studio geometry follows the allocated content area, not the outer viewport. */
+.v7-studio { container-type:inline-size; }
+@container (min-width: 44rem) {
+ .v7-studio-grid { grid-template-columns: minmax(12rem,16rem) minmax(0,1fr); }
+ .v7-studio-grid > aside { grid-column: 2; }
+}
+@container (min-width: 66rem) {
+ .v7-studio-grid[data-inspector="true"] { grid-template-columns: 14rem minmax(0,1fr) 17rem; }
+ .v7-studio-grid[data-inspector="true"] > aside { grid-column: auto; }
+}

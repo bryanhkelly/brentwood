@@ -107,3 +107,7 @@ The registrar and funding renders also exposed inherited currentColor table bord
 ## Program administration reference
 
 Added an operational portfolio and offering composition using existing shell, facts, table, filters, fields and tray. Demonstrates switching programs, editing capacity, creating a draft offering and retaining scope. Example-only state, no application policy or persistence. No new public component or dependency. Added five-width capture and browser interactions; full verification pending. Intelligence/reporting refinement is intentionally deferred to the owner's special pass.
+
+## Authoring refinement
+
+Extended the existing editor studio with add content/assessment, optional scored assessment prompts (including non-credit), learner preview, explicit saved/unsaved draft, validation focus and discard confirmation. StudioLayout uses container-based columns and restrained semantic borders, avoiding squeezing the editor when nested in a shell. All examples are local and do not publish, score submissions or define academic policies. No new public exports. Added assessment state capture and browser interactions. Verification pending.

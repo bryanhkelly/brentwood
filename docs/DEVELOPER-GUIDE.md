@@ -80,3 +80,7 @@ Institutional reporting has four reference families: executive overview, geograp
 ## Program administration
 
 Use the Program administration reference for the portfolio-to-offering workflow. Keep reusable program definitions separate from site-specific offerings, delivery modes, capacity and enrollment state. Use compact DirectoryTable, explicit scope/filter controls and ContextTray for editing. Existing enrollments constrain capacity in the fictional example. Saving is not publication or enrollment activation; the application owns real policies and transactions.
+
+## Content creation
+
+The editor studio reference demonstrates content and assessment authoring within a single ordered draft. Use StudioLayout, existing fields, action footer, learner preview and confirmation. Keep optional scoring independent of credit, and save independent of publication. Container width determines studio columns; narrow views retain document order. Application owns curriculum versioning, release and scoring rules.
