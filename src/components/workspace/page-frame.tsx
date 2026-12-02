@@ -10,9 +10,9 @@ export type PageWidth = "reading" | "standard" | "wide" | "dashboard";
  * The only element that may render a workspace `<main>`. It applies the shell
  * gutter and left-aligns content so every page title starts at the same x.
  */
-export function PageFrame({ width = "standard", className, frameClassName, children, ...props }:
+export function PageFrame({ width = "standard", className, frameClassName, children, tabIndex = -1, ...props }:
   React.ComponentProps<"main"> & { width?: PageWidth; frameClassName?: string }) {
-  return <main {...props} className={cn("can-page", className)}>
+  return <main {...props} tabIndex={tabIndex} className={cn("can-page", className)}>
     <div data-width={width} className={cn("can-page-frame", frameClassName)}>{children}</div>
   </main>;
 }
