@@ -280,3 +280,7 @@ body {margin:0;background:var(--background);color:var(--foreground);font-family:
 dialog[data-v7-modal-covered] { visibility: hidden; }
 dialog[data-v7-modal-covered]::backdrop { visibility: hidden; }
 dialog[data-v7-modal-active] { visibility: visible; }
+
+/* Skip navigation targets the actual main landmark and clears the sticky product bar. */
+[data-product-shell] .can-page { scroll-margin-block-start: calc(var(--topbar-height) + 1rem); }
+.can-page:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
