@@ -1,7 +1,7 @@
 import {useState} from "react";
 import type {Meta,StoryObj} from "@storybook/react-vite";
 import {expect,userEvent,within} from "storybook/test";
-import {Button,GeographicEvidence,PageFrame,PageHeader,RecordFacts,ReportGeographyFilter,Stack,WorkspacePanel,type GeographicRegion} from "../index";
+import {Button,GeographicEvidence,PageFrame,PageHeader,RecordFacts,ReportGeographyFilter,Stack,WorkspacePanel,type GeographicRegion,type ReportMeasureContext} from "../index";
 const meta={title:"07 Reference experiences/Geographic reporting",parameters:{layout:"fullscreen"}} satisfies Meta;
 export default meta;
 type Story=StoryObj<typeof meta>;
@@ -15,6 +15,7 @@ const regions:GeographicRegion[]=[
 function Example(){
  const [scope,setScope]=useState("");
  const selected=regions.find(region=>region.id===scope);
+ const measureContext:ReportMeasureContext={id:"sites.reporting",definition:"Reporting sites by assigned delivery market",unit:"count",population:"Example sites with reported market assignments",aggregation:"Distinct site count by market",scope:"All authorized example markets",period:"November 2026",timeBasis:"Current delivery geography; monthly snapshot, Pacific time",asOf:"November 30, 2026",source:"Fictional monthly site snapshot",verification:"Schematic only; not production evidence",missingValues:"Unresolved or unreported markets are not measured zero"};
  return <PageFrame width="wide" aria-labelledby="geo-title">
   <PageHeader titleId="geo-title" title="Geographic opportunity intelligence" eyebrow="Example national reporting" subtitle="Explore fictional market-level delivery evidence, not participant residence."/>
   <Stack gap="relaxed" className="mt-6">
@@ -22,7 +23,7 @@ function Example(){
     options={regions.map(region=>({id:region.id,label:region.label,group:region.id==="unknown"?"Resolution":"Example markets"}))}
     basis="Current delivery geography · not a historical participant location."/></div>
    <WorkspacePanel title="Delivery evidence">
-    <GeographicEvidence title="Market coverage" regions={regions} selected={scope} onSelect={setScope} viewBox="0 0 330 220" metricLabel="Reporting sites"
+    <GeographicEvidence title="Market coverage" regions={regions} selected={scope} onSelect={setScope} viewBox="0 0 330 220" metricLabel="Reporting sites" measureContext={measureContext}
       source="Fictional schematic only; not actual geographic boundaries. Example reporting snapshot: November 2026."/>
    </WorkspacePanel>
    <WorkspacePanel title="Selected reporting scope" actions={<Button variant="outline" disabled={!scope} onClick={()=>setScope("")}>Clear geography</Button>}>

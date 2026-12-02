@@ -37,6 +37,7 @@ export * from "./components/workspace/product-shell";
 export * from "./components/workspace/report-chart";
 export type { ReportChartPoint, ChartFormat, ReportSingleChartSpec, ReportStackedChartSpec, ReportChartSpec } from "./components/workspace/report-chart-data";
 export type { ReportValueFormat } from "./components/workspace/report-value-format";
+export type { ReportMeasureContext } from "./components/workspace/report-measure-context";
 export { ReportSeriesMark, ReportSeriesLegend } from "./components/workspace/report-chart-marks";
 export * from "./components/ui/layout";
 export * from "./components/ui/typography";

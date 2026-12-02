@@ -25,3 +25,8 @@ Keep the page frame stable: title and scope; reporting period and freshness; thr
 ## Boundaries
 
 Business definitions, aggregation, role visibility, evidence lineage, access enforcement and export authorization belong to the application/database/API. The design system supplies consistent visual representations and interaction contracts only.
+
+
+## Typed shared measure context
+
+The public type-only ReportMeasureContext identifies a measure, definition, unit, population, aggregation, scope, period, time basis, as-of date, source, verification and missing-value meaning, with optional comparison/target basis. StatCard, ReportChart and GeographicEvidence accept this same optional context. Headline cards display a compact scope/period/freshness summary (no nested interactive elements); detailed charts, geographic views and print presentation use the same internal facts renderer. This additive contract preserves existing simple metrics and caller-owned formatting and does not silently derive or validate business values. When a measure varies by period/scope, provide the matching context and values together. The document composition can use the same chart print presentation. Use owner-supplied record destinations and evidence references for drilldown; the design system must never invent a join or source identity. No new public runtime export.

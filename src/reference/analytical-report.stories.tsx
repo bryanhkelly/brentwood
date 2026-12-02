@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { Button, Field, Inline, PageFrame, PageHeader, RecordFacts, ReportChart, Select, Stack, StatCard, Typography, WorkspacePanel, type ReportChartSpec } from "../index";
+import { Button, Field, Inline, PageFrame, PageHeader, RecordFacts, ReportChart, Select, Stack, StatCard, Typography, WorkspacePanel, type ReportChartSpec, type ReportMeasureContext } from "../index";
 
 const meta={title:"06 Page archetypes/Analytical report",parameters:{layout:"fullscreen"}} satisfies Meta;
 export default meta;
@@ -14,6 +14,7 @@ function ReportExample(){
   const visible=selected?[selected]:regions;
   const points=visible.map(item=>({id:item.id,label:item.label,value:item[period]}));
   const spec:ReportChartSpec={kind:"comparison",title:"Participation by region",description:"Distinct participants within the selected reporting scope.",valueLabel:"Participants",points,axisMax:150};
+  const measureContext:ReportMeasureContext={id:"participants.distinct",definition:"Distinct participants in the selected reporting period",unit:"count",population:"Participants assigned to exactly one example region",aggregation:"Distinct count; regions disjoint in this example",scope:selected?.label??"All regions",period:period==="current"?"November 2026":"October 2026",timeBasis:"Monthly snapshot · Pacific time",asOf:period==="current"?"November 30, 2026":"October 31, 2026",source:"Fictional monthly reporting snapshots",verification:"Illustrative, not verified production evidence",missingValues:"Unavailable is not zero"};
   return <PageFrame width="wide" aria-labelledby="analysis-title">
     <PageHeader titleId="analysis-title" eyebrow="Example reporting" title="Participation report" subtitle="Explore supplied evidence by reporting period and region."/>
     <Stack gap="relaxed" className="mt-6">
@@ -22,8 +23,8 @@ function ReportExample(){
         <Field label="Region"><Select value={region} onChange={event=>setRegion(event.target.value)}><option value="all">All regions</option>{regions.map(item=><option key={item.id} value={item.id}>{item.label}</option>)}</Select></Field>
         <Button variant="outline" disabled={region==="all"} onClick={()=>setRegion("all")}>Clear region</Button>
       </Inline>
-      <StatCard label="Participants in selected scope" value={points.reduce((sum,point)=>sum+point.value,0)} hint="Illustrative reported values"/>
-      <ReportChart headingLevel="h2" spec={spec} asOf={period==="current"?"November 30, 2026":"October 31, 2026"}/>
+      <StatCard label="Participants in selected scope" value={points.reduce((sum,point)=>sum+point.value,0)} hint="Illustrative reported values" measureContext={measureContext}/>
+      <ReportChart headingLevel="h2" spec={spec} measureContext={measureContext}/>
       <WorkspacePanel title="Explore regional evidence">
         <Stack>
           {visible.map(item=><Inline key={item.id} justify="between"><Typography>{item.label}</Typography><Button variant="outline" onClick={()=>setRegion(item.id)} aria-label={"View region "+item.label}>View region</Button></Inline>)}

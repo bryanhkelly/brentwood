@@ -2,7 +2,7 @@ import { useState } from "react";
 import { reportValueComparison, formatReportChange } from "../components/workspace/report-value-format";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { ProductIcon, ProductShell, PageFrame, PageHeader, Stack, Grid, DashboardPanel, StatCard, ReportChart, Field, Select, Button, WorkspaceNotice, type ReportChartSpec } from "../index";
+import { ProductIcon, ProductShell, PageFrame, PageHeader, Stack, Grid, DashboardPanel, StatCard, ReportChart, Field, Select, Button, WorkspaceNotice, type ReportChartSpec, type ReportMeasureContext } from "../index";
 
 const periods = {
   quarter: {learners:12480,sites:86,completion:78,regions:[4800,3400,2600,1680],months:["Sep","Oct","Nov"],trend:[9800,11200,12480],outcomes:[780,160,60]},
@@ -13,6 +13,7 @@ function ExecutiveDashboard(){
   const [period,setPeriod]=useState<Period>("quarter");
   const [notice,setNotice]=useState(false);
   const d=periods[period];
+  const measureContext:ReportMeasureContext={id:"learners.active",definition:"Distinct active learners at the monthly snapshot",unit:"count",population:"Learners with an active participation record at snapshot date",aggregation:"Distinct count; assigned regions disjoint",scope:"National example scope",period:period==="quarter"?"Sep–Nov 2026":"Jun–Aug 2026",timeBasis:"Month-end snapshot · Pacific time",asOf:period==="quarter"?"November 30, 2026":"August 31, 2026",source:"Fictional monthly participation snapshot",verification:"Illustrative, not verified production evidence",missingValues:"Unavailable is not zero",comparison:"Comparable prior month-end snapshot"};
   const learnersChange=period==="quarter"?reportValueComparison(d.learners,periods.prior.learners):null;
   const sitesChange=period==="quarter"?reportValueComparison(d.sites,periods.prior.sites):null;
   const completionChange=period==="quarter"?reportValueComparison(d.completion,periods.prior.completion,"percent"):null;
@@ -25,17 +26,17 @@ function ExecutiveDashboard(){
   ]} context={<div><p className="text-xs font-semibold">National workspace</p><p className="text-xs text-muted-foreground">Executive reporting</p></div>}
     actions={<Button size="icon" variant="ghost" aria-label="Reporting notifications" onClick={()=>setNotice(!notice)}><ProductIcon name="notifications"/></Button>}>
     <PageFrame width="wide" aria-labelledby="report-title">
-      <PageHeader titleId="report-title" eyebrow="Reporting" title="Community learning overview" subtitle="Illustrative performance indicators across participating locations."
+      <PageHeader titleId="report-title" eyebrow="National executive dashboard" title="Community learning overview" subtitle="Illustrative performance indicators across participating locations."
       actions={<Field label="Reporting period"><Select value={period} onChange={e=>setPeriod(e.target.value as Period)}><option value="quarter">Sep–Nov 2026</option><option value="prior">Jun–Aug 2026</option></Select></Field>}/>
       <Stack gap="relaxed">
       {notice&&<WorkspaceNotice onDismiss={()=>setNotice(false)}>No new reporting notifications.</WorkspaceNotice>}
       
         <Grid columns={3} gap="standard">
-          <StatCard surface="plain" emphasis="hero" label="Active learners" value={d.learners.toLocaleString("en-US")} trend={{label:"Monthly participation",points:d.months.map((label,i)=>({label,value:d.trend[i]!}))}} hint="Selected period" comparison={learnersChange?{label:formatReportChange(learnersChange.change)+" vs prior quarter"}:undefined}/>
+          <StatCard surface="plain" emphasis="hero" label="Active learners" value={d.learners.toLocaleString("en-US")} trend={{label:"Monthly participation",points:d.months.map((label,i)=>({label,value:d.trend[i]!}))}} hint="Selected period" measureContext={measureContext} comparison={learnersChange?{label:formatReportChange(learnersChange.change)+" vs prior quarter"}:undefined}/>
           <StatCard surface="plain" label="Participating sites" value={d.sites} comparison={sitesChange?{label:formatReportChange(sitesChange.change)+" vs prior quarter"}:undefined}/>
           <StatCard surface="plain" label="Completion rate" value={d.completion+"%"} target={{current:d.completion,value:85,format:"percent"}} hint="Selected cohort" comparison={completionChange?{label:formatReportChange(completionChange.change,"percent")+" vs prior quarter"}:undefined}/>
         </Grid>
-        <ReportChart spec={trend} headingLevel="h2" exactValues="disclosure"/>
+        <ReportChart spec={trend} headingLevel="h2" exactValues="disclosure" measureContext={measureContext}/>
         <Grid columns={2} gap="relaxed"><ReportChart spec={regions} headingLevel="h2" exactValues="disclosure"/><ReportChart spec={outcomes} headingLevel="h2" exactValues="disclosure"/></Grid>
       <DashboardPanel title="About this report"><p className="text-sm text-muted-foreground">All values are fictional and intended to demonstrate dashboard composition, not real impact.</p></DashboardPanel>
       </Stack>

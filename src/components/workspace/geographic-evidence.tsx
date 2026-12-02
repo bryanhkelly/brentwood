@@ -1,13 +1,14 @@
 import {Button} from "../ui/button";
 import {Stack} from "../ui/layout";
 import {Typography} from "../ui/typography";
+import {ReportMeasureDetails,type ReportMeasureContext} from "./report-measure-context";
 import {Table,TableBody,TableCell,TableHead,TableHeader,TableRow,TableRowHead} from "../ui/table";
 export type GeographicRegion={id:string;label:string;value:number|null;path?:string};
 /** Owner supplies projected SVG geometry, exact authorized values and scope.
  * The map is supplementary; native table actions provide equivalent selection. */
-export function GeographicEvidence({title,regions,selected,onSelect,viewBox,source,metricLabel,formatValue=String}:{
+export function GeographicEvidence({title,regions,selected,onSelect,viewBox,source,metricLabel,formatValue=String,measureContext}:{
  title:string;regions:readonly GeographicRegion[];selected:string;onSelect:(id:string)=>void;
- viewBox:string;source:string;metricLabel:string;formatValue?:(value:number)=>string;
+ viewBox:string;source:string;metricLabel:string;formatValue?:(value:number)=>string;measureContext?:ReportMeasureContext;
 }){
  return <Stack gap="standard">
   <Typography as="h2" variant="section">{title}</Typography>
@@ -28,5 +29,6 @@ export function GeographicEvidence({title,regions,selected,onSelect,viewBox,sour
    </TableRow>)}</TableBody>
   </Table>
   <Typography as="p" variant="caption" tone="muted">{source}</Typography>
+  {measureContext&&<ReportMeasureDetails context={measureContext}/>} 
  </Stack>;
 }

@@ -4,11 +4,14 @@ import { Slot } from "@radix-ui/react-slot";
 import { cn } from "../../lib/utils";
 import { Typography } from "../ui/typography";
 import { formatReportValue, isReportValue, reportTargetAttainment, type ReportValueFormat } from "./report-value-format";
+import {measureContextSummary,type ReportMeasureContext} from "./report-measure-context";
 
 type StatCardContent = {
   label: React.ReactNode;
   value: React.ReactNode;
   hint?: React.ReactNode;
+  /** Same owner-supplied context used by detailed evidence and reporting documents. */
+  measureContext?: ReportMeasureContext;
   /** Caller supplies comparison text and meaning; an increase is not inherently favorable. */
   comparison?: { label: string; tone?: "neutral" | "success" | "attention" | "danger" };
   surface?: "panel" | "plain";
@@ -63,7 +66,7 @@ function MetricTarget({target}: {target: NonNullable<StatCardContent["target"]>}
 }
 
 /** Headline metric, with optional contextual comparison, trend and target. No business aggregation. */
-function StatCard({ label, value, hint, comparison, surface = "panel", emphasis = "standard", trend, target, asChild = false, children, className }: StatCardProps) {
+function StatCard({ label, value, hint, measureContext, comparison, surface = "panel", emphasis = "standard", trend, target, asChild = false, children, className }: StatCardProps) {
   const Comp = asChild ? Slot : "div";
   const content = <>
     <Typography variant="body" className="block font-medium">{label}</Typography>
@@ -75,6 +78,7 @@ function StatCard({ label, value, hint, comparison, surface = "panel", emphasis 
     {trend&&<MetricTrend trend={trend}/>}
     {target&&<MetricTarget target={target}/>}
     {hint && <Typography variant="caption" tone="muted" className="mt-2 block">{hint}</Typography>}
+    {measureContext&&<Typography variant="caption" tone="muted" className="mt-2 block">{measureContextSummary(measureContext)}</Typography>}
   </>;
   return (
     <Comp data-metric-emphasis={emphasis} className={cn(

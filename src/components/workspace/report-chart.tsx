@@ -6,6 +6,7 @@ import {EmptyState} from "./empty-state";
 import {WorkspaceNotice} from "./notice";
 import {QueryState} from "./query-state";
 import {ReportSeriesMark,ReportSeriesLegend} from "./report-chart-marks";
+import {ReportMeasureDetails,type ReportMeasureContext} from "./report-measure-context";
 const ReportChartPlot=lazy(()=>import("./report-chart-plot"));
 class PlotBoundary extends Component<{children:ReactNode},{failed:boolean}>{
   state={failed:false};
@@ -43,8 +44,8 @@ export type ReportPresentation="interactive"|"print";
 /** V6.1 visualization composition. The plot is supplementary, never the only
  * route to values. Print presentation deliberately uses exact tables, not SVG.
  */
-export function ReportChart({spec,presentation="interactive",headingLevel="h3",definitions,asOf,exactValues="visible"}:{
-  spec:ReportChartSpec;presentation?:ReportPresentation;definitions?:ReactNode;asOf?:string;
+export function ReportChart({spec,presentation="interactive",headingLevel="h3",definitions,asOf,measureContext,exactValues="visible"}:{
+  spec:ReportChartSpec;presentation?:ReportPresentation;definitions?:ReactNode;asOf?:string;measureContext?:ReportMeasureContext;
   /** Compact overview only. Print always exposes values. */
   exactValues?:"visible"|"disclosure";headingLevel?:"h2"|"h3"|"h4"|"h5"|"h6";
 }){
@@ -75,6 +76,7 @@ export function ReportChart({spec,presentation="interactive",headingLevel="h3",d
               <summary className="min-h-10 cursor-pointer py-2 text-sm font-medium text-primary focus-visible:outline-2 focus-visible:outline-ring">View exact values for {spec.title}</summary>
               <ReportExactValues spec={spec}/>
             </details><div className="hidden print:block"><ReportExactValues spec={spec}/></div></>:<ReportExactValues spec={spec}/>}
+          {measureContext&&<div className="border-t border-border pt-4"><ReportMeasureDetails context={measureContext}/></div>}
           {definitions}
         </>}
       </div>
