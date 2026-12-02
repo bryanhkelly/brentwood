@@ -8,6 +8,7 @@ import { FilterBar } from "./filter-bar";
 import { Field } from "../ui/field";
 import { Select } from "../ui/select";
 import { EmptyState } from "./empty-state";
+import { StatusBadge } from "./workspace-panel";
 import { CreateAction } from "./create-action";
 import { PageNavigation } from "./page-navigation";
 
@@ -132,6 +133,33 @@ function BulkSelectionExample() {
     {pending&&<Button onClick={()=>setPending(false)}>Complete example update</Button>}
   </>;
 }
+/** Narrow containers scroll the table. Status words stay intact. */
+export const NarrowReadableColumns: Story = {
+  render: () => <div className="w-80 max-w-full bg-background p-4 text-foreground">
+    <DirectoryTable label="People" caption="Narrow example" rows={[{ id: "p", name: "Jordan Lee", status: "Active" }]}
+      rowKey={row => row.id}
+      columns={[
+        { id: "name", title: "Name", render: row => row.name },
+        { id: "status", title: "Status", render: row => <StatusBadge tone="success">{row.status}</StatusBadge> },
+      ]}
+      rowActions={[{ id: "edit", label: "Edit Jordan Lee", allowed: () => true, onClick: () => undefined }]}/>
+  </div>,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const region = canvas.getByRole("region", { name: "People scroll area" });
+    await expect(region.scrollWidth).toBeGreaterThan(region.clientWidth);
+    const status = canvas.getByText("Active");
+    const range = status.ownerDocument.createRange();
+    range.selectNodeContents(status);
+    await expect([...range.getClientRects()]).toHaveLength(1);
+    const action = canvas.getByRole("button", { name: "Edit Jordan Lee" });
+    const actionRange = action.ownerDocument.createRange();
+    actionRange.selectNodeContents(action);
+    await expect([...actionRange.getClientRects()]).toHaveLength(1);
+    await expect(canvasElement.scrollWidth).toBeLessThanOrEqual(canvasElement.clientWidth + 1);
+  },
+};
+
 export const PendingBulkSelection: Story = {
   render:()=> <BulkSelectionExample/>,
   play:async({canvasElement})=>{
