@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { Button, ContextTray, DirectoryPage, DirectoryTable, EmptyState, Field, Input, Select, StatusBadge, WorkspaceNotice, type DirectorySort } from "../index";
+import { Button, ContextTray, PageFrame, PageHeader, FilterBar, DirectoryTable, EmptyState, Field, Input, Select, StatusBadge, WorkspaceNotice, type DirectorySort } from "../index";
 
 type Person = { id: string; name: string; team: string; status: "Active" | "Inactive" };
 const sample: Person[] = [
@@ -23,10 +23,11 @@ function CollectionWorkspace(){
     const key=sort.column==="team"?"team":"name";
     return a[key].localeCompare(b[key])*(sort.direction==="ascending"?1:-1);
   });
-  return <DirectoryPage title="People directory" eyebrow="Administration" subtitle="Manage people across your organization." width="wide"
-    query={query} onQueryChange={q=>{setQuery(q);setSelected(new Set());}} searchLabel="Search people"
+  return <PageFrame width="wide" aria-labelledby="people-title">
+    <PageHeader titleId="people-title" title="People directory" eyebrow="Administration" subtitle="Manage people across your organization." actions={<Button onClick={()=>setDraft({id:"",name:"",team:"Instruction",status:"Active"})}>Add person</Button>}/>
+    <FilterBar label="People directory" query={query} onQueryChange={q=>{setQuery(q);setSelected(new Set());}} searchLabel="Search people"
     filters={<Field label="Team"><Select value={team} onChange={e=>{setTeam(e.target.value);setSelected(new Set());}}><option value="">All teams</option><option>Instruction</option><option>Operations</option><option>Support</option></Select></Field>}
-    actions={<Button onClick={()=>setDraft({id:"",name:"",team:"Instruction",status:"Active"})}>Add person</Button>}>
+    />
     {message&&<WorkspaceNotice tone="success" onDismiss={()=>setMessage("")}>{message}</WorkspaceNotice>}
     <DirectoryTable label="People" caption={rows.length+" matching people"} rows={rows} rowKey={r=>r.id}
       sort={sort} onSort={setSort} selectedKeys={selected} onSelectionChange={setSelected}
@@ -42,13 +43,16 @@ function CollectionWorkspace(){
         <div className="flex flex-wrap justify-end gap-2"><Button variant="outline" onClick={()=>setDraft(null)}>Cancel</Button><Button type="submit" disabled={!draft.name.trim()}>Save changes</Button></div>
       </form>}
     </ContextTray>
-  </DirectoryPage>;
+  </PageFrame>;
 }
 const meta={title:"09 Reference experiences/Administrative collection",parameters:{layout:"fullscreen"}} satisfies Meta;
 export default meta;
 type Story=StoryObj<typeof meta>;
 export const Interactive:Story={render:()=> <CollectionWorkspace/>,play:async({canvasElement})=>{
   const canvas=within(canvasElement);
+  await expect(canvas.getAllByRole("main")).toHaveLength(1);
+  await expect(canvas.getByRole("main")).toHaveAccessibleName("People directory");
+  await expect(canvas.getAllByRole("heading",{level:1})).toHaveLength(1);
   await userEvent.type(canvas.getByRole("searchbox",{name:"Search people"}),"Jordan");
   await expect(canvas.getByRole("cell",{name:"Jordan Lee"})).toBeVisible();
   await expect(canvas.queryByRole("cell",{name:"Alex Morgan"})).not.toBeInTheDocument();
