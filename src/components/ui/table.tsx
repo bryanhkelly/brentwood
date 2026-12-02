@@ -2,12 +2,15 @@ import * as React from "react";
 
 import { cn } from "../../lib/utils";
 
-const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement> & { scrollLabel?: string }>(
-  ({ className, scrollLabel, ...props }, ref) => (
+export type TableDensity = "compact" | "standard" | "comfortable";
+
+const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement> & { scrollLabel?: string; density?: TableDensity; freezeRowHeader?: boolean }>(
+  ({ className, scrollLabel, density = "standard", freezeRowHeader = false, ...props }, ref) => (
     <div role={scrollLabel ? "region" : undefined} aria-label={scrollLabel}
       tabIndex={scrollLabel ? 0 : undefined}
-      className="relative min-w-0 w-full max-w-full overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
-      <table ref={ref} className={cn("w-full caption-bottom text-sm", className)} {...props} />
+      data-freeze-row-header={freezeRowHeader}
+      className="v7-table-scroll relative min-w-0 w-full max-w-full overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+      <table ref={ref} className={cn("v7-table w-full caption-bottom text-sm", className)} {...props} data-density={density} data-freeze-row-header={freezeRowHeader} />
     </div>
   ),
 );
@@ -63,7 +66,7 @@ const TableHead = React.forwardRef<
     ref={ref}
     scope="col"
     className={cn(
-      "h-10 px-2 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
+      "h-10 px-2 py-[var(--table-cell-y)] text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
       className,
     )}
     {...props}
@@ -80,7 +83,7 @@ const TableRowHead = React.forwardRef<
   React.ThHTMLAttributes<HTMLTableCellElement>
 >(({ className, ...props }, ref) => (
   <th ref={ref} {...props} scope="row"
-    className={cn("p-2 text-left align-middle font-medium text-foreground", className)} />
+    className={cn("px-2 py-[var(--table-cell-y)] text-left align-middle font-medium text-foreground", className)} />
 ));
 TableRowHead.displayName = "TableRowHead";
 
@@ -91,7 +94,7 @@ const TableCell = React.forwardRef<
   <td
     ref={ref}
     className={cn(
-      "p-2 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
+      "px-2 py-[var(--table-cell-y)] align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
       className,
     )}
     {...props}

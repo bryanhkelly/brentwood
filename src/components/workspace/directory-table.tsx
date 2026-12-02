@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown, CheckSquare, MinusSquare, Square } from "lucide-react";
 import { Button } from "../ui/button";
-import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow, type TableDensity } from "../ui/table";
 import { QueryState } from "./query-state";
 import { EmptyState } from "./empty-state";
 import { FilterBar } from "./filter-bar";
@@ -44,7 +44,7 @@ export type DirectoryRowAction<T> = {
 };
 
 export function DirectoryTable<T>({ label, caption, rows, columns, rowKey, sort, onSort,
-  loading, error, onRetry, empty, pagination, selectedKeys, onSelectionChange, rowActions, bulkActions, bulkPending }: {
+  loading, error, onRetry, empty, pagination, selectedKeys, onSelectionChange, rowActions, bulkActions, bulkPending, density = "standard" }: {
   label: string;
   caption: string;
   rows: readonly T[];
@@ -62,6 +62,7 @@ export function DirectoryTable<T>({ label, caption, rows, columns, rowKey, sort,
   rowActions?: readonly DirectoryRowAction<T>[];
   bulkActions?: readonly DirectoryBulkAction[];
   bulkPending?: boolean;
+  density?: TableDensity;
 }) {
   const selectable = !!selectedKeys && !!onSelectionChange;
   const keysOnPage = rows.map(rowKey);
@@ -81,7 +82,7 @@ export function DirectoryTable<T>({ label, caption, rows, columns, rowKey, sort,
       {selectable && bulkActions && bulkActions.length > 0 && <DirectoryBulkActions label={label}
         selectedKeys={selectedKeys!} actions={bulkActions} pending={bulkPending}
         onClear={() => onSelectionChange!(new Set())} />}
-      {rows.length === 0 ? <div className="p-4">{empty ?? <EmptyState title="No records on this page." />}</div> : <Table aria-label={label} scrollLabel={`${label} scroll area`} className="w-max min-w-full">
+      {rows.length === 0 ? <div className="p-4">{empty ?? <EmptyState title="No records on this page." />}</div> : <Table aria-label={label} scrollLabel={`${label} scroll area`} density={density} className="w-max min-w-full">
         <TableCaption className="px-4 pb-4 text-left">{caption}</TableCaption>
         <TableHeader><TableRow>
           {selectable && <TableHead scope="col" className="w-12 px-4">
@@ -96,7 +97,7 @@ export function DirectoryTable<T>({ label, caption, rows, columns, rowKey, sort,
           const direction = sort?.column === column.id ? sort.direction : undefined;
           const Icon = direction === "ascending" ? ArrowUp : direction === "descending" ? ArrowDown : ArrowUpDown;
           return <TableHead key={column.id} scope="col" aria-sort={direction}
-            className="px-4 py-3">
+            className="px-4">
             {sortable ? <Button variant="ghost" size="sm" onClick={() => onSort({
               column: column.id, direction: direction === "ascending" ? "descending" : "ascending",
             })}>{column.title}<Icon aria-hidden="true"/></Button> : column.title}
@@ -115,8 +116,8 @@ export function DirectoryTable<T>({ label, caption, rows, columns, rowKey, sort,
                 {selected ? <CheckSquare aria-hidden="true" /> : <Square aria-hidden="true" />}
               </Button>
             </TableCell>}
-            {columns.map(column => <TableCell key={column.id} className="px-4 py-3 align-top">{column.render(row)}</TableCell>)}
-            {!!rowActions?.length && <TableCell className="px-4 py-3">
+            {columns.map(column => <TableCell key={column.id} className="px-4 align-top">{column.render(row)}</TableCell>)}
+            {!!rowActions?.length && <TableCell className="px-4">
               <div className="flex flex-wrap gap-2">
                 {rowActions.filter(action => action.allowed(row)).map(action =>
                   <Button key={action.id} type="button" variant="ghost" size="sm"

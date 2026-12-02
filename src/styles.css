@@ -138,6 +138,9 @@
   --control-height-compact: 2.25rem;
   --control-height-standard: 2.5rem;
   --control-height-comfortable: 2.75rem;
+  --table-cell-compact: 0.25rem;
+  --table-cell-standard: 0.5rem;
+  --table-cell-comfortable: 0.75rem;
   --radius: 0px;
   --shell-pad: 1.5rem;
   /* Shell geometry: the sidebar brand block and the top bar share one height so
@@ -330,3 +333,19 @@ dialog[data-v7-modal-active] { visibility: visible; }
 /* Skip navigation targets the actual main landmark and clears the sticky product bar. */
 [data-product-shell] .can-page { scroll-margin-block-start: calc(var(--topbar-height) + 1rem); }
 .can-page:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+
+/* Table density controls cell spacing, never the target size of embedded controls. */
+.v7-table { --table-cell-y: var(--table-cell-standard); }
+.v7-table[data-density="compact"] { --table-cell-y: var(--table-cell-compact); }
+.v7-table[data-density="comfortable"] { --table-cell-y: var(--table-cell-comfortable); }
+/* Freeze identifying row headers only where enough room remains to work. */
+@media (min-width: 640px) {
+  .v7-table[data-freeze-row-header="true"] { border-collapse: separate; border-spacing: 0; }
+  .v7-table[data-freeze-row-header="true"] :is(thead th:first-child,tbody th[scope="row"]:first-child) {
+    position: sticky; inset-inline-start: 0; z-index: 1; background: var(--card);
+    border-inline-end: 1px solid var(--border);
+  }
+  .v7-table[data-freeze-row-header="true"] tbody tr:hover th[scope="row"]:first-child,
+  .v7-table[data-freeze-row-header="true"] tbody tr[data-state="selected"] th[scope="row"]:first-child { background: var(--muted); }
+  .v7-table-scroll[data-freeze-row-header="true"] { scroll-padding-inline-start: 10rem; }
+}

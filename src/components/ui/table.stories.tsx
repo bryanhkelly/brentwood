@@ -79,3 +79,29 @@ export const ReadOnlyEvidence: Story = {
     </Table>
   </div>,
 };
+
+export const DensityAndRowIdentity: Story = {
+  render: () => <div className="min-w-0 space-y-6 bg-background p-4">
+    <h1 className="font-serif text-3xl">Table density</h1>
+    {(["compact","standard","comfortable"] as const).map(density => <section key={density}>
+      <h2 className="mb-2 text-base font-semibold capitalize">{density}</h2>
+      <Table aria-label={density+" table"} density={density} scrollLabel={density+" records"} freezeRowHeader className="min-w-[34rem]">
+        <TableHeader><TableRow><TableHead className="w-36">Participant</TableHead><TableHead>Program</TableHead><TableHead>Completed</TableHead></TableRow></TableHeader>
+        <TableBody><TableRow><TableRowHead>Alex Morgan</TableRowHead><TableCell>Digital skills</TableCell><TableCell className="tabular-nums">4 of 6</TableCell></TableRow>
+        <TableRow><TableRowHead>Jordan Lee</TableRowHead><TableCell>Community learning</TableCell><TableCell className="tabular-nums">6 of 6</TableCell></TableRow></TableBody>
+      </Table>
+    </section>)}
+  </div>,
+  play: async ({canvasElement}) => {
+    const canvas=within(canvasElement),view=canvasElement.ownerDocument.defaultView!;
+    const cells=(["compact","standard","comfortable"] as const).map(density=>{
+      const table=canvas.getByRole("table",{name:density+" table"});
+      return within(table).getByRole("cell",{name:"Digital skills"});
+    });
+    const paddings=cells.map(cell=>parseFloat(view.getComputedStyle(cell).paddingTop));
+    await expect(paddings[0]!).toBeLessThan(paddings[1]!);
+    await expect(paddings[1]!).toBeLessThan(paddings[2]!);
+    const identity=within(canvas.getByRole("table",{name:"compact table"})).getByRole("rowheader",{name:"Alex Morgan"});
+    await expect(view.getComputedStyle(identity).position).toBe(view.innerWidth>=640?"sticky":"static");
+  }
+};

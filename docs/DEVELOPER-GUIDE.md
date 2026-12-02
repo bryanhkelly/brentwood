@@ -40,3 +40,8 @@ Use the established clean-install/typecheck/package/Storybook/visual capture pip
 ## Before application integration
 
 Review the source-backed capability inventory and mark unsupported capabilities honestly. Review the public surface for duplicate and experimental abstractions, inspect actual screenshots, record exact green revision and release approval. The original Becomuna repo is a reference, not a dependency. The design system does not implement the database, canonical API or generated SDK. Public site rendering and partner identity remain separate from the Becomuna product identity.
+
+
+## Operational density
+
+Choose Table/DirectoryTable density="compact" for dense read-only operational collections, "standard" for routine tables and "comfortable" for lower-density records. RecordMatrix defaults to compact spacing without shrinking input controls. Freeze identifying row headers only in genuine matrices with a named internal scroll region. Never substitute a horizontal page scroll for a contained table.
