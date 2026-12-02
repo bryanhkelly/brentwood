@@ -38,8 +38,8 @@ function ProgramAdministration(){
     <section id="offerings" aria-labelledby="offerings-title"><Inline justify="between"><Typography as="h2" id="offerings-title" variant="section">Offerings</Typography><Button onClick={()=>setDraft({id:"",program:programId,name:"",site:"North community center",delivery:"Independent",state:"Draft",capacity:16,enrolled:0})}>Add offering</Button></Inline>
      <FilterBar label="Offerings" searchLabel="Search offerings" query={query} onQueryChange={setQuery} filters={<Field label="Offering state"><Select value={state} onChange={e=>setState(e.target.value)}><option value="">All states</option><option>Draft</option><option>Available</option><option>Closed</option></Select></Field>}/>
      <DirectoryTable label="Program offerings" caption={rows.length+" matching offerings"} density="compact" rows={rows} rowKey={o=>o.id}
-      columns={[{id:"name",title:"Offering",render:o=><Stack gap="none"><span className="font-semibold">{o.name}</span><Typography variant="caption" tone="muted">{o.site}</Typography></Stack>},{id:"delivery",title:"Delivery",render:o=>o.delivery},{id:"seats",title:"Enrolled / capacity",render:o=><span className="tabular-nums">{o.enrolled} / {o.capacity}</span>},{id:"state",title:"State",render:o=><StatusBadge tone={o.state==="Available"?"info":"neutral"}>{o.state}</StatusBadge>}]}
-      rowActions={[{id:"edit",label:o=>"Edit "+o.name,allowed:()=>true,onClick:o=>setDraft({...o})}]} empty={<EmptyState title="No matching offerings" kind="matches" actions={<Button variant="outline" onClick={()=>{setQuery("");setState("");}}>Clear filters</Button>}/>}/>
+      columns={[{id:"name",title:"Offering",render:o=><Stack gap="none"><Button variant="ghost" size="sm" className="max-w-[14rem] justify-start px-0 py-1 text-left text-sm text-primary underline underline-offset-4" onClick={()=>setDraft({...o})}><span className="sr-only">Edit </span><span className="min-w-0 [overflow-wrap:anywhere]">{o.name}</span></Button><Typography variant="caption" tone="muted">{o.site}</Typography></Stack>},{id:"delivery",title:"Delivery",render:o=>o.delivery},{id:"seats",title:"Enrolled / capacity",render:o=><span className="tabular-nums">{o.enrolled} / {o.capacity}</span>},{id:"state",title:"State",render:o=><StatusBadge tone={o.state==="Available"?"info":"neutral"}>{o.state}</StatusBadge>}]}
+      empty={<EmptyState title="No matching offerings" kind="matches" actions={<Button variant="outline" onClick={()=>{setQuery("");setState("");}}>Clear filters</Button>}/>}/>
     </section>
     <ContextTray title={draft?.id?"Edit offering":"Add offering"} open={!!draft} onClose={()=>setDraft(null)}>
      {draft&&<form onSubmit={e=>{e.preventDefault();if(!canSave)return;const item={...draft,name:draft.name.trim(),id:draft.id||crypto.randomUUID()};setOfferings(prev=>draft.id?prev.map(o=>o.id===draft.id?item:o):[...prev,item]);setDraft(null);setQuery("");setState("");setNotice("Example offering saved.");}}>
@@ -62,7 +62,8 @@ function ProgramAdministration(){
 export const Interactive:Story={render:()=> <ProgramAdministration/>,play:async({canvasElement})=>{
  const canvas=within(canvasElement);
  await expect(canvas.getByRole("main")).toHaveAccessibleName("Program administration");
- await userEvent.click(canvas.getByRole("button",{name:"Edit December independent learning"}));
+ const edit=canvas.getByRole("button",{name:"Edit December independent learning"});
+ await userEvent.click(edit);
  const dialog=within(canvas.getByRole("dialog",{name:"Edit offering"}));
  const capacity=dialog.getByRole("spinbutton",{name:/Capacity/});
  await userEvent.clear(capacity);await userEvent.type(capacity,"12");
@@ -70,6 +71,7 @@ export const Interactive:Story={render:()=> <ProgramAdministration/>,play:async(
  await userEvent.clear(capacity);await userEvent.type(capacity,"30");
  await userEvent.click(dialog.getByRole("button",{name:"Save offering"}));
  await expect(canvas.getByText("Example offering saved.")).toBeVisible();
+ await expect(edit).toHaveFocus();
  await expect(within(canvas.getByRole("table",{name:"Program offerings"})).getByText("18 / 30")).toBeVisible();
  await userEvent.selectOptions(canvas.getByRole("combobox",{name:"Program"}),"career");
  await expect(canvas.queryByText("December independent learning")).not.toBeInTheDocument();

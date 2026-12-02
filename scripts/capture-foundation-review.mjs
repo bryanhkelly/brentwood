@@ -198,6 +198,24 @@ try{
       await page.getByRole("button",{name:"Open recording",exact:true}).click();
       await page.waitForFunction(()=>{const video=document.querySelector("video");return !!video&&video.readyState>=1;},undefined,{timeout:30000});
     }
+    if(item.id==="program-administrator"){
+      const edit=page.getByRole("button",{name:"Edit December independent learning",exact:true});
+      const geometry=await edit.evaluate(el=>{
+        const region=el.closest('[role="region"]'),r=region?.getBoundingClientRect(),b=el.getBoundingClientRect();
+        return {left:b.left,right:b.right,scrollLeft:region?.scrollLeft,regionLeft:r?.left,regionRight:r?.right};
+      });
+      if(geometry.regionLeft===undefined||geometry.left<geometry.regionLeft-1||geometry.right>geometry.regionRight+1||geometry.scrollLeft!==0)throw Error("Primary offering action requires horizontal scrolling: "+JSON.stringify(geometry));
+    }
+    if(item.id==="editor-studio"||item.id==="assessment-authoring"){
+      const edit=page.getByRole("region",{name:"Content editor"});
+      const save=edit.getByRole("button",{name:"Save draft",exact:true});
+      await save.waitFor({state:"visible"});
+      const position=await save.evaluate(el=>{
+        const preview=document.querySelector('aside[aria-label="Content preview"]');
+        return preview&&{before:!!(el.compareDocumentPosition(preview)&Node.DOCUMENT_POSITION_FOLLOWING),saveBottom:el.getBoundingClientRect().bottom,previewTop:preview.getBoundingClientRect().top};
+      });
+      if(!position?.before||(width<=768&&position.saveBottom>position.previewTop))throw Error("Draft controls are not before the preview: "+JSON.stringify(position));
+    }
     if(item.id==="learner-home"){
       const values=await page.locator("[data-progress-value]").evaluateAll(nodes=>nodes.map(el=>({text:el.textContent,height:el.getBoundingClientRect().height,line:parseFloat(getComputedStyle(el).lineHeight),width:el.getBoundingClientRect().width,scrollWidth:el.scrollWidth})));
       if(!values.length||values.some(v=>v.height>v.line+1||v.scrollWidth>v.width+1))throw Error("Progress value wrapped or clipped: "+JSON.stringify(values));

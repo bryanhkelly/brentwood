@@ -33,3 +33,9 @@ These are synthetic reference experiences, not application feature parity or aut
 ## Release boundary
 
 No new component family should be added merely to cover a persona. Prefer existing primitives and tested compositions. Preserve the current version until approval. No application mutation, live records or deployment is implied by the candidate.
+
+## Verified baseline and visual findings
+
+- Revision 04be57982d586a6fa0413854e0e5290f1e73b07b, run 46994781916, artifact 15666507304: full CI green, 163/163 browser tests, 260 captures, generated catalog 146 entries (94 runtime, 52 types).
+- Inspected all five widths of program administration, editor studio and assessment authoring (15 actual renders); found primary offering edit controls off the initial horizontal viewport and save controls after the learner preview. Corrective composition changes on main await fresh capture and review.
+- Earlier corrected flagship renders reviewed on ab6182b; no blanket assertion that every non-reporting artifact has been independently visually approved. Intelligence/reporting explicitly reserved. No release/version change.

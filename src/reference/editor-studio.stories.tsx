@@ -48,8 +48,7 @@ function Editor(){
   return <PageFrame width="wide" aria-labelledby="editor-title">
     <PageHeader titleId="editor-title" title="Learning content editor" eyebrow="Example authoring" subtitle="Build and order class content and assessments. Saving a draft does not publish it." actions={<StatusBadge tone="neutral">Draft</StatusBadge>}/>
     <div className="mt-6">
-      {notice&&<WorkspaceNotice className="mb-4" tone="success">{notice}</WorkspaceNotice>}
-      <StudioLayout toolbar={<><Button onClick={()=>add("content")}>Add content</Button><Button variant="outline" onClick={()=>add("assessment")}>Add assessment</Button></>} navigationLabel="Content sections" canvasLabel="Content editor" inspectorLabel="Content preview"
+      <StudioLayout toolbar={<><Button variant="outline" onClick={()=>add("content")}>Add content</Button><Button variant="outline" onClick={()=>add("assessment")}>Add assessment</Button></>} navigationLabel="Content sections" canvasLabel="Content editor" inspectorLabel="Content preview"
         navigation={<Stack>
           <Typography as="h2" variant="subheading">Content sections</Typography>
           <ul>{items.map(entry=><li key={entry.id}><MasterDetailListItem title={entry.title||"Untitled section"} selected={entry.id===selected} onSelect={()=>{setSelected(entry.id);setInvalid(false);}}/></li>)}</ul>
@@ -61,9 +60,14 @@ function Editor(){
           <Field label="Section title" required error={invalid&&!item.title.trim()?"Enter a section title.":undefined}><Input ref={titleRef} value={item.title} onChange={event=>update("title",event.target.value)}/></Field>
           <Field label={item.kind==="assessment"?"Assessment prompt":"Learning content"} required={item.kind==="assessment"} error={invalid&&item.kind==="assessment"&&!item.body.trim()?"Enter an assessment prompt.":undefined}><Textarea ref={bodyRef} rows={6} value={item.body} onChange={event=>update("body",event.target.value)}/></Field>
           {item.kind==="assessment"&&<Field label="Possible points" description="Optional. Non-credit learning can still use assessment scores." error={invalid&&invalidPoints(item)?"Enter a positive whole number or leave blank.":undefined}><Input ref={pointsRef} type="number" min={1} value={item.points} onChange={event=>update("points",event.target.value)}/></Field>}
+          <div className="border-t border-border pt-4"><Stack>
+            {notice&&<WorkspaceNotice tone="success">{notice}</WorkspaceNotice>}
+            <Typography as="p" variant="caption" tone="muted">{dirty?"Unsaved changes":"Draft up to date"} · Applies to all content sections</Typography>
+            <ActionFooter layout="inline"><Button disabled={!dirty} onClick={save}>Save draft</Button><Button variant="outline" disabled={!dirty} onClick={()=>setDiscard(true)}>Discard changes</Button></ActionFooter>
+          </Stack></div>
         </Stack>}
         inspector={<Stack><Typography as="h2" variant="subheading">Learner preview</Typography><Surface tone="editorial" padding="standard"><Stack><Typography as="h3" variant="section">{item.title||"Untitled section"}</Typography><Typography as="p" variant="reading">{item.body||"Content preview appears here."}</Typography>{item.kind==="assessment"&&<><Typography as="p" variant="caption" tone="muted">{item.points&&!invalidPoints(item)?item.points+" possible points":"Unscored reflection"}</Typography><Field label="Example response"><Textarea readOnly placeholder="Learner response appears here"/></Field></>}</Stack></Surface></Stack>}
-        footer={<Stack><Typography as="p" variant="caption" tone="muted">{dirty?"Unsaved changes":"Draft up to date"}</Typography><ActionFooter layout="inline"><Button disabled={!dirty} onClick={save}>Save draft</Button><Button variant="outline" disabled={!dirty} onClick={()=>setDiscard(true)}>Discard changes</Button></ActionFooter></Stack>}/>
+        />
       <ActionDialog title="Discard draft changes?" description="Restore the last saved example draft, including its section order." confirmLabel="Discard changes" destructive open={discard} onClose={()=>setDiscard(false)} onConfirm={()=>{setItems(saved);if(!saved.some(entry=>entry.id===selected))setSelected(saved[0]!.id);setNotice("");setInvalid(false);setDiscard(false);setFocusField("title");}}/>
     </div>
   </PageFrame>;
@@ -71,6 +75,7 @@ function Editor(){
 export const Interactive:Story={render:()=> <Editor/>,play:async({canvasElement})=>{
   const canvas=within(canvasElement);
   const navigation=within(canvas.getByRole("region",{name:"Content sections"}));
+  await expect(within(canvas.getByRole("region",{name:"Content editor"})).getByRole("button",{name:"Save draft"})).toBeVisible();
   await userEvent.click(navigation.getByRole("button",{name:"Practice activity"}));
   const title=canvas.getByRole("textbox",{name:/Section title/});
   await userEvent.clear(title);await userEvent.type(title,"Evidence practice");

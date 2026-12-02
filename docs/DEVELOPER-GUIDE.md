@@ -89,3 +89,6 @@ The editor studio reference demonstrates content and assessment authoring within
 ## Candidate release discipline
 
 [Release readiness](./RELEASE-READINESS.md) records the acceptance gates and the reserved intelligence/reporting scope. Prefer ProductShell, PageFrame, ProductIcon and ContentTabs; keep legacy experimental wrappers out of new work. Do not infer stable API status from a candidate classification. Keep the package version unchanged until explicit release approval.
+
+
+When a directory's primary record action is contextual editing, consider making the record identity itself a named native Button in the first column rather than repeating a long action in a distant column. Preserve explicit accessible action names, focus return and the labeled horizontal table region for secondary data. For editor studios, put whole-draft save/discard controls after editable fields and before the preview, with explicit scope and one primary action. Do not rearrange visual order independently of keyboard order.
