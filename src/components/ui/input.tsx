@@ -1,7 +1,7 @@
 import * as React from "react";
 
 import { cn } from "../../lib/utils";
-import { fieldControlClasses, textEntryClasses } from "./control-styles";
+import { fieldControlClasses, textEntryClasses, standardControlHeight } from "./control-styles";
 
 export interface InputProps extends React.ComponentProps<"input"> {
   /** Reserve space for a decorative icon positioned by the field wrapper. */
@@ -16,7 +16,8 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       <input
         type={type}
         className={cn(
-          "flex min-h-10 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground",
+          "flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground",
+          standardControlHeight,
           fieldControlClasses,
           textEntryClasses,
           leadingIconInset && "pl-10",
