@@ -27,6 +27,21 @@ console.log("Published stylesheet baseline:",JSON.stringify(fontMetrics));
 const catalog=JSON.parse(readFileSync(createRequire(import.meta.url).resolve("@becomuna/design-system/catalog.json"),"utf8"));
 assert.deepEqual(catalog.exports.filter(entry=>entry.kind==="value").map(entry=>entry.name).sort(),Object.keys(api).sort());
 assert.equal(catalog.status,"candidate");
+const byName=new Map(catalog.exports.map(entry=>[entry.name,entry]));
+for(const name of ["Button","Field","Input","PageFrame","PageHeader","Stack","Grid","QueryState","DirectoryTable","RecordHeader","RecordLayout","ProductShell"]){
+ assert.ok(api[name],"Missing foundation component: "+name);
+ assert.equal(byName.get(name)?.stability,"foundation-candidate",name+" maturity");
+}
+for(const name of ["WorkspaceShell","WorkspaceLinkNavigation","GuidedSetupShell","DashboardProgress"]){
+ assert.ok(api[name],"Missing experimental component: "+name);
+ assert.equal(byName.get(name)?.stability,"experimental",name+" maturity");
+}
+for(const name of ["buttonVariants","secondaryActionClassName","reportChartDomain","reportSeriesSlot","reportValueComparison","formatReportValue","reportSeriesColors","useReportPaintPrefix"]){
+ assert.ok(!(name in api),"Internal export escaped: "+name);
+ assert.ok(!byName.has(name),"Internal name in public catalog: "+name);
+}
+assert.ok(catalog.exports.every(entry=>["foundation-candidate","experimental","candidate"].includes(entry.stability)),"Catalog entry lacks a maturity classification");
+console.log("Public API acceptance:",JSON.stringify({exports:catalog.exports.length,values:Object.keys(api).length}));
 console.log("Installed package: public exports, SSR rendering, compiled stylesheet, fonts and generated runtime catalog verified.");
 `);
  execFileSync(process.execPath,["smoke.mjs"],{cwd,stdio:"inherit"});
