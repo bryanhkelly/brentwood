@@ -66,3 +66,27 @@ export const PendingCannotDismiss: Story = {
     await expect(element).toBeVisible();
   },
 };
+
+function RecoverableConfirmation(){
+  const [attempt,setAttempt]=useState(0);
+  const [open,setOpen]=useState(false);
+  return <>
+    <Button onClick={()=>setOpen(true)}>Review record</Button>
+    <ActionDialog open={open} title="Confirm record" description="Review the record before confirming." confirmLabel="Confirm" onClose={()=>setOpen(false)}
+      onConfirm={()=>{setAttempt(n=>n+1);}}>
+      {attempt>0&&<p role="alert">Review the required information. Attempt {attempt}.</p>}
+    </ActionDialog>
+  </>;
+}
+export const RetryAfterSynchronousValidation: Story = {
+  args, render:()=> <RecoverableConfirmation/>,
+  play:async({canvasElement})=>{
+    const canvas=within(canvasElement);
+    await userEvent.click(canvas.getByRole("button",{name:"Review record"}));
+    const dialog=within(canvas.getByRole("dialog",{name:"Confirm record"}));
+    await userEvent.click(dialog.getByRole("button",{name:"Confirm"}));
+    await expect(dialog.getByRole("alert")).toHaveTextContent("Attempt 1.");
+    await userEvent.click(dialog.getByRole("button",{name:"Confirm"}));
+    await expect(dialog.getByRole("alert")).toHaveTextContent("Attempt 2.");
+  }
+};
