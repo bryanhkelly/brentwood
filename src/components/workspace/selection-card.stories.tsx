@@ -59,6 +59,8 @@ export const RadioCheckboxAndDisabled: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const another = canvas.getByRole("radio", { name: /Another organization/ });
+    await expect(another).toHaveAccessibleName("Another organization");
+    await expect(another).toHaveAccessibleDescription("A separate organization hosts us");
     await userEvent.click(another);
     await expect(another).toBeChecked();
     await expect(canvas.getByRole("radio", { name: /Your organization/ })).not.toBeChecked();
