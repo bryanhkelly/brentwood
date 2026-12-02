@@ -74,7 +74,6 @@ export const ErrorWithRetry: Story = {
     await expect(canvas.getByRole("table")).toBeVisible();
   },
 };
-export const DarkDirectory: Story = { globals: { theme: "dark" }, render: () => <Example/> };
 
 function PageExample() {
   const [query, setQuery] = useState("");
