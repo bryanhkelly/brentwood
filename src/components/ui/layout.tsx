@@ -18,7 +18,7 @@ export function Inline({gap="compact",align="center",wrap=true,justify="start",c
     className={cn("v7-layout v7-inline",className)}/>;
 }
 
-/** One column on phones; up to two at 640px and the requested count at 1024px. */
+/** Columns is a maximum. Fit tracks to the actual available width with the canonical minimum column size. */
 export function Grid({gap="standard",align="stretch",columns=2,className,...props}:LayoutProps & {columns?:1|2|3|4}){
   return <div {...props} data-gap={gap} data-align={align} data-columns={columns} className={cn("v7-layout v7-grid",className)}/>;
 }
