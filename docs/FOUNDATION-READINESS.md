@@ -173,3 +173,7 @@ Independently confirmed full green Actions run [46964582932](https://github.com/
 ## Advanced calendar and appointment selection
 
 Latest instructional-delivery run 46967044727 passed build/package checks and 111/112 browser stories; actual playback test was blocked by browser autoplay policy with synthetic events. Muted the original silent test fixture only, preserving playback assertions and production controls. New source-backed CalendarMonthGrid, CalendarWeekGrid and LocalDateTimeField candidates, a calendar composition and appointment selection story are committed. Added month/week/appointment captures for 140 planned views. Neither actual reservations nor time-axis calendar editing are implemented. Full CI and manual visual review remain outstanding. Original repository unchanged; no dependencies added.
+
+## Geographic evidence and recipient distribution
+
+Added controlled EntityPicker, ReportGeographyFilter and GeographicEvidence candidates; reused existing selection and confirmation primitives. Geographic example uses explicitly fictional schematic paths and exact table values, not production maps or census data. Distribution example uses fictional local command outcomes, including failure/retry. Two new responsive capture cases bring planned coverage to 150 views. No new dependencies or original repo changes. Actual rendering, CI, production geography data and delivery remain separate requirements. Manual visual acceptance outstanding.
