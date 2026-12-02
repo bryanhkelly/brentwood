@@ -35,7 +35,7 @@ function ExecutiveDashboard(){
     </PageFrame>
   </ProductShell>;
 }
-const meta={title:"09 Reference experiences/Executive dashboard",parameters:{layout:"fullscreen"}} satisfies Meta;
+const meta={id:"09-reference-experiences-executive-dashboard", title:"07 Reference experiences/Executive dashboard",parameters:{layout:"fullscreen"}} satisfies Meta;
 export default meta;
 type Story=StoryObj<typeof meta>;
 export const Interactive:Story={render:()=> <ExecutiveDashboard/>,play:async({canvasElement})=>{
