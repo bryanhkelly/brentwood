@@ -34,12 +34,12 @@ export function ScheduleWeek({days, selectedDate, onDateChange, entries, onEntry
   const visible=entries.filter(entry=>entry.date===selectedDate);
   return <Stack gap="relaxed">
     <div role="group" aria-label={label+" dates"} className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
-      {days.map(day=><Button key={day.date} variant={day.date===selectedDate?"outline-selected":"outline"} aria-pressed={day.date===selectedDate}
-        aria-current={day.today?"date":undefined} aria-label={day.label} className="min-h-14 flex-col gap-1 px-2 py-2"
+      {days.map(day=>{const count=entries.filter(entry=>entry.date===day.date).length;return <Button key={day.date} variant={day.date===selectedDate?"outline-selected":"outline"} aria-pressed={day.date===selectedDate}
+        aria-current={day.today?"date":undefined} aria-label={day.label} className="min-h-14 w-full flex-col gap-1 px-2 py-2"
         onClick={()=>onDateChange(day.date)}>
         <span>{day.shortLabel}</span>
-        <span className="text-xs font-normal">{entries.filter(entry=>entry.date===day.date).length} events</span>
-      </Button>)}
+        <span className="text-xs font-normal">{count} {count===1?"event":"events"}</span>
+      </Button>})}
     </div>
     <section aria-labelledby={headingId} className="min-w-0">
       <Stack gap="standard">
