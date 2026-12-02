@@ -45,7 +45,8 @@ export interface ButtonProps extends React.ComponentProps<"button">, VariantProp
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, asChild = false, type, loading = false, loadingLabel, disabled, children, ...props }, ref) => {
-    const inactive = disabled || loading;
+    const nativeChild = asChild && React.isValidElement<React.ComponentProps<"button">>(children) && children.type === "button" ? children : undefined;
+    const inactive = disabled || loading || nativeChild?.props.disabled;
     const filled = !variant || variant === "default" || variant === "secondary" || variant === "destructive";
     const classes = cn(buttonVariants({ variant, size }), className,
       inactive && (filled ? "bg-muted text-muted-foreground hover:bg-muted hover:no-underline" : "text-muted-foreground hover:no-underline"));
@@ -59,13 +60,19 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       const child = React.Children.only(children) as React.ReactElement<{
         tabIndex?: number;
         "aria-disabled"?: React.AriaAttributes["aria-disabled"];
+        type?: React.ComponentProps<"button">["type"];
+        disabled?: boolean;
         onClickCapture?: React.MouseEventHandler<HTMLElement>;
       }>;
-      const guardedChild = inactive ? React.cloneElement(child, {
+      const normalizedChild = nativeChild ? React.cloneElement(child, {
+        type: child.props.type ?? type ?? "button",
+        disabled: Boolean(inactive),
+      }) : child;
+      const guardedChild = inactive ? React.cloneElement(normalizedChild, {
         tabIndex: -1,
         "aria-disabled": true,
         onClickCapture: event => { event.preventDefault(); event.stopPropagation(); },
-      }) : child;
+      }) : normalizedChild;
       return <Slot ref={ref} {...props}
         className={cn(classes, inactive && "pointer-events-none")}
         aria-busy={loading || props["aria-busy"] || undefined}
