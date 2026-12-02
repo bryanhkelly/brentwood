@@ -35,3 +35,6 @@ The public type-only ReportMeasureContext identifies a measure, definition, unit
 ## Institutional families and evidence progression
 
 Use the existing national executive and geographic opportunity compositions plus the institutional reporting reference for national partnerships/funding and community impact. Shared presentation contracts apply across all four. An observation leads to a trend or regional breakdown, then scoped underlying records and source definitions. The funding and impact references demonstrate this path with reconciled fictional evidence rows, owner-supplied IDs and distinct financial/outcome semantics. The impact document reuses the same data and definitions with the chart's exact-table print presentation. Source access, real identifiers, pagination, suppression, signed report versioning and authorization remain application responsibilities. Never infer financial disbursement from a commitment or unique learner reach from completed engagements.
+
+
+Compact interactive views disclose full measure definitions and evidence on demand. Print always includes the independently rendered definitions, irrespective of the screen disclosure state. Detailed definitions retain label/value grouping across pages.

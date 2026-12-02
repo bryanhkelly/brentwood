@@ -146,11 +146,11 @@ export function ProductShell({ groups, context, actions, account, footer, childr
       {footer&&!isCollapsed&&<div className="border-t border-border p-3">{footer}</div>}
     </aside>
     <div className="min-w-0">
-      <header ref={topbarRef} aria-label="Product top bar" className="lg:sticky lg:top-0 z-20 flex min-h-[var(--topbar-height)] min-w-0 flex-wrap items-center gap-2 border-b border-border bg-card px-[var(--page-gutter)] py-2">
+      <header ref={topbarRef} aria-label="Product top bar" className="lg:sticky lg:top-0 z-20 grid grid-cols-[auto_minmax(0,1fr)_auto] sm:flex sm:flex-wrap min-h-[var(--topbar-height)] min-w-0 items-center gap-2 border-b border-border bg-card px-[var(--page-gutter)] py-2">
         <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open navigation" aria-expanded={mobileOpen} aria-controls={mobileOpen?mobileId:undefined} onClick={()=>setMobileOpen(true)}><Menu aria-hidden="true"/></Button>
-        <div className="min-w-0 flex-1">{context??<ProductWordmark/>}</div>
-        {actions&&<div className="flex flex-wrap items-center gap-2">{actions}</div>}
-        {account&&<div className="min-w-0 max-w-full border-l border-border pl-2 sm:pl-3">{account}</div>}
+        <div data-product-context="" className="min-w-0 sm:flex-[1_1_12rem]">{context??<ProductWordmark/>}</div>
+        {actions&&<div className="flex min-w-0 flex-wrap items-center gap-2 sm:shrink-0">{actions}</div>}
+        {account&&<div data-product-account="" className="col-span-full min-w-0 max-w-full border-t border-border pt-2 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-3">{account}</div>}
       </header>
       <div ref={contentRef} id={contentId} onFocusCapture={revealContentFocus} tabIndex={-1} className="min-w-0 focus:outline-none">{children}</div>
     </div>

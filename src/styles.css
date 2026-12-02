@@ -404,3 +404,9 @@ dialog[data-v7-modal-active] { visibility: visible; }
   .v7-report-document h2, .v7-report-document h3 { break-after:avoid; }
   .v7-report-document .v7-report-metadata { break-inside:avoid; }
 }
+
+@media print {
+  .v7-measure-facts { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8pt 12pt; }
+  .v7-measure-facts > div, .v7-report-metadata dl > div { break-inside:avoid; }
+  .v7-measure-facts dt, .v7-report-metadata dt { break-after:avoid; }
+}

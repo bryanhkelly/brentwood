@@ -14,8 +14,8 @@ export function DashboardProgress({ label, value, max = 100, description, classN
   const progress = valid ? Math.min(100, Math.max(0, value / max * 100)) : 0;
   return <div className={cn("min-w-0 space-y-2", className)}>
     <div className="flex items-center justify-between gap-3 text-xs">
-      <span className="font-semibold">{label}</span>
-      <span className="text-muted-foreground">{valid ? `${Math.round(progress)}%` : "Unavailable"}</span>
+      <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">{label}</span>
+      <span data-progress-value="" className="shrink-0 whitespace-nowrap tabular-nums text-muted-foreground">{valid ? `${Math.round(progress)}%` : "Unavailable"}</span>
     </div>
     {valid ? <div role="progressbar" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={max}
       className="h-1.5 w-full overflow-hidden bg-muted">

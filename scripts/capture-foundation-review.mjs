@@ -147,6 +147,12 @@ try{
       for(let i=4;i>=1;i--){await page.keyboard.press("Shift+Tab");await assertFocus(i);}
     }
     if(item.id==="product-shell"){
+      const geometry=await page.locator('header[aria-label="Product top bar"]').evaluate(header=>{
+        const context=header.querySelector('[data-product-context]');
+        const account=header.querySelector('[data-product-account]');
+        return {height:header.getBoundingClientRect().height,contextWidth:context?.getBoundingClientRect().width,contextBottom:context?.getBoundingClientRect().bottom,accountTop:account?.getBoundingClientRect().top};
+      });
+      if(geometry.height>180||geometry.contextWidth<120||(width<640&&geometry.accountTop<geometry.contextBottom))throw Error("Cramped product top bar: "+JSON.stringify(geometry));
       await page.getByRole("link",{name:"Skip to content"}).focus();
       await page.keyboard.press("Enter");
       await page.waitForFunction(()=>{
@@ -190,6 +196,10 @@ try{
       await page.getByRole("button",{name:"Open recording",exact:true}).click();
       await page.waitForFunction(()=>{const video=document.querySelector("video");return !!video&&video.readyState>=1;},undefined,{timeout:30000});
     }
+    if(item.id==="learner-home"){
+      const values=await page.locator("[data-progress-value]").evaluateAll(nodes=>nodes.map(el=>({text:el.textContent,height:el.getBoundingClientRect().height,line:parseFloat(getComputedStyle(el).lineHeight),width:el.getBoundingClientRect().width,scrollWidth:el.scrollWidth})));
+      if(!values.length||values.some(v=>v.height>v.line+1||v.scrollWidth>v.width+1))throw Error("Progress value wrapped or clipped: "+JSON.stringify(values));
+    }
     if(item.id==="dashboard"){
       await page.waitForFunction(()=>{
         const plots=[...document.querySelectorAll("[data-report-chart-plot] .recharts-surface")];
@@ -202,6 +212,7 @@ try{
           await page.getByRole("table",{name:name+" exact values",exact:true}).waitFor({state:"visible",timeout:3000});
         }
         if(await page.locator("[data-report-chart-plot]").first().isVisible())throw Error("Interactive plot is visible in print");
+        await page.getByText("Distinct active learners at the monthly snapshot",{exact:true}).waitFor({state:"visible",timeout:3000});
       }finally{await page.emulateMedia({media:"screen"});}
     }
     if(item.id==="impact-document"){

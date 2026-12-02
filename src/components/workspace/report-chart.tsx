@@ -6,7 +6,7 @@ import {EmptyState} from "./empty-state";
 import {WorkspaceNotice} from "./notice";
 import {QueryState} from "./query-state";
 import {ReportSeriesMark,ReportSeriesLegend} from "./report-chart-marks";
-import {ReportMeasureDetails,type ReportMeasureContext} from "./report-measure-context";
+import {ReportMeasureDetails,ReportMeasureDisclosure,type ReportMeasureContext} from "./report-measure-context";
 const ReportChartPlot=lazy(()=>import("./report-chart-plot"));
 class PlotBoundary extends Component<{children:ReactNode},{failed:boolean}>{
   state={failed:false};
@@ -76,7 +76,7 @@ export function ReportChart({spec,presentation="interactive",headingLevel="h3",d
               <summary className="min-h-10 cursor-pointer py-2 text-sm font-medium text-primary focus-visible:outline-2 focus-visible:outline-ring">View exact values for {spec.title}</summary>
               <ReportExactValues spec={spec}/>
             </details><div className="hidden print:block"><ReportExactValues spec={spec}/></div></>:<ReportExactValues spec={spec}/>}
-          {measureContext&&<div className="border-t border-border pt-4"><ReportMeasureDetails context={measureContext}/></div>}
+          {measureContext&&(presentation==="print"?<div className="border-t border-border pt-4"><ReportMeasureDetails context={measureContext}/></div>:<ReportMeasureDisclosure context={measureContext}/>)}
           {definitions}
         </>}
       </div>
