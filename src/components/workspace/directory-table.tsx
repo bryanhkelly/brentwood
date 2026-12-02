@@ -68,7 +68,7 @@ export function DirectoryTable<T>({ label, caption, rows, columns, rowKey, sort,
   const allSelected = keysOnPage.length > 0 && keysOnPage.every(key => selectedKeys?.has(key));
   const someSelected = !allSelected && keysOnPage.some(key => selectedKeys?.has(key));
   function toggle(keys: readonly string[], selected: boolean) {
-    if (!selectedKeys || !onSelectionChange) return;
+    if (bulkPending || !selectedKeys || !onSelectionChange) return;
     const next = new Set(selectedKeys);
     for (const key of keys) {
       if (selected) next.add(key);
@@ -87,7 +87,7 @@ export function DirectoryTable<T>({ label, caption, rows, columns, rowKey, sort,
           {selectable && <TableHead scope="col" className="w-12 px-4">
             <Button type="button" variant="ghost" size="sm"
               aria-label={allSelected ? "Deselect page" : "Select page"}
-              aria-pressed={allSelected ? true : someSelected ? "mixed" : false} onClick={() => toggle(keysOnPage, !allSelected)}>
+              aria-pressed={allSelected ? true : someSelected ? "mixed" : false} disabled={bulkPending} onClick={() => toggle(keysOnPage, !allSelected)}>
               {allSelected ? <CheckSquare aria-hidden="true" /> : someSelected ? <MinusSquare aria-hidden="true" /> : <Square aria-hidden="true" />}
             </Button>
           </TableHead>}
@@ -111,7 +111,7 @@ export function DirectoryTable<T>({ label, caption, rows, columns, rowKey, sort,
             {selectable && <TableCell className="px-4">
               <Button type="button" variant="ghost" size="sm"
                 aria-label={`${selected ? "Deselect" : "Select"} row ${key}`}
-                aria-pressed={selected} onClick={() => toggle([key], !selected)}>
+                aria-pressed={selected} disabled={bulkPending} onClick={() => toggle([key], !selected)}>
                 {selected ? <CheckSquare aria-hidden="true" /> : <Square aria-hidden="true" />}
               </Button>
             </TableCell>}
