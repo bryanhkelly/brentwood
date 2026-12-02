@@ -52,3 +52,5 @@ export * from "./components/workspace/entity-picker";
 export * from "./components/workspace/report-geography-filter";
 export * from "./components/workspace/geographic-evidence";
 export * from "./components/workspace/action-state";
+export * from "./components/workspace/notification-feed";
+export * from "./components/workspace/assistant-message";
