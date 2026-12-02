@@ -1,18 +1,22 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
+import { Typography } from "../ui/typography";
 import { Button } from "../ui/button";
 import { Modal } from "../ui/modal";
 
-export function ContextTray({ title, open, onClose, children, keepMounted = false }: {
+export function ContextTray({ title, open, onClose, children, keepMounted = false, pending = false }: {
   title: string; open: boolean; onClose: () => void; children: ReactNode;
   keepMounted?: boolean;
+  /** Owner controls asynchronous saving and prevents dismissal while it is pending. */
+  pending?: boolean;
 }) {
-  return <Modal open={open} onClose={onClose} label={title}
-    keepMounted={keepMounted}
+  const titleId = useId();
+  return <Modal open={open} onClose={onClose} label={title} labelledBy={titleId}
+    keepMounted={keepMounted} busy={pending} dismissible={!pending} dismissOnBackdrop={false}
     className="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-dvh w-full max-w-lg  border-l bg-background">
     <div className="flex h-full flex-col">
       <header className="flex items-center justify-between gap-3 border-b bg-card px-5 py-4">
-        <h2 className="font-semibold">{title}</h2>
-        <Button variant="outline" size="sm" onClick={onClose} aria-label={`Close ${title}`}>Close</Button>
+        <Typography as="h2" id={titleId} variant="section">{title}</Typography>
+        <Button variant="outline" size="sm" disabled={pending} onClick={onClose} aria-label={`Close ${title}`}>Close</Button>
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto p-5">{(open || keepMounted) && children}</div>
     </div>
