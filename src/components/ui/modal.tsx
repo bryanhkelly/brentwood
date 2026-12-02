@@ -40,6 +40,8 @@ export function Modal({ open, onClose, label, children, className, initialFocus,
     aria-describedby={describedBy} aria-busy={busy}
     onCancel={event => { event.preventDefault(); if (dismissible) onClose(); }}
     onKeyDown={event => {
+      // A nested native dialog owns its keyboard events; the outer dialog must not trap its focus.
+      if (event.target instanceof Element && event.target.closest("dialog") !== event.currentTarget) return;
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
