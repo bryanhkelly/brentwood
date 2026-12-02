@@ -84,3 +84,8 @@ Registrar prioritizes the operational queue over decorative cards: plain metrics
 ## Release quality pass: focus and print
 
 Implemented explicit arrival focus for Start activity, View resources and Next lesson in the instructional reference; normal tab arrow-key focus remains on the tab. Closed exact-value disclosures now have an independent print-only table, so browser print does not depend on opening details or a JS print event. Definitions remain available in print. Narrow product headers scroll with the page; wide sticky headers measure their actual height and reveal content focus when obscured. Frozen matrix rows now require adequate container width and use measured sticky cell geometry to reveal keyboard-focused controls. Capture tests exercise actual forward/backward Tab scrolling, shell skip focus and print media exact tables. These changes require full CI and manual visual review; no release tag.
+
+
+## Controlled context and partial trend quality
+
+ProductContextSwitcher accepts optional owner-controlled pending/failed/unavailable status and recovery. The story exercises retained selection during pending and failure, then a confirmed retry. Metric trends accept null observations; draw separate consecutive runs and isolated points, show how many observations are present, and retain exact accessible labels. Never connect across a missing observation or substitute zero. Reclassify flagship dashboard widgets as candidates rather than experimental; no stable release is implied.

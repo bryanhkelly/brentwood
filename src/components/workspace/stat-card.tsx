@@ -27,17 +27,25 @@ export type StatCardProps = StatCardContent & (
 
 function MetricTrend({trend}: {trend: NonNullable<StatCardContent["trend"]>}) {
   const {label,points,format="count"}=trend;
-  const valid=points.length>=2&&points.length<=12&&points.every(p=>p.label.trim()&&isReportValue(p.value,format));
-  if(!valid)return <Typography variant="caption" tone="muted" className="block">Trend unavailable</Typography>;
-  const values=points.map(p=>p.value!);
-  const min=Math.min(...values),max=Math.max(...values),span=max-min;
-  const line=values.map((v,i)=>[4+i*152/(values.length-1),span===0?20:36-((v-min)/span)*32].join(",")).join(" ");
+  const valid=points.length>=2&&points.length<=12&&points.every(p=>p.label.trim()&&(p.value===null||isReportValue(p.value,format)));
+  const observed=points.flatMap(p=>p.value===null?[]:[p.value]);
+  if(!valid||!observed.length)return <Typography variant="caption" tone="muted" className="block">Trend unavailable</Typography>;
+  const min=Math.min(...observed),max=Math.max(...observed),span=max-min;
+  const coordinates=points.map((p,i)=>p.value===null?null:{x:4+i*152/(points.length-1),y:span===0?20:36-((p.value-min)/span)*32});
+  const segments:{x:number;y:number}[][]=[];
+  let segment:{x:number;y:number}[]=[];
+  for(const point of coordinates){
+    if(point===null){if(segment.length)segments.push(segment);segment=[];}
+    else segment.push(point);
+  }
+  if(segment.length)segments.push(segment);
   const summary=label+": "+points.map(p=>p.label+" "+formatReportValue(p.value,format)).join("; ");
   return <div className="mt-3 min-w-0">
     <svg role="img" aria-label={summary} viewBox="0 0 160 40" className="h-10 w-full max-w-40 text-[var(--report-series-1)]" preserveAspectRatio="none">
-      <polyline points={line} fill="none" stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round"/>
+      {segments.map((segment,i)=>segment.length===1?<circle key={i} cx={segment[0]!.x} cy={segment[0]!.y} r="2.5" fill="currentColor"/>:
+        <polyline key={i} points={segment.map(p=>p.x+","+p.y).join(" ")} fill="none" stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round"/>)}
     </svg>
-    <Typography variant="caption" tone="muted" className="block">{label}</Typography>
+    <Typography variant="caption" tone="muted" className="block">{label}{observed.length!==points.length?" · "+observed.length+" of "+points.length+" observations available":""}</Typography>
   </div>;
 }
 

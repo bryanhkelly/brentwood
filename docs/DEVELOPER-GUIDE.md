@@ -70,3 +70,6 @@ For instructional staff, use the Teaching and facilitation command center refere
 
 
 For operations, use the Registrar command center and Site leader command center references. Registrar uses compact tables and explicit filters with contextual record review; site leadership uses authorized scope selection and a concise readiness/operations overview. Keep document review separate from enrollment, readiness separate from approval, publication separate from enabling enrollment, and attendance recording coverage separate from attendance rates.
+
+
+See [Composition profiles](./COMPOSITION-PROFILES.md) for the intended learning, operational and intelligence defaults. They are composition contracts, not themes or role authorization.

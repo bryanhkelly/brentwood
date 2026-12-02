@@ -13,7 +13,7 @@ export const MetricVariants:Story={
       <StatCard label="Completion rate" value="78%" target={{current:78,value:85,format:"percent"}} hint="Selected cohort"/>
       <StatCard surface="plain" label="Participants reached" value="120" target={{current:120,value:100}}/>
       <StatCard surface="plain" label="Evidence coverage" value="Unavailable" target={{current:null,value:100,format:"percent"}}
-        trend={{label:"Coverage",format:"percent",points:[{label:"October",value:90},{label:"November",value:null}]}}/>
+        trend={{label:"Coverage",format:"percent",points:[{label:"September",value:90},{label:"October",value:null},{label:"November",value:95}]}}/>
     </Grid>
   </Stack>,
   play:async({canvasElement})=>{
@@ -21,7 +21,11 @@ export const MetricVariants:Story={
     await expect(canvas.getByRole("img",{name:"Monthly learners: September 9,800; October 11,200; November 12,480"})).toBeVisible();
     await expect(canvas.getByText("92% of target")).toBeVisible();
     await expect(canvas.getByText("120% of target")).toBeVisible();
-    await expect(canvas.getByText("Trend unavailable")).toBeVisible();
+    const partial=canvas.getByRole("img",{name:"Coverage: September 90%; October Unavailable; November 95%"});
+    await expect(partial).toBeVisible();
+    await expect(partial.querySelectorAll("polyline")).toHaveLength(0);
+    await expect(partial.querySelectorAll("circle")).toHaveLength(2);
+    await expect(canvas.getByText("Coverage · 2 of 3 observations available")).toBeVisible();
     await expect(canvas.getByText("Target comparison unavailable")).toBeVisible();
     const view=canvasElement.ownerDocument.defaultView!;
     await expect(parseFloat(view.getComputedStyle(canvas.getByText("12,480")).fontSize)).toBeGreaterThan(parseFloat(view.getComputedStyle(canvas.getByText("78%")).fontSize));

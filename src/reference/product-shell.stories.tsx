@@ -40,3 +40,27 @@ export const Interactive:Story={render:()=> <ShellExample/>,play:async({canvasEl
  await expect(canvas.getByRole("button",{name:/Switch account: Alex Morgan\s*Instructor/})).toHaveFocus();
 }};
 export const VisualReview:Story={render:()=> <ShellExample/>};
+
+function SwitchRecovery(){
+ const [value,setValue]=useState("north"),[requested,setRequested]=useState<string|null>(null);
+ const [failed,setFailed]=useState(false);
+ const state=requested?{kind:"pending" as const}:failed?{kind:"failed" as const,detail:"Workspace change failed. Your current workspace is unchanged."}:{kind:"idle" as const};
+ return <Stack className="p-4"><Typography as="h1" variant="page">Context change recovery</Typography>
+  <ProductContextSwitcher label="Switch workspace" options={workspaces} value={value} state={state} onChange={id=>{setFailed(false);setRequested(id);}}/>
+  <p>Current workspace: {workspaces.find(w=>w.id===value)?.label}</p>
+  {requested&&<Stack><Typography as="p" variant="caption">Example outcome controls</Typography><Button variant="outline" onClick={()=>{setRequested(null);setFailed(true);}}>Observe unsuccessful change</Button><Button onClick={()=>{setValue(requested);setRequested(null);}}>Observe confirmed change</Button></Stack>}
+ </Stack>;
+}
+export const Recovery:Story={render:()=> <SwitchRecovery/>,play:async({canvasElement})=>{
+ const canvas=within(canvasElement);
+ const request=async()=>{await userEvent.click(canvas.getByRole("button",{name:/Switch workspace: National workspace/}));await userEvent.click(within(canvas.getByRole("dialog",{name:"Switch workspace"})).getByRole("button",{name:/Community learning center/}));};
+ await request();
+ await expect(canvas.getByRole("button",{name:/Switch workspace: National workspace/})).toHaveAttribute("aria-busy","true");
+ await expect(canvas.getByText("Current workspace: National workspace")).toBeVisible();
+ await userEvent.click(canvas.getByRole("button",{name:"Observe unsuccessful change"}));
+ await expect(canvas.getByText("Workspace change failed. Your current workspace is unchanged.")).toBeVisible();
+ await expect(canvas.getByText("Current workspace: National workspace")).toBeVisible();
+ await request();
+ await userEvent.click(canvas.getByRole("button",{name:"Observe confirmed change"}));
+ await expect(canvas.getByText("Current workspace: Community learning center")).toBeVisible();
+}};

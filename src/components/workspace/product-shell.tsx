@@ -5,6 +5,7 @@ import { Modal } from "../ui/modal";
 import { cn } from "../../lib/utils";
 import { ProductIcon } from "../ui/product-icon";
 import { Typography } from "../ui/typography";
+import { WorkspaceNotice } from "./notice";
 
 /** Fixed product wordmark. The compact letter is a typographic shorthand, not a new brand logo. */
 function ProductWordmark({compact=false}:{compact?:boolean}){
@@ -43,35 +44,42 @@ export function ProductNavigation({ groups, collapsed = false, onNavigate }: {
 }
 
 export type ProductContextOption = {id:string;label:string;detail?:string;disabled?:boolean};
+/** Owner-observed state. Current value changes only after the application confirms the new scope. */
+export type ProductContextState={kind:"idle"|"pending"}|{kind:"failed"|"unavailable";detail:string};
 
 /** Caller-owned choices. This control neither discovers nor grants workspace/account access. */
-export function ProductContextSwitcher({label,kind="workspace",options,value,onChange,disabled=false}:{
-  label:string;kind?:"workspace"|"account";options:readonly ProductContextOption[];value:string;onChange:(id:string)=>void;disabled?:boolean;
+export function ProductContextSwitcher({label,kind="workspace",options,value,onChange,disabled=false,state={kind:"idle"},recovery}:{
+  label:string;kind?:"workspace"|"account";options:readonly ProductContextOption[];value:string;onChange:(id:string)=>void;disabled?:boolean;state?:ProductContextState;recovery?:ReactNode;
 }){
   const [open,setOpen]=useState(false);
   const dialogId=useId(),titleId=useId();
   const selected=options.find(option=>option.id===value);
-  return <>
-    <Button variant="ghost" disabled={disabled||!options.length} aria-haspopup="dialog" aria-expanded={open} aria-controls={open?dialogId:undefined}
-      onClick={()=>setOpen(true)} className="max-w-full justify-start gap-2 px-2 text-left">
+  const blocked=state.kind==="pending"||state.kind==="unavailable";
+  const statusId=useId();
+  return <div className="min-w-0 max-w-full">
+    <Button variant="ghost" disabled={disabled||!options.length} aria-disabled={blocked||undefined} aria-describedby={state.kind!=="idle"?statusId:undefined} aria-busy={state.kind==="pending"||undefined} aria-haspopup="dialog" aria-expanded={open} aria-controls={open?dialogId:undefined}
+      onClick={()=>{if(!blocked)setOpen(true);}} className="max-w-full justify-start gap-2 px-2 text-left">
       <span className="flex size-8 shrink-0 items-center justify-center border border-border bg-muted text-foreground" aria-hidden="true"><ProductIcon name={kind==="workspace"?"organization":"people"}/></span>
       <span className="min-w-0 flex-1"><span className="sr-only">{label}: </span><span className="block break-words text-sm font-semibold">{selected?.label??"Choose context"}</span>{selected?.detail&&<span className="block break-words text-xs font-normal text-muted-foreground">{selected.detail}</span>}</span>
       <ProductIcon name="expand" size="compact"/>
     </Button>
+    {state.kind!=="idle"&&<div id={statusId} className="mt-1 px-2 text-xs">
+      {state.kind==="pending"?<p role="status" className="text-muted-foreground">Switching context…</p>:<WorkspaceNotice tone={state.kind==="failed"?"danger":"attention"}><p>{state.detail}</p>{recovery}</WorkspaceNotice>}
+    </div>}
     <Modal id={dialogId} open={open} onClose={()=>setOpen(false)} label={label} labelledBy={titleId}>
       <header className="flex items-start justify-between gap-3 border-b border-border p-4">
         <Typography id={titleId} as="h2" variant="section">{label}</Typography>
         <Button variant="ghost" size="icon" aria-label={"Close "+label.toLowerCase()} onClick={()=>setOpen(false)}><X aria-hidden="true"/></Button>
       </header>
       <div className="p-3"><ul className="space-y-1">{options.map(option=><li key={option.id}>
-        <Button variant="ghost" disabled={option.disabled} aria-pressed={option.id===value} onClick={()=>{setOpen(false);if(option.id!==value)onChange(option.id);}} className={cn("w-full justify-start px-3 py-3 text-left",option.id===value&&"bg-accent text-primary")}>
+        <Button variant="ghost" disabled={option.disabled||blocked} aria-pressed={option.id===value} onClick={()=>{setOpen(false);if(option.id!==value)onChange(option.id);}} className={cn("w-full justify-start px-3 py-3 text-left",option.id===value&&"bg-accent text-primary")}>
           <ProductIcon name={kind==="workspace"?"organization":"people"}/>
           <span className="min-w-0 flex-1"><span className="block break-words text-sm">{option.label}</span>{option.detail&&<span className="block break-words text-xs font-normal text-muted-foreground">{option.detail}</span>}</span>
           {option.id===value&&<span className="text-xs font-medium">Current</span>}
         </Button>
       </li>)}</ul></div>
     </Modal>
-  </>;
+  </div>;
 }
 
 export function ProductShell({ groups, context, actions, account, footer, children, collapsed, onCollapsedChange, onNavigate }: {
