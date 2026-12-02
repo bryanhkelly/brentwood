@@ -55,3 +55,8 @@ The first pointer capture run (46981225543) sampled the default colors immediate
 ## Product shell and context
 
 ProductShell retains a stable typographic wordmark, including a compact B shorthand (not an approved new logo). The existing shell has a persistent account slot alongside contextual workspace and actions. ProductContextSwitcher renders caller-provided workspace or account choices using the native Modal and existing Button/ProductIcon components. It has an accessible dialog name, explicit current selection, disabled choices and Escape/focus-return behavior. No account discovery, auth, persistence or switching business logic lives in V7. The interactive reference demonstrates both choices and captures the shell at five widths. Keep context selection distinct from navigation and reporting filters.
+
+
+## Learning expression and editorial surfaces
+
+Surface tone="editorial" is a limited warm ivory surface (#faf8f4, boundary #e8dfd0; complementary accent #d9c5a5 reserved for decoration). It is not a theme, severity, selection or interactive color. Keep the navy ink, blue actions, square geometry and existing reading typography. Use sparingly for learner orientation, introductory material, and meaningful progress. InstructionalMedia presentation="learning" offers an intentional video-shaped activation surface and comfortable control size, without altering authorized playback. The existing instructional reference keeps Class information above recording, a lesson rail, progress, lesson/activity/resources, a clear completion requirement and next lesson action. Owner remains responsible for actual completion and progression rules. The existing five-width instructional capture exercises the updated composition.

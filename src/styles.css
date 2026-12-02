@@ -66,6 +66,9 @@
   --color-ring-offset-background: var(--background);
 
   --color-stone-warm: var(--stone-warm);
+  --color-editorial-surface: var(--editorial-surface);
+  --color-editorial-border: var(--editorial-border);
+  --color-editorial-accent: var(--editorial-accent);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-success: var(--success);
@@ -172,6 +175,10 @@
   /* Neutral canvas and content surfaces */
   --background: #f6f8fb;
   --stone-warm: #eef2f7;
+  /* A quiet human-centered editorial surface, never a warning/selection color. */
+  --editorial-surface: #faf8f4;
+  --editorial-border: #e8dfd0;
+  --editorial-accent: #d9c5a5;
   --foreground: #101d39;
   --ink: #101d39;
   --ink-soft: #52627c;
@@ -323,6 +330,7 @@ body {margin:0;background:var(--background);color:var(--foreground);font-family:
 .v7-surface[data-tone="plain"] { background: transparent; }
 .v7-surface[data-tone="panel"] { background: var(--card); border: 1px solid var(--border); }
 .v7-surface[data-tone="subtle"] { background: var(--muted); }
+.v7-surface[data-tone="editorial"] { background: var(--editorial-surface); border: 1px solid var(--editorial-border); }
 .v7-surface[data-padding="compact"] { padding: var(--space-compact); }
 .v7-surface[data-padding="standard"] { padding: var(--space-standard); }
 .v7-surface[data-padding="relaxed"] { padding: var(--space-relaxed); }

@@ -54,3 +54,8 @@ Use ProductIcon with a semantic name for shared product concepts, navigation and
 ## Intelligence presentation
 
 Review the [analytics contract](ANALYTICS-CONTRACT.md) before composing a dashboard. StatCard supports standard and hero emphasis, small complete labeled trends and target comparisons. Use ReportChart for full analytical visualizations and disclose exact values. Do not treat an illustrative reference as proof of business measures or authorized evidence.
+
+
+## Learning composition
+
+Use the editorial Surface tone sparingly to orient and welcome learners; never substitute it for status or selection. Use the reading typography role, comfortable buttons, one next action, and a clear completion requirement. InstructionalMedia supports a learning presentation without changing playback authorization or persistence. Keep learning progress supplied by the owning feature and never equate a played recording with completion.

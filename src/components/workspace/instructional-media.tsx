@@ -2,6 +2,7 @@ import type { VideoHTMLAttributes, Ref } from "react";
 import { Button } from "../ui/button";
 import { Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
+import { Play } from "lucide-react";
 import { EmptyState } from "./empty-state";
 import { QueryState } from "./query-state";
 
@@ -15,11 +16,13 @@ export type InstructionalMediaState =
 
 /** The caller supplies authorized sources only after activation. Playback is an
  * observation, not evidence of attendance, mastery or completion. */
-export function InstructionalMedia({title,state,onActivate,videoRef,onPlay,onPause,onEnded,onError,onLoadedMetadata,onTimeUpdate}:{
+export function InstructionalMedia({title,state,onActivate,videoRef,presentation="standard",onPlay,onPause,onEnded,onError,onLoadedMetadata,onTimeUpdate}:{
   title:string;
   state:InstructionalMediaState;
   onActivate:()=>void;
   videoRef?:Ref<HTMLVideoElement>;
+  /** Learning presentation only; delivery and media state remain caller-owned. */
+  presentation?:"standard"|"learning";
 }&Pick<VideoHTMLAttributes<HTMLVideoElement>,"onPlay"|"onPause"|"onEnded"|"onError"|"onLoadedMetadata"|"onTimeUpdate">){
   return <section aria-label={title} className="min-w-0">
     <Stack gap="standard">
@@ -30,10 +33,11 @@ export function InstructionalMedia({title,state,onActivate,videoRef,onPlay,onPau
         {state.captions?.map(track=><track key={track.src+":"+track.language} kind="captions" src={track.src}
           srcLang={track.language} label={track.label} default={track.default}/>)}
         Your browser does not support video playback.
-      </video>:<Surface tone="subtle" padding="relaxed">
-        {state.kind==="idle"?<Stack align="center" gap="standard" className="min-h-40 justify-center text-center">
-          <Typography as="p" variant="body">{state.description??"Open the recording when you are ready to watch."}</Typography>
-          <Button onClick={onActivate}>Open recording</Button>
+      </video>:<Surface tone={presentation==="learning"?"editorial":"subtle"} padding="relaxed">
+        {state.kind==="idle"?<Stack align="center" gap="standard" className={presentation==="learning"?"aspect-video min-h-40 justify-center text-center":"min-h-40 justify-center text-center"}>
+          {presentation==="learning"&&<span aria-hidden="true" className="flex size-12 items-center justify-center border border-ink text-ink"><Play size={24} strokeWidth={1.5}/></span>}
+          <Typography as="p" variant={presentation==="learning"?"reading":"body"}>{state.description??"Open the recording when you are ready to watch."}</Typography>
+          <Button size={presentation==="learning"?"lg":"default"} onClick={onActivate}>Open recording</Button>
         </Stack>:state.kind==="loading"?<QueryState loading="Opening recording…"/>:state.kind==="error"?
           <QueryState error={state.message} onRetry={onActivate}/>:<EmptyState title="Recording unavailable" description={state.message}/>}
       </Surface>}

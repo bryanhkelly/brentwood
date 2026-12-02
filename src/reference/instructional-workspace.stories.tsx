@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { ActionFooter, Button, ContentTabs, Field, InstructionalMedia, Inline, MasterDetailListItem, PageFrame, PageHeader, Stack, StatusBadge, Surface, Textarea, Typography, WorkspaceNotice, type InstructionalMediaState } from "../index";
+import { ActionFooter, Button, ContentTabs, DashboardProgress, Field, InstructionalMedia, Inline, MasterDetailListItem, PageFrame, PageHeader, ProductIcon, Stack, StatusBadge, Surface, Textarea, Typography, WorkspaceNotice, type InstructionalMediaState } from "../index";
 import {exampleRecording} from "./fixtures/example-media";
 
 const meta={title:"06 Page archetypes/Instructional workspace",parameters:{layout:"fullscreen"}} satisfies Meta;
@@ -22,35 +22,42 @@ function LearningWorkspace({recorded=false}:{recorded?:boolean}){
   const [notice,setNotice]=useState("");
   const lesson=lessons.find(item=>item.id===lessonId)!;
   const answer=answers[lessonId]??"";
+  const nextLesson=lessons[lessons.indexOf(lesson)+1];
+  const selectLesson=(id:string)=>{setLessonId(id);setTab("lesson");setNotice("");setMedia({kind:"idle"});};
   return <PageFrame width="wide" aria-labelledby="class-title">
     <PageHeader titleId="class-title" eyebrow="Example learning experience" title="Digital information skills"
       subtitle="Class information · Independent learning · Introductory program"
-      actions={<StatusBadge tone={completed.size===lessons.length?"success":"neutral"}>{completed.size} of {lessons.length} complete</StatusBadge>}/>
+      actions={<StatusBadge tone={completed.size===lessons.length?"success":"neutral"}>{completed.size} of {lessons.length} complete</StatusBadge>}>
+      <div className="mt-4 max-w-md"><DashboardProgress label="Class progress" value={completed.size} max={lessons.length}/></div>
+    </PageHeader>
     <div className="mt-6 grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(14rem,18rem)_minmax(0,1fr)]">
       <section aria-labelledby="lesson-list-title" className="min-w-0 border bg-card">
         <Typography id="lesson-list-title" as="h2" variant="section" className="border-b p-4">Class lessons</Typography>
         <ul>{lessons.map(item=><li key={item.id}>
           <MasterDetailListItem title={item.title} description={item.duration}
-            selected={item.id===lessonId} onSelect={()=>{setLessonId(item.id);setTab("lesson");setNotice("");setMedia({kind:"idle"});}}
+            selected={item.id===lessonId} onSelect={()=>selectLesson(item.id)}
             status={completed.has(item.id)?<StatusBadge tone="success">Complete</StatusBadge>:undefined}/>
         </li>)}</ul>
       </section>
       <Stack gap="relaxed">
-        <header>
-          <Typography as="p" variant="caption" tone="muted">Lesson {lessons.indexOf(lesson)+1} · {lesson.duration}</Typography>
-          <Typography as="h2" variant="section">{lesson.title}</Typography>
-          <Typography as="p" variant="reading" className="mt-2">{lesson.summary}</Typography>
-        </header>
+        <Surface tone="editorial" padding="relaxed">
+          <Stack gap="standard">
+            <Inline align="center"><ProductIcon name="class" size="emphasis"/><Typography as="p" variant="caption" tone="muted">Lesson {lessons.indexOf(lesson)+1} of {lessons.length} · {lesson.duration}</Typography></Inline>
+            <Typography as="h2" variant="section" className="text-balance">{lesson.title}</Typography>
+            <Typography as="p" variant="reading">{lesson.summary}</Typography>
+          </Stack>
+        </Surface>
         {notice&&<WorkspaceNotice tone="success" onDismiss={()=>setNotice("")}>{notice}</WorkspaceNotice>}
-        {recorded&&<InstructionalMedia title={lesson.title+" recording"} state={media} onActivate={()=>setMedia(exampleRecording)}
+        {recorded&&<InstructionalMedia title={lesson.title+" recording"} state={media} presentation="learning" onActivate={()=>setMedia(exampleRecording)}
           onError={()=>setMedia({kind:"error",message:"Recording could not be played."})}/>}
         <ContentTabs label="Lesson content" selected={tab} onChange={setTab} tabs={[
           {id:"lesson",label:"Lesson",content:<Stack gap="relaxed">
-            <Surface tone="panel" padding="relaxed">
-              <Stack>
+            <Surface tone="plain" padding="none">
+              <Stack gap="relaxed">
                 <Typography as="h3" variant="subheading">Learning material</Typography>
                 <Typography as="p" variant="reading">Check who produced the information, what evidence is offered, and when it was published. Compare independent sources before drawing a conclusion.</Typography>
-                <Typography as="p" variant="caption" tone="muted">The written material is available independently of recording playback.</Typography>
+                <Typography as="p" variant="body" tone="muted">The written material is available independently of recording playback.</Typography>
+                <Inline><Button size="lg" onClick={()=>setTab("activity")}>Start activity</Button><Button variant="outline" size="lg" onClick={()=>setTab("resources")}>View resources</Button></Inline>
               </Stack>
             </Surface>
           </Stack>},
@@ -65,15 +72,18 @@ function LearningWorkspace({recorded=false}:{recorded?:boolean}){
           </Stack>},
           {id:"resources",label:"Resources",content:<Stack>
             <Typography as="h3" variant="subheading">Source evaluation checklist</Typography>
-            <ul className="list-disc space-y-2 pl-5 text-sm"><li>Identify the publisher.</li><li>Check the date.</li><li>Compare the supporting evidence.</li></ul>
+            <ul className="list-disc space-y-2 pl-5 text-base leading-relaxed"><li>Identify the publisher.</li><li>Check the date.</li><li>Compare the supporting evidence.</li></ul>
           </Stack>}
         ]}/>
-        <Inline justify="between">
-          <Typography variant="caption" tone="muted">{completed.has(lessonId)?"Lesson completed":"Progress is illustrative"}</Typography>
-          <Button variant="outline" disabled={completed.has(lessonId)||!saved[lessonId]?.trim()||saved[lessonId]!==answer} onClick={()=>{
-            setCompleted(previous=>new Set([...previous,lessonId]));setNotice("Lesson marked complete.");
-          }}>Mark lesson complete</Button>
-        </Inline>
+        <div className="border-t border-border pt-4">
+          <Inline justify="between">
+            <Typography variant="body" tone="muted">{completed.has(lessonId)?"Lesson completed":saved[lessonId]?.trim()&&saved[lessonId]===answer?"Ready to mark complete":"Save your reflection before marking this lesson complete."}</Typography>
+            <Button size="lg" disabled={completed.has(lessonId)||!saved[lessonId]?.trim()||saved[lessonId]!==answer} onClick={()=>{
+              setCompleted(previous=>new Set([...previous,lessonId]));setNotice("Lesson marked complete.");
+            }}>Mark lesson complete</Button>
+            {completed.has(lessonId)&&nextLesson&&<Button size="lg" variant="outline" onClick={()=>selectLesson(nextLesson.id)}>Next lesson</Button>}
+          </Inline>
+        </div>
       </Stack>
     </div>
   </PageFrame>;
@@ -96,7 +106,8 @@ export const Interactive:Story={
     await expect(canvas.getByRole("status")).toHaveTextContent("Reflection saved.");
     await userEvent.click(canvas.getByRole("button",{name:"Mark lesson complete"}));
     await expect(canvas.getByText("1 of 2 complete")).toBeVisible();
-    await userEvent.click(canvas.getByRole("button",{name:/Practice evaluating a claim/}));
+    await expect(canvas.getByRole("progressbar",{name:"Class progress"})).toHaveAttribute("aria-valuenow","1");
+    await userEvent.click(canvas.getByRole("button",{name:"Next lesson"}));
     await expect(canvas.getByRole("tab",{name:"Lesson"})).toHaveAttribute("aria-selected","true");
     await userEvent.click(canvas.getByRole("tab",{name:"Activity"}));
     await expect(canvas.getByRole("textbox",{name:"Your reflection"})).toHaveValue("");

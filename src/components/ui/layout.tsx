@@ -25,7 +25,7 @@ export function Grid({gap="standard",align="stretch",columns=2,className,...prop
 
 /** Plain by default: a container does not imply a card, boundary or elevation. */
 export function Surface({tone="plain",padding="none",className,...props}:ComponentProps<"div"> & {
-  tone?:"plain"|"panel"|"subtle"; padding?:"none"|"compact"|"standard"|"relaxed";
+  tone?:"plain"|"panel"|"subtle"|"editorial"; padding?:"none"|"compact"|"standard"|"relaxed";
 }){
   return <div {...props} data-tone={tone} data-padding={padding} className={cn("v7-surface",className)}/>;
 }
