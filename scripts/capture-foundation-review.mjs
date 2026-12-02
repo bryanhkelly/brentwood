@@ -10,6 +10,9 @@ const out=resolve("artifacts/foundation-visual-review");
 await mkdir(out,{recursive:true});
 const index=JSON.parse(await readFile(resolve(root,"index.json"),"utf8"));
 const cases=[
+ {id:"schedule",file:"schedule.stories.tsx",story:"visual-review",ready:{role:"main",name:"Schedule"}},
+ {id:"instructional",file:"instructional-workspace.stories.tsx",story:"visual-review",ready:{role:"main",name:"Digital information skills"}},
+ {id:"instructional-activity",file:"instructional-workspace.stories.tsx",story:"visual-review",ready:{role:"main",name:"Digital information skills"}},
  {id:"record",file:"record-layout.stories.tsx",story:"applicant-record",ready:{role:"heading",level:1}},
  {id:"confirmation",file:"action-dialog.stories.tsx",story:"pending-cannot-dismiss",ready:{role:"dialog",name:"Revoke preview"}},
  {id:"typography",file:"typography.stories.tsx",story:"type-roles",ready:{role:"heading",name:"Page title"}},
@@ -65,6 +68,10 @@ try{
         await detail.getByRole("button",{name:"Back to queue"}).waitFor({state:"visible"});
         if(await target.isVisible())throw Error("Narrow selected record should hide the queue");
       }
+    }
+    if(item.id==="instructional-activity"){
+      await page.getByRole("tab",{name:"Activity",exact:true}).click();
+      await page.getByRole("tabpanel",{name:"Activity",exact:true}).getByRole("textbox",{name:"Your reflection"}).waitFor({state:"visible"});
     }
     if(item.id==="dashboard"){
       await page.waitForFunction(()=>{
