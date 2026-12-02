@@ -1,0 +1,24 @@
+# V7 content and interaction contracts
+
+These conventions apply to the fixed Becomuna product interface, not partner websites. They do not define business rules or permissions.
+
+| Situation | Use | Contract |
+| --- | --- | --- |
+| Field | Field + native Input, Select or Textarea | Visible label, required state, relevant instructions, and actionable validation linked to the control. Placeholder is supplementary. |
+| Read-only value | Input/Textarea readOnly or ordinary text | Preserve readable values and selection. Disabled means unavailable, not merely recorded. |
+| Selection | Checkbox/Radio, SelectionCard or SelectionChip | Name the choice; expose description separately. Use a radio group for one choice, checkboxes for many, toggle buttons for independent toggles. |
+| Loading, error, empty | QueryState | Owner supplies actual state and specific text. Loading precedes error, which precedes empty, then content. Avoid showing an empty state while loading. Retry remains optional. |
+| Empty collection vs search results | EmptyState records/matches | Distinguish first-use from no matches. Suggest a real next action when available. |
+| Feedback | WorkspaceNotice | Polite for ordinary updates; assertive for urgent failures; off for static notices. Use explicit outcome language, not color alone. |
+| Status | StatusBadge | Describe a verified state, not a command or implied permission. |
+| Action confirmation | ActionDialog | Name the consequence and action. Keep async pending state owner-controlled; enable retry after validation or failure. |
+| Contextual editing | ContextTray | Owner provides draft, validation, save and unsaved-change handling. |
+| Actions | Button + ActionFooter | Specific verb and object where needed; one clear primary action. Native button defaults to non-submit. |
+
+## Language
+
+Use sentence case, plain language and consistent terminology. Prefer “Save changes”, “Remove participant”, “No matching records” and “Retry loading records” over vague labels. Give users enough information to recover. Do not claim success until the operation is actually confirmed. Do not infer authorization from hidden or disabled controls.
+
+## Public interface discovery
+
+The package build generates `dist/catalog.json` directly from the TypeScript entry's exported symbols. It lists names, type/value distinction, source paths and available JSDoc. It is a discovery aid, not a declaration that every export is a stable component. All exports remain candidates until foundation acceptance. The installed-package smoke check compares the catalog's value exports with the actual module exports. Use the TypeScript declarations for signatures, this guide for interaction choices, and Storybook for composition and visual review. There is no separate hand-maintained list of export names.
