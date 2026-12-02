@@ -66,10 +66,6 @@ export const LongLabel: Story = {
     </Field>
   </div>,
 };
-export const DarkValidation: Story = {
-  globals: { theme: "dark" },
-  render: () => <Example error="Enter at least ten characters explaining the review."/>,
-};
 export const ExplicitControlAssociations: Story = {
   render: () => <div className="max-w-xl space-y-3 bg-background p-6 text-foreground">
     <p id="review-external-help" className="text-sm">Use the reference supplied by your school.</p>
