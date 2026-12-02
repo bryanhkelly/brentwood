@@ -28,7 +28,7 @@ Status: implementation candidate; **not release-ready**. This milestone precedes
 | Responsive and visual review | 320/390/768/1280/1440 viewports configured; isolated Chromium CSS grid matrix passes; complete rendered Storybook review outstanding. |
 | Independent app integration | Package smoke test only; no real application or SDK integration in this workstream. |
 
-The CI workflow resolves a lockfile if missing, installs via npm ci, runs the checks, and archives the lockfile/build/browser results. Once the generated lockfile is committed, all normal installs should use npm ci. A configured workflow is not evidence of a pass.
+The CI workflow uses the committed lockfile and npm ci, runs the checks, and archives the lockfile/build/browser results. Missing or inconsistent lockfiles fail installation. A configured workflow is not evidence of a pass.
 
 CI run [46929013547](https://github.com/bryanhkelly/design-system/actions/runs/46929013547) on f2365df passed foundations, typecheck, and the package build, then failed the consumer font check. Storybook was skipped. A configured workflow is not foundation acceptance, and a green step inside a failed run is not either.
 
@@ -70,3 +70,7 @@ Do not expand the catalog to compensate for missing verification. The next gate 
 ## Published fonts
 
 The library entry's JavaScript import of `src/typography.ts` never reached the emitted CSS. `src/styles.css` now imports the four Fontsource stylesheets, and Storybook loads that same file. Vite library mode inlines the woff2 payloads. License files are still copied to `dist/licenses`. No new dependencies. Local checks after the change: foundations 26/26, typecheck, package build, installed-package smoke (faces, embedded woff2, and catalog value names), Storybook build, and 71 browser stories. CI still has to record the same run.
+
+## Packaging acceptance follow-up
+
+The installed-package smoke check now validates each required family/style and normal weights 400, 600 and 700 for variable fonts, plus regular and italic Instrument Serif at 400. Every matching face must contain embedded WOFF2 data with the expected file signature. The existing 12-face minimum is retained. The smoke test logs raw, gzip and Brotli stylesheet byte counts to establish a size baseline; no arbitrary size budget is imposed. Five isolated verifier fixture tests passed on Node 22.16.0. The strengthened check against the actual built stylesheet and the complete Node 24 CI run remain to be confirmed. No product styling, dependencies or screens changed in this follow-up.
