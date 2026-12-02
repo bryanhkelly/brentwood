@@ -56,7 +56,7 @@ export function ProductShell({ groups, context, actions, footer, children, colla
     media.addEventListener("change",close);
     return ()=>media.removeEventListener("change",close);
   },[]);
-  return <div className={cn("min-h-dvh bg-background text-foreground lg:grid",isCollapsed?"lg:grid-cols-[var(--sidebar-collapsed-width)_minmax(0,1fr)]":"lg:grid-cols-[var(--sidebar-width)_minmax(0,1fr)]")}>
+  return <div data-product-shell="" className={cn("min-h-dvh bg-background text-foreground lg:grid",isCollapsed?"lg:grid-cols-[var(--sidebar-collapsed-width)_minmax(0,1fr)]":"lg:grid-cols-[var(--sidebar-width)_minmax(0,1fr)]")}>
     <a href={"#"+contentId} className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:bg-card focus:p-3 focus:outline-2">Skip to content</a>
     <aside aria-label="Product sidebar" className="hidden border-r border-border bg-card lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
       <div className="flex h-[var(--topbar-height)] shrink-0 items-center justify-between gap-2 border-b border-border px-3">
