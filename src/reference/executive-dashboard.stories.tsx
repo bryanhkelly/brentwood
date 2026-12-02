@@ -68,3 +68,6 @@ export const Interactive:Story={render:()=> <ExecutiveDashboard/>,play:async({ca
     await userEvent.click(canvas.getByRole("button",{name:"Expand navigation"}));
   }
 }};
+
+/** The same reference, without scripted mutations during visual review. */
+export const VisualReview:Story={render:()=> <ExecutiveDashboard/>};
