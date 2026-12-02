@@ -2,6 +2,7 @@ import * as React from "react";
 
 import { cn } from "../../lib/utils";
 import { Inline } from "../ui/layout";
+import { Typography } from "../ui/typography";
 
 export type PageWidth = "reading" | "standard" | "wide" | "dashboard";
 
@@ -42,7 +43,7 @@ export function PageHeader({ eyebrow, title, titleId, subtitle, actions, breadcr
         <div className="min-w-0 [overflow-wrap:anywhere]">
           {eyebrow && <PageEyebrow>{eyebrow}</PageEyebrow>}
           <PageTitle id={titleId} className="mt-2">{title}</PageTitle>
-          {subtitle && <div className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">{subtitle}</div>}
+          {subtitle && <Typography as="div" variant="body" tone="muted" className="mt-2 max-w-3xl">{subtitle}</Typography>}
         </div>
         {actions && <Inline className="max-w-full">{actions}</Inline>}
       </div>
