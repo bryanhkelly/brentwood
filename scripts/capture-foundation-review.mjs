@@ -14,8 +14,8 @@ const cases=[
  {id:"confirmation",file:"action-dialog.stories.tsx",story:"pending-cannot-dismiss",ready:{role:"dialog",name:"Revoke preview"}},
  {id:"typography",file:"typography.stories.tsx",story:"type-roles",ready:{role:"heading",name:"Page title"}},
  {id:"feedback",file:"feedback.stories.tsx",story:"default-and-empty",ready:{role:"status",text:"Loading…"}},
- {id:"collection",file:"administrative-collection.stories.tsx",story:"interactive",ready:{role:"main",name:"People directory"}},
- {id:"dashboard",file:"executive-dashboard.stories.tsx",story:"interactive",ready:{role:"main",name:"Community learning overview"}},
+ {id:"collection",file:"administrative-collection.stories.tsx",story:"interactive",ready:{role:"cell",name:"Jordan Morgan"}},
+ {id:"dashboard",file:"executive-dashboard.stories.tsx",story:"interactive",ready:{role:"status",text:"No new reporting notifications."}},
 ];
 const widths=[[320,640],[390,844],[768,1024],[1280,800],[1440,900]];
 const mime={".html":"text/html; charset=utf-8",".js":"text/javascript",".mjs":"text/javascript",".css":"text/css",".json":"application/json",".svg":"image/svg+xml",".woff2":"font/woff2",".woff":"font/woff",".png":"image/png",".jpg":"image/jpeg",".webp":"image/webp",".ico":"image/x-icon"};
@@ -42,6 +42,8 @@ try{
   for(const [width,height] of widths){
    const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,reducedMotion:"reduce"});
    const errors=[];
+   const filename=item.id+"-"+width+".png";
+   let metrics;
    page.on("pageerror",error=>errors.push(error.message));
    try{
     await page.goto(origin+"/iframe.html?id="+encodeURIComponent(entry.id)+"&viewMode=story",{waitUntil:"load"});
@@ -55,14 +57,27 @@ try{
       const covered=page.locator('dialog[aria-label="Sharing"][data-v7-modal-covered][open]');
       if(await covered.count()!==1)throw Error("Expected mounted covered parent dialog");
     }
-    const metrics=await page.evaluate(()=>({
+    if(item.id==="dashboard"){
+      await page.waitForFunction(()=>{
+        const plots=[...document.querySelectorAll("[data-report-chart-plot] .recharts-surface")];
+        return plots.length===3&&plots.every(svg=>svg.getBoundingClientRect().width>0);
+      },undefined,{timeout:30000});
+      await page.locator('dialog[aria-label="Product navigation"]').waitFor({state:"hidden"});
+    }
+    metrics=await page.evaluate(()=>({
       viewportWidth:innerWidth,documentWidth:document.documentElement.scrollWidth,
       overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth)
     }));
-    const filename=item.id+"-"+width+".png";
     await page.screenshot({path:resolve(out,filename),fullPage:true,animations:"disabled"});
-    results.push({story:entry.id,filename,width,height,...metrics,errors});
+    results.push({story:entry.id,filename,width,height,...metrics,errors,status:"captured"});
     console.log(filename,JSON.stringify(metrics));
+   }catch(error){
+    errors.push(error instanceof Error?error.message:String(error));
+    // Preserve the failed view and finish the rest of the matrix.
+    let captured=false;
+    try{await page.screenshot({path:resolve(out,filename),fullPage:true,animations:"disabled",timeout:5000});captured=true;}catch{}
+    results.push({story:entry.id,filename:captured?filename:null,width,height,...metrics,errors,status:"failed"});
+    console.error(item.id,width,errors.join("\n"));
    }finally{await page.close();}
   }
  }
@@ -71,5 +86,6 @@ try{
  await new Promise(resolve=>server.close(resolve));
  await writeFile(resolve(out,"results.json"),JSON.stringify(results,null,2)+"\n");
 }
-if(results.some(r=>r.errors.length))throw Error("Runtime errors during visual review; see results.json");
+if(results.some(r=>r.errors.length))throw Error("Capture or runtime errors during visual review; see results.json");
+if(results.some(r=>r.overflow>1))throw Error("Document-level horizontal overflow detected; see results.json. Internal table scroll regions are permitted.");
 console.log("Captured "+results.length+" review screenshots. Visual approval is manual.");
