@@ -71,11 +71,11 @@ export function ReportChart({spec,presentation="interactive",headingLevel="h3",d
             </div>}
           </>:<EmptyState title="No reported values available" description="Unavailable evidence is not a measured zero." className="p-4"/>}
           {presentation==="interactive"&&exactValues==="disclosure"&&hasReportChartValues(spec)?
-            <details className="border-t border-border pt-3">
+            <><details className="border-t border-border pt-3 print:hidden">
               <summary className="min-h-10 cursor-pointer py-2 text-sm font-medium text-primary focus-visible:outline-2 focus-visible:outline-ring">View exact values for {spec.title}</summary>
               <ReportExactValues spec={spec}/>
-            </details>:<ReportExactValues spec={spec}/>} 
-          {presentation==="interactive"&&definitions }
+            </details><div className="hidden print:block"><ReportExactValues spec={spec}/></div></>:<ReportExactValues spec={spec}/>}
+          {definitions}
         </>}
       </div>
     </DashboardPanel>

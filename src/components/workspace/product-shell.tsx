@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode, type FocusEvent } from "react";
 import { Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { Button } from "../ui/button";
 import { Modal } from "../ui/modal";
@@ -91,6 +91,27 @@ export function ProductShell({ groups, context, actions, account, footer, childr
   const isCollapsed=collapsed??localCollapsed;
   const navId=useId(), mobileId=useId(), contentId=useId();
   const contentRef=useRef<HTMLDivElement>(null);
+  const shellRef=useRef<HTMLDivElement>(null);
+  const topbarRef=useRef<HTMLElement>(null);
+  useEffect(()=>{
+    const header=topbarRef.current,shell=shellRef.current;
+    if(!header||!shell)return;
+    const update=()=>shell.style.setProperty("--product-header-height",header.getBoundingClientRect().height+"px");
+    update();
+    const observer=new ResizeObserver(update);
+    observer.observe(header);
+    return ()=>observer.disconnect();
+  },[]);
+  function revealContentFocus(event:FocusEvent<HTMLDivElement>){
+    const target=event.target,header=topbarRef.current;
+    if(!(target instanceof HTMLElement)||!header)return;
+    requestAnimationFrame(()=>{
+      if(target.ownerDocument.activeElement!==target||getComputedStyle(header).position!=="sticky")return;
+      const obstruction=header.getBoundingClientRect().bottom;
+      const bounds=target.getBoundingClientRect();
+      if(bounds.top<obstruction+4)window.scrollBy({top:bounds.top-obstruction-8,behavior:"instant"});
+    });
+  }
   function toggleCollapsed(){ if(collapsed===undefined)setLocalCollapsed(!isCollapsed);onCollapsedChange?.(!isCollapsed); }
   useEffect(()=>{
     const media=window.matchMedia("(min-width: 1024px)");
@@ -98,7 +119,7 @@ export function ProductShell({ groups, context, actions, account, footer, childr
     media.addEventListener("change",close);
     return ()=>media.removeEventListener("change",close);
   },[]);
-  return <div data-product-shell="" className={cn("min-h-dvh bg-background text-foreground lg:grid",isCollapsed?"lg:grid-cols-[var(--sidebar-collapsed-width)_minmax(0,1fr)]":"lg:grid-cols-[var(--sidebar-width)_minmax(0,1fr)]")}>
+  return <div ref={shellRef} data-product-shell="" className={cn("min-h-dvh bg-background text-foreground lg:grid",isCollapsed?"lg:grid-cols-[var(--sidebar-collapsed-width)_minmax(0,1fr)]":"lg:grid-cols-[var(--sidebar-width)_minmax(0,1fr)]")}>
     <a href={"#"+contentId} onClick={event=>{
       const main=contentRef.current?.querySelector<HTMLElement>("main");
       if (!main) return; // Retain native link behavior for embedded content.
@@ -117,13 +138,13 @@ export function ProductShell({ groups, context, actions, account, footer, childr
       {footer&&!isCollapsed&&<div className="border-t border-border p-3">{footer}</div>}
     </aside>
     <div className="min-w-0">
-      <header aria-label="Product top bar" className="sticky top-0 z-20 flex min-h-[var(--topbar-height)] min-w-0 flex-wrap items-center gap-2 border-b border-border bg-card px-[var(--page-gutter)] py-2">
+      <header ref={topbarRef} aria-label="Product top bar" className="lg:sticky lg:top-0 z-20 flex min-h-[var(--topbar-height)] min-w-0 flex-wrap items-center gap-2 border-b border-border bg-card px-[var(--page-gutter)] py-2">
         <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open navigation" aria-expanded={mobileOpen} aria-controls={mobileOpen?mobileId:undefined} onClick={()=>setMobileOpen(true)}><Menu aria-hidden="true"/></Button>
         <div className="min-w-0 flex-1">{context??<ProductWordmark/>}</div>
         {actions&&<div className="flex flex-wrap items-center gap-2">{actions}</div>}
         {account&&<div className="min-w-0 max-w-full border-l border-border pl-2 sm:pl-3">{account}</div>}
       </header>
-      <div ref={contentRef} id={contentId} tabIndex={-1} className="min-w-0 focus:outline-none">{children}</div>
+      <div ref={contentRef} id={contentId} onFocusCapture={revealContentFocus} tabIndex={-1} className="min-w-0 focus:outline-none">{children}</div>
     </div>
     <Modal id={mobileId} open={mobileOpen} onClose={()=>setMobileOpen(false)} label="Product navigation" className="fixed inset-y-0 left-0 right-auto m-0 h-dvh max-h-dvh w-[min(20rem,90vw)] max-w-none p-0">
       <div className="flex h-full flex-col">

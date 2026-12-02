@@ -105,3 +105,12 @@ export const DensityAndRowIdentity: Story = {
     await expect(view.getComputedStyle(identity).position).toBe(view.innerWidth>=640?"sticky":"static");
   }
 };
+
+export const FrozenFocus:Story={
+ render:()=> <div className="min-w-0 bg-background p-4"><h1 className="font-serif text-3xl">Frozen row focus</h1><div className="max-w-[30rem]">
+  <Table scrollLabel="Frozen focus matrix" aria-label="Frozen focus matrix" freezeRowHeader className="w-[60rem] min-w-[60rem]">
+   <TableHeader><TableRow><TableHead className="w-40">Participant</TableHead>{Array.from({length:5},(_,i)=><TableHead key={i} className="w-40">Activity {i+1}</TableHead>)}</TableRow></TableHeader>
+   <TableBody><TableRow><TableRowHead>Alex Morgan</TableRowHead>{Array.from({length:5},(_,i)=><TableCell key={i}><Button variant="outline" size="sm">Score {i+1}</Button></TableCell>)}</TableRow></TableBody>
+  </Table>
+ </div></div>
+};

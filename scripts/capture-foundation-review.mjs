@@ -42,6 +42,7 @@ const cases=[
  {id:"feedback",file:"feedback.stories.tsx",story:"default-and-empty",ready:{role:"status",text:"Loading…"}},
  {id:"metric-presentation",file:"stat-card.stories.tsx",story:"metric-variants",ready:{role:"heading",name:"Metric presentation"}},
  {id:"product-icons",file:"product-icon.stories.tsx",story:"vocabulary",ready:{role:"heading",name:"Product iconography"}},
+ {id:"frozen-focus",file:"table.stories.tsx",story:"frozen-focus",ready:{role:"heading",name:"Frozen row focus"}},
  {id:"table-density",file:"table.stories.tsx",story:"density-and-row-identity",ready:{role:"heading",name:"Table density"}},
  {id:"button-hierarchy",file:"button.stories.tsx",story:"action-hierarchy-visual-review",ready:{role:"heading",name:"Button hierarchy"}},
  {id:"semantic-colors",file:"feedback.stories.tsx",story:"semantic-color-families",ready:{role:"heading",name:"Semantic color families"}},
@@ -119,6 +120,34 @@ try{
       await outline.evaluate(el=>el.blur());
       await waitColors(["rgb(255, 255, 255)","rgb(16, 29, 57)","rgb(16, 29, 57)"],"restored");
     }
+    if(item.id==="frozen-focus"){
+      const region=page.getByRole("region",{name:"Frozen focus matrix"});
+      const first=region.getByRole("button",{name:"Score 1",exact:true});
+      await first.focus();
+      for(let i=1;i<=4;i++)await page.keyboard.press("Tab");
+      await page.waitForFunction(()=>{
+        const region=document.querySelector('[aria-label="Frozen focus matrix"][role="region"]');
+        return region&&region.scrollLeft>0&&document.activeElement?.textContent==="Score 5";
+      });
+      for(let i=4;i>=1;i--){
+        await page.keyboard.press("Shift+Tab");
+        await page.waitForFunction(i=>{
+          const el=document.activeElement,region=document.querySelector('[aria-label="Frozen focus matrix"][role="region"]'),identity=region?.querySelector('th[scope="row"]');
+          if(!el||!region||!identity||el.textContent!=="Score "+i)return false;
+          const e=el.getBoundingClientRect(),r=region.getBoundingClientRect(),h=identity.getBoundingClientRect();
+          const left=getComputedStyle(identity).position==="sticky"?Math.max(r.left,h.right):r.left;
+          return e.left>=left-1&&e.right<=r.right+1;
+        },i,{timeout:3000});
+      }
+    }
+    if(item.id==="product-shell"){
+      await page.getByRole("link",{name:"Skip to content"}).focus();
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(()=>{
+        const main=document.querySelector("main"),header=document.querySelector('header[aria-label="Product top bar"]');
+        return main&&header&&document.activeElement===main&&main.getBoundingClientRect().top>=header.getBoundingClientRect().bottom-1;
+      },undefined,{timeout:3000});
+    }
     if(item.id==="master-detail-selected"){
       await target.getByRole("button",{name:/Jordan Ellis/}).click();
       const detail=page.getByRole("region",{name:"Selected record details"});
@@ -160,6 +189,14 @@ try{
         const plots=[...document.querySelectorAll("[data-report-chart-plot] .recharts-surface")];
         return plots.length===3&&plots.every(plot=>plot.getBoundingClientRect().width>0&&plot.getBoundingClientRect().height>0);
       },{},{timeout:30000});
+      // Verify actual browser print styles with every exact-value disclosure closed.
+      await page.emulateMedia({media:"print"});
+      try{
+        for(const name of ["Learner participation","Participation by region","Completion outcomes"]){
+          await page.getByRole("table",{name:name+" exact values",exact:true}).waitFor({state:"visible",timeout:3000});
+        }
+        if(await page.locator("[data-report-chart-plot]").first().isVisible())throw Error("Interactive plot is visible in print");
+      }finally{await page.emulateMedia({media:"screen"});}
     }
     if(item.id==="confirmation"){
       await page.locator('dialog[aria-label="Sharing"][data-v7-modal-covered]').waitFor({state:"hidden"});

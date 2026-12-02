@@ -354,7 +354,16 @@ dialog[data-v7-modal-covered]::backdrop { visibility: hidden; }
 dialog[data-v7-modal-active] { visibility: visible; }
 
 /* Skip navigation targets the actual main landmark and clears the sticky product bar. */
-[data-product-shell] .can-page { scroll-margin-block-start: calc(var(--topbar-height) + 1rem); }
+[data-product-shell] .can-page { scroll-margin-block-start: 1rem; }
+@media (min-width:1024px) {
+  [data-product-shell] .can-page { scroll-margin-block-start: calc(var(--product-header-height,var(--topbar-height)) + 1rem); }
+}
+@media print {
+  [data-product-shell] { display:block !important; }
+  [data-product-shell] > aside, [data-product-shell] > a, [data-product-shell] header[aria-label="Product top bar"] { display:none !important; }
+  .can-page { min-height:0; background:white; padding:0; }
+  .v7-table-scroll { overflow:visible !important; }
+}
 .can-page:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
 
 /* Table density controls cell spacing, never the target size of embedded controls. */
@@ -362,7 +371,9 @@ dialog[data-v7-modal-active] { visibility: visible; }
 .v7-table[data-density="compact"] { --table-cell-y: var(--table-cell-compact); }
 .v7-table[data-density="comfortable"] { --table-cell-y: var(--table-cell-comfortable); }
 /* Freeze identifying row headers only where enough room remains to work. */
+.v7-table-scroll[data-freeze-row-header="true"] { container-type:inline-size; }
 @media (min-width: 640px) {
+ @container (min-width: 24rem) {
   .v7-table[data-freeze-row-header="true"] { border-collapse: separate; border-spacing: 0; }
   .v7-table[data-freeze-row-header="true"] :is(thead tr,tbody tr:not(:last-child)) > :is(th,td) { border-block-end: 1px solid var(--border); }
   .v7-table[data-freeze-row-header="true"] :is(thead th:first-child,tbody th[scope="row"]:first-child) {
@@ -371,7 +382,10 @@ dialog[data-v7-modal-active] { visibility: visible; }
   }
   .v7-table[data-freeze-row-header="true"] tbody tr:hover th[scope="row"]:first-child,
   .v7-table[data-freeze-row-header="true"] tbody tr[data-state="selected"] th[scope="row"]:first-child { background: var(--muted); }
-  .v7-table-scroll[data-freeze-row-header="true"] { scroll-padding-inline-start: 10rem; }
+ }
+}
+@media print {
+  .v7-table[data-freeze-row-header="true"] :is(thead th:first-child,tbody th[scope="row"]:first-child) { position:static; }
 }
 
 /* Larger editorial metric remains DM Sans; do not introduce a second numeric face. */
