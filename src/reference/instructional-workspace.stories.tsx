@@ -49,7 +49,6 @@ function LearningWorkspace(){
                 <Typography as="p" variant="caption" tone="muted">This text lesson illustrates the content region; a media player can be supplied here when available.</Typography>
               </Stack>
             </Surface>
-            <ActionFooter layout="inline"><Button onClick={()=>setTab("activity")}>Open activity</Button></ActionFooter>
           </Stack>},
           {id:"activity",label:"Activity",content:<Stack gap="relaxed">
             <Typography as="h3" variant="subheading">Reflection</Typography>
