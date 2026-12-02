@@ -21,6 +21,8 @@ export const TypeRoles:Story={
    const nested=canvas.getByRole("heading",{level:3,name:/level-three/});
    const a=view.getComputedStyle(section),b=view.getComputedStyle(nested);
    await expect(a.fontSize).toBe(b.fontSize);
+   const page=view.getComputedStyle(canvas.getByRole("heading",{level:1,name:"Page title"}));
+   await expect(parseFloat(page.fontSize)/parseFloat(a.fontSize)).toBeGreaterThanOrEqual(1.4);
    await expect(a.fontFamily).toBe(b.fontFamily);
    await expect(view.getComputedStyle(canvas.getByText("12,480")).fontVariantNumeric).toContain("tabular-nums");
    const reading=view.getComputedStyle(canvas.getByText(/Reading content/));
