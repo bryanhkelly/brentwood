@@ -42,7 +42,10 @@ export const DefaultAndEmpty:Story={
   </Stack>,
   play:async({canvasElement})=>{
     const canvas=within(canvasElement);
-    await expect(canvas.getByRole("status")).toHaveTextContent("Loading…");
+    const loading=canvas.getByRole("status");
+    await expect(loading).toHaveTextContent("Loading…");
+    await expect(loading).toHaveStyle({borderTopWidth:"1px",borderTopStyle:"solid"});
+    await expect(loading.querySelector("svg")).toHaveAttribute("aria-hidden","true");
     await expect(canvas.getByRole("alert")).toHaveTextContent("Unable to load content.");
     await expect(canvas.getByText("No records yet")).toBeVisible();
     await expect(canvas.getByText("No matching records")).toBeVisible();
