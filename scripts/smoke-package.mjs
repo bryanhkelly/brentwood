@@ -22,6 +22,7 @@ assert.match(renderToStaticMarkup(createElement(Button,null,"Save")),/type="butt
 const css=readFileSync(createRequire(import.meta.url).resolve("@becomuna/design-system/styles.css"),"utf8");
 assert.ok(css.includes("--primary"));
 const fontMetrics=verifyPublishedFonts(css);
+assert.ok(fontMetrics.faces>=12,"Published font face coverage regressed below the established baseline");
 console.log("Published stylesheet baseline:",JSON.stringify(fontMetrics));
 const catalog=JSON.parse(readFileSync(createRequire(import.meta.url).resolve("@becomuna/design-system/catalog.json"),"utf8"));
 assert.deepEqual(catalog.exports.filter(entry=>entry.kind==="value").map(entry=>entry.name).sort(),Object.keys(api).sort());
