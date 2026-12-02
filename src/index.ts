@@ -40,3 +40,4 @@ export * from "./components/workspace/report-value-format";
 export * from "./components/workspace/report-chart-palette";
 export * from "./components/workspace/report-chart-marks";
 export * from "./components/ui/layout";
+export * from "./components/ui/typography";
