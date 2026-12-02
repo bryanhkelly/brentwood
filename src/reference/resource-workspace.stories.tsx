@@ -41,8 +41,8 @@ export const Interactive:Story={render:()=> <ResourceExample/>,play:async({canva
   const search=canvas.getByRole("searchbox",{name:"Search resources"});
   await userEvent.type(search,"checklist");
   const table=within(canvas.getByRole("table",{name:"Learning resources"}));
-  await expect(table.getByRole("cell",{name:"Source evaluation checklist",exact:true})).toBeVisible();
-  await expect(table.queryByRole("cell",{name:"Facilitator notes",exact:true})).not.toBeInTheDocument();
+  await expect(table.getByRole("cell",{name:/^Source evaluation checklist$/})).toBeVisible();
+  await expect(table.queryByRole("cell",{name:/^Facilitator notes$/})).not.toBeInTheDocument();
   const trigger=table.getByRole("button",{name:"Preview Source evaluation checklist"});
   await userEvent.click(trigger);
   const dialog=within(canvas.getByRole("dialog",{name:"Source evaluation checklist"}));
@@ -52,6 +52,6 @@ export const Interactive:Story={render:()=> <ResourceExample/>,play:async({canva
   await userEvent.clear(search);await userEvent.type(search,"nothing matches");
   await expect(canvas.getByRole("button",{name:"Clear search"})).toBeVisible();
   await userEvent.click(canvas.getByRole("button",{name:"Clear search"}));
-  await expect(canvas.getByRole("cell",{name:"Facilitator notes",exact:true})).toBeVisible();
+  await expect(canvas.getByRole("cell",{name:/^Facilitator notes$/})).toBeVisible();
 }};
 export const VisualReview:Story={render:()=> <ResourceExample/>};
