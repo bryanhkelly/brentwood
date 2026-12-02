@@ -19,7 +19,11 @@ assert.ok(Field && Input && ProductShell && ReportChart);
 assert.match(renderToStaticMarkup(createElement(Button,null,"Save")),/type="button"/);
 const css=readFileSync(createRequire(import.meta.url).resolve("@becomuna/design-system/styles.css"),"utf8");
 assert.ok(css.includes("--primary"));
-assert.ok(css.includes("@font-face"));
+assert.ok((css.match(/@font-face/g) ?? []).length >= 12);
+for (const family of ["DM Sans Variable", "Instrument Serif", "JetBrains Mono Variable"]) {
+  assert.ok(css.includes(family), "missing font family " + family);
+}
+assert.ok(css.includes("data:font/woff2"));
 const catalog=JSON.parse(readFileSync(createRequire(import.meta.url).resolve("@becomuna/design-system/catalog.json"),"utf8"));
 assert.deepEqual(catalog.exports.filter(entry=>entry.kind==="value").map(entry=>entry.name).sort(),Object.keys(api).sort());
 assert.equal(catalog.status,"candidate");
