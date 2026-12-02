@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { Button, EmptyState, QueryState, Stack, WorkspaceNotice } from "../../index";
 
-const meta = { title:"04 Application patterns/Feedback and recovery", parameters:{layout:"padded"} } satisfies Meta;
+const meta = {id:"04-application-patterns-feedback-and-recovery", title:"05 Interaction patterns/Feedback and recovery", parameters:{layout:"padded"} } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
