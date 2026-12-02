@@ -23,6 +23,8 @@ jobs:
       - run: npm run build-storybook
       - run: npx playwright install --with-deps chromium
       - run: npm run test:storybook
+      - name: Capture foundation visual evidence
+        run: npm run review:foundation
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -31,6 +33,7 @@ jobs:
             package-lock.json
             dist/
             artifacts/storybook-interaction-results.json
+            artifacts/foundation-visual-review/
       - uses: actions/upload-artifact@v4
         if: success()
         with:
