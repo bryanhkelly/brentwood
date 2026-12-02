@@ -3,7 +3,7 @@ import { Slot } from "@radix-ui/react-slot";
 import { LoaderCircle } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/utils";
-import { focusRingClasses } from "./control-styles";
+import { focusRingClasses, standardControlHeight, compactControlHeight, comfortableControlHeight } from "./control-styles";
 
 const buttonVariants = cva(
   cn("inline-flex min-w-0 max-w-full shrink-0 items-center justify-center gap-2 whitespace-normal break-words text-center text-sm font-semibold transition-colors disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0", focusRingClasses),
@@ -23,10 +23,10 @@ const buttonVariants = cva(
         "local-tab-selected": "border-b-2 border-primary text-primary",
       },
       size: {
-        default: "min-h-10 px-4 py-2",
-        sm: "min-h-9 px-3 text-xs",
-        lg: "min-h-11 px-5",
-        icon: "size-10",
+        default: cn(standardControlHeight,"px-4 py-2"),
+        sm: cn(compactControlHeight,"px-3 text-xs"),
+        lg: cn(comfortableControlHeight,"px-5"),
+        icon: "size-[var(--control-height-standard)]",
         "chip-compact": "min-h-7 px-2 py-1 text-xs font-medium",
         "chip-standard": "min-h-9 px-3 py-1 text-sm font-medium",
         tab: "min-h-12 px-4 py-3 text-sm",
