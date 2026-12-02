@@ -6,7 +6,7 @@ import { cn } from "../../lib/utils";
 import { focusRingClasses, standardControlHeight, compactControlHeight, comfortableControlHeight } from "./control-styles";
 
 const buttonVariants = cva(
-  cn("inline-flex min-w-0 max-w-full shrink-0 items-center justify-center gap-2 whitespace-normal break-words text-center text-sm font-semibold transition-colors disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0", focusRingClasses),
+  cn("inline-flex min-w-0 max-w-full shrink-0 items-center justify-center gap-2 whitespace-normal break-words text-center text-sm font-semibold transition-colors disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:size-[var(--icon-size-standard)] [&_svg]:stroke-2 [&_svg]:shrink-0", focusRingClasses),
   {
     variants: {
       variant: {
@@ -62,6 +62,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         "aria-disabled"?: React.AriaAttributes["aria-disabled"];
         type?: React.ComponentProps<"button">["type"];
         disabled?: boolean;
+        "aria-busy"?: React.AriaAttributes["aria-busy"];
         onClickCapture?: React.MouseEventHandler<HTMLElement>;
       }>;
       const normalizedChild = nativeChild ? React.cloneElement(child, {
@@ -71,6 +72,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       const guardedChild = inactive ? React.cloneElement(normalizedChild, {
         tabIndex: -1,
         "aria-disabled": true,
+        "aria-busy": loading || normalizedChild.props["aria-busy"] || props["aria-busy"] || undefined,
         onClickCapture: event => { event.preventDefault(); event.stopPropagation(); },
       }) : normalizedChild;
       return <Slot ref={ref} {...props}
