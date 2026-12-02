@@ -4,7 +4,10 @@ import {isReportValue,formatReportValue,formatReportAxis,type ReportValueFormat}
 export type ChartFormat=ReportValueFormat;
 type ChartBase = { title: string; description: string; valueLabel: string; format?: ChartFormat; axisMax?:number; seriesOrder?:readonly string[] };
 export type ReportSingleChartSpec = ChartBase & (
-  | {kind: "comparison" | "trend"; points: readonly ReportChartPoint[]}
+  | {kind: "comparison"; points: readonly ReportChartPoint[]}
+  | {kind: "trend"; points: readonly ReportChartPoint[];
+      /** Same periods and units as the primary series. Supply in stable family order. */
+      comparisonSeries?: readonly {id:string;label:string;points:readonly ReportChartPoint[]}[]}
   | {kind: "distribution"; points: readonly ReportChartPoint[]; total: number; population: string}
   | {kind: "funnel"; points: readonly ReportChartPoint[]; population: string; nestedCohort: true}
 );
@@ -33,6 +36,11 @@ export function validateReportChart(spec: ReportChartSpec): boolean {
       spec.rows.every(row=>row.values.length===spec.series.length&&reconciles(row.values,row.total,spec.format));
   }
   if(!uniqueLabels(spec.points,60)||!spec.points.every(p=>p.value===null||validValue(p.value,spec.format)))return false;
+  if(spec.kind==="trend"&&spec.comparisonSeries){
+    if(!uniqueLabels(spec.comparisonSeries,3)||spec.comparisonSeries.some(s=>s.id==="primary"||
+      s.points.length!==spec.points.length||s.points.some((p,i)=>p.id!==spec.points[i]!.id||
+        p.label!==spec.points[i]!.label||(p.value!==null&&!validValue(p.value,spec.format)))))return false;
+  }
   if(spec.kind==="distribution"){
     return !!spec.population.trim()&&spec.points.length<=4&&spec.points.every(p=>p.value!==null)&&
       reconciles(spec.points.map(p=>p.value!),spec.total,spec.format);
@@ -44,7 +52,7 @@ export function validateReportChart(spec: ReportChartSpec): boolean {
   return true;
 }
 export function hasReportChartValues(spec:ReportChartSpec):boolean {
-  return spec.kind==="stacked"?spec.rows.length>0:spec.points.some(p=>p.value!==null);
+  return spec.kind==="stacked"?spec.rows.length>0:reportChartObservations(spec).some(p=>p.value!==null);
 }
 export const formatReportChartValue=formatReportValue;
 export const formatReportAxisValue=formatReportAxis;
@@ -62,8 +70,11 @@ export function reportChartLayout(containerWidth:number){
     numberWidth:width<400?54:72,tickCount:width<340?3:width<550?4:6,
   };
 }
+function reportChartObservations(spec:ReportSingleChartSpec){
+  return spec.kind==="trend"?[...spec.points,...(spec.comparisonSeries??[]).flatMap(series=>series.points)]:spec.points;
+}
 export function hasNonzeroReportChartValues(spec:ReportChartSpec){
-  return spec.kind==="stacked"?spec.rows.some(row=>row.total>0):spec.points.some(point=>point.value!==null&&point.value>0);
+  return spec.kind==="stacked"?spec.rows.some(row=>row.total>0):reportChartObservations(spec).some(point=>point.value!==null&&point.value>0);
 }
 
 /** Stable category family order is source-owned, not derived from a filtered
@@ -80,7 +91,7 @@ function validReportChartPresentation(spec:ReportChartSpec){
   if(spec.axisMax===undefined)return true;
   if(spec.kind==="distribution"||!validValue(spec.axisMax,spec.format)||spec.axisMax<=0||
     (spec.format==="percent"&&spec.axisMax!==100))return false;
-  const values=spec.kind==="stacked"?spec.rows.map(r=>r.total):spec.points.map(p=>p.value);
+  const values=spec.kind==="stacked"?spec.rows.map(r=>r.total):reportChartObservations(spec).map(p=>p.value);
   return values.every(value=>value===null||value<=spec.axisMax!);
 }
 export function reportChartDomain(spec:ReportChartSpec):[number,number|"auto"]{
