@@ -31,9 +31,9 @@ function ExecutiveDashboard(){
       {notice&&<WorkspaceNotice onDismiss={()=>setNotice(false)}>No new reporting notifications.</WorkspaceNotice>}
       
         <Grid columns={3} gap="standard">
-          <StatCard surface="plain" label="Active learners" value={d.learners.toLocaleString("en-US")} hint="Selected period" comparison={learnersChange?{label:formatReportChange(learnersChange.change)+" vs prior quarter"}:undefined}/>
+          <StatCard surface="plain" emphasis="hero" label="Active learners" value={d.learners.toLocaleString("en-US")} trend={{label:"Monthly participation",points:d.months.map((label,i)=>({label,value:d.trend[i]!}))}} hint="Selected period" comparison={learnersChange?{label:formatReportChange(learnersChange.change)+" vs prior quarter"}:undefined}/>
           <StatCard surface="plain" label="Participating sites" value={d.sites} comparison={sitesChange?{label:formatReportChange(sitesChange.change)+" vs prior quarter"}:undefined}/>
-          <StatCard surface="plain" label="Completion rate" value={d.completion+"%"} hint="Selected cohort" comparison={completionChange?{label:formatReportChange(completionChange.change,"percent")+" vs prior quarter"}:undefined}/>
+          <StatCard surface="plain" label="Completion rate" value={d.completion+"%"} target={{current:d.completion,value:85,format:"percent"}} hint="Selected cohort" comparison={completionChange?{label:formatReportChange(completionChange.change,"percent")+" vs prior quarter"}:undefined}/>
         </Grid>
         <ReportChart spec={trend} headingLevel="h2" exactValues="disclosure"/>
         <Grid columns={2} gap="relaxed"><ReportChart spec={regions} headingLevel="h2" exactValues="disclosure"/><ReportChart spec={outcomes} headingLevel="h2" exactValues="disclosure"/></Grid>
@@ -52,8 +52,12 @@ export const Interactive:Story={render:()=> <ExecutiveDashboard/>,play:async({ca
   await expect(canvas.getAllByRole("heading",{level:1})).toHaveLength(1);
   await expect(canvas.getAllByText("12,480",{exact:true})[0]!).toBeVisible();
   await expect(canvas.getByText("+6 pp vs prior quarter")).toBeVisible();
+  await expect(canvas.getByText("Target: 85%")).toBeVisible();
+  await expect(canvas.getByText("92% of target")).toBeVisible();
+  await expect(canvas.getByRole("img",{name:"Monthly participation: Sep 9,800; Oct 11,200; Nov 12,480"})).toBeVisible();
   await userEvent.selectOptions(canvas.getByRole("combobox",{name:"Reporting period"}),"prior");
   await expect(canvas.queryByText("+6 pp vs prior quarter")).not.toBeInTheDocument();
+  await expect(canvas.getByText("85% of target")).toBeVisible();
   await userEvent.click(canvas.getByText("View exact values for Learner participation"));
   await expect(canvas.getAllByText("10,800",{exact:true})[0]!).toBeVisible();
   await expect(canvas.getByRole("table",{name:"Learner participation exact values"})).toBeVisible();

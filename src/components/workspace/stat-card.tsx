@@ -3,6 +3,7 @@ import { Slot } from "@radix-ui/react-slot";
 
 import { cn } from "../../lib/utils";
 import { Typography } from "../ui/typography";
+import { formatReportValue, isReportValue, reportTargetAttainment, type ReportValueFormat } from "./report-value-format";
 
 type StatCardContent = {
   label: React.ReactNode;
@@ -11,6 +12,11 @@ type StatCardContent = {
   /** Caller supplies comparison text and meaning; an increase is not inherently favorable. */
   comparison?: { label: string; tone?: "neutral" | "success" | "attention" | "danger" };
   surface?: "panel" | "plain";
+  emphasis?: "standard" | "hero";
+  /** Small, fully labeled series, in source order. Missing points are not interpolated. */
+  trend?: { label: string; points: readonly {label: string; value: number | null}[]; format?: ReportValueFormat };
+  /** Current and target are in the same source units as the displayed metric. */
+  target?: { current: number | null; value: number; format?: ReportValueFormat };
   className?: string;
 };
 
@@ -19,7 +25,37 @@ export type StatCardProps = StatCardContent & (
   | { asChild?: false; children?: never }
 );
 
-function StatCard({ label, value, hint, comparison, surface = "panel", asChild = false, children, className }: StatCardProps) {
+function MetricTrend({trend}: {trend: NonNullable<StatCardContent["trend"]>}) {
+  const {label,points,format="count"}=trend;
+  const valid=points.length>=2&&points.length<=12&&points.every(p=>p.label.trim()&&isReportValue(p.value,format));
+  if(!valid)return <Typography variant="caption" tone="muted" className="block">Trend unavailable</Typography>;
+  const values=points.map(p=>p.value!);
+  const min=Math.min(...values),max=Math.max(...values),span=max-min;
+  const line=values.map((v,i)=>[4+i*152/(values.length-1),span===0?20:36-((v-min)/span)*32].join(",")).join(" ");
+  const summary=label+": "+points.map(p=>p.label+" "+formatReportValue(p.value,format)).join("; ");
+  return <div className="mt-3 min-w-0">
+    <svg role="img" aria-label={summary} viewBox="0 0 160 40" className="h-10 w-full max-w-40 text-[var(--report-series-1)]" preserveAspectRatio="none">
+      <polyline points={line} fill="none" stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round"/>
+    </svg>
+    <Typography variant="caption" tone="muted" className="block">{label}</Typography>
+  </div>;
+}
+
+function MetricTarget({target}: {target: NonNullable<StatCardContent["target"]>}) {
+  const {current,value,format="count"}=target;
+  const attainment=reportTargetAttainment(current,value,format);
+  if(!attainment)return <Typography variant="caption" tone="muted" className="mt-3 block">Target comparison unavailable</Typography>;
+  return <div className="mt-3 space-y-1.5">
+    <div aria-hidden="true" className="h-1.5 w-full bg-muted"><div className="h-full bg-[var(--report-series-1)]" style={{width:Math.min(attainment.percent,100)+"%"}}/></div>
+    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-xs text-muted-foreground">
+      <span>Target: {formatReportValue(value,format)}</span>
+      <span>{Math.round(attainment.percent)}% of target</span>
+    </div>
+  </div>;
+}
+
+/** Headline metric, with optional contextual comparison, trend and target. No business aggregation. */
+function StatCard({ label, value, hint, comparison, surface = "panel", emphasis = "standard", trend, target, asChild = false, children, className }: StatCardProps) {
   const Comp = asChild ? Slot : "div";
   const content = <>
     <Typography variant="body" className="block font-medium">{label}</Typography>
@@ -28,10 +64,12 @@ function StatCard({ label, value, hint, comparison, surface = "panel", asChild =
       neutral: "text-muted-foreground", success: "text-success",
       attention: "text-warning", danger: "text-danger",
     }[comparison.tone ?? "neutral"])}>{comparison.label}</span>}
-    {hint && <Typography variant="caption" tone="muted" className="mt-1 block">{hint}</Typography>}
+    {trend&&<MetricTrend trend={trend}/>}
+    {target&&<MetricTarget target={target}/>}
+    {hint && <Typography variant="caption" tone="muted" className="mt-2 block">{hint}</Typography>}
   </>;
   return (
-    <Comp className={cn(
+    <Comp data-metric-emphasis={emphasis} className={cn(
       "block min-w-0 [overflow-wrap:anywhere]",
       surface === "panel" ? "border border-border bg-card p-5" : "border-t border-border py-3",
       asChild && "transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",

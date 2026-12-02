@@ -50,3 +50,7 @@ Choose Table/DirectoryTable density="compact" for dense read-only operational co
 ## Iconography
 
 Use ProductIcon with a semantic name for shared product concepts, navigation and actions. The component is decorative: supply visible labels or accessible names on the containing control. Use the searchable Product iconography Storybook foundation to choose the icon. StatusBadge and WorkspaceNotice own status/severity icons; do not substitute entity icons. See [design excellence](DESIGN-EXCELLENCE.md) for size and stroke rules.
+
+## Intelligence presentation
+
+Review the [analytics contract](ANALYTICS-CONTRACT.md) before composing a dashboard. StatCard supports standard and hero emphasis, small complete labeled trends and target comparisons. Use ReportChart for full analytical visualizations and disclose exact values. Do not treat an illustrative reference as proof of business measures or authorized evidence.

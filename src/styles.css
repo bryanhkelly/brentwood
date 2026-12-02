@@ -128,6 +128,7 @@
   --type-caption-size: 0.75rem;
   --type-caption-line: 1.5;
   --type-metric-size: 1.875rem;
+  --type-metric-hero-size: clamp(2rem, 3vw, 2.5rem);
   --type-metric-line: 1.2;
   --elevation-panel: none;
   --elevation-floating: 0 4px 12px rgb(16 29 57 / 10%);
@@ -352,3 +353,6 @@ dialog[data-v7-modal-active] { visibility: visible; }
   .v7-table[data-freeze-row-header="true"] tbody tr[data-state="selected"] th[scope="row"]:first-child { background: var(--muted); }
   .v7-table-scroll[data-freeze-row-header="true"] { scroll-padding-inline-start: 10rem; }
 }
+
+/* Larger editorial metric remains DM Sans; do not introduce a second numeric face. */
+[data-metric-emphasis="hero"] { --type-metric-size: var(--type-metric-hero-size); }

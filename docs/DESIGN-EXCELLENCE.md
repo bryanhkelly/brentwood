@@ -39,3 +39,7 @@ Table density is an explicit presentation choice: compact (4px vertical cell pad
 ## Canonical icon implementation
 
 ProductIcon now owns the documented entity, navigation and action mappings; it is decorative and derives its accessible name from adjacent text or its containing control. Existing Lucide imports remain valid for unmapped concepts and the separate status vocabulary. Compact/standard/emphasis use 14/16/20px and stroke 2; prominent/display use 24/32px and stroke 1.5. The executive reference uses the canonical mapping. The searchable Storybook gallery uses the actual same mapping, not a parallel list, and joins the responsive capture matrix. No new icon library or proprietary logo is introduced.
+
+## Intelligence metric hierarchy
+
+StatCard now supports a hero metric role, a compact non-interactive trend and an explicit target comparison. The trend uses labeled source points and an accessible exact-value description; it never connects missing points or substitutes zeros. Target values use existing report formatting and attainment utilities, preserve above-target text and cap only the decorative bar. No status is inferred from direction or target attainment. The executive reference shows a monthly participation trend and an 85% completion target using fictional data. The metric story covers above-target, missing and standard/hero presentations at five widths.

@@ -1,0 +1,27 @@
+# Becomuna intelligence presentation contract
+
+Inspired by Hadalian Atlas's dashboard contract; adapted to Becomuna's learning and institutional reporting needs. The design system renders caller-owned evidence and does not calculate business measures or authorize disclosure.
+
+## Every displayed metric
+
+| Field | Required meaning |
+| --- | --- |
+| Definition and unit | What is measured; counts, rate, currency, duration; rounding and display format |
+| Population | Eligible learners, sites, programs or records; explicit inclusion and exclusion |
+| Aggregation | Distinct count, sum, average, ratio, or other owner-defined method |
+| Scope | Authorized organization, geography, site, program and audience |
+| Time | Reporting window, time basis and timezone |
+| Freshness | As-of time or refresh cadence, including stale or incomplete data |
+| Evidence | Source definition, provenance and verification state where available |
+| Missing values | Unavailable is distinct from measured zero and excluded records |
+| Comparison | Comparable baseline, unit and direction; rate changes in percentage points when appropriate |
+| Target | Explicit source-defined target, period and units; never implied by a bar |
+| Drilldown | Owner-provided authorized destination or exact-value disclosure |
+
+## Dashboard composition
+
+Keep the page frame stable: title and scope; reporting period and freshness; three to six primary measures; trends and breakdowns; geographic or operational drilldown; definitions and evidence. Use existing PageHeader, FilterBar, StatCard and ReportChart. Use a hero metric selectively. Exact values are always available in the analytical and print views, and may be disclosed on an executive overview. Use semantic colors only when an actual state or interpretation warrants them; a numerical increase is not inherently positive. No real evidence is claimed in Storybook examples.
+
+## Boundaries
+
+Business definitions, aggregation, role visibility, evidence lineage, access enforcement and export authorization belong to the application/database/API. The design system supplies consistent visual representations and interaction contracts only.
