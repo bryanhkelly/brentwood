@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect } from "storybook/test";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { StatusBadge, WorkspacePanel } from "../components/workspace/workspace-panel";
@@ -11,7 +12,7 @@ type Story = StoryObj<typeof meta>;
 
 export const ColorAndTypography: Story = { render: () => <div className="min-h-screen space-y-8 bg-background p-6 text-foreground">
   <div className="border-b pb-5">
-    <p className="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">V6.1 system</p>
+    <p className="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">V7 foundation candidate</p>
     <h1 className="mt-2 font-serif text-5xl font-normal">Clarity without clutter.</h1>
     <p className="mt-3 font-sans text-sm text-muted-foreground">DM Sans interface text; Instrument Serif editorial and section headings; square corners.</p>
   </div>
@@ -34,4 +35,11 @@ export const ColorAndTypography: Story = { render: () => <div className="min-h-s
   <WorkspacePanel title="Canonical controls" description="Use the existing shared primitives; no new component library is needed.">
     <p className="text-sm text-muted-foreground">Status, layout and action state belong to verified domain data, not color-driven inference.</p>
   </WorkspacePanel>
-</div> };
+</div>, play: async ({canvasElement}) => {
+  const h=canvasElement.querySelector("h1");
+  await expect(h).not.toBeNull();
+  const fonts=await Promise.all([document.fonts.load('400 16px "DM Sans Variable"'),document.fonts.load('400 32px "Instrument Serif"'),document.fonts.load('400 16px "JetBrains Mono Variable"')]);
+  for(const faces of fonts) await expect(faces.length).toBeGreaterThan(0);
+  const button=canvasElement.querySelector("button")!;
+  await expect(getComputedStyle(button).borderTopLeftRadius).toBe("0px");
+} };
