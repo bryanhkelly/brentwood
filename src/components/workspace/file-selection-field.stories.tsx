@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { FileSelectionField, Stack, Button, WorkspaceNotice } from "../index";
+import { FileSelectionField, Stack, Button, WorkspaceNotice } from "../../index";
 
 const meta={title:"03 Components/File selection",parameters:{layout:"padded"}} satisfies Meta;
 export default meta;
