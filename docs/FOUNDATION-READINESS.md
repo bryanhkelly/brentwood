@@ -29,7 +29,7 @@ Status: implementation candidate; **not release-ready**. This milestone precedes
 
 The CI workflow resolves a lockfile if missing, installs via npm ci, runs the checks, and archives the lockfile/build/browser results. Once the generated lockfile is committed, all normal installs should use npm ci. A configured workflow is not evidence of a pass.
 
-Current execution constraint: local Node 22.16.0 and DNS failures for both GitHub and npm registry. GitHub connector reads/writes source but does not expose push-triggered run listings. Obtain actual Actions logs before declaring foundation ready.
+Current execution constraint: local Node 22.16.0 and DNS failures for both GitHub and npm registry. GitHub connector reads/writes source; the push-run lookup for the checked commit returned no runs. Obtain actual Actions logs before declaring foundation ready.
 
 ## Exit criteria
 
@@ -56,3 +56,12 @@ Do not expand the catalog to compensate for missing verification. The next gate 
 - Executed an isolated real Chromium CSS test via Python Playwright: ten widths (240–1440px), four maximum column counts and five gap values, 200 combinations. The first matrix exposed 18 zero-gap failures caused by a unitless zero inside CSS arithmetic. Corrected it to 0px; rerun passed 200/200, including no horizontal overflow in the simple fixtures. Test uses the grid CSS rules and native HTML, not the compiled React package. Added equivalent regression coverage to Storybook, still unexecuted.
 - Added typography/elevation stories with computed-style and semantic-heading assertions. Full React/Storybook build, fonts and visual approval remain unverified. No new screens or dependencies.
 - Main still lacks a committed lockfile. Local Node is 22.16.0 and npm DNS lookup fails. GitHub workflow lookup returned no runs. Do not report the foundation as complete.
+
+## Foundation passes 4–5: interaction and public contracts
+
+- Shared status appearance, icon size tokens, distinct read-only text entry, selection-card accessible name and description, and configurable notice announcements are implemented in source.
+- EmptyState and QueryState now share typography/layout contracts, visible defaults, and optional specific retry labels.
+- Fixed a synchronous ActionDialog submission latch: separate attempts can proceed when validation leaves the dialog open. For async commands the owner sets pending immediately. Added a regression story for repeated attempts and stories for feedback recovery.
+- Added docs/INTERACTION-CONTRACTS.md for component choice and content conventions.
+- Package build generates a machine-readable catalog from TypeScript public exports. Installed-package smoke test will compare value exports with the catalog. The generator logic ran on an isolated TypeScript fixture (four assertions passed: symbol names, type classification, documentation, alias source). Full package catalog generation remains unexecuted.
+- Rechecked main: no committed lockfile at pass start; explicit push-triggered workflow query returned zero runs. Local Node 22.16.0, npm 10.9.2 and unavailable GitHub/npm DNS reconfirmed. No new screens or runtime dependencies. Do not declare full foundation acceptance without a clean package and Storybook run.
