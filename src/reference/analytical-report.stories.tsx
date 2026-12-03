@@ -18,9 +18,9 @@ function ReportExample(){
   const selected=regions.find(item=>item.id===region);
   const visible=selected?[selected]:regions;
   const points=visible.map(item=>({id:item.id,label:item.label,value:item[period]}));
-  const spec:ReportChartSpec={kind:"comparison",title:"Participation by region",description:"Distinct participants across all authorized example regions; focus highlights a region without removing its peers.",valueLabel:"Participants",ranking:order,points:regions.map(item=>({id:item.id,label:item.label,value:item[period]})),axisMax:150};
+  const spec:ReportChartSpec={kind:"comparison",title:"Participation by region",description:"Distinct participants across all authorized example regions; focus highlights a region without removing its peers.",valueLabel:"Participants",ranking:order,tableDetail:{bars:true},points:regions.map(item=>({id:item.id,label:item.label,value:item[period]})),axisMax:150};
   const completedKey=period==="current"?"currentCompleted":"priorCompleted";
-  const completionSpec:ReportChartSpec={kind:"comparison",title:"Completion rate by region",description:"Completed share of the same illustrative regional participants.",valueLabel:"Completion rate",format:"percent",axisMax:100,ranking:order,
+  const completionSpec:ReportChartSpec={kind:"comparison",title:"Completion rate by region",description:"Completed share of the same illustrative regional participants.",valueLabel:"Completion rate",format:"percent",axisMax:100,ranking:order,tableDetail:{bars:true,targetGap:true},references:[{id:"goal",kind:"target",label:"Target",value:80}],
     points:regions.map(item=>({id:item.id,label:item.label,value:item[completedKey]/item[period]*100}))};
   const scopeTotal=points.reduce((sum,point)=>sum+point.value,0);
   const completion=visible.reduce((sum,item)=>sum+item[completedKey],0)/scopeTotal*100;
@@ -40,7 +40,7 @@ function ReportExample(){
       </Grid>
       <Grid columns={2} gap="relaxed">
       <ReportChart headingLevel="h2" spec={spec} measureContext={{...measureContext,scope:"All example regions"}} interaction={{selectedId:region==="all"?null:region,onSelectionChange:id=>changeScope(id??"all"),onInvestigate:id=>{returnFocus.current=document.activeElement as HTMLElement;setRegion(id);setInvestigation(id);}}}/>
-      <ReportChart headingLevel="h2" spec={completionSpec} measureContext={{...measureContext,id:"participants.completion",definition:"Completed participants divided by all participants in the same region and period",unit:"percent",aggregation:"Completed count divided by eligible participant count",scope:"All example regions"}} interaction={{selectedId:region==="all"?null:region,onSelectionChange:id=>changeScope(id??"all")}}/>
+      <ReportChart headingLevel="h2" spec={completionSpec} visualization="table" measureContext={{...measureContext,id:"participants.completion",definition:"Completed participants divided by all participants in the same region and period",unit:"percent",aggregation:"Completed count divided by eligible participant count",scope:"All example regions"}} interaction={{selectedId:region==="all"?null:region,onSelectionChange:id=>changeScope(id??"all")}}/>
       </Grid>
       {investigated&&<WorkspacePanel title={"Investigate "+investigated.label}>
         <Stack>
@@ -92,3 +92,23 @@ export const Interactive:Story={render:()=> <ReportExample/>,play:async({canvasE
   await expect(canvas.getByText("265",{exact:true})).toBeVisible();
 }};
 export const VisualReview:Story={render:()=> <ReportExample/>};
+
+/** Comparable full trend panels reuse the same chart contract and explicit scale. */
+const regionalTrends=[
+ {id:"west",label:"West",values:[90,100,120]},
+ {id:"central",label:"Central",values:[60,75,85]},
+ {id:"east",label:"East",values:[null,90,95]},
+];
+export const ComparableRegionalTrends:Story={render:()=> <PageFrame width="wide" aria-labelledby="regional-trends-title">
+  <PageHeader titleId="regional-trends-title" title="Comparable regional trends" subtitle="Illustrative monthly participation. All panels use the same definition, months and 0–150 scale."/>
+  <Grid columns={3} gap="standard" className="mt-6">
+    {regionalTrends.map(region=><ReportChart key={region.id} headingLevel="h2" exactValues="disclosure" spec={{kind:"trend",title:region.label+" participation",description:"Distinct active participants at month end.",valueLabel:"Participants",axisDomain:[0,150],points:region.values.map((value,i)=>({id:String(i),label:["September","October","November"][i]!,value}))}}/>)}
+  </Grid>
+</PageFrame>,play:async({canvasElement})=>{
+  const canvas=within(canvasElement);
+  await expect(canvas.getAllByText("Shared axis: 0 to 150.")).toHaveLength(3);
+  await userEvent.click(canvas.getByText("View exact values for East participation"));
+  const east=within(canvas.getByRole("table",{name:"East participation exact values"}));
+  await expect(east.getByRole("cell",{name:"Unavailable"})).toBeVisible();
+  await expect(east.getByRole("cell",{name:"95"})).toBeVisible();
+}};
