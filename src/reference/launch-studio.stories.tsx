@@ -31,12 +31,12 @@ function LaunchExample({initialStage="Overview"}:{initialStage?:Stage}){
   <PageHeader titleId="launch-title" title="Launch Studio" eyebrow="Example site operations" subtitle="Establish your site, introduce your programs, prepare to deliver and open enrollment."
    actions={<StatusBadge tone={enrollment?"success":"neutral"}>{enrollment?"Enrollment open":published?"Website published":"Preparing"}</StatusBadge>}/>
   <Stack gap="relaxed" className="mt-6">
-   <nav aria-label="Launch stages" className="flex flex-wrap gap-2 border-b pb-3">
+   <nav aria-label="Launch stages" className="flex flex-wrap gap-2 border-b border-border pb-3">
     {stages.map(item=><Button key={item} variant={stage===item?"outline-selected":"ghost"} aria-current={stage===item?"step":undefined} onClick={()=>setStage(item)}>{item}</Button>)}
    </nav>
    {stage==="Overview"&&<Stack gap="relaxed">
     <WorkspacePanel title="Your path to launch" description="Saved milestones do not constitute operational approval.">
-     <Grid columns={2} gap="standard">{stageState.map(item=><div key={item.label} className="min-w-0 border bg-card p-4"><Stack gap="compact">
+     <Grid columns={2} gap="standard">{stageState.map(item=><div key={item.label} className="min-w-0 border border-border bg-card p-4"><Stack gap="compact">
       <Typography as="h3" variant="subheading">{item.label}</Typography>
       <Typography as="p" variant="body" tone="muted">{item.detail}</Typography>
       <StatusBadge tone={item.done?"success":"neutral"}>{item.done?"Recorded complete":"Not complete"}</StatusBadge>

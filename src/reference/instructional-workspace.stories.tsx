@@ -41,8 +41,8 @@ function LearningWorkspace({recorded=false}:{recorded?:boolean}){
       <div className="mt-4 max-w-md"><DashboardProgress label="Class progress" value={completed.size} max={lessons.length}/></div>
     </PageHeader>
     <div className="mt-6 grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(14rem,18rem)_minmax(0,1fr)]">
-      <section aria-labelledby="lesson-list-title" className="min-w-0 border bg-card">
-        <Typography id="lesson-list-title" as="h2" variant="section" className="border-b p-4">Class lessons</Typography>
+      <section aria-labelledby="lesson-list-title" className="min-w-0 border border-border bg-card">
+        <Typography id="lesson-list-title" as="h2" variant="section" className="border-b border-border p-4">Class lessons</Typography>
         <ul>{lessons.map(item=><li key={item.id}>
           <MasterDetailListItem title={item.title} description={item.duration}
             selected={item.id===lessonId} onSelect={()=>selectLesson(item.id)}

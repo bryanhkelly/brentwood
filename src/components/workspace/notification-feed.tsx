@@ -20,7 +20,7 @@ export function NotificationFeed({items,filter,onFilterChange,busy=false,onStatu
      <Button variant={filter==="all"?"outline-selected":"outline"} aria-pressed={filter==="all"} onClick={()=>onFilterChange("all")}>All updates</Button>
      <Button variant={filter==="unread"?"outline-selected":"outline"} aria-pressed={filter==="unread"} onClick={()=>onFilterChange("unread")}>Unread</Button>
     </Inline>
-    {visible.length?<ul className="divide-y border bg-card">{visible.map(item=><li key={item.id} className="min-w-0 p-4">
+    {visible.length?<ul className="divide-y divide-border border border-border bg-card">{visible.map(item=><li key={item.id} className="min-w-0 p-4">
      <Stack gap="compact">
       <Inline justify="between" align="start"><Typography as="h3" variant="subheading" className="min-w-0 [overflow-wrap:anywhere]">{item.href?<a href={item.href} className="text-primary underline">{item.title}</a>:item.title}</Typography>
        <StatusBadge tone={item.status==="unread"?"info":"neutral"}>{item.status==="unread"?"Unread":"Read"}</StatusBadge></Inline>
