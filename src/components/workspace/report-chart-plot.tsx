@@ -1,8 +1,8 @@
 import {useState} from "react";
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import {formatReportAxisValue,reportChartLayout,truncateReportLabel,reportChartDomain,reportSeriesSlot,type ReportChartSpec} from "./report-chart-data";
+import {formatReportAxisValue,reportChartLayout,truncateReportLabel,reportChartDomain,reportChartReferences,reportSeriesSlot,type ReportChartSpec} from "./report-chart-data";
 import {isIntegerReportFormat,isSignedReportFormat} from "./report-value-format";
-import {reportSeriesColors,reportPlotStyle} from "./report-chart-palette";
+import {reportReferenceStyle,reportSeriesColors,reportPlotStyle} from "./report-chart-palette";
 import {ReportPatternDefinition,reportSeriesPaint,useReportPaintPrefix} from "./report-chart-marks";
 import {ReportChartTooltip} from "./report-chart-tooltip";
 
@@ -24,6 +24,9 @@ export default function ReportChartPlot({spec}: {spec: ReportChartSpec}){
     allowDecimals:!isIntegerReportFormat(spec.format),tickCount:layout.tickCount};
   const domain=reportChartDomain(spec);
   const signed=isSignedReportFormat(spec.format);
+  const references=reportChartReferences(spec);
+  const columns=spec.kind==="comparison"&&spec.orientation==="vertical";
+  const referenceLines=(axis:"x"|"y")=>references.map(r=><ReferenceLine key={r.id} {...(axis==="x"?{x:r.value}:{y:r.value})} stroke={reportReferenceStyle[r.kind].stroke} strokeDasharray={reportReferenceStyle[r.kind].dash} strokeWidth={1.5} ifOverflow="extendDomain"/>);
   const labelFor=(id:unknown)=>labels.get(String(id))??String(id??"");
   const categoryAxis={...axisGeometry,dataKey:"id",width:layout.categoryWidth,interval:0,
     tickFormatter:(id:unknown)=>truncateReportLabel(labelFor(id),layout.categoryLabelChars)};
@@ -73,15 +76,18 @@ export default function ReportChartPlot({spec}: {spec: ReportChartSpec}){
     </div>;
   }
   return <div aria-hidden="true" className="w-full min-w-0" data-report-chart-plot={spec.kind}>
-    <ResponsiveContainer {...container} height={spec.kind==="trend"?reportPlotStyle.trendHeight:Math.max(reportPlotStyle.minimumHeight,points.length*reportPlotStyle.rowHeight+48)}>
+    <ResponsiveContainer {...container} height={spec.kind==="trend"||columns?reportPlotStyle.trendHeight:Math.max(reportPlotStyle.minimumHeight,points.length*reportPlotStyle.rowHeight+48)}>
       {spec.kind!=="trend"
-        ? <BarChart data={points} layout="vertical" accessibilityLayer={false} margin={margin}>
-            <CartesianGrid {...grid} horizontal={false}/>
-            <XAxis type="number" domain={domain} {...numberAxis}/>
-            <YAxis type="category" {...categoryAxis}/>
+        ? <BarChart data={points} layout={columns?"horizontal":"vertical"} accessibilityLayer={false} margin={margin}>
+            <CartesianGrid {...grid} horizontal={columns} vertical={!columns}/>
+            {columns?<><XAxis dataKey="id" {...axisGeometry} minTickGap={12} tickFormatter={(id:unknown)=>truncateReportLabel(labelFor(id),layout.trendLabelChars)}/>
+              <YAxis type="number" domain={domain} width={layout.numberWidth} {...numberAxis}/></>:<>
+              <XAxis type="number" domain={domain} {...numberAxis}/>
+              <YAxis type="category" {...categoryAxis}/></>}
             <Tooltip content={renderTooltip} cursor={{fill:reportPlotStyle.hover}} isAnimationActive={false}/>
-            {signed&&<ReferenceLine x={0} stroke={reportPlotStyle.axisInk}/>}
-            <Bar dataKey="value" name={spec.valueLabel} fill={reportSeriesColors[0]} {...bar}/>
+            {signed&&<ReferenceLine {...(columns?{y:0}:{x:0})} stroke={reportPlotStyle.axisInk}/>}
+            <Bar dataKey="value" name={spec.valueLabel} fill={reportSeriesColors[0]} {...bar} maxBarSize={columns?40:bar.maxBarSize}/>
+            {referenceLines(columns?"y":"x")}
           </BarChart>
         : <LineChart data={trendRows} accessibilityLayer={false} margin={margin}>
             <CartesianGrid {...grid} vertical={false}/>
@@ -99,6 +105,7 @@ export default function ReportChartPlot({spec}: {spec: ReportChartSpec}){
                 dot={{r:reportPlotStyle.pointRadius,fill:reportSeriesColors[i+1]!,stroke:reportPlotStyle.separator,strokeWidth:1}}
                 activeDot={{r:4,fill:reportSeriesColors[i+1]!,stroke:reportPlotStyle.separator,strokeWidth:1}}
                 connectNulls={false} isAnimationActive={false}/>)}
+            {referenceLines("y")}
           </LineChart>}
     </ResponsiveContainer>
   </div>;
