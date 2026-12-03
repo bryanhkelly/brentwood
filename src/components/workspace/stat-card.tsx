@@ -17,7 +17,7 @@ type StatCardContent = {
   surface?: "panel" | "plain";
   emphasis?: "standard" | "hero";
   /** Small, fully labeled series, in source order. Missing points are not interpolated. */
-  trend?: { label: string; points: readonly {label: string; value: number | null}[]; format?: ReportValueFormat };
+  trend?: { label: string; points: readonly {label: string; value: number | null}[]; format?: ReportValueFormat; domain?: readonly [number,number] };
   /** Current and target are in the same source units as the displayed metric. */
   target?: { current: number | null; value: number; format?: ReportValueFormat };
   className?: string;
@@ -29,11 +29,12 @@ export type StatCardProps = StatCardContent & (
 );
 
 function MetricTrend({trend}: {trend: NonNullable<StatCardContent["trend"]>}) {
-  const {label,points,format="count"}=trend;
+  const {label,points,format="count",domain}=trend;
   const valid=points.length>=2&&points.length<=12&&points.every(p=>p.label.trim()&&(p.value===null||isReportValue(p.value,format)));
   const observed=points.flatMap(p=>p.value===null?[]:[p.value]);
-  if(!valid||!observed.length)return <Typography variant="caption" tone="muted" className="block">Trend unavailable</Typography>;
-  const min=Math.min(...observed),max=Math.max(...observed),span=max-min;
+  const validDomain=!domain||(isReportValue(domain[0],format)&&isReportValue(domain[1],format)&&domain[1]>domain[0]&&observed.every(v=>v>=domain[0]&&v<=domain[1]));
+  if(!valid||!validDomain||!observed.length)return <Typography variant="caption" tone="muted" className="block">Trend unavailable</Typography>;
+  const min=domain?.[0]??Math.min(...observed),max=domain?.[1]??Math.max(...observed),span=max-min;
   const coordinates=points.map((p,i)=>p.value===null?null:{x:4+i*152/(points.length-1),y:span===0?20:36-((p.value-min)/span)*32});
   const segments:{x:number;y:number}[][]=[];
   let segment:{x:number;y:number}[]=[];
@@ -42,13 +43,14 @@ function MetricTrend({trend}: {trend: NonNullable<StatCardContent["trend"]>}) {
     else segment.push(point);
   }
   if(segment.length)segments.push(segment);
-  const summary=label+": "+points.map(p=>p.label+" "+formatReportValue(p.value,format)).join("; ");
+  const scale=domain?"Shared scale: "+formatReportValue(min,format)+" to "+formatReportValue(max,format):"";
+  const summary=label+": "+points.map(p=>p.label+" "+formatReportValue(p.value,format)).join("; ")+(scale?"; "+scale:"");
   return <div className="mt-3 min-w-0">
     <svg role="img" aria-label={summary} viewBox="0 0 160 40" className="h-10 w-full max-w-40 text-[var(--report-series-1)]" preserveAspectRatio="none">
       {segments.map((segment,i)=>segment.length===1?<circle key={i} cx={segment[0]!.x} cy={segment[0]!.y} r="2.5" fill="currentColor"/>:
         <polyline key={i} points={segment.map(p=>p.x+","+p.y).join(" ")} fill="none" stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round"/>)}
     </svg>
-    <Typography variant="caption" tone="muted" className="block">{label}{observed.length!==points.length?" · "+observed.length+" of "+points.length+" observations available":""}</Typography>
+    <Typography variant="caption" tone="muted" className="block">{label}{scale?" · "+scale:""}{observed.length!==points.length?" · "+observed.length+" of "+points.length+" observations available":""}</Typography>
   </div>;
 }
 
