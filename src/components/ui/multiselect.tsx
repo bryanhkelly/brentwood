@@ -13,6 +13,7 @@ export function Multiselect({id,options,value,onValueChange,placeholder="Search 
   const inputId=id??generatedId;
   const listId=useId();
   const root=useRef<HTMLDivElement>(null);
+  const input=useRef<HTMLInputElement>(null);
   const [query,setQuery]=useState("");
   const [open,setOpen]=useState(false);
   const [active,setActive]=useState(0);
@@ -24,9 +25,15 @@ export function Multiselect({id,options,value,onValueChange,placeholder="Search 
   const activeOption=matches[active];
   function close(){setOpen(false);setQuery("");}
   function toggle(option:ComboboxOption){
-    if(option.disabled)return;
+    if(disabled||option.disabled)return;
     onValueChange(value.includes(option.value)?value.filter(item=>item!==option.value):[...value,option.value]);
   }
+  useEffect(()=>{
+    const field=input.current;
+    if(!field)return;
+    field.setCustomValidity(required&&value.length===0?"Select at least one option.":"");
+  },[required,value]);
+  useEffect(()=>{if(disabled)close();},[disabled]);
   useEffect(()=>{
     if(!open)return;
     const node=root.current;
@@ -44,15 +51,15 @@ export function Multiselect({id,options,value,onValueChange,placeholder="Search 
   return <div ref={root} className="min-w-0 space-y-2">
     {selected.length>0&&<ul aria-label="Selected options" className="flex flex-wrap gap-2">{selected.map(option=><li key={option.value}>
       <span className="inline-flex min-h-9 items-center gap-1 border border-selection bg-selection-surface px-2 text-sm text-selection">{option.label}
-        <Button type="button" variant="ghost" size="icon" className="size-11" aria-label={"Remove "+option.label} disabled={disabled} onClick={()=>onValueChange(value.filter(item=>item!==option.value))}><X aria-hidden="true"/></Button>
+        <Button type="button" variant="ghost" size="icon" className="size-11" aria-label={"Remove "+option.label} disabled={disabled} onClick={()=>{if(!disabled)onValueChange(value.filter(item=>item!==option.value));}}><X aria-hidden="true"/></Button>
       </span>
     </li>)}</ul>}
-    <input id={inputId} role="combobox" required={required} disabled={disabled} aria-invalid={invalid||undefined} aria-describedby={describedBy}
+    <input ref={input} id={inputId} role="combobox" aria-required={required||undefined} disabled={disabled} aria-invalid={invalid||undefined} aria-describedby={describedBy}
       aria-expanded={open} aria-controls={listId} aria-autocomplete="list" aria-activedescendant={open&&activeOption?listId+"-"+activeOption.value:undefined}
       placeholder={placeholder} value={query}
       className={cn("flex min-h-11 w-full",fieldControlClasses,textEntryClasses)}
       onChange={event=>{setQuery(event.target.value);setOpen(true);setActive(0);}}
-      onPointerDown={()=>setOpen(true)}
+      onPointerDown={()=>{if(!disabled)setOpen(true);}}
       onFocus={()=>{setOpen(true);setActive(0);}}
       onKeyDown={event=>{
         if(event.key==="ArrowDown"){event.preventDefault();setOpen(true);setActive(index=>Math.min(matches.length-1,index+1));}

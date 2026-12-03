@@ -116,7 +116,8 @@ export function RotatingDashboardBanner({ items, label = "Highlights", intervalM
   intervalMs?: number;
 }) {
   const [index, setIndex] = useState(0);
-  const [hoverPaused, setHoverPaused] = useState(false);
+  const [pointerPaused, setPointerPaused] = useState(false);
+  const [focusPaused, setFocusPaused] = useState(false);
   const [userPaused, setUserPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [announcement, setAnnouncement] = useState("");
@@ -134,7 +135,7 @@ export function RotatingDashboardBanner({ items, label = "Highlights", intervalM
     media.addEventListener("change", sync);
     return () => media.removeEventListener("change", sync);
   }, []);
-  const rotationStopped = userPaused || hoverPaused || count < 2;
+  const rotationStopped = userPaused || pointerPaused || focusPaused || count < 2;
   useEffect(() => {
     if (rotationStopped || typeof window === "undefined") return;
     const timer = window.setInterval(() => setIndex(current => (current + 1) % count), intervalMs);
@@ -151,9 +152,9 @@ export function RotatingDashboardBanner({ items, label = "Highlights", intervalM
     setAnnouncement(`${nextItem.title}, ${next + 1} of ${count}`);
   }
   return <section aria-roledescription="carousel" aria-label={label} className="space-y-3"
-    onMouseEnter={() => setHoverPaused(true)} onMouseLeave={() => setHoverPaused(false)}
-    onFocusCapture={() => setHoverPaused(true)}
-    onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHoverPaused(false); }}>
+    onMouseEnter={() => setPointerPaused(true)} onMouseLeave={() => setPointerPaused(false)}
+    onFocusCapture={() => setFocusPaused(true)}
+    onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocusPaused(false); }}>
     <div role="group" aria-roledescription="slide" aria-label={position}>
       <DashboardMediaTile title={item.title} subtitle={item.subtitle} href={item.href} label={item.label} />
     </div>

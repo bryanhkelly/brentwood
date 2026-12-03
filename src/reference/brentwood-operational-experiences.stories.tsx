@@ -406,21 +406,36 @@ const reportingProjections:Record<ReportingScope,ReportingProjection>={
  Sponsor:{participation:58,completion:70,attendance:84,definition:"Sponsor-funded participants with an active benefit in the selected period.",population:"Harbor sponsor benefit holders",source:"Sponsor award ledger",evidence:"Sponsor benefit ledger",rows:[{id:"sponsor",label:"Harbor sponsor cohort",participation:58,completion:70,attendance:84}]},
  Platform:{participation:1280,completion:69,attendance:86,definition:"Distinct participants across authorized platform scopes.",population:"All authorized example organizations",source:"Platform participation snapshot",evidence:"Cross-organization snapshot",rows:[{id:"platform",label:"All authorized organizations",participation:1280,completion:69,attendance:86}]},
 };
+const octoberProjections:Record<ReportingScope,ReportingProjection>={
+ Site:{participation:64,completion:71,attendance:89,definition:"Distinct participants with an active enrollment at the selected site.",population:"Participants enrolled at North community center",source:"Site attendance ledger",evidence:"Site roster snapshot",rows:[{id:"north",label:"North community center",participation:64,completion:71,attendance:89},{id:"room",label:"Room A cohort",participation:28,completion:76,attendance:92}]},
+ Region:{participation:198,completion:66,attendance:85,definition:"Distinct participants across sites in the selected region.",population:"Participants in the North region",source:"Regional participation rollup",evidence:"Regional monthly rollup",rows:[{id:"region",label:"North region",participation:198,completion:66,attendance:85}]},
+ Program:{participation:286,completion:70,attendance:87,definition:"Distinct participants enrolled in the selected program.",population:"Digital skills participants",source:"Program enrollment ledger",evidence:"Program enrollment snapshot",rows:[{id:"program",label:"Digital skills",participation:286,completion:70,attendance:87}]},
+ Teacher:{participation:19,completion:78,attendance:94,definition:"Distinct learners on the selected teacher's roster.",population:"Avery Chen roster",source:"Teacher attendance record",evidence:"Section attendance record",rows:[{id:"teacher",label:"Avery Chen section",participation:19,completion:78,attendance:94}]},
+ Registrar:{participation:126,completion:61,attendance:74,definition:"Distinct applicants and enrolled learners in the registrar queue.",population:"Registrar-managed records",source:"Admissions and enrollment register",evidence:"Registrar decision register",rows:[{id:"registrar",label:"Open admission decisions",participation:126,completion:61,attendance:74}]},
+ Sponsor:{participation:41,completion:67,attendance:80,definition:"Sponsor-funded participants with an active benefit in the selected period.",population:"Harbor sponsor benefit holders",source:"Sponsor award ledger",evidence:"Sponsor benefit ledger",rows:[{id:"sponsor",label:"Harbor sponsor cohort",participation:41,completion:67,attendance:80}]},
+ Platform:{participation:1194,completion:66,attendance:83,definition:"Distinct participants across authorized platform scopes.",population:"All authorized example organizations",source:"Platform participation snapshot",evidence:"Cross-organization snapshot",rows:[{id:"platform",label:"All authorized organizations",participation:1194,completion:66,attendance:83}]},
+};
+const reportingByWindow:Record<string,Record<ReportingScope,ReportingProjection>>={
+ "2026-11-01|2026-11-30":reportingProjections,
+ "2026-10-01|2026-10-31":octoberProjections,
+};
 function OperationalReporting(){
  const [scope,setScope]=useState<ReportingScope>("Site");
  const [start,setStart]=useState("2026-11-01");
  const [end,setEnd]=useState("2026-11-30");
- const projection=reportingProjections[scope];
- const spec:ReportChartSpec={kind:"comparison",title:"Operational participation",description:projection.definition,valueLabel:"Active participants",points:projection.rows.map(row=>({id:row.id,label:row.label,value:row.participation}))};
+ const projection=reportingByWindow[start+"|"+end]?.[scope];
+ const spec:ReportChartSpec|undefined=projection?{kind:"comparison",title:"Operational participation",description:projection.definition,valueLabel:"Active participants",points:projection.rows.map(row=>({id:row.id,label:row.label,value:row.participation}))}:undefined;
  return <PageFrame width="wide" aria-labelledby="operational-reporting-title">
   <PageHeader titleId="operational-reporting-title" title="Operational reporting" eyebrow="Role-based evidence" subtitle="Each reporting scope has its own metrics, chart, table, definition and evidence." breadcrumbs={<Breadcrumbs items={[{id:"home",label:"Home",href:"#home"},{id:"reporting",label:"Operational reporting",current:true}]}/>}/>
   <Stack gap="relaxed">
    <Field label="Reporting scope"><Select value={scope} onChange={event=>setScope(event.target.value as ReportingScope)}><option>Site</option><option>Region</option><option>Program</option><option>Teacher</option><option>Registrar</option><option>Sponsor</option><option>Platform</option></Select></Field>
-   <DateRangeField groupLabel="Evidence window" start={start} end={end} onStartChange={setStart} onEndChange={setEnd} timezone="Pacific Time" presets={[{id:"november",label:"November 2026",start:"2026-11-01",end:"2026-11-30"},{id:"october",label:"October 2026",start:"2026-10-01",end:"2026-10-31"}]}/>
+   <DateRangeField groupLabel="Evidence window" start={start} end={end} onStartChange={setStart} onEndChange={setEnd} timezone="Pacific Time" presets={[{id:"november",label:"November 2026",start:"2026-11-01",end:"2026-11-30"},{id:"october",label:"October 2026",start:"2026-10-01",end:"2026-10-31"},{id:"september",label:"September 2026",start:"2026-09-01",end:"2026-09-30"}]}/>
+   {projection&&spec?<>
    <Grid columns={3}><WorkspacePanel title="Participation"><Typography as="p" variant="metric">{projection.participation}</Typography></WorkspacePanel><WorkspacePanel title="Completion"><Typography as="p" variant="metric">{projection.completion}%</Typography></WorkspacePanel><WorkspacePanel title="Attendance"><Typography as="p" variant="metric">{projection.attendance}%</Typography></WorkspacePanel></Grid>
    <RecordFacts items={[{label:"Definition",value:projection.definition},{label:"Population",value:projection.population},{label:"Evidence",value:`${projection.evidence} · ${start} to ${end}`},{label:"Source",value:projection.source}]}/>
    <ReportChart headingLevel="h2" measureContext={{id:"operations.participation",definition:projection.definition,unit:"count",population:projection.population,aggregation:"Distinct count",scope,period:`${start} to ${end}`,timeBasis:"Selected evidence window · Pacific time",asOf:end,source:projection.source,verification:"Fictional only",missingValues:"Unavailable is not zero"}} spec={spec}/>
    <DirectoryTable label="Scope report records" caption={`${scope} projection`} rows={projection.rows} rowKey={row=>row.id} columns={[{id:"scope",title:"Scope",render:row=>row.label},{id:"participation",title:"Participation",render:row=>row.participation},{id:"completion",title:"Completion",render:row=>row.completion+"%"},{id:"attendance",title:"Attendance",render:row=>row.attendance+"%"}]}/>
+   </>: <WorkspaceNotice tone="attention">No observations for this evidence window. November 2026 and October 2026 are the only fictional periods.</WorkspaceNotice>}
   </Stack>
  </PageFrame>;
 }
@@ -443,7 +458,12 @@ export const OperationalReportingInteractive:Story={render:()=> <OperationalRepo
  await expect(c.queryAllByText("Sponsor award ledger",{exact:true})).toHaveLength(0);
  await expect(c.queryAllByText("58",{exact:true})).toHaveLength(0);
  await userEvent.click(c.getByRole("button",{name:"October 2026"}));
+ await expect(c.getAllByText("19",{exact:true}).length).toBeGreaterThan(1);
+ await expect(c.queryAllByText("24",{exact:true})).toHaveLength(0);
  await expect(c.getAllByText("Section attendance record · 2026-10-01 to 2026-10-31",{exact:true}).length).toBeGreaterThan(0);
- await expect(c.getByRole("cell",{name:"Avery Chen section"})).toBeVisible();
+ await userEvent.click(c.getByRole("button",{name:"September 2026"}));
+ await expect(c.getByText("No observations for this evidence window. November 2026 and October 2026 are the only fictional periods.")).toBeVisible();
+ await expect(c.queryAllByText("19",{exact:true})).toHaveLength(0);
+ await expect(c.queryByRole("cell",{name:"Avery Chen section"})).not.toBeInTheDocument();
 }};
 export const OperationalReportingVisualReview:Story={render:()=> <OperationalReporting/>};

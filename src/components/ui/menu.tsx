@@ -60,7 +60,8 @@ export function DropdownMenu({label,items,onSelect,disabled=false,iconOnly=false
       observer.observe(a);observer.observe(p);
       const win=a.ownerDocument.defaultView;
       win?.addEventListener("resize",update);
-      stop=()=>{observer.disconnect();win?.removeEventListener("resize",update);};
+      win?.addEventListener("scroll",update,true);
+      stop=()=>{observer.disconnect();win?.removeEventListener("resize",update);win?.removeEventListener("scroll",update,true);};
       const first=itemsRef.current.findIndex(item=>!item.disabled);
       if(first>=0)itemRefs.current[first]?.focus();
     };

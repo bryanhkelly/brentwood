@@ -53,12 +53,18 @@ export function Combobox({id,options,value,onValueChange,placeholder="Search",em
     setQuery("");
   }
   function choose(option:ComboboxOption){
-    if(option.disabled)return;
+    if(disabled||option.disabled)return;
     onValueChange(option.value);
-    skipFocus.current=true;
     closeList();
-    input.current?.focus();
+    const field=input.current;
+    if(field&&field.ownerDocument.activeElement!==field){skipFocus.current=true;field.focus();}
   }
+  useEffect(()=>{
+    const field=input.current;
+    if(!field)return;
+    field.setCustomValidity(required&&!value?"Select an option.":"");
+  },[required,value]);
+  useEffect(()=>{if(disabled)closeList();},[disabled]);
   useEffect(()=>{
     const a=anchor.current,p=popup.current;
     if(!a||!p)return;
@@ -66,6 +72,8 @@ export function Combobox({id,options,value,onValueChange,placeholder="Search",em
     if(!p.matches(":popover-open"))p.showPopover();
     placeList(a,p);
     const doc=a.ownerDocument;
+    const win=a.ownerDocument.defaultView;
+    const place=()=>placeList(a,p);
     const outside=(event:Event)=>{
       if(!p.matches(":popover-open"))return;
       const path=event.composedPath();
@@ -76,11 +84,18 @@ export function Combobox({id,options,value,onValueChange,placeholder="Search",em
     };
     doc.addEventListener("focusin",outside,true);
     doc.addEventListener("pointerdown",outside,true);
-    return ()=>{doc.removeEventListener("focusin",outside,true);doc.removeEventListener("pointerdown",outside,true);};
+    win?.addEventListener("scroll",place,true);
+    win?.addEventListener("resize",place);
+    return ()=>{
+      doc.removeEventListener("focusin",outside,true);
+      doc.removeEventListener("pointerdown",outside,true);
+      win?.removeEventListener("scroll",place,true);
+      win?.removeEventListener("resize",place);
+    };
   },[open,matches.length,query]);
   const activeOption=matches[active];
   return <div ref={anchor} className="relative min-w-0">
-    <input ref={input} id={inputId} role="combobox" required={required} disabled={disabled} aria-invalid={invalid||undefined} aria-describedby={describedBy}
+    <input ref={input} id={inputId} role="combobox" aria-required={required||undefined} disabled={disabled} aria-invalid={invalid||undefined} aria-describedby={describedBy}
       aria-expanded={open} aria-controls={listId} aria-autocomplete="list" aria-activedescendant={open&&activeOption?listId+"-"+activeOption.value:undefined}
       className={cn("flex w-full",standardControlHeight,fieldControlClasses,textEntryClasses)}
       placeholder={placeholder} value={open?query:selected?.label??""}

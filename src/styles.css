@@ -279,6 +279,11 @@ body {margin:0;background:var(--background);color:var(--foreground);font-family:
     outline: 2px solid Highlight !important;
     outline-offset: 2px;
   }
+  /* The switch input is opacity 0, so its own outline is invisible. Draw one on the track. */
+  .peer:focus-visible + [data-switch-track] {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px;
+  }
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}
 
