@@ -78,3 +78,6 @@ export const FormalAdmission:Story={render:()=> <Admission/>,play:async({canvasE
   await userEvent.click(within(c.getByRole("dialog",{name:"Confirm Class placement"})).getByRole("button",{name:"Confirm placement"}));
   await expect(c.getByRole("status")).toHaveTextContent("Enrollment and Class placement confirmed");
 }};
+
+export const BillingVisualReview: Story = {render:()=> <Billing/>};
+export const AdmissionVisualReview: Story = {render:()=> <Admission/>};
