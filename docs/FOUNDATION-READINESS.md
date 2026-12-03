@@ -12,7 +12,7 @@
 | Page archetypes | Source inventory present; curated capture matrix |
 | Installed-package readiness | Consumer browser smoke required; continue hardening |
 
-Latest verified cleanup revision: `018a6f2` — Actions run [47006752256](https://github.com/bryanhkelly/design-system/actions/runs/47006752256). See [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md).
+Latest verified cleanup revision: `018a6f2` — Actions run [47006752256](https://github.com/bryanhkelly/design-system/actions/runs/47006752256). Scoped freeze revision: `40124b3` — Actions run [47008562180](https://github.com/bryanhkelly/design-system/actions/runs/47008562180). See [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md).
 
 ### What is accepted vs not
 

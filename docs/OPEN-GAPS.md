@@ -2,7 +2,7 @@
 
 Status: **candidate remains open** (not locked, not tagged). Package `7.0.0-alpha.0`.
 
-Verified non-reporting cleanup revision: `018a6f2` — Actions run [47006752256](https://github.com/bryanhkelly/design-system/actions/runs/47006752256). Follow-up freeze/docs revisions build on that baseline. Intelligence/analytics continues as a separate authorized workstream.
+Verified non-reporting cleanup revision: `018a6f2` — Actions run [47006752256](https://github.com/bryanhkelly/design-system/actions/runs/47006752256). Scoped freeze + named public API contracts: `40124b3` — Actions run [47008562180](https://github.com/bryanhkelly/design-system/actions/runs/47008562180) green. Intelligence/analytics continues as a separate authorized workstream (later analytics commits on main are intentional and not frozen).
 
 ## Dual acceptance (required)
 
