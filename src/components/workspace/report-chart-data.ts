@@ -9,6 +9,8 @@ export type ReportSingleChartSpec = ChartBase & (
       /** Owner-supplied references in the same unit as the observations. */
       references?:readonly {id:string;label:string;value:number;kind:"target"|"benchmark"}[]}
   | {kind: "trend"; points: readonly ReportChartPoint[];
+      /** Contextual events tied to existing period IDs, not inferred from data. */
+      milestones?:readonly {id:string;label:string;pointId:string;detail?:string}[];
       references?:readonly {id:string;label:string;value:number;kind:"target"|"benchmark"}[];
       /** Same periods and units as the primary series. Supply in stable family order. */
       comparisonSeries?: AlignedSeries}
@@ -41,6 +43,9 @@ export function validateReportChart(spec: ReportChartSpec): boolean {
     return !!spec.population.trim()&&spec.series.length>=2&&uniqueLabels(spec.series,4)&&uniqueLabels(spec.rows,30)&&
       spec.rows.every(row=>row.values.length===spec.series.length&&reconciles(row.values,row.total,spec.format));
   }
+  if(spec.kind==="trend"&&spec.milestones&&(!uniqueLabels(spec.milestones,4)||
+    new Set(spec.milestones.map(m=>m.pointId)).size!==spec.milestones.length||
+    spec.milestones.some(m=>!spec.points.some(p=>p.id===m.pointId))))return false;
   if(spec.kind==="comparison"&&spec.orientation==="vertical"&&spec.points.length>12)return false;
   if(!uniqueLabels(spec.points,60)||!spec.points.every(p=>p.value===null||validValue(p.value,spec.format)))return false;
   if((spec.kind==="trend"||spec.kind==="comparison")&&spec.comparisonSeries){
