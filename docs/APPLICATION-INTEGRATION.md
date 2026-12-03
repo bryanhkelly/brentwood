@@ -18,6 +18,21 @@ Pass 1 targets the rebuilt Becomuna application foundation only. Do not retrofit
 
 ## Brentwood V1 candidate contract
 
+## Final Brentwood V1 local candidate
+
+| Item | Verified value |
+|---|---|
+| Implementation revision | `29797e38c58f81c1e6745aa8be3a9573401099a8` |
+| Package | `@becomuna/brentwood@1.0.0-alpha.1` |
+| Tarball | `becomuna-brentwood-1.0.0-alpha.1.tgz` |
+| Tarball SHA-256 | `551f2b80b8b2c60ed49ab79a942a0e652d086deca5a776baaea7edcff1232920` |
+| npm integrity | `sha512-C8lCFaBQ6bJkN51ku2v4+U7oE6g+SbfEFPy+Tgfh7i0YetOz8N7AIVm2gOzXLHAD8zaceBr/PE4+oh3fyRoZzA==` |
+| Node / React | Node `24.22.1`; React peer `^19.2.0` |
+| Browser package evidence | 320px and 1280px typed external-consumer workflow passed |
+| Catalog | candidate status; 150 named exports; 95 runtime / 55 types |
+
+This is a private candidate, not stable `1.0.0` publication. Stable publication and the compact Becomuna B identity still require owner approval.
+
 Use this explicitly pinned candidate for initial non-reporting application consumption, not a final whole-system lock.
 
 | Item | Verified value |

@@ -6,7 +6,7 @@ This is the authoritative design-system capability map for Brentwood V1. It reco
 
 | Repository | Revision | Verification level |
 |---|---|---|
-| Brentwood source | `38dd7b8ba7794f2fb38e7177ba634ac5e506fe85` | Pre-reset verified source baseline; final revision is still to be recorded |
+| Brentwood implementation source | `29797e38c58f81c1e6745aa8be3a9573401099a8` | Brentwood V1 rename/reset implementation; candidate package verified |
 | Becomuna database | `ca29d6aa910d0d4276d6af3e840a8da66192b0c1` | Latest `new-db` main; V0.4.7 candidate schema and CI, not production lock |
 
 ## Stable scenarios
