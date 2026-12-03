@@ -41,6 +41,7 @@ const cases=[
  {id:"confirmation",file:"action-dialog.stories.tsx",story:"pending-cannot-dismiss",ready:{role:"dialog",name:"Revoke preview"}},
  {id:"typography",file:"typography.stories.tsx",story:"type-roles",ready:{role:"heading",name:"Page title"}},
  {id:"feedback",file:"feedback.stories.tsx",story:"default-and-empty",ready:{role:"status",text:"Loading…"}},
+ {id:"shared-signed-domain",file:"report-chart.stories.tsx",story:"shared-signed-domain",ready:{role:"table",name:"Funding variance by region exact values"}},
  {id:"annotated-trend",file:"report-chart.stories.tsx",story:"annotated-trend",ready:{role:"table",name:"Participation and program milestones exact values"}},
  {id:"bullet-scorecard",file:"stat-card.stories.tsx",story:"bullet-scorecard",ready:{role:"heading",name:"Performance scorecard"}},
  {id:"grouped-comparison",file:"report-chart.stories.tsx",story:"grouped-comparison",ready:{role:"table",name:"Completion by program exact values"}},
@@ -183,7 +184,7 @@ try{
       await page.getByRole("tab",{name:"Activity",exact:true}).click();
       await page.getByRole("tabpanel",{name:"Activity",exact:true}).getByRole("textbox",{name:"Your reflection"}).waitFor({state:"visible"});
     }
-    if(["analytical-report","national-funding","community-impact","signed-variance","comparative-trend","columns-with-references","grouped-comparison","normalized-stacked","annotated-trend","dashboard"].includes(item.id)){
+    if(["analytical-report","national-funding","community-impact","signed-variance","comparative-trend","columns-with-references","grouped-comparison","normalized-stacked","annotated-trend","shared-signed-domain","dashboard"].includes(item.id)){
       await page.waitForFunction(()=>{
         const plot=document.querySelector("[data-report-chart-plot] .recharts-surface");
         return !!plot&&plot.getBoundingClientRect().width>0&&plot.getBoundingClientRect().height>0;
@@ -231,15 +232,16 @@ try{
     if(item.id==="dashboard"){
       await page.waitForFunction(()=>{
         const plots=[...document.querySelectorAll("[data-report-chart-plot] .recharts-surface")];
-        return plots.length===3&&plots.every(plot=>plot.getBoundingClientRect().width>0&&plot.getBoundingClientRect().height>0);
+        return plots.length===4&&plots.every(plot=>plot.getBoundingClientRect().width>0&&plot.getBoundingClientRect().height>0);
       },{},{timeout:30000});
       // Verify actual browser print styles with every exact-value disclosure closed.
       await page.emulateMedia({media:"print"});
       try{
-        for(const name of ["Learner participation","Participation by region","Completion outcomes"]){
+        for(const name of ["Learner participation","Participation by region","Completion versus target","Completion outcomes"]){
           await page.getByRole("table",{name:name+" exact values",exact:true}).waitFor({state:"visible",timeout:3000});
         }
-        if(await page.locator("[data-report-chart-plot]").first().isVisible())throw Error("Interactive plot is visible in print");
+        if(await page.locator("[data-report-chart-plot]:visible").count())throw Error("Interactive plot is visible in print");
+        await page.getByText("Completion target:",{exact:false}).filter({visible:true}).waitFor({state:"visible",timeout:3000});
         await page.getByText("Distinct active learners at the monthly snapshot",{exact:true}).filter({visible:true}).waitFor({state:"visible",timeout:3000});
       }finally{await page.emulateMedia({media:"screen"});}
     }
