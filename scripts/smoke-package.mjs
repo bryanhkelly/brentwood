@@ -133,6 +133,12 @@ console.log("Installed package: public exports, SSR rendering, compiled styleshe
     await page.getByRole("link",{name:"Skip to content"}).focus();
     await page.keyboard.press("Enter");
     await page.waitForFunction(()=>document.activeElement===document.querySelector("main"));
+    const help=page.getByRole("button",{name:"Help: Program administration"});
+    await help.click();
+    await page.getByRole("dialog",{name:"Program administration"}).waitFor({state:"visible"});
+    await page.keyboard.press("Escape");
+    await page.getByRole("dialog",{name:"Program administration"}).waitFor({state:"hidden"});
+    if(!await help.evaluate(el=>el.ownerDocument.activeElement===el))throw Error("Help did not restore focus");
     const edit=page.getByRole("button",{name:"Edit Digital skills"});
     await edit.focus();await page.keyboard.press("Enter");
     const dialog=page.getByRole("dialog",{name:"Edit program"});

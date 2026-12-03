@@ -21,6 +21,8 @@ const cases=[
  {id:"product-icons",file:"product-icon.stories.tsx",story:"vocabulary",ready:{role:"heading",name:"Product iconography"}},
  {id:"frozen-focus",file:"table.stories.tsx",story:"frozen-focus",ready:{role:"heading",name:"Frozen row focus"}},
  {id:"table-density",file:"table.stories.tsx",story:"density-and-row-identity",ready:{role:"heading",name:"Table density"}},
+ {id:"contextual-tooltip",file:"tooltip.stories.tsx",story:"visual-review",ready:{role:"heading",name:"Contextual help"}},
+ {id:"contextual-help",file:"tooltip.stories.tsx",story:"visual-review",ready:{role:"heading",name:"Contextual help"}},
  // Page archetypes
  // Exact name: the row action "Edit Jordan Lee" is also a cell whose name contains that string.
  {id:"collection",file:"administrative-collection.stories.tsx",story:"visual-review",ready:{role:"cell",name:"Jordan Lee",exact:true}},
@@ -116,6 +118,14 @@ try{
     if(text)target=target.filter({hasText:text});
     await target.waitFor({state:"visible",timeout:30000});
     await page.evaluate(()=>document.fonts.ready.then(()=>true));
+    if(item.id==="contextual-tooltip"||item.id==="contextual-help"){
+      const isTooltip=item.id==="contextual-tooltip";
+      if(isTooltip)await page.getByRole("button",{name:"Export report"}).hover();
+      else await page.getByRole("button",{name:"Help: Enrollment capacity"}).click();
+      const overlay=isTooltip?page.getByRole("tooltip"):page.getByRole("dialog",{name:"Enrollment capacity"});
+      await overlay.waitFor({state:"visible"});
+      await page.waitForFunction(()=>{const el=document.querySelector("[popover]:popover-open");if(!el)return false;const b=el.getBoundingClientRect();return b.left>=0&&b.top>=0&&b.right<=innerWidth+1&&b.bottom<=innerHeight+1;});
+    }
     if(item.id==="button-hierarchy"){
       const outline=page.getByRole("button",{name:"Export report",exact:true});
       // Wait for the actual CSS state (including a reduced-motion transition),

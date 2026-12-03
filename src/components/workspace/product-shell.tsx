@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode, type FocusEvent, type MouseEvent } from "react";
 import { Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { Button } from "../ui/button";
+import { Tooltip } from "../ui/tooltip";
 import { Modal } from "../ui/modal";
 import { cn } from "../../lib/utils";
 import { ProductIcon } from "../ui/product-icon";
@@ -30,8 +31,8 @@ export function ProductNavigation({ groups, collapsed = false, onNavigate }: {
   return <nav aria-label="Primary navigation" className="min-h-0 flex-1 space-y-5 overflow-y-auto p-3">
     {groups.map(group => <div key={group.id}>
       {group.label && <p className={cn("mb-2 px-3 text-xs font-semibold text-muted-foreground",collapsed && "sr-only")}>{group.label}</p>}
-      <ul className="space-y-1">{group.items.map(item => <li key={item.id}>
-        <a href={item.href} aria-current={item.current?"page":undefined} title={collapsed?item.label:undefined}
+      <ul className="space-y-1">{group.items.map(item => {
+        const link=<a href={item.href} aria-current={item.current?"page":undefined}
           onClick={event=>{
             if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
             onNavigate?.(item,event);
@@ -40,8 +41,9 @@ export function ProductNavigation({ groups, collapsed = false, onNavigate }: {
             item.current?"border-primary bg-accent text-primary":"text-muted-foreground hover:bg-muted hover:text-foreground",collapsed&&"justify-center px-1")}>
           <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center [&_svg]:size-4">{item.icon}</span>
           <span className={cn("min-w-0 break-words",collapsed&&"sr-only")}>{item.label}</span>
-        </a>
-      </li>)}</ul>
+        </a>;
+        return <li key={item.id}>{collapsed?<Tooltip content={item.label} describe={false} className="flex w-full [&>a]:w-full">{link}</Tooltip>:link}</li>;
+      })}</ul>
     </div>)}
   </nav>;
 }
