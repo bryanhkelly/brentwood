@@ -1,6 +1,7 @@
 import {useState} from "react";
-import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import {formatReportAxisValue,reportChartLayout,truncateReportLabel,reportChartDomain,reportSeriesSlot,type ReportChartSpec} from "./report-chart-data";
+import {isIntegerReportFormat,isSignedReportFormat} from "./report-value-format";
 import {reportSeriesColors,reportPlotStyle} from "./report-chart-palette";
 import {ReportPatternDefinition,reportSeriesPaint,useReportPaintPrefix} from "./report-chart-marks";
 import {ReportChartTooltip} from "./report-chart-tooltip";
@@ -20,8 +21,9 @@ export default function ReportChartPlot({spec}: {spec: ReportChartSpec}){
   const layout=reportChartLayout(width);
   const labels=new Map((spec.kind==="stacked"?spec.rows:spec.points).map(p=>[p.id,p.label]));
   const numberAxis={...axisGeometry,allowDataOverflow:spec.axisMax!==undefined||spec.format==="percent",tickFormatter:(n:number)=>formatReportAxisValue(n,spec.format),
-    allowDecimals:(spec.format??"count")!=="count",tickCount:layout.tickCount};
+    allowDecimals:!isIntegerReportFormat(spec.format),tickCount:layout.tickCount};
   const domain=reportChartDomain(spec);
+  const signed=isSignedReportFormat(spec.format);
   const labelFor=(id:unknown)=>labels.get(String(id))??String(id??"");
   const categoryAxis={...axisGeometry,dataKey:"id",width:layout.categoryWidth,interval:0,
     tickFormatter:(id:unknown)=>truncateReportLabel(labelFor(id),layout.categoryLabelChars)};
@@ -78,12 +80,14 @@ export default function ReportChartPlot({spec}: {spec: ReportChartSpec}){
             <XAxis type="number" domain={domain} {...numberAxis}/>
             <YAxis type="category" {...categoryAxis}/>
             <Tooltip content={renderTooltip} cursor={{fill:reportPlotStyle.hover}} isAnimationActive={false}/>
+            {signed&&<ReferenceLine x={0} stroke={reportPlotStyle.axisInk}/>}
             <Bar dataKey="value" name={spec.valueLabel} fill={reportSeriesColors[0]} {...bar}/>
           </BarChart>
         : <LineChart data={trendRows} accessibilityLayer={false} margin={margin}>
             <CartesianGrid {...grid} vertical={false}/>
             <XAxis dataKey="id" {...axisGeometry} minTickGap={20} tickFormatter={(id:unknown)=>truncateReportLabel(labelFor(id),layout.trendLabelChars)}/>
             <YAxis domain={domain} width={layout.numberWidth} {...numberAxis}/>
+            {signed&&<ReferenceLine y={0} stroke={reportPlotStyle.axisInk}/>}
             <Tooltip content={renderTooltip} cursor={{stroke:reportPlotStyle.gridStroke}} isAnimationActive={false}/>
             <Line dataKey="value" name={spec.valueLabel} stroke={reportSeriesColors[0]} strokeWidth={reportPlotStyle.lineWidth}
               dot={{r:reportPlotStyle.pointRadius,fill:reportSeriesColors[0],stroke:reportPlotStyle.separator,strokeWidth:1}}
