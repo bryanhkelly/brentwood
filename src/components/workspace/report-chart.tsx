@@ -42,7 +42,7 @@ function ReportRowActions({id,label,interaction}:{id:string;label:string;interac
   return <TableCell className="print:hidden">
     {permitted&&<div className="flex flex-wrap items-center gap-2">
       <Button type="button" size="sm" variant={selected?"secondary":"outline"} aria-pressed={selected} aria-label={"Focus "+label}
-        onClick={()=>interaction.onSelectionChange(selected?null:id)}>{selected?"Focused":"Focus"}</Button>
+        onClick={()=>interaction.onSelectionChange(selected?null:id)}>Focus</Button>
       {interaction.onInvestigate&&<Button type="button" size="sm" variant="ghost" aria-label={"Investigate "+label} onClick={()=>interaction.onInvestigate?.(id)}>Investigate</Button>}
     </div>}
   </TableCell>;
