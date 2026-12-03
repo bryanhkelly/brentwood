@@ -42,7 +42,7 @@ export function ProductNavigation({ groups, collapsed = false, onNavigate }: {
           <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center [&_svg]:size-4">{item.icon}</span>
           <span className={cn("min-w-0 break-words",collapsed&&"sr-only")}>{item.label}</span>
         </a>;
-        return <li key={item.id}>{collapsed?<Tooltip content={item.label} describe={false} className="flex w-full [&>a]:w-full">{link}</Tooltip>:link}</li>;
+        return <li key={item.id}>{collapsed?<Tooltip content={item.label} describe={false} placement="right" className="flex w-full [&>a]:w-full">{link}</Tooltip>:link}</li>;
       })}</ul>
     </div>)}
   </nav>;

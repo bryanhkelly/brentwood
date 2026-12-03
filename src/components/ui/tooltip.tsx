@@ -5,7 +5,7 @@ import {cn} from "../../lib/utils";
 
 // Native popovers use the top layer so help is not clipped by navigation, tables or dialogs.
 const floatingStyle:CSSProperties={position:"fixed",inset:"auto",margin:0};
-function place(anchor:HTMLElement,popup:HTMLElement){
+function place(anchor:HTMLElement,popup:HTMLElement,placement:"bottom"|"right"){
   const win=anchor.ownerDocument.defaultView;
   if(!win)return;
   const gap=8,margin=8;
@@ -13,18 +13,23 @@ function place(anchor:HTMLElement,popup:HTMLElement){
   const leftEdge=viewport?.offsetLeft??0,topEdge=viewport?.offsetTop??0;
   const width=viewport?.width??win.innerWidth,height=viewport?.height??win.innerHeight;
   const a=anchor.getBoundingClientRect();
-  popup.style.maxWidth=Math.max(0,width-2*margin)+"px";
+  popup.style.maxWidth=Math.max(0,Math.min(popup.getAttribute("role")==="tooltip"?256:320,width-2*margin))+"px";
   popup.style.maxHeight=Math.max(0,height-2*margin)+"px";
   const p=popup.getBoundingClientRect();
+  if(placement==="right"&&a.right+gap+p.width<=leftEdge+width-margin){
+    popup.style.left=Math.max(leftEdge+margin,a.right+gap)+"px";
+    popup.style.top=Math.max(topEdge+margin,Math.min(a.top+(a.height-p.height)/2,topEdge+height-margin-p.height))+"px";
+    return;
+  }
   const below=a.bottom+gap,above=a.top-gap-p.height;
   const preferred=below+p.height<=topEdge+height-margin||above<topEdge+margin?below:above;
   popup.style.left=Math.max(leftEdge+margin,Math.min(a.left,leftEdge+width-margin-p.width))+"px";
   popup.style.top=Math.max(topEdge+margin,Math.min(preferred,topEdge+height-margin-p.height))+"px";
 }
-function trackPosition(anchor:HTMLElement,popup:HTMLElement){
+function trackPosition(anchor:HTMLElement,popup:HTMLElement,placement:"bottom"|"right"="bottom"){
   const win=anchor.ownerDocument.defaultView;
   if(!win)return ()=>{};
-  const update=()=>place(anchor,popup);
+  const update=()=>place(anchor,popup,placement);
   update();
   const observer=new ResizeObserver(update);
   observer.observe(anchor);observer.observe(popup);
@@ -43,7 +48,7 @@ function trackPosition(anchor:HTMLElement,popup:HTMLElement){
 type DescribedTrigger=ReactElement<{"aria-describedby"?:string}>;
 /** Brief, noninteractive supplementary text. The child retains its own accessible name and action.
  * Use HelpPopover for optional information that must be discoverable on touch devices. */
-export function Tooltip({children,content,describe=true,className}:{children:DescribedTrigger;content:string;describe?:boolean;className?:string}){
+export function Tooltip({children,content,describe=true,className,placement="bottom"}:{children:DescribedTrigger;content:string;describe?:boolean;className?:string;placement?:"bottom"|"right"}){
   const id=useId(),anchor=useRef<HTMLSpanElement>(null),popup=useRef<HTMLSpanElement>(null);
   const [open,setOpen]=useState(false);
   const hovered=useRef(false),focused=useRef(false);
@@ -57,13 +62,13 @@ export function Tooltip({children,content,describe=true,className}:{children:Des
     const a=anchor.current,p=popup.current;
     if(!a||!p||!open||typeof p.showPopover!=="function")return;
     p.showPopover();
-    const stop=trackPosition(a,p);
+    const stop=trackPosition(a,p,placement);
     const escape=(event:KeyboardEvent)=>{
       if(event.key==="Escape"){event.preventDefault();event.stopPropagation();setOpen(false);}
     };
     a.ownerDocument.addEventListener("keydown",escape,true);
     return ()=>{stop();a.ownerDocument.removeEventListener("keydown",escape,true);if(p.matches(":popover-open"))p.hidePopover();};
-  },[open]);
+  },[open,placement]);
   const description=[children.props["aria-describedby"],describe?id:undefined].filter(Boolean).join(" ")||undefined;
   return <span ref={anchor} className={cn("inline-flex min-w-0 max-w-full",className)}
     onPointerEnter={event=>{if(event.pointerType!=="touch"){hovered.current=true;show();}}}
@@ -101,7 +106,7 @@ export function HelpPopover({title,children,className}:{title:string;children:Re
     p.addEventListener("toggle",toggle);
     return ()=>{stop?.();p.removeEventListener("toggle",toggle);if(p.matches(":popover-open"))p.hidePopover();};
   },[]);
-  return <span className={cn("inline-flex shrink-0 align-middle",className)}>
+  return <div className={cn("inline-flex shrink-0 align-middle",className)}>
     <Button ref={trigger} variant="ghost" size="icon" className="size-11 text-muted-foreground hover:text-foreground"
       aria-label={"Help: "+title} aria-haspopup="dialog" aria-expanded={open} aria-controls={id} popoverTarget={id}>
       <Info aria-hidden="true"/>
@@ -115,5 +120,5 @@ export function HelpPopover({title,children,className}:{title:string;children:Re
       </div>
       <div className="space-y-2 break-words [overflow-wrap:anywhere] leading-6">{children}</div>
     </div>
-  </span>;
+  </div>;
 }
