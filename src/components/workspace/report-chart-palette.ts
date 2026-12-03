@@ -13,3 +13,6 @@ export const reportReferenceStyle={
   target:{stroke:"var(--report-axis)",dash:"7 4"},
   benchmark:{stroke:"var(--report-series-3)",dash:"2 4"}
 } as const;
+
+/** Numbered period annotations are contextual, not another measure series. */
+export const reportMilestoneStyle={stroke:"var(--report-axis)",dash:"3 3"} as const;
