@@ -43,6 +43,7 @@ const cases=[
  {id:"feedback",file:"feedback.stories.tsx",story:"default-and-empty",ready:{role:"status",text:"Loading…"}},
  {id:"shared-signed-domain",file:"report-chart.stories.tsx",story:"shared-signed-domain",ready:{role:"table",name:"Funding variance by region exact values"}},
  {id:"annotated-trend",file:"report-chart.stories.tsx",story:"annotated-trend",ready:{role:"table",name:"Participation and program milestones exact values"}},
+ {id:"signature-metrics",file:"stat-card.stories.tsx",story:"signature-metrics",ready:{role:"heading",name:"Signature intelligence metrics"}},
  {id:"bullet-scorecard",file:"stat-card.stories.tsx",story:"bullet-scorecard",ready:{role:"heading",name:"Performance scorecard"}},
  {id:"grouped-comparison",file:"report-chart.stories.tsx",story:"grouped-comparison",ready:{role:"table",name:"Completion by program exact values"}},
  {id:"normalized-stacked",file:"report-chart.stories.tsx",story:"normalized-stacked",ready:{role:"table",name:"Completion mix by region exact values"}},
