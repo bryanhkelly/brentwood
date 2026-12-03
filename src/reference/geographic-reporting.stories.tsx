@@ -44,7 +44,7 @@ function Example(){
    </WorkspacePanel>
    <WorkspacePanel title="Selected reporting scope" actions={<Button variant="outline" disabled={!scope} onClick={()=>setScope("")}>Clear geography</Button>}>
     <Stack>
-     <RecordFacts items={[{label:"Scope",value:selected?.label??"All authorized geographies"},{label:"Reporting sites",value:selected?(selected.value??"Not reported"):totalSites+" (reported only)"},{label:"Eligible sites",value:selected?(selected.eligible??"Not reported"):totalEligible},{label:"Coverage",value:selectedCoverage===null?"Unavailable":selectedCoverage.toFixed(1)+"%"},{label:"Basis",value:"Current site delivery"},{label:"Source",value:"Fictional monthly snapshot"}]}/>
+     <RecordFacts items={[{label:"Scope",value:selected?.label??"All authorized geographies"},{label:"Reporting sites",value:selected?(selected.value??"Not reported"):totalSites+" (reported only)"},{label:"Eligible sites",value:selected?(selected.eligible??"Unavailable"):totalEligible},{label:"Coverage",value:selectedCoverage===null?"Coverage unavailable":selectedCoverage.toFixed(1)+"%"},{label:"Basis",value:"Current site delivery"},{label:"Source",value:"Fictional monthly snapshot"}]}/>
     </Stack>
    </WorkspacePanel>
    </Grid>
