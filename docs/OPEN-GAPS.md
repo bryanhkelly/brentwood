@@ -2,7 +2,7 @@
 
 Status: **non-reporting package is implementation-ready for Pass 1**; whole-system lock remains open. Package `7.0.0-alpha.0`.
 
-Pinned integration candidate: `8b21149` — Actions run [47020396964](https://github.com/bryanhkelly/design-system/actions/runs/47020396964), artifact [15679695534](https://github.com/bryanhkelly/design-system/actions/runs/47020396964/artifacts/15679695534). Scoped freeze: `40124b3` ([47008562180](https://github.com/bryanhkelly/design-system/actions/runs/47008562180)).
+Pinned integration candidate: `ba41e104` — Actions run [47036248050](https://github.com/bryanhkelly/design-system/actions/runs/47036248050), artifact [15686257615](https://github.com/bryanhkelly/design-system/actions/runs/47036248050/artifacts/15686257615). Scoped freeze: `40124b3` ([47008562180](https://github.com/bryanhkelly/design-system/actions/runs/47008562180)).
 
 ## Dual acceptance (required)
 
@@ -19,7 +19,7 @@ Do **not** declare the entire V7 design system locked until both tracks complete
 
 Applies only to shared foundations and non-reporting experiences:
 
-- No new non-reporting screens, non-analytics public exports, non-reporting capture cases, or dependencies without an intentional freeze-list update.
+- Owner has authorized necessary product-completeness expansion. Preserve the named exported-component freeze unless a demonstrated capability requires an intentional change. New reference compositions and their capture cases are permitted; avoid redundant components and dependencies.
 - Named freeze lists: `scripts/public-api-freeze.mjs` (not count-only).
 - Defects fixed in owning non-reporting components.
 
@@ -32,7 +32,7 @@ The intelligence agent may continue changing analytics-owned components, stories
 1. Owner approval of the assistant-reviewed non-reporting checklist (and provisional compact identity).
 2. Consuming-app Pass 1 in the rebuilt Becomuna application against the pinned verified tarball ([APPLICATION-INTEGRATION.md](APPLICATION-INTEGRATION.md)). Package delivery and installed-consumer browser proof are complete; the rebuilt app itself is outside this repository.
 
-**Non-reporting package readiness:** _ready for Pass 1 implementation_ (`8b21149` pinned)  
+**Non-reporting package readiness:** _ready for Pass 1 implementation_ (`ba41e104` pinned)  
 **Non-reporting owner acceptance:** _pending_
 
 ## Open gaps — analytics (owned elsewhere)
