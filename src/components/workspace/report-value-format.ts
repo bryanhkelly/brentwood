@@ -46,7 +46,7 @@ export function formatReportChange(change:number,format:ReportValueFormat="count
   if(!Number.isFinite(change))return "Unavailable";
   const sign=change>0?"+":change<0?"−":"";
   const magnitude=Math.abs(change);
-  return sign+(format==="percent"?new Intl.NumberFormat("en-US",{maximumFractionDigits:2}).format(magnitude)+" pp":formatReportValue(magnitude,format));
+  return sign+((format==="percent"||format==="percentage-points")?new Intl.NumberFormat("en-US",{maximumFractionDigits:2}).format(magnitude)+" pp":formatReportValue(magnitude,format));
 }
 export function reportTargetAttainment(value:number|null,target:number,format:ReportValueFormat="count"){
   if(isSignedReportFormat(format)||!isReportValue(value,format)||!isReportValue(target,format)||target===0)return null;
