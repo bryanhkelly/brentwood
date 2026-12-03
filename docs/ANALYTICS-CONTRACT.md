@@ -42,3 +42,9 @@ Compact interactive views disclose full measure definitions and evidence on dema
 ## Comparative time series
 
 The existing trend chart accepts up to three optional comparison series. The primary and comparison series must use identical ordered period IDs and labels and the same measure units. Supply stable comparison order across views; do not silently reorder a series. The chart validates every observation against its value format and explicit shared axis, including comparison observations. Null observations remain gaps. Color plus line dash distinguishes the series; the exact-value table has a separate named column per series, including in print. Dates are still caller-supplied aligned category periods, not a continuous temporal axis. No query, period alignment or interpolation is performed in V7.
+
+## Signed measures and comparable metric trends
+
+Use explicit signed-count, signed-decimal, signed-usd or percentage-points formats for signed variance and change measures; ordinary count, USD, rate and duration retain their nonnegative validation. Percentage points are bounded to ±100. Signed observations are accepted only for comparison and trend charts, not additive partitions, funnels or attainment ratios. Signed chart domains include zero and all observations, including comparison-series values; a supplied upper bound must be nonnegative and contain every value. A zero reference line is shown; sign is numerical, not automatic business severity. Negative and missing values remain distinct in exact tables and print.
+
+For comparisons between metric sparklines, pass the same explicit domain tuple in source units. Bounds must be valid, increasing and contain all observations; invalid scale or data is not plotted. The shared scale is visible and included in the accessible summary. The default independent observed-range behavior remains compatible for standalone trend metrics.
