@@ -118,3 +118,6 @@ export const EnrollmentTransferAndWithdrawal:Story={render:()=> <Registrar/>,pla
  await userEvent.click(d.getByRole("button",{name:"Confirm withdrawal"}));
  await expect(c.getByText("Withdrawn",{exact:true})).toBeVisible();
 }};
+
+export const SubscriptionVisualReview: Story = {render:()=> <Subscription/>};
+export const RegistrarEnrollmentVisualReview: Story = {render:()=> <Registrar/>};
