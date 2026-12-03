@@ -2,20 +2,21 @@
 export type ReportChartPoint = { id: string; label: string; value: number | null };
 import {isSignedReportFormat,isReportValue,formatReportValue,formatReportAxis,type ReportValueFormat} from "./report-value-format";
 export type ChartFormat=ReportValueFormat;
+type AlignedSeries=readonly {id:string;label:string;points:readonly ReportChartPoint[]}[];
 type ChartBase = { title: string; description: string; valueLabel: string; format?: ChartFormat; axisMax?:number; seriesOrder?:readonly string[] };
 export type ReportSingleChartSpec = ChartBase & (
-  | {kind: "comparison"; points: readonly ReportChartPoint[]; orientation?:"horizontal"|"vertical";
+  | {kind: "comparison"; points: readonly ReportChartPoint[]; orientation?:"horizontal"|"vertical"; comparisonSeries?:AlignedSeries;
       /** Owner-supplied references in the same unit as the observations. */
       references?:readonly {id:string;label:string;value:number;kind:"target"|"benchmark"}[]}
   | {kind: "trend"; points: readonly ReportChartPoint[];
       references?:readonly {id:string;label:string;value:number;kind:"target"|"benchmark"}[];
       /** Same periods and units as the primary series. Supply in stable family order. */
-      comparisonSeries?: readonly {id:string;label:string;points:readonly ReportChartPoint[]}[]}
+      comparisonSeries?: AlignedSeries}
   | {kind: "distribution"; points: readonly ReportChartPoint[]; total: number; population: string}
   | {kind: "funnel"; points: readonly ReportChartPoint[]; population: string; nestedCohort: true}
 );
 export type ReportStackedChartSpec = ChartBase & {
-  kind: "stacked"; population: string;
+  kind: "stacked"; population: string; normalization?:"share";
   series: readonly {id: string; label: string}[];
   rows: readonly {id: string; label: string; total: number; values: readonly number[]}[];
 };
@@ -36,12 +37,13 @@ export function validateReportChart(spec: ReportChartSpec): boolean {
   if(isSignedReportFormat(spec.format)&&spec.kind!=="comparison"&&spec.kind!=="trend")return false;
   if(!validReportChartPresentation(spec))return false;
   if(spec.kind==="stacked"){
+    if(spec.normalization==="share"&&((spec.format??"count")==="percent"||spec.format==="ratio"||spec.axisMax!==undefined))return false;
     return !!spec.population.trim()&&spec.series.length>=2&&uniqueLabels(spec.series,4)&&uniqueLabels(spec.rows,30)&&
       spec.rows.every(row=>row.values.length===spec.series.length&&reconciles(row.values,row.total,spec.format));
   }
   if(spec.kind==="comparison"&&spec.orientation==="vertical"&&spec.points.length>12)return false;
   if(!uniqueLabels(spec.points,60)||!spec.points.every(p=>p.value===null||validValue(p.value,spec.format)))return false;
-  if(spec.kind==="trend"&&spec.comparisonSeries){
+  if((spec.kind==="trend"||spec.kind==="comparison")&&spec.comparisonSeries){
     if(!uniqueLabels(spec.comparisonSeries,3)||spec.comparisonSeries.some(s=>s.id==="primary"||
       s.points.length!==spec.points.length||s.points.some((p,i)=>p.id!==spec.points[i]!.id||
         p.label!==spec.points[i]!.label||(p.value!==null&&!validValue(p.value,spec.format)))))return false;
@@ -76,7 +78,7 @@ export function reportChartLayout(containerWidth:number){
   };
 }
 function reportChartObservations(spec:ReportSingleChartSpec){
-  return spec.kind==="trend"?[...spec.points,...(spec.comparisonSeries??[]).flatMap(series=>series.points)]:spec.points;
+  return spec.kind==="trend"||spec.kind==="comparison"?[...spec.points,...(spec.comparisonSeries??[]).flatMap(series=>series.points)]:spec.points;
 }
 export function hasNonzeroReportChartValues(spec:ReportChartSpec){
   return spec.kind==="stacked"?spec.rows.some(row=>row.total>0):reportChartObservations(spec).some(point=>point.value!==null&&point.value!==0);
@@ -105,7 +107,12 @@ function validReportChartPresentation(spec:ReportChartSpec){
 export function reportChartReferences(spec:ReportChartSpec){
   return spec.kind==="comparison"||spec.kind==="trend"?spec.references??[]:[];
 }
+/** Shares of an already reconciled partition; an empty population has no share. */
+export function reportPartitionShare(value:number,total:number):number|null{
+  return total>0?Math.min(100,Math.max(0,value/total*100)):null;
+}
 export function reportChartDomain(spec:ReportChartSpec):[number,number|"auto"]{
+  if(spec.kind==="stacked"&&spec.normalization==="share")return [0,100];
   const references=reportChartReferences(spec).map(r=>r.value);
   if(isSignedReportFormat(spec.format)&&spec.kind!=="stacked"){
     const values=reportChartObservations(spec).flatMap(p=>p.value===null?[]:[p.value]);
