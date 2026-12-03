@@ -136,6 +136,7 @@
   --type-caption-size: 0.75rem;
   --type-caption-line: 1.5;
   --type-metric-size: 1.875rem;
+  --type-metric-compact-size: 1.375rem;
   --type-metric-hero-size: clamp(2rem, 3vw, 2.5rem);
   --type-metric-line: 1.2;
   --elevation-panel: none;
@@ -390,6 +391,7 @@ dialog[data-v7-modal-active] { visibility: visible; }
 
 /* Larger editorial metric remains DM Sans; do not introduce a second numeric face. */
 [data-metric-emphasis="hero"] { --type-metric-size: var(--type-metric-hero-size); }
+[data-metric-emphasis="compact"] { --type-metric-size: var(--type-metric-compact-size); }
 
 /* Report document composition: repeated table headers, no clipped scroll regions. */
 @media print {
