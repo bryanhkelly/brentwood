@@ -73,3 +73,31 @@ export const TrendWithTarget:Story={args:{spec:{...comparativeTrend,references:[
   await expect(within(canvasElement).getByRole("list",{name:"Chart references"})).toBeVisible();
   await waitFor(()=>{if(!canvasElement.querySelector(".recharts-reference-line-line"))throw Error("Target line not rendered");},{timeout:15000});
 }};
+
+const grouped:ReportChartSpec={kind:"comparison",orientation:"vertical",title:"Completion by program",description:"Same completion definition and period for each cohort.",valueLabel:"Current cohort",format:"percent",
+  points:[{id:"digital",label:"Digital skills",value:82},{id:"career",label:"Career skills",value:76},{id:"youth",label:"Youth",value:null}],
+  comparisonSeries:[{id:"prior",label:"Previous cohort",points:[{id:"digital",label:"Digital skills",value:65},{id:"career",label:"Career skills",value:70},{id:"youth",label:"Youth",value:71}]}]};
+export const GroupedComparison:Story={args:{spec:grouped},play:async({canvasElement})=>{
+  const canvas=within(canvasElement);const table=within(canvas.getByRole("table",{name:"Completion by program exact values"}));
+  await expect(table.getByRole("columnheader",{name:"Previous cohort"})).toBeVisible();
+  await expect(table.getByText("Unavailable",{exact:true})).toBeVisible();
+  await expect(table.getByText("71%",{exact:true})).toBeVisible();
+  await waitFor(()=>{if(canvasElement.querySelectorAll(".recharts-bar").length!==2||!canvasElement.querySelector(".recharts-bar-rectangle"))throw Error("Expected two plotted groups");},{timeout:15000});
+}};
+export const HorizontalGroupedComparison:Story={args:{spec:{...grouped,orientation:"horizontal"}}};
+const normalized:ReportChartSpec={kind:"stacked",normalization:"share",title:"Completion mix by region",description:"Each region has a different eligible population.",valueLabel:"Learners",population:"Eligible example learners",
+  series:[{id:"complete",label:"Completed"},{id:"progress",label:"In progress"},{id:"not-started",label:"Not started"}],
+  rows:[{id:"west",label:"West",total:200,values:[150,30,20]},{id:"south",label:"South",total:100,values:[60,25,15]},{id:"east",label:"East",total:0,values:[0,0,0]}]};
+export const NormalizedStacked:Story={args:{spec:normalized},play:async({canvasElement})=>{
+  const canvas=within(canvasElement);const table=within(canvas.getByRole("table",{name:"Completion mix by region exact values"}));
+  await expect(table.getByText("75% share",{exact:true})).toBeVisible();
+  await expect(table.getByText("150",{exact:true})).toBeVisible();
+  await expect(table.getAllByText("Share unavailable",{exact:true})).toHaveLength(3);
+  await waitFor(()=>{if(canvasElement.querySelectorAll(".recharts-bar").length!==3||!canvasElement.querySelector(".recharts-bar-rectangle"))throw Error("Expected normalized partition");},{timeout:15000});
+}};
+export const NormalizedPrint:Story={args:{spec:normalized,presentation:"print"},play:async({canvasElement})=>{
+  await expect(within(canvasElement).getByText("75% share",{exact:true})).toBeVisible();
+}};
+export const InvalidNormalizedPartition:Story={args:{spec:{...normalized,rows:[{id:"a",label:"Invalid",total:100,values:[60,20,10]}]}},play:async({canvasElement})=>{
+  await expect(within(canvasElement).getByText(/Invalid or unbounded chart data/)).toBeVisible();
+}};
