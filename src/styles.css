@@ -371,31 +371,20 @@ dialog[data-v7-modal-active] { visibility: visible; }
 .v7-table { --table-cell-y: var(--table-cell-standard); }
 .v7-table[data-density="compact"] { --table-cell-y: var(--table-cell-compact); }
 .v7-table[data-density="comfortable"] { --table-cell-y: var(--table-cell-comfortable); }
-/* Named scroll regions show edge fades only while more columns/rows remain. */
-.v7-table-scroll[data-overflow-x="end"]::after,
-.v7-table-scroll[data-overflow-x="both"]::after,
-.v7-table-scroll[data-overflow-x="start"]::before,
-.v7-table-scroll[data-overflow-x="both"]::before {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  width: 0.75rem;
-  pointer-events: none;
-  z-index: 2;
+/* Named scroll regions use inset edge cues so fades stay above opaque cells. */
+.v7-table-scroll[data-overflow-x="end"] {
+  box-shadow: inset -0.75rem 0 0.55rem -0.45rem color-mix(in srgb, var(--foreground) 20%, transparent);
 }
-.v7-table-scroll[data-overflow-x="end"]::after,
-.v7-table-scroll[data-overflow-x="both"]::after {
-  inset-inline-end: 0;
-  background: linear-gradient(to left, color-mix(in srgb, var(--border) 90%, transparent), transparent);
+.v7-table-scroll[data-overflow-x="start"] {
+  box-shadow: inset 0.75rem 0 0.55rem -0.45rem color-mix(in srgb, var(--foreground) 20%, transparent);
 }
-.v7-table-scroll[data-overflow-x="start"]::before,
-.v7-table-scroll[data-overflow-x="both"]::before {
-  inset-inline-start: 0;
-  background: linear-gradient(to right, color-mix(in srgb, var(--border) 90%, transparent), transparent);
+.v7-table-scroll[data-overflow-x="both"] {
+  box-shadow:
+    inset 0.75rem 0 0.55rem -0.45rem color-mix(in srgb, var(--foreground) 20%, transparent),
+    inset -0.75rem 0 0.55rem -0.45rem color-mix(in srgb, var(--foreground) 20%, transparent);
 }
 @media print {
-  .v7-table-scroll::before,
-  .v7-table-scroll::after { content: none !important; }
+  .v7-table-scroll[data-overflow-x] { box-shadow: none !important; }
 }
 /* Freeze identifying row headers only where enough room remains to work. */
 .v7-table-scroll[data-freeze-row-header="true"] { container-type:inline-size; }
