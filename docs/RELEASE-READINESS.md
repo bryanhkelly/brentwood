@@ -2,7 +2,7 @@
 
 Status: candidate, package `@becomuna/brentwood@1.0.0-alpha.1`. Do not lock, publish or tag the stable `1.0.0` baseline without explicit approval.
 
-**Current policy:** Non-reporting foundations are under freeze pending [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md). Intelligence/analytics is an active separate workstream and is not frozen. Whole-system lock requires both tracks in [OPEN-GAPS.md](OPEN-GAPS.md). Named non-reporting API freeze: `scripts/public-api-freeze.mjs`.
+**Current policy:** The named non-reporting API lives in `scripts/public-api-freeze.mjs` and now includes the authorized enterprise controls (menus, combobox, multiselect, pagination, toasts, skeleton, date range, breadcrumbs, switch, announcement banner, form error summary, unsaved-changes protection and the rotating dashboard banner). That extension is deliberate. Intelligence/analytics remains an active separate workstream. Whole-system lock still requires both tracks in [OPEN-GAPS.md](OPEN-GAPS.md) plus owner review. Do not treat older 210-test or 150-export notes as the current baseline.
 
 ## Scope decision
 

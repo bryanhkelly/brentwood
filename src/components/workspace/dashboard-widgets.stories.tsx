@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { DashboardProgress, DashboardTimeline, DashboardPreviewList, DashboardMediaTile } from "./dashboard-widgets";
+import { expect, userEvent, within } from "storybook/test";
+import { DashboardProgress, DashboardTimeline, DashboardPreviewList, RotatingDashboardBanner } from "./dashboard-widgets";
 import { DashboardPanel } from "./dashboard-layout";
 import { StatusBadge } from "./workspace-panel";
 
@@ -21,11 +22,11 @@ export const StudentDashboardWidgets: Story = { render: () => <div className="gr
       ]} />
     </DashboardPanel>
     <DashboardPanel title="School life">
-      <div className="grid gap-3 md:grid-cols-3">
-        <DashboardMediaTile title="Chapel & spiritual life" subtitle="Community and encouragement" href="#chapel" />
-        <DashboardMediaTile title="Spring arts showcase" subtitle="Creative opportunities" href="#arts" />
-        <DashboardMediaTile title="Serve together" subtitle="Make a difference" href="#service" />
-      </div>
+      <RotatingDashboardBanner items={[
+        { id: "chapel", title: "Chapel & spiritual life", subtitle: "Community and encouragement", href: "#chapel" },
+        { id: "arts", title: "Spring arts showcase", subtitle: "Creative opportunities", href: "#arts" },
+        { id: "service", title: "Serve together", subtitle: "Make a difference", href: "#service" },
+      ]} />
     </DashboardPanel>
   </div>
   <div className="space-y-4">
@@ -41,7 +42,19 @@ export const StudentDashboardWidgets: Story = { render: () => <div className="gr
       { id: "registration", title: "Course registration", description: "See official school dates", href: "#registration" },
     ]}/></DashboardPanel>
   </div>
-</div> };
+</div>, play: async ({ canvasElement }) => {
+  const canvas = within(canvasElement);
+  const banner = within(canvas.getByRole("region", { name: "Highlights" }));
+  await expect(banner.getByRole("link", { name: /Chapel & spiritual life/ })).toBeVisible();
+  await userEvent.click(banner.getByRole("button", { name: "Next highlight" }));
+  await expect(banner.getByRole("link", { name: /Spring arts showcase/ })).toBeVisible();
+  await expect(banner.queryByRole("link", { name: /Chapel & spiritual life/ })).not.toBeInTheDocument();
+  await expect(canvas.getByRole("link", { name: "Spring arts showcase Published school announcement" })).toBeVisible();
+  await userEvent.click(banner.getByRole("button", { name: "Next highlight" }));
+  await expect(banner.getByRole("link", { name: /Serve together/ })).toBeVisible();
+  await userEvent.click(banner.getByRole("button", { name: "Previous highlight" }));
+  await expect(banner.getByRole("link", { name: /Spring arts showcase/ })).toBeVisible();
+} };
 
 export const MissingData: Story = { render: () => <div className="max-w-xl space-y-5 bg-background p-5">
   <DashboardPanel title="Unverified progress"><DashboardProgress label="Course progress" value={-1} max={0}/></DashboardPanel>

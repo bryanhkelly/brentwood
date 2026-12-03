@@ -1,6 +1,6 @@
 # Brentwood V1 open gaps and acceptance decisions
 
-Status: **Brentwood V1 substantive reference expansion is implemented locally**; whole-system technical lock remains open until final exact-commit CI/artifact review. Package `@becomuna/brentwood@1.0.0-alpha.1`.
+Status: **corrective and core-completeness pass is in the tree**; whole-system technical lock remains open until final exact-commit CI, capture and owner review. Package `@becomuna/brentwood@1.0.0-alpha.1`. The named export freeze was intentionally extended for the authorized enterprise controls. Historical baselines in older notes are not the current contract.
 
 Pinned integration candidate: `ba41e104` — Actions run [47036248050](https://github.com/bryanhkelly/design-system/actions/runs/47036248050), artifact [15686257615](https://github.com/bryanhkelly/design-system/actions/runs/47036248050/artifacts/15686257615). Scoped freeze: `40124b3` ([47008562180](https://github.com/bryanhkelly/design-system/actions/runs/47008562180)).
 
@@ -19,7 +19,7 @@ Do **not** declare the entire V7 design system locked until both tracks complete
 
 Applies only to shared foundations and non-reporting experiences:
 
-- Owner has authorized necessary product-completeness expansion. Preserve the named exported-component freeze unless a demonstrated capability requires an intentional change. New reference compositions and their capture cases are permitted; avoid redundant components and dependencies.
+- Owner has authorized product-completeness and the missing enterprise interaction patterns. The named freeze in `scripts/public-api-freeze.mjs` includes those controls. Do not add a second implementation of the same pattern.
 - Named freeze lists: `scripts/public-api-freeze.mjs` (not count-only).
 - Defects fixed in owning non-reporting components.
 

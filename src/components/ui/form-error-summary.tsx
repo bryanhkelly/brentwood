@@ -1,0 +1,15 @@
+import {forwardRef} from "react";
+
+export type FormErrorItem={id:string;label:string;message:string};
+
+/** Focusable summary of field errors. Links move to the named controls. */
+export const FormErrorSummary=forwardRef<HTMLDivElement,{title?:string;errors:readonly FormErrorItem[]}>(({title="Correct the following before continuing",errors},ref)=>{
+  if(!errors.length)return null;
+  return <div ref={ref} tabIndex={-1} role="alert" className="border border-status-danger-border bg-status-danger-background p-4 text-sm text-status-danger-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
+    <p className="font-semibold">{title}</p>
+    <ul className="mt-2 list-disc space-y-1 pl-5">
+      {errors.map(error=><li key={error.id}><a href={"#"+error.id} className="underline underline-offset-4" onClick={event=>{const target=event.currentTarget.ownerDocument.getElementById(error.id);if(target instanceof HTMLElement){event.preventDefault();target.focus();}}}>{error.label}: {error.message}</a></li>)}
+    </ul>
+  </div>;
+});
+FormErrorSummary.displayName="FormErrorSummary";

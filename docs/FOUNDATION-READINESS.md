@@ -4,7 +4,7 @@
 
 **Candidate, not locked.** Brentwood package `@becomuna/brentwood@1.0.0-alpha.1`. Catalog `status: candidate`. No stable release tag. Becomuna remains the product. Whole-system technical lock requires reporting/operational acceptance, database/API ownership reconciliation and final green CI ([OPEN-GAPS.md](OPEN-GAPS.md)).
 
-The substantive Brentwood pass is adding complete reference compositions for account lifecycle, commerce/subscriptions/licensing, professional engagements, platform administration, campaign operations and role/scope reporting. Existing foundational exports remain unchanged unless a demonstrated owner-added composition requires a public export.
+The current pass corrects operational reference behavior and intentionally extends the named export freeze with the enterprise controls required for Brentwood core completeness. Historical counts (210 browser tests, 150 exports) are not the current contract. `scripts/public-api-freeze.mjs` is the export contract. Catalog status remains `candidate`. No stable tag.
 
 | Item | State |
 | --- | --- |
@@ -16,7 +16,7 @@ The substantive Brentwood pass is adding complete reference compositions for acc
 
 Latest verified cleanup revision: `018a6f2` — Actions run [47006752256](https://github.com/bryanhkelly/design-system/actions/runs/47006752256). Scoped freeze revision: `40124b3` — Actions run [47008562180](https://github.com/bryanhkelly/design-system/actions/runs/47008562180). Assistant reviewed 24 designated non-reporting renders; owner approval pending. See [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md).
 
-Verified integration candidate: `8b21149` ([47020396964](https://github.com/bryanhkelly/design-system/actions/runs/47020396964)), 210/210 browser tests, 260 captures, 150 public exports. Exact tarball checksum-verified and pinned in [APPLICATION-INTEGRATION.md](APPLICATION-INTEGRATION.md). Analytics may add exports atop the freeze; non-reporting names remain frozen. No owner approval or whole-system lock implied.
+Local verification of this revision: foundation tests, typecheck, library build, installed-package smoke (174 named catalog exports) and 258 browser interaction tests. Earlier integration candidate `8b21149` ([47020396964](https://github.com/bryanhkelly/design-system/actions/runs/47020396964)) remains a historical green revision. CI and responsive capture for this revision are not yet recorded. Analytics may still add exports. No owner approval or whole-system lock is implied.
 
 ### What is accepted vs not
 

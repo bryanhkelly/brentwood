@@ -11,31 +11,31 @@ export function isAnalyticsExport(entry){
 
 /** Exact frozen non-analytics value exports (sorted). */
 export const FROZEN_FOUNDATION_VALUES = [
-  "ActionDialog","ActionFooter","ActionStateIndicator","AssistantMessage","AsyncOperationStatus",
-  "Button","CalendarMonthGrid","CalendarWeekGrid","Checkbox","ContentTabs","ContextTray","CreateAction",
+  "ActionDialog","ActionFooter","ActionStateIndicator","AnnouncementBanner","AssistantMessage","AsyncOperationStatus",
+  "Breadcrumbs","Button","CalendarMonthGrid","CalendarWeekGrid","Checkbox","Combobox","ContentTabs","ContextTray","CreateAction",
   "DashboardLayout","DashboardMediaTile","DashboardPanel","DashboardPreviewList","DashboardProgress",
-  "DashboardShortcut","DashboardTimeline","DetailNavigation","DirectoryBulkActions","DirectoryPage",
-  "DirectoryTable","DisclosureSection","EmptyState","EntityCard","EntityPicker","Field","FieldError",
-  "FileSelectionField","FilterBar","Grid","GuidedSetupProgress","GuidedSetupShell","HelpPopover","Inline","Input",
+  "DashboardShortcut","DashboardTimeline","DateRangeField","DetailNavigation","DirectoryBulkActions","DirectoryPage",
+  "DirectoryTable","DisclosureSection","DropdownMenu","EmptyState","EntityCard","EntityPicker","Field","FieldError",
+  "FileSelectionField","FilterBar","FormErrorSummary","Grid","GuidedSetupProgress","GuidedSetupShell","HelpPopover","Inline","Input",
   "InstructionalMedia","Label","LocalDateTimeField","MasterDetailListItem","MasterDetailWorkspace",
-  "Modal","NotificationFeed","PageEyebrow","PageFrame","PageHeader","PageNavigation","PageTitle",
-  "PersonMark","ProductContextSwitcher","ProductIcon","ProductNavigation","ProductShell","QueryState",
-  "Radio","RecordFacts","RecordHeader","RecordLayout","RecordMatrix","RecordedTime","RubricScoreFields",
-  "SaveAction","ScheduleWeek","Select","SelectionCard","SelectionChip","SelectionChipGroup","Stack",
-  "StatusBadge","StatusTimeline","StudioLayout","Surface","Table","TableBody","TableCaption","TableCell",
-  "TableFooter","TableHead","TableHeader","TableRow","TableRowHead","Textarea","Tooltip","Typography",
-  "WorkspaceLinkNavigation","WorkspaceNotice","WorkspacePanel","WorkspaceShell","formatRecordedTime",
+  "Modal","Multiselect","NotificationFeed","OverflowMenu","PageEyebrow","PageFrame","PageHeader","PageNavigation","PageTitle",
+  "Pagination","PersonMark","ProductContextSwitcher","ProductIcon","ProductNavigation","ProductShell","QueryState",
+  "Radio","RecordFacts","RecordHeader","RecordLayout","RecordMatrix","RecordedTime","RotatingDashboardBanner","RubricScoreFields",
+  "SaveAction","ScheduleWeek","Select","SelectionCard","SelectionChip","SelectionChipGroup","Skeleton","Stack",
+  "StatusBadge","StatusTimeline","StudioLayout","Surface","Switch","Table","TableBody","TableCaption","TableCell",
+  "TableFooter","TableHead","TableHeader","TableRow","TableRowHead","Textarea","ToastRegion","Tooltip","Typography",
+  "UnsavedChangesDialog","UnsavedChangesNotice","WorkspaceLinkNavigation","WorkspaceNotice","WorkspacePanel","WorkspaceShell","formatRecordedTime",
 ];
 
 /** Exact frozen non-analytics type exports (sorted). */
 export const FROZEN_FOUNDATION_TYPES = [
-  "ActionState","AssistantEvidence","AssistantProposal","ButtonProps","ContentTab","DashboardPreviewItem",
+  "ActionState","AssistantEvidence","AssistantProposal","BreadcrumbItem","ButtonProps","ComboboxOption","ContentTab","DashboardBannerItem","DashboardPreviewItem","DateRangePreset",
   "DirectoryBulkAction","DirectoryColumn","DirectoryRowAction","DirectorySort","EmptyStateProps",
-  "EntityPickerOption","GuidedSetupStep","InputProps","InstructionalMediaState","LayoutAlign","LayoutGap",
-  "MatrixAxisItem","MediaCaption","NotificationItem","OperationState","PageWidth","ProductContextOption",
+  "EntityPickerOption","FormErrorItem","GuidedSetupStep","InputProps","InstructionalMediaState","LayoutAlign","LayoutGap",
+  "MatrixAxisItem","MediaCaption","MenuItem","NotificationItem","OperationState","PageWidth","ProductContextOption",
   "ProductContextState","ProductIconName","ProductIconSize","ProductNavigationGroup","ProductNavigationItem",
   "QueryStateProps","RecordFact","ScheduleDay","ScheduleEntry","ScoreCriterion","SelectionCardProps",
-  "SelectionChipProps","StatusTimelineEntry","StatusTone","TableDensity","TimelineEntry","TypographyRole",
+  "SelectionChipProps","StatusTimelineEntry","StatusTone","TableDensity","TimelineEntry","ToastMessage","TypographyRole",
   "WorkspaceShellProps",
 ];
 
@@ -54,6 +54,8 @@ export const ANALYTICS_TYPE_BASELINE = [
 export const FOUNDATION_CANDIDATE_VALUES = [
   "Button","Field","Input","PageFrame","PageHeader","Stack","Grid","QueryState","DirectoryTable",
   "RecordHeader","RecordLayout","ProductShell","ProductIcon","ContentTabs","ProductContextSwitcher","Tooltip","HelpPopover",
+  "DropdownMenu","OverflowMenu","Combobox","Multiselect","Pagination","ToastRegion","Skeleton","DateRangeField","Breadcrumbs","Switch",
+  "AnnouncementBanner","FormErrorSummary","UnsavedChangesNotice","UnsavedChangesDialog",
 ];
 export const EXPERIMENTAL_VALUES = [
   "DirectoryPage","WorkspaceShell","WorkspaceLinkNavigation","GuidedSetupShell",

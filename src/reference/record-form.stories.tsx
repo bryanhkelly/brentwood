@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { ActionFooter, Button, Field, Input, PageFrame, PageHeader, Stack, Textarea, Typography, WorkspaceNotice } from "../index";
+import { ActionFooter, Button, Field, FormErrorSummary, Input, PageFrame, PageHeader, Stack, Textarea, Typography, UnsavedChangesNotice, WorkspaceNotice } from "../index";
 
 const meta = {title:"06 Page archetypes/Record form",parameters:{layout:"fullscreen"}} satisfies Meta;
 export default meta;
@@ -30,8 +30,10 @@ function RecordForm(){
       }}>
         <Stack gap="relaxed">
           <Typography as="h2" variant="section">Program details</Typography>
+          {error&&<FormErrorSummary errors={[{id:"program-name",label:"Program name",message:error}]}/>}
+          {dirty&&<UnsavedChangesNotice/>}
           <Field label="Program name" required error={error}>
-            <Input ref={nameRef} value={draft.name} onChange={event=>{setDraft({...draft,name:event.target.value});setError("");setNotice("");}}/>
+            <Input id="program-name" ref={nameRef} value={draft.name} onChange={event=>{setDraft({...draft,name:event.target.value});setError("");setNotice("");}}/>
           </Field>
           <Field label="Description" description="Briefly describe what participants can expect.">
             <Textarea value={draft.description} onChange={event=>{setDraft({...draft,description:event.target.value});setNotice("");}}/>

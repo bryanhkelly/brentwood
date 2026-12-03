@@ -1,7 +1,7 @@
 import {useState} from "react";
 import type {Meta,StoryObj} from "@storybook/react-vite";
 import {expect,userEvent,within} from "storybook/test";
-import {Button,DashboardLayout,DashboardPanel,DashboardProgress,DashboardTimeline,Grid,Inline,PageFrame,PageHeader,ProductIcon,ProductShell,Stack,StatusBadge,Surface,Typography,ContextTray} from "../index";
+import {AnnouncementBanner,Button,DashboardLayout,DashboardPanel,DashboardProgress,DashboardTimeline,Grid,Inline,PageFrame,PageHeader,ProductIcon,ProductShell,Stack,StatusBadge,Surface,Typography,ContextTray} from "../index";
 const meta={title:"07 Reference experiences/Learner home",parameters:{layout:"fullscreen"}} satisfies Meta;
 export default meta;
 type Story=StoryObj<typeof meta>;
@@ -11,6 +11,7 @@ const classes=[
 ];
 function LearnerHome(){
  const [opened,setOpened]=useState<string|null>(null);
+ const [banner,setBanner]=useState(true);
  const selected=classes.find(c=>c.id===opened);
  return <ProductShell groups={[{id:"learn",label:"Learning",items:[
   {id:"home",label:"Home",href:"#home",current:true,icon:<ProductIcon name="home"/>},
@@ -19,6 +20,7 @@ function LearnerHome(){
   {id:"progress",label:"Progress",href:"#progress",icon:<ProductIcon name="assessment"/>}
  ]}]} context={<div><Typography as="div" variant="body">Learning workspace</Typography><Typography as="div" variant="caption" tone="muted">Alex Morgan</Typography></div>}>
  <PageFrame width="wide" aria-labelledby="learner-home-title" id="home">
+  {banner&&<div className="mb-6"><AnnouncementBanner title="Spring term registration" onDismiss={()=>setBanner(false)}>Registration for the illustrative spring term closes December 15.</AnnouncementBanner></div>}
   <PageHeader titleId="learner-home-title" title="Your learning" subtitle="Make progress at your pace. Find your next step and stay connected."/>
   <DashboardLayout wallpaper={<Surface tone="editorial" padding="relaxed"><Stack gap="standard">
     <Typography as="p" variant="caption" tone="muted">CONTINUE YOUR CLASS</Typography>

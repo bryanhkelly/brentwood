@@ -38,7 +38,7 @@ export function ProductNavigation({ groups, collapsed = false, onNavigate }: {
             onNavigate?.(item,event);
           }}
           className={cn("flex min-h-11 items-center gap-3 border-l-2 border-transparent px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2",
-            item.current?"border-primary bg-accent text-primary":"text-muted-foreground hover:bg-muted hover:text-foreground",collapsed&&"justify-center px-1")}>
+            item.current?"border-selection bg-selection-surface text-selection":"text-muted-foreground hover:bg-muted hover:text-foreground",collapsed&&"justify-center px-1")}>
           <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center [&_svg]:size-4">{item.icon}</span>
           <span className={cn("min-w-0 break-words",collapsed&&"sr-only")}>{item.label}</span>
         </a>;
@@ -77,7 +77,7 @@ export function ProductContextSwitcher({label,kind="workspace",options,value,onC
         <Button variant="ghost" size="icon" aria-label={"Close "+label.toLowerCase()} onClick={()=>setOpen(false)}><X aria-hidden="true"/></Button>
       </header>
       <div className="p-3"><ul className="space-y-1">{options.map(option=><li key={option.id}>
-        <Button variant="ghost" disabled={option.disabled||blocked} aria-pressed={option.id===value} onClick={()=>{setOpen(false);if(option.id!==value)onChange(option.id);}} className={cn("w-full justify-start px-3 py-3 text-left",option.id===value&&"bg-accent text-primary")}>
+        <Button variant="ghost" disabled={option.disabled||blocked} aria-pressed={option.id===value} onClick={()=>{setOpen(false);if(option.id!==value)onChange(option.id);}} className={cn("w-full justify-start px-3 py-3 text-left",option.id===value&&"bg-selection-surface text-selection")}>
           <ProductIcon name={kind==="workspace"?"organization":"people"}/>
           <span className="min-w-0 flex-1"><span className="block break-words text-sm">{option.label}</span>{option.detail&&<span className="block break-words text-xs font-normal text-muted-foreground">{option.detail}</span>}</span>
           {option.id===value&&<span className="text-xs font-medium">Current</span>}

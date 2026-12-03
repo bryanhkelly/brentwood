@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { Button } from "../ui/button";
 import { cn } from "../../lib/utils";
 
 /** Reusable dashboard progress: server-computed values only. */
@@ -98,4 +99,46 @@ export function DashboardMediaTile({ title, subtitle, imageSrc, href, label, cla
     {subtitle && <span className="mt-1 text-xs text-white/90">{subtitle}</span>}
     <span className="absolute bottom-4 right-4 font-semibold" aria-hidden="true">→</span>
   </a>;
+}
+
+export interface DashboardBannerItem {
+  id: string;
+  title: string;
+  subtitle?: string;
+  href: string;
+  label?: string;
+}
+
+/** One highlight at a time, with previous and next controls. Auto-advance pauses for reduced motion, hover and focus. */
+export function RotatingDashboardBanner({ items, label = "Highlights", intervalMs = 8000 }: {
+  items: readonly DashboardBannerItem[];
+  label?: string;
+  intervalMs?: number;
+}) {
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const count = items.length;
+  useEffect(() => {
+    if (paused || count < 2 || typeof window === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => setIndex(current => (current + 1) % count), intervalMs);
+    return () => window.clearInterval(timer);
+  }, [paused, count, intervalMs]);
+  if (!count) return null;
+  const safeIndex = index % count;
+  const item = items[safeIndex]!;
+  function step(direction: -1 | 1) {
+    setIndex(current => (current + direction + count) % count);
+  }
+  return <section aria-roledescription="carousel" aria-label={label} className="space-y-3"
+    onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
+    onFocusCapture={() => setPaused(true)}
+    onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false); }}>
+    <DashboardMediaTile title={item.title} subtitle={item.subtitle} href={item.href} label={item.label} />
+    <div className="flex flex-wrap items-center gap-2">
+      <Button type="button" variant="outline" size="sm" onClick={() => step(-1)}>Previous highlight</Button>
+      <Button type="button" variant="outline" size="sm" onClick={() => step(1)}>Next highlight</Button>
+      <p role="status" className="text-sm text-muted-foreground">{item.title}, {safeIndex + 1} of {count}</p>
+    </div>
+  </section>;
 }
