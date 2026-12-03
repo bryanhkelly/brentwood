@@ -1,6 +1,6 @@
 import { Component, lazy, Suspense, type ReactNode } from "react";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow, TableRowHead } from "../ui/table";
-import { formatReportChartValue, hasReportChartValues, hasNonzeroReportChartValues, validateReportChart, reportChartDomain, reportChartReferences, reportSeriesSlot, type ReportChartSpec } from "./report-chart-data";
+import { formatReportChartValue, hasReportChartValues, hasNonzeroReportChartValues, validateReportChart, reportChartDomain, reportChartReferences, reportPartitionShare, reportSeriesSlot, type ReportChartSpec } from "./report-chart-data";
 import {DashboardPanel} from "./dashboard-layout";
 import {EmptyState} from "./empty-state";
 import {WorkspaceNotice} from "./notice";
@@ -37,12 +37,12 @@ function ReportExactValues({spec}:{spec:ReportChartSpec}){
         {spec.series.map((s,i)=><TableHead key={s.id} scope="col" className="text-right"><SeriesLabel label={s.label} index={reportSeriesSlot(spec,s.id,i)}/></TableHead>)}
         <TableHead scope="col" className="text-right">Total</TableHead></TableRow></TableHeader>
       <TableBody>{spec.rows.map(row=><TableRow key={row.id}><TableRowHead className="break-words [overflow-wrap:anywhere]">{row.label}</TableRowHead>
-        {row.values.map((v,i)=><TableCell key={spec.series[i]!.id} className="text-right tabular-nums">{formatReportChartValue(v,spec.format)}</TableCell>)}
+        {row.values.map((v,i)=><TableCell key={spec.series[i]!.id} className="text-right tabular-nums">{formatReportChartValue(v,spec.format)}{spec.normalization==="share"&&<span className="block text-xs text-muted-foreground">{row.total>0?formatReportChartValue(reportPartitionShare(v,row.total),"percent")+" share":"Share unavailable"}</span>}</TableCell>)}
         <TableCell className="text-right tabular-nums">{formatReportChartValue(row.total,spec.format)}</TableCell></TableRow>)}</TableBody>
     </Table>;
   }
   if(!spec.points.length)return null;
-  const comparisons=spec.kind==="trend"?spec.comparisonSeries??[]:[];
+  const comparisons=spec.kind==="trend"||spec.kind==="comparison"?spec.comparisonSeries??[]:[];
   return <Table scrollLabel={label} aria-label={label} className="print:text-xs">
     <TableCaption className="sr-only">{label}</TableCaption>
     <TableHeader><TableRow><TableHead scope="col">{spec.kind==="trend"?"Period":"Category"}</TableHead><TableHead scope="col" className="text-right">{spec.valueLabel}</TableHead>
@@ -73,6 +73,7 @@ export function ReportChart({spec,presentation="interactive",headingLevel="h3",d
           {asOf&&<p className="text-xs text-muted-foreground">Evidence as of {asOf}</p>}
           {spec.axisMax!==undefined&&<p className="text-xs text-muted-foreground">{isSignedReportFormat(spec.format)?"Axis":"Shared axis"}: {formatReportChartValue(reportChartDomain(spec)[0],spec.format)} to {formatReportChartValue(spec.axisMax,spec.format)}.</p>}
           {"population" in spec&&<p className="text-xs text-muted-foreground">Population: {spec.population}{spec.kind==="distribution"?". Total: "+formatReportChartValue(spec.total,spec.format):""}</p>}
+          {spec.kind==="stacked"&&spec.normalization==="share"&&<p className="text-xs text-muted-foreground">Each nonempty category represents 100% of its own population. Empty populations have no share; exact counts and shares are listed below.</p>}
           {!!references.length&&<ul aria-label="Chart references" className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-foreground">
             {references.map(r=><li key={r.id} className="inline-flex items-center gap-2">
               <svg aria-hidden="true" width="26" height="12" viewBox="0 0 26 12" className="shrink-0"><path d="M1 6H25" stroke={reportReferenceStyle[r.kind].stroke} strokeWidth="1.5" strokeDasharray={reportReferenceStyle[r.kind].dash}/></svg>
@@ -82,6 +83,7 @@ export function ReportChart({spec,presentation="interactive",headingLevel="h3",d
           {hasReportChartValues(spec)?<>
             {presentation==="interactive"&&<div className="min-w-0 space-y-3 print:hidden">
               {spec.kind==="trend"&&!!spec.comparisonSeries?.length&&<TrendLegend spec={spec}/>}
+              {spec.kind==="comparison"&&!!spec.comparisonSeries?.length&&<ReportSeriesLegend items={[{id:"primary",label:spec.valueLabel,slot:0},...spec.comparisonSeries.map((s,i)=>({...s,slot:i+1}))]}/>}
               {categorical&&<ReportSeriesLegend items={categorical.map((item,index)=>({...item,slot:reportSeriesSlot(spec,item.id,index)}))}/>}
               {(hasNonzeroReportChartValues(spec)||references.some(r=>r.value!==0))?<>
                 <PlotBoundary key={spec.kind+":"+spec.title}>
