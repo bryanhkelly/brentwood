@@ -4,8 +4,11 @@ import {isSignedReportFormat,isReportValue,formatReportValue,formatReportAxis,ty
 export type ChartFormat=ReportValueFormat;
 type ChartBase = { title: string; description: string; valueLabel: string; format?: ChartFormat; axisMax?:number; seriesOrder?:readonly string[] };
 export type ReportSingleChartSpec = ChartBase & (
-  | {kind: "comparison"; points: readonly ReportChartPoint[]}
+  | {kind: "comparison"; points: readonly ReportChartPoint[]; orientation?:"horizontal"|"vertical";
+      /** Owner-supplied references in the same unit as the observations. */
+      references?:readonly {id:string;label:string;value:number;kind:"target"|"benchmark"}[]}
   | {kind: "trend"; points: readonly ReportChartPoint[];
+      references?:readonly {id:string;label:string;value:number;kind:"target"|"benchmark"}[];
       /** Same periods and units as the primary series. Supply in stable family order. */
       comparisonSeries?: readonly {id:string;label:string;points:readonly ReportChartPoint[]}[]}
   | {kind: "distribution"; points: readonly ReportChartPoint[]; total: number; population: string}
@@ -36,6 +39,7 @@ export function validateReportChart(spec: ReportChartSpec): boolean {
     return !!spec.population.trim()&&spec.series.length>=2&&uniqueLabels(spec.series,4)&&uniqueLabels(spec.rows,30)&&
       spec.rows.every(row=>row.values.length===spec.series.length&&reconciles(row.values,row.total,spec.format));
   }
+  if(spec.kind==="comparison"&&spec.orientation==="vertical"&&spec.points.length>12)return false;
   if(!uniqueLabels(spec.points,60)||!spec.points.every(p=>p.value===null||validValue(p.value,spec.format)))return false;
   if(spec.kind==="trend"&&spec.comparisonSeries){
     if(!uniqueLabels(spec.comparisonSeries,3)||spec.comparisonSeries.some(s=>s.id==="primary"||
@@ -89,16 +93,23 @@ function validReportChartPresentation(spec:ReportChartSpec){
     if(!categories||spec.seriesOrder.length>4||new Set(spec.seriesOrder).size!==spec.seriesOrder.length||
       spec.seriesOrder.some(id=>!id.trim())||categories.some(item=>!spec.seriesOrder!.includes(item.id)))return false;
   }
+  const references=reportChartReferences(spec);
+  if(!uniqueLabels(references,2)||references.some(r=>!validValue(r.value,spec.format)||
+    (r.kind!=="target"&&r.kind!=="benchmark"))||new Set(references.map(r=>r.kind)).size!==references.length)return false;
   if(spec.axisMax===undefined)return true;
   if(spec.kind==="distribution"||!validValue(spec.axisMax,spec.format)||(isSignedReportFormat(spec.format)?spec.axisMax<0:spec.axisMax<=0)||
     (spec.format==="percent"&&spec.axisMax!==100))return false;
   const values=spec.kind==="stacked"?spec.rows.map(r=>r.total):reportChartObservations(spec).map(p=>p.value);
-  return values.every(value=>value===null||value<=spec.axisMax!);
+  return [...values,...references.map(r=>r.value)].every(value=>value===null||value<=spec.axisMax!);
+}
+export function reportChartReferences(spec:ReportChartSpec){
+  return spec.kind==="comparison"||spec.kind==="trend"?spec.references??[]:[];
 }
 export function reportChartDomain(spec:ReportChartSpec):[number,number|"auto"]{
+  const references=reportChartReferences(spec).map(r=>r.value);
   if(isSignedReportFormat(spec.format)&&spec.kind!=="stacked"){
     const values=reportChartObservations(spec).flatMap(p=>p.value===null?[]:[p.value]);
-    return [Math.min(0,...values),spec.axisMax??Math.max(0,...values)];
+    return [Math.min(0,...values,...references),spec.axisMax??Math.max(0,...values,...references)];
   }
   return [0,spec.format==="percent"?100:spec.axisMax??"auto"];
 }
