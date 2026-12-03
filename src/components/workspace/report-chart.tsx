@@ -73,7 +73,7 @@ export function ReportChart({spec,presentation="interactive",headingLevel="h3",d
           {asOf&&<p className="text-xs text-muted-foreground">Evidence as of {asOf}</p>}
           {spec.axisMax!==undefined&&<p className="text-xs text-muted-foreground">{isSignedReportFormat(spec.format)?"Axis":"Shared axis"}: {formatReportChartValue(reportChartDomain(spec)[0],spec.format)} to {formatReportChartValue(spec.axisMax,spec.format)}.</p>}
           {"population" in spec&&<p className="text-xs text-muted-foreground">Population: {spec.population}{spec.kind==="distribution"?". Total: "+formatReportChartValue(spec.total,spec.format):""}</p>}
-          {spec.kind==="stacked"&&spec.normalization==="share"&&<p className="text-xs text-muted-foreground">Each nonempty category represents 100% of its own population. Empty populations have no share; exact counts and shares are listed below.</p>}
+          {spec.kind==="stacked"&&spec.normalization==="share"&&<p className="text-xs text-muted-foreground">Each nonempty category represents 100% of its own population. Empty populations have no share; exact source values and shares are listed below.</p>}
           {!!references.length&&<ul aria-label="Chart references" className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-foreground">
             {references.map(r=><li key={r.id} className="inline-flex items-center gap-2">
               <svg aria-hidden="true" width="26" height="12" viewBox="0 0 26 12" className="shrink-0"><path d="M1 6H25" stroke={reportReferenceStyle[r.kind].stroke} strokeWidth="1.5" strokeDasharray={reportReferenceStyle[r.kind].dash}/></svg>
