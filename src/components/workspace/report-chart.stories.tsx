@@ -101,3 +101,21 @@ export const NormalizedPrint:Story={args:{spec:normalized,presentation:"print"},
 export const InvalidNormalizedPartition:Story={args:{spec:{...normalized,rows:[{id:"a",label:"Invalid",total:100,values:[60,20,10]}]}},play:async({canvasElement})=>{
   await expect(within(canvasElement).getByText(/Invalid or unbounded chart data/)).toBeVisible();
 }};
+
+const milestoneTrend:ReportChartSpec={kind:"trend",title:"Participation and program milestones",description:"Illustrative monthly active learners.",valueLabel:"Learners",points:[{id:"jul",label:"July",value:80},{id:"aug",label:"August",value:95},{id:"sep",label:"September",value:120},{id:"oct",label:"October",value:145}],
+  milestones:[{id:"launch",pointId:"aug",label:"Pilot launched",detail:"Three sites opened registration."},{id:"expansion",pointId:"oct",label:"Second cohort opened"}]};
+export const AnnotatedTrend:Story={args:{spec:milestoneTrend,observation:"Participation increased during the period; milestones show timing, not causation."},play:async({canvasElement})=>{
+  const canvas=within(canvasElement);
+  const milestones=within(canvas.getByRole("list",{name:"Chart milestones"}));
+  await expect(milestones.getByText("August · Pilot launched")).toBeVisible();
+  await expect(milestones.getByText("October · Second cohort opened")).toBeVisible();
+  await expect(canvas.getByText(/milestones show timing, not causation/)).toBeVisible();
+  await waitFor(()=>{if(canvasElement.querySelectorAll(".recharts-reference-line-line").length!==2)throw Error("Expected two milestone lines");},{timeout:15000});
+}};
+export const AnnotatedPrint:Story={args:{spec:milestoneTrend,presentation:"print",observation:"Participation increased during the period."},play:async({canvasElement})=>{
+  const canvas=within(canvasElement);await expect(canvas.getByRole("list",{name:"Chart milestones"})).toBeVisible();
+  await expect(canvas.getByRole("table",{name:"Participation and program milestones exact values"})).toBeVisible();
+}};
+export const InvalidMilestone:Story={args:{spec:{...milestoneTrend,milestones:[{id:"launch",pointId:"missing",label:"Pilot launched"}]}},play:async({canvasElement})=>{
+  await expect(within(canvasElement).getByText(/Invalid or unbounded chart data/)).toBeVisible();
+}};
