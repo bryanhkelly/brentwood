@@ -41,6 +41,8 @@ const cases=[
  {id:"confirmation",file:"action-dialog.stories.tsx",story:"pending-cannot-dismiss",ready:{role:"dialog",name:"Revoke preview"}},
  {id:"typography",file:"typography.stories.tsx",story:"type-roles",ready:{role:"heading",name:"Page title"}},
  {id:"feedback",file:"feedback.stories.tsx",story:"default-and-empty",ready:{role:"status",text:"Loading…"}},
+ {id:"annotated-trend",file:"report-chart.stories.tsx",story:"annotated-trend",ready:{role:"table",name:"Participation and program milestones exact values"}},
+ {id:"bullet-scorecard",file:"stat-card.stories.tsx",story:"bullet-scorecard",ready:{role:"heading",name:"Performance scorecard"}},
  {id:"grouped-comparison",file:"report-chart.stories.tsx",story:"grouped-comparison",ready:{role:"table",name:"Completion by program exact values"}},
  {id:"normalized-stacked",file:"report-chart.stories.tsx",story:"normalized-stacked",ready:{role:"table",name:"Completion mix by region exact values"}},
  {id:"columns-with-references",file:"report-chart.stories.tsx",story:"columns-with-references",ready:{role:"table",name:"Quarterly completion exact values"}},
@@ -181,7 +183,7 @@ try{
       await page.getByRole("tab",{name:"Activity",exact:true}).click();
       await page.getByRole("tabpanel",{name:"Activity",exact:true}).getByRole("textbox",{name:"Your reflection"}).waitFor({state:"visible"});
     }
-    if(["analytical-report","national-funding","community-impact","signed-variance","comparative-trend","columns-with-references","grouped-comparison","normalized-stacked","dashboard"].includes(item.id)){
+    if(["analytical-report","national-funding","community-impact","signed-variance","comparative-trend","columns-with-references","grouped-comparison","normalized-stacked","annotated-trend","dashboard"].includes(item.id)){
       await page.waitForFunction(()=>{
         const plot=document.querySelector("[data-report-chart-plot] .recharts-surface");
         return !!plot&&plot.getBoundingClientRect().width>0&&plot.getBoundingClientRect().height>0;
