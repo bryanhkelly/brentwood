@@ -1,12 +1,12 @@
 import { Component, lazy, Suspense, type ReactNode } from "react";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow, TableRowHead } from "../ui/table";
-import { formatReportChartValue, hasReportChartValues, hasNonzeroReportChartValues, validateReportChart, reportChartDomain, reportSeriesSlot, type ReportChartSpec } from "./report-chart-data";
+import { formatReportChartValue, hasReportChartValues, hasNonzeroReportChartValues, validateReportChart, reportChartDomain, reportChartReferences, reportSeriesSlot, type ReportChartSpec } from "./report-chart-data";
 import {DashboardPanel} from "./dashboard-layout";
 import {EmptyState} from "./empty-state";
 import {WorkspaceNotice} from "./notice";
 import {QueryState} from "./query-state";
 import {isSignedReportFormat} from "./report-value-format";
-import {reportSeriesColors} from "./report-chart-palette";
+import {reportReferenceStyle,reportSeriesColors} from "./report-chart-palette";
 import {ReportSeriesMark,ReportSeriesLegend} from "./report-chart-marks";
 import {ReportMeasureDetails,ReportMeasureDisclosure,type ReportMeasureContext} from "./report-measure-context";
 const ReportChartPlot=lazy(()=>import("./report-chart-plot"));
@@ -64,6 +64,7 @@ export function ReportChart({spec,presentation="interactive",headingLevel="h3",d
   exactValues?:"visible"|"disclosure";headingLevel?:"h2"|"h3"|"h4"|"h5"|"h6";
 }){
   const valid=validateReportChart(spec);
+  const references=reportChartReferences(spec);
   const categorical=spec.kind==="stacked"?spec.series:spec.kind==="distribution"?spec.points:null;
   return <div data-report-chart={spec.kind} className="min-w-0">
     <DashboardPanel title={spec.title} description={spec.description} headingLevel={headingLevel}>
@@ -72,11 +73,17 @@ export function ReportChart({spec,presentation="interactive",headingLevel="h3",d
           {asOf&&<p className="text-xs text-muted-foreground">Evidence as of {asOf}</p>}
           {spec.axisMax!==undefined&&<p className="text-xs text-muted-foreground">{isSignedReportFormat(spec.format)?"Axis":"Shared axis"}: {formatReportChartValue(reportChartDomain(spec)[0],spec.format)} to {formatReportChartValue(spec.axisMax,spec.format)}.</p>}
           {"population" in spec&&<p className="text-xs text-muted-foreground">Population: {spec.population}{spec.kind==="distribution"?". Total: "+formatReportChartValue(spec.total,spec.format):""}</p>}
+          {!!references.length&&<ul aria-label="Chart references" className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-foreground">
+            {references.map(r=><li key={r.id} className="inline-flex items-center gap-2">
+              <svg aria-hidden="true" width="26" height="12" viewBox="0 0 26 12" className="shrink-0"><path d="M1 6H25" stroke={reportReferenceStyle[r.kind].stroke} strokeWidth="1.5" strokeDasharray={reportReferenceStyle[r.kind].dash}/></svg>
+              <span>{r.label}: <span className="font-semibold tabular-nums">{formatReportChartValue(r.value,spec.format)}</span></span>
+            </li>)}
+          </ul>}
           {hasReportChartValues(spec)?<>
             {presentation==="interactive"&&<div className="min-w-0 space-y-3 print:hidden">
               {spec.kind==="trend"&&!!spec.comparisonSeries?.length&&<TrendLegend spec={spec}/>}
               {categorical&&<ReportSeriesLegend items={categorical.map((item,index)=>({...item,slot:reportSeriesSlot(spec,item.id,index)}))}/>}
-              {hasNonzeroReportChartValues(spec)?<>
+              {(hasNonzeroReportChartValues(spec)||references.some(r=>r.value!==0))?<>
                 <PlotBoundary key={spec.kind+":"+spec.title}>
                   <Suspense fallback={<QueryState loading="Loading chart… Exact values are below."/>}>
                     <ReportChartPlot spec={spec}/>
