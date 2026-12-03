@@ -1,6 +1,6 @@
 /** Presentation-only contract. Source readers own all counting and authorization. */
 export type ReportChartPoint = { id: string; label: string; value: number | null };
-import {isReportValue,formatReportValue,formatReportAxis,type ReportValueFormat} from "./report-value-format";
+import {isSignedReportFormat,isReportValue,formatReportValue,formatReportAxis,type ReportValueFormat} from "./report-value-format";
 export type ChartFormat=ReportValueFormat;
 type ChartBase = { title: string; description: string; valueLabel: string; format?: ChartFormat; axisMax?:number; seriesOrder?:readonly string[] };
 export type ReportSingleChartSpec = ChartBase & (
@@ -30,6 +30,7 @@ function reconciles(values: readonly number[], total:number, format:ChartFormat=
 }
 export function validateReportChart(spec: ReportChartSpec): boolean {
   if (!spec.title.trim() || !spec.description.trim() || !spec.valueLabel.trim()) return false;
+  if(isSignedReportFormat(spec.format)&&spec.kind!=="comparison"&&spec.kind!=="trend")return false;
   if(!validReportChartPresentation(spec))return false;
   if(spec.kind==="stacked"){
     return !!spec.population.trim()&&spec.series.length>=2&&uniqueLabels(spec.series,4)&&uniqueLabels(spec.rows,30)&&
@@ -74,7 +75,7 @@ function reportChartObservations(spec:ReportSingleChartSpec){
   return spec.kind==="trend"?[...spec.points,...(spec.comparisonSeries??[]).flatMap(series=>series.points)]:spec.points;
 }
 export function hasNonzeroReportChartValues(spec:ReportChartSpec){
-  return spec.kind==="stacked"?spec.rows.some(row=>row.total>0):reportChartObservations(spec).some(point=>point.value!==null&&point.value>0);
+  return spec.kind==="stacked"?spec.rows.some(row=>row.total>0):reportChartObservations(spec).some(point=>point.value!==null&&point.value!==0);
 }
 
 /** Stable category family order is source-owned, not derived from a filtered
@@ -89,11 +90,15 @@ function validReportChartPresentation(spec:ReportChartSpec){
       spec.seriesOrder.some(id=>!id.trim())||categories.some(item=>!spec.seriesOrder!.includes(item.id)))return false;
   }
   if(spec.axisMax===undefined)return true;
-  if(spec.kind==="distribution"||!validValue(spec.axisMax,spec.format)||spec.axisMax<=0||
+  if(spec.kind==="distribution"||!validValue(spec.axisMax,spec.format)||(isSignedReportFormat(spec.format)?spec.axisMax<0:spec.axisMax<=0)||
     (spec.format==="percent"&&spec.axisMax!==100))return false;
   const values=spec.kind==="stacked"?spec.rows.map(r=>r.total):reportChartObservations(spec).map(p=>p.value);
   return values.every(value=>value===null||value<=spec.axisMax!);
 }
 export function reportChartDomain(spec:ReportChartSpec):[number,number|"auto"]{
+  if(isSignedReportFormat(spec.format)&&spec.kind!=="stacked"){
+    const values=reportChartObservations(spec).flatMap(p=>p.value===null?[]:[p.value]);
+    return [Math.min(0,...values),spec.axisMax??Math.max(0,...values)];
+  }
   return [0,spec.format==="percent"?100:spec.axisMax??"auto"];
 }
