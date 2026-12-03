@@ -51,3 +51,26 @@ export const SharedScaleTrends:Story={
     await expect(canvas.getByText("Trend unavailable")).toBeVisible();
   }
 };
+
+export const BulletScorecard:Story={
+  render:()=> <Stack gap="section">
+    <Typography as="h1" variant="page">Performance scorecard</Typography>
+    <Grid columns={2} gap="relaxed">
+      <StatCard label="West completion" value="78%" target={{current:78,value:85,format:"percent",bullet:{maximum:100,benchmark:70}}}/>
+      <StatCard label="South completion" value="94%" target={{current:94,value:85,format:"percent",bullet:{maximum:100,benchmark:70}}}/>
+      <StatCard label="East completion" value="Unavailable" target={{current:null,value:85,format:"percent",bullet:{maximum:100}}}/>
+      <StatCard label="Invalid scale" value="94%" target={{current:94,value:85,format:"percent",bullet:{maximum:90}}}/>
+    </Grid>
+  </Stack>,
+  play:async({canvasElement})=>{
+    const canvas=within(canvasElement);
+    const bullets=canvasElement.querySelectorAll("[data-metric-target=bullet]");
+    await expect(bullets).toHaveLength(3);
+    await expect((bullets[0]!.querySelector("[data-bullet-actual]") as HTMLElement).style.width).toBe("78%");
+    await expect((bullets[1]!.querySelector("[data-bullet-actual]") as HTMLElement).style.width).toBe("94%");
+    await expect((bullets[0]!.querySelector("[data-bullet-target]") as HTMLElement).style.left).toBe("85%");
+    await expect(bullets[2]!.querySelector("[data-bullet-actual]")).toBeNull();
+    await expect(canvas.getByText("Target comparison unavailable")).toBeVisible();
+    await expect(canvas.getByText("111% of target")).toBeVisible();
+  }
+};
