@@ -185,7 +185,8 @@ console.log("Installed package: public exports, SSR rendering, compiled styleshe
  if(integrity!==pack.integrity)throw Error("Tested package integrity does not match npm pack");
  const revision=execFileSync("git",["rev-parse","HEAD"],{cwd:repoRoot,encoding:"utf8"}).trim();
  const sourceClean=execFileSync("git",["status","--porcelain","--untracked-files=no"],{cwd:repoRoot,encoding:"utf8"}).trim()==="";
- if(process.env.GITHUB_ACTIONS==="true"&&(!sourceClean||revision!==process.env.GITHUB_SHA))throw Error("Package provenance requires the exact clean CI checkout");
+ const expected=(process.env.PROVENANCE_REVISION||process.env.GITHUB_SHA||"").trim();
+ if(process.env.GITHUB_ACTIONS==="true"&&(!sourceClean||revision!==expected))throw Error("Package provenance requires the exact clean CI checkout of "+expected+" (HEAD "+revision+")");
  mkdirSync(evidence,{recursive:true});
  copyFileSync(tarball,join(evidence,pack.filename));
  writeFileSync(join(evidence,"SHA256SUMS"),createHash("sha256").update(bytes).digest("hex")+"  "+pack.filename+"\n");

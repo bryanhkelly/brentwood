@@ -20,7 +20,7 @@ Pass 1 targets the rebuilt Becomuna application foundation only. Do not retrofit
 
 ## Current candidate
 
-Install only the `integration-candidate` artifact from the green `Design system verification` run on the commit being consumed. Verify `SHA256SUMS` and `provenance.json` before install. `sourceRevision` must equal that commit, `sourceClean` must be true, and the package must be `@becomuna/brentwood@1.0.0-alpha.1` (`becomuna-brentwood-1.0.0-alpha.1.tgz`). Catalog status stays `candidate`. The named freeze is `scripts/public-api-freeze.mjs` (174 exports on this revision: 112 runtime, 62 types). Node 24. React peer `^19.2.0`.
+Install only the `integration-candidate` artifact from the green `Design system verification` run on the commit being consumed. Verify `SHA256SUMS` and `provenance.json` before install. `sourceRevision` must equal that commit (the pull-request head, not GitHub's temporary merge commit), `sourceClean` must be true, and the package must be `@becomuna/brentwood@1.0.0-alpha.1` (`becomuna-brentwood-1.0.0-alpha.1.tgz`). Catalog status stays `candidate`. The named freeze is `scripts/public-api-freeze.mjs` (174 exports on this revision: 112 runtime, 62 types). Node 24. React peer `^19.2.0`.
 
 This is a private candidate, not stable `1.0.0`. Stable publication and the compact Becomuna B identity still require owner approval. Do not install historical tarballs from `ba41e104`, `29797e38`, or `@becomuna/design-system@7.0.0-alpha.0`. Those pins predate this acceptance revision.
 
