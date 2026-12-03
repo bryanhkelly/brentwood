@@ -5,6 +5,7 @@ export * from "./components/ui/label";
 export * from "./components/ui/select";
 export * from "./components/ui/choice";
 export * from "./components/ui/field";
+export {Tooltip,HelpPopover} from "./components/ui/tooltip";
 export * from "./components/ui/modal";
 export * from "./components/ui/table";
 export * from "./components/workspace/page-frame";

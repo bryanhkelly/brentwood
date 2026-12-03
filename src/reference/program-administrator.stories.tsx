@@ -48,7 +48,7 @@ function ProgramAdministration(){
        <Field label="Offering name" required><Input value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})}/></Field>
        <Field label="Site"><Select value={draft.site} disabled={draft.enrolled>0} onChange={e=>setDraft({...draft,site:e.target.value})}><option>North community center</option><option>West community center</option></Select></Field>
        <Field label="Delivery mode"><Select value={draft.delivery} disabled={draft.enrolled>0} onChange={e=>setDraft({...draft,delivery:e.target.value as Offering["delivery"]})}><option>Independent</option><option>Facilitated</option><option>Instructor-led</option></Select></Field>
-       <Field label="Capacity" required error={capacityError||undefined} description={draft.enrolled+" current enrollments."}><Input type="number" min={Math.max(1,draft.enrolled)} value={Number.isNaN(draft.capacity)?"":draft.capacity} onChange={e=>setDraft({...draft,capacity:e.target.valueAsNumber})}/></Field>
+       <Field label="Capacity" required error={capacityError||undefined} description={draft.enrolled+" current enrollments."} help={{title:"Offering capacity",content:<p>Total seats available for this offering. Capacity is distinct from its current enrollment count.</p>}}><Input type="number" min={Math.max(1,draft.enrolled)} value={Number.isNaN(draft.capacity)?"":draft.capacity} onChange={e=>setDraft({...draft,capacity:e.target.valueAsNumber})}/></Field>
        <Typography as="p" variant="body" tone="muted">Saving an offering does not publish a website, enable enrollment or assign learners.</Typography>
       </Stack>
       <ActionFooter><Button type="submit" disabled={!canSave}>Save offering</Button><Button variant="outline" onClick={()=>setDraft(null)}>Cancel</Button></ActionFooter>
@@ -65,6 +65,13 @@ export const Interactive:Story={render:()=> <ProgramAdministration/>,play:async(
  const edit=canvas.getByRole("button",{name:"Edit December independent learning"});
  await userEvent.click(edit);
  const dialog=within(canvas.getByRole("dialog",{name:"Edit offering"}));
+ const help=dialog.getByRole("button",{name:"Help: Offering capacity"});
+ await userEvent.click(help);
+ const helpDialog=await dialog.findByRole("dialog",{name:"Offering capacity"});
+ await expect(helpDialog).toBeVisible();
+ await userEvent.keyboard("{Escape}");
+ await expect(canvas.getByRole("dialog",{name:"Edit offering"})).toBeVisible();
+ await expect(help).toHaveFocus();
  const capacity=dialog.getByRole("spinbutton",{name:/Capacity/});
  await userEvent.clear(capacity);await userEvent.type(capacity,"12");
  await expect(dialog.getByRole("button",{name:"Save offering"})).toBeDisabled();

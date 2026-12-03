@@ -16,14 +16,14 @@ export const FROZEN_FOUNDATION_VALUES = [
   "DashboardLayout","DashboardMediaTile","DashboardPanel","DashboardPreviewList","DashboardProgress",
   "DashboardShortcut","DashboardTimeline","DetailNavigation","DirectoryBulkActions","DirectoryPage",
   "DirectoryTable","DisclosureSection","EmptyState","EntityCard","EntityPicker","Field","FieldError",
-  "FileSelectionField","FilterBar","Grid","GuidedSetupProgress","GuidedSetupShell","Inline","Input",
+  "FileSelectionField","FilterBar","Grid","GuidedSetupProgress","GuidedSetupShell","HelpPopover","Inline","Input",
   "InstructionalMedia","Label","LocalDateTimeField","MasterDetailListItem","MasterDetailWorkspace",
   "Modal","NotificationFeed","PageEyebrow","PageFrame","PageHeader","PageNavigation","PageTitle",
   "PersonMark","ProductContextSwitcher","ProductIcon","ProductNavigation","ProductShell","QueryState",
   "Radio","RecordFacts","RecordHeader","RecordLayout","RecordMatrix","RecordedTime","RubricScoreFields",
   "SaveAction","ScheduleWeek","Select","SelectionCard","SelectionChip","SelectionChipGroup","Stack",
   "StatusBadge","StatusTimeline","StudioLayout","Surface","Table","TableBody","TableCaption","TableCell",
-  "TableFooter","TableHead","TableHeader","TableRow","TableRowHead","Textarea","Typography",
+  "TableFooter","TableHead","TableHeader","TableRow","TableRowHead","Textarea","Tooltip","Typography",
   "WorkspaceLinkNavigation","WorkspaceNotice","WorkspacePanel","WorkspaceShell","formatRecordedTime",
 ];
 
@@ -53,7 +53,7 @@ export const ANALYTICS_TYPE_BASELINE = [
 /** Required maturity for selected non-reporting contracts. */
 export const FOUNDATION_CANDIDATE_VALUES = [
   "Button","Field","Input","PageFrame","PageHeader","Stack","Grid","QueryState","DirectoryTable",
-  "RecordHeader","RecordLayout","ProductShell","ProductIcon","ContentTabs","ProductContextSwitcher",
+  "RecordHeader","RecordLayout","ProductShell","ProductIcon","ContentTabs","ProductContextSwitcher","Tooltip","HelpPopover",
 ];
 export const EXPERIMENTAL_VALUES = [
   "DirectoryPage","WorkspaceShell","WorkspaceLinkNavigation","GuidedSetupShell",

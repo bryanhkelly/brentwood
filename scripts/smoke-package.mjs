@@ -123,7 +123,7 @@ console.log("Installed package: public exports, SSR rendering, compiled styleshe
   browser=await chromium.launch({headless:true});
   const origin="http://127.0.0.1:"+server.address().port;
   for(const width of [320,1280]){
-   const page=await browser.newPage({viewport:{width,height:900},reducedMotion:"reduce"});
+   const page=await browser.newPage({viewport:{width,height:900},reducedMotion:"reduce",hasTouch:width===320});
    const errors=[];
    page.on("pageerror",error=>errors.push(error.message));
    try{
@@ -133,6 +133,12 @@ console.log("Installed package: public exports, SSR rendering, compiled styleshe
     await page.getByRole("link",{name:"Skip to content"}).focus();
     await page.keyboard.press("Enter");
     await page.waitForFunction(()=>document.activeElement===document.querySelector("main"));
+    const help=page.getByRole("button",{name:"Help: Program administration"});
+    if(width===320)await help.tap();else await help.click();
+    await page.getByRole("dialog",{name:"Program administration"}).waitFor({state:"visible"});
+    await page.keyboard.press("Escape");
+    await page.getByRole("dialog",{name:"Program administration"}).waitFor({state:"hidden"});
+    if(!await help.evaluate(el=>el.ownerDocument.activeElement===el))throw Error("Help did not restore focus");
     const edit=page.getByRole("button",{name:"Edit Digital skills"});
     await edit.focus();await page.keyboard.press("Enter");
     const dialog=page.getByRole("dialog",{name:"Edit program"});

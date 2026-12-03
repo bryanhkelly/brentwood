@@ -1,5 +1,6 @@
 import { cloneElement, forwardRef, useId, type AriaAttributes, type HTMLAttributes, type ReactElement, type ReactNode } from "react";
 import { Label } from "./label";
+import { HelpPopover } from "./tooltip";
 import { Stack } from "./layout";
 import { cn } from "../../lib/utils";
 
@@ -11,9 +12,11 @@ export const FieldError = forwardRef<HTMLParagraphElement, HTMLAttributes<HTMLPa
 );
 FieldError.displayName = "FieldError";
 
-export function Field({ label, description, error, required, children, className }: {
+export function Field({ label, description, error, required, children, className, help }: {
   label: ReactNode;
   description?: ReactNode;
+  /** Optional contextual explanation; never required instructions or validation. */
+  help?: {title:string;content:ReactNode};
   error?: string;
   required?: boolean;
   children: ReactElement<AriaAttributes & { id?: string; required?: boolean }>;
@@ -29,10 +32,11 @@ export function Field({ label, description, error, required, children, className
     ...(description ? [descriptionId] : []),
     ...(error ? [errorId] : []),
   ])].join(" ") || undefined;
-  return <Stack gap="compact" className={className}>
-    <Label htmlFor={id} className={error ? "text-destructive" : undefined}>
+  const fieldLabel=<Label htmlFor={id} className={error ? "text-destructive" : undefined}>
       {label}{isRequired && <span className="ml-1 text-xs text-muted-foreground">{" (required)"}</span>}
-    </Label>
+    </Label>;
+  return <Stack gap="compact" className={className}>
+    {help?<div className="flex min-h-11 min-w-0 items-center gap-1">{fieldLabel}<HelpPopover title={help.title}>{help.content}</HelpPopover></div>:fieldLabel}
     {cloneElement(children, {
       id,
       required: isRequired,

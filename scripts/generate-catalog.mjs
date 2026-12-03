@@ -18,7 +18,7 @@ const experimentalModules = new Set([
   "workspace/dashboard-widgets", "workspace/report-chart-marks"
 ]);
 const foundationModules = new Set([
-  "ui/button", "ui/input", "ui/textarea", "ui/label", "ui/select", "ui/choice", "ui/field", "ui/modal", "ui/table", "ui/layout", "ui/typography", "ui/product-icon",
+  "ui/button", "ui/input", "ui/textarea", "ui/label", "ui/select", "ui/choice", "ui/field", "ui/tooltip", "ui/modal", "ui/table", "ui/layout", "ui/typography", "ui/product-icon",
   "workspace/page-frame", "workspace/notice", "workspace/empty-state", "workspace/query-state", "workspace/directory-bulk-actions", "workspace/filter-bar", "workspace/directory-table", "workspace/create-action", "workspace/page-navigation", "workspace/record-layout", "workspace/workspace-panel", "workspace/action-footer", "workspace/action-dialog", "workspace/context-tray", "workspace/selection-card", "workspace/selection-chip", "workspace/disclosure-section", "workspace/product-shell", "workspace/content-tabs"
 ]);
 // These established flagship widgets retain their existing candidate classification.
