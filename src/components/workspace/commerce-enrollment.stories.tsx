@@ -107,3 +107,7 @@ export const SponsoredRegistration: Story = {render:()=> <Enrollment sponsored/>
   await userEvent.click(within(c.getByRole("dialog",{name:"Confirm enrollment"})).getByRole("button",{name:"Confirm registration"}));
   await expect(c.getByText("1 Class consumed")).toBeVisible();
 }};
+
+// Stable visual review states intentionally omit play callbacks.
+export const PurchaseVisualReview: Story = {render:()=> <Purchase/>};
+export const RegistrationVisualReview: Story = {render:()=> <Enrollment/>};
