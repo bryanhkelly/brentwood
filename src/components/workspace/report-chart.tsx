@@ -23,7 +23,7 @@ function TrendLegend({spec}:{spec:Extract<ReportChartSpec,{kind:"trend"}>}){
   return <ul aria-label="Trend series" className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
     {series.map((s,i)=><li key={s.id} className="inline-flex min-w-0 items-center gap-2">
       <svg aria-hidden="true" width="26" height="12" viewBox="0 0 26 12" className="shrink-0">
-        <path d="M1 6H25" stroke={reportSeriesColors[i]} strokeWidth="2" strokeDasharray={i===0?undefined:["6 3","2 3","8 3 2 3"][i-1]}/>
+        <path d="M1 6H25" stroke={reportSeriesColors[reportSeriesSlot(spec,s.id,i)]} strokeWidth="2" strokeDasharray={i===0?undefined:["6 3","2 3","8 3 2 3"][reportSeriesSlot(spec,s.id,i)-1]}/>
       </svg><span className="break-words [overflow-wrap:anywhere]">{s.label}</span></li>)}
   </ul>;
 }
@@ -65,15 +65,17 @@ export function ReportChart({spec,presentation="interactive",headingLevel="h3",d
   /** Compact overview only. Print always exposes values. */
   exactValues?:"visible"|"disclosure";headingLevel?:"h2"|"h3"|"h4"|"h5"|"h6";
 }){
-  const valid=validateReportChart(spec);
+  const consistentUnit=!measureContext||measureContext.unit===(spec.format??"count");
+  const valid=validateReportChart(spec)&&consistentUnit;
   const references=reportChartReferences(spec);
   const categorical=spec.kind==="stacked"?spec.series:spec.kind==="distribution"?spec.points:null;
   return <div data-report-chart={spec.kind} className="min-w-0">
     <DashboardPanel title={spec.title} description={spec.description} headingLevel={headingLevel}>
       <div className="min-w-0 space-y-4">
-        {!valid?<WorkspaceNotice tone="attention">Invalid or unbounded chart data. Use the source report.</WorkspaceNotice>:<>
+        {!valid?<WorkspaceNotice tone="attention">{consistentUnit?"Invalid or unbounded chart data. Use the source report.":"Chart unit does not match measure context. Use the source report."}</WorkspaceNotice>:<>
           {observation?.trim()&&<p className="border-l-2 border-primary pl-3 text-sm leading-relaxed text-foreground">{observation}</p>}
           {asOf&&<p className="text-xs text-muted-foreground">Evidence as of {asOf}</p>}
+          {spec.axisDomain&&<p className="text-xs text-muted-foreground">Shared axis: {formatReportChartValue(spec.axisDomain[0],spec.format)} to {formatReportChartValue(spec.axisDomain[1],spec.format)}.</p>}
           {spec.axisMax!==undefined&&<p className="text-xs text-muted-foreground">{isSignedReportFormat(spec.format)?"Axis":"Shared axis"}: {formatReportChartValue(reportChartDomain(spec)[0],spec.format)} to {formatReportChartValue(spec.axisMax,spec.format)}.</p>}
           {"population" in spec&&<p className="text-xs text-muted-foreground">Population: {spec.population}{spec.kind==="distribution"?". Total: "+formatReportChartValue(spec.total,spec.format):""}</p>}
           {spec.kind==="stacked"&&spec.normalization==="share"&&<p className="text-xs text-muted-foreground">Each nonempty category represents 100% of its own population. Empty populations have no share; exact source values and shares are listed below.</p>}
@@ -86,16 +88,17 @@ export function ReportChart({spec,presentation="interactive",headingLevel="h3",d
           {hasReportChartValues(spec)?<>
             {presentation==="interactive"&&<div className="min-w-0 space-y-3 print:hidden">
               {spec.kind==="trend"&&!!spec.comparisonSeries?.length&&<TrendLegend spec={spec}/>}
-              {spec.kind==="comparison"&&!!spec.comparisonSeries?.length&&<ReportSeriesLegend items={[{id:"primary",label:spec.valueLabel,slot:0},...spec.comparisonSeries.map((s,i)=>({...s,slot:i+1}))]}/>}
+              {spec.kind==="comparison"&&!!spec.comparisonSeries?.length&&<ReportSeriesLegend items={[{id:"primary",label:spec.valueLabel,slot:0},...spec.comparisonSeries.map((s,i)=>({...s,slot:reportSeriesSlot(spec,s.id,i+1)}))]}/>}
               {categorical&&<ReportSeriesLegend items={categorical.map((item,index)=>({...item,slot:reportSeriesSlot(spec,item.id,index)}))}/>}
-              {(hasNonzeroReportChartValues(spec)||references.some(r=>r.value!==0))?<>
+              {(!hasNonzeroReportChartValues(spec)&&!references.some(r=>r.value!==0))&&<p className="text-xs text-muted-foreground">All reported values are zero.{spec.kind==="distribution"||spec.kind==="stacked"&&spec.normalization==="share"?" No population share is available.":""}</p>}
+              {(hasNonzeroReportChartValues(spec)||references.some(r=>r.value!==0)||spec.kind!=="distribution"&&!(spec.kind==="stacked"&&spec.normalization==="share"))?<>
                 <PlotBoundary key={spec.kind+":"+spec.title}>
                   <Suspense fallback={<QueryState loading="Loading chart… Exact values are below."/>}>
                     <ReportChartPlot spec={spec}/>
                   </Suspense>
                 </PlotBoundary>
                 {spec.kind!=="distribution"&&<p className="text-xs text-muted-foreground">Axis labels may be abbreviated. See full labels and values below.</p>}
-              </>:<EmptyState title="All reported values are zero" description="No nonzero values to plot." className="p-4"/>}
+              </>:null}
             </div>}
           </>:<EmptyState title="No reported values available" description="Unavailable evidence is not a measured zero." className="p-4"/>}
           {spec.kind==="trend"&&!!spec.milestones?.length&&<ol aria-label="Chart milestones" className="space-y-2 border-t border-border pt-3 text-sm">
