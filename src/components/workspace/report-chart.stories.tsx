@@ -203,3 +203,19 @@ export const FocusPrint:Story={args:{spec:grouped,presentation:"print",interacti
   await expect(canvas.getByRole("table",{name:"Completion by program exact values"})).toBeVisible();
   await expect(canvas.queryByRole("button",{name:"Focus Digital skills"})).not.toBeInTheDocument();
 }};
+
+const rankedComparison:ReportChartSpec={kind:"comparison",title:"Ranked site outcomes",description:"Rank among supplied illustrative sites.",valueLabel:"Learners",ranking:"descending",axisMax:150,
+  points:[{id:"zero",label:"Measured zero",value:0},{id:"a",label:"North",value:100},{id:"missing",label:"Not reported",value:null},{id:"b",label:"South",value:100},{id:"c",label:"West",value:40}],
+  comparisonSeries:[{id:"prior",label:"Prior period",points:[{id:"zero",label:"Measured zero",value:0},{id:"a",label:"North",value:80},{id:"missing",label:"Not reported",value:30},{id:"b",label:"South",value:90},{id:"c",label:"West",value:35}]}]};
+export const RankedComparison:Story={args:{spec:rankedComparison},play:async({canvasElement})=>{
+  const table=within(within(canvasElement).getByRole("table",{name:"Ranked site outcomes exact values"}));
+  await expect(table.getByRole("columnheader",{name:"Learners"})).toHaveAttribute("aria-sort","descending");
+  const names=table.getAllByRole("rowheader").map(cell=>cell.textContent);
+  await expect(names).toEqual(["North","South","West","Measured zero","Not reported"]);
+  const rows=table.getAllByRole("row").slice(1).map(row=>within(row).getAllByRole("cell").map(cell=>cell.textContent));
+  await expect(rows).toEqual([["1","100","80"],["1","100","90"],["3","40","35"],["4","0","0"],["Unranked","Unavailable","30"]]);
+}};
+export const RankedAscendingPrint:Story={args:{spec:{...rankedComparison,ranking:"ascending"},presentation:"print"},play:async({canvasElement})=>{
+  const table=within(within(canvasElement).getByRole("table",{name:"Ranked site outcomes exact values"}));
+  await expect(table.getAllByRole("rowheader").map(cell=>cell.textContent)).toEqual(["Measured zero","West","North","South","Not reported"]);
+}};
