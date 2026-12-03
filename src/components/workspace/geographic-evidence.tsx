@@ -4,47 +4,25 @@ import {Typography} from "../ui/typography";
 import {ReportMeasureDisclosure,type ReportMeasureContext} from "./report-measure-context";
 import {Table,TableBody,TableCell,TableHead,TableHeader,TableRow,TableRowHead} from "../ui/table";
 import {WorkspaceNotice} from "./notice";
-import {formatReportValue,isReportValue,isSignedReportFormat,type ReportValueFormat} from "./report-value-format";
+import {formatReportValue} from "./report-value-format";
+import {validReportColorScale,reportColorBand,reportColorLabels,type ReportColorScale} from "./report-color-scale";
 import {reportSequentialColors,reportDivergingColors} from "./report-chart-palette";
 import {useReportPaintPrefix} from "./report-chart-marks";
 export type GeographicRegion={id:string;label:string;value:number|null;path?:string};
-/** Fixed quantitative bins for comparable normalized measures or signed differences.
- * Bounds and basis are supplied by the owner, never inferred from visible rows. */
-type GeographicColorScale=
- | {kind:"sequential";breaks:readonly [number,number,number,number];format:ReportValueFormat;basis:string}
- | {kind:"diverging";breaks:readonly [number,number];format:ReportValueFormat;basis:string};
-function validScale(scale:GeographicColorScale,regions:readonly GeographicRegion[],context?:ReportMeasureContext){
- const bounds=scale.breaks;
- if(!scale.basis.trim()||context&&context.unit!==scale.format||
-   bounds.length!==(scale.kind==="sequential"?4:2)||!bounds.every((b,i)=>isReportValue(b,scale.format)&&b>0&&(i===0||b>bounds[i-1]!)))return false;
- if(scale.kind==="sequential"?isSignedReportFormat(scale.format):!isSignedReportFormat(scale.format))return false;
- const max=bounds[bounds.length-1]!;
- return regions.every(r=>r.value===null||isReportValue(r.value,scale.format)&&Math.abs(r.value)<=max);
-}
-function bandIndex(scale:GeographicColorScale,value:number){
- if(scale.kind==="sequential")return value===0?0:scale.breaks.findIndex(b=>value<=b)+1;
- return value===0?2:value<0?(Math.abs(value)>scale.breaks[0]?0:1):value>scale.breaks[0]?4:3;
-}
-function bands(scale:GeographicColorScale){
- const f=(n:number)=>formatReportValue(n,scale.format);
- if(scale.kind==="sequential")return ["Exactly "+f(0),...scale.breaks.map((max,i)=>"Over "+f(i?scale.breaks[i-1]!:0)+" to "+f(max))];
- const [inner,outer]=scale.breaks;
- return [f(-outer)+" to below "+f(-inner),f(-inner)+" to below "+f(0),"Exactly "+f(0),"Over "+f(0)+" to "+f(inner),"Over "+f(inner)+" to "+f(outer)];
-}
 /** Owner supplies projected SVG geometry, exact authorized values and scope.
  * The map is supplementary; native table actions provide equivalent selection. */
 export function GeographicEvidence({title,regions,selected,onSelect,viewBox,source,metricLabel,formatValue=String,measureContext,colorScale}:{
  title:string;regions:readonly GeographicRegion[];selected:string;onSelect:(id:string)=>void;
  viewBox:string;source:string;metricLabel:string;formatValue?:(value:number)=>string;measureContext?:ReportMeasureContext;
- colorScale?:GeographicColorScale;
+ colorScale?:ReportColorScale;
 }){
  const prefix=useReportPaintPrefix();
  const unknownPaint="url(#"+prefix+"-unknown)";
- const scale=colorScale&&validScale(colorScale,regions,measureContext)?colorScale:undefined;
+ const scale=colorScale&&validReportColorScale(colorScale,regions.map(r=>r.value),measureContext)?colorScale:undefined;
  const colors=scale?.kind==="diverging"?reportDivergingColors:reportSequentialColors;
- const labels=scale?bands(scale):[];
+ const labels=scale?reportColorLabels(scale):[];
  const format=(value:number|null)=>value===null?"Not reported":scale?formatReportValue(value,scale.format):formatValue(value);
- const band=(value:number|null)=>value===null?null:scale?bandIndex(scale,value):null;
+ const band=(value:number|null)=>value===null?null:scale?reportColorBand(scale,value):null;
  return <Stack gap="standard">
   <Typography as="h2" variant="section">{title}</Typography>
   {colorScale&&!scale&&<WorkspaceNotice tone="attention">Geographic color scale is invalid or does not match the supplied measure. Exact values remain below; the map is not quantitatively colored.</WorkspaceNotice>}
