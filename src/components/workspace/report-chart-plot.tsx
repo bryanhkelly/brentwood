@@ -15,7 +15,7 @@ const bar={maxBarSize:reportPlotStyle.barHeight,isAnimationActive:false} as cons
 /** The ONLY Recharts runtime adapter. Domain data is already authorized and validated.
  * Plot geometry is not a feature option; exact values live in ReportChart's table.
  */
-export default function ReportChartPlot({spec}: {spec: ReportChartSpec}){
+export default function ReportChartPlot({spec,focusedId}: {spec: ReportChartSpec;focusedId?:string}){
   const [width,setWidth]=useState(320);
   const prefix=useReportPaintPrefix();
   const layout=reportChartLayout(width);
@@ -30,6 +30,7 @@ export default function ReportChartPlot({spec}: {spec: ReportChartSpec}){
   const references=reportChartReferences(spec);
   const columns=spec.kind==="comparison"&&spec.orientation==="vertical";
   const referenceLines=(axis:"x"|"y")=>references.map(r=><ReferenceLine key={r.id} {...(axis==="x"?{x:r.value}:{y:r.value})} stroke={reportReferenceStyle[r.kind].stroke} strokeDasharray={reportReferenceStyle[r.kind].dash} strokeWidth={1.5} ifOverflow="extendDomain"/>);
+  const focusOpacity=(id:string)=>!focusedId||id===focusedId?1:.28;
   const labelFor=(id:unknown)=>labels.get(String(id))??String(id??"");
   const categoryAxis={...axisGeometry,dataKey:"id",width:layout.categoryWidth,interval:0,
     tickFormatter:(id:unknown)=>truncateReportLabel(labelFor(id),layout.categoryLabelChars)};
@@ -58,7 +59,7 @@ export default function ReportChartPlot({spec}: {spec: ReportChartSpec}){
           <YAxis type="category" {...categoryAxis}/>
           <Tooltip content={renderTooltip} filterNull={!normalized} cursor={{fill:reportPlotStyle.hover}} isAnimationActive={false}/>
           {spec.series.map((s,i)=><Bar key={s.id} dataKey={"s"+i} name={s.label} stackId="partition"
-            fill={reportSeriesPaint(prefix,reportSeriesSlot(spec,s.id,i))} stroke={reportPlotStyle.separator} strokeWidth={1} {...bar}/>)}
+            fill={reportSeriesPaint(prefix,reportSeriesSlot(spec,s.id,i))} stroke={reportPlotStyle.separator} strokeWidth={1} {...bar}>{spec.rows.map(row=><Cell key={row.id} fillOpacity={focusOpacity(row.id)}/>)}</Bar>)}
         </BarChart>
       </ResponsiveContainer>
     </div>;
@@ -73,7 +74,7 @@ export default function ReportChartPlot({spec}: {spec: ReportChartSpec}){
         <PieChart accessibilityLayer={false}>
           <defs>{points.map((p,i)=><ReportPatternDefinition key={p.id} prefix={prefix} index={reportSeriesSlot(spec,p.id,i)}/>)}</defs>
           <Pie rootTabIndex={-1} data={points} dataKey="value" nameKey="label" innerRadius="54%" outerRadius="83%" isAnimationActive={false}>
-            {points.map((p,i)=><Cell key={p.id} fill={reportSeriesPaint(prefix,reportSeriesSlot(spec,p.id,i))} stroke={reportPlotStyle.separator} strokeWidth={2}/>)}
+            {points.map((p,i)=><Cell key={p.id} fill={reportSeriesPaint(prefix,reportSeriesSlot(spec,p.id,i))} stroke={reportPlotStyle.separator} strokeWidth={2} fillOpacity={focusOpacity(p.id)}/>)}
           </Pie>
           <Tooltip content={renderTooltip} cursor={false} isAnimationActive={false}/>
         </PieChart>
@@ -96,8 +97,8 @@ export default function ReportChartPlot({spec}: {spec: ReportChartSpec}){
             <Tooltip content={renderTooltip} cursor={{fill:reportPlotStyle.hover}} isAnimationActive={false}/>
             {showZero&&<ReferenceLine {...(columns?{y:0}:{x:0})} stroke={reportPlotStyle.axisInk}/>}
             {spec.kind==="comparison"&&!!spec.comparisonSeries?.length&&<defs>{spec.comparisonSeries.map((s,i)=><ReportPatternDefinition key={s.id} prefix={prefix} index={reportSeriesSlot(spec,s.id,i+1)}/>)}</defs>}
-            <Bar dataKey="value" name={spec.valueLabel} fill={reportSeriesColors[0]} {...bar} maxBarSize={columns?40:bar.maxBarSize}/>
-            {(spec.kind==="comparison"?spec.comparisonSeries??[]:[]).map((s,i)=><Bar key={s.id} dataKey={"comparison"+i} name={s.label} fill={reportSeriesPaint(prefix,reportSeriesSlot(spec,s.id,i+1))} stroke={reportPlotStyle.separator} strokeWidth={1} {...bar}/>)}
+            <Bar dataKey="value" name={spec.valueLabel} fill={reportSeriesColors[0]} {...bar} maxBarSize={columns?40:bar.maxBarSize}>{points.map(p=><Cell key={p.id} fillOpacity={focusOpacity(p.id)}/>)}</Bar>
+            {(spec.kind==="comparison"?spec.comparisonSeries??[]:[]).map((s,i)=><Bar key={s.id} dataKey={"comparison"+i} name={s.label} fill={reportSeriesPaint(prefix,reportSeriesSlot(spec,s.id,i+1))} stroke={reportPlotStyle.separator} strokeWidth={1} {...bar}>{points.map(p=><Cell key={p.id} fillOpacity={focusOpacity(p.id)}/>)}</Bar>)}
             {referenceLines(columns?"y":"x")}
           </BarChart>
         : <LineChart data={alignedRows} accessibilityLayer={false} margin={margin}>
@@ -117,6 +118,7 @@ export default function ReportChartPlot({spec}: {spec: ReportChartSpec}){
                 activeDot={{r:4,fill:reportSeriesColors[reportSeriesSlot(spec,series.id,i+1)]!,stroke:reportPlotStyle.separator,strokeWidth:1}}
                 connectNulls={false} isAnimationActive={false}/>)}
             {referenceLines("y")}
+            {focusedId&&<ReferenceLine x={focusedId} stroke={reportSeriesColors[0]} strokeWidth={2}/>}
             {(spec.milestones??[]).map((m,i)=><ReferenceLine key={m.id} x={m.pointId} stroke={reportMilestoneStyle.stroke} strokeDasharray={reportMilestoneStyle.dash} strokeWidth={1.5} label={{value:String(i+1),position:"insideTopLeft",fill:reportMilestoneStyle.stroke,fontSize:12}}/>)}
           </LineChart>}
     </ResponsiveContainer>
