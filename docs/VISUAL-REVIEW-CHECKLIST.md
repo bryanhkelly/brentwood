@@ -40,9 +40,30 @@ Owned by the intelligence agent. Do not treat these as blocked by the non-report
 
 | Field | Non-reporting | Analytics |
 | --- | --- | --- |
-| Commit | | |
-| CI run / artifact ID | | |
-| Reviewer | | |
-| Date | | |
-| Outcome | | |
-| Defects filed | | |
+| Commit | 40124b398bc329a64563ecf14f3f494c61b23677 | |
+| CI run / artifact ID | 47008562180 / 15673807957 | |
+| Reviewer | Assistant visual review; owner signoff pending | |
+| Date | 2026-12-02 PT | |
+| Outcome | Recommended pass with limitations; not owner approval | |
+| Defects filed | Narrow tables require horizontal scrolling; explicit affordance is a usability limitation | |
+
+### Non-reporting inspection evidence
+
+All 12 named states were inspected at 320 and 1280 from green 4866a469 (artifact 15672808032), then compared pixel-for-pixel against green 40124b39 (artifact 15673807957). All 24 RGB images are identical. The latest manifest records 260 captures with zero reported runtime/capture errors and zero document overflow.
+
+| Artifact | Review recommendation |
+| --- | --- |
+| collection | Pass with limitation: mobile status/action columns require named internal scrolling |
+| record | Pass |
+| record-form | Pass |
+| master-detail-selected | Pass |
+| instructional | Pass |
+| assessment | Pass |
+| score-matrix | Pass with limitation: mobile matrix needs horizontal scroll; zero/blank distinct in full table |
+| product-shell | Pass; capture shows intentional skip-focus outline |
+| learner-home | Pass |
+| teacher-command-center | Pass |
+| program-administrator | Pass with limitation: identity/edit visible; other columns require horizontal scroll |
+| confirmation | Pass; pending controls and dialog hierarchy visible |
+
+The assistant inspection does not certify native zoom, screen reader usability, or owner visual approval. No change to the analytics review column.

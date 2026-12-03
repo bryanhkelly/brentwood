@@ -6,16 +6,16 @@ Status: candidate. Consume an explicitly selected, green Git revision and its pa
 
 While non-reporting acceptance is open in OPEN-GAPS.md, consuming-app work for this track is limited to **Pass 1**:
 
-1. Pin an exact green commit (currently `018a6f2` or newer green main) and its `npm pack` artifact checksum.
+1. Pin an exact green commit and download its `integration-candidate` CI artifact when available. Verify `SHA256SUMS` and `provenance.json` against the selected commit. This is the same tarball that passed installed-consumer smoke, not a fresh pack.
 2. Mount one `ProductShell` with the application router owning destinations and current page.
 3. Render one collection or record page through `PageFrame` / `PageHeader` (or `RecordHeader`) with authorized fictional or real read models.
 4. Verify skip-to-content, one main landmark, one h1, focus on route change, and 320/1280 reflow in the real app shell.
 
-Do not start Passes 2–5 or additional non-reporting personas until Pass 1 is accepted. Analytics/intelligence application wiring is a separate workstream and is not gated by this freeze, but whole-system release still waits on both acceptances. Storybook references are not a substitute for packed-tarball integration.
+Pass 1 targets the rebuilt Becomuna application foundation only, when the database-first rebuild reaches application integration. Do not retrofit the retired implementation or change its data model. Do not start Passes 2–5 or additional non-reporting personas until Pass 1 is accepted. Analytics/intelligence application wiring is a separate workstream and is not gated by this freeze, but whole-system release still waits on both acceptances. Storybook references are not a substitute for packed-tarball integration.
 
 ## Install and consume
 
-- Build the selected revision using the repository's Node 24 version and npm ci, then npm run build. Install the npm pack tarball in the application using its normal package manager and lockfile. Preserve the exact commit and artifact checksum with the application dependency decision; do not depend on a floating main or an unversioned local directory in production.
+- Prefer the verified tarball retained by CI. For a local candidate build, use the repository's Node 24 version and npm ci, then npm run build and npm run test:package with Chromium installed. The smoke test retains the exact tested tarball and provenance in artifacts/consumer-package after successful execution. Install that tarball in the rebuilt application using its normal package manager and lockfile. Preserve the exact commit and artifact checksum with the application dependency decision; do not depend on a floating main or an unversioned local directory in production.
 - Import @becomuna/design-system/styles.css once at the product root. Import components and types only from @becomuna/design-system. Do not copy fonts, Tailwind internals, component source or tokens. Public/partner-branded websites remain separate.
 - Use the generated catalog.json for discovery and candidate classifications. Prefer foundation-candidate and documented candidate components; keep legacy experimental wrappers out of new routes. No stable-release claim until explicit approval.
 - Run the package's existing test:package (Chromium must be installed) and application build. The external consumer verifies TypeScript and production bundling; its browser test exercises the packed product shell, record editing, scoped rows and history navigation at 320/1280px. A local fictional fixture is not proof of actual application data flow.

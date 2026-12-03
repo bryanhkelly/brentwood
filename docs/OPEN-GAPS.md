@@ -29,9 +29,9 @@ The intelligence agent may continue changing analytics-owned components, stories
 
 ## Open gaps — non-reporting
 
-1. Human review of non-reporting flagship artifacts in [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md).
-2. Record accepted visual defects against owning components.
-3. Consuming-app Pass 1: one product shell + page composition against the packed tarball ([APPLICATION-INTEGRATION.md](APPLICATION-INTEGRATION.md)).
+1. Assistant review of all 24 designated non-reporting images recorded in [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md); owner approval remains open.
+2. Owner decision on documented narrow-table scroll limitation and provisional compact identity.
+3. Consuming-app Pass 1 in the rebuilt application: one product shell + page composition against the verified tarball ([APPLICATION-INTEGRATION.md](APPLICATION-INTEGRATION.md)). CI artifact retention and route-focus assertions implemented; await their verification. Do not change the previous app.
 4. Record non-reporting acceptance below when (1)–(3) are done.
 
 **Non-reporting acceptance:** _pending_

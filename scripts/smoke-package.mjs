@@ -1,4 +1,5 @@
-import {mkdtempSync,writeFileSync,rmSync,copyFileSync,readFileSync,readdirSync} from "node:fs";
+import {mkdtempSync,writeFileSync,rmSync,copyFileSync,readFileSync,readdirSync,mkdirSync} from "node:fs";
+import {createHash} from "node:crypto";
 import {fileURLToPath} from "node:url";
 import {tmpdir} from "node:os";
 import {join,resolve} from "node:path";
@@ -10,6 +11,8 @@ import {chromium} from "playwright";
 const npm=process.platform==="win32"?"npm.cmd":"npm";
 const repoRoot=fileURLToPath(new URL("../",import.meta.url));
 const devDependencies=JSON.parse(readFileSync(join(repoRoot,"package.json"),"utf8")).devDependencies;
+const evidence=resolve(repoRoot,"artifacts/consumer-package");
+rmSync(evidence,{recursive:true,force:true});
 const cwd=mkdtempSync(join(tmpdir(),"v7-consumer-"));
 const pack=JSON.parse(execFileSync(npm,["pack","--json","--pack-destination",cwd],{encoding:"utf8"}))[0];
 try{
@@ -146,8 +149,10 @@ console.log("Installed package: public exports, SSR rendering, compiled styleshe
     await page.getByRole("link",{name:"Schedule",exact:true}).click();
     await page.getByRole("main",{name:"Schedule"}).waitFor();
     await page.waitForURL("**/schedule");
+    await page.waitForFunction(()=>document.activeElement===document.querySelector("main")&&document.querySelectorAll("main").length===1&&document.querySelectorAll("h1").length===1);
     await page.goBack();
     await main.waitFor();
+    await page.waitForFunction(()=>document.activeElement===document.querySelector("main")&&document.querySelectorAll("main").length===1&&document.querySelectorAll("h1").length===1);
     await page.getByRole("cell",{name:"Career exploration",exact:true}).waitFor();
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
     if(overflow>1||errors.length)throw Error("Consumer browser defects at "+width+": "+JSON.stringify({overflow,errors}));
@@ -160,4 +165,17 @@ console.log("Installed package: public exports, SSR rendering, compiled styleshe
    }finally{await page.close();}
   }
  }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
+ // Preserve precisely the tarball installed and exercised above, not a second pack.
+ const tarball=resolve(cwd,pack.filename);
+ const bytes=readFileSync(tarball);
+ const integrity="sha512-"+createHash("sha512").update(bytes).digest("base64");
+ if(integrity!==pack.integrity)throw Error("Tested package integrity does not match npm pack");
+ const revision=execFileSync("git",["rev-parse","HEAD"],{cwd:repoRoot,encoding:"utf8"}).trim();
+ const sourceClean=execFileSync("git",["status","--porcelain","--untracked-files=no"],{cwd:repoRoot,encoding:"utf8"}).trim()==="";
+ if(process.env.GITHUB_ACTIONS==="true"&&(!sourceClean||revision!==process.env.GITHUB_SHA))throw Error("Package provenance requires the exact clean CI checkout");
+ mkdirSync(evidence,{recursive:true});
+ copyFileSync(tarball,join(evidence,pack.filename));
+ writeFileSync(join(evidence,"SHA256SUMS"),createHash("sha256").update(bytes).digest("hex")+"  "+pack.filename+"\n");
+ writeFileSync(join(evidence,"provenance.json"),JSON.stringify({name:pack.name,version:pack.version,filename:pack.filename,integrity,sha256:createHash("sha256").update(bytes).digest("hex"),sourceRevision:revision,sourceClean,node:process.version,ciRunId:process.env.GITHUB_RUN_ID??null,ciRunAttempt:process.env.GITHUB_RUN_ATTEMPT??null,verification:"installed package, typed production consumer and browser workflow at 320/1280"},null,2)+"\n");
+ console.log("Retained verified consumer tarball and commit/checksum provenance: "+pack.filename);
 }finally{rmSync(cwd,{recursive:true,force:true});}

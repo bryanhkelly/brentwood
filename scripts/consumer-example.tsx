@@ -13,7 +13,11 @@ function App(){
  const [state,setState]=useState<ProductContextState>({kind:"idle"});
  const frame=useRef<HTMLElement>(null),navigated=useRef(false);
  useEffect(()=>{const pop=()=>{navigated.current=true;setRoute(routeFromLocation());};window.addEventListener("popstate",pop);return()=>window.removeEventListener("popstate",pop);},[]);
- useEffect(()=>{if(navigated.current)frame.current?.focus();},[route]);
+ useEffect(()=>{
+  if(!navigated.current)return;
+  const id=requestAnimationFrame(()=>frame.current?.focus());
+  return ()=>cancelAnimationFrame(id);
+ },[route]);
  const title=route==="programs"?"Program administration":"Schedule";
  return <ProductShell groups={[{id:"work",items:[{id:"programs",label:"Programs",href:"/programs",icon:<ProductIcon name="program"/>,current:route==="programs"},{id:"schedule",label:"Schedule",href:"/schedule",icon:<ProductIcon name="calendar"/>,current:route==="schedule"}]}]}
  onNavigate={(item,event)=>{event.preventDefault();if(item.id!==route){navigated.current=true;history.pushState(null,"",item.href);setRoute(routeFromLocation());}}}
