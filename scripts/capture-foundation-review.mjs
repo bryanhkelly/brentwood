@@ -41,6 +41,7 @@ const cases=[
  {id:"confirmation",file:"action-dialog.stories.tsx",story:"pending-cannot-dismiss",ready:{role:"dialog",name:"Revoke preview"}},
  {id:"typography",file:"typography.stories.tsx",story:"type-roles",ready:{role:"heading",name:"Page title"}},
  {id:"feedback",file:"feedback.stories.tsx",story:"default-and-empty",ready:{role:"status",text:"Loading…"}},
+ {id:"columns-with-references",file:"report-chart.stories.tsx",story:"columns-with-references",ready:{role:"table",name:"Quarterly completion exact values"}},
  {id:"signed-variance",file:"report-chart.stories.tsx",story:"signed-variance",ready:{role:"table",name:"Funding variance by region exact values"}},
  {id:"shared-scale-trends",file:"stat-card.stories.tsx",story:"shared-scale-trends",ready:{role:"heading",name:"Comparable metric trends"}},
  {id:"comparative-trend",file:"report-chart.stories.tsx",story:"comparative-trend",ready:{role:"table",name:"Monthly participation comparison exact values"}},
@@ -178,7 +179,7 @@ try{
       await page.getByRole("tab",{name:"Activity",exact:true}).click();
       await page.getByRole("tabpanel",{name:"Activity",exact:true}).getByRole("textbox",{name:"Your reflection"}).waitFor({state:"visible"});
     }
-    if(["analytical-report","national-funding","community-impact","signed-variance","comparative-trend","dashboard"].includes(item.id)){
+    if(["analytical-report","national-funding","community-impact","signed-variance","comparative-trend","columns-with-references","dashboard"].includes(item.id)){
       await page.waitForFunction(()=>{
         const plot=document.querySelector("[data-report-chart-plot] .recharts-surface");
         return !!plot&&plot.getBoundingClientRect().width>0&&plot.getBoundingClientRect().height>0;
