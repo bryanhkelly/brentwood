@@ -60,7 +60,14 @@ export const ColumnsWithReferences:Story={args:{spec:quarterlyCompletion},play:a
   await expect(refs.getByText("85%",{exact:true})).toBeVisible();
   await expect(refs.getByText("70%",{exact:true})).toBeVisible();
   await expect(within(canvas.getByRole("table",{name:"Quarterly completion exact values"})).getByText("Unavailable",{exact:true})).toBeVisible();
-  await waitFor(()=>{if(canvasElement.querySelectorAll(".recharts-reference-line-line").length!==2||!canvasElement.querySelector(".recharts-bar-rectangle"))throw Error("Expected columns and both reference lines");},{timeout:15000});
+  await waitFor(()=>{
+    const lines=[...canvasElement.querySelectorAll(".recharts-reference-line-line")];
+    const grid=canvasElement.querySelector(".recharts-cartesian-grid-horizontal line");
+    if(lines.length!==2||!grid||!canvasElement.querySelector(".recharts-bar-rectangle"))throw Error("Expected columns and both reference lines");
+    const top=Number(grid.getAttribute("y")),height=Number(grid.getAttribute("height"));
+    const actual=lines.map(line=>Number(line.getAttribute("y1"))).sort((a,b)=>a-b);
+    if(height<=0||Math.abs(actual[0]!-(top+height*.15))>2||Math.abs(actual[1]!-(top+height*.30))>2)throw Error("Target or benchmark position differs from the 0–100 scale");
+  },{timeout:15000});
 }};
 export const ReferencesInPrint:Story={args:{spec:quarterlyCompletion,presentation:"print"},play:async({canvasElement})=>{
   const canvas=within(canvasElement);await expect(within(canvas.getByRole("list",{name:"Chart references"})).getByText("85%",{exact:true})).toBeVisible();
@@ -93,7 +100,14 @@ export const NormalizedStacked:Story={args:{spec:normalized},play:async({canvasE
   await expect(table.getByText("75% share",{exact:true})).toBeVisible();
   await expect(table.getByText("150",{exact:true})).toBeVisible();
   await expect(table.getAllByText("Share unavailable",{exact:true})).toHaveLength(3);
-  await waitFor(()=>{if(canvasElement.querySelectorAll(".recharts-bar").length!==3||!canvasElement.querySelector(".recharts-bar-rectangle"))throw Error("Expected normalized partition");},{timeout:15000});
+  await waitFor(()=>{
+    const bars=canvasElement.querySelectorAll(".recharts-bar");
+    const grid=canvasElement.querySelector(".recharts-cartesian-grid-vertical line");
+    if(bars.length!==3||!grid)throw Error("Expected normalized partition");
+    const marks=[...bars[0]!.querySelectorAll<SVGGraphicsElement>(".recharts-bar-rectangle path")].map(mark=>mark.getBBox().width).filter(width=>width>0);
+    const width=Number(grid.getAttribute("width"));
+    if(marks.length!==2||width<=0||Math.abs(marks[0]!-width*.75)>2||Math.abs(marks[1]!-width*.60)>2)throw Error("Normalized mark width does not match source shares");
+  },{timeout:15000});
 }};
 export const NormalizedPrint:Story={args:{spec:normalized,presentation:"print"},play:async({canvasElement})=>{
   await expect(within(canvasElement).getByText("75% share",{exact:true})).toBeVisible();
@@ -150,4 +164,12 @@ export const ReservedSeriesIdentity:Story={args:{spec:{...comparativeTrend,serie
 export const InconsistentMeasureUnit:Story={args:{spec:variance,measureContext:{id:"count",definition:"Example count",unit:"count",population:"Example",aggregation:"Count",scope:"Example",period:"November",timeBasis:"Monthly",asOf:"November 30",source:"Synthetic",verification:"Illustrative",missingValues:"Unavailable is not zero"}},play:async({canvasElement})=>{
   const canvas=within(canvasElement);await expect(canvas.getByText(/Chart unit does not match measure context/)).toBeVisible();
   await expect(canvas.queryByRole("table")).not.toBeInTheDocument();
+}};
+
+export const ReservedGroupedIdentity:Story={args:{spec:{...grouped,seriesOrder:["primary","reserved","prior"]}},play:async({canvasElement})=>{
+  await waitFor(()=>{
+    const bars=canvasElement.querySelectorAll(".recharts-bar");
+    const mark=bars[1]?.querySelector(".recharts-bar-rectangle path");
+    if(!mark?.getAttribute("fill")?.includes("var(--report-series-3)"))throw Error("Grouped comparison changed its reserved paint slot");
+  },{timeout:15000});
 }};
