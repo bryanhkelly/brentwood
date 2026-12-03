@@ -74,3 +74,32 @@ export const BulletScorecard:Story={
     await expect(canvas.getByText("111% of target")).toBeVisible();
   }
 };
+
+export const SignatureMetrics:Story={
+  render:()=> <Stack gap="section">
+    <Typography as="h1" variant="page">Signature intelligence metrics</Typography>
+    <Grid columns={2} gap="relaxed">
+      <StatCard label="Active learners" value="12,480" emphasis="hero" comparison={{current:12480,prior:10800,basis:"prior quarter",tone:"success"}} trend={{label:"Monthly learners",points:[{label:"September",value:9800},{label:"October",value:11200},{label:"November",value:12480}]}}/>
+      <StatCard label="Completion rate" value="78%" comparison={{current:78,prior:72,basis:"prior quarter",format:"percent",tone:"success"}} target={{current:78,value:85,format:"percent",bullet:{maximum:100}}}/>
+      <StatCard label="New sites" value="12" emphasis="compact" comparison={{current:12,prior:0,basis:"prior quarter"}} target={{current:12,value:10}}/>
+      <StatCard label="Evidence coverage" value="Unavailable" emphasis="compact" comparison={{current:null,prior:80,basis:"prior quarter",format:"percent"}}/>
+      <StatCard label="Operating cost" value="$80.00" emphasis="compact" comparison={{current:80,prior:100,basis:"prior quarter",format:"usd",tone:"success"}}/>
+      <StatCard label="Target achieved" value="85%" emphasis="compact" target={{current:85,value:85,format:"percent"}}/>
+    </Grid>
+  </Stack>,
+  play:async({canvasElement})=>{
+    const canvas=within(canvasElement);
+    await expect(canvas.getByText("+15.6%")).toBeVisible();
+    await expect(canvas.getByText("Previously 10,800 · Change +1,680")).toBeVisible();
+    await expect(canvas.getByText("+6 pp")).toBeVisible();
+    await expect(canvas.getByText("Previously 72%")).toBeVisible();
+    await expect(canvas.getByText("7 pp below target")).toBeVisible();
+    await expect(canvas.getByText("Previously 0 · Relative change unavailable")).toBeVisible();
+    await expect(canvas.getByText("2 above target")).toBeVisible();
+    await expect(canvas.getByText("Comparison unavailable")).toBeVisible();
+    await expect(canvas.getByText("−20%")).toBeVisible();
+    await expect(canvas.getByText("At target")).toBeVisible();
+    const view=canvasElement.ownerDocument.defaultView!;
+    await expect(parseFloat(view.getComputedStyle(canvas.getByText("12",{exact:true})).fontSize)).toBeLessThan(parseFloat(view.getComputedStyle(canvas.getByText("78%",{exact:true,selector:'[data-type="metric"]'})).fontSize));
+  }
+};
