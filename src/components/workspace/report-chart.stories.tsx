@@ -119,3 +119,35 @@ export const AnnotatedPrint:Story={args:{spec:milestoneTrend,presentation:"print
 export const InvalidMilestone:Story={args:{spec:{...milestoneTrend,milestones:[{id:"launch",pointId:"missing",label:"Pilot launched"}]}},play:async({canvasElement})=>{
   await expect(within(canvasElement).getByText(/Invalid or unbounded chart data/)).toBeVisible();
 }};
+
+const sharedSigned:ReportChartSpec={...variance,axisDomain:[-20000,20000]};
+export const SharedSignedDomain:Story={args:{spec:sharedSigned},play:async({canvasElement})=>{
+  const canvas=within(canvasElement);
+  await expect(canvas.getByText("Shared axis: −$20,000.00 to $20,000.00.")).toBeVisible();
+  await waitFor(()=>{
+    const zero=canvasElement.querySelector(".recharts-reference-line-line");
+    const grid=canvasElement.querySelector(".recharts-cartesian-grid-vertical line");
+    const horizontal=canvasElement.querySelector(".recharts-cartesian-grid-horizontal line");
+    const clip=canvasElement.querySelector("clipPath rect");
+    if(!zero||!clip||(!grid&&!horizontal))throw Error("Plot geometry not ready");
+    const x=Number(clip.getAttribute("x")),width=Number(clip.getAttribute("width"));
+    if(width<=0||Math.abs(Number(zero.getAttribute("x1"))-(x+width/2))>2)throw Error("Zero is not centered in symmetric signed domain");
+  },{timeout:15000});
+}};
+export const InvalidSharedSignedDomain:Story={args:{spec:{...variance,axisDomain:[-5000,20000]}},play:async({canvasElement})=>{
+  await expect(within(canvasElement).getByText(/Invalid or unbounded chart data/)).toBeVisible();
+}};
+export const MeasuredZeroTrend:Story={args:{spec:{...base,kind:"trend",points:[{id:"a",label:"January",value:0},{id:"b",label:"February",value:0}]}},play:async({canvasElement})=>{
+  await expect(within(canvasElement).getByText("All reported values are zero.")).toBeVisible();
+  await waitFor(()=>{if(!canvasElement.querySelector(".recharts-line-curve"))throw Error("Measured zero trend not plotted");},{timeout:15000});
+}};
+export const ReservedSeriesIdentity:Story={args:{spec:{...comparativeTrend,seriesOrder:["primary","reserved","prior"]}},play:async({canvasElement})=>{
+  await waitFor(()=>{
+    const lines=canvasElement.querySelectorAll(".recharts-line-curve");
+    if(lines.length!==2||lines[1]?.getAttribute("stroke")!=="var(--report-series-3)"||lines[1]?.getAttribute("stroke-dasharray")!=="2 3")throw Error("Filtered series lost its reserved visual slot");
+  },{timeout:15000});
+}};
+export const InconsistentMeasureUnit:Story={args:{spec:variance,measureContext:{id:"count",definition:"Example count",unit:"count",population:"Example",aggregation:"Count",scope:"Example",period:"November",timeBasis:"Monthly",asOf:"November 30",source:"Synthetic",verification:"Illustrative",missingValues:"Unavailable is not zero"}},play:async({canvasElement})=>{
+  const canvas=within(canvasElement);await expect(canvas.getByText(/Chart unit does not match measure context/)).toBeVisible();
+  await expect(canvas.queryByRole("table")).not.toBeInTheDocument();
+}};
