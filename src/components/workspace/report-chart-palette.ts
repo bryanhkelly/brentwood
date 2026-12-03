@@ -7,3 +7,9 @@ export const reportPlotStyle={
   gridStroke:"var(--report-grid)",separator:"var(--report-separator)",axisInk:"var(--report-axis)",
   hover:"var(--report-hover)",
 } as const;
+
+/** Reference marks describe analytical context, never severity. */
+export const reportReferenceStyle={
+  target:{stroke:"var(--report-axis)",dash:"7 4"},
+  benchmark:{stroke:"var(--report-series-3)",dash:"2 4"}
+} as const;
