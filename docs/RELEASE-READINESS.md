@@ -2,6 +2,8 @@
 
 Status: candidate, package 7.0.0-alpha.0. Do not lock, publish or tag a stable baseline without explicit approval.
 
+**Current cleanup:** Responsive capture is the 52-case / 260-image flagship matrix. Interactive stories still cover facilitator, week calendar, launch prepare, and niche chart variants. See FOUNDATION-READINESS.md Current status.
+
 ## Scope decision
 
 The owner reserved intelligence and reporting for a separate special pass. Keep existing reporting components and references intact; only execute their existing checks as part of ordinary regression verification. The current pass is focused on non-reporting experiences and shared foundations.
@@ -48,4 +50,4 @@ Additional review of narrow-screen actual captures exposed the same inherited cu
 
 ## Verified integration baseline
 
-94e9268e036bfc1572fde0df37a5f1c96b2ac9cb passed full CI run 47003976003, including the installed typed consumer build, 193/193 browser tests, 315 captures and a catalog of 147 exports (94 runtime). Downloaded artifact 15669789728; manifest confirmed zero runtime/capture errors and zero document overflow. Reviewed current mobile calendar, notifications, Launch Studio, schedule, program administration, editor, assessment authoring, shell, learner and guardian compositions and desktop instructional staff/registrar/site leader compositions. Earlier corrected action placement and semantic borders hold in these views. Remaining full-size/intermediate visual review and owner identity acceptance are not implied. Added installed-consumer browser verification to the existing smoke pipeline, plus APPLICATION-INTEGRATION.md; its execution on the new revision remains to be verified. No intelligence/reporting implementation changes or version lock.
+Prior integration baseline 94e9268 (run 47003976003) and follow-up 4319c13 (run 47005072803) were green with the expanded matrix and installed consumer browser smoke. This cleanup reduces capture to 260 flagship images and adds owning-component stories; it needs its own CI before any lock discussion. Remaining full visual review and owner identity acceptance are not implied. No version lock.
