@@ -20,6 +20,8 @@ Pass 1 targets the rebuilt Becomuna application foundation only. Do not retrofit
 
 ## Current candidate
 
+**Consolidation status:** PR #4 is merged with the Cloudflare Storybook hosting configuration. A narrow geography-filter correction follows the merge. Verify the full main revision and its artifact before promoting the consolidated candidate. The verified predecessor is `46a1c8874192b5b7eee7c30332ee6bd94450c0bc` ([run 47070411335, artifact 15701288032](https://github.com/bryanhkelly/brentwood/actions/runs/47070411335/artifacts/15701288032)); its inner tarball SHA-256 is `8e5176dc2087a36793b148d0b47ab3470295652049e36222906c0fb7cbd4b9c1`. Provenance and checksum were independently read back. This is evidence for the predecessor only, not the consolidated main pin. Use the exact green main artifact and record its revision and checksum when selecting the next integration baseline.
+
 Install only the `integration-candidate` artifact from the green `Design system verification` run on the commit being consumed. Verify `SHA256SUMS` and `provenance.json` before install. `sourceRevision` must equal that commit (the pull-request head, not GitHub's temporary merge commit), `sourceClean` must be true, and the package must be `@becomuna/brentwood@1.0.0-alpha.1` (`becomuna-brentwood-1.0.0-alpha.1.tgz`). Catalog status stays `candidate`. The named freeze is `scripts/public-api-freeze.mjs` (174 exports on this revision: 112 runtime, 62 types). Node 24. React peer `^19.2.0`.
 
 This is a private candidate, not stable `1.0.0`. Stable publication and the compact Becomuna B identity still require owner approval. Do not install historical tarballs from `ba41e104`, `29797e38`, or `@becomuna/design-system@7.0.0-alpha.0`. Those pins predate this acceptance revision.
@@ -47,7 +49,7 @@ Extract the CI artifact, verify the tarball against SHA256SUMS and provenance.js
 
 ## State and interaction contract
 
-Application owns query state, authorization, route transitions, draft validity, commands and persisted results. Provide controlled values, authorized options, valid destinations and explicit callbacks to V7. ProductShell onNavigate receives the ordinary activation event; preventDefault only when the application router handles that destination. Keep modified clicks native. On actual route transition focus the new page heading or PageFrame; do not override normal dialog close focus unnecessarily.
+Application owns query state, authorization, route transitions, draft validity, commands and persisted results. Provide controlled values, authorized options, valid destinations and explicit callbacks to Brentwood. ProductShell onNavigate receives the ordinary activation event; preventDefault only when the application router handles that destination. Keep modified clicks native. On actual route transition focus the new page heading or PageFrame; do not override normal dialog close focus unnecessarily.
 
 Use QueryState for observed query loading/error/empty state. Use ContextTray or ActionDialog for local editing and confirmation. Preserve drafts during failed commands and pending state; announce success only after an actual confirmed outcome. Avoid duplicate requests. Use canonical controls, Field, ActionFooter, StatusBadge and WorkspaceNotice. Authorization is never inferred from a hidden or disabled action.
 

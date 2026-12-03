@@ -1,7 +1,7 @@
 import {useState} from "react";
 import type {Meta,StoryObj} from "@storybook/react-vite";
 import {expect,userEvent,within} from "storybook/test";
-import {Button,Field,GeographicEvidence,Grid,Inline,PageFrame,PageHeader,RecordFacts,ReportChart,ReportGeographyFilter,Select,Stack,StatCard,WorkspacePanel,type GeographicRegion,type ReportMeasureContext} from "../index";
+import {Button,Field,GeographicEvidence,Grid,PageFrame,PageHeader,RecordFacts,ReportChart,ReportGeographyFilter,Select,Stack,StatCard,WorkspacePanel,type GeographicRegion,type ReportMeasureContext} from "../index";
 const meta={title:"07 Reference experiences/Geographic reporting",parameters:{layout:"fullscreen"}} satisfies Meta;
 export default meta;
 type Story=StoryObj<typeof meta>;
@@ -26,11 +26,11 @@ function Example(){
  return <PageFrame width="wide" aria-labelledby="geo-title">
   <PageHeader titleId="geo-title" title="Geographic opportunity intelligence" eyebrow="Example national reporting" subtitle="Explore fictional market-level delivery evidence, not participant residence."/>
   <Stack gap="relaxed" className="mt-6">
-   <Inline align="end" gap="standard"><div className="min-w-0 flex-1 max-w-lg"><ReportGeographyFilter value={scope} onChange={setScope}
+   <Grid columns={2} align="start" gap="standard"><ReportGeographyFilter value={scope} onChange={setScope}
     options={regions.map(region=>({id:region.id,label:region.label,group:region.id==="unknown"?"Resolution":"Example markets"}))}
-    basis="Current delivery geography · not a historical participant location."/></div>
+    basis="Current delivery geography · not a historical participant location."/>
     <Field label="Map measure"><Select value={metric} onChange={event=>setMetric(event.target.value as typeof metric)}><option value="coverage">Reporting coverage</option><option value="gap">Coverage gap vs benchmark</option></Select></Field>
-   </Inline>
+   </Grid>
    <Grid columns={3} gap="standard">
     <StatCard label="Reporting sites" value={selected?(selected.value??"Unavailable"):totalSites} emphasis="hero" hint="Resolved markets only"/>
     <StatCard label="Eligible sites" value={selected?(selected.eligible??"Unavailable"):totalEligible} hint="Illustrative eligible population"/>

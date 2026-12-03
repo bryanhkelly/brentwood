@@ -181,6 +181,14 @@ try{
       if(await region.evaluate(r=>r.scrollLeft)<=0)throw Error("Expected actual horizontal scrolling");
       for(let i=4;i>=1;i--){await page.keyboard.press("Shift+Tab");await assertFocus(i);}
     }
+    if(item.id==="geographic-reporting"){
+      // A contained page can still be unusable if flex shrink collapses a field.
+      const geography=page.getByRole("combobox",{name:"Delivery geography"});
+      const measure=page.getByRole("combobox",{name:"Map measure"});
+      const [g,m]=await Promise.all([geography.boundingBox(),measure.boundingBox()]);
+      if(!g||!m||g.width<180||m.width<180)throw Error("Geography controls collapsed: "+JSON.stringify({width,g,m}));
+      if(width<=390&&m.y<g.y+g.height)throw Error("Geography controls must stack on narrow screens: "+JSON.stringify({width,g,m}));
+    }
     if(item.id==="product-shell"){
       const geometry=await page.locator('header[aria-label="Product top bar"]').evaluate(header=>{
         const context=header.querySelector('[data-product-context]');
