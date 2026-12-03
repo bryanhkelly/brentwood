@@ -2,6 +2,17 @@
 
 Status: candidate. Consume an explicitly selected, green Git revision and its packed artifact. The design system is presentation-only, and its Storybook fixtures are not application implementations. Intelligence and reporting remain a separate owner-led acceptance pass.
 
+## Next work (Pass 1 only)
+
+Until foundation lock is decided in OPEN-GAPS.md, consuming-app work is limited to **Pass 1**:
+
+1. Pin an exact green commit (currently `018a6f2` or newer green main) and its `npm pack` artifact checksum.
+2. Mount one `ProductShell` with the application router owning destinations and current page.
+3. Render one collection or record page through `PageFrame` / `PageHeader` (or `RecordHeader`) with authorized fictional or real read models.
+4. Verify skip-to-content, one main landmark, one h1, focus on route change, and 320/1280 reflow in the real app shell.
+
+Do not start Passes 2–5, analytics wiring, or additional personas until Pass 1 is accepted. Storybook references are not a substitute for this packed-tarball integration.
+
 ## Install and consume
 
 - Build the selected revision using the repository's Node 24 version and npm ci, then npm run build. Install the npm pack tarball in the application using its normal package manager and lockfile. Preserve the exact commit and artifact checksum with the application dependency decision; do not depend on a floating main or an unversioned local directory in production.

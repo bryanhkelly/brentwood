@@ -56,7 +56,12 @@ for(const name of ["DashboardProgress","DashboardTimeline","DashboardPreviewList
  assert.equal(byName.get(name)?.stability,"candidate",name+" maturity");
 }
 assert.ok(catalog.exports.every(entry=>["foundation-candidate","experimental","candidate"].includes(entry.stability)),"Catalog entry lacks a maturity classification");
-console.log("Public API acceptance:",JSON.stringify({exports:catalog.exports.length,values:Object.keys(api).length}));
+// Freeze baseline: bump only with an owning story and an OPEN-GAPS/AGENTS note.
+const PUBLIC_EXPORT_FREEZE=147;
+const PUBLIC_VALUE_FREEZE=94;
+assert.equal(catalog.exports.length,PUBLIC_EXPORT_FREEZE,"Public export freeze changed; update intentionally with an owning story");
+assert.equal(Object.keys(api).length,PUBLIC_VALUE_FREEZE,"Public value-export freeze changed; update intentionally with an owning story");
+console.log("Public API acceptance:",JSON.stringify({exports:catalog.exports.length,values:Object.keys(api).length,freeze:{exports:PUBLIC_EXPORT_FREEZE,values:PUBLIC_VALUE_FREEZE}}));
 console.log("Installed package: public exports, SSR rendering, compiled stylesheet, fonts and generated runtime catalog verified.");
 `);
  execFileSync(process.execPath,["smoke.mjs"],{cwd,stdio:"inherit"});

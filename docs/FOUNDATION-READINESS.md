@@ -12,7 +12,7 @@
 | Product capability coverage | Broad references exist; freeze new screens until review catches up |
 | Intelligence / reporting | Separate owner pass; curated chart recipes remain in CI |
 
-Latest known full green before this cleanup: Actions run [47005072803](https://github.com/bryanhkelly/design-system/actions/runs/47005072803) on `4319c13` (foundations, typecheck, package, installed consumer browser smoke, Storybook, capture). This cleanup revises the capture matrix and adds owning-component stories; it requires its own green run.
+Latest verified cleanup revision: `018a6f2` — Actions run [47006752256](https://github.com/bryanhkelly/design-system/actions/runs/47006752256) green (foundations, typecheck, package, installed consumer browser smoke, Storybook, 260 flagship captures). Lock decision and human flagship review remain open; see [OPEN-GAPS.md](OPEN-GAPS.md) and [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md).
 
 ### What is accepted vs not
 
@@ -30,11 +30,10 @@ Prefer foundation-candidate and documented candidates. Experimental wrappers sta
 
 ### Stop expanding until
 
-1. This revision is green in CI.
-2. A human reviews the flagship captures (not every niche Storybook story).
-3. Owner decides: lock/tag foundation, or reopen with an explicit gap list.
+1. Human review of [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md).
+2. Owner records lock or reopen in [OPEN-GAPS.md](OPEN-GAPS.md).
 
-Do not add persona screens, chart recipes, or public exports to compensate for missing review.
+Do not add persona screens, chart recipes, or public exports to compensate for missing review. Public export counts are frozen in `scripts/smoke-package.mjs`.
 
 ## Experience contract
 

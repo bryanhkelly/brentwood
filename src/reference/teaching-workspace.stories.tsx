@@ -153,7 +153,6 @@ export const Facilitator:Story={render:()=> <DeliveryWorkspace facilitator/>,pla
  await expect(within(canvasElement).queryByRole("button",{name:"Open submission"})).not.toBeInTheDocument();
 }};
 export const TeacherVisualReview:Story={render:()=> <DeliveryWorkspace/>};
-export const FacilitatorVisualReview:Story={render:()=> <DeliveryWorkspace facilitator/>};
 
 export const TeacherCommandCenter:Story={render:()=> <DeliveryWorkspace commandCenter/>,play:async({canvasElement})=>{
  const canvas=within(canvasElement);
@@ -182,4 +181,3 @@ export const FacilitatorCommandCenter:Story={render:()=> <DeliveryWorkspace comm
  await expect(canvas.queryByRole("button",{name:"Review submitted work"})).not.toBeInTheDocument();
 }};
 export const TeacherCommandCenterVisualReview:Story={render:()=> <DeliveryWorkspace commandCenter/>};
-export const FacilitatorCommandCenterVisualReview:Story={render:()=> <DeliveryWorkspace commandCenter facilitator/>};

@@ -2,7 +2,7 @@
 
 Status: candidate, package 7.0.0-alpha.0. Do not lock, publish or tag a stable baseline without explicit approval.
 
-**Current cleanup:** Responsive capture is the 52-case / 260-image flagship matrix. Interactive stories still cover facilitator, week calendar, launch prepare, and niche chart variants. See FOUNDATION-READINESS.md Current status.
+**Current cleanup:** Responsive capture is the 52-case / 260-image flagship matrix (`018a6f2`, run 47006752256). Human review uses [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md). Lock/reopen decision lives in [OPEN-GAPS.md](OPEN-GAPS.md). Export freeze is enforced in package smoke.
 
 ## Scope decision
 
