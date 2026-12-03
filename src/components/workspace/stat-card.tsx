@@ -3,7 +3,7 @@ import { Slot } from "@radix-ui/react-slot";
 
 import { cn } from "../../lib/utils";
 import { Typography } from "../ui/typography";
-import { formatReportValue, isReportValue, reportTargetAttainment, type ReportValueFormat } from "./report-value-format";
+import { formatReportValue, isReportValue, isSignedReportFormat, reportTargetAttainment, type ReportValueFormat } from "./report-value-format";
 import {measureContextSummary,type ReportMeasureContext} from "./report-measure-context";
 
 type StatCardContent = {
@@ -19,7 +19,9 @@ type StatCardContent = {
   /** Small, fully labeled series, in source order. Missing points are not interpolated. */
   trend?: { label: string; points: readonly {label: string; value: number | null}[]; format?: ReportValueFormat; domain?: readonly [number,number] };
   /** Current and target are in the same source units as the displayed metric. */
-  target?: { current: number | null; value: number; format?: ReportValueFormat };
+  target?: { current: number | null; value: number; format?: ReportValueFormat;
+    /** Explicit zero-based scale, including actual and target, for a bullet presentation. */
+    bullet?: { maximum:number; benchmark?:number } };
   className?: string;
 };
 
@@ -55,8 +57,30 @@ function MetricTrend({trend}: {trend: NonNullable<StatCardContent["trend"]>}) {
 }
 
 function MetricTarget({target}: {target: NonNullable<StatCardContent["target"]>}) {
-  const {current,value,format="count"}=target;
+  const {current,value,format="count",bullet}=target;
   const attainment=reportTargetAttainment(current,value,format);
+  if(bullet){
+    const {maximum,benchmark}=bullet;
+    const valid=!isSignedReportFormat(format)&&isReportValue(maximum,format)&&maximum>0&&isReportValue(value,format)&&value>0&&value<=maximum&&
+      (current===null||(isReportValue(current,format)&&current<=maximum))&&
+      (benchmark===undefined||(isReportValue(benchmark,format)&&benchmark<=maximum));
+    if(!valid)return <Typography variant="caption" tone="muted" className="mt-3 block">Target comparison unavailable</Typography>;
+    const percent=(n:number)=>n/maximum*100+"%";
+    return <div className="mt-3 min-w-0 space-y-1.5" data-metric-target="bullet">
+      <div aria-hidden="true" className="relative mx-0.5 h-5 bg-muted">
+        {current!==null&&<div data-bullet-actual className="absolute inset-y-1 left-0 bg-[var(--report-series-1)]" style={{width:percent(current)}}/>}
+        {benchmark!==undefined&&<span className="absolute inset-y-0 border-l-2 border-dashed border-[var(--report-series-3)]" style={{left:percent(benchmark)}}/>}
+        <span data-bullet-target className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-foreground" style={{left:percent(value)}}/>
+      </div>
+      <div className="flex justify-between text-xs tabular-nums text-muted-foreground"><span>{formatReportValue(0,format)}</span><span>{formatReportValue(maximum,format)}</span></div>
+      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+        <span>Actual: <strong className="font-medium text-foreground tabular-nums">{formatReportValue(current,format)}</strong></span>
+        <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="h-3 w-0.5 bg-foreground"/>Target: {formatReportValue(value,format)}</span>
+        {benchmark!==undefined&&<span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="h-3 border-l-2 border-dashed border-[var(--report-series-3)]"/>Benchmark: {formatReportValue(benchmark,format)}</span>}
+        {attainment&&<span>{Math.round(attainment.percent)}% of target</span>}
+      </div>
+    </div>;
+  }
   if(!attainment)return <Typography variant="caption" tone="muted" className="mt-3 block">Target comparison unavailable</Typography>;
   return <div className="mt-3 space-y-1.5">
     <div aria-hidden="true" className="h-1.5 w-full bg-muted"><div className="h-full bg-[var(--report-series-1)]" style={{width:Math.min(attainment.percent,100)+"%"}}/></div>
