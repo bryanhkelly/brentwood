@@ -96,3 +96,8 @@ When a directory's primary record action is contextual editing, consider making 
 ## Application integration boundary
 
 Install an exact approved packed artifact and import compiled CSS once. The installed-package smoke test includes a typed Vite consumer composition using only public entry points. Use ProductShell's optional onNavigate(item,event) for ordinary link activation: an application router may preventDefault for a client-side route transition; modified clicks retain native browser behavior. The app owns route loading, current selection, arrival focus, authorized context, unsaved draft policy, API/SDK calls and confirmed mutation outcomes. Do not introduce an application router or data client in this package. Use full localized date labels supplied by the owning schedule feature; date arithmetic remains application-owned.
+
+
+## Application handoff
+
+Follow [Application integration contract](APPLICATION-INTEGRATION.md) for commit-pinned consumption, route/context ownership, controlled query and command state, native Classes, and prioritized application workflow verification. The existing package smoke test now also requires installed Chromium and executes the production consumer bundle; do not confuse fictional browser state with persisted business outcomes.

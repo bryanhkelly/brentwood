@@ -19,9 +19,9 @@ jobs:
       - run: npm run test:foundations
       - run: npm run typecheck
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
       - run: npm run test:package
       - run: npm run build-storybook
-      - run: npx playwright install --with-deps chromium
       - run: npm run test:storybook
       - name: Capture foundation visual evidence
         run: npm run review:foundation

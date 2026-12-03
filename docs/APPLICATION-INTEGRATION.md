@@ -1,0 +1,32 @@
+# V7 application integration contract
+
+Status: candidate. Consume an explicitly selected, green Git revision and its packed artifact. The design system is presentation-only, and its Storybook fixtures are not application implementations. Intelligence and reporting remain a separate owner-led acceptance pass.
+
+## Install and consume
+
+- Build the selected revision using the repository's Node 24 version and npm ci, then npm run build. Install the npm pack tarball in the application using its normal package manager and lockfile. Preserve the exact commit and artifact checksum with the application dependency decision; do not depend on a floating main or an unversioned local directory in production.
+- Import @becomuna/design-system/styles.css once at the product root. Import components and types only from @becomuna/design-system. Do not copy fonts, Tailwind internals, component source or tokens. Public/partner-branded websites remain separate.
+- Use the generated catalog.json for discovery and candidate classifications. Prefer foundation-candidate and documented candidate components; keep legacy experimental wrappers out of new routes. No stable-release claim until explicit approval.
+- Run the package's existing test:package (Chromium must be installed) and application build. The external consumer verifies TypeScript and production bundling; its browser test exercises the packed product shell, record editing, scoped rows and history navigation at 320/1280px. A local fictional fixture is not proof of actual application data flow.
+
+## Integration sequence
+
+| Pass | Application work | Acceptance |
+| --- | --- | --- |
+| 1 | Establish one product shell and canonical route/page composition | Router owns actual destinations and active state; one main and one primary page heading; skip and return focus work |
+| 2 | Connect identity and organization/site context | Server-authorized options only; owner-controlled pending, failed and confirmed state; replace scoped data when confirmed |
+| 3 | Restore learner, guardian, teacher, facilitator and registrar workflows | Real canonical HTTP API and generated SDK commands; verify persisted outcomes and visibility, not just UI |
+| 4 | Connect program offerings, site establishment, authoring and administrative records | Preserve independent lifecycle states; no hidden side-effect from a draft save |
+| 5 | Complete remaining operational surfaces and regression acceptance | Keyboard/pointer/touch, error recovery, reflow and manual visual review with real authorized data |
+
+## State and interaction contract
+
+Application owns query state, authorization, route transitions, draft validity, commands and persisted results. Provide controlled values, authorized options, valid destinations and explicit callbacks to V7. ProductShell onNavigate receives the ordinary activation event; preventDefault only when the application router handles that destination. Keep modified clicks native. On actual route transition focus the new page heading or PageFrame; do not override normal dialog close focus unnecessarily.
+
+Use QueryState for observed query loading/error/empty state. Use ContextTray or ActionDialog for local editing and confirmation. Preserve drafts during failed commands and pending state; announce success only after an actual confirmed outcome. Avoid duplicate requests. Use canonical controls, Field, ActionFooter, StatusBadge and WorkspaceNotice. Authorization is never inferred from a hidden or disabled action.
+
+Use native Classes in the application instructional model, never a parallel school Section model. Content sections within an editor are document organization, not instructional roster entities. Participation, attendance, assignment submission, review and grade are distinct. Non-credit learning can still have scores. Site readiness, website publication and enrollment availability are distinct. Programs and offerings are distinct. Persist business records through the canonical API/SDK; database readback is evidence, not a replacement mutation path.
+
+## Acceptance and ownership
+
+The consuming application must provide real end-to-end API-driven verification and accessibility of each retained workflow. Review all role-specific paths at 320/390/768/1280/1440 CSS px, with keyboard navigation, focus visibility and native browser zoom/text resize in representative real app pages. The package's 320px viewport verifies reflow geometry; its CSS root-font resize probe is not equivalent to full native zoom or assistive-technology certification. Review actual rendered artifacts at the chosen commit; report failures and accepted limitations. Do not modify the old application/database during design-system preparation. Version locking and publication require explicit approval, including the separate intelligence pass.

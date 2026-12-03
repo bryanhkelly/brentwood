@@ -3,6 +3,10 @@ import {fileURLToPath} from "node:url";
 import {tmpdir} from "node:os";
 import {join,resolve} from "node:path";
 import {execFileSync} from "node:child_process";
+import {createServer} from "node:http";
+import {readFile,stat} from "node:fs/promises";
+import {extname,relative,isAbsolute} from "node:path";
+import {chromium} from "playwright";
 const npm=process.platform==="win32"?"npm.cmd":"npm";
 const repoRoot=fileURLToPath(new URL("../",import.meta.url));
 const devDependencies=JSON.parse(readFileSync(join(repoRoot,"package.json"),"utf8")).devDependencies;
@@ -65,4 +69,70 @@ console.log("Installed package: public exports, SSR rendering, compiled styleshe
  const assets=readdirSync(join(cwd,"dist/assets"));
  if(!assets.some(name=>name.endsWith(".js"))||!assets.some(name=>name.endsWith(".css")&&readFileSync(join(cwd,"dist/assets",name),"utf8").includes("--primary")))throw Error("Installed consumer build did not emit product JavaScript and compiled CSS");
  console.log("Installed typed consumer: controlled shell, context, records, draft editing and production bundling verified.");
+ // Serve the actual consumer production bundle, not Storybook or source aliases.
+ const root=resolve(cwd,"dist");
+ const mime={".html":"text/html",".js":"text/javascript",".css":"text/css",".woff2":"font/woff2",".woff":"font/woff",".ttf":"font/ttf",".svg":"image/svg+xml"};
+ const server=createServer(async(req,res)=>{
+  try{
+   const pathname=decodeURIComponent(new URL(req.url??"/","http://localhost").pathname);
+   let file=resolve(root,"."+pathname),rel=relative(root,file);
+   if(rel.startsWith("..")||isAbsolute(rel)){res.writeHead(403).end();return;}
+   if(!extname(pathname))file=resolve(root,"index.html");
+   if(!(await stat(file)).isFile()){res.writeHead(404).end();return;}
+   res.writeHead(200,{"Content-Type":mime[extname(file)]??"application/octet-stream"}).end(await readFile(file));
+  }catch{res.writeHead(404).end();}
+ });
+ await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
+ let browser;
+ try{
+  browser=await chromium.launch({headless:true});
+  const origin="http://127.0.0.1:"+server.address().port;
+  for(const width of [320,1280]){
+   const page=await browser.newPage({viewport:{width,height:900},reducedMotion:"reduce"});
+   const errors=[];
+   page.on("pageerror",error=>errors.push(error.message));
+   try{
+    await page.goto(origin+"/programs");
+    const main=page.getByRole("main",{name:"Program administration"});
+    await main.waitFor();
+    await page.getByRole("link",{name:"Skip to content"}).focus();
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(()=>document.activeElement===document.querySelector("main"));
+    const edit=page.getByRole("button",{name:"Edit Digital skills"});
+    await edit.focus();await page.keyboard.press("Enter");
+    const dialog=page.getByRole("dialog",{name:"Edit program"});
+    await dialog.waitFor();
+    const input=dialog.getByRole("textbox",{name:/Program name/});
+    await input.fill("");if(await dialog.getByRole("button",{name:"Save changes"}).isEnabled())throw Error("Empty record can be saved");
+    await input.fill("Digital literacy");
+    await dialog.getByRole("button",{name:"Save changes"}).click();
+    await dialog.waitFor({state:"hidden"});
+    await page.getByRole("status").filter({hasText:"Example program saved."}).waitFor();
+    await page.getByRole("cell",{name:"Digital literacy",exact:true}).waitFor();
+    await page.getByRole("button",{name:"Edit Digital literacy"}).click();
+    await dialog.waitFor();await page.keyboard.press("Escape");
+    await dialog.waitFor({state:"hidden"});
+    await page.waitForFunction(()=>document.activeElement?.textContent==="Edit Digital literacy");
+    await page.getByRole("button",{name:/Switch site: North site/}).click();
+    await page.getByRole("dialog",{name:"Switch site"}).getByRole("button",{name:"West site"}).click();
+    await page.getByRole("cell",{name:"Career exploration",exact:true}).waitFor();
+    if(await page.getByRole("cell",{name:"Digital literacy",exact:true}).count())throw Error("Prior-site record remains visible");
+    if(width<1024)await page.getByRole("button",{name:"Open navigation"}).click();
+    await page.getByRole("link",{name:"Schedule",exact:true}).click();
+    await page.getByRole("main",{name:"Schedule"}).waitFor();
+    await page.waitForURL("**/schedule");
+    await page.goBack();
+    await main.waitFor();
+    await page.getByRole("cell",{name:"Career exploration",exact:true}).waitFor();
+    const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+    if(overflow>1||errors.length)throw Error("Consumer browser defects at "+width+": "+JSON.stringify({overflow,errors}));
+    // Browser CSS text-resize probe; not a claim of native browser zoom equivalence.
+    await page.evaluate(()=>document.documentElement.style.fontSize="200%");
+    await main.waitFor();
+    const resized=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth-innerWidth,fontSize:getComputedStyle(document.documentElement).fontSize}));
+    if(resized.overflow>1)throw Error("Consumer text-resize overflow at "+width+": "+JSON.stringify(resized));
+    console.log("Installed consumer browser verified at "+width+"px: keyboard, edit, Escape/focus return, scope change, native history, text resize and contained layout.");
+   }finally{await page.close();}
+  }
+ }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
 }finally{rmSync(cwd,{recursive:true,force:true});}
