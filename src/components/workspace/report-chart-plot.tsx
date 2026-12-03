@@ -2,7 +2,7 @@ import {useState} from "react";
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import {formatReportAxisValue,reportChartLayout,truncateReportLabel,reportChartDomain,reportChartReferences,reportPartitionShare,reportSeriesSlot,type ReportChartSpec} from "./report-chart-data";
 import {isIntegerReportFormat,isSignedReportFormat} from "./report-value-format";
-import {reportReferenceStyle,reportSeriesColors,reportPlotStyle} from "./report-chart-palette";
+import {reportMilestoneStyle,reportReferenceStyle,reportSeriesColors,reportPlotStyle} from "./report-chart-palette";
 import {ReportPatternDefinition,reportSeriesPaint,useReportPaintPrefix} from "./report-chart-marks";
 import {ReportChartTooltip} from "./report-chart-tooltip";
 
@@ -110,6 +110,7 @@ export default function ReportChartPlot({spec}: {spec: ReportChartSpec}){
                 activeDot={{r:4,fill:reportSeriesColors[i+1]!,stroke:reportPlotStyle.separator,strokeWidth:1}}
                 connectNulls={false} isAnimationActive={false}/>)}
             {referenceLines("y")}
+            {(spec.milestones??[]).map((m,i)=><ReferenceLine key={m.id} x={m.pointId} stroke={reportMilestoneStyle.stroke} strokeDasharray={reportMilestoneStyle.dash} strokeWidth={1.5} label={{value:String(i+1),position:"insideTopLeft",fill:reportMilestoneStyle.stroke,fontSize:12}}/>)}
           </LineChart>}
     </ResponsiveContainer>
   </div>;
