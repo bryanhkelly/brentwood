@@ -31,7 +31,7 @@ The intelligence agent may continue changing analytics-owned components, stories
 
 1. Assistant review of all 24 designated non-reporting images recorded in [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md); owner approval remains open.
 2. Owner decision on documented narrow-table scroll limitation and provisional compact identity.
-3. Consuming-app Pass 1 in the rebuilt application: one product shell + page composition against the verified tarball ([APPLICATION-INTEGRATION.md](APPLICATION-INTEGRATION.md)). Installed consumer route-focus and package retention passed on `85b5498` ([run 47009563995](https://github.com/bryanhkelly/design-system/actions/runs/47009563995)); combined Storybook failed on the analytics-owned Analytical Scorecard assertion (202/203 passed). The integration-candidate artifact remains gated on a fully green workflow. Preserve package provenance/checksum in diagnostic evidence even when a later test fails; do not use diagnostic evidence as an approved package. Do not change the previous app.
+3. Consuming-app Pass 1 in the rebuilt application: one product shell + page composition against the verified tarball ([APPLICATION-INTEGRATION.md](APPLICATION-INTEGRATION.md)). Exact integration candidate verified and pinned in APPLICATION-INTEGRATION.md: `1e304bd`, green run 47014195912, artifact 15675484392. Independent tarball hash/provenance checks passed; 203/203 tests, 260 captures, all 24 reviewed non-reporting images unchanged. The package-delivery blocker is closed; real rebuilt-app Pass 1 and owner acceptance remain open. Do not change the previous app.
 4. Record non-reporting acceptance below when (1)–(3) are done.
 
 **Non-reporting acceptance:** _pending_

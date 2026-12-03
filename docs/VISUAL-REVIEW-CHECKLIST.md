@@ -66,4 +66,6 @@ All 12 named states were inspected at 320 and 1280 from green 4866a469 (artifact
 | program-administrator | Pass with limitation: identity/edit visible; other columns require horizontal scroll |
 | confirmation | Pass; pending controls and dialog hierarchy visible |
 
+Integration candidate carry-forward: all 24 named RGB images from green `1e304bd` (run 47014195912, verification artifact 15675624156) are pixel-identical to the reviewed `40124b39` images. Its manifest confirms 260 captures, zero reported capture/runtime errors and zero document overflow. The recommendation applies to this pinned candidate; owner signoff is still pending.
+
 The assistant inspection does not certify native zoom, screen reader usability, or owner visual approval. No change to the analytics review column.

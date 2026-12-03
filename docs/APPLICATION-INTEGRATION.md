@@ -13,6 +13,24 @@ While non-reporting acceptance is open in OPEN-GAPS.md, consuming-app work for t
 
 Pass 1 targets the rebuilt Becomuna application foundation only, when the database-first rebuild reaches application integration. Do not retrofit the retired implementation or change its data model. Do not start Passes 2–5 or additional non-reporting personas until Pass 1 is accepted. Analytics/intelligence application wiring is a separate workstream and is not gated by this freeze, but whole-system release still waits on both acceptances. Storybook references are not a substitute for packed-tarball integration.
 
+## Verified Pass 1 candidate
+
+Use this explicitly pinned candidate for initial non-reporting application consumption, not a final whole-system lock.
+
+| Item | Verified value |
+| --- | --- |
+| Source revision | `1e304bd9d71af8bc266e1b5d841c0e6d3dd40a8e` |
+| CI | [47014195912](https://github.com/bryanhkelly/design-system/actions/runs/47014195912) — success |
+| Tested package artifact | [integration-candidate 15675484392](https://github.com/bryanhkelly/design-system/actions/runs/47014195912/artifacts/15675484392) |
+| Package | `@becomuna/design-system@7.0.0-alpha.0` |
+| Tarball | `becomuna-design-system-7.0.0-alpha.0.tgz` |
+| SHA-256 (tarball bytes) | `e6397bc2a7458bc64516686bb25a2c49e0fb3fb0f759e4f32bc566ea3990cc72` |
+| Build Node | `v24.22.3` |
+
+Independent artifact readback confirmed SHA-256, npm SHA-512 integrity, provenance revision, clean CI checkout, package name/version, compiled public entry points and candidate catalog (147 names, 94 runtime). Full CI passed 203 browser tests and 260 captures. All 24 previously reviewed non-reporting flagship images are pixel-identical to this revision. Owner visual approval and real rebuilt-app Pass 1 remain open. Later analytics commits do not automatically replace the pinned candidate.
+
+Extract the CI artifact, verify the tarball against SHA256SUMS and provenance.json, then install the exact tarball through the rebuilt application's package manager. Record this source revision and checksum with the dependency lockfile. Do not install from a floating branch, repack the tarball, or use a failed-run diagnostic artifact.
+
 ## Install and consume
 
 - Prefer the verified tarball retained by CI. For a local candidate build, use the repository's Node 24 version and npm ci, then npm run build and npm run test:package with Chromium installed. The smoke test retains the exact tested tarball and provenance in artifacts/consumer-package after successful execution. Install that tarball in the rebuilt application using its normal package manager and lockfile. Preserve the exact commit and artifact checksum with the application dependency decision; do not depend on a floating main or an unversioned local directory in production.
