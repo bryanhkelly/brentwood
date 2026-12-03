@@ -32,3 +32,21 @@ export const ComparativeTrendPrint:Story={args:{spec:comparativeTrend,presentati
 export const ComparativeTrendInvalid:Story={args:{spec:{...comparativeTrend,axisMax:50}},play:async({canvasElement})=>{
   await expect(within(canvasElement).getByText(/Invalid or unbounded chart data/)).toBeVisible();
 }};
+
+const variance:ReportChartSpec={kind:"comparison",title:"Funding variance by region",description:"Illustrative actual funding less budget. Negative values are below budget.",valueLabel:"Variance",format:"signed-usd",points:[{id:"west",label:"West",value:12500},{id:"central",label:"Central",value:-8000},{id:"east",label:"East",value:0},{id:"south",label:"South",value:null}]};
+export const SignedVariance:Story={args:{spec:variance},play:async({canvasElement})=>{
+  const canvas=within(canvasElement);const table=within(canvas.getByRole("table",{name:"Funding variance by region exact values"}));
+  await expect(table.getByText("−$8,000.00",{exact:true})).toBeVisible();
+  await expect(table.getByText("$0.00",{exact:true})).toBeVisible();
+  await expect(table.getByText("Unavailable",{exact:true})).toBeVisible();
+  await waitFor(()=>{if(!canvasElement.querySelector(".recharts-reference-line-line"))throw Error("Missing zero baseline");},{timeout:15000});
+}};
+export const NegativeOnlyTrend:Story={args:{spec:{kind:"trend",title:"Completion rate change",description:"Illustrative percentage-point change against prior period.",valueLabel:"Change",format:"percentage-points",points:[{id:"a",label:"October",value:-5},{id:"b",label:"November",value:-2}]}},play:async({canvasElement})=>{
+  const canvas=within(canvasElement);
+  await expect(canvas.getByText("−5 pp",{exact:true})).toBeVisible();
+  await expect(canvas.queryByText("All reported values are zero")).not.toBeInTheDocument();
+  await waitFor(()=>{if(!canvasElement.querySelector(".recharts-line-curve"))throw Error("Negative-only trend not rendered");},{timeout:15000});
+}};
+export const InvalidSignedPartition:Story={args:{spec:{kind:"distribution",title:"Invalid partition",description:"Signed values cannot represent part-to-whole composition.",valueLabel:"Variance",format:"signed-usd",total:100,population:"Example",points:[{id:"a",label:"North",value:120},{id:"b",label:"South",value:-20}]}},play:async({canvasElement})=>{
+  await expect(within(canvasElement).getByText(/Invalid or unbounded chart data/)).toBeVisible();
+}};
