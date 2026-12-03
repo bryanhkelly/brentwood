@@ -1,4 +1,5 @@
 import { Component, lazy, Suspense, type ReactNode } from "react";
+import {Button} from "../ui/button";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow, TableRowHead } from "../ui/table";
 import { formatReportChartValue, hasReportChartValues, hasNonzeroReportChartValues, validateReportChart, reportChartDomain, reportChartReferences, reportPartitionShare, reportSeriesSlot, type ReportChartSpec } from "./report-chart-data";
 import {DashboardPanel} from "./dashboard-layout";
@@ -27,7 +28,26 @@ function TrendLegend({spec}:{spec:Extract<ReportChartSpec,{kind:"trend"}>}){
       </svg><span className="break-words [overflow-wrap:anywhere]">{s.label}</span></li>)}
   </ul>;
 }
-function ReportExactValues({spec}:{spec:ReportChartSpec}){
+/** Controlled category/period focus and investigation. IDs are owner-authorized row IDs. */
+export type ReportChartInteraction={
+  selectedId:string|null;
+  onSelectionChange:(id:string|null)=>void;
+  onInvestigate?:(id:string)=>void;
+  /** Optional subset of rows that the owner permits selecting/investigating. */
+  selectableIds?:readonly string[];
+};
+function ReportRowActions({id,label,interaction}:{id:string;label:string;interaction:ReportChartInteraction}){
+  const selected=interaction.selectedId===id;
+  const permitted=!interaction.selectableIds||interaction.selectableIds.includes(id);
+  return <TableCell className="print:hidden">
+    {permitted&&<div className="flex flex-wrap items-center gap-2">
+      <Button type="button" size="sm" variant={selected?"secondary":"outline"} aria-pressed={selected} aria-label={"Focus "+label}
+        onClick={()=>interaction.onSelectionChange(selected?null:id)}>{selected?"Focused":"Focus"}</Button>
+      {interaction.onInvestigate&&<Button type="button" size="sm" variant="ghost" aria-label={"Investigate "+label} onClick={()=>interaction.onInvestigate?.(id)}>Investigate</Button>}
+    </div>}
+  </TableCell>;
+}
+function ReportExactValues({spec,interaction}:{spec:ReportChartSpec;interaction?:ReportChartInteraction}){
   const label=spec.title+" exact values";
   if(spec.kind==="stacked"){
     if(!spec.rows.length)return null;
@@ -35,10 +55,10 @@ function ReportExactValues({spec}:{spec:ReportChartSpec}){
       <TableCaption className="sr-only">{label}</TableCaption>
       <TableHeader><TableRow><TableHead scope="col">Category</TableHead>
         {spec.series.map((s,i)=><TableHead key={s.id} scope="col" className="text-right"><SeriesLabel label={s.label} index={reportSeriesSlot(spec,s.id,i)}/></TableHead>)}
-        <TableHead scope="col" className="text-right">Total</TableHead></TableRow></TableHeader>
+        <TableHead scope="col" className="text-right">Total</TableHead>{interaction&&<TableHead scope="col" className="print:hidden">Actions</TableHead>}</TableRow></TableHeader>
       <TableBody>{spec.rows.map(row=><TableRow key={row.id}><TableRowHead className="break-words [overflow-wrap:anywhere]">{row.label}</TableRowHead>
         {row.values.map((v,i)=><TableCell key={spec.series[i]!.id} className="text-right tabular-nums">{formatReportChartValue(v,spec.format)}{spec.normalization==="share"&&<span className="block text-xs text-muted-foreground">{row.total>0?formatReportChartValue(reportPartitionShare(v,row.total),"percent")+" share":"Share unavailable"}</span>}</TableCell>)}
-        <TableCell className="text-right tabular-nums">{formatReportChartValue(row.total,spec.format)}</TableCell></TableRow>)}</TableBody>
+        <TableCell className="text-right tabular-nums">{formatReportChartValue(row.total,spec.format)}</TableCell>{interaction&&<ReportRowActions id={row.id} label={row.label} interaction={interaction}/>}</TableRow>)}</TableBody>
     </Table>;
   }
   if(!spec.points.length)return null;
@@ -46,11 +66,12 @@ function ReportExactValues({spec}:{spec:ReportChartSpec}){
   return <Table scrollLabel={label} aria-label={label} className="print:text-xs">
     <TableCaption className="sr-only">{label}</TableCaption>
     <TableHeader><TableRow><TableHead scope="col">{spec.kind==="trend"?"Period":"Category"}</TableHead><TableHead scope="col" className="text-right">{spec.valueLabel}</TableHead>
-      {comparisons.map(s=><TableHead key={s.id} scope="col" className="text-right">{s.label}</TableHead>)}</TableRow></TableHeader>
+      {comparisons.map(s=><TableHead key={s.id} scope="col" className="text-right">{s.label}</TableHead>)}{interaction&&<TableHead scope="col" className="print:hidden">Actions</TableHead>}</TableRow></TableHeader>
     <TableBody>{spec.points.map((p,i)=><TableRow key={p.id}>
       <TableRowHead className="break-words">{spec.kind==="distribution"?<SeriesLabel label={p.label} index={reportSeriesSlot(spec,p.id,i)}/>:p.label}</TableRowHead>
       <TableCell className="text-right tabular-nums">{formatReportChartValue(p.value,spec.format)}</TableCell>
       {comparisons.map(s=><TableCell key={s.id} className="text-right tabular-nums">{formatReportChartValue(s.points[i]!.value,spec.format)}</TableCell>)}
+      {interaction&&<ReportRowActions id={p.id} label={p.label} interaction={interaction}/>}
     </TableRow>)}</TableBody>
   </Table>;
 }
@@ -58,21 +79,29 @@ export type ReportPresentation="interactive"|"print";
 /** V6.1 visualization composition. The plot is supplementary, never the only
  * route to values. Print presentation deliberately uses exact tables, not SVG.
  */
-export function ReportChart({spec,presentation="interactive",headingLevel="h3",definitions,asOf,measureContext,observation,exactValues="visible"}:{
+export function ReportChart({spec,presentation="interactive",headingLevel="h3",definitions,asOf,measureContext,observation,interaction,exactValues="visible"}:{
   spec:ReportChartSpec;presentation?:ReportPresentation;definitions?:ReactNode;asOf?:string;measureContext?:ReportMeasureContext;
   /** Owner-authored analytical observation, not generated by the chart. */
   observation?:string;
+  interaction?:ReportChartInteraction;
   /** Compact overview only. Print always exposes values. */
   exactValues?:"visible"|"disclosure";headingLevel?:"h2"|"h3"|"h4"|"h5"|"h6";
 }){
   const consistentUnit=!measureContext||measureContext.unit===(spec.format??"count");
   const valid=validateReportChart(spec)&&consistentUnit;
   const references=reportChartReferences(spec);
+  const rows=spec.kind==="stacked"?spec.rows:spec.points;
+  const controls=presentation==="interactive"?interaction:undefined;
+  const focused=controls?.selectedId?rows.find(r=>r.id===controls.selectedId&&(!controls.selectableIds||controls.selectableIds.includes(r.id))):undefined;
   const categorical=spec.kind==="stacked"?spec.series:spec.kind==="distribution"?spec.points:null;
   return <div data-report-chart={spec.kind} className="min-w-0">
     <DashboardPanel title={spec.title} description={spec.description} headingLevel={headingLevel}>
       <div className="min-w-0 space-y-4">
         {!valid?<WorkspaceNotice tone="attention">{consistentUnit?"Invalid or unbounded chart data. Use the source report.":"Chart unit does not match measure context. Use the source report."}</WorkspaceNotice>:<>
+          {controls&&<div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
+            <p role="status" className="text-xs text-muted-foreground">{focused?"Focused category: "+focused.label:controls.selectedId?"Focused category is unavailable in this view.":"No category focused. Select a category in the exact values to explore it."}</p>
+            {controls.selectedId!==null&&<Button type="button" variant="outline" size="sm" onClick={()=>controls.onSelectionChange(null)}>Clear focus</Button>}
+          </div>}
           {observation?.trim()&&<p className="border-l-2 border-primary pl-3 text-sm leading-relaxed text-foreground">{observation}</p>}
           {asOf&&<p className="text-xs text-muted-foreground">Evidence as of {asOf}</p>}
           {spec.axisDomain&&<p className="text-xs text-muted-foreground">Shared axis: {formatReportChartValue(spec.axisDomain[0],spec.format)} to {formatReportChartValue(spec.axisDomain[1],spec.format)}.</p>}
@@ -94,7 +123,7 @@ export function ReportChart({spec,presentation="interactive",headingLevel="h3",d
               {(hasNonzeroReportChartValues(spec)||references.some(r=>r.value!==0)||spec.kind!=="distribution"&&!(spec.kind==="stacked"&&spec.normalization==="share"))?<>
                 <PlotBoundary key={spec.kind+":"+spec.title}>
                   <Suspense fallback={<QueryState loading="Loading chart… Exact values are below."/>}>
-                    <ReportChartPlot spec={spec}/>
+                    <ReportChartPlot spec={spec} focusedId={focused?.id}/>
                   </Suspense>
                 </PlotBoundary>
                 {spec.kind!=="distribution"&&<p className="text-xs text-muted-foreground">Axis labels may be abbreviated. See full labels and values below.</p>}
@@ -110,8 +139,8 @@ export function ReportChart({spec,presentation="interactive",headingLevel="h3",d
           {presentation==="interactive"&&exactValues==="disclosure"&&hasReportChartValues(spec)?
             <><details className="border-t border-border pt-3 print:hidden">
               <summary className="min-h-10 cursor-pointer py-2 text-sm font-medium text-primary focus-visible:outline-2 focus-visible:outline-ring">View exact values for {spec.title}</summary>
-              <ReportExactValues spec={spec}/>
-            </details><div className="hidden print:block"><ReportExactValues spec={spec}/></div></>:<ReportExactValues spec={spec}/>}
+              <ReportExactValues spec={spec} interaction={controls}/>
+            </details><div className="hidden print:block"><ReportExactValues spec={spec}/></div></>:<ReportExactValues spec={spec} interaction={controls}/>}
           {measureContext&&(presentation==="print"?<div className="border-t border-border pt-4"><ReportMeasureDetails context={measureContext}/></div>:<ReportMeasureDisclosure context={measureContext}/>)}
           {definitions}
         </>}
