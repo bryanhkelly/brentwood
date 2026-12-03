@@ -3,7 +3,7 @@ export type ReportChartPoint = { id: string; label: string; value: number | null
 import {isSignedReportFormat,isReportValue,formatReportValue,formatReportAxis,type ReportValueFormat} from "./report-value-format";
 export type ChartFormat=ReportValueFormat;
 type AlignedSeries=readonly {id:string;label:string;points:readonly ReportChartPoint[]}[];
-type ChartBase = { title: string; description: string; valueLabel: string; format?: ChartFormat; axisMax?:number; seriesOrder?:readonly string[] };
+type ChartBase = { title: string; description: string; valueLabel: string; format?: ChartFormat; axisMax?:number; axisDomain?:readonly [number,number]; seriesOrder?:readonly string[] };
 export type ReportSingleChartSpec = ChartBase & (
   | {kind: "comparison"; points: readonly ReportChartPoint[]; orientation?:"horizontal"|"vertical"; comparisonSeries?:AlignedSeries;
       /** Owner-supplied references in the same unit as the observations. */
@@ -95,14 +95,21 @@ export function reportSeriesSlot(spec:ReportChartSpec,id:string,index:number){
   return spec.seriesOrder?spec.seriesOrder.indexOf(id):index;
 }
 function validReportChartPresentation(spec:ReportChartSpec){
-  const categories=spec.kind==="stacked"?spec.series:spec.kind==="distribution"?spec.points:null;
+  const aligned=spec.kind==="trend"||spec.kind==="comparison";
+  const categories=spec.kind==="stacked"?spec.series:spec.kind==="distribution"?spec.points:aligned?[{id:"primary"},...(spec.comparisonSeries??[])]:null;
   if(spec.seriesOrder){
-    if(!categories||spec.seriesOrder.length>4||new Set(spec.seriesOrder).size!==spec.seriesOrder.length||
+    if(!categories||(aligned&&spec.seriesOrder[0]!=="primary")||spec.seriesOrder.length>4||new Set(spec.seriesOrder).size!==spec.seriesOrder.length||
       spec.seriesOrder.some(id=>!id.trim())||categories.some(item=>!spec.seriesOrder!.includes(item.id)))return false;
   }
   const references=reportChartReferences(spec);
   if(!uniqueLabels(references,2)||references.some(r=>!validValue(r.value,spec.format)||
     (r.kind!=="target"&&r.kind!=="benchmark"))||new Set(references.map(r=>r.kind)).size!==references.length)return false;
+  if(spec.axisDomain){
+    const [min,max]=spec.axisDomain;
+    if(spec.axisMax!==undefined||!aligned||!validValue(min,spec.format)||!validValue(max,spec.format)||
+      min>0||max<0||min>=max||(spec.format==="percent"&&(min!==0||max!==100)))return false;
+    return [...reportChartObservations(spec).map(p=>p.value),...references.map(r=>r.value)].every(v=>v===null||(v>=min&&v<=max));
+  }
   if(spec.axisMax===undefined)return true;
   if(spec.kind==="distribution"||!validValue(spec.axisMax,spec.format)||(isSignedReportFormat(spec.format)?spec.axisMax<0:spec.axisMax<=0)||
     (spec.format==="percent"&&spec.axisMax!==100))return false;
@@ -117,11 +124,13 @@ export function reportPartitionShare(value:number,total:number):number|null{
   return total>0?Math.min(100,Math.max(0,value/total*100)):null;
 }
 export function reportChartDomain(spec:ReportChartSpec):[number,number|"auto"]{
+  if(spec.axisDomain)return [...spec.axisDomain];
   if(spec.kind==="stacked"&&spec.normalization==="share")return [0,100];
   const references=reportChartReferences(spec).map(r=>r.value);
   if(isSignedReportFormat(spec.format)&&spec.kind!=="stacked"){
     const values=reportChartObservations(spec).flatMap(p=>p.value===null?[]:[p.value]);
-    return [Math.min(0,...values,...references),spec.axisMax??Math.max(0,...values,...references)];
+    const min=Math.min(0,...values,...references),max=spec.axisMax??Math.max(0,...values,...references);
+    return min===max?[0,1]:[min,max];
   }
-  return [0,spec.format==="percent"?100:spec.axisMax??"auto"];
+  return [0,spec.format==="percent"?100:spec.axisMax??(hasNonzeroReportChartValues(spec)||references.some(v=>v!==0)?"auto":1)];
 }
