@@ -219,3 +219,31 @@ export const RankedAscendingPrint:Story={args:{spec:{...rankedComparison,ranking
   const table=within(within(canvasElement).getByRole("table",{name:"Ranked site outcomes exact values"}));
   await expect(table.getAllByRole("rowheader").map(cell=>cell.textContent)).toEqual(["Measured zero","West","North","South","Not reported"]);
 }};
+
+const scorecardSpec:ReportChartSpec={...rankedComparison,tableDetail:{bars:true,changeFrom:"prior",targetGap:true},references:[{id:"goal",label:"Target",kind:"target",value:90}]};
+export const AnalyticalScorecard:Story={args:{spec:scorecardSpec,visualization:"table"},play:async({canvasElement})=>{
+  const canvas=within(canvasElement);
+  const table=within(canvas.getByRole("table",{name:"Ranked site outcomes exact values"}));
+  await expect(table.getByRole("columnheader",{name:"Change vs Prior period"})).toBeVisible();
+  await expect(table.getByRole("columnheader",{name:"Gap vs Target"})).toBeVisible();
+  const rows=table.getAllByRole("row").slice(1);
+  await expect(within(rows[0]!).getAllByRole("cell").map(cell=>cell.textContent)).toEqual(["1","100","80","+20","+10"]);
+  await expect(within(rows[4]!).getAllByRole("cell").map(cell=>cell.textContent)).toEqual(["Unranked","Unavailable","30","Unavailable","Unavailable"]);
+  const mark=rows[0]!.querySelector<HTMLElement>("[data-report-data-mark]");
+  await expect(parseFloat(mark!.style.width)).toBeCloseTo(100/150*100,5);
+  await expect(rows[3]!.querySelector("[data-report-data-bar]")).toBeInTheDocument();
+  await expect(rows[3]!.querySelector("[data-report-data-mark]")).not.toBeInTheDocument();
+  await expect(rows[4]!.querySelector("[data-report-data-bar]")).not.toBeInTheDocument();
+  await expect(canvasElement.querySelector("[data-report-chart-plot]")).not.toBeInTheDocument();
+}};
+export const SignedTableGeometry:Story={args:{spec:{...variance,axisDomain:[-20000,20000],tableDetail:{bars:true}},visualization:"table"},play:async({canvasElement})=>{
+  const bars=canvasElement.querySelectorAll("[data-report-data-bar]");
+  await expect(bars).toHaveLength(3);
+  const negative=bars[1]!.querySelector<HTMLElement>("[data-report-data-mark]")!;
+  await expect(negative.style.left).toBe("30%");
+  await expect(negative.style.width).toBe("20%");
+  await expect(bars[1]!.querySelector<HTMLElement>("[data-report-data-zero]")!.style.left).toBe("50%");
+}};
+export const InvalidTableScale:Story={args:{spec:{...comparison,tableDetail:{bars:true}}},play:async({canvasElement})=>{
+  await expect(within(canvasElement).getByText(/Invalid or unbounded chart data/)).toBeVisible();
+}};
