@@ -27,9 +27,9 @@ function bandIndex(scale:GeographicColorScale,value:number){
 }
 function bands(scale:GeographicColorScale){
  const f=(n:number)=>formatReportValue(n,scale.format);
- if(scale.kind==="sequential")return [f(0),...scale.breaks.map((max,i)=>"Over "+f(i?scale.breaks[i-1]!:0)+" to "+f(max))];
+ if(scale.kind==="sequential")return ["Exactly "+f(0),...scale.breaks.map((max,i)=>"Over "+f(i?scale.breaks[i-1]!:0)+" to "+f(max))];
  const [inner,outer]=scale.breaks;
- return [f(-outer)+" to below "+f(-inner),f(-inner)+" to below "+f(0),f(0),"Over "+f(0)+" to "+f(inner),"Over "+f(inner)+" to "+f(outer)];
+ return [f(-outer)+" to below "+f(-inner),f(-inner)+" to below "+f(0),"Exactly "+f(0),"Over "+f(0)+" to "+f(inner),"Over "+f(inner)+" to "+f(outer)];
 }
 /** Owner supplies projected SVG geometry, exact authorized values and scope.
  * The map is supplementary; native table actions provide equivalent selection. */
