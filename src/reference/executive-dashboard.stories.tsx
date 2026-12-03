@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { reportValueComparison, formatReportChange } from "../components/workspace/report-value-format";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { ProductIcon, ProductShell, PageFrame, PageHeader, Stack, Grid, DashboardPanel, StatCard, ReportChart, Field, Select, Button, WorkspaceNotice, type ReportChartSpec, type ReportMeasureContext } from "../index";
@@ -14,9 +13,7 @@ function ExecutiveDashboard(){
   const [notice,setNotice]=useState(false);
   const d=periods[period];
   const measureContext:ReportMeasureContext={id:"learners.active",definition:"Distinct active learners at the monthly snapshot",unit:"count",population:"Learners with an active participation record at snapshot date",aggregation:"Distinct count; assigned regions disjoint",scope:"National example scope",period:period==="quarter"?"Sep–Nov 2026":"Jun–Aug 2026",timeBasis:"Month-end snapshot · Pacific time",asOf:period==="quarter"?"November 30, 2026":"August 31, 2026",source:"Fictional monthly participation snapshot",verification:"Illustrative, not verified production evidence",missingValues:"Unavailable is not zero",comparison:"Comparable prior month-end snapshot"};
-  const learnersChange=period==="quarter"?reportValueComparison(d.learners,periods.prior.learners):null;
-  const sitesChange=period==="quarter"?reportValueComparison(d.sites,periods.prior.sites):null;
-  const completionChange=period==="quarter"?reportValueComparison(d.completion,periods.prior.completion,"percent"):null;
+  const hasPrior=period==="quarter";
   const trend:ReportChartSpec={kind:"trend",title:"Learner participation",description:period==="quarter"?"Month-end snapshots aligned by position within each quarter.":"Active learners at each monthly snapshot.",valueLabel:period==="quarter"?"Sep–Nov 2026":"Learners",points:d.months.map((label,i)=>({id:label,label:period==="quarter"?label+" / "+periods.prior.months[i]:label,value:d.trend[i]})),comparisonSeries:period==="quarter"?[{id:"prior-quarter",label:"Jun–Aug 2026",points:d.months.map((label,i)=>({id:label,label:label+" / "+periods.prior.months[i],value:periods.prior.trend[i]}))}]:undefined};
   const regions:ReportChartSpec={kind:"comparison",orientation:"vertical",title:"Participation by region",description:"Distinct active learners by assigned region.",valueLabel:"Learners",points:["West","Central","South","East"].map((label,i)=>({id:label,label,value:d.regions[i]}))};
   const completionTrend:ReportChartSpec={kind:"comparison",orientation:"vertical",title:"Completion versus target",description:"Completion rate by reporting quarter; fictional cohort results.",valueLabel:"Completion rate",format:"percent",
@@ -35,9 +32,9 @@ function ExecutiveDashboard(){
       {notice&&<WorkspaceNotice onDismiss={()=>setNotice(false)}>No new reporting notifications.</WorkspaceNotice>}
       
         <Grid columns={3} gap="standard">
-          <StatCard surface="plain" emphasis="hero" label="Active learners" value={d.learners.toLocaleString("en-US")} trend={{label:"Monthly participation",points:d.months.map((label,i)=>({label,value:d.trend[i]!}))}} hint="Selected period" measureContext={measureContext} comparison={learnersChange?{label:formatReportChange(learnersChange.change)+" vs prior quarter"}:undefined}/>
-          <StatCard surface="plain" label="Participating sites" value={d.sites} comparison={sitesChange?{label:formatReportChange(sitesChange.change)+" vs prior quarter"}:undefined}/>
-          <StatCard surface="plain" label="Completion rate" value={d.completion+"%"} target={{current:d.completion,value:85,format:"percent",bullet:{maximum:100}}} hint="Selected cohort" comparison={completionChange?{label:formatReportChange(completionChange.change,"percent")+" vs prior quarter"}:undefined}/>
+          <StatCard surface="plain" emphasis="hero" label="Active learners" value={d.learners.toLocaleString("en-US")} trend={{label:"Monthly participation",points:d.months.map((label,i)=>({label,value:d.trend[i]!}))}} hint="Selected period" measureContext={measureContext} comparison={hasPrior?{current:d.learners,prior:periods.prior.learners,basis:"prior quarter",tone:"success"}:undefined}/>
+          <StatCard surface="plain" label="Participating sites" value={d.sites} comparison={hasPrior?{current:d.sites,prior:periods.prior.sites,basis:"prior quarter"}:undefined}/>
+          <StatCard surface="plain" label="Completion rate" value={d.completion+"%"} target={{current:d.completion,value:85,format:"percent",bullet:{maximum:100}}} hint="Selected cohort" comparison={hasPrior?{current:d.completion,prior:periods.prior.completion,basis:"prior quarter",format:"percent",tone:"success"}:undefined}/>
         </Grid>
         <ReportChart spec={trend} headingLevel="h2" exactValues="disclosure" measureContext={measureContext}/>
         <ReportChart spec={completionTrend} headingLevel="h2" exactValues="disclosure"/>
@@ -56,15 +53,20 @@ export const Interactive:Story={render:()=> <ExecutiveDashboard/>,play:async({ca
   await expect(canvas.getByRole("main")).toHaveAccessibleName("Community learning overview");
   await expect(canvas.getAllByRole("heading",{level:1})).toHaveLength(1);
   await expect(canvas.getAllByText("12,480",{exact:true})[0]!).toBeVisible();
-  await expect(canvas.getByText("+6 pp vs prior quarter")).toBeVisible();
+  await expect(canvas.getByText("+6 pp")).toBeVisible();
+  await expect(canvas.getByText("+15.6%")).toBeVisible();
+  await expect(canvas.getByText("Previously 10,800 · Change +1,680")).toBeVisible();
+  await expect(canvas.getByText("7 pp below target")).toBeVisible();
   await expect(canvas.getByText("Target: 85%")).toBeVisible();
   await expect(canvas.getByText("92% of target")).toBeVisible();
   await expect(canvas.getByRole("img",{name:"Monthly participation: Sep 9,800; Oct 11,200; Nov 12,480"})).toBeVisible();
   await expect(canvas.getByRole("list",{name:"Trend series"})).toBeVisible();
   await userEvent.selectOptions(canvas.getByRole("combobox",{name:"Reporting period"}),"prior");
   await expect(canvas.queryByRole("list",{name:"Trend series"})).not.toBeInTheDocument();
-  await expect(canvas.queryByText("+6 pp vs prior quarter")).not.toBeInTheDocument();
+  await expect(canvas.queryByText("+6 pp",{exact:true})).not.toBeInTheDocument();
   await expect(canvas.getByText("85% of target")).toBeVisible();
+  await expect(canvas.getByText("13 pp below target")).toBeVisible();
+  await expect(canvas.queryByText("Previously 10,800 · Change +1,680")).not.toBeInTheDocument();
   await userEvent.click(canvas.getByText("View exact values for Learner participation"));
   await expect(canvas.getAllByText("10,800",{exact:true})[0]!).toBeVisible();
   await expect(canvas.getByRole("table",{name:"Learner participation exact values"})).toBeVisible();
