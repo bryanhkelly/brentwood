@@ -50,3 +50,26 @@ export const NegativeOnlyTrend:Story={args:{spec:{kind:"trend",title:"Completion
 export const InvalidSignedPartition:Story={args:{spec:{kind:"distribution",title:"Invalid partition",description:"Signed values cannot represent part-to-whole composition.",valueLabel:"Variance",format:"signed-usd",total:100,population:"Example",points:[{id:"a",label:"North",value:120},{id:"b",label:"South",value:-20}]}},play:async({canvasElement})=>{
   await expect(within(canvasElement).getByText(/Invalid or unbounded chart data/)).toBeVisible();
 }};
+
+const quarterlyCompletion:ReportChartSpec={kind:"comparison",orientation:"vertical",title:"Quarterly completion",description:"Illustrative completed share of each eligible cohort.",valueLabel:"Completion",format:"percent",
+  points:[{id:"q1",label:"Q1",value:66},{id:"q2",label:"Q2",value:72},{id:"q3",label:"Q3",value:78},{id:"q4",label:"Q4",value:null}],
+  references:[{id:"goal",label:"Annual target",value:85,kind:"target"},{id:"benchmark",label:"Network benchmark",value:70,kind:"benchmark"}]};
+export const ColumnsWithReferences:Story={args:{spec:quarterlyCompletion},play:async({canvasElement})=>{
+  const canvas=within(canvasElement);
+  const refs=within(canvas.getByRole("list",{name:"Chart references"}));
+  await expect(refs.getByText("85%",{exact:true})).toBeVisible();
+  await expect(refs.getByText("70%",{exact:true})).toBeVisible();
+  await expect(within(canvas.getByRole("table",{name:"Quarterly completion exact values"})).getByText("Unavailable",{exact:true})).toBeVisible();
+  await waitFor(()=>{if(canvasElement.querySelectorAll(".recharts-reference-line-line").length!==2||!canvasElement.querySelector(".recharts-bar-rectangle"))throw Error("Expected columns and both reference lines");},{timeout:15000});
+}};
+export const ReferencesInPrint:Story={args:{spec:quarterlyCompletion,presentation:"print"},play:async({canvasElement})=>{
+  const canvas=within(canvasElement);await expect(within(canvas.getByRole("list",{name:"Chart references"})).getByText("85%",{exact:true})).toBeVisible();
+  await expect(canvas.getByRole("table",{name:"Quarterly completion exact values"})).toBeVisible();
+}};
+export const InvalidReference:Story={args:{spec:{...quarterlyCompletion,references:[{id:"goal",label:"Invalid target",value:110,kind:"target"}]}},play:async({canvasElement})=>{
+  await expect(within(canvasElement).getByText(/Invalid or unbounded chart data/)).toBeVisible();
+}};
+export const TrendWithTarget:Story={args:{spec:{...comparativeTrend,references:[{id:"target",label:"Target",value:95,kind:"target"}]}},play:async({canvasElement})=>{
+  await expect(within(canvasElement).getByRole("list",{name:"Chart references"})).toBeVisible();
+  await waitFor(()=>{if(!canvasElement.querySelector(".recharts-reference-line-line"))throw Error("Target line not rendered");},{timeout:15000});
+}};
