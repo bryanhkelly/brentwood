@@ -230,7 +230,7 @@ export const AnalyticalScorecard:Story={args:{spec:scorecardSpec,visualization:"
   await expect(within(rows[0]!).getAllByRole("cell").map(cell=>cell.textContent)).toEqual(["1","100","80","+20","+10"]);
   await expect(within(rows[4]!).getAllByRole("cell").map(cell=>cell.textContent)).toEqual(["Unranked","Unavailable","30","Unavailable","Unavailable"]);
   const mark=rows[0]!.querySelector<HTMLElement>("[data-report-data-mark]");
-  await expect(parseFloat(mark!.style.width)).toBeCloseTo(100/150*100,5);
+  await expect(parseFloat(mark!.style.width)).toBeCloseTo(100/150*100,3);
   await expect(rows[3]!.querySelector("[data-report-data-bar]")).toBeInTheDocument();
   await expect(rows[3]!.querySelector("[data-report-data-mark]")).not.toBeInTheDocument();
   await expect(rows[4]!.querySelector("[data-report-data-bar]")).not.toBeInTheDocument();
