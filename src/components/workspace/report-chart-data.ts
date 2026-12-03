@@ -6,6 +6,8 @@ type AlignedSeries=readonly {id:string;label:string;points:readonly ReportChartP
 type ChartBase = { title: string; description: string; valueLabel: string; format?: ChartFormat; axisMax?:number; axisDomain?:readonly [number,number]; seriesOrder?:readonly string[] };
 export type ReportSingleChartSpec = ChartBase & (
   | {kind: "comparison"; points: readonly ReportChartPoint[]; orientation?:"horizontal"|"vertical"; comparisonSeries?:AlignedSeries;
+      /** Optional display ranking of supplied primary observations; not a population-wide rank. */
+      ranking?:"ascending"|"descending";
       /** Owner-supplied references in the same unit as the observations. */
       references?:readonly {id:string;label:string;value:number;kind:"target"|"benchmark"}[]}
   | {kind: "trend"; points: readonly ReportChartPoint[];
@@ -62,6 +64,25 @@ export function validateReportChart(spec: ReportChartSpec): boolean {
       spec.points.every((p,i)=>p.value!==null&&(i===0||p.value<=spec.points[i-1]!.value!));
   }
   return true;
+}
+/** Reorder only supplied comparison observations; retain aligned secondary series and stable IDs. */
+export function rankReportComparison(spec:ReportChartSpec):ReportChartSpec{
+  if(spec.kind!=="comparison"||!spec.ranking)return spec;
+  const direction=spec.ranking==="ascending"?1:-1;
+  const indices=spec.points.map((_,i)=>i).sort((a,b)=>{
+    const x=spec.points[a]!.value,y=spec.points[b]!.value;
+    if(x===null)return y===null?a-b:1;
+    if(y===null)return -1;
+    return direction*(x-y)||a-b;
+  });
+  return {...spec,points:indices.map(i=>spec.points[i]!),
+    comparisonSeries:spec.comparisonSeries?.map(series=>({...series,points:indices.map(i=>series.points[i]!)}))};
+}
+/** Competition ranks for a presentation-ordered comparison; missing observations are unranked. */
+export function reportComparisonRank(points:readonly ReportChartPoint[],index:number):number|null{
+  const value=points[index]?.value;
+  if(value===null||value===undefined)return null;
+  return points.findIndex(p=>p.value===value)+1;
 }
 export function hasReportChartValues(spec:ReportChartSpec):boolean {
   return spec.kind==="stacked"?spec.rows.length>0:reportChartObservations(spec).some(p=>p.value!==null);
