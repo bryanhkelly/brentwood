@@ -92,3 +92,7 @@ export const TransactionHistory:Story={render:()=> <Transactions/>,play:async({c
  await userEvent.click(c.getByRole("button",{name:"Close details"}));
  await expect(c.queryByRole("region",{name:"Transaction details"})).not.toBeInTheDocument();
 }};
+
+export const FundingVisualReview: Story = {render:()=> <Funding/>};
+export const BenefitVisualReview: Story = {render:()=> <Benefits/>};
+export const TransactionsVisualReview: Story = {render:()=> <Transactions/>};
