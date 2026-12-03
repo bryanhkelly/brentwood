@@ -14,7 +14,7 @@ The non-reporting design-system package is **ready for Pass 1** in the rebuilt B
 4. Render one collection or record page through `PageFrame` / `PageHeader` (or `RecordHeader`) with authorized read models.
 5. Verify skip-to-content, one main landmark, one h1, focus on route change, and 320/1280 reflow in the real app shell.
 
-Pass 1 targets the rebuilt Becomuna application foundation only. Do not retrofit the retired implementation or change its data model. Do not start Passes 2–5 or additional non-reporting personas until Pass 1 is accepted. Analytics/intelligence application wiring is a separate workstream. Storybook references are not a substitute for packed-tarball integration.
+Pass 1 targets the rebuilt Becomuna application foundation only. Do not retrofit the retired implementation or change its data model. In the database → design → API → screens rebuild sequence, Pass 1 refers to actual application consumption after the foundational phases. Independent package consumer verification can proceed now. Use the cross-foundation handoff for the expanded product coverage. Analytics/intelligence application wiring is a separate workstream. Storybook references are not a substitute for packed-tarball integration.
 
 ## Verified Pass 1 candidate
 
@@ -22,9 +22,9 @@ Use this explicitly pinned candidate for initial non-reporting application consu
 
 | Item | Verified value |
 | --- | --- |
-| Source revision | `8b211499999d1a98684a367ccb8efe3f8f867065` |
-| CI | [47020396964](https://github.com/bryanhkelly/design-system/actions/runs/47020396964) — success |
-| Tested package artifact | [integration-candidate 15679695534](https://github.com/bryanhkelly/design-system/actions/runs/47020396964/artifacts/15679695534) |
+| Source revision | `ba41e104a4824f607b636af08fad0a1d92c4d678` |
+| CI | [47036248050](https://github.com/bryanhkelly/design-system/actions/runs/47036248050) — success |
+| Tested package artifact | [integration-candidate 15686257615](https://github.com/bryanhkelly/design-system/actions/runs/47036248050/artifacts/15686257615) |
 | Package | `@becomuna/design-system@7.0.0-alpha.0` |
 | Tarball | `becomuna-design-system-7.0.0-alpha.0.tgz` |
 | SHA-256 (tarball bytes) | `b5cd8badb219584b6905466b4e4efdd9da337696001940c8d4496a335938de8e` |
@@ -32,7 +32,7 @@ Use this explicitly pinned candidate for initial non-reporting application consu
 | Build Node | `v24.22.3` |
 | Catalog | candidate, 150 exports (95 runtime, 55 types) |
 
-Independent artifact readback confirmed SHA-256, npm SHA-512 integrity, provenance revision `8b21149`, `sourceClean: true`, package name/version, and compiled public entry points. Full CI passed 210 browser tests and 260 captures. Named public-API freeze holds (88 frozen values / 41 frozen types); analytics baseline includes heatmap exports. This pin replaces `1e304bd` and includes table scroll-edge cues. Owner visual approval and real rebuilt-app Pass 1 remain open. Later analytics-only commits do not automatically replace this pin.
+Independent artifact readback confirmed SHA-256, npm SHA-512 integrity, provenance revision `ba41e104`, `sourceClean: true`, package name/version, and compiled public entry points. Full CI passed 224 browser tests, 52 foundation tests and 310 captures. Named public-API freeze holds (88 frozen values / 41 frozen types); analytics baseline includes heatmap exports. This pin replaces `8b21149`. The package tarball is byte-identical to that pin; expanded reference stories and capture coverage are outside the runtime package. Captures of several new interactive stories showed transient states; dedicated deterministic review stories were added after this verified pin and require fresh CI. Owner visual approval and real rebuilt-app Pass 1 remain open. Later analytics-only commits do not automatically replace this pin.
 
 Extract the CI artifact, verify the tarball against SHA256SUMS and provenance.json, then install the exact tarball through the rebuilt application's package manager. Record this source revision and checksum with the dependency lockfile. Do not install from a floating branch, repack the tarball, or use a failed-run diagnostic artifact.
 
@@ -64,3 +64,7 @@ Use native Classes in the application instructional model, never a parallel scho
 ## Acceptance and ownership
 
 The consuming application must provide real end-to-end API-driven verification and accessibility of each retained workflow. Review all role-specific paths at 320/390/768/1280/1440 CSS px, with keyboard navigation, focus visibility and native browser zoom/text resize in representative real app pages. The package's 320px viewport verifies reflow geometry; its CSS root-font resize probe is not equivalent to full native zoom or assistive-technology certification. Review actual rendered artifacts at the chosen commit; report failures and accepted limitations. Do not modify the old application/database during design-system preparation. Version locking and publication require explicit approval, including the separate intelligence pass.
+
+## Expanded product reference evidence
+
+See [commerce, enrollment and intelligence handoff](COMMERCE-ENROLLMENT-HANDOFF.md) for scenario mapping and outstanding domain decisions. The verified candidate includes 14 additional Storybook stories covering purchasing, licensing, enrollment, admissions, billing, marketplace, subscriptions, registrar transfers, funding claims, benefit allocation and transaction history. These are tested fixture interactions, not actual API transactions. Do not infer production authorization, payment integration or metric correctness from them. The analytics owner retains separate acceptance.
