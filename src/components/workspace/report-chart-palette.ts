@@ -16,3 +16,9 @@ export const reportReferenceStyle={
 
 /** Numbered period annotations are contextual, not another measure series. */
 export const reportMilestoneStyle={stroke:"var(--report-axis)",dash:"3 3"} as const;
+
+/** Fixed ordinal intensity steps, derived from analytical rather than status tokens.
+ * The owner supplies quantitative bounds; filtering never recomputes them. */
+const tint=(series:number,strength:number)=>`color-mix(in srgb, var(--report-series-${series}) ${strength}%, var(--card))`;
+export const reportSequentialColors=[tint(1,0),tint(1,25),tint(1,50),tint(1,75),tint(1,100)] as const;
+export const reportDivergingColors=[tint(3,100),tint(3,45),tint(1,0),tint(4,45),tint(4,100)] as const;
