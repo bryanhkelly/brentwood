@@ -62,16 +62,18 @@ function CalendarExample({initialView="month"}:{initialView?:"month"|"week"|"age
 }
 export const Interactive:Story={render:()=> <CalendarExample/>,play:async({canvasElement})=>{
  const canvas=within(canvasElement);
- const month=within(canvas.getByRole("table",{name:"Month calendar"}));
+ const monthTable=canvas.getByRole("table",{name:"Month calendar"});
+ const month=within(monthTable);
+ await expect(canvasElement.ownerDocument.defaultView!.getComputedStyle(month.getAllByRole("columnheader")[0]!).borderBottomColor).toBe("rgb(226, 232, 240)");
  await userEvent.click(month.getByRole("button",{name:"Family conference"}));
  await expect(within(canvas.getByRole("dialog",{name:"Family conference"})).getByText("Online meeting")).toBeVisible();
  await userEvent.keyboard("{Escape}");
  await expect(month.getByRole("button",{name:"Family conference"})).toHaveFocus();
- await userEvent.click(month.getByRole("button",{name:/^9$/}));
- await expect(month.getByRole("button",{name:/^9$/})).toHaveAttribute("aria-pressed","true");
+ await userEvent.click(month.getByRole("button",{name:/^9 — Wednesday, December 9, 2026$/}));
+ await expect(month.getByRole("button",{name:/^9 — Wednesday, December 9, 2026$/})).toHaveAttribute("aria-pressed","true");
  await userEvent.click(canvas.getByRole("tab",{name:"Week"}));
  const week=within(canvas.getByRole("region",{name:"Week calendar"}));
- await expect(week.getByRole("button",{name:"Wed 9"})).toHaveAttribute("aria-pressed","true");
+ await expect(week.getByRole("button",{name:"Wed 9 — Wednesday, December 9, 2026"})).toHaveAttribute("aria-pressed","true");
  await userEvent.click(canvas.getByRole("tab",{name:"Agenda"}));
  await expect(canvas.getByRole("button",{name:"View details for Family conference"})).toBeVisible();
  await userEvent.click(canvas.getByRole("button",{name:"Previous month"}));

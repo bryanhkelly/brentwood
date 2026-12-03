@@ -48,6 +48,8 @@ export const DefaultAndEmpty:Story={
     await expect(loading.querySelector("svg")).toHaveAttribute("aria-hidden","true");
     await expect(canvas.getByRole("alert")).toHaveTextContent("Unable to load content.");
     await expect(canvas.getByText("No records yet")).toBeVisible();
+    const empty=canvasElement.querySelector('[data-empty-kind="records"]')!;
+    await expect(canvasElement.ownerDocument.defaultView!.getComputedStyle(empty).borderTopColor).toBe("rgb(226, 232, 240)");
     await expect(canvas.getByText("No matching records")).toBeVisible();
     await expect(canvas.queryByText("Not displayed")).not.toBeInTheDocument();
   }

@@ -92,3 +92,7 @@ The editor studio reference demonstrates content and assessment authoring within
 
 
 When a directory's primary record action is contextual editing, consider making the record identity itself a named native Button in the first column rather than repeating a long action in a distant column. Preserve explicit accessible action names, focus return and the labeled horizontal table region for secondary data. For editor studios, put whole-draft save/discard controls after editable fields and before the preview, with explicit scope and one primary action. Do not rearrange visual order independently of keyboard order.
+
+## Application integration boundary
+
+Install an exact approved packed artifact and import compiled CSS once. The installed-package smoke test includes a typed Vite consumer composition using only public entry points. Use ProductShell's optional onNavigate(item,event) for ordinary link activation: an application router may preventDefault for a client-side route transition; modified clicks retain native browser behavior. The app owns route loading, current selection, arrival focus, authorized context, unsaved draft policy, API/SDK calls and confirmed mutation outcomes. Do not introduce an application router or data client in this package. Use full localized date labels supplied by the owning schedule feature; date arithmetic remains application-owned.

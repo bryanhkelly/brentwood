@@ -44,7 +44,7 @@ export function ScheduleWeek({days, selectedDate, onDateChange, entries, onEntry
     <section aria-labelledby={headingId} className="min-w-0">
       <Stack gap="standard">
         <Typography as="h2" id={headingId} variant="section">{selected?.label??"Selected date"}</Typography>
-        {visible.length?<ul className="divide-y border bg-card">{visible.map(entry=><li key={entry.id} className="p-4">
+        {visible.length?<ul className="divide-y divide-border border border-border bg-card">{visible.map(entry=><li key={entry.id} className="p-4">
           <Inline align="start" justify="between" gap="standard">
             <Stack gap="compact" className="min-w-0 flex-1 [overflow-wrap:anywhere]">
               <Typography variant="caption" tone="muted">{entry.timeLabel}</Typography>

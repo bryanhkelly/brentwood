@@ -24,15 +24,15 @@ export function CalendarMonthGrid({label,weekdays,cells,entries,selectedDate,onD
   const heading=useId();
   return <section aria-labelledby={heading} className="min-w-0">
     <Typography as="h2" variant="section" id={heading} className="mb-3">{label}</Typography>
-    <div className="min-w-0 overflow-x-auto border bg-card focus-visible:outline-2 focus-visible:outline-ring" role="region" aria-label={label+" scroll area"} tabIndex={0}>
+    <div className="min-w-0 overflow-x-auto border border-border bg-card focus-visible:outline-2 focus-visible:outline-ring" role="region" aria-label={label+" scroll area"} tabIndex={0}>
       <table className="w-full min-w-[35rem] table-fixed border-collapse text-sm" aria-label={label}>
-        <thead><tr>{weekdays.map((day,i)=><th key={i} scope="col" className="border-b border-r p-2 text-center text-xs font-medium text-muted-foreground last:border-r-0">{day}</th>)}</tr></thead>
+        <thead><tr>{weekdays.map((day,i)=><th key={i} scope="col" className="border-b border-r border-border p-2 text-center text-xs font-medium text-muted-foreground last:border-r-0">{day}</th>)}</tr></thead>
         <tbody>{Array.from({length:Math.ceil(cells.length/7)},(_,week)=><tr key={week}>{Array.from({length:7},(_,index)=>{
           const day=cells[week*7+index];
           const items=day?entries.filter(item=>item.date===day.date):[];
-          return <td key={index} className={cn("h-24 border-b border-r p-1 align-top last:border-r-0",day?.date===selectedDate&&"bg-accent")}>
+          return <td key={index} className={cn("h-24 border-b border-r border-border p-1 align-top last:border-r-0",day?.date===selectedDate&&"bg-accent")}>
             {day&&<Stack gap="compact">
-              <Button size="sm" variant={day.date===selectedDate?"outline-selected":"ghost"} title={day.label}
+              <Button size="sm" variant={day.date===selectedDate?"outline-selected":"ghost"} aria-label={day.shortLabel+" — "+day.label}
                 aria-pressed={day.date===selectedDate} aria-current={day.today?"date":undefined}
                 className="w-full justify-start" onClick={()=>onDateChange(day.date)}>{day.shortLabel}</Button>
               {items.map(item=><Button key={item.id} variant="outline" size="sm" className="h-auto w-full justify-start text-left [overflow-wrap:anywhere]" onClick={()=>onEntryOpen(item)}>{item.title}</Button>)}
@@ -46,13 +46,13 @@ export function CalendarMonthGrid({label,weekdays,cells,entries,selectedDate,onD
 
 /** Seven-day overview. Small screens stack dates in reading order. */
 export function CalendarWeekGrid({label,days,entries,selectedDate,onDateChange,onEntryOpen}:CalendarProps&{days:readonly ScheduleDay[]}){
-  return <section aria-label={label} className="min-w-0 grid grid-cols-1 border bg-card xl:grid-cols-7">
+  return <section aria-label={label} className="min-w-0 grid grid-cols-1 border border-border bg-card xl:grid-cols-7">
     {days.map(day=><section key={day.date} aria-label={day.label} className="min-w-0 border-b border-border p-3 last:border-b-0 xl:border-b-0 xl:border-r xl:last:border-r-0">
       <Stack gap="compact">
-        <Button variant={day.date===selectedDate?"outline-selected":"outline"} aria-pressed={day.date===selectedDate} aria-current={day.today?"date":undefined}
+        <Button variant={day.date===selectedDate?"outline-selected":"outline"} aria-label={day.shortLabel+" — "+day.label} aria-pressed={day.date===selectedDate} aria-current={day.today?"date":undefined}
           className="w-full" onClick={()=>onDateChange(day.date)}>{day.shortLabel}</Button>
         {entries.filter(entry=>entry.date===day.date).length===0?<Typography as="p" variant="caption" tone="muted">Nothing scheduled.</Typography>:
-          <ul className="space-y-2">{entries.filter(entry=>entry.date===day.date).map(entry=><li key={entry.id} className="min-w-0 border bg-muted/30 p-2">
+          <ul className="space-y-2">{entries.filter(entry=>entry.date===day.date).map(entry=><li key={entry.id} className="min-w-0 border border-border bg-muted/30 p-2">
             <Stack gap="compact"><Typography variant="caption" tone="muted">{entry.timeLabel}</Typography>
               <Button variant="ghost" size="sm" className="h-auto justify-start px-1 text-left [overflow-wrap:anywhere]" onClick={()=>onEntryOpen(entry)}>{entry.title}</Button>
               {entry.description&&<Typography as="p" variant="caption">{entry.description}</Typography>}

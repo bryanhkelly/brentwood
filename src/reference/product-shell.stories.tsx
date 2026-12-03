@@ -64,3 +64,35 @@ export const Recovery:Story={render:()=> <SwitchRecovery/>,play:async({canvasEle
  await userEvent.click(canvas.getByRole("button",{name:"Observe confirmed change"}));
  await expect(canvas.getByText("Current workspace: Community learning center")).toBeVisible();
 }};
+
+function RouteComposition(){
+ const [current,setCurrent]=useState("home");
+ const [last,setLast]=useState("None");
+ return <ProductShell groups={[{id:"main",items:[
+  {id:"home",label:"Home",href:"#home",current:current==="home",icon:<ProductIcon name="home"/>},
+  {id:"classes",label:"Classes",href:"#classes",current:current==="classes",icon:<ProductIcon name="class"/>}
+ ]}]} onNavigate={(item,event)=>{event.preventDefault();setLast(item.id);setCurrent(item.id);}}>
+  <PageFrame aria-labelledby="route-title"><PageHeader titleId="route-title" title={current==="home"?"Home":"Classes"}/>
+   <p role="status">Requested route: {last}</p>
+  </PageFrame>
+ </ProductShell>;
+}
+export const ConsumerNavigation:Story={render:()=> <RouteComposition/>,play:async({canvasElement})=>{
+ const canvas=within(canvasElement);
+ const mobile=canvas.queryByRole("button",{name:"Open navigation"});
+ if(mobile)await userEvent.click(mobile);
+ const classes=canvas.getByRole("link",{name:"Classes"});
+ await expect(classes).toHaveAttribute("href","#classes");
+ // Use a synthetic modified activation with default browser navigation prevented
+ // outside the component; the router callback must not receive it.
+ const view=canvasElement.ownerDocument.defaultView!;
+ const prevent=(event:Event)=>event.preventDefault();
+ canvasElement.ownerDocument.addEventListener("click",prevent,{once:true});
+ classes.dispatchEvent(new view.MouseEvent("click",{bubbles:true,cancelable:true,ctrlKey:true,button:0}));
+ await expect(canvas.getByText("Requested route: None")).toBeVisible();
+ await userEvent.click(classes);
+ await expect(canvas.getByRole("heading",{name:"Classes",level:1})).toBeVisible();
+ await expect(canvas.getByText("Requested route: classes")).toBeVisible();
+ if(mobile)await expect(canvas.queryByRole("dialog",{name:"Product navigation"})).not.toBeInTheDocument();
+ else await expect(canvas.getByRole("link",{name:"Classes"})).toHaveAttribute("aria-current","page");
+}};

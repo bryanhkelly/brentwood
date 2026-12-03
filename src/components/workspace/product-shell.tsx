@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode, type FocusEvent } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode, type FocusEvent, type MouseEvent } from "react";
 import { Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { Button } from "../ui/button";
 import { Modal } from "../ui/modal";
@@ -25,14 +25,17 @@ export type ProductNavigationGroup = { id: string; label?: string; items: readon
 export function ProductNavigation({ groups, collapsed = false, onNavigate }: {
   groups: readonly ProductNavigationGroup[];
   collapsed?: boolean;
-  onNavigate?: (item: ProductNavigationItem) => void;
+  onNavigate?: (item: ProductNavigationItem, event: MouseEvent<HTMLAnchorElement>) => void;
 }) {
   return <nav aria-label="Primary navigation" className="min-h-0 flex-1 space-y-5 overflow-y-auto p-3">
     {groups.map(group => <div key={group.id}>
       {group.label && <p className={cn("mb-2 px-3 text-xs font-semibold text-muted-foreground",collapsed && "sr-only")}>{group.label}</p>}
       <ul className="space-y-1">{group.items.map(item => <li key={item.id}>
         <a href={item.href} aria-current={item.current?"page":undefined} title={collapsed?item.label:undefined}
-          onClick={()=>onNavigate?.(item)}
+          onClick={event=>{
+            if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+            onNavigate?.(item,event);
+          }}
           className={cn("flex min-h-11 items-center gap-3 border-l-2 border-transparent px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2",
             item.current?"border-primary bg-accent text-primary":"text-muted-foreground hover:bg-muted hover:text-foreground",collapsed&&"justify-center px-1")}>
           <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center [&_svg]:size-4">{item.icon}</span>
@@ -92,7 +95,7 @@ export function ProductShell({ groups, context, actions, account, footer, childr
   children: ReactNode;
   collapsed?: boolean;
   onCollapsedChange?: (value: boolean) => void;
-  onNavigate?: (item: ProductNavigationItem) => void;
+  onNavigate?: (item: ProductNavigationItem, event: MouseEvent<HTMLAnchorElement>) => void;
 }) {
   const [localCollapsed,setLocalCollapsed]=useState(false);
   const [mobileOpen,setMobileOpen]=useState(false);
@@ -157,7 +160,7 @@ export function ProductShell({ groups, context, actions, account, footer, childr
     <Modal id={mobileId} open={mobileOpen} onClose={()=>setMobileOpen(false)} label="Product navigation" className="fixed inset-y-0 left-0 right-auto m-0 h-dvh max-h-dvh w-[min(20rem,90vw)] max-w-none p-0">
       <div className="flex h-full flex-col">
         <div className="flex items-center justify-between border-b border-border p-3"><ProductWordmark/><Button variant="ghost" size="icon" aria-label="Close navigation" onClick={()=>setMobileOpen(false)}><X aria-hidden="true"/></Button></div>
-        <ProductNavigation groups={groups} onNavigate={item=>{setMobileOpen(false);onNavigate?.(item);}}/>
+        <ProductNavigation groups={groups} onNavigate={(item,event)=>{setMobileOpen(false);onNavigate?.(item,event);}}/>
         {footer&&<div className="border-t border-border p-3">{footer}</div>}
       </div>
     </Modal>
