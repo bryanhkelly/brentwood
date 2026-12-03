@@ -37,7 +37,7 @@ function ExecutiveDashboard(){
         <Grid columns={3} gap="standard">
           <StatCard surface="plain" emphasis="hero" label="Active learners" value={d.learners.toLocaleString("en-US")} trend={{label:"Monthly participation",points:d.months.map((label,i)=>({label,value:d.trend[i]!}))}} hint="Selected period" measureContext={measureContext} comparison={learnersChange?{label:formatReportChange(learnersChange.change)+" vs prior quarter"}:undefined}/>
           <StatCard surface="plain" label="Participating sites" value={d.sites} comparison={sitesChange?{label:formatReportChange(sitesChange.change)+" vs prior quarter"}:undefined}/>
-          <StatCard surface="plain" label="Completion rate" value={d.completion+"%"} target={{current:d.completion,value:85,format:"percent"}} hint="Selected cohort" comparison={completionChange?{label:formatReportChange(completionChange.change,"percent")+" vs prior quarter"}:undefined}/>
+          <StatCard surface="plain" label="Completion rate" value={d.completion+"%"} target={{current:d.completion,value:85,format:"percent",bullet:{maximum:100}}} hint="Selected cohort" comparison={completionChange?{label:formatReportChange(completionChange.change,"percent")+" vs prior quarter"}:undefined}/>
         </Grid>
         <ReportChart spec={trend} headingLevel="h2" exactValues="disclosure" measureContext={measureContext}/>
         <ReportChart spec={completionTrend} headingLevel="h2" exactValues="disclosure"/>
