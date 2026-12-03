@@ -1,12 +1,12 @@
-# V7 developer guide
+# Brentwood V1 developer guide
 
 ## Start with the package
 
 Use Node 24 and npm ci in this repository. Build with npm run build; install the packed artifact in a consumer using the normal package manager. Import the package's compiled styles exactly once at the product root. Do not copy Tailwind configuration, private source components, fonts or product tokens into each app.
 
 ```tsx
-import "@becomuna/design-system/styles.css";
-import { PageFrame, PageHeader, Stack, Button, Field, Input } from "@becomuna/design-system";
+import "@becomuna/brentwood/styles.css";
+import { PageFrame, PageHeader, Stack, Button, Field, Input } from "@becomuna/brentwood";
 ```
 
 ## Select a composition before adding a component

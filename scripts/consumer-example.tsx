@@ -1,7 +1,7 @@
 import React,{useEffect,useRef,useState} from "react";
 import {createRoot} from "react-dom/client";
-import "@becomuna/design-system/styles.css";
-import {ProductShell,ProductContextSwitcher,ProductIcon,PageFrame,PageHeader,Stack,Field,Input,DirectoryTable,ContextTray,ActionFooter,Button,StatusBadge,WorkspaceNotice,type ProductContextState,type DirectoryColumn} from "@becomuna/design-system";
+import "@becomuna/brentwood/styles.css";
+import {ProductShell,ProductContextSwitcher,ProductIcon,PageFrame,PageHeader,Stack,Field,Input,DirectoryTable,ContextTray,ActionFooter,Button,StatusBadge,WorkspaceNotice,type ProductContextState,type DirectoryColumn} from "@becomuna/brentwood";
 type Row={id:string;name:string;site:string};
 const columns:readonly DirectoryColumn<Row>[]=[{id:"name",title:"Name",render:row=>row.name}];
 const initial=[{id:"1",name:"Digital skills",site:"north"},{id:"2",name:"Career exploration",site:"west"}];

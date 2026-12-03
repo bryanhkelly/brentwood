@@ -1,6 +1,6 @@
-# V7 candidate acceptance and handoff
+# Brentwood V1 candidate acceptance and handoff
 
-Status: candidate, package 7.0.0-alpha.0. Do not lock, publish or tag a stable baseline without explicit approval.
+Status: candidate, package `@becomuna/brentwood@1.0.0-alpha.1`. Do not lock, publish or tag the stable `1.0.0` baseline without explicit approval.
 
 **Current policy:** Non-reporting foundations are under freeze pending [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md). Intelligence/analytics is an active separate workstream and is not frozen. Whole-system lock requires both tracks in [OPEN-GAPS.md](OPEN-GAPS.md). Named non-reporting API freeze: `scripts/public-api-freeze.mjs`.
 

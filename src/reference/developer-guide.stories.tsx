@@ -4,10 +4,10 @@ const meta={title:"09 Developer resources/Composition guide",parameters:{layout:
 export default meta;
 type Story=StoryObj<typeof meta>;
 export const GettingStarted:Story={render:()=> <PageFrame width="reading" aria-labelledby="guide-title">
- <PageHeader titleId="guide-title" title="Build with V7" eyebrow="Developer resources" subtitle="Choose a composition, reuse the public components and keep business state in the owning feature."/>
+ <PageHeader titleId="guide-title" title="Build with Brentwood" eyebrow="Developer resources" subtitle="Choose a composition, reuse the public components and keep business state in the owning feature."/>
  <Stack gap="relaxed" className="mt-6">
   <WorkspacePanel title="Package entry points">
-   <pre className="min-w-0 overflow-x-auto whitespace-pre-wrap break-all border bg-muted p-4 font-mono text-xs">{"import \"@becomuna/design-system/styles.css\";\nimport { Button, PageFrame, PageHeader } from \"@becomuna/design-system\";"}</pre>
+   <pre className="min-w-0 overflow-x-auto whitespace-pre-wrap break-all border bg-muted p-4 font-mono text-xs">{"import \"@becomuna/brentwood/styles.css\";\nimport { Button, PageFrame, PageHeader } from \"@becomuna/brentwood\";"}</pre>
    <Typography as="p" variant="body" className="mt-3">Import compiled styles once. Consult the generated catalog for public names and maturity. Do not deep-import implementation files.</Typography>
   </WorkspacePanel>
   <WorkspacePanel title="Composition profiles">

@@ -1,4 +1,4 @@
-# Becomuna V7 composition profiles
+# Brentwood V1 composition profiles
 
 One product identity, one token system, one set of components. Profiles are guidance for composing existing primitives; they are not separate themes, libraries, feature flags or access roles. A single workflow can move between profiles (for example an instructor reviews a submission in an operational view and explores aggregate outcomes in an intelligence view).
 

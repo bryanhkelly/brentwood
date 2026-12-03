@@ -1,4 +1,4 @@
-# V7 canonical page archetypes
+# Brentwood V1 canonical page archetypes
 
 Status: composition specification, not an additional application framework. Foundation candidate verified; archetype sources exist; flagship capture is curated (see FOUNDATION-READINESS.md). Keep design system implementation independent of routes, services, permissions and persistence. The application owns data and business actions. Do not add archetype screens solely to grow the capture matrix.
 

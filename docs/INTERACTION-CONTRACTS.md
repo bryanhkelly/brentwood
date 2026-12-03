@@ -1,4 +1,4 @@
-# V7 content and interaction contracts
+# Brentwood V1 content and interaction contracts
 
 These conventions apply to the fixed Becomuna product interface, not partner websites. They do not define business rules or permissions.
 

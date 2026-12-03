@@ -1,8 +1,8 @@
-# V7 foundation readiness
+# Brentwood V1 foundation readiness
 
 ## Current status
 
-**Candidate, not locked.** Package `7.0.0-alpha.0`. Catalog `status: candidate`. No release tag. Whole-system lock requires **both** non-reporting and analytics acceptance ([OPEN-GAPS.md](OPEN-GAPS.md)).
+**Candidate, not locked.** Brentwood package `@becomuna/brentwood@1.0.0-alpha.1`. Catalog `status: candidate`. No stable release tag. Becomuna remains the product. Whole-system technical lock requires the non-reporting and analytics acceptance gates plus the current database alignment ([OPEN-GAPS.md](OPEN-GAPS.md)).
 
 | Item | State |
 | --- | --- |

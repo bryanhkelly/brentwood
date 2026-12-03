@@ -1,4 +1,4 @@
-# V7 design excellence
+# Brentwood V1 design excellence
 
 First refinement pass. Candidate until rendered visual review and verification on the resulting revision. Preserve the fixed product identity, square geometry, existing fonts and canonical presentation APIs. No partner themes or new runtime dependencies.
 

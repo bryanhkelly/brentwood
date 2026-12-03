@@ -1,6 +1,6 @@
-# V7 open gaps and acceptance decisions
+# Brentwood V1 open gaps and acceptance decisions
 
-Status: **non-reporting package is implementation-ready for Pass 1**; whole-system lock remains open. Package `7.0.0-alpha.0`.
+Status: **Brentwood V1 package reset is implementation-ready for final candidate verification**; whole-system technical lock remains open. Package `@becomuna/brentwood@1.0.0-alpha.1`.
 
 Pinned integration candidate: `ba41e104` — Actions run [47036248050](https://github.com/bryanhkelly/design-system/actions/runs/47036248050), artifact [15686257615](https://github.com/bryanhkelly/design-system/actions/runs/47036248050/artifacts/15686257615). Scoped freeze: `40124b3` ([47008562180](https://github.com/bryanhkelly/design-system/actions/runs/47008562180)).
 

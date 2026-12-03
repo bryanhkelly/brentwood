@@ -1,32 +1,32 @@
-# V7 application integration contract
+# Brentwood V1 application integration contract
 
-Status: candidate. Consume an explicitly selected, green Git revision and its packed artifact. The design system is presentation-only, and its Storybook fixtures are not application implementations. Intelligence and reporting remain a separate owner-led acceptance pass.
+Status: candidate. Consume an explicitly selected, green Git revision and its packed artifact. Brentwood is the independent design foundation for the Becomuna product. The design system is presentation-only, and its Storybook fixtures are not application implementations.
 
 ## Implementation readiness
 
-The non-reporting design-system package is **ready for Pass 1** in the rebuilt Becomuna application. Use the pinned verified tarball below (or the next green `integration-candidate` after a non-reporting package change). Owner visual signoff and analytics acceptance remain separate; this section does not lock the whole system.
+The Brentwood V1 package is prepared for final independent package verification and subsequent Becomuna Pass 1 consumption. Use only the exact green candidate produced from `1.0.0-alpha.1`, verify provenance and install the inner tarball. Owner visual signoff and stable `1.0.0` approval remain separate.
 
 ## Pass 1 checklist (rebuilt app)
 
 1. Download the `integration-candidate` CI artifact for the pinned commit. Verify `SHA256SUMS` and `provenance.json`. Install that exact tarball (not a floating branch, not a local unpack).
-2. Import `@becomuna/design-system/styles.css` once at the product root.
+2. Import `@becomuna/brentwood/styles.css` once at the product root.
 3. Mount one `ProductShell` with the application router owning destinations and current page (`onNavigate` + native modified clicks).
 4. Render one collection or record page through `PageFrame` / `PageHeader` (or `RecordHeader`) with authorized read models.
 5. Verify skip-to-content, one main landmark, one h1, focus on route change, and 320/1280 reflow in the real app shell.
 
 Pass 1 targets the rebuilt Becomuna application foundation only. Do not retrofit the retired implementation or change its data model. In the database → design → API → screens rebuild sequence, Pass 1 refers to actual application consumption after the foundational phases. Independent package consumer verification can proceed now. Use the cross-foundation handoff for the expanded product coverage. Analytics/intelligence application wiring is a separate workstream. Storybook references are not a substitute for packed-tarball integration.
 
-## Verified Pass 1 candidate
+## Brentwood V1 candidate contract
 
 Use this explicitly pinned candidate for initial non-reporting application consumption, not a final whole-system lock.
 
 | Item | Verified value |
 | --- | --- |
-| Source revision | `ba41e104a4824f607b636af08fad0a1d92c4d678` |
+| Historical source revision | `ba41e104a4824f607b636af08fad0a1d92c4d678` |
 | CI | [47036248050](https://github.com/bryanhkelly/design-system/actions/runs/47036248050) — success |
 | Tested package artifact | [integration-candidate 15686257615](https://github.com/bryanhkelly/design-system/actions/runs/47036248050/artifacts/15686257615) |
-| Package | `@becomuna/design-system@7.0.0-alpha.0` |
-| Tarball | `becomuna-design-system-7.0.0-alpha.0.tgz` |
+| Historical package | `@becomuna/design-system@7.0.0-alpha.0` |
+| Historical tarball | `becomuna-design-system-7.0.0-alpha.0.tgz` |
 | SHA-256 (tarball bytes) | `b5cd8badb219584b6905466b4e4efdd9da337696001940c8d4496a335938de8e` |
 | npm integrity | `sha512-HMrkL08C+ndnSfYN6stKxOOvfbSHYej1A5EbpeoqhQrKLLV6eqb2j+DQxW/OlqpzsZj6FIodBLkVVSUSTA+QUA==` |
 | Build Node | `v24.22.3` |
@@ -39,7 +39,7 @@ Extract the CI artifact, verify the tarball against SHA256SUMS and provenance.js
 ## Install and consume
 
 - Prefer the verified tarball retained by CI. For a local candidate build, use the repository's Node 24 version and npm ci, then npm run build and npm run test:package with Chromium installed. The smoke test retains the exact tested tarball and provenance in artifacts/consumer-package after successful execution. Install that tarball in the rebuilt application using its normal package manager and lockfile. Preserve the exact commit and artifact checksum with the application dependency decision; do not depend on a floating main or an unversioned local directory in production.
-- Import @becomuna/design-system/styles.css once at the product root. Import components and types only from @becomuna/design-system. Do not copy fonts, Tailwind internals, component source or tokens. Public/partner-branded websites remain separate.
+- Import `@becomuna/brentwood/styles.css` once at the product root. Import components and types only from `@becomuna/brentwood`. Do not copy fonts, Tailwind internals, component source or tokens. Public/partner-branded websites remain separate.
 - Use the generated catalog.json for discovery and candidate classifications. Prefer foundation-candidate and documented candidate components; keep legacy experimental wrappers out of new routes. No stable-release claim until explicit approval.
 - Run the package's existing test:package (Chromium must be installed) and application build. The external consumer verifies TypeScript and production bundling; its browser test exercises the packed product shell, record editing, scoped rows and history navigation at 320/1280px. A local fictional fixture is not proof of actual application data flow.
 
