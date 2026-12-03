@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within, waitFor } from "storybook/test";
+import { useState } from "react";
+import { expect, within, waitFor, userEvent } from "storybook/test";
 import { ReportChart, type ReportChartSpec } from "../../index";
 const base={title:"Participation",description:"Synthetic example.",valueLabel:"Learners"};
 const comparison:ReportChartSpec={...base,kind:"comparison",points:[{id:"a",label:"North",value:40},{id:"b",label:"South",value:25}]};
@@ -172,4 +173,33 @@ export const ReservedGroupedIdentity:Story={args:{spec:{...grouped,seriesOrder:[
     const mark=bars[1]?.querySelector(".recharts-bar-rectangle path");
     if(!mark?.getAttribute("fill")?.includes("var(--report-series-3)"))throw Error("Grouped comparison changed its reserved paint slot");
   },{timeout:15000});
+}};
+
+function ControlledChartExample(){
+  const [selectedId,setSelectedId]=useState<string|null>(null);
+  const [investigation,setInvestigation]=useState<string|null>(null);
+  return <><ReportChart spec={grouped} interaction={{selectedId,onSelectionChange:setSelectedId,onInvestigate:setInvestigation,selectableIds:["digital","career"]}}/>
+    <p role="status" aria-label="Investigation outcome">{investigation?"Investigating "+investigation:"No investigation"}</p></>;
+}
+export const ControlledCategoryFocus:Story={render:()=> <ControlledChartExample/>,play:async({canvasElement})=>{
+  const canvas=within(canvasElement);
+  const digital=canvas.getByRole("button",{name:"Focus Digital skills"});
+  await expect(digital).toHaveAttribute("aria-pressed","false");
+  await expect(canvas.queryByRole("button",{name:"Focus Youth"})).not.toBeInTheDocument();
+  digital.focus();await userEvent.keyboard("{Enter}");
+  await expect(digital).toHaveAttribute("aria-pressed","true");
+  await expect(canvas.getByText("Focused category: Digital skills")).toBeVisible();
+  await waitFor(()=>{
+    const marks=canvasElement.querySelectorAll(".recharts-bar-rectangle path");
+    if(![...marks].some(m=>m.getAttribute("fill-opacity")==="0.28"))throw Error("Unfocused categories should retain context with reduced emphasis");
+  },{timeout:15000});
+  await userEvent.click(canvas.getByRole("button",{name:"Investigate Digital skills"}));
+  await expect(canvas.getByText("Investigating digital")).toBeVisible();
+  await userEvent.click(canvas.getByRole("button",{name:"Clear focus"}));
+  await expect(digital).toHaveAttribute("aria-pressed","false");
+}};
+export const FocusPrint:Story={args:{spec:grouped,presentation:"print",interaction:{selectedId:"digital",onSelectionChange:()=>{},onInvestigate:()=>{}}},play:async({canvasElement})=>{
+  const canvas=within(canvasElement);
+  await expect(canvas.getByRole("table",{name:"Completion by program exact values"})).toBeVisible();
+  await expect(canvas.queryByRole("button",{name:"Focus Digital skills"})).not.toBeInTheDocument();
 }};
