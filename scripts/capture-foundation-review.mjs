@@ -71,6 +71,12 @@ const cases=[
  {id:"funding-operations",file:"funding-operations.stories.tsx",story:"funding-visual-review",ready:{role:"heading",name:"Community digital skills award"}},
  {id:"benefit-allocation",file:"funding-operations.stories.tsx",story:"benefit-visual-review",ready:{role:"heading",name:"Learner benefit allocation"}},
  {id:"transaction-history",file:"funding-operations.stories.tsx",story:"transactions-visual-review",ready:{role:"heading",name:"Transaction history"}},
+ // Brentwood operational completeness
+ {id:"account-lifecycle",file:"brentwood-operational-experiences.stories.tsx",story:"account-lifecycle-visual-review",ready:{role:"main",name:"Sign in"}},
+ {id:"professional-services",file:"brentwood-operational-experiences.stories.tsx",story:"professional-services-visual-review",ready:{role:"main",name:"Professional services"}},
+ {id:"platform-administration",file:"brentwood-operational-experiences.stories.tsx",story:"platform-administration-visual-review",ready:{role:"main",name:"Organization administration"}},
+ {id:"campaign-operations",file:"brentwood-operational-experiences.stories.tsx",story:"campaign-operations-visual-review",ready:{role:"main",name:"Campaign operations"}},
+ {id:"operational-reporting",file:"brentwood-operational-experiences.stories.tsx",story:"operational-reporting-visual-review",ready:{role:"main",name:"Operational reporting"}},
  // Curated analytics recipes (niche chart stories remain interactive-only)
  {id:"metric-presentation",file:"stat-card.stories.tsx",story:"metric-variants",ready:{role:"heading",name:"Metric presentation"}},
  {id:"signature-metrics",file:"stat-card.stories.tsx",story:"signature-metrics",ready:{role:"heading",name:"Signature intelligence metrics"}},

@@ -2,7 +2,9 @@
 
 ## Current status
 
-**Candidate, not locked.** Brentwood package `@becomuna/brentwood@1.0.0-alpha.1`. Catalog `status: candidate`. No stable release tag. Becomuna remains the product. Whole-system technical lock requires the non-reporting and analytics acceptance gates plus the current database alignment ([OPEN-GAPS.md](OPEN-GAPS.md)).
+**Candidate, not locked.** Brentwood package `@becomuna/brentwood@1.0.0-alpha.1`. Catalog `status: candidate`. No stable release tag. Becomuna remains the product. Whole-system technical lock requires reporting/operational acceptance, database/API ownership reconciliation and final green CI ([OPEN-GAPS.md](OPEN-GAPS.md)).
+
+The substantive Brentwood pass is adding complete reference compositions for account lifecycle, commerce/subscriptions/licensing, professional engagements, platform administration, campaign operations and role/scope reporting. Existing foundational exports remain unchanged unless a demonstrated owner-added composition requires a public export.
 
 | Item | State |
 | --- | --- |
