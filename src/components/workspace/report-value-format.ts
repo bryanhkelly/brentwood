@@ -53,3 +53,10 @@ export function reportTargetAttainment(value:number|null,target:number,format:Re
   const percent=value/target*100;
   return Number.isFinite(percent)?{percent,visualValue:Math.min(value,target)}:null;
 }
+
+/** Relative change may exceed 100%; percentage-point values use formatReportChange. */
+export function formatReportRelativeChange(change:number){
+  if(!Number.isFinite(change))return "Unavailable";
+  const rounded=Number(Math.abs(change).toFixed(1));
+  return (rounded===0?"":change>0?"+":"−")+new Intl.NumberFormat("en-US",{maximumFractionDigits:1}).format(rounded)+"%";
+}
