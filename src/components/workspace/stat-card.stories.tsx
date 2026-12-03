@@ -31,3 +31,23 @@ export const MetricVariants:Story={
     await expect(parseFloat(view.getComputedStyle(canvas.getByText("12,480")).fontSize)).toBeGreaterThan(parseFloat(view.getComputedStyle(canvas.getByText("78%")).fontSize));
   }
 };
+
+export const SharedScaleTrends:Story={
+  render:()=> <Stack gap="section">
+    <Typography as="h1" variant="page">Comparable metric trends</Typography>
+    <Grid columns={2}>
+      <StatCard label="West" value="82%" trend={{label:"West completion",format:"percent",domain:[0,100],points:[{label:"October",value:80},{label:"November",value:82}]}}/>
+      <StatCard label="South" value="82%" trend={{label:"South completion",format:"percent",domain:[0,100],points:[{label:"October",value:50},{label:"November",value:82}]}}/>
+      <StatCard label="Invalid comparison scale" value="82%" trend={{label:"Invalid",format:"percent",domain:[0,50],points:[{label:"October",value:80},{label:"November",value:82}]}}/>
+    </Grid>
+  </Stack>,
+  play:async({canvasElement})=>{
+    const canvas=within(canvasElement);
+    const west=canvas.getByRole("img",{name:/^West completion:.*Shared scale: 0% to 100%/});
+    const south=canvas.getByRole("img",{name:/^South completion:.*Shared scale: 0% to 100%/});
+    const points=(svg:HTMLElement)=>svg.querySelector("polyline")!.getAttribute("points")!.split(" ");
+    await expect(points(west)[1]).toBe(points(south)[1]);
+    await expect(points(west)[0]).not.toBe(points(south)[0]);
+    await expect(canvas.getByText("Trend unavailable")).toBeVisible();
+  }
+};
