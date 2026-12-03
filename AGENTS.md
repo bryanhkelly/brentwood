@@ -6,22 +6,41 @@ Product design system only. No websites, partner branding, application routes, a
 
 Prioritize independent installation, committed lockfile, typecheck, Storybook build, actual browser interactions, visual review, accessibility and package consumption. Do not expand reference screens until these foundational results are established. Resolve defects in the owning component rather than adding story-only workarounds. Do not declare validation successful from source inspection or CI configuration alone.
 
-## Current freeze
+## Dual workstreams
 
-Foundation is a **verified candidate, not locked**. Until the owner completes [docs/VISUAL-REVIEW-CHECKLIST.md](docs/VISUAL-REVIEW-CHECKLIST.md) and records a lock or reopen decision in [docs/OPEN-GAPS.md](docs/OPEN-GAPS.md):
+V7 acceptance has two authorized tracks. Do **not** declare the entire design system locked until both have finished their acceptance reviews.
 
-- Do not add persona/reference screens, public exports, capture cases, chart recipes, or dependencies.
-- Fix defects in owning components; update docs only when status changes.
-- Intelligence/reporting stays a separate owner pass; do not expand analytics surface to unblock non-reporting work.
-- Prefer one canonical composition per archetype. Role variants share one story factory and keep Interactive coverage; do not add parallel VisualReview stories unless capture needs a distinct state.
+| Workstream | Scope | Freeze |
+| --- | --- | --- |
+| Shared foundations + non-reporting experiences | Tokens/primitives/controls, shells, collection/record/form/workflow/learning/admin references, installed-package readiness, non-reporting visual acceptance | Active: no new non-reporting screens, capture cases, dependencies, or non-analytics public exports without an intentional freeze-list update |
+| Intelligence / analytics | Analytical tables, coordinated exploration, geographic intelligence, institutional dashboards, ReportChart/StatCard/geography contracts | **Active and not frozen.** Owned by the intelligence workstream |
+
+### Analytics ownership (do not edit without coordination)
+
+Avoid modifying these without coordinating with the intelligence agent:
+
+- `docs/ANALYTICS-CONTRACT.md`
+- `src/components/workspace/report-*`, `stat-card*`, `geographic-evidence*`
+- `src/reference/analytical-report.stories.tsx`, `geographic-reporting.stories.tsx`, `institutional-reporting.stories.tsx`, `executive-dashboard.stories.tsx` when changing chart/measure behavior
+- Analytics capture cases in `scripts/capture-foundation-review.mjs` (metric/chart/funding/impact/dashboard plot waits)
+
+Shared files (`scripts/smoke-package.mjs`, `scripts/capture-foundation-review.mjs`, readiness docs, `src/index.ts`, catalog generation): inspect latest `main`, preserve concurrent changes, and integrate cohesively. Do not overwrite analytics progress.
+
+## Non-reporting freeze
+
+Until non-reporting visual acceptance is recorded in [docs/OPEN-GAPS.md](docs/OPEN-GAPS.md) / [docs/VISUAL-REVIEW-CHECKLIST.md](docs/VISUAL-REVIEW-CHECKLIST.md):
+
+- Do not add persona/reference screens, non-analytics public exports, non-reporting capture cases, or dependencies.
+- Fix defects in owning non-reporting components; update status docs when state changes.
+- Prefer one canonical composition per archetype. Role variants share one story factory and keep Interactive coverage; do not add parallel VisualReview stories unless capture needs a distinct non-reporting state.
 
 ## Public API
 
-New named exports require: demonstrated composition need, owning component story, interaction contract note, and an intentional bump of the export freeze baseline in `scripts/smoke-package.mjs`. Prefer foundation-candidate and documented candidates. Experimental wrappers are not preferred for new routes. Catalog status stays `candidate` until explicit lock/tag approval.
+Frozen **named** non-reporting exports and maturity contracts live in `scripts/public-api-freeze.mjs` and are enforced by `scripts/smoke-package.mjs`. Analytics baseline names must remain present; additional analytics exports are allowed. Changing frozen non-reporting names requires an owning story and an intentional freeze-list update. Catalog status stays `candidate` until both workstreams are accepted and the owner approves a tag.
 
 ## Working process
 
-- Prefer a branch and pull request for multi-file work. Do not push one-file “Integrate X: filename” commits that leave main red between steps.
+- Prefer a branch and pull request for multi-file work. Do not push one-file commits that leave main red between steps.
 - Batch related changes: implementation + stories + docs + capture updates in one coherent revision.
 - Keep status docs short (`FOUNDATION-READINESS`, `RELEASE-READINESS`, `OPEN-GAPS`). Do not append long agent pass journals there.
 

@@ -2,13 +2,19 @@
 
 -
 
-## Freeze check
+## Workstream
 
-- [ ] No new persona/reference screens, public exports, capture cases, chart recipes, or dependencies unless OPEN-GAPS records a reopen and the export freeze baseline is bumped intentionally
+- [ ] Non-reporting / shared foundations only, **or**
+- [ ] Intelligence / analytics (authorized), **or**
+- [ ] Shared-file integration that preserves concurrent main changes
+
+## Freeze check (non-reporting)
+
+- [ ] No new non-reporting screens, non-analytics public exports, non-reporting capture cases, or dependencies unless freeze lists in `scripts/public-api-freeze.mjs` are updated intentionally
+- [ ] Analytics-owned paths were not modified without coordination
 - [ ] Defects fixed in owning components (not story-only workarounds)
-- [ ] Intelligence/reporting changes are out of scope unless this is the owner analytics pass
 
 ## Test plan
 
 - [ ] `npm run check` (or targeted foundations/typecheck/build/package/storybook as appropriate)
-- [ ] Capture matrix unchanged, or only distinct new flagship states with doc updates
+- [ ] If public API changed: `npm run test:package` (named freeze + analytics baseline)

@@ -2,38 +2,38 @@
 
 ## Current status
 
-**Candidate, not locked.** Package `7.0.0-alpha.0`. Catalog `status: candidate`. No release tag.
+**Candidate, not locked.** Package `7.0.0-alpha.0`. Catalog `status: candidate`. No release tag. Whole-system lock requires **both** non-reporting and analytics acceptance ([OPEN-GAPS.md](OPEN-GAPS.md)).
 
 | Item | State |
 | --- | --- |
 | Foundation construction | Substantially complete |
-| Foundation acceptance | Verified candidate; visual approval and tag still open |
-| Page archetypes | Source inventory present; flagship capture matrix curated |
-| Product capability coverage | Broad references exist; freeze new screens until review catches up |
-| Intelligence / reporting | Separate owner pass; curated chart recipes remain in CI |
+| Non-reporting acceptance | Verified candidate; human checklist open; freeze active for non-reporting surface |
+| Intelligence / analytics | Active separate workstream; **not frozen** |
+| Page archetypes | Source inventory present; curated capture matrix |
+| Installed-package readiness | Consumer browser smoke required; continue hardening |
 
-Latest verified cleanup revision: `018a6f2` — Actions run [47006752256](https://github.com/bryanhkelly/design-system/actions/runs/47006752256) green (foundations, typecheck, package, installed consumer browser smoke, Storybook, 260 flagship captures). Lock decision and human flagship review remain open; see [OPEN-GAPS.md](OPEN-GAPS.md) and [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md).
+Latest verified cleanup revision: `018a6f2` — Actions run [47006752256](https://github.com/bryanhkelly/design-system/actions/runs/47006752256). See [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md).
 
 ### What is accepted vs not
 
 Accepted as candidate evidence: clean install, lockfile, typecheck, package build, installed-package smoke (including typed consumer browser workflow), Storybook build, browser interactions, overflow-checked screenshots.
 
-Not accepted: release lock, stable API claim, exhaustive visual signoff of every artifact, application/SDK parity, or “green overflow check means visually approved.”
+Not accepted: whole-system release lock, stable API claim, exhaustive visual signoff, application/SDK parity, or “green overflow check means visually approved.”
 
 ### Capture policy
 
-Responsive capture is a **flagship** matrix: one distinct rendered state per case at 320/390/768/1280/1440 (52 cases → 260 images). Interactive Storybook stories remain the regression surface for facilitator/week/prepare and niche chart variants. Do not add capture cases unless they prove a new visible state. Screenshots are evidence for review, not approval.
+Flagship matrix with distinct states at 320/390/768/1280/1440. Non-reporting capture cases are frozen under the non-reporting freeze. Analytics capture cases remain owned by the intelligence workstream. Screenshots are evidence for review, not approval.
 
 ### Public API policy
 
-Prefer foundation-candidate and documented candidates. Experimental wrappers stay discoverable but are not preferred for new composition. New exports need an owning component story before further expansion. Catalog remains candidate until explicit lock.
+Named non-reporting export freeze and maturity contracts: `scripts/public-api-freeze.mjs` (enforced by package smoke). Analytics baseline names must remain; additional analytics exports are allowed. Prefer foundation-candidate and documented candidates. Experimental wrappers are not preferred. Catalog remains candidate until both workstreams are accepted and a tag is approved.
 
-### Stop expanding until
+### Non-reporting freeze until
 
-1. Human review of [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md).
-2. Owner records lock or reopen in [OPEN-GAPS.md](OPEN-GAPS.md).
+1. Human review of the non-reporting rows in [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md).
+2. Non-reporting acceptance recorded in [OPEN-GAPS.md](OPEN-GAPS.md).
 
-Do not add persona screens, chart recipes, or public exports to compensate for missing review. Public export counts are frozen in `scripts/smoke-package.mjs`.
+Do not add non-reporting persona screens or non-analytics exports to compensate for missing review. Do not block analytics work.
 
 ## Experience contract
 

@@ -16,6 +16,7 @@ try{
  writeFileSync(join(cwd,"package.json"),JSON.stringify({name:"v7-consumer-smoke",private:true,type:"module"}));
  execFileSync(npm,["install","--ignore-scripts","--no-audit","--no-fund",resolve(cwd,pack.filename),"@types/react@"+devDependencies["@types/react"],"@types/react-dom@"+devDependencies["@types/react-dom"]],{cwd,stdio:"inherit"});
  copyFileSync(new URL("./verify-published-fonts.mjs",import.meta.url),join(cwd,"verify-published-fonts.mjs"));
+ copyFileSync(new URL("./public-api-freeze.mjs",import.meta.url),join(cwd,"public-api-freeze.mjs"));
  writeFileSync(join(cwd,"smoke.mjs"),`import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {createRequire} from "node:module";
@@ -23,9 +24,15 @@ import {createElement} from "react";
 import {renderToStaticMarkup} from "react-dom/server";
 import * as api from "@becomuna/design-system";
 import {verifyPublishedFonts} from "./verify-published-fonts.mjs";
-const {Button, Field, Input, ProductShell, ReportChart}=api;
-assert.ok(Field && Input && ProductShell && ReportChart);
+import {
+ ANALYTICS_TYPE_BASELINE,ANALYTICS_VALUE_BASELINE,EXPERIMENTAL_VALUES,FORBIDDEN_EXPORTS,
+ FOUNDATION_CANDIDATE_VALUES,FROZEN_FOUNDATION_TYPES,FROZEN_FOUNDATION_VALUES,
+ OPERATIONAL_CANDIDATE_VALUES,isAnalyticsExport,
+} from "./public-api-freeze.mjs";
+const {Button, Field, Input, ProductShell, ReportChart, StatCard}=api;
+assert.ok(Field && Input && ProductShell && ReportChart && StatCard);
 assert.match(renderToStaticMarkup(createElement(Button,null,"Save")),/type="button"/);
+assert.match(renderToStaticMarkup(createElement(StatCard,{label:"Learners",value:"12"})),/Learners/);
 const css=readFileSync(createRequire(import.meta.url).resolve("@becomuna/design-system/styles.css"),"utf8");
 assert.ok(css.includes("--primary"));
 const fontMetrics=verifyPublishedFonts(css);
@@ -35,19 +42,33 @@ const catalog=JSON.parse(readFileSync(createRequire(import.meta.url).resolve("@b
 assert.deepEqual(catalog.exports.filter(entry=>entry.kind==="value").map(entry=>entry.name).sort(),Object.keys(api).sort());
 assert.equal(catalog.status,"candidate");
 const byName=new Map(catalog.exports.map(entry=>[entry.name,entry]));
-for(const name of ["Button","Field","Input","PageFrame","PageHeader","Stack","Grid","QueryState","DirectoryTable","RecordHeader","RecordLayout","ProductShell","ProductIcon","ContentTabs"]){
+const frozenValues=catalog.exports.filter(entry=>entry.kind==="value"&&!isAnalyticsExport(entry)).map(entry=>entry.name).sort();
+const frozenTypes=catalog.exports.filter(entry=>entry.kind==="type"&&!isAnalyticsExport(entry)).map(entry=>entry.name).sort();
+const analyticsValues=catalog.exports.filter(entry=>entry.kind==="value"&&isAnalyticsExport(entry)).map(entry=>entry.name).sort();
+const analyticsTypes=catalog.exports.filter(entry=>entry.kind==="type"&&isAnalyticsExport(entry)).map(entry=>entry.name).sort();
+assert.deepEqual(frozenValues,FROZEN_FOUNDATION_VALUES,"Frozen non-reporting value exports changed; update scripts/public-api-freeze.mjs intentionally");
+assert.deepEqual(frozenTypes,FROZEN_FOUNDATION_TYPES,"Frozen non-reporting type exports changed; update scripts/public-api-freeze.mjs intentionally");
+for(const name of ANALYTICS_VALUE_BASELINE){
+ assert.ok(api[name],"Missing analytics baseline value: "+name);
+ assert.ok(analyticsValues.includes(name),"Analytics baseline value not classified as analytics-owned: "+name);
+}
+for(const name of ANALYTICS_TYPE_BASELINE){
+ assert.ok(byName.has(name),"Missing analytics baseline type: "+name);
+ assert.ok(analyticsTypes.includes(name),"Analytics baseline type not classified as analytics-owned: "+name);
+}
+for(const name of FOUNDATION_CANDIDATE_VALUES){
  assert.ok(api[name],"Missing foundation component: "+name);
  assert.equal(byName.get(name)?.stability,"foundation-candidate",name+" maturity");
 }
-for(const name of ["DirectoryPage","WorkspaceShell","WorkspaceLinkNavigation","GuidedSetupShell"]){
+for(const name of EXPERIMENTAL_VALUES){
  assert.ok(api[name],"Missing experimental component: "+name);
  assert.equal(byName.get(name)?.stability,"experimental",name+" maturity");
 }
-for(const name of ["StudioLayout","RecordMatrix","MasterDetailWorkspace","InstructionalMedia","ActionStateIndicator","SaveAction","ProductContextSwitcher"]){
+for(const name of OPERATIONAL_CANDIDATE_VALUES){
  assert.ok(api[name],"Missing operational or learning component: "+name);
- assert.equal(byName.get(name)?.stability,name==="ProductContextSwitcher"?"foundation-candidate":"candidate",name+" maturity");
+ assert.equal(byName.get(name)?.stability,"candidate",name+" maturity");
 }
-for(const name of ["buttonVariants","secondaryActionClassName","reportChartDomain","reportSeriesSlot","reportValueComparison","formatReportValue","reportSeriesColors","useReportPaintPrefix"]){
+for(const name of FORBIDDEN_EXPORTS){
  assert.ok(!(name in api),"Internal export escaped: "+name);
  assert.ok(!byName.has(name),"Internal name in public catalog: "+name);
 }
@@ -56,12 +77,11 @@ for(const name of ["DashboardProgress","DashboardTimeline","DashboardPreviewList
  assert.equal(byName.get(name)?.stability,"candidate",name+" maturity");
 }
 assert.ok(catalog.exports.every(entry=>["foundation-candidate","experimental","candidate"].includes(entry.stability)),"Catalog entry lacks a maturity classification");
-// Freeze baseline: bump only with an owning story and an OPEN-GAPS/AGENTS note.
-const PUBLIC_EXPORT_FREEZE=147;
-const PUBLIC_VALUE_FREEZE=94;
-assert.equal(catalog.exports.length,PUBLIC_EXPORT_FREEZE,"Public export freeze changed; update intentionally with an owning story");
-assert.equal(Object.keys(api).length,PUBLIC_VALUE_FREEZE,"Public value-export freeze changed; update intentionally with an owning story");
-console.log("Public API acceptance:",JSON.stringify({exports:catalog.exports.length,values:Object.keys(api).length,freeze:{exports:PUBLIC_EXPORT_FREEZE,values:PUBLIC_VALUE_FREEZE}}));
+console.log("Public API acceptance:",JSON.stringify({
+ exports:catalog.exports.length,values:Object.keys(api).length,
+ frozenValues:frozenValues.length,frozenTypes:frozenTypes.length,
+ analyticsValues:analyticsValues.length,analyticsTypes:analyticsTypes.length,
+}));
 console.log("Installed package: public exports, SSR rendering, compiled stylesheet, fonts and generated runtime catalog verified.");
 `);
  execFileSync(process.execPath,["smoke.mjs"],{cwd,stdio:"inherit"});

@@ -2,11 +2,11 @@
 
 Status: candidate, package 7.0.0-alpha.0. Do not lock, publish or tag a stable baseline without explicit approval.
 
-**Current cleanup:** Responsive capture is the 52-case / 260-image flagship matrix (`018a6f2`, run 47006752256). Human review uses [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md). Lock/reopen decision lives in [OPEN-GAPS.md](OPEN-GAPS.md). Export freeze is enforced in package smoke.
+**Current policy:** Non-reporting foundations are under freeze pending [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md). Intelligence/analytics is an active separate workstream and is not frozen. Whole-system lock requires both tracks in [OPEN-GAPS.md](OPEN-GAPS.md). Named non-reporting API freeze: `scripts/public-api-freeze.mjs`.
 
 ## Scope decision
 
-The owner reserved intelligence and reporting for a separate special pass. Keep existing reporting components and references intact; only execute their existing checks as part of ordinary regression verification. The current pass is focused on non-reporting experiences and shared foundations.
+Intelligence and reporting remain a separately authorized, **active** workstream (not frozen). Non-reporting foundations continue toward visual acceptance and installed-package readiness under freeze. Do not modify analytics-owned components, stories, or contracts without coordination. Whole-system lock waits on both acceptances.
 
 ## Canonical non-reporting compositions
 

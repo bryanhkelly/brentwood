@@ -4,14 +4,14 @@ Status: candidate. Consume an explicitly selected, green Git revision and its pa
 
 ## Next work (Pass 1 only)
 
-Until foundation lock is decided in OPEN-GAPS.md, consuming-app work is limited to **Pass 1**:
+While non-reporting acceptance is open in OPEN-GAPS.md, consuming-app work for this track is limited to **Pass 1**:
 
 1. Pin an exact green commit (currently `018a6f2` or newer green main) and its `npm pack` artifact checksum.
 2. Mount one `ProductShell` with the application router owning destinations and current page.
 3. Render one collection or record page through `PageFrame` / `PageHeader` (or `RecordHeader`) with authorized fictional or real read models.
 4. Verify skip-to-content, one main landmark, one h1, focus on route change, and 320/1280 reflow in the real app shell.
 
-Do not start Passes 2–5, analytics wiring, or additional personas until Pass 1 is accepted. Storybook references are not a substitute for this packed-tarball integration.
+Do not start Passes 2–5 or additional non-reporting personas until Pass 1 is accepted. Analytics/intelligence application wiring is a separate workstream and is not gated by this freeze, but whole-system release still waits on both acceptances. Storybook references are not a substitute for packed-tarball integration.
 
 ## Install and consume
 
