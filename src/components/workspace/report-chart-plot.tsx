@@ -20,7 +20,7 @@ export default function ReportChartPlot({spec}: {spec: ReportChartSpec}){
   const prefix=useReportPaintPrefix();
   const layout=reportChartLayout(width);
   const labels=new Map((spec.kind==="stacked"?spec.rows:spec.points).map(p=>[p.id,p.label]));
-  const numberAxis={...axisGeometry,allowDataOverflow:spec.axisMax!==undefined||spec.format==="percent",tickFormatter:(n:number)=>formatReportAxisValue(n,spec.format),
+  const numberAxis={...axisGeometry,allowDataOverflow:spec.axisMax!==undefined||spec.format==="percent"||isSignedReportFormat(spec.format),tickFormatter:(n:number)=>formatReportAxisValue(n,spec.format),
     allowDecimals:!isIntegerReportFormat(spec.format),tickCount:layout.tickCount};
   const domain=reportChartDomain(spec);
   const signed=isSignedReportFormat(spec.format);
