@@ -5,6 +5,7 @@ import {DashboardPanel} from "./dashboard-layout";
 import {EmptyState} from "./empty-state";
 import {WorkspaceNotice} from "./notice";
 import {QueryState} from "./query-state";
+import {isSignedReportFormat} from "./report-value-format";
 import {reportSeriesColors} from "./report-chart-palette";
 import {ReportSeriesMark,ReportSeriesLegend} from "./report-chart-marks";
 import {ReportMeasureDetails,ReportMeasureDisclosure,type ReportMeasureContext} from "./report-measure-context";
@@ -69,7 +70,7 @@ export function ReportChart({spec,presentation="interactive",headingLevel="h3",d
       <div className="min-w-0 space-y-4">
         {!valid?<WorkspaceNotice tone="attention">Invalid or unbounded chart data. Use the source report.</WorkspaceNotice>:<>
           {asOf&&<p className="text-xs text-muted-foreground">Evidence as of {asOf}</p>}
-          {spec.axisMax!==undefined&&<p className="text-xs text-muted-foreground">Shared axis: {formatReportChartValue(reportChartDomain(spec)[0],spec.format)} to {formatReportChartValue(spec.axisMax,spec.format)}.</p>}
+          {spec.axisMax!==undefined&&<p className="text-xs text-muted-foreground">{isSignedReportFormat(spec.format)?"Axis":"Shared axis"}: {formatReportChartValue(reportChartDomain(spec)[0],spec.format)} to {formatReportChartValue(spec.axisMax,spec.format)}.</p>}
           {"population" in spec&&<p className="text-xs text-muted-foreground">Population: {spec.population}{spec.kind==="distribution"?". Total: "+formatReportChartValue(spec.total,spec.format):""}</p>}
           {hasReportChartValues(spec)?<>
             {presentation==="interactive"&&<div className="min-w-0 space-y-3 print:hidden">
