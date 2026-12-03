@@ -85,12 +85,12 @@ export function ReportChart({spec,presentation="interactive",headingLevel="h3",d
               <span>{r.label}: <span className="font-semibold tabular-nums">{formatReportChartValue(r.value,spec.format)}</span></span>
             </li>)}
           </ul>}
+          {(hasReportChartValues(spec)&&!hasNonzeroReportChartValues(spec)&&!references.some(r=>r.value!==0))&&<p className="text-xs text-muted-foreground">All reported values are zero.{spec.kind==="distribution"||spec.kind==="stacked"&&spec.normalization==="share"?" No population share is available.":""}</p>}
           {hasReportChartValues(spec)?<>
             {presentation==="interactive"&&<div className="min-w-0 space-y-3 print:hidden">
               {spec.kind==="trend"&&!!spec.comparisonSeries?.length&&<TrendLegend spec={spec}/>}
               {spec.kind==="comparison"&&!!spec.comparisonSeries?.length&&<ReportSeriesLegend items={[{id:"primary",label:spec.valueLabel,slot:0},...spec.comparisonSeries.map((s,i)=>({...s,slot:reportSeriesSlot(spec,s.id,i+1)}))]}/>}
               {categorical&&<ReportSeriesLegend items={categorical.map((item,index)=>({...item,slot:reportSeriesSlot(spec,item.id,index)}))}/>}
-              {(!hasNonzeroReportChartValues(spec)&&!references.some(r=>r.value!==0))&&<p className="text-xs text-muted-foreground">All reported values are zero.{spec.kind==="distribution"||spec.kind==="stacked"&&spec.normalization==="share"?" No population share is available.":""}</p>}
               {(hasNonzeroReportChartValues(spec)||references.some(r=>r.value!==0)||spec.kind!=="distribution"&&!(spec.kind==="stacked"&&spec.normalization==="share"))?<>
                 <PlotBoundary key={spec.kind+":"+spec.title}>
                   <Suspense fallback={<QueryState loading="Loading chart… Exact values are below."/>}>
