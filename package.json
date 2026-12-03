@@ -16,7 +16,9 @@
     "build": "vite build --config vite.library.config.ts && tsc -p tsconfig.build.json && node scripts/copy-font-licenses.mjs && npm run build:catalog",
     "test:package": "node scripts/smoke-package.mjs",
     "build:catalog": "node scripts/generate-catalog.mjs",
-    "review:foundation": "node scripts/capture-foundation-review.mjs"
+    "review:foundation": "node scripts/capture-foundation-review.mjs",
+    "deploy:storybook": "npx --yes wrangler@4.170.0 deploy --config wrangler.jsonc",
+    "check:storybook-deploy": "npx --yes wrangler@4.170.0 deploy --config wrangler.jsonc --dry-run"
   },
   "dependencies": {
     "@radix-ui/react-label": "2.1.17",

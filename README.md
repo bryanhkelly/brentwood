@@ -20,6 +20,32 @@ npm run test:storybook
 npm run review:foundation
 ```
 
+## Storybook deployment (Cloudflare Workers)
+
+The `brentwood` Worker serves the static Storybook website, not the library output in `dist/`. The committed `wrangler.jsonc` is an assets-only configuration with an explicit `storybook-static/` directory and a custom Storybook build command. No Cloudflare Vite plugin or Worker entry point is required.
+
+In Cloudflare Workers & Pages → brentwood → Settings → Build, use:
+
+| Setting | Value |
+| --- | --- |
+| Repository | `bryanhkelly/brentwood` |
+| Production branch | `main` |
+| Root directory | Repository root |
+| Build command | Leave empty (the deploy command builds Storybook) |
+| Deploy command | `npm run deploy:storybook` |
+
+The custom build command in Wrangler also builds Storybook when the existing dashboard deploy command is `npx wrangler deploy`. If the previous dashboard build command is still `npm run build`, it additionally builds the library; it is unnecessary for hosting and can be cleared. The preferred deploy script explicitly selects Wrangler 4.170.0, matching the version in the observed deployment log. This is an exact CLI invocation, not a lockfile-pinned development dependency; do not add Wrangler to package.json dependencies without regenerating and verifying the lockfile with npm.
+
+From a clean checkout using the documented Node version:
+
+```sh
+npm ci
+npm run check:storybook-deploy  # builds Storybook and validates Wrangler without uploading
+npm run deploy:storybook        # requires authorized Cloudflare credentials
+````
+
+Confirm the deployed root, `/index.json`, a real `/iframe.html?id=...` story URL, and referenced JS/CSS assets. Missing asset URLs should return 404 rather than a misleading HTML fallback. The deployment is a design-system preview, not application or release acceptance. Preserve the independent verification suite and package build. Use Cloudflare Access for internal-only hosting; access policy is configured separately in the Cloudflare account. Do not store credentials in the repository. The build log reported six moderate dependency findings; inspect `npm audit` before deciding on upgrades, and do not apply an uncontrolled force fix.
+
 ## Package
 
 `npm run build` produces ESM, TypeScript declarations, compiled CSS, and font licenses under dist. The stylesheet embeds the product webfonts. The package stays private during foundation review; `npm pack` and `npm run test:package` exercise independent installation.
