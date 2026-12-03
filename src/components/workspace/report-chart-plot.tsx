@@ -1,6 +1,6 @@
 import {useState} from "react";
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import {formatReportAxisValue,reportChartLayout,truncateReportLabel,reportChartDomain,reportChartReferences,reportSeriesSlot,type ReportChartSpec} from "./report-chart-data";
+import {formatReportAxisValue,reportChartLayout,truncateReportLabel,reportChartDomain,reportChartReferences,reportPartitionShare,reportSeriesSlot,type ReportChartSpec} from "./report-chart-data";
 import {isIntegerReportFormat,isSignedReportFormat} from "./report-value-format";
 import {reportReferenceStyle,reportSeriesColors,reportPlotStyle} from "./report-chart-palette";
 import {ReportPatternDefinition,reportSeriesPaint,useReportPaintPrefix} from "./report-chart-marks";
@@ -20,8 +20,10 @@ export default function ReportChartPlot({spec}: {spec: ReportChartSpec}){
   const prefix=useReportPaintPrefix();
   const layout=reportChartLayout(width);
   const labels=new Map((spec.kind==="stacked"?spec.rows:spec.points).map(p=>[p.id,p.label]));
-  const numberAxis={...axisGeometry,allowDataOverflow:spec.axisMax!==undefined||spec.format==="percent"||isSignedReportFormat(spec.format),tickFormatter:(n:number)=>formatReportAxisValue(n,spec.format),
-    allowDecimals:!isIntegerReportFormat(spec.format),tickCount:layout.tickCount};
+  const normalized=spec.kind==="stacked"&&spec.normalization==="share";
+  const plotFormat=normalized?"percent":spec.format;
+  const numberAxis={...axisGeometry,allowDataOverflow:normalized||spec.axisMax!==undefined||spec.format==="percent"||isSignedReportFormat(spec.format),tickFormatter:(n:number)=>formatReportAxisValue(n,plotFormat),
+    allowDecimals:!isIntegerReportFormat(plotFormat),tickCount:layout.tickCount};
   const domain=reportChartDomain(spec);
   const signed=isSignedReportFormat(spec.format);
   const references=reportChartReferences(spec);
@@ -35,11 +37,11 @@ export default function ReportChartPlot({spec}: {spec: ReportChartSpec}){
     if(!active||!payload?.length)return null;
     const items=payload.map(entry=>({label:typeof entry.name==="string"?entry.name:spec.valueLabel,
       value:typeof entry.value==="number"&&Number.isFinite(entry.value)?entry.value:null}));
-    return <ReportChartTooltip title={spec.kind==="distribution"?spec.title:labelFor(label)||spec.title} items={items} format={spec.format}/>;
+    return <ReportChartTooltip title={spec.kind==="distribution"?spec.title:labelFor(label)||spec.title} items={items} format={plotFormat}/>;
   };
   const container={width:"100%" as const,minWidth:0,onResize:resize};
   if(spec.kind==="stacked"){
-    const rows=spec.rows.map(row=>({id:row.id,...Object.fromEntries(row.values.map((v,i)=>["s"+i,v]))}));
+    const rows=spec.rows.map(row=>({id:row.id,...Object.fromEntries(row.values.map((v,i)=>["s"+i,normalized?reportPartitionShare(v,row.total):v]))}));
     return <div aria-hidden="true" className="w-full min-w-0" data-report-chart-plot="stacked">
       <ResponsiveContainer {...container} height={Math.max(reportPlotStyle.minimumHeight,rows.length*reportPlotStyle.rowHeight+48)}>
         <BarChart data={rows} layout="vertical" accessibilityLayer={false} margin={margin}>
@@ -55,7 +57,7 @@ export default function ReportChartPlot({spec}: {spec: ReportChartSpec}){
     </div>;
   }
   const points=spec.points.map(p=>({...p}));
-  const trendRows=spec.kind==="trend"?points.map((p,i)=>({...p,
+  const alignedRows=spec.kind==="trend"||spec.kind==="comparison"?points.map((p,i)=>({...p,
     ...Object.fromEntries((spec.comparisonSeries??[]).map((series,j)=>["comparison"+j,series.points[i]!.value]))
   })):points;
   if(spec.kind==="distribution"){
@@ -76,9 +78,9 @@ export default function ReportChartPlot({spec}: {spec: ReportChartSpec}){
     </div>;
   }
   return <div aria-hidden="true" className="w-full min-w-0" data-report-chart-plot={spec.kind}>
-    <ResponsiveContainer {...container} height={spec.kind==="trend"||columns?reportPlotStyle.trendHeight:Math.max(reportPlotStyle.minimumHeight,points.length*reportPlotStyle.rowHeight+48)}>
+    <ResponsiveContainer {...container} height={spec.kind==="trend"||columns?reportPlotStyle.trendHeight:Math.max(reportPlotStyle.minimumHeight,points.length*(spec.kind==="comparison"&&spec.comparisonSeries?.length?Math.max(reportPlotStyle.rowHeight,(spec.comparisonSeries.length+1)*16):reportPlotStyle.rowHeight)+48)}>
       {spec.kind!=="trend"
-        ? <BarChart data={points} layout={columns?"horizontal":"vertical"} accessibilityLayer={false} margin={margin}>
+        ? <BarChart data={alignedRows} layout={columns?"horizontal":"vertical"} accessibilityLayer={false} margin={margin}>
             <CartesianGrid {...grid} horizontal={columns} vertical={!columns}/>
             {columns?<><XAxis dataKey="id" {...axisGeometry} minTickGap={12} tickFormatter={(id:unknown)=>truncateReportLabel(labelFor(id),layout.trendLabelChars)}/>
               <YAxis type="number" domain={domain} width={layout.numberWidth} {...numberAxis}/></>:<>
@@ -86,10 +88,12 @@ export default function ReportChartPlot({spec}: {spec: ReportChartSpec}){
               <YAxis type="category" {...categoryAxis}/></>}
             <Tooltip content={renderTooltip} cursor={{fill:reportPlotStyle.hover}} isAnimationActive={false}/>
             {signed&&<ReferenceLine {...(columns?{y:0}:{x:0})} stroke={reportPlotStyle.axisInk}/>}
+            {spec.kind==="comparison"&&!!spec.comparisonSeries?.length&&<defs>{spec.comparisonSeries.map((s,i)=><ReportPatternDefinition key={s.id} prefix={prefix} index={i+1}/>)}</defs>}
             <Bar dataKey="value" name={spec.valueLabel} fill={reportSeriesColors[0]} {...bar} maxBarSize={columns?40:bar.maxBarSize}/>
+            {(spec.kind==="comparison"?spec.comparisonSeries??[]:[]).map((s,i)=><Bar key={s.id} dataKey={"comparison"+i} name={s.label} fill={reportSeriesPaint(prefix,i+1)} stroke={reportPlotStyle.separator} strokeWidth={1} {...bar}/>)}
             {referenceLines(columns?"y":"x")}
           </BarChart>
-        : <LineChart data={trendRows} accessibilityLayer={false} margin={margin}>
+        : <LineChart data={alignedRows} accessibilityLayer={false} margin={margin}>
             <CartesianGrid {...grid} vertical={false}/>
             <XAxis dataKey="id" {...axisGeometry} minTickGap={20} tickFormatter={(id:unknown)=>truncateReportLabel(labelFor(id),layout.trendLabelChars)}/>
             <YAxis domain={domain} width={layout.numberWidth} {...numberAxis}/>
