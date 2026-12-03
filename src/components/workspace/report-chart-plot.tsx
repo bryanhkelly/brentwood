@@ -1,6 +1,6 @@
 import {useState} from "react";
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import {formatReportAxisValue,reportChartLayout,truncateReportLabel,reportChartDomain,reportChartReferences,reportPartitionShare,reportSeriesSlot,type ReportChartSpec} from "./report-chart-data";
+import {hasNonzeroReportChartValues,formatReportAxisValue,reportChartLayout,truncateReportLabel,reportChartDomain,reportChartReferences,reportPartitionShare,reportSeriesSlot,type ReportChartSpec} from "./report-chart-data";
 import {isIntegerReportFormat,isSignedReportFormat} from "./report-value-format";
 import {reportMilestoneStyle,reportReferenceStyle,reportSeriesColors,reportPlotStyle} from "./report-chart-palette";
 import {ReportPatternDefinition,reportSeriesPaint,useReportPaintPrefix} from "./report-chart-marks";
@@ -22,10 +22,11 @@ export default function ReportChartPlot({spec}: {spec: ReportChartSpec}){
   const labels=new Map((spec.kind==="stacked"?spec.rows:spec.points).map(p=>[p.id,p.label]));
   const normalized=spec.kind==="stacked"&&spec.normalization==="share";
   const plotFormat=normalized?"percent":spec.format;
-  const numberAxis={...axisGeometry,allowDataOverflow:normalized||spec.axisMax!==undefined||spec.format==="percent"||isSignedReportFormat(spec.format),tickFormatter:(n:number)=>formatReportAxisValue(n,plotFormat),
+  const numberAxis={...axisGeometry,allowDataOverflow:normalized||spec.axisDomain!==undefined||spec.axisMax!==undefined||spec.format==="percent"||isSignedReportFormat(spec.format),tickFormatter:(n:number)=>formatReportAxisValue(n,plotFormat),
     allowDecimals:!isIntegerReportFormat(plotFormat),tickCount:layout.tickCount};
   const domain=reportChartDomain(spec);
   const signed=isSignedReportFormat(spec.format);
+  const showZero=signed||!hasNonzeroReportChartValues(spec);
   const references=reportChartReferences(spec);
   const columns=spec.kind==="comparison"&&spec.orientation==="vertical";
   const referenceLines=(axis:"x"|"y")=>references.map(r=><ReferenceLine key={r.id} {...(axis==="x"?{x:r.value}:{y:r.value})} stroke={reportReferenceStyle[r.kind].stroke} strokeDasharray={reportReferenceStyle[r.kind].dash} strokeWidth={1.5} ifOverflow="extendDomain"/>);
@@ -34,7 +35,13 @@ export default function ReportChartPlot({spec}: {spec: ReportChartSpec}){
     tickFormatter:(id:unknown)=>truncateReportLabel(labelFor(id),layout.categoryLabelChars)};
   const resize=(nextWidth:number)=>setWidth(prior=>Math.round(nextWidth)===prior?prior:Math.round(nextWidth));
   const renderTooltip=({active,payload,label}:{active?:boolean;payload?:readonly {name?:unknown;value?:unknown}[];label?:unknown})=>{
-    if(!active||!payload?.length)return null;
+    if(!active)return null;
+    if(spec.kind==="stacked"&&normalized){
+      const row=spec.rows.find(r=>r.id===String(label));
+      if(!row)return null;
+      return <ReportChartTooltip title={row.label} format={spec.format} items={spec.series.map((s,i)=>({label:s.label,value:row.values[i]!,share:reportPartitionShare(row.values[i]!,row.total)}))}/>;
+    }
+    if(!payload?.length)return null;
     const items=payload.map(entry=>({label:typeof entry.name==="string"?entry.name:spec.valueLabel,
       value:typeof entry.value==="number"&&Number.isFinite(entry.value)?entry.value:null}));
     return <ReportChartTooltip title={spec.kind==="distribution"?spec.title:labelFor(label)||spec.title} items={items} format={plotFormat}/>;
@@ -49,7 +56,7 @@ export default function ReportChartPlot({spec}: {spec: ReportChartSpec}){
           <CartesianGrid {...grid} horizontal={false}/>
           <XAxis type="number" domain={domain} {...numberAxis}/>
           <YAxis type="category" {...categoryAxis}/>
-          <Tooltip content={renderTooltip} cursor={{fill:reportPlotStyle.hover}} isAnimationActive={false}/>
+          <Tooltip content={renderTooltip} filterNull={!normalized} cursor={{fill:reportPlotStyle.hover}} isAnimationActive={false}/>
           {spec.series.map((s,i)=><Bar key={s.id} dataKey={"s"+i} name={s.label} stackId="partition"
             fill={reportSeriesPaint(prefix,reportSeriesSlot(spec,s.id,i))} stroke={reportPlotStyle.separator} strokeWidth={1} {...bar}/>)}
         </BarChart>
@@ -87,27 +94,27 @@ export default function ReportChartPlot({spec}: {spec: ReportChartSpec}){
               <XAxis type="number" domain={domain} {...numberAxis}/>
               <YAxis type="category" {...categoryAxis}/></>}
             <Tooltip content={renderTooltip} cursor={{fill:reportPlotStyle.hover}} isAnimationActive={false}/>
-            {signed&&<ReferenceLine {...(columns?{y:0}:{x:0})} stroke={reportPlotStyle.axisInk}/>}
-            {spec.kind==="comparison"&&!!spec.comparisonSeries?.length&&<defs>{spec.comparisonSeries.map((s,i)=><ReportPatternDefinition key={s.id} prefix={prefix} index={i+1}/>)}</defs>}
+            {showZero&&<ReferenceLine {...(columns?{y:0}:{x:0})} stroke={reportPlotStyle.axisInk}/>}
+            {spec.kind==="comparison"&&!!spec.comparisonSeries?.length&&<defs>{spec.comparisonSeries.map((s,i)=><ReportPatternDefinition key={s.id} prefix={prefix} index={reportSeriesSlot(spec,s.id,i+1)}/>)}</defs>}
             <Bar dataKey="value" name={spec.valueLabel} fill={reportSeriesColors[0]} {...bar} maxBarSize={columns?40:bar.maxBarSize}/>
-            {(spec.kind==="comparison"?spec.comparisonSeries??[]:[]).map((s,i)=><Bar key={s.id} dataKey={"comparison"+i} name={s.label} fill={reportSeriesPaint(prefix,i+1)} stroke={reportPlotStyle.separator} strokeWidth={1} {...bar}/>)}
+            {(spec.kind==="comparison"?spec.comparisonSeries??[]:[]).map((s,i)=><Bar key={s.id} dataKey={"comparison"+i} name={s.label} fill={reportSeriesPaint(prefix,reportSeriesSlot(spec,s.id,i+1))} stroke={reportPlotStyle.separator} strokeWidth={1} {...bar}/>)}
             {referenceLines(columns?"y":"x")}
           </BarChart>
         : <LineChart data={alignedRows} accessibilityLayer={false} margin={margin}>
             <CartesianGrid {...grid} vertical={false}/>
             <XAxis dataKey="id" {...axisGeometry} minTickGap={20} tickFormatter={(id:unknown)=>truncateReportLabel(labelFor(id),layout.trendLabelChars)}/>
             <YAxis domain={domain} width={layout.numberWidth} {...numberAxis}/>
-            {signed&&<ReferenceLine y={0} stroke={reportPlotStyle.axisInk}/>}
+            {showZero&&<ReferenceLine y={0} stroke={reportPlotStyle.axisInk}/>}
             <Tooltip content={renderTooltip} cursor={{stroke:reportPlotStyle.gridStroke}} isAnimationActive={false}/>
             <Line dataKey="value" name={spec.valueLabel} stroke={reportSeriesColors[0]} strokeWidth={reportPlotStyle.lineWidth}
               dot={{r:reportPlotStyle.pointRadius,fill:reportSeriesColors[0],stroke:reportPlotStyle.separator,strokeWidth:1}}
               activeDot={{r:4,fill:reportSeriesColors[0],stroke:reportPlotStyle.separator,strokeWidth:1}}
               connectNulls={false} isAnimationActive={false}/>
             {(spec.kind==="trend"?spec.comparisonSeries??[]:[]).map((series,i)=>
-              <Line key={series.id} dataKey={"comparison"+i} name={series.label} stroke={reportSeriesColors[i+1]!}
-                strokeWidth={reportPlotStyle.lineWidth} strokeDasharray={["6 3","2 3","8 3 2 3"][i]}
-                dot={{r:reportPlotStyle.pointRadius,fill:reportSeriesColors[i+1]!,stroke:reportPlotStyle.separator,strokeWidth:1}}
-                activeDot={{r:4,fill:reportSeriesColors[i+1]!,stroke:reportPlotStyle.separator,strokeWidth:1}}
+              <Line key={series.id} dataKey={"comparison"+i} name={series.label} stroke={reportSeriesColors[reportSeriesSlot(spec,series.id,i+1)]!}
+                strokeWidth={reportPlotStyle.lineWidth} strokeDasharray={["6 3","2 3","8 3 2 3"][reportSeriesSlot(spec,series.id,i+1)-1]}
+                dot={{r:reportPlotStyle.pointRadius,fill:reportSeriesColors[reportSeriesSlot(spec,series.id,i+1)]!,stroke:reportPlotStyle.separator,strokeWidth:1}}
+                activeDot={{r:4,fill:reportSeriesColors[reportSeriesSlot(spec,series.id,i+1)]!,stroke:reportPlotStyle.separator,strokeWidth:1}}
                 connectNulls={false} isAnimationActive={false}/>)}
             {referenceLines("y")}
             {(spec.milestones??[]).map((m,i)=><ReferenceLine key={m.id} x={m.pointId} stroke={reportMilestoneStyle.stroke} strokeDasharray={reportMilestoneStyle.dash} strokeWidth={1.5} label={{value:String(i+1),position:"insideTopLeft",fill:reportMilestoneStyle.stroke,fontSize:12}}/>)}
