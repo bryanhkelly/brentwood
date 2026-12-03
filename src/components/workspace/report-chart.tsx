@@ -1,6 +1,6 @@
 import { Component, lazy, Suspense, type ReactNode } from "react";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow, TableRowHead } from "../ui/table";
-import { formatReportChartValue, hasReportChartValues, hasNonzeroReportChartValues, validateReportChart, reportSeriesSlot, type ReportChartSpec } from "./report-chart-data";
+import { formatReportChartValue, hasReportChartValues, hasNonzeroReportChartValues, validateReportChart, reportChartDomain, reportSeriesSlot, type ReportChartSpec } from "./report-chart-data";
 import {DashboardPanel} from "./dashboard-layout";
 import {EmptyState} from "./empty-state";
 import {WorkspaceNotice} from "./notice";
@@ -69,7 +69,7 @@ export function ReportChart({spec,presentation="interactive",headingLevel="h3",d
       <div className="min-w-0 space-y-4">
         {!valid?<WorkspaceNotice tone="attention">Invalid or unbounded chart data. Use the source report.</WorkspaceNotice>:<>
           {asOf&&<p className="text-xs text-muted-foreground">Evidence as of {asOf}</p>}
-          {spec.axisMax!==undefined&&<p className="text-xs text-muted-foreground">Shared axis: 0 to {formatReportChartValue(spec.axisMax,spec.format)}.</p>}
+          {spec.axisMax!==undefined&&<p className="text-xs text-muted-foreground">Shared axis: {formatReportChartValue(reportChartDomain(spec)[0],spec.format)} to {formatReportChartValue(spec.axisMax,spec.format)}.</p>}
           {"population" in spec&&<p className="text-xs text-muted-foreground">Population: {spec.population}{spec.kind==="distribution"?". Total: "+formatReportChartValue(spec.total,spec.format):""}</p>}
           {hasReportChartValues(spec)?<>
             {presentation==="interactive"&&<div className="min-w-0 space-y-3 print:hidden">
