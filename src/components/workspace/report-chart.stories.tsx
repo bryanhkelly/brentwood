@@ -43,7 +43,7 @@ export const SignedVariance:Story={args:{spec:variance},play:async({canvasElemen
 }};
 export const NegativeOnlyTrend:Story={args:{spec:{kind:"trend",title:"Completion rate change",description:"Illustrative percentage-point change against prior period.",valueLabel:"Change",format:"percentage-points",points:[{id:"a",label:"October",value:-5},{id:"b",label:"November",value:-2}]}},play:async({canvasElement})=>{
   const canvas=within(canvasElement);
-  await expect(canvas.getByText("−5 pp",{exact:true})).toBeVisible();
+  await expect(within(canvas.getByRole("table",{name:"Completion rate change exact values"})).getByRole("cell",{name:"−5 pp",exact:true})).toBeVisible();
   await expect(canvas.queryByText("All reported values are zero")).not.toBeInTheDocument();
   await waitFor(()=>{if(!canvasElement.querySelector(".recharts-line-curve"))throw Error("Negative-only trend not rendered");},{timeout:15000});
 }};
