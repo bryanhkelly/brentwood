@@ -1,8 +1,8 @@
 # Brentwood V1 open gaps and acceptance decisions
 
-Status: **Brentwood V1 substantive reference expansion is implemented locally**; whole-system technical lock remains open until final exact-commit CI/artifact review. Package `@becomuna/brentwood@1.0.0-alpha.1`.
+Status: **acceptance revision is in the tree**; whole-system technical lock remains open until the GitHub Actions run for this exact commit is green and the owner reviews both workstreams. Package `@becomuna/brentwood@1.0.0-alpha.1`. The named export freeze includes the authorized enterprise controls. Historical baselines, including `ba41e104` and other `design-system` artifacts, are not the current contract.
 
-Pinned integration candidate: `ba41e104` — Actions run [47036248050](https://github.com/bryanhkelly/design-system/actions/runs/47036248050), artifact [15686257615](https://github.com/bryanhkelly/design-system/actions/runs/47036248050/artifacts/15686257615). Scoped freeze: `40124b3` ([47008562180](https://github.com/bryanhkelly/design-system/actions/runs/47008562180)).
+Current integration candidate: the `integration-candidate` artifact from the green `Design system verification` run whose `provenance.json` `sourceRevision` is this commit.
 
 ## Dual acceptance (required)
 
@@ -10,8 +10,8 @@ Do **not** declare the entire V7 design system locked until both tracks complete
 
 | Track | Acceptance | Owner decision |
 | --- | --- | --- |
-| Shared foundations + non-reporting | Package delivery + Pass 1 contract ready; assistant visual review recorded | _implementation-ready; owner visual signoff pending_ |
-| Intelligence / analytics | Analytical tables, coordinated exploration, geographic intelligence, four institutional dashboards; analytics contracts/stories | _pending_ (active workstream) |
+| Shared foundations + non-reporting | Package delivery + Pass 1 contract ready; enterprise dismissal, keyboard and touch checks in the owning stories; assistant visual review recorded for this capture | _implementation-ready; owner visual signoff pending_ |
+| Intelligence / analytics | Analytical tables, coordinated exploration, geographic intelligence, executive dashboard, funding and community impact. Browser stories for those references passed in this revision's 258-test run. Capture cases A1–A6 are in the same matrix. | _assistant-verified behavior; owner acceptance still open_ |
 
 **Whole-system lock/tag:** _blocked until both rows are accepted_
 
@@ -19,7 +19,7 @@ Do **not** declare the entire V7 design system locked until both tracks complete
 
 Applies only to shared foundations and non-reporting experiences:
 
-- Owner has authorized necessary product-completeness expansion. Preserve the named exported-component freeze unless a demonstrated capability requires an intentional change. New reference compositions and their capture cases are permitted; avoid redundant components and dependencies.
+- Owner has authorized product-completeness and the missing enterprise interaction patterns. The named freeze in `scripts/public-api-freeze.mjs` includes those controls. Do not add a second implementation of the same pattern.
 - Named freeze lists: `scripts/public-api-freeze.mjs` (not count-only).
 - Defects fixed in owning non-reporting components.
 
@@ -32,16 +32,14 @@ The intelligence agent may continue changing analytics-owned components, stories
 1. Owner approval of the assistant-reviewed non-reporting checklist (and provisional compact identity).
 2. Consuming-app Pass 1 in the rebuilt Becomuna application against the pinned verified tarball ([APPLICATION-INTEGRATION.md](APPLICATION-INTEGRATION.md)). Package delivery and installed-consumer browser proof are complete; the rebuilt app itself is outside this repository.
 
-**Non-reporting package readiness:** _ready for Pass 1 implementation_ (`ba41e104` pinned)  
+**Non-reporting package readiness:** _ready for Pass 1 implementation against this revision's verified tarball_  
 **Non-reporting owner acceptance:** _pending_
 
-## Open gaps — analytics (owned elsewhere)
+## Open gaps — analytics
 
-1. Complete analytical tables, coordinated exploration, geographic intelligence, and the four flagship institutional dashboards.
-2. Analytics visual/contract acceptance under `docs/ANALYTICS-CONTRACT.md`.
-3. Record analytics acceptance when that workstream finishes.
+The intelligence references called for by `docs/ANALYTICS-CONTRACT.md` are present and covered by interaction tests: coordinated analytical report, geographic evidence (table owns selection; unavailable is distinct from zero), executive dashboard print tables, national funding and community impact, plus the curated chart recipes in the capture matrix. This pass did not change analytics-owned components. Owner acceptance of that workstream is still required before whole-system lock. Application metric calculation, authorization and issued-report versioning remain outside the design system.
 
-**Analytics acceptance:** _pending_
+**Analytics acceptance:** _assistant-verified on this revision; owner decision open_
 
 ## Accepted limitations (candidate)
 

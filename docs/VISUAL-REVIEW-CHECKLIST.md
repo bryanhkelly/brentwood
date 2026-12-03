@@ -20,6 +20,11 @@ Widths: inspect **320** and **1280** for every row; spot-check 390/768/1440 when
 | 10 | `teacher-command-center-{320,1280}.png` | Staff flagship; session/attendance/review distinct |
 | 11 | `program-administrator-{320,1280}.png` | Offering identity/actions reachable without surprise scroll |
 | 12 | `confirmation-{320,1280}.png` | Pending save state; dialog hierarchy |
+| 13 | `account-lifecycle-{320,1280}.png` | Sign-in is distinct from recovery and session restoration |
+| 14 | `professional-services-{320,1280}.png` | Stage navigation does not imply a mutated service status |
+| 15 | `platform-administration-{320,1280}.png` | Role grant, scope and history are readable |
+| 16 | `campaign-operations-{320,1280}.png` | Schedule, message, sender and audience are visible |
+| 17 | `operational-reporting-{320,1280}.png` | Scope, measures, chart and evidence read as one report |
 
 Non-reporting outcome does not lock analytics or the whole system. Record in OPEN-GAPS.md.
 
@@ -40,12 +45,12 @@ Owned by the intelligence agent. Do not treat these as blocked by the non-report
 
 | Field | Non-reporting | Analytics |
 | --- | --- | --- |
-| Commit | 40124b398bc329a64563ecf14f3f494c61b23677 | |
-| CI run / artifact ID | 47008562180 / 15673807957 | |
-| Reviewer | Assistant visual review; owner signoff pending | |
-| Date | 2026-12-02 PT | |
-| Outcome | Recommended pass with limitations; not owner approval | |
-| Defects filed | Narrow tables may scroll horizontally inside the named region; edge fades now mark remaining content. Compact identity remains provisional. | |
+| Commit | This acceptance revision. GitHub Actions on the same commit is the recorded run. Prior pin `40124b39` is historical. | Same capture matrix and browser suite as the non-reporting column |
+| CI run / artifact ID | Pending the green `verify` job for this commit | Same job; no separate analytics workflow |
+| Reviewer | Assistant visual review; owner signoff pending | Assistant behavior and capture review; owner acceptance pending |
+| Date | 2026-12-03 PT | 2026-12-03 PT |
+| Outcome | Recommended pass with limitations; not owner approval | Recommended pass with limitations; not owner approval |
+| Defects filed | Narrow tables may scroll horizontally inside the named region. Closed campaign sender select truncates the long address at 320; the eligibility projection shows the full sender. Compact identity remains provisional. Help popover at 320/390 is kept inside the viewport. | Narrow geographic legend wraps at 320; the table remains the source of exact values and selection. Executive, analytical, funding and impact captures show measures, exact values and definitions. |
 
 ### Non-reporting inspection evidence
 
@@ -66,6 +71,6 @@ All 12 named states were inspected at 320 and 1280 from green 4866a469 (artifact
 | program-administrator | Pass with limitation: identity/edit visible; other columns require horizontal scroll |
 | confirmation | Pass; pending controls and dialog hierarchy visible |
 
-Current integration pin `8b21149` (run 47020396964, verification artifact 15679320807) keeps the same 12 non-reporting states and adds bilateral scroll-edge cues on overflowing named table regions. Prior pass recommendation still stands; table-containing captures may differ only at those edge cues. Owner signoff is still pending.
+Current integration pin `8b21149` (run 47020396964, verification artifact 15679320807) is historical. This acceptance pass re-captured the flagship matrix, including operational account, services, administration, campaign and reporting states, and the analytics rows A1–A6. Local capture reported no document overflow. Help at 320/390 had been clipped by an unclamped popover; placement now stays in the viewport and off the associated field when that fit exists. Operational reporting capture waits until the chart geometry is rendered. Owner signoff is still pending.
 
 The assistant inspection does not certify native zoom, screen reader usability, or owner visual approval. No change to the analytics review column.

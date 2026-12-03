@@ -9,12 +9,14 @@ Each status has explicit foreground, accent (icon), border and background tokens
 | Family | Foreground | Icon accent | Border | Background |
 | --- | --- | --- | --- | --- |
 | neutral | `#475569` | `#64748b` | `#cbd5e1` | `#f8fafc` |
-| info | `#104aa9` | `#135fdb` | `#bfdbfe` | `#eff6ff` |
+| info | `#115e59` | `#0f766e` | `#99f6e4` | `#f0fdfa` |
 | success | `#10724d` | `#10724d` | `#bbf7d0` | `#f0fdf4` |
 | warning | `#92400e` | `#b45309` | `#fcd34d` | `#fffbeb` |
 | danger | `#991b1b` | `#c93232` | `#fecaca` | `#fef2f2` |
 
 Use neutral for draft or ordinary waiting; info for scheduled or active work; success for confirmed completion; attention for a real exception or risk; danger for actual failure or critical conditions. The application determines business state and severity. The existing StatusTone names and component props remain unchanged.
+
+Action, selection, information and status are different colors. Primary actions and focus remain blue (`#135fdb`). Selection, including selected navigation, chips and switches, uses violet (`#5b21b6` on `#f5f3ff`). Information and the info status family use teal (`#0f766e`). Success, warning and danger stay on their own status hues.
 
 ## Hierarchy and interaction
 

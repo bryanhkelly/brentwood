@@ -2,9 +2,9 @@
 
 ## Current status
 
-**Candidate, not locked.** Brentwood package `@becomuna/brentwood@1.0.0-alpha.1`. Catalog `status: candidate`. No stable release tag. Becomuna remains the product. Whole-system technical lock requires reporting/operational acceptance, database/API ownership reconciliation and final green CI ([OPEN-GAPS.md](OPEN-GAPS.md)).
+**Candidate, not locked.** Brentwood package `@becomuna/brentwood@1.0.0-alpha.1`. Catalog `status: candidate`. No stable release tag. Becomuna remains the product. Whole-system technical lock requires both workstream acceptances and an owner decision ([OPEN-GAPS.md](OPEN-GAPS.md)).
 
-The substantive Brentwood pass is adding complete reference compositions for account lifecycle, commerce/subscriptions/licensing, professional engagements, platform administration, campaign operations and role/scope reporting. Existing foundational exports remain unchanged unless a demonstrated owner-added composition requires a public export.
+The acceptance revision keeps the enterprise-control freeze and corrects focus dismissal for combobox, multiselect and menus; keyboard and touch activation for those controls; and rotating-banner pause, slide semantics and polite announcements. Historical counts (210 browser tests, 150 exports) and older design-system run links are not the current contract. `scripts/public-api-freeze.mjs` is the export contract. Catalog status remains `candidate`. No stable tag.
 
 | Item | State |
 | --- | --- |
@@ -14,9 +14,9 @@ The substantive Brentwood pass is adding complete reference compositions for acc
 | Page archetypes | Source inventory present; curated capture matrix |
 | Installed-package readiness | Verified (typed consumer + browser smoke + CI integration-candidate artifact) |
 
-Latest verified cleanup revision: `018a6f2` — Actions run [47006752256](https://github.com/bryanhkelly/design-system/actions/runs/47006752256). Scoped freeze revision: `40124b3` — Actions run [47008562180](https://github.com/bryanhkelly/design-system/actions/runs/47008562180). Assistant reviewed 24 designated non-reporting renders; owner approval pending. See [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md).
+The current candidate is this repository revision, not a historical `design-system` run. GitHub Actions workflow `Design system verification` on the same commit is the acceptance gate. Its `integration-candidate` artifact is the immutable package: `provenance.json` `sourceRevision` must equal that commit and `sourceClean` must be true. Assistant visual notes are in [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md). Owner approval is still open.
 
-Verified integration candidate: `8b21149` ([47020396964](https://github.com/bryanhkelly/design-system/actions/runs/47020396964)), 210/210 browser tests, 260 captures, 150 public exports. Exact tarball checksum-verified and pinned in [APPLICATION-INTEGRATION.md](APPLICATION-INTEGRATION.md). Analytics may add exports atop the freeze; non-reporting names remain frozen. No owner approval or whole-system lock implied.
+Local evidence recorded with this revision: 55 foundation tests, typecheck, library build, 174 named catalog exports, and 258 browser interaction tests, including analytics stories and the new enterprise-control keyboard/touch cases. Responsive capture is the flagship matrix from `npm run review:foundation`. Analytics may still add exports. No owner approval or whole-system lock is implied.
 
 ### What is accepted vs not
 
@@ -26,7 +26,7 @@ Not accepted: whole-system release lock, stable API claim, exhaustive visual sig
 
 ### Capture policy
 
-Flagship matrix with distinct states at 320/390/768/1280/1440. Non-reporting capture cases are frozen under the non-reporting freeze. Analytics capture cases remain owned by the intelligence workstream. Screenshots are evidence for review, not approval.
+Flagship matrix: 69 distinct states at 320/390/768/1280/1440 (345 screenshots). Non-reporting capture cases stay frozen except to fix a capture that does not show the settled UI. Analytics capture cases remain owned by the intelligence workstream. Screenshots are evidence for review, not approval. Operational reporting capture waits for a rendered chart, not the lazy-loading placeholder.
 
 ### Public API policy
 

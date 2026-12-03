@@ -74,6 +74,9 @@
   --color-warning: var(--warning);
   --color-danger: var(--danger);
   --color-info: var(--info);
+  --color-selection: var(--selection);
+  --color-selection-surface: var(--selection-surface);
+  --color-selection-foreground: var(--selection-foreground);
   --color-primary-hover: var(--primary-hover);
   --color-action-outline: var(--action-outline);
   --color-action-outline-surface: var(--action-outline-surface);
@@ -229,17 +232,22 @@
   --success: #10724d;
   --warning: #92400e;
   --danger: #c93232;
-  --info: #135fdb;
+  /* Information is teal, distinct from the blue used for primary actions and focus. */
+  --info: #0f766e;
+  /* Selection is violet, distinct from action fill, information, and status. */
+  --selection: #5b21b6;
+  --selection-surface: #f5f3ff;
+  --selection-foreground: #ffffff;
 
   /* Explicit semantic surfaces. Border is decorative; text and icon carry meaning. */
   --status-neutral-foreground: #475569;
   --status-neutral-accent: #64748b;
   --status-neutral-border: #cbd5e1;
   --status-neutral-background: #f8fafc;
-  --status-info-foreground: #104aa9;
-  --status-info-accent: #135fdb;
-  --status-info-border: #bfdbfe;
-  --status-info-background: #eff6ff;
+  --status-info-foreground: #115e59;
+  --status-info-accent: #0f766e;
+  --status-info-border: #99f6e4;
+  --status-info-background: #f0fdfa;
   --status-success-foreground: #10724d;
   --status-success-accent: #10724d;
   --status-success-border: #bbf7d0;
@@ -268,6 +276,11 @@ body {margin:0;background:var(--background);color:var(--foreground);font-family:
 /* Box shadows disappear in forced-colors mode; preserve an actual focus outline. */
 @media (forced-colors: active) {
   :where(button, a[href], input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px;
+  }
+  /* The switch input is opacity 0, so its own outline is invisible. Draw one on the track. */
+  .peer:focus-visible + [data-switch-track] {
     outline: 2px solid Highlight !important;
     outline-offset: 2px;
   }

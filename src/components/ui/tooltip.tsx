@@ -1,4 +1,4 @@
-import {cloneElement,useEffect,useId,useRef,useState,type ReactElement,type ReactNode,type CSSProperties} from "react";
+import {cloneElement,useEffect,useId,useRef,useState,type ReactElement,type ReactNode,type CSSProperties,type RefObject} from "react";
 import {Info,X} from "lucide-react";
 import {Button} from "./button";
 import {cn} from "../../lib/utils";
@@ -26,10 +26,50 @@ function place(anchor:HTMLElement,popup:HTMLElement,placement:"bottom"|"right"){
   popup.style.left=Math.max(leftEdge+margin,Math.min(a.left,leftEdge+width-margin-p.width))+"px";
   popup.style.top=Math.max(topEdge+margin,Math.min(preferred,topEdge+height-margin-p.height))+"px";
 }
-function trackPosition(anchor:HTMLElement,popup:HTMLElement,placement:"bottom"|"right"="bottom"){
+function intersects(a:DOMRect,b:DOMRect){
+  return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+}
+/** Prefer a position that leaves the associated control clickable. */
+function placeAvoiding(anchor:HTMLElement,popup:HTMLElement,avoid:HTMLElement|null){
+  const win=anchor.ownerDocument.defaultView;
+  if(!win)return;
+  const gap=8,margin=8;
+  const viewport=win.visualViewport;
+  const leftEdge=viewport?.offsetLeft??0,topEdge=viewport?.offsetTop??0;
+  const width=viewport?.width??win.innerWidth,height=viewport?.height??win.innerHeight;
+  const cap=Math.max(0,Math.min(320,width-2*margin));
+  popup.style.maxWidth=cap+"px";
+  popup.style.width=cap+"px";
+  popup.style.maxHeight=Math.max(0,height-2*margin)+"px";
+  const a=anchor.getBoundingClientRect();
+  const p=popup.getBoundingClientRect();
+  const block=avoid?.getBoundingClientRect();
+  const candidates=[
+    {left:a.left,top:a.top-gap-p.height},
+    {left:a.right+gap,top:a.top+(a.height-p.height)/2},
+    {left:a.left-gap-p.width,top:a.top+(a.height-p.height)/2},
+    {left:a.left,top:a.bottom+gap},
+  ];
+  const inView=(c:{left:number;top:number})=>c.left>=leftEdge+margin&&c.top>=topEdge+margin&&c.left+p.width<=leftEdge+width-margin&&c.top+p.height<=topEdge+height-margin;
+  const overlaps=(c:{left:number;top:number})=>{
+    if(!block||block.width===0||block.height===0)return false;
+    return intersects(new DOMRect(c.left,c.top,p.width,p.height),block);
+  };
+  const fit=(c:{left:number;top:number})=>{
+    const maxLeft=leftEdge+width-margin-p.width;
+    const maxTop=topEdge+height-margin-p.height;
+    return {left:Math.max(leftEdge+margin,Math.min(c.left,maxLeft)),top:Math.max(topEdge+margin,Math.min(c.top,maxTop))};
+  };
+  const overlapsAt=(c:{left:number;top:number})=>!!block&&block.width>0&&block.height>0&&intersects(new DOMRect(c.left,c.top,p.width,p.height),block);
+  const fitted=candidates.map(fit);
+  const choice=candidates.find(c=>inView(c)&&!overlaps(c))??fitted.find(c=>!overlapsAt(c))??fitted[0]!;
+  popup.style.left=choice.left+"px";
+  popup.style.top=choice.top+"px";
+}
+function trackPosition(anchor:HTMLElement,popup:HTMLElement,placement:"bottom"|"right"="bottom",avoid?:HTMLElement|null){
   const win=anchor.ownerDocument.defaultView;
   if(!win)return ()=>{};
-  const update=()=>place(anchor,popup,placement);
+  const update=()=>{if(avoid)placeAvoiding(anchor,popup,avoid);else place(anchor,popup,placement);};
   update();
   const observer=new ResizeObserver(update);
   observer.observe(anchor);observer.observe(popup);
@@ -84,13 +124,14 @@ export function Tooltip({children,content,describe=true,className,placement="bot
 
 /** Explicit optional contextual help, including touch and keyboard access.
  * Essential instructions, validation and restrictions must remain visible outside the popover. */
-export function HelpPopover({title,children,className}:{title:string;children:ReactNode;className?:string}){
+export function HelpPopover({title,children,className,avoid}:{title:string;children:ReactNode;className?:string;avoid?:RefObject<HTMLElement|null>}){
   const id=useId(),headingId=useId();
   const trigger=useRef<HTMLButtonElement>(null),popup=useRef<HTMLDivElement>(null),closeButton=useRef<HTMLButtonElement>(null);
   const [open,setOpen]=useState(false);
   function dismiss(){
     const p=popup.current;
     if(p?.matches(":popover-open"))p.hidePopover();
+    setOpen(false);
     trigger.current?.focus();
   }
   useEffect(()=>{
@@ -101,11 +142,29 @@ export function HelpPopover({title,children,className}:{title:string;children:Re
       const visible=p.matches(":popover-open");
       setOpen(visible);
       stop?.();stop=undefined;
-      if(visible){stop=trackPosition(a,p);closeButton.current?.focus();}
+      if(visible){stop=trackPosition(a,p,"bottom",avoid?.current??null);closeButton.current?.focus();}
+    };
+    const outside=(event:Event)=>{
+      if(!p.matches(":popover-open"))return;
+      const path=event.composedPath();
+      if(path.includes(p)||path.includes(a))return;
+      if(p.matches(":popover-open"))p.hidePopover();
+      setOpen(false);
     };
     p.addEventListener("toggle",toggle);
-    return ()=>{stop?.();p.removeEventListener("toggle",toggle);if(p.matches(":popover-open"))p.hidePopover();};
-  },[]);
+    const doc=a.ownerDocument;
+    doc.addEventListener("pointerdown",outside,true);
+    doc.addEventListener("mousedown",outside,true);
+    doc.addEventListener("focusin",outside,true);
+    return ()=>{
+      stop?.();
+      p.removeEventListener("toggle",toggle);
+      doc.removeEventListener("pointerdown",outside,true);
+      doc.removeEventListener("mousedown",outside,true);
+      doc.removeEventListener("focusin",outside,true);
+      if(p.matches(":popover-open"))p.hidePopover();
+    };
+  },[avoid]);
   return <div className={cn("inline-flex shrink-0 align-middle",className)}>
     <Button ref={trigger} variant="ghost" size="icon" className="size-11 text-muted-foreground hover:text-foreground"
       aria-label={"Help: "+title} aria-haspopup="dialog" aria-expanded={open} aria-controls={id} popoverTarget={id}>

@@ -7,6 +7,7 @@ const palette=Object.fromEntries([...css.matchAll(/--([\w-]+):\s*(#[0-9a-fA-F]{6
 const pairs=[
  ["foreground","background",4.5],["foreground","card",4.5],["muted-foreground","background",4.5],["muted-foreground","muted",4.5],
  ["primary-foreground","primary",4.5],["destructive-foreground","destructive",4.5],["primary","accent",4.5],["input","card",3],["ring","card",3],
+ ["selection","selection-surface",4.5],["selection","card",4.5],["selection-foreground","selection",4.5],
  ["success","card",4.5],["warning","card",4.5],["danger","card",4.5],["info","card",4.5],["workspace-accent-ink","background",4.5],
  ["foreground","editorial-surface",4.5],["muted-foreground","editorial-surface",4.5],["primary","editorial-surface",4.5],["ring","editorial-surface",3],
  ["foreground","secondary",4.5],["foreground","accent",4.5],["popover-foreground","popover",4.5],

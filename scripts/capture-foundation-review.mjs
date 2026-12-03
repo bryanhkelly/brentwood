@@ -208,10 +208,11 @@ try{
       await page.getByRole("tab",{name:"Activity",exact:true}).click();
       await page.getByRole("tabpanel",{name:"Activity",exact:true}).getByRole("textbox",{name:"Your reflection"}).waitFor({state:"visible"});
     }
-    if(["analytical-report","national-funding","signed-variance","comparative-trend","grouped-comparison","normalized-stacked","dashboard"].includes(item.id)){
+    if(["analytical-report","national-funding","signed-variance","comparative-trend","grouped-comparison","normalized-stacked","dashboard","operational-reporting"].includes(item.id)){
       await page.waitForFunction(()=>{
         const plot=document.querySelector("[data-report-chart-plot] .recharts-surface");
-        return !!plot&&plot.getBoundingClientRect().width>0&&plot.getBoundingClientRect().height>0;
+        const box=plot?.getBoundingClientRect();
+        return !!box&&box.width>0&&box.height>0&&!document.body.innerText.includes("Loading chart");
       },undefined,{timeout:30000});
     }
     if(item.id==="resource-preview"){

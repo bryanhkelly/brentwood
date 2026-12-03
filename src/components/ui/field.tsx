@@ -1,4 +1,4 @@
-import { cloneElement, forwardRef, useId, type AriaAttributes, type HTMLAttributes, type ReactElement, type ReactNode } from "react";
+import { cloneElement, forwardRef, useId, useRef, type AriaAttributes, type HTMLAttributes, type ReactElement, type ReactNode } from "react";
 import { Label } from "./label";
 import { HelpPopover } from "./tooltip";
 import { Stack } from "./layout";
@@ -24,6 +24,7 @@ export function Field({ label, description, error, required, children, className
 }) {
   const generatedId = useId();
   const id = children.props.id || generatedId;
+  const controlRef = useRef<HTMLDivElement>(null);
   const isRequired = required ?? children.props.required;
   const descriptionId = `${id}-description`;
   const errorId = `${id}-error`;
@@ -36,13 +37,13 @@ export function Field({ label, description, error, required, children, className
       {label}{isRequired && <span className="ml-1 text-xs text-muted-foreground">{" (required)"}</span>}
     </Label>;
   return <Stack gap="compact" className={className}>
-    {help?<div className="flex min-h-11 min-w-0 items-center gap-1">{fieldLabel}<HelpPopover title={help.title}>{help.content}</HelpPopover></div>:fieldLabel}
-    {cloneElement(children, {
+    {help?<div className="flex min-h-11 min-w-0 items-center gap-1">{fieldLabel}<HelpPopover title={help.title} avoid={controlRef}>{help.content}</HelpPopover></div>:fieldLabel}
+    <div ref={controlRef} className="min-w-0">{cloneElement(children, {
       id,
       required: isRequired,
       "aria-invalid": error ? true : children.props["aria-invalid"],
       "aria-describedby": describedBy,
-    })}
+    })}</div>
     {description && <div id={descriptionId} className="text-sm leading-5 text-muted-foreground [overflow-wrap:anywhere]">{description}</div>}
     <FieldError id={errorId}>{error}</FieldError>
   </Stack>;
