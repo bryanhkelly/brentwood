@@ -2,16 +2,19 @@
 
 Status: candidate. Consume an explicitly selected, green Git revision and its packed artifact. The design system is presentation-only, and its Storybook fixtures are not application implementations. Intelligence and reporting remain a separate owner-led acceptance pass.
 
-## Next work (Pass 1 only)
+## Implementation readiness
 
-While non-reporting acceptance is open in OPEN-GAPS.md, consuming-app work for this track is limited to **Pass 1**:
+The non-reporting design-system package is **ready for Pass 1** in the rebuilt Becomuna application. Use the pinned verified tarball below (or the next green `integration-candidate` after a non-reporting package change). Owner visual signoff and analytics acceptance remain separate; this section does not lock the whole system.
 
-1. Pin an exact green commit and download its `integration-candidate` CI artifact when available. Verify `SHA256SUMS` and `provenance.json` against the selected commit. This is the same tarball that passed installed-consumer smoke, not a fresh pack.
-2. Mount one `ProductShell` with the application router owning destinations and current page.
-3. Render one collection or record page through `PageFrame` / `PageHeader` (or `RecordHeader`) with authorized fictional or real read models.
-4. Verify skip-to-content, one main landmark, one h1, focus on route change, and 320/1280 reflow in the real app shell.
+## Pass 1 checklist (rebuilt app)
 
-Pass 1 targets the rebuilt Becomuna application foundation only, when the database-first rebuild reaches application integration. Do not retrofit the retired implementation or change its data model. Do not start Passes 2–5 or additional non-reporting personas until Pass 1 is accepted. Analytics/intelligence application wiring is a separate workstream and is not gated by this freeze, but whole-system release still waits on both acceptances. Storybook references are not a substitute for packed-tarball integration.
+1. Download the `integration-candidate` CI artifact for the pinned commit. Verify `SHA256SUMS` and `provenance.json`. Install that exact tarball (not a floating branch, not a local unpack).
+2. Import `@becomuna/design-system/styles.css` once at the product root.
+3. Mount one `ProductShell` with the application router owning destinations and current page (`onNavigate` + native modified clicks).
+4. Render one collection or record page through `PageFrame` / `PageHeader` (or `RecordHeader`) with authorized read models.
+5. Verify skip-to-content, one main landmark, one h1, focus on route change, and 320/1280 reflow in the real app shell.
+
+Pass 1 targets the rebuilt Becomuna application foundation only. Do not retrofit the retired implementation or change its data model. Do not start Passes 2–5 or additional non-reporting personas until Pass 1 is accepted. Analytics/intelligence application wiring is a separate workstream. Storybook references are not a substitute for packed-tarball integration.
 
 ## Verified Pass 1 candidate
 
@@ -27,7 +30,7 @@ Use this explicitly pinned candidate for initial non-reporting application consu
 | SHA-256 (tarball bytes) | `e6397bc2a7458bc64516686bb25a2c49e0fb3fb0f759e4f32bc566ea3990cc72` |
 | Build Node | `v24.22.3` |
 
-Independent artifact readback confirmed SHA-256, npm SHA-512 integrity, provenance revision, clean CI checkout, package name/version, compiled public entry points and candidate catalog (147 names, 94 runtime). Full CI passed 203 browser tests and 260 captures. All 24 previously reviewed non-reporting flagship images are pixel-identical to this revision. Owner visual approval and real rebuilt-app Pass 1 remain open. Later analytics commits do not automatically replace the pinned candidate.
+Independent artifact readback confirmed SHA-256, npm SHA-512 integrity, provenance revision, clean CI checkout, package name/version, and compiled public entry points. Full CI passed 203 browser tests and 260 captures. All 24 previously reviewed non-reporting flagship images are pixel-identical to this revision. Owner visual approval and real rebuilt-app Pass 1 remain open. Later analytics-only commits do not automatically replace this pin; non-reporting package changes (for example table scroll affordance) require a fresh green `integration-candidate` before repinning.
 
 Extract the CI artifact, verify the tarball against SHA256SUMS and provenance.json, then install the exact tarball through the rebuilt application's package manager. Record this source revision and checksum with the dependency lockfile. Do not install from a floating branch, repack the tarball, or use a failed-run diagnostic artifact.
 

@@ -148,6 +148,7 @@ export const NarrowReadableColumns: Story = {
     const canvas = within(canvasElement);
     const region = canvas.getByRole("region", { name: "People scroll area" });
     await expect(region.scrollWidth).toBeGreaterThan(region.clientWidth);
+    await expect(region).toHaveAttribute("data-overflow-x", "end");
     const status = canvas.getByText("Active");
     const range = status.ownerDocument.createRange();
     range.selectNodeContents(status);

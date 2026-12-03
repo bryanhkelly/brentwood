@@ -1,8 +1,8 @@
 # V7 open gaps and acceptance decisions
 
-Status: **candidate remains open** (not locked, not tagged). Package `7.0.0-alpha.0`.
+Status: **non-reporting package is implementation-ready for Pass 1**; whole-system lock remains open. Package `7.0.0-alpha.0`.
 
-Verified non-reporting cleanup revision: `018a6f2` — Actions run [47006752256](https://github.com/bryanhkelly/design-system/actions/runs/47006752256). Scoped freeze + named public API contracts: `40124b3` — Actions run [47008562180](https://github.com/bryanhkelly/design-system/actions/runs/47008562180) green. Intelligence/analytics continues as a separate authorized workstream (later analytics commits on main are intentional and not frozen).
+Pinned integration candidate remains `1e304bd` until the next green CI after the scroll-affordance / handoff revision replaces it (see APPLICATION-INTEGRATION.md). Scoped freeze: `40124b3` ([47008562180](https://github.com/bryanhkelly/design-system/actions/runs/47008562180)).
 
 ## Dual acceptance (required)
 
@@ -10,7 +10,7 @@ Do **not** declare the entire V7 design system locked until both tracks complete
 
 | Track | Acceptance | Owner decision |
 | --- | --- | --- |
-| Shared foundations + non-reporting | Installed-package readiness + [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md) (non-reporting rows) | _pending_ |
+| Shared foundations + non-reporting | Package delivery + Pass 1 contract ready; assistant visual review recorded | _implementation-ready; owner visual signoff pending_ |
 | Intelligence / analytics | Analytical tables, coordinated exploration, geographic intelligence, four institutional dashboards; analytics contracts/stories | _pending_ (active workstream) |
 
 **Whole-system lock/tag:** _blocked until both rows are accepted_
@@ -25,16 +25,16 @@ Applies only to shared foundations and non-reporting experiences:
 
 ## Analytics workstream (not frozen)
 
-The intelligence agent may continue changing analytics-owned components, stories, contracts, and analytics capture cases. Coordinate before editing those paths from other agents. Preserve concurrent main changes in shared files.
+The intelligence agent may continue changing analytics-owned components, stories, contracts, and analytics capture cases. Coordinate before editing those paths from other agents. Preserve concurrent main changes in shared files. Named analytics baseline includes `ReportHeatmap` / `ReportHeatmapSpec` / `ReportColorScale`.
 
 ## Open gaps — non-reporting
 
-1. Assistant review of all 24 designated non-reporting images recorded in [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md); owner approval remains open.
-2. Owner decision on documented narrow-table scroll limitation and provisional compact identity.
-3. Consuming-app Pass 1 in the rebuilt application: one product shell + page composition against the verified tarball ([APPLICATION-INTEGRATION.md](APPLICATION-INTEGRATION.md)). Exact integration candidate verified and pinned in APPLICATION-INTEGRATION.md: `1e304bd`, green run 47014195912, artifact 15675484392. Independent tarball hash/provenance checks passed; 203/203 tests, 260 captures, all 24 reviewed non-reporting images unchanged. The package-delivery blocker is closed; real rebuilt-app Pass 1 and owner acceptance remain open. Do not change the previous app.
-4. Record non-reporting acceptance below when (1)–(3) are done.
+1. Owner approval of the assistant-reviewed non-reporting checklist (and provisional compact identity).
+2. Consuming-app Pass 1 in the rebuilt Becomuna application against the pinned verified tarball ([APPLICATION-INTEGRATION.md](APPLICATION-INTEGRATION.md)). Package delivery and installed-consumer browser proof are complete; the rebuilt app itself is outside this repository.
+3. After the next green CI that includes table scroll-edge affordances, repin the integration candidate checksums in APPLICATION-INTEGRATION.md.
 
-**Non-reporting acceptance:** _pending_
+**Non-reporting package readiness:** _ready for Pass 1 implementation_  
+**Non-reporting owner acceptance:** _pending_
 
 ## Open gaps — analytics (owned elsewhere)
 
@@ -50,3 +50,5 @@ The intelligence agent may continue changing analytics-owned components, stories
 - Storybook fixtures are not application/SDK parity.
 - Overflow-clean screenshots are not visual approval.
 - Experimental wrappers remain non-preferred for new routes.
+- Narrow operational tables may still require horizontal scrolling inside the named region; edge fades mark remaining content.
+- Compact product mark (B) remains provisional pending owner identity decision.

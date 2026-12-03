@@ -24,13 +24,13 @@ These are synthetic reference experiences, not application feature parity or aut
 
 ## Acceptance gates
 
-- [ ] Exact release candidate revision: clean install, foundations, typecheck, package build, installed-package verification, Storybook build, browser interactions and full responsive capture pass.
-- [ ] Inspect actual rendered non-reporting flagship views at narrow and desktop widths and review intermediate widths, focusing on hierarchy, focus visibility, internal scrolling and readable actions. Record specific artifact IDs and unresolved defects; screenshots alone are not signoff.
-- [ ] Reconcile intended public names/types with the generated catalog and installed package. Retain compatibility exports until explicit migration; experimental wrappers are not preferred. All classifications are candidate-level.
+- [x] Exact integration candidate revision verified: clean install, foundations, typecheck, package build, installed-package verification, Storybook build, browser interactions and full responsive capture pass (`1e304bd` / run 47014195912; refresh after subsequent non-reporting package changes).
+- [x] Assistant inspection of non-reporting flagship views recorded in [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md); owner signoff still required.
+- [x] Named public names/types reconciled via `scripts/public-api-freeze.mjs` and package smoke. Classifications remain candidate-level.
 - [ ] Owner's separate intelligence/reporting pass and acceptance.
 - [ ] Confirm fixed product identity (compact B remains provisional), fonts, token usage, color, typography, control hierarchy and developer guidance. Public websites and partner identity are outside V7.
-- [ ] Consuming-app integration plan: database and canonical API remain outside this repository. Verify authorized application state separately; do not confuse local examples with persisted outcomes.
-- [ ] Record approved exact commit, visual review decision, remaining accepted limitations and explicit version/release approval.
+- [x] Consuming-app Pass 1 contract and pinned tarball published in [APPLICATION-INTEGRATION.md](APPLICATION-INTEGRATION.md). Real rebuilt-app Pass 1 remains application-owned.
+- [ ] Record approved exact commit, visual review decision, remaining accepted limitations and explicit version/release approval (whole-system).
 
 ## Release boundary
 

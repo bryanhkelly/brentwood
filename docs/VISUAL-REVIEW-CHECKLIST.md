@@ -45,7 +45,7 @@ Owned by the intelligence agent. Do not treat these as blocked by the non-report
 | Reviewer | Assistant visual review; owner signoff pending | |
 | Date | 2026-12-02 PT | |
 | Outcome | Recommended pass with limitations; not owner approval | |
-| Defects filed | Narrow tables require horizontal scrolling; explicit affordance is a usability limitation | |
+| Defects filed | Narrow tables may scroll horizontally inside the named region; edge fades now mark remaining content. Compact identity remains provisional. | |
 
 ### Non-reporting inspection evidence
 

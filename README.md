@@ -2,7 +2,7 @@
 
 Independent product design system. Public websites, partner branding, authentication, APIs, database and business workflows are out of scope.
 
-Source baseline: [can-os e8a513c](https://github.com/bryanhkelly/can-os/tree/e8a513cded5e3140551f92e2ef464444b49f3324). Status: alpha candidate. Non-reporting foundations are under freeze pending visual acceptance; intelligence/analytics remains an active separate workstream. Whole-system lock requires both. See [foundation readiness](docs/FOUNDATION-READINESS.md), [open gaps](docs/OPEN-GAPS.md), and [visual review checklist](docs/VISUAL-REVIEW-CHECKLIST.md).
+Source baseline: [can-os e8a513c](https://github.com/bryanhkelly/can-os/tree/e8a513cded5e3140551f92e2ef464444b49f3324). Status: alpha candidate. Non-reporting package is ready for application Pass 1 ([application integration](docs/APPLICATION-INTEGRATION.md)); owner visual signoff and intelligence/analytics acceptance remain open. Whole-system lock requires both workstreams. See [foundation readiness](docs/FOUNDATION-READINESS.md) and [open gaps](docs/OPEN-GAPS.md).
 
 ## Development
 

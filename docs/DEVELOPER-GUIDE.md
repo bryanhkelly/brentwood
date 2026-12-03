@@ -44,7 +44,7 @@ Review the source-backed capability inventory and mark unsupported capabilities 
 
 ## Operational density
 
-Choose Table/DirectoryTable density="compact" for dense read-only operational collections, "standard" for routine tables and "comfortable" for lower-density records. RecordMatrix defaults to compact spacing without shrinking input controls. Freeze identifying row headers only in genuine matrices with a named internal scroll region. Never substitute a horizontal page scroll for a contained table.
+Choose Table/DirectoryTable density="compact" for dense read-only operational collections, "standard" for routine tables and "comfortable" for lower-density records. RecordMatrix defaults to compact spacing without shrinking input controls. Freeze identifying row headers only in genuine matrices with a named internal scroll region. Never substitute a horizontal page scroll for a contained table. Named scroll regions show edge fades while more columns remain off-screen.
 
 
 ## Iconography
@@ -100,4 +100,4 @@ Install an exact approved packed artifact and import compiled CSS once. The inst
 
 ## Application handoff
 
-Follow [Application integration contract](APPLICATION-INTEGRATION.md) for commit-pinned consumption, route/context ownership, controlled query and command state, native Classes, and prioritized application workflow verification. The existing package smoke test now also requires installed Chromium and executes the production consumer bundle; do not confuse fictional browser state with persisted business outcomes.
+Non-reporting foundations are **ready for Pass 1**. Start with [Application integration contract](APPLICATION-INTEGRATION.md): install the pinned verified tarball, mount one `ProductShell` + one page composition, and prove skip/focus/reflow in the rebuilt app. Prefer foundation-candidate exports from `catalog.json`. Keep authorization, persistence, and data fetching in the application. Analytics remains a separate workstream—see [ANALYTICS-CONTRACT.md](ANALYTICS-CONTRACT.md) before composing dashboards. Whole-system lock still requires both acceptances in [OPEN-GAPS.md](OPEN-GAPS.md). Do not confuse the installed consumer smoke fixture with persisted business outcomes.

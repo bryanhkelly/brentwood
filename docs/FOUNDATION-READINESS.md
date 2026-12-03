@@ -6,15 +6,15 @@
 
 | Item | State |
 | --- | --- |
-| Foundation construction | Substantially complete |
-| Non-reporting acceptance | Verified candidate; human checklist open; freeze active for non-reporting surface |
+| Foundation construction | Complete for Pass 1 consumption |
+| Non-reporting package readiness | **Ready for application Pass 1**; freeze active; owner visual signoff still open |
 | Intelligence / analytics | Active separate workstream; **not frozen** |
 | Page archetypes | Source inventory present; curated capture matrix |
-| Installed-package readiness | Consumer browser smoke required; continue hardening |
+| Installed-package readiness | Verified (typed consumer + browser smoke + CI integration-candidate artifact) |
 
-Latest verified cleanup revision: `018a6f2` — Actions run [47006752256](https://github.com/bryanhkelly/design-system/actions/runs/47006752256). Scoped freeze revision: `40124b3` — Actions run [47008562180](https://github.com/bryanhkelly/design-system/actions/runs/47008562180). 199/199 browser tests, 260 captures, 147 exports (88 frozen runtime and 41 frozen types; 6 analytics runtime and 12 analytics types). Assistant reviewed 24 designated non-reporting renders; owner approval pending. See [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md).
+Latest verified cleanup revision: `018a6f2` — Actions run [47006752256](https://github.com/bryanhkelly/design-system/actions/runs/47006752256). Scoped freeze revision: `40124b3` — Actions run [47008562180](https://github.com/bryanhkelly/design-system/actions/runs/47008562180). Assistant reviewed 24 designated non-reporting renders; owner approval pending. See [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md).
 
-Verified integration candidate: `1e304bd` ([47014195912](https://github.com/bryanhkelly/design-system/actions/runs/47014195912)), 203/203 browser tests, 260 captures, 147 public exports. The exact tarball has been independently checksum-verified and pinned in [APPLICATION-INTEGRATION.md](APPLICATION-INTEGRATION.md). Prior non-reporting visual review carries forward by exact pixel comparison of all 24 reviewed images. No owner approval or whole-system lock implied.
+Verified integration candidate: `1e304bd` ([47014195912](https://github.com/bryanhkelly/design-system/actions/runs/47014195912)), 203/203 browser tests, 260 captures. Exact tarball checksum-verified and pinned in [APPLICATION-INTEGRATION.md](APPLICATION-INTEGRATION.md). Analytics may add exports atop the freeze (for example heatmap); non-reporting names remain frozen. No owner approval or whole-system lock implied.
 
 ### What is accepted vs not
 
@@ -32,10 +32,11 @@ Named non-reporting export freeze and maturity contracts: `scripts/public-api-fr
 
 ### Non-reporting freeze until
 
-1. Human review of the non-reporting rows in [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md).
-2. Non-reporting acceptance recorded in [OPEN-GAPS.md](OPEN-GAPS.md).
+1. Owner signoff of the non-reporting rows in [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md).
+2. Rebuilt-app Pass 1 accepted under [APPLICATION-INTEGRATION.md](APPLICATION-INTEGRATION.md).
+3. Non-reporting acceptance recorded in [OPEN-GAPS.md](OPEN-GAPS.md).
 
-Do not add non-reporting persona screens or non-analytics exports to compensate for missing review. Do not block analytics work.
+The package is ready for Pass 1 implementation now. Do not add non-reporting persona screens or non-analytics exports to compensate for pending owner signoff. Do not block analytics work. Do not claim whole-system lock.
 
 ## Experience contract
 

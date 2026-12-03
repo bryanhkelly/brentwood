@@ -41,12 +41,13 @@ export const FROZEN_FOUNDATION_TYPES = [
 
 /** Analytics baseline that must remain present; additional analytics exports are allowed. */
 export const ANALYTICS_VALUE_BASELINE = [
-  "GeographicEvidence","ReportChart","ReportGeographyFilter","ReportSeriesLegend","ReportSeriesMark","StatCard",
+  "GeographicEvidence","ReportChart","ReportGeographyFilter","ReportHeatmap","ReportSeriesLegend",
+  "ReportSeriesMark","StatCard",
 ];
 export const ANALYTICS_TYPE_BASELINE = [
   "ChartFormat","GeographicRegion","GeographyOption","ReportChartInteraction","ReportChartPoint",
-  "ReportChartSpec","ReportMeasureContext","ReportPresentation","ReportSingleChartSpec",
-  "ReportStackedChartSpec","ReportValueFormat","StatCardProps",
+  "ReportChartSpec","ReportColorScale","ReportHeatmapSpec","ReportMeasureContext","ReportPresentation",
+  "ReportSingleChartSpec","ReportStackedChartSpec","ReportValueFormat","StatCardProps",
 ];
 
 /** Required maturity for selected non-reporting contracts. */
