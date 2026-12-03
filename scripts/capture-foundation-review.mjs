@@ -12,6 +12,7 @@ const index=JSON.parse(await readFile(resolve(root,"index.json"),"utf8"));
 // Flagship capture set: one distinct state per case. Interactive Storybook stories remain the
 // regression surface for facilitator/week/prepare/niche chart variants removed from this matrix.
 const cases=[
+ {id:"brentwood-welcome",file:"welcome.stories.tsx",story:"welcome",ready:{role:"heading",name:"Brentwood Design System V1",level:1}},
  // Foundation controls
  {id:"typography",file:"typography.stories.tsx",story:"type-roles",ready:{role:"heading",name:"Page title"}},
  {id:"feedback",file:"feedback.stories.tsx",story:"default-and-empty",ready:{role:"status",text:"Loading…"}},

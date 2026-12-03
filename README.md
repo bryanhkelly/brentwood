@@ -22,6 +22,8 @@ npm run review:foundation
 
 ## Storybook deployment (Cloudflare Workers)
 
+**Start here:** [Brentwood V1 Welcome](https://brentwood.bryanhkelly.workers.dev/?path=/story/00-start-here-welcome--welcome). The first navigation group identifies the actual package version and source revision of the static build. The sidebar brand links back to Welcome. The previous Becomuna V6.1 Storybook is a historical reference, not the current Brentwood candidate.
+
 The `brentwood` Worker serves the static Storybook website, not the library output in `dist/`. The committed `wrangler.jsonc` is an assets-only configuration with an explicit `storybook-static/` directory and a custom Storybook build command. No Cloudflare Vite plugin or Worker entry point is required.
 
 In Cloudflare Workers & Pages → brentwood → Settings → Build, use:
@@ -42,7 +44,7 @@ From a clean checkout using the documented Node version:
 npm ci
 npm run check:storybook-deploy  # builds Storybook and validates Wrangler without uploading
 npm run deploy:storybook        # requires authorized Cloudflare credentials
-````
+```
 
 Confirm the deployed root, `/index.json`, a real `/iframe.html?id=...` story URL, and referenced JS/CSS assets. Missing asset URLs should return 404 rather than a misleading HTML fallback. The deployment is a design-system preview, not application or release acceptance. Preserve the independent verification suite and package build. Use Cloudflare Access for internal-only hosting; access policy is configured separately in the Cloudflare account. Do not store credentials in the repository. The build log reported six moderate dependency findings; inspect `npm audit` before deciding on upgrades, and do not apply an uncontrolled force fix.
 
