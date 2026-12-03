@@ -69,7 +69,7 @@ function Enrollment({ full=false, sponsored=false }: {full?:boolean;sponsored?:b
     <WorkspacePanel title="Registration status"><Stack>
       <RecordFacts columns={1} items={[{label:"Availability",value:<StatusBadge>{state==="available"?"Available":state==="full"?"At capacity":state==="waiting"?"Waitlisted":state==="held"?"Seat held":state==="expired"?"Offer expired":"Enrolled"}</StatusBadge>},{label:"Enrollment",value:state==="enrolled"?"Active":"Not confirmed"},...(sponsored?[{label:"Benefit",value:state==="enrolled"?"1 Class consumed":"1 Class available"}]:[])]}/>
       {state==="held"&&<WorkspaceNotice>Seat offer expires December 4 at 5:00 PM Pacific. Enrollment is not yet confirmed.</WorkspaceNotice>}
-      {state==="expired"&&<WorkspaceNotice tone="warning">The seat offer expired. Refresh availability before registering.</WorkspaceNotice>}
+      {state==="expired"&&<WorkspaceNotice tone="attention">The seat offer expired. Refresh availability before registering.</WorkspaceNotice>}
       {state==="enrolled"&&<WorkspaceNotice tone="success">Enrollment confirmed. Class participation is a separate decision.</WorkspaceNotice>}
       <ActionFooter layout="inline">
         {state==="available"&&<Button onClick={()=>setConfirm(true)}>Review enrollment</Button>}
