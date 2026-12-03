@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { cn } from "../../lib/utils";
 
@@ -109,36 +109,65 @@ export interface DashboardBannerItem {
   label?: string;
 }
 
-/** One highlight at a time, with previous and next controls. Auto-advance pauses for reduced motion, hover and focus. */
+/** One highlight at a time. Auto-advance pauses for reduced motion, hover, focus, and an explicit pause control. */
 export function RotatingDashboardBanner({ items, label = "Highlights", intervalMs = 8000 }: {
   items: readonly DashboardBannerItem[];
   label?: string;
   intervalMs?: number;
 }) {
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [hoverPaused, setHoverPaused] = useState(false);
+  const [userPaused, setUserPaused] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [announcement, setAnnouncement] = useState("");
+  const motionNoteId = useId();
   const count = items.length;
   useEffect(() => {
-    if (paused || count < 2 || typeof window === "undefined") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (typeof window === "undefined") return;
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => {
+      const reduced = media.matches;
+      setReducedMotion(reduced);
+      if (reduced) setUserPaused(true);
+    };
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+  const rotationStopped = userPaused || hoverPaused || count < 2;
+  useEffect(() => {
+    if (rotationStopped || typeof window === "undefined") return;
     const timer = window.setInterval(() => setIndex(current => (current + 1) % count), intervalMs);
     return () => window.clearInterval(timer);
-  }, [paused, count, intervalMs]);
+  }, [rotationStopped, count, intervalMs]);
   if (!count) return null;
   const safeIndex = index % count;
   const item = items[safeIndex]!;
+  const position = `${safeIndex + 1} of ${count}`;
   function step(direction: -1 | 1) {
-    setIndex(current => (current + direction + count) % count);
+    const next = (safeIndex + direction + count) % count;
+    const nextItem = items[next]!;
+    setIndex(next);
+    setAnnouncement(`${nextItem.title}, ${next + 1} of ${count}`);
   }
   return <section aria-roledescription="carousel" aria-label={label} className="space-y-3"
-    onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
-    onFocusCapture={() => setPaused(true)}
-    onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false); }}>
-    <DashboardMediaTile title={item.title} subtitle={item.subtitle} href={item.href} label={item.label} />
-    <div className="flex flex-wrap items-center gap-2">
-      <Button type="button" variant="outline" size="sm" onClick={() => step(-1)}>Previous highlight</Button>
-      <Button type="button" variant="outline" size="sm" onClick={() => step(1)}>Next highlight</Button>
-      <p role="status" className="text-sm text-muted-foreground">{item.title}, {safeIndex + 1} of {count}</p>
+    onMouseEnter={() => setHoverPaused(true)} onMouseLeave={() => setHoverPaused(false)}
+    onFocusCapture={() => setHoverPaused(true)}
+    onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHoverPaused(false); }}>
+    <div role="group" aria-roledescription="slide" aria-label={position}>
+      <DashboardMediaTile title={item.title} subtitle={item.subtitle} href={item.href} label={item.label} />
     </div>
+    <div className="flex flex-wrap items-center gap-2" role="group" aria-label={label + " controls"}>
+      <Button type="button" variant="outline" className="min-h-11" aria-pressed={userPaused}
+        aria-describedby={reducedMotion ? motionNoteId : undefined}
+        onClick={() => setUserPaused(current => !current)}>
+        {userPaused ? "Play highlights" : "Pause highlights"}
+      </Button>
+      <Button type="button" variant="outline" className="min-h-11" onClick={() => step(-1)}>Previous highlight</Button>
+      <Button type="button" variant="outline" className="min-h-11" onClick={() => step(1)}>Next highlight</Button>
+      <p className="text-sm text-muted-foreground">{item.title}, {position}</p>
+    </div>
+    {reducedMotion && <p id={motionNoteId} className="sr-only">Automatic rotation starts paused because reduced motion is on. Play resumes it only for this visit.</p>}
+    <p className="sr-only" aria-live="polite">{announcement}</p>
   </section>;
 }

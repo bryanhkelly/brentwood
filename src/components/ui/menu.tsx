@@ -74,7 +74,8 @@ export function DropdownMenu({label,items,onSelect,disabled=false,iconOnly=false
     p.addEventListener("toggle",toggle);
     const doc=a.ownerDocument;
     doc.addEventListener("pointerdown",outside,true);
-    return ()=>{stop?.();p.removeEventListener("toggle",toggle);doc.removeEventListener("pointerdown",outside,true);if(p.matches(":popover-open"))p.hidePopover();};
+    doc.addEventListener("focusin",outside,true);
+    return ()=>{stop?.();p.removeEventListener("toggle",toggle);doc.removeEventListener("pointerdown",outside,true);doc.removeEventListener("focusin",outside,true);if(p.matches(":popover-open"))p.hidePopover();};
   },[]);
   function onMenuKey(event:KeyboardEvent<HTMLDivElement>){
     const index=itemRefs.current.findIndex(node=>node===event.target);

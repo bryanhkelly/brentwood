@@ -65,6 +65,18 @@ export function Combobox({id,options,value,onValueChange,placeholder="Search",em
     if(!open){if(p.matches(":popover-open"))p.hidePopover();return;}
     if(!p.matches(":popover-open"))p.showPopover();
     placeList(a,p);
+    const doc=a.ownerDocument;
+    const outside=(event:Event)=>{
+      if(!p.matches(":popover-open"))return;
+      const path=event.composedPath();
+      if(path.includes(p)||path.includes(a))return;
+      if(p.matches(":popover-open"))p.hidePopover();
+      setOpen(false);
+      setQuery("");
+    };
+    doc.addEventListener("focusin",outside,true);
+    doc.addEventListener("pointerdown",outside,true);
+    return ()=>{doc.removeEventListener("focusin",outside,true);doc.removeEventListener("pointerdown",outside,true);};
   },[open,matches.length,query]);
   const activeOption=matches[active];
   return <div ref={anchor} className="relative min-w-0">
@@ -73,6 +85,7 @@ export function Combobox({id,options,value,onValueChange,placeholder="Search",em
       className={cn("flex w-full",standardControlHeight,fieldControlClasses,textEntryClasses)}
       placeholder={placeholder} value={open?query:selected?.label??""}
       onChange={event=>openList(event.target.value)}
+      onPointerDown={()=>{if(!open)openList("");}}
       onFocus={()=>{if(skipFocus.current){skipFocus.current=false;return;}openList("");}}
       onKeyDown={event=>{
         if(event.key==="ArrowDown"){event.preventDefault();if(!open)openList(query);else setActive(index=>Math.min(matches.length-1,index+1));}
@@ -85,7 +98,7 @@ export function Combobox({id,options,value,onValueChange,placeholder="Search",em
       {matches.length===0?<li className="px-3 py-2 text-sm text-muted-foreground" role="presentation">{emptyMessage}</li>:matches.map((option,index)=><li key={option.value} id={listId+"-"+option.value} role="option" aria-selected={option.value===value} aria-disabled={option.disabled||undefined}
         className={cn("flex min-h-11 cursor-pointer flex-col justify-center px-3 py-2 text-sm",index===active&&"bg-selection-surface text-selection",option.disabled&&"cursor-not-allowed text-muted-foreground")}
         onMouseEnter={()=>setActive(index)}
-        onMouseDown={event=>{event.preventDefault();choose(option);}}>
+        onPointerDown={event=>{event.preventDefault();choose(option);}}>
         <span className="font-medium">{option.label}</span>
         {option.description&&<span className="text-xs text-muted-foreground">{option.description}</span>}
       </li>)}

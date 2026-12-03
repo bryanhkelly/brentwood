@@ -45,6 +45,11 @@ export const StudentDashboardWidgets: Story = { render: () => <div className="gr
 </div>, play: async ({ canvasElement }) => {
   const canvas = within(canvasElement);
   const banner = within(canvas.getByRole("region", { name: "Highlights" }));
+  await expect(banner.getByRole("group", { name: "1 of 3" })).toBeVisible();
+  await expect(banner.getByRole("button", { name: "Pause highlights" })).toHaveAttribute("aria-pressed", "false");
+  await userEvent.click(banner.getByRole("button", { name: "Pause highlights" }));
+  await expect(banner.getByRole("button", { name: "Play highlights" })).toHaveAttribute("aria-pressed", "true");
+  await userEvent.click(banner.getByRole("button", { name: "Play highlights" }));
   await expect(banner.getByRole("link", { name: /Chapel & spiritual life/ })).toBeVisible();
   await userEvent.click(banner.getByRole("button", { name: "Next highlight" }));
   await expect(banner.getByRole("link", { name: /Spring arts showcase/ })).toBeVisible();

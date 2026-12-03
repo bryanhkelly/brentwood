@@ -37,7 +37,9 @@ function placeAvoiding(anchor:HTMLElement,popup:HTMLElement,avoid:HTMLElement|nu
   const viewport=win.visualViewport;
   const leftEdge=viewport?.offsetLeft??0,topEdge=viewport?.offsetTop??0;
   const width=viewport?.width??win.innerWidth,height=viewport?.height??win.innerHeight;
-  popup.style.maxWidth=Math.max(0,Math.min(320,width-2*margin))+"px";
+  const cap=Math.max(0,Math.min(320,width-2*margin));
+  popup.style.maxWidth=cap+"px";
+  popup.style.width=cap+"px";
   popup.style.maxHeight=Math.max(0,height-2*margin)+"px";
   const a=anchor.getBoundingClientRect();
   const p=popup.getBoundingClientRect();
@@ -53,8 +55,14 @@ function placeAvoiding(anchor:HTMLElement,popup:HTMLElement,avoid:HTMLElement|nu
     if(!block||block.width===0||block.height===0)return false;
     return intersects(new DOMRect(c.left,c.top,p.width,p.height),block);
   };
-  const choice=candidates.find(c=>inView(c)&&!overlaps(c))??candidates.find(c=>!overlaps(c))??candidates[0]!;
-  // Do not clamp a safe position back over the associated control.
+  const fit=(c:{left:number;top:number})=>{
+    const maxLeft=leftEdge+width-margin-p.width;
+    const maxTop=topEdge+height-margin-p.height;
+    return {left:Math.max(leftEdge+margin,Math.min(c.left,maxLeft)),top:Math.max(topEdge+margin,Math.min(c.top,maxTop))};
+  };
+  const overlapsAt=(c:{left:number;top:number})=>!!block&&block.width>0&&block.height>0&&intersects(new DOMRect(c.left,c.top,p.width,p.height),block);
+  const fitted=candidates.map(fit);
+  const choice=candidates.find(c=>inView(c)&&!overlaps(c))??fitted.find(c=>!overlapsAt(c))??fitted[0]!;
   popup.style.left=choice.left+"px";
   popup.style.top=choice.top+"px";
 }

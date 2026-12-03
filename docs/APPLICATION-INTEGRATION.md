@@ -18,36 +18,13 @@ Pass 1 targets the rebuilt Becomuna application foundation only. Do not retrofit
 
 ## Brentwood V1 candidate contract
 
-## Final Brentwood V1 local candidate
+## Current candidate
 
-| Item | Verified value |
-|---|---|
-| Implementation revision | `29797e38c58f81c1e6745aa8be3a9573401099a8` |
-| Package | `@becomuna/brentwood@1.0.0-alpha.1` |
-| Tarball | `becomuna-brentwood-1.0.0-alpha.1.tgz` |
-| Tarball SHA-256 | `551f2b80b8b2c60ed49ab79a942a0e652d086deca5a776baaea7edcff1232920` |
-| npm integrity | `sha512-C8lCFaBQ6bJkN51ku2v4+U7oE6g+SbfEFPy+Tgfh7i0YetOz8N7AIVm2gOzXLHAD8zaceBr/PE4+oh3fyRoZzA==` |
-| Node / React | Node `24.22.1`; React peer `^19.2.0` |
-| Browser package evidence | 320px and 1280px typed external-consumer workflow passed |
-| Catalog | candidate status; 150 named exports; 95 runtime / 55 types |
+Install only the `integration-candidate` artifact from the green `Design system verification` run on the commit being consumed. Verify `SHA256SUMS` and `provenance.json` before install. `sourceRevision` must equal that commit, `sourceClean` must be true, and the package must be `@becomuna/brentwood@1.0.0-alpha.1` (`becomuna-brentwood-1.0.0-alpha.1.tgz`). Catalog status stays `candidate`. The named freeze is `scripts/public-api-freeze.mjs` (174 exports on this revision: 112 runtime, 62 types). Node 24. React peer `^19.2.0`.
 
-This is a private candidate, not stable `1.0.0` publication. Stable publication and the compact Becomuna B identity still require owner approval.
+This is a private candidate, not stable `1.0.0`. Stable publication and the compact Becomuna B identity still require owner approval. Do not install historical tarballs from `ba41e104`, `29797e38`, or `@becomuna/design-system@7.0.0-alpha.0`. Those pins predate this acceptance revision.
 
-Use this explicitly pinned candidate for initial non-reporting application consumption, not a final whole-system lock.
-
-| Item | Verified value |
-| --- | --- |
-| Historical source revision | `ba41e104a4824f607b636af08fad0a1d92c4d678` |
-| CI | [47036248050](https://github.com/bryanhkelly/design-system/actions/runs/47036248050) — success |
-| Tested package artifact | [integration-candidate 15686257615](https://github.com/bryanhkelly/design-system/actions/runs/47036248050/artifacts/15686257615) |
-| Historical package | `@becomuna/design-system@7.0.0-alpha.0` |
-| Historical tarball | `becomuna-design-system-7.0.0-alpha.0.tgz` |
-| SHA-256 (tarball bytes) | `b5cd8badb219584b6905466b4e4efdd9da337696001940c8d4496a335938de8e` |
-| npm integrity | `sha512-HMrkL08C+ndnSfYN6stKxOOvfbSHYej1A5EbpeoqhQrKLLV6eqb2j+DQxW/OlqpzsZj6FIodBLkVVSUSTA+QUA==` |
-| Build Node | `v24.22.3` |
-| Catalog | candidate, 150 exports (95 runtime, 55 types) |
-
-Independent artifact readback confirmed SHA-256, npm SHA-512 integrity, provenance revision `ba41e104`, `sourceClean: true`, package name/version, and compiled public entry points. Full CI passed 224 browser tests, 52 foundation tests and 310 captures. Named public-API freeze holds (88 frozen values / 41 frozen types); analytics baseline includes heatmap exports. This pin replaces `8b21149`. The package tarball is byte-identical to that pin; expanded reference stories and capture coverage are outside the runtime package. Captures of several new interactive stories showed transient states; dedicated deterministic review stories were added after this verified pin and require fresh CI. Owner visual approval and real rebuilt-app Pass 1 remain open. Later analytics-only commits do not automatically replace this pin.
+Owner visual approval and real rebuilt-app Pass 1 remain open. Analytics application wiring remains a separate workstream. A later commit does not replace this pin until its own provenance artifact is verified.
 
 Extract the CI artifact, verify the tarball against SHA256SUMS and provenance.json, then install the exact tarball through the rebuilt application's package manager. Record this source revision and checksum with the dependency lockfile. Do not install from a floating branch, repack the tarball, or use a failed-run diagnostic artifact.
 
