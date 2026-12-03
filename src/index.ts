@@ -35,6 +35,8 @@ export * from "./components/workspace/record-layout";
 export * from "./components/workspace/workspace-link-navigation";
 export * from "./components/workspace/product-shell";
 export * from "./components/workspace/report-chart";
+export * from "./components/workspace/report-heatmap";
+export type { ReportColorScale } from "./components/workspace/report-color-scale";
 export type { ReportChartPoint, ChartFormat, ReportSingleChartSpec, ReportStackedChartSpec, ReportChartSpec } from "./components/workspace/report-chart-data";
 export type { ReportValueFormat } from "./components/workspace/report-value-format";
 export type { ReportMeasureContext } from "./components/workspace/report-measure-context";
