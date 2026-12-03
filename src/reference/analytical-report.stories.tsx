@@ -17,7 +17,7 @@ function ReportExample(){
   const selected=regions.find(item=>item.id===region);
   const visible=selected?[selected]:regions;
   const points=visible.map(item=>({id:item.id,label:item.label,value:item[period]}));
-  const spec:ReportChartSpec={kind:"comparison",title:"Participation by region",description:"Distinct participants within the selected reporting scope.",valueLabel:"Participants",points:regions.map(item=>({id:item.id,label:item.label,value:item[period]})),axisMax:150};
+  const spec:ReportChartSpec={kind:"comparison",title:"Participation by region",description:"Distinct participants across all authorized example regions; focus highlights a region without removing its peers.",valueLabel:"Participants",points:regions.map(item=>({id:item.id,label:item.label,value:item[period]})),axisMax:150};
   const measureContext:ReportMeasureContext={id:"participants.distinct",definition:"Distinct participants in the selected reporting period",unit:"count",population:"Participants assigned to exactly one example region",aggregation:"Distinct count; regions disjoint in this example",scope:selected?.label??"All regions",period:period==="current"?"November 2026":"October 2026",timeBasis:"Monthly snapshot · Pacific time",asOf:period==="current"?"November 30, 2026":"October 31, 2026",source:"Fictional monthly reporting snapshots",verification:"Illustrative, not verified production evidence",missingValues:"Unavailable is not zero"};
   return <PageFrame width="wide" aria-labelledby="analysis-title">
     <PageHeader titleId="analysis-title" eyebrow="Example reporting" title="Participation report" subtitle="Explore supplied evidence by reporting period and region."/>
