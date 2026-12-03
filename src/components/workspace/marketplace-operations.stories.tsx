@@ -29,10 +29,10 @@ function Marketplace(){
  <ActionFooter layout="inline"><Button variant="outline" onClick={()=>setSelected(null)}>Back to offerings</Button></ActionFooter>
  <Grid><WorkspacePanel title={selected.title}><RecordFacts columns={1} items={[{label:"Audience",value:selected.audience},{label:"Delivery",value:selected.format},{label:"Price",value:selected.price},{label:"Release",value:"Published revision 2"}]}/></WorkspacePanel>
  <WorkspacePanel title="Access and registration"><Stack>
- <RecordFacts columns={1} items={[{label:"Payment",value:selected.price==="Free"?"Not required":stage==="detail"?"Not submitted":stage==="payment"?"Pending":"Settled"},{label:"Access",value:stage==="detail"||stage==="payment"?"Not confirmed":stage==="entitlement"?"Awaiting fulfillment":selected.audience==="Organization"?"License active":"Entitlement active"},{label:"Enrollment",value:selected.audience==="Organization"?"Not applicable":stage==="enrolled"?"Active":"Not confirmed"}]}/>
+ <RecordFacts columns={1} items={[{label:"Payment",value:selected.price==="Free"?"Not required":stage==="detail"?"Not submitted":stage==="payment"?"Pending":"Settled"},{label:"Access",value:selected.price==="Free"?"No entitlement required":stage==="detail"||stage==="payment"?"Not confirmed":stage==="entitlement"?"Awaiting fulfillment":selected.audience==="Organization"?"License active":"Entitlement active"},{label:"Enrollment",value:selected.audience==="Organization"?"Not applicable":stage==="enrolled"?"Active":"Not confirmed"}]}/>
  {stage==="payment"&&<WorkspaceNotice>Payment pending. Refresh the existing transaction.</WorkspaceNotice>}
  {stage==="entitlement"&&<WorkspaceNotice>Payment settled; awaiting entitlement or license.</WorkspaceNotice>}
- {stage==="registration"&&<WorkspaceNotice>Access confirmed. Registration is a separate action.</WorkspaceNotice>}
+ {stage==="registration"&&<WorkspaceNotice>{selected.price==="Free"?"Free registration available.":"Access confirmed. Registration is a separate action."}</WorkspaceNotice>}
  {stage==="enrolled"&&<WorkspaceNotice tone="success">Enrollment confirmed.</WorkspaceNotice>}
  {stage==="licensed"&&<WorkspaceNotice tone="success">Organization license active. Adoption remains separate.</WorkspaceNotice>}
  <ActionFooter layout="inline">
