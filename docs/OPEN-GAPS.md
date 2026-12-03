@@ -2,7 +2,7 @@
 
 Status: **non-reporting package is implementation-ready for Pass 1**; whole-system lock remains open. Package `7.0.0-alpha.0`.
 
-Pinned integration candidate remains `1e304bd` until the next green CI after the scroll-affordance / handoff revision replaces it (see APPLICATION-INTEGRATION.md). Scoped freeze: `40124b3` ([47008562180](https://github.com/bryanhkelly/design-system/actions/runs/47008562180)).
+Pinned integration candidate: `8b21149` — Actions run [47020396964](https://github.com/bryanhkelly/design-system/actions/runs/47020396964), artifact [15679695534](https://github.com/bryanhkelly/design-system/actions/runs/47020396964/artifacts/15679695534). Scoped freeze: `40124b3` ([47008562180](https://github.com/bryanhkelly/design-system/actions/runs/47008562180)).
 
 ## Dual acceptance (required)
 
@@ -31,9 +31,8 @@ The intelligence agent may continue changing analytics-owned components, stories
 
 1. Owner approval of the assistant-reviewed non-reporting checklist (and provisional compact identity).
 2. Consuming-app Pass 1 in the rebuilt Becomuna application against the pinned verified tarball ([APPLICATION-INTEGRATION.md](APPLICATION-INTEGRATION.md)). Package delivery and installed-consumer browser proof are complete; the rebuilt app itself is outside this repository.
-3. After the next green CI that includes table scroll-edge affordances, repin the integration candidate checksums in APPLICATION-INTEGRATION.md.
 
-**Non-reporting package readiness:** _ready for Pass 1 implementation_  
+**Non-reporting package readiness:** _ready for Pass 1 implementation_ (`8b21149` pinned)  
 **Non-reporting owner acceptance:** _pending_
 
 ## Open gaps — analytics (owned elsewhere)

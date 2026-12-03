@@ -14,7 +14,7 @@
 
 Latest verified cleanup revision: `018a6f2` — Actions run [47006752256](https://github.com/bryanhkelly/design-system/actions/runs/47006752256). Scoped freeze revision: `40124b3` — Actions run [47008562180](https://github.com/bryanhkelly/design-system/actions/runs/47008562180). Assistant reviewed 24 designated non-reporting renders; owner approval pending. See [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md).
 
-Verified integration candidate: `1e304bd` ([47014195912](https://github.com/bryanhkelly/design-system/actions/runs/47014195912)), 203/203 browser tests, 260 captures. Exact tarball checksum-verified and pinned in [APPLICATION-INTEGRATION.md](APPLICATION-INTEGRATION.md). Analytics may add exports atop the freeze (for example heatmap); non-reporting names remain frozen. No owner approval or whole-system lock implied.
+Verified integration candidate: `8b21149` ([47020396964](https://github.com/bryanhkelly/design-system/actions/runs/47020396964)), 210/210 browser tests, 260 captures, 150 public exports. Exact tarball checksum-verified and pinned in [APPLICATION-INTEGRATION.md](APPLICATION-INTEGRATION.md). Analytics may add exports atop the freeze; non-reporting names remain frozen. No owner approval or whole-system lock implied.
 
 ### What is accepted vs not
 

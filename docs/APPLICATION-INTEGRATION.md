@@ -22,15 +22,17 @@ Use this explicitly pinned candidate for initial non-reporting application consu
 
 | Item | Verified value |
 | --- | --- |
-| Source revision | `1e304bd9d71af8bc266e1b5d841c0e6d3dd40a8e` |
-| CI | [47014195912](https://github.com/bryanhkelly/design-system/actions/runs/47014195912) — success |
-| Tested package artifact | [integration-candidate 15675484392](https://github.com/bryanhkelly/design-system/actions/runs/47014195912/artifacts/15675484392) |
+| Source revision | `8b211499999d1a98684a367ccb8efe3f8f867065` |
+| CI | [47020396964](https://github.com/bryanhkelly/design-system/actions/runs/47020396964) — success |
+| Tested package artifact | [integration-candidate 15679695534](https://github.com/bryanhkelly/design-system/actions/runs/47020396964/artifacts/15679695534) |
 | Package | `@becomuna/design-system@7.0.0-alpha.0` |
 | Tarball | `becomuna-design-system-7.0.0-alpha.0.tgz` |
-| SHA-256 (tarball bytes) | `e6397bc2a7458bc64516686bb25a2c49e0fb3fb0f759e4f32bc566ea3990cc72` |
+| SHA-256 (tarball bytes) | `b5cd8badb219584b6905466b4e4efdd9da337696001940c8d4496a335938de8e` |
+| npm integrity | `sha512-HMrkL08C+ndnSfYN6stKxOOvfbSHYej1A5EbpeoqhQrKLLV6eqb2j+DQxW/OlqpzsZj6FIodBLkVVSUSTA+QUA==` |
 | Build Node | `v24.22.3` |
+| Catalog | candidate, 150 exports (95 runtime, 55 types) |
 
-Independent artifact readback confirmed SHA-256, npm SHA-512 integrity, provenance revision, clean CI checkout, package name/version, and compiled public entry points. Full CI passed 203 browser tests and 260 captures. All 24 previously reviewed non-reporting flagship images are pixel-identical to this revision. Owner visual approval and real rebuilt-app Pass 1 remain open. Later analytics-only commits do not automatically replace this pin; non-reporting package changes (for example table scroll affordance) require a fresh green `integration-candidate` before repinning.
+Independent artifact readback confirmed SHA-256, npm SHA-512 integrity, provenance revision `8b21149`, `sourceClean: true`, package name/version, and compiled public entry points. Full CI passed 210 browser tests and 260 captures. Named public-API freeze holds (88 frozen values / 41 frozen types); analytics baseline includes heatmap exports. This pin replaces `1e304bd` and includes table scroll-edge cues. Owner visual approval and real rebuilt-app Pass 1 remain open. Later analytics-only commits do not automatically replace this pin.
 
 Extract the CI artifact, verify the tarball against SHA256SUMS and provenance.json, then install the exact tarball through the rebuilt application's package manager. Record this source revision and checksum with the dependency lockfile. Do not install from a floating branch, repack the tarball, or use a failed-run diagnostic artifact.
 

@@ -24,7 +24,7 @@ These are synthetic reference experiences, not application feature parity or aut
 
 ## Acceptance gates
 
-- [x] Exact integration candidate revision verified: clean install, foundations, typecheck, package build, installed-package verification, Storybook build, browser interactions and full responsive capture pass (`1e304bd` / run 47014195912; refresh after subsequent non-reporting package changes).
+- [x] Exact integration candidate revision verified: clean install, foundations, typecheck, package build, installed-package verification, Storybook build, browser interactions and full responsive capture pass (`8b21149` / run 47020396964).
 - [x] Assistant inspection of non-reporting flagship views recorded in [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md); owner signoff still required.
 - [x] Named public names/types reconciled via `scripts/public-api-freeze.mjs` and package smoke. Classifications remain candidate-level.
 - [ ] Owner's separate intelligence/reporting pass and acceptance.
