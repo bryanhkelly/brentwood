@@ -8,6 +8,8 @@ export type ReportSingleChartSpec = ChartBase & (
   | {kind: "comparison"; points: readonly ReportChartPoint[]; orientation?:"horizontal"|"vertical"; comparisonSeries?:AlignedSeries;
       /** Optional display ranking of supplied primary observations; not a population-wide rank. */
       ranking?:"ascending"|"descending";
+      /** Optional scorecard columns; bars require a complete explicit scale. */
+      tableDetail?:{bars?:true;changeFrom?:string;targetGap?:true};
       /** Owner-supplied references in the same unit as the observations. */
       references?:readonly {id:string;label:string;value:number;kind:"target"|"benchmark"}[]}
   | {kind: "trend"; points: readonly ReportChartPoint[];
@@ -48,7 +50,15 @@ export function validateReportChart(spec: ReportChartSpec): boolean {
   if(spec.kind==="trend"&&spec.milestones&&(!uniqueLabels(spec.milestones,4)||
     new Set(spec.milestones.map(m=>m.pointId)).size!==spec.milestones.length||
     spec.milestones.some(m=>!spec.points.some(p=>p.id===m.pointId))))return false;
-  if(spec.kind==="comparison"&&spec.orientation==="vertical"&&spec.points.length>12)return false;
+  if(spec.kind==="comparison"){
+    if(spec.orientation==="vertical"&&spec.points.length>12)return false;
+    if(spec.tableDetail){
+      const {bars,changeFrom,targetGap}=spec.tableDetail;
+      if(bars&&!(spec.axisDomain||(!isSignedReportFormat(spec.format)&&(spec.axisMax!==undefined||spec.format==="percent"))))return false;
+      if(changeFrom!==undefined&&!spec.comparisonSeries?.some(s=>s.id===changeFrom))return false;
+      if(targetGap&&!reportChartReferences(spec).some(r=>r.kind==="target"))return false;
+    }
+  }
   if(!uniqueLabels(spec.points,60)||!spec.points.every(p=>p.value===null||validValue(p.value,spec.format)))return false;
   if((spec.kind==="trend"||spec.kind==="comparison")&&spec.comparisonSeries){
     if(!uniqueLabels(spec.comparisonSeries,3)||spec.comparisonSeries.some(s=>s.id==="primary"||
