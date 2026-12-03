@@ -18,7 +18,10 @@ function ExecutiveDashboard(){
   const sitesChange=period==="quarter"?reportValueComparison(d.sites,periods.prior.sites):null;
   const completionChange=period==="quarter"?reportValueComparison(d.completion,periods.prior.completion,"percent"):null;
   const trend:ReportChartSpec={kind:"trend",title:"Learner participation",description:period==="quarter"?"Month-end snapshots aligned by position within each quarter.":"Active learners at each monthly snapshot.",valueLabel:period==="quarter"?"Sep–Nov 2026":"Learners",points:d.months.map((label,i)=>({id:label,label:period==="quarter"?label+" / "+periods.prior.months[i]:label,value:d.trend[i]})),comparisonSeries:period==="quarter"?[{id:"prior-quarter",label:"Jun–Aug 2026",points:d.months.map((label,i)=>({id:label,label:label+" / "+periods.prior.months[i],value:periods.prior.trend[i]}))}]:undefined};
-  const regions:ReportChartSpec={kind:"comparison",title:"Participation by region",description:"Distinct active learners by assigned region.",valueLabel:"Learners",points:["West","Central","South","East"].map((label,i)=>({id:label,label,value:d.regions[i]}))};
+  const regions:ReportChartSpec={kind:"comparison",orientation:"vertical",title:"Participation by region",description:"Distinct active learners by assigned region.",valueLabel:"Learners",points:["West","Central","South","East"].map((label,i)=>({id:label,label,value:d.regions[i]}))};
+  const completionTrend:ReportChartSpec={kind:"comparison",orientation:"vertical",title:"Completion versus target",description:"Completion rate by reporting quarter; fictional cohort results.",valueLabel:"Completion rate",format:"percent",
+    points:[{id:"prior",label:"Jun–Aug",value:periods.prior.completion},...(period==="quarter"?[{id:"current",label:"Sep–Nov",value:d.completion}]:[])],
+    references:[{id:"target",label:"Completion target",kind:"target",value:85}]};
   const outcomes:ReportChartSpec={kind:"distribution",title:"Completion outcomes",description:"Illustrative cohort of 1,000 participants.",valueLabel:"Participants",population:"Participants in the selected reporting cohort",total:1000,points:["Completed","In progress","Not started"].map((label,i)=>({id:label,label,value:d.outcomes[i]}))};
   return <ProductShell groups={[
     {id:"main",label:"Workspace",items:[{id:"home",label:"Home",href:"#home",icon:<ProductIcon name="home"/>},{id:"report",label:"Reporting",href:"#report",icon:<ProductIcon name="reporting"/>,current:true},{id:"people",label:"People",href:"#people",icon:<ProductIcon name="people"/>},{id:"programs",label:"Programs",href:"#programs",icon:<ProductIcon name="program"/>},{id:"calendar",label:"Calendar",href:"#calendar",icon:<ProductIcon name="calendar"/>}]},
@@ -37,6 +40,7 @@ function ExecutiveDashboard(){
           <StatCard surface="plain" label="Completion rate" value={d.completion+"%"} target={{current:d.completion,value:85,format:"percent"}} hint="Selected cohort" comparison={completionChange?{label:formatReportChange(completionChange.change,"percent")+" vs prior quarter"}:undefined}/>
         </Grid>
         <ReportChart spec={trend} headingLevel="h2" exactValues="disclosure" measureContext={measureContext}/>
+        <ReportChart spec={completionTrend} headingLevel="h2" exactValues="disclosure"/>
         <Grid columns={2} gap="relaxed"><ReportChart spec={regions} headingLevel="h2" exactValues="disclosure"/><ReportChart spec={outcomes} headingLevel="h2" exactValues="disclosure"/></Grid>
       <DashboardPanel title="About this report"><p className="text-sm text-muted-foreground">All values are fictional and intended to demonstrate dashboard composition, not real impact.</p></DashboardPanel>
       </Stack>
