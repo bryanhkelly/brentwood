@@ -54,8 +54,8 @@ export function RichContentEditor({label="Rich content editor",blocks,onChange,c
       {blocks.map((block,index)=><Surface key={block.id} tone="panel" padding="standard">
        <Stack gap="compact">
         <Inline justify="between"><Typography as="h3" variant="subheading">Block {index+1}</Typography>
-         <Inline><Button variant="outline" size="sm" disabled={locked||index===0} aria-label={"Move block "+(index+1)+" up"} onClick={()=>move(index,-1)}>Move up</Button>
-         <Button variant="outline" size="sm" disabled={locked||index===blocks.length-1} aria-label={"Move block "+(index+1)+" down"} onClick={()=>move(index,1)}>Move down</Button>
+         <Inline><Button variant="outline" size="sm" disabled={locked||index===0} aria-label={"Move up block "+(index+1)} onClick={()=>move(index,-1)}>Move up</Button>
+         <Button variant="outline" size="sm" disabled={locked||index===blocks.length-1} aria-label={"Move down block "+(index+1)} onClick={()=>move(index,1)}>Move down</Button>
          <Button variant="outline" size="sm" disabled={locked} aria-label={"Remove block "+(index+1)} onClick={()=>onChange(blocks.filter(entry=>entry.id!==block.id))}>Remove</Button></Inline>
         </Inline>
         <Field label={"Block "+(index+1)+" type"}><Select value={block.kind} disabled={locked} onChange={event=>update(block.id,{kind:event.target.value as ContentBlockKind})}>{kinds.map(kind=><option key={kind} value={kind}>{labels[kind]}</option>)}</Select></Field>

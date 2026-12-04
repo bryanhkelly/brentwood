@@ -17,7 +17,7 @@ export const EditAndReorder:Story={render:()=> <Example/>,play:async({canvasElem
  await userEvent.selectOptions(canvas.getByLabelText("Block 3 type"),"heading");
  await userEvent.type(canvas.getByLabelText("Block 3 text"),"Review sources");
  await userEvent.click(within(canvas.getByRole("group",{name:"Block 3 formatting"})).getByRole("button",{name:"Bold"}));
- await userEvent.click(canvas.getByRole("button",{name:"Move block 3 up"}));
+ await userEvent.click(canvas.getByRole("button",{name:"Move up block 3"}));
  const preview=within(canvas.getByRole("region",{name:"Learner preview"}));
  await expect(preview.getByRole("heading",{name:"Review sources"})).toBeVisible();
  await expect(canvas.getByLabelText("Block 2 text")).toHaveValue("Review sources");
