@@ -13,7 +13,7 @@ Do **not** declare the entire V7 design system locked until both tracks complete
 | Track | Acceptance | Owner decision |
 | --- | --- | --- |
 | Shared foundations + non-reporting | Package delivery + Pass 1 contract ready; enterprise dismissal, keyboard and touch checks in the owning stories; assistant visual review recorded for this capture | _implementation-ready; owner visual signoff pending_ |
-| Intelligence / analytics | Analytical tables, coordinated exploration, geographic intelligence, executive dashboard, funding and community impact. Browser stories for those references passed in this revision's 258-test run. Capture cases A1–A6 are in the same matrix. | _assistant-verified behavior; owner acceptance still open_ |
+| Intelligence / analytics | Analytical tables, coordinated exploration, geographic intelligence, executive dashboard, funding and community impact. Browser stories for those references passed in this revision's 258-test run. Capture cases A1–A6 are in the same matrix. | _owner approved final acceptance and release on 2026-12-04; exact-revision technical verification pending_ |
 
 **Whole-system lock/tag:** _blocked until both rows are accepted_
 
@@ -39,9 +39,9 @@ The intelligence agent may continue changing analytics-owned components, stories
 
 ## Open gaps — analytics
 
-The intelligence references called for by `docs/ANALYTICS-CONTRACT.md` are present and covered by interaction tests: coordinated analytical report, geographic evidence (table owns selection; unavailable is distinct from zero), executive dashboard print tables, national funding and community impact, plus the curated chart recipes in the capture matrix. This pass did not change analytics-owned components. Owner acceptance of that workstream is still required before whole-system lock. Application metric calculation, authorization and issued-report versioning remain outside the design system.
+The intelligence references called for by `docs/ANALYTICS-CONTRACT.md` are present and covered by interaction tests: coordinated analytical report, geographic evidence (table owns selection; unavailable is distinct from zero), executive dashboard print tables, national funding and community impact, plus the curated chart recipes in the capture matrix. The expanded institutional references passed the intermediate verification run 47351995602; subsequent changes add versioned measure definitions, scope recovery and structured report documents. Owner approval was recorded on 2026-12-04. Exact-head regression and rendered evidence review remain required before the technical lock. Application metric calculation, authorization and issued-report versioning remain outside the design system.
 
-**Analytics acceptance:** _assistant-verified on this revision; owner decision open_
+**Analytics acceptance:** _owner approved; final technical verification and integration pending_
 
 ## Accepted limitations (candidate)
 
