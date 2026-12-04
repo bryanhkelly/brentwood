@@ -4,6 +4,8 @@ import {RecordFacts,type RecordFact} from "./record-layout";
 /** Descriptive evidence supplied by the owning query; no aggregation or access decisions. */
 export type ReportMeasureContext={
  id:string;
+ /** Owner-supplied immutable definition revision; optional for simple operational metrics. */
+ definitionVersion?:string;
  definition:string;
  unit:ReportValueFormat;
  population:string;
@@ -32,6 +34,7 @@ export function ReportMeasureDetails({context}:{context:ReportMeasureContext}){
   {label:"Evidence as of",value:context.asOf},{label:"Source",value:context.source},
   {label:"Verification",value:context.verification},{label:"Missing values",value:context.missingValues}
  ];
+ if(context.definitionVersion)items.splice(1,0,{label:"Definition version",value:context.definitionVersion});
  if(context.comparison)items.push({label:"Comparison basis",value:context.comparison});
  if(context.target)items.push({label:"Target basis",value:context.target});
  return <RecordFacts label="Measure context" items={items} columns={2} className="v7-measure-facts"/>;
