@@ -23,3 +23,5 @@ V7-10 adds four stories covering background job state, explicit cancellation/ret
 V7-09 exact-head GitHub verification passed. V7-11 adds four stories covering version history, supplied field comparisons, review decisions with reasons/confirmation and evidence permissions; responsive capture added. Exact-head verification pending. Cloudflare and manual visual acceptance remain open.
 
 V7-12 adds four stories (dynamic banner and dashboard composition, action permissions, recovery) and responsive capture. Existing banner interaction coverage retained. Exact-head verification pending. Cloudflare and manual visual acceptance remain open.
+
+V7-11 exact-head GitHub verification passed. V7-14 adds five stories covering explicit link inspection, provider connection state, blocked embed fallback and restricted destinations, with responsive capture. Exact-head verification pending. V7-13 is not independently accepted. Cloudflare and manual visual acceptance remain open.
