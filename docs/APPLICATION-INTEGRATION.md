@@ -1,5 +1,7 @@
 # Brentwood V1 application integration contract
 
+Current authoritative technical package pin: [VERIFIED-PACKAGE-BASELINE.md](VERIFIED-PACKAGE-BASELINE.md). See [cross-foundation crosswalk](workstreams/CROSS-FOUNDATION-CROSSWALK.md) and [application composition standard](workstreams/APPLICATION-COMPOSITION-STANDARD.md). Earlier counts, revisions and artifacts below are historical.
+
 Status: candidate. Consume an explicitly selected, green Git revision and its packed artifact. Brentwood is the independent design foundation for the Becomuna product. The design system is presentation-only, and its Storybook fixtures are not application implementations.
 
 ## Implementation readiness
