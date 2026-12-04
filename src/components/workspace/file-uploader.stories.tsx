@@ -37,7 +37,9 @@ export const SelectionAndRejection:Story={render:()=> <Example/>,play:async({can
 export const DropAndLimit:Story={render:()=> <Example multiple={false}/>,play:async({canvasElement})=>{
   const canvas=within(canvasElement);
   const picker=canvas.getByLabelText("Evidence files");
-  await fireEvent.drop(picker,{dataTransfer:{files:[new File(["a"],"wrong.txt",{type:"text/plain"}),new File(["b"],"first.pdf",{type:"application/pdf"}),new File(["c"],"second.pdf",{type:"application/pdf"})]}});
+  const transfer=new DataTransfer();
+  for(const file of [new File(["a"],"wrong.txt",{type:"text/plain"}),new File(["b"],"first.pdf",{type:"application/pdf"}),new File(["c"],"second.pdf",{type:"application/pdf"})]) transfer.items.add(file);
+  await fireEvent.drop(picker,{dataTransfer:transfer});
   await expect(canvas.getByText("File type is not allowed.")).toBeVisible();
   await expect(canvas.getByText("File count limit reached.")).toBeVisible();
   await expect(picker).toBeDisabled();
