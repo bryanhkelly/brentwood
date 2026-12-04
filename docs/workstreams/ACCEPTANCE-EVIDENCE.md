@@ -1,0 +1,39 @@
+# Acceptance evidence
+
+Baseline d68f77b had successful design-system push verification. V7-01 adds Storybook interaction scenarios for multiple selection, size/type/count rejection, drop, cancellation, removal/reselection, progress, retry, history and read-only actions, plus a responsive capture case. New code is not accepted until exact-head CI and visual inspection. No local/browser result is asserted here.
+
+V7-01 first CI run 47330157389: 55 foundation tests and package/typecheck/Storybook build passed; 263 of 264 browser tests passed. Drop test used an invalid DataTransfer object; corrected on 2aa36dd. V7-02 adds five media stories, including crop/selection/upload, image failure, document navigation, transcript and visual capture. Exact-revision results pending.
+
+V7-01 second run 47330483682: browser drop test still failed because the target was the native input and immediate lookup occurred before controlled updates; named the drop region and wait for rendered rejection on fbd3647. Integrated into the media branch at 9566e79. V7-03 adds five stories and responsive capture; safe text/link rendering, editing, ordering, removal, comparison and read-only coverage. No exact-head acceptance claimed.
+
+V7-01 third run 47330950927: drop test still failed; switched to native bubbling DragEvent dispatch and retained the same type/count assertions, integrated across dependent branches. V7-04 adds structured form stories for decimal drafts, validation, conditional fields, stable repeating rows and read-only presentation; responsive capture added. Exact-head results pending.
+
+V7-01 and V7-02 latest browser interaction suites passed and reached visual capture. V7-03 accessibility checks flagged reorder labels that did not contain the visible action text; fixed accessible names and owning test. V7-05 adds five stories covering retained search selections, tag assignment, hierarchical selection, relationship selection and restricted/read-only actions, with visual capture. Exact-head acceptance pending.
+
+V7-01 through V7-03 exact-head GitHub verification passed, including automated capture. Separate Cloudflare deployment checks failed; manual visual acceptance pending. V7-06 adds five scheduling stories and a responsive capture case. No exact-head acceptance claimed yet.
+
+V7-04 and V7-05 completed GitHub verification successfully. V7-07 adds five communication stories for controlled composition, retry, retained attachments, delivery status, announcement preview and notification preferences; responsive capture added. Exact-head verification pending. Cloudflare checks and manual visual acceptance remain outstanding.
+
+V7-08 adds five stories covering column ordering/visibility, saved views, partial result recovery, source mapping and export scope; automated responsive capture added. Exact-head verification pending. Cloudflare and manual visual acceptance remain open.
+
+V7-08 initial CI failed TypeScript inference in the configurable-column story; explicit DirectoryTable row type committed at 339755a. V7-09 adds one interactive context directory story for grouped search, retained current label, unavailable options, empty state and focus restoration. Exact-head acceptance pending.
+
+V7-10 adds four stories covering background job state, explicit cancellation/retry/review, retained information, partial response and empty operation list; responsive capture added. Exact-head verification pending. Cloudflare deployment and manual visual acceptance remain open.
+
+V7-09 exact-head GitHub verification passed. V7-11 adds four stories covering version history, supplied field comparisons, review decisions with reasons/confirmation and evidence permissions; responsive capture added. Exact-head verification pending. Cloudflare and manual visual acceptance remain open.
+
+V7-12 adds four stories (dynamic banner and dashboard composition, action permissions, recovery) and responsive capture. Existing banner interaction coverage retained. Exact-head verification pending. Cloudflare and manual visual acceptance remain open.
+
+V7-11 exact-head GitHub verification passed. V7-14 adds five stories covering explicit link inspection, provider connection state, blocked embed fallback and restricted destinations, with responsive capture. Exact-head verification pending. V7-13 is not independently accepted. Cloudflare and manual visual acceptance remain open.
+
+V7-15 adds five stories covering noncredit scores, zero versus missing, attendance permissions, assessment drafts and credential/learning states. Responsive capture added; exact-head verification pending. Cloudflare, joint reporting and manual visual acceptance remain open.
+
+V7-16 targeted pass adds five stories covering layout selection, independent readiness, consent review and settlement independence; responsive capture added. Exact-head verification pending. Full legacy reconciliation, manual visual review, reporting coordination, Cloudflare deployment and main integration remain open.
+
+Integration preparation: cumulative operational candidate compared with main: 24 commits ahead, zero behind, 43 changed files; V7-15 exact-head verification passed. All observed Workers Builds checks failed; Cloudflare dashboard logs and branch-protection settings are not accessible through the GitHub integration. Add existing credential-free Wrangler dry-run packaging command to CI to distinguish deployment packaging from provider-side build configuration. No change to deployment target, credentials or live site. File replacement at capacity adds an interactive regression. Exact-head acceptance pending.
+
+V7-16 exact-head verify passed on 41d690f (run 47337020057). Consolidated 63ebe06 passed foundation, typecheck, build, package smoke, Storybook build and Wrangler dry run; browser and capture not yet confirmed. Visual choice gap refinement adds two components and three stories plus responsive capture. Fresh exact-head verification required. Actual provider deployment and manual visual review remain open.
+
+Consolidation review: 63ebe06 passed complete GitHub verify (47337601015), including Wrangler dry run. V7-16 artifact 15842258504 supported initial visual inspection. Corrective pass addresses compact matrix labels, retired attendance codes, empty choice normalization, explicit score editing, retained query subtree identity, attachment status/focus and repeat announcements, locked composer drops, crop clipping, independently authorized exception edits, empty paginated recipients, integration announcements, stable banner timing and semantic native progress styling. Fresh exact-head verification required. Full manual acceptance and Cloudflare provider log access remain outstanding.
+
+Visual identity revision a79373c passed exact-head GitHub verify (47338029742). Audio recovery and editor keyboard deletion review findings addressed in owning components with two new browser regressions: valid local PCM metadata, observed error, loading/ready retry and A/B/A source changes; keyboard deletion of first and final blocks with focus restored. No public API or dependency additions. Latest cumulative revision still requires exact-head verification and manual visual acceptance. Cloudflare provider failure is unresolved.

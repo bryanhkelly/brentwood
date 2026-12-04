@@ -96,3 +96,31 @@ export const ConsumerNavigation:Story={render:()=> <RouteComposition/>,play:asyn
  if(mobile)await expect(canvas.queryByRole("dialog",{name:"Product navigation"})).not.toBeInTheDocument();
  else await expect(canvas.getByRole("link",{name:"Classes"})).toHaveAttribute("aria-current","page");
 }};
+
+function ContextDirectory(){
+ const [value,setValue]=useState("current");
+ return <Stack className="max-w-lg p-4"><Typography as="h1" variant="page">Available accounts and workspaces</Typography>
+  <ProductContextSwitcher label="Switch account" kind="account" searchable value={value} currentLabel="Current account" onChange={setValue} options={[
+   {id:"a",label:"Jordan Lee",detail:"Site leader",group:"Community learning"},{id:"b",label:"Alex Morgan",detail:"Teacher",group:"School accounts"},{id:"c",label:"Unavailable account",disabled:true,group:"School accounts"}]}/>
+  <ProductContextSwitcher label="Switch workspace" value="retained" currentLabel="Retained workspace" options={[]} onChange={()=>{}} recovery={<Button variant="outline" onClick={()=>{}}>Request access</Button>}/>
+ </Stack>;
+}
+export const ContextDirectorySearch:Story={render:()=> <ContextDirectory/>,play:async({canvasElement})=>{
+ const canvas=within(canvasElement);
+ const trigger=canvas.getByRole("button",{name:/Switch account: Current account/});
+ await userEvent.click(trigger);
+ const dialog=within(canvas.getByRole("dialog",{name:"Switch account"}));
+ await expect(dialog.getByRole("button",{name:/Unavailable account/})).toBeDisabled();
+ const search=dialog.getByRole("searchbox",{name:"Search available contexts"});
+ await userEvent.type(search,"School accounts");
+ await expect(dialog.queryByRole("button",{name:/Jordan Lee/})).not.toBeInTheDocument();
+ await expect(dialog.getByRole("button",{name:/Alex Morgan/})).toBeVisible();
+ await userEvent.clear(search);await userEvent.type(search,"Unknown");
+ await expect(dialog.getByText("No matching contexts.")).toBeVisible();
+ await userEvent.clear(search);await userEvent.click(dialog.getByRole("button",{name:/Alex Morgan/}));
+ await expect(canvas.getByRole("button",{name:/Switch account: Alex Morgan/})).toHaveFocus();
+ await userEvent.click(canvas.getByRole("button",{name:/Switch workspace: Retained workspace/}));
+ const empty=within(canvas.getByRole("dialog",{name:"Switch workspace"}));
+ await expect(empty.getByText("No additional contexts available.")).toBeVisible();
+ await expect(empty.getByRole("button",{name:"Request access"})).toBeVisible();
+}};

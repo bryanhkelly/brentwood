@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState, type ReactNode, type FocusEvent, type MouseEvent } from "react";
 import { Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { Button } from "../ui/button";
+import { Field } from "../ui/field";
+import { Input } from "../ui/input";
 import { Tooltip } from "../ui/tooltip";
 import { Modal } from "../ui/modal";
 import { cn } from "../../lib/utils";
@@ -48,24 +50,27 @@ export function ProductNavigation({ groups, collapsed = false, onNavigate }: {
   </nav>;
 }
 
-export type ProductContextOption = {id:string;label:string;detail?:string;disabled?:boolean};
+export type ProductContextOption = {id:string;label:string;detail?:string;disabled?:boolean;group?:string};
 /** Owner-observed state. Current value changes only after the application confirms the new scope. */
 export type ProductContextState={kind:"idle"}|{kind:"pending"}|{kind:"failed";detail:string}|{kind:"unavailable";detail:string};
 
 /** Caller-owned choices. This control neither discovers nor grants workspace/account access. */
-export function ProductContextSwitcher({label,kind="workspace",options,value,onChange,disabled=false,state={kind:"idle"},recovery}:{
-  label:string;kind?:"workspace"|"account";options:readonly ProductContextOption[];value:string;onChange:(id:string)=>void;disabled?:boolean;state?:ProductContextState;recovery?:ReactNode;
+export function ProductContextSwitcher({label,kind="workspace",options,value,onChange,disabled=false,state={kind:"idle"},recovery,searchable=false,currentLabel}:{
+  label:string;kind?:"workspace"|"account";options:readonly ProductContextOption[];value:string;onChange:(id:string)=>void;disabled?:boolean;state?:ProductContextState;recovery?:ReactNode;searchable?:boolean;currentLabel?:string;
 }){
   const [open,setOpen]=useState(false);
+  const [query,setQuery]=useState("");
   const dialogId=useId(),titleId=useId();
   const selected=options.find(option=>option.id===value);
+  const matching=options.filter(option=>!searchable||[option.label,option.detail,option.group].filter(Boolean).join(" ").toLowerCase().includes(query.trim().toLowerCase()));
+  const groups=Array.from(new Set(matching.map(option=>option.group??"")));
   const blocked=state.kind==="pending"||state.kind==="unavailable";
   const statusId=useId();
   return <div className="min-w-0 max-w-full">
-    <Button variant="ghost" disabled={disabled||!options.length} aria-disabled={blocked||undefined} aria-describedby={state.kind!=="idle"?statusId:undefined} aria-busy={state.kind==="pending"||undefined} aria-haspopup="dialog" aria-expanded={open} aria-controls={open?dialogId:undefined}
-      onClick={()=>{if(!blocked)setOpen(true);}} className="max-w-full justify-start gap-2 px-2 text-left">
+    <Button variant="ghost" disabled={disabled} aria-disabled={blocked||undefined} aria-describedby={state.kind!=="idle"?statusId:undefined} aria-busy={state.kind==="pending"||undefined} aria-haspopup="dialog" aria-expanded={open} aria-controls={open?dialogId:undefined}
+      onClick={()=>{if(!blocked){setQuery("");setOpen(true);}}} className="max-w-full justify-start gap-2 px-2 text-left">
       <span className="flex size-8 shrink-0 items-center justify-center border border-border bg-muted text-foreground" aria-hidden="true"><ProductIcon name={kind==="workspace"?"organization":"people"}/></span>
-      <span className="min-w-0 flex-1"><span className="sr-only">{label}: </span><span className="block break-words text-sm font-semibold">{selected?.label??"Choose context"}</span>{selected?.detail&&<span className="block break-words text-xs font-normal text-muted-foreground">{selected.detail}</span>}</span>
+      <span className="min-w-0 flex-1"><span className="sr-only">{label}: </span><span className="block break-words text-sm font-semibold">{selected?.label??currentLabel??"Choose context"}</span>{selected?.detail&&<span className="block break-words text-xs font-normal text-muted-foreground">{selected.detail}</span>}</span>
       <ProductIcon name="expand" size="compact"/>
     </Button>
     {state.kind!=="idle"&&<div id={statusId} className="mt-1 px-2 text-xs">
@@ -76,13 +81,18 @@ export function ProductContextSwitcher({label,kind="workspace",options,value,onC
         <Typography id={titleId} as="h2" variant="section">{label}</Typography>
         <Button variant="ghost" size="icon" aria-label={"Close "+label.toLowerCase()} onClick={()=>setOpen(false)}><X aria-hidden="true"/></Button>
       </header>
-      <div className="p-3"><ul className="space-y-1">{options.map(option=><li key={option.id}>
+      <div className="p-3 space-y-3">
+        {searchable&&<Field label="Search available contexts"><Input type="search" value={query} onChange={event=>setQuery(event.target.value)}/></Field>}
+        {!matching.length&&<p role="status" className="p-3 text-sm text-muted-foreground">{options.length?"No matching contexts.":"No additional contexts available."}</p>}
+        {groups.map(group=><div key={group} className="space-y-1">{group&&<p className="px-3 text-xs font-semibold text-muted-foreground">{group}</p>}<ul aria-label={group||undefined} className="space-y-1">{matching.filter(option=>(option.group??"")===group).map(option=><li key={option.id}>
         <Button variant="ghost" disabled={option.disabled||blocked} aria-pressed={option.id===value} onClick={()=>{setOpen(false);if(option.id!==value)onChange(option.id);}} className={cn("w-full justify-start px-3 py-3 text-left",option.id===value&&"bg-selection-surface text-selection")}>
           <ProductIcon name={kind==="workspace"?"organization":"people"}/>
           <span className="min-w-0 flex-1"><span className="block break-words text-sm">{option.label}</span>{option.detail&&<span className="block break-words text-xs font-normal text-muted-foreground">{option.detail}</span>}</span>
           {option.id===value&&<span className="text-xs font-medium">Current</span>}
         </Button>
-      </li>)}</ul></div>
+      </li>)}</ul></div>)}
+        {recovery&&state.kind==="idle"&&<div className="border-t border-border pt-3">{recovery}</div>}
+      </div>
     </Modal>
   </div>;
 }

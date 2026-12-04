@@ -1,0 +1,9 @@
+# Legacy reconciliation
+
+Initial CAN OS tree review: EvidenceUploader and EvidenceUploadSection; enrollment-document-upload; ExcuseAttachments; ClassVideoUploadForm and ProviderVideoUploadForm; submission-attachments, curriculum-resource-upload, recorded-video-upload and private-upload modules. These establish distinct consumers of a generic attachment lifecycle. The UI package does not carry forward storage or business logic. Detailed legacy interaction review remains open.
+
+## Targeted V7-16 reconciliation
+
+Reviewed legacy CAN OS main sources: WebsiteTemplateGallery (seven domain-owned layouts, structural thumbnails, page and viewport preview), WebsiteVisualIdentityStep (domain palette/typography/font choices, logo/artwork, preview), LaunchReadinessPanelV61 (independent evidence readers, scoped refresh, publication distinct from registration), CampaignListMembers (consent source, suppression, separate removal and withdrawal, confirmation and pagination). The new operational-records package extracts structural selection, readiness presentation and consent review without importing legacy domains, transports or public website rendering. Palette/font selection and real brand preview remain gaps, not claimed as ported. Reviewed existing Brentwood billing, marketplace, funding and Launch Studio stories plus COMMERCE-ENROLLMENT-HANDOFF.md; OperationalFactSummary extracts independently supplied facts without financial or lifecycle calculations. Full legacy screen-to-component inventory remains incomplete.
+
+Visual identity selection gap refined: PaletteChoiceField renders caller-supplied named swatches and retains an out-of-catalog current choice; TypefaceChoiceField accepts caller-supplied choices and resolved preview. The domain catalog, font assets, brand resolution and public website renderer remain outside the package. No legacy domain imports.

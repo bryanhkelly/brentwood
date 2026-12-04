@@ -42,11 +42,12 @@ export function SaveAction({ state, label = "Save and continue", onSave, recover
 }
 
 export type OperationState =
-  | { kind: "idle" | "queued" | "running" | "succeeded" }
+  | { kind: "idle" | "queued" | "running" | "succeeded" | "cancelled" }
+  | { kind: "paused"; detail: string }
   | { kind: "failed" | "partial" | "unavailable"; detail: string };
-const operationLabels = { idle: "Not started", queued: "Queued", running: "Processing", succeeded: "Completed", failed: "Failed", partial: "Completed with follow-up", unavailable: "Status unavailable" };
+const operationLabels = { idle: "Not started", queued: "Queued", running: "Processing", succeeded: "Completed", failed: "Failed", partial: "Completed with follow-up", unavailable: "Status unavailable", cancelled: "Cancelled", paused: "Paused" };
 export function AsyncOperationStatus({ title, state, recovery }: { title: string; state: OperationState; recovery?: ReactNode }) {
-  const tone = state.kind === "succeeded" ? "success" : state.kind === "failed" ? "danger" : state.kind === "partial" || state.kind === "unavailable" ? "attention" : "info";
+  const tone = state.kind === "succeeded" ? "success" : state.kind === "failed" ? "danger" : state.kind === "partial" || state.kind === "unavailable" || state.kind === "paused" ? "attention" : "info";
   return <WorkspaceNotice tone={tone}>
     <p className="font-semibold">{title}: {operationLabels[state.kind]}</p>
     {"detail" in state && <p>{state.detail}</p>}

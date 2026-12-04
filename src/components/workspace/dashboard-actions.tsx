@@ -1,0 +1,43 @@
+import type {ReactNode} from "react";
+import {Button} from "../ui/button";
+import {Stack,Inline} from "../ui/layout";
+import {Typography} from "../ui/typography";
+import {DashboardPanel} from "./dashboard-layout";
+import {DashboardProgress} from "./dashboard-widgets";
+import {QueryState} from "./query-state";
+import {StatusBadge,type StatusTone} from "./workspace-panel";
+
+export type DashboardTask={id:string;title:string;description?:string;dueLabel?:string;status?:string;tone?:StatusTone;actionLabel?:string;actionAllowed?:boolean;actionDisabled?:boolean};
+/** Ordered, authorized task preview. No priority inference or task mutation. */
+export function DashboardTaskQueue({title="Tasks requiring attention",items,onOpen,action,loading,error,onRetry,emptyMessage="No tasks to show."}:{
+ title?:string;items:readonly DashboardTask[];onOpen?:(id:string)=>void;action?:ReactNode;loading?:string;error?:string;onRetry?:()=>void;emptyMessage?:string;
+}){
+ return <DashboardPanel title={title} action={action}>
+  <QueryState loading={loading} error={error} onRetry={onRetry} isEmpty={!items.length} empty={<Typography as="p" role="status" variant="caption" tone="muted">{emptyMessage}</Typography>}>
+   <ul className="divide-y divide-border">{items.map(item=><li key={item.id} className="min-w-0 py-3 first:pt-0">
+    <Stack gap="compact"><Inline justify="between" align="start">
+     <Typography as="h3" variant="subheading" className="min-w-0 [overflow-wrap:anywhere]">{item.title}</Typography>
+     {item.status&&<StatusBadge tone={item.tone??"neutral"}>{item.status}</StatusBadge>}
+    </Inline>
+    {item.description&&<Typography as="p" variant="body">{item.description}</Typography>}
+    {item.dueLabel&&<Typography as="p" variant="caption" tone="muted">{item.dueLabel}</Typography>}
+    {item.actionAllowed&&onOpen&&<Button variant="outline" size="sm" className="self-start" disabled={item.actionDisabled}
+     aria-label={(item.actionLabel??"Open task")+": "+item.title} onClick={()=>onOpen(item.id)}>{item.actionLabel??"Open task"}</Button>}
+    </Stack>
+   </li>)}</ul>
+  </QueryState>
+ </DashboardPanel>;
+}
+export type DashboardResumeItem={id:string;title:string;description?:string;progress?:{label:string;value:number;max:number;description?:string};actionLabel:string;actionAllowed:boolean};
+ /** Resume card for any learning or operational activity, using confirmed supplied progress. */
+export function DashboardResume({title="Continue your activity",item,onOpen,emptyMessage="No activity to resume."}:{
+ title?:string;item?:DashboardResumeItem;onOpen?:(id:string)=>void;emptyMessage?:string;
+}){
+ return <DashboardPanel title={title}><Stack>
+  {item?<><Typography as="h3" variant="subheading">{item.title}</Typography>
+   {item.description&&<Typography as="p" variant="body">{item.description}</Typography>}
+   {item.progress&&<DashboardProgress {...item.progress}/>}
+   {item.actionAllowed&&onOpen&&<Button className="self-start" onClick={()=>onOpen(item.id)}>{item.actionLabel}</Button>}
+  </>:<Typography as="p" role="status" variant="caption" tone="muted">{emptyMessage}</Typography>}
+ </Stack></DashboardPanel>;
+}

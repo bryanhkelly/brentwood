@@ -453,3 +453,12 @@ dialog[data-v7-modal-active] { visibility: visible; }
  .v7-studio-grid[data-inspector="true"] { grid-template-columns: 14rem minmax(0,1fr) 17rem; }
  .v7-studio-grid[data-inspector="true"] > aside { grid-column: auto; }
 }
+
+/* Native progress semantics; deterministic product colors rather than browser defaults. */
+.v7-native-progress { appearance: none; border: 0; background: var(--muted); color: var(--primary); }
+.v7-native-progress::-webkit-progress-bar { background: var(--muted); }
+.v7-native-progress::-webkit-progress-value { background: var(--primary); }
+.v7-native-progress::-moz-progress-bar { background: var(--primary); }
+.v7-native-progress:indeterminate { background: repeating-linear-gradient(135deg,var(--muted) 0 5px,var(--border) 5px 10px); }
+.v7-native-progress:indeterminate::-webkit-progress-bar { background: transparent; }
+@media (forced-colors: active) { .v7-native-progress { appearance: auto; } }
