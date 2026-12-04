@@ -25,6 +25,7 @@ const cases=[
  {id:"contextual-tooltip",file:"tooltip.stories.tsx",story:"visual-review",ready:{role:"heading",name:"Contextual help"}},
  {id:"contextual-help",file:"tooltip.stories.tsx",story:"visual-review",ready:{role:"heading",name:"Contextual help"}},
  {id:"file-management",file:"file-uploader.stories.tsx",story:"visual-review",ready:{role:"heading",name:"File management"}},
+ {id:"image-assets",file:"media-assets.stories.tsx",story:"visual-review",ready:{role:"heading",name:"Image asset management"}},
  // Page archetypes
  // Exact name: the row action "Edit Jordan Lee" is also a cell whose name contains that string.
  {id:"collection",file:"administrative-collection.stories.tsx",story:"visual-review",ready:{role:"cell",name:"Jordan Lee",exact:true}},

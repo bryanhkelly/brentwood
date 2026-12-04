@@ -3,8 +3,8 @@
 | Family | Initial source inventory | Disposition |
 |---|---|---|
 | V7-01 files | FileSelectionField | FileUploader and AttachmentCollection candidate; acceptance pending |
-| V7-02 media | InstructionalMedia | reconcile uploads/crop/gallery/audio |
-| V7-03 content | editor and resource reference stories | distinguish reusable exports from story-only composition |
+| V7-02 media | InstructionalMedia | ImageUploader, ImagePreview, ImageGallery, ImageMetadataFields, ImageCropper, AudioPlayer, MediaTranscript candidates; existing video preserved; external embeds open |
+| V7-03 content | editor and resource reference stories | DocumentPreview candidate; rich editor/content blocks remain open |
 | V7-04 forms | Field, Input, Select, Combobox, Multiselect, DateRangeField, FormErrorSummary, UnsavedChangesDialog | detailed gap review pending |
 | V7-05 entity | EntityPicker, SelectionChip, EntityCard | review hierarchy/tag composition |
 | V7-06 scheduling | ScheduleWeek, CalendarMonthGrid, CalendarWeekGrid, LocalDateTimeField | review recurrence and availability |
