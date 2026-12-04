@@ -25,7 +25,8 @@ export const KeyboardAndRecovery:Story={render:()=> <Example/>,play:async({canva
  await userEvent.keyboard("{Enter}");
  await expect(c.getByText("Selected: People directory")).toBeVisible();await expect(trigger).toHaveFocus();
  await userEvent.click(trigger);await userEvent.click(d.getByRole("button",{name:"Retry search"}));
- await userEvent.type(d.getByRole("combobox",{name:"Search"}),"Jordan");
+ await expect(d.getByRole("combobox",{name:"Search"})).toHaveFocus();
+ await userEvent.keyboard("Jordan");
  await expect(d.getByRole("option",{name:"Jordan Lee"})).toBeVisible();
  await userEvent.keyboard("{Escape}");await expect(trigger).toHaveFocus();
 }};

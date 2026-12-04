@@ -1,7 +1,7 @@
 import {useState} from "react";
 import type {Meta,StoryObj} from "@storybook/react-vite";
 import {expect,userEvent,within} from "storybook/test";
-import {Button,Stack,PairingCodePanel,DevicePairingPanel,SharedPlaybackControls,PresentationDisplay,type PairingOffer,type ClassroomConnectionState,type PairingCommandState,type PlaybackObservation,type PlaybackCommandState,type PresentationDisplayState} from "../../index";
+import {Button,Stack,PairingCodePanel,DevicePairingPanel,SharedPlaybackControls,PresentationDisplay,ClassroomPromptComposer,ClassroomPromptResponse,type ClassroomPromptDraft,type ClassroomPromptState,type AssessmentResponse,type PairingOffer,type ClassroomConnectionState,type PairingCommandState,type PlaybackObservation,type PlaybackCommandState,type PresentationDisplayState} from "../../index";
 const meta={title:"03 Components/Facilitated learning",parameters:{layout:"padded"}} satisfies Meta;
 export default meta;
 type Story=StoryObj<typeof meta>;
@@ -61,4 +61,30 @@ export const PresentationAccess:Story={render:()=> <Display/>,play:async({canvas
  await expect(c.getByText("Public lesson prompt")).toBeVisible();
  await userEvent.click(c.getByRole("button",{name:"Observe permission loss"}));
  await expect(c.queryByText("Public lesson prompt")).not.toBeInTheDocument();
+}};
+
+function Prompt(){
+ const [draft,setDraft]=useState<ClassroomPromptDraft>({prompt:"",kind:"single",choices:"Yes\nNo"});
+ const [state,setState]=useState<ClassroomPromptState>({kind:"waiting",detail:"Waiting for the facilitator."});
+ const [release,setRelease]=useState<PairingCommandState>({kind:"idle"}),[response,setResponse]=useState<PairingCommandState>({kind:"idle"});
+ const [answer,setAnswer]=useState<AssessmentResponse>("");
+ return <Stack><ClassroomPromptComposer value={draft} onChange={setDraft} command={release} canRelease valid={draft.prompt.trim().length>=5} onRelease={()=>setRelease({kind:"accepted",detail:"Prompt release accepted."})}/>
+  <Button onClick={()=>setState({kind:"open",question:{id:"example",prompt:draft.prompt,kind:"single",options:[{id:"yes",label:"Yes"},{id:"no",label:"No"}]}})}>Observe released prompt</Button>
+  <ClassroomPromptResponse state={state} value={answer} onChange={setAnswer} command={response} canSubmit valid={answer==="yes"||answer==="no"} onSubmit={()=>setResponse({kind:"accepted",detail:"Response accepted."})}/>
+  <Button onClick={()=>setState({kind:"closed",detail:"This question has closed."})}>Observe closed prompt</Button>
+ </Stack>;
+}
+export const PrivatePromptResponse:Story={render:()=> <Prompt/>,play:async({canvasElement})=>{
+ const c=within(canvasElement);
+ await userEvent.type(c.getByRole("textbox",{name:"Question"}),"Is the instruction clear?");
+ await userEvent.click(c.getByRole("button",{name:"Release question"}));
+ await expect(c.getByText("Prompt release accepted.")).toBeVisible();
+ await expect(c.getByText("Waiting for the facilitator.")).toBeVisible();
+ await userEvent.click(c.getByRole("button",{name:"Observe released prompt"}));
+ await userEvent.click(c.getByRole("radio",{name:"Yes"}));
+ await userEvent.click(c.getByRole("button",{name:"Submit response"}));
+ await expect(c.getByText("Response accepted.")).toBeVisible();
+ await expect(c.getByRole("button",{name:"Submit response"})).toBeDisabled();
+ await userEvent.click(c.getByRole("button",{name:"Observe closed prompt"}));
+ await expect(c.queryByRole("radio",{name:"Yes"})).not.toBeInTheDocument();
 }};

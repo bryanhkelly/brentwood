@@ -3,6 +3,8 @@ import {Button} from "../ui/button";
 import {Input} from "../ui/input";
 import {Field} from "../ui/field";
 import {Select} from "../ui/select";
+import {Textarea} from "../ui/textarea";
+import {AssessmentResponseField,type AssessmentQuestion,type AssessmentResponse} from "./education-records";
 import {Stack,Inline,Surface} from "../ui/layout";
 import {Typography} from "../ui/typography";
 import {StatusBadge,type StatusTone} from "./workspace-panel";
@@ -120,4 +122,41 @@ export function PresentationDisplay({title,state,children,onActivate,onRecheck}:
     {state.kind==="unavailable"&&onRecheck&&<Button variant="outline" onClick={onRecheck}>Recheck display access</Button>}
    </Stack></Surface>}
  </Stack></section>;
+}
+
+export type ClassroomPromptDraft={prompt:string;kind:"single"|"text";choices:string};
+/** Public-safe draft composition. The owner validates and releases the prompt;
+ * this surface has no roster, individual response, aggregate or private review slots. */
+export function ClassroomPromptComposer({value,onChange,command,onRelease,canRelease=false,valid=false,disabled=false,error}:{
+ value:ClassroomPromptDraft;onChange:(value:ClassroomPromptDraft)=>void;command:PairingCommandState;
+ onRelease:()=>void;canRelease?:boolean;valid?:boolean;disabled?:boolean;error?:string;
+}){
+ const locked=disabled||command.kind==="pending"||!canRelease;
+ return <Surface tone="panel" padding="standard"><Stack>
+  <Typography as="h2" variant="subheading">Ask the room</Typography>
+  <Typography as="p" variant="caption" tone="muted">Participants respond privately on their own devices.</Typography>
+  <Field label="Question" error={error}><Textarea value={value.prompt} disabled={locked} onChange={event=>onChange({...value,prompt:event.target.value})}/></Field>
+  <Field label="Answer format"><Select value={value.kind} disabled={locked} onChange={event=>onChange({...value,kind:event.target.value==="text"?"text":"single"})}>
+   <option value="single">Single choice</option><option value="text">Short written response</option>
+  </Select></Field>
+  {value.kind==="single"&&<Field label="Choices, one per line"><Textarea value={value.choices} disabled={locked} onChange={event=>onChange({...value,choices:event.target.value})}/></Field>}
+  <Button disabled={locked||!valid||!value.prompt.trim()} loading={command.kind==="pending"} loadingLabel="Releasing…" className="self-start" onClick={onRelease}>Release question</Button>
+  {"detail" in command&&<WorkspaceNotice tone={command.kind==="failed"?"danger":"info"}>{command.detail}</WorkspaceNotice>}
+ </Stack></Surface>;
+}
+export type ClassroomPromptState={kind:"waiting"|"closed"|"unavailable";detail:string}|{kind:"open";question:AssessmentQuestion};
+/** Private learner response. No answer evaluation, roster, or proof of attendance. */
+export function ClassroomPromptResponse({state,value,onChange,command,onSubmit,canSubmit=false,valid=false,error}:{
+ state:ClassroomPromptState;value:AssessmentResponse;onChange:(value:AssessmentResponse)=>void;command:PairingCommandState;
+ onSubmit:()=>void;canSubmit?:boolean;valid?:boolean;error?:string;
+}){
+ const locked=!canSubmit||command.kind==="pending"||command.kind==="accepted";
+ return <Surface tone="panel" padding="standard"><Stack>
+  <Typography as="h2" variant="subheading">Your classroom response</Typography>
+  {state.kind==="open"?<>
+   <AssessmentResponseField question={state.question} value={value} onChange={onChange} disabled={locked} error={error}/>
+   <Button className="self-start" disabled={locked||!valid} loading={command.kind==="pending"} loadingLabel="Submitting…" onClick={onSubmit}>Submit response</Button>
+   {"detail" in command&&<WorkspaceNotice tone={command.kind==="failed"?"danger":"info"}>{command.detail}</WorkspaceNotice>}
+  </>:<p role="status">{state.detail}</p>}
+ </Stack></Surface>;
 }

@@ -15,3 +15,5 @@ CAN OS e8a513c: inspected shell/CommandPalette.tsx, shell/WorkspaceSearchDialog.
 ### Facilitated learning
 
 Inspected legacy ClassroomConnectionStatus, FacilitatedLearnerPairing, ClassroomConnectQr, ClassroomPlaybackControls, ClassroomProjectorPlayer and ClassroomPublicPromptControls. Added reusable observed connection, current pairing offer, pairing command, shared display command and public presentation access components. Expiry, room/device identity, approved media, allowed actions and independent observed display state are owner-supplied. Existing QRCodePanel, InstructionalMedia and AssessmentResponseField remain canonical. Public prompt authoring and learner response composition still require a targeted follow-up; no legacy Section, browser-classroom transport or server code copied.
+
+Public prompt/companion follow-up: ClassroomPromptComposer and ClassroomPromptResponse now cover public-safe authoring and private controlled responses; reuse assessment field, preserve closure and command/observation distinctions. The application owns actual prompt release, response persistence and authorization.

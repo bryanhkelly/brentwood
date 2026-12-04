@@ -43,3 +43,5 @@ Integration: PR #20 merged at c850ef4, with all stacked commits preserved. Exact
 Targeted legacy follow-up slice 1: three new public values, three types, five stories (search keyboard/recovery, copy failure/recovery, QR unavailable/recovery, visual capture). Exact-head CI and actual QR fixture review pending. Prior verified package remains pinned; no stable version lock.
 
 Legacy slice 2: five new values, eight types, four stories covering expiry, accepted vs observed pairing, unavailable access, command capabilities, accepted vs observed playback and public display withdrawal. Responsive capture added. Exact-head verification pending; no stable lock. No new dependencies.
+
+Navigation/sharing 8ac6ded passed complete GitHub verification (47342529847). Copilot identified focus loss when search retry removes the retry control; corrected and covered with keyboard-only recovery. Added real PNG fixture and revoked access test, plus separate public prompt composer/private learner response with accepted-versus-observed state. Fresh cumulative CI required; prior baseline remains pinned. Workers PR preview failure is not a confirmed production failure.

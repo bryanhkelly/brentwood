@@ -42,7 +42,7 @@ export function WorkspaceSearchDialog({open,onClose,query,onQueryChange,groups,o
      }}/>
     <Button variant="ghost" size="sm" onClick={onClose}>Close</Button>
    </Inline>
-   {error&&<WorkspaceNotice tone="attention">{error}{onRetry&&<div className="mt-2"><Button size="sm" variant="outline" disabled={searching} onClick={onRetry}>Retry search</Button></div>}</WorkspaceNotice>}
+   {error&&<WorkspaceNotice tone="attention">{error}{onRetry&&<div className="mt-2"><Button size="sm" variant="outline" disabled={searching} onClick={()=>{input.current?.focus();onRetry();}}>Retry search</Button></div>}</WorkspaceNotice>}
    <p role="status" aria-atomic="true" className="text-sm text-muted-foreground">{searching?"Searching…":flat.length?flat.length+" results available.":error?"No other results available.":"No matching pages or records."}</p>
    <div id={id+"-results"} ref={list} role="listbox" aria-label="Search results" aria-busy={searching} className="max-h-[50dvh] min-w-0 overflow-y-auto">
     {groups.map((group,g)=>group.items.length>0&&<div key={group.id} role="group" aria-labelledby={id+"-group-"+g} className="mb-2">
