@@ -27,6 +27,8 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:package
       - run: npm run build-storybook
+      - name: Verify Storybook Worker deployment packaging (dry run)
+        run: npm run check:storybook-deploy
       - run: npm run test:storybook
       - name: Capture foundation visual evidence
         run: npm run review:foundation

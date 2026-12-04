@@ -106,13 +106,16 @@ export function AttachmentCollection({items,label="Attachments",empty="No attach
   </section>;
 }
 /** Selection and drop share advisory validation; the caller owns transfers and persistence. */
-export function FileUploader({label,items,onSelectFiles,constraints={},multiple=false,disabled=false,readOnly=false,required=false,description,error,actions,className}:{
+export function FileUploader({label,items,onSelectFiles,constraints={},multiple=false,disabled=false,readOnly=false,required=false,description,error,actions,className,onSelectReplacement}:{
   label:string; items:readonly AttachmentItem[]; onSelectFiles:(results:readonly FileSelectionResult[])=>void;
   constraints?:FileUploadConstraints; multiple?:boolean; disabled?:boolean; readOnly?:boolean;
   required?:boolean; description?:string; error?:string; actions?:AttachmentActions; className?:string;
+  onSelectReplacement?:(id:string,result:FileSelectionResult)=>void;
 }) {
   const id=useId();
   const [dragging,setDragging]=useState(false);
+  const [replacementId,setReplacementId]=useState<string>();
+  const replacement=items.find(item=>item.id===replacementId&&item.state.kind==="complete"&&item.actions?.replace);
   const [announcement,setAnnouncement]=useState("");
   const occupied=items.filter(item=>!["rejected","cancelled"].includes(item.state.kind)).length;
   const capacity=Math.max(0,Math.min(multiple?Infinity:1,constraints.maxFiles??Infinity)-occupied);
@@ -148,6 +151,19 @@ export function FileUploader({label,items,onSelectFiles,constraints={},multiple=
       </Field>
       <p role="status" className="sr-only">{announcement}</p>
     </div>}
-    <AttachmentCollection label={readOnly?label:label+" attachments"} items={items} actions={actions} disabled={disabled} readOnly={readOnly}/>
+    {!readOnly&&replacement&&onSelectReplacement&&<div className="min-w-0 border border-border bg-card p-3"><Stack gap="compact">
+      <Field label={"Replacement for "+replacement.name} description={limits||"Choose one replacement file."}>
+        <Input type="file" accept={constraints.accept} disabled={disabled} className="h-auto min-h-10 max-w-full py-2 file:mr-3"
+          onChange={event=>{
+            const file=event.currentTarget.files?.[0];event.currentTarget.value="";
+            if(!file||disabled)return;
+            const rejection=!matchesAccept(file,constraints.accept)?"File type is not allowed.":constraints.maxBytes!==undefined&&file.size>constraints.maxBytes?"File exceeds the size limit.":undefined;
+            onSelectReplacement(replacement.id,{file,rejection});
+            if(!rejection)setReplacementId(undefined);
+          }}/>
+      </Field>
+      <Button variant="outline" size="sm" className="self-start" disabled={disabled} onClick={()=>setReplacementId(undefined)}>Cancel replacement</Button>
+    </Stack></div>}
+    <AttachmentCollection label={readOnly?label:label+" attachments"} items={items} actions={onSelectReplacement?{...actions,onReplace:setReplacementId}:actions} disabled={disabled} readOnly={readOnly}/>
   </Stack>;
 }

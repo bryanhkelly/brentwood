@@ -86,3 +86,20 @@ export const ReadOnly:Story={render:()=> <AttachmentCollection items={examples.s
   await expect(canvas.getByRole("button",{name:/Preview /})).toBeEnabled();
   await expect(canvas.queryByRole("button",{name:/Replace /})).not.toBeInTheDocument();
 }};
+
+function ReplaceExample(){
+ const [result,setResult]=useState("");
+ return <div className="max-w-xl space-y-3"><FileUploader label="Evidence" items={[{id:"old",name:"original.pdf",state:{kind:"complete"},actions:{replace:true}}]} constraints={{accept:".pdf",maxBytes:4,maxFiles:1}} onSelectFiles={()=>{}} onSelectReplacement={(id,selection)=>setResult(selection.rejection??id+": "+selection.file.name)}/><p role="status">{result}</p></div>;
+}
+export const ReplacementAtCapacity:Story={render:()=> <ReplaceExample/>,play:async({canvasElement})=>{
+ const c=within(canvasElement);
+ await expect(c.getByLabelText("Evidence")).toBeDisabled();
+ await userEvent.click(c.getByRole("button",{name:"Replace original.pdf"}));
+ const input=c.getByLabelText("Replacement for original.pdf");
+ await userEvent.upload(input,new File(["12345"],"too-large.pdf",{type:"application/pdf"}));
+ await expect(c.getByText("File exceeds the size limit.")).toBeVisible();
+ await userEvent.upload(input,new File(["123"],"replacement.pdf",{type:"application/pdf"}));
+ await expect(c.getByText("old: replacement.pdf")).toBeVisible();
+ await expect(c.queryByLabelText("Replacement for original.pdf")).not.toBeInTheDocument();
+ await expect(c.getByText("original.pdf",{exact:true})).toBeVisible();
+}};

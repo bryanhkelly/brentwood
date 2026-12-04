@@ -29,3 +29,5 @@ V7-13 remains separately owned; preserve ANALYTICS-CONTRACT.md and existing repo
 Education candidates: LearningActivityList, AssessmentResponseField, ScoreRecordField, ClassScoreMatrix, ClassAttendanceMatrix, LearningCredentialCard and associated public types. Preserve native Class and credit-independent scoring. Existing institutional stories remain compositions rather than separate public components. Application supplies authoritative records, released scores, access, assessment/attendance rules and credential artifacts.
 
 V7-16 candidates: StructuralTemplatePicker, ReadinessRequirements, RecipientConsentCollection, OperationalFactSummary and public types. Domain template catalog, site branding, consent semantics, financial records and all actual commands remain application-owned. No public website renderer added. Further legacy reconciliation and joint reporting acceptance are required.
+
+FileUploader now offers an optional onSelectReplacement callback for native replacement selection at capacity. Existing attachment actions remain compatible. The caller commits the replacement and supplies revised versions/state.
