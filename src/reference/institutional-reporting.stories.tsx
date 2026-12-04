@@ -36,7 +36,7 @@ function AdditionalMeasures({kind,period,scope,context,document}:{kind:"funding"
   const points=(["West","Central"] as const).filter(region=>scope==="all"||scope===region).map(region=>({id:region,label:region,value:measure.values[period][region]}));
   const measureContext:ReportMeasureContext={...context,id:measure.id,definition:measure.definition,unit:measure.unit,population:measure.population,aggregation:measure.aggregation,source:measure.source};
   return <Stack key={measure.id}><ReportChart headingLevel="h2" spec={{kind:"comparison",title:measure.label+" by region",description:measure.definition,valueLabel:measure.label,format:measure.unit,points}} measureContext={measureContext} presentation={document?"print":"interactive"}/>
-  <DirectoryTable density="compact" label={measure.label+" evidence"} rows={points} rowKey={r=>r.id} columns={[
+  <DirectoryTable density="compact" label={measure.label+" evidence"} caption={points.length+" regional observations"} rows={points} rowKey={r=>r.id} columns={[
    {id:"region",title:"Region",render:r=>r.label},
    {id:"value",title:"Reported value",render:r=>formatReportValue(r.value,measure.unit)},
    {id:"source",title:"Source reference",render:r=>measure.source+" · "+periods[period].label+" · "+r.label},
@@ -97,7 +97,7 @@ function InstitutionalReport({kind,document=false}:{kind:"funding"|"impact";docu
 export const PartnershipsAndFunding:Story={render:()=> <InstitutionalReport kind="funding"/>,play:async({canvasElement})=>{
  const canvas=within(canvasElement);
  await expect(canvas.getByRole("main")).toHaveAccessibleName("National partnerships & funding");
- await expect(canvas.getByText("$250,000.00",{exact:true})).toBeVisible();
+ await expect(canvas.getAllByText("$250,000.00",{exact:true})[0]!).toBeVisible();
  await userEvent.selectOptions(canvas.getByRole("combobox",{name:"Reporting scope"}),"Central");
  await expect(canvas.getAllByText("$75,000.00",{exact:true})[0]!).toBeVisible();
  const evidence=within(canvas.getByRole("table",{name:"Evidence records"}));
