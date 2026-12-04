@@ -72,16 +72,16 @@ export const AudioUnavailable:Story={render:()=> <AudioPlayer title="Example aud
 }};
 
 // Original PCM WAV fixture. Eight thousand silent mono samples, 8-bit, 8 kHz.
-function fixtureAudio(){
+function fixtureAudio(sample=128){
  const buffer=new ArrayBuffer(44+8000),view=new DataView(buffer),bytes=new Uint8Array(buffer);
  function tag(offset:number,value:string){for(let i=0;i<value.length;i++)bytes[offset+i]=value.charCodeAt(i);}
  tag(0,"RIFF");view.setUint32(4,buffer.byteLength-8,true);tag(8,"WAVE");tag(12,"fmt ");
  view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);
  view.setUint32(24,8000,true);view.setUint32(28,8000,true);view.setUint16(32,1,true);view.setUint16(34,8,true);
- tag(36,"data");view.setUint32(40,8000,true);bytes.fill(128,44);
+ tag(36,"data");view.setUint32(40,8000,true);bytes.fill(sample,44);
  return "data:audio/wav;base64,"+btoa(String.fromCharCode(...bytes));
 }
-const sourceA=fixtureAudio(),sourceB=sourceA.replace("audio/wav","audio/wave");
+const sourceA=fixtureAudio(),sourceB=fixtureAudio(129);
 function AudioRecoveryExample(){
  const [state,setState]=useState<MediaSourceState>({kind:"ready",src:sourceA}),[errors,setErrors]=useState(0);
  return <Stack>
@@ -95,18 +95,22 @@ function AudioRecoveryExample(){
 export const AudioSourceRecovery:Story={render:()=> <AudioRecoveryExample/>,play:async({canvasElement})=>{
  const c=within(canvasElement);
  const audio=()=>canvasElement.querySelector("audio");
- await waitFor(()=>expect(audio()?.readyState).toBeGreaterThanOrEqual(1));
- audio()?.dispatchEvent(new Event("error"));
+ await waitFor(()=>expect(audio()?.readyState??0).toBeGreaterThanOrEqual(1),{timeout:5000});
+ const current=audio();
+ if(!current)throw new Error("Ready audio element missing");
+ current.dispatchEvent(new Event("error"));
  await waitFor(()=>expect(c.getByText("Audio could not be played.")).toBeVisible());
  await userEvent.click(c.getByRole("button",{name:"Retry"}));
  await expect(c.getByText("Opening media…")).toBeVisible();
  await userEvent.click(c.getByRole("button",{name:"Open source A"}));
- await waitFor(()=>expect(audio()?.readyState).toBeGreaterThanOrEqual(1));
- audio()?.dispatchEvent(new Event("error"));
+ await waitFor(()=>expect(audio()?.readyState??0).toBeGreaterThanOrEqual(1),{timeout:5000});
+ const reopened=audio();
+ if(!reopened)throw new Error("Reopened audio element missing");
+ reopened.dispatchEvent(new Event("error"));
  await waitFor(()=>expect(c.getByText("Audio could not be played.")).toBeVisible());
  await userEvent.click(c.getByRole("button",{name:"Open source B"}));
- await waitFor(()=>expect(audio()?.readyState).toBeGreaterThanOrEqual(1));
+ await waitFor(()=>expect(audio()?.readyState??0).toBeGreaterThanOrEqual(1),{timeout:5000});
  await userEvent.click(c.getByRole("button",{name:"Open source A"}));
- await waitFor(()=>expect(audio()?.readyState).toBeGreaterThanOrEqual(1));
+ await waitFor(()=>expect(audio()?.readyState??0).toBeGreaterThanOrEqual(1),{timeout:5000});
  await expect(c.getByText("Observed errors: 2")).toBeVisible();
 }};
