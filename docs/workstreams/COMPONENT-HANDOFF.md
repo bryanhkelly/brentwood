@@ -7,3 +7,5 @@ Media candidates: ImageUploader, ImagePreview, ImageGallery, ImageMetadataFields
 Rich content candidates: RichContent, RichContentEditor, DocumentRevisionComparison, ContentBlock, ContentBlockKind and DocumentRevision. Block-level formatting is supported; arbitrary inline selection formatting and embedded references are not yet implemented. The app supplies saved/versioned content and publication state.
 
 Structured form candidates: AddressFields, CurrencyField, PercentageField, PhoneField, FormSection, RepeatingFields, AddressValue and AddressFieldKey. Native fields and existing wizard controls are retained. App owns locale parsing, integer minor units, address requirements, conditional drafts, step validation and focus restoration on removal.
+
+Entity candidates: SelectedEntityCollection, TagCollection, TagPicker, HierarchicalEntityPicker, RelationshipPicker and their public types. Use existing EntityPicker for searchable person/organization selection. The consuming app retains selected metadata, clears or validates descendants when parents change, and enforces relationship permissions and business rules.
