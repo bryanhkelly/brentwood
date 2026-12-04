@@ -156,6 +156,15 @@ export const CommunityImpact:Story={render:()=> <InstitutionalReport kind="impac
  await expect(canvas.getByRole("heading",{name:"Feedback responses by region"})).toBeVisible();
  await expect(within(canvas.getByRole("table",{name:"Verified outcome records evidence"})).getAllByText("Unavailable").length).toBeGreaterThan(0);
  await expect(within(canvas.getByRole("table",{name:"Feedback responses evidence"})).getByText("0",{exact:true})).toBeVisible();
+ // Open canonical exact-value disclosures, not merely the companion evidence tables.
+ for(const [title,west,central] of [["Distinct learner reach","145","Unavailable"],["Verified outcome records","60","Unavailable"],["Feedback responses","35","0"]] as const){
+  const chartTitle=title+" by region";
+  const disclosure=canvas.getByText("View exact values for "+chartTitle,{exact:true});
+  await userEvent.click(disclosure);
+  const exact=within(canvas.getByRole("table",{name:chartTitle+" exact values"}));
+  await expect(within(exact.getByRole("row",{name:/West/})).getByText(west,{exact:true})).toBeVisible();
+  await expect(within(exact.getByRole("row",{name:/Central/})).getByText(central,{exact:true})).toBeVisible();
+ }
  const reach=within(canvas.getByRole("table",{name:"Distinct learner reach evidence"}));
  await expect(reach.getByText("Suppressed",{exact:true})).toBeVisible();
  await expect(reach.queryByRole("button",{name:"Inspect Distinct learner reach Central"})).not.toBeInTheDocument();
