@@ -70,3 +70,4 @@ export * from "./components/workspace/geographic-evidence";
 export * from "./components/workspace/action-state";
 export * from "./components/workspace/notification-feed";
 export * from "./components/workspace/assistant-message";
+export * from "./components/workspace/file-uploader";

@@ -1,0 +1,22 @@
+# Reusable component inventory
+
+| Family | Initial source inventory | Disposition |
+|---|---|---|
+| V7-01 files | FileSelectionField | FileUploader and AttachmentCollection candidate; acceptance pending |
+| V7-02 media | InstructionalMedia | reconcile uploads/crop/gallery/audio |
+| V7-03 content | editor and resource reference stories | distinguish reusable exports from story-only composition |
+| V7-04 forms | Field, Input, Select, Combobox, Multiselect, DateRangeField, FormErrorSummary, UnsavedChangesDialog | detailed gap review pending |
+| V7-05 entity | EntityPicker, SelectionChip, EntityCard | review hierarchy/tag composition |
+| V7-06 scheduling | ScheduleWeek, CalendarMonthGrid, CalendarWeekGrid, LocalDateTimeField | review recurrence and availability |
+| V7-07 communication | NotificationFeed, conversation and recipient stories | review reusable composer |
+| V7-08 collections | DirectoryTable, FilterBar, Pagination, DirectoryBulkActions | review import/export |
+| V7-09 shell | ProductShell, ProductNavigation, ProductContextSwitcher, Breadcrumbs | review completeness |
+| V7-10 feedback | QueryState, AsyncOperationStatus, ActionStateIndicator, ToastRegion | review partial/offline |
+| V7-11 records | RecordLayout, RecordFacts, StatusTimeline, GuidedSetupProgress | review version/review/evidence |
+| V7-12 dashboard | RotatingDashboardBanner, DashboardProgress, DashboardTimeline | preserve and reconcile |
+| V7-13 reporting | ReportChart, StatCard, GeographicEvidence, ReportHeatmap | coordinate analytics owner |
+| V7-14 integrations | InstructionalMedia | review URL/provider presentation |
+| V7-15 education | RubricScoreFields, RecordMatrix, InstructionalMedia, reference stories | review export gaps |
+| V7-16 additional | not yet reconciled | open |
+
+Source presence is not functional acceptance.
