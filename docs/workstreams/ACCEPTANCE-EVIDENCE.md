@@ -19,3 +19,5 @@ V7-08 adds five stories covering column ordering/visibility, saved views, partia
 V7-08 initial CI failed TypeScript inference in the configurable-column story; explicit DirectoryTable row type committed at 339755a. V7-09 adds one interactive context directory story for grouped search, retained current label, unavailable options, empty state and focus restoration. Exact-head acceptance pending.
 
 V7-10 adds four stories covering background job state, explicit cancellation/retry/review, retained information, partial response and empty operation list; responsive capture added. Exact-head verification pending. Cloudflare deployment and manual visual acceptance remain open.
+
+V7-09 exact-head GitHub verification passed. V7-11 adds four stories covering version history, supplied field comparisons, review decisions with reasons/confirmation and evidence permissions; responsive capture added. Exact-head verification pending. Cloudflare and manual visual acceptance remain open.

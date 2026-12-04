@@ -19,3 +19,5 @@ Collection candidates: SavedViewPicker, ColumnConfiguration, CollectionOperation
 V7-09 extends existing ProductContextSwitcher rather than creating a second shell. Optional searchable and currentLabel props and group metadata on ProductContextOption are backward-compatible additions. Application owns the complete authorized option list, scope establishment and recovery callbacks. Existing shell, navigation and breadcrumbs are preserved.
 
 Feedback candidate: BackgroundOperationList and BackgroundOperation. Existing QueryState has optional retained prop; OperationState adds paused/cancelled. Consumers own connection and freshness observations, access revalidation, authoritative outcomes, progress, cancellation and reconciliation. Retained data is opt-in, never a blanket fallback for authorization failures.
+
+Records candidates: RecordVersionHistory, RecordChangeComparison, WorkflowDecisionFields, EvidenceRecordCollection and their public types. Compose with RecordLayout, StatusTimeline, RecordFacts, ActionDialog and AttachmentCollection. The owner establishes immutable history, corrections, supersession, transition authority and actual outcomes.

@@ -79,3 +79,4 @@ export * from "./components/workspace/scheduling-fields";
 export * from "./components/workspace/communication-fields";
 export * from "./components/workspace/collection-operations";
 export * from "./components/workspace/operation-feedback";
+export * from "./components/workspace/record-workflow";
