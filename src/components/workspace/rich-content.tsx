@@ -1,0 +1,89 @@
+import { useId } from "react";
+import { Button } from "../ui/button";
+import { Field } from "../ui/field";
+import { Input } from "../ui/input";
+import { Select } from "../ui/select";
+import { Textarea } from "../ui/textarea";
+import { Inline, Stack, Surface } from "../ui/layout";
+import { Typography } from "../ui/typography";
+
+export type ContentBlockKind = "paragraph"|"heading"|"quote"|"code"|"link"|"bulletList"|"numberedList"|"disclosure";
+export type ContentBlock = {id:string;kind:ContentBlockKind;text:string;title?:string;href?:string;emphasis?:"plain"|"strong"|"italic"};
+const labels:Record<ContentBlockKind,string>={paragraph:"Paragraph",heading:"Heading",quote:"Quote",code:"Code",link:"Link",bulletList:"Bulleted list",numberedList:"Numbered list",disclosure:"Collapsible content"};
+const kinds=Object.keys(labels) as ContentBlockKind[];
+/** Only explicit absolute HTTP(S) and mailto links; no executable or protocol-relative URLs. */
+function safeLink(value?:string){
+ if(!value)return undefined;
+ try{const url=new URL(value.trim());return ["https:","http:","mailto:"].includes(url.protocol)&&!url.username&&!url.password?url.href:undefined;}catch{return undefined;}
+}
+function TextContent({block}:{block:ContentBlock}){
+ return block.emphasis==="strong"?<strong>{block.text}</strong>:block.emphasis==="italic"?<em>{block.text}</em>:<>{block.text}</>;
+}
+/** Structured, escaped text only; never interprets supplied HTML or script. */
+export function RichContent({blocks,label="Content"}:{blocks:readonly ContentBlock[];label?:string}){
+ return <section aria-label={label} className="min-w-0 space-y-3 [overflow-wrap:anywhere]">
+   {blocks.map(block=>{
+    const text=<TextContent block={block}/>;
+    switch(block.kind){
+      case "heading":return <Typography key={block.id} as="h3" variant="subheading">{text}</Typography>;
+      case "quote":return <blockquote key={block.id} className="border-l-2 border-border pl-3 whitespace-pre-wrap">{text}</blockquote>;
+      case "code":return <pre key={block.id} className="overflow-x-auto whitespace-pre-wrap border border-border bg-muted p-3 text-sm"><code>{block.text}</code></pre>;
+      case "link":{const href=safeLink(block.href);return <p key={block.id}>{href?<a href={href} className="text-primary underline focus-visible:outline-2 focus-visible:outline-ring">{text}</a>:<>{text} <span className="text-muted-foreground">(Link unavailable)</span></>}</p>;}
+      case "bulletList":case "numberedList":{const List=block.kind==="bulletList"?"ul":"ol";return <List key={block.id} className={block.kind==="bulletList"?"list-disc space-y-1 pl-5":"list-decimal space-y-1 pl-5"}>{block.text.split("\n").filter(line=>line.trim()).map((line,i)=><li key={i}>{line}</li>)}</List>;}
+      case "disclosure":return <details key={block.id} className="border border-border p-3"><summary className="min-h-11 cursor-pointer font-semibold focus-visible:outline-2 focus-visible:outline-ring">{block.title||"Details"}</summary><p className="whitespace-pre-wrap">{text}</p></details>;
+      default:return <p key={block.id} className="whitespace-pre-wrap">{text}</p>;
+    }
+   })}
+ </section>;
+}
+/** Controlled block editor. The owner supplies IDs, persistence, validation and publication. */
+export function RichContentEditor({label="Rich content editor",blocks,onChange,createId,disabled=false,readOnly=false}:{
+ label?:string;blocks:readonly ContentBlock[];onChange:(blocks:ContentBlock[])=>void;createId:()=>string;disabled?:boolean;readOnly?:boolean;
+}){
+ const id=useId(),locked=disabled||readOnly;
+ function update(blockId:string,change:Partial<ContentBlock>){if(!locked)onChange(blocks.map(block=>block.id===blockId?{...block,...change}:block));}
+ function move(index:number,offset:number){
+  if(locked||index+offset<0||index+offset>=blocks.length)return;
+  const next=[...blocks];const item=next.splice(index,1)[0];if(item){next.splice(index+offset,0,item);onChange(next);}
+ }
+ return <section aria-labelledby={id} className="min-w-0">
+   <Stack>
+    <Typography id={id} as="h2" variant="subheading">{label}</Typography>
+    {readOnly?<RichContent blocks={blocks}/>:<>
+      {!blocks.length&&<p className="text-sm text-muted-foreground">No content blocks. Add a paragraph to start.</p>}
+      {blocks.map((block,index)=><Surface key={block.id} tone="panel" padding="standard">
+       <Stack gap="compact">
+        <Inline justify="between"><Typography as="h3" variant="subheading">Block {index+1}</Typography>
+         <Inline><Button variant="outline" size="sm" disabled={locked||index===0} aria-label={"Move block "+(index+1)+" up"} onClick={()=>move(index,-1)}>Move up</Button>
+         <Button variant="outline" size="sm" disabled={locked||index===blocks.length-1} aria-label={"Move block "+(index+1)+" down"} onClick={()=>move(index,1)}>Move down</Button>
+         <Button variant="outline" size="sm" disabled={locked} aria-label={"Remove block "+(index+1)} onClick={()=>onChange(blocks.filter(entry=>entry.id!==block.id))}>Remove</Button></Inline>
+        </Inline>
+        <Field label={"Block "+(index+1)+" type"}><Select value={block.kind} disabled={locked} onChange={event=>update(block.id,{kind:event.target.value as ContentBlockKind})}>{kinds.map(kind=><option key={kind} value={kind}>{labels[kind]}</option>)}</Select></Field>
+        {block.kind==="disclosure"&&<Field label={"Block "+(index+1)+" title"}><Input value={block.title??""} disabled={locked} onChange={event=>update(block.id,{title:event.target.value})}/></Field>}
+        {block.kind==="link"&&<Field label={"Block "+(index+1)+" URL"} error={block.href&&!safeLink(block.href)?"Enter an absolute HTTP, HTTPS or mailto URL.":undefined}><Input value={block.href??""} disabled={locked} onChange={event=>update(block.id,{href:event.target.value})}/></Field>}
+        <Field label={"Block "+(index+1)+" text"} description={block.kind==="bulletList"||block.kind==="numberedList"?"One list item per line.":undefined}>
+         <Textarea value={block.text} disabled={locked} rows={3} onChange={event=>update(block.id,{text:event.target.value})}/>
+        </Field>
+        {["paragraph","heading","quote","link","disclosure"].includes(block.kind)&&<div role="group" aria-label={"Block "+(index+1)+" formatting"}>
+         <Inline>{(["plain","strong","italic"] as const).map(emphasis=><Button key={emphasis} variant={(block.emphasis??"plain")===emphasis?"outline-selected":"outline"} size="sm" disabled={locked}
+          aria-pressed={(block.emphasis??"plain")===emphasis} onClick={()=>update(block.id,{emphasis})}>{emphasis==="plain"?"Plain":emphasis==="strong"?"Bold":"Italic"}</Button>)}</Inline>
+        </div>}
+       </Stack>
+      </Surface>)}
+      <Button className="self-start" variant="outline" disabled={locked} onClick={()=>onChange([...blocks,{id:createId(),kind:"paragraph",text:""}])}>Add content block</Button>
+    </>}
+   </Stack>
+ </section>;
+}
+export type DocumentRevision = {id:string;label:string;status:"draft"|"published"|"superseded";dateLabel?:string;authorLabel?:string;blocks:readonly ContentBlock[]};
+/** Side-by-side semantic revision comparison; not a computed diff or publication decision. */
+export function DocumentRevisionComparison({before,after}:{before:DocumentRevision;after:DocumentRevision}){
+ return <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2">
+  {([["Earlier revision",before],["Later revision",after]] as const).map(([title,revision])=><Surface key={title} tone="panel" padding="standard">
+   <Stack><Typography as="h3" variant="subheading">{title}: {revision.label}</Typography>
+    <Typography as="p" variant="caption" tone="muted">{[revision.status,revision.dateLabel,revision.authorLabel].filter(Boolean).join(" · ")}</Typography>
+    <RichContent blocks={revision.blocks} label={title+" content"}/>
+   </Stack>
+  </Surface>)}
+ </div>;
+}
