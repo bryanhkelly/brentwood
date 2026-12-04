@@ -18,14 +18,14 @@ const impact:Record<Period,EvidenceRow[]>={
  current:[{id:"I-101",name:"North community center",region:"West",value:120,source:"Illustrative site completion snapshot I-101",status:"Reported"},{id:"I-102",name:"Central learning center",region:"Central",value:85,source:"Illustrative site completion snapshot I-102",status:"Reported"},{id:"I-103",name:"West learning center",region:"West",value:45,source:"Illustrative site completion snapshot I-103",status:"Reported"}],
  prior:[{id:"I-091",name:"North community center",region:"West",value:100,source:"Illustrative site completion snapshot I-091",status:"Reported"},{id:"I-092",name:"Central learning center",region:"Central",value:70,source:"Illustrative site completion snapshot I-092",status:"Reported"}]
 };
-type AdditionalMeasure={id:string;label:string;definition:string;unit:"usd"|"count"|"percent";population:string;aggregation:string;source:string;values:Record<Period,Record<Region,number|null>>};
+type AdditionalMeasure={id:string;label:string;definition:string;unit:"usd"|"count"|"percent";population:string;aggregation:string;source:string;values:Record<Period,Record<Region,number|null>>;suppressed?:Partial<Record<Period,readonly Region[]>>};
 const fundingMeasures:AdditionalMeasure[]=[
  {id:"funding.disbursed.usd",label:"Disbursed funding",definition:"Recorded cash disbursements in the reporting window",unit:"usd",population:"Disbursement records",aggregation:"Sum of disbursements",source:"Fictional disbursement ledger",values:{current:{West:90000,Central:40000},prior:{West:60000,Central:25000}}},
  {id:"funding.allocated.usd",label:"Allocated benefits",definition:"Approved benefit allocations; not cash disbursements",unit:"usd",population:"Approved benefit allocations",aggregation:"Sum of nonoverlapping allocations",source:"Fictional benefit allocation ledger",values:{current:{West:65000,Central:30000},prior:{West:40000,Central:20000}}},
  {id:"funding.utilized.usd",label:"Utilized benefits",definition:"Recorded eligible benefit expenditure",unit:"usd",population:"Eligible expenditure records",aggregation:"Sum of recorded expenditures",source:"Fictional expenditure ledger",values:{current:{West:45000,Central:20000},prior:{West:25000,Central:10000}}}
 ];
 const impactMeasures:AdditionalMeasure[]=[
- {id:"learning.reach",label:"Distinct learner reach",definition:"Unique learners assigned to one reporting region for this fictional example",unit:"count",population:"Learners with qualifying participation",aggregation:"Distinct count within mutually exclusive reporting regions",source:"Fictional deduplicated participation snapshot",values:{current:{West:180,Central:95},prior:{West:145,Central:80}}},
+ {id:"learning.reach",label:"Distinct learner reach",definition:"Unique learners assigned to one reporting region for this fictional example",unit:"count",population:"Learners with qualifying participation",aggregation:"Distinct count within mutually exclusive reporting regions",source:"Fictional deduplicated participation snapshot",values:{current:{West:180,Central:95},prior:{West:145,Central:null}},suppressed:{prior:["Central"]}},
  {id:"learning.outcomes",label:"Verified outcome records",definition:"Recorded outcomes meeting the illustrative verification rule",unit:"count",population:"Qualifying outcome records",aggregation:"Count of verified outcomes, not distinct people",source:"Fictional outcome evidence register",values:{current:{West:80,Central:45},prior:{West:60,Central:null}}},
  {id:"community.feedback",label:"Feedback responses",definition:"Submitted community feedback responses, not a satisfaction score",unit:"count",population:"Submitted feedback records",aggregation:"Count of responses",source:"Fictional feedback register",values:{current:{West:52,Central:30},prior:{West:35,Central:0}}}
 ];
@@ -33,15 +33,15 @@ function AdditionalMeasures({kind,period,scope,context,document}:{kind:"funding"
  const measures=kind==="funding"?fundingMeasures:impactMeasures;
  const [evidence,setEvidence]=useState<{measure:AdditionalMeasure;region:Region;value:number|null}|null>(null);
  return <Stack gap="relaxed">{measures.map(measure=>{
-  const points=(["West","Central"] as const).filter(region=>scope==="all"||scope===region).map(region=>({id:region,label:region,value:measure.values[period][region]}));
-  const measureContext:ReportMeasureContext={...context,id:measure.id,definition:measure.definition,unit:measure.unit,population:measure.population,aggregation:measure.aggregation,source:measure.source};
-  return <Stack key={measure.id}><ReportChart headingLevel="h2" spec={{kind:"comparison",title:measure.label+" by region",description:measure.definition,valueLabel:measure.label,format:measure.unit,points}} measureContext={measureContext} presentation={document?"print":"interactive"}/>
+  const points=(["West","Central"] as const).filter(region=>scope==="all"||scope===region).map(region=>({id:region,label:region,value:measure.values[period][region],suppressed:measure.suppressed?.[period]?.includes(region)??false}));
+  const measureContext:ReportMeasureContext={...context,id:measure.id,definition:measure.definition,unit:measure.unit,population:measure.population,aggregation:measure.aggregation,source:measure.source,missingValues:"Unavailable means no reported observation; suppressed means disclosure withheld. Neither is zero."};
+  return <Stack key={measure.id}><ReportChart headingLevel="h2" spec={{kind:"comparison",title:measure.label+" by region",description:measure.definition+(points.some(p=>p.suppressed)?" · Withheld observations are suppressed; see evidence disclosure state.":""),valueLabel:measure.label,format:measure.unit,points}} measureContext={measureContext} presentation={document?"print":"interactive"}/>
   <DirectoryTable density="compact" label={measure.label+" evidence"} caption={points.length+" regional observations"} rows={points} rowKey={r=>r.id} columns={[
    {id:"region",title:"Region",render:r=>r.label},
-   {id:"value",title:"Reported value",render:r=>formatReportValue(r.value,measure.unit)},
+   {id:"value",title:"Reported value",render:r=>r.suppressed?"Suppressed":formatReportValue(r.value,measure.unit)},
    {id:"source",title:"Source reference",render:r=>measure.source+" · "+periods[period].label+" · "+r.label},
-   {id:"state",title:"Disclosure state",render:r=>r.value===null?"Unavailable":"Reported"}
-  ]} rowActions={document?undefined:[{id:"source",label:r=>"Inspect "+measure.label+" "+r.label,allowed:r=>r.value!==null,onClick:r=>setEvidence({measure,region:r.id,value:r.value})}]}/>
+   {id:"state",title:"Disclosure state",render:r=>r.suppressed?"Withheld from disclosure":r.value===null?"Unavailable":"Reported"}
+  ]} rowActions={document?undefined:[{id:"source",label:r=>"Inspect "+measure.label+" "+r.label,allowed:r=>!r.suppressed&&r.value!==null,onClick:r=>setEvidence({measure,region:r.id,value:r.value})}]}/>
   </Stack>;
  })}{!document&&<ContextTray title="Measure evidence" open={!!evidence} onClose={()=>setEvidence(null)}>{evidence&&<Stack><RecordFacts columns={1} items={[
   {label:"Measure",value:evidence.measure.id},{label:"Region",value:evidence.region},{label:"Period",value:periods[period].label},{label:"Value",value:formatReportValue(evidence.value,evidence.measure.unit)},{label:"Source",value:evidence.measure.source},{label:"Verification",value:context.verification}
@@ -131,6 +131,9 @@ export const CommunityImpact:Story={render:()=> <InstitutionalReport kind="impac
  await expect(canvas.getByRole("heading",{name:"Feedback responses by region"})).toBeVisible();
  await expect(within(canvas.getByRole("table",{name:"Verified outcome records evidence"})).getAllByText("Unavailable").length).toBeGreaterThan(0);
  await expect(within(canvas.getByRole("table",{name:"Feedback responses evidence"})).getByText("0",{exact:true})).toBeVisible();
+ const reach=within(canvas.getByRole("table",{name:"Distinct learner reach evidence"}));
+ await expect(reach.getByText("Suppressed",{exact:true})).toBeVisible();
+ await expect(reach.queryByRole("button",{name:"Inspect Distinct learner reach Central"})).not.toBeInTheDocument();
 }};
 export const FundingVisualReview:Story={render:()=> <InstitutionalReport kind="funding"/>};
 export const ImpactVisualReview:Story={render:()=> <InstitutionalReport kind="impact"/>};
