@@ -137,7 +137,7 @@ export function FileUploader({label,items,onSelectFiles,constraints={},multiple=
     constraints.maxFiles!==undefined?"Maximum files: "+constraints.maxFiles:multiple?undefined:"One file",
   ].filter(Boolean).join(". ");
   return <Stack className={className}>
-    {!readOnly&&<div className={cn("min-w-0 border border-dashed p-3",dragging&&!inactive?"border-selection bg-selection-surface":"border-input bg-card")}
+    {!readOnly&&<div role="group" aria-label={label+" drop area"} className={cn("min-w-0 border border-dashed p-3",dragging&&!inactive?"border-selection bg-selection-surface":"border-input bg-card")}
       onDragOver={event=>{event.preventDefault();if(!inactive)setDragging(true);}}
       onDragLeave={()=>setDragging(false)}
       onDrop={event=>{event.preventDefault();setDragging(false);select(Array.from(event.dataTransfer.files));}}>
