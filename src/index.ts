@@ -93,3 +93,5 @@ export * from "./components/workspace/import-review";
 export * from "./components/workspace/recipient-selection";
 export * from "./components/workspace/artifact-preview";
 export * from "./components/workflow/user-flow-map";
+
+export { ReportDocumentView, type ReportDocument, type ReportDocumentBlock } from "./components/workspace/report-document";
