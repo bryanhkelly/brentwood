@@ -16,7 +16,7 @@
 | V7-12 dashboard | RotatingDashboardBanner, DashboardProgress, DashboardTimeline | RotatingDashboardBanner enhanced with supplied images, retained active ID and single-item controls; DashboardTaskQueue and DashboardResume candidates; existing composition preserved |
 | V7-13 reporting | ReportChart, StatCard, GeographicEvidence, ReportHeatmap | Separate analytics ownership: existing typed measure context, report charts, geography, heatmap and institutional references preserved; joint acceptance outstanding |
 | V7-14 integrations | InstructionalMedia | ExternalLinkField, IntegrationConnectionCard, ExternalSessionCard and EmbeddedExperience candidates; reuse InstructionalMedia; acceptance pending |
-| V7-15 education | RubricScoreFields, RecordMatrix, InstructionalMedia, reference stories | review export gaps |
+| V7-15 education | RubricScoreFields, RecordMatrix, InstructionalMedia, reference stories | LearningActivityList, AssessmentResponseField, ScoreRecordField, ClassScoreMatrix, ClassAttendanceMatrix and LearningCredentialCard candidates; reuse RecordMatrix, RubricScoreFields and existing reference compositions; acceptance pending |
 | V7-16 additional | not yet reconciled | open |
 
 Source presence is not functional acceptance.

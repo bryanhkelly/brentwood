@@ -82,3 +82,4 @@ export * from "./components/workspace/operation-feedback";
 export * from "./components/workspace/record-workflow";
 export * from "./components/workspace/dashboard-actions";
 export * from "./components/workspace/external-integration";
+export * from "./components/workspace/education-records";
