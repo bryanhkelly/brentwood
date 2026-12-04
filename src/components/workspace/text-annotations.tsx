@@ -18,14 +18,12 @@ export function TextAnnotationPanel({text,items,value,onChange,onSave,canAnnotat
  canAnnotate?:boolean;pending?:boolean;loading?:boolean;error?:string;onRetry?:()=>void;
 }){
  const valid=validRange(text,value.range),locked=pending||loading||!!error;
+ function capture(target:HTMLTextAreaElement){if(locked)return;const start=target.selectionStart,end=target.selectionEnd;if(end>start)onChange({...value,range:{start,end,quote:text.slice(start,end)}});}
  return <Surface tone="panel" padding="standard"><Stack>
   <Typography as="h2" variant="subheading">Text annotations</Typography>
   <QueryState loading={loading?"Loading annotations…":undefined} error={error} onRetry={onRetry}>
    {canAnnotate&&<form onSubmit={event=>{event.preventDefault();if(!locked&&valid&&value.comment.trim())onSave();}}><Stack>
-    <Field label="Submitted text" description="Select a passage using your pointer or keyboard."><Textarea readOnly value={text} rows={5} onSelect={event=>{
-      if(locked)return;const target=event.currentTarget,start=target.selectionStart,end=target.selectionEnd;
-      if(end>start)onChange({...value,range:{start,end,quote:text.slice(start,end)}});
-    }}/></Field>
+    <Field label="Submitted text" description="Select a passage using your pointer or keyboard."><Textarea readOnly value={text} rows={5} onSelect={event=>capture(event.currentTarget)} onKeyUp={event=>capture(event.currentTarget)} onPointerUp={event=>capture(event.currentTarget)}/></Field>
     {valid&&value.range?<blockquote className="border-l-2 border-border pl-3 whitespace-pre-wrap [overflow-wrap:anywhere]">{value.range.quote}</blockquote>:value.range?<WorkspaceNotice tone="attention">The selected passage no longer matches this revision. Select it again.</WorkspaceNotice>:null}
     <Field label="Annotation comment" required><Textarea value={value.comment} disabled={locked} onChange={event=>onChange({...value,comment:event.target.value})}/></Field>
     <Button type="submit" className="self-start" disabled={locked||!valid||!value.comment.trim()} loading={pending} loadingLabel="Saving…">Save annotation</Button>

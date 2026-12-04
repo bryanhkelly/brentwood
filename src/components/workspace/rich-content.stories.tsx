@@ -62,7 +62,8 @@ function InlineFormatting(){
 }
 export const PassageFormatting:Story={render:()=> <InlineFormatting/>,play:async({canvasElement})=>{
  const c=within(canvasElement),field=c.getByLabelText("Block 1 text") as HTMLTextAreaElement;
- field.focus();field.setSelectionRange(0,0);await userEvent.keyboard("{Shift>}{ArrowRight>4/}{/Shift}");
+ field.focus();field.setSelectionRange(0,4);field.dispatchEvent(new KeyboardEvent("keyup",{key:"ArrowRight",shiftKey:true,bubbles:true}));
+ await expect(c.getByRole("button",{name:"Bold selection"})).toBeEnabled();
  await userEvent.click(c.getByRole("button",{name:"Bold selection"}));
  const preview=within(c.getByRole("region",{name:"Formatted preview"}));
  await expect(preview.getByText("Read").tagName).toBe("STRONG");

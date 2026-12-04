@@ -12,7 +12,8 @@ function Example(){
 export const VisualReview:Story={render:()=> <Example/>};
 export const SelectAndReview:Story={render:()=> <Example/>,play:async({canvasElement})=>{
  const c=within(canvasElement),text=c.getByRole("textbox",{name:"Submitted text"}) as HTMLTextAreaElement;
- text.focus();text.setSelectionRange(0,0);await userEvent.keyboard("{Shift>}{ArrowRight>7/}{/Shift}");
+ text.focus();text.setSelectionRange(0,7);text.dispatchEvent(new KeyboardEvent("keyup",{key:"ArrowRight",shiftKey:true,bubbles:true}));
+ await expect(c.getByText("Compare",{exact:true})).toBeVisible();
  await userEvent.type(c.getByRole("textbox",{name:/^Annotation comment/}),"Explain the comparison.");
  await expect(c.getByRole("button",{name:"Save annotation"})).toBeEnabled();
  await userEvent.click(c.getByRole("button",{name:"Save annotation"}));
@@ -22,7 +23,8 @@ export const SelectAndReview:Story={render:()=> <Example/>,play:async({canvasEle
 }};
 export const StalePassage:Story={render:()=> <Example/>,play:async({canvasElement})=>{
  const c=within(canvasElement),text=c.getByRole("textbox",{name:"Submitted text"}) as HTMLTextAreaElement;
- text.focus();text.setSelectionRange(0,0);await userEvent.keyboard("{Shift>}{ArrowRight>7/}{/Shift}");
+ text.focus();text.setSelectionRange(0,7);text.dispatchEvent(new KeyboardEvent("keyup",{key:"ArrowRight",shiftKey:true,bubbles:true}));
+ await expect(c.getByText("Compare",{exact:true})).toBeVisible();
  await userEvent.type(c.getByRole("textbox",{name:/^Annotation comment/}),"Check this.");
  await userEvent.click(c.getByRole("button",{name:"Change revision"}));
  await expect(c.getByText("The selected passage no longer matches this revision. Select it again.")).toBeVisible();

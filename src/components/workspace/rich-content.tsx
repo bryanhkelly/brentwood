@@ -49,6 +49,7 @@ export function RichContentEditor({label="Rich content editor",blocks,onChange,c
 }){
  const id=useId(),locked=disabled||readOnly;
  const [selection,setSelection]=useState<{id:string;start:number;end:number;quote:string}|null>(null);
+ function capture(blockId:string,t:HTMLTextAreaElement){setSelection(t.selectionEnd>t.selectionStart?{id:blockId,start:t.selectionStart,end:t.selectionEnd,quote:t.value.slice(t.selectionStart,t.selectionEnd)}:null);}
  const blockControls=useRef(new Map<string,HTMLButtonElement>());
  const addControl=useRef<HTMLButtonElement>(null);
  const pendingRemoval=useRef<{id:string;index:number;trigger:HTMLButtonElement}|null>(null);
@@ -83,7 +84,7 @@ export function RichContentEditor({label="Rich content editor",blocks,onChange,c
         {block.kind==="link"&&<Field label={"Block "+(index+1)+" URL"} error={block.href&&!safeLink(block.href)?"Enter an absolute HTTP, HTTPS or mailto URL.":undefined}><Input value={block.href??""} disabled={locked} onChange={event=>update(block.id,{href:event.target.value})}/></Field>}
         {block.kind==="resource"&&<Field label={"Block "+(index+1)+" resource"}><Select value={block.resourceId??""} disabled={locked} onChange={event=>update(block.id,{resourceId:event.target.value})}><option value="">Choose resource</option>{block.resourceId&&!resources.some(r=>r.id===block.resourceId)&&<option value={block.resourceId} disabled>Previous resource unavailable</option>}{resources.map(r=><option key={r.id} value={r.id} disabled={r.disabled}>{r.label}</option>)}</Select></Field>}
         <Field label={"Block "+(index+1)+" text"} description={block.kind==="bulletList"||block.kind==="numberedList"?"One list item per line.":undefined}>
-         <Textarea value={block.text} disabled={locked} rows={3} onChange={event=>{setSelection(null);update(block.id,{text:event.target.value,marks:[]});}} onSelect={event=>{const t=event.currentTarget;setSelection(t.selectionEnd>t.selectionStart?{id:block.id,start:t.selectionStart,end:t.selectionEnd,quote:t.value.slice(t.selectionStart,t.selectionEnd)}:null);}}/>
+         <Textarea value={block.text} disabled={locked} rows={3} onChange={event=>{setSelection(null);update(block.id,{text:event.target.value,marks:[]});}} onSelect={event=>capture(block.id,event.currentTarget)} onKeyUp={event=>capture(block.id,event.currentTarget)} onPointerUp={event=>capture(block.id,event.currentTarget)}/>
         </Field>
         {["paragraph","heading","quote","link","disclosure"].includes(block.kind)&&<div role="group" aria-label={"Block "+(index+1)+" formatting"}>
          <Inline>{(["plain","strong","italic"] as const).map(emphasis=><Button key={emphasis} variant={(block.emphasis??"plain")===emphasis?"outline-selected":"outline"} size="sm" disabled={locked}
