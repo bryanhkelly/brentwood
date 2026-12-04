@@ -34,7 +34,7 @@ function AdditionalMeasures({kind,period,scope,context,document}:{kind:"funding"
  const [evidence,setEvidence]=useState<{measure:AdditionalMeasure;region:Region;value:number|null}|null>(null);
  return <Stack gap="relaxed">{measures.map(measure=>{
   const points=(["West","Central"] as const).filter(region=>scope==="all"||scope===region).map(region=>({id:region,label:region,value:measure.values[period][region],suppressed:measure.suppressed?.[period]?.includes(region)??false}));
-  const measureContext:ReportMeasureContext={...context,id:measure.id,definition:measure.definition,unit:measure.unit,population:measure.population,aggregation:measure.aggregation,source:measure.source,missingValues:"Unavailable means no reported observation; suppressed means disclosure withheld. Neither is zero."};
+  const measureContext:ReportMeasureContext={...context,id:measure.id,definitionVersion:"example-v1",definition:measure.definition,unit:measure.unit,population:measure.population,aggregation:measure.aggregation,source:measure.source,missingValues:"Unavailable means no reported observation; suppressed means disclosure withheld. Neither is zero."};
   return <Stack key={measure.id}><ReportChart headingLevel="h2" spec={{kind:"comparison",title:measure.label+" by region",description:measure.definition+(points.some(p=>p.suppressed)?" · Withheld observations are suppressed; see evidence disclosure state.":""),valueLabel:measure.label,format:measure.unit,points}} measureContext={measureContext} presentation={document?"print":"interactive"}/>
   <DirectoryTable density="compact" label={measure.label+" evidence"} caption={points.length+" regional observations"} rows={points} rowKey={r=>r.id} columns={[
    {id:"region",title:"Region",render:r=>r.label},
@@ -53,7 +53,7 @@ const partnerDelivery:Record<Period,Record<string,{delivered:number;due:number}>
 };
 function PartnerPerformance({rows,period,context,document}:{rows:EvidenceRow[];period:Period;context:ReportMeasureContext;document:boolean}){
  const data=rows.map(r=>({...r,...partnerDelivery[period][r.id]!}));
- const measure:ReportMeasureContext={...context,id:"partner.delivery.rate",definition:"Accepted deliverables as a percentage of deliverables due",unit:"percent",population:"Partner deliverables due within the selected reporting window",aggregation:"Accepted deliverables divided by due deliverables; never average partner percentages",source:"Fictional partner delivery register",missingValues:"No due deliverables means unavailable, not zero"};
+ const measure:ReportMeasureContext={...context,id:"partner.delivery.rate",definitionVersion:"example-v1",definition:"Accepted deliverables as a percentage of deliverables due",unit:"percent",population:"Partner deliverables due within the selected reporting window",aggregation:"Accepted deliverables divided by due deliverables; never average partner percentages",source:"Fictional partner delivery register",missingValues:"No due deliverables means unavailable, not zero"};
  return <Stack><ReportChart headingLevel="h2" spec={{kind:"comparison",title:"Partner delivery performance",description:measure.definition,valueLabel:"Delivery rate",format:"percent",points:data.map(r=>({id:r.id,label:r.name,value:r.due===0?null:100*r.delivered/r.due}))}} measureContext={measure} presentation={document?"print":"interactive"}/>
  <DirectoryTable density="compact" label="Partner delivery evidence" caption="Illustrative accepted and due deliverables" rows={data} rowKey={r=>r.id} columns={[
  {id:"partner",title:"Partner",render:r=>r.name},{id:"accepted",title:"Accepted",render:r=>r.delivered},{id:"due",title:"Due",render:r=>r.due},{id:"source",title:"Source reference",render:r=>"Delivery register · "+r.id}
@@ -61,11 +61,12 @@ function PartnerPerformance({rows,period,context,document}:{rows:EvidenceRow[];p
 }
 /** This is an authored fictional evidence reader; production values and source links come from the application. */
 function InstitutionalReport({kind,document=false}:{kind:"funding"|"impact";document?:boolean}){
- const [period,setPeriod]=useState<Period>("current"),[scope,setScope]=useState<"all"|Region>("all"),[selected,setSelected]=useState<EvidenceRow|null>(null);
+ const [period,setPeriod]=useState<Period>("current"),[scope,setScope]=useState<"all"|Region|"unavailable">("all"),[selected,setSelected]=useState<EvidenceRow|null>(null);
  const funding=kind==="funding",title=funding?"National partnerships & funding":"Community impact report";
  const rows=(funding?partnerships:impact)[period].filter(r=>scope==="all"||r.region===scope);
  const context:ReportMeasureContext={
   id:funding?"funding.committed.usd":"learning.completions",
+  definitionVersion:"example-v1",
   definition:funding?"Signed funding commitments; not cash received":"Reported completed learning engagements; not distinct learners",
   unit:funding?"usd":"count",
   population:funding?"Illustrative signed commitments in the selected window":"Reported completed engagements in the selected window",
@@ -81,8 +82,9 @@ function InstitutionalReport({kind,document=false}:{kind:"funding"|"impact";docu
   <Stack gap="relaxed">
    <div className="print:hidden"><Inline align="end">
     <Field label="Reporting period"><Select value={period} onChange={e=>{setPeriod(e.target.value as Period);setSelected(null);}}><option value="current">{periods.current.label}</option><option value="prior">{periods.prior.label}</option></Select></Field>
-    <Field label="Reporting scope"><Select value={scope} onChange={e=>{setScope(e.target.value as typeof scope);setSelected(null);}}><option value="all">All example regions</option><option>West</option><option>Central</option></Select></Field>
+    <Field label="Reporting scope"><Select value={scope} onChange={e=>{setScope(e.target.value as typeof scope);setSelected(null);}}><option value="all">All example regions</option><option>West</option><option>Central</option><option value="unavailable">Previously selected scope (unavailable)</option></Select></Field>
    </Inline></div>
+   {scope==="unavailable"?<DashboardPanel title="Reporting scope unavailable"><Typography as="p" variant="body">The selected scope cannot be verified. No report results are shown. Select another scope or explicitly return to all authorized example regions.</Typography><Inline><Button variant="outline" onClick={()=>setScope("all")}>Clear reporting scope</Button></Inline></DashboardPanel>:<>
    <div className="v7-report-metadata"><RecordFacts items={[{label:"Scope",value:context.scope},{label:"Reporting period",value:context.period},{label:"Evidence as of",value:context.asOf},{label:"Verification",value:context.verification}]}/></div>
    <Grid columns={3}>
     <StatCard label={funding?"Committed funding":"Completed engagements"} value={formatReportValue(total,context.unit)} measureContext={context} surface="plain" emphasis="hero"/>
@@ -102,6 +104,7 @@ function InstitutionalReport({kind,document=false}:{kind:"funding"|"impact";docu
    </Stack></section>
    <DashboardPanel title="Interpretation and limits"><Typography as="p" variant="body">{funding?"Signed commitments are not disbursements or recognized revenue. No pipeline estimates are included.":"Completed engagements are not unique people or proof of mastery. No causal or financial impact is inferred."}</Typography></DashboardPanel>
    {!document&&<ContextTray title="Source record" open={!!selected} onClose={()=>setSelected(null)}>{selected&&<Stack><Typography as="h3" variant="subheading">{selected.name}</Typography><RecordFacts columns={1} items={[{label:"Record ID",value:selected.id},{label:"Region",value:selected.region},{label:"Measure",value:context.id},{label:"Value",value:formatReportValue(selected.value,context.unit)},{label:"Source",value:selected.source},{label:"Period",value:context.period},{label:"Verification",value:context.verification}]}/><Inline><Button variant="outline" onClick={()=>setSelected(null)}>Return to report</Button></Inline></Stack>}</ContextTray>}
+   </>}
    <Typography as="p" variant="caption" tone="muted">Fictional reference report · Not a published institutional statement.</Typography>
   </Stack>
  </PageFrame>;
@@ -132,6 +135,12 @@ export const PartnershipsAndFunding:Story={render:()=> <InstitutionalReport kind
  await expect(source.getByText("funding.committed.usd")).toBeVisible();
  await userEvent.keyboard("{Escape}");
  await expect(evidence.getByRole("button",{name:"Inspect F-102"})).toHaveFocus();
+ await userEvent.selectOptions(canvas.getByRole("combobox",{name:"Reporting scope"}),"unavailable");
+ await expect(canvas.getByRole("heading",{name:"Reporting scope unavailable"})).toBeVisible();
+ await expect(canvas.queryByRole("table",{name:"Evidence records"})).not.toBeInTheDocument();
+ await expect(canvas.queryByRole("heading",{name:"Disbursed funding by region"})).not.toBeInTheDocument();
+ await userEvent.click(canvas.getByRole("button",{name:"Clear reporting scope"}));
+ await expect(canvas.getByRole("table",{name:"Evidence records"})).toBeVisible();
 }};
 export const CommunityImpact:Story={render:()=> <InstitutionalReport kind="impact"/>,play:async({canvasElement})=>{
  const canvas=within(canvasElement);
