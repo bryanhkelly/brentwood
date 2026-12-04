@@ -35,3 +35,5 @@ FileUploader now offers an optional onSelectReplacement callback for native repl
 Visual choice candidates: PaletteChoiceField, TypefaceChoiceField and their public types. Use for administrative configuration; the application owns theme definitions, actual preview, font availability, rights and persistence. Public website rendering remains separate.
 
 Legacy follow-up slice 1: WorkspaceSearchDialog, CopyLinkButton, QRCodePanel. Search, clipboard permission and locally encoded QR artifacts have explicit presentation contracts; no backend or router implementation. Use owner-approved destinations and scope-aware results. Device pairing follows separately.
+
+Legacy slice 2 candidates: ClassroomConnectionStatus, PairingCodePanel, DevicePairingPanel, SharedPlaybackControls, PresentationDisplay. Compose with existing QRCodePanel, InstructionalMedia and assessment controls. Public prompt and companion response composition remains a follow-up. Provider authorization and connection observation must be supplied by application.

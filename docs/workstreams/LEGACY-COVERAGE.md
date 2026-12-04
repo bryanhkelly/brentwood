@@ -11,3 +11,7 @@ Visual identity selection gap refined: PaletteChoiceField renders caller-supplie
 ## Targeted legacy completeness follow-up — navigation and sharing
 
 CAN OS e8a513c: inspected shell/CommandPalette.tsx, shell/WorkspaceSearchDialog.tsx, links/CopyLinkButton.tsx, links/GoLinkQrButton.tsx and learning/ClassroomConnectQr.tsx. Brentwood adds a controlled grouped search dialog, explicitly authorized copy interaction and local QR presentation. No search transport/router/global shortcut, governed URL resolution, QR encoder or pairing secrets added. Classroom pairing, valid generated QR fixture, keyboard and responsive acceptance remain follow-up requirements.
+
+### Facilitated learning
+
+Inspected legacy ClassroomConnectionStatus, FacilitatedLearnerPairing, ClassroomConnectQr, ClassroomPlaybackControls, ClassroomProjectorPlayer and ClassroomPublicPromptControls. Added reusable observed connection, current pairing offer, pairing command, shared display command and public presentation access components. Expiry, room/device identity, approved media, allowed actions and independent observed display state are owner-supplied. Existing QRCodePanel, InstructionalMedia and AssessmentResponseField remain canonical. Public prompt authoring and learner response composition still require a targeted follow-up; no legacy Section, browser-classroom transport or server code copied.

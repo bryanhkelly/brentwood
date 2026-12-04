@@ -41,6 +41,7 @@ const cases=[
  {id:"visual-choices",file:"visual-choice-fields.stories.tsx",story:"visual-review",ready:{role:"heading",name:"Visual identity choices"}},
  {id:"workspace-search",file:"workspace-search.stories.tsx",story:"visual-review",ready:{role:"dialog",name:"Search workspace"}},
  {id:"link-sharing",file:"link-sharing.stories.tsx",story:"visual-review",ready:{role:"heading",name:"QR sharing example"}},
+ {id:"facilitated-learning",file:"facilitated-learning.stories.tsx",story:"visual-review",ready:{role:"heading",name:"Facilitated learning example"}},
  // Page archetypes
  // Exact name: the row action "Edit Jordan Lee" is also a cell whose name contains that string.
  {id:"collection",file:"administrative-collection.stories.tsx",story:"visual-review",ready:{role:"cell",name:"Jordan Lee",exact:true}},

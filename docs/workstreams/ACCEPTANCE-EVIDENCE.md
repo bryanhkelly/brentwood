@@ -41,3 +41,5 @@ Visual identity revision a79373c passed exact-head GitHub verify (47338029742). 
 Integration: PR #20 merged at c850ef4, with all stacked commits preserved. Exact candidate run 47339165058 passed package and deployment dry run but failed one of 331 browser tests (AudioSourceRecovery: undefined numeric comparison). Repair the regression fixture with distinct valid WAV sources using the same MIME type, explicit missing-element failures and bounded metadata readiness checks. Fresh exact-head verification required; no claim of deployment or final acceptance.
 
 Targeted legacy follow-up slice 1: three new public values, three types, five stories (search keyboard/recovery, copy failure/recovery, QR unavailable/recovery, visual capture). Exact-head CI and actual QR fixture review pending. Prior verified package remains pinned; no stable version lock.
+
+Legacy slice 2: five new values, eight types, four stories covering expiry, accepted vs observed pairing, unavailable access, command capabilities, accepted vs observed playback and public display withdrawal. Responsive capture added. Exact-head verification pending; no stable lock. No new dependencies.
