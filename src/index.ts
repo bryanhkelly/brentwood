@@ -77,3 +77,4 @@ export * from "./components/ui/structured-fields";
 export * from "./components/workspace/entity-relationships";
 export * from "./components/workspace/scheduling-fields";
 export * from "./components/workspace/communication-fields";
+export * from "./components/workspace/collection-operations";

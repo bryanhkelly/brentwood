@@ -31,6 +31,7 @@ const cases=[
  {id:"entity-relationships",file:"entity-relationships.stories.tsx",story:"visual-review",ready:{role:"heading",name:"Entity and tag selection"}},
  {id:"scheduling-fields",file:"scheduling-fields.stories.tsx",story:"visual-review",ready:{role:"heading",name:"Scheduling availability"}},
  {id:"communications",file:"communication-fields.stories.tsx",story:"visual-review",ready:{role:"heading",name:"Communications workspace"}},
+ {id:"collection-operations",file:"collection-operations.stories.tsx",story:"visual-review",ready:{role:"heading",name:"Collection configuration"}},
  // Page archetypes
  // Exact name: the row action "Edit Jordan Lee" is also a cell whose name contains that string.
  {id:"collection",file:"administrative-collection.stories.tsx",story:"visual-review",ready:{role:"cell",name:"Jordan Lee",exact:true}},

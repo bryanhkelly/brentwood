@@ -13,3 +13,5 @@ V7-01 and V7-02 latest browser interaction suites passed and reached visual capt
 V7-01 through V7-03 exact-head GitHub verification passed, including automated capture. Separate Cloudflare deployment checks failed; manual visual acceptance pending. V7-06 adds five scheduling stories and a responsive capture case. No exact-head acceptance claimed yet.
 
 V7-04 and V7-05 completed GitHub verification successfully. V7-07 adds five communication stories for controlled composition, retry, retained attachments, delivery status, announcement preview and notification preferences; responsive capture added. Exact-head verification pending. Cloudflare checks and manual visual acceptance remain outstanding.
+
+V7-08 adds five stories covering column ordering/visibility, saved views, partial result recovery, source mapping and export scope; automated responsive capture added. Exact-head verification pending. Cloudflare and manual visual acceptance remain open.

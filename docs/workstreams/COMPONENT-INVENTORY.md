@@ -9,7 +9,7 @@
 | V7-05 entity | EntityPicker, SelectionChip, EntityCard | SelectedEntityCollection, TagCollection, TagPicker, HierarchicalEntityPicker and RelationshipPicker candidates; generic EntityPicker retained; acceptance pending |
 | V7-06 scheduling | ScheduleWeek, CalendarMonthGrid, CalendarWeekGrid, LocalDateTimeField | AvailabilityPicker, TimezoneField, RecurrenceFields, ScheduleExceptionCollection and ScheduleConflictList candidates; existing calendar/agenda retained; acceptance pending |
 | V7-07 communication | NotificationFeed, conversation and recipient stories | MessageComposer, ConversationThread, DeliveryStatus, NotificationPreferenceFields and AnnouncementFields candidates; reuse file/entity controls and AnnouncementBanner; acceptance pending |
-| V7-08 collections | DirectoryTable, FilterBar, Pagination, DirectoryBulkActions | review import/export |
+| V7-08 collections | DirectoryTable, FilterBar, Pagination, DirectoryBulkActions | SavedViewPicker, ColumnConfiguration, CollectionOperationResults, ImportColumnMapping and CollectionExportFields candidates; reuse DirectoryTable; acceptance pending |
 | V7-09 shell | ProductShell, ProductNavigation, ProductContextSwitcher, Breadcrumbs | review completeness |
 | V7-10 feedback | QueryState, AsyncOperationStatus, ActionStateIndicator, ToastRegion | review partial/offline |
 | V7-11 records | RecordLayout, RecordFacts, StatusTimeline, GuidedSetupProgress | review version/review/evidence |
