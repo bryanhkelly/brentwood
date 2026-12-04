@@ -13,7 +13,7 @@ function Views(){
   <h2 className="text-lg font-semibold">Collection configuration</h2>
   <SavedViewPicker views={[{id:"1",label:"Active learners",editable:true},{id:"2",label:"All learners"}]} value={view} onChange={setView} onSave={()=>setNotice("Save requested")} onEdit={()=>setNotice("Edit requested")}/>
   <ColumnConfiguration columns={columns} visible={visible} onChange={setVisible}/>
-  <DirectoryTable label="Learners" caption="Example collection" rows={[{id:"1",name:"Jordan Lee",site:"North site",email:"jordan@example.org"}]} rowKey={row=>row.id}
+  <DirectoryTable<{id:string;name:string;site:string;email:string}> label="Learners" caption="Example collection" rows={[{id:"1",name:"Jordan Lee",site:"North site",email:"jordan@example.org"}]} rowKey={row=>row.id}
     columns={visible.map(id=>({id,title:columns.find(column=>column.id===id)?.label??id,render:row=>row[id as "name"|"site"|"email"]}))}/>
   {notice&&<p role="status">{notice}</p>}
  </Stack>;
