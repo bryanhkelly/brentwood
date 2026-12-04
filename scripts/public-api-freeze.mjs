@@ -38,9 +38,9 @@ export const FROZEN_FOUNDATION_VALUES = [
   "Stack","StatusBadge","StatusTimeline","StructuralTemplatePicker","StudioLayout","Surface",
   "Switch","Table","TableBody","TableCaption","TableCell","TableFooter",
   "TableHead","TableHeader","TableRow","TableRowHead","TagCollection","TagPicker",
-  "Textarea","TimezoneField","ToastRegion","Tooltip","TypefaceChoiceField","Typography",
-  "UnsavedChangesDialog","UnsavedChangesNotice","WorkflowDecisionFields","WorkspaceLinkNavigation","WorkspaceNotice","WorkspacePanel",
-  "WorkspaceSearchDialog","WorkspaceShell","formatRecordedTime",
+  "TextAnnotationPanel","Textarea","TimezoneField","ToastRegion","Tooltip","TypefaceChoiceField",
+  "Typography","UnsavedChangesDialog","UnsavedChangesNotice","WorkflowDecisionFields","WorkspaceLinkNavigation","WorkspaceNotice",
+  "WorkspacePanel","WorkspaceSearchDialog","WorkspaceShell","formatRecordedTime",
 ];
 
 /** Exact frozen non-analytics type exports (sorted). */
@@ -65,9 +65,9 @@ export const FROZEN_FOUNDATION_TYPES = [
   "RecordVersionItem","RecurrenceDraft","RecurrenceFrequency","RecurrenceWeekday","RelationshipOption","SavedCollectionView",
   "ScheduleConflict","ScheduleDay","ScheduleEntry","ScheduleException","ScoreCriterion","ScoreRecord",
   "ScoreRecordState","SelectedEntity","SelectionCardProps","SelectionChipProps","StatusTimelineEntry","StatusTone",
-  "StructuralTemplateOption","TableDensity","TagOption","TemplatePreviewMode","TimelineEntry","TimezoneOption",
-  "ToastMessage","TypefaceChoice","TypographyRole","WorkflowDecision","WorkspaceSearchGroup","WorkspaceSearchResult",
-  "WorkspaceShellProps",
+  "StructuralTemplateOption","TableDensity","TagOption","TemplatePreviewMode","TextAnnotation","TextAnnotationDraft",
+  "TextAnnotationRange","TimelineEntry","TimezoneOption","ToastMessage","TypefaceChoice","TypographyRole",
+  "WorkflowDecision","WorkspaceSearchGroup","WorkspaceSearchResult","WorkspaceShellProps",
 ];
 
 /** Analytics baseline that must remain present; additional analytics exports are allowed. */

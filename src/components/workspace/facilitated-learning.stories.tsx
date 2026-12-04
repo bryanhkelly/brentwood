@@ -40,7 +40,7 @@ function Playback(){
 }
 export const IndependentPlayback:Story={render:()=> <Playback/>,play:async({canvasElement})=>{
  const c=within(canvasElement);
- await userEvent.click(c.getByRole("button",{name:"Play",exact:true}));
+ await userEvent.click(c.getByRole("button",{name:/^Play$/}));
  await expect(c.getByText("Accepted: play recording")).toBeVisible();
  await expect(c.getByText("Observed display: paused")).toBeVisible();
  await userEvent.click(c.getByRole("button",{name:"Observe playback"}));

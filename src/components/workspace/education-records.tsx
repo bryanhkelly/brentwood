@@ -31,7 +31,7 @@ export function LearningActivityList({items,selectedId,onOpen,label="Class activ
  </Stack></section>;
 }
 export type AssessmentOption={id:string;label:string;disabled?:boolean};
-export type AssessmentQuestion={id:string;prompt:string;description?:string;required?:boolean;kind:"single"|"multiple"|"text";options?:readonly AssessmentOption[]};
+export type AssessmentQuestion={id:string;prompt:string;description?:string;required?:boolean;kind:"single"|"multiple"|"text"|"rating"|"likert"|"nps";options?:readonly AssessmentOption[];scale?:{min:number;max:number;labels?:Readonly<Record<number,string>>}};
 export type AssessmentResponse=string|readonly string[];
 /** Controlled question response. No scoring, correct-answer disclosure or attempt submission. */
 export function AssessmentResponseField({question,value,onChange,disabled=false,readOnly=false,error}:{
@@ -39,6 +39,17 @@ export function AssessmentResponseField({question,value,onChange,disabled=false,
 }){
  const id=useId(),locked=disabled||readOnly;
  if(question.kind==="text")return <Field label={question.prompt} description={question.description} required={question.required} error={error}><Textarea value={typeof value==="string"?value:""} disabled={disabled} readOnly={readOnly} onChange={event=>onChange(event.target.value)}/></Field>;
+ if(question.kind==="rating"||question.kind==="likert"||question.kind==="nps"){
+  const scale=question.scale;
+  if(!scale||!Number.isSafeInteger(scale.min)||!Number.isSafeInteger(scale.max)||scale.max<scale.min||scale.max-scale.min>20)return <div role="status" className="border border-border p-3"><p>{question.prompt}</p><p>Rating scale unavailable.</p></div>;
+  const values=Array.from({length:scale.max-scale.min+1},(_,i)=>String(scale.min+i));
+  const current=typeof value==="string"?value:"";
+  const retained=!!current&&!values.includes(current);
+  return <Field label={question.prompt} description={question.description} required={question.required} error={error}><Select value={current} disabled={locked} onChange={event=>onChange(event.target.value)}>
+   <option value="">Select a rating</option>{retained&&<option value={current} disabled>{current} (previous response)</option>}
+   {values.map(n=><option key={n} value={n}>{n}{scale.labels?.[Number(n)]?" — "+scale.labels[Number(n)]:""}</option>)}
+  </Select></Field>;
+ }
  const selected=typeof value==="string"?(value?[value]:[]):value;
  return <fieldset disabled={locked} aria-describedby={question.description||error?id:undefined} className="min-w-0 space-y-2">
   <legend className="font-semibold">{question.prompt}{question.required?" (required)":""}</legend>
@@ -64,11 +75,11 @@ export function ScoreRecordField({label,record,onChange,max,disabled=false,compa
 }
 export type ClassScoreColumn=MatrixAxisItem&{max?:number};
  /** Composes RecordMatrix; no grade calculation, credit policy or release authority. */
-export function ClassScoreMatrix({learners,activities,records,onChange,disabled=false,label="Class scores"}:{
+export function ClassScoreMatrix({learners,activities,records,onChange,disabled=false,label="Class scores",keyboardNavigation=false}:{
  learners:readonly MatrixAxisItem[];activities:readonly ClassScoreColumn[];records:Readonly<Record<string,Readonly<Record<string,ScoreRecord>>>>;
- onChange?:(learnerId:string,activityId:string,value:string)=>void;disabled?:boolean;label?:string;
+ onChange?:(learnerId:string,activityId:string,value:string)=>void;disabled?:boolean;label?:string;keyboardNavigation?:boolean;
 }){
- return <RecordMatrix label={label} caption="Reported scores and release states" rowLabel="Learner" rows={learners} columns={activities}
+ return <RecordMatrix label={label} caption="Reported scores and release states" keyboardNavigation={keyboardNavigation} rowLabel="Learner" rows={learners} columns={activities}
  renderCell={(learner,activity)=><ScoreRecordField label={learner.label+" — "+activity.label} record={records[learner.id]?.[activity.id]??{value:"",state:"not-recorded"}}
  max={activities.find(item=>item.id===activity.id)?.max} compact disabled={disabled} onChange={onChange?value=>onChange(learner.id,activity.id,value):undefined}/>}/>;
 }

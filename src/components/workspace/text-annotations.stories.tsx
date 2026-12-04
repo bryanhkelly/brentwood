@@ -1,0 +1,30 @@
+import {useState} from "react";
+import type {Meta,StoryObj} from "@storybook/react-vite";
+import {expect,userEvent,within} from "storybook/test";
+import {TextAnnotationPanel,Button,Stack,type TextAnnotation,type TextAnnotationDraft} from "../../index";
+const meta={title:"03 Components/Text annotations",parameters:{layout:"padded"}} satisfies Meta;
+export default meta;type Story=StoryObj<typeof meta>;
+function Example(){
+ const [text,setText]=useState("Compare two sources before drawing a conclusion."),[items,setItems]=useState<TextAnnotation[]>([]),[draft,setDraft]=useState<TextAnnotationDraft>({range:null,comment:""}),[allowed,setAllowed]=useState(true);
+ return <Stack><TextAnnotationPanel text={text} items={items} value={draft} onChange={setDraft} canAnnotate={allowed} onSave={()=>{if(draft.range){setItems(previous=>[...previous,{id:"a"+previous.length,range:draft.range!,comment:draft.comment,authorLabel:"Example reviewer"}]);setDraft({range:null,comment:""});}}}/>
+ <Button onClick={()=>setText("Revised response.")}>Change revision</Button><Button onClick={()=>setAllowed(false)}>Withdraw edit access</Button></Stack>;
+}
+export const VisualReview:Story={render:()=> <Example/>};
+export const SelectAndReview:Story={render:()=> <Example/>,play:async({canvasElement})=>{
+ const c=within(canvasElement),text=c.getByRole("textbox",{name:"Submitted text"}) as HTMLTextAreaElement;
+ text.focus();text.setSelectionRange(0,0);await userEvent.keyboard("{Shift>}{ArrowRight>7/}{/Shift}");
+ await userEvent.type(c.getByRole("textbox",{name:"Annotation comment"}),"Explain the comparison.");
+ await expect(c.getByRole("button",{name:"Save annotation"})).toBeEnabled();
+ await userEvent.click(c.getByRole("button",{name:"Save annotation"}));
+ await expect(c.getByText("Explain the comparison.")).toBeVisible();
+ await userEvent.click(c.getByRole("button",{name:"Withdraw edit access"}));
+ await expect(c.queryByRole("button",{name:"Save annotation"})).not.toBeInTheDocument();
+}};
+export const StalePassage:Story={render:()=> <Example/>,play:async({canvasElement})=>{
+ const c=within(canvasElement),text=c.getByRole("textbox",{name:"Submitted text"}) as HTMLTextAreaElement;
+ text.focus();text.setSelectionRange(0,0);await userEvent.keyboard("{Shift>}{ArrowRight>7/}{/Shift}");
+ await userEvent.type(c.getByRole("textbox",{name:"Annotation comment"}),"Check this.");
+ await userEvent.click(c.getByRole("button",{name:"Change revision"}));
+ await expect(c.getByText("The selected passage no longer matches this revision. Select it again.")).toBeVisible();
+ await expect(c.getByRole("button",{name:"Save annotation"})).toBeDisabled();
+}};
