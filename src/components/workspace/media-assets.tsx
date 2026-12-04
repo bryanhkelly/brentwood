@@ -1,4 +1,4 @@
-import { useId, useState, type ComponentProps, type ReactNode } from "react";
+import { useId, useState, useRef, type ComponentProps, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
@@ -83,11 +83,12 @@ function constrain(crop:ImageCrop,width:number,height:number,ratio:CropAspectRat
   return {x:clamp(crop.x,0,width-w),y:clamp(crop.y,0,height-h),width:w,height:h};
 }
 /** Pixel-coordinate crop editor with keyboard-accessible numeric fields and an exact crop preview. */
-export function ImageCropper({src,alt,sourceWidth,sourceHeight,value,ratio,onChange,onRatioChange,disabled=false}:{
+export function ImageCropper({src,alt,sourceWidth,sourceHeight,value,ratio,onChange,onRatioChange,disabled=false,interactive=false}:{
   src:string;alt:string;sourceWidth:number;sourceHeight:number;value:ImageCrop;ratio:CropAspectRatio;
-  onChange:(value:ImageCrop)=>void;onRatioChange:(ratio:CropAspectRatio)=>void;disabled?:boolean;
+  onChange:(value:ImageCrop)=>void;onRatioChange:(ratio:CropAspectRatio)=>void;disabled?:boolean;interactive?:boolean;
 }){
   const clipId=useId();
+  const drag=useRef<{pointer:number;x:number;y:number;crop:ImageCrop;scale:number}|null>(null);
   if(!Number.isFinite(sourceWidth)||!Number.isFinite(sourceHeight)||sourceWidth<1||sourceHeight<1)
     return <EmptyState title="Image dimensions unavailable" description="Load the image dimensions before selecting a crop."/>;
   const crop=constrain(value,sourceWidth,sourceHeight,ratio);
@@ -105,6 +106,33 @@ export function ImageCropper({src,alt,sourceWidth,sourceHeight,value,ratio,onCha
         <Field key={key} label={label+" (pixels)"}><Input type="number" min={min} max={max} step="any" value={Math.round(crop[key]*100)/100}
           disabled={disabled||(key==="height"&&ratio!=="free")} onChange={event=>update(key,event.target.valueAsNumber)}/></Field>)}
     </div>
+    {interactive&&<Stack gap="compact">
+      <Field label="Crop zoom" description="Narrow or widen the selected area around its center."><Input type="range" min={1} max={Math.max(1,Math.min(8,sourceWidth,sourceHeight))} step={0.01} disabled={disabled}
+        value={Math.min(Math.max(1,Math.min(8,sourceWidth,sourceHeight)),(ratio==="free"?sourceWidth:Math.min(sourceWidth,sourceHeight*ratios[ratio]))/crop.width)}
+        onChange={event=>{
+          const full=ratio==="free"?sourceWidth:Math.min(sourceWidth,sourceHeight*ratios[ratio]);
+          const width=full/event.target.valueAsNumber,height=ratio==="free"?width*crop.height/crop.width:width/ratios[ratio];
+          onChange(constrain({x:crop.x+(crop.width-width)/2,y:crop.y+(crop.height-height)/2,width,height},sourceWidth,sourceHeight,ratio));
+        }}/></Field>
+      <svg role="img" aria-label="Crop selection on original image" viewBox={`0 0 ${sourceWidth} ${sourceHeight}`} className="block w-full max-h-[45dvh]"
+       onPointerDown={event=>{
+         if(disabled||event.button!==0)return;
+         const svg=event.currentTarget,point=svg.createSVGPoint();point.x=event.clientX;point.y=event.clientY;
+         const matrix=svg.getScreenCTM();if(!matrix)return;
+         const p=point.matrixTransform(matrix.inverse());
+         if(p.x<crop.x||p.x>crop.x+crop.width||p.y<crop.y||p.y>crop.y+crop.height)return;
+         drag.current={pointer:event.pointerId,x:event.clientX,y:event.clientY,crop,scale:Math.hypot(matrix.a,matrix.b)};
+         svg.setPointerCapture(event.pointerId);
+       }}
+       onPointerMove={event=>{const start=drag.current;if(disabled||!start||start.pointer!==event.pointerId||!start.scale)return;
+        onChange(constrain({...start.crop,x:start.crop.x+(event.clientX-start.x)/start.scale,y:start.crop.y+(event.clientY-start.y)/start.scale},sourceWidth,sourceHeight,ratio));}}
+       onPointerUp={()=>{drag.current=null;}} onPointerCancel={()=>{drag.current=null;}} onLostPointerCapture={()=>{drag.current=null;}}>
+        <image href={src} width={sourceWidth} height={sourceHeight} preserveAspectRatio="none"/>
+        <rect x={crop.x} y={crop.y} width={crop.width} height={crop.height} fill="none" stroke="white" strokeWidth={2} vectorEffect="non-scaling-stroke" className={disabled?"":"cursor-move touch-none"}/>
+        <rect x={crop.x} y={crop.y} width={crop.width} height={crop.height} fill="transparent" className={disabled?"":"cursor-move touch-none"}/>
+      </svg>
+      <Typography as="p" variant="caption" tone="muted">Drag the crop region or use the numeric offset fields above.</Typography>
+    </Stack>}
     <Surface tone="subtle" padding="compact">
       <svg role="img" aria-label={alt?"Crop preview: "+alt:"Crop preview"} viewBox={[crop.x,crop.y,crop.width,crop.height].join(" ")}
         className="block max-h-[45dvh] w-full">

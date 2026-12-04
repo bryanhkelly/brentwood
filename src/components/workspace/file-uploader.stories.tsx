@@ -103,3 +103,15 @@ export const ReplacementAtCapacity:Story={render:()=> <ReplaceExample/>,play:asy
  await expect(c.queryByLabelText("Replacement for original.pdf")).not.toBeInTheDocument();
  await expect(c.getByText("original.pdf",{exact:true})).toBeVisible();
 }};
+function FolderSelection(){
+ const [items,setItems]=useState<AttachmentItem[]>([]);
+ return <FileUploader label="Media files" items={items} multiple allowFolder constraints={{maxFiles:2}} onSelectFiles={results=>setItems(results.map(({file,relativePath,rejection},index)=>({id:String(index),name:file.name,relativePath,state:rejection?{kind:"rejected",detail:rejection}:{kind:"selected"}})))}/>;
+}
+export const FolderPaths:Story={render:()=> <FolderSelection/>,play:async({canvasElement})=>{
+ const c=within(canvasElement),picker=c.getByLabelText("Choose folder for Media files") as HTMLInputElement;
+ await expect(picker).toHaveAttribute("webkitdirectory");
+ const file=new File(["photo"],"photo.jpg",{type:"image/jpeg"});
+ Object.defineProperty(file,"webkitRelativePath",{value:"example/nested/photo.jpg"});
+ await userEvent.upload(picker,file);
+ await expect(c.getByText("example/nested/photo.jpg")).toBeVisible();
+}};

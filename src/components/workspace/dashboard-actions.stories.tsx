@@ -36,3 +36,15 @@ export const EmptyAndRecovery:Story={render:()=> <Recovery/>,play:async({canvasE
  await expect(canvas.getByText("No tasks to show.")).toBeVisible();
  await expect(canvas.getByText("No activity to resume.")).toBeVisible();
 }};
+function WorkQueue(){
+ const [result,setResult]=useState("");
+ return <Stack><DashboardTaskQueue limited items={[{id:"review",title:"Review evidence",category:"Compliance",priority:"high",responsibility:"Registrar",actions:[{id:"review",label:"Review",allowed:true},{id:"delete",label:"Delete",allowed:false}]}]} onAction={(task,action)=>setResult(task+":"+action)}/>{result&&<p>Requested: {result}</p>}</Stack>;
+}
+export const OperationalQueue:Story={render:()=> <WorkQueue/>,play:async({canvasElement})=>{
+ const c=within(canvasElement);
+ await expect(c.getByText("High priority")).toBeVisible();
+ await expect(c.getByText("Responsible: Registrar")).toBeVisible();
+ await expect(c.getByText("1 tasks shown; more may be available.")).toBeVisible();
+ await expect(c.queryByRole("button",{name:/Delete/})).not.toBeInTheDocument();
+ await userEvent.click(c.getByRole("button",{name:"Review: Review evidence"}));await expect(c.getByText("Requested: review:review")).toBeVisible();
+}};

@@ -14,15 +14,26 @@ function pages(page:number,pageCount:number):(number|"gap")[]{
 }
 
 /** Page navigation for a caller-owned record window. Page numbers are 1-based. */
-export function Pagination({page,pageCount,onPageChange,label="Pagination"}:{page:number;pageCount:number;onPageChange:(page:number)=>void;label?:string}){
+export type PaginationProps={label?:string;disabled?:boolean}&(
+ {page:number;pageCount:number;onPageChange:(page:number)=>void;mode?:"numbered"}|
+ {mode:"cursor";hasPrevious:boolean;hasNext:boolean;onPrevious:()=>void;onNext:()=>void;windowLabel?:string}
+);
+export function Pagination(props:PaginationProps){
+ const {label="Pagination",disabled=false}=props;
+ if(props.mode==="cursor")return <nav aria-label={label} className="flex flex-wrap items-center gap-2">
+  <Button type="button" variant="outline" size="sm" className="min-h-11" disabled={disabled||!props.hasPrevious} onClick={props.onPrevious}>Previous</Button>
+  <Button type="button" variant="outline" size="sm" className="min-h-11" disabled={disabled||!props.hasNext} onClick={props.onNext}>Next</Button>
+  <p role="status" className="text-sm text-muted-foreground">{props.windowLabel??"Record window"}</p>
+ </nav>;
+ const {page,pageCount,onPageChange}=props;
   const safeCount=Math.max(1,pageCount);
   const safePage=Math.min(Math.max(1,page),safeCount);
   return <nav aria-label={label} className="flex flex-wrap items-center gap-2">
-    <Button type="button" variant="outline" size="sm" className="min-h-11 min-w-11" disabled={safePage<=1} onClick={()=>onPageChange(safePage-1)}>Previous</Button>
+    <Button type="button" variant="outline" size="sm" className="min-h-11 min-w-11" disabled={disabled||safePage<=1} onClick={()=>onPageChange(safePage-1)}>Previous</Button>
     {pages(safePage,safeCount).map((item,index)=>item==="gap"
       ?<span key={"gap-"+index} aria-hidden="true" className="px-1 text-muted-foreground">…</span>
-      :<Button key={item} type="button" size="sm" className="min-h-11 min-w-11" variant={item===safePage?"outline-selected":"outline"} aria-current={item===safePage?"page":undefined} onClick={()=>onPageChange(item)}>{item}</Button>)}
-    <Button type="button" variant="outline" size="sm" className="min-h-11 min-w-11" disabled={safePage>=safeCount} onClick={()=>onPageChange(safePage+1)}>Next</Button>
+      :<Button key={item} type="button" size="sm" className="min-h-11 min-w-11" variant={item===safePage?"outline-selected":"outline"} disabled={disabled} aria-current={item===safePage?"page":undefined} onClick={()=>onPageChange(item)}>{item}</Button>)}
+    <Button type="button" variant="outline" size="sm" className="min-h-11 min-w-11" disabled={disabled||safePage>=safeCount} onClick={()=>onPageChange(safePage+1)}>Next</Button>
     <p role="status" className="text-sm text-muted-foreground">Page {safePage} of {safeCount}</p>
   </nav>;
 }

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, within, waitFor } from "storybook/test";
 import { RichContentEditor, RichContent, DocumentRevisionComparison, Stack, type ContentBlock } from "../../index";
 const meta={title:"03 Components/Rich content",parameters:{layout:"padded"}} satisfies Meta;
 export default meta;
@@ -54,4 +54,24 @@ export const KeyboardDeletion:Story={render:()=> <Example/>,play:async({canvasEl
  await userEvent.keyboard("{Enter}");
  await expect(c.getByRole("button",{name:"Add content block"})).toHaveFocus();
  await expect(c.queryByRole("button",{name:"Remove block 1"})).not.toBeInTheDocument();
+}};
+function InlineFormatting(){
+ const [blocks,setBlocks]=useState<ContentBlock[]>([{id:"p",kind:"paragraph",text:"Read the evidence."},{id:"r",kind:"resource",text:"Supporting resource"}]);
+ const renderResource=(id:string)=>id==="resource-a"?<p>Authorized example resource</p>:null;
+ return <Stack><RichContentEditor blocks={blocks} onChange={setBlocks} createId={()=>crypto.randomUUID()} resources={[{id:"resource-a",label:"Evidence guide"},{id:"blocked",label:"Unavailable guide",disabled:true}]} renderResource={renderResource}/><RichContent blocks={blocks} renderResource={renderResource} label="Formatted preview"/></Stack>;
+}
+export const PassageFormatting:Story={render:()=> <InlineFormatting/>,play:async({canvasElement})=>{
+ const c=within(canvasElement),field=c.getByLabelText("Block 1 text") as HTMLTextAreaElement;
+ field.focus();
+ HTMLTextAreaElement.prototype.setSelectionRange.call(field,0,4);
+ await expect(field.selectionStart).toBe(0);await expect(field.selectionEnd).toBe(4);
+ field.dispatchEvent(new KeyboardEvent("keyup",{key:"ArrowRight",shiftKey:true,bubbles:true}));
+ await waitFor(()=>expect(c.getByRole("button",{name:"Bold selection"})).toBeEnabled());
+ await userEvent.click(c.getByRole("button",{name:"Bold selection"}));
+ const preview=within(c.getByRole("region",{name:"Formatted preview"}));
+ await expect(preview.getByText("Read").tagName).toBe("STRONG");
+ await userEvent.selectOptions(c.getByRole("combobox",{name:"Block 2 resource"}),"resource-a");
+ await expect(preview.getByText("Authorized example resource")).toBeVisible();
+ await userEvent.clear(field);await userEvent.type(field,"Revised text.");
+ await expect(preview.getByText("Revised text.")).toBeVisible();
 }};

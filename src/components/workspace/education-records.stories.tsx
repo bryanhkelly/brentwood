@@ -64,3 +64,31 @@ export const LearningAndCredential:Story={render:()=> <Learning/>,play:async({ca
  await expect(canvas.queryByRole("button",{name:"Open Final activity"})).not.toBeInTheDocument();
  await expect(canvas.getByText("Pending",{exact:true})).toBeVisible();
 }};
+
+function SurveyScales(){
+ const [answer,setAnswer]=useState<AssessmentResponse>("");
+ return <Stack><AssessmentResponseField question={{id:"recommend",prompt:"Recommendation score",kind:"nps",scale:{min:0,max:10,labels:{0:"Not at all likely",10:"Extremely likely"}}}} value={answer} onChange={setAnswer}/>
+ <p>Response: {typeof answer==="string"&&answer!==""?answer:"Missing"}</p>
+ <AssessmentResponseField question={{id:"bad",prompt:"Invalid scale",kind:"rating",scale:{min:1,max:100}}} value="" onChange={()=>{}}/>
+ <AssessmentResponseField question={{id:"likert",prompt:"Agreement",kind:"likert",scale:{min:1,max:5,labels:{1:"Disagree",5:"Agree"}}}} value="5" onChange={()=>{}} readOnly/>
+ </Stack>;
+}
+export const SurveyScaleResponses:Story={render:()=> <SurveyScales/>,play:async({canvasElement})=>{
+ const c=within(canvasElement);
+ const input=c.getByRole("combobox",{name:"Recommendation score"});
+ await expect(c.getByText("Response: Missing")).toBeVisible();
+ await userEvent.selectOptions(input,"0");await expect(c.getByText("Response: 0")).toBeVisible();
+ await userEvent.selectOptions(input,"");await expect(c.getByText("Response: Missing")).toBeVisible();
+ await expect(c.getByText("Rating scale unavailable.")).toBeVisible();
+ await expect(c.getByRole("combobox",{name:"Agreement"})).toBeDisabled();
+}};
+function KeyboardMatrix(){
+ const [records,setRecords]=useState<Record<string,Record<string,ScoreRecord>>>({a:{x:{value:"1",state:"draft",editable:true},y:{value:"2",state:"released"}},b:{x:{value:"3",state:"draft",editable:true},y:{value:"4",state:"draft",editable:true}}});
+ return <ClassScoreMatrix keyboardNavigation learners={learners} activities={[{id:"x",label:"Activity X",max:10},{id:"y",label:"Activity Y",max:10}]} records={records} onChange={(learner,activity,value)=>setRecords(old=>({...old,[learner]:{...old[learner],[activity]:{...old[learner]![activity]!,value}}}))}/>;
+}
+export const MatrixKeyboardNavigation:Story={render:()=> <KeyboardMatrix/>,play:async({canvasElement})=>{
+ const c=within(canvasElement),first=c.getByRole("spinbutton",{name:"Alex Morgan — Activity X"}),second=c.getByRole("spinbutton",{name:"Jordan Lee — Activity X"}),third=c.getByRole("spinbutton",{name:"Jordan Lee — Activity Y"});
+ first.focus();await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");await expect(second).toHaveFocus();
+ await userEvent.keyboard("{Alt>}{ArrowRight}{/Alt}");await expect(third).toHaveFocus();
+ await expect(first).toHaveValue(1);await expect(second).toHaveValue(3);await expect(third).toHaveValue(4);
+}};
