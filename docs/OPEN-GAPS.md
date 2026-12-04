@@ -1,8 +1,8 @@
 # Brentwood V1 open gaps and acceptance decisions
 
-Current technical package candidate: [verified package baseline](VERIFIED-PACKAGE-BASELINE.md), exact source 7cd7741. Cross-foundation snapshot findings: [crosswalk](workstreams/CROSS-FOUNDATION-CROSSWALK.md). Older counts below are historical; full manual acceptance remains open.
+Current technical package candidate: [verified package baseline](VERIFIED-PACKAGE-BASELINE.md), exact source 7cd7741. Cross-foundation snapshot findings: [crosswalk](workstreams/CROSS-FOUNDATION-CROSSWALK.md). Older counts below are historical; owner acceptance of both workstreams was recorded on 2026-12-04.
 
-Status: **acceptance revision is in the tree**; whole-system technical lock remains open until the GitHub Actions run for this exact commit is green and the owner reviews both workstreams. Package `@becomuna/brentwood@1.0.0-alpha.1`. The named export freeze includes the authorized enterprise controls. Historical baselines, including `ba41e104` and other `design-system` artifacts, are not the current contract.
+Status: **acceptance revision is in the tree**; whole-system technical lock remains open until exact-revision CI, rendered evidence review and integration verification are complete. Package `@becomuna/brentwood@1.0.0-alpha.1`. The named export freeze includes the authorized enterprise controls. Historical baselines, including `ba41e104` and other `design-system` artifacts, are not the current contract.
 
 Current integration candidate: the `integration-candidate` artifact from the green `Design system verification` run whose `provenance.json` `sourceRevision` is this commit.
 
@@ -12,10 +12,10 @@ Do **not** declare the entire V7 design system locked until both tracks complete
 
 | Track | Acceptance | Owner decision |
 | --- | --- | --- |
-| Shared foundations + non-reporting | Package delivery + Pass 1 contract ready; enterprise dismissal, keyboard and touch checks in the owning stories; assistant visual review recorded for this capture | _implementation-ready; owner visual signoff pending_ |
+| Shared foundations + non-reporting | Package delivery + Pass 1 contract ready; enterprise dismissal, keyboard and touch checks in the owning stories; assistant visual review recorded for this capture | _owner approved non-reporting items on 2026-12-04_ |
 | Intelligence / analytics | Analytical tables, coordinated exploration, geographic intelligence, executive dashboard, funding and community impact. Browser stories for those references passed in this revision's 258-test run. Capture cases A1–A6 are in the same matrix. | _owner approved final acceptance and release on 2026-12-04; exact-revision technical verification pending_ |
 
-**Whole-system lock/tag:** _blocked until both rows are accepted_
+**Whole-system lock/tag:** _both owner approvals recorded; technical release clearance pending_
 
 ## Non-reporting freeze (active)
 
@@ -31,11 +31,10 @@ The intelligence agent may continue changing analytics-owned components, stories
 
 ## Open gaps — non-reporting
 
-1. Owner approval of the assistant-reviewed non-reporting checklist (and provisional compact identity).
-2. Consuming-app Pass 1 in the rebuilt Becomuna application against the pinned verified tarball ([APPLICATION-INTEGRATION.md](APPLICATION-INTEGRATION.md)). Package delivery and installed-consumer browser proof are complete; the rebuilt app itself is outside this repository.
+1. Consuming-app Pass 1 in the rebuilt Becomuna application against the pinned verified tarball ([APPLICATION-INTEGRATION.md](APPLICATION-INTEGRATION.md)). Package delivery and installed-consumer browser proof are complete; the rebuilt app itself is outside this repository.
 
 **Non-reporting package readiness:** _ready for Pass 1 implementation against this revision's verified tarball_  
-**Non-reporting owner acceptance:** _pending_
+**Non-reporting owner acceptance:** _approved 2026-12-04_
 
 ## Open gaps — analytics
 
@@ -50,4 +49,4 @@ The intelligence references called for by `docs/ANALYTICS-CONTRACT.md` are prese
 - Overflow-clean screenshots are not visual approval.
 - Experimental wrappers remain non-preferred for new routes.
 - Narrow operational tables may still require horizontal scrolling inside the named region; edge fades mark remaining content.
-- Compact product mark (B) remains provisional pending owner identity decision.
+- Compact product mark (B) is accepted for this design-system release as part of non-reporting approval; no separate brand redesign is implied.
