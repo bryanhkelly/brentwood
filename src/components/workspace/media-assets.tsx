@@ -126,16 +126,23 @@ export function MediaTranscript({title="Transcript",lines}:{title?:string;lines:
     </li>)}</ol>:<Typography as="p" variant="body" tone="muted">No transcript available.</Typography>}
   </section>;
 }
-/** Native audio playback. No playback-to-completion inference and no autoplay. */
+type AudioObservations=Pick<ComponentProps<"audio">,"onPlay"|"onPause"|"onEnded"|"onError">;
+function ResolvedAudio({title,src,onRetry,onPlay,onPause,onEnded,onError}:{
+ title:string;src:string;onRetry?:()=>void;
+}&AudioObservations){
+ const [failed,setFailed]=useState(false);
+ return failed?<QueryState error="Audio could not be played." onRetry={onRetry?()=>{setFailed(false);onRetry();}:undefined}/>:
+  <audio aria-label={title} src={src} controls preload="metadata" className="block w-full"
+   onPlay={onPlay} onPause={onPause} onEnded={onEnded} onError={event=>{setFailed(true);onError?.(event);}}>Your browser does not support audio playback.</audio>;
+}
+/** Native audio playback. Each ready-source session has independent recovery state.
+ * No playback-to-completion inference and no autoplay. */
 export function AudioPlayer({title,state,onRetry,transcript,onPlay,onPause,onEnded,onError}:{
   title:string;state:MediaSourceState;onRetry?:()=>void;transcript?:readonly MediaTranscriptLine[];
-}&Pick<ComponentProps<"audio">,"onPlay"|"onPause"|"onEnded"|"onError">){
-  const [failedSource,setFailedSource]=useState<string|null>(null);
+}&AudioObservations){
   return <section aria-label={title} className="min-w-0 space-y-3">
     <Typography as="h3" variant="subheading">{title}</Typography>
-    {state.kind==="ready"?(failedSource===state.src?<QueryState error="Audio could not be played." onRetry={onRetry?()=>{setFailedSource(null);onRetry();}:undefined}/>:
-      <audio key={state.src} aria-label={title} src={state.src} controls preload="metadata" className="block w-full"
-        onPlay={onPlay} onPause={onPause} onEnded={onEnded} onError={event=>{setFailedSource(state.src);onError?.(event);}}>Your browser does not support audio playback.</audio>):
+    {state.kind==="ready"?<ResolvedAudio key={state.src} title={title} src={state.src} onRetry={onRetry} onPlay={onPlay} onPause={onPause} onEnded={onEnded} onError={onError}/>:
       <MediaUnavailable state={state} onRetry={onRetry}/>}
     {transcript&&<MediaTranscript lines={transcript}/>}
   </section>;

@@ -45,3 +45,13 @@ export const ReadOnly:Story={render:()=> <RichContentEditor blocks={initial} onC
  await expect(canvas.queryByRole("button",{name:"Add content block"})).not.toBeInTheDocument();
  await expect(canvas.getByText("Compare supporting evidence.")).toBeVisible();
 }};
+export const KeyboardDeletion:Story={render:()=> <Example/>,play:async({canvasElement})=>{
+ const c=within(canvasElement);
+ c.getByRole("button",{name:"Remove block 1"}).focus();
+ await userEvent.keyboard("{Enter}");
+ await expect(c.getByRole("button",{name:"Remove block 1"})).toHaveFocus();
+ await expect(c.getByLabelText("Block 1 text")).toHaveValue("Check the source before sharing.");
+ await userEvent.keyboard("{Enter}");
+ await expect(c.getByRole("button",{name:"Add content block"})).toHaveFocus();
+ await expect(c.queryByRole("button",{name:"Remove block 1"})).not.toBeInTheDocument();
+}};

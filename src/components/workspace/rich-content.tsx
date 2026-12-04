@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useLayoutEffect, useRef } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
@@ -41,6 +41,18 @@ export function RichContentEditor({label="Rich content editor",blocks,onChange,c
  label?:string;blocks:readonly ContentBlock[];onChange:(blocks:ContentBlock[])=>void;createId:()=>string;disabled?:boolean;readOnly?:boolean;
 }){
  const id=useId(),locked=disabled||readOnly;
+ const blockControls=useRef(new Map<string,HTMLButtonElement>());
+ const addControl=useRef<HTMLButtonElement>(null);
+ const pendingRemoval=useRef<{id:string;index:number;trigger:HTMLButtonElement}|null>(null);
+ useLayoutEffect(()=>{
+  const pending=pendingRemoval.current;
+  if(!pending||blocks.some(block=>block.id===pending.id))return;
+  pendingRemoval.current=null;
+  // An asynchronous owner update must not steal focus from another control.
+  if(document.activeElement!==document.body&&document.activeElement!==pending.trigger)return;
+  const next=blocks[Math.min(pending.index,blocks.length-1)];
+  (next?blockControls.current.get(next.id):addControl.current)?.focus();
+ },[blocks]);
  function update(blockId:string,change:Partial<ContentBlock>){if(!locked)onChange(blocks.map(block=>block.id===blockId?{...block,...change}:block));}
  function move(index:number,offset:number){
   if(locked||index+offset<0||index+offset>=blocks.length)return;
@@ -56,7 +68,7 @@ export function RichContentEditor({label="Rich content editor",blocks,onChange,c
         <Inline justify="between"><Typography as="h3" variant="subheading">Block {index+1}</Typography>
          <Inline><Button variant="outline" size="sm" disabled={locked||index===0} aria-label={"Move up block "+(index+1)} onClick={()=>move(index,-1)}>Move up</Button>
          <Button variant="outline" size="sm" disabled={locked||index===blocks.length-1} aria-label={"Move down block "+(index+1)} onClick={()=>move(index,1)}>Move down</Button>
-         <Button variant="outline" size="sm" disabled={locked} aria-label={"Remove block "+(index+1)} onClick={()=>onChange(blocks.filter(entry=>entry.id!==block.id))}>Remove</Button></Inline>
+         <Button variant="outline" size="sm" disabled={locked} ref={node=>{if(node)blockControls.current.set(block.id,node);else blockControls.current.delete(block.id);}} aria-label={"Remove block "+(index+1)} onClick={event=>{pendingRemoval.current={id:block.id,index,trigger:event.currentTarget};onChange(blocks.filter(entry=>entry.id!==block.id));}}>Remove</Button></Inline>
         </Inline>
         <Field label={"Block "+(index+1)+" type"}><Select value={block.kind} disabled={locked} onChange={event=>update(block.id,{kind:event.target.value as ContentBlockKind})}>{kinds.map(kind=><option key={kind} value={kind}>{labels[kind]}</option>)}</Select></Field>
         {block.kind==="disclosure"&&<Field label={"Block "+(index+1)+" title"}><Input value={block.title??""} disabled={locked} onChange={event=>update(block.id,{title:event.target.value})}/></Field>}
@@ -70,7 +82,7 @@ export function RichContentEditor({label="Rich content editor",blocks,onChange,c
         </div>}
        </Stack>
       </Surface>)}
-      <Button className="self-start" variant="outline" disabled={locked} onClick={()=>onChange([...blocks,{id:createId(),kind:"paragraph",text:""}])}>Add content block</Button>
+      <Button ref={addControl} className="self-start" variant="outline" disabled={locked} onClick={()=>onChange([...blocks,{id:createId(),kind:"paragraph",text:""}])}>Add content block</Button>
     </>}
    </Stack>
  </section>;
