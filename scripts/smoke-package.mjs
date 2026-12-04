@@ -39,10 +39,13 @@ import {
  FOUNDATION_CANDIDATE_VALUES,FROZEN_FOUNDATION_TYPES,FROZEN_FOUNDATION_VALUES,
  OPERATIONAL_CANDIDATE_VALUES,isAnalyticsExport,
 } from "./public-api-freeze.mjs";
-const {Button, Field, Input, ProductShell, ReportChart, StatCard}=api;
-assert.ok(Field && Input && ProductShell && ReportChart && StatCard);
+const {Button, Field, Input, ProductShell, ReportChart, ReportDocumentView, StatCard}=api;
+assert.ok(Field && Input && ProductShell && ReportChart && ReportDocumentView && StatCard);
 assert.match(renderToStaticMarkup(createElement(Button,null,"Save")),/type="button"/);
 assert.match(renderToStaticMarkup(createElement(StatCard,{label:"Learners",value:"12"})),/Learners/);
+const report={version:1,id:"smoke-report",revision:"r1",title:"Installed report",scope:"Example",period:"Example period",asOf:"2026-11-30",blocks:[{id:"note",kind:"note",text:"Installed report evidence"}]};
+assert.match(renderToStaticMarkup(createElement(ReportDocumentView,{report,presentation:"print"})),/Installed report evidence/);
+assert.match(renderToStaticMarkup(createElement(ReportDocumentView,{report:{...report,blocks:[...report.blocks,...report.blocks]}})),/Unsupported or invalid report definition/);
 const css=readFileSync(createRequire(import.meta.url).resolve("@becomuna/brentwood/styles.css"),"utf8");
 assert.ok(css.includes("--primary"));
 const fontMetrics=verifyPublishedFonts(css);
@@ -52,6 +55,9 @@ const catalog=JSON.parse(readFileSync(createRequire(import.meta.url).resolve("@b
 assert.deepEqual(catalog.exports.filter(entry=>entry.kind==="value").map(entry=>entry.name).sort(),Object.keys(api).sort());
 assert.equal(catalog.status,"candidate");
 const byName=new Map(catalog.exports.map(entry=>[entry.name,entry]));
+for(const name of ["ReportDocumentView","ReportDocument","ReportDocumentBlock"]){
+ assert.ok(byName.has(name)&&isAnalyticsExport(byName.get(name)),"Missing analytics document export: "+name);
+}
 const frozenValues=catalog.exports.filter(entry=>entry.kind==="value"&&!isAnalyticsExport(entry)).map(entry=>entry.name).sort();
 const frozenTypes=catalog.exports.filter(entry=>entry.kind==="type"&&!isAnalyticsExport(entry)).map(entry=>entry.name).sort();
 const analyticsValues=catalog.exports.filter(entry=>entry.kind==="value"&&isAnalyticsExport(entry)).map(entry=>entry.name).sort();
