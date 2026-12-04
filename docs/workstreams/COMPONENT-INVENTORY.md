@@ -13,7 +13,7 @@
 | V7-09 shell | ProductShell, ProductNavigation, ProductContextSwitcher, Breadcrumbs | ProductContextSwitcher extended for searchable grouped options, retained current context and explicit empty states; shell/navigation preserved; acceptance pending |
 | V7-10 feedback | QueryState, AsyncOperationStatus, ActionStateIndicator, ToastRegion | QueryState retained information extension, AsyncOperationStatus paused/cancelled, BackgroundOperationList candidate; reuse existing state/notice/toast system; acceptance pending |
 | V7-11 records | RecordLayout, RecordFacts, StatusTimeline, GuidedSetupProgress | RecordVersionHistory, RecordChangeComparison, WorkflowDecisionFields and EvidenceRecordCollection candidates; reuse RecordFacts/StatusTimeline/ActionDialog; acceptance pending |
-| V7-12 dashboard | RotatingDashboardBanner, DashboardProgress, DashboardTimeline | preserve and reconcile |
+| V7-12 dashboard | RotatingDashboardBanner, DashboardProgress, DashboardTimeline | RotatingDashboardBanner enhanced with supplied images, retained active ID and single-item controls; DashboardTaskQueue and DashboardResume candidates; existing composition preserved |
 | V7-13 reporting | ReportChart, StatCard, GeographicEvidence, ReportHeatmap | coordinate analytics owner |
 | V7-14 integrations | InstructionalMedia | review URL/provider presentation |
 | V7-15 education | RubricScoreFields, RecordMatrix, InstructionalMedia, reference stories | review export gaps |

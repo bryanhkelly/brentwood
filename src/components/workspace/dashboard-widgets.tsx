@@ -103,6 +103,7 @@ export function DashboardMediaTile({ title, subtitle, imageSrc, href, label, cla
 
 export interface DashboardBannerItem {
   id: string;
+  imageSrc?: string;
   title: string;
   subtitle?: string;
   href: string;
@@ -115,7 +116,7 @@ export function RotatingDashboardBanner({ items, label = "Highlights", intervalM
   label?: string;
   intervalMs?: number;
 }) {
-  const [index, setIndex] = useState(0);
+  const [activeId, setActiveId] = useState<string | undefined>(() => items[0]?.id);
   const [pointerPaused, setPointerPaused] = useState(false);
   const [focusPaused, setFocusPaused] = useState(false);
   const [userPaused, setUserPaused] = useState(false);
@@ -123,6 +124,9 @@ export function RotatingDashboardBanner({ items, label = "Highlights", intervalM
   const [announcement, setAnnouncement] = useState("");
   const motionNoteId = useId();
   const count = items.length;
+  const foundIndex = items.findIndex(item => item.id === activeId);
+  const safeIndex = Math.max(0, foundIndex);
+  const duration = Number.isFinite(intervalMs) && intervalMs >= 5000 ? intervalMs : 8000;
   useEffect(() => {
     if (typeof window === "undefined") return;
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -138,17 +142,19 @@ export function RotatingDashboardBanner({ items, label = "Highlights", intervalM
   const rotationStopped = userPaused || pointerPaused || focusPaused || count < 2;
   useEffect(() => {
     if (rotationStopped || typeof window === "undefined") return;
-    const timer = window.setInterval(() => setIndex(current => (current + 1) % count), intervalMs);
+    const timer = window.setInterval(() => setActiveId(current => {
+      const index = items.findIndex(item => item.id === current);
+      return items[(Math.max(0,index) + 1) % count]?.id;
+    }), duration);
     return () => window.clearInterval(timer);
-  }, [rotationStopped, count, intervalMs]);
+  }, [rotationStopped, count, duration, items]);
   if (!count) return null;
-  const safeIndex = index % count;
   const item = items[safeIndex]!;
   const position = `${safeIndex + 1} of ${count}`;
   function step(direction: -1 | 1) {
     const next = (safeIndex + direction + count) % count;
     const nextItem = items[next]!;
-    setIndex(next);
+    setActiveId(nextItem.id);
     setAnnouncement(`${nextItem.title}, ${next + 1} of ${count}`);
   }
   return <section aria-roledescription="carousel" aria-label={label} className="space-y-3"
@@ -156,9 +162,9 @@ export function RotatingDashboardBanner({ items, label = "Highlights", intervalM
     onFocusCapture={() => setFocusPaused(true)}
     onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocusPaused(false); }}>
     <div role="group" aria-roledescription="slide" aria-label={position}>
-      <DashboardMediaTile title={item.title} subtitle={item.subtitle} href={item.href} label={item.label} />
+      <DashboardMediaTile title={item.title} subtitle={item.subtitle} imageSrc={item.imageSrc} href={item.href} label={item.label} />
     </div>
-    <div className="flex flex-wrap items-center gap-2" role="group" aria-label={label + " controls"}>
+    {count > 1 && <div className="flex flex-wrap items-center gap-2" role="group" aria-label={label + " controls"}>
       <Button type="button" variant="outline" className="min-h-11" aria-pressed={userPaused}
         aria-describedby={reducedMotion ? motionNoteId : undefined}
         onClick={() => setUserPaused(current => !current)}>
@@ -167,7 +173,7 @@ export function RotatingDashboardBanner({ items, label = "Highlights", intervalM
       <Button type="button" variant="outline" className="min-h-11" onClick={() => step(-1)}>Previous highlight</Button>
       <Button type="button" variant="outline" className="min-h-11" onClick={() => step(1)}>Next highlight</Button>
       <p className="text-sm text-muted-foreground">{item.title}, {position}</p>
-    </div>
+    </div>}
     {reducedMotion && <p id={motionNoteId} className="sr-only">Automatic rotation starts paused because reduced motion is on. Play resumes it only for this visit.</p>}
     <p className="sr-only" aria-live="polite">{announcement}</p>
   </section>;

@@ -1,3 +1,4 @@
+import {useState} from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { DashboardProgress, DashboardTimeline, DashboardPreviewList, RotatingDashboardBanner } from "./dashboard-widgets";
@@ -66,3 +67,27 @@ export const MissingData: Story = { render: () => <div className="max-w-xl space
   <DashboardPanel title="Schedule"><DashboardTimeline entries={[]}/></DashboardPanel>
   <DashboardPanel title="Next actions"><DashboardPreviewList items={[]}/></DashboardPanel>
 </div> };
+
+const originalHighlights=[{id:"a",title:"Community learning",href:"#community"},{id:"b",title:"Digital skills",href:"#skills"},{id:"c",title:"Upcoming workshop",href:"#workshop"}];
+function DynamicHighlights(){
+ const [items,setItems]=useState(originalHighlights);
+ return <div className="max-w-xl space-y-3 p-4">
+  <RotatingDashboardBanner items={items}/>
+  <button onClick={()=>setItems(previous=>[...previous].reverse())}>Reverse highlights</button>
+  <button onClick={()=>setItems(previous=>previous.filter(item=>item.id==="a"))}>Show one highlight</button>
+  <button onClick={()=>setItems([])}>Clear highlights</button>
+ </div>;
+}
+export const DynamicBanner:Story={render:()=> <DynamicHighlights/>,play:async({canvasElement})=>{
+ const canvas=within(canvasElement);
+ const banner=within(canvas.getByRole("region",{name:"Highlights"}));
+ await userEvent.click(banner.getByRole("button",{name:"Pause highlights"}));
+ await userEvent.click(banner.getByRole("button",{name:"Next highlight"}));
+ await userEvent.click(canvas.getByRole("button",{name:"Reverse highlights"}));
+ await expect(banner.getByRole("link",{name:"Digital skills"})).toBeVisible();
+ await userEvent.click(canvas.getByRole("button",{name:"Show one highlight"}));
+ await expect(banner.getByRole("link",{name:"Community learning"})).toBeVisible();
+ await expect(banner.queryByRole("button",{name:"Next highlight"})).not.toBeInTheDocument();
+ await userEvent.click(canvas.getByRole("button",{name:"Clear highlights"}));
+ await expect(canvas.queryByRole("region",{name:"Highlights"})).not.toBeInTheDocument();
+}};
