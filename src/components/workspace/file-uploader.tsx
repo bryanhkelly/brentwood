@@ -14,12 +14,12 @@ export type FileUploadState =
   | { kind: "rejected" | "failed"; detail: string };
 export type AttachmentVersion = { id: string; label: string; dateLabel?: string };
 export type AttachmentItem = {
-  id: string; name: string; size?: number; mimeType?: string; dateLabel?: string;
+  id: string; name: string; relativePath?:string; size?: number; mimeType?: string; dateLabel?: string;
   state: FileUploadState; versions?: readonly AttachmentVersion[];
   /** Explicit owner-authorized availability. Missing means unavailable. */
   actions?: Partial<Record<"preview" | "download" | "replace" | "remove" | "retry" | "cancel" | "downloadVersion", boolean>>;
 };
-export type FileSelectionResult = { file: File; rejection?: string };
+export type FileSelectionResult = { file: File; rejection?: string; relativePath?:string };
 export type FileUploadConstraints = { accept?: string; maxBytes?: number; maxFiles?: number };
 export type AttachmentActions = {
   onPreview?: (id: string) => void; onDownload?: (id: string) => void;
@@ -86,6 +86,7 @@ export function AttachmentCollection({items,label="Attachments",empty="No attach
               <FileTypeIcon mimeType={item.mimeType}/>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold [overflow-wrap:anywhere]">{item.name}</p>
+                {item.relativePath&&<p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">{item.relativePath}</p>}
                 <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">
                   {[item.size===undefined?undefined:sizeLabel(item.size),item.mimeType,item.dateLabel].filter(Boolean).join(" · ")}
                 </p>
@@ -116,11 +117,13 @@ export function AttachmentCollection({items,label="Attachments",empty="No attach
   </section>;
 }
 /** Selection and drop share advisory validation; the caller owns transfers and persistence. */
-export function FileUploader({label,items,onSelectFiles,constraints={},multiple=false,disabled=false,readOnly=false,required=false,description,error,actions,className,onSelectReplacement}:{
+export function FileUploader({label,items,onSelectFiles,constraints={},multiple=false,disabled=false,readOnly=false,required=false,description,error,actions,className,onSelectReplacement,allowFolder=false}:{
   label:string; items:readonly AttachmentItem[]; onSelectFiles:(results:readonly FileSelectionResult[])=>void;
   constraints?:FileUploadConstraints; multiple?:boolean; disabled?:boolean; readOnly?:boolean;
   required?:boolean; description?:string; error?:string; actions?:AttachmentActions; className?:string;
   onSelectReplacement?:(id:string,result:FileSelectionResult)=>void;
+  /** Native folder picker for multiple-file workflows. No directory traversal on drop. */
+  allowFolder?:boolean;
 }) {
   const id=useId();
   const [dragging,setDragging]=useState(false);
@@ -139,7 +142,7 @@ export function FileUploader({label,items,onSelectFiles,constraints={},multiple=
         constraints.maxBytes!==undefined&&file.size>constraints.maxBytes?"File exceeds the size limit.":
         remaining<=0?"File count limit reached.":undefined;
       if(!rejection) remaining--;
-      return {file,rejection};
+      return {file,rejection,relativePath:file.webkitRelativePath||undefined};
     });
     const rejected=results.filter(result=>result.rejection).length;
     selectionBatch.current++;
@@ -161,6 +164,10 @@ export function FileUploader({label,items,onSelectFiles,constraints={},multiple=
           aria-required={required||undefined} className="h-auto min-h-10 max-w-full py-2 file:mr-3"
           onChange={event=>{const files=Array.from(event.currentTarget.files??[]);event.currentTarget.value="";select(files);}}/>
       </Field>
+      {allowFolder&&multiple&&<Field label={"Choose folder for "+label} description="Includes files in nested folders when supported by this browser.">
+        <Input type="file" multiple ref={node=>{node?.setAttribute("webkitdirectory","");}} accept={constraints.accept} disabled={inactive}
+          className="h-auto min-h-10 max-w-full py-2 file:mr-3" onChange={event=>{const files=Array.from(event.currentTarget.files??[]);event.currentTarget.value="";select(files);}}/>
+      </Field>}
       <p role="status" className="sr-only">{announcement}</p>
     </div>}
     {!readOnly&&replacement&&onSelectReplacement&&<div className="min-w-0 border border-border bg-card p-3"><Stack gap="compact">

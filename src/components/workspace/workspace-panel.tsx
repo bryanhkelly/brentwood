@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import {useState,type ReactNode} from "react";
 import { statusAppearance, compactIconClass, type StatusTone } from "../ui/status-appearance";
 export type { StatusTone } from "../ui/status-appearance";
 import { cn } from "../../lib/utils";
@@ -39,7 +39,9 @@ export function StatusBadge({ children, tone = "neutral" }: {
   </span>;
 }
 
-export function PersonMark({ name }: { name: string }) {
+function PersonPhoto({src}:{src:string}){const [failed,setFailed]=useState(false);return failed?null:<img src={src} alt="" className="absolute inset-0 size-full object-cover" onError={()=>setFailed(true)}/>;}
+/** Decorative identity mark next to the caller-provided visible name. */
+export function PersonMark({ name,photoSrc }: { name: string;photoSrc?:string }) {
   const initials = name.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("");
-  return <span aria-hidden="true" className="inline-flex size-11 shrink-0 items-center justify-center border bg-muted text-sm font-semibold">{initials}</span>;
+  return <span aria-hidden="true" className="relative inline-flex size-11 shrink-0 items-center justify-center overflow-hidden border bg-muted text-sm font-semibold">{initials}{photoSrc&&<PersonPhoto key={photoSrc} src={photoSrc}/>}</span>;
 }

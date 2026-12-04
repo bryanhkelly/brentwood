@@ -91,3 +91,5 @@ export * from "./components/workspace/facilitated-learning";
 export * from "./components/workspace/text-annotations";
 export * from "./components/workspace/import-review";
 export * from "./components/workspace/recipient-selection";
+export * from "./components/workspace/artifact-preview";
+export * from "./components/workflow/user-flow-map";

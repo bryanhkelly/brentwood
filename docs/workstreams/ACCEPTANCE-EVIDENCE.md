@@ -51,3 +51,5 @@ Cumulative 3dc5f58 verification failed TypeScript in facilitated-learning.storie
 Added passage formatting/resource-reference regression and cursor pagination regression. Intentional public type freeze update, no new runtime dependencies. Exact cumulative revision requires CI; prior package pin unchanged.
 
 Run 47344268838 reported 345 passing / 2 failing browser tests: both annotation stories queried an accessible required label without its required suffix; corrected queries. Run 47344727614 passed typecheck/build but failed package freeze because PaginationProps was not re-exported from index; corrected entry export. Added four data-management values, five types, six stories and two captures. Fresh cumulative verification required; no claim of passing latest revision.
+
+Final targeted non-reporting implementation slice: two public values, four types, five stories (folder paths, crop zoom, operational queue, artifact/workflow preview visual and access), one capture. Existing controls extended rather than duplicated. Fresh exact-head CI required; no merge or acceptance claim. Reporting reconciliation remains separate.

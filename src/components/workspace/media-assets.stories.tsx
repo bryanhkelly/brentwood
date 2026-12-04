@@ -114,3 +114,14 @@ export const AudioSourceRecovery:Story={render:()=> <AudioRecoveryExample/>,play
  await waitFor(()=>expect(audio()?.readyState??0).toBeGreaterThanOrEqual(1),{timeout:5000});
  await expect(c.getByText("Observed errors: 2")).toBeVisible();
 }};
+function InteractiveCrop(){
+ const [value,setValue]=useState<ImageCrop>({x:50,y:50,width:200,height:200}),[ratio,setRatio]=useState<CropAspectRatio>("1:1");
+ return <ImageCropper interactive src={images[0]!.src} alt="Example crop" sourceWidth={400} sourceHeight={300} value={value} ratio={ratio} onChange={setValue} onRatioChange={setRatio}/>;
+}
+export const CropZoomAndOffsets:Story={render:()=> <InteractiveCrop/>,play:async({canvasElement})=>{
+ const c=within(canvasElement),zoom=c.getByRole("slider",{name:"Crop zoom"});
+ await expect(c.getByLabelText("Crop width (pixels)")).toHaveValue(200);
+ zoom.focus();await userEvent.keyboard("{End}");
+ await expect(c.getByLabelText("Crop width (pixels)")).toHaveValue(37.5);
+ await expect(c.getByRole("img",{name:"Crop selection on original image"})).toBeVisible();
+}};
