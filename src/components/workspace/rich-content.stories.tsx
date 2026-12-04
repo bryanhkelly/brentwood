@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, within, waitFor } from "storybook/test";
 import { RichContentEditor, RichContent, DocumentRevisionComparison, Stack, type ContentBlock } from "../../index";
 const meta={title:"03 Components/Rich content",parameters:{layout:"padded"}} satisfies Meta;
 export default meta;
@@ -62,8 +62,11 @@ function InlineFormatting(){
 }
 export const PassageFormatting:Story={render:()=> <InlineFormatting/>,play:async({canvasElement})=>{
  const c=within(canvasElement),field=c.getByLabelText("Block 1 text") as HTMLTextAreaElement;
- field.focus();field.setSelectionRange(0,4);field.dispatchEvent(new KeyboardEvent("keyup",{key:"ArrowRight",shiftKey:true,bubbles:true}));
- await expect(c.getByRole("button",{name:"Bold selection"})).toBeEnabled();
+ field.focus();
+ HTMLTextAreaElement.prototype.setSelectionRange.call(field,0,4);
+ await expect(field.selectionStart).toBe(0);await expect(field.selectionEnd).toBe(4);
+ field.dispatchEvent(new KeyboardEvent("keyup",{key:"ArrowRight",shiftKey:true,bubbles:true}));
+ await waitFor(()=>expect(c.getByRole("button",{name:"Bold selection"})).toBeEnabled());
  await userEvent.click(c.getByRole("button",{name:"Bold selection"}));
  const preview=within(c.getByRole("region",{name:"Formatted preview"}));
  await expect(preview.getByText("Read").tagName).toBe("STRONG");

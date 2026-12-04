@@ -18,7 +18,7 @@ export function TextAnnotationPanel({text,items,value,onChange,onSave,canAnnotat
  canAnnotate?:boolean;pending?:boolean;loading?:boolean;error?:string;onRetry?:()=>void;
 }){
  const valid=validRange(text,value.range),locked=pending||loading||!!error;
- function capture(target:HTMLTextAreaElement){if(locked)return;const start=target.selectionStart,end=target.selectionEnd;if(end>start)onChange({...value,range:{start,end,quote:text.slice(start,end)}});}
+ function capture(target:HTMLTextAreaElement){if(locked)return;const start=target.selectionStart,end=target.selectionEnd;if(end<=start)return;const quote=text.slice(start,end);if(value.range?.start===start&&value.range.end===end&&value.range.quote===quote)return;onChange({...value,range:{start,end,quote}});}
  return <Surface tone="panel" padding="standard"><Stack>
   <Typography as="h2" variant="subheading">Text annotations</Typography>
   <QueryState loading={loading?"Loading annotations…":undefined} error={error} onRetry={onRetry}>

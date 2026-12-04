@@ -1,6 +1,6 @@
 import {useState} from "react";
 import type {Meta,StoryObj} from "@storybook/react-vite";
-import {expect,userEvent,within} from "storybook/test";
+import {expect,userEvent,within,waitFor} from "storybook/test";
 import {TextAnnotationPanel,Button,Stack,type TextAnnotation,type TextAnnotationDraft} from "../../index";
 const meta={title:"03 Components/Text annotations",parameters:{layout:"padded"}} satisfies Meta;
 export default meta;type Story=StoryObj<typeof meta>;
@@ -12,8 +12,12 @@ function Example(){
 export const VisualReview:Story={render:()=> <Example/>};
 export const SelectAndReview:Story={render:()=> <Example/>,play:async({canvasElement})=>{
  const c=within(canvasElement),text=c.getByRole("textbox",{name:"Submitted text"}) as HTMLTextAreaElement;
- text.focus();text.setSelectionRange(0,7);text.dispatchEvent(new KeyboardEvent("keyup",{key:"ArrowRight",shiftKey:true,bubbles:true}));
- await expect(c.getByText("Compare",{exact:true})).toBeVisible();
+ text.focus();
+ // Set a real native range, then let React commit the selection event before querying the UI.
+ HTMLTextAreaElement.prototype.setSelectionRange.call(text,0,7);
+ await expect(text.selectionStart).toBe(0);await expect(text.selectionEnd).toBe(7);
+ text.dispatchEvent(new KeyboardEvent("keyup",{key:"ArrowRight",shiftKey:true,bubbles:true}));
+ await waitFor(()=>expect(c.getByText("Compare",{exact:true})).toBeVisible());
  await userEvent.type(c.getByRole("textbox",{name:/^Annotation comment/}),"Explain the comparison.");
  await expect(c.getByRole("button",{name:"Save annotation"})).toBeEnabled();
  await userEvent.click(c.getByRole("button",{name:"Save annotation"}));
@@ -23,8 +27,12 @@ export const SelectAndReview:Story={render:()=> <Example/>,play:async({canvasEle
 }};
 export const StalePassage:Story={render:()=> <Example/>,play:async({canvasElement})=>{
  const c=within(canvasElement),text=c.getByRole("textbox",{name:"Submitted text"}) as HTMLTextAreaElement;
- text.focus();text.setSelectionRange(0,7);text.dispatchEvent(new KeyboardEvent("keyup",{key:"ArrowRight",shiftKey:true,bubbles:true}));
- await expect(c.getByText("Compare",{exact:true})).toBeVisible();
+ text.focus();
+ // Set a real native range, then let React commit the selection event before querying the UI.
+ HTMLTextAreaElement.prototype.setSelectionRange.call(text,0,7);
+ await expect(text.selectionStart).toBe(0);await expect(text.selectionEnd).toBe(7);
+ text.dispatchEvent(new KeyboardEvent("keyup",{key:"ArrowRight",shiftKey:true,bubbles:true}));
+ await waitFor(()=>expect(c.getByText("Compare",{exact:true})).toBeVisible());
  await userEvent.type(c.getByRole("textbox",{name:/^Annotation comment/}),"Check this.");
  await userEvent.click(c.getByRole("button",{name:"Change revision"}));
  await expect(c.getByText("The selected passage no longer matches this revision. Select it again.")).toBeVisible();

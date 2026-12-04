@@ -49,7 +49,7 @@ export function RichContentEditor({label="Rich content editor",blocks,onChange,c
 }){
  const id=useId(),locked=disabled||readOnly;
  const [selection,setSelection]=useState<{id:string;start:number;end:number;quote:string}|null>(null);
- function capture(blockId:string,t:HTMLTextAreaElement){setSelection(t.selectionEnd>t.selectionStart?{id:blockId,start:t.selectionStart,end:t.selectionEnd,quote:t.value.slice(t.selectionStart,t.selectionEnd)}:null);}
+ function capture(blockId:string,t:HTMLTextAreaElement){if(locked)return;const start=t.selectionStart,end=t.selectionEnd,quote=t.value.slice(start,end);setSelection(previous=>end<=start?null:previous?.id===blockId&&previous.start===start&&previous.end===end&&previous.quote===quote?previous:{id:blockId,start,end,quote});}
  const blockControls=useRef(new Map<string,HTMLButtonElement>());
  const addControl=useRef<HTMLButtonElement>(null);
  const pendingRemoval=useRef<{id:string;index:number;trigger:HTMLButtonElement}|null>(null);
