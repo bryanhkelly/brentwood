@@ -8,7 +8,7 @@ export type ToastMessage={id:string;title:string;description?:string;tone?:Statu
 /** Transient confirmation region. Mounting a toast is the caller's signal that the outcome happened. */
 export function ToastRegion({toasts,onDismiss,label="Notifications"}:{toasts:readonly ToastMessage[];onDismiss:(id:string)=>void;label?:string}){
   if(!toasts.length)return null;
-  return <div aria-label={label} className="pointer-events-none fixed bottom-4 right-4 z-50 flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-2">
+  return <div role="group" aria-label={label} className="pointer-events-none fixed bottom-4 right-4 z-50 flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-2">
     {toasts.map(toast=>{
       const tone=toast.tone??"info";
       const appearance=statusAppearance[tone];

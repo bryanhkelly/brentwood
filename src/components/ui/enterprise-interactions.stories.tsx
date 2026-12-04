@@ -116,7 +116,9 @@ export const FeedbackInteractive:Story={render:()=> <Feedback/>,play:async({canv
   await userEvent.type(canvas.getByRole("textbox",{name:"Display name"}),"Alex");
   await userEvent.click(canvas.getByRole("button",{name:"Save display name"}));
   await expect(canvas.getByText("Display name saved")).toBeVisible();
+  await expect(canvas.getByRole("group",{name:"Notifications"})).toBeVisible();
   await userEvent.click(canvas.getByRole("button",{name:"Dismiss Display name saved"}));
+  await expect(canvas.queryByRole("group",{name:"Notifications"})).not.toBeInTheDocument();
   await expect(canvas.queryByText("Display name saved")).not.toBeInTheDocument();
 }};
 

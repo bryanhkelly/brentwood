@@ -1,6 +1,6 @@
 # Brentwood V1 candidate acceptance and handoff
 
-Technical package verification on 7cd7741 is green (331 browser tests, 425 captures, 308 named exports); see [verified package baseline](VERIFIED-PACKAGE-BASELINE.md) for authoritative provenance. Historical evidence below does not replace this pin. Owner visual and analytics acceptance remain open.
+Technical package verification on ff793e5 is green (360 browser tests, 460 captures, 353 named exports); [verified package baseline](VERIFIED-PACKAGE-BASELINE.md) is the authoritative pin. Non-reporting visual approval and manual accessibility review are accepted by owner decision on December 4, 2026. Separate analytics acceptance remains open. Later code corrections require fresh exact-head verification.
 
 Status: candidate, package `@becomuna/brentwood@1.0.0-alpha.1`. Do not lock, publish or tag the stable `1.0.0` baseline without explicit approval.
 
@@ -8,7 +8,7 @@ Status: candidate, package `@becomuna/brentwood@1.0.0-alpha.1`. Do not lock, pub
 
 ## Scope decision
 
-Intelligence and reporting remain a separately authorized, **active** workstream (not frozen). Non-reporting foundations continue toward visual acceptance and installed-package readiness under freeze. Do not modify analytics-owned components, stories, or contracts without coordination. Whole-system lock waits on both acceptances.
+Intelligence and reporting remain a separately authorized, **active** workstream (not frozen). Non-reporting foundations have owner visual acceptance and manual accessibility review closure; the named freeze and exact-artifact verification remain active. Do not modify analytics-owned components, stories, or contracts without coordination. Whole-system lock waits on both acceptances.
 
 ## Canonical non-reporting compositions
 
@@ -26,9 +26,10 @@ These are synthetic reference experiences, not application feature parity or aut
 
 ## Acceptance gates
 
-- [ ] GitHub Actions `Design system verification` is green for this exact commit, and its `integration-candidate` artifact is the package pin (`provenance.json` `sourceRevision` equals the commit). Local preflight for the same gates is not a substitute. Historical green runs (`8b21149`, `ba41e104`) are not this pin.
-- [x] Assistant inspection of flagship views recorded in [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md); owner signoff still required.
+- [x] GitHub Actions verification and integration-candidate artifact are green for the recorded ff793e5 package pin. Any subsequent code change requires its own green artifact before promotion.
+- [x] Assistant inspection of 17 flagship and 12 new/changed states at 320 and 1280 recorded in [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md); owner visual approval and manual accessibility review closed by explicit owner decision on December 4, 2026.
 - [x] Named public names/types reconciled via `scripts/public-api-freeze.mjs` and package smoke. Classifications remain candidate-level.
+- [x] Non-reporting owner visual approval and manual accessibility review accepted (scope and limitations in the visual review checklist; not exhaustive certification).
 - [ ] Owner's separate intelligence/reporting pass and acceptance.
 - [ ] Confirm fixed product identity (compact B remains provisional), fonts, token usage, color, typography, control hierarchy and developer guidance. Public websites and partner identity are outside V7.
 - [x] Consuming-app Pass 1 contract and pinned tarball published in [APPLICATION-INTEGRATION.md](APPLICATION-INTEGRATION.md). Real rebuilt-app Pass 1 remains application-owned.
