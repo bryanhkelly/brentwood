@@ -9,3 +9,5 @@ Rich content candidates: RichContent, RichContentEditor, DocumentRevisionCompari
 Structured form candidates: AddressFields, CurrencyField, PercentageField, PhoneField, FormSection, RepeatingFields, AddressValue and AddressFieldKey. Native fields and existing wizard controls are retained. App owns locale parsing, integer minor units, address requirements, conditional drafts, step validation and focus restoration on removal.
 
 Entity candidates: SelectedEntityCollection, TagCollection, TagPicker, HierarchicalEntityPicker, RelationshipPicker and their public types. Use existing EntityPicker for searchable person/organization selection. The consuming app retains selected metadata, clears or validates descendants when parents change, and enforces relationship permissions and business rules.
+
+Scheduling candidates: AvailabilityPicker, TimezoneField, RecurrenceFields, ScheduleExceptionCollection, ScheduleConflictList and their types. Existing calendar views remain unchanged. Application supplies actual availability, labels, validation, recurrence expansion and exception authority. A selected time is not a reservation.

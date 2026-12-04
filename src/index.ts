@@ -75,3 +75,4 @@ export * from "./components/workspace/media-assets";
 export * from "./components/workspace/rich-content";
 export * from "./components/ui/structured-fields";
 export * from "./components/workspace/entity-relationships";
+export * from "./components/workspace/scheduling-fields";

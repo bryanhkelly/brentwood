@@ -7,7 +7,7 @@
 | V7-03 content | editor and resource reference stories | DocumentPreview, RichContent, RichContentEditor and DocumentRevisionComparison candidates; inline selection formatting and embedded-reference integration open |
 | V7-04 forms | Field, Input, Select, Combobox, Multiselect, DateRangeField, FormErrorSummary, UnsavedChangesDialog | CurrencyField, PercentageField, PhoneField, AddressFields, FormSection, RepeatingFields candidates; native date/time and existing wizard/action/validation patterns retained; final acceptance pending |
 | V7-05 entity | EntityPicker, SelectionChip, EntityCard | SelectedEntityCollection, TagCollection, TagPicker, HierarchicalEntityPicker and RelationshipPicker candidates; generic EntityPicker retained; acceptance pending |
-| V7-06 scheduling | ScheduleWeek, CalendarMonthGrid, CalendarWeekGrid, LocalDateTimeField | review recurrence and availability |
+| V7-06 scheduling | ScheduleWeek, CalendarMonthGrid, CalendarWeekGrid, LocalDateTimeField | AvailabilityPicker, TimezoneField, RecurrenceFields, ScheduleExceptionCollection and ScheduleConflictList candidates; existing calendar/agenda retained; acceptance pending |
 | V7-07 communication | NotificationFeed, conversation and recipient stories | review reusable composer |
 | V7-08 collections | DirectoryTable, FilterBar, Pagination, DirectoryBulkActions | review import/export |
 | V7-09 shell | ProductShell, ProductNavigation, ProductContextSwitcher, Breadcrumbs | review completeness |
