@@ -47,6 +47,18 @@ function AdditionalMeasures({kind,period,scope,context,document}:{kind:"funding"
   {label:"Measure",value:evidence.measure.id},{label:"Region",value:evidence.region},{label:"Period",value:periods[period].label},{label:"Value",value:formatReportValue(evidence.value,evidence.measure.unit)},{label:"Source",value:evidence.measure.source},{label:"Verification",value:context.verification}
  ]}/><Button variant="outline" onClick={()=>setEvidence(null)}>Return to report</Button></Stack>}</ContextTray>}</Stack>;
 }
+const partnerDelivery:Record<Period,Record<string,{delivered:number;due:number}>>={
+ current:{"F-101":{delivered:8,due:10},"F-102":{delivered:4,due:5},"F-103":{delivered:2,due:4}},
+ prior:{"F-091":{delivered:5,due:8},"F-092":{delivered:3,due:4}}
+};
+function PartnerPerformance({rows,period,context,document}:{rows:EvidenceRow[];period:Period;context:ReportMeasureContext;document:boolean}){
+ const data=rows.map(r=>({...r,...partnerDelivery[period][r.id]!}));
+ const measure:ReportMeasureContext={...context,id:"partner.delivery.rate",definition:"Accepted deliverables as a percentage of deliverables due",unit:"percent",population:"Partner deliverables due within the selected reporting window",aggregation:"Accepted deliverables divided by due deliverables; never average partner percentages",source:"Fictional partner delivery register",missingValues:"No due deliverables means unavailable, not zero"};
+ return <Stack><ReportChart headingLevel="h2" spec={{kind:"comparison",title:"Partner delivery performance",description:measure.definition,valueLabel:"Delivery rate",format:"percent",points:data.map(r=>({id:r.id,label:r.name,value:r.due===0?null:100*r.delivered/r.due}))}} measureContext={measure} presentation={document?"print":"interactive"}/>
+ <DirectoryTable density="compact" label="Partner delivery evidence" caption="Illustrative accepted and due deliverables" rows={data} rowKey={r=>r.id} columns={[
+ {id:"partner",title:"Partner",render:r=>r.name},{id:"accepted",title:"Accepted",render:r=>r.delivered},{id:"due",title:"Due",render:r=>r.due},{id:"source",title:"Source reference",render:r=>"Delivery register · "+r.id}
+ ]}/></Stack>;
+}
 /** This is an authored fictional evidence reader; production values and source links come from the application. */
 function InstitutionalReport({kind,document=false}:{kind:"funding"|"impact";document?:boolean}){
  const [period,setPeriod]=useState<Period>("current"),[scope,setScope]=useState<"all"|Region>("all"),[selected,setSelected]=useState<EvidenceRow|null>(null);
@@ -79,6 +91,7 @@ function InstitutionalReport({kind,document=false}:{kind:"funding"|"impact";docu
    </Grid>
    <ReportChart spec={breakdown} headingLevel="h2" measureContext={context} presentation={document?"print":"interactive"}/>
    {funding&&<ReportChart headingLevel="h2" spec={{kind:"comparison",title:"Partner commitments",description:"Signed commitments by partner record; not a measure of partner effectiveness",valueLabel:"Committed USD",format:"usd",points:rows.map(r=>({id:r.id,label:r.name,value:r.value}))}} measureContext={context} presentation={document?"print":"interactive"}/>}
+   {funding&&<PartnerPerformance rows={rows} period={period} context={context} document={document}/>}
    <AdditionalMeasures key={period+":"+scope} kind={kind} period={period} scope={scope} context={context} document={document}/>
    <section aria-labelledby="evidence-title" id="institutional-evidence"><Stack>
     <Typography as="h2" id="evidence-title" variant="section">Underlying evidence records</Typography>
@@ -106,6 +119,9 @@ export const PartnershipsAndFunding:Story={render:()=> <InstitutionalReport kind
  await expect(canvas.getByRole("heading",{name:"Allocated benefits by region"})).toBeVisible();
  await expect(canvas.getByRole("heading",{name:"Utilized benefits by region"})).toBeVisible();
  await expect(canvas.getByRole("heading",{name:"Partner commitments"})).toBeVisible();
+ const delivery=within(canvas.getByRole("table",{name:"Partner delivery evidence"}));
+ await expect(delivery.getByText("Example corporate sponsor")).toBeVisible();
+ await expect(delivery.queryByText("Example foundation")).not.toBeInTheDocument();
  const disbursements=within(canvas.getByRole("table",{name:"Disbursed funding evidence"}));
  await userEvent.click(disbursements.getByRole("button",{name:"Inspect Disbursed funding Central"}));
  await expect(within(canvas.getByRole("dialog",{name:"Measure evidence"})).getByText("funding.disbursed.usd")).toBeVisible();
