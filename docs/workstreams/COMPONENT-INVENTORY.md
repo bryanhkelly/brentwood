@@ -11,7 +11,7 @@
 | V7-07 communication | NotificationFeed, conversation and recipient stories | MessageComposer, ConversationThread, DeliveryStatus, NotificationPreferenceFields and AnnouncementFields candidates; reuse file/entity controls and AnnouncementBanner; acceptance pending |
 | V7-08 collections | DirectoryTable, FilterBar, Pagination, DirectoryBulkActions | SavedViewPicker, ColumnConfiguration, CollectionOperationResults, ImportColumnMapping and CollectionExportFields candidates; reuse DirectoryTable; acceptance pending |
 | V7-09 shell | ProductShell, ProductNavigation, ProductContextSwitcher, Breadcrumbs | ProductContextSwitcher extended for searchable grouped options, retained current context and explicit empty states; shell/navigation preserved; acceptance pending |
-| V7-10 feedback | QueryState, AsyncOperationStatus, ActionStateIndicator, ToastRegion | review partial/offline |
+| V7-10 feedback | QueryState, AsyncOperationStatus, ActionStateIndicator, ToastRegion | QueryState retained information extension, AsyncOperationStatus paused/cancelled, BackgroundOperationList candidate; reuse existing state/notice/toast system; acceptance pending |
 | V7-11 records | RecordLayout, RecordFacts, StatusTimeline, GuidedSetupProgress | review version/review/evidence |
 | V7-12 dashboard | RotatingDashboardBanner, DashboardProgress, DashboardTimeline | preserve and reconcile |
 | V7-13 reporting | ReportChart, StatCard, GeographicEvidence, ReportHeatmap | coordinate analytics owner |

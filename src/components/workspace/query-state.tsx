@@ -17,9 +17,22 @@ export interface QueryStateProps {
   retrying?: boolean;
   retryLabel?: string;
   retryingLabel?: string;
+  /** Retain previously loaded content only when the owner explicitly permits it. */
+  retained?: {kind:"refreshing"|"stale"|"offline"|"partial";detail:string;lastUpdatedLabel?:string};
 }
 
-function QueryState({ loading, error, isEmpty, empty, children, onRetry, retrying, retryLabel = "Retry", retryingLabel = "Retrying…" }: QueryStateProps) {
+function QueryState({ loading, error, isEmpty, empty, children, onRetry, retrying, retryLabel = "Retry", retryingLabel = "Retrying…", retained }: QueryStateProps) {
+  if (retained) {
+    const labels={refreshing:"Refreshing",stale:"Previously loaded information",offline:"Offline",partial:"Some information unavailable"};
+    return <div className="min-w-0 space-y-3" aria-busy={retained.kind==="refreshing"||undefined}>
+      <WorkspaceNotice tone={retained.kind==="refreshing"?"info":"attention"}>
+        <p className="font-semibold">{labels[retained.kind]}</p><p>{retained.detail}</p>
+        {retained.lastUpdatedLabel&&<p>Last updated: {retained.lastUpdatedLabel}</p>}
+        {onRetry&&retained.kind!=="refreshing"&&<Button type="button" variant="outline" size="sm" onClick={onRetry} disabled={retrying} loading={retrying} loadingLabel={retryingLabel}>{retryLabel}</Button>}
+      </WorkspaceNotice>
+      {children}
+    </div>;
+  }
   if (loading) {
     return <div className="mt-8 min-w-0 border border-border bg-card p-4 text-sm leading-6 text-muted-foreground [overflow-wrap:anywhere]" role="status" aria-live="polite">
       <Inline align="start" wrap={false}>
