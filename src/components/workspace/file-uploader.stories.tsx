@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fireEvent, userEvent, within } from "storybook/test";
+import { expect, fireEvent, userEvent, within, waitFor } from "storybook/test";
 import { FileUploader, AttachmentCollection, type AttachmentItem, type FileSelectionResult } from "../../index";
 
 const meta={title:"03 Components/File uploader",parameters:{layout:"padded"}} satisfies Meta;
@@ -39,8 +39,8 @@ export const DropAndLimit:Story={render:()=> <Example multiple={false}/>,play:as
   const picker=canvas.getByLabelText("Evidence files");
   const transfer=new DataTransfer();
   for(const file of [new File(["a"],"wrong.txt",{type:"text/plain"}),new File(["b"],"first.pdf",{type:"application/pdf"}),new File(["c"],"second.pdf",{type:"application/pdf"})]) transfer.items.add(file);
-  await fireEvent.drop(picker,{dataTransfer:transfer});
-  await expect(canvas.getByText("File type is not allowed.")).toBeVisible();
+  await fireEvent.drop(canvas.getByRole("group",{name:"Evidence files drop area"}),{dataTransfer:transfer});
+  await waitFor(()=>expect(canvas.getByText("File type is not allowed.")).toBeVisible());
   await expect(canvas.getByText("File count limit reached.")).toBeVisible();
   await expect(picker).toBeDisabled();
 }};
