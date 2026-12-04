@@ -22,15 +22,9 @@ Pass 1 targets the rebuilt Becomuna application foundation only. Do not retrofit
 
 ## Current candidate
 
-**Consolidation status:** PR #4 is merged with the Cloudflare Storybook hosting configuration. A narrow geography-filter correction follows the merge. Verify the full main revision and its artifact before promoting the consolidated candidate. The verified predecessor is `46a1c8874192b5b7eee7c30332ee6bd94450c0bc` ([run 47070411335, artifact 15701288032](https://github.com/bryanhkelly/brentwood/actions/runs/47070411335/artifacts/15701288032)); its inner tarball SHA-256 is `8e5176dc2087a36793b148d0b47ab3470295652049e36222906c0fb7cbd4b9c1`. Provenance and checksum were independently read back. This is evidence for the predecessor only, not the consolidated main pin. Use the exact green main artifact and record its revision and checksum when selecting the next integration baseline.
+Use the authoritative [verified package baseline](VERIFIED-PACKAGE-BASELINE.md): ff793e5, run 47348366244, artifact 15850006336. Independent provenance/checksum verification completed; installed-package smoke and typed consumer browser workflow passed. Catalog: 353 exports (191 runtime values, 162 types). Node 24, React peer `^19.2.0`. Exact archive and checksum are recorded in the baseline document. Subsequent corrective code requires a fresh verified artifact before changing the pin.
 
-Install only the `integration-candidate` artifact from the green `Design system verification` run on the commit being consumed. Verify `SHA256SUMS` and `provenance.json` before install. `sourceRevision` must equal that commit (the pull-request head, not GitHub's temporary merge commit), `sourceClean` must be true, and the package must be `@becomuna/brentwood@1.0.0-alpha.1` (`becomuna-brentwood-1.0.0-alpha.1.tgz`). Catalog status stays `candidate`. The named freeze is `scripts/public-api-freeze.mjs` (174 exports on this revision: 112 runtime, 62 types). Node 24. React peer `^19.2.0`.
-
-This is a private candidate, not stable `1.0.0`. Stable publication and the compact Becomuna B identity still require owner approval. Do not install historical tarballs from `ba41e104`, `29797e38`, or `@becomuna/design-system@7.0.0-alpha.0`. Those pins predate this acceptance revision.
-
-Owner visual approval and real rebuilt-app Pass 1 remain open. Analytics application wiring remains a separate workstream. A later commit does not replace this pin until its own provenance artifact is verified.
-
-Extract the CI artifact, verify the tarball against SHA256SUMS and provenance.json, then install the exact tarball through the rebuilt application's package manager. Record this source revision and checksum with the dependency lockfile. Do not install from a floating branch, repack the tarball, or use a failed-run diagnostic artifact.
+This is a private candidate, not stable `1.0.0`. Owner visual approval, separate analytics acceptance, backend phase acceptance, and real rebuilt-app Pass 1 remain open. Do not install historical tarballs or floating branches.
 
 ## Install and consume
 

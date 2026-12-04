@@ -4,7 +4,7 @@ Candidate exports: FileUploader, AttachmentCollection, FileUploadState, Attachme
 
 Media candidates: ImageUploader, ImagePreview, ImageGallery, ImageMetadataFields, ImageCropper, MediaTranscript, AudioPlayer and DocumentPreview with their public types. Retain InstructionalMedia for video. Crop output is a pixel rectangle, not encoded bytes. DocumentPreview expects rendered pages rather than raw PDFs. Dedicated external meeting/embedding, rich content authoring and full visual acceptance remain open.
 
-Rich content candidates: RichContent, RichContentEditor, DocumentRevisionComparison, ContentBlock, ContentBlockKind and DocumentRevision. Block-level formatting is supported; arbitrary inline selection formatting and embedded references are not yet implemented. The app supplies saved/versioned content and publication state.
+Rich content candidates: RichContent, RichContentEditor, DocumentRevisionComparison, ContentBlock, ContentBlockKind and DocumentRevision. Block-level and quote-anchored passage formatting and owner-resolved resource references are supported; text edits clear passage marks. No arbitrary HTML engine. The app supplies saved/versioned content and publication state.
 
 Structured form candidates: AddressFields, CurrencyField, PercentageField, PhoneField, FormSection, RepeatingFields, AddressValue and AddressFieldKey. Native fields and existing wizard controls are retained. App owns locale parsing, integer minor units, address requirements, conditional drafts, step validation and focus restoration on removal.
 
@@ -34,6 +34,8 @@ FileUploader now offers an optional onSelectReplacement callback for native repl
 
 Visual choice candidates: PaletteChoiceField, TypefaceChoiceField and their public types. Use for administrative configuration; the application owns theme definitions, actual preview, font availability, rights and persistence. Public website rendering remains separate.
 
-Legacy follow-up slice 1: WorkspaceSearchDialog, CopyLinkButton, QRCodePanel. Search, clipboard permission and locally encoded QR artifacts have explicit presentation contracts; no backend or router implementation. Use owner-approved destinations and scope-aware results. Device pairing follows separately.
+Legacy follow-up slice 1: WorkspaceSearchDialog, CopyLinkButton, QRCodePanel. Search, clipboard permission and locally encoded QR artifacts have explicit presentation contracts; no backend or router implementation. Use owner-approved destinations and scope-aware results. Device pairing is covered by the facilitated-learning composition.
 
-Legacy slice 2 candidates: ClassroomConnectionStatus, PairingCodePanel, DevicePairingPanel, SharedPlaybackControls, PresentationDisplay. Compose with existing QRCodePanel, InstructionalMedia and assessment controls. Public prompt and companion response composition remains a follow-up. Provider authorization and connection observation must be supplied by application.
+Legacy slice 2 candidates: ClassroomConnectionStatus, PairingCodePanel, DevicePairingPanel, SharedPlaybackControls, PresentationDisplay. Compose with existing QRCodePanel, InstructionalMedia and assessment controls. ClassroomPromptComposer and ClassroomPromptResponse cover public-safe prompt and private learner response presentation. Provider authorization and connection observation must be supplied by application.
+
+Merged legacy pass: TextAnnotationPanel; bounded rating/Likert/NPS, opt-in matrix navigation, cursor Pagination; ImportPreview, IdentityReconciliationPanel, GroupRecipientPicker, RecipientAddressField; native folder input, bounded interactive crop, PersonMark photo fallback, ArtifactPreview, UserFlowMap and expanded DashboardTaskQueue. See LEGACY-COVERAGE.md and INTERACTION-CONTRACTS.md. These are design-system contracts, not evidence of backend execution or app parity. Freeze further non-reporting expansion; correct genuine defects only. Verified baseline ff793e5, owner and analytics signoff pending.
