@@ -18,6 +18,25 @@ const impact:Record<Period,EvidenceRow[]>={
  current:[{id:"I-101",name:"North community center",region:"West",value:120,source:"Illustrative site completion snapshot I-101",status:"Reported"},{id:"I-102",name:"Central learning center",region:"Central",value:85,source:"Illustrative site completion snapshot I-102",status:"Reported"},{id:"I-103",name:"West learning center",region:"West",value:45,source:"Illustrative site completion snapshot I-103",status:"Reported"}],
  prior:[{id:"I-091",name:"North community center",region:"West",value:100,source:"Illustrative site completion snapshot I-091",status:"Reported"},{id:"I-092",name:"Central learning center",region:"Central",value:70,source:"Illustrative site completion snapshot I-092",status:"Reported"}]
 };
+type AdditionalMeasure={id:string;label:string;definition:string;unit:"usd"|"count"|"percent";population:string;aggregation:string;source:string;values:Record<Period,Record<Region,number|null>>};
+const fundingMeasures:AdditionalMeasure[]=[
+ {id:"funding.disbursed.usd",label:"Disbursed funding",definition:"Recorded cash disbursements in the reporting window",unit:"usd",population:"Disbursement records",aggregation:"Sum of disbursements",source:"Fictional disbursement ledger",values:{current:{West:90000,Central:40000},prior:{West:60000,Central:25000}}},
+ {id:"funding.allocated.usd",label:"Allocated benefits",definition:"Approved benefit allocations; not cash disbursements",unit:"usd",population:"Approved benefit allocations",aggregation:"Sum of nonoverlapping allocations",source:"Fictional benefit allocation ledger",values:{current:{West:65000,Central:30000},prior:{West:40000,Central:20000}}},
+ {id:"funding.utilized.usd",label:"Utilized benefits",definition:"Recorded eligible benefit expenditure",unit:"usd",population:"Eligible expenditure records",aggregation:"Sum of recorded expenditures",source:"Fictional expenditure ledger",values:{current:{West:45000,Central:20000},prior:{West:25000,Central:10000}}}
+];
+const impactMeasures:AdditionalMeasure[]=[
+ {id:"learning.reach",label:"Distinct learner reach",definition:"Unique learners assigned to one reporting region for this fictional example",unit:"count",population:"Learners with qualifying participation",aggregation:"Distinct count within mutually exclusive reporting regions",source:"Fictional deduplicated participation snapshot",values:{current:{West:180,Central:95},prior:{West:145,Central:80}}},
+ {id:"learning.outcomes",label:"Verified outcome records",definition:"Recorded outcomes meeting the illustrative verification rule",unit:"count",population:"Qualifying outcome records",aggregation:"Count of verified outcomes, not distinct people",source:"Fictional outcome evidence register",values:{current:{West:80,Central:45},prior:{West:60,Central:null}}},
+ {id:"community.feedback",label:"Feedback responses",definition:"Submitted community feedback responses, not a satisfaction score",unit:"count",population:"Submitted feedback records",aggregation:"Count of responses",source:"Fictional feedback register",values:{current:{West:52,Central:30},prior:{West:35,Central:0}}}
+];
+function AdditionalMeasures({kind,period,scope,context,document}:{kind:"funding"|"impact";period:Period;scope:"all"|Region;context:ReportMeasureContext;document:boolean}){
+ const measures=kind==="funding"?fundingMeasures:impactMeasures;
+ return <Stack gap="relaxed">{measures.map(measure=>{
+  const points=(["West","Central"] as const).filter(region=>scope==="all"||scope===region).map(region=>({id:region,label:region,value:measure.values[period][region]}));
+  const measureContext:ReportMeasureContext={...context,id:measure.id,definition:measure.definition,unit:measure.unit,population:measure.population,aggregation:measure.aggregation,source:measure.source};
+  return <ReportChart key={measure.id} headingLevel="h2" spec={{kind:"comparison",title:measure.label+" by region",description:measure.definition,valueLabel:measure.label,format:measure.unit,points}} measureContext={measureContext} presentation={document?"print":"interactive"}/>;
+ })}</Stack>;
+}
 /** This is an authored fictional evidence reader; production values and source links come from the application. */
 function InstitutionalReport({kind,document=false}:{kind:"funding"|"impact";document?:boolean}){
  const [period,setPeriod]=useState<Period>("current"),[scope,setScope]=useState<"all"|Region>("all"),[selected,setSelected]=useState<EvidenceRow|null>(null);
@@ -49,6 +68,7 @@ function InstitutionalReport({kind,document=false}:{kind:"funding"|"impact";docu
     <StatCard label="Regions represented" value={new Set(rows.map(r=>r.region)).size} surface="plain"/>
    </Grid>
    <ReportChart spec={breakdown} headingLevel="h2" measureContext={context} presentation={document?"print":"interactive"}/>
+   <AdditionalMeasures kind={kind} period={period} scope={scope} context={context} document={document}/>
    <section aria-labelledby="evidence-title" id="institutional-evidence"><Stack>
     <Typography as="h2" id="evidence-title" variant="section">Underlying evidence records</Typography>
     <Typography as="p" variant="body" tone="muted">Each included row contributes to the selected headline measure and regional breakdown.</Typography>
@@ -71,6 +91,9 @@ export const PartnershipsAndFunding:Story={render:()=> <InstitutionalReport kind
  await expect(canvas.getAllByText("$75,000.00",{exact:true})[0]!).toBeVisible();
  const evidence=within(canvas.getByRole("table",{name:"Evidence records"}));
  await expect(evidence.queryByText("F-101")).not.toBeInTheDocument();
+ await expect(canvas.getByRole("heading",{name:"Disbursed funding by region"})).toBeVisible();
+ await expect(canvas.getByRole("heading",{name:"Allocated benefits by region"})).toBeVisible();
+ await expect(canvas.getByRole("heading",{name:"Utilized benefits by region"})).toBeVisible();
  await userEvent.click(evidence.getByRole("button",{name:"Inspect F-102"}));
  const source=within(canvas.getByRole("dialog",{name:"Source record"}));
  await expect(source.getByText("Illustrative signed commitment F-102")).toBeVisible();
@@ -87,6 +110,9 @@ export const CommunityImpact:Story={render:()=> <InstitutionalReport kind="impac
  const evidence=within(canvas.getByRole("table",{name:"Evidence records"}));
  await expect(evidence.queryByText("I-101")).not.toBeInTheDocument();
  await expect(evidence.getByText("I-091")).toBeVisible();
+ await expect(canvas.getByRole("heading",{name:"Distinct learner reach by region"})).toBeVisible();
+ await expect(canvas.getByRole("heading",{name:"Verified outcome records by region"})).toBeVisible();
+ await expect(canvas.getByRole("heading",{name:"Feedback responses by region"})).toBeVisible();
 }};
 export const FundingVisualReview:Story={render:()=> <InstitutionalReport kind="funding"/>};
 export const ImpactVisualReview:Story={render:()=> <InstitutionalReport kind="impact"/>};
@@ -94,5 +120,13 @@ export const ImpactDocument:Story={render:()=> <InstitutionalReport kind="impact
  const canvas=within(canvasElement);
  await expect(canvas.getByRole("table",{name:"Completed engagements by region exact values"})).toBeVisible();
  await expect(canvas.getByRole("table",{name:"Evidence records"})).toBeVisible();
+ await expect(canvasElement.querySelector("[data-report-chart-plot]")).toBeNull();
+}};
+
+export const FundingDocument:Story={render:()=> <InstitutionalReport kind="funding" document/>,play:async({canvasElement})=>{
+ const canvas=within(canvasElement);
+ for(const title of ["Committed funding","Disbursed funding","Allocated benefits","Utilized benefits"]){
+  await expect(canvas.getByRole("table",{name:title+" by region exact values"})).toBeVisible();
+ }
  await expect(canvasElement.querySelector("[data-report-chart-plot]")).toBeNull();
 }};
