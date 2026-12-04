@@ -9,14 +9,14 @@ The acceptance revision keeps the enterprise-control freeze and corrects focus d
 | Item | State |
 | --- | --- |
 | Foundation construction | Complete for Pass 1 consumption |
-| Non-reporting package readiness | **Ready for application Pass 1**; freeze active; owner visual signoff still open |
+| Non-reporting package readiness | **Ready for application Pass 1**; freeze active; owner visual approval and manual accessibility review complete (owner decision December 4, 2026) |
 | Intelligence / analytics | Active separate workstream; **not frozen** |
 | Page archetypes | Source inventory present; curated capture matrix |
 | Installed-package readiness | Verified (typed consumer + browser smoke + CI integration-candidate artifact) |
 
-The current verified package candidate is ff793e5, recorded in [VERIFIED-PACKAGE-BASELINE.md](VERIFIED-PACKAGE-BASELINE.md), not a historical `design-system` run. GitHub Actions workflow `Design system verification` on the same commit is the acceptance gate. Its `integration-candidate` artifact is the immutable package: `provenance.json` `sourceRevision` must equal that commit and `sourceClean` must be true. Assistant visual notes are in [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md). Owner approval is still open.
+The current verified package candidate is ff793e5, recorded in [VERIFIED-PACKAGE-BASELINE.md](VERIFIED-PACKAGE-BASELINE.md), not a historical `design-system` run. GitHub Actions workflow `Design system verification` on the same commit is the acceptance gate. Its `integration-candidate` artifact is the immutable package: `provenance.json` `sourceRevision` must equal that commit and `sourceClean` must be true. Assistant visual notes are in [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md). Non-reporting owner approval and manual accessibility review are closed; reporting acceptance and stable release remain open.
 
-Verified main evidence: foundations, typecheck, library build, 353 named catalog exports, and 360/360 browser tests (95 files), including analytics stories and legacy interaction cases. Responsive capture is the flagship matrix from `npm run review:foundation`. Analytics may still add exports. No owner approval or whole-system lock is implied.
+Verified main evidence: foundations, typecheck, library build, 353 named catalog exports, and 360/360 browser tests (95 files), including analytics stories and legacy interaction cases. Responsive capture is the flagship matrix from `npm run review:foundation`. Analytics may still add exports. Owner approval is recorded separately; no whole-system lock is implied.
 
 ### What is accepted vs not
 
@@ -34,11 +34,11 @@ Named non-reporting export freeze and maturity contracts: `scripts/public-api-fr
 
 ### Non-reporting freeze until
 
-1. Owner signoff of the non-reporting rows in [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md).
+1. Owner signoff of the non-reporting rows in [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md): complete.
 2. Rebuilt-app Pass 1 accepted under [APPLICATION-INTEGRATION.md](APPLICATION-INTEGRATION.md).
-3. Non-reporting acceptance recorded in [OPEN-GAPS.md](OPEN-GAPS.md).
+3. Non-reporting acceptance recorded in [OPEN-GAPS.md](OPEN-GAPS.md): complete by owner decision.
 
-The package is ready for Pass 1 implementation now. Do not add non-reporting persona screens or non-analytics exports to compensate for pending owner signoff. Do not block analytics work. Do not claim whole-system lock.
+The package is ready for Pass 1 implementation now. Do not add non-reporting persona screens or non-analytics exports to expand the accepted non-reporting scope. Do not block analytics work. Do not claim whole-system lock.
 
 ## Experience contract
 

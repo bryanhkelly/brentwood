@@ -27,7 +27,7 @@ Install the exact archive above through the consuming application's package mana
 
 ## Acceptance still open
 
-- Non-reporting owner visual/interaction signoff and manual accessibility checks; see [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md). The toast accessible-name correction proposed in the acceptance follow-up is not part of this artifact.
+- Non-reporting visual approval and manual accessibility review closed by explicit owner decision December 4, 2026; see [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md). Verify the toast accessible-name correction in the acceptance follow-up; it is not part of this artifact. The owner decision does not establish exhaustive accessibility certification.
 - Separate intelligence/reporting owner acceptance.
 - Backend phase acceptance and real rebuilt-app Pass 1.
 - Owner-approved stable release and compact product identity.
