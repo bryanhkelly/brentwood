@@ -11,3 +11,5 @@ V7-01 third run 47330950927: drop test still failed; switched to native bubbling
 V7-01 and V7-02 latest browser interaction suites passed and reached visual capture. V7-03 accessibility checks flagged reorder labels that did not contain the visible action text; fixed accessible names and owning test. V7-05 adds five stories covering retained search selections, tag assignment, hierarchical selection, relationship selection and restricted/read-only actions, with visual capture. Exact-head acceptance pending.
 
 V7-01 through V7-03 exact-head GitHub verification passed, including automated capture. Separate Cloudflare deployment checks failed; manual visual acceptance pending. V7-06 adds five scheduling stories and a responsive capture case. No exact-head acceptance claimed yet.
+
+V7-04 and V7-05 completed GitHub verification successfully. V7-07 adds five communication stories for controlled composition, retry, retained attachments, delivery status, announcement preview and notification preferences; responsive capture added. Exact-head verification pending. Cloudflare checks and manual visual acceptance remain outstanding.
