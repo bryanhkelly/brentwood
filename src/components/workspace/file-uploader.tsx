@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from "react";
+import { useId, useState, useRef, useLayoutEffect, type ReactNode } from "react";
 import { File as FileIcon, FileAudio, FileImage, FileText, FileVideo } from "lucide-react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
@@ -56,7 +56,17 @@ export function AttachmentCollection({items,label="Attachments",empty="No attach
   items:readonly AttachmentItem[]; label?:string; empty?:ReactNode; readOnly?:boolean; disabled?:boolean;
   actions?:AttachmentActions; className?:string;
 }) {
-  return <section aria-label={label} className={cn("min-w-0",className)}>
+  const root=useRef<HTMLElement>(null);
+  const pendingFocus=useRef<{id:string;button:HTMLElement}|null>(null);
+  useLayoutEffect(()=>{
+    const pending=pendingFocus.current;
+    if(!pending||pending.button.isConnected)return;
+    pendingFocus.current=null;
+    if(document.activeElement!==document.body)return;
+    const row=Array.from(root.current?.querySelectorAll<HTMLElement>("[data-attachment-id]")??[]).find(el=>el.dataset.attachmentId===pending.id);
+    (row??root.current)?.focus();
+  });
+  return <section ref={root} tabIndex={-1} aria-label={label} className={cn("min-w-0",className)}>
     {items.length===0?<p className="text-sm text-muted-foreground">{empty}</p>:
       <ul className="divide-y divide-border border border-border bg-card">
         {items.map(item=>{
@@ -71,7 +81,7 @@ export function AttachmentCollection({items,label="Attachments",empty="No attach
           ] as const;
           const progress=item.state.kind==="uploading"?item.state.progress:undefined;
           const percent=progress!==undefined&&Number.isFinite(progress)?Math.min(100,Math.max(0,progress)):undefined;
-          return <li key={item.id} className="min-w-0 p-3"><Stack gap="compact">
+          return <li key={item.id} data-attachment-id={item.id} tabIndex={-1} className="min-w-0 p-3"><Stack gap="compact">
             <div className="flex min-w-0 items-start gap-3">
               <FileTypeIcon mimeType={item.mimeType}/>
               <div className="min-w-0 flex-1">
@@ -81,17 +91,17 @@ export function AttachmentCollection({items,label="Attachments",empty="No attach
                 </p>
               </div>
             </div>
-            <div role="status" className="min-w-0">
-              <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
+            <div role="status" aria-atomic="true" className="min-w-0">
+              <span className="sr-only">{item.name}: </span><StatusBadge tone={status.tone}>{status.label}</StatusBadge>
               {"detail" in item.state&&<p className="mt-1 text-sm [overflow-wrap:anywhere]">{item.state.detail}</p>}
             </div>
             {item.state.kind==="uploading"&&<div className="min-w-0">
-              <progress aria-label={"Upload progress for "+item.name} max={100} value={percent} className="block h-2 w-full accent-primary"/>
+              <progress aria-label={"Upload progress for "+item.name} max={100} value={percent} className="v7-native-progress block h-2 w-full"/>
               {percent!==undefined&&<p className="mt-1 text-xs text-muted-foreground">{Math.round(percent)}%</p>}
             </div>}
             <Inline>{commands.map(command=>command.available&&item.actions?.[command.key]&&command.callback&&
               <Button key={command.key} variant="outline" size="sm" disabled={disabled}
-                aria-label={command.label+" "+item.name} onClick={()=>command.callback?.(item.id)}>{command.label}</Button>)}</Inline>
+                aria-label={command.label+" "+item.name} onClick={event=>{pendingFocus.current={id:item.id,button:event.currentTarget};command.callback?.(item.id);}}>{command.label}</Button>)}</Inline>
             {!!item.versions?.length&&<details className="min-w-0 text-sm">
               <summary className="min-h-11 cursor-pointer py-3 font-medium focus-visible:outline-2 focus-visible:outline-ring">Version history ({item.versions.length})</summary>
               <ul className="space-y-2">{item.versions.map(version=><li key={version.id} className="min-w-0 border-t border-border pt-2">
@@ -117,6 +127,7 @@ export function FileUploader({label,items,onSelectFiles,constraints={},multiple=
   const [replacementId,setReplacementId]=useState<string>();
   const replacement=items.find(item=>item.id===replacementId&&item.state.kind==="complete"&&item.actions?.replace);
   const [announcement,setAnnouncement]=useState("");
+  const selectionBatch=useRef(0);
   const occupied=items.filter(item=>!["rejected","cancelled"].includes(item.state.kind)).length;
   const capacity=Math.max(0,Math.min(multiple?Infinity:1,constraints.maxFiles??Infinity)-occupied);
   const inactive=disabled||readOnly||capacity===0;
@@ -131,7 +142,8 @@ export function FileUploader({label,items,onSelectFiles,constraints={},multiple=
       return {file,rejection};
     });
     const rejected=results.filter(result=>result.rejection).length;
-    setAnnouncement((results.length-rejected)+" selected; "+rejected+" rejected.");
+    selectionBatch.current++;
+    setAnnouncement((results.length-rejected)+" selected; "+rejected+" rejected. Selection "+selectionBatch.current+".");
     onSelectFiles(results);
   }
   const limits=[

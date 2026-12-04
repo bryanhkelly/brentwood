@@ -123,9 +123,11 @@ export function RotatingDashboardBanner({ items, label = "Highlights", intervalM
   const [reducedMotion, setReducedMotion] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const motionNoteId = useId();
+  const idsKey=JSON.stringify(items.map(item=>item.id));
   const count = items.length;
   const foundIndex = items.findIndex(item => item.id === activeId);
   const safeIndex = Math.max(0, foundIndex);
+  useEffect(()=>{if(foundIndex<0&&items[0])setActiveId(items[0].id);},[foundIndex,idsKey]);
   const duration = Number.isFinite(intervalMs) && intervalMs >= 5000 ? intervalMs : 8000;
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -143,11 +145,12 @@ export function RotatingDashboardBanner({ items, label = "Highlights", intervalM
   useEffect(() => {
     if (rotationStopped || typeof window === "undefined") return;
     const timer = window.setInterval(() => setActiveId(current => {
-      const index = items.findIndex(item => item.id === current);
-      return items[(Math.max(0,index) + 1) % count]?.id;
+      const ids=JSON.parse(idsKey) as string[];
+      const index=ids.indexOf(current??"");
+      return ids[(Math.max(0,index)+1)%count];
     }), duration);
     return () => window.clearInterval(timer);
-  }, [rotationStopped, count, duration, items]);
+  }, [rotationStopped, count, duration, idsKey]);
   if (!count) return null;
   const item = items[safeIndex]!;
   const position = `${safeIndex + 1} of ${count}`;

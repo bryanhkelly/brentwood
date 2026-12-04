@@ -21,7 +21,7 @@ const deliveryLabels:Record<MessageDeliveryState,{label:string;tone:StatusTone}>
 /** Accepted for delivery is not delivered. State is always reported by the owner. */
 export function DeliveryStatus({state,detail}:{state:MessageDeliveryState;detail?:string}){
  const item=deliveryLabels[state];
- return <div className="min-w-0"><StatusBadge tone={item.tone}>{item.label}</StatusBadge>
+ return <div className="min-w-0" role="status" aria-atomic="true"><StatusBadge tone={item.tone}>{item.label}</StatusBadge>
   {detail&&<Typography as="p" variant="caption" tone="muted" className="mt-1 [overflow-wrap:anywhere]">{detail}</Typography>}
  </div>;
 }
@@ -36,7 +36,7 @@ export function MessageComposer({label="Compose message",value,onChange,onSend,s
  return <form aria-label={label} className="min-w-0" onSubmit={event=>{event.preventDefault();if(!locked&&canSend&&value.body.trim())onSend();}}>
   <Stack>
    {state.kind==="failed"&&<WorkspaceNotice tone="danger">{state.message}</WorkspaceNotice>}
-   <fieldset disabled={locked} className="min-w-0 space-y-3">
+   <fieldset disabled={locked} className="min-w-0 space-y-3" onDropCapture={event=>{if(locked){event.preventDefault();event.stopPropagation();}}} onDragOverCapture={event=>{if(locked){event.preventDefault();event.stopPropagation();}}}>
     <legend className="font-semibold">{label}</legend>
     {recipients}
     {showSubject&&<Field label="Subject" error={subjectError}><Input value={value.subject} onChange={event=>onChange({...value,subject:event.target.value})}/></Field>}

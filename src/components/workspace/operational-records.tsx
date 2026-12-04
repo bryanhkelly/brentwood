@@ -59,13 +59,13 @@ export function RecipientConsentCollection({items,onReviewRemoval,onReviewWithdr
  return <section aria-label="Recipient consent" className="min-w-0"><Stack>
   <Typography as="h2" variant="subheading">Recipient consent</Typography>
   <QueryState loading={loading} error={error} onRetry={onRetry} isEmpty={!items.length&&!pagination} empty={<EmptyState title="No recipients supplied"/>}>
-   <ul className="divide-y divide-border border border-border">{items.map(item=><li key={item.id} className="min-w-0 p-3"><Stack gap="compact">
+   {!items.length?<EmptyState title="No recipients supplied"/>:<ul className="divide-y divide-border border border-border">{items.map(item=><li key={item.id} className="min-w-0 p-3"><Stack gap="compact">
     <Inline justify="between" align="start"><Typography as="h3" variant="subheading" className="[overflow-wrap:anywhere]">{item.label}</Typography><StatusBadge tone={consentLabels[item.state].tone}>{consentLabels[item.state].label}</StatusBadge></Inline>
     {(item.sourceLabel||item.dateLabel)&&<Typography as="p" variant="caption" tone="muted">{[item.sourceLabel,item.dateLabel].filter(Boolean).join(" · ")}</Typography>}
     {item.detail&&<Typography as="p">{item.detail}</Typography>}
     <Inline>{item.removeAllowed&&onReviewRemoval&&<Button variant="outline" size="sm" disabled={disabled} aria-label={"Review removal of "+item.label} onClick={()=>onReviewRemoval(item.id)}>Review removal</Button>}
      {item.withdrawAllowed&&onReviewWithdrawal&&<Button variant="outline" size="sm" disabled={disabled} aria-label={"Review consent withdrawal for "+item.label} onClick={()=>onReviewWithdrawal(item.id)}>Review consent withdrawal</Button>}</Inline>
-   </Stack></li>)}</ul>{pagination}
+   </Stack></li>)}</ul>}{pagination}
   </QueryState>
  </Stack></section>;
 }

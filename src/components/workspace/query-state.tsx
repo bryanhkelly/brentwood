@@ -22,18 +22,8 @@ export interface QueryStateProps {
 }
 
 function QueryState({ loading, error, isEmpty, empty, children, onRetry, retrying, retryLabel = "Retry", retryingLabel = "Retrying…", retained }: QueryStateProps) {
-  if (retained) {
-    const labels={refreshing:"Refreshing",stale:"Previously loaded information",offline:"Offline",partial:"Some information unavailable"};
-    return <div className="min-w-0 space-y-3" aria-busy={retained.kind==="refreshing"||undefined}>
-      <WorkspaceNotice tone={retained.kind==="refreshing"?"info":"attention"}>
-        <p className="font-semibold">{labels[retained.kind]}</p><p>{retained.detail}</p>
-        {retained.lastUpdatedLabel&&<p>Last updated: {retained.lastUpdatedLabel}</p>}
-        {onRetry&&retained.kind!=="refreshing"&&<Button type="button" variant="outline" size="sm" onClick={onRetry} disabled={retrying} loading={retrying} loadingLabel={retryingLabel}>{retryLabel}</Button>}
-      </WorkspaceNotice>
-      {children}
-    </div>;
-  }
-  if (loading) {
+  const labels={refreshing:"Refreshing",stale:"Previously loaded information",offline:"Offline",partial:"Some information unavailable"};
+  if (!retained && loading) {
     return <div className="mt-8 min-w-0 border border-border bg-card p-4 text-sm leading-6 text-muted-foreground [overflow-wrap:anywhere]" role="status" aria-live="polite">
       <Inline align="start" wrap={false}>
         <LoaderCircle aria-hidden="true" strokeWidth={2} className={cn(standardIconClass,"mt-1 animate-spin motion-reduce:animate-none text-primary")}/>
@@ -41,7 +31,7 @@ function QueryState({ loading, error, isEmpty, empty, children, onRetry, retryin
       </Inline>
     </div>;
   }
-  if (error) {
+  if (!retained && error) {
     return <WorkspaceNotice tone="danger" className="mt-8">
       <Inline gap="compact">
         <div className="min-w-0 flex-1 basis-full [overflow-wrap:anywhere] sm:basis-auto">{error === true ? "Unable to load content." : error}</div>
@@ -49,7 +39,16 @@ function QueryState({ loading, error, isEmpty, empty, children, onRetry, retryin
       </Inline>
     </WorkspaceNotice>;
   }
-  if (isEmpty) return <>{empty ?? <EmptyState />}</>;
-  return <>{children}</>;
+  if (!retained && isEmpty) return <>{empty ?? <EmptyState />}</>;
+  return <>
+    {retained&&(
+      <WorkspaceNotice className="mb-3" tone={retained.kind==="refreshing"?"info":"attention"}>
+        <p className="font-semibold">{labels[retained.kind]}</p><p>{retained.detail}</p>
+        {retained.lastUpdatedLabel&&<p>Last updated: {retained.lastUpdatedLabel}</p>}
+        {onRetry&&retained.kind!=="refreshing"&&<Button type="button" variant="outline" size="sm" onClick={onRetry} disabled={retrying} loading={retrying} loadingLabel={retryingLabel}>{retryLabel}</Button>}
+      </WorkspaceNotice>
+    )}
+    <React.Fragment key="query-content">{children}</React.Fragment>
+  </>;
 }
 export { QueryState };

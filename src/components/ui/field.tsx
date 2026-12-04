@@ -12,8 +12,10 @@ export const FieldError = forwardRef<HTMLParagraphElement, HTMLAttributes<HTMLPa
 );
 FieldError.displayName = "FieldError";
 
-export function Field({ label, description, error, required, children, className, help }: {
+export function Field({ label, description, error, required, children, className, help, visuallyHiddenLabel=false }: {
   label: ReactNode;
+  /** For matrix cells with visible row and column headers; retains the accessible label. */
+  visuallyHiddenLabel?: boolean;
   description?: ReactNode;
   /** Optional contextual explanation; never required instructions or validation. */
   help?: {title:string;content:ReactNode};
@@ -33,7 +35,7 @@ export function Field({ label, description, error, required, children, className
     ...(description ? [descriptionId] : []),
     ...(error ? [errorId] : []),
   ])].join(" ") || undefined;
-  const fieldLabel=<Label htmlFor={id} className={error ? "text-destructive" : undefined}>
+  const fieldLabel=<Label htmlFor={id} className={cn(error && "text-destructive",visuallyHiddenLabel && "sr-only")}>
       {label}{isRequired && <span className="ml-1 text-xs text-muted-foreground">{" (required)"}</span>}
     </Label>;
   return <Stack gap="compact" className={className}>

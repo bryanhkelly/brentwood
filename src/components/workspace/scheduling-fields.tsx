@@ -80,7 +80,7 @@ export function RecurrenceFields({value,onChange,disabled=false,errors={}}:{
   </>}
  </fieldset>;
 }
-export type ScheduleException = {id:string;occurrenceLabel:string;kind:"cancelled"|"rescheduled"|"unavailable";detail?:string;removable?:boolean};
+export type ScheduleException = {id:string;occurrenceLabel:string;kind:"cancelled"|"rescheduled"|"unavailable";detail?:string;removable?:boolean;editable?:boolean};
 const exceptionLabels:Record<ScheduleException["kind"],string>={cancelled:"Cancelled",rescheduled:"Rescheduled",unavailable:"Unavailable"};
 /** Explicit exception records, with caller-authorized edit/remove commands. */
 export function ScheduleExceptionCollection({items,onAdd,onRemove,onEdit,disabled=false,readOnly=false}:{
@@ -93,9 +93,9 @@ export function ScheduleExceptionCollection({items,onAdd,onRemove,onEdit,disable
     <Stack gap="compact"><Typography as="p" className="[overflow-wrap:anywhere]">{item.occurrenceLabel}</Typography>
      <StatusBadge tone="neutral">{exceptionLabels[item.kind]}</StatusBadge>
      {item.detail&&<Typography as="p" variant="caption" tone="muted">{item.detail}</Typography>}
-     {!readOnly&&item.removable&&<Inline>
-      {onEdit&&<Button size="sm" variant="outline" disabled={disabled} aria-label={"Edit "+item.occurrenceLabel} onClick={()=>onEdit(item.id)}>Edit</Button>}
-      {onRemove&&<Button size="sm" variant="outline" disabled={disabled} aria-label={"Remove "+item.occurrenceLabel} onClick={()=>onRemove(item.id)}>Remove</Button>}
+     {!readOnly&&<Inline>
+      {onEdit&&(item.editable??item.removable)&&<Button size="sm" variant="outline" disabled={disabled} aria-label={"Edit "+item.occurrenceLabel} onClick={()=>onEdit(item.id)}>Edit</Button>}
+      {onRemove&&item.removable&&<Button size="sm" variant="outline" disabled={disabled} aria-label={"Remove "+item.occurrenceLabel} onClick={()=>onRemove(item.id)}>Remove</Button>}
      </Inline>}
     </Stack>
    </li>)}</ul>}

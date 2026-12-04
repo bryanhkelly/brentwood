@@ -27,11 +27,11 @@ export function ExternalLinkField({value,onChange,state,onInspect,disabled=false
    <Input type="url" value={value} onChange={event=>onChange(event.target.value)} disabled={disabled} autoComplete="off"/>
   </Field>
   <Button variant="outline" className="self-start" disabled={disabled||pending||!safeExternalUrl(value)} loading={pending} loadingLabel="Checking link…" onClick={onInspect}>Check link</Button>
-  {state.kind==="identified"&&<Surface tone="subtle" padding="standard"><Stack gap="compact">
+  <div role="status" aria-atomic="true">{state.kind==="identified"&&<Surface tone="subtle" padding="standard"><Stack gap="compact">
    <Inline>{state.provider.icon}<Typography as="p" variant="subheading">{state.provider.label}</Typography><StatusBadge tone="info">Provider identified</StatusBadge></Inline>
    {state.title&&<Typography as="p">{state.title}</Typography>}
    {state.detail&&<Typography as="p" variant="caption" tone="muted">{state.detail}</Typography>}
-  </Stack></Surface>}
+  </Stack></Surface>}</div>
   {(state.kind==="unrecognized"||state.kind==="failed")&&<WorkspaceNotice tone={state.kind==="failed"?"danger":"attention"}>{state.message}</WorkspaceNotice>}
  </Stack>;
 }
@@ -46,6 +46,7 @@ export function IntegrationConnectionCard({provider,state,accountLabel,onConnect
  const presentation=connectionLabels[state.kind];
  return <Surface tone="panel" padding="standard"><Stack>
   <Inline justify="between" align="start"><Inline>{provider.icon}<Typography as="h3" variant="subheading">{provider.label}</Typography></Inline><StatusBadge tone={presentation.tone}>{presentation.label}</StatusBadge></Inline>
+  <span role="status" aria-atomic="true" className="sr-only">{provider.label}: {presentation.label}{"detail" in state?": "+state.detail:""}</span>
   {accountLabel&&<RecordFacts items={[{label:"Connected account",value:accountLabel}]} columns={1}/>}
   {"detail" in state&&<Typography as="p" variant="body">{state.detail}</Typography>}
   <Inline>

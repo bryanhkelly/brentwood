@@ -24,7 +24,7 @@ export const ZeroAndMissingScores:Story={render:()=> <Scores/>,play:async({canva
  await expect(canvas.queryByRole("spinbutton",{name:"Jordan Lee — Practice"})).not.toBeInTheDocument();
 }};
 function Attendance(){
- const [records,setRecords]=useState<Record<string,Record<string,AttendanceRecord>>>({a:{meeting:{value:"",editable:true}},b:{meeting:{value:"excused"}}});
+ const [records,setRecords]=useState<Record<string,Record<string,AttendanceRecord>>>({a:{meeting:{value:"",editable:true}},b:{meeting:{value:"legacy-code"}}});
  return <ClassAttendanceMatrix learners={learners} meetings={[{id:"meeting",label:"December 4"}]} records={records} options={[{id:"present",label:"Present"},{id:"absent",label:"Absent"},{id:"excused",label:"Excused",disabled:true}]} onChange={(learner,meeting,value)=>setRecords(previous=>({...previous,[learner]:{...previous[learner],[meeting]:{...previous[learner]![meeting]!,value}}}))}/>;
 }
 export const AttendancePermissions:Story={render:()=> <Attendance/>,play:async({canvasElement})=>{
@@ -34,9 +34,10 @@ export const AttendancePermissions:Story={render:()=> <Attendance/>,play:async({
  await expect(field).toHaveValue("present");
  await expect(canvas.getByRole("option",{name:"Excused"})).toBeDisabled();
  await expect(canvas.queryByRole("combobox",{name:"Jordan Lee — December 4"})).not.toBeInTheDocument();
+ await expect(canvas.getByText("legacy-code")).toBeVisible();
 }};
 function Assessment(){
- const [choice,setChoice]=useState<AssessmentResponse>([]),[text,setText]=useState<AssessmentResponse>("");
+ const [choice,setChoice]=useState<AssessmentResponse>(""),[text,setText]=useState<AssessmentResponse>("");
  return <Stack><AssessmentResponseField question={{id:"1",prompt:"Choose relevant sources",kind:"multiple",options:[{id:"a",label:"Primary source"},{id:"b",label:"Independent evidence"},{id:"c",label:"Unavailable source",disabled:true}]}} value={choice} onChange={setChoice}/>
  <AssessmentResponseField question={{id:"2",prompt:"Explain your reasoning",kind:"text"}} value={text} onChange={setText}/></Stack>;
 }

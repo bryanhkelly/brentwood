@@ -75,3 +75,7 @@ FileUploader optionally accepts onSelectReplacement(id, result). When supplied, 
 ### Visual choice controls
 
 PaletteChoiceField uses controlled IDs, named swatches and explicit disabled choices; existing choices outside the current catalog remain intact until replaced. Samples accept six-digit hexadecimal values; invalid samples display unavailable. TypefaceChoiceField retains an existing out-of-catalog choice, supports a default choice, and renders the caller's resolved preview. Neither control changes Brentwood tokens, loads fonts, resolves a public-site theme or persists configuration.
+
+### Consolidation corrections
+
+Field's optional visuallyHiddenLabel preserves semantic labels in compact matrices. Caller-supplied retired attendance codes remain visible. Retained QueryState notices preserve the content subtree and are not inside a busy region. ScheduleException editable is independent of removable (legacy removable default remains compatible). Native progress uses semantic product colors while preserving native accessibility. File selection batches identify their sequence; attachment lifecycle notices identify the file. Composer captures and blocks drops while locked. Crop preview clips to selected coordinates. Provider status announces state changes. Banner timer is keyed to ordered IDs, not array allocation.

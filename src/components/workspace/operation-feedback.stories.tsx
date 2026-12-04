@@ -34,11 +34,12 @@ export const ExplicitRecovery:Story={render:()=> <Operations/>,play:async({canva
  await expect(canvas.getByText("Import learners: Cancelled")).toBeVisible();
  await expect(canvas.queryByRole("progressbar",{name:"Import learners progress"})).not.toBeInTheDocument();
 }};
+function LocalDraft(){const [draft,setDraft]=useState("");return <label>Local draft<input value={draft} onChange={event=>setDraft(event.target.value)}/></label>;}
 function Retained(){
  const [state,setState]=useState<"offline"|"refreshing"|"stale"|"partial"|"ready">("offline");
  return <Stack>
   <QueryState retained={state==="ready"?undefined:{kind:state,detail:"Showing the last authorized record window.",lastUpdatedLabel:"December 4, 9:00 AM"}} onRetry={()=>setState("refreshing")}>
-   <div><h2>Previously loaded records</h2><p>Jordan Lee</p></div>
+   <div><h2>Previously loaded records</h2><p>Jordan Lee</p><LocalDraft/></div>
   </QueryState>
   <Button variant="outline" onClick={()=>setState("partial")}>Observe partial response</Button>
   <Button variant="outline" onClick={()=>setState("ready")}>Observe completed refresh</Button>
@@ -48,6 +49,7 @@ export const RetainedInformation:Story={render:()=> <Retained/>,play:async({canv
  const canvas=within(canvasElement);
  await expect(canvas.getByText("Offline",{exact:true})).toBeVisible();
  await expect(canvas.getByText("Jordan Lee")).toBeVisible();
+ await userEvent.type(canvas.getByRole("textbox",{name:"Local draft"}),"Retain this edit");
  await userEvent.click(canvas.getByRole("button",{name:"Retry"}));
  await expect(canvas.getByText("Refreshing",{exact:true})).toBeVisible();
  await expect(canvas.getByText("Jordan Lee")).toBeVisible();
@@ -55,6 +57,7 @@ export const RetainedInformation:Story={render:()=> <Retained/>,play:async({canv
  await expect(canvas.getByText("Some information unavailable")).toBeVisible();
  await userEvent.click(canvas.getByRole("button",{name:"Observe completed refresh"}));
  await expect(canvas.queryByText("Last updated: December 4, 9:00 AM")).not.toBeInTheDocument();
+ await expect(canvas.getByRole("textbox",{name:"Local draft"})).toHaveValue("Retain this edit");
  await expect(canvas.getByText("Jordan Lee")).toBeVisible();
 }};
 export const EmptyOperations:Story={render:()=> <BackgroundOperationList items={[]}/>,play:async({canvasElement})=>{

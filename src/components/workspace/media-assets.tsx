@@ -87,6 +87,7 @@ export function ImageCropper({src,alt,sourceWidth,sourceHeight,value,ratio,onCha
   src:string;alt:string;sourceWidth:number;sourceHeight:number;value:ImageCrop;ratio:CropAspectRatio;
   onChange:(value:ImageCrop)=>void;onRatioChange:(ratio:CropAspectRatio)=>void;disabled?:boolean;
 }){
+  const clipId=useId();
   if(!Number.isFinite(sourceWidth)||!Number.isFinite(sourceHeight)||sourceWidth<1||sourceHeight<1)
     return <EmptyState title="Image dimensions unavailable" description="Load the image dimensions before selecting a crop."/>;
   const crop=constrain(value,sourceWidth,sourceHeight,ratio);
@@ -107,7 +108,8 @@ export function ImageCropper({src,alt,sourceWidth,sourceHeight,value,ratio,onCha
     <Surface tone="subtle" padding="compact">
       <svg role="img" aria-label={alt?"Crop preview: "+alt:"Crop preview"} viewBox={[crop.x,crop.y,crop.width,crop.height].join(" ")}
         className="block max-h-[45dvh] w-full">
-        <image href={src} x="0" y="0" width={sourceWidth} height={sourceHeight} preserveAspectRatio="none"/>
+        <defs><clipPath id={clipId}><rect x={crop.x} y={crop.y} width={crop.width} height={crop.height}/></clipPath></defs>
+        <image href={src} x="0" y="0" width={sourceWidth} height={sourceHeight} preserveAspectRatio="none" clipPath={"url(#"+clipId+")"}/>
       </svg>
     </Surface>
     <Typography as="p" variant="caption" tone="muted">Crop selection: {Math.round(crop.width)} × {Math.round(crop.height)} pixels. The application applies the crop to the asset.</Typography>

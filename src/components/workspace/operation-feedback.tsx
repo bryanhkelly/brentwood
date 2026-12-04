@@ -19,7 +19,7 @@ export function BackgroundOperationList({items,label="Background operations",onC
    return <li key={item.id} className="min-w-0 border border-border p-3"><Stack gap="compact">
     <AsyncOperationStatus title={item.title} state={item.state}/>
     {item.detail&&<Typography as="p" className="[overflow-wrap:anywhere]">{item.detail}</Typography>}
-    {active&&<div><progress aria-label={item.title+" progress"} value={progress} max={100} className="block h-2 w-full accent-primary"/>
+    {active&&<div><progress aria-label={item.title+" progress"} value={progress} max={100} className="v7-native-progress block h-2 w-full"/>
       <Typography as="p" variant="caption" tone="muted">{progress===undefined?"Progress not reported":progress+"%"}</Typography></div>}
     {item.updatedLabel&&<Typography as="p" variant="caption" tone="muted">Updated: {item.updatedLabel}</Typography>}
     <Inline>

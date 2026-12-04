@@ -39,7 +39,7 @@ export function AssessmentResponseField({question,value,onChange,disabled=false,
 }){
  const id=useId(),locked=disabled||readOnly;
  if(question.kind==="text")return <Field label={question.prompt} description={question.description} required={question.required} error={error}><Textarea value={typeof value==="string"?value:""} disabled={disabled} readOnly={readOnly} onChange={event=>onChange(event.target.value)}/></Field>;
- const selected=typeof value==="string"?[value]:value;
+ const selected=typeof value==="string"?(value?[value]:[]):value;
  return <fieldset disabled={locked} aria-describedby={question.description||error?id:undefined} className="min-w-0 space-y-2">
   <legend className="font-semibold">{question.prompt}{question.required?" (required)":""}</legend>
   {(question.description||error)&&<div id={id}><Typography as="p" variant="caption" tone="muted">{question.description}</Typography>{error&&<p role="alert" className="text-sm text-destructive">{error}</p>}</div>}
@@ -53,12 +53,12 @@ export type ScoreRecordState="not-recorded"|"draft"|"recorded"|"released"|"excus
 export type ScoreRecord={value:string;state:ScoreRecordState;displayLabel?:string;error?:string;editable?:boolean};
 const scoreLabels:Record<ScoreRecordState,string>={"not-recorded":"Not recorded",draft:"Draft",recorded:"Recorded",released:"Released",excused:"Excused"};
 /** A score is distinct from credit, release, completion, and attendance. Zero remains a value. */
-export function ScoreRecordField({label,record,onChange,max,disabled=false}:{
- label:string;record:ScoreRecord;onChange?:(value:string)=>void;max?:number;disabled?:boolean;
+export function ScoreRecordField({label,record,onChange,max,disabled=false,compact=false}:{
+ label:string;record:ScoreRecord;onChange?:(value:string)=>void;max?:number;disabled?:boolean;compact?:boolean;
 }){
  return <Stack gap="compact">
-  {record.editable&&onChange?<Field label={label} error={record.error}><Input type="number" step="any" min={0} max={max} value={record.value} disabled={disabled||record.state==="excused"} onChange={event=>onChange(event.target.value)}/></Field>:
-   <Typography as="p" className="tabular-nums">{record.displayLabel??(record.value===""?"—":record.value)}</Typography>}
+  {record.editable&&onChange?<Field label={label} visuallyHiddenLabel={compact} error={record.error}><Input type="number" step="any" min={0} max={max} value={record.value} disabled={disabled} onChange={event=>onChange(event.target.value)}/></Field>:
+   <div>{!compact&&<Typography as="p" variant="caption" tone="muted">{label}</Typography>}<Typography as="p" className="tabular-nums">{record.displayLabel??(record.value===""?"—":record.value)}</Typography></div>}
   <Typography as="p" variant="caption" tone="muted">{scoreLabels[record.state]}</Typography>
  </Stack>;
 }
@@ -70,7 +70,7 @@ export function ClassScoreMatrix({learners,activities,records,onChange,disabled=
 }){
  return <RecordMatrix label={label} caption="Reported scores and release states" rowLabel="Learner" rows={learners} columns={activities}
  renderCell={(learner,activity)=><ScoreRecordField label={learner.label+" — "+activity.label} record={records[learner.id]?.[activity.id]??{value:"",state:"not-recorded"}}
- max={activities.find(item=>item.id===activity.id)?.max} disabled={disabled} onChange={onChange?value=>onChange(learner.id,activity.id,value):undefined}/>}/>;
+ max={activities.find(item=>item.id===activity.id)?.max} compact disabled={disabled} onChange={onChange?value=>onChange(learner.id,activity.id,value):undefined}/>}/>;
 }
 export type AttendanceOption={id:string;label:string;disabled?:boolean};
 export type AttendanceRecord={value:string;displayLabel?:string;editable?:boolean;error?:string};
@@ -82,9 +82,9 @@ export function ClassAttendanceMatrix({learners,meetings,records,options,onChang
  return <RecordMatrix label={label} caption="Reported attendance by class meeting" rowLabel="Learner" rows={learners} columns={meetings}
  renderCell={(learner,meeting)=>{
   const record=records[learner.id]?.[meeting.id];
-  return record?.editable&&onChange?<Field label={learner.label+" — "+meeting.label} error={record.error}><Select value={record.value} disabled={disabled} onChange={event=>onChange(learner.id,meeting.id,event.target.value)}>
-   <option value="">Not recorded</option>{options.map(option=><option key={option.id} value={option.id} disabled={option.disabled}>{option.label}</option>)}
-  </Select></Field>:<Typography as="p">{record?.displayLabel??options.find(option=>option.id===record?.value)?.label??"Not recorded"}</Typography>;
+  return record?.editable&&onChange?<Field label={learner.label+" — "+meeting.label} visuallyHiddenLabel error={record.error}><Select value={record.value} disabled={disabled} onChange={event=>onChange(learner.id,meeting.id,event.target.value)}>
+   <option value="">Not recorded</option>{record.value&&!options.some(option=>option.id===record.value)&&<option value={record.value} disabled>{record.displayLabel??record.value} (previously recorded)</option>}{options.map(option=><option key={option.id} value={option.id} disabled={option.disabled}>{option.label}</option>)}
+  </Select></Field>:<Typography as="p">{record?.displayLabel??options.find(option=>option.id===record?.value)?.label??(record?.value||"Not recorded")}</Typography>;
  }}/>;
 }
 export type LearningCredential={title:string;recipient:string;issuer:string;state:"pending"|"issued"|"revoked"|"superseded";issuedLabel?:string;identifier?:string;detail?:string;attachments?:readonly AttachmentItem[]};
