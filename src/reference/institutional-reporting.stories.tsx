@@ -31,11 +31,21 @@ const impactMeasures:AdditionalMeasure[]=[
 ];
 function AdditionalMeasures({kind,period,scope,context,document}:{kind:"funding"|"impact";period:Period;scope:"all"|Region;context:ReportMeasureContext;document:boolean}){
  const measures=kind==="funding"?fundingMeasures:impactMeasures;
+ const [evidence,setEvidence]=useState<{measure:AdditionalMeasure;region:Region;value:number|null}|null>(null);
  return <Stack gap="relaxed">{measures.map(measure=>{
   const points=(["West","Central"] as const).filter(region=>scope==="all"||scope===region).map(region=>({id:region,label:region,value:measure.values[period][region]}));
   const measureContext:ReportMeasureContext={...context,id:measure.id,definition:measure.definition,unit:measure.unit,population:measure.population,aggregation:measure.aggregation,source:measure.source};
-  return <ReportChart key={measure.id} headingLevel="h2" spec={{kind:"comparison",title:measure.label+" by region",description:measure.definition,valueLabel:measure.label,format:measure.unit,points}} measureContext={measureContext} presentation={document?"print":"interactive"}/>;
- })}</Stack>;
+  return <Stack key={measure.id}><ReportChart headingLevel="h2" spec={{kind:"comparison",title:measure.label+" by region",description:measure.definition,valueLabel:measure.label,format:measure.unit,points}} measureContext={measureContext} presentation={document?"print":"interactive"}/>
+  <DirectoryTable density="compact" label={measure.label+" evidence"} rows={points} rowKey={r=>r.id} columns={[
+   {id:"region",title:"Region",render:r=>r.label},
+   {id:"value",title:"Reported value",render:r=>formatReportValue(r.value,measure.unit)},
+   {id:"source",title:"Source reference",render:r=>measure.source+" · "+periods[period].label+" · "+r.label},
+   {id:"state",title:"Disclosure state",render:r=>r.value===null?"Unavailable":"Reported"}
+  ]} rowActions={document?undefined:[{id:"source",label:r=>"Inspect "+measure.label+" "+r.label,allowed:r=>r.value!==null,onClick:r=>setEvidence({measure,region:r.id,value:r.value})}]}/>
+  </Stack>;
+ })}{!document&&<ContextTray title="Measure evidence" open={!!evidence} onClose={()=>setEvidence(null)}>{evidence&&<Stack><RecordFacts columns={1} items={[
+  {label:"Measure",value:evidence.measure.id},{label:"Region",value:evidence.region},{label:"Period",value:periods[period].label},{label:"Value",value:formatReportValue(evidence.value,evidence.measure.unit)},{label:"Source",value:evidence.measure.source},{label:"Verification",value:context.verification}
+ ]}/><Button variant="outline" onClick={()=>setEvidence(null)}>Return to report</Button></Stack>}</ContextTray>}</Stack>;
 }
 /** This is an authored fictional evidence reader; production values and source links come from the application. */
 function InstitutionalReport({kind,document=false}:{kind:"funding"|"impact";document?:boolean}){
@@ -68,7 +78,8 @@ function InstitutionalReport({kind,document=false}:{kind:"funding"|"impact";docu
     <StatCard label="Regions represented" value={new Set(rows.map(r=>r.region)).size} surface="plain"/>
    </Grid>
    <ReportChart spec={breakdown} headingLevel="h2" measureContext={context} presentation={document?"print":"interactive"}/>
-   <AdditionalMeasures kind={kind} period={period} scope={scope} context={context} document={document}/>
+   {funding&&<ReportChart headingLevel="h2" spec={{kind:"comparison",title:"Partner commitments",description:"Signed commitments by partner record; not a measure of partner effectiveness",valueLabel:"Committed USD",format:"usd",points:rows.map(r=>({id:r.id,label:r.name,value:r.value}))}} measureContext={context} presentation={document?"print":"interactive"}/>}
+   <AdditionalMeasures key={period+":"+scope} kind={kind} period={period} scope={scope} context={context} document={document}/>
    <section aria-labelledby="evidence-title" id="institutional-evidence"><Stack>
     <Typography as="h2" id="evidence-title" variant="section">Underlying evidence records</Typography>
     <Typography as="p" variant="body" tone="muted">Each included row contributes to the selected headline measure and regional breakdown.</Typography>
@@ -94,6 +105,11 @@ export const PartnershipsAndFunding:Story={render:()=> <InstitutionalReport kind
  await expect(canvas.getByRole("heading",{name:"Disbursed funding by region"})).toBeVisible();
  await expect(canvas.getByRole("heading",{name:"Allocated benefits by region"})).toBeVisible();
  await expect(canvas.getByRole("heading",{name:"Utilized benefits by region"})).toBeVisible();
+ await expect(canvas.getByRole("heading",{name:"Partner commitments"})).toBeVisible();
+ const disbursements=within(canvas.getByRole("table",{name:"Disbursed funding evidence"}));
+ await userEvent.click(disbursements.getByRole("button",{name:"Inspect Disbursed funding Central"}));
+ await expect(within(canvas.getByRole("dialog",{name:"Measure evidence"})).getByText("funding.disbursed.usd")).toBeVisible();
+ await userEvent.keyboard("{Escape}");
  await userEvent.click(evidence.getByRole("button",{name:"Inspect F-102"}));
  const source=within(canvas.getByRole("dialog",{name:"Source record"}));
  await expect(source.getByText("Illustrative signed commitment F-102")).toBeVisible();
@@ -113,6 +129,8 @@ export const CommunityImpact:Story={render:()=> <InstitutionalReport kind="impac
  await expect(canvas.getByRole("heading",{name:"Distinct learner reach by region"})).toBeVisible();
  await expect(canvas.getByRole("heading",{name:"Verified outcome records by region"})).toBeVisible();
  await expect(canvas.getByRole("heading",{name:"Feedback responses by region"})).toBeVisible();
+ await expect(within(canvas.getByRole("table",{name:"Verified outcome records evidence"})).getAllByText("Unavailable").length).toBeGreaterThan(0);
+ await expect(within(canvas.getByRole("table",{name:"Feedback responses evidence"})).getByText("0",{exact:true})).toBeVisible();
 }};
 export const FundingVisualReview:Story={render:()=> <InstitutionalReport kind="funding"/>};
 export const ImpactVisualReview:Story={render:()=> <InstitutionalReport kind="impact"/>};
