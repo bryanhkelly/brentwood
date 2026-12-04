@@ -21,3 +21,5 @@ Public prompt/companion follow-up: ClassroomPromptComposer and ClassroomPromptRe
 ### Assessment and review follow-up
 
 Legacy SubmissionAnnotations, LearningQuestionnaire and gradebook-grid-navigation reviewed. TextAnnotationPanel captures text range and quote, rejects stale anchors and displays owner-authorized records. Existing AssessmentResponseField adds bounded rating/Likert/NPS scales with zero distinct from missing; RecordMatrix offers opt-in Alt+arrow navigation without overriding native unmodified keys. No scoring, survey branching, annotation release, or credit logic. Rich editor inline range formatting and resource references remain open.
+
+Rich-content follow-up: escaped, quote-anchored, nonoverlapping strong/italic passage formatting and owner-resolved resource blocks; edits intentionally clear passage marks rather than guess shifted offsets. Not an arbitrary HTML/WYSIWYG engine. Cursor-mode Pagination preserves unknown totals and existing numbered mode; API cursor history remains caller-owned.
