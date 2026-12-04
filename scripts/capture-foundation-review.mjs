@@ -39,6 +39,8 @@ const cases=[
  {id:"education-records",file:"education-records.stories.tsx",story:"visual-review",ready:{role:"heading",name:"Noncredit class scores"}},
  {id:"operational-records",file:"operational-records.stories.tsx",story:"visual-review",ready:{role:"heading",name:"Commercial record"}},
  {id:"visual-choices",file:"visual-choice-fields.stories.tsx",story:"visual-review",ready:{role:"heading",name:"Visual identity choices"}},
+ {id:"workspace-search",file:"workspace-search.stories.tsx",story:"visual-review",ready:{role:"dialog",name:"Search workspace"}},
+ {id:"link-sharing",file:"link-sharing.stories.tsx",story:"visual-review",ready:{role:"heading",name:"QR sharing example"}},
  // Page archetypes
  // Exact name: the row action "Edit Jordan Lee" is also a cell whose name contains that string.
  {id:"collection",file:"administrative-collection.stories.tsx",story:"visual-review",ready:{role:"cell",name:"Jordan Lee",exact:true}},

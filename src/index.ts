@@ -85,3 +85,5 @@ export * from "./components/workspace/external-integration";
 export * from "./components/workspace/education-records";
 export * from "./components/workspace/operational-records";
 export * from "./components/workspace/visual-choice-fields";
+export * from "./components/workspace/workspace-search";
+export * from "./components/workspace/link-sharing";

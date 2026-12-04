@@ -33,3 +33,5 @@ V7-16 candidates: StructuralTemplatePicker, ReadinessRequirements, RecipientCons
 FileUploader now offers an optional onSelectReplacement callback for native replacement selection at capacity. Existing attachment actions remain compatible. The caller commits the replacement and supplies revised versions/state.
 
 Visual choice candidates: PaletteChoiceField, TypefaceChoiceField and their public types. Use for administrative configuration; the application owns theme definitions, actual preview, font availability, rights and persistence. Public website rendering remains separate.
+
+Legacy follow-up slice 1: WorkspaceSearchDialog, CopyLinkButton, QRCodePanel. Search, clipboard permission and locally encoded QR artifacts have explicit presentation contracts; no backend or router implementation. Use owner-approved destinations and scope-aware results. Device pairing follows separately.
