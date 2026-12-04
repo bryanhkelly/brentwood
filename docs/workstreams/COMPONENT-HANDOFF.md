@@ -31,3 +31,5 @@ Education candidates: LearningActivityList, AssessmentResponseField, ScoreRecord
 V7-16 candidates: StructuralTemplatePicker, ReadinessRequirements, RecipientConsentCollection, OperationalFactSummary and public types. Domain template catalog, site branding, consent semantics, financial records and all actual commands remain application-owned. No public website renderer added. Further legacy reconciliation and joint reporting acceptance are required.
 
 FileUploader now offers an optional onSelectReplacement callback for native replacement selection at capacity. Existing attachment actions remain compatible. The caller commits the replacement and supplies revised versions/state.
+
+Visual choice candidates: PaletteChoiceField, TypefaceChoiceField and their public types. Use for administrative configuration; the application owns theme definitions, actual preview, font availability, rights and persistence. Public website rendering remains separate.

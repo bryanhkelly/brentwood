@@ -71,3 +71,7 @@ StructuralTemplatePicker owns only selection and preview controls. Owner provide
 ### File replacement refinement
 
 FileUploader optionally accepts onSelectReplacement(id, result). When supplied, the existing Replace command opens a dedicated single-file selection control for the authorized completed attachment. Type and size limits apply; existing collection capacity does not block replacement. Rejected selections retain the replacement control; successful selection closes it without modifying the existing record or implying a committed replacement. Existing onReplace intent remains supported when no selection callback is supplied. The owner manages replacement authorization, transfer and version lineage.
+
+### Visual choice controls
+
+PaletteChoiceField uses controlled IDs, named swatches and explicit disabled choices; existing choices outside the current catalog remain intact until replaced. Samples accept six-digit hexadecimal values; invalid samples display unavailable. TypefaceChoiceField retains an existing out-of-catalog choice, supports a default choice, and renders the caller's resolved preview. Neither control changes Brentwood tokens, loads fonts, resolves a public-site theme or persists configuration.
