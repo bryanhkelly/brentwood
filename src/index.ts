@@ -73,3 +73,4 @@ export * from "./components/workspace/assistant-message";
 export * from "./components/workspace/file-uploader";
 export * from "./components/workspace/media-assets";
 export * from "./components/workspace/rich-content";
+export * from "./components/ui/structured-fields";

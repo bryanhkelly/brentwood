@@ -5,3 +5,5 @@ Candidate exports: FileUploader, AttachmentCollection, FileUploadState, Attachme
 Media candidates: ImageUploader, ImagePreview, ImageGallery, ImageMetadataFields, ImageCropper, MediaTranscript, AudioPlayer and DocumentPreview with their public types. Retain InstructionalMedia for video. Crop output is a pixel rectangle, not encoded bytes. DocumentPreview expects rendered pages rather than raw PDFs. Dedicated external meeting/embedding, rich content authoring and full visual acceptance remain open.
 
 Rich content candidates: RichContent, RichContentEditor, DocumentRevisionComparison, ContentBlock, ContentBlockKind and DocumentRevision. Block-level formatting is supported; arbitrary inline selection formatting and embedded references are not yet implemented. The app supplies saved/versioned content and publication state.
+
+Structured form candidates: AddressFields, CurrencyField, PercentageField, PhoneField, FormSection, RepeatingFields, AddressValue and AddressFieldKey. Native fields and existing wizard controls are retained. App owns locale parsing, integer minor units, address requirements, conditional drafts, step validation and focus restoration on removal.
