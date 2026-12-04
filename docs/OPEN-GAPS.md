@@ -1,5 +1,7 @@
 # Brentwood V1 open gaps and acceptance decisions
 
+Current technical package candidate: [verified package baseline](VERIFIED-PACKAGE-BASELINE.md), exact source 7cd7741. Cross-foundation snapshot findings: [crosswalk](workstreams/CROSS-FOUNDATION-CROSSWALK.md). Older counts below are historical; full manual acceptance remains open.
+
 Status: **acceptance revision is in the tree**; whole-system technical lock remains open until the GitHub Actions run for this exact commit is green and the owner reviews both workstreams. Package `@becomuna/brentwood@1.0.0-alpha.1`. The named export freeze includes the authorized enterprise controls. Historical baselines, including `ba41e104` and other `design-system` artifacts, are not the current contract.
 
 Current integration candidate: the `integration-candidate` artifact from the green `Design system verification` run whose `provenance.json` `sourceRevision` is this commit.

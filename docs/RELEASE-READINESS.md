@@ -1,5 +1,7 @@
 # Brentwood V1 candidate acceptance and handoff
 
+Technical package verification on 7cd7741 is green (331 browser tests, 425 captures, 308 named exports); see [verified package baseline](VERIFIED-PACKAGE-BASELINE.md) for authoritative provenance. Historical evidence below does not replace this pin. Owner visual and analytics acceptance remain open.
+
 Status: candidate, package `@becomuna/brentwood@1.0.0-alpha.1`. Do not lock, publish or tag the stable `1.0.0` baseline without explicit approval.
 
 **Current policy:** The named non-reporting API lives in `scripts/public-api-freeze.mjs` and now includes the authorized enterprise controls (menus, combobox, multiselect, pagination, toasts, skeleton, date range, breadcrumbs, switch, announcement banner, form error summary, unsaved-changes protection and the rotating dashboard banner). That extension is deliberate. Intelligence/analytics remains an active separate workstream. Whole-system lock still requires both tracks in [OPEN-GAPS.md](OPEN-GAPS.md) plus owner review. Do not treat older 210-test or 150-export notes as the current baseline.
