@@ -110,6 +110,8 @@ const cases=[
  {id:"signed-variance",file:"report-chart.stories.tsx",story:"signed-variance",ready:{role:"table",name:"Funding variance by region exact values"}},
  {id:"comparative-trend",file:"report-chart.stories.tsx",story:"comparative-trend",ready:{role:"table",name:"Monthly participation comparison exact values"}},
  {id:"national-funding",file:"institutional-reporting.stories.tsx",story:"funding-visual-review",ready:{role:"main",name:"National partnerships & funding"}},
+ {id:"funding-document",file:"institutional-reporting.stories.tsx",story:"funding-document",ready:{role:"main",name:"National partnerships & funding"}},
+ {id:"versioned-report-document",file:"report-document.stories.tsx",story:"print",ready:{role:"region",name:"Institutional evidence snapshot"}},
  {id:"impact-document",file:"institutional-reporting.stories.tsx",story:"impact-document",ready:{role:"main",name:"Community impact report"}},
 ];
 const widths=[[320,640],[390,844],[768,1024],[1280,800],[1440,900]];
@@ -299,6 +301,17 @@ try{
         if(await page.locator("[data-report-chart-plot]:visible").count())throw Error("Interactive plot is visible in print");
         await page.getByText("Completion target:",{exact:false}).filter({visible:true}).waitFor({state:"visible",timeout:3000});
         await page.getByText("Distinct active learners at the monthly snapshot",{exact:true}).filter({visible:true}).waitFor({state:"visible",timeout:3000});
+      }finally{await page.emulateMedia({media:"screen"});}
+    }
+    if(["funding-document","versioned-report-document"].includes(item.id)){
+      await page.emulateMedia({media:"print"});
+      try{
+        const names=item.id==="funding-document"?["Committed funding by region","Disbursed funding by region","Allocated benefits by region","Utilized benefits by region","Partner delivery performance"]:["Learner reach by site"];
+        for(const name of names)await page.getByRole("table",{name:name+" exact values",exact:true}).waitFor({state:"visible"});
+        if(await page.locator("[data-report-chart-plot]:visible").count())throw Error("Interactive plot is visible in print");
+        await page.getByText("example-v1",{exact:true}).filter({visible:true}).first().waitFor({state:"visible"});
+        if(item.id==="funding-document"&&await page.getByRole("combobox",{name:"Reporting period"}).isVisible())throw Error("Interactive period filter is visible in print");
+        if(width===1280)await page.pdf({path:resolve(out,item.id+"-print.pdf"),format:"A4",printBackground:true});
       }finally{await page.emulateMedia({media:"screen"});}
     }
     if(item.id==="impact-document"){

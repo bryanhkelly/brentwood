@@ -2,7 +2,7 @@
 
 Current technical package candidate: [verified package baseline](VERIFIED-PACKAGE-BASELINE.md), exact source ff793e5. Cross-foundation snapshot findings: [crosswalk](workstreams/CROSS-FOUNDATION-CROSSWALK.md). Older counts below are historical. On December 4, 2026, the owner expressly closed non-reporting manual accessibility review and owner visual approval for this candidate; see [review record](VISUAL-REVIEW-CHECKLIST.md#owner-acceptance-decision--december-4-2026).
 
-Status: **acceptance revision is in the tree**; whole-system technical lock remains open until the GitHub Actions run for this exact commit is green and the separate intelligence/reporting track is accepted and the owner explicitly approves stable release. Package `@becomuna/brentwood@1.0.0-alpha.1`. The named export freeze includes the authorized enterprise controls. Historical baselines, including `ba41e104` and other `design-system` artifacts, are not the current contract.
+Status: **acceptance revision is in the tree**; whole-system technical lock remains open until exact-revision CI, rendered evidence review and integration verification are complete. Both workstreams and stable release have owner approval as of December 4, 2026. Package `@becomuna/brentwood@1.0.0-alpha.1`. The named export freeze includes the authorized enterprise controls. Historical baselines, including `ba41e104` and other `design-system` artifacts, are not the current contract.
 
 Current integration candidate: exact ff793e5 artifact 15850006336. Later code corrections must pass fresh CI and independent provenance/checksum verification before changing the pin.
 
@@ -13,9 +13,9 @@ Do **not** declare the entire V7 design system locked until both tracks complete
 | Track | Acceptance | Owner decision |
 | --- | --- | --- |
 | Shared foundations + non-reporting | Package delivery and Pass 1 contract ready; 360 browser tests and 460 captures; 58 rendered views reviewed; owner closed manual accessibility review and visual approval | **Accepted by owner, December 4, 2026 (non-reporting)** |
-| Intelligence / analytics | Analytical tables, coordinated exploration, geographic intelligence, executive dashboard, funding and community impact. Browser stories for those references passed in this revision's 258-test run. Capture cases A1–A6 are in the same matrix. | _assistant-verified behavior; owner acceptance still open_ |
+| Intelligence / analytics | Analytical tables, coordinated exploration, geographic intelligence, executive dashboard, funding and community impact. Browser stories for those references passed in this revision's 258-test run. Capture cases A1–A6 are in the same matrix. | **Accepted by owner, December 4, 2026 (intelligence); final technical verification pending** |
 
-**Whole-system lock/tag:** _blocked until both rows are accepted_
+**Whole-system lock/tag:** _both owner approvals recorded; technical release clearance pending_
 
 ## Non-reporting freeze (active)
 
@@ -31,7 +31,7 @@ The intelligence agent may continue changing analytics-owned components, stories
 
 ## Open gaps — non-reporting
 
-1. Verify the committed toast accessible-name correction and reconcile the resulting package artifact before promotion. Manual accessibility review and owner visual approval are closed by owner decision; remaining evidence limitations are recorded, not represented as exhaustive accessibility certification. A separate final product identity decision remains open if required.
+1. Verify the committed toast accessible-name correction and reconcile the resulting package artifact before promotion. Manual accessibility review and owner visual approval are closed by owner decision; remaining evidence limitations are recorded, not represented as exhaustive accessibility certification. Compact identity is accepted for this release under the non-reporting approval.
 2. Consuming-app Pass 1 in the rebuilt Becomuna application against the pinned verified tarball ([APPLICATION-INTEGRATION.md](APPLICATION-INTEGRATION.md)). Package delivery and installed-consumer browser proof are complete; the rebuilt app itself is outside this repository.
 
 **Non-reporting package readiness:** _ready for Pass 1 implementation against this revision's verified tarball_  
@@ -39,9 +39,9 @@ The intelligence agent may continue changing analytics-owned components, stories
 
 ## Open gaps — analytics
 
-The intelligence references called for by `docs/ANALYTICS-CONTRACT.md` are present and covered by interaction tests: coordinated analytical report, geographic evidence (table owns selection; unavailable is distinct from zero), executive dashboard print tables, national funding and community impact, plus the curated chart recipes in the capture matrix. This pass did not change analytics-owned components. Owner acceptance of that workstream is still required before whole-system lock. Application metric calculation, authorization and issued-report versioning remain outside the design system.
+The intelligence references called for by `docs/ANALYTICS-CONTRACT.md` are present and covered by interaction tests: coordinated analytical report, geographic evidence (table owns selection; unavailable is distinct from zero), executive dashboard print tables, national funding and community impact, plus the curated chart recipes in the capture matrix. Expanded institutional references passed intermediate verification run 47351995602. Versioned measures, scope recovery and structured report documents require exact-head verification and rendered review. Owner approval is recorded. Application metric calculation, authorization and issued-report versioning remain outside the design system.
 
-**Analytics acceptance:** _assistant-verified on this revision; owner decision open_
+**Analytics acceptance:** _owner approved; final technical verification and integration pending_
 
 ## Accepted limitations (candidate)
 
@@ -50,4 +50,4 @@ The intelligence references called for by `docs/ANALYTICS-CONTRACT.md` are prese
 - Overflow-clean screenshots are not visual approval. The 320px named table scroll regions intentionally reveal additional columns through scrolling; long closed native-select labels may truncate (full campaign sender is shown in the projection).
 - Experimental wrappers remain non-preferred for new routes.
 - Narrow operational tables may still require horizontal scrolling inside the named region; edge fades mark remaining content.
-- Compact product mark (B) remains provisional pending owner identity decision.
+- Compact product mark (B) is accepted for this release; no separate brand redesign is implied.
