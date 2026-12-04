@@ -15,3 +15,5 @@ V7-01 through V7-03 exact-head GitHub verification passed, including automated c
 V7-04 and V7-05 completed GitHub verification successfully. V7-07 adds five communication stories for controlled composition, retry, retained attachments, delivery status, announcement preview and notification preferences; responsive capture added. Exact-head verification pending. Cloudflare checks and manual visual acceptance remain outstanding.
 
 V7-08 adds five stories covering column ordering/visibility, saved views, partial result recovery, source mapping and export scope; automated responsive capture added. Exact-head verification pending. Cloudflare and manual visual acceptance remain open.
+
+V7-08 initial CI failed TypeScript inference in the configurable-column story; explicit DirectoryTable row type committed at 339755a. V7-09 adds one interactive context directory story for grouped search, retained current label, unavailable options, empty state and focus restoration. Exact-head acceptance pending.
