@@ -121,7 +121,13 @@ function InteractiveCrop(){
 export const CropZoomAndOffsets:Story={render:()=> <InteractiveCrop/>,play:async({canvasElement})=>{
  const c=within(canvasElement),zoom=c.getByRole("slider",{name:"Crop zoom"});
  await expect(c.getByLabelText("Crop width (pixels)")).toHaveValue(200);
- zoom.focus();await userEvent.keyboard("{End}");
- await expect(c.getByLabelText("Crop width (pixels)")).toHaveValue(37.5);
+ // The Storybook user-event adapter cannot emulate End on a range control.
+ // Exercise the native value and bubbling input event rather than its unsupported keyboard emulation.
+ const input=zoom as HTMLInputElement;
+ const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value")?.set;
+ if(!setter)throw new Error("Native range value setter unavailable");
+ setter.call(input,input.max);
+ input.dispatchEvent(new Event("input",{bubbles:true}));
+ await waitFor(()=>expect(c.getByLabelText("Crop width (pixels)")).toHaveValue(37.5));
  await expect(c.getByRole("img",{name:"Crop selection on original image"})).toBeVisible();
 }};
