@@ -5,31 +5,29 @@
 | Field | Verified value |
 | --- | --- |
 | Package | `@becomuna/brentwood@1.0.0-alpha.1` |
-| Source revision | [7cd7741a098080f2f4a12c195f2ed97f4696ca92](https://github.com/bryanhkelly/brentwood/commit/7cd7741a098080f2f4a12c195f2ed97f4696ca92) |
-| Source tree | `e995df7506ad135109e84b037b698506b162bc0e` |
-| CI | [47339933400](https://github.com/bryanhkelly/brentwood/actions/runs/47339933400), attempt 1, successful |
-| Artifact | [integration-candidate 15843342821](https://github.com/bryanhkelly/brentwood/actions/runs/47339933400/artifacts/15843342821) |
+| Source revision | [ff793e563b20f8a106931a65235c96393cfc96d0](https://github.com/bryanhkelly/brentwood/commit/ff793e563b20f8a106931a65235c96393cfc96d0) |
+| Source tree | `489e5c1471bb9b6abb09a2604e0c331d17664587` |
+| CI | [47348366244](https://github.com/bryanhkelly/brentwood/actions/runs/47348366244), attempt 1, successful |
+| Artifact | [integration-candidate 15850006336](https://github.com/bryanhkelly/brentwood/actions/runs/47348366244/artifacts/15850006336) |
+| Evidence | [verification-evidence 15849781150](https://github.com/bryanhkelly/brentwood/actions/runs/47348366244/artifacts/15849781150) |
 | Inner archive | `becomuna-brentwood-1.0.0-alpha.1.tgz` |
-| SHA-256 | `92d7901a9386d109f130c3bc7ae06dc1827743b83b1fe1c690d0d9bcce977786` |
+| SHA-256 | `8c8da19f50e04235fef2cf57899f9e1892ddb8a50fa154f46189bc40e506d971` |
 | Source clean | true |
 | Node | v24.22.3 |
-| Catalog | 308 named public exports: 174 runtime values, 134 types |
-| Browser verification | 331/331 tests; 87/87 files |
-| Responsive capture | 425 screenshots; capture job passed |
-| Deployment | Workers Builds passed on source revision; deployed Storybook readback showed new component families |
+| Catalog | 353 named public exports: 191 runtime values, 162 types |
+| Browser verification | 360/360 tests; 95/95 files |
+| Responsive capture | 460 screenshots (92 states × 5 widths); no reported document overflow or capture errors |
+| Deployment | Workers Builds passed for the merged revision; live Storybook index readback includes the new families |
 
-Artifact downloaded and extracted independently; provenance and SHA256SUMS matched the exact inner archive. Catalog counted from the packed package, not estimated from source additions. Runtime values are not all individual visual components.
+The exact main artifact was downloaded independently. Its provenance, SHA256SUMS and computed inner archive digest agree. The catalog was counted from the packed archive. PR #23's independently built inner tarball has the same digest; its source tree matches this main revision. Earlier 7cd7741 package pin is historical.
 
 ## Installation contract
 
-Use the exact archive above, verify its digest and install through the consuming application's package manager and lockfile. Import public package exports and compiled styles only. Do not use a floating branch or rebuild the artifact under the same pin. A later documentation-only commit does not invalidate this recorded artifact; any replacement package requires its own green verification, provenance and checksum. This document is not a tag or publication authorization.
+Install the exact archive above through the consuming application's package manager and lockfile; verify digest and provenance first. Import public package exports and compiled styles only. Never install from floating main or silently replace the pin. Any subsequent code correction requires its own green artifact before promotion. This document is not authorization to publish or tag stable 1.0.0.
 
-## Remaining acceptance
+## Acceptance still open
 
-- Full manual visual/accessibility acceptance of the exact candidate, including newly added states; automated capture is not owner approval.
-- Separate reporting/intelligence owner acceptance.
-- Backend contract reconciliation and accepted phase gates; see [cross-foundation crosswalk](workstreams/CROSS-FOUNDATION-CROSSWALK.md).
-- Actual consuming application Pass 1 and end-to-end persistence evidence remain separate.
-- Owner-approved stable release and product identity. Existing V7 directive denotes the Becomuna application generation; Brentwood V1 denotes the package product/release line. No change to package version or approved visual language.
-
-Historical test counts and artifact references elsewhere remain historical; this is the authoritative verified package pin unless superseded by a new verified manifest.
+- Non-reporting visual approval and manual accessibility review closed by explicit owner decision December 4, 2026; see [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md). Verify the toast accessible-name correction in the acceptance follow-up; it is not part of this artifact. The owner decision does not establish exhaustive accessibility certification.
+- Separate intelligence/reporting owner acceptance.
+- Backend phase acceptance and real rebuilt-app Pass 1.
+- Owner-approved stable release and compact product identity.
