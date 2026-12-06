@@ -22,8 +22,13 @@
       "group": "Learner",
       "generation": "engineered",
       "template": "Instructional workspace",
-      "components": ["ClassWorkspacePage"],
-      "legacySources": ["src/routes/class_.$classId.tsx", "src/routes/learn.course.$courseAttemptId.tsx"],
+      "components": [
+        "ClassWorkspacePage"
+      ],
+      "legacySources": [
+        "src/routes/class_.$classId.tsx",
+        "src/routes/learn.course.$courseAttemptId.tsx"
+      ],
       "requirements": "Class details and instructor above media; lesson/session navigation; live, recorded, synchronized, self-paced, in-person and completed variants. Reconcile discussions, homework, knowledge checks and notes; no separate credit/noncredit product.",
       "status": "implementation-candidate",
       "integration": "not-cut-over",
@@ -63,13 +68,17 @@
       "generation": "assisted",
       "template": "Learner home",
       "components": [],
-      "legacySources": ["src/routes/home.tsx"],
+      "legacySources": [
+        "src/routes/home.tsx"
+      ],
       "requirements": "Role variant of shared home route; recover next learning, upcoming sessions, announcements, progress.",
       "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [],
-      "referenceStories": ["src/reference/learner-home.stories.tsx"],
+      "referenceStories": [
+        "src/reference/learner-home.stories.tsx"
+      ],
       "productionExport": "LearnerDashboardPage",
       "productionSource": "src/components/workspace/learner-dashboard-page.tsx",
       "surface": {
@@ -84,7 +93,9 @@
       "group": "Learner",
       "generation": "generated",
       "template": "Administrative collection",
-      "components": ["MyLearningPage"],
+      "components": [
+        "MyLearningPage"
+      ],
       "legacySources": [
         "src/routes/learn.my-courses.tsx",
         "src/routes/learn.my-programs.tsx",
@@ -119,8 +130,13 @@
       "group": "Learner",
       "generation": "assisted",
       "template": "Assessment",
-      "components": ["LearnerWorkPage"],
-      "legacySources": ["src/routes/student.assignments.tsx", "src/routes/student.assignments_.$assessmentId.tsx"],
+      "components": [
+        "LearnerWorkPage"
+      ],
+      "legacySources": [
+        "src/routes/student.assignments.tsx",
+        "src/routes/student.assignments_.$assessmentId.tsx"
+      ],
       "requirements": "Distinct assignments and released-grade views; assessment detail is a possible page, not silently a tab.",
       "status": "implementation-candidate",
       "integration": "not-cut-over",
@@ -158,7 +174,12 @@
       "group": "Learner",
       "generation": "assisted",
       "template": "Education records",
-      "components": ["LearnerRecordsPage", "ReportCardsPage", "CredentialWalletPage", "FamilyClassGradesPage"],
+      "components": [
+        "LearnerRecordsPage",
+        "ReportCardsPage",
+        "CredentialWalletPage",
+        "FamilyClassGradesPage"
+      ],
       "legacySources": [
         "src/routes/student.report-card.tsx",
         "src/routes/admissions.my-credentials.tsx",
@@ -240,8 +261,12 @@
       "group": "Learner",
       "generation": "engineered",
       "template": "Facilitated learning",
-      "components": ["ClassroomConnectPage"],
-      "legacySources": ["src/routes/classroom.companion.tsx"],
+      "components": [
+        "ClassroomConnectPage"
+      ],
+      "legacySources": [
+        "src/routes/classroom.companion.tsx"
+      ],
       "requirements": "Pair, connect, synchronized media, polls and recoverable disconnected state.",
       "status": "inventory-candidate",
       "integration": "not-cut-over",
@@ -253,7 +278,9 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": ["src/reference/instructional-workspace.stories.tsx"],
+      "referenceStories": [
+        "src/reference/instructional-workspace.stories.tsx"
+      ],
       "surface": {
         "kind": "dedicated",
         "note": "Separate task or presentation experience; shell policy depends on entry context."
@@ -266,7 +293,9 @@
       "group": "Guardian",
       "generation": "assisted",
       "template": "Guardian home",
-      "components": ["FamilyPage"],
+      "components": [
+        "FamilyPage"
+      ],
       "legacySources": [
         "src/routes/guardian.students.tsx",
         "src/routes/guardian.experiences.tsx",
@@ -284,7 +313,9 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": ["src/reference/guardian-home.stories.tsx"],
+      "referenceStories": [
+        "src/reference/guardian-home.stories.tsx"
+      ],
       "productionExport": "GuardianDashboardPage",
       "productionSource": "src/components/workspace/guardian-dashboard-page.tsx",
       "surface": {
@@ -299,8 +330,13 @@
       "group": "Guardian",
       "generation": "assisted",
       "template": "Record",
-      "components": ["StudyGroupGuardianPage"],
-      "legacySources": ["src/routes/guardian.study-group-consent.tsx", "src/routes/guardian.group-permissions.tsx"],
+      "components": [
+        "StudyGroupGuardianPage"
+      ],
+      "legacySources": [
+        "src/routes/guardian.study-group-consent.tsx",
+        "src/routes/guardian.group-permissions.tsx"
+      ],
       "requirements": "Grant/revoke scoped consent.",
       "status": "inventory-candidate",
       "integration": "not-cut-over",
@@ -326,8 +362,13 @@
       "group": "Instruction",
       "generation": "assisted",
       "template": "Teaching and facilitation",
-      "components": ["TeachingDashboardPage"],
-      "legacySources": ["src/routes/home.tsx", "src/routes/teacher.missing-work.tsx"],
+      "components": [
+        "TeachingDashboardPage"
+      ],
+      "legacySources": [
+        "src/routes/home.tsx",
+        "src/routes/teacher.missing-work.tsx"
+      ],
       "requirements": "Teacher classes, gradebook entry and facilitator sessions; separate stories by role.",
       "status": "implementation-candidate",
       "integration": "not-cut-over",
@@ -352,7 +393,9 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": ["src/reference/teaching-workspace.stories.tsx"],
+      "referenceStories": [
+        "src/reference/teaching-workspace.stories.tsx"
+      ],
       "productionExport": "TeachingDashboardPage",
       "productionSource": "src/components/workspace/teaching-dashboard-page.tsx",
       "surface": {
@@ -367,8 +410,13 @@
       "group": "Instruction",
       "generation": "engineered",
       "template": "Teaching and facilitation",
-      "components": ["StaffClassWorkspacePage"],
-      "legacySources": ["src/routes/class_.$classId.tsx", "src/routes/teacher.gradebook.tsx"],
+      "components": [
+        "StaffClassWorkspacePage"
+      ],
+      "legacySources": [
+        "src/routes/class_.$classId.tsx",
+        "src/routes/teacher.gradebook.tsx"
+      ],
       "requirements": "Teacher/facilitator role variants of native Class, roster, delivery, progress, assessment.",
       "status": "implementation-candidate",
       "integration": "not-cut-over",
@@ -408,8 +456,12 @@
       "group": "Instruction",
       "generation": "engineered",
       "template": "Facilitated learning",
-      "components": ["FacilitatorSessionPage"],
-      "legacySources": ["src/routes/class_.$classId.tsx"],
+      "components": [
+        "FacilitatorSessionPage"
+      ],
+      "legacySources": [
+        "src/routes/class_.$classId.tsx"
+      ],
       "requirements": "Facilitator delivery controls, participation and evidence.",
       "status": "inventory-candidate",
       "integration": "not-cut-over",
@@ -434,8 +486,12 @@
       "group": "Instruction",
       "generation": "engineered",
       "template": "Facilitated learning",
-      "components": ["ClassroomDisplayPage"],
-      "legacySources": ["src/routes/classroom.$sessionId.presentation.tsx"],
+      "components": [
+        "ClassroomDisplayPage"
+      ],
+      "legacySources": [
+        "src/routes/classroom.$sessionId.presentation.tsx"
+      ],
       "requirements": "Dedicated projector surface; no regular workspace chrome.",
       "status": "inventory-candidate",
       "integration": "not-cut-over",
@@ -460,8 +516,12 @@
       "group": "Instruction",
       "generation": "assisted",
       "template": "Assessment",
-      "components": ["AssessmentScoringPage"],
-      "legacySources": ["src/routes/canonical.assessment-reviews.tsx"],
+      "components": [
+        "AssessmentScoringPage"
+      ],
+      "legacySources": [
+        "src/routes/canonical.assessment-reviews.tsx"
+      ],
       "requirements": "Review, score, correct; preserve independent scorer authorization.",
       "status": "implementation-candidate",
       "integration": "not-cut-over",
@@ -492,8 +552,12 @@
       "group": "Instruction",
       "generation": "assisted",
       "template": "Matrix",
-      "components": ["AttendancePage"],
-      "legacySources": ["src/routes/staff.attendance.tsx"],
+      "components": [
+        "AttendancePage"
+      ],
+      "legacySources": [
+        "src/routes/staff.attendance.tsx"
+      ],
       "requirements": "Roster attendance correction and authorized evidence.",
       "status": "implementation-candidate",
       "integration": "not-cut-over",
@@ -505,7 +569,10 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": ["src/reference/record-matrix.stories.tsx", "src/reference/attendance-page.stories.tsx"],
+      "referenceStories": [
+        "src/reference/record-matrix.stories.tsx",
+        "src/reference/attendance-page.stories.tsx"
+      ],
       "productionExport": "AttendancePage",
       "productionSource": "src/components/workspace/staff-instruction-pages.tsx",
       "surface": {
@@ -520,7 +587,9 @@
       "group": "Administration",
       "generation": "assisted",
       "template": "Registrar command center",
-      "components": ["RegistrarPage"],
+      "components": [
+        "RegistrarPage"
+      ],
       "legacySources": [
         "src/routes/admissions.index.tsx",
         "src/routes/admissions.intake.tsx",
@@ -538,7 +607,9 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": ["src/reference/registrar-home.stories.tsx"],
+      "referenceStories": [
+        "src/reference/registrar-home.stories.tsx"
+      ],
       "productionExport": "RegistrarDashboardPage",
       "productionSource": "src/components/workspace/registrar-dashboard-page.tsx",
       "surface": {
@@ -554,13 +625,18 @@
       "generation": "assisted",
       "template": "Site leader command center",
       "components": [],
-      "legacySources": ["src/routes/home.tsx", "src/routes/sites.$siteId.index.tsx"],
+      "legacySources": [
+        "src/routes/home.tsx",
+        "src/routes/sites.$siteId.index.tsx"
+      ],
       "requirements": "Role variant of shared home; onsite operation needs reviewed story.",
       "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [],
-      "referenceStories": ["src/reference/site-leader-home.stories.tsx"],
+      "referenceStories": [
+        "src/reference/site-leader-home.stories.tsx"
+      ],
       "productionExport": "SiteLeaderDashboardPage",
       "productionSource": "src/components/workspace/site-leader-dashboard-page.tsx",
       "surface": {
@@ -575,8 +651,12 @@
       "group": "Administration",
       "generation": "generated",
       "template": "Program administration",
-      "components": ["OverviewPage"],
-      "legacySources": ["src/routes/canonical.program-operations.tsx"],
+      "components": [
+        "OverviewPage"
+      ],
+      "legacySources": [
+        "src/routes/canonical.program-operations.tsx"
+      ],
       "requirements": "Program operations entry point.",
       "status": "implementation-candidate",
       "integration": "not-cut-over",
@@ -588,7 +668,9 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": ["src/reference/program-administrator.stories.tsx"],
+      "referenceStories": [
+        "src/reference/program-administrator.stories.tsx"
+      ],
       "productionExport": "ProgramAdministrationPage",
       "productionSource": "src/components/workspace/program-administration-page.tsx",
       "surface": {
@@ -603,8 +685,12 @@
       "group": "Administration",
       "generation": "generated",
       "template": "Collection",
-      "components": ["CatalogPage"],
-      "legacySources": ["src/routes/canonical.blueprints.tsx"],
+      "components": [
+        "CatalogPage"
+      ],
+      "legacySources": [
+        "src/routes/canonical.blueprints.tsx"
+      ],
       "requirements": "Catalog and blueprint management.",
       "status": "inventory-candidate",
       "integration": "not-cut-over",
@@ -629,7 +715,9 @@
       "group": "Administration",
       "generation": "engineered",
       "template": "Editor studio",
-      "components": ["CurriculumPage"],
+      "components": [
+        "CurriculumPage"
+      ],
       "legacySources": [
         "src/routes/operations.curriculum.tsx",
         "src/routes/operations.curriculum_.$courseId.tsx",
@@ -649,7 +737,9 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": ["src/reference/editor-studio.stories.tsx"],
+      "referenceStories": [
+        "src/reference/editor-studio.stories.tsx"
+      ],
       "surface": {
         "kind": "dedicated",
         "note": "Separate task or presentation experience; shell policy depends on entry context."
@@ -662,8 +752,12 @@
       "group": "Administration",
       "generation": "generated",
       "template": "Collection",
-      "components": ["DeploymentsPage"],
-      "legacySources": ["src/routes/canonical.program-operations.tsx"],
+      "components": [
+        "DeploymentsPage"
+      ],
+      "legacySources": [
+        "src/routes/canonical.program-operations.tsx"
+      ],
       "requirements": "Deployment directory.",
       "status": "implementation-candidate",
       "integration": "not-cut-over",
@@ -675,7 +769,9 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": ["src/reference/deployments-directory.stories.tsx"],
+      "referenceStories": [
+        "src/reference/deployments-directory.stories.tsx"
+      ],
       "productionExport": "DeploymentDirectoryPage",
       "productionSource": "src/components/workspace/product-directories.tsx",
       "surface": {
@@ -690,8 +786,13 @@
       "group": "Administration",
       "generation": "assisted",
       "template": "Record",
-      "components": ["DeploymentDetailPage", "DeploymentCredentialAdministrationPage"],
-      "legacySources": ["src/routes/canonical.program-operations.tsx"],
+      "components": [
+        "DeploymentDetailPage",
+        "DeploymentCredentialAdministrationPage"
+      ],
+      "legacySources": [
+        "src/routes/canonical.program-operations.tsx"
+      ],
       "requirements": "Record and credential administration scoped to deployment; assess if credential page remains distinct.",
       "status": "implementation-candidate",
       "integration": "not-cut-over",
@@ -708,7 +809,9 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": ["src/reference/deployment-record-page.stories.tsx"],
+      "referenceStories": [
+        "src/reference/deployment-record-page.stories.tsx"
+      ],
       "productionExport": "DeploymentRecordPage",
       "productionSource": "src/components/workspace/administrative-record-pages.tsx",
       "surface": {
@@ -723,8 +826,12 @@
       "group": "Administration",
       "generation": "generated",
       "template": "Administrative collection",
-      "components": ["ClassesPage"],
-      "legacySources": ["src/routes/class.tsx"],
+      "components": [
+        "ClassesPage"
+      ],
+      "legacySources": [
+        "src/routes/class.tsx"
+      ],
       "requirements": "Native Class directory.",
       "status": "implementation-candidate",
       "integration": "not-cut-over",
@@ -754,8 +861,13 @@
       "group": "Administration",
       "generation": "assisted",
       "template": "Record",
-      "components": ["SharedClassPage", "ClassCredentialAdministrationPage"],
-      "legacySources": ["src/routes/class_.$classId.tsx"],
+      "components": [
+        "SharedClassPage",
+        "ClassCredentialAdministrationPage"
+      ],
+      "legacySources": [
+        "src/routes/class_.$classId.tsx"
+      ],
       "requirements": "Shared route dispatches to learner/instructional or admin by authorized context; administrative registration, roster, curriculum, schedule, staff, and credentials.",
       "status": "implementation-candidate",
       "integration": "not-cut-over",
@@ -772,7 +884,9 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": ["src/reference/class-administration-page.stories.tsx"],
+      "referenceStories": [
+        "src/reference/class-administration-page.stories.tsx"
+      ],
       "productionExport": "ClassAdministrationPage",
       "productionSource": "src/components/workspace/administrative-record-pages.tsx",
       "surface": {
@@ -787,7 +901,9 @@
       "group": "Administration",
       "generation": "assisted",
       "template": "Guided workflow",
-      "components": ["EnrollmentsPage"],
+      "components": [
+        "EnrollmentsPage"
+      ],
       "legacySources": [
         "src/routes/admissions.intake.tsx",
         "src/routes/admissions.intake_.new.tsx",
@@ -800,7 +916,7 @@
         "src/routes/operations.course-requests.tsx"
       ],
       "requirements": "Registration through enrollment, waitlist, consent, transfer and withdrawal.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
@@ -810,11 +926,16 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": ["src/reference/guided-configuration.stories.tsx"],
+      "referenceStories": [
+        "src/reference/guided-configuration.stories.tsx",
+        "src/reference/enrollment-operations-page.stories.tsx"
+      ],
       "surface": {
-        "kind": "page",
-        "note": "Full product experience; verify actual authorized route and navigation."
-      }
+        "kind": "page-family",
+        "note": "One authorized operations workspace with applications, placements, waitlist, capacity, history and record review. Existing Registrar dashboard remains the cross-workflow home."
+      },
+      "productionExport": "EnrollmentOperationsPage",
+      "productionSource": "src/components/workspace/enrollment-pages.tsx"
     },
     {
       "id": "administration.completion",
@@ -823,7 +944,9 @@
       "group": "Administration",
       "generation": "assisted",
       "template": "Record",
-      "components": ["CompletionPage"],
+      "components": [
+        "CompletionPage"
+      ],
       "legacySources": [
         "src/routes/admissions.graduation.tsx",
         "src/routes/admissions.credential-delivery.tsx",
@@ -857,8 +980,13 @@
       "group": "Administration",
       "generation": "generated",
       "template": "Administrative collection",
-      "components": ["OrganizationsPage"],
-      "legacySources": ["src/routes/sites.index.tsx", "src/routes/admin.tsx"],
+      "components": [
+        "OrganizationsPage"
+      ],
+      "legacySources": [
+        "src/routes/sites.index.tsx",
+        "src/routes/admin.tsx"
+      ],
       "requirements": "Authorized organization directory.",
       "status": "implementation-candidate",
       "integration": "not-cut-over",
@@ -888,7 +1016,9 @@
       "group": "Administration",
       "generation": "assisted",
       "template": "Record",
-      "components": ["OrganizationPage"],
+      "components": [
+        "OrganizationPage"
+      ],
       "legacySources": [
         "src/routes/sites.$siteId.index.tsx",
         "src/routes/sites.$siteId.profile.tsx",
@@ -908,7 +1038,9 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": ["src/reference/organization-record-page.stories.tsx"],
+      "referenceStories": [
+        "src/reference/organization-record-page.stories.tsx"
+      ],
       "productionExport": "OrganizationRecordPage",
       "productionSource": "src/components/workspace/administrative-record-pages.tsx",
       "surface": {
@@ -923,7 +1055,9 @@
       "group": "Administration",
       "generation": "generated",
       "template": "Administrative collection",
-      "components": ["InstitutionalPeoplePage"],
+      "components": [
+        "InstitutionalPeoplePage"
+      ],
       "legacySources": [
         "src/routes/admin_.people.tsx",
         "src/routes/staff.students.index.tsx",
@@ -943,7 +1077,9 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": ["src/reference/administrative-collection.stories.tsx"],
+      "referenceStories": [
+        "src/reference/administrative-collection.stories.tsx"
+      ],
       "productionExport": "PeopleDirectoryPage",
       "productionSource": "src/components/workspace/people-directory-page.tsx",
       "surface": {
@@ -958,8 +1094,12 @@
       "group": "Administration",
       "generation": "assisted",
       "template": "Record",
-      "components": ["InstitutionalRelationshipsPage"],
-      "legacySources": ["src/routes/guardian.students.tsx"],
+      "components": [
+        "InstitutionalRelationshipsPage"
+      ],
+      "legacySources": [
+        "src/routes/guardian.students.tsx"
+      ],
       "requirements": "Typed roles and relationship lifecycle.",
       "status": "inventory-candidate",
       "integration": "not-cut-over",
@@ -985,8 +1125,12 @@
       "group": "Administration",
       "generation": "generated",
       "template": "Collection",
-      "components": ["InstitutionalTagsPage"],
-      "legacySources": ["src/routes/settings.tsx"],
+      "components": [
+        "InstitutionalTagsPage"
+      ],
+      "legacySources": [
+        "src/routes/settings.tsx"
+      ],
       "requirements": "Tagging and classifications.",
       "status": "inventory-candidate",
       "integration": "not-cut-over",
@@ -1012,7 +1156,9 @@
       "group": "Administration",
       "generation": "generated",
       "template": "Form",
-      "components": ["InstitutionalSettingsPage"],
+      "components": [
+        "InstitutionalSettingsPage"
+      ],
       "legacySources": [
         "src/routes/settings.tsx",
         "src/routes/settings_.school.$module.tsx",
@@ -1045,8 +1191,14 @@
       "group": "Administration",
       "generation": "assisted",
       "template": "Operational completeness",
-      "components": ["PlatformAccountsPage"],
-      "legacySources": ["src/routes/platform.tsx", "src/routes/account.index.tsx", "src/routes/account.sessions.tsx"],
+      "components": [
+        "PlatformAccountsPage"
+      ],
+      "legacySources": [
+        "src/routes/platform.tsx",
+        "src/routes/account.index.tsx",
+        "src/routes/account.sessions.tsx"
+      ],
       "requirements": "Account and grant administration; personal account lifecycle separate.",
       "status": "inventory-candidate",
       "integration": "not-cut-over",
@@ -1058,7 +1210,9 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": ["src/reference/brentwood-operational-experiences.stories.tsx"],
+      "referenceStories": [
+        "src/reference/brentwood-operational-experiences.stories.tsx"
+      ],
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
@@ -1071,7 +1225,10 @@
       "group": "Administration",
       "generation": "engineered",
       "template": "Launch Studio",
-      "components": ["LaunchEntryPage", "LaunchWorkspacePage"],
+      "components": [
+        "LaunchEntryPage",
+        "LaunchWorkspacePage"
+      ],
       "legacySources": [
         "src/routes/launch.index.tsx",
         "src/routes/launch.site.tsx",
@@ -1098,7 +1255,9 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": ["src/reference/launch-studio.stories.tsx"],
+      "referenceStories": [
+        "src/reference/launch-studio.stories.tsx"
+      ],
       "surface": {
         "kind": "dedicated",
         "note": "Separate task or presentation experience; shell policy depends on entry context."
@@ -1111,7 +1270,10 @@
       "group": "Administration",
       "generation": "engineered",
       "template": "Launch Studio",
-      "components": ["WebsiteBrandPage", "WebsiteTemplatesPage"],
+      "components": [
+        "WebsiteBrandPage",
+        "WebsiteTemplatesPage"
+      ],
       "legacySources": [
         "src/routes/launch.website.tsx",
         "src/routes/site-website.tsx",
@@ -1134,7 +1296,9 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": ["src/reference/launch-studio.stories.tsx"],
+      "referenceStories": [
+        "src/reference/launch-studio.stories.tsx"
+      ],
       "surface": {
         "kind": "contextual",
         "parentPageId": "administration.launch",
@@ -1148,7 +1312,9 @@
       "group": "Administration",
       "generation": "assisted",
       "template": "Editor studio",
-      "components": ["SurveyAdministrationPage"],
+      "components": [
+        "SurveyAdministrationPage"
+      ],
       "legacySources": [
         "src/routes/canonical.lab.survey-drafts.tsx",
         "src/routes/canonical.lab.survey-publications.tsx",
@@ -1178,8 +1344,14 @@
       "group": "Administration",
       "generation": "assisted",
       "template": "Operational completeness",
-      "components": ["CampaignsPage", "CampaignDetailPage"],
-      "legacySources": ["src/routes/operations.family-alerts.tsx", "src/routes/operations.family-alerts_.compose.tsx"],
+      "components": [
+        "CampaignsPage",
+        "CampaignDetailPage"
+      ],
+      "legacySources": [
+        "src/routes/operations.family-alerts.tsx",
+        "src/routes/operations.family-alerts_.compose.tsx"
+      ],
       "requirements": "Campaign collection and record variants; avoid competing transport.",
       "status": "inventory-candidate",
       "integration": "not-cut-over",
@@ -1212,8 +1384,13 @@
       "group": "Administration",
       "generation": "assisted",
       "template": "Master-detail",
-      "components": ["StudentServicesPage"],
-      "legacySources": ["src/routes/operations.health-review.tsx", "src/routes/staff.students.$personId.tsx"],
+      "components": [
+        "StudentServicesPage"
+      ],
+      "legacySources": [
+        "src/routes/operations.health-review.tsx",
+        "src/routes/staff.students.$personId.tsx"
+      ],
       "requirements": "Support intake and case queues.",
       "status": "inventory-candidate",
       "integration": "not-cut-over",
@@ -1238,8 +1415,12 @@
       "group": "Administration",
       "generation": "engineered",
       "template": "Master-detail",
-      "components": ["SafeguardingWorkspacePage"],
-      "legacySources": ["src/routes/safeguarding.tsx"],
+      "components": [
+        "SafeguardingWorkspacePage"
+      ],
+      "legacySources": [
+        "src/routes/safeguarding.tsx"
+      ],
       "requirements": "Confidential case overview and record; no sensitive fixture data.",
       "status": "inventory-candidate",
       "integration": "not-cut-over",
@@ -1269,8 +1450,15 @@
       "group": "Shared",
       "generation": "assisted",
       "template": "Record",
-      "components": ["PersonalStudentCarePage", "StaffStudentCarePage"],
-      "legacySources": ["src/routes/student.support.tsx", "src/routes/guardian.health.tsx", "src/routes/support.tsx"],
+      "components": [
+        "PersonalStudentCarePage",
+        "StaffStudentCarePage"
+      ],
+      "legacySources": [
+        "src/routes/student.support.tsx",
+        "src/routes/guardian.health.tsx",
+        "src/routes/support.tsx"
+      ],
       "requirements": "Personal/guardian and staff-authorized variants; do not expose private fields by visual role alone.",
       "status": "inventory-candidate",
       "integration": "not-cut-over",
@@ -1311,8 +1499,13 @@
       "group": "Shared",
       "generation": "assisted",
       "template": "Dashboard",
-      "components": ["DashboardRoute"],
-      "legacySources": ["src/routes/home.tsx", "src/routes/index.tsx"],
+      "components": [
+        "DashboardRoute"
+      ],
+      "legacySources": [
+        "src/routes/home.tsx",
+        "src/routes/index.tsx"
+      ],
       "requirements": "Role-dispatched entry point; role-specific dashboard stories, one shared shell. Not one page per route alias.",
       "status": "inventory-candidate",
       "integration": "not-cut-over",
@@ -1338,8 +1531,15 @@
       "group": "Shared",
       "generation": "assisted",
       "template": "Calendar views",
-      "components": ["CalendarPage", "CalendarEventPage", "PersonalCalendarPage", "PersonalEventsPage"],
-      "legacySources": ["src/routes/calendar.tsx"],
+      "components": [
+        "CalendarPage",
+        "CalendarEventPage",
+        "PersonalCalendarPage",
+        "PersonalEventsPage"
+      ],
+      "legacySources": [
+        "src/routes/calendar.tsx"
+      ],
       "requirements": "Calendar/list/detail and personal/workspace context variants; distinguish scheduling ownership.",
       "status": "implementation-candidate",
       "integration": "not-cut-over",
@@ -1385,8 +1585,13 @@
       "group": "Shared",
       "generation": "generated",
       "template": "Notification center",
-      "components": ["NotificationsPage"],
-      "legacySources": ["src/routes/notifications.tsx", "src/routes/student.notifications.tsx"],
+      "components": [
+        "NotificationsPage"
+      ],
+      "legacySources": [
+        "src/routes/notifications.tsx",
+        "src/routes/student.notifications.tsx"
+      ],
       "requirements": "Read and actionable notifications.",
       "status": "implementation-candidate",
       "integration": "not-cut-over",
@@ -1428,13 +1633,20 @@
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [],
-      "referenceStories": ["src/reference/conversation.stories.tsx", "src/reference/communications-pages.stories.tsx"],
+      "referenceStories": [
+        "src/reference/conversation.stories.tsx",
+        "src/reference/communications-pages.stories.tsx"
+      ],
       "productionExport": "CommunicationsPage",
       "productionSource": "src/components/workspace/communications-pages.tsx",
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation.",
-        "embedded": ["inbox", "reading pane", "compose drawer"]
+        "embedded": [
+          "inbox",
+          "reading pane",
+          "compose drawer"
+        ]
       }
     },
     {
@@ -1444,8 +1656,12 @@
       "group": "Shared",
       "generation": "assisted",
       "template": "Record",
-      "components": ["ProfessionalProfilePage"],
-      "legacySources": ["src/routes/profiles.tsx"],
+      "components": [
+        "ProfessionalProfilePage"
+      ],
+      "legacySources": [
+        "src/routes/profiles.tsx"
+      ],
       "requirements": "Profile editing/publication.",
       "status": "implementation-candidate",
       "integration": "not-cut-over",
@@ -1457,7 +1673,9 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": ["src/reference/professional-profile-page.stories.tsx"],
+      "referenceStories": [
+        "src/reference/professional-profile-page.stories.tsx"
+      ],
       "productionExport": "ProfessionalProfilePage",
       "productionSource": "src/components/workspace/profile-pages.tsx",
       "surface": {
@@ -1473,13 +1691,18 @@
       "generation": "assisted",
       "template": "Record",
       "components": [],
-      "legacySources": ["src/routes/profiles.tsx", "src/routes/staff.students.$personId.tsx"],
+      "legacySources": [
+        "src/routes/profiles.tsx",
+        "src/routes/staff.students.$personId.tsx"
+      ],
       "requirements": "Shared person profile for authorized learner, guardian, instructor and staff views. Photo, connections, personal preferences, professional background and qualifications are independently authorized. Current standalone route and write contracts need reconciliation.",
       "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [],
-      "referenceStories": ["src/reference/person-profile-page.stories.tsx"],
+      "referenceStories": [
+        "src/reference/person-profile-page.stories.tsx"
+      ],
       "productionExport": "PersonProfilePage",
       "productionSource": "src/components/workspace/profile-pages.tsx",
       "surface": {
@@ -1494,8 +1717,13 @@
       "group": "Shared",
       "generation": "generated",
       "template": "Collection",
-      "components": ["PersonalActivityPage"],
-      "legacySources": ["src/routes/learn.activity.tsx", "src/routes/learn.my-activity.tsx"],
+      "components": [
+        "PersonalActivityPage"
+      ],
+      "legacySources": [
+        "src/routes/learn.activity.tsx",
+        "src/routes/learn.my-activity.tsx"
+      ],
       "requirements": "Activity/evidence view, no false completion.",
       "status": "inventory-candidate",
       "integration": "not-cut-over",
@@ -1520,7 +1748,9 @@
       "group": "Shared",
       "generation": "assisted",
       "template": "Appointment selection",
-      "components": ["ConferencesPage"],
+      "components": [
+        "ConferencesPage"
+      ],
       "legacySources": [],
       "requirements": "Schedule and manage conferences.",
       "status": "implementation-candidate",
@@ -1551,7 +1781,10 @@
       "group": "Shared",
       "generation": "assisted",
       "template": "Collection",
-      "components": ["DiscoveryPage", "DiscoveryDetailPage"],
+      "components": [
+        "DiscoveryPage",
+        "DiscoveryDetailPage"
+      ],
       "legacySources": [
         "src/routes/explore.index.tsx",
         "src/routes/enrichment.tsx",
@@ -1586,7 +1819,9 @@
       "group": "Shared",
       "generation": "assisted",
       "template": "Form",
-      "components": ["RegistrationPage"],
+      "components": [
+        "RegistrationPage"
+      ],
       "legacySources": [
         "src/routes/access.register.tsx",
         "src/routes/learn.enroll.tsx",
@@ -1594,7 +1829,7 @@
         "src/routes/family.join.tsx"
       ],
       "requirements": "Consent, capacity, entitlement and enrollment confirmation supplied by caller.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
@@ -1604,11 +1839,15 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": [],
+      "referenceStories": [
+        "src/reference/class-registration-page.stories.tsx"
+      ],
       "surface": {
         "kind": "dedicated",
-        "note": "Separate task or presentation experience; shell policy depends on entry context."
-      }
+        "note": "Complete signed-in registration journey, including authorized family selection, consent, entitlement, waitlist, seat hold and independent enrollment readback."
+      },
+      "productionExport": "ClassRegistrationPage",
+      "productionSource": "src/components/workspace/enrollment-pages.tsx"
     },
     {
       "id": "shared.survey-response",
@@ -1617,7 +1856,9 @@
       "group": "Shared",
       "generation": "assisted",
       "template": "Form",
-      "components": ["SurveyInvitationPage"],
+      "components": [
+        "SurveyInvitationPage"
+      ],
       "legacySources": [],
       "requirements": "Invitation and response lifecycle.",
       "status": "inventory-candidate",
@@ -1644,13 +1885,17 @@
       "generation": "engineered",
       "template": "Assistant workspace",
       "components": [],
-      "legacySources": ["src/routes/ask.tsx"],
+      "legacySources": [
+        "src/routes/ask.tsx"
+      ],
       "requirements": "Reference experience; validate current authorization and integration capability.",
       "status": "inventory-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [],
-      "referenceStories": ["src/reference/assistant-workspace.stories.tsx"],
+      "referenceStories": [
+        "src/reference/assistant-workspace.stories.tsx"
+      ],
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
@@ -1663,7 +1908,9 @@
       "group": "Shared",
       "generation": "assisted",
       "template": "Operational completeness",
-      "components": ["SignInPage"],
+      "components": [
+        "SignInPage"
+      ],
       "legacySources": [
         "src/routes/access.index.tsx",
         "src/routes/access.verify.tsx",
@@ -1681,7 +1928,9 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": ["src/reference/brentwood-operational-experiences.stories.tsx"],
+      "referenceStories": [
+        "src/reference/brentwood-operational-experiences.stories.tsx"
+      ],
       "surface": {
         "kind": "dedicated",
         "note": "Separate task or presentation experience; shell policy depends on entry context."
@@ -1694,7 +1943,9 @@
       "group": "Shared",
       "generation": "generated",
       "template": "Empty state",
-      "components": ["NotFoundPage"],
+      "components": [
+        "NotFoundPage"
+      ],
       "legacySources": [],
       "requirements": "Accessible error recovery.",
       "status": "inventory-candidate",
@@ -1720,8 +1971,12 @@
       "group": "Commerce",
       "generation": "assisted",
       "template": "Operational completeness",
-      "components": ["ProfessionalServicesPage"],
-      "legacySources": ["src/routes/operations.teacher-marketplace.tsx"],
+      "components": [
+        "ProfessionalServicesPage"
+      ],
+      "legacySources": [
+        "src/routes/operations.teacher-marketplace.tsx"
+      ],
       "requirements": "Service engagements, deliverables and lifecycle.",
       "status": "inventory-candidate",
       "integration": "not-cut-over",
@@ -1733,7 +1988,9 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": ["src/reference/brentwood-operational-experiences.stories.tsx"],
+      "referenceStories": [
+        "src/reference/brentwood-operational-experiences.stories.tsx"
+      ],
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
@@ -1746,8 +2003,12 @@
       "group": "Commerce",
       "generation": "assisted",
       "template": "Funding operations",
-      "components": ["FundingWorkspacePage"],
-      "legacySources": ["src/routes/operations.insights.tsx"],
+      "components": [
+        "FundingWorkspacePage"
+      ],
+      "legacySources": [
+        "src/routes/operations.insights.tsx"
+      ],
       "requirements": "Funding lifecycle and evidence.",
       "status": "inventory-candidate",
       "integration": "not-cut-over",
@@ -1759,7 +2020,9 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": ["src/reference/institutional-reporting.stories.tsx"],
+      "referenceStories": [
+        "src/reference/institutional-reporting.stories.tsx"
+      ],
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
@@ -1772,7 +2035,9 @@
       "group": "Commerce",
       "generation": "assisted",
       "template": "Commerce enrollment",
-      "components": ["InstitutionalPurchasingPage"],
+      "components": [
+        "InstitutionalPurchasingPage"
+      ],
       "legacySources": [
         "src/routes/operations.curriculum-marketplace.tsx",
         "src/routes/operations.curriculum-marketplace_.imports.tsx",
@@ -1803,7 +2068,10 @@
       "group": "Commerce",
       "generation": "assisted",
       "template": "Record",
-      "components": ["OrganizationBillingPage", "OrganizationInvoicePage"],
+      "components": [
+        "OrganizationBillingPage",
+        "OrganizationInvoicePage"
+      ],
       "legacySources": [],
       "requirements": "Billing record and detail; verify current API capabilities.",
       "status": "inventory-candidate",
@@ -1834,8 +2102,12 @@
       "group": "Intelligence",
       "generation": "engineered",
       "template": "Executive dashboard / Geographic reporting / Institutional reporting",
-      "components": ["IntelligencePage"],
-      "legacySources": ["src/routes/operations.insights.tsx"],
+      "components": [
+        "IntelligencePage"
+      ],
+      "legacySources": [
+        "src/routes/operations.insights.tsx"
+      ],
       "requirements": "Domain-specific views, executive/geographic/community outcomes; preserve analytics contracts.",
       "status": "inventory-candidate",
       "integration": "not-cut-over",
@@ -1869,8 +2141,13 @@
       "group": "Intelligence",
       "generation": "assisted",
       "template": "Analytical report / Versioned report document",
-      "components": ["ReportCenterPage", "StandardReportPage"],
-      "legacySources": ["src/routes/reports.index.tsx"],
+      "components": [
+        "ReportCenterPage",
+        "StandardReportPage"
+      ],
+      "legacySources": [
+        "src/routes/reports.index.tsx"
+      ],
       "requirements": "Catalog and report viewer, filters, drilldowns, exact value, print.",
       "status": "inventory-candidate",
       "integration": "not-cut-over",
@@ -1887,7 +2164,10 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": ["src/reference/analytical-report.stories.tsx", "src/reference/report-document.stories.tsx"],
+      "referenceStories": [
+        "src/reference/analytical-report.stories.tsx",
+        "src/reference/report-document.stories.tsx"
+      ],
       "surface": {
         "kind": "page-family",
         "note": "Distinct route or view states; reuse shared compositions and record context."
@@ -1901,7 +2181,11 @@
       "generation": "assisted",
       "template": "Collection / Record",
       "components": [],
-      "legacySources": ["src/routes/groups.tsx", "src/routes/groups_.$groupId.tsx", "src/routes/groups_.new.tsx"],
+      "legacySources": [
+        "src/routes/groups.tsx",
+        "src/routes/groups_.$groupId.tsx",
+        "src/routes/groups_.new.tsx"
+      ],
       "requirements": "CAN OS group directory, detail, membership requests, moderation, sessions and discussion. Current Class study group panel and guardian consent do not establish standalone parity.",
       "status": "implementation-candidate",
       "integration": "not-cut-over",
@@ -1922,7 +2206,13 @@
       "surface": {
         "kind": "page-family",
         "note": "Distinct route or view states; reuse shared compositions and record context.",
-        "embedded": ["discussion", "resources", "membership", "sessions", "scoped moderation"]
+        "embedded": [
+          "discussion",
+          "resources",
+          "membership",
+          "sessions",
+          "scoped moderation"
+        ]
       }
     },
     {
@@ -2065,7 +2355,10 @@
       "generation": "assisted",
       "template": "Master-detail / Record",
       "components": [],
-      "legacySources": ["src/routes/operations.workflows.tsx", "src/routes/actions.$actionId.tsx"],
+      "legacySources": [
+        "src/routes/operations.workflows.tsx",
+        "src/routes/actions.$actionId.tsx"
+      ],
       "requirements": "Action detail links to owning workflow. Verify whether current dashboard/action surfaces suffice.",
       "status": "legacy-gap-candidate",
       "integration": "not-cut-over",
@@ -2085,19 +2378,31 @@
       "generation": "assisted",
       "template": "Record",
       "components": [],
-      "legacySources": ["src/routes/sites.$siteId.profile.tsx"],
+      "legacySources": [
+        "src/routes/sites.$siteId.profile.tsx"
+      ],
       "requirements": "Standalone entity detail presentation; retain existing CAN OS experience. Route, authorized projections and commands require reconciliation during cutover.",
       "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [],
-      "referenceStories": ["src/reference/site-profile-page.stories.tsx"],
+      "referenceStories": [
+        "src/reference/site-profile-page.stories.tsx"
+      ],
       "productionExport": "SiteProfilePage",
       "productionSource": "src/components/workspace/administrative-record-pages.tsx",
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation.",
-        "embedded": ["announcements", "calendar", "programs", "spaces", "staff", "conferences", "management"]
+        "embedded": [
+          "announcements",
+          "calendar",
+          "programs",
+          "spaces",
+          "staff",
+          "conferences",
+          "management"
+        ]
       }
     },
     {
@@ -2108,13 +2413,18 @@
       "generation": "assisted",
       "template": "Record",
       "components": [],
-      "legacySources": ["src/routes/canonical.program-operations.tsx", "src/routes/canonical.blueprints.tsx"],
+      "legacySources": [
+        "src/routes/canonical.program-operations.tsx",
+        "src/routes/canonical.blueprints.tsx"
+      ],
       "requirements": "Standalone entity detail presentation; retain existing CAN OS experience. Route, authorized projections and commands require reconciliation during cutover.",
       "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [],
-      "referenceStories": ["src/reference/program-profile-page.stories.tsx"],
+      "referenceStories": [
+        "src/reference/program-profile-page.stories.tsx"
+      ],
       "productionExport": "ProgramProfilePage",
       "productionSource": "src/components/workspace/administrative-record-pages.tsx",
       "surface": {
@@ -2130,13 +2440,17 @@
       "generation": "assisted",
       "template": "Record",
       "components": [],
-      "legacySources": ["src/routes/operations.curriculum_.$courseId.tsx"],
+      "legacySources": [
+        "src/routes/operations.curriculum_.$courseId.tsx"
+      ],
       "requirements": "Standalone entity detail presentation; retain existing CAN OS experience. Route, authorized projections and commands require reconciliation during cutover.",
       "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [],
-      "referenceStories": ["src/reference/course-profile-page.stories.tsx"],
+      "referenceStories": [
+        "src/reference/course-profile-page.stories.tsx"
+      ],
       "productionExport": "CourseProfilePage",
       "productionSource": "src/components/workspace/administrative-record-pages.tsx",
       "surface": {
@@ -2738,7 +3052,9 @@
     {
       "path": "src/routes/access.index.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["shared.account"]
+      "pageIds": [
+        "shared.account"
+      ]
     },
     {
       "path": "src/routes/access.logout.ts",
@@ -2748,7 +3064,9 @@
     {
       "path": "src/routes/access.register.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["shared.registration"]
+      "pageIds": [
+        "shared.registration"
+      ]
     },
     {
       "path": "src/routes/access.request.ts",
@@ -2768,87 +3086,124 @@
     {
       "path": "src/routes/access.verify.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["shared.account"]
+      "pageIds": [
+        "shared.account"
+      ]
     },
     {
       "path": "src/routes/account.index.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.accounts", "shared.account"]
+      "pageIds": [
+        "administration.accounts",
+        "shared.account"
+      ]
     },
     {
       "path": "src/routes/account.sessions.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.accounts", "shared.account"]
+      "pageIds": [
+        "administration.accounts",
+        "shared.account"
+      ]
     },
     {
       "path": "src/routes/actions.$actionId.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.workflow"]
+      "pageIds": [
+        "administration.workflow"
+      ]
     },
     {
       "path": "src/routes/admin.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.organizations"]
+      "pageIds": [
+        "administration.organizations"
+      ]
     },
     {
       "path": "src/routes/admin_.invite.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.people"]
+      "pageIds": [
+        "administration.people"
+      ]
     },
     {
       "path": "src/routes/admin_.people.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.people"]
+      "pageIds": [
+        "administration.people"
+      ]
     },
     {
       "path": "src/routes/admissions.capacity.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.enrollments"]
+      "pageIds": [
+        "administration.enrollments"
+      ]
     },
     {
       "path": "src/routes/admissions.credential-delivery.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.completion"]
+      "pageIds": [
+        "administration.completion"
+      ]
     },
     {
       "path": "src/routes/admissions.families.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.registrar"]
+      "pageIds": [
+        "administration.registrar"
+      ]
     },
     {
       "path": "src/routes/admissions.graduation.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.completion"]
+      "pageIds": [
+        "administration.completion"
+      ]
     },
     {
       "path": "src/routes/admissions.index.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.registrar"]
+      "pageIds": [
+        "administration.registrar"
+      ]
     },
     {
       "path": "src/routes/admissions.intake.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.registrar", "administration.enrollments"]
+      "pageIds": [
+        "administration.registrar",
+        "administration.enrollments"
+      ]
     },
     {
       "path": "src/routes/admissions.intake_.new.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.enrollments"]
+      "pageIds": [
+        "administration.enrollments"
+      ]
     },
     {
       "path": "src/routes/admissions.invite-families.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.enrollments"]
+      "pageIds": [
+        "administration.enrollments"
+      ]
     },
     {
       "path": "src/routes/admissions.my-credentials.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["learner.records"]
+      "pageIds": [
+        "learner.records"
+      ]
     },
     {
       "path": "src/routes/admissions.transcripts.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.completion"]
+      "pageIds": [
+        "administration.completion"
+      ]
     },
     {
       "path": "src/routes/admissions.tsx",
@@ -2883,7 +3238,9 @@
     {
       "path": "src/routes/ask.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["shared.assistant"]
+      "pageIds": [
+        "shared.assistant"
+      ]
     },
     {
       "path": "src/routes/brand-preview.ts",
@@ -2898,27 +3255,38 @@
     {
       "path": "src/routes/calendar.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["shared.calendar"]
+      "pageIds": [
+        "shared.calendar"
+      ]
     },
     {
       "path": "src/routes/canonical.assessment-publications.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.curriculum"]
+      "pageIds": [
+        "administration.curriculum"
+      ]
     },
     {
       "path": "src/routes/canonical.assessment-reviews.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["instruction.scoring"]
+      "pageIds": [
+        "instruction.scoring"
+      ]
     },
     {
       "path": "src/routes/canonical.blueprint-reviews.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.curriculum"]
+      "pageIds": [
+        "administration.curriculum"
+      ]
     },
     {
       "path": "src/routes/canonical.blueprints.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.catalog", "administration.program-profile"]
+      "pageIds": [
+        "administration.catalog",
+        "administration.program-profile"
+      ]
     },
     {
       "path": "src/routes/canonical.capability-lab.tsx",
@@ -2928,7 +3296,9 @@
     {
       "path": "src/routes/canonical.completion-evidence-reviews.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.completion"]
+      "pageIds": [
+        "administration.completion"
+      ]
     },
     {
       "path": "src/routes/canonical.index.tsx",
@@ -2939,7 +3309,9 @@
     {
       "path": "src/routes/canonical.issuer-access.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.completion"]
+      "pageIds": [
+        "administration.completion"
+      ]
     },
     {
       "path": "src/routes/canonical.lab.credentials.tsx",
@@ -2989,17 +3361,23 @@
     {
       "path": "src/routes/canonical.lab.survey-drafts.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.surveys"]
+      "pageIds": [
+        "administration.surveys"
+      ]
     },
     {
       "path": "src/routes/canonical.lab.survey-publications.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.surveys"]
+      "pageIds": [
+        "administration.surveys"
+      ]
     },
     {
       "path": "src/routes/canonical.lab.survey-reviews.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.surveys"]
+      "pageIds": [
+        "administration.surveys"
+      ]
     },
     {
       "path": "src/routes/canonical.lab.surveys.tsx",
@@ -3009,12 +3387,16 @@
     {
       "path": "src/routes/canonical.my-credentials.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["learner.records"]
+      "pageIds": [
+        "learner.records"
+      ]
     },
     {
       "path": "src/routes/canonical.noncredit.completion.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.completion"]
+      "pageIds": [
+        "administration.completion"
+      ]
     },
     {
       "path": "src/routes/canonical.program-operations.tsx",
@@ -3029,7 +3411,9 @@
     {
       "path": "src/routes/canonical_.noncredit-review-queue.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.completion"]
+      "pageIds": [
+        "administration.completion"
+      ]
     },
     {
       "path": "src/routes/church.apply.tsx",
@@ -3039,42 +3423,61 @@
     {
       "path": "src/routes/class.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.classes"]
+      "pageIds": [
+        "administration.classes"
+      ]
     },
     {
       "path": "src/routes/class_.$classId.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["learner.class", "instruction.class", "instruction.session", "administration.class-record"]
+      "pageIds": [
+        "learner.class",
+        "instruction.class",
+        "instruction.session",
+        "administration.class-record"
+      ]
     },
     {
       "path": "src/routes/classroom.$sessionId.presentation.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["instruction.display"]
+      "pageIds": [
+        "instruction.display"
+      ]
     },
     {
       "path": "src/routes/classroom.companion.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["learner.classroom-connect"]
+      "pageIds": [
+        "learner.classroom-connect"
+      ]
     },
     {
       "path": "src/routes/enrichment-review.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.enrichment"]
+      "pageIds": [
+        "administration.enrichment"
+      ]
     },
     {
       "path": "src/routes/enrichment.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["shared.discovery"]
+      "pageIds": [
+        "shared.discovery"
+      ]
     },
     {
       "path": "src/routes/enrichment_.$seasonId.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["shared.discovery"]
+      "pageIds": [
+        "shared.discovery"
+      ]
     },
     {
       "path": "src/routes/explore.index.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["shared.discovery"]
+      "pageIds": [
+        "shared.discovery"
+      ]
     },
     {
       "path": "src/routes/family.interest.ts",
@@ -3084,7 +3487,9 @@
     {
       "path": "src/routes/family.join.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["shared.registration"]
+      "pageIds": [
+        "shared.registration"
+      ]
     },
     {
       "path": "src/routes/go.$code.ts",
@@ -3094,97 +3499,139 @@
     {
       "path": "src/routes/groups.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["shared.study-groups"]
+      "pageIds": [
+        "shared.study-groups"
+      ]
     },
     {
       "path": "src/routes/groups_.$groupId.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["shared.study-groups"]
+      "pageIds": [
+        "shared.study-groups"
+      ]
     },
     {
       "path": "src/routes/groups_.new.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["shared.study-groups"]
+      "pageIds": [
+        "shared.study-groups"
+      ]
     },
     {
       "path": "src/routes/guardian.admission-offers.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.enrollments"]
+      "pageIds": [
+        "administration.enrollments"
+      ]
     },
     {
       "path": "src/routes/guardian.attendance.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["learner.records"]
+      "pageIds": [
+        "learner.records"
+      ]
     },
     {
       "path": "src/routes/guardian.course-approvals.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.enrollments"]
+      "pageIds": [
+        "administration.enrollments"
+      ]
     },
     {
       "path": "src/routes/guardian.enrichment.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.enrichment"]
+      "pageIds": [
+        "administration.enrichment"
+      ]
     },
     {
       "path": "src/routes/guardian.enrollment-changes.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.enrollments"]
+      "pageIds": [
+        "administration.enrollments"
+      ]
     },
     {
       "path": "src/routes/guardian.experiences.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["guardian.dashboard"]
+      "pageIds": [
+        "guardian.dashboard"
+      ]
     },
     {
       "path": "src/routes/guardian.field-trips.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.field-trips"]
+      "pageIds": [
+        "administration.field-trips"
+      ]
     },
     {
       "path": "src/routes/guardian.group-permissions.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["guardian.study-groups"]
+      "pageIds": [
+        "guardian.study-groups"
+      ]
     },
     {
       "path": "src/routes/guardian.health.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["shared.student-care"]
+      "pageIds": [
+        "shared.student-care"
+      ]
     },
     {
       "path": "src/routes/guardian.native-classes.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["guardian.dashboard"]
+      "pageIds": [
+        "guardian.dashboard"
+      ]
     },
     {
       "path": "src/routes/guardian.report-cards.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["learner.records"]
+      "pageIds": [
+        "learner.records"
+      ]
     },
     {
       "path": "src/routes/guardian.students.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["guardian.dashboard", "administration.relationships"]
+      "pageIds": [
+        "guardian.dashboard",
+        "administration.relationships"
+      ]
     },
     {
       "path": "src/routes/guardian.study-group-consent.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["guardian.study-groups"]
+      "pageIds": [
+        "guardian.study-groups"
+      ]
     },
     {
       "path": "src/routes/guardian.watching.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["guardian.dashboard"]
+      "pageIds": [
+        "guardian.dashboard"
+      ]
     },
     {
       "path": "src/routes/home.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["learner.dashboard", "instruction.dashboard", "administration.site-dashboard", "shared.dashboard"]
+      "pageIds": [
+        "learner.dashboard",
+        "instruction.dashboard",
+        "administration.site-dashboard",
+        "shared.dashboard"
+      ]
     },
     {
       "path": "src/routes/index.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["shared.dashboard"]
+      "pageIds": [
+        "shared.dashboard"
+      ]
     },
     {
       "path": "src/routes/interest-event.ts",
@@ -3194,7 +3641,9 @@
     {
       "path": "src/routes/join.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["shared.registration"]
+      "pageIds": [
+        "shared.registration"
+      ]
     },
     {
       "path": "src/routes/landing.$journeyId.tsx",
@@ -3214,17 +3663,23 @@
     {
       "path": "src/routes/launch.family.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.launch"]
+      "pageIds": [
+        "administration.launch"
+      ]
     },
     {
       "path": "src/routes/launch.index.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.launch"]
+      "pageIds": [
+        "administration.launch"
+      ]
     },
     {
       "path": "src/routes/launch.school_.$programId.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.launch"]
+      "pageIds": [
+        "administration.launch"
+      ]
     },
     {
       "path": "src/routes/launch.site-preview.ts",
@@ -3234,17 +3689,23 @@
     {
       "path": "src/routes/launch.site.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.launch"]
+      "pageIds": [
+        "administration.launch"
+      ]
     },
     {
       "path": "src/routes/launch.staff.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.launch"]
+      "pageIds": [
+        "administration.launch"
+      ]
     },
     {
       "path": "src/routes/launch.student.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.launch"]
+      "pageIds": [
+        "administration.launch"
+      ]
     },
     {
       "path": "src/routes/launch.tsx",
@@ -3254,42 +3715,58 @@
     {
       "path": "src/routes/launch.website.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.website-editor"]
+      "pageIds": [
+        "administration.website-editor"
+      ]
     },
     {
       "path": "src/routes/learn.activity.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["shared.activity"]
+      "pageIds": [
+        "shared.activity"
+      ]
     },
     {
       "path": "src/routes/learn.course.$courseAttemptId.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["learner.class"]
+      "pageIds": [
+        "learner.class"
+      ]
     },
     {
       "path": "src/routes/learn.enroll.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["shared.registration"]
+      "pageIds": [
+        "shared.registration"
+      ]
     },
     {
       "path": "src/routes/learn.my-activity.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["shared.activity"]
+      "pageIds": [
+        "shared.activity"
+      ]
     },
     {
       "path": "src/routes/learn.my-courses.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["learner.my-learning"]
+      "pageIds": [
+        "learner.my-learning"
+      ]
     },
     {
       "path": "src/routes/learn.my-programs.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["learner.my-learning"]
+      "pageIds": [
+        "learner.my-learning"
+      ]
     },
     {
       "path": "src/routes/messages.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["shared.messages"]
+      "pageIds": [
+        "shared.messages"
+      ]
     },
     {
       "path": "src/routes/next.$journeyId.tsx",
@@ -3299,27 +3776,37 @@
     {
       "path": "src/routes/notifications.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["shared.notifications"]
+      "pageIds": [
+        "shared.notifications"
+      ]
     },
     {
       "path": "src/routes/o.$organizationSlug.$siteSlug.go-links.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.go-links"]
+      "pageIds": [
+        "administration.go-links"
+      ]
     },
     {
       "path": "src/routes/o.$organizationSlug.$siteSlug.index.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.organization"]
+      "pageIds": [
+        "administration.organization"
+      ]
     },
     {
       "path": "src/routes/o.$organizationSlug.$siteSlug.launch.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.launch"]
+      "pageIds": [
+        "administration.launch"
+      ]
     },
     {
       "path": "src/routes/o.$organizationSlug.$siteSlug.profile.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.organization"]
+      "pageIds": [
+        "administration.organization"
+      ]
     },
     {
       "path": "src/routes/o.$organizationSlug.$siteSlug.tsx",
@@ -3329,137 +3816,193 @@
     {
       "path": "src/routes/o.$organizationSlug.$siteSlug.website.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.website-editor"]
+      "pageIds": [
+        "administration.website-editor"
+      ]
     },
     {
       "path": "src/routes/operations.course-policies.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.settings"]
+      "pageIds": [
+        "administration.settings"
+      ]
     },
     {
       "path": "src/routes/operations.course-requests.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.enrollments"]
+      "pageIds": [
+        "administration.enrollments"
+      ]
     },
     {
       "path": "src/routes/operations.curriculum-marketplace.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["commerce.purchasing"]
+      "pageIds": [
+        "commerce.purchasing"
+      ]
     },
     {
       "path": "src/routes/operations.curriculum-marketplace_.imports.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["commerce.purchasing"]
+      "pageIds": [
+        "commerce.purchasing"
+      ]
     },
     {
       "path": "src/routes/operations.curriculum-marketplace_.resources.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["commerce.purchasing"]
+      "pageIds": [
+        "commerce.purchasing"
+      ]
     },
     {
       "path": "src/routes/operations.curriculum-marketplace_.roster.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["commerce.purchasing"]
+      "pageIds": [
+        "commerce.purchasing"
+      ]
     },
     {
       "path": "src/routes/operations.curriculum.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.curriculum"]
+      "pageIds": [
+        "administration.curriculum"
+      ]
     },
     {
       "path": "src/routes/operations.curriculum_.$courseId.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.curriculum", "administration.course-profile"]
+      "pageIds": [
+        "administration.curriculum",
+        "administration.course-profile"
+      ]
     },
     {
       "path": "src/routes/operations.curriculum_.new.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.curriculum"]
+      "pageIds": [
+        "administration.curriculum"
+      ]
     },
     {
       "path": "src/routes/operations.curriculum_.publishing.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.curriculum"]
+      "pageIds": [
+        "administration.curriculum"
+      ]
     },
     {
       "path": "src/routes/operations.family-alerts.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.campaigns"]
+      "pageIds": [
+        "administration.campaigns"
+      ]
     },
     {
       "path": "src/routes/operations.family-alerts_.compose.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.campaigns"]
+      "pageIds": [
+        "administration.campaigns"
+      ]
     },
     {
       "path": "src/routes/operations.field-trips.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.field-trips"]
+      "pageIds": [
+        "administration.field-trips"
+      ]
     },
     {
       "path": "src/routes/operations.field-trips_.$tripId.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.field-trips"]
+      "pageIds": [
+        "administration.field-trips"
+      ]
     },
     {
       "path": "src/routes/operations.field-trips_.new.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.field-trips"]
+      "pageIds": [
+        "administration.field-trips"
+      ]
     },
     {
       "path": "src/routes/operations.health-review.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.student-services"]
+      "pageIds": [
+        "administration.student-services"
+      ]
     },
     {
       "path": "src/routes/operations.insights.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["commerce.funding", "intelligence.intelligence"]
+      "pageIds": [
+        "commerce.funding",
+        "intelligence.intelligence"
+      ]
     },
     {
       "path": "src/routes/operations.interest-events.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.interest-events"]
+      "pageIds": [
+        "administration.interest-events"
+      ]
     },
     {
       "path": "src/routes/operations.interest-events_.$eventId.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.interest-events"]
+      "pageIds": [
+        "administration.interest-events"
+      ]
     },
     {
       "path": "src/routes/operations.interest-events_.new.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.interest-events"]
+      "pageIds": [
+        "administration.interest-events"
+      ]
     },
     {
       "path": "src/routes/operations.jurisdiction-profiles.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.settings"]
+      "pageIds": [
+        "administration.settings"
+      ]
     },
     {
       "path": "src/routes/operations.school-years.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.school-years"]
+      "pageIds": [
+        "administration.school-years"
+      ]
     },
     {
       "path": "src/routes/operations.school-years_.$yearId.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.school-years"]
+      "pageIds": [
+        "administration.school-years"
+      ]
     },
     {
       "path": "src/routes/operations.school-years_.new.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.school-years"]
+      "pageIds": [
+        "administration.school-years"
+      ]
     },
     {
       "path": "src/routes/operations.teacher-marketplace.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["commerce.services"]
+      "pageIds": [
+        "commerce.services"
+      ]
     },
     {
       "path": "src/routes/operations.transfer-records.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.registrar"]
+      "pageIds": [
+        "administration.registrar"
+      ]
     },
     {
       "path": "src/routes/operations.tsx",
@@ -3469,22 +4012,32 @@
     {
       "path": "src/routes/operations.workflows.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.workflow"]
+      "pageIds": [
+        "administration.workflow"
+      ]
     },
     {
       "path": "src/routes/platform.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.accounts"]
+      "pageIds": [
+        "administration.accounts"
+      ]
     },
     {
       "path": "src/routes/profiles.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.people", "shared.profile", "shared.person-profile"]
+      "pageIds": [
+        "administration.people",
+        "shared.profile",
+        "shared.person-profile"
+      ]
     },
     {
       "path": "src/routes/programs.noncredit.enrollment.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.enrollments"]
+      "pageIds": [
+        "administration.enrollments"
+      ]
     },
     {
       "path": "src/routes/published-site.$page.ts",
@@ -3514,7 +4067,9 @@
     {
       "path": "src/routes/readiness.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.launch"]
+      "pageIds": [
+        "administration.launch"
+      ]
     },
     {
       "path": "src/routes/release-fingerprint.ts",
@@ -3524,22 +4079,31 @@
     {
       "path": "src/routes/reports.index.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["intelligence.reports"]
+      "pageIds": [
+        "intelligence.reports"
+      ]
     },
     {
       "path": "src/routes/safeguarding.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.safeguarding"]
+      "pageIds": [
+        "administration.safeguarding"
+      ]
     },
     {
       "path": "src/routes/settings.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.classification", "administration.settings"]
+      "pageIds": [
+        "administration.classification",
+        "administration.settings"
+      ]
     },
     {
       "path": "src/routes/settings_.school.$module.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.settings"]
+      "pageIds": [
+        "administration.settings"
+      ]
     },
     {
       "path": "src/routes/site-identity.tsx",
@@ -3550,7 +4114,9 @@
     {
       "path": "src/routes/site-website.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.website-editor"]
+      "pageIds": [
+        "administration.website-editor"
+      ]
     },
     {
       "path": "src/routes/site.new.tsx",
@@ -3560,27 +4126,39 @@
     {
       "path": "src/routes/sites.$siteId.go-links.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.go-links"]
+      "pageIds": [
+        "administration.go-links"
+      ]
     },
     {
       "path": "src/routes/sites.$siteId.index.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.site-dashboard", "administration.organization"]
+      "pageIds": [
+        "administration.site-dashboard",
+        "administration.organization"
+      ]
     },
     {
       "path": "src/routes/sites.$siteId.parent-information.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.organization"]
+      "pageIds": [
+        "administration.organization"
+      ]
     },
     {
       "path": "src/routes/sites.$siteId.profile.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.organization", "administration.site-profile"]
+      "pageIds": [
+        "administration.organization",
+        "administration.site-profile"
+      ]
     },
     {
       "path": "src/routes/sites.$siteId.publish.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.website-editor"]
+      "pageIds": [
+        "administration.website-editor"
+      ]
     },
     {
       "path": "src/routes/sites.$siteId.tsx",
@@ -3590,22 +4168,32 @@
     {
       "path": "src/routes/sites.index.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.organizations"]
+      "pageIds": [
+        "administration.organizations"
+      ]
     },
     {
       "path": "src/routes/staff.attendance.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["instruction.attendance"]
+      "pageIds": [
+        "instruction.attendance"
+      ]
     },
     {
       "path": "src/routes/staff.students.$personId.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.student-services", "administration.people", "shared.person-profile"]
+      "pageIds": [
+        "administration.student-services",
+        "administration.people",
+        "shared.person-profile"
+      ]
     },
     {
       "path": "src/routes/staff.students.index.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.people"]
+      "pageIds": [
+        "administration.people"
+      ]
     },
     {
       "path": "src/routes/staff.students.tsx",
@@ -3615,62 +4203,86 @@
     {
       "path": "src/routes/staff.teachers.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.people"]
+      "pageIds": [
+        "administration.people"
+      ]
     },
     {
       "path": "src/routes/student.assignments.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["learner.work"]
+      "pageIds": [
+        "learner.work"
+      ]
     },
     {
       "path": "src/routes/student.assignments_.$assessmentId.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["learner.work"]
+      "pageIds": [
+        "learner.work"
+      ]
     },
     {
       "path": "src/routes/student.courses.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["learner.my-learning"]
+      "pageIds": [
+        "learner.my-learning"
+      ]
     },
     {
       "path": "src/routes/student.discussions.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["shared.messages"]
+      "pageIds": [
+        "shared.messages"
+      ]
     },
     {
       "path": "src/routes/student.experiences.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.enrichment"]
+      "pageIds": [
+        "administration.enrichment"
+      ]
     },
     {
       "path": "src/routes/student.field-trips.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.field-trips"]
+      "pageIds": [
+        "administration.field-trips"
+      ]
     },
     {
       "path": "src/routes/student.my-school.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.organization"]
+      "pageIds": [
+        "administration.organization"
+      ]
     },
     {
       "path": "src/routes/student.notifications.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["shared.notifications"]
+      "pageIds": [
+        "shared.notifications"
+      ]
     },
     {
       "path": "src/routes/student.report-card.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["learner.records"]
+      "pageIds": [
+        "learner.records"
+      ]
     },
     {
       "path": "src/routes/student.settings.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.settings"]
+      "pageIds": [
+        "administration.settings"
+      ]
     },
     {
       "path": "src/routes/student.support.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["shared.student-care"]
+      "pageIds": [
+        "shared.student-care"
+      ]
     },
     {
       "path": "src/routes/student.tsx",
@@ -3680,27 +4292,37 @@
     {
       "path": "src/routes/support.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["shared.student-care"]
+      "pageIds": [
+        "shared.student-care"
+      ]
     },
     {
       "path": "src/routes/teacher.discussions.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["shared.messages"]
+      "pageIds": [
+        "shared.messages"
+      ]
     },
     {
       "path": "src/routes/teacher.gradebook.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["instruction.class"]
+      "pageIds": [
+        "instruction.class"
+      ]
     },
     {
       "path": "src/routes/teacher.missing-work.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["instruction.dashboard"]
+      "pageIds": [
+        "instruction.dashboard"
+      ]
     },
     {
       "path": "src/routes/teacher.notices.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["shared.messages"]
+      "pageIds": [
+        "shared.messages"
+      ]
     },
     {
       "path": "src/routes/template-photo-status.ts",

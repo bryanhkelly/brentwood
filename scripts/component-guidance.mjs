@@ -78,7 +78,7 @@ const groups = [
     "Supply meaningful alternative text, readable failure states, keyboard editing and text equivalents for media.",
   ],
   [
-    "workspace/education-records workspace/facilitated-learning workspace/rubric-score-fields workspace/instructional-media workspace/learner-class-page workspace/my-learning-page workspace/learner-records-pages workspace/staff-instruction-pages workspace/learner-dashboard-page workspace/guardian-dashboard-page workspace/site-leader-dashboard-page workspace/teaching-dashboard-page workspace/registrar-dashboard-page workspace/program-administration-page workspace/visual-choice-fields",
+    "workspace/education-records workspace/enrollment-pages workspace/facilitated-learning workspace/rubric-score-fields workspace/instructional-media workspace/learner-class-page workspace/my-learning-page workspace/learner-records-pages workspace/staff-instruction-pages workspace/learner-dashboard-page workspace/guardian-dashboard-page workspace/site-leader-dashboard-page workspace/teaching-dashboard-page workspace/registrar-dashboard-page workspace/program-administration-page workspace/visual-choice-fields",
     "Education",
     "Compose controlled learning, instruction or assessment presentation.",
     "Computing grades, attendance, credentials or enrollment authority in the component.",

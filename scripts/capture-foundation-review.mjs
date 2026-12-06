@@ -13,6 +13,17 @@ const index=JSON.parse(await readFile(resolve(root,"index.json"),"utf8"));
 // Flagship capture set: one distinct state per case. Interactive Storybook stories remain the
 // regression surface for facilitator/week/prepare/niche chart variants removed from this matrix.
 const cases=[
+ {id:"enrollment-applications",productPage:true,file:"enrollment-operations-page.stories.tsx",story:"applications-visual-review",ready:{role:"main",name:"Admissions and enrollment"}},
+ {id:"enrollment-application-review",productPage:true,file:"enrollment-operations-page.stories.tsx",story:"application-review",ready:{role:"dialog",name:"Maya Bennett"}},
+ {id:"enrollment-placements",productPage:true,file:"enrollment-operations-page.stories.tsx",story:"placements-visual-review",ready:{role:"main",name:"Admissions and enrollment"}},
+ {id:"enrollment-waitlist",productPage:true,file:"enrollment-operations-page.stories.tsx",story:"waitlist-visual-review",ready:{role:"main",name:"Admissions and enrollment"}},
+ {id:"enrollment-capacity",productPage:true,file:"enrollment-operations-page.stories.tsx",story:"capacity-visual-review",ready:{role:"main",name:"Admissions and enrollment"}},
+ {id:"enrollment-history",productPage:true,file:"enrollment-operations-page.stories.tsx",story:"history-visual-review",ready:{role:"main",name:"Admissions and enrollment"}},
+ {id:"registration-adult",productPage:true,file:"class-registration-page.stories.tsx",story:"adult-registration",ready:{role:"main",name:"AI & Digital Skills"}},
+ {id:"registration-family",productPage:true,file:"class-registration-page.stories.tsx",story:"family-registration",ready:{role:"main",name:"Algebra I"}},
+ {id:"registration-waitlist",productPage:true,file:"class-registration-page.stories.tsx",story:"waitlist-registration",ready:{role:"main",name:"AI & Digital Skills"}},
+ {id:"registration-held-seat",productPage:true,file:"class-registration-page.stories.tsx",story:"held-seat-registration",ready:{role:"main",name:"AI & Digital Skills"}},
+ {id:"registration-confirmed",productPage:true,file:"class-registration-page.stories.tsx",story:"confirmed-registration",ready:{role:"main",name:"AI & Digital Skills"}},
  {id:"site-profile-page",productPage:true,file:"site-profile-page.stories.tsx",story:"visual-review",ready:{role:"main",name:"North Learning Center"}},
  {id:"program-profile-page",productPage:true,file:"program-profile-page.stories.tsx",story:"visual-review",ready:{role:"main",name:"Community Digital Skills"}},
  {id:"course-profile-page",productPage:true,file:"course-profile-page.stories.tsx",story:"visual-review",ready:{role:"main",name:"Practical Digital Skills"}},

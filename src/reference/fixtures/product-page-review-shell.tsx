@@ -34,6 +34,7 @@ const links: Record<string, readonly { id: string; label: string; icon: ProductI
     { id: "sites", label: "Sites", icon: "site" },
     { id: "programs", label: "Programs", icon: "program" },
     { id: "classes", label: "Classes", icon: "class" },
+    { id: "enrollment", label: "Enrollment", icon: "people" },
     { id: "people", label: "People", icon: "people" },
     { id: "calendar", label: "Calendar", icon: "calendar" },
     { id: "messages", label: "Messages", icon: "notifications" },
@@ -46,7 +47,7 @@ export function ProductPageReviewShell({ title, children }: { title: string; chi
   const role = group === "Administration" ? "Site administrator" : group === "Instruction" ? "Instructor" : "Learner";
   const items = links[group] ?? links.Learner!;
   const page = title.split("/").at(-1)?.toLowerCase() ?? "";
-  const key = page.includes("class")
+  const key = page.includes("enrollment") ? "enrollment" : page.includes("registration") ? "learning" : page.includes("class")
     ? group === "Learner"
       ? "learning"
       : "classes"
