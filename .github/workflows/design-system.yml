@@ -36,7 +36,13 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - run: npm run lint
-      - run: npm run format:check
+      - name: Check formatting and show exact remediation diff on failure
+        run: |
+          if ! npm run format:check; then
+            npm run format
+            git diff -- .
+            exit 1
+          fi
       - run: npm run test:unit
       - run: npm run test:foundations
       - run: npm run typecheck
