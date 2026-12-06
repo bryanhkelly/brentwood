@@ -295,7 +295,7 @@ export const Interactive: Story = {
     await expect(canvas.getByRole("tabpanel", { name: "Activity" })).toHaveFocus();
     await userEvent.click(lesson);
     lesson.focus();
-    await userEvent.keyboard("{ArrowRight}");
+    await userEvent.keyboard(getComputedStyle(lesson).direction === "rtl" ? "{ArrowLeft}" : "{ArrowRight}");
     const activity = tablist.getByRole("tab", { name: "Activity" });
     await expect(activity).toHaveFocus();
     await expect(activity).toHaveAttribute("aria-selected", "true");
