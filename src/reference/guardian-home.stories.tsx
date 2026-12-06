@@ -21,7 +21,11 @@ import {
   Typography,
   Drawer,
 } from "../index";
-const meta = { title: "07 Product pages/Guardian/Dashboard", id: "07-reference-experiences-guardian-home", parameters: { layout: "fullscreen" } } satisfies Meta;
+const meta = {
+  title: "07 Product pages/Guardian/Dashboard",
+  id: "07-reference-experiences-guardian-home",
+  parameters: { layout: "fullscreen" },
+} satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 const learners = [

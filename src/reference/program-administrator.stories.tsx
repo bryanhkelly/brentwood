@@ -24,7 +24,8 @@ import {
 } from "../index";
 
 const meta = {
-  title: "07 Product pages/Administration/Programs", id: "07-reference-experiences-program-administration",
+  title: "07 Product pages/Administration/Programs",
+  id: "07-reference-experiences-program-administration",
   parameters: { layout: "fullscreen" },
 } satisfies Meta;
 export default meta;

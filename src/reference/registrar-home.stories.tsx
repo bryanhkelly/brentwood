@@ -25,7 +25,8 @@ import {
 } from "../index";
 
 const meta = {
-  title: "07 Product pages/Administration/Registrar dashboard", id: "07-reference-experiences-registrar-command-center",
+  title: "07 Product pages/Administration/Registrar dashboard",
+  id: "07-reference-experiences-registrar-command-center",
   parameters: { layout: "fullscreen" },
 } satisfies Meta;
 export default meta;

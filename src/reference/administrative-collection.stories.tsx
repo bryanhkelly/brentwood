@@ -181,7 +181,8 @@ function CollectionWorkspace() {
 }
 const meta = {
   id: "09-reference-experiences-administrative-collection",
-  title: "07 Product pages/Administration/Directories", id: "07-reference-experiences-administrative-collection",
+  title: "07 Product pages/Administration/Directories",
+  id: "07-reference-experiences-administrative-collection",
   parameters: { layout: "fullscreen" },
 } satisfies Meta;
 export default meta;

@@ -18,7 +18,8 @@ import {
   type OperationState,
 } from "../index";
 const meta = {
-  title: "07 Product pages/Shared/Assistant", id: "07-reference-experiences-assistant-workspace",
+  title: "07 Product pages/Shared/Assistant",
+  id: "07-reference-experiences-assistant-workspace",
   parameters: { layout: "fullscreen" },
 } satisfies Meta;
 export default meta;

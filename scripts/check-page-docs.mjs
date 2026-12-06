@@ -16,7 +16,8 @@ export function validate(catalog, state, exists = () => true) {
     if (sections.has(page.section)) errors.push("Duplicate page section: " + page.section);
     sections.add(page.section);
     if (!page.section.startsWith("07 Product pages/")) errors.push("Invalid page section: " + page.id);
-    if (!["generated", "assisted", "engineered"].includes(page.generation)) errors.push("Invalid generation: " + page.id);
+    if (!["generated", "assisted", "engineered"].includes(page.generation))
+      errors.push("Invalid generation: " + page.id);
     for (const story of page.referenceStories ?? []) {
       if (!exists(story)) errors.push("Missing reference story: " + story);
     }
@@ -27,7 +28,8 @@ export function validate(catalog, state, exists = () => true) {
     if (!row.disposition) errors.push("Missing legacy disposition: " + row.path);
     for (const id of row.pageIds) {
       const page = catalog.pages.find((item) => item.id === id);
-      if (!page || !page.legacySources.includes(row.path)) errors.push("Invalid legacy mapping: " + row.path + " " + id);
+      if (!page || !page.legacySources.includes(row.path))
+        errors.push("Invalid legacy mapping: " + row.path + " " + id);
     }
   }
   for (const page of catalog.pages) {
@@ -42,7 +44,9 @@ export function validate(catalog, state, exists = () => true) {
     routeKeys.add(key);
     if (route.pageId) {
       const page = catalog.pages.find((item) => item.id === route.pageId);
-      if (!page?.routes.some((item) => [item.source, item.path, item.component, item.variant ?? ""].join("|") === key)) {
+      if (
+        !page?.routes.some((item) => [item.source, item.path, item.component, item.variant ?? ""].join("|") === key)
+      ) {
         errors.push("Missing application mapping: " + key);
       }
     } else if (!route.disposition || route.disposition === "unmapped-review") {
@@ -109,17 +113,31 @@ function main() {
     return;
   }
   if (mode === "inventory") {
-    console.log(JSON.stringify({ sources: catalog.sources, pages: catalog.pages, routes: catalog.routes, legacyRoutes: catalog.legacyRoutes }, null, 2));
+    console.log(
+      JSON.stringify(
+        { sources: catalog.sources, pages: catalog.pages, routes: catalog.routes, legacyRoutes: catalog.legacyRoutes },
+        null,
+        2,
+      ),
+    );
     return;
   }
   const errors = validate(catalog, state, (path) => existsSync(join(root, path)));
-  const files = ["AGENTS.md", "README.md", "docs/README.md", ...markdown("docs/product"), ...markdown("docs/engineering"), ...markdown("docs/development")];
+  const files = [
+    "AGENTS.md",
+    "README.md",
+    "docs/README.md",
+    ...markdown("docs/product"),
+    ...markdown("docs/engineering"),
+    ...markdown("docs/development"),
+  ];
   for (const file of files) {
     for (const match of read(file).matchAll(/\]\(([^)\s]+)\)/g)) {
       const link = match[1];
       if (/^(?:[a-z]+:|#)/i.test(link)) continue;
       const target = link.split("#")[0];
-      if (target && !existsSync(resolve(root, dirname(file), target))) errors.push("Broken link: " + file + " -> " + link);
+      if (target && !existsSync(resolve(root, dirname(file), target)))
+        errors.push("Broken link: " + file + " -> " + link);
     }
   }
   if (errors.length) {

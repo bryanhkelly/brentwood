@@ -3,7 +3,15 @@ import assert from "node:assert/strict";
 import { validate } from "../scripts/check-page-docs.mjs";
 
 const catalog = () => ({
-  pages: [{ id: "learner.class", section: "07 Product pages/Learner/Class", generation: "engineered", legacySources: [], routes: [] }],
+  pages: [
+    {
+      id: "learner.class",
+      section: "07 Product pages/Learner/Class",
+      generation: "engineered",
+      legacySources: [],
+      routes: [],
+    },
+  ],
   routes: [],
   legacyRoutes: [],
 });

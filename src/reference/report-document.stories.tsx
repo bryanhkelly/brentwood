@@ -3,7 +3,8 @@ import { expect, within } from "storybook/test";
 import { ReportDocumentViewer, type ReportDocument, type ReportMeasureContext } from "../index";
 
 const meta = {
-  title: "07 Product pages/Intelligence/Versioned report document", id: "07-reference-experiences-versioned-report-document",
+  title: "07 Product pages/Intelligence/Versioned report document",
+  id: "07-reference-experiences-versioned-report-document",
   parameters: { layout: "fullscreen" },
 } satisfies Meta;
 export default meta;

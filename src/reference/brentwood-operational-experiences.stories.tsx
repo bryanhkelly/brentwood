@@ -32,7 +32,8 @@ import {
 } from "../index";
 
 const meta = {
-  title: "07 Product pages/Administration/Operational completeness", id: "07-reference-experiences-operational-completeness",
+  title: "07 Product pages/Administration/Operational completeness",
+  id: "07-reference-experiences-operational-completeness",
   parameters: { layout: "fullscreen" },
 } satisfies Meta;
 export default meta;

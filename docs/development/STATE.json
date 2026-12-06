@@ -16,9 +16,7 @@
       "id": "PAGE-TEMPLATES",
       "status": "queued",
       "title": "Prove page templates and flagship learner Class",
-      "dependsOn": [
-        "PAGE-INVENTORY"
-      ],
+      "dependsOn": ["PAGE-INVENTORY"],
       "spec": "work/PAGE-TEMPLATES.md"
     }
   ],
