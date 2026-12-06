@@ -13,6 +13,7 @@ import {
 } from "../index";
 import { DiscussionExample } from "./fixtures/discussion-example";
 import { exampleClassArtwork, examplePortrait } from "./fixtures/example-record-images";
+import { activities, learners, meetings } from "./fixtures/pilot-teaching";
 
 const meta = {
   title: "07 Product pages/Instruction/Class workspace",
@@ -21,22 +22,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const learners = [
-  { id: "alex", label: "Alex Morgan", detail: "Grade 10" },
-  { id: "jordan", label: "Jordan Lee", detail: "Grade 10" },
-  { id: "sam", label: "Sam Rivera", detail: "Grade 10" },
-  { id: "maya", label: "Maya Chen", detail: "Grade 10" },
-];
-const meetings = [
-  { id: "m1", label: "Dec 1", detail: "Source evaluation" },
-  { id: "m2", label: "Dec 3", detail: "Fact checking" },
-  { id: "m3", label: "Dec 7", detail: "Digital evidence" },
-];
-const activities = [
-  { id: "a1", label: "Source evaluation", max: 20, detail: "20 points" },
-  { id: "a2", label: "Fact checking", max: 10, detail: "10 points" },
-  { id: "a3", label: "Evidence reflection", max: 15, detail: "15 points" },
-];
 function Example({
   initial = "overview",
   facilitator = false,

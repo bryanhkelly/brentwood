@@ -4,12 +4,15 @@ import {
   BrentwoodProvider,
   Button,
   Field,
+  GuardianDashboardPage,
   LearnerClassPage,
   LearnerDashboardPage,
   MyLearningPage,
   Notice,
   PageFrame,
   PageHeader,
+  PersonProfilePage,
+  ProductContextSwitcher,
   ProductIcon,
   ProductShell,
   Stack,
@@ -19,8 +22,19 @@ import {
 import "../../src/library.css";
 import "../../src/fonts.css";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
-import { classPath, resolveRoute, routes } from "./routes";
-import { completeActivity, initialState, progress, restoreState, saveNote, storageKey, type PilotState } from "./state";
+import { classPath, resolveRoute, routes, staffClassPath } from "./routes";
+import { StaffClass, StaffHome } from "./staff";
+import { exampleClassArtwork, examplePortrait } from "../../src/reference/fixtures/example-record-images";
+import {
+  attendanceFor,
+  completeActivity,
+  initialState,
+  progress,
+  restoreState,
+  saveNote,
+  storageKey,
+  type PilotState,
+} from "./state";
 
 function readState() {
   try {
@@ -52,7 +66,8 @@ function ClassExperience({ state, update }: { state: PilotState; update: (next: 
         kind: "ready",
         title: pilotClass.title,
         description: pilotClass.description,
-        instructors: [pilotClass.instructor],
+        imageSrc: exampleClassArtwork,
+        instructors: [{ ...pilotClass.instructor, photoSrc: examplePortrait, profileAllowed: true }],
         headerMetadata: [{ label: "Sessions", value: String(pilotLessons.length) }],
         session: { title: lesson.title, detail: lesson.detail },
         delivery: {
@@ -113,6 +128,7 @@ function ClassExperience({ state, update }: { state: PilotState; update: (next: 
         setTab("overview");
       }}
       onTabChange={setTab}
+      onOpenInstructor={() => navigate("/people/teacher")}
     />
   );
 }
@@ -142,6 +158,21 @@ function ReferenceApp() {
 
   const route = resolveRoute(path);
   const result = progress(state);
+  const activeRole =
+    route.kind === "family"
+      ? "family"
+      : route.kind === "teaching" || (route.kind === "staffClass" && route.mode === "instructor")
+        ? "teaching"
+        : route.kind === "facilitation" || (route.kind === "staffClass" && route.mode === "facilitator")
+          ? "facilitation"
+          : "dashboard";
+  const navEntries =
+    activeRole === "dashboard"
+      ? [routes.dashboard, routes.learning]
+      : activeRole === "family"
+        ? [routes.family]
+        : [routes[activeRole]];
+  const attendance = attendanceFor(state, "alex");
   const item = {
     id: pilotClass.id,
     title: pilotClass.title,
@@ -181,6 +212,43 @@ function ReferenceApp() {
     );
   } else if (route.kind === "class" && route.classId === pilotClass.id) {
     page = <ClassExperience key={epoch} state={state} update={update} />;
+  } else if (route.kind === "family") {
+    page = (
+      <GuardianDashboardPage
+        state={{
+          kind: "ready",
+          learner: {
+            name: "Alex Morgan",
+            classes: 1,
+            progress: item.progress,
+            currentLearning: pilotClass.title,
+            attendance: attendance.attended + " of " + attendance.recorded,
+            upcoming: [{ id: "m3", time: "Dec 7", title: pilotClass.title }],
+          },
+        }}
+      />
+    );
+  } else if (route.kind === "teaching" || route.kind === "facilitation") {
+    const mode = route.kind === "teaching" ? "instructor" : "facilitator";
+    page = <StaffHome state={state} mode={mode} open={() => navigate(staffClassPath(pilotClass.id, mode))} />;
+  } else if (route.kind === "staffClass" && route.classId === pilotClass.id) {
+    page = <StaffClass key={route.mode + epoch} mode={route.mode} state={state} update={update} />;
+  } else if (route.kind === "teacher") {
+    page = (
+      <PersonProfilePage
+        state={{
+          kind: "ready",
+          profile: {
+            name: pilotClass.instructor.name,
+            subtitle: pilotClass.instructor.detail,
+            photoSrc: examplePortrait,
+            facts: [{ label: "Current class", value: pilotClass.title }],
+            portfolio: [{ id: pilotClass.id, title: pilotClass.title, openAllowed: true }],
+          },
+        }}
+        onOpenPortfolioItem={open}
+      />
+    );
   } else {
     page = (
       <PageFrame aria-labelledby={missingTitleId}>
@@ -196,23 +264,35 @@ function ReferenceApp() {
       groups={[
         {
           id: "learning",
-          label: "Learning",
-          items: [routes.dashboard, routes.learning].map((entry) => ({
+          label: activeRole === "dashboard" ? "Learning" : "Workspace",
+          items: navEntries.map((entry) => ({
             id: entry.catalogId,
             label: entry.label,
             icon: <ProductIcon name={entry.icon} />,
             href: "#" + entry.path,
-            current: entry.path === path || (entry === routes.learning && route.kind === "class"),
+            current:
+              entry.path === path ||
+              (entry === routes.learning && (route.kind === "class" || route.kind === "teacher")) ||
+              (route.kind === "staffClass" && entry === routes[activeRole]),
           })),
         },
       ]}
       context={
-        <Stack gap="none">
-          <Typography as="div">Community learning</Typography>
-          <Typography as="div" variant="caption" tone="muted">
-            Alex Morgan · Reference scenario
-          </Typography>
-        </Stack>
+        <ProductContextSwitcher
+          label="Switch reference persona"
+          value={activeRole}
+          options={[
+            { id: "dashboard", label: "Alex Morgan", detail: "Learner" },
+            { id: "family", label: "Family of Alex Morgan", detail: "Guardian" },
+            { id: "teaching", label: pilotClass.instructor.name, detail: "Instructor" },
+            { id: "facilitation", label: "Room facilitator", detail: "Facilitator" },
+          ]}
+          onChange={(id) => {
+            if (id === "dashboard" || id === "family" || id === "teaching" || id === "facilitation") {
+              navigate(routes[id].path);
+            }
+          }}
+        />
       }
       actions={
         <Button

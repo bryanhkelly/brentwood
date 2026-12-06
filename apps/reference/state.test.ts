@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { classPath, resolveRoute } from "./routes.ts";
-import { completeActivity, initialState, progress, restoreState, saveNote } from "./state.ts";
+import { classPath, resolveRoute, staffClassPath } from "./routes.ts";
+import { attendanceFor, completeActivity, initialState, progress, restoreState, saveNote } from "./state.ts";
 
 test("one state drives learner home, learning collection and Class progress", () => {
   const seed = initialState();
@@ -18,6 +18,7 @@ test("notes survive reload, invalid data resets or is discarded", () => {
   assert.deepEqual(restoreState(JSON.stringify(saved)), saved);
   assert.deepEqual(restoreState("broken"), initialState());
   assert.deepEqual(restoreState('{"completed":["intro","intro","unknown"],"notes":{"intro":"ok","unknown":"no"}}'), {
+    ...initialState(),
     completed: ["intro"],
     notes: { intro: "ok" },
   });
@@ -29,4 +30,20 @@ test("catalog destinations resolve; malformed and unknown routes do not", () => 
   assert.deepEqual(resolveRoute(classPath("digital")), { kind: "class", classId: "digital" });
   assert.deepEqual(resolveRoute("/learning/classes/%"), { kind: "missing" });
   assert.deepEqual(resolveRoute("/unknown"), { kind: "missing" });
+});
+
+test("instructor and facilitator routes retain their reference persona", () => {
+  assert.deepEqual(resolveRoute(staffClassPath("digital", "facilitator")), {
+    kind: "staffClass",
+    classId: "digital",
+    mode: "facilitator",
+  });
+  assert.deepEqual(resolveRoute("/family"), { kind: "family" });
+});
+
+test("shared session attendance survives refresh and updates guardian projection", () => {
+  const state = initialState();
+  const next = { ...state, attendance: { ...state.attendance, "alex:m3": "present" } };
+  assert.deepEqual(attendanceFor(state, "alex"), { attended: 2, recorded: 2 });
+  assert.deepEqual(attendanceFor(restoreState(JSON.stringify(next)), "alex"), { attended: 3, recorded: 3 });
 });

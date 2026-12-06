@@ -31,3 +31,7 @@ Initial learner journey: dashboard -> My classes -> Class, activity selection, l
 ## Acceptance
 
 Run existing Brentwood checks without relaxing gates, then reference build and tests. The browser journey test checks single shell/main, navigation, completion, dashboard progress, persisted notes, reload, reset and external-network isolation; it captures full application PNGs. A passing test run is required before claiming acceptance. Compare each new route with actual source and the canonical catalog before adding it. Preserve Storybook sections and product-page ownership. Changes to tokens, components and page exports must appear in both consumers without copies.
+
+## Connected role expansion
+
+Reuse the existing staff Class story fixtures (`pilot-teaching.ts`) and canonical staff Class, teaching and family dashboards. The reference switcher follows the recovered demo portal model with explicit learner, instructor, facilitator and guardian views. Class attendance and draft scoring use the same local state across routes; guardian summary shows session attendance, not official daily attendance. Instructor profiles reuse PersonProfilePage. These are limited synthetic role projections, not a permission system. Other legacy personas remain to be reconciled against the canonical catalog.

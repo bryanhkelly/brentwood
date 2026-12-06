@@ -1,14 +1,32 @@
 import { pilotLessons } from "../../src/reference/fixtures/pilot-learning.ts";
+import { activities, learners, meetings } from "../../src/reference/fixtures/pilot-teaching.ts";
 
 export const storageKey = "brentwood-reference:pilot:v1";
 
 export type PilotState = {
   completed: string[];
   notes: Record<string, string>;
+  attendance: Record<string, string>;
+  scores: Record<string, string>;
 };
 
 export function initialState(): PilotState {
-  return { completed: ["intro"], notes: {} };
+  return {
+    completed: ["intro"],
+    notes: {},
+    attendance: Object.fromEntries(
+      learners.flatMap((row, index) => [
+        [row.id + ":m1", index === 2 ? "late" : "present"],
+        [row.id + ":m2", index === 3 ? "absent" : "present"],
+      ]),
+    ),
+    scores: Object.fromEntries(
+      learners.flatMap((row, index) => [
+        [row.id + ":a1", String(18 - index)],
+        [row.id + ":a2", index === 2 ? "0" : String(9 - index)],
+      ]),
+    ),
+  };
 }
 
 export function restoreState(raw: string | null): PilotState {
@@ -24,7 +42,14 @@ export function restoreState(raw: string | null): PilotState {
     const notes = Object.fromEntries(
       Object.entries(value.notes).filter(([id, note]) => ids.has(id) && typeof note === "string"),
     ) as Record<string, string>;
-    return { completed, notes };
+    const baseline = initialState();
+    const attendance = restoreCells(value.attendance, baseline.attendance, meetings, (v) =>
+      ["", "present", "late", "absent"].includes(v),
+    );
+    const scores = restoreCells(value.scores, baseline.scores, activities, (v) =>
+      v === "" || (/^\d+(\.\d+)?$/.test(v) && Number(v) <= 20),
+    );
+    return { completed, notes, attendance, scores };
   } catch {
     return initialState();
   }
@@ -42,4 +67,26 @@ export function saveNote(state: PilotState, id: string, note: string): PilotStat
 
 export function progress(state: PilotState) {
   return { value: state.completed.length, max: pilotLessons.length };
+}
+
+function restoreCells(
+  value: unknown,
+  fallback: Record<string, string>,
+  columns: readonly { id: string }[],
+  valid: (value: string) => boolean,
+) {
+  if (!value || typeof value !== "object") return fallback;
+  const keys = new Set(learners.flatMap((row) => columns.map((column) => row.id + ":" + column.id)));
+  const entries = Object.entries(value).filter(
+    ([key, cell]) => keys.has(key) && typeof cell === "string" && valid(cell),
+  );
+  return { ...fallback, ...Object.fromEntries(entries) } as Record<string, string>;
+}
+
+export function attendanceFor(state: PilotState, learnerId: string) {
+  const values = meetings.map((meeting) => state.attendance[learnerId + ":" + meeting.id]);
+  return {
+    attended: values.filter((value) => value === "present" || value === "late").length,
+    recorded: values.filter(Boolean).length,
+  };
 }

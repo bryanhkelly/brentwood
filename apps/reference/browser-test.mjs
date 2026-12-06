@@ -88,6 +88,27 @@ try {
     await page.getByRole("progressbar", { name: "Overall lesson progress" }).getAttribute("aria-valuenow"),
     "1",
   );
+  await page.goto(origin + "/#/teaching");
+  await page.getByRole("heading", { name: "Teaching command center" }).waitFor();
+  await verifySurface("instructor-dashboard");
+  await page.getByRole("button", { name: "Open class" }).click();
+  await page.getByRole("tab", { name: "Attendance" }).click();
+  await page.getByRole("combobox", { name: "Alex Morgan — Dec 7" }).selectOption("present");
+  await page.getByRole("button", { name: "Save attendance" }).click();
+  await page.getByText("Attendance saved.").waitFor();
+  await verifySurface("instructor-attendance");
+  await page.getByRole("tab", { name: "Gradebook" }).click();
+  await verifySurface("instructor-gradebook");
+  await page.goto(origin + "/#/family");
+  await page.getByRole("heading", { name: "Family overview" }).waitFor();
+  await page.getByText("3 of 3", { exact: true }).waitFor();
+  await verifySurface("guardian-dashboard");
+  await page.goto(origin + "/#/facilitation");
+  await page.getByRole("heading", { name: "Facilitator command center" }).waitFor();
+  await page.getByRole("button", { name: "Open class" }).click();
+  assert.equal(await page.getByRole("tab", { name: "Gradebook" }).count(), 0);
+  await verifySurface("facilitator-class");
+  await page.getByRole("button", { name: "Reset scenario" }).click();
   assert.deepEqual(external, [], "Reference app attempted external network access");
   assert.deepEqual(errors, [], "Reference app raised browser errors");
   console.log("Reference learner journey passed");
