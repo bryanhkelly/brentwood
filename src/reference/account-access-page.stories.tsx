@@ -16,6 +16,12 @@ function LegacyAccessExample() {
   const [outcome, setOutcome] = useState<"idle" | "link" | "signed-in" | "invalid">("idle");
   const [destination, setDestination] = useState("");
   const demo = email.toLowerCase() === "learner@example.test";
+  function updateEmail(value: string) {
+    setEmail(value);
+    setCode("");
+    setOutcome("idle");
+    setDestination("");
+  }
   return (
     <AccountAccessPage
       title="Access Becomuna"
@@ -23,11 +29,7 @@ function LegacyAccessExample() {
       method={demo ? "access-code" : "access-link"}
       email={email}
       credential={code}
-      onEmailChange={(value) => {
-        setEmail(value);
-        setCode("");
-        setOutcome("idle");
-      }}
+      onEmailChange={updateEmail}
       onCredentialChange={(value) => {
         setCode(value);
         setOutcome("idle");
@@ -58,7 +60,7 @@ function LegacyAccessExample() {
           <Button variant="ghost" onClick={() => setDestination("Program discovery")}>
             Explore programs and locations
           </Button>
-          <Button variant="ghost" onClick={() => setEmail("learner@example.test")}>
+          <Button variant="ghost" onClick={() => updateEmail("learner@example.test")}>
             Use fictional learner
           </Button>
         </>
@@ -76,6 +78,8 @@ export const LegacyAccessInteractive: Story = {
     await userEvent.keyboard("{Enter}");
     await expect(await canvas.findByRole("button", { name: "Resend access link" })).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Use fictional learner" }));
+    await expect(canvas.getByRole("button", { name: "Sign in" })).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: "Resend access link" })).not.toBeInTheDocument();
     const code = canvas.getByLabelText("Access code");
     await userEvent.type(code, "123456");
     await userEvent.click(canvas.getByRole("button", { name: "Sign in" }));
