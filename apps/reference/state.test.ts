@@ -129,3 +129,10 @@ test("completion award cannot be restored without complete activity evidence", (
   const complete = ["practice", "apply", "review"].reduce(completeActivity, seed);
   assert.equal(restoreState(JSON.stringify({ ...complete, completionAwarded: true })).completionAwarded, true);
 });
+
+test("site operations persist and unpublished links cannot be active", () => {
+  const seed = initialState();
+  const next = { ...seed, tripApproved: true, schoolYearConfirmed: true, enrichmentReviewed: true };
+  assert.deepEqual(restoreState(JSON.stringify(next)), next);
+  assert.equal(restoreState(JSON.stringify({ ...next, goLinkActive: true })).goLinkActive, false);
+});

@@ -22,6 +22,10 @@ export type PilotState = {
   careStatus: "none" | "requested" | "reviewed";
   safeguardingReviewed: boolean;
   completionAwarded: boolean;
+  tripApproved: boolean;
+  schoolYearConfirmed: boolean;
+  goLinkActive: boolean;
+  enrichmentReviewed: boolean;
   completed: string[];
   notes: Record<string, string>;
   attendance: Record<string, string>;
@@ -45,6 +49,10 @@ export function initialState(): PilotState {
     careStatus: "none",
     safeguardingReviewed: false,
     completionAwarded: false,
+    tripApproved: false,
+    schoolYearConfirmed: false,
+    goLinkActive: false,
+    enrichmentReviewed: false,
     completed: ["intro"],
     notes: {},
     applicantEnrolled: false,
@@ -108,6 +116,10 @@ export function restoreState(raw: string | null): PilotState {
       careStatus: value.careStatus === "requested" || value.careStatus === "reviewed" ? value.careStatus : "none",
       safeguardingReviewed: value.safeguardingReviewed === true,
       completionAwarded: value.completionAwarded === true && completed.length === pilotLessons.length,
+      tripApproved: value.tripApproved === true,
+      schoolYearConfirmed: value.schoolYearConfirmed === true,
+      goLinkActive: value.goLinkActive === true && website.published !== null,
+      enrichmentReviewed: value.enrichmentReviewed === true,
       completed,
       website,
       launch: restoreLaunch(value.launch, website.published !== null),

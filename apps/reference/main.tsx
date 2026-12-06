@@ -30,6 +30,7 @@ import { InstitutionalSettings } from "./settings";
 import { Participation } from "./participation";
 import { StudentCare } from "./student-care";
 import { LearningOperations } from "./learning-operations";
+import { SiteOperations } from "./site-operations";
 import { ProfessionalExample } from "../../src/reference/fixtures/professional-profile-page-example";
 import { AdminExperience, type AdminKind } from "./admin";
 import { SharedExperience, type SharedKind } from "./shared";
@@ -222,6 +223,11 @@ function ReferenceApp() {
               "studentServices",
               "catalog",
               "completion",
+              "fieldTrips",
+              "schoolYears",
+              "goLinks",
+              "enrichment",
+              "workflows",
               "safeguarding",
               "websiteBrand",
               "websitePreview",
@@ -296,6 +302,11 @@ function ReferenceApp() {
                 routes.studentServices,
                 routes.catalog,
                 routes.completion,
+                routes.fieldTrips,
+                routes.schoolYears,
+                routes.goLinks,
+                routes.enrichment,
+                routes.workflows,
                 routes.safeguarding,
                 routes.events,
                 routes.services,
@@ -442,6 +453,8 @@ function ReferenceApp() {
         }
       />
     );
+  } else if (route.kind === "fieldTrips" || route.kind === "schoolYears" || route.kind === "goLinks" || route.kind === "enrichment" || route.kind === "workflows") {
+    page = <SiteOperations key={route.kind + epoch} kind={route.kind} state={state} update={update} go={navigate} />;
   } else if (route.kind === "catalog" || route.kind === "completion" || route.kind === "activity" || route.kind === "discovery") {
     page = <LearningOperations key={route.kind + epoch} kind={route.kind} state={state} update={update} go={navigate} />;
   } else if (route.kind === "studentServices" || route.kind === "safeguarding" || route.kind === "studentCare") {
@@ -472,6 +485,7 @@ function ReferenceApp() {
           update({
             ...state,
             website,
+            goLinkActive: website.published !== null && state.goLinkActive,
             launch: website.published === null ? { ...state.launch, enrollment: false } : state.launch,
           })
         }

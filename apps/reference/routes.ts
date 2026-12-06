@@ -1,4 +1,35 @@
 export const routes = {
+  fieldTrips: {
+    path: "/operations/field-trips",
+    catalogId: "administration.field-trips",
+    label: "Field trips",
+    icon: "program",
+  },
+  schoolYears: {
+    path: "/operations/school-years",
+    catalogId: "administration.school-years",
+    label: "School years",
+    icon: "program",
+  },
+  goLinks: {
+    path: "/organizations/community/sites/center/go-links",
+    catalogId: "administration.go-links",
+    label: "Managed Go Links",
+    icon: "program",
+  },
+  enrichment: {
+    path: "/operations/enrichment",
+    catalogId: "administration.enrichment",
+    label: "Enrichment review",
+    icon: "program",
+  },
+  workflows: {
+    path: "/operations/workflows",
+    catalogId: "administration.workflow",
+    label: "Connected workflows",
+    icon: "program",
+  },
+
   catalog: {
     path: "/catalog",
     catalogId: "administration.catalog",
@@ -387,6 +418,11 @@ export function resolveRoute(path: string) {
   if (path === routes.completion.path) return { kind: "completion" } as const;
   if (path === routes.activity.path) return { kind: "activity" } as const;
   if (path === routes.discovery.path) return { kind: "discovery" } as const;
+  if (path === routes.fieldTrips.path) return { kind: "fieldTrips" } as const;
+  if (path === routes.schoolYears.path) return { kind: "schoolYears" } as const;
+  if (path === routes.goLinks.path) return { kind: "goLinks" } as const;
+  if (path === routes.enrichment.path) return { kind: "enrichment" } as const;
+  if (path === routes.workflows.path) return { kind: "workflows" } as const;
   const staff = /^\/teaching\/classes\/([^/?]+)(?:\?mode=(instructor|facilitator))?$/.exec(path);
   if (staff) {
     try {
