@@ -65,22 +65,36 @@ export function RegistrarDashboardPage({
   const queueId = useId();
   return (
     <PageFrame id="registrar-overview" width="wide" aria-labelledby={titleId}>
-      <PageHeader titleId={titleId} title="Registrar command center" subtitle="Enrollment records, document review and operational exceptions." />
+      <PageHeader
+        titleId={titleId}
+        title="Registrar command center"
+        subtitle="Enrollment records, document review and operational exceptions."
+      />
       <QueryState loading={loading && "Loading registrar workspace…"} error={error} onRetry={onRetry}>
         <Stack gap="relaxed">
           {notice}
           {!!metrics.length && (
             <Grid columns={3}>
-              {metrics.map((metric) => <MetricCard key={metric.label} surface="plain" {...metric} />)}
+              {metrics.map((metric) => (
+                <MetricCard key={metric.label} surface="plain" {...metric} />
+              ))}
             </Grid>
           )}
           <section id="application-queue" aria-labelledby={queueId}>
             <Stack>
               <Inline justify="between">
-                <Typography as="h2" id={queueId} variant="section">Enrollment work queue</Typography>
+                <Typography as="h2" id={queueId} variant="section">
+                  Enrollment work queue
+                </Typography>
                 {queueActions}
               </Inline>
-              <FilterBar label="Applications" searchLabel="Search applications" query={query} onQueryChange={onQueryChange} filters={filters} />
+              <FilterBar
+                label="Applications"
+                searchLabel="Search applications"
+                query={query}
+                onQueryChange={onQueryChange}
+                filters={filters}
+              />
               <DirectoryTable
                 density="compact"
                 label="Enrollment applications"
@@ -99,17 +113,46 @@ export function RegistrarDashboardPage({
                         <Avatar name={row.name} photoSrc={row.photoSrc} />
                         <Stack gap="none">
                           <Typography className="font-semibold">{row.name}</Typography>
-                          <Typography variant="caption" tone="muted">{row.id}</Typography>
+                          <Typography variant="caption" tone="muted">
+                            {row.id}
+                          </Typography>
                         </Stack>
                       </Inline>
                     ),
                   },
                   { id: "program", title: "Program", sortable: true, render: (row) => row.program },
                   { id: "received", title: "Received", render: (row) => row.received },
-                  { id: "status", title: "Review status", render: (row) => <StatusBadge tone={row.tone}>{row.status}</StatusBadge> },
+                  {
+                    id: "status",
+                    title: "Review status",
+                    render: (row) => <StatusBadge tone={row.tone}>{row.status}</StatusBadge>,
+                  },
                 ]}
-                rowActions={onOpen ? [{ id: "open", label: (row) => "Open " + row.name, allowed: (row) => row.openAllowed, onClick: (row) => onOpen(row.id) }] : undefined}
-                empty={<EmptyState kind="matches" title="No matching applications" actions={onClear && <Button variant="outline" onClick={onClear}>Clear filters</Button>} />}
+                rowActions={
+                  onOpen
+                    ? [
+                        {
+                          id: "open",
+                          label: (row) => "Open " + row.name,
+                          allowed: (row) => row.openAllowed,
+                          onClick: (row) => onOpen(row.id),
+                        },
+                      ]
+                    : undefined
+                }
+                empty={
+                  <EmptyState
+                    kind="matches"
+                    title="No matching applications"
+                    actions={
+                      onClear && (
+                        <Button variant="outline" onClick={onClear}>
+                          Clear filters
+                        </Button>
+                      )
+                    }
+                  />
+                }
               />
               {pagination}
             </Stack>

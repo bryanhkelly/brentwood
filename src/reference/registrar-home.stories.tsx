@@ -147,14 +147,38 @@ function RegistrarHome() {
         sort={sort}
         onSort={setSort}
         onOpen={setOpened}
-        onClear={() => { setQuery(""); setFilter("all"); }}
+        onClear={() => {
+          setQuery("");
+          setFilter("all");
+        }}
         queueActions={
           <Inline>
-            <Button variant="outline" onClick={() => { setQuery(""); setFilter("Missing documents"); }}>View missing documents</Button>
-            <Button onClick={() => { setQuery(""); setFilter("Awaiting review"); }}>Review applications</Button>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setQuery("");
+                setFilter("Missing documents");
+              }}
+            >
+              View missing documents
+            </Button>
+            <Button
+              onClick={() => {
+                setQuery("");
+                setFilter("Awaiting review");
+              }}
+            >
+              Review applications
+            </Button>
           </Inline>
         }
-        notice={notice && <Notice tone="success" onDismiss={() => setNotice("")}>{notice}</Notice>}
+        notice={
+          notice && (
+            <Notice tone="success" onDismiss={() => setNotice("")}>
+              {notice}
+            </Notice>
+          )
+        }
         overlays={
           <Drawer open={!!record} title={record?.name ?? "Application details"} onClose={() => setOpened(null)}>
             {record && (

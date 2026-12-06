@@ -148,8 +148,12 @@ function DeliveryWorkspace({
           detail: "9:00–10:00 AM · Room A · " + (facilitator ? "Facilitated learning" : "Instructor-led learning"),
           objective: "Evaluate information sources",
           heading: session === "closed" ? "TODAY'S SESSION" : "YOUR NEXT SESSION",
-          status: { label: sessionLabel, tone: session === "open" ? "info" : session === "closed" ? "success" : "neutral" },
-          actionLabel: session === "closed" ? "View session record" : session === "open" ? "Return to session" : "Prepare session",
+          status: {
+            label: sessionLabel,
+            tone: session === "open" ? "info" : session === "closed" ? "success" : "neutral",
+          },
+          actionLabel:
+            session === "closed" ? "View session record" : session === "open" ? "Return to session" : "Prepare session",
         }}
         metrics={[
           { label: "Assigned participants", value: roster.length },
@@ -162,13 +166,20 @@ function DeliveryWorkspace({
         attendance={{
           value: recorded,
           max: roster.length,
-          status: { label: recorded + " of " + roster.length + " recorded", tone: recorded === roster.length ? "success" : "neutral" },
+          status: {
+            label: recorded + " of " + roster.length + " recorded",
+            tone: recorded === roster.length ? "success" : "neutral",
+          },
         }}
-        review={facilitator ? undefined : {
-          title: "Evaluate a claim",
-          detail: "Alex Morgan · Submitted reflection",
-          status: { label: reviewed ? "Reviewed" : "Awaiting review", tone: reviewed ? "success" : "neutral" },
-        }}
+        review={
+          facilitator
+            ? undefined
+            : {
+                title: "Evaluate a claim",
+                detail: "Alex Morgan · Submitted reflection",
+                status: { label: reviewed ? "Reviewed" : "Awaiting review", tone: reviewed ? "success" : "neutral" },
+              }
+        }
         schedule={[
           {
             id: "session1",
@@ -185,7 +196,13 @@ function DeliveryWorkspace({
         onOpenSession={() => navigate("delivery")}
         onOpenAttendance={() => navigate("delivery")}
         onReview={facilitator ? undefined : () => setReview(true)}
-        notice={notice && <Notice tone="success" onDismiss={() => setNotice("")}>{notice}</Notice>}
+        notice={
+          notice && (
+            <Notice tone="success" onDismiss={() => setNotice("")}>
+              {notice}
+            </Notice>
+          )
+        }
         overlays={reviewTray}
       />,
     );

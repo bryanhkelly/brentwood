@@ -69,13 +69,21 @@ export function ProgramAdministrationPage({
   const offeringsId = useId();
   return (
     <PageFrame id="portfolio" width="wide" aria-labelledby={titleId}>
-      <PageHeader titleId={titleId} title="Program administration" subtitle="Manage the program portfolio and its site-specific offerings." />
+      <PageHeader
+        titleId={titleId}
+        title="Program administration"
+        subtitle="Manage the program portfolio and its site-specific offerings."
+      />
       <QueryState loading={loading && "Loading programs…"} error={error} onRetry={onRetry}>
         <Stack gap="relaxed">
           <div className="max-w-lg">
             <Field label="Program">
               <Select value={selectedProgramId} onChange={(event) => onProgramChange(event.target.value)}>
-                {programs.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                {programs.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.name}
+                  </option>
+                ))}
               </Select>
             </Field>
           </div>
@@ -91,10 +99,18 @@ export function ProgramAdministrationPage({
           <section id="offerings" aria-labelledby={offeringsId}>
             <Stack>
               <Inline justify="between">
-                <Typography as="h2" id={offeringsId} variant="section">Offerings</Typography>
+                <Typography as="h2" id={offeringsId} variant="section">
+                  Offerings
+                </Typography>
                 {onAdd && <Button onClick={onAdd}>Add offering</Button>}
               </Inline>
-              <FilterBar label="Offerings" searchLabel="Search offerings" query={query} onQueryChange={onQueryChange} filters={filters} />
+              <FilterBar
+                label="Offerings"
+                searchLabel="Search offerings"
+                query={query}
+                onQueryChange={onQueryChange}
+                filters={filters}
+              />
               <DirectoryTable
                 label="Program offerings"
                 caption={offerings.length + " matching offerings"}
@@ -108,20 +124,49 @@ export function ProgramAdministrationPage({
                     render: (row) => (
                       <Stack gap="none">
                         {row.editAllowed && onEdit ? (
-                          <Button variant="ghost" size="sm" className="max-w-[14rem] justify-start px-0 py-1 text-left text-sm text-primary underline underline-offset-4" onClick={() => onEdit(row.id)}>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="max-w-[14rem] justify-start px-0 py-1 text-left text-sm text-primary underline underline-offset-4"
+                            onClick={() => onEdit(row.id)}
+                          >
                             <span className="sr-only">Edit </span>
                             <span className="min-w-0 [overflow-wrap:anywhere]">{row.name}</span>
                           </Button>
-                        ) : <Typography className="font-semibold">{row.name}</Typography>}
-                        <Typography variant="caption" tone="muted">{row.site}</Typography>
+                        ) : (
+                          <Typography className="font-semibold">{row.name}</Typography>
+                        )}
+                        <Typography variant="caption" tone="muted">
+                          {row.site}
+                        </Typography>
                       </Stack>
                     ),
                   },
                   { id: "delivery", title: "Delivery", render: (row) => row.delivery },
-                  { id: "seats", title: "Enrolled / capacity", render: (row) => <span className="tabular-nums">{row.capacity}</span> },
-                  { id: "state", title: "State", render: (row) => <StatusBadge tone={row.tone}>{row.state}</StatusBadge> },
+                  {
+                    id: "seats",
+                    title: "Enrolled / capacity",
+                    render: (row) => <span className="tabular-nums">{row.capacity}</span>,
+                  },
+                  {
+                    id: "state",
+                    title: "State",
+                    render: (row) => <StatusBadge tone={row.tone}>{row.state}</StatusBadge>,
+                  },
                 ]}
-                empty={<EmptyState title="No matching offerings" kind="matches" actions={onClear && <Button variant="outline" onClick={onClear}>Clear filters</Button>} />}
+                empty={
+                  <EmptyState
+                    title="No matching offerings"
+                    kind="matches"
+                    actions={
+                      onClear && (
+                        <Button variant="outline" onClick={onClear}>
+                          Clear filters
+                        </Button>
+                      )
+                    }
+                  />
+                }
               />
               {pagination}
             </Stack>

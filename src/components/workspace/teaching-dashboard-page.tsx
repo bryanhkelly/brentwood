@@ -15,7 +15,14 @@ type LabelStatus = { label: string; tone: StatusTone };
 export type TeachingDashboardPageProps = {
   mode: "instructor" | "facilitator";
   subtitle?: string;
-  session?: { title: string; detail: string; objective?: string; heading: string; status: LabelStatus; actionLabel: string };
+  session?: {
+    title: string;
+    detail: string;
+    objective?: string;
+    heading: string;
+    status: LabelStatus;
+    actionLabel: string;
+  };
   metrics: readonly { label: string; value: number | string }[];
   attendance?: { value: number; max: number; status: LabelStatus };
   review?: { title: string; detail: string; status: LabelStatus };
@@ -104,7 +111,9 @@ export function TeachingDashboardPage({
               {notice}
               {!!metrics.length && (
                 <Grid columns={3}>
-                  {metrics.map((metric) => <MetricCard key={metric.label} surface="plain" {...metric} />)}
+                  {metrics.map((metric) => (
+                    <MetricCard key={metric.label} surface="plain" {...metric} />
+                  ))}
                 </Grid>
               )}
               <DashboardPanel title={facilitator ? "Room responsibilities" : "Work requiring attention"}>
@@ -113,15 +122,25 @@ export function TeachingDashboardPage({
                     <>
                       <Inline justify="between">
                         <Stack gap="compact">
-                          <Typography as="h3" variant="subheading">Session attendance</Typography>
-                          <Typography as="p" tone="muted">Record individual attendance separately from playback.</Typography>
+                          <Typography as="h3" variant="subheading">
+                            Session attendance
+                          </Typography>
+                          <Typography as="p" tone="muted">
+                            Record individual attendance separately from playback.
+                          </Typography>
                         </Stack>
                         <StatusBadge tone={attendance.status.tone}>{attendance.status.label}</StatusBadge>
                       </Inline>
-                      <DashboardProgress label="Attendance recording progress" value={attendance.value} max={attendance.max} />
+                      <DashboardProgress
+                        label="Attendance recording progress"
+                        value={attendance.value}
+                        max={attendance.max}
+                      />
                       {onOpenAttendance && (
                         <Inline>
-                          <Button variant="outline" onClick={onOpenAttendance}>View attendance</Button>
+                          <Button variant="outline" onClick={onOpenAttendance}>
+                            View attendance
+                          </Button>
                         </Inline>
                       )}
                     </>
@@ -130,18 +149,30 @@ export function TeachingDashboardPage({
                     <Surface tone="subtle" padding="standard">
                       <Inline justify="between">
                         <Stack gap="compact">
-                          <Typography as="h3" variant="subheading">{review.title}</Typography>
-                          <Typography as="p" tone="muted">{review.detail}</Typography>
+                          <Typography as="h3" variant="subheading">
+                            {review.title}
+                          </Typography>
+                          <Typography as="p" tone="muted">
+                            {review.detail}
+                          </Typography>
                         </Stack>
                         <StatusBadge tone={review.status.tone}>{review.status.label}</StatusBadge>
-                        {onReview && <Button variant="outline" onClick={onReview}>Review submitted work</Button>}
+                        {onReview && (
+                          <Button variant="outline" onClick={onReview}>
+                            Review submitted work
+                          </Button>
+                        )}
                       </Inline>
                     </Surface>
                   )}
                   {facilitator && session && (
                     <Stack gap="compact">
-                      <Typography as="h3" variant="subheading">Shared-screen instruction</Typography>
-                      <Typography as="p" tone="muted">Open the assigned session to access instructional media and the room roster.</Typography>
+                      <Typography as="h3" variant="subheading">
+                        Shared-screen instruction
+                      </Typography>
+                      <Typography as="p" tone="muted">
+                        Open the assigned session to access instructional media and the room roster.
+                      </Typography>
                     </Stack>
                   )}
                   {related}

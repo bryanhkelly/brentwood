@@ -140,7 +140,10 @@ function ProgramAdministration() {
         program={{
           name: program.name,
           description: program.description,
-          facts: [{ label: "Intended audience", value: program.audience }, { label: "Program type", value: "Non-credit learning" }],
+          facts: [
+            { label: "Intended audience", value: program.audience },
+            { label: "Program type", value: "Non-credit learning" },
+          ],
         }}
         offerings={rows.map((row) => ({
           ...row,
@@ -160,22 +163,33 @@ function ProgramAdministration() {
             </Select>
           </Field>
         }
-        onClear={() => { setQuery(""); setState(""); }}
-        onAdd={() => setDraft({
-          id: "",
-          program: programId,
-          name: "",
-          site: "North community center",
-          delivery: "Independent",
-          state: "Draft",
-          capacity: 16,
-          enrolled: 0,
-        })}
+        onClear={() => {
+          setQuery("");
+          setState("");
+        }}
+        onAdd={() =>
+          setDraft({
+            id: "",
+            program: programId,
+            name: "",
+            site: "North community center",
+            delivery: "Independent",
+            state: "Draft",
+            capacity: 16,
+            enrolled: 0,
+          })
+        }
         onEdit={(id) => {
           const offering = offerings.find((row) => row.id === id);
           if (offering) setDraft({ ...offering });
         }}
-        notice={notice && <Notice tone="success" onDismiss={() => setNotice("")}>{notice}</Notice>}
+        notice={
+          notice && (
+            <Notice tone="success" onDismiss={() => setNotice("")}>
+              {notice}
+            </Notice>
+          )
+        }
         overlays={
           <Drawer title={draft?.id ? "Edit offering" : "Add offering"} open={!!draft} onClose={() => setDraft(null)}>
             {draft && (

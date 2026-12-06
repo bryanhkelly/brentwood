@@ -19,9 +19,7 @@ type RecordIdentity = {
 };
 
 type RecordState<T> =
-  | { kind: "ready"; record: T }
-  | { kind: "loading" }
-  | { kind: "restricted" | "error"; message: string };
+  { kind: "ready"; record: T } | { kind: "loading" } | { kind: "restricted" | "error"; message: string };
 
 type RecordControls<T> = {
   state: RecordState<T>;
@@ -190,10 +188,12 @@ function AdministrativeRecord<T extends RecordIdentity>({
   );
 }
 
-export type OrganizationRecordPageProps = RecordControls<RecordIdentity & {
-  operations?: RelatedCollection<RelatedRow & { kind: string }>;
-  sites?: RelatedCollection<RelatedRow & { kind: string; timezone: string }>;
-}>;
+export type OrganizationRecordPageProps = RecordControls<
+  RecordIdentity & {
+    operations?: RelatedCollection<RelatedRow & { kind: string }>;
+    sites?: RelatedCollection<RelatedRow & { kind: string; timezone: string }>;
+  }
+>;
 
 export function OrganizationRecordPage(props: OrganizationRecordPageProps) {
   const record = props.state.kind === "ready" ? props.state.record : undefined;
@@ -207,9 +207,7 @@ export function OrganizationRecordPage(props: OrganizationRecordPageProps) {
           title="Operations"
           identity="Operation"
           collection={record.operations}
-          columns={[
-            { id: "kind", title: "Kind", render: (row) => row.kind },
-          ]}
+          columns={[{ id: "kind", title: "Kind", render: (row) => row.kind }]}
         />
       ),
     });
@@ -234,9 +232,11 @@ export function OrganizationRecordPage(props: OrganizationRecordPageProps) {
   return <AdministrativeRecord {...props} label="Organization" sections={sections} />;
 }
 
-export type DeploymentRecordPageProps = RecordControls<RecordIdentity & {
-  classes?: RelatedCollection<RelatedRow & { delivery: string; capacity: string; sessions: string }>;
-}>;
+export type DeploymentRecordPageProps = RecordControls<
+  RecordIdentity & {
+    classes?: RelatedCollection<RelatedRow & { delivery: string; capacity: string; sessions: string }>;
+  }
+>;
 
 export function DeploymentRecordPage(props: DeploymentRecordPageProps) {
   const record = props.state.kind === "ready" ? props.state.record : undefined;
@@ -262,13 +262,15 @@ export function DeploymentRecordPage(props: DeploymentRecordPageProps) {
   return <AdministrativeRecord {...props} label="Deployment" sections={sections} />;
 }
 
-export type ClassAdministrationPageProps = RecordControls<RecordIdentity & {
-  curriculum?: RelatedCollection<RelatedRow & { version: string; adoption: string }>;
-  roster?: RelatedCollection<RelatedRow & { mode: string }>;
-  schedule?: RelatedCollection<RelatedRow & { planned: string; actual: string }>;
-  tracks?: RelatedCollection<RelatedRow & { version: string; choice: string; switching: string }>;
-  staff?: RelatedCollection<RelatedRow & { role: string; interval: string }>;
-}>;
+export type ClassAdministrationPageProps = RecordControls<
+  RecordIdentity & {
+    curriculum?: RelatedCollection<RelatedRow & { version: string; adoption: string }>;
+    roster?: RelatedCollection<RelatedRow & { mode: string }>;
+    schedule?: RelatedCollection<RelatedRow & { planned: string; actual: string }>;
+    tracks?: RelatedCollection<RelatedRow & { version: string; choice: string; switching: string }>;
+    staff?: RelatedCollection<RelatedRow & { role: string; interval: string }>;
+  }
+>;
 
 export function ClassAdministrationPage(props: ClassAdministrationPageProps) {
   const record = props.state.kind === "ready" ? props.state.record : undefined;
@@ -300,9 +302,7 @@ export function ClassAdministrationPage(props: ClassAdministrationPageProps) {
           identity="Learner"
           collection={record.roster}
           people
-          columns={[
-            { id: "mode", title: "Participation", render: (row) => row.mode },
-          ]}
+          columns={[{ id: "mode", title: "Participation", render: (row) => row.mode }]}
         />
       ),
     });
