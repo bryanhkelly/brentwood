@@ -128,3 +128,5 @@ export {
 } from "./components/workspace/report-document";
 
 export * from "./components/workspace/profile-pages";
+export * from "./components/workspace/guardian-dashboard-page";
+export * from "./components/workspace/site-leader-dashboard-page";

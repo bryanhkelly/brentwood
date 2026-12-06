@@ -229,7 +229,7 @@
         "src/routes/guardian.native-classes.tsx"
       ],
       "requirements": "Represented child and purpose-bound access.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
@@ -239,7 +239,9 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": ["src/reference/guardian-home.stories.tsx"]
+      "referenceStories": ["src/reference/guardian-home.stories.tsx"],
+      "productionExport": "GuardianDashboardPage",
+      "productionSource": "src/components/workspace/guardian-dashboard-page.tsx"
     },
     {
       "id": "guardian.study-groups",
@@ -448,11 +450,13 @@
       "components": [],
       "legacySources": ["src/routes/home.tsx", "src/routes/sites.$siteId.index.tsx"],
       "requirements": "Role variant of shared home; onsite operation needs reviewed story.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [],
-      "referenceStories": ["src/reference/site-leader-home.stories.tsx"]
+      "referenceStories": ["src/reference/site-leader-home.stories.tsx"],
+      "productionExport": "SiteLeaderDashboardPage",
+      "productionSource": "src/components/workspace/site-leader-dashboard-page.tsx"
     },
     {
       "id": "administration.programs",

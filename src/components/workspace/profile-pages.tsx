@@ -188,7 +188,11 @@ export function ProfessionalProfilePage({
   onRetry,
 }: ProfessionalProfilePageProps) {
   const editable = !!draft && !!onDraftChange && !!onSave;
-  const topics = draft?.expertise.split("\n").map((topic) => topic.trim()).filter(Boolean) ?? [];
+  const topics =
+    draft?.expertise
+      .split("\n")
+      .map((topic) => topic.trim())
+      .filter(Boolean) ?? [];
   const valid =
     !!draft?.displayName.trim() &&
     !!draft.title.trim() &&

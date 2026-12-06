@@ -1,0 +1,134 @@
+import { useId, type ReactNode } from "react";
+import { Button } from "../ui/button";
+import { Grid, Inline, Stack, Surface } from "../ui/layout";
+import { Typography } from "../ui/typography";
+import { DashboardLayout, DashboardPanel } from "./dashboard-layout";
+import { DashboardProgress, DashboardTimeline, type TimelineEntry } from "./dashboard-widgets";
+import { MetricCard } from "./stat-card";
+import { Notice } from "./notice";
+import { PageFrame, PageHeader } from "./page-frame";
+import { QueryState } from "./query-state";
+import { Avatar, StatusBadge, type StatusTone } from "./workspace-panel";
+
+export type GuardianDashboardSnapshot = {
+  name: string;
+  photoSrc?: string;
+  update?: string;
+  status?: { label: string; tone: StatusTone };
+  classes?: number;
+  progress?: { value: number; max: number; description?: string };
+  attendance?: string;
+  currentLearning?: string;
+  upcoming: readonly TimelineEntry[];
+};
+
+export type GuardianDashboardPageProps = {
+  state:
+    | { kind: "loading" }
+    | { kind: "restricted" | "error"; message: string }
+    | { kind: "ready"; learner: GuardianDashboardSnapshot };
+  onViewDetails?: () => void;
+  onRetry?: () => void;
+  related?: ReactNode;
+  overlays?: ReactNode;
+};
+
+/** The owner selects and authorizes the represented learner before supplying a snapshot. */
+export function GuardianDashboardPage({ state, onViewDetails, onRetry, related, overlays }: GuardianDashboardPageProps) {
+  const titleId = useId();
+  const learner = state.kind === "ready" ? state.learner : undefined;
+  return (
+    <PageFrame width="wide" aria-labelledby={titleId} id="overview">
+      <PageHeader
+        titleId={titleId}
+        title="Family overview"
+        subtitle="See learning progress, upcoming activities and updates for your selected learner."
+      />
+      {state.kind === "restricted" ? (
+        <Notice tone="attention">{state.message}</Notice>
+      ) : (
+        <QueryState
+          loading={state.kind === "loading" && "Loading family overview…"}
+          error={state.kind === "error" ? state.message : undefined}
+          onRetry={onRetry}
+        >
+          {learner && (
+            <DashboardLayout
+              wallpaper={
+                <Surface tone="editorial" padding="relaxed">
+                  <Stack gap="standard">
+                    <Inline wrap={false}>
+                      <Avatar name={learner.name} photoSrc={learner.photoSrc} size="profile" />
+                      <Typography as="h2" variant="section">
+                        {learner.name}
+                      </Typography>
+                    </Inline>
+                    {learner.update && (
+                      <Typography as="p" variant="reading">
+                        {learner.update}
+                      </Typography>
+                    )}
+                    <Inline>
+                      {learner.status && <StatusBadge tone={learner.status.tone}>{learner.status.label}</StatusBadge>}
+                      {onViewDetails && (
+                        <Button variant="outline" size="lg" onClick={onViewDetails}>
+                          View learning details
+                        </Button>
+                      )}
+                    </Inline>
+                  </Stack>
+                </Surface>
+              }
+              primary={
+                <Stack gap="relaxed">
+                  <Grid columns={3}>
+                    {learner.classes !== undefined && (
+                      <MetricCard surface="plain" label="Active classes" value={learner.classes} />
+                    )}
+                    {learner.progress && (
+                      <MetricCard
+                        surface="plain"
+                        label="Lessons completed"
+                        value={learner.progress.value + " of " + learner.progress.max}
+                      />
+                    )}
+                    {learner.attendance !== undefined && (
+                      <MetricCard
+                        surface="plain"
+                        label="Attendance recorded"
+                        value={learner.attendance}
+                        hint="Scheduled sessions attended"
+                      />
+                    )}
+                  </Grid>
+                  {learner.progress && (
+                    <DashboardPanel id="learning" title="Learning progress">
+                      <Stack gap="standard">
+                        {learner.currentLearning && <Typography as="p">{learner.currentLearning}</Typography>}
+                        <DashboardProgress label="Learner lesson progress" {...learner.progress} />
+                      </Stack>
+                    </DashboardPanel>
+                  )}
+                  {learner.update && (
+                    <DashboardPanel id="updates" title="Latest learning update">
+                      <Typography as="p" variant="reading">
+                        {learner.update}
+                      </Typography>
+                    </DashboardPanel>
+                  )}
+                  {related}
+                </Stack>
+              }
+              rail={
+                <DashboardPanel id="schedule" title="Upcoming session">
+                  <DashboardTimeline entries={learner.upcoming} />
+                </DashboardPanel>
+              }
+            />
+          )}
+        </QueryState>
+      )}
+      {learner && overlays}
+    </PageFrame>
+  );
+}

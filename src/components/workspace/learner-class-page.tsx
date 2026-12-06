@@ -1,5 +1,5 @@
 import { useId, useRef, useLayoutEffect, type ComponentProps, type ReactNode } from "react";
-import { Stack, Surface } from "../ui/layout";
+import { Inline, Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { PageFrame, PageHeader } from "./page-frame";
 import { ContentTabs, type ContentTab } from "./content-tabs";
@@ -8,6 +8,8 @@ import { LearningActivityList, type LearningActivityItem } from "./education-rec
 import { InstructionalMedia } from "./instructional-media";
 import { EmbeddedExperience, ExternalSessionCard } from "./external-integration";
 import { Notice } from "./notice";
+import { Avatar } from "./workspace-panel";
+import { Button } from "../ui/button";
 import { QueryState } from "./query-state";
 
 type MediaProps = Omit<ComponentProps<typeof InstructionalMedia>, "presentation" | "controls">;
@@ -31,7 +33,7 @@ export type LearnerClassPageProps = {
         kind: "ready";
         title: string;
         description: string;
-        instructors: readonly { id: string; name: string; detail?: string }[];
+        instructors: readonly { id: string; name: string; detail?: string; photoSrc?: string; profileAllowed?: boolean }[];
         session: { title: string; detail?: string; description?: string };
         delivery: LearnerClassDelivery;
         activities: readonly LearningActivityItem[];
@@ -43,6 +45,7 @@ export type LearnerClassPageProps = {
       };
   onRetry?: () => void;
   onSelectActivity?: (id: string) => void;
+  onOpenInstructor?: (id: string) => void;
   onTabChange: (id: string) => void;
 };
 
@@ -82,7 +85,13 @@ function Delivery({ delivery }: { delivery: LearnerClassDelivery }) {
 
 /** Canonical learner presentation. The owner supplies authorized data, media
  * sources, observed progress, capability-gated actions and tab content. */
-export function LearnerClassPage({ state, onRetry, onSelectActivity, onTabChange }: LearnerClassPageProps) {
+export function LearnerClassPage({
+  state,
+  onRetry,
+  onSelectActivity,
+  onTabChange,
+  onOpenInstructor,
+}: LearnerClassPageProps) {
   const titleId = useId();
   const sessionHeading = useRef<HTMLHeadingElement>(null);
   const requestedActivity = useRef<string | undefined>(undefined);
@@ -117,16 +126,26 @@ export function LearnerClassPage({ state, onRetry, onSelectActivity, onTabChange
                   Instructors
                 </Typography>
                 {state.instructors.map((instructor) => (
-                  <div key={instructor.id}>
-                    <Typography as="p" variant="body">
-                      {instructor.name}
-                    </Typography>
-                    {instructor.detail && (
-                      <Typography as="p" variant="caption" tone="muted">
-                        {instructor.detail}
-                      </Typography>
+                  <Inline key={instructor.id} justify="between">
+                    <Inline wrap={false}>
+                      <Avatar name={instructor.name} photoSrc={instructor.photoSrc} />
+                      <Stack gap="none">
+                        <Typography as="p" variant="body" className="font-semibold">
+                          {instructor.name}
+                        </Typography>
+                        {instructor.detail && (
+                          <Typography as="p" variant="caption" tone="muted">
+                            {instructor.detail}
+                          </Typography>
+                        )}
+                      </Stack>
+                    </Inline>
+                    {instructor.profileAllowed && onOpenInstructor && (
+                      <Button variant="ghost" size="sm" onClick={() => onOpenInstructor(instructor.id)}>
+                        View profile<span className="sr-only"> {instructor.name}</span>
+                      </Button>
                     )}
-                  </div>
+                  </Inline>
                 ))}
               </Stack>
             </Surface>
