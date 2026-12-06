@@ -116,3 +116,9 @@ test("survey and guardian decisions persist in the shared reference state", () =
   assert.equal(initialState().groupPermission, false);
   assert.equal(initialState().surveyOpen, false);
 });
+
+test("student support and safeguarding review persist independently", () => {
+  const next = { ...initialState(), careStatus: "reviewed" as const, safeguardingReviewed: true };
+  assert.deepEqual(restoreState(JSON.stringify(next)), next);
+  assert.equal(initialState().careStatus, "none");
+});

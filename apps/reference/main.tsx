@@ -28,6 +28,7 @@ import { StaffClass, StaffHome } from "./staff";
 import { extendedPages } from "./extended";
 import { InstitutionalSettings } from "./settings";
 import { Participation } from "./participation";
+import { StudentCare } from "./student-care";
 import { ProfessionalExample } from "../../src/reference/fixtures/professional-profile-page-example";
 import { AdminExperience, type AdminKind } from "./admin";
 import { SharedExperience, type SharedKind } from "./shared";
@@ -217,6 +218,8 @@ function ReferenceApp() {
               "classification",
               "settings",
               "surveys",
+              "studentServices",
+              "safeguarding",
               "websiteBrand",
               "websitePreview",
               "campaigns",
@@ -263,6 +266,7 @@ function ReferenceApp() {
           routes.account,
           routes.purchase,
           routes.surveyResponse,
+          routes.studentCare,
         ]
       : activeRole === "family"
         ? [routes.family, routes.familyRecords, routes.guardianGroups, routes.conferences]
@@ -284,6 +288,8 @@ function ReferenceApp() {
                 routes.course,
                 routes.campaigns,
                 routes.surveys,
+                routes.studentServices,
+                routes.safeguarding,
                 routes.events,
                 routes.services,
                 routes.procurement,
@@ -429,6 +435,8 @@ function ReferenceApp() {
         }
       />
     );
+  } else if (route.kind === "studentServices" || route.kind === "safeguarding" || route.kind === "studentCare") {
+    page = <StudentCare key={route.kind + epoch} kind={route.kind} state={state} update={update} />;
   } else if (route.kind === "guardianGroups" || route.kind === "surveys" || route.kind === "surveyResponse") {
     page = <Participation key={route.kind + epoch} kind={route.kind} state={state} update={update} go={navigate} />;
   } else if (route.kind === "settings") {

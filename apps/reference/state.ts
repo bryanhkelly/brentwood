@@ -19,6 +19,8 @@ export type PilotState = {
   groupPermission: boolean;
   surveyOpen: boolean;
   surveyResponse: string;
+  careStatus: "none" | "requested" | "reviewed";
+  safeguardingReviewed: boolean;
   completed: string[];
   notes: Record<string, string>;
   attendance: Record<string, string>;
@@ -39,6 +41,8 @@ export function initialState(): PilotState {
     groupPermission: false,
     surveyOpen: false,
     surveyResponse: "",
+    careStatus: "none",
+    safeguardingReviewed: false,
     completed: ["intro"],
     notes: {},
     applicantEnrolled: false,
@@ -99,6 +103,8 @@ export function restoreState(raw: string | null): PilotState {
       groupPermission: value.groupPermission === true,
       surveyOpen: value.surveyOpen === true,
       surveyResponse: typeof value.surveyResponse === "string" ? value.surveyResponse.slice(0, 1000) : "",
+      careStatus: value.careStatus === "requested" || value.careStatus === "reviewed" ? value.careStatus : "none",
+      safeguardingReviewed: value.safeguardingReviewed === true,
       completed,
       website,
       launch: restoreLaunch(value.launch, website.published !== null),
