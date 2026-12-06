@@ -62,12 +62,12 @@ jobs:
         run: |
           run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow design-system.yml --branch main --status success --limit 1 --json databaseId -q '.[0].databaseId')
           if [ -n "$run_id" ]; then gh run download "$run_id" --repo "$GITHUB_REPOSITORY" -n verification-evidence -D visual-baseline || echo "Baseline unavailable"; fi
-      # Blocking once the owner sets the repository variable BRENTWOOD_VISUAL_STRICT=1 after
-      # approving a baseline. Label a PR "visual-change-approved" to accept intended changes.
+      # Fail closed by default. The approval label permits intentional pixel changes, never missing evidence.
       - name: Compare screenshots with baseline
         if: github.event_name == 'pull_request'
         env:
-          BRENTWOOD_VISUAL_STRICT: ${{ vars.BRENTWOOD_VISUAL_STRICT == '1' && !contains(github.event.pull_request.labels.*.name, 'visual-change-approved') && '1' || '0' }}
+          BRENTWOOD_VISUAL_BASELINE_REQUIRED: '1'
+          BRENTWOOD_VISUAL_STRICT: ${{ !contains(github.event.pull_request.labels.*.name, 'visual-change-approved') && '1' || '0' }}
         run: npm run review:compare -- visual-baseline/artifacts/foundation-visual-review
       - uses: actions/upload-artifact@v4
         if: always()
@@ -93,11 +93,18 @@ jobs:
           name: storybook-static
           path: storybook-static/
 
-  # Firefox and WebKit run the same Storybook interaction suite. This job reports
-  # engine differences without blocking merges until its first green baseline is recorded.
+  # Required candidate checks; do not promote until every matrix entry passes.
   cross-browser:
     runs-on: ubuntu-latest
-    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { browser: firefox, theme: light, density: standard, direction: ltr }
+          - { browser: webkit, theme: light, density: standard, direction: ltr }
+          - { browser: chromium, theme: dark, density: standard, direction: ltr }
+          - { browser: chromium, theme: light, density: compact, direction: ltr }
+          - { browser: chromium, theme: light, density: standard, direction: rtl }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -112,7 +119,15 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-all-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - run: npx playwright install --with-deps firefox webkit
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npm run test:storybook
         env:
-          BRENTWOOD_BROWSERS: firefox,webkit
+          BRENTWOOD_BROWSERS: ${{ matrix.browser }}
+          BRENTWOOD_THEME: ${{ matrix.theme }}
+          BRENTWOOD_DENSITY: ${{ matrix.density }}
+          BRENTWOOD_DIRECTION: ${{ matrix.direction }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: storybook-${{ matrix.browser }}-${{ matrix.theme }}-${{ matrix.density }}-${{ matrix.direction }}
+          path: artifacts/storybook-interaction-results.json
