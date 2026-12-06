@@ -12,6 +12,7 @@ export function MasterDetailWorkspace({
   title,
   description,
   toolbar,
+  navigation,
   list,
   detail,
   footer,
@@ -21,6 +22,7 @@ export function MasterDetailWorkspace({
   title: string;
   description?: string;
   toolbar?: ReactNode;
+  navigation?: ReactNode;
   list: ReactNode;
   detail: ReactNode;
   /** Keep mobile selected records in the initial viewport; the route controls this using URL state. */
@@ -40,7 +42,8 @@ export function MasterDetailWorkspace({
         </div>
         {toolbar}
       </header>
-      <div className="grid min-w-0 md:grid-cols-[minmax(14rem,18rem)_minmax(0,1fr)]">
+      <div className={cn("grid min-w-0 md:grid-cols-[minmax(14rem,18rem)_minmax(0,1fr)]", navigation && "lg:grid-cols-[minmax(10rem,13rem)_minmax(17rem,22rem)_minmax(0,1fr)]")}>
+        {navigation && <aside aria-label="Workspace navigation" className={cn("min-w-0 border-b border-border lg:border-b-0 lg:border-e", mobileMode === "detail" ? "hidden lg:block" : "md:col-span-2 lg:col-span-1")}>{navigation}</aside>}
         <section
           aria-label={strings.records.queue}
           className={cn(
@@ -66,6 +69,10 @@ export function MasterDetailWorkspace({
 type ListItemProps = {
   title: string;
   description?: string;
+  leading?: ReactNode;
+  subject?: string;
+  timestamp?: string;
+  unread?: boolean;
   status?: ReactNode;
   selected?: boolean;
   className?: string;
@@ -74,6 +81,10 @@ type ListItemProps = {
 export function MasterDetailListItem({
   title,
   description,
+  leading,
+  subject,
+  timestamp,
+  unread,
   status,
   selected = false,
   href,
@@ -85,7 +96,20 @@ export function MasterDetailListItem({
     selected ? "border-s-primary bg-accent/60" : "border-s-transparent",
     className,
   );
-  const content = (
+  const content = leading || subject || timestamp || unread ? (
+    <span className="flex min-w-0 items-start gap-3">
+      {leading}
+      <span className="min-w-0 flex-1">
+        <span className="flex items-start justify-between gap-2">
+          <span className={cn("min-w-0 truncate text-sm", unread ? "font-semibold text-foreground" : "font-medium")}>{title}</span>
+          {timestamp && <span className="shrink-0 text-xs text-muted-foreground">{timestamp}</span>}
+        </span>
+        {subject && <span className={cn("mt-1 block truncate text-sm", unread && "font-semibold")}>{subject}</span>}
+        {description && <span className="mt-1 block truncate text-xs text-muted-foreground">{description}</span>}
+        {status && <span className="mt-1 block">{status}</span>}
+      </span>
+    </span>
+  ) : (
     <>
       <span className="flex flex-wrap items-start justify-between gap-2">
         <span className="min-w-0 text-sm font-semibold [overflow-wrap:anywhere]">{title}</span>

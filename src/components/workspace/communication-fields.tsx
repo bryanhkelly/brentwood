@@ -55,6 +55,7 @@ export function MessageComposer({
   bodyError,
   subjectError,
   sendLabel: sendLabelProp,
+  compact = false,
 }: {
   label?: string;
   value: MessageDraft;
@@ -69,6 +70,7 @@ export function MessageComposer({
   bodyError?: string;
   subjectError?: string;
   sendLabel?: string;
+  compact?: boolean;
 }) {
   const { strings } = useBrentwood();
   const sendLabel = sendLabelProp ?? strings.communication.send;
@@ -110,7 +112,7 @@ export function MessageComposer({
           )}
           <Field label={strings.communication.message} error={bodyError} required>
             <Textarea
-              rows={5}
+              rows={compact ? 3 : 5}
               value={value.body}
               onChange={(event) => onChange({ ...value, body: event.target.value })}
             />
@@ -150,12 +152,14 @@ export function ConversationThread({
   onRetry,
   attachmentActions,
   disabled = false,
+  presentation = "cards",
 }: {
   label?: string;
   messages: readonly ConversationMessage[];
   onRetry?: (id: string) => void;
   attachmentActions?: AttachmentActions;
   disabled?: boolean;
+  presentation?: "cards" | "reading";
 }) {
   const { strings } = useBrentwood();
   const label = labelProp ?? strings.communication.history;
@@ -164,10 +168,10 @@ export function ConversationThread({
       {!messages.length ? (
         <EmptyState title={strings.communication.noMessages} description={strings.communication.noMessagesHint} />
       ) : (
-        <ol aria-label={label} className="min-w-0 space-y-3">
+        <ol aria-label={label} className={presentation === "reading" ? "min-w-0 divide-y divide-border" : "min-w-0 space-y-3"}>
           {messages.map((message) => (
             <li key={message.id} className="min-w-0">
-              <Surface tone={message.own ? "subtle" : "panel"} padding="standard">
+              <Surface tone={presentation === "reading" ? "plain" : message.own ? "subtle" : "panel"} padding="standard">
                 <Stack gap="compact">
                   <div className="flex min-w-0 items-start gap-3">
                     <Avatar name={message.author} />

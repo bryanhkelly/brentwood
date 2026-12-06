@@ -3,6 +3,8 @@ import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { Inline, Stack } from "../ui/layout";
+import { Toolbar } from "../ui/toolbar";
+import { ProductIcon } from "../ui/product-icon";
 import { Typography } from "../ui/typography";
 import {
   ConversationThread,
@@ -29,6 +31,8 @@ type ThreadRow = {
   title: string;
   context: string;
   preview?: string;
+  subject?: string;
+  photoSrc?: string;
   time?: string;
   unread?: string;
   status?: Status;
@@ -38,6 +42,7 @@ type ThreadDetail = {
   title: string;
   context: string;
   participant?: { name: string; photoSrc?: string };
+  subject?: string;
   status?: Status;
   facts?: readonly RecordFact[];
   messages: readonly ConversationMessage[];
@@ -59,6 +64,12 @@ export type CommunicationsPageProps = {
   onQueryChange: (query: string) => void;
   filters?: ReactNode;
   actions?: ReactNode;
+  navigation?: readonly { id: string; label: string; count?: string }[];
+  activeView?: string;
+  onViewChange?: (id: string) => void;
+  onCompose?: () => void;
+  onRefresh?: () => void;
+  listToolbar?: ReactNode;
   pagination?: ReactNode;
   onRetryThreads?: () => void;
   onRetryDetail?: () => void;
@@ -108,7 +119,8 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
             {props.threads.kind === "ready" && (
               <>
                 {props.threads.partial && <Notice tone="attention">{props.threads.partial}</Notice>}
-                <Inline align="end">
+                <Inline align="end" justify="between">
+                  <div className="min-w-0 flex-1">
                   <Field label="Search conversations">
                     <Input
                       type="search"
@@ -116,20 +128,32 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                       onChange={(event) => props.onQueryChange(event.target.value)}
                     />
                   </Field>
+                  </div>
                   {props.filters}
                 </Inline>
                 <MasterDetailWorkspace
                   title={props.mode === "messages" ? "Conversations" : "Discussion topics"}
                   mobileMode={props.mobileMode}
+                  toolbar={<Toolbar label="Conversation commands">{props.onRefresh && <Button variant="ghost" size="sm" onClick={props.onRefresh}>Refresh</Button>}{props.listToolbar}</Toolbar>}
+                  navigation={(props.navigation?.length || props.onCompose) ? <Stack gap="compact" className="p-3">
+                    {props.onCompose && <Button onClick={props.onCompose}><ProductIcon name="add" />{props.mode === "messages" ? "New message" : "New discussion"}</Button>}
+                    <Typography variant="caption" tone="muted" className="px-2">VIEWS</Typography>
+                    <nav aria-label="Conversation views"><Stack gap="none">{props.navigation?.map((item) => <Button key={item.id} variant={props.activeView === item.id ? "outline-selected" : "ghost"} className="justify-between text-start" aria-pressed={props.activeView === item.id} disabled={!props.onViewChange} onClick={() => props.onViewChange?.(item.id)}><span>{item.label}</span>{item.count && <Typography variant="caption">{item.count}</Typography>}</Button>)}</Stack></nav>
+                  </Stack> : undefined}
                   list={
-                    <div ref={queue}>
+                    <div ref={queue} className="min-w-0">
+                      <Inline justify="between" className="border-b border-border px-4 py-3"><Typography variant="subheading">{props.navigation?.find((item) => item.id === props.activeView)?.label ?? "All conversations"}</Typography><Typography variant="caption" tone="muted">{props.threads.value.length} shown</Typography></Inline>
                       {props.threads.value.length ? (
                         <ul>
                           {props.threads.value.map((row) => (
                             <li key={row.id}>
                               <MasterDetailListItem
                                 title={row.title}
-                                description={[row.context, row.preview, row.time].filter(Boolean).join(" · ")}
+                                leading={<Avatar name={row.title} photoSrc={row.photoSrc} shape={props.mode === "discussions" ? "square" : "circle"} />}
+                                subject={row.subject ?? row.context}
+                                description={row.preview ?? row.context}
+                                timestamp={row.time}
+                                unread={!!row.unread}
                                 selected={row.id === props.selected}
                                 status={
                                   row.unread ? (
@@ -178,15 +202,17 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                           >
                             {detail && (
                               <>
-                                <Inline justify="between" align="start">
+                                <Stack gap="compact" className="border-b border-border pb-4">
+                                  {detail.subject && <Typography as="h2" variant="section">{detail.subject}</Typography>}
+                                  <Inline justify="between" align="start">
                                   <Inline wrap={false}>
                                     {detail.participant && (
                                       <Avatar name={detail.participant.name} photoSrc={detail.participant.photoSrc} />
                                     )}
                                     <Stack gap="compact">
                                       <h3 ref={heading} tabIndex={-1}>
-                                      <Typography variant="section">{detail.title}</Typography>
-                                    </h3>
+                                        <Typography variant="section">{detail.title}</Typography>
+                                      </h3>
                                       <Typography variant="caption" tone="muted">
                                         {detail.context}
                                       </Typography>
@@ -195,20 +221,22 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                                       )}
                                     </Stack>
                                   </Inline>
-                                  {detail.actions}
+                                  {detail.actions && <Toolbar label="Selected conversation actions">{detail.actions}</Toolbar>}
                                 </Inline>
+                                </Stack>
                                 {detail.facts && <RecordFacts items={detail.facts} />}
                                 {props.detail.kind === "ready" && props.detail.partial && (
                                   <Notice tone="attention">{props.detail.partial}</Notice>
                                 )}
                                 {props.detailPagination}
                                 <ConversationThread
+                                  presentation="reading"
                                   messages={detail.messages}
                                   onRetry={props.onRetryDelivery}
                                   attachmentActions={props.attachmentActions}
                                 />
                                 {detail.messageControls}
-                                {detail.composer && <MessageComposer {...detail.composer} />}
+                                {detail.composer && <MessageComposer compact {...detail.composer} />}
                               </>
                             )}
                           </QueryState>
