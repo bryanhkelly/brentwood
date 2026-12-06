@@ -15,3 +15,7 @@ Each page needs a catalog identity, evidence of source coverage, typed data/acti
 ## Enterprise directories
 
 Use a recognizable primary identity, not raw technical identifiers: an Avatar with caller-authorized photo or initials, clear name and optional secondary identifier. Show business-relevant role, scope and explicitly supplied status; never collapse person, account and role assignment authority into one inferred status. Use a trailing row-specific OverflowMenu for secondary actions and preserve explicit selection, sorting, filters and bulk commands. Existing inline actions remain available for compatibility where justified. Menus must be keyboard operable, escape-dismissable, independently permission-gated and usable inside scrollable tables. Use the same canonical directory composition across people, staff, learners and other applicable records. Keep owner-supplied data, authorization and mutations outside the page.
+
+## Directory family and learner collection
+
+Standard product directories use fixed domain columns, readable identity, caller-projected display labels and optional permitted open actions, with the shared DirectoryPage and DirectoryTable. Prefer this composition over repeating a custom table. Preserve cursor and authorization semantics; never require a total count or expose a raw identifier as a substitute for a verified display name. Learner class collections use a card grid with delivery, dates, supplied lifecycle and optional authoritative progress. Missing progress is not zero. Preserve credit/noncredit in one class collection.

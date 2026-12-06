@@ -1,0 +1,145 @@
+import { useState } from "react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, within } from "storybook/test";
+import {
+  Button,
+  Drawer,
+  EmptyState,
+  Field,
+  Select,
+  ClassDirectoryPage,
+  type ClassDirectoryRow,
+  type DirectorySort,
+} from "../index";
+
+const meta = { title: "07 Product pages/Administration/Classes", parameters: { layout: "fullscreen" } } satisfies Meta;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+const records: ClassDirectoryRow[] = [
+  {
+    id: "1",
+    name: "AI & Digital Skills",
+    detail: "Winter learning program",
+    delivery: "Facilitated",
+    sessions: "4",
+    capacity: "20",
+    deployment: "Central Learning Center",
+    status: { label: "Scheduled", tone: "success" },
+    openAllowed: true,
+  },
+  {
+    id: "2",
+    name: "Introduction to AI",
+    detail: "Community workshop",
+    delivery: "Online live",
+    sessions: "1",
+    capacity: "30",
+    deployment: "North Learning Center",
+    status: { label: "Open", tone: "info" },
+    openAllowed: true,
+  },
+  {
+    id: "3",
+    name: "Career exploration",
+    detail: "Spring learning program",
+    delivery: "On-site",
+    sessions: "6",
+    capacity: "16",
+    deployment: "Central Learning Center",
+    status: { label: "Draft", tone: "neutral" },
+    openAllowed: true,
+  },
+];
+
+function Example({ state = "ready" }: { state?: "ready" | "empty" | "loading" | "error" }) {
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState("");
+  const [sort, setSort] = useState<DirectorySort>({ column: "name", direction: "ascending" });
+  const [open, setOpen] = useState<string>();
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  const [failed, setFailed] = useState(state === "error");
+  const rows = (state === "empty" ? [] : records)
+    .filter(
+      (row) =>
+        (!status || row.status?.label === status) &&
+        Object.values(row).some((value) => typeof value === "string" && value.toLowerCase().includes(query.toLowerCase())),
+    )
+    .sort((a, b) => a.name.localeCompare(b.name) * (sort.direction === "ascending" ? 1 : -1));
+  const record = records.find((row) => row.id === open);
+  function clearFilters() {
+    setQuery("");
+    setStatus("");
+    setSelected(new Set());
+  }
+  return (
+    <ClassDirectoryPage
+      subtitle="Manage scheduled and self-paced classes across your workspace."
+      query={query}
+      onQueryChange={(value) => {
+        setQuery(value);
+        setSelected(new Set());
+      }}
+      searchLabel="Search classes"
+      filters={
+        <Field label="Status">
+          <Select
+            value={status}
+            onChange={(event) => {
+              setStatus(event.target.value);
+              setSelected(new Set());
+            }}
+          >
+            <option value="">All statuses</option>
+            <option>Scheduled</option>
+            <option>Open</option>
+            <option>Draft</option>
+          </Select>
+        </Field>
+      }
+      onOpen={setOpen}
+      table={{
+        label: "Classes",
+        caption: rows.length + " matching records",
+        rows,
+        sort,
+        onSort: setSort,
+        loading: state === "loading" && "Loading classes…",
+        error: failed ? "Could not load records." : undefined,
+        onRetry: () => setFailed(false),
+        selectedKeys: selected,
+        onSelectionChange: setSelected,
+        rowActions: [{ id: "open", label: "View details", allowed: (row) => !!row.openAllowed, onClick: (row) => setOpen(row.id) }],
+        empty: (
+          <EmptyState
+            title="No matching records"
+            kind="matches"
+            actions={<Button variant="outline" onClick={clearFilters}>Clear filters</Button>}
+          />
+        ),
+      }}
+      overlays={
+        <Drawer title={record?.name ?? "Details"} open={!!record} onClose={() => setOpen(undefined)}>
+          {record && <p>{record.detail}</p>}
+        </Drawer>
+      }
+    />
+  );
+}
+export const Interactive: Story = {
+  render: () => <Example />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("main")).toHaveAccessibleName("Classes");
+    await userEvent.type(canvas.getByRole("searchbox", { name: "Search classes" }), "AI & Digital Skills");
+    await expect(canvas.getByRole("button", { name: "AI & Digital Skills", exact: true })).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: "Introduction to AI", exact: true })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Actions for AI & Digital Skills" }));
+    await userEvent.click(canvas.getByRole("menuitem", { name: "View details" }));
+    await expect(canvas.getByRole("dialog", { name: "AI & Digital Skills" })).toBeVisible();
+  },
+};
+export const VisualReview: Story = { render: () => <Example /> };
+export const Empty: Story = { render: () => <Example state="empty" /> };
+export const Loading: Story = { render: () => <Example state="loading" /> };
+export const Error: Story = { render: () => <Example state="error" /> };

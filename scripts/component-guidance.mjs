@@ -43,7 +43,7 @@ const groups = [
     "Communicate status in text, announce meaningful changes without repeated alerts, and provide labeled recovery when applicable.",
   ],
   [
-    "ui/table workspace/directory-table workspace/people-directory-page workspace/directory-bulk-actions workspace/filter-bar workspace/record-matrix workspace/record-workflow workspace/collection-operations workspace/import-review workspace/operational-records workspace/entity-picker workspace/entity-relationships workspace/selection-chip workspace/selection-card",
+    "ui/table workspace/directory-table workspace/people-directory-page workspace/product-directories workspace/directory-bulk-actions workspace/filter-bar workspace/record-matrix workspace/record-workflow workspace/collection-operations workspace/import-review workspace/operational-records workspace/entity-picker workspace/entity-relationships workspace/selection-chip workspace/selection-card",
     "Records",
     "Display, filter, select or edit caller-owned structured records.",
     "Fetching unauthorized data, implementing an alternate record lifecycle, or hiding significant state.",
@@ -78,7 +78,7 @@ const groups = [
     "Supply meaningful alternative text, readable failure states, keyboard editing and text equivalents for media.",
   ],
   [
-    "workspace/education-records workspace/facilitated-learning workspace/rubric-score-fields workspace/instructional-media workspace/learner-class-page workspace/visual-choice-fields",
+    "workspace/education-records workspace/facilitated-learning workspace/rubric-score-fields workspace/instructional-media workspace/learner-class-page workspace/my-learning-page workspace/visual-choice-fields",
     "Education",
     "Compose controlled learning, instruction or assessment presentation.",
     "Computing grades, attendance, credentials or enrollment authority in the component.",
