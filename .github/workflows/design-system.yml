@@ -41,6 +41,19 @@ jobs:
       - run: npm run test:foundations
       - run: npm run typecheck
       - run: npm run build
+      - name: Download and verify the approved package baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 47348366244 --repo "$GITHUB_REPOSITORY" -n integration-candidate -D approved-artifact
+          archive=approved-artifact/becomuna-brentwood-1.0.0-alpha.1.tgz
+          echo "8c8da19f50e04235fef2cf57899f9e1892ddb8a50fa154f46189bc40e506d971  $archive" | sha256sum -c -
+          mkdir -p approved-package
+          tar -xzf "$archive" -C approved-package
+      - name: Compare approved API declarations, CSS classes and tokens
+        run: node scripts/check-package-compatibility.mjs
+      - name: Audit runtime dependencies
+        run: npm audit --omit=dev --audit-level=high
       - name: Check package metadata and type resolution
         run: npm run test:publish
       - name: Check bundle size budgets
@@ -77,6 +90,7 @@ jobs:
             package-lock.json
             dist/
             artifacts/storybook-interaction-results.json
+            artifacts/package-compatibility.json
             artifacts/consumer-package/provenance.json
             artifacts/consumer-package/SHA256SUMS
             artifacts/foundation-visual-review/
