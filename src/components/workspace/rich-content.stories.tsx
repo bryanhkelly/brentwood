@@ -23,7 +23,7 @@ export const EditAndReorder: Story = {
   render: () => <Example />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Add content block" }));
+    await userEvent.click(await canvas.findByRole("button", { name: "Add content block" }));
     await userEvent.selectOptions(canvas.getByLabelText("Block 3 type"), "heading");
     await userEvent.type(canvas.getByLabelText("Block 3 text"), "Review sources");
     await userEvent.click(
@@ -84,7 +84,7 @@ export const KeyboardDeletion: Story = {
   render: () => <Example />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    c.getByRole("button", { name: "Remove block 1" }).focus();
+    (await c.findByRole("button", { name: "Remove block 1" })).focus();
     await userEvent.keyboard("{Enter}");
     await expect(c.getByRole("button", { name: "Remove block 1" })).toHaveFocus();
     await expect(c.getByLabelText("Block 1 text")).toHaveValue("Check the source before sharing.");
@@ -119,7 +119,7 @@ export const PassageFormatting: Story = {
   render: () => <InlineFormatting />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement),
-      field = c.getByLabelText("Block 1 text") as HTMLTextAreaElement;
+      field = (await c.findByLabelText("Block 1 text")) as HTMLTextAreaElement;
     field.focus();
     HTMLTextAreaElement.prototype.setSelectionRange.call(field, 0, 4);
     await expect(field.selectionStart).toBe(0);
