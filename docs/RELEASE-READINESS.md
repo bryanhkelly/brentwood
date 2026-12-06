@@ -6,7 +6,7 @@ Do not lock, publish or tag a stable version without explicit owner approval rec
 
 ## Scope decision
 
-Intelligence and reporting remain a separately authorized, **active** workstream (not frozen). Non-reporting foundations have owner visual acceptance and manual accessibility review closure; the named freeze and exact-artifact verification remain active. Do not modify analytics-owned components, stories, or contracts without coordination. Whole-system lock waits on both acceptances.
+Intelligence and reporting remain a separately authorized, **active** workstream (not frozen). Owner acceptance was recorded December 4; technical clearance of subsequent changes remains pending. Non-reporting foundations have owner visual acceptance and manual accessibility review closure; the named freeze and exact-artifact verification remain active. Do not modify analytics-owned components, stories, or contracts without coordination. Whole-system lock waits on both acceptances.
 
 ## Canonical non-reporting compositions
 
@@ -28,10 +28,10 @@ These are synthetic reference experiences, not application feature parity or aut
 - [x] Assistant inspection of 17 flagship and 12 new/changed states at 320 and 1280 recorded in [VISUAL-REVIEW-CHECKLIST.md](VISUAL-REVIEW-CHECKLIST.md); owner visual approval and manual accessibility review closed by explicit owner decision on December 4, 2026.
 - [x] Named public names/types reconciled via `scripts/public-api-freeze.mjs` and package smoke. Classifications remain candidate-level.
 - [x] Non-reporting owner visual approval and manual accessibility review accepted (scope and limitations in the visual review checklist; not exhaustive certification).
-- [ ] Owner's separate intelligence/reporting pass and acceptance.
-- [ ] Confirm fixed product identity (compact B remains provisional), fonts, token usage, color, typography, control hierarchy and developer guidance. Public websites and partner identity are outside V7.
+- [x] Owner's separate intelligence/reporting acceptance recorded December 4; new dark chart colors still require review.
+- [ ] Confirm revised fonts, token usage, color, typography, control hierarchy and developer guidance (compact B accepted). Public websites and partner identity are outside V7.
 - [x] Consuming-app Pass 1 contract and pinned tarball published in [APPLICATION-INTEGRATION.md](APPLICATION-INTEGRATION.md). Real rebuilt-app Pass 1 remains application-owned.
-- [ ] Record approved exact commit, visual review decision, remaining accepted limitations and explicit version/release approval (whole-system).
+- [ ] Record technical clearance and approval of the exact new candidate, including fresh visual and screen-reader review, remaining limitations and downstream integration. Prior owner approval does not cover the unreleased changes.
 
 ## Release boundary
 
