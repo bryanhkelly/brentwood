@@ -54,7 +54,8 @@ export function placeBelow(
     above = a.top - gap - p.height;
   const fitsBelow = below + p.height <= view.top + view.height - MARGIN;
   const top = fitsBelow || above < view.top + MARGIN ? below : above;
-  popup.style.left = clamp(a.left, view.left + MARGIN, view.left + view.width - MARGIN - p.width) + "px";
+  const start = win.getComputedStyle(anchor).direction === "rtl" ? a.right - p.width : a.left;
+  popup.style.left = clamp(start, view.left + MARGIN, view.left + view.width - MARGIN - p.width) + "px";
   popup.style.top = clamp(top, view.top + MARGIN, view.top + view.height - MARGIN - p.height) + "px";
 }
 
@@ -66,9 +67,12 @@ export function placeBeside(anchor: HTMLElement, popup: HTMLElement, options: Be
   const gap = options.gap ?? 8;
   popup.style.maxWidth = Math.max(0, Math.min(options.maxWidth ?? 320, view.width - 2 * MARGIN)) + "px";
   const a = anchor.getBoundingClientRect();
+  popup.style.maxHeight = Math.max(0, view.height - 2 * MARGIN) + "px";
   const p = popup.getBoundingClientRect();
-  if (a.right + gap + p.width <= view.left + view.width - MARGIN) {
-    popup.style.left = Math.max(view.left + MARGIN, a.right + gap) + "px";
+  const rtl = win.getComputedStyle(anchor).direction === "rtl";
+  const end = rtl ? a.left - gap - p.width : a.right + gap;
+  if (end >= view.left + MARGIN && end + p.width <= view.left + view.width - MARGIN) {
+    popup.style.left = end + "px";
     popup.style.top =
       clamp(a.top + (a.height - p.height) / 2, view.top + MARGIN, view.top + view.height - MARGIN - p.height) + "px";
     return;
@@ -108,11 +112,15 @@ export function placeAvoiding(
     left: clamp(c.left, view.left + MARGIN, view.left + view.width - MARGIN - p.width),
     top: clamp(c.top, view.top + MARGIN, view.top + view.height - MARGIN - p.height),
   });
+  const rtl = win.getComputedStyle(anchor).direction === "rtl";
+  const start = rtl ? a.right - p.width : a.left;
+  const endSide = rtl ? a.left - gap - p.width : a.right + gap;
+  const startSide = rtl ? a.right + gap : a.left - gap - p.width;
   const candidates = [
-    { left: a.left, top: a.top - gap - p.height },
-    { left: a.right + gap, top: a.top + (a.height - p.height) / 2 },
-    { left: a.left - gap - p.width, top: a.top + (a.height - p.height) / 2 },
-    { left: a.left, top: a.bottom + gap },
+    { left: start, top: a.top - gap - p.height },
+    { left: endSide, top: a.top + (a.height - p.height) / 2 },
+    { left: startSide, top: a.top + (a.height - p.height) / 2 },
+    { left: start, top: a.bottom + gap },
   ];
   const fitted = candidates.map(fit);
   const choice = candidates.find((c) => inView(c) && !blocks(c)) ?? fitted.find((c) => !blocks(c)) ?? fitted[0]!;
