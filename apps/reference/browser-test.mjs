@@ -258,6 +258,27 @@ try {
   await page.goto(origin + "/#/unknown-reference-route");
   await page.getByRole("button", { name: "Return to workspace home" }).click();
   await page.getByRole("heading", { name: "Teaching command center" }).waitFor();
+  await page.goto(origin + "/#/learning/student-care");
+  await page.getByRole("button", { name: "Request learning support" }).click();
+  await page.goto(origin + "/#/student-services");
+  await page.getByRole("button", { name: "Mark support request reviewed" }).click();
+  await page.goto(origin + "/#/learning/student-care");
+  await page.getByText("Reviewed by staff", { exact: true }).waitFor();
+  await verifySurface("student-care-reviewed");
+  await page.goto(origin + "/#/operations/workflows");
+  await page.getByRole("button", { name: "Review support workflow" }).click();
+  await page.getByRole("heading", { name: "Student services", exact: true }).waitFor();
+  await page.goto(origin + "/#/learning/classes/digital");
+  for (const name of ["Open Working with AI", "Open Digital productivity", "Open Putting it into practice"]) {
+    await page.getByRole("button", { name, exact: true }).click();
+    const complete = page.getByRole("button", { name: "Mark activity complete", exact: true });
+    if (await complete.count()) await complete.click();
+  }
+  await page.goto(origin + "/#/completion");
+  await page.getByRole("button", { name: "Confirm noncredit completion" }).click();
+  await page.goto(origin + "/#/learning/credentials");
+  await page.getByText("Noncredit workshop completion", { exact: true }).waitFor();
+  await verifySurface("confirmed-completion");
   assert.deepEqual(external, [], "Reference app attempted external network access");
   assert.deepEqual(errors, [], "Reference app raised browser errors");
   console.log("Reference learner journey passed");

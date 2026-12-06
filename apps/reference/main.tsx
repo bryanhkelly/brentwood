@@ -155,7 +155,7 @@ function ReferenceApp() {
   const [path, setPath] = useState(currentPath);
   const [persona, setPersona] = useState<Persona>(() => {
     try {
-      return readPersona(sessionStorage.getItem("brentwood-reference:persona"));
+      return routePersona(resolveRoute(currentPath())) ?? readPersona(sessionStorage.getItem("brentwood-reference:persona"));
     } catch {
       return "dashboard";
     }
@@ -165,7 +165,12 @@ function ReferenceApp() {
   const [storageFailed, setStorageFailed] = useState(false);
 
   useEffect(() => {
-    const sync = () => setPath(currentPath());
+    const sync = () => {
+      const nextPath = currentPath();
+      const nextPersona = routePersona(resolveRoute(nextPath));
+      if (nextPersona) setPersona(nextPersona);
+      setPath(nextPath);
+    };
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
   }, []);
@@ -182,10 +187,6 @@ function ReferenceApp() {
 
   const route = resolveRoute(path);
   const result = progress(state);
-  useEffect(() => {
-    const next = routePersona(route);
-    if (next) setPersona(next);
-  }, [path]);
   useEffect(() => {
     try {
       sessionStorage.setItem("brentwood-reference:persona", persona);
