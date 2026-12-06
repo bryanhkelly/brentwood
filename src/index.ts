@@ -44,6 +44,8 @@ export * from "./components/workspace/directory-table";
 export * from "./components/workspace/people-directory-page";
 export * from "./components/workspace/product-directories";
 export * from "./components/workspace/my-learning-page";
+export * from "./components/workspace/learner-dashboard-page";
+export * from "./components/workspace/notifications-page";
 export { CreateAction } from "./components/workspace/create-action";
 export * from "./components/workspace/page-navigation";
 export * from "./components/workspace/dashboard-layout";

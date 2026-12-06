@@ -4,19 +4,12 @@ import { expect, userEvent, within } from "storybook/test";
 import {
   AnnouncementBanner,
   Button,
-  DashboardLayout,
-  DashboardPanel,
   DashboardProgress,
-  DashboardTimeline,
-  Grid,
   Inline,
-  PageFrame,
-  PageHeader,
   ProductIcon,
   ProductShell,
   Stack,
-  StatusBadge,
-  Surface,
+  LearnerDashboardPage,
   Typography,
   Drawer,
 } from "../index";
@@ -74,139 +67,75 @@ function LearnerHome() {
         </div>
       }
     >
-      <PageFrame width="wide" aria-labelledby="learner-home-title" id="home">
-        {banner && (
-          <div className="mb-6">
+      <LearnerDashboardPage
+        classes={classes.map((item) => ({
+          ...item,
+          progress: {
+            value: item.completed,
+            max: item.total,
+            description: item.completed + " of " + item.total + " lessons completed",
+          },
+          openAllowed: true,
+        }))}
+        resume={{
+          ...classes[0]!,
+          progress: { value: 2, max: 4, description: "2 of 4 lessons completed" },
+          openAllowed: true,
+        }}
+        overallProgress={{
+          value: 3,
+          max: 7,
+          description: "3 of 7 lessons completed across your active classes.",
+          status: { label: "Learning in progress", tone: "info" },
+        }}
+        upcoming={[
+          {
+            id: "1",
+            time: "Dec 7",
+            title: "Creative problem solving",
+            description: "10:00 AM · Facilitated session",
+          },
+          { id: "2", time: "Dec 9", title: "Reflection activity", description: "Digital information skills" },
+        ]}
+        onOpen={setOpened}
+        announcement={
+          banner && (
             <AnnouncementBanner title="Spring term registration" onDismiss={() => setBanner(false)}>
               Registration for the illustrative spring term closes December 15.
             </AnnouncementBanner>
-          </div>
-        )}
-        <PageHeader
-          titleId="learner-home-title"
-          title="Your learning"
-          subtitle="Make progress at your pace. Find your next step and stay connected."
-        />
-        <DashboardLayout
-          wallpaper={
-            <Surface tone="editorial" padding="relaxed">
-              <Stack gap="standard">
-                <Typography as="p" variant="caption" tone="muted">
-                  CONTINUE YOUR CLASS
-                </Typography>
-                <Typography as="h2" variant="section">
-                  Digital information skills
-                </Typography>
+          )
+        }
+        overlays={
+          <Drawer
+            open={selected !== undefined}
+            title={selected?.title ?? "Class details"}
+            onClose={() => setOpened(null)}
+          >
+            {selected && (
+              <Stack>
                 <Typography as="p" variant="reading">
-                  Next lesson: Evaluate information sources
+                  {selected.description}
                 </Typography>
-                <div className="max-w-md">
-                  <DashboardProgress
-                    label="Digital information skills progress"
-                    value={2}
-                    max={4}
-                    description="2 of 4 lessons completed"
-                  />
-                </div>
+                <DashboardProgress label="Selected class progress" value={selected.completed} max={selected.total} />
+                <Typography as="h3" variant="subheading">
+                  Next lesson
+                </Typography>
+                <Typography as="p" variant="body">
+                  {selected.next}
+                </Typography>
+                <Typography as="p" variant="caption" tone="muted">
+                  Class details preview. The application owns the actual lesson destination.
+                </Typography>
                 <Inline>
-                  <Button size="lg" onClick={() => setOpened("digital")}>
-                    Continue learning <ProductIcon name="class" />
+                  <Button variant="outline" onClick={() => setOpened(null)}>
+                    Back to my learning
                   </Button>
                 </Inline>
               </Stack>
-            </Surface>
-          }
-          primary={
-            <Stack gap="relaxed">
-              <section id="classes" aria-labelledby="my-classes-title">
-                <Stack>
-                  <Typography id="my-classes-title" as="h2" variant="section">
-                    My classes
-                  </Typography>
-                  <Grid columns={2}>
-                    {classes.map((c) => (
-                      <Surface key={c.id} tone="panel" padding="relaxed">
-                        <Stack>
-                          <ProductIcon name="class" size="prominent" />
-                          <Typography as="h3" variant="subheading">
-                            {c.title}
-                          </Typography>
-                          <Typography as="p" variant="body" tone="muted">
-                            {c.description}
-                          </Typography>
-                          <DashboardProgress
-                            label={c.title + " completion"}
-                            value={c.completed}
-                            max={c.total}
-                            description={c.completed + " of " + c.total + " lessons completed"}
-                          />
-                          <Inline>
-                            <Button variant="outline" size="lg" onClick={() => setOpened(c.id)}>
-                              View class<span className="sr-only"> {c.title}</span>
-                            </Button>
-                          </Inline>
-                        </Stack>
-                      </Surface>
-                    ))}
-                  </Grid>
-                </Stack>
-              </section>
-              <DashboardPanel title="Your progress" id="progress">
-                <Stack>
-                  <Typography as="p" variant="body">
-                    3 of 7 lessons completed across your active classes.
-                  </Typography>
-                  <DashboardProgress label="Overall lesson progress" value={3} max={7} />
-                  <StatusBadge tone="info">Learning in progress</StatusBadge>
-                </Stack>
-              </DashboardPanel>
-            </Stack>
-          }
-          rail={
-            <DashboardPanel id="schedule" title="Coming up">
-              <DashboardTimeline
-                entries={[
-                  {
-                    id: "1",
-                    time: "Dec 7",
-                    title: "Creative problem solving",
-                    description: "10:00 AM · Facilitated session",
-                  },
-                  { id: "2", time: "Dec 9", title: "Reflection activity", description: "Digital information skills" },
-                ]}
-              />
-            </DashboardPanel>
-          }
-        />
-        <Drawer
-          open={selected !== undefined}
-          title={selected?.title ?? "Class details"}
-          onClose={() => setOpened(null)}
-        >
-          {selected && (
-            <Stack>
-              <Typography as="p" variant="reading">
-                {selected.description}
-              </Typography>
-              <DashboardProgress label="Selected class progress" value={selected.completed} max={selected.total} />
-              <Typography as="h3" variant="subheading">
-                Next lesson
-              </Typography>
-              <Typography as="p" variant="body">
-                {selected.next}
-              </Typography>
-              <Typography as="p" variant="caption" tone="muted">
-                Class details preview. The application owns the actual lesson destination.
-              </Typography>
-              <Inline>
-                <Button variant="outline" onClick={() => setOpened(null)}>
-                  Back to my learning
-                </Button>
-              </Inline>
-            </Stack>
-          )}
-        </Drawer>
-      </PageFrame>
+            )}
+          </Drawer>
+        }
+      />
     </ProductShell>
   );
 }
@@ -234,3 +163,10 @@ export const Interactive: Story = {
   },
 };
 export const VisualReview: Story = { render: () => <LearnerHome /> };
+
+export const NoEnrollment: Story = {
+  render: () => <LearnerDashboardPage classes={[]} upcoming={[]} onOpen={() => undefined} />,
+};
+export const Loading: Story = {
+  render: () => <LearnerDashboardPage classes={[]} upcoming={[]} loading onOpen={() => undefined} />,
+};

@@ -18,6 +18,11 @@ export function validate(catalog, state, exists = () => true) {
     if (!page.section.startsWith("07 Product pages/")) errors.push("Invalid page section: " + page.id);
     if (!["generated", "assisted", "engineered"].includes(page.generation))
       errors.push("Invalid generation: " + page.id);
+    if (page.status === "implementation-candidate") {
+      if (!page.productionExport || !page.productionSource || !exists(page.productionSource))
+        errors.push("Missing production page contract: " + page.id);
+      if (!page.referenceStories?.length) errors.push("Missing production page stories: " + page.id);
+    }
     for (const story of page.referenceStories ?? []) {
       if (!exists(story)) errors.push("Missing reference story: " + story);
     }

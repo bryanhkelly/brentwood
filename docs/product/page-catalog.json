@@ -59,13 +59,15 @@
         "src/routes/home.tsx"
       ],
       "requirements": "Role variant of shared home route; recover next learning, upcoming sessions, announcements, progress.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [],
       "referenceStories": [
         "src/reference/learner-home.stories.tsx"
-      ]
+      ],
+      "productionExport": "LearnerDashboardPage",
+      "productionSource": "src/components/workspace/learner-dashboard-page.tsx"
     },
     {
       "id": "learner.my-learning",
@@ -1359,7 +1361,7 @@
         "src/routes/student.notifications.tsx"
       ],
       "requirements": "Read and actionable notifications.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
@@ -1370,8 +1372,11 @@
         }
       ],
       "referenceStories": [
-        "src/reference/notification-center.stories.tsx"
-      ]
+        "src/reference/notification-center.stories.tsx",
+        "src/reference/notifications-page.stories.tsx"
+      ],
+      "productionExport": "NotificationsPage",
+      "productionSource": "src/components/workspace/notifications-page.tsx"
     },
     {
       "id": "shared.messages",

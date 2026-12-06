@@ -78,14 +78,14 @@ const groups = [
     "Supply meaningful alternative text, readable failure states, keyboard editing and text equivalents for media.",
   ],
   [
-    "workspace/education-records workspace/facilitated-learning workspace/rubric-score-fields workspace/instructional-media workspace/learner-class-page workspace/my-learning-page workspace/visual-choice-fields",
+    "workspace/education-records workspace/facilitated-learning workspace/rubric-score-fields workspace/instructional-media workspace/learner-class-page workspace/my-learning-page workspace/learner-dashboard-page workspace/visual-choice-fields",
     "Education",
     "Compose controlled learning, instruction or assessment presentation.",
     "Computing grades, attendance, credentials or enrollment authority in the component.",
     "Expose readable learning state, row/control labels, keyboard access and alternatives to visual-only evidence.",
   ],
   [
-    "workspace/communication-fields workspace/recipient-selection workspace/notification-feed workspace/assistant-message workspace/link-sharing workspace/external-integration",
+    "workspace/communication-fields workspace/recipient-selection workspace/notification-feed workspace/notifications-page workspace/assistant-message workspace/link-sharing workspace/external-integration",
     "Communication",
     "Compose caller-authorized messaging, recipient and integration experiences.",
     "Sending messages, inferring consent, or granting integration access within the view.",

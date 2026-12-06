@@ -1,0 +1,5 @@
+# Promote learner home and notifications
+
+Base: `1ddb767b0a921cd615cdf599f8eb91e08becc521`. Promoted the existing learner-home experience to LearnerDashboardPage with caller-owned resume, progress, calendar, announcement and permitted navigation. Storybook consumes the production export; existing story IDs and interaction tests remain. Added NotificationsPage with the existing NotificationFeed. The current Becomuna read command permits marking a receipt read; the product story hides mark-unread, dismiss and mark-all unless the owner supplies supported commands. The original archetype retains its richer interaction examples.
+
+Added production-source and story checks to the page catalog and revision-bound screenshot cases for the new pages. Eight catalog page groups have implementation candidates after this change. Missing route projections, creation and lifecycle dialogs, and end-to-end cutover are not accepted. Whole-library budget and strict visual approval remain open. No Becomuna change.
