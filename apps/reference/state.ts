@@ -18,7 +18,9 @@ export function restoreState(raw: string | null): PilotState {
       return initialState();
     }
     const ids = new Set(pilotLessons.map((item) => item.id));
-    const completed = [...new Set<string>(value.completed.filter((id: unknown) => typeof id === "string" && ids.has(id)))];
+    const completed = [
+      ...new Set<string>(value.completed.filter((id: unknown) => typeof id === "string" && ids.has(id))),
+    ];
     const notes = Object.fromEntries(
       Object.entries(value.notes).filter(([id, note]) => ids.has(id) && typeof note === "string"),
     ) as Record<string, string>;

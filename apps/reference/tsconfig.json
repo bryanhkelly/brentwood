@@ -3,16 +3,8 @@
   "compilerOptions": {
     "allowImportingTsExtensions": true,
     "paths": {
-      "@becomuna/brentwood": [
-        "../../src/index.ts"
-      ]
+      "@becomuna/brentwood": ["../../src/index.ts"]
     }
   },
-  "include": [
-    "main.tsx",
-    "state.ts",
-    "routes.ts",
-    "vite.config.ts",
-    "state.test.ts"
-  ]
+  "include": ["main.tsx", "state.ts", "routes.ts", "vite.config.ts", "state.test.ts"]
 }

@@ -39,7 +39,9 @@ function navigate(path: string) {
 }
 
 function ClassExperience({ state, update }: { state: PilotState; update: (next: PilotState) => void }) {
-  const [selected, setSelected] = useState(pilotLessons.find((item) => !state.completed.includes(item.id))?.id ?? "intro");
+  const [selected, setSelected] = useState(
+    pilotLessons.find((item) => !state.completed.includes(item.id))?.id ?? "intro",
+  );
   const [tab, setTab] = useState("overview");
   const lesson = pilotLessons.find((item) => item.id === selected) ?? pilotLessons[0]!;
   const [draft, setDraft] = useState(state.notes[lesson.id] ?? "");
