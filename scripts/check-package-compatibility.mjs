@@ -1,0 +1,84 @@
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import ts from "typescript";
+
+// The approved artifact is verified by checksum before extraction in CI.
+const baseline = resolve(process.argv[2] ?? "approved-package/package/dist");
+const candidate = resolve(process.argv[3] ?? "dist");
+const read = (dir, file) => readFileSync(resolve(dir, file), "utf8");
+const oldCatalog = JSON.parse(read(baseline, "catalog.json"));
+const newCatalog = JSON.parse(read(candidate, "catalog.json"));
+const next = new Map(newCatalog.exports.map((entry) => [entry.name, entry]));
+const missing = oldCatalog.exports
+  .filter((entry) => next.get(entry.name)?.kind !== entry.kind)
+  .map((entry) => entry.name);
+
+const entries = [baseline, candidate].map((dir) => resolve(dir, "index.d.ts"));
+const program = ts.createProgram(entries, {
+  target: ts.ScriptTarget.ESNext,
+  module: ts.ModuleKind.ESNext,
+  moduleResolution: ts.ModuleResolutionKind.Bundler,
+  strict: true,
+  skipLibCheck: true,
+  jsx: ts.JsxEmit.ReactJSX,
+});
+const checker = program.getTypeChecker();
+function publicSymbols(entry) {
+  const source = program.getSourceFile(entry);
+  const symbol = source && checker.getSymbolAtLocation(source);
+  if (!symbol) throw new Error("Cannot resolve package declaration entry: " + entry);
+  return new Map(
+    checker.getExportsOfModule(symbol).map((item) => [
+      item.name,
+      item.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(item) : item,
+    ]),
+  );
+}
+const [oldSymbols, newSymbols] = entries.map(publicSymbols);
+const incompatible = [];
+for (const entry of oldCatalog.exports) {
+  const a = oldSymbols.get(entry.name);
+  const b = newSymbols.get(entry.name);
+  if (!a || !b) {
+    incompatible.push({ name: entry.name, reason: "Unresolved declaration" });
+    continue;
+  }
+  if (entry.kind === "value") {
+    const oldType = checker.getTypeOfSymbolAtLocation(a, a.valueDeclaration ?? a.declarations[0]);
+    const newType = checker.getTypeOfSymbolAtLocation(b, b.valueDeclaration ?? b.declarations[0]);
+    if (!checker.isTypeAssignableTo(newType, oldType)) {
+      incompatible.push({ name: entry.name, reason: "Candidate value is not assignable to approved value" });
+    }
+  } else {
+    const oldType = checker.getDeclaredTypeOfSymbol(a);
+    const newType = checker.getDeclaredTypeOfSymbol(b);
+    if (!checker.isTypeAssignableTo(oldType, newType)) {
+      incompatible.push({ name: entry.name, reason: "Approved type is not assignable to candidate type" });
+    }
+  }
+}
+
+// Inventory compiled selector candidates and custom-property names. Utility classes are
+// not a public API: their removals are review evidence for the consuming application.
+function inventory(dir) {
+  const css = read(dir, "styles.css").replace(/\/\*[\s\S]*?\*\//g, "").replace(/url\([^)]*\)/g, "");
+  return {
+    classes: new Set([...css.matchAll(/\.((?:[a-zA-Z_][\w-]*|\\.)[\w\\:-]*)/g)].map((match) => match[1])),
+    tokens: new Set([...css.matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1])),
+  };
+}
+const before = inventory(baseline);
+const after = inventory(candidate);
+const removed = (a, b) => [...a].filter((name) => !b.has(name)).sort();
+const report = {
+  baseline: oldCatalog.version,
+  candidate: newCatalog.version,
+  missing,
+  incompatible,
+  removedClasses: removed(before.classes, after.classes),
+  removedTokens: removed(before.tokens, after.tokens),
+};
+mkdirSync("artifacts", { recursive: true });
+writeFileSync("artifacts/package-compatibility.json", JSON.stringify(report, null, 2) + "\n");
+console.log(JSON.stringify(report, null, 2));
+if (missing.length || incompatible.length) process.exitCode = 1;
