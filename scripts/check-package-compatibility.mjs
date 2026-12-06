@@ -9,9 +9,7 @@ const read = (dir, file) => readFileSync(resolve(dir, file), "utf8");
 const oldCatalog = JSON.parse(read(baseline, "catalog.json"));
 const newCatalog = JSON.parse(read(candidate, "catalog.json"));
 const next = new Map(newCatalog.exports.map((entry) => [entry.name, entry]));
-const missing = oldCatalog.exports
-  .filter((entry) => next.get(entry.name)?.kind !== entry.kind)
-  .map((entry) => entry.name);
+const missing = oldCatalog.exports.filter((entry) => next.get(entry.name)?.kind !== entry.kind).map((entry) => entry.name);
 
 const entries = [baseline, candidate].map((dir) => resolve(dir, "index.d.ts"));
 const program = ts.createProgram(entries, {
@@ -61,7 +59,9 @@ for (const entry of oldCatalog.exports) {
 // Inventory compiled selector candidates and custom-property names. Utility classes are
 // not a public API: their removals are review evidence for the consuming application.
 function inventory(dir) {
-  const css = read(dir, "styles.css").replace(/\/\*[\s\S]*?\*\//g, "").replace(/url\([^)]*\)/g, "");
+  const css = read(dir, "styles.css")
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/url\([^)]*\)/g, "");
   return {
     classes: new Set([...css.matchAll(/\.((?:[a-zA-Z_][\w-]*|\\.)[\w\\:-]*)/g)].map((match) => match[1])),
     tokens: new Set([...css.matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1])),
