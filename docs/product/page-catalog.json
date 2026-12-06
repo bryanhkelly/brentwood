@@ -2449,8 +2449,9 @@
     },
     {
       "path": "src/routes/canonical.index.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "superseded-navigation-hub-review",
+      "pageIds": [],
+      "note": "Canonical index links to capabilities and temporary labs; recover retained destinations in product navigation, not a competing hub."
     },
     {
       "path": "src/routes/canonical.issuer-access.tsx",
