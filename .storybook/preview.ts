@@ -1,5 +1,7 @@
 import type { Decorator, Preview } from "@storybook/react-vite";
 import "../src/storybook.css";
+import { createElement } from "react";
+import { ProductPageReviewShell } from "../src/reference/fixtures/product-page-review-shell";
 
 declare const __BRENTWOOD_THEME__: string | undefined;
 declare const __BRENTWOOD_DENSITY__: string | undefined;
@@ -27,8 +29,40 @@ const withAppearance: Decorator = (Story, context) => {
   return Story();
 };
 
+// Known promoted pages that previously lacked application context. Legacy stories with their own
+// ProductShell and dedicated display/assessment experiences must not receive a second shell.
+const shellReviewTitles = new Set([
+  "07 Product pages/Learner/Class",
+  "07 Product pages/Learner/My learning",
+  "07 Product pages/Learner/Learning records",
+  "07 Product pages/Learner/Assignments and grades",
+  "07 Product pages/Instruction/Class workspace",
+  "07 Product pages/Instruction/Assessment scoring",
+  "07 Product pages/Instruction/Attendance",
+  "07 Product pages/Administration/Class administration",
+  "07 Product pages/Administration/Classes",
+  "07 Product pages/Administration/Deployments",
+  "07 Product pages/Administration/Deployment record",
+  "07 Product pages/Administration/Organizations",
+  "07 Product pages/Administration/Organization record",
+  "07 Product pages/Administration/Site profile",
+  "07 Product pages/Administration/Program profile",
+  "07 Product pages/Administration/Course profile",
+  "07 Product pages/Administration/Interest events",
+  "07 Product pages/Shared/Study groups",
+  "07 Product pages/Shared/Collaboration and scheduling",
+  "07 Product pages/Shared/Person profile",
+  "07 Product pages/Shared/Professional profile",
+  "07 Product pages/Shared/Notifications",
+  "07 Product pages/Shared/Messages"
+]);
+const withProductPageShell: Decorator = (Story, context) =>
+  shellReviewTitles.has(context.title)
+    ? createElement(ProductPageReviewShell, { title: context.title, children: Story() })
+    : Story();
+
 const preview: Preview = {
-  decorators: [withAppearance],
+  decorators: [withAppearance, withProductPageShell],
   globalTypes: {
     theme: {
       description: "Color theme",

@@ -12,9 +12,9 @@ const initial: Record<string, ConversationMessage[]> = {
  a: [{ id:"1", author:"Alex Morgan", body:"Compare the claim with an independent source.", timeLabel:"Dec 5 · 1:15 PM" }, { id:"2", author:"Maya Bennett", body:"Check the original publication date and whether the evidence is linked.", timeLabel:"Dec 6 · 8:30 AM" }],
  b: [{ id:"3", author:"Alex Morgan", body:"Use AI to brainstorm, then verify the results.", timeLabel:"Dec 5" }],
 };
-export function DiscussionExample({ group = false, moderator = false }: {group?: boolean; moderator?: boolean}) {
+export function DiscussionExample({ group = false, moderator = false, initialTopic }: {group?: boolean; moderator?: boolean; initialTopic?: string}) {
  const [topics, setTopics] = useState(group ? groupTopics : classTopics);
- const [selected, setSelected] = useState<string>();
+ const [selected, setSelected] = useState<string | undefined>(initialTopic);
  const [messages, setMessages] = useState(initial);
  const [drafts,setDrafts] = useState<Record<string,MessageDraft>>({});
  const [confirm,setConfirm] = useState(false);

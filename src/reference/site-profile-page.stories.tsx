@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { Button, Drawer, Panel, SiteProfilePage } from "../index";
+import { AnnouncementExample } from "./fixtures/announcement-example";
 import { exampleSiteArtwork, examplePortrait } from "./fixtures/example-record-images";
 
 const meta = {
@@ -11,8 +12,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-function Example({ manage = true }: { manage?: boolean }) {
-  const [tab, setTab] = useState("overview");
+function Example({ manage = true, initialTab = "overview", composeFirst = false }: { manage?: boolean; initialTab?: string; composeFirst?: boolean }) {
+  const [tab, setTab] = useState(initialTab);
   const [opened, setOpened] = useState<string>();
   return (
     <>
@@ -80,11 +81,7 @@ function Example({ manage = true }: { manage?: boolean }) {
                 <p>Example authorized calendar content.</p>
               </Panel>
             ),
-            announcements: (
-              <Panel title="Announcements">
-                <p>Example authorized announcements content.</p>
-              </Panel>
-            ),
+            announcements: <AnnouncementExample manage={manage} composeFirst={composeFirst} />,
             conferences: (
               <Panel title="Teacher conferences">
                 <p>Example authorized teacher conferences content.</p>
@@ -156,3 +153,6 @@ export const Error: Story = {
     />
   ),
 };
+
+export const AnnouncementsVisualReview: Story = { render: () => <Example initialTab="announcements" /> };
+export const AnnouncementCompose: Story = { render: () => <Example initialTab="announcements" composeFirst /> };

@@ -37,7 +37,7 @@ const activities = [
   { id: "a2", label: "Fact checking", max: 10, detail: "10 points" },
   { id: "a3", label: "Evidence reflection", max: 15, detail: "15 points" },
 ];
-function Example({ initial = "overview", facilitator = false }: { initial?: string; facilitator?: boolean }) {
+function Example({ initial = "overview", facilitator = false, initialTopic }: { initial?: string; facilitator?: boolean; initialTopic?: string }) {
   const [tab, setTab] = useState(initial);
   const [opened, setOpened] = useState<string>();
   const [notice, setNotice] = useState("");
@@ -175,7 +175,7 @@ function Example({ initial = "overview", facilitator = false }: { initial?: stri
                 notice: notice && <Notice tone="success">{notice}</Notice>,
               }
         }
-        discussions={facilitator ? undefined : <DiscussionExample moderator />}
+        discussions={facilitator ? undefined : <DiscussionExample moderator initialTopic={initialTopic} />}
         submissions={
           facilitator
             ? undefined
@@ -251,3 +251,5 @@ export const DiscussionModeration: Story = {
     await expect(c.getByRole("button",{name:"Unlock discussion"})).toBeVisible();
   },
 };
+
+export const DiscussionDetailVisualReview: Story = { render: () => <Example initial="discussions" initialTopic="a" /> };

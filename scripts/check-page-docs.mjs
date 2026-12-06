@@ -16,6 +16,8 @@ export function validate(catalog, state, exists = () => true) {
     if (sections.has(page.section)) errors.push("Duplicate page section: " + page.section);
     sections.add(page.section);
     if (!page.section.startsWith("07 Product pages/")) errors.push("Invalid page section: " + page.id);
+    if (!["page", "page-family", "contextual", "dedicated"].includes(page.surface?.kind)) errors.push("Missing or invalid surface classification: " + page.id);
+    if (page.surface?.kind === "contextual" && (!page.surface.parentPageId || page.surface.parentPageId === page.id || !catalog.pages.some((parent) => parent.id === page.surface.parentPageId))) errors.push("Invalid contextual parent: " + page.id);
     if (!["generated", "assisted", "engineered"].includes(page.generation))
       errors.push("Invalid generation: " + page.id);
     if (page.status === "implementation-candidate") {
