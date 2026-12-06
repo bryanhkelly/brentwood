@@ -92,7 +92,9 @@ export function NotificationFeed({
                         disabled={busy}
                         onClick={() => onStatusChange(item.id, item.status === "unread" ? "read" : "unread")}
                         aria-label={
-                          (item.status === "unread" ? strings.feed.markRead : strings.feed.markUnread) + ": " + item.title
+                          (item.status === "unread" ? strings.feed.markRead : strings.feed.markUnread) +
+                          ": " +
+                          item.title
                         }
                       >
                         {item.status === "unread" ? strings.feed.markRead : strings.feed.markUnread}

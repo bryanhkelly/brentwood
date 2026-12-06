@@ -19,3 +19,7 @@ Use a recognizable primary identity, not raw technical identifiers: an Avatar wi
 ## Directory family and learner collection
 
 Standard product directories use fixed domain columns, readable identity, caller-projected display labels and optional permitted open actions, with the shared DirectoryPage and DirectoryTable. Prefer this composition over repeating a custom table. Preserve cursor and authorization semantics; never require a total count or expose a raw identifier as a substitute for a verified display name. Learner class collections use a card grid with delivery, dates, supplied lifecycle and optional authoritative progress. Missing progress is not zero. Preserve credit/noncredit in one class collection.
+
+## Person and professional profiles
+
+Use one PersonProfilePage composition for all authorized person identities. Show a real owner-supplied photo when available, otherwise initials, with name, role or context, readable biography and explicitly authorized connections. Person identity, account security, relationships, professional background, qualifications and published faculty biographies remain separate projections. Do not show hidden fields merely because a role is selected; omit unauthorized tabs and commands entirely. Professional edits create private versions; publication and consent require independent actions and verified state. Keep the account access and security pages separate. For launch faculty and class instructor views reuse the authorized published professional snapshot, not an unsaved draft.

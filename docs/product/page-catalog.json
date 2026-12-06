@@ -50,17 +50,13 @@
       "generation": "assisted",
       "template": "Learner home",
       "components": [],
-      "legacySources": [
-        "src/routes/home.tsx"
-      ],
+      "legacySources": ["src/routes/home.tsx"],
       "requirements": "Role variant of shared home route; recover next learning, upcoming sessions, announcements, progress.",
       "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [],
-      "referenceStories": [
-        "src/reference/learner-home.stories.tsx"
-      ],
+      "referenceStories": ["src/reference/learner-home.stories.tsx"],
       "productionExport": "LearnerDashboardPage",
       "productionSource": "src/components/workspace/learner-dashboard-page.tsx"
     },
@@ -1155,13 +1151,8 @@
       "group": "Shared",
       "generation": "generated",
       "template": "Notification center",
-      "components": [
-        "NotificationsPage"
-      ],
-      "legacySources": [
-        "src/routes/notifications.tsx",
-        "src/routes/student.notifications.tsx"
-      ],
+      "components": ["NotificationsPage"],
+      "legacySources": ["src/routes/notifications.tsx", "src/routes/student.notifications.tsx"],
       "requirements": "Read and actionable notifications.",
       "status": "implementation-candidate",
       "integration": "not-cut-over",
@@ -1211,7 +1202,7 @@
       "components": ["ProfessionalProfilePage"],
       "legacySources": ["src/routes/profiles.tsx"],
       "requirements": "Profile editing/publication.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
@@ -1221,7 +1212,27 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": []
+      "referenceStories": ["src/reference/professional-profile-page.stories.tsx"],
+      "productionExport": "ProfessionalProfilePage",
+      "productionSource": "src/components/workspace/profile-pages.tsx"
+    },
+    {
+      "id": "shared.person-profile",
+      "title": "Person profile",
+      "section": "07 Product pages/Shared/Person profile",
+      "group": "Shared",
+      "generation": "assisted",
+      "template": "Record",
+      "components": [],
+      "legacySources": ["src/routes/profiles.tsx", "src/routes/staff.students.$personId.tsx"],
+      "requirements": "Shared person profile for authorized learner, guardian, instructor and staff views. Photo, connections, personal preferences, professional background and qualifications are independently authorized. Current standalone route and write contracts need reconciliation.",
+      "status": "implementation-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [],
+      "referenceStories": ["src/reference/person-profile-page.stories.tsx"],
+      "productionExport": "PersonProfilePage",
+      "productionSource": "src/components/workspace/profile-pages.tsx"
     },
     {
       "id": "shared.activity",
@@ -3031,7 +3042,7 @@
     {
       "path": "src/routes/profiles.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.people", "shared.profile"]
+      "pageIds": ["administration.people", "shared.profile", "shared.person-profile"]
     },
     {
       "path": "src/routes/programs.noncredit.enrollment.tsx",
@@ -3152,7 +3163,7 @@
     {
       "path": "src/routes/staff.students.$personId.tsx",
       "disposition": "mapped-candidate",
-      "pageIds": ["administration.student-services", "administration.people"]
+      "pageIds": ["administration.student-services", "administration.people", "shared.person-profile"]
     },
     {
       "path": "src/routes/staff.students.index.tsx",

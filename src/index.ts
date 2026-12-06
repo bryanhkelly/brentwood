@@ -126,3 +126,5 @@ export {
   type ReportDocument,
   type ReportDocumentBlock,
 } from "./components/workspace/report-document";
+
+export * from "./components/workspace/profile-pages";

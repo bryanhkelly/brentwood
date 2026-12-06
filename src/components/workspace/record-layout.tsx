@@ -8,6 +8,7 @@ import { useBrentwood } from "../ui/provider";
 export function RecordHeader({
   eyebrow,
   title,
+  titleId,
   subtitle,
   leading,
   status,
@@ -18,6 +19,7 @@ export function RecordHeader({
 }: {
   eyebrow?: string;
   title: string;
+  titleId?: string;
   subtitle?: React.ReactNode;
   leading?: React.ReactNode;
   status?: React.ReactNode;
@@ -44,6 +46,7 @@ export function RecordHeader({
           <div className="min-w-0 wrap-break-word">
             <PageTitle
               ref={titleRef}
+              id={titleId}
               data-variant="record"
               data-arrival-focus={focusOnMount ? "" : undefined}
               tabIndex={focusOnMount ? -1 : undefined}

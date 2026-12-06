@@ -110,7 +110,9 @@ export function LearnerDashboardPage({
                             <Typography as="p" variant="body" tone="muted">
                               {item.description}
                             </Typography>
-                            {item.progress && <DashboardProgress label={item.title + " completion"} {...item.progress} />}
+                            {item.progress && (
+                              <DashboardProgress label={item.title + " completion"} {...item.progress} />
+                            )}
                             {item.openAllowed && (
                               <Inline>
                                 <Button variant="outline" size="lg" onClick={() => onOpen(item.id)}>

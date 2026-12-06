@@ -53,7 +53,15 @@ function PersonPhoto({ src }: { src: string }) {
   );
 }
 /** Decorative identity mark next to the caller-provided visible name. */
-export function Avatar({ name, photoSrc }: { name: string; photoSrc?: string }) {
+export function Avatar({
+  name,
+  photoSrc,
+  size = "standard",
+}: {
+  name: string;
+  photoSrc?: string;
+  size?: "standard" | "profile";
+}) {
   const initials = name
     .trim()
     .split(/\s+/)
@@ -63,7 +71,10 @@ export function Avatar({ name, photoSrc }: { name: string; photoSrc?: string }) 
   return (
     <span
       aria-hidden="true"
-      className="relative inline-flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-muted text-sm font-semibold"
+      className={cn(
+        "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-muted font-semibold",
+        size === "profile" ? "size-20 text-xl" : "size-11 text-sm",
+      )}
     >
       {initials}
       {photoSrc && <PersonPhoto key={photoSrc} src={photoSrc} />}
