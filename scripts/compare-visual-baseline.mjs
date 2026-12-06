@@ -25,11 +25,16 @@ if (!baselineArg) {
 const baseline = resolve(baselineArg),
   current = resolve(currentArg);
 if (!existsSync(baseline)) {
-  console.log("No visual baseline at " + baseline + "; skipping comparison.");
-  process.exit(0);
+  const required = process.env.BRENTWOOD_VISUAL_STRICT === "1" || process.env.BRENTWOOD_VISUAL_BASELINE_REQUIRED === "1";
+  console.error("No visual baseline at " + baseline + (required ? "; comparison required." : "; skipping comparison."));
+  process.exit(required ? 1 : 0);
 }
 const pngs = async (dir) => new Set((await readdir(dir)).filter((name) => name.endsWith(".png")));
 const [before, after] = await Promise.all([pngs(baseline), pngs(current)]);
+if (!before.size || !after.size) {
+  console.error("Visual baseline and current evidence must both contain PNG screenshots.");
+  process.exit(1);
+}
 const browser = await chromium.launch(chromiumLaunchOptions());
 const page = await browser.newPage();
 const results = [];
