@@ -1,0 +1,32 @@
+name: Canonical naming migration experiment
+on:
+  push:
+    branches: [chore/brentwood-naming-migration]
+permissions:
+  contents: read
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: node --test tests/component-naming.test.mjs
+      - name: Generate internal source migration
+        run: |
+          node scripts/migrate-brentwood-names.mjs . --write --internal
+          node scripts/migrate-brentwood-names.mjs . --check --internal
+          npm run format
+          git diff --no-ext-diff -- src tests > migration.patch
+          git diff --stat -- src tests
+          cat migration.patch
+      - run: npm run typecheck
+      - run: npm run lint
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: naming-migration
+          path: migration.patch
