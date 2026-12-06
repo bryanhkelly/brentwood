@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    # "labeled" re-runs the check after a reviewer adds visual-approved-<head-sha>.
+    # "labeled" re-runs the check after a reviewer adds visual-ok-<head-sha>.
     types: [opened, synchronize, reopened, labeled]
   workflow_dispatch:
 permissions:
@@ -89,7 +89,7 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           BRENTWOOD_VISUAL_BASELINE_REQUIRED: '1'
-          BRENTWOOD_VISUAL_STRICT: ${{ !contains(github.event.pull_request.labels.*.name, format('visual-approved-{0}', github.event.pull_request.head.sha)) && '1' || '0' }}
+          BRENTWOOD_VISUAL_STRICT: ${{ !contains(github.event.pull_request.labels.*.name, format('visual-ok-{0}', github.event.pull_request.head.sha)) && '1' || '0' }}
         run: npm run review:compare -- visual-baseline/artifacts/foundation-visual-review
       - uses: actions/upload-artifact@v4
         if: always()
