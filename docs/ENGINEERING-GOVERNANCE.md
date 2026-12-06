@@ -1,0 +1,29 @@
+# Brentwood engineering governance
+
+Brentwood remains the sole presentation authority. All work uses the same source, component contracts and approved packed artifact. No local Becomuna overrides or duplicated component implementations are permitted.
+
+## Registry and architecture
+
+Generate the registry with `npm run build:catalog`. The existing catalog includes layer, lifecycle, source, documented purpose, canonical alternatives, story references and required adaptation dimensions. Missing documentation is a gap, not a claim of support. Story references are source discovery, not test evidence.
+
+`node scripts/check-component-boundaries.mjs` inventories internal dependencies and blocks core imports of domain/analytics and component imports of public barrels. Pattern and domain dependencies remain subject to review; do not introduce circular or cross-owner dependencies. Tokens are authored only in the canonical stylesheet and generated into the package.
+
+Before adding a component, search the registry, extend an appropriate canonical component or submit a component request containing the scenario, proposed public contract, owner, adaptation and accessibility tests. Do not implement a competing application component.
+
+## Performance and adaptation
+
+The existing 16/32/100 kB compressed initial JavaScript limits remain hard gates. The whole-library optimization target is 85–90 kB, not an excuse to remove features. The bundle evidence separates initial and lazy JavaScript and inventories CSS and font bytes. Route-level measurements are downstream-owned. Do not increase budgets without measured justification and approval.
+
+CI exercises Chromium light/dark, compact, RTL, Firefox and WebKit. Capture evidence also covers enlarged text, text spacing, forced colors and reduced motion. Actual Safari/iOS and real assistive technology are manual gates. Intelligence retains ownership of reporting locale, currency and chart acceptance. Locale never implies currency conversion.
+
+## Release and health
+
+CI publishes a staging package only after primary checks and a candidate only after every required browser job passes. Verify checksum and provenance. Intentional screenshot changes require a review label named `visual-approved-<full PR head SHA>`, backed by the rendered evidence for that exact revision. A new commit invalidates the previous label. Never approve missing evidence.
+
+The build health report is available at `storybook-static/brentwood-health.html` and as JSON. It reflects measured build evidence and identifies missing measurements; it does not imply manual or downstream acceptance.
+
+Use the isolated Becomuna preflight against an authenticated checkout, then complete authenticated browser business scenarios before promoting the approved pin. Store approved tarball, checksums, provenance and visual review manifest as durable versioned release assets after explicit owner acceptance. The ordinary CI artifact retention period is not archival storage.
+
+## Acceptance
+
+Do not merge or promote on source inspection alone. Record the exact passing revision, artifacts, owner visual review, screen-reader results and downstream compatibility in OPEN-GAPS. Keep the existing approved package until that decision.
