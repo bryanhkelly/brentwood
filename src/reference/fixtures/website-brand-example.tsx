@@ -11,6 +11,7 @@ import {
   Panel,
   RecordFacts,
   Select,
+  SelectionCard,
   Stack,
   StatusBadge,
   Textarea,
@@ -26,6 +27,7 @@ import {
   validWebsiteDraft,
   type WebsiteSnapshot,
 } from "./site-launch-state";
+import { siteDesigns, siteTemplateContracts, structuralLayouts } from "./website-template-catalog";
 
 export function WebsiteBrandExample({
   state,
@@ -71,6 +73,40 @@ export function WebsiteBrandExample({
         }
       />
       <Stack gap="relaxed">
+        <Panel
+          title="Website design"
+          description="Choose the structural design separately from the versioned site-type contract. These wireframes show geometry only."
+        >
+          <Stack>
+            <Field label="Website template">
+              <Select
+                value={draft.templateCode}
+                onChange={(event) => setDraft({ ...draft, templateCode: event.target.value })}
+              >
+                {siteTemplateContracts.map((item) => (
+                  <option key={item.code} value={item.code}>{item.name} · v1</option>
+                ))}
+              </Select>
+            </Field>
+            <Grid columns={3} gap="standard">
+              {siteDesigns.map((item) => (
+                <SelectionCard
+                  key={item.id}
+                  kind="radio"
+                  name="site-design"
+                  value={item.id}
+                  title={item.name}
+                  detail={item.description}
+                  media={<TemplateWireframe design={item.id} />}
+                  checked={draft.designId === item.id}
+                  onChange={(checked) => {
+                    if (checked) setDraft({ ...draft, designId: item.id });
+                  }}
+                />
+              ))}
+            </Grid>
+          </Stack>
+        </Panel>
         <Grid columns={2} gap="relaxed">
           <Panel
             title="Website identity and content"
@@ -212,6 +248,28 @@ export function WebsiteBrandExample({
   );
 }
 
+function TemplateWireframe({ design }: { design: string }) {
+  const shades = ["#d1d5db", "#9ca3af", "#52525b", "#f3f4f6"];
+  return (
+    <svg viewBox="0 0 200 155" width="100%" role="img" aria-label={design + " home page structural wireframe"}>
+      <rect width="200" height="155" fill="#fafafa" />
+      {(structuralLayouts[design] ?? []).map(([x, y, width, height, tone], index) => (
+        <rect
+          key={index}
+          x={x}
+          y={y}
+          width={width}
+          height={height}
+          rx={tone === 0 ? 0 : 1}
+          fill={shades[tone ?? 3]}
+          stroke="#d4d4d8"
+          strokeWidth="0.6"
+        />
+      ))}
+    </svg>
+  );
+}
+
 function WebsitePreviewContent({ content }: { content: ReturnType<typeof initialWebsiteDraft> }) {
   return (
     <Stack gap="standard">
@@ -224,6 +282,8 @@ function WebsitePreviewContent({ content }: { content: ReturnType<typeof initial
           { label: "Program", value: "AI & Digital Skills" },
           { label: "Featured faculty", value: content.faculty },
           { label: "Contact", value: content.contact },
+          { label: "Template contract", value: siteTemplateContracts.find((item) => item.code === content.templateCode)?.name },
+          { label: "Structural design", value: siteDesigns.find((item) => item.id === content.designId)?.name },
           { label: "Palette", value: content.palette },
           { label: "Typography", value: content.typography },
         ]}

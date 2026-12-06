@@ -1,3 +1,5 @@
+import { siteDesigns, siteTemplateContracts } from "./website-template-catalog.ts";
+
 // Synthetic reference projections of the existing CAN OS launch and Becomuna website revision workflows.
 export const palettes = ["signature", "heritage", "forest", "copper", "coastal", "harbor"] as const;
 export const typography = ["editorial", "traditional", "contemporary"] as const;
@@ -25,6 +27,8 @@ export type WebsiteDraft = {
   palette: string;
   typography: string;
   faculty: string;
+  templateCode: string;
+  designId: string;
 };
 
 export type WebsiteRevision = {
@@ -48,6 +52,8 @@ export function initialWebsiteDraft(identity = "Community Learning Center", facu
     palette: "signature",
     typography: "editorial",
     faculty,
+    templateCode: "community-center",
+    designId: "community",
   };
 }
 
@@ -102,9 +108,9 @@ export function restoreWebsite(raw: unknown): WebsiteSnapshot {
         (["identity", "about", "contact", "palette", "typography", "faculty"] as const).every(
           (key) => typeof value.content[key] === "string",
         ) &&
-        validWebsiteDraft(value.content)
+        validWebsiteDraft({ ...initialWebsiteDraft(), ...value.content })
       ) {
-        revisions.push({ id: value.id, content: { ...value.content } });
+        revisions.push({ id: value.id, content: { ...initialWebsiteDraft(), ...value.content } });
       }
     }
   }

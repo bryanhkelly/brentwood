@@ -92,3 +92,18 @@ test("saved website revisions are immutable and publication does not enable enro
   assert.equal(restored.launch.enrollment, false);
   assert.equal(restored.website.revisions.length, 2);
 });
+
+test("website design and site-type contracts are separately pinned in immutable revisions", async () => {
+  const { initialWebsiteDraft, saveWebsiteRevision } = await import("../../src/reference/fixtures/site-launch-state.ts");
+  const seed = initialState();
+  const first = saveWebsiteRevision(seed.website, initialWebsiteDraft());
+  const second = saveWebsiteRevision(first, {
+    ...first.revisions[0]!.content,
+    templateCode: "licensed-school",
+    designId: "classic",
+  });
+  assert.equal(second.revisions[0]!.content.designId, "community");
+  assert.equal(second.revisions[1]!.content.templateCode, "licensed-school");
+  const restored = restoreState(JSON.stringify({ ...seed, website: second }));
+  assert.equal(restored.website.revisions[1]!.content.designId, "classic");
+});
