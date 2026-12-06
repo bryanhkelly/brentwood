@@ -62,7 +62,7 @@ function revealTableFocus(event: React.FocusEvent<HTMLDivElement>) {
 const Table = React.forwardRef<
   HTMLTableElement,
   React.HTMLAttributes<HTMLTableElement> & { scrollLabel?: string; density?: TableDensity; freezeRowHeader?: boolean }
->(({ className, scrollLabel, density = "standard", freezeRowHeader = false, ...props }, ref) => {
+>(({ className, scrollLabel, density, freezeRowHeader = false, ...props }, ref) => {
   const scrollable = !!scrollLabel;
   const { regionRef, overflowX, overflowY } = useScrollOverflow(scrollable);
   return (
