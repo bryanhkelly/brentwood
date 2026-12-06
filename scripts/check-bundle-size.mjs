@@ -1,8 +1,8 @@
 // Bundles small consumer entries against dist/ and checks their gzipped size, so an
 // accidental heavy import or lost tree-shaking fails CI. Budgets carry ~20% headroom.
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { build } from "vite";
@@ -50,7 +50,11 @@ async function gzipSize(code) {
         chunk.imports.reduce((sum, name) => sum + (chunks.has(name) ? staticSize(chunks.get(name)) : 0), 0)
       );
     }
-    return staticSize(initial);
+    const initialGzip = staticSize(initial);
+    const lazyGzip = [...chunks.values()]
+      .filter((chunk) => !seen.has(chunk.fileName))
+      .reduce((sum, chunk) => sum + gzipSync(chunk.code, { level: 9 }).length, 0);
+    return { initialGzip, lazyGzip };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -58,10 +62,12 @@ async function gzipSize(code) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   let failed = false;
+  const measurements = [];
   for (const budget of budgets) {
-    const size = await gzipSize(budget.code);
+    const { initialGzip: size, lazyGzip } = await gzipSize(budget.code);
     const ok = size <= budget.maxGzip;
     failed ||= !ok;
+    measurements.push({ name: budget.name, initialGzip: size, lazyGzip, limit: budget.maxGzip, passed: ok });
     if (ok && size >= budget.maxGzip * 0.95) {
       console.warn(`${budget.name}: less than 5% bundle headroom; optimize before raising the budget.`);
     }
@@ -69,5 +75,15 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       `${ok ? "✓" : "✗"} ${budget.name}: ${(size / 1000).toFixed(1)} kB gzip (budget ${budget.maxGzip / 1000} kB)`,
     );
   }
+  const folder = dirname(dist);
+  const assets = readdirSync(folder, { recursive: true })
+    .map(String)
+    .filter((file) => /\.(css|woff2)$/.test(file))
+    .map((file) => {
+      const bytes = readFileSync(join(folder, file));
+      return { file, bytes: bytes.length, gzipBytes: gzipSync(bytes, { level: 9 }).length };
+    });
+  mkdirSync("artifacts", { recursive: true });
+  writeFileSync("artifacts/bundle-size.json", JSON.stringify({ measurements, assets }, null, 2) + "\n");
   if (failed) process.exit(1);
 }
