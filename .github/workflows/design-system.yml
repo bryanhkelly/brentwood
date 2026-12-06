@@ -65,8 +65,6 @@ jobs:
         run: npm audit --omit=dev --audit-level=high
       - name: Check package metadata and type resolution
         run: npm run test:publish
-      - name: Check bundle size budgets
-        run: npm run test:size
       - run: npx playwright install --with-deps chromium
       - run: npm run test:package
       - run: npm run build-storybook
@@ -77,6 +75,9 @@ jobs:
         run: npm run review:foundation
       - name: Capture theme, density and text-adaptation evidence
         run: npm run review:adaptation
+      - name: Measure bundle size for the health report
+        run: npm run test:size
+        continue-on-error: true
       - name: Generate revision-bound health dashboard
         run: node scripts/build-health-report.mjs
       - uses: actions/upload-artifact@v4
@@ -161,6 +162,26 @@ jobs:
           name: storybook-${{ matrix.browser }}-${{ matrix.theme }}-${{ matrix.density }}-${{ matrix.direction }}
           path: artifacts/storybook-interaction-results.json
 
+  # A separate hard budget gate preserves independent package, consumer and visual evidence.
+  performance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - run: npm run test:size
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-evidence
+          path: artifacts/bundle-size.json
+
   # Technical evidence and consumer compatibility are independent of human visual approval.
   visual:
     if: github.event_name == 'pull_request'
@@ -219,8 +240,8 @@ jobs:
 
   # An integration candidate is available only after every browser/adaptation gate passes.
   candidate:
-    needs: [verify, cross-browser, visual, consumer]
-    if: always() && needs.verify.result == 'success' && needs.cross-browser.result == 'success' && needs.consumer.result == 'success' && (needs.visual.result == 'success' || (github.event_name != 'pull_request' && needs.visual.result == 'skipped'))
+    needs: [verify, cross-browser, visual, consumer, performance]
+    if: always() && needs.verify.result == 'success' && needs.cross-browser.result == 'success' && needs.consumer.result == 'success' && needs.performance.result == 'success' && (needs.visual.result == 'success' || (github.event_name != 'pull_request' && needs.visual.result == 'skipped'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
