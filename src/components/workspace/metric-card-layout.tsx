@@ -32,11 +32,23 @@ export function MetricCardLayout({
   const Comp = asChild ? Slot : "div";
   const content = (
     <>
-      <Typography variant="body" className="block font-medium">{label}</Typography>
-      <Typography variant="metric" className="mt-2 block">{value}</Typography>
+      <Typography variant="body" className="block font-medium">
+        {label}
+      </Typography>
+      <Typography variant="metric" className="mt-2 block">
+        {value}
+      </Typography>
       {details}
-      {hint && <Typography variant="caption" tone="muted" className="mt-2 block">{hint}</Typography>}
-      {context && <Typography variant="caption" tone="muted" className="mt-2 block">{context}</Typography>}
+      {hint && (
+        <Typography variant="caption" tone="muted" className="mt-2 block">
+          {hint}
+        </Typography>
+      )}
+      {context && (
+        <Typography variant="caption" tone="muted" className="mt-2 block">
+          {context}
+        </Typography>
+      )}
     </>
   );
   return (
@@ -44,8 +56,11 @@ export function MetricCardLayout({
       data-metric-emphasis={emphasis}
       className={cn(
         "block min-w-0 [overflow-wrap:anywhere]",
-        surface === "panel" ? cn("border border-border bg-card", emphasis === "compact" ? "p-3" : "p-5") : "border-t border-border py-3",
-        asChild && "transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        surface === "panel"
+          ? cn("border border-border bg-card", emphasis === "compact" ? "p-3" : "p-5")
+          : "border-t border-border py-3",
+        asChild &&
+          "transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         className,
       )}
     >
@@ -54,12 +69,26 @@ export function MetricCardLayout({
   );
 }
 
-export function MetricComparisonLabel({ label, tone = "neutral" }: { label: ReactNode; tone?: "neutral" | "success" | "attention" | "danger" }) {
-  const tones = { neutral: "text-muted-foreground", success: "text-success", attention: "text-warning", danger: "text-danger" } as const;
+export function MetricComparisonLabel({
+  label,
+  tone = "neutral",
+}: {
+  label: ReactNode;
+  tone?: "neutral" | "success" | "attention" | "danger";
+}) {
+  const tones = {
+    neutral: "text-muted-foreground",
+    success: "text-success",
+    attention: "text-warning",
+    danger: "text-danger",
+  } as const;
   return <span className={cn("mt-2 block text-xs font-medium", tones[tone])}>{label}</span>;
 }
 
 /** Plain caller-provided operational values, without report formatting dependencies. */
-export function OperationalMetricCard({ comparison, ...props }: Omit<LayoutProps, "details" | "context" | "asChild" | "children"> & { comparison?: { label: string } }) {
+export function OperationalMetricCard({
+  comparison,
+  ...props
+}: Omit<LayoutProps, "details" | "context" | "asChild" | "children"> & { comparison?: { label: string } }) {
   return <MetricCardLayout {...props} details={comparison && <MetricComparisonLabel label={comparison.label} />} />;
 }

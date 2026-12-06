@@ -47,31 +47,35 @@ export function ProductPageReviewShell({ title, children }: { title: string; chi
   const role = group === "Administration" ? "Site administrator" : group === "Instruction" ? "Instructor" : "Learner";
   const items = links[group] ?? links.Learner!;
   const page = title.split("/").at(-1)?.toLowerCase() ?? "";
-  const key = page.includes("enrollment") ? "enrollment" : page.includes("registration") ? "learning" : page.includes("class")
-    ? group === "Learner"
+  const key = page.includes("enrollment")
+    ? "enrollment"
+    : page.includes("registration")
       ? "learning"
-      : "classes"
-    : page.includes("site")
-      ? "sites"
-      : page.includes("program") || page.includes("course") || page.includes("deployment")
-        ? "programs"
-        : page.includes("message")
-          ? "messages"
-          : page.includes("calendar") || page.includes("collaboration") || page.includes("event")
-            ? "calendar"
-            : page.includes("attendance")
-              ? "attendance"
-              : page.includes("record") && group === "Learner"
-                ? "records"
-                : page.includes("organization")
-                  ? "organizations"
-                  : page.includes("assignment")
-                    ? "assignments"
-                    : page.includes("learning")
-                      ? "learning"
-                      : page.includes("person")
-                        ? "people"
-                        : "home";
+      : page.includes("class")
+        ? group === "Learner"
+          ? "learning"
+          : "classes"
+        : page.includes("site")
+          ? "sites"
+          : page.includes("program") || page.includes("course") || page.includes("deployment")
+            ? "programs"
+            : page.includes("message")
+              ? "messages"
+              : page.includes("calendar") || page.includes("collaboration") || page.includes("event")
+                ? "calendar"
+                : page.includes("attendance")
+                  ? "attendance"
+                  : page.includes("record") && group === "Learner"
+                    ? "records"
+                    : page.includes("organization")
+                      ? "organizations"
+                      : page.includes("assignment")
+                        ? "assignments"
+                        : page.includes("learning")
+                          ? "learning"
+                          : page.includes("person")
+                            ? "people"
+                            : "home";
   const [workspace, setWorkspace] = useState("center");
   return (
     <ProductShell
