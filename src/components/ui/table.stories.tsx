@@ -120,12 +120,12 @@ export const DensityAndRowIdentity: Story = {
   render: () => (
     <div className="min-w-0 space-y-6 bg-background p-4">
       <h1 className="font-serif text-3xl">Table density</h1>
-      {(["compact", "standard", "comfortable"] as const).map((density) => (
+      {(["compact", "standard", "comfortable", "inherited"] as const).map((density) => (
         <section key={density}>
           <h2 className="mb-2 text-base font-semibold capitalize">{density}</h2>
           <Table
             aria-label={density + " table"}
-            density={density}
+            density={density === "inherited" ? undefined : density}
             scrollLabel={density + " records"}
             freezeRowHeader
             className="min-w-[34rem]"
@@ -164,6 +164,11 @@ export const DensityAndRowIdentity: Story = {
     const paddings = cells.map((cell) => parseFloat(view.getComputedStyle(cell).paddingTop));
     await expect(paddings[0]!).toBeLessThan(paddings[1]!);
     await expect(paddings[1]!).toBeLessThan(paddings[2]!);
+    const inherited = within(canvas.getByRole("table", { name: "inherited table" })).getByRole("cell", {
+      name: "Digital skills",
+    });
+    const compact = canvasElement.ownerDocument.documentElement.dataset.density === "compact";
+    await expect(parseFloat(view.getComputedStyle(inherited).paddingTop)).toBe(paddings[compact ? 0 : 1]);
     const identity = within(canvas.getByRole("table", { name: "compact table" })).getByRole("rowheader", {
       name: "Alex Morgan",
     });
