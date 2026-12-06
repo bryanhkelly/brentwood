@@ -1,6 +1,9 @@
 import { Component, type ReactNode } from "react";
 
-export class DeferredFeatureBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
+export class DeferredFeatureBoundary extends Component<
+  { children: ReactNode; fallback: ReactNode },
+  { failed: boolean }
+> {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
