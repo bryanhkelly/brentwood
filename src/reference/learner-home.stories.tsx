@@ -20,7 +20,7 @@ import {
   Typography,
   Drawer,
 } from "../index";
-const meta = { title: "07 Reference experiences/Learner home", parameters: { layout: "fullscreen" } } satisfies Meta;
+const meta = { title: "07 Product pages/Learner/Dashboard", id: "07-reference-experiences-learner-home", parameters: { layout: "fullscreen" } } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 const classes = [

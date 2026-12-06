@@ -2,7 +2,7 @@ import {useState} from "react";
 import type {Meta,StoryObj} from "@storybook/react-vite";
 import {expect,userEvent,within} from "storybook/test";
 import {Button,Field,GeographicReport,Grid,PageFrame,PageHeader,RecordFacts,ReportChart,ReportGeographyFilter,Select,Stack,MetricCard,Panel,type GeographicRegion,type ReportMeasureContext} from "../index";
-const meta={title:"07 Reference experiences/Geographic reporting",parameters:{layout:"fullscreen"}} satisfies Meta;
+const meta={title: "07 Product pages/Intelligence/Geographic reporting", id: "07-reference-experiences-geographic-reporting",parameters:{layout:"fullscreen"}} satisfies Meta;
 export default meta;
 type Story=StoryObj<typeof meta>;
 // Fictional, non-geographic schematic paths. Production supplies vetted projected geometry.

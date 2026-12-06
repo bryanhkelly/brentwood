@@ -11,7 +11,7 @@ import {
   Stack,
   Typography,
 } from "../index";
-const meta = { title: "07 Reference experiences/Product shell", parameters: { layout: "fullscreen" } } satisfies Meta;
+const meta = { title: "06 Page archetypes/Product shell", id: "07-reference-experiences-product-shell", parameters: { layout: "fullscreen" } } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 const workspaces = [

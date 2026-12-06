@@ -1,6 +1,6 @@
-# V7 implementation rules
+# Brentwood agent instructions
 
-Product design system only. No websites, partner branding, application routes, authentication, API clients, databases or business services. Use can-os as read-only reference. Preserve V6.1 visual language until changes are reviewed. One canonical component per capability; native HTML is encouraged where appropriate. Stories use fictional data and local state.
+This is the sole repository-wide standing instruction source. Start with [documentation index](docs/README.md), [development state](docs/development/STATE.json) and the assigned work specification. Review current main, the designated integration branch, open/draft PRs and existing work before changes. Product design system and authorized presentation page compositions only. No websites, partner branding, application routes, authentication, API clients, databases or business services. Use can-os as read-only reference. Preserve V6.1 visual language until changes are reviewed. One canonical component per capability; native HTML is encouraged where appropriate. Stories use fictional data and local state. Follow [product page standard](docs/engineering/PRODUCT-PAGE-STANDARD.md). Canonical page exports remain presentation-only; Becomuna owns application routing, authorization, business actions and persistence.
 
 ## Foundation-first milestone
 
@@ -45,6 +45,7 @@ Frozen **named** non-reporting exports and maturity contracts live in `scripts/p
 - Prefer a branch and pull request for multi-file work. Do not push one-file commits that leave main red between steps.
 - Batch related changes: implementation + stories + docs + capture updates in one coherent revision.
 - Run `npm run check` (lint, format, tokens, unit, typecheck, build, package smoke) and `npm run test:storybook` before pushing. Analytics-owned and shared capture/smoke scripts are excluded from Prettier.
+- For initiative work, update the existing product catalog and permanent guidance; record a unique dated development log entry with actual verification, limitations and exact revision. Remove accepted work specifications and state records through the coordinator. No archive directory or competing inventory.
 - Keep status docs short (`FOUNDATION-READINESS`, `RELEASE-READINESS`, `OPEN-GAPS`). Do not append long agent pass journals there. `docs/OPEN-GAPS.md` is the single status page; record decisions in `docs/DECISIONS.md`.
 
 ## Interface contracts

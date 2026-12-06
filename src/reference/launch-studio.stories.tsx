@@ -19,7 +19,7 @@ import {
   type OperationState,
 } from "../index";
 
-const meta = { title: "07 Reference experiences/Launch Studio", parameters: { layout: "fullscreen" } } satisfies Meta;
+const meta = { title: "07 Product pages/Administration/Launch Studio", id: "07-reference-experiences-launch-studio", parameters: { layout: "fullscreen" } } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 const stages = ["Overview", "Establish", "Introduce", "Prepare", "Open"] as const;

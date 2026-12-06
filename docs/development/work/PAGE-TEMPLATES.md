@@ -1,0 +1,3 @@
+# Page templates and flagship reference
+
+Depends on PAGE-INVENTORY acceptance. Implement typed reusable templates using existing archetypes; prove reuse with actual representative pages. Engineer the learner Class first using Brentwood InstructionalMedia, legacy native Class/recorded learning sources and Becomuna contracts. Verify live, recorded, synchronized, independent and in-person variants; details above video. Do not duplicate business logic or add a runtime renderer. Add actual exported page components and fictional stories, update export freeze deliberately, preserve package budgets, and record actual verification before bulk generation. Work on v1/page-consolidation only.

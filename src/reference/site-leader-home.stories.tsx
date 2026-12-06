@@ -24,7 +24,7 @@ import {
   Notice,
 } from "../index";
 const meta = {
-  title: "07 Reference experiences/Site leader command center",
+  title: "07 Product pages/Administration/Site leader dashboard", id: "07-reference-experiences-site-leader-command-center",
   parameters: { layout: "fullscreen" },
 } satisfies Meta;
 export default meta;

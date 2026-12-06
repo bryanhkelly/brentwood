@@ -3,7 +3,7 @@ import type {Meta,StoryObj} from "@storybook/react-vite";
 import {expect,userEvent,within} from "storybook/test";
 import {Button,Drawer,DashboardPanel,DirectoryTable,Field,Grid,Inline,PageFrame,PageHeader,ProductIcon,ProductShell,RecordFacts,ReportChart,Select,Stack,MetricCard,StatusBadge,Typography,type ReportChartSpec,type ReportMeasureContext} from "../index";
 import {formatReportValue} from "../components/workspace/report-value-format";
-const meta={title:"07 Reference experiences/Institutional reporting",parameters:{layout:"fullscreen"}} satisfies Meta;
+const meta={title: "07 Product pages/Intelligence/Institutional reporting", id: "07-reference-experiences-institutional-reporting",parameters:{layout:"fullscreen"}} satisfies Meta;
 export default meta;
 type Story=StoryObj<typeof meta>;
 const periods={current:{label:"Sep–Nov 2026",asOf:"November 30, 2026"},prior:{label:"Jun–Aug 2026",asOf:"August 31, 2026"}} as const;

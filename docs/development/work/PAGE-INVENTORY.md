@@ -1,4 +1,4 @@
-# 01 — Canonical product page inventory and Storybook organization
+# Canonical product page inventory and Storybook organization
 
 Status: authorized discovery and organization workstream for `v1/page-consolidation`. This document defines the lead agent's first assignment. It does not certify that the inventory, pages, or application cutover are complete.
 
@@ -40,10 +40,10 @@ Plan additional flagship pages only after the inventory demonstrates the need. F
 
 ## Required deliverables
 
-- `docs/workstreams/PRODUCT-PAGE-INVENTORY.md`: evidence-backed crosswalk, page grouping, classification, exclusions, gaps, source revisions and decisions.
-- `src/page-catalog.json` (or a single documented equivalent machine-readable source): canonical page IDs, titles, Storybook hierarchy, audiences, route/legacy/story references, template and generation class, state coverage, dependency/contract references, implementation status and integration status. Validate unique IDs and route/experience coverage; derive human-readable summaries where practical rather than maintain competing inventories.
-- Updated Section 07 organization, Storybook sorting and all affected references/tests/capture configuration.
-- `docs/workstreams/PRODUCT-PAGE-IMPLEMENTATION-PLAN.md`: templates, flagship work, generation tooling, workstream ownership, dependencies, page acceptance and subsequent cutover mapping. Record explicit unresolved issues and owners.
+- Reconcile the existing [page catalog](../../product/page-catalog.json) and its unresolved legacy dispositions with actual source and integration contracts.
+- Update the product index and Section 07 organization. Keep generic archetypes in Section 06 and preserve story IDs.
+- Record template choices, page contract requirements and dependencies in the catalog and next active work spec rather than creating parallel inventories.
+- Update STATE and the dated development log when acceptance is actually verified.
 
 ## Scope and acceptance gates
 

@@ -32,7 +32,7 @@ import {
 import { exampleRecording } from "./fixtures/example-media";
 
 const meta = {
-  title: "07 Reference experiences/Teaching and facilitation",
+  title: "07 Product pages/Instruction/Teaching and facilitation", id: "07-reference-experiences-teaching-and-facilitation",
   parameters: { layout: "fullscreen" },
 } satisfies Meta;
 export default meta;

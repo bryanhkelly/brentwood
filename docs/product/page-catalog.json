@@ -1,0 +1,4384 @@
+{
+  "schemaVersion": 1,
+  "status": "draft-reviewed-route-inventory",
+  "sources": {
+    "brentwood": "2cebc623158e2f111aff1b37d3ef26539ce69ba3",
+    "canOs": "e8a513cded5e3140551f92e2ef464444b49f3324",
+    "becomunaMain": "07360f69fb73fdaac1c5f5b7917218a56fde3651",
+    "becomunaConsolidation": "585fc87760e4cd15855bf72ce002600742bc8221"
+  },
+  "notes": [
+    "Inventory candidates, not owner-approved production page contracts. Route aliases, transport and public branded surfaces do not become authenticated pages.",
+    "A route grouping is a working hypothesis; distinguish separate detail pages and role variants during semantic review.",
+    "CAN OS route files and navigation metadata are source inventory; unresolved items are explicitly not accepted or dropped.",
+    "No page export or API implementation is claimed. Storybook references remain examples pending promotion."
+  ],
+  "pages": [
+    {
+      "id": "learner.class",
+      "title": "Class",
+      "section": "07 Product pages/Learner/Class",
+      "group": "Learner",
+      "generation": "engineered",
+      "template": "Instructional workspace",
+      "components": [
+        "ClassWorkspacePage"
+      ],
+      "legacySources": [
+        "src/routes/class_.$classId.tsx",
+        "src/routes/learn.course.$courseAttemptId.tsx"
+      ],
+      "requirements": "Class details and instructor above media; lesson/session navigation; live, recorded, synchronized, self-paced, in-person and completed variants. Reconcile discussions, homework, knowledge checks and notes; no separate credit/noncredit product.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/learning/classes/:classId",
+          "component": "ClassWorkspacePage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "learner.dashboard",
+      "title": "Dashboard",
+      "section": "07 Product pages/Learner/Dashboard",
+      "group": "Learner",
+      "generation": "assisted",
+      "template": "Learner home",
+      "components": [],
+      "legacySources": [
+        "src/routes/home.tsx"
+      ],
+      "requirements": "Role variant of shared home route; recover next learning, upcoming sessions, announcements, progress.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": []
+    },
+    {
+      "id": "learner.my-learning",
+      "title": "My learning",
+      "section": "07 Product pages/Learner/My learning",
+      "group": "Learner",
+      "generation": "generated",
+      "template": "Administrative collection",
+      "components": [
+        "MyLearningPage"
+      ],
+      "legacySources": [
+        "src/routes/learn.my-courses.tsx",
+        "src/routes/learn.my-programs.tsx",
+        "src/routes/student.courses.tsx"
+      ],
+      "requirements": "Enrolled classes, program and activity list; distinguish credit from noncredit only where relevant.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/learning",
+          "component": "MyLearningPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "learner.work",
+      "title": "Assignments and grades",
+      "section": "07 Product pages/Learner/Assignments and grades",
+      "group": "Learner",
+      "generation": "assisted",
+      "template": "Assessment",
+      "components": [
+        "LearnerWorkPage"
+      ],
+      "legacySources": [
+        "src/routes/student.assignments.tsx",
+        "src/routes/student.assignments_.$assessmentId.tsx"
+      ],
+      "requirements": "Distinct assignments and released-grade views; assessment detail is a possible page, not silently a tab.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/learning/assignments",
+          "component": "LearnerWorkPage",
+          "variant": "assignments",
+          "source": "consolidation"
+        },
+        {
+          "path": "/learning/grades",
+          "component": "LearnerWorkPage",
+          "variant": "grades",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "learner.records",
+      "title": "Learning records",
+      "section": "07 Product pages/Learner/Learning records",
+      "group": "Learner",
+      "generation": "assisted",
+      "template": "Education records",
+      "components": [
+        "LearnerRecordsPage",
+        "ReportCardsPage",
+        "CredentialWalletPage",
+        "FamilyClassGradesPage"
+      ],
+      "legacySources": [
+        "src/routes/student.report-card.tsx",
+        "src/routes/admissions.my-credentials.tsx",
+        "src/routes/canonical.my-credentials.tsx",
+        "src/routes/guardian.report-cards.tsx",
+        "src/routes/guardian.attendance.tsx"
+      ],
+      "requirements": "Shared learner/guardian presentation variants, attendance, transcript, report cards, credential wallet; verify distinct route purposes.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/learning/attendance",
+          "component": "LearnerRecordsPage",
+          "variant": "attendance",
+          "source": "consolidation"
+        },
+        {
+          "path": "/learning/report-cards",
+          "component": "ReportCardsPage",
+          "source": "consolidation"
+        },
+        {
+          "path": "/learning/credentials",
+          "component": "CredentialWalletPage",
+          "source": "consolidation"
+        },
+        {
+          "path": "/family/credentials",
+          "component": "CredentialWalletPage",
+          "source": "consolidation"
+        },
+        {
+          "path": "/family/report-cards",
+          "component": "ReportCardsPage",
+          "source": "consolidation"
+        },
+        {
+          "path": "/learning/records",
+          "component": "LearnerRecordsPage",
+          "variant": "transcripts",
+          "source": "consolidation"
+        },
+        {
+          "path": "/family/attendance",
+          "component": "LearnerRecordsPage",
+          "variant": "attendance",
+          "source": "consolidation"
+        },
+        {
+          "path": "/family/records",
+          "component": "LearnerRecordsPage",
+          "variant": "transcripts",
+          "source": "consolidation"
+        },
+        {
+          "path": "/family/classes/:classId/grades",
+          "component": "FamilyClassGradesPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "learner.classroom-connect",
+      "title": "Classroom Connect",
+      "section": "07 Product pages/Learner/Classroom Connect",
+      "group": "Learner",
+      "generation": "engineered",
+      "template": "Facilitated learning",
+      "components": [
+        "ClassroomConnectPage"
+      ],
+      "legacySources": [
+        "src/routes/classroom.companion.tsx"
+      ],
+      "requirements": "Pair, connect, synchronized media, polls and recoverable disconnected state.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/learning/classroom-connect",
+          "component": "ClassroomConnectPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "guardian.dashboard",
+      "title": "Dashboard",
+      "section": "07 Product pages/Guardian/Dashboard",
+      "group": "Guardian",
+      "generation": "assisted",
+      "template": "Guardian home",
+      "components": [
+        "FamilyPage"
+      ],
+      "legacySources": [
+        "src/routes/guardian.students.tsx",
+        "src/routes/guardian.experiences.tsx",
+        "src/routes/guardian.watching.tsx",
+        "src/routes/guardian.native-classes.tsx"
+      ],
+      "requirements": "Represented child and purpose-bound access.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/family",
+          "component": "FamilyPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "guardian.study-groups",
+      "title": "Study group permissions",
+      "section": "07 Product pages/Guardian/Study group permissions",
+      "group": "Guardian",
+      "generation": "assisted",
+      "template": "Record",
+      "components": [
+        "StudyGroupGuardianPage"
+      ],
+      "legacySources": [
+        "src/routes/guardian.study-group-consent.tsx",
+        "src/routes/guardian.group-permissions.tsx"
+      ],
+      "requirements": "Grant/revoke scoped consent.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/family/classes/:classId/study-groups",
+          "component": "StudyGroupGuardianPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "instruction.dashboard",
+      "title": "Teaching and facilitation",
+      "section": "07 Product pages/Instruction/Teaching and facilitation",
+      "group": "Instruction",
+      "generation": "assisted",
+      "template": "Teaching and facilitation",
+      "components": [
+        "TeachingDashboardPage"
+      ],
+      "legacySources": [
+        "src/routes/home.tsx",
+        "src/routes/teacher.missing-work.tsx"
+      ],
+      "requirements": "Teacher classes, gradebook entry and facilitator sessions; separate stories by role.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/teaching",
+          "component": "TeachingDashboardPage",
+          "variant": "classes",
+          "source": "consolidation"
+        },
+        {
+          "path": "/teaching/gradebook",
+          "component": "TeachingDashboardPage",
+          "variant": "grades",
+          "source": "consolidation"
+        },
+        {
+          "path": "/facilitation",
+          "component": "TeachingDashboardPage",
+          "variant": "sessions",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "instruction.class",
+      "title": "Class workspace",
+      "section": "07 Product pages/Instruction/Class workspace",
+      "group": "Instruction",
+      "generation": "engineered",
+      "template": "Teaching and facilitation",
+      "components": [
+        "StaffClassWorkspacePage"
+      ],
+      "legacySources": [
+        "src/routes/class_.$classId.tsx",
+        "src/routes/teacher.gradebook.tsx"
+      ],
+      "requirements": "Teacher/facilitator role variants of native Class, roster, delivery, progress, assessment.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/teaching/classes/:classId",
+          "component": "StaffClassWorkspacePage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "instruction.session",
+      "title": "Facilitator session",
+      "section": "07 Product pages/Instruction/Facilitator session",
+      "group": "Instruction",
+      "generation": "engineered",
+      "template": "Facilitated learning",
+      "components": [
+        "FacilitatorSessionPage"
+      ],
+      "legacySources": [
+        "src/routes/class_.$classId.tsx"
+      ],
+      "requirements": "Facilitator delivery controls, participation and evidence.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/sessions/:occurrenceId",
+          "component": "FacilitatorSessionPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "instruction.display",
+      "title": "Classroom display",
+      "section": "07 Product pages/Instruction/Classroom display",
+      "group": "Instruction",
+      "generation": "engineered",
+      "template": "Facilitated learning",
+      "components": [
+        "ClassroomDisplayPage"
+      ],
+      "legacySources": [
+        "src/routes/classroom.$sessionId.presentation.tsx"
+      ],
+      "requirements": "Dedicated projector surface; no regular workspace chrome.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/classroom/display/:runId",
+          "component": "ClassroomDisplayPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "instruction.scoring",
+      "title": "Assessment scoring",
+      "section": "07 Product pages/Instruction/Assessment scoring",
+      "group": "Instruction",
+      "generation": "assisted",
+      "template": "Assessment",
+      "components": [
+        "AssessmentScoringPage"
+      ],
+      "legacySources": [
+        "src/routes/canonical.assessment-reviews.tsx"
+      ],
+      "requirements": "Review, score, correct; preserve independent scorer authorization.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/assessment-scoring/:scoringAssignmentId",
+          "component": "AssessmentScoringPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "instruction.attendance",
+      "title": "Attendance",
+      "section": "07 Product pages/Instruction/Attendance",
+      "group": "Instruction",
+      "generation": "assisted",
+      "template": "Matrix",
+      "components": [
+        "AttendancePage"
+      ],
+      "legacySources": [
+        "src/routes/staff.attendance.tsx"
+      ],
+      "requirements": "Roster attendance correction and authorized evidence.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/attendance",
+          "component": "AttendancePage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "administration.registrar",
+      "title": "Registrar",
+      "section": "07 Product pages/Administration/Registrar",
+      "group": "Administration",
+      "generation": "assisted",
+      "template": "Registrar command center",
+      "components": [
+        "RegistrarPage"
+      ],
+      "legacySources": [
+        "src/routes/admissions.index.tsx",
+        "src/routes/admissions.intake.tsx",
+        "src/routes/admissions.families.tsx",
+        "src/routes/operations.transfer-records.tsx"
+      ],
+      "requirements": "Registrar operations, transcript and completion handoffs.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/registrar",
+          "component": "RegistrarPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "administration.site-dashboard",
+      "title": "Site leader dashboard",
+      "section": "07 Product pages/Administration/Site leader dashboard",
+      "group": "Administration",
+      "generation": "assisted",
+      "template": "Site leader command center",
+      "components": [],
+      "legacySources": [
+        "src/routes/home.tsx",
+        "src/routes/sites.$siteId.index.tsx"
+      ],
+      "requirements": "Role variant of shared home; onsite operation needs reviewed story.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": []
+    },
+    {
+      "id": "administration.programs",
+      "title": "Programs",
+      "section": "07 Product pages/Administration/Programs",
+      "group": "Administration",
+      "generation": "generated",
+      "template": "Program administration",
+      "components": [
+        "OverviewPage"
+      ],
+      "legacySources": [
+        "src/routes/canonical.program-operations.tsx"
+      ],
+      "requirements": "Program operations entry point.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/programs",
+          "component": "OverviewPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "administration.catalog",
+      "title": "Catalog",
+      "section": "07 Product pages/Administration/Catalog",
+      "group": "Administration",
+      "generation": "generated",
+      "template": "Collection",
+      "components": [
+        "CatalogPage"
+      ],
+      "legacySources": [
+        "src/routes/canonical.blueprints.tsx"
+      ],
+      "requirements": "Catalog and blueprint management.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/catalog",
+          "component": "CatalogPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "administration.curriculum",
+      "title": "Curriculum studio",
+      "section": "07 Product pages/Administration/Curriculum studio",
+      "group": "Administration",
+      "generation": "engineered",
+      "template": "Editor studio",
+      "components": [
+        "CurriculumPage"
+      ],
+      "legacySources": [
+        "src/routes/operations.curriculum.tsx",
+        "src/routes/operations.curriculum_.$courseId.tsx",
+        "src/routes/operations.curriculum_.new.tsx",
+        "src/routes/operations.curriculum_.publishing.tsx"
+      ],
+      "requirements": "Authoring and publishing; verify editor states.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/curriculum",
+          "component": "CurriculumPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "administration.deployments",
+      "title": "Deployments",
+      "section": "07 Product pages/Administration/Deployments",
+      "group": "Administration",
+      "generation": "generated",
+      "template": "Collection",
+      "components": [
+        "DeploymentsPage"
+      ],
+      "legacySources": [
+        "src/routes/canonical.program-operations.tsx"
+      ],
+      "requirements": "Deployment directory.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/deployments",
+          "component": "DeploymentsPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "administration.deployment-detail",
+      "title": "Deployment record",
+      "section": "07 Product pages/Administration/Deployment record",
+      "group": "Administration",
+      "generation": "assisted",
+      "template": "Record",
+      "components": [
+        "DeploymentDetailPage",
+        "DeploymentCredentialAdministrationPage"
+      ],
+      "legacySources": [
+        "src/routes/canonical.program-operations.tsx"
+      ],
+      "requirements": "Record and credential administration scoped to deployment; assess if credential page remains distinct.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/deployments/:deploymentId",
+          "component": "DeploymentDetailPage",
+          "source": "consolidation"
+        },
+        {
+          "path": "/deployments/:deploymentId/credentials",
+          "component": "DeploymentCredentialAdministrationPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "administration.classes",
+      "title": "Classes",
+      "section": "07 Product pages/Administration/Classes",
+      "group": "Administration",
+      "generation": "generated",
+      "template": "Administrative collection",
+      "components": [
+        "ClassesPage"
+      ],
+      "legacySources": [
+        "src/routes/class.tsx"
+      ],
+      "requirements": "Native Class directory.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/classes",
+          "component": "ClassesPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "administration.class-record",
+      "title": "Class administration",
+      "section": "07 Product pages/Administration/Class administration",
+      "group": "Administration",
+      "generation": "assisted",
+      "template": "Record",
+      "components": [
+        "SharedClassPage",
+        "ClassCredentialAdministrationPage"
+      ],
+      "legacySources": [
+        "src/routes/class_.$classId.tsx"
+      ],
+      "requirements": "Shared route dispatches to learner/instructional or admin by authorized context; administrative registration, roster, curriculum, schedule, staff, and credentials.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/classes/:classId",
+          "component": "SharedClassPage",
+          "source": "consolidation"
+        },
+        {
+          "path": "/classes/:classId/credentials",
+          "component": "ClassCredentialAdministrationPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "administration.enrollments",
+      "title": "Enrollment",
+      "section": "07 Product pages/Administration/Enrollment",
+      "group": "Administration",
+      "generation": "assisted",
+      "template": "Guided workflow",
+      "components": [
+        "EnrollmentsPage"
+      ],
+      "legacySources": [
+        "src/routes/admissions.intake.tsx",
+        "src/routes/admissions.intake_.new.tsx",
+        "src/routes/programs.noncredit.enrollment.tsx",
+        "src/routes/guardian.enrollment-changes.tsx",
+        "src/routes/guardian.admission-offers.tsx"
+      ],
+      "requirements": "Registration through enrollment, waitlist, consent, transfer and withdrawal.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/enrollments",
+          "component": "EnrollmentsPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "administration.completion",
+      "title": "Completion and credentials",
+      "section": "07 Product pages/Administration/Completion and credentials",
+      "group": "Administration",
+      "generation": "assisted",
+      "template": "Record",
+      "components": [
+        "CompletionPage"
+      ],
+      "legacySources": [
+        "src/routes/admissions.graduation.tsx",
+        "src/routes/admissions.credential-delivery.tsx",
+        "src/routes/admissions.transcripts.tsx",
+        "src/routes/canonical.noncredit.completion.tsx"
+      ],
+      "requirements": "Review and award outcomes without inferring evidence.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/completion",
+          "component": "CompletionPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "administration.organizations",
+      "title": "Organizations",
+      "section": "07 Product pages/Administration/Organizations",
+      "group": "Administration",
+      "generation": "generated",
+      "template": "Administrative collection",
+      "components": [
+        "OrganizationsPage"
+      ],
+      "legacySources": [
+        "src/routes/sites.index.tsx",
+        "src/routes/admin.tsx"
+      ],
+      "requirements": "Authorized organization directory.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/organizations",
+          "component": "OrganizationsPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "administration.organization",
+      "title": "Organization record",
+      "section": "07 Product pages/Administration/Organization record",
+      "group": "Administration",
+      "generation": "assisted",
+      "template": "Record",
+      "components": [
+        "OrganizationPage"
+      ],
+      "legacySources": [
+        "src/routes/sites.$siteId.index.tsx",
+        "src/routes/sites.$siteId.profile.tsx"
+      ],
+      "requirements": "Operation/site context.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/organizations/:organizationId",
+          "component": "OrganizationPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "administration.people",
+      "title": "People",
+      "section": "07 Product pages/Administration/People",
+      "group": "Administration",
+      "generation": "generated",
+      "template": "Administrative collection",
+      "components": [
+        "InstitutionalPeoplePage"
+      ],
+      "legacySources": [
+        "src/routes/admin_.people.tsx",
+        "src/routes/staff.students.index.tsx",
+        "src/routes/staff.teachers.tsx",
+        "src/routes/profiles.tsx"
+      ],
+      "requirements": "Person/staff/learner views; individual profile may be a distinct record.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/organizations/:organizationId/people",
+          "component": "InstitutionalPeoplePage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "administration.relationships",
+      "title": "Relationships",
+      "section": "07 Product pages/Administration/Relationships",
+      "group": "Administration",
+      "generation": "assisted",
+      "template": "Record",
+      "components": [
+        "InstitutionalRelationshipsPage"
+      ],
+      "legacySources": [
+        "src/routes/guardian.students.tsx"
+      ],
+      "requirements": "Typed roles and relationship lifecycle.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/organizations/:organizationId/relationships",
+          "component": "InstitutionalRelationshipsPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "administration.classification",
+      "title": "Classification",
+      "section": "07 Product pages/Administration/Classification",
+      "group": "Administration",
+      "generation": "generated",
+      "template": "Collection",
+      "components": [
+        "InstitutionalTagsPage"
+      ],
+      "legacySources": [
+        "src/routes/settings.tsx"
+      ],
+      "requirements": "Tagging and classifications.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/organizations/:organizationId/classification",
+          "component": "InstitutionalTagsPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "administration.settings",
+      "title": "Settings",
+      "section": "07 Product pages/Administration/Settings",
+      "group": "Administration",
+      "generation": "generated",
+      "template": "Form",
+      "components": [
+        "InstitutionalSettingsPage"
+      ],
+      "legacySources": [
+        "src/routes/settings.tsx",
+        "src/routes/settings_.school.$module.tsx",
+        "src/routes/operations.course-policies.tsx",
+        "src/routes/operations.jurisdiction-profiles.tsx"
+      ],
+      "requirements": "Capability-gated policy and institutional settings.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/organizations/:organizationId/settings",
+          "component": "InstitutionalSettingsPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "administration.accounts",
+      "title": "Platform accounts",
+      "section": "07 Product pages/Administration/Platform accounts",
+      "group": "Administration",
+      "generation": "assisted",
+      "template": "Operational completeness",
+      "components": [
+        "PlatformAccountsPage"
+      ],
+      "legacySources": [
+        "src/routes/platform.tsx",
+        "src/routes/account.index.tsx",
+        "src/routes/account.sessions.tsx"
+      ],
+      "requirements": "Account and grant administration; personal account lifecycle separate.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/platform/accounts",
+          "component": "PlatformAccountsPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "administration.launch",
+      "title": "Launch Studio",
+      "section": "07 Product pages/Administration/Launch Studio",
+      "group": "Administration",
+      "generation": "engineered",
+      "template": "Launch Studio",
+      "components": [
+        "LaunchEntryPage",
+        "LaunchWorkspacePage"
+      ],
+      "legacySources": [
+        "src/routes/launch.index.tsx",
+        "src/routes/launch.site.tsx",
+        "src/routes/launch.school_.$programId.tsx",
+        "src/routes/launch.staff.tsx",
+        "src/routes/launch.student.tsx",
+        "src/routes/launch.family.tsx"
+      ],
+      "requirements": "Entry resolver is not separate design; launch lifecycle stages.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/organizations/:organizationId/sites/:siteId/launch",
+          "component": "LaunchEntryPage",
+          "source": "consolidation"
+        },
+        {
+          "path": "/organizations/:organizationId/operations/:operationId/sites/:siteId/launches/:launchId",
+          "component": "LaunchWorkspacePage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "administration.website-editor",
+      "title": "Website and brand",
+      "section": "07 Product pages/Administration/Website and brand",
+      "group": "Administration",
+      "generation": "engineered",
+      "template": "Launch Studio",
+      "components": [
+        "WebsiteBrandPage",
+        "WebsiteTemplatesPage"
+      ],
+      "legacySources": [
+        "src/routes/launch.website.tsx",
+        "src/routes/site-website.tsx",
+        "src/routes/sites.$siteId.publish.tsx",
+        "src/routes/o.$organizationSlug.$siteSlug.website.tsx"
+      ],
+      "requirements": "Authenticated editor/preview controls; public branded rendering excluded.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/website-templates",
+          "component": "WebsiteTemplatesPage",
+          "source": "consolidation"
+        },
+        {
+          "path": "/organizations/:organizationId/operations/:operationId/sites/:siteId/website",
+          "component": "WebsiteBrandPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "administration.surveys",
+      "title": "Survey administration",
+      "section": "07 Product pages/Administration/Survey administration",
+      "group": "Administration",
+      "generation": "assisted",
+      "template": "Editor studio",
+      "components": [
+        "SurveyAdministrationPage"
+      ],
+      "legacySources": [
+        "src/routes/canonical.lab.survey-drafts.tsx",
+        "src/routes/canonical.lab.survey-publications.tsx",
+        "src/routes/canonical.lab.survey-reviews.tsx"
+      ],
+      "requirements": "Authoring, publication, delivery and evidence; legacy lab itself excluded.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/organizations/:organizationId/surveys",
+          "component": "SurveyAdministrationPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "administration.campaigns",
+      "title": "Campaigns",
+      "section": "07 Product pages/Administration/Campaigns",
+      "group": "Administration",
+      "generation": "assisted",
+      "template": "Operational completeness",
+      "components": [
+        "CampaignsPage",
+        "CampaignDetailPage"
+      ],
+      "legacySources": [
+        "src/routes/operations.family-alerts.tsx",
+        "src/routes/operations.family-alerts_.compose.tsx"
+      ],
+      "requirements": "Campaign collection and record variants; avoid competing transport.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/organizations/:organizationId/campaigns",
+          "component": "CampaignsPage",
+          "source": "consolidation"
+        },
+        {
+          "path": "/organizations/:organizationId/campaigns/:campaignId",
+          "component": "CampaignDetailPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "administration.student-services",
+      "title": "Student services",
+      "section": "07 Product pages/Administration/Student services",
+      "group": "Administration",
+      "generation": "assisted",
+      "template": "Master-detail",
+      "components": [
+        "StudentServicesPage"
+      ],
+      "legacySources": [
+        "src/routes/operations.health-review.tsx",
+        "src/routes/staff.students.$personId.tsx"
+      ],
+      "requirements": "Support intake and case queues.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/student-services",
+          "component": "StudentServicesPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "administration.safeguarding",
+      "title": "Safeguarding",
+      "section": "07 Product pages/Administration/Safeguarding",
+      "group": "Administration",
+      "generation": "engineered",
+      "template": "Master-detail",
+      "components": [
+        "SafeguardingWorkspacePage"
+      ],
+      "legacySources": [
+        "src/routes/safeguarding.tsx"
+      ],
+      "requirements": "Confidential case overview and record; no sensitive fixture data.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/student-services/safeguarding",
+          "component": "SafeguardingWorkspacePage",
+          "source": "consolidation"
+        },
+        {
+          "path": "/student-services/safeguarding/:caseId/:personId",
+          "component": "SafeguardingWorkspacePage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "shared.student-care",
+      "title": "Student care",
+      "section": "07 Product pages/Shared/Student care",
+      "group": "Shared",
+      "generation": "assisted",
+      "template": "Record",
+      "components": [
+        "PersonalStudentCarePage",
+        "StaffStudentCarePage"
+      ],
+      "legacySources": [
+        "src/routes/student.support.tsx",
+        "src/routes/guardian.health.tsx"
+      ],
+      "requirements": "Personal/guardian and staff-authorized variants; do not expose private fields by visual role alone.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/learning/support",
+          "component": "PersonalStudentCarePage",
+          "source": "consolidation"
+        },
+        {
+          "path": "/family/support",
+          "component": "PersonalStudentCarePage",
+          "source": "consolidation"
+        },
+        {
+          "path": "/teaching/classes/:classId/support/:personId",
+          "component": "StaffStudentCarePage",
+          "source": "consolidation"
+        },
+        {
+          "path": "/sessions/:occurrenceId/support/:personId",
+          "component": "StaffStudentCarePage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "shared.dashboard",
+      "title": "Workspace home",
+      "section": "07 Product pages/Shared/Workspace home",
+      "group": "Shared",
+      "generation": "assisted",
+      "template": "Dashboard",
+      "components": [
+        "DashboardRoute"
+      ],
+      "legacySources": [
+        "src/routes/home.tsx",
+        "src/routes/index.tsx"
+      ],
+      "requirements": "Role-dispatched entry point; role-specific dashboard stories, one shared shell. Not one page per route alias.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/",
+          "component": "DashboardRoute",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "shared.calendar",
+      "title": "Calendar and event detail",
+      "section": "07 Product pages/Shared/Calendar and event detail",
+      "group": "Shared",
+      "generation": "assisted",
+      "template": "Calendar views",
+      "components": [
+        "CalendarPage",
+        "CalendarEventPage",
+        "PersonalCalendarPage",
+        "PersonalEventsPage"
+      ],
+      "legacySources": [
+        "src/routes/calendar.tsx"
+      ],
+      "requirements": "Calendar/list/detail and personal/workspace context variants; distinguish scheduling ownership.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/me/events",
+          "component": "PersonalEventsPage",
+          "source": "consolidation"
+        },
+        {
+          "path": "/me/calendar",
+          "component": "PersonalCalendarPage",
+          "source": "consolidation"
+        },
+        {
+          "path": "/calendar",
+          "component": "CalendarPage",
+          "source": "consolidation"
+        },
+        {
+          "path": "/calendar/:source/:eventId",
+          "component": "CalendarEventPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "shared.notifications",
+      "title": "Notifications",
+      "section": "07 Product pages/Shared/Notifications",
+      "group": "Shared",
+      "generation": "generated",
+      "template": "Notification center",
+      "components": [
+        "NotificationsPage"
+      ],
+      "legacySources": [
+        "src/routes/notifications.tsx",
+        "src/routes/student.notifications.tsx"
+      ],
+      "requirements": "Read and actionable notifications.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/notifications",
+          "component": "NotificationsPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "shared.messages",
+      "title": "Messages and discussions",
+      "section": "07 Product pages/Shared/Messages and discussions",
+      "group": "Shared",
+      "generation": "assisted",
+      "template": "Conversation",
+      "components": [],
+      "legacySources": [
+        "src/routes/messages.tsx",
+        "src/routes/student.discussions.tsx",
+        "src/routes/teacher.discussions.tsx",
+        "src/routes/teacher.notices.tsx"
+      ],
+      "requirements": "Retained legacy capability; current integration route missing from reviewed app, check active restoration work; class discussions embedded in Class.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": []
+    },
+    {
+      "id": "shared.profile",
+      "title": "Professional profile",
+      "section": "07 Product pages/Shared/Professional profile",
+      "group": "Shared",
+      "generation": "assisted",
+      "template": "Record",
+      "components": [
+        "ProfessionalProfilePage"
+      ],
+      "legacySources": [
+        "src/routes/profiles.tsx"
+      ],
+      "requirements": "Profile editing/publication.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/me/professional-profile",
+          "component": "ProfessionalProfilePage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "shared.activity",
+      "title": "My activity",
+      "section": "07 Product pages/Shared/My activity",
+      "group": "Shared",
+      "generation": "generated",
+      "template": "Collection",
+      "components": [
+        "PersonalActivityPage"
+      ],
+      "legacySources": [
+        "src/routes/learn.activity.tsx",
+        "src/routes/learn.my-activity.tsx"
+      ],
+      "requirements": "Activity/evidence view, no false completion.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/me/activity",
+          "component": "PersonalActivityPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "shared.conferences",
+      "title": "Conferences",
+      "section": "07 Product pages/Shared/Conferences",
+      "group": "Shared",
+      "generation": "assisted",
+      "template": "Appointment selection",
+      "components": [
+        "ConferencesPage"
+      ],
+      "legacySources": [],
+      "requirements": "Schedule and manage conferences.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/conferences",
+          "component": "ConferencesPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "shared.discovery",
+      "title": "Discover",
+      "section": "07 Product pages/Shared/Discover",
+      "group": "Shared",
+      "generation": "assisted",
+      "template": "Collection",
+      "components": [
+        "DiscoveryPage",
+        "DiscoveryDetailPage"
+      ],
+      "legacySources": [
+        "src/routes/explore.index.tsx"
+      ],
+      "requirements": "Catalog and offering detail; read-only public source where appropriate.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/discover",
+          "component": "DiscoveryPage",
+          "source": "consolidation"
+        },
+        {
+          "path": "/discover/:deploymentId",
+          "component": "DiscoveryDetailPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "shared.registration",
+      "title": "Registration",
+      "section": "07 Product pages/Shared/Registration",
+      "group": "Shared",
+      "generation": "assisted",
+      "template": "Form",
+      "components": [
+        "RegistrationPage"
+      ],
+      "legacySources": [
+        "src/routes/access.register.tsx",
+        "src/routes/learn.enroll.tsx",
+        "src/routes/join.tsx"
+      ],
+      "requirements": "Consent, capacity, entitlement and enrollment confirmation supplied by caller.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/register/:classId",
+          "component": "RegistrationPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "shared.survey-response",
+      "title": "Survey response",
+      "section": "07 Product pages/Shared/Survey response",
+      "group": "Shared",
+      "generation": "assisted",
+      "template": "Form",
+      "components": [
+        "SurveyInvitationPage"
+      ],
+      "legacySources": [],
+      "requirements": "Invitation and response lifecycle.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/surveys/:invitationId",
+          "component": "SurveyInvitationPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "shared.assistant",
+      "title": "Assistant",
+      "section": "07 Product pages/Shared/Assistant",
+      "group": "Shared",
+      "generation": "engineered",
+      "template": "Assistant workspace",
+      "components": [],
+      "legacySources": [
+        "src/routes/ask.tsx"
+      ],
+      "requirements": "Reference experience; validate current authorization and integration capability.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": []
+    },
+    {
+      "id": "shared.account",
+      "title": "Account access",
+      "section": "07 Product pages/Shared/Account access",
+      "group": "Shared",
+      "generation": "assisted",
+      "template": "Operational completeness",
+      "components": [
+        "SignInPage"
+      ],
+      "legacySources": [
+        "src/routes/access.index.tsx",
+        "src/routes/access.verify.tsx",
+        "src/routes/account.index.tsx",
+        "src/routes/account.sessions.tsx"
+      ],
+      "requirements": "Sign-in and recovery presentation; auth callback is transport.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "*",
+          "component": "SignInPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "shared.not-found",
+      "title": "Not found",
+      "section": "07 Product pages/Shared/Not found",
+      "group": "Shared",
+      "generation": "generated",
+      "template": "Empty state",
+      "components": [
+        "NotFoundPage"
+      ],
+      "legacySources": [],
+      "requirements": "Accessible error recovery.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "*",
+          "component": "NotFoundPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "commerce.services",
+      "title": "Professional services",
+      "section": "07 Product pages/Commerce/Professional services",
+      "group": "Commerce",
+      "generation": "assisted",
+      "template": "Operational completeness",
+      "components": [
+        "ProfessionalServicesPage"
+      ],
+      "legacySources": [
+        "src/routes/operations.teacher-marketplace.tsx"
+      ],
+      "requirements": "Service engagements, deliverables and lifecycle.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/organizations/:organizationId/professional-services",
+          "component": "ProfessionalServicesPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "commerce.funding",
+      "title": "Funding",
+      "section": "07 Product pages/Commerce/Funding",
+      "group": "Commerce",
+      "generation": "assisted",
+      "template": "Funding operations",
+      "components": [
+        "FundingWorkspacePage"
+      ],
+      "legacySources": [
+        "src/routes/operations.insights.tsx"
+      ],
+      "requirements": "Funding lifecycle and evidence.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/organizations/:organizationId/funding",
+          "component": "FundingWorkspacePage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "commerce.purchasing",
+      "title": "Purchasing and licensing",
+      "section": "07 Product pages/Commerce/Purchasing and licensing",
+      "group": "Commerce",
+      "generation": "assisted",
+      "template": "Commerce enrollment",
+      "components": [
+        "InstitutionalPurchasingPage"
+      ],
+      "legacySources": [
+        "src/routes/operations.curriculum-marketplace.tsx",
+        "src/routes/operations.curriculum-marketplace_.imports.tsx",
+        "src/routes/operations.curriculum-marketplace_.resources.tsx"
+      ],
+      "requirements": "Catalog purchase and entitlements.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/organizations/:organizationId/purchasing",
+          "component": "InstitutionalPurchasingPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "commerce.billing",
+      "title": "Billing and invoices",
+      "section": "07 Product pages/Commerce/Billing and invoices",
+      "group": "Commerce",
+      "generation": "assisted",
+      "template": "Record",
+      "components": [
+        "OrganizationBillingPage",
+        "OrganizationInvoicePage"
+      ],
+      "legacySources": [],
+      "requirements": "Billing record and detail; verify current API capabilities.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/organizations/:organizationId/billing",
+          "component": "OrganizationBillingPage",
+          "source": "consolidation"
+        },
+        {
+          "path": "/organizations/:organizationId/billing/:invoiceId",
+          "component": "OrganizationInvoicePage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "intelligence.intelligence",
+      "title": "Intelligence",
+      "section": "07 Product pages/Intelligence/Intelligence",
+      "group": "Intelligence",
+      "generation": "engineered",
+      "template": "Executive dashboard / Geographic reporting / Institutional reporting",
+      "components": [
+        "IntelligencePage"
+      ],
+      "legacySources": [
+        "src/routes/operations.insights.tsx"
+      ],
+      "requirements": "Domain-specific views, executive/geographic/community outcomes; preserve analytics contracts.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/intelligence",
+          "component": "IntelligencePage",
+          "source": "consolidation"
+        },
+        {
+          "path": "/intelligence/:domain",
+          "component": "IntelligencePage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "intelligence.reports",
+      "title": "Report center and report",
+      "section": "07 Product pages/Intelligence/Report center and report",
+      "group": "Intelligence",
+      "generation": "assisted",
+      "template": "Analytical report / Versioned report document",
+      "components": [
+        "ReportCenterPage",
+        "StandardReportPage"
+      ],
+      "legacySources": [
+        "src/routes/reports.index.tsx"
+      ],
+      "requirements": "Catalog and report viewer, filters, drilldowns, exact value, print.",
+      "status": "inventory-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/reports",
+          "component": "ReportCenterPage",
+          "source": "consolidation"
+        },
+        {
+          "path": "/reports/:reportKey",
+          "component": "StandardReportPage",
+          "source": "consolidation"
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "path": "/go/:code",
+      "component": "GoLinkPage",
+      "source": "consolidation",
+      "disposition": "transport/friendly resolver"
+    },
+    {
+      "path": "/public/websites/:hostname",
+      "component": "PublicWebsitePage",
+      "source": "consolidation",
+      "disposition": "public partner-branded surface outside Brentwood"
+    },
+    {
+      "path": "/auth/callback",
+      "component": "AuthCallbackPage",
+      "source": "consolidation",
+      "disposition": "authentication transport"
+    },
+    {
+      "path": "*",
+      "component": "SignInPage",
+      "source": "consolidation",
+      "pageId": "shared.account"
+    },
+    {
+      "path": "/classroom/display/:runId",
+      "component": "ClassroomDisplayPage",
+      "source": "consolidation",
+      "pageId": "instruction.display"
+    },
+    {
+      "path": "/",
+      "component": "DashboardRoute",
+      "source": "consolidation",
+      "pageId": "shared.dashboard"
+    },
+    {
+      "path": "/intelligence",
+      "component": "IntelligencePage",
+      "source": "consolidation",
+      "pageId": "intelligence.intelligence"
+    },
+    {
+      "path": "/intelligence/:domain",
+      "component": "IntelligencePage",
+      "source": "consolidation",
+      "pageId": "intelligence.intelligence"
+    },
+    {
+      "path": "/reports",
+      "component": "ReportCenterPage",
+      "source": "consolidation",
+      "pageId": "intelligence.reports"
+    },
+    {
+      "path": "/reports/:reportKey",
+      "component": "StandardReportPage",
+      "source": "consolidation",
+      "pageId": "intelligence.reports"
+    },
+    {
+      "path": "/me/professional-profile",
+      "component": "ProfessionalProfilePage",
+      "source": "consolidation",
+      "pageId": "shared.profile"
+    },
+    {
+      "path": "/me/activity",
+      "component": "PersonalActivityPage",
+      "source": "consolidation",
+      "pageId": "shared.activity"
+    },
+    {
+      "path": "/me/events",
+      "component": "PersonalEventsPage",
+      "source": "consolidation",
+      "pageId": "shared.calendar"
+    },
+    {
+      "path": "/me/calendar",
+      "component": "PersonalCalendarPage",
+      "source": "consolidation",
+      "pageId": "shared.calendar"
+    },
+    {
+      "path": "/learning",
+      "component": "MyLearningPage",
+      "source": "consolidation",
+      "pageId": "learner.my-learning"
+    },
+    {
+      "path": "/learning/classroom-connect",
+      "component": "ClassroomConnectPage",
+      "source": "consolidation",
+      "pageId": "learner.classroom-connect"
+    },
+    {
+      "path": "/learning/assignments",
+      "component": "LearnerWorkPage",
+      "variant": "assignments",
+      "source": "consolidation",
+      "pageId": "learner.work"
+    },
+    {
+      "path": "/learning/grades",
+      "component": "LearnerWorkPage",
+      "variant": "grades",
+      "source": "consolidation",
+      "pageId": "learner.work"
+    },
+    {
+      "path": "/learning/attendance",
+      "component": "LearnerRecordsPage",
+      "variant": "attendance",
+      "source": "consolidation",
+      "pageId": "learner.records"
+    },
+    {
+      "path": "/learning/report-cards",
+      "component": "ReportCardsPage",
+      "source": "consolidation",
+      "pageId": "learner.records"
+    },
+    {
+      "path": "/learning/credentials",
+      "component": "CredentialWalletPage",
+      "source": "consolidation",
+      "pageId": "learner.records"
+    },
+    {
+      "path": "/family/credentials",
+      "component": "CredentialWalletPage",
+      "source": "consolidation",
+      "pageId": "learner.records"
+    },
+    {
+      "path": "/family/report-cards",
+      "component": "ReportCardsPage",
+      "source": "consolidation",
+      "pageId": "learner.records"
+    },
+    {
+      "path": "/learning/records",
+      "component": "LearnerRecordsPage",
+      "variant": "transcripts",
+      "source": "consolidation",
+      "pageId": "learner.records"
+    },
+    {
+      "path": "/family/attendance",
+      "component": "LearnerRecordsPage",
+      "variant": "attendance",
+      "source": "consolidation",
+      "pageId": "learner.records"
+    },
+    {
+      "path": "/family/records",
+      "component": "LearnerRecordsPage",
+      "variant": "transcripts",
+      "source": "consolidation",
+      "pageId": "learner.records"
+    },
+    {
+      "path": "/guardian/attendance",
+      "component": "Navigate",
+      "redirect": "/family/attendance",
+      "source": "consolidation",
+      "disposition": "route alias"
+    },
+    {
+      "path": "/learning/classes/:classId",
+      "component": "ClassWorkspacePage",
+      "source": "consolidation",
+      "pageId": "learner.class"
+    },
+    {
+      "path": "/family/classes/:classId/study-groups",
+      "component": "StudyGroupGuardianPage",
+      "source": "consolidation",
+      "pageId": "guardian.study-groups"
+    },
+    {
+      "path": "/family/classes/:classId/grades",
+      "component": "FamilyClassGradesPage",
+      "source": "consolidation",
+      "pageId": "learner.records"
+    },
+    {
+      "path": "/teaching",
+      "component": "TeachingDashboardPage",
+      "variant": "classes",
+      "source": "consolidation",
+      "pageId": "instruction.dashboard"
+    },
+    {
+      "path": "/teaching/gradebook",
+      "component": "TeachingDashboardPage",
+      "variant": "grades",
+      "source": "consolidation",
+      "pageId": "instruction.dashboard"
+    },
+    {
+      "path": "/teaching/classes/:classId",
+      "component": "StaffClassWorkspacePage",
+      "source": "consolidation",
+      "pageId": "instruction.class"
+    },
+    {
+      "path": "/facilitation",
+      "component": "TeachingDashboardPage",
+      "variant": "sessions",
+      "source": "consolidation",
+      "pageId": "instruction.dashboard"
+    },
+    {
+      "path": "/student",
+      "component": "Navigate",
+      "redirect": "/",
+      "source": "consolidation",
+      "disposition": "route alias"
+    },
+    {
+      "path": "/student/courses",
+      "component": "Navigate",
+      "redirect": "/learning",
+      "source": "consolidation",
+      "disposition": "route alias"
+    },
+    {
+      "path": "/student/assignments",
+      "component": "Navigate",
+      "redirect": "/learning/assignments",
+      "source": "consolidation",
+      "disposition": "route alias"
+    },
+    {
+      "path": "/student/notifications",
+      "component": "Navigate",
+      "redirect": "/notifications",
+      "source": "consolidation",
+      "disposition": "route alias"
+    },
+    {
+      "path": "/guardian/students",
+      "component": "Navigate",
+      "redirect": "/family",
+      "source": "consolidation",
+      "disposition": "route alias"
+    },
+    {
+      "path": "/teacher/gradebook",
+      "component": "Navigate",
+      "redirect": "/teaching/gradebook",
+      "source": "consolidation",
+      "disposition": "route alias"
+    },
+    {
+      "path": "/calendar",
+      "component": "CalendarPage",
+      "source": "consolidation",
+      "pageId": "shared.calendar"
+    },
+    {
+      "path": "/calendar/:source/:eventId",
+      "component": "CalendarEventPage",
+      "source": "consolidation",
+      "pageId": "shared.calendar"
+    },
+    {
+      "path": "/notifications",
+      "component": "NotificationsPage",
+      "source": "consolidation",
+      "pageId": "shared.notifications"
+    },
+    {
+      "path": "/surveys/:invitationId",
+      "component": "SurveyInvitationPage",
+      "source": "consolidation",
+      "pageId": "shared.survey-response"
+    },
+    {
+      "path": "/website-templates",
+      "component": "WebsiteTemplatesPage",
+      "source": "consolidation",
+      "pageId": "administration.website-editor"
+    },
+    {
+      "path": "/organizations/:organizationId/operations/:operationId/sites/:siteId/website",
+      "component": "WebsiteBrandPage",
+      "source": "consolidation",
+      "pageId": "administration.website-editor"
+    },
+    {
+      "path": "/organizations/:organizationId/sites/:siteId/launch",
+      "component": "LaunchEntryPage",
+      "source": "consolidation",
+      "pageId": "administration.launch"
+    },
+    {
+      "path": "/organizations/:organizationId/operations/:operationId/sites/:siteId/launches/:launchId",
+      "component": "LaunchWorkspacePage",
+      "source": "consolidation",
+      "pageId": "administration.launch"
+    },
+    {
+      "path": "/organizations/:organizationId/surveys",
+      "component": "SurveyAdministrationPage",
+      "source": "consolidation",
+      "pageId": "administration.surveys"
+    },
+    {
+      "path": "/organizations/:organizationId/campaigns",
+      "component": "CampaignsPage",
+      "source": "consolidation",
+      "pageId": "administration.campaigns"
+    },
+    {
+      "path": "/organizations/:organizationId/campaigns/:campaignId",
+      "component": "CampaignDetailPage",
+      "source": "consolidation",
+      "pageId": "administration.campaigns"
+    },
+    {
+      "path": "/family",
+      "component": "FamilyPage",
+      "source": "consolidation",
+      "pageId": "guardian.dashboard"
+    },
+    {
+      "path": "/conferences",
+      "component": "ConferencesPage",
+      "source": "consolidation",
+      "pageId": "shared.conferences"
+    },
+    {
+      "path": "/discover",
+      "component": "DiscoveryPage",
+      "source": "consolidation",
+      "pageId": "shared.discovery"
+    },
+    {
+      "path": "/discover/:deploymentId",
+      "component": "DiscoveryDetailPage",
+      "source": "consolidation",
+      "pageId": "shared.discovery"
+    },
+    {
+      "path": "/register/:classId",
+      "component": "RegistrationPage",
+      "source": "consolidation",
+      "pageId": "shared.registration"
+    },
+    {
+      "path": "/sessions/:occurrenceId",
+      "component": "FacilitatorSessionPage",
+      "source": "consolidation",
+      "pageId": "instruction.session"
+    },
+    {
+      "path": "/assessment-scoring/:scoringAssignmentId",
+      "component": "AssessmentScoringPage",
+      "source": "consolidation",
+      "pageId": "instruction.scoring"
+    },
+    {
+      "path": "/programs",
+      "component": "OverviewPage",
+      "source": "consolidation",
+      "pageId": "administration.programs"
+    },
+    {
+      "path": "/catalog",
+      "component": "CatalogPage",
+      "source": "consolidation",
+      "pageId": "administration.catalog"
+    },
+    {
+      "path": "/curriculum",
+      "component": "CurriculumPage",
+      "source": "consolidation",
+      "pageId": "administration.curriculum"
+    },
+    {
+      "path": "/deployments",
+      "component": "DeploymentsPage",
+      "source": "consolidation",
+      "pageId": "administration.deployments"
+    },
+    {
+      "path": "/deployments/:deploymentId",
+      "component": "DeploymentDetailPage",
+      "source": "consolidation",
+      "pageId": "administration.deployment-detail"
+    },
+    {
+      "path": "/deployments/:deploymentId/credentials",
+      "component": "DeploymentCredentialAdministrationPage",
+      "source": "consolidation",
+      "pageId": "administration.deployment-detail"
+    },
+    {
+      "path": "/classes",
+      "component": "ClassesPage",
+      "source": "consolidation",
+      "pageId": "administration.classes"
+    },
+    {
+      "path": "/classes/:classId",
+      "component": "SharedClassPage",
+      "source": "consolidation",
+      "pageId": "administration.class-record"
+    },
+    {
+      "path": "/classes/:classId/credentials",
+      "component": "ClassCredentialAdministrationPage",
+      "source": "consolidation",
+      "pageId": "administration.class-record"
+    },
+    {
+      "path": "/class/:classId",
+      "component": "LegacyClassLink",
+      "source": "consolidation",
+      "disposition": "legacy redirect"
+    },
+    {
+      "path": "/enrollments",
+      "component": "EnrollmentsPage",
+      "source": "consolidation",
+      "pageId": "administration.enrollments"
+    },
+    {
+      "path": "/registrar",
+      "component": "RegistrarPage",
+      "source": "consolidation",
+      "pageId": "administration.registrar"
+    },
+    {
+      "path": "/attendance",
+      "component": "AttendancePage",
+      "source": "consolidation",
+      "pageId": "instruction.attendance"
+    },
+    {
+      "path": "/learning/support",
+      "component": "PersonalStudentCarePage",
+      "source": "consolidation",
+      "pageId": "shared.student-care"
+    },
+    {
+      "path": "/family/support",
+      "component": "PersonalStudentCarePage",
+      "source": "consolidation",
+      "pageId": "shared.student-care"
+    },
+    {
+      "path": "/teaching/classes/:classId/support/:personId",
+      "component": "StaffStudentCarePage",
+      "source": "consolidation",
+      "pageId": "shared.student-care"
+    },
+    {
+      "path": "/sessions/:occurrenceId/support/:personId",
+      "component": "StaffStudentCarePage",
+      "source": "consolidation",
+      "pageId": "shared.student-care"
+    },
+    {
+      "path": "/student/support",
+      "component": "Navigate",
+      "redirect": "/learning/support",
+      "source": "consolidation",
+      "disposition": "route alias"
+    },
+    {
+      "path": "/guardian/health",
+      "component": "Navigate",
+      "redirect": "/family/support",
+      "source": "consolidation",
+      "disposition": "route alias"
+    },
+    {
+      "path": "/student-services",
+      "component": "StudentServicesPage",
+      "source": "consolidation",
+      "pageId": "administration.student-services"
+    },
+    {
+      "path": "/student-services/safeguarding",
+      "component": "SafeguardingWorkspacePage",
+      "source": "consolidation",
+      "pageId": "administration.safeguarding"
+    },
+    {
+      "path": "/student-services/safeguarding/:caseId/:personId",
+      "component": "SafeguardingWorkspacePage",
+      "source": "consolidation",
+      "pageId": "administration.safeguarding"
+    },
+    {
+      "path": "/completion",
+      "component": "CompletionPage",
+      "source": "consolidation",
+      "pageId": "administration.completion"
+    },
+    {
+      "path": "/organizations",
+      "component": "OrganizationsPage",
+      "source": "consolidation",
+      "pageId": "administration.organizations"
+    },
+    {
+      "path": "/platform/accounts",
+      "component": "PlatformAccountsPage",
+      "source": "consolidation",
+      "pageId": "administration.accounts"
+    },
+    {
+      "path": "/organizations/:organizationId/professional-services",
+      "component": "ProfessionalServicesPage",
+      "source": "consolidation",
+      "pageId": "commerce.services"
+    },
+    {
+      "path": "/organizations/:organizationId/funding",
+      "component": "FundingWorkspacePage",
+      "source": "consolidation",
+      "pageId": "commerce.funding"
+    },
+    {
+      "path": "/organizations/:organizationId/purchasing",
+      "component": "InstitutionalPurchasingPage",
+      "source": "consolidation",
+      "pageId": "commerce.purchasing"
+    },
+    {
+      "path": "/organizations/:organizationId/billing",
+      "component": "OrganizationBillingPage",
+      "source": "consolidation",
+      "pageId": "commerce.billing"
+    },
+    {
+      "path": "/organizations/:organizationId/billing/:invoiceId",
+      "component": "OrganizationInvoicePage",
+      "source": "consolidation",
+      "pageId": "commerce.billing"
+    },
+    {
+      "path": "/organizations/:organizationId",
+      "component": "OrganizationPage",
+      "source": "consolidation",
+      "pageId": "administration.organization"
+    },
+    {
+      "path": "/organizations/:organizationId/people",
+      "component": "InstitutionalPeoplePage",
+      "source": "consolidation",
+      "pageId": "administration.people"
+    },
+    {
+      "path": "/organizations/:organizationId/relationships",
+      "component": "InstitutionalRelationshipsPage",
+      "source": "consolidation",
+      "pageId": "administration.relationships"
+    },
+    {
+      "path": "/organizations/:organizationId/classification",
+      "component": "InstitutionalTagsPage",
+      "source": "consolidation",
+      "pageId": "administration.classification"
+    },
+    {
+      "path": "/organizations/:organizationId/settings",
+      "component": "InstitutionalSettingsPage",
+      "source": "consolidation",
+      "pageId": "administration.settings"
+    },
+    {
+      "path": "*",
+      "component": "NotFoundPage",
+      "source": "consolidation",
+      "pageId": "shared.not-found"
+    }
+  ],
+  "legacyRoutes": [
+    {
+      "path": "src/routes/__root.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/access.index.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "shared.account"
+      ]
+    },
+    {
+      "path": "src/routes/access.logout.ts",
+      "disposition": "transport-or-public-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/access.register.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "shared.registration"
+      ]
+    },
+    {
+      "path": "src/routes/access.request.ts",
+      "disposition": "transport-or-public-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/access.session.ts",
+      "disposition": "transport-or-public-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/access.sessions.ts",
+      "disposition": "transport-or-public-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/access.verify.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "shared.account"
+      ]
+    },
+    {
+      "path": "src/routes/account.index.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.accounts",
+        "shared.account"
+      ]
+    },
+    {
+      "path": "src/routes/account.sessions.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.accounts",
+        "shared.account"
+      ]
+    },
+    {
+      "path": "src/routes/actions.$actionId.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/admin.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.organizations"
+      ]
+    },
+    {
+      "path": "src/routes/admin_.invite.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/admin_.people.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.people"
+      ]
+    },
+    {
+      "path": "src/routes/admissions.capacity.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/admissions.credential-delivery.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.completion"
+      ]
+    },
+    {
+      "path": "src/routes/admissions.families.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.registrar"
+      ]
+    },
+    {
+      "path": "src/routes/admissions.graduation.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.completion"
+      ]
+    },
+    {
+      "path": "src/routes/admissions.index.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.registrar"
+      ]
+    },
+    {
+      "path": "src/routes/admissions.intake.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.registrar",
+        "administration.enrollments"
+      ]
+    },
+    {
+      "path": "src/routes/admissions.intake_.new.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.enrollments"
+      ]
+    },
+    {
+      "path": "src/routes/admissions.invite-families.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/admissions.my-credentials.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "learner.records"
+      ]
+    },
+    {
+      "path": "src/routes/admissions.transcripts.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.completion"
+      ]
+    },
+    {
+      "path": "src/routes/admissions.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/api.campaigns.unsubscribe.ts",
+      "disposition": "transport-or-public-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/api.family-alert-delivery.tsx",
+      "disposition": "transport-or-public-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/api.jobs.ts",
+      "disposition": "transport-or-public-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/api.school-family-deliveries.ts",
+      "disposition": "transport-or-public-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/api.webhooks.resend.ts",
+      "disposition": "transport-or-public-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/ask.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "shared.assistant"
+      ]
+    },
+    {
+      "path": "src/routes/brand-preview.ts",
+      "disposition": "transport-or-public-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/calendar-export.tsx",
+      "disposition": "transport-or-public-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/calendar.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "shared.calendar"
+      ]
+    },
+    {
+      "path": "src/routes/canonical.assessment-publications.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/canonical.assessment-reviews.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "instruction.scoring"
+      ]
+    },
+    {
+      "path": "src/routes/canonical.blueprint-reviews.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/canonical.blueprints.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.catalog"
+      ]
+    },
+    {
+      "path": "src/routes/canonical.capability-lab.tsx",
+      "disposition": "legacy-lab-excluded-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/canonical.completion-evidence-reviews.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/canonical.index.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/canonical.issuer-access.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/canonical.lab.credentials.tsx",
+      "disposition": "legacy-lab-excluded-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/canonical.lab.deployments.tsx",
+      "disposition": "legacy-lab-excluded-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/canonical.lab.devices.tsx",
+      "disposition": "legacy-lab-excluded-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/canonical.lab.enrollment.tsx",
+      "disposition": "legacy-lab-excluded-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/canonical.lab.facilitated.tsx",
+      "disposition": "legacy-lab-excluded-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/canonical.lab.impact.tsx",
+      "disposition": "legacy-lab-excluded-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/canonical.lab.noncredit.tsx",
+      "disposition": "legacy-lab-excluded-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/canonical.lab.readiness.tsx",
+      "disposition": "legacy-lab-excluded-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/canonical.lab.site-qualification.tsx",
+      "disposition": "legacy-lab-excluded-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/canonical.lab.survey-drafts.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.surveys"
+      ]
+    },
+    {
+      "path": "src/routes/canonical.lab.survey-publications.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.surveys"
+      ]
+    },
+    {
+      "path": "src/routes/canonical.lab.survey-reviews.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.surveys"
+      ]
+    },
+    {
+      "path": "src/routes/canonical.lab.surveys.tsx",
+      "disposition": "legacy-lab-excluded-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/canonical.my-credentials.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "learner.records"
+      ]
+    },
+    {
+      "path": "src/routes/canonical.noncredit.completion.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.completion"
+      ]
+    },
+    {
+      "path": "src/routes/canonical.program-operations.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.programs",
+        "administration.deployments",
+        "administration.deployment-detail"
+      ]
+    },
+    {
+      "path": "src/routes/canonical_.noncredit-review-queue.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/church.apply.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/class.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.classes"
+      ]
+    },
+    {
+      "path": "src/routes/class_.$classId.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "learner.class",
+        "instruction.class",
+        "instruction.session",
+        "administration.class-record"
+      ]
+    },
+    {
+      "path": "src/routes/classroom.$sessionId.presentation.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "instruction.display"
+      ]
+    },
+    {
+      "path": "src/routes/classroom.companion.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "learner.classroom-connect"
+      ]
+    },
+    {
+      "path": "src/routes/enrichment-review.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/enrichment.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/enrichment_.$seasonId.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/explore.index.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "shared.discovery"
+      ]
+    },
+    {
+      "path": "src/routes/family.interest.ts",
+      "disposition": "non-page-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/family.join.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/go.$code.ts",
+      "disposition": "transport-or-public-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/groups.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/groups_.$groupId.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/groups_.new.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/guardian.admission-offers.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.enrollments"
+      ]
+    },
+    {
+      "path": "src/routes/guardian.attendance.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "learner.records"
+      ]
+    },
+    {
+      "path": "src/routes/guardian.course-approvals.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/guardian.enrichment.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/guardian.enrollment-changes.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.enrollments"
+      ]
+    },
+    {
+      "path": "src/routes/guardian.experiences.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "guardian.dashboard"
+      ]
+    },
+    {
+      "path": "src/routes/guardian.field-trips.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/guardian.group-permissions.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "guardian.study-groups"
+      ]
+    },
+    {
+      "path": "src/routes/guardian.health.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "shared.student-care"
+      ]
+    },
+    {
+      "path": "src/routes/guardian.native-classes.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "guardian.dashboard"
+      ]
+    },
+    {
+      "path": "src/routes/guardian.report-cards.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "learner.records"
+      ]
+    },
+    {
+      "path": "src/routes/guardian.students.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "guardian.dashboard",
+        "administration.relationships"
+      ]
+    },
+    {
+      "path": "src/routes/guardian.study-group-consent.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "guardian.study-groups"
+      ]
+    },
+    {
+      "path": "src/routes/guardian.watching.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "guardian.dashboard"
+      ]
+    },
+    {
+      "path": "src/routes/home.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "learner.dashboard",
+        "instruction.dashboard",
+        "administration.site-dashboard",
+        "shared.dashboard"
+      ]
+    },
+    {
+      "path": "src/routes/index.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "shared.dashboard"
+      ]
+    },
+    {
+      "path": "src/routes/interest-event.ts",
+      "disposition": "non-page-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/join.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "shared.registration"
+      ]
+    },
+    {
+      "path": "src/routes/landing.$journeyId.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/landing.index.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/landing.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/launch.family.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.launch"
+      ]
+    },
+    {
+      "path": "src/routes/launch.index.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.launch"
+      ]
+    },
+    {
+      "path": "src/routes/launch.school_.$programId.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.launch"
+      ]
+    },
+    {
+      "path": "src/routes/launch.site-preview.ts",
+      "disposition": "non-page-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/launch.site.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.launch"
+      ]
+    },
+    {
+      "path": "src/routes/launch.staff.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.launch"
+      ]
+    },
+    {
+      "path": "src/routes/launch.student.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.launch"
+      ]
+    },
+    {
+      "path": "src/routes/launch.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/launch.website.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.website-editor"
+      ]
+    },
+    {
+      "path": "src/routes/learn.activity.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "shared.activity"
+      ]
+    },
+    {
+      "path": "src/routes/learn.course.$courseAttemptId.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "learner.class"
+      ]
+    },
+    {
+      "path": "src/routes/learn.enroll.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "shared.registration"
+      ]
+    },
+    {
+      "path": "src/routes/learn.my-activity.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "shared.activity"
+      ]
+    },
+    {
+      "path": "src/routes/learn.my-courses.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "learner.my-learning"
+      ]
+    },
+    {
+      "path": "src/routes/learn.my-programs.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "learner.my-learning"
+      ]
+    },
+    {
+      "path": "src/routes/messages.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "shared.messages"
+      ]
+    },
+    {
+      "path": "src/routes/next.$journeyId.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/notifications.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "shared.notifications"
+      ]
+    },
+    {
+      "path": "src/routes/o.$organizationSlug.$siteSlug.go-links.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/o.$organizationSlug.$siteSlug.index.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/o.$organizationSlug.$siteSlug.launch.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/o.$organizationSlug.$siteSlug.profile.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/o.$organizationSlug.$siteSlug.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/o.$organizationSlug.$siteSlug.website.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.website-editor"
+      ]
+    },
+    {
+      "path": "src/routes/operations.course-policies.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.settings"
+      ]
+    },
+    {
+      "path": "src/routes/operations.course-requests.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/operations.curriculum-marketplace.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "commerce.purchasing"
+      ]
+    },
+    {
+      "path": "src/routes/operations.curriculum-marketplace_.imports.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "commerce.purchasing"
+      ]
+    },
+    {
+      "path": "src/routes/operations.curriculum-marketplace_.resources.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "commerce.purchasing"
+      ]
+    },
+    {
+      "path": "src/routes/operations.curriculum-marketplace_.roster.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/operations.curriculum.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.curriculum"
+      ]
+    },
+    {
+      "path": "src/routes/operations.curriculum_.$courseId.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.curriculum"
+      ]
+    },
+    {
+      "path": "src/routes/operations.curriculum_.new.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.curriculum"
+      ]
+    },
+    {
+      "path": "src/routes/operations.curriculum_.publishing.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.curriculum"
+      ]
+    },
+    {
+      "path": "src/routes/operations.family-alerts.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.campaigns"
+      ]
+    },
+    {
+      "path": "src/routes/operations.family-alerts_.compose.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.campaigns"
+      ]
+    },
+    {
+      "path": "src/routes/operations.field-trips.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/operations.field-trips_.$tripId.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/operations.field-trips_.new.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/operations.health-review.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.student-services"
+      ]
+    },
+    {
+      "path": "src/routes/operations.insights.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "commerce.funding",
+        "intelligence.intelligence"
+      ]
+    },
+    {
+      "path": "src/routes/operations.interest-events.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/operations.interest-events_.$eventId.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/operations.interest-events_.new.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/operations.jurisdiction-profiles.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.settings"
+      ]
+    },
+    {
+      "path": "src/routes/operations.school-years.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/operations.school-years_.$yearId.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/operations.school-years_.new.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/operations.teacher-marketplace.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "commerce.services"
+      ]
+    },
+    {
+      "path": "src/routes/operations.transfer-records.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.registrar"
+      ]
+    },
+    {
+      "path": "src/routes/operations.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/operations.workflows.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/platform.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.accounts"
+      ]
+    },
+    {
+      "path": "src/routes/profiles.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.people",
+        "shared.profile"
+      ]
+    },
+    {
+      "path": "src/routes/programs.noncredit.enrollment.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.enrollments"
+      ]
+    },
+    {
+      "path": "src/routes/published-site.$page.ts",
+      "disposition": "transport-or-public-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/published-site.family-start.ts",
+      "disposition": "transport-or-public-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/published-site.inquiry.ts",
+      "disposition": "transport-or-public-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/published-site.media.$assetId.ts",
+      "disposition": "transport-or-public-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/published-site.ts",
+      "disposition": "transport-or-public-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/readiness.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/release-fingerprint.ts",
+      "disposition": "transport-or-public-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/reports.index.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "intelligence.reports"
+      ]
+    },
+    {
+      "path": "src/routes/safeguarding.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.safeguarding"
+      ]
+    },
+    {
+      "path": "src/routes/settings.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.classification",
+        "administration.settings"
+      ]
+    },
+    {
+      "path": "src/routes/settings_.school.$module.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.settings"
+      ]
+    },
+    {
+      "path": "src/routes/site-identity.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/site-website.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.website-editor"
+      ]
+    },
+    {
+      "path": "src/routes/site.new.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/sites.$siteId.go-links.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/sites.$siteId.index.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.site-dashboard",
+        "administration.organization"
+      ]
+    },
+    {
+      "path": "src/routes/sites.$siteId.parent-information.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/sites.$siteId.profile.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.organization"
+      ]
+    },
+    {
+      "path": "src/routes/sites.$siteId.publish.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.website-editor"
+      ]
+    },
+    {
+      "path": "src/routes/sites.$siteId.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/sites.index.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.organizations"
+      ]
+    },
+    {
+      "path": "src/routes/staff.attendance.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "instruction.attendance"
+      ]
+    },
+    {
+      "path": "src/routes/staff.students.$personId.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.student-services"
+      ]
+    },
+    {
+      "path": "src/routes/staff.students.index.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.people"
+      ]
+    },
+    {
+      "path": "src/routes/staff.students.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/staff.teachers.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.people"
+      ]
+    },
+    {
+      "path": "src/routes/student.assignments.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "learner.work"
+      ]
+    },
+    {
+      "path": "src/routes/student.assignments_.$assessmentId.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "learner.work"
+      ]
+    },
+    {
+      "path": "src/routes/student.courses.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "learner.my-learning"
+      ]
+    },
+    {
+      "path": "src/routes/student.discussions.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "shared.messages"
+      ]
+    },
+    {
+      "path": "src/routes/student.experiences.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/student.field-trips.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/student.my-school.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/student.notifications.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "shared.notifications"
+      ]
+    },
+    {
+      "path": "src/routes/student.report-card.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "learner.records"
+      ]
+    },
+    {
+      "path": "src/routes/student.settings.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/student.support.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "shared.student-care"
+      ]
+    },
+    {
+      "path": "src/routes/student.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/support.tsx",
+      "disposition": "unresolved-functional-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/teacher.discussions.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "shared.messages"
+      ]
+    },
+    {
+      "path": "src/routes/teacher.gradebook.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "instruction.class"
+      ]
+    },
+    {
+      "path": "src/routes/teacher.missing-work.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "instruction.dashboard"
+      ]
+    },
+    {
+      "path": "src/routes/teacher.notices.tsx",
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "shared.messages"
+      ]
+    },
+    {
+      "path": "src/routes/template-photo-status.ts",
+      "disposition": "transport-or-public-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/template-photo.$template.$role.ts",
+      "disposition": "transport-or-public-review",
+      "pageIds": []
+    },
+    {
+      "path": "src/routes/website-preview.ts",
+      "disposition": "transport-or-public-review",
+      "pageIds": []
+    }
+  ],
+  "legacyNavigation": [
+    {
+      "path": "/",
+      "visibility": "publicPage",
+      "metadata": ","
+    },
+    {
+      "path": "/admin",
+      "visibility": "page",
+      "metadata": "(\"/admin\", admins),"
+    },
+    {
+      "path": "/admin/invite",
+      "visibility": "hidden",
+      "metadata": "(\"Exact-Site staff invitation\", admins),"
+    },
+    {
+      "path": "/admin/people",
+      "visibility": "page",
+      "metadata": "(\"/admin\", admins),"
+    },
+    {
+      "path": "/ask",
+      "visibility": "hidden",
+      "metadata": "(\"Shared command overlay and conversation workspace\"),"
+    },
+    {
+      "path": "/brand-preview",
+      "visibility": "hidden",
+      "metadata": "(\"Authenticated Site brand preview\", [\"site_website_editor\", \"site_admin\"]),"
+    },
+    {
+      "path": "/calendar",
+      "visibility": "page",
+      "metadata": "({ registrar: \"/home\", site_admin: \"/home\", student: \"/calendar\", guardian: \"/calendar\", teacher: \"/calendar\", room_facilitator: \"/calendar\", site_staff: \"/calendar\", site_leader: \"/calendar\", specialist: \"/calendar\", counselor: \"/calendar\" }, [...staff, \"student\", \"guardian\", \"room_facilitator\"]),"
+    },
+    {
+      "path": "/calendar-export",
+      "visibility": "endpoint",
+      "metadata": ","
+    },
+    {
+      "path": "/canonical/blueprints",
+      "visibility": "page",
+      "metadata": "(\"/canonical/blueprints\", admins),"
+    },
+    {
+      "path": "/canonical/blueprint-reviews",
+      "visibility": "hidden",
+      "metadata": "(\"Native v3.0.1 independent Blueprint reviewer; requires a canonical session\", []),"
+    },
+    {
+      "path": "/canonical/program-operations",
+      "visibility": "page",
+      "metadata": "(\"/canonical/program-operations\", [\"site_admin\",\"registrar\"]),"
+    },
+    {
+      "path": "/canonical/capability-lab",
+      "visibility": "hidden",
+      "metadata": "(\"Temporary canonical provider Capability Lab; never in role navigation\", []),"
+    },
+    {
+      "path": "/canonical/lab/enrollment",
+      "visibility": "hidden",
+      "metadata": "(\"Internal enrollment experience preview, not a live signup\"),"
+    },
+    {
+      "path": "/canonical/issuer-access",
+      "visibility": "hidden",
+      "metadata": "(\"Independent credential issuer access requests, reviews and revocations\", [\"site_admin\",\"registrar\",\"can_credential_reviewer\"]),"
+    },
+    {
+      "path": "/canonical/lab/noncredit",
+      "visibility": "hidden",
+      "metadata": "(\"Temporary canonical provider assessment and completion testing\", []),"
+    },
+    {
+      "path": "/canonical/lab/credentials",
+      "visibility": "hidden",
+      "metadata": "(\"Temporary canonical provider credential previews\", []),"
+    },
+    {
+      "path": "/canonical/lab/surveys",
+      "visibility": "hidden",
+      "metadata": "(\"Temporary canonical provider survey inspection\", []),"
+    },
+    {
+      "path": "/canonical/lab/survey-drafts",
+      "visibility": "hidden",
+      "metadata": "(\"Feature-flagged, temporary canonical survey draft authoring\", []),"
+    },
+    {
+      "path": "/canonical/lab/survey-reviews",
+      "visibility": "hidden",
+      "metadata": "(\"Independent native survey reviewer; feature-flagged\", []),"
+    },
+    {
+      "path": "/canonical/lab/survey-publications",
+      "visibility": "hidden",
+      "metadata": "(\"Provider survey publication gate; feature-flagged\", []),"
+    },
+    {
+      "path": "/canonical/lab/deployments",
+      "visibility": "hidden",
+      "metadata": "(\"Temporary canonical provider deployment inspection\", []),"
+    },
+    {
+      "path": "/canonical/lab/readiness",
+      "visibility": "hidden",
+      "metadata": "(\"Temporary canonical provider assessment inventory\", []),"
+    },
+    {
+      "path": "/canonical/lab/site-qualification",
+      "visibility": "hidden",
+      "metadata": "(\"Temporary canonical provider site qualification inspection\", []),"
+    },
+    {
+      "path": "/canonical/lab/devices",
+      "visibility": "hidden",
+      "metadata": "(\"Site-scoped device inventory and policy management; canonical admin session required\", []),"
+    },
+    {
+      "path": "/canonical/my-credentials",
+      "visibility": "hidden",
+      "metadata": "(\"Temporary native learner noncredit credential reader pending placement in production learner navigation\", []),"
+    },
+    {
+      "path": "/class",
+      "visibility": "page",
+      "metadata": "(\"/class\", [...all, \"academic_content_creator\", \"academic_content_reviewer\"]),"
+    },
+    {
+      "path": "/enrichment",
+      "visibility": "hidden",
+      "metadata": "(\"Contextual extended-learning registration\"),"
+    },
+    {
+      "path": "/explore",
+      "visibility": "publicPage",
+      "metadata": ","
+    },
+    {
+      "path": "/learn/enroll",
+      "visibility": "publicPage",
+      "metadata": ","
+    },
+    {
+      "path": "/learn/my-courses",
+      "visibility": "hidden",
+      "metadata": "(\"Own verified noncredit learner registrations, outside school Site navigation\", []),"
+    },
+    {
+      "path": "/learn/my-programs",
+      "visibility": "hidden",
+      "metadata": "(\"Retired My Activity URL, external bookmark compatibility only\", []),"
+    },
+    {
+      "path": "/learn/course/$courseAttemptId",
+      "visibility": "hidden",
+      "metadata": "(\"Own authorized noncredit Course attempt and private progress\", []),"
+    },
+    {
+      "path": "/programs/noncredit/enrollment",
+      "visibility": "hidden",
+      "metadata": "(\"Native provider release management, separate from public registration\", []),"
+    },
+    {
+      "path": "/enrichment/$seasonId",
+      "visibility": "hidden",
+      "metadata": "(\"Extended-learning offering detail\"),"
+    },
+    {
+      "path": "/enrichment-review",
+      "visibility": "hidden",
+      "metadata": "(\"Contextual extended-learning review\", admins),"
+    },
+    {
+      "path": "/go/$code",
+      "visibility": "publicPage",
+      "metadata": ","
+    },
+    {
+      "path": "/api/campaigns/unsubscribe",
+      "visibility": "endpoint",
+      "metadata": ","
+    },
+    {
+      "path": "/sites/$siteId/go-links",
+      "visibility": "hidden",
+      "metadata": "(\"Exact-Site Go Link management\", admins),"
+    },
+    {
+      "path": "/o/$organizationSlug/$siteSlug/go-links",
+      "visibility": "hidden",
+      "metadata": "(\"Authenticated Site Go Link management alias\", admins),"
+    },
+    {
+      "path": "/groups",
+      "visibility": "page",
+      "metadata": "(learn, [\"student\", \"teacher\", \"guardian\"]),"
+    },
+    {
+      "path": "/groups/$groupId",
+      "visibility": "hidden",
+      "metadata": "(\"Study group detail\", [\"student\", \"teacher\"]),"
+    },
+    {
+      "path": "/groups/new",
+      "visibility": "hidden",
+      "metadata": "(\"Dedicated study group creation\", [\"student\", \"teacher\"]),"
+    },
+    {
+      "path": "/home",
+      "visibility": "page",
+      "metadata": "(\"/home\", [...all,\"reporting_relationship_manager\"]),"
+    },
+    {
+      "path": "/interest-event",
+      "visibility": "publicPage",
+      "metadata": ","
+    },
+    {
+      "path": "/launch",
+      "visibility": "publicPage",
+      "metadata": ","
+    },
+    {
+      "path": "/launch/site",
+      "visibility": "page",
+      "metadata": "(\"/launch/site\", admins),"
+    },
+    {
+      "path": "/o/$organizationSlug/$siteSlug",
+      "visibility": "hidden",
+      "metadata": "(\"Authenticated, scoped Site workspace alias\", [...admins,\"site_leader\",\"site_staff\"]),"
+    },
+    {
+      "path": "/o/$organizationSlug/$siteSlug/profile",
+      "visibility": "hidden",
+      "metadata": "(\"Authenticated, scoped Site profile alias\", schoolMembers),"
+    },
+    {
+      "path": "/o/$organizationSlug/$siteSlug/launch",
+      "visibility": "hidden",
+      "metadata": "(\"Authenticated, scoped Site Launch Studio alias\", admins),"
+    },
+    {
+      "path": "/o/$organizationSlug/$siteSlug/website",
+      "visibility": "hidden",
+      "metadata": "(\"Authenticated, scoped Site Website Studio alias\", [\"site_admin\", \"site_website_editor\"]),"
+    },
+    {
+      "path": "/launch/site-preview",
+      "visibility": "endpoint",
+      "metadata": ","
+    },
+    {
+      "path": "/landing",
+      "visibility": "publicPage",
+      "metadata": ","
+    },
+    {
+      "path": "/landing/$journeyId",
+      "visibility": "publicPage",
+      "metadata": ","
+    },
+    {
+      "path": "/next/$journeyId",
+      "visibility": "publicPage",
+      "metadata": ","
+    },
+    {
+      "path": "/launch/family",
+      "visibility": "hidden",
+      "metadata": "(\"Standalone family Launch Studio\", [\"guardian\"]),"
+    },
+    {
+      "path": "/launch/student",
+      "visibility": "hidden",
+      "metadata": "(\"Standalone student Launch Studio\", [\"student\"]),"
+    },
+    {
+      "path": "/launch/staff",
+      "visibility": "hidden",
+      "metadata": "(\"Standalone staff Launch Studio\"),"
+    },
+    {
+      "path": "/launch/website",
+      "visibility": "hidden",
+      "metadata": "(\"Standalone Site website editor journey\", [\"site_website_editor\", \"site_admin\"]),"
+    },
+    {
+      "path": "/messages",
+      "visibility": "page",
+      "metadata": "(\"/messages\", messagingRoles),"
+    },
+    {
+      "path": "/notifications",
+      "visibility": "hidden",
+      "metadata": "(\"Shared notification tray and recipient-scoped center\"),"
+    },
+    {
+      "path": "/operations",
+      "visibility": "hidden",
+      "metadata": "(\"Legacy operations redirect\", admins),"
+    },
+    {
+      "path": "/profiles",
+      "visibility": "hidden",
+      "metadata": "(\"Contextual identity and qualification workspace\"),"
+    },
+    {
+      "path": "/published-site",
+      "visibility": "publicPage",
+      "metadata": ","
+    },
+    {
+      "path": "/readiness",
+      "visibility": "page",
+      "metadata": "(\"/home\", admins),"
+    },
+    {
+      "path": "/safeguarding",
+      "visibility": "hidden",
+      "metadata": "(\"Restricted reports and assigned-case workspace\"),"
+    },
+    {
+      "path": "/settings",
+      "visibility": "page",
+      "metadata": "(\"/settings\", [...all, \"app_admin\", \"platform_owner\", \"academic_content_creator\", \"academic_content_reviewer\", \"reporting_relationship_manager\"]),"
+    },
+    {
+      "path": "/settings/school/$module",
+      "visibility": "page",
+      "metadata": "(\"/settings\", admins),"
+    },
+    {
+      "path": "/site-website",
+      "visibility": "page",
+      "metadata": "({site_website_editor:\"/site-website\",site_admin:\"/settings\"}, [\"site_website_editor\", \"site_admin\"]),"
+    },
+    {
+      "path": "/release-fingerprint",
+      "visibility": "endpoint",
+      "metadata": ","
+    },
+    {
+      "path": "/site-identity",
+      "visibility": "hidden",
+      "metadata": "(\"Site identity request, canonical confirmation and independent CAN review\", [\"registrar\", \"site_admin\", \"can_network_steward\"]),"
+    },
+    {
+      "path": "/student",
+      "visibility": "hidden",
+      "metadata": "(\"Student layout redirect\", [\"student\"]),"
+    },
+    {
+      "path": "/support",
+      "visibility": "page",
+      "metadata": "(\"/support\", [\"specialist\", \"counselor\"]),"
+    },
+    {
+      "path": "/template-photo/$template/$role",
+      "visibility": "endpoint",
+      "metadata": ","
+    },
+    {
+      "path": "/template-photo-status",
+      "visibility": "endpoint",
+      "metadata": ","
+    },
+    {
+      "path": "/website-preview",
+      "visibility": "hidden",
+      "metadata": "(\"Authenticated Site website preview\", [\"site_website_editor\", \"site_admin\"]),"
+    },
+    {
+      "path": "/access/logout",
+      "visibility": "endpoint",
+      "metadata": ","
+    },
+    {
+      "path": "/access/request",
+      "visibility": "endpoint",
+      "metadata": ","
+    },
+    {
+      "path": "/access/session",
+      "visibility": "endpoint",
+      "metadata": ","
+    },
+    {
+      "path": "/access/sessions",
+      "visibility": "endpoint",
+      "metadata": ","
+    },
+    {
+      "path": "/access/verify",
+      "visibility": "endpoint",
+      "metadata": ","
+    },
+    {
+      "path": "/account",
+      "visibility": "hidden",
+      "metadata": "(\"Account-wide identity and favorite published locations\"),"
+    },
+    {
+      "path": "/account/sessions",
+      "visibility": "hidden",
+      "metadata": "(\"Account menu session management\"),"
+    },
+    {
+      "path": "/actions/$actionId",
+      "visibility": "hidden",
+      "metadata": "(\"Contextual action detail\"),"
+    },
+    {
+      "path": "/admissions/capacity",
+      "visibility": "page",
+      "metadata": "(\"/admissions\", admins),"
+    },
+    {
+      "path": "/admissions/credential-delivery",
+      "visibility": "page",
+      "metadata": "(\"/admissions\", admins),"
+    },
+    {
+      "path": "/admissions/families",
+      "visibility": "page",
+      "metadata": "(\"/admissions\", admins),"
+    },
+    {
+      "path": "/admissions/graduation",
+      "visibility": "page",
+      "metadata": "(\"/admissions\", admins),"
+    },
+    {
+      "path": "/admissions/intake",
+      "visibility": "page",
+      "metadata": "(\"/admissions\", admins),"
+    },
+    {
+      "path": "/admissions/intake/new",
+      "visibility": "hidden",
+      "metadata": "(\"Dedicated admissions inquiry creation\", admins),"
+    },
+    {
+      "path": "/admissions/invite-families",
+      "visibility": "page",
+      "metadata": "(\"/admissions\", admins),"
+    },
+    {
+      "path": "/admissions/my-credentials",
+      "visibility": "hidden",
+      "metadata": "(\"Recipient-owned credential retrieval\", [\"student\", \"guardian\"]),"
+    },
+    {
+      "path": "/admissions/transcripts",
+      "visibility": "page",
+      "metadata": "(\"/admissions\", admins),"
+    },
+    {
+      "path": "/api/family-alert-delivery",
+      "visibility": "endpoint",
+      "metadata": ","
+    },
+    {
+      "path": "/api/jobs",
+      "visibility": "endpoint",
+      "metadata": ","
+    },
+    {
+      "path": "/api/school-family-deliveries",
+      "visibility": "endpoint",
+      "metadata": ","
+    },
+    {
+      "path": "/church/apply",
+      "visibility": "publicPage",
+      "metadata": ","
+    },
+    {
+      "path": "/family/interest",
+      "visibility": "publicPage",
+      "metadata": ","
+    },
+    {
+      "path": "/family/join",
+      "visibility": "publicPage",
+      "metadata": ","
+    },
+    {
+      "path": "/guardian/students",
+      "visibility": "page",
+      "metadata": "(\"/guardian/students\", [\"guardian\"]),"
+    },
+    {
+      "path": "/guardian/admission-offers",
+      "visibility": "page",
+      "metadata": "(\"/home\", [\"guardian\"]),"
+    },
+    {
+      "path": "/guardian/attendance",
+      "visibility": "page",
+      "metadata": "(\"/guardian/students\", [\"guardian\"]),"
+    },
+    {
+      "path": "/guardian/course-approvals",
+      "visibility": "page",
+      "metadata": "(\"/guardian/students\", [\"guardian\"]),"
+    },
+    {
+      "path": "/guardian/enrichment",
+      "visibility": "page",
+      "metadata": "(\"/guardian/experiences\", [\"guardian\"]),"
+    },
+    {
+      "path": "/guardian/enrollment-changes",
+      "visibility": "page",
+      "metadata": "(\"/home\", [\"guardian\"]),"
+    },
+    {
+      "path": "/guardian/native-classes",
+      "visibility": "page",
+      "metadata": "(\"/guardian/students\", [\"guardian\"]),"
+    },
+    {
+      "path": "/guardian/experiences",
+      "visibility": "page",
+      "metadata": "(\"/guardian/experiences\", [\"guardian\"]),"
+    },
+    {
+      "path": "/guardian/field-trips",
+      "visibility": "page",
+      "metadata": "(\"/guardian/experiences\", [\"guardian\"]),"
+    },
+    {
+      "path": "/guardian/group-permissions",
+      "visibility": "page",
+      "metadata": "(\"/guardian/experiences\", [\"guardian\"]),"
+    },
+    {
+      "path": "/guardian/health",
+      "visibility": "page",
+      "metadata": "(\"/guardian/experiences\", [\"guardian\"]),"
+    },
+    {
+      "path": "/guardian/report-cards",
+      "visibility": "page",
+      "metadata": "(\"/guardian/students\", [\"guardian\"]),"
+    },
+    {
+      "path": "/guardian/study-group-consent",
+      "visibility": "hidden",
+      "metadata": "(\"Retired guardian consent URL, existing notification links only\", [\"guardian\"]),"
+    },
+    {
+      "path": "/guardian/watching",
+      "visibility": "page",
+      "metadata": "(\"/guardian/students\", [\"guardian\"]),"
+    },
+    {
+      "path": "/operations/course-policies",
+      "visibility": "page",
+      "metadata": "(\"/home\", admins),"
+    },
+    {
+      "path": "/operations/course-requests",
+      "visibility": "page",
+      "metadata": "(\"/home\", admins),"
+    },
+    {
+      "path": "/operations/curriculum",
+      "visibility": "page",
+      "metadata": "(\"/operations/curriculum\", admins),"
+    },
+    {
+      "path": "/operations/curriculum/new",
+      "visibility": "hidden",
+      "metadata": "(\"Create a publisher-owned course\", admins),"
+    },
+    {
+      "path": "/operations/curriculum/$courseId",
+      "visibility": "hidden",
+      "metadata": "(\"Course draft authoring\", admins),"
+    },
+    {
+      "path": "/operations/curriculum/publishing",
+      "visibility": "hidden",
+      "metadata": "(\"Review and publish immutable curriculum releases\", admins),"
+    },
+    {
+      "path": "/operations/curriculum-marketplace",
+      "visibility": "page",
+      "metadata": "(\"/operations/curriculum\", admins),"
+    },
+    {
+      "path": "/operations/curriculum-marketplace/resources",
+      "visibility": "hidden",
+      "metadata": "(\"Manage adopted curriculum supplements\", admins),"
+    },
+    {
+      "path": "/operations/curriculum-marketplace/imports",
+      "visibility": "hidden",
+      "metadata": "(\"Validate and stage curriculum imports\", admins),"
+    },
+    {
+      "path": "/operations/curriculum-marketplace/roster",
+      "visibility": "hidden",
+      "metadata": "(\"Authorized roster export and reconciliation\", admins),"
+    },
+    {
+      "path": "/operations/family-alerts",
+      "visibility": "page",
+      "metadata": "(\"/home\", admins),"
+    },
+    {
+      "path": "/operations/family-alerts/compose",
+      "visibility": "hidden",
+      "metadata": "(\"Compose a school family notice\", admins),"
+    },
+    {
+      "path": "/operations/field-trips",
+      "visibility": "page",
+      "metadata": "(\"/home\", admins),"
+    },
+    {
+      "path": "/operations/field-trips/new",
+      "visibility": "hidden",
+      "metadata": "(\"Propose a field trip\", admins),"
+    },
+    {
+      "path": "/operations/field-trips/$tripId",
+      "visibility": "hidden",
+      "metadata": "(\"Field trip permissions and check-in record\", admins),"
+    },
+    {
+      "path": "/operations/health-review",
+      "visibility": "page",
+      "metadata": "(\"/home\", admins),"
+    },
+    {
+      "path": "/operations/insights",
+      "visibility": "page",
+      "metadata": "(\"/home\", admins),"
+    },
+    {
+      "path": "/operations/interest-events",
+      "visibility": "page",
+      "metadata": "(\"/launch/site\", admins),"
+    },
+    {
+      "path": "/operations/interest-events/new",
+      "visibility": "hidden",
+      "metadata": "(\"Create a school interest event\", admins),"
+    },
+    {
+      "path": "/operations/interest-events/$eventId",
+      "visibility": "hidden",
+      "metadata": "(\"Interest event RSVP and check-in record\", admins),"
+    },
+    {
+      "path": "/operations/jurisdiction-profiles",
+      "visibility": "page",
+      "metadata": "(\"/operations/jurisdiction-profiles\", [\"can_network_steward\"]),"
+    },
+    {
+      "path": "/operations/school-years",
+      "visibility": "page",
+      "metadata": "(\"/operations/school-years\", admins),"
+    },
+    {
+      "path": "/operations/teacher-marketplace",
+      "visibility": "page",
+      "metadata": "(\"/operations/teacher-marketplace\", admins),"
+    },
+    {
+      "path": "/operations/transfer-records",
+      "visibility": "page",
+      "metadata": "(\"/home\", admins),"
+    },
+    {
+      "path": "/operations/workflows",
+      "visibility": "page",
+      "metadata": "(\"/home\", admins),"
+    },
+    {
+      "path": "/published-site/$page",
+      "visibility": "publicPage",
+      "metadata": ","
+    },
+    {
+      "path": "/published-site/family-start",
+      "visibility": "publicPage",
+      "metadata": ","
+    },
+    {
+      "path": "/published-site/inquiry",
+      "visibility": "publicPage",
+      "metadata": ","
+    },
+    {
+      "path": "/site/new",
+      "visibility": "publicPage",
+      "metadata": ","
+    },
+    {
+      "path": "/staff/attendance",
+      "visibility": "page",
+      "metadata": "({ registrar: \"/home\", site_admin: \"/home\", teacher: \"/home\", room_facilitator: \"/staff/attendance\", site_leader: \"/staff/attendance\", site_staff: \"/home\" }, [...admins, \"teacher\", \"room_facilitator\", \"site_leader\", \"site_staff\"]),"
+    },
+    {
+      "path": "/staff/teachers",
+      "visibility": "page",
+      "metadata": "(\"/staff/teachers\", [\"site_leader\"]),"
+    },
+    {
+      "path": "/student/assignments",
+      "visibility": "page",
+      "metadata": "(\"/student/courses\", [\"student\"]),"
+    },
+    {
+      "path": "/student/assignments/$assessmentId",
+      "visibility": "page",
+      "metadata": "(\"/student/courses\", [\"student\"]),"
+    },
+    {
+      "path": "/student/courses",
+      "visibility": "page",
+      "metadata": "(\"/student/courses\", [\"student\"]),"
+    },
+    {
+      "path": "/student/discussions",
+      "visibility": "page",
+      "metadata": "(\"/student/courses\", [\"student\"]),"
+    },
+    {
+      "path": "/student/experiences",
+      "visibility": "page",
+      "metadata": "(\"/student/my-school\", [\"student\"]),"
+    },
+    {
+      "path": "/student/field-trips",
+      "visibility": "page",
+      "metadata": "(\"/student/my-school\", [\"student\"]),"
+    },
+    {
+      "path": "/student/my-school",
+      "visibility": "page",
+      "metadata": "(\"/student/my-school\", [\"student\"]),"
+    },
+    {
+      "path": "/student/notifications",
+      "visibility": "hidden",
+      "metadata": "(\"Legacy recipient notification redirect\", [\"student\"]),"
+    },
+    {
+      "path": "/student/report-card",
+      "visibility": "page",
+      "metadata": "(\"/student/my-school\", [\"student\"]),"
+    },
+    {
+      "path": "/student/settings",
+      "visibility": "page",
+      "metadata": "(\"/home\", [\"student\"]),"
+    },
+    {
+      "path": "/student/support",
+      "visibility": "page",
+      "metadata": "({student:\"/student/support\",teacher:\"/student/support\"}, [\"student\", \"teacher\"]),"
+    },
+    {
+      "path": "/teacher/discussions",
+      "visibility": "page",
+      "metadata": "(\"/class\", [\"teacher\"]),"
+    },
+    {
+      "path": "/teacher/gradebook",
+      "visibility": "page",
+      "metadata": "(\"/teacher/gradebook\", [\"teacher\"]),"
+    },
+    {
+      "path": "/teacher/missing-work",
+      "visibility": "page",
+      "metadata": "(\"/teacher/gradebook\", [\"teacher\"]),"
+    },
+    {
+      "path": "/teacher/notices",
+      "visibility": "hidden",
+      "metadata": "(\"Retired teacher notices URL, existing notification links only\", [\"teacher\"]),"
+    },
+    {
+      "path": "/access/register",
+      "visibility": "publicPage",
+      "metadata": ","
+    },
+    {
+      "path": "/access",
+      "visibility": "publicPage",
+      "metadata": ","
+    },
+    {
+      "path": "/admissions",
+      "visibility": "page",
+      "metadata": "(\"/admissions\", admins),"
+    },
+    {
+      "path": "/sites",
+      "visibility": "page",
+      "metadata": "(\"/sites\", [\"site_admin\"]),"
+    },
+    {
+      "path": "/launch/school/$programId",
+      "visibility": "hidden",
+      "metadata": "(\"Program-specific academic preparation, not the Launch Studio entry\", admins),"
+    },
+    {
+      "path": "/operations/school-years/$yearId",
+      "visibility": "page",
+      "metadata": "(\"/operations/school-years\", admins),"
+    },
+    {
+      "path": "/operations/school-years/new",
+      "visibility": "page",
+      "metadata": "(\"/operations/school-years\", admins),"
+    },
+    {
+      "path": "/published-site/media/$assetId",
+      "visibility": "endpoint",
+      "metadata": ","
+    },
+    {
+      "path": "/sites/$siteId/parent-information",
+      "visibility": "page",
+      "metadata": "(schoolProfile, admins),"
+    },
+    {
+      "path": "/sites/$siteId/profile",
+      "visibility": "page",
+      "metadata": "(schoolMemberProfileOwners, schoolMembers),"
+    },
+    {
+      "path": "/sites/$siteId/publish",
+      "visibility": "page",
+      "metadata": "(schoolProfile, admins),"
+    },
+    {
+      "path": "/staff/students/$personId",
+      "visibility": "page",
+      "metadata": "(\"/staff/students\", staff),"
+    },
+    {
+      "path": "/sites/$siteId",
+      "visibility": "page",
+      "metadata": "(\"/home\", [...admins, \"site_leader\", \"site_staff\"]),"
+    },
+    {
+      "path": "/staff/students",
+      "visibility": "page",
+      "metadata": "(\"/staff/students\", staff),"
+    },
+    {
+      "path": "/canonical/assessment-publications",
+      "visibility": "hidden",
+      "metadata": "(\"Independent assessment publication workspace\", []),"
+    },
+    {
+      "path": "/canonical/assessment-reviews",
+      "visibility": "hidden",
+      "metadata": "(\"Independent assessment review workspace\", []),"
+    },
+    {
+      "path": "/canonical/completion-evidence-reviews",
+      "visibility": "hidden",
+      "metadata": "(\"Independent completion evidence review\", []),"
+    },
+    {
+      "path": "/canonical",
+      "visibility": "hidden",
+      "metadata": "(\"Canonical workspace index\", []),"
+    },
+    {
+      "path": "/platform",
+      "visibility": "page",
+      "metadata": "(\"/platform\", [\"app_admin\", \"platform_owner\"]),"
+    },
+    {
+      "path": "/canonical/lab/facilitated",
+      "visibility": "hidden",
+      "metadata": "(\"Temporary facilitated classroom operations\", []),"
+    },
+    {
+      "path": "/canonical/lab/impact",
+      "visibility": "hidden",
+      "metadata": "(\"Temporary authorized impact inspection\", []),"
+    },
+    {
+      "path": "/canonical/noncredit/completion",
+      "visibility": "hidden",
+      "metadata": "(\"Canonical noncredit completion corrections\", []),"
+    },
+    {
+      "path": "/canonical/noncredit-review-queue",
+      "visibility": "hidden",
+      "metadata": "(\"Exact-Site noncredit completion review queue\", []),"
+    },
+    {
+      "path": "/class/$classId",
+      "visibility": "hidden",
+      "metadata": "(\"Authorized native Class workspace\", []),"
+    },
+    {
+      "path": "/classroom/$sessionId/presentation",
+      "visibility": "hidden",
+      "metadata": "(\"Authorized classroom projector\", []),"
+    },
+    {
+      "path": "/classroom/companion",
+      "visibility": "hidden",
+      "metadata": "(\"Authorized classroom companion\", []),"
+    },
+    {
+      "path": "/join",
+      "visibility": "hidden",
+      "metadata": "(\"Public course enrollment entry\", []),"
+    },
+    {
+      "path": "/learn/activity",
+      "visibility": "hidden",
+      "metadata": "(\"Retired My Activity URL, external bookmark compatibility only\", []),"
+    },
+    {
+      "path": "/learn/my-activity",
+      "visibility": "hidden",
+      "metadata": "(\"Canonical personal activity, participation and history\", []),"
+    },
+    {
+      "path": "/reports",
+      "visibility": "hidden",
+      "metadata": "(\"Restricted reports index\", []),"
+    },
+    {
+      "path": "/api/webhooks/resend",
+      "visibility": "endpoint",
+      "metadata": ","
+    }
+  ]
+}

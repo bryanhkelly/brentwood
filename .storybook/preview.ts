@@ -90,7 +90,7 @@ const preview: Preview = {
           "04 Composites",
           "05 Interaction patterns",
           "06 Page archetypes",
-          "07 Reference experiences",
+          "07 Product pages",
           "08 Quality lab",
           "09 Developer resources",
         ],

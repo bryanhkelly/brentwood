@@ -17,7 +17,7 @@ const sections = [
   ["05 Interaction patterns", "Saving, confirmation, validation, recovery and other coordinated interactions."],
   ["06 Page archetypes", "Canonical collection, record, dashboard, schedule and editor layouts."],
   [
-    "07 Reference experiences",
+    "07 Product pages",
     "Role-specific Becomuna workflows, commerce, enrollment and institutional intelligence.",
   ],
   ["08 Quality lab", "Responsive and accessibility review examples."],
