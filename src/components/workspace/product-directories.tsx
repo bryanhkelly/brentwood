@@ -1,15 +1,16 @@
 import { useId, type ComponentProps, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Inline, Stack } from "../ui/layout";
-import { ProductIcon, type ProductIconName } from "../ui/product-icon";
+import { type ProductIconName } from "../ui/product-icon";
 import { Typography } from "../ui/typography";
 import { DirectoryPage, DirectoryTable, type DirectoryColumn } from "./directory-table";
-import { StatusBadge, type StatusTone } from "./workspace-panel";
+import { Avatar, StatusBadge, type StatusTone } from "./workspace-panel";
 
 type EntityRow = {
   id: string;
   name: string;
   detail?: string;
+  imageSrc?: string;
   status?: { label: string; tone: StatusTone };
   openAllowed?: boolean;
 };
@@ -56,7 +57,7 @@ function EntityDirectory<T extends EntityRow>({
             sortable: true,
             render: (row) => (
               <Inline wrap={false} gap="standard">
-                <ProductIcon name={icon} size="prominent" />
+                <Avatar name={row.name} photoSrc={row.imageSrc} shape="square" fallbackIcon={icon} />
                 <Stack gap="none">
                   {row.openAllowed && onOpen ? (
                     <Button variant="ghost" className="justify-start px-0 text-primary" onClick={() => onOpen(row.id)}>

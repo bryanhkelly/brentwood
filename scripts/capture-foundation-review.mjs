@@ -13,6 +13,9 @@ const index=JSON.parse(await readFile(resolve(root,"index.json"),"utf8"));
 // Flagship capture set: one distinct state per case. Interactive Storybook stories remain the
 // regression surface for facilitator/week/prepare/niche chart variants removed from this matrix.
 const cases=[
+ {id:"site-profile-page",file:"site-profile-page.stories.tsx",story:"visual-review",ready:{role:"main",name:"North Learning Center"}},
+ {id:"program-profile-page",file:"program-profile-page.stories.tsx",story:"visual-review",ready:{role:"main",name:"Community Digital Skills"}},
+ {id:"course-profile-page",file:"course-profile-page.stories.tsx",story:"visual-review",ready:{role:"main",name:"Practical Digital Skills"}},
  {id:"event-profile",file:"event-profile-page.stories.tsx",story:"visual-review",ready:{role:"main",name:"Community learning open house"}},
  {id:"study-group-profile",file:"study-group-profile-page.stories.tsx",story:"visual-review",ready:{role:"main",name:"Digital skills study circle"}},
  {id:"instructor-portfolio",file:"person-profile-page.stories.tsx",story:"instructor-portfolio-visual-review",ready:{role:"main",name:"Jordan Williams"}},

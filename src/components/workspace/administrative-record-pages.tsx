@@ -494,3 +494,216 @@ export function StudyGroupProfilePage(props: StudyGroupProfilePageProps) {
   if (record?.moderation) sections.push({ id: "moderation", label: "Moderation", content: record.moderation });
   return <AdministrativeRecord {...props} label="Study group" identityKind="study-group" sections={sections} />;
 }
+
+export type SiteProfilePageProps = RecordControls<
+  RecordIdentity & {
+    programs?: RelatedCollection<RelatedRow & { audience: string; enrollment: string }>;
+    spaces?: RelatedCollection<RelatedRow & { kind: string; capacity: string }>;
+    staff?: RelatedCollection<RelatedRow & { role: string }>;
+    calendar?: ReactNode;
+    announcements?: ReactNode;
+    conferences?: ReactNode;
+    management?: ReactNode;
+  }
+>;
+
+export function SiteProfilePage(props: SiteProfilePageProps) {
+  const record = props.state.kind === "ready" ? props.state.record : undefined;
+  const sections: ContentTab[] = [];
+  if (record?.programs) {
+    sections.push({
+      id: "programs",
+      label: "Programs",
+      content: (
+        <RelatedRecords
+          title="Programs"
+          identity="Program"
+          collection={record.programs}
+          columns={[
+            { id: "audience", title: "Audience", render: (row) => row.audience },
+            { id: "enrollment", title: "Enrollment", render: (row) => row.enrollment },
+          ]}
+        />
+      ),
+    });
+  }
+  if (record?.spaces) {
+    sections.push({
+      id: "spaces",
+      label: "Spaces",
+      content: (
+        <RelatedRecords
+          title="Spaces"
+          identity="Space"
+          collection={record.spaces}
+          columns={[
+            { id: "kind", title: "Type", render: (row) => row.kind },
+            { id: "capacity", title: "Capacity", render: (row) => row.capacity },
+          ]}
+        />
+      ),
+    });
+  }
+  if (record?.staff) {
+    sections.push({
+      id: "staff",
+      label: "Staff",
+      content: (
+        <RelatedRecords
+          title="Staff"
+          identity="Person"
+          collection={record.staff}
+          people
+          columns={[
+            { id: "role", title: "Assignment", render: (row) => row.role },
+          ]}
+        />
+      ),
+    });
+  }
+  if (record?.calendar) sections.push({ id: "calendar", label: "Calendar", content: record.calendar });
+  if (record?.announcements) sections.push({ id: "announcements", label: "Announcements", content: record.announcements });
+  if (record?.conferences) sections.push({ id: "conferences", label: "Teacher conferences", content: record.conferences });
+  if (record?.management) sections.push({ id: "management", label: "Site management", content: record.management });
+  return <AdministrativeRecord {...props} label="Site" identityKind="site" sections={sections} />;
+}
+
+export type ProgramProfilePageProps = RecordControls<
+  RecordIdentity & {
+    offerings?: RelatedCollection<RelatedRow & { version: string; participation: string }>;
+    deployments?: RelatedCollection<RelatedRow & { operation: string; version: string }>;
+    faculty?: RelatedCollection<RelatedRow & { role: string }>;
+    outcomes?: ReactNode;
+    versionImpact?: ReactNode;
+  }
+>;
+
+export function ProgramProfilePage(props: ProgramProfilePageProps) {
+  const record = props.state.kind === "ready" ? props.state.record : undefined;
+  const sections: ContentTab[] = [];
+  if (record?.offerings) {
+    sections.push({
+      id: "offerings",
+      label: "Offerings",
+      content: (
+        <RelatedRecords
+          title="Offerings"
+          identity="Offering"
+          collection={record.offerings}
+          columns={[
+            { id: "version", title: "Published version", render: (row) => row.version },
+            { id: "participation", title: "Participation", render: (row) => row.participation },
+          ]}
+        />
+      ),
+    });
+  }
+  if (record?.deployments) {
+    sections.push({
+      id: "deployments",
+      label: "Deployments",
+      content: (
+        <RelatedRecords
+          title="Deployments"
+          identity="Deployment"
+          collection={record.deployments}
+          columns={[
+            { id: "operation", title: "Operation", render: (row) => row.operation },
+            { id: "version", title: "Offering version", render: (row) => row.version },
+          ]}
+        />
+      ),
+    });
+  }
+  if (record?.faculty) {
+    sections.push({
+      id: "faculty",
+      label: "Faculty",
+      content: (
+        <RelatedRecords
+          title="Faculty"
+          identity="Person"
+          collection={record.faculty}
+          people
+          columns={[
+            { id: "role", title: "Role", render: (row) => row.role },
+          ]}
+        />
+      ),
+    });
+  }
+  if (record?.outcomes) sections.push({ id: "outcomes", label: "Outcomes", content: record.outcomes });
+  if (record?.versionImpact) sections.push({ id: "versionImpact", label: "Version impact", content: record.versionImpact });
+  return <AdministrativeRecord {...props} label="Program" identityKind="program" sections={sections} />;
+}
+
+export type CourseProfilePageProps = RecordControls<
+  RecordIdentity & {
+    units?: RelatedCollection<RelatedRow & { lessons: string; activities: string }>;
+    versions?: RelatedCollection<RelatedRow & { revision: string; review: string }>;
+    adoptions?: RelatedCollection<RelatedRow & { pinned: string; adoption: string }>;
+    objectives?: ReactNode;
+    assets?: ReactNode;
+    reviews?: ReactNode;
+  }
+>;
+
+export function CourseProfilePage(props: CourseProfilePageProps) {
+  const record = props.state.kind === "ready" ? props.state.record : undefined;
+  const sections: ContentTab[] = [];
+  if (record?.units) {
+    sections.push({
+      id: "units",
+      label: "Curriculum",
+      content: (
+        <RelatedRecords
+          title="Curriculum"
+          identity="Unit"
+          collection={record.units}
+          columns={[
+            { id: "lessons", title: "Lessons", render: (row) => row.lessons },
+            { id: "activities", title: "Activities", render: (row) => row.activities },
+          ]}
+        />
+      ),
+    });
+  }
+  if (record?.versions) {
+    sections.push({
+      id: "versions",
+      label: "Versions",
+      content: (
+        <RelatedRecords
+          title="Versions"
+          identity="Version"
+          collection={record.versions}
+          columns={[
+            { id: "revision", title: "Revision", render: (row) => row.revision },
+            { id: "review", title: "Review", render: (row) => row.review },
+          ]}
+        />
+      ),
+    });
+  }
+  if (record?.adoptions) {
+    sections.push({
+      id: "adoptions",
+      label: "Class adoptions",
+      content: (
+        <RelatedRecords
+          title="Class adoptions"
+          identity="Class"
+          collection={record.adoptions}
+          columns={[
+            { id: "pinned", title: "Pinned version", render: (row) => row.pinned },
+            { id: "adoption", title: "Adoption", render: (row) => row.adoption },
+          ]}
+        />
+      ),
+    });
+  }
+  if (record?.objectives) sections.push({ id: "objectives", label: "Objectives", content: record.objectives });
+  if (record?.assets) sections.push({ id: "assets", label: "Resources and rights", content: record.assets });
+  if (record?.reviews) sections.push({ id: "reviews", label: "Reviews and publication", content: record.reviews });
+  return <AdministrativeRecord {...props} label="Course" identityKind="course" sections={sections} />;
+}

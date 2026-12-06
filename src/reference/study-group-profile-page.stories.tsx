@@ -11,11 +11,11 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-function Example({ role = "member" }: { role?: "member" | "visitor" | "facilitator" }) {
+function Example({ variant = "member" }: { variant?: "member" | "visitor" | "facilitator" }) {
   const [tab, setTab] = useState("overview");
   const [requested, setRequested] = useState(false);
   const [session, setSession] = useState(false);
-  const approved = role !== "visitor";
+  const approved = variant !== "visitor";
   return (
     <StudyGroupProfilePage
       state={{
@@ -50,7 +50,7 @@ function Example({ role = "member" }: { role?: "member" | "visitor" | "facilitat
               { id: "learner", name: "Alex Morgan", role: "Learner", membership: "Approved" },
             ],
           } : undefined,
-          moderation: role === "facilitator" ? <Panel title="Membership review"><p>Review pending requests using the authorized membership workflow.</p></Panel> : undefined,
+          moderation: variant === "facilitator" ? <Panel title="Membership review"><p>Review pending requests using the authorized membership workflow.</p></Panel> : undefined,
         },
       }}
       selectedTab={tab}
@@ -73,7 +73,7 @@ export const Member: Story = {
   },
 };
 export const Visitor: Story = {
-  render: () => <Example role="visitor" />,
+  render: () => <Example variant="visitor" />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.queryByRole("tab", { name: "Discussion" })).not.toBeInTheDocument();
@@ -82,7 +82,7 @@ export const Visitor: Story = {
     await expect(canvas.getByRole("button", { name: "Request pending" })).toBeDisabled();
   },
 };
-export const Facilitator: Story = { render: () => <Example role="facilitator" /> };
+export const Facilitator: Story = { render: () => <Example variant="facilitator" /> };
 export const VisualReview: Story = { render: () => <Example /> };
 export const Restricted: Story = {
   render: () => <StudyGroupProfilePage state={{ kind: "restricted", message: "This group is not available." }} selectedTab="overview" onTabChange={() => undefined} />,
