@@ -63,15 +63,15 @@ function CollectionWorkspace() {
               setTeam(e.target.value);
               setSelected(new Set());
             }}
-        >
-              <option value="">All teams</option>
-              <option>Instruction</option>
-              <option>Operations</option>
-              <option>Support</option>
-            </Select>
-          </Field>
-        }
-      >
+          >
+            <option value="">All teams</option>
+            <option>Instruction</option>
+            <option>Operations</option>
+            <option>Support</option>
+          </Select>
+        </Field>
+      }
+    >
       {message && (
         <Notice tone="success" onDismiss={() => setMessage("")}>
           {message}

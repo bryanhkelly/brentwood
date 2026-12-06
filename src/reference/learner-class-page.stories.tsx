@@ -52,7 +52,9 @@ function PilotClass({ mode = "recorded", workshop = false }: { mode?: Mode; work
             kind: mode,
             detail: "Playback follows the classroom facilitator.",
             media: { ...recording, muted },
-            actions: <Button onClick={() => setMuted((value) => !value)}>{muted ? "Enable sound" : "Mute sound"}</Button>,
+            actions: (
+              <Button onClick={() => setMuted((value) => !value)}>{muted ? "Enable sound" : "Mute sound"}</Button>
+            ),
           }
         : mode === "live"
           ? {
@@ -68,7 +70,11 @@ function PilotClass({ mode = "recorded", workshop = false }: { mode?: Mode; work
           : {
               kind: mode,
               title:
-                mode === "in-person" ? "Class location" : mode === "completed" ? "Class completed" : "Independent study",
+                mode === "in-person"
+                  ? "Class location"
+                  : mode === "completed"
+                    ? "Class completed"
+                    : "Independent study",
               detail:
                 mode === "in-person"
                   ? "Community Learning Center · Room 2"
@@ -81,7 +87,11 @@ function PilotClass({ mode = "recorded", workshop = false }: { mode?: Mode; work
     title: workshop ? "Introduction to AI" : "AI & Digital Skills",
     description: workshop ? "One-hour introductory workshop" : "Four-session community learning program",
     instructors: [{ id: "teacher", name: "Jordan Williams", detail: "Lead instructor" }],
-    session: { title: lesson.title, detail: lesson.detail, description: "Explore practical ways to use AI responsibly." },
+    session: {
+      title: lesson.title,
+      detail: lesson.detail,
+      description: "Explore practical ways to use AI responsibly.",
+    },
     delivery,
     activities: items.map((item) => ({
       ...item,
@@ -99,9 +109,7 @@ function PilotClass({ mode = "recorded", workshop = false }: { mode?: Mode; work
         id: "overview",
         label: "Overview",
         content: (
-          <Typography as="p">
-            Learn how to evaluate AI-generated information and apply it to everyday tasks.
-          </Typography>
+          <Typography as="p">Learn how to evaluate AI-generated information and apply it to everyday tasks.</Typography>
         ),
       },
       {
@@ -197,7 +205,10 @@ export const Loading: Story = {
 };
 export const Restricted: Story = {
   render: () => (
-    <LearnerClassPage state={{ kind: "restricted", message: "Class access is unavailable." }} onTabChange={() => undefined} />
+    <LearnerClassPage
+      state={{ kind: "restricted", message: "Class access is unavailable." }}
+      onTabChange={() => undefined}
+    />
   ),
 };
 export const Error: Story = {
