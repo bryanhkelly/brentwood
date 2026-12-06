@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { ProductIcon, ProductShell, PageFrame, PageHeader, Stack, Grid, DashboardPanel, StatCard, ReportChart, Field, Select, Button, WorkspaceNotice, type ReportChartSpec, type ReportMeasureContext } from "../index";
+import { ProductIcon, ProductShell, PageFrame, PageHeader, Stack, Grid, DashboardPanel, MetricCard, ReportChart, Field, Select, Button, Notice, type ReportChartSpec, type ReportMeasureContext } from "../index";
 
 const periods = {
   quarter: {learners:12480,sites:86,completion:78,regions:[4800,3400,2600,1680],months:["Sep","Oct","Nov"],trend:[9800,11200,12480],outcomes:[780,160,60]},
@@ -29,12 +29,12 @@ function ExecutiveDashboard(){
       <PageHeader titleId="report-title" eyebrow="National executive dashboard" title="Community learning overview" subtitle="Illustrative performance indicators across participating locations."
       actions={<Field label="Reporting period"><Select value={period} onChange={e=>setPeriod(e.target.value as Period)}><option value="quarter">Sep–Nov 2026</option><option value="prior">Jun–Aug 2026</option></Select></Field>}/>
       <Stack gap="relaxed">
-      {notice&&<WorkspaceNotice onDismiss={()=>setNotice(false)}>No new reporting notifications.</WorkspaceNotice>}
+      {notice&&<Notice onDismiss={()=>setNotice(false)}>No new reporting notifications.</Notice>}
       
         <Grid columns={3} gap="standard">
-          <StatCard surface="plain" emphasis="hero" label="Active learners" value={d.learners.toLocaleString("en-US")} trend={{label:"Monthly participation",points:d.months.map((label,i)=>({label,value:d.trend[i]!}))}} hint="Selected period" measureContext={measureContext} comparison={hasPrior?{current:d.learners,prior:periods.prior.learners,basis:"prior quarter",tone:"success"}:undefined}/>
-          <StatCard surface="plain" label="Participating sites" value={d.sites} comparison={hasPrior?{current:d.sites,prior:periods.prior.sites,basis:"prior quarter"}:undefined}/>
-          <StatCard surface="plain" label="Completion rate" value={d.completion+"%"} target={{current:d.completion,value:85,format:"percent",bullet:{maximum:100}}} hint="Selected cohort" comparison={hasPrior?{current:d.completion,prior:periods.prior.completion,basis:"prior quarter",format:"percent",tone:"success"}:undefined}/>
+          <MetricCard surface="plain" emphasis="hero" label="Active learners" value={d.learners.toLocaleString("en-US")} trend={{label:"Monthly participation",points:d.months.map((label,i)=>({label,value:d.trend[i]!}))}} hint="Selected period" measureContext={measureContext} comparison={hasPrior?{current:d.learners,prior:periods.prior.learners,basis:"prior quarter",tone:"success"}:undefined}/>
+          <MetricCard surface="plain" label="Participating sites" value={d.sites} comparison={hasPrior?{current:d.sites,prior:periods.prior.sites,basis:"prior quarter"}:undefined}/>
+          <MetricCard surface="plain" label="Completion rate" value={d.completion+"%"} target={{current:d.completion,value:85,format:"percent",bullet:{maximum:100}}} hint="Selected cohort" comparison={hasPrior?{current:d.completion,prior:periods.prior.completion,basis:"prior quarter",format:"percent",tone:"success"}:undefined}/>
         </Grid>
         <ReportChart spec={trend} headingLevel="h2" exactValues="disclosure" measureContext={measureContext}/>
         <ReportChart spec={completionTrend} headingLevel="h2" exactValues="disclosure"/>

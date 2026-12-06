@@ -1,16 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-import {
-  Button,
-  Field,
-  Input,
-  ProgressBar,
-  Stack,
-  StatusBadge,
-  Surface,
-  Typography,
-  WorkspaceNotice,
-} from "../../index";
+import { Button, Field, Input, ProgressBar, Stack, StatusBadge, Surface, Typography, Notice } from "../../index";
 
 const meta = { title: "01 Foundations/Themes and density", parameters: { layout: "padded" } } satisfies Meta;
 export default meta;
@@ -32,7 +22,7 @@ function Sample({ name }: { name: string }) {
           <StatusBadge tone="success">Enrolled</StatusBadge>
         </div>
         <ProgressBar label={name + " completion"} value={60} />
-        <WorkspaceNotice tone="attention">Two records need review.</WorkspaceNotice>
+        <Notice tone="attention">Two records need review.</Notice>
       </Stack>
     </Surface>
   );

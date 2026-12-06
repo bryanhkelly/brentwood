@@ -1,9 +1,9 @@
 import { Button } from "../ui/button";
 import { Inline, Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
-import { RecordedTime } from "../workflow/recorded-time";
+import { Timestamp } from "../workflow/recorded-time";
 import { EmptyState } from "./empty-state";
-import { StatusBadge, WorkspacePanel } from "./workspace-panel";
+import { StatusBadge, Panel } from "./workspace-panel";
 import { Link } from "../ui/link";
 import { useBrentwood } from "../ui/provider";
 
@@ -37,7 +37,7 @@ export function NotificationFeed({
   const unread = items.filter((item) => item.status === "unread").length;
   const visible = items.filter((item) => item.status !== "dismissed" && (filter === "all" || item.status === "unread"));
   return (
-    <WorkspacePanel
+    <Panel
       title={strings.feed.feed}
       description={strings.feed.unreadCount(unread)}
       actions={
@@ -79,7 +79,7 @@ export function NotificationFeed({
                   <Typography as="p" variant="body" className="whitespace-pre-wrap [overflow-wrap:anywhere]">
                     {item.body}
                   </Typography>
-                  <RecordedTime value={item.occurredAt} timeZone={timeZone} className="text-xs text-muted-foreground" />
+                  <Timestamp value={item.occurredAt} timeZone={timeZone} className="text-xs text-muted-foreground" />
                   <Inline>
                     <Button
                       size="sm"
@@ -113,6 +113,6 @@ export function NotificationFeed({
           />
         )}
       </Stack>
-    </WorkspacePanel>
+    </Panel>
   );
 }

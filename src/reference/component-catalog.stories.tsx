@@ -109,8 +109,8 @@ export const Overview: StoryObj<typeof meta> = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("table", { name: "core components" })).toBeVisible();
-    await expect(canvas.getByRole("rowheader", { name: "MultiSelect", exact: true })).toBeVisible();
-    await expect(canvas.queryByRole("rowheader", { name: "Multiselect", exact: true })).not.toBeInTheDocument();
+    await expect(canvas.getByRole("rowheader", { name: /^MultiSelect$/ })).toBeVisible();
+    await expect(canvas.queryByRole("rowheader", { name: /^Multiselect$/ })).not.toBeInTheDocument();
     await expect(
       within(canvas.getByRole("table", { name: "core components" })).getByRole("rowheader", { name: "Popover" }),
     ).toBeVisible();

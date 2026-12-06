@@ -13,8 +13,8 @@ import {
   Select,
   Stack,
   StatusBadge,
-  WorkspaceNotice,
-  WorkspacePanel,
+  Notice,
+  Panel,
 } from "../../index";
 
 const meta = {
@@ -40,7 +40,7 @@ function Billing() {
         subtitle="Illustrative issued invoice and settlement history. No actual financial transaction."
       />
       <Grid>
-        <WorkspacePanel title="Invoice details">
+        <Panel title="Invoice details">
           <RecordFacts
             columns={1}
             items={[
@@ -52,8 +52,8 @@ function Billing() {
               { label: "Invoice total", value: "USD 120.00" },
             ]}
           />
-        </WorkspacePanel>
-        <WorkspacePanel title="Settlement and balance">
+        </Panel>
+        <Panel title="Settlement and balance">
           <Stack>
             <RecordFacts
               columns={1}
@@ -74,16 +74,12 @@ function Billing() {
                 },
               ]}
             />
-            {state === "pending" && (
-              <WorkspaceNotice>Payment pending. Balance remains unchanged until settlement.</WorkspaceNotice>
-            )}
-            {state === "refundPending" && (
-              <WorkspaceNotice>Refund pending. Balance remains unchanged until settlement.</WorkspaceNotice>
-            )}
+            {state === "pending" && <Notice>Payment pending. Balance remains unchanged until settlement.</Notice>}
+            {state === "refundPending" && <Notice>Refund pending. Balance remains unchanged until settlement.</Notice>}
             {state === "refunded" && (
-              <WorkspaceNotice tone="success">
+              <Notice tone="success">
                 Refund settled. Net allocation and outstanding balance updated. Access policy is a separate decision.
-              </WorkspaceNotice>
+              </Notice>
             )}
             <ActionFooter layout="inline">
               {state === "partial" && <Button onClick={() => setAction("pay")}>Review remaining payment</Button>}
@@ -96,7 +92,7 @@ function Billing() {
               {state === "refundPending" && <Button onClick={() => setState("refunded")}>Refresh refund</Button>}
             </ActionFooter>
           </Stack>
-        </WorkspacePanel>
+        </Panel>
       </Grid>
       <ActionDialog
         open={action !== null}
@@ -160,7 +156,7 @@ function Admission() {
         subtitle="Illustrative applicant journey; decisions and placement are supplied independently."
       />
       <Grid>
-        <WorkspacePanel title="Applicant">
+        <Panel title="Applicant">
           <Stack>
             <Field label="Learner">
               <Select value={learner} disabled={state !== "draft"} onChange={(e) => setLearner(e.target.value)}>
@@ -177,8 +173,8 @@ function Admission() {
               ]}
             />
           </Stack>
-        </WorkspacePanel>
-        <WorkspacePanel title="Admission progress">
+        </Panel>
+        <Panel title="Admission progress">
           <Stack>
             <RecordFacts
               columns={1}
@@ -210,16 +206,12 @@ function Admission() {
               ]}
             />
             {state === "offered" && (
-              <WorkspaceNotice>
+              <Notice>
                 Admission offer valid through December 10. Accepting the offer does not confirm Class placement.
-              </WorkspaceNotice>
+              </Notice>
             )}
-            {state === "accepted" && (
-              <WorkspaceNotice>Offer accepted. Waiting for placement confirmation.</WorkspaceNotice>
-            )}
-            {state === "enrolled" && (
-              <WorkspaceNotice tone="success">Enrollment and Class placement confirmed.</WorkspaceNotice>
-            )}
+            {state === "accepted" && <Notice>Offer accepted. Waiting for placement confirmation.</Notice>}
+            {state === "enrolled" && <Notice tone="success">Enrollment and Class placement confirmed.</Notice>}
             {state !== "enrolled" && (
               <ActionFooter layout="inline">
                 <Button
@@ -234,7 +226,7 @@ function Admission() {
               </ActionFooter>
             )}
           </Stack>
-        </WorkspacePanel>
+        </Panel>
       </Grid>
       <ActionDialog
         open={confirm}

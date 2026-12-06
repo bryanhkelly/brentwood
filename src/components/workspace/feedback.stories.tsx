@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { Button, EmptyState, QueryState, Stack, StatusBadge, WorkspaceNotice } from "../../index";
+import { Button, EmptyState, QueryState, Stack, StatusBadge, Notice } from "../../index";
 import { tokenColor } from "../../testing/token-color";
 
 const meta = {
@@ -56,9 +56,9 @@ export const DefaultAndEmpty: Story = {
         description="Try changing the filters."
         actions={<Button variant="outline">Clear filters</Button>}
       />
-      <WorkspaceNotice tone="attention" announcement="off">
+      <Notice tone="attention" announcement="off">
         Review the instructions before continuing.
-      </WorkspaceNotice>
+      </Notice>
     </Stack>
   ),
   play: async ({ canvasElement }) => {
@@ -90,18 +90,18 @@ export const SemanticColorFamilies: Story = {
         <StatusBadge tone="attention">Overdue</StatusBadge>
         <StatusBadge tone="danger">Failed</StatusBadge>
       </div>
-      <WorkspaceNotice tone="info" announcement="off">
+      <Notice tone="info" announcement="off">
         Your next session is scheduled.
-      </WorkspaceNotice>
-      <WorkspaceNotice tone="success" announcement="off">
+      </Notice>
+      <Notice tone="success" announcement="off">
         The attendance record is verified.
-      </WorkspaceNotice>
-      <WorkspaceNotice tone="attention" announcement="off">
+      </Notice>
+      <Notice tone="attention" announcement="off">
         Three enrollment records require attention.
-      </WorkspaceNotice>
-      <WorkspaceNotice tone="danger" announcement="off">
+      </Notice>
+      <Notice tone="danger" announcement="off">
         The changes could not be saved.
-      </WorkspaceNotice>
+      </Notice>
     </Stack>
   ),
   play: async ({ canvasElement }) => {

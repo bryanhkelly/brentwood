@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-import { Stack, Surface, Typography, WorkspacePanel, DashboardPanel, StatCard } from "../../index";
+import { Stack, Surface, Typography, Panel, DashboardPanel, MetricCard } from "../../index";
 const meta = { title: "01 Foundations/Typography and elevation", parameters: { layout: "padded" } } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -50,9 +50,9 @@ export const TypeRoles: Story = {
 export const SurfaceHierarchy: Story = {
   render: () => (
     <Stack gap="relaxed">
-      <WorkspacePanel title="Routine workspace panel">Flat by default.</WorkspacePanel>
+      <Panel title="Routine workspace panel">Flat by default.</Panel>
       <DashboardPanel title="Routine dashboard panel">
-        <StatCard label="Participants" value={24} />
+        <MetricCard label="Participants" value={24} />
       </DashboardPanel>
       <Surface tone="panel" padding="standard" className="v7-elevation-floating" data-testid="floating">
         Floating surface sample

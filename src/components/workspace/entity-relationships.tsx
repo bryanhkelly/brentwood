@@ -5,7 +5,7 @@ import { Select } from "../ui/select";
 import { Stack, Inline } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { EntityPicker, type EntityPickerOption } from "./entity-picker";
-import { PersonMark } from "./workspace-panel";
+import { Avatar } from "./workspace-panel";
 import { useBrentwood } from "../ui/provider";
 
 /** Metadata is supplied independently from the current search result window. */
@@ -51,7 +51,7 @@ export function SelectedEntityCollection({
             <li key={item.id} className="min-w-0 p-3">
               <Inline justify="between" align="start">
                 <div className="flex min-w-0 flex-1 items-start gap-2">
-                  {item.kind === "person" && <PersonMark name={item.label} />}
+                  {item.kind === "person" && <Avatar name={item.label} />}
                   <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                     <Typography as="p" className="font-semibold">
                       {item.label}

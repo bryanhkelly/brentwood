@@ -6,7 +6,7 @@ import { Stack, Inline, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { QueryState } from "./query-state";
-import { WorkspaceNotice } from "./notice";
+import { Notice } from "./notice";
 import { RecordFacts } from "./record-layout";
 import { useBrentwood } from "../ui/provider";
 
@@ -90,7 +90,7 @@ export function ExternalLinkField({
         )}
       </div>
       {(state.kind === "unrecognized" || state.kind === "failed") && (
-        <WorkspaceNotice tone={state.kind === "failed" ? "danger" : "attention"}>{state.message}</WorkspaceNotice>
+        <Notice tone={state.kind === "failed" ? "danger" : "attention"}>{state.message}</Notice>
       )}
     </Stack>
   );
@@ -231,9 +231,7 @@ export function ExternalSessionCard({
           </Typography>
         )}
         {description && <Typography as="p">{description}</Typography>}
-        {"detail" in state && (
-          <WorkspaceNotice tone={state.kind === "failed" ? "danger" : "attention"}>{state.detail}</WorkspaceNotice>
-        )}
+        {"detail" in state && <Notice tone={state.kind === "failed" ? "danger" : "attention"}>{state.detail}</Notice>}
         {state.kind === "ready" && (
           <Inline>
             {embedAllowed && onOpenEmbedded && (
@@ -290,7 +288,7 @@ export function EmbeddedExperience({
         </Typography>
         {state.kind === "ready" ? (
           <div className="min-w-0">
-            {children ?? <WorkspaceNotice tone="attention">{strings.integration.embedUnavailable}</WorkspaceNotice>}
+            {children ?? <Notice tone="attention">{strings.integration.embedUnavailable}</Notice>}
           </div>
         ) : state.kind === "idle" ? (
           <Surface tone="subtle" padding="relaxed">
@@ -302,7 +300,7 @@ export function EmbeddedExperience({
         ) : state.kind === "loading" ? (
           <QueryState loading={strings.integration.opening} />
         ) : "message" in state ? (
-          <WorkspaceNotice tone={state.kind === "failed" ? "danger" : "attention"}>
+          <Notice tone={state.kind === "failed" ? "danger" : "attention"}>
             {state.message}
             {state.kind === "failed" && onRetry && (
               <div className="mt-2">
@@ -311,7 +309,7 @@ export function EmbeddedExperience({
                 </Button>
               </div>
             )}
-          </WorkspaceNotice>
+          </Notice>
         ) : null}
         {href && (
           <Button asChild variant="outline" className="self-start">

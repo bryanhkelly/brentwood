@@ -8,11 +8,11 @@ import {
   Stack,
   Field,
   Select,
-  StatCard,
+  MetricCard,
   ReportChart,
-  WorkspacePanel,
+  Panel,
   RecordFacts,
-  WorkspaceNotice,
+  Notice,
   Button,
   DirectoryTable,
   StatusBadge,
@@ -168,12 +168,12 @@ function Institutional({ family }: { family: Family }) {
             </Select>
           </Field>
         </Grid>
-        <WorkspaceNotice announcement="off">
+        <Notice announcement="off">
           Scope: {scopeLabel}. Period: {periodLabel}. Data as of December 2, 2026. Illustrative records only.
-        </WorkspaceNotice>
+        </Notice>
         <Grid columns={3}>
           {f.labels.map((label, i) => (
-            <StatCard
+            <MetricCard
               key={label}
               label={label}
               value={fmt(values[i]!)}
@@ -194,7 +194,7 @@ function Institutional({ family }: { family: Family }) {
           }}
         />
         {investigation && (
-          <WorkspacePanel
+          <Panel
             title="Observation evidence"
             actions={
               <Button variant="outline" onClick={() => setInvestigation(null)}>
@@ -210,9 +210,9 @@ function Institutional({ family }: { family: Family }) {
                 { label: "Source", value: "Illustrative aggregate record; no personal identifiers" },
               ]}
             />
-          </WorkspacePanel>
+          </Panel>
         )}
-        <WorkspacePanel
+        <Panel
           title={
             family === "funding"
               ? "Funding interpretation"
@@ -232,14 +232,14 @@ function Institutional({ family }: { family: Family }) {
                 { label: "Withheld measure", value: "Suppressed — disclosure policy" },
               ]}
             />
-            <WorkspaceNotice announcement="off">
+            <Notice announcement="off">
               Suppressed observations are not included in chart inputs. No restricted counts or identifiers are supplied
               to the renderer.
-            </WorkspaceNotice>
+            </Notice>
           </Stack>
-        </WorkspacePanel>
+        </Panel>
         {family === "impact" && (
-          <WorkspacePanel title="Report issuance history">
+          <Panel title="Report issuance history">
             <Stack>
               <DirectoryTable
                 label="Issued reports"
@@ -266,7 +266,7 @@ function Institutional({ family }: { family: Family }) {
                 />
               )}
             </Stack>
-          </WorkspacePanel>
+          </Panel>
         )}
       </Stack>
     </PageFrame>

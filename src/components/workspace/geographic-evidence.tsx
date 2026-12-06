@@ -4,7 +4,7 @@ import {Stack} from "../ui/layout";
 import {Typography} from "../ui/typography";
 import {ReportMeasureDisclosure,type ReportMeasureContext} from "./report-measure-context";
 import {Table,TableBody,TableCell,TableHead,TableHeader,TableRow,TableRowHead} from "../ui/table";
-import {WorkspaceNotice} from "./notice";
+import {Notice} from "./notice";
 import {formatReportValue} from "./report-value-format";
 import {validReportColorScale,reportColorBand,reportColorLabels,type ReportColorScale} from "./report-color-scale";
 import {reportSequentialColors,reportDivergingColors} from "./report-chart-palette";
@@ -27,7 +27,7 @@ export function GeographicReport({title,regions,selected,onSelect,viewBox,source
  const band=(value:number|null)=>value===null?null:scale?reportColorBand(scale,value):null;
  return <Stack gap="standard">
   <Typography as="h2" variant="section">{title}</Typography>
-  {colorScale&&!scale&&<WorkspaceNotice tone="attention">Geographic color scale is invalid or does not match the supplied measure. Exact values remain below; the map is not quantitatively colored.</WorkspaceNotice>}
+  {colorScale&&!scale&&<Notice tone="attention">Geographic color scale is invalid or does not match the supplied measure. Exact values remain below; the map is not quantitatively colored.</Notice>}
   <svg viewBox={viewBox} aria-hidden="true" className="block max-h-80 w-full border border-border bg-card" data-geographic-map="">
    <defs><pattern id={prefix+"-unknown"} width="8" height="8" patternUnits="userSpaceOnUse">
     <rect width="8" height="8" fill="var(--muted)"/><path d="M-2 2L2 -2M0 8L8 0M6 10L10 6" stroke="var(--muted-foreground)" strokeWidth="1.25"/>

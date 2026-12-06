@@ -25,8 +25,8 @@ import {
   Textarea,
   ToastRegion,
   Typography,
-  WorkspaceNotice,
-  WorkspacePanel,
+  Notice,
+  Panel,
   type ReportChartSpec,
   type ToastMessage,
 } from "../index";
@@ -90,12 +90,10 @@ function AccountLifecycle() {
       />
       <Stack gap="relaxed">
         {view === "expired" && (
-          <WorkspaceNotice tone="attention">
-            Your session expired. Saved page context can be restored after sign-in.
-          </WorkspaceNotice>
+          <Notice tone="attention">Your session expired. Saved page context can be restored after sign-in.</Notice>
         )}
         {view === "recovery" && (
-          <WorkspaceNotice>Enter an account email address. Never disclose whether an account exists.</WorkspaceNotice>
+          <Notice>Enter an account email address. Never disclose whether an account exists.</Notice>
         )}
         {view === "sign-in" && signInErrors.length > 0 && <FormErrorSummary ref={summaryRef} errors={signInErrors} />}
         {view === "recovery" && recovery === "invalid" && (
@@ -178,14 +176,10 @@ function AccountLifecycle() {
             </Button>
           )}
         </Inline>
-        {view === "recovery" && recovery === "sent" && (
-          <WorkspaceNotice tone="success">Recovery instructions requested.</WorkspaceNotice>
-        )}
-        {view === "sign-in" && signIn === "success" && (
-          <WorkspaceNotice tone="success">Example sign-in confirmed.</WorkspaceNotice>
-        )}
+        {view === "recovery" && recovery === "sent" && <Notice tone="success">Recovery instructions requested.</Notice>}
+        {view === "sign-in" && signIn === "success" && <Notice tone="success">Example sign-in confirmed.</Notice>}
         {view === "expired" && session === "restored" && (
-          <WorkspaceNotice tone="success">Session restored. Previous page context is available.</WorkspaceNotice>
+          <Notice tone="success">Session restored. Previous page context is available.</Notice>
         )}
         <Inline>
           <Button
@@ -321,7 +315,7 @@ function ProfessionalServices() {
         </nav>
         {view === "discover" && (
           <Grid columns={2}>
-            <WorkspacePanel title="Available provider">
+            <Panel title="Available provider">
               <Stack>
                 <Typography as="h3" variant="subheading">
                   {providerName}
@@ -334,8 +328,8 @@ function ProfessionalServices() {
                   Request engagement
                 </Button>
               </Stack>
-            </WorkspacePanel>
-            <WorkspacePanel title="Provider scope">
+            </Panel>
+            <Panel title="Provider scope">
               <RecordFacts
                 items={[
                   { label: "Engagement type", value: "Consulting" },
@@ -344,11 +338,11 @@ function ProfessionalServices() {
                   { label: "Cancellation", value: "Either party can cancel before delivery" },
                 ]}
               />
-            </WorkspacePanel>
+            </Panel>
           </Grid>
         )}
         {view === "request" && (
-          <WorkspacePanel title="Engagement request">
+          <Panel title="Engagement request">
             <Stack>
               <Field label="Provider">
                 <Combobox options={providers} value={provider} onValueChange={setProvider} />
@@ -370,10 +364,10 @@ function ProfessionalServices() {
                 Submit request
               </Button>
             </Stack>
-          </WorkspacePanel>
+          </Panel>
         )}
         {view === "acceptance" && (
-          <WorkspacePanel title="Provider acceptance">
+          <Panel title="Provider acceptance">
             <Stack>
               <Typography as="p" variant="body">
                 {status === "requested"
@@ -393,10 +387,10 @@ function ProfessionalServices() {
                 </Button>
               )}
             </Stack>
-          </WorkspacePanel>
+          </Panel>
         )}
         {view === "schedule" && (
-          <WorkspacePanel title="Scope and schedule">
+          <Panel title="Scope and schedule">
             <Stack>
               {status === "accepted" ||
               status === "scheduled" ||
@@ -440,10 +434,10 @@ function ProfessionalServices() {
                 </Typography>
               )}
             </Stack>
-          </WorkspacePanel>
+          </Panel>
         )}
         {view === "delivery" && (
-          <WorkspacePanel title="Service delivery">
+          <Panel title="Service delivery">
             <Stack>
               {status === "scheduled" || status === "delivered" || status === "reviewed" || status === "settled" ? (
                 <>
@@ -465,10 +459,10 @@ function ProfessionalServices() {
                 </Typography>
               )}
             </Stack>
-          </WorkspacePanel>
+          </Panel>
         )}
         {view === "review" && (
-          <WorkspacePanel title="Review deliverables">
+          <Panel title="Review deliverables">
             <Stack>
               <DirectoryTable
                 label="Deliverables"
@@ -497,10 +491,10 @@ function ProfessionalServices() {
                 </Button>
               )}
             </Stack>
-          </WorkspacePanel>
+          </Panel>
         )}
         {view === "settlement" && (
-          <WorkspacePanel title={viewpoint === "provider" ? "Provider earnings" : "Settlement"}>
+          <Panel title={viewpoint === "provider" ? "Provider earnings" : "Settlement"}>
             <Stack>
               <RecordFacts
                 items={[
@@ -521,7 +515,7 @@ function ProfessionalServices() {
                 </Button>
               )}
             </Stack>
-          </WorkspacePanel>
+          </Panel>
         )}
         {open && (status === "requested" || status === "accepted" || status === "scheduled") && (
           <Button variant="outline" className="self-start" onClick={() => setStatus("cancelled")}>
@@ -694,7 +688,7 @@ function PlatformAdministration() {
         subtitle="A role grant updates the selected person's fictional record and history."
       />
       <Stack gap="relaxed">
-        <WorkspacePanel
+        <Panel
           title="User directory"
           description="Grants shown here are the fixture records updated by the actions on this page."
         >
@@ -722,9 +716,9 @@ function PlatformAdministration() {
             ]}
             pagination={<Pagination page={page} pageCount={pageCount} onPageChange={setPage} label="Directory pages" />}
           />
-        </WorkspacePanel>
+        </Panel>
         <Grid columns={2}>
-          <WorkspacePanel title="Role grant">
+          <Panel title="Role grant">
             <Stack>
               <Field label="Person">
                 <Combobox options={people} value={personId} onValueChange={setPersonId} />
@@ -772,8 +766,8 @@ function PlatformAdministration() {
                 />
               )}
             </Stack>
-          </WorkspacePanel>
-          <WorkspacePanel title="Grant history">
+          </Panel>
+          <Panel title="Grant history">
             <Stack>
               {history.map((entry) => (
                 <Typography key={entry} as="p" variant="body">
@@ -781,7 +775,7 @@ function PlatformAdministration() {
                 </Typography>
               ))}
             </Stack>
-          </WorkspacePanel>
+          </Panel>
         </Grid>
       </Stack>
       <ToastRegion
@@ -948,7 +942,7 @@ function CampaignOperations() {
         }
       />
       <Grid columns={2}>
-        <WorkspacePanel title="Campaign draft">
+        <Panel title="Campaign draft">
           <Stack>
             <Field label="Campaign name">
               <Input defaultValue="December learning preview" readOnly={locked} />
@@ -1024,8 +1018,8 @@ function CampaignOperations() {
               </Button>
             )}
           </Stack>
-        </WorkspacePanel>
-        <WorkspacePanel title={snapshot ? "Frozen campaign" : "Eligibility projection"}>
+        </Panel>
+        <Panel title={snapshot ? "Frozen campaign" : "Eligibility projection"}>
           <Stack>
             <RecordFacts
               items={[
@@ -1075,7 +1069,7 @@ function CampaignOperations() {
               />
             )}
           </Stack>
-        </WorkspacePanel>
+        </Panel>
       </Grid>
       <ToastRegion
         toasts={toasts}
@@ -1352,21 +1346,21 @@ function OperationalReporting() {
         {projection && spec ? (
           <>
             <Grid columns={3}>
-              <WorkspacePanel title="Participation">
+              <Panel title="Participation">
                 <Typography as="p" variant="metric">
                   {projection.participation}
                 </Typography>
-              </WorkspacePanel>
-              <WorkspacePanel title="Completion">
+              </Panel>
+              <Panel title="Completion">
                 <Typography as="p" variant="metric">
                   {projection.completion}%
                 </Typography>
-              </WorkspacePanel>
-              <WorkspacePanel title="Attendance">
+              </Panel>
+              <Panel title="Attendance">
                 <Typography as="p" variant="metric">
                   {projection.attendance}%
                 </Typography>
-              </WorkspacePanel>
+              </Panel>
             </Grid>
             <RecordFacts
               items={[
@@ -1408,9 +1402,9 @@ function OperationalReporting() {
             />
           </>
         ) : (
-          <WorkspaceNotice tone="attention">
+          <Notice tone="attention">
             No observations for this evidence window. November 2026 and October 2026 are the only fictional periods.
-          </WorkspaceNotice>
+          </Notice>
         )}
       </Stack>
     </PageFrame>

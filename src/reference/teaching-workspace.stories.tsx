@@ -5,7 +5,7 @@ import {
   ActionDialog,
   ActionFooter,
   Button,
-  ContextTray,
+  Drawer,
   DashboardLayout,
   DashboardPanel,
   DashboardProgress,
@@ -21,12 +21,12 @@ import {
   RecordMatrix,
   Select,
   Stack,
-  StatCard,
+  MetricCard,
   StatusBadge,
   Surface,
   Typography,
-  WorkspaceNotice,
-  WorkspacePanel,
+  Notice,
+  Panel,
   type InstructionalMediaState,
 } from "../index";
 import { exampleRecording } from "./fixtures/example-media";
@@ -77,7 +77,7 @@ function DeliveryWorkspace({
   const homeTitle = facilitator ? "Facilitator command center" : "Teaching command center";
   const sessionLabel = session === "scheduled" ? "Scheduled" : session === "open" ? "Session open" : "Session closed";
   const reviewTray = (
-    <ContextTray title="Submitted work" open={review} onClose={() => setReview(false)}>
+    <Drawer title="Submitted work" open={review} onClose={() => setReview(false)}>
       <Stack>
         <Typography as="p" variant="reading">
           I would compare independent evidence and check the publisher.
@@ -96,7 +96,7 @@ function DeliveryWorkspace({
           Mark reviewed
         </Button>
       </Stack>
-    </ContextTray>
+    </Drawer>
   );
   function shell(content: ReactNode) {
     return commandCenter ? (
@@ -186,14 +186,14 @@ function DeliveryWorkspace({
           primary={
             <Stack gap="relaxed">
               {notice && (
-                <WorkspaceNotice tone="success" onDismiss={() => setNotice("")}>
+                <Notice tone="success" onDismiss={() => setNotice("")}>
                   {notice}
-                </WorkspaceNotice>
+                </Notice>
               )}
               <Grid columns={3}>
-                <StatCard surface="plain" label="Assigned participants" value={roster.length} />
-                <StatCard surface="plain" label="Attendance recorded" value={recorded + " of " + roster.length} />
-                <StatCard
+                <MetricCard surface="plain" label="Assigned participants" value={roster.length} />
+                <MetricCard surface="plain" label="Attendance recorded" value={recorded + " of " + roster.length} />
+                <MetricCard
                   surface="plain"
                   label={facilitator ? "Remaining sessions" : "Work awaiting review"}
                   value={facilitator ? (session === "closed" ? 0 : 1) : reviewed ? 0 : 1}
@@ -307,14 +307,14 @@ function DeliveryWorkspace({
       />
       <Stack gap="relaxed" className="mt-6">
         {notice && (
-          <WorkspaceNotice tone="success" onDismiss={() => setNotice("")}>
+          <Notice tone="success" onDismiss={() => setNotice("")}>
             {notice}
-          </WorkspaceNotice>
+          </Notice>
         )}
         <Grid columns={3}>
-          <StatCard label="Participants" value={roster.length} />
-          <StatCard label="Attendance recorded" value={Object.values(saved).filter(Boolean).length} />
-          <StatCard
+          <MetricCard label="Participants" value={roster.length} />
+          <MetricCard label="Attendance recorded" value={Object.values(saved).filter(Boolean).length} />
+          <MetricCard
             label={facilitator ? "Session state" : "Work awaiting review"}
             value={
               facilitator
@@ -329,7 +329,7 @@ function DeliveryWorkspace({
             }
           />
         </Grid>
-        <WorkspacePanel
+        <Panel
           title="Assigned class session"
           description="Room A · Digital skills · Session 1"
           actions={
@@ -361,8 +361,8 @@ function DeliveryWorkspace({
               Class sessions, individual attendance, playback and learner completion are separate records.
             </Typography>
           </Stack>
-        </WorkspacePanel>
-        <WorkspacePanel title={facilitator ? "Shared-screen instruction" : "Instructional material"}>
+        </Panel>
+        <Panel title={facilitator ? "Shared-screen instruction" : "Instructional material"}>
           <Stack>
             <InstructionalMedia
               title="Source evaluation recording"
@@ -378,8 +378,8 @@ function DeliveryWorkspace({
               Playback does not automatically mark any participant present or complete.
             </Typography>
           </Stack>
-        </WorkspacePanel>
-        <WorkspacePanel title="Session attendance">
+        </Panel>
+        <Panel title="Session attendance">
           <Stack>
             <RecordMatrix
               label="Session attendance"
@@ -421,9 +421,9 @@ function DeliveryWorkspace({
               </ActionFooter>
             )}
           </Stack>
-        </WorkspacePanel>
+        </Panel>
         {!facilitator && (
-          <WorkspacePanel title="Review queue" description="Instructor review is separate from session delivery.">
+          <Panel title="Review queue" description="Instructor review is separate from session delivery.">
             <Inline justify="between">
               <Stack gap="compact">
                 <Typography as="p" variant="subheading">
@@ -437,7 +437,7 @@ function DeliveryWorkspace({
                 Open submission
               </Button>
             </Inline>
-          </WorkspacePanel>
+          </Panel>
         )}
         {reviewTray}
         <ActionDialog

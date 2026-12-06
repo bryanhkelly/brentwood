@@ -15,8 +15,8 @@ import {
   Select,
   Stack,
   StatusBadge,
-  WorkspaceNotice,
-  WorkspacePanel,
+  Notice,
+  Panel,
 } from "../../index";
 
 const meta = {
@@ -41,7 +41,7 @@ function Funding() {
       />
       <Stack gap="section">
         <Grid>
-          <WorkspacePanel title="Award">
+          <Panel title="Award">
             <RecordFacts
               columns={1}
               items={[
@@ -51,8 +51,8 @@ function Funding() {
                 { label: "Period", value: "December 2026 – March 2027" },
               ]}
             />
-          </WorkspacePanel>
-          <WorkspacePanel title="Claim">
+          </Panel>
+          <Panel title="Claim">
             <Stack>
               <RecordFacts
                 columns={1}
@@ -67,8 +67,8 @@ function Funding() {
                 {claim === "submitted" && <Button onClick={() => setClaim("approved")}>Refresh claim decision</Button>}
               </ActionFooter>
             </Stack>
-          </WorkspacePanel>
-          <WorkspacePanel title="Disbursement">
+          </Panel>
+          <Panel title="Disbursement">
             <Stack>
               <RecordFacts
                 columns={1}
@@ -79,13 +79,11 @@ function Funding() {
                 ]}
               />
               {claim === "approved" && disbursement === "not received" && (
-                <WorkspaceNotice>Claim approved. Funds have not been received.</WorkspaceNotice>
+                <Notice>Claim approved. Funds have not been received.</Notice>
               )}
-              {disbursement === "received" && (
-                <WorkspaceNotice>Funds received. Reconciliation is still required.</WorkspaceNotice>
-              )}
+              {disbursement === "received" && <Notice>Funds received. Reconciliation is still required.</Notice>}
               {disbursement === "reconciled" && (
-                <WorkspaceNotice tone="success">Disbursement reconciled against the claim.</WorkspaceNotice>
+                <Notice tone="success">Disbursement reconciled against the claim.</Notice>
               )}
               <ActionFooter layout="inline">
                 {claim === "approved" && disbursement === "not received" && (
@@ -96,7 +94,7 @@ function Funding() {
                 )}
               </ActionFooter>
             </Stack>
-          </WorkspacePanel>
+          </Panel>
         </Grid>
       </Stack>
       <ActionDialog
@@ -153,7 +151,7 @@ function Benefits() {
         subtitle="Illustrative award and benefit ledger; quantities are independent of enrollment status."
       />
       <Grid>
-        <WorkspacePanel title="Award allocation">
+        <Panel title="Award allocation">
           <Stack>
             <RecordFacts
               columns={1}
@@ -190,8 +188,8 @@ function Benefits() {
               </Button>
             )}
           </Stack>
-        </WorkspacePanel>
-        <WorkspacePanel title="Learner benefit">
+        </Panel>
+        <Panel title="Learner benefit">
           <Stack>
             <RecordFacts
               columns={1}
@@ -202,13 +200,9 @@ function Benefits() {
                 { label: "Consumed", value: state === "consumed" ? "1 Class" : "0 Classes" },
               ]}
             />
-            {state === "reserved" && <WorkspaceNotice>Benefit reserved. Enrollment is not confirmed.</WorkspaceNotice>}
-            {state === "consumed" && (
-              <WorkspaceNotice tone="success">Benefit consumed after confirmed enrollment.</WorkspaceNotice>
-            )}
-            {state === "released" && (
-              <WorkspaceNotice>Reservation released. The benefit is available again.</WorkspaceNotice>
-            )}
+            {state === "reserved" && <Notice>Benefit reserved. Enrollment is not confirmed.</Notice>}
+            {state === "consumed" && <Notice tone="success">Benefit consumed after confirmed enrollment.</Notice>}
+            {state === "released" && <Notice>Reservation released. The benefit is available again.</Notice>}
             <ActionFooter layout="inline">
               {(state === "allocated" || state === "released") && (
                 <Button onClick={() => setAction("reserve")}>Review reservation</Button>
@@ -223,7 +217,7 @@ function Benefits() {
               )}
             </ActionFooter>
           </Stack>
-        </WorkspacePanel>
+        </Panel>
       </Grid>
       <ActionDialog
         open={action !== null}
@@ -333,7 +327,7 @@ function Transactions() {
         rowActions={[{ id: "view", label: (t) => "View " + t.id, allowed: () => true, onClick: setSelected }]}
       />
       {selected && (
-        <WorkspacePanel
+        <Panel
           title="Transaction details"
           actions={
             <Button variant="outline" onClick={() => setSelected(null)}>
@@ -350,7 +344,7 @@ function Transactions() {
               { label: "Related invoice", value: selected.id === "PAY-1043" ? "INV-1043" : "INV-1042" },
             ]}
           />
-        </WorkspacePanel>
+        </Panel>
       )}
     </PageFrame>
   );

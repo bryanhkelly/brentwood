@@ -10,7 +10,7 @@ import { Select } from "../ui/select";
 import { EmptyState } from "./empty-state";
 import { StatusBadge } from "./workspace-panel";
 import { CreateAction } from "./create-action";
-import { PageNavigation } from "./page-navigation";
+import { PreviousNextNavigation } from "./page-navigation";
 
 const meta = {
   id: "foundations-directory-table",
@@ -61,7 +61,7 @@ function Example({
           { id: "students", title: "Students", sortable: true, render: (row) => row.students },
         ]}
         pagination={
-          <PageNavigation
+          <PreviousNextNavigation
             label="Directory pages"
             showUnavailable
             previous={
@@ -80,7 +80,7 @@ function Example({
             }
           >
             <span>Page {page + 1} of 2</span>
-          </PageNavigation>
+          </PreviousNextNavigation>
         }
       />
     </div>

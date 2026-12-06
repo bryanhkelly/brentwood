@@ -15,7 +15,7 @@ import {
   Surface,
   Textarea,
   Typography,
-  WorkspaceNotice,
+  Notice,
 } from "../index";
 
 const meta = { title: "06 Page archetypes/Assessment", parameters: { layout: "fullscreen" } } satisfies Meta;
@@ -49,7 +49,7 @@ function AssessmentExample() {
       <Stack gap="relaxed" className="mt-6">
         {submitted ? (
           <>
-            <WorkspaceNotice tone="success">Example assessment submitted.</WorkspaceNotice>
+            <Notice tone="success">Example assessment submitted.</Notice>
             <Surface tone="panel" padding="relaxed">
               <div ref={result}>
                 <Stack>
@@ -91,7 +91,7 @@ function AssessmentExample() {
               }}
             >
               <Stack gap="relaxed">
-                {error && <WorkspaceNotice tone="danger">Answer both questions before submitting.</WorkspaceNotice>}
+                {error && <Notice tone="danger">Answer both questions before submitting.</Notice>}
                 <Surface tone="panel" padding="standard">
                   <fieldset ref={first} className="min-w-0">
                     <legend className="mb-3 font-semibold">

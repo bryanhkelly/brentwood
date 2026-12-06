@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { PageFrame, PageHeader, RecordFacts, Stack, Typography, WorkspacePanel } from "../index";
+import { PageFrame, PageHeader, RecordFacts, Stack, Typography, Panel } from "../index";
 const meta = { title: "09 Developer resources/Composition guide", parameters: { layout: "fullscreen" } } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -13,7 +13,7 @@ export const GettingStarted: Story = {
         subtitle="Choose a composition, reuse the public components and keep business state in the owning feature."
       />
       <Stack gap="relaxed" className="mt-6">
-        <WorkspacePanel title="Package entry points">
+        <Panel title="Package entry points">
           <pre className="min-w-0 overflow-x-auto whitespace-pre-wrap break-all border bg-muted p-4 font-mono text-xs">
             {
               'import "@becomuna/brentwood/styles.css";\nimport { Button, PageFrame, PageHeader } from "@becomuna/brentwood";'
@@ -23,8 +23,8 @@ export const GettingStarted: Story = {
             Import compiled styles once. Consult the generated catalog for public names and maturity. Do not deep-import
             implementation files.
           </Typography>
-        </WorkspacePanel>
-        <WorkspacePanel title="Composition profiles">
+        </Panel>
+        <Panel title="Composition profiles">
           <RecordFacts
             columns={1}
             items={[
@@ -39,8 +39,8 @@ export const GettingStarted: Story = {
               },
             ]}
           />
-        </WorkspacePanel>
-        <WorkspacePanel title="Choose a composition">
+        </Panel>
+        <Panel title="Choose a composition">
           <RecordFacts
             columns={1}
             items={[
@@ -59,8 +59,8 @@ export const GettingStarted: Story = {
               { label: "Reporting", value: "ReportChart + exact values + supplied source and scope" },
             ]}
           />
-        </WorkspacePanel>
-        <WorkspacePanel title="Acceptance">
+        </Panel>
+        <Panel title="Acceptance">
           <Stack>
             <Typography as="p" variant="body">
               Verify the actual interaction, keyboard and focus behavior, readable accessible names and responsive
@@ -71,7 +71,7 @@ export const GettingStarted: Story = {
               branding, or data model changes belong in this package.
             </Typography>
           </Stack>
-        </WorkspacePanel>
+        </Panel>
       </Stack>
     </PageFrame>
   ),

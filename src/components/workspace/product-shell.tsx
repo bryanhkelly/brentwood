@@ -8,7 +8,7 @@ import { Modal } from "../ui/modal";
 import { cn } from "../../lib/utils";
 import { ProductIcon } from "../ui/product-icon";
 import { Typography } from "../ui/typography";
-import { WorkspaceNotice } from "./notice";
+import { Notice } from "./notice";
 import { useBrentwood } from "../ui/provider";
 
 /** Fixed product wordmark. The compact letter is a typographic shorthand, not a new brand logo. */
@@ -200,10 +200,10 @@ export function ProductContextSwitcher({
               {strings.shell.switchingContext}
             </p>
           ) : (
-            <WorkspaceNotice tone={state.kind === "failed" ? "danger" : "attention"}>
+            <Notice tone={state.kind === "failed" ? "danger" : "attention"}>
               <p>{state.detail}</p>
               {recovery}
-            </WorkspaceNotice>
+            </Notice>
           )}
         </div>
       )}

@@ -8,7 +8,7 @@ import { Typography } from "../ui/typography";
 import { DirectoryTable, type DirectoryColumn } from "./directory-table";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { QueryState } from "./query-state";
-import { WorkspaceNotice } from "./notice";
+import { Notice } from "./notice";
 import { EmptyState } from "./empty-state";
 import { useBrentwood } from "../ui/provider";
 export type ImportPreviewRow = {
@@ -173,7 +173,7 @@ export function IdentityReconciliationPanel({
           </Typography>
         )}
         {record.state === "unavailable" ? (
-          <WorkspaceNotice tone="attention">{strings.imports.identitySourceUnavailable}</WorkspaceNotice>
+          <Notice tone="attention">{strings.imports.identitySourceUnavailable}</Notice>
         ) : (
           <>
             <Field label={strings.imports.existingIdentity}>
@@ -226,7 +226,7 @@ export function IdentityReconciliationPanel({
             )}
           </>
         )}
-        {error && <WorkspaceNotice tone="danger">{error}</WorkspaceNotice>}
+        {error && <Notice tone="danger">{error}</Notice>}
         <Typography as="p" variant="caption" tone="muted">
           {strings.imports.mappingBoundary}
         </Typography>

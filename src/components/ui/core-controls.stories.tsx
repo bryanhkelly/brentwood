@@ -8,7 +8,7 @@ import {
   Link,
   NumberField,
   ProgressBar,
-  RecordedTime,
+  Timestamp,
   SegmentedControl,
   Spinner,
   Stack,
@@ -141,7 +141,7 @@ function Localized() {
         <ProgressBar label="Fortschritt" value={42} />
         <ProgressBar label="Rückstand" value={Number.NaN} />
         <p className="text-sm">
-          Erfasst: <RecordedTime value="2026-11-20T15:30:00Z" />
+          Erfasst: <Timestamp value="2026-11-20T15:30:00Z" />
         </p>
       </Stack>
     </BrentwoodProvider>

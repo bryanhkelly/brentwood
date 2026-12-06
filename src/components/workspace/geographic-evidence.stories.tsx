@@ -1,7 +1,7 @@
 import {useState} from "react";
 import type {Meta,StoryObj} from "@storybook/react-vite";
 import {expect,userEvent,within} from "storybook/test";
-import {GeographicEvidence} from "./geographic-evidence";
+import {GeographicReport} from "./geographic-evidence";
 import {ReportGeographyFilter} from "./report-geography-filter";
 import {Stack} from "../ui/layout";
 
@@ -24,7 +24,7 @@ function Example(){
  const [selected,setSelected]=useState("west");
  return <Stack className="max-w-2xl bg-background p-4 text-foreground">
   <ReportGeographyFilter value={selected} options={scopes} onChange={setSelected} basis="Illustrative authorized geography only."/>
-  <GeographicEvidence title="Opportunity by region" regions={regions} selected={selected} onSelect={setSelected}
+  <GeographicReport title="Opportunity by region" regions={regions} selected={selected} onSelect={setSelected}
    viewBox="0 0 200 100" source="Fictional schematic paths for visual review." metricLabel="Sites"/>
  </Stack>;
 }
@@ -49,7 +49,7 @@ const coverage=[
 ];
 function ScaleExample({diverging=false,invalid=false}:{diverging?:boolean;invalid?:boolean}){
  const [selected,setSelected]=useState("");
- return <GeographicEvidence title="Coverage by region" selected={selected} onSelect={setSelected}
+ return <GeographicReport title="Coverage by region" selected={selected} onSelect={setSelected}
    regions={diverging?coverage.map(r=>({...r,value:r.value===null?null:r.value-50})):coverage}
    viewBox="0 0 100 100" source="Synthetic schematic, not geographic boundaries." metricLabel={diverging?"Gap":"Coverage"}
    colorScale={diverging?{kind:"diverging",breaks:[25,100],format:"percentage-points",basis:"Coverage less benchmark"}:

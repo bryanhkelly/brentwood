@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-import { ReportDocumentView, type ReportDocument, type ReportMeasureContext } from "../index";
+import { ReportDocumentViewer, type ReportDocument, type ReportMeasureContext } from "../index";
 
 const meta = {
   title: "07 Reference experiences/Versioned report document",
@@ -59,7 +59,7 @@ const report: ReportDocument = {
   ],
 };
 export const Interactive: Story = {
-  render: () => <ReportDocumentView report={report} />,
+  render: () => <ReportDocumentViewer report={report} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("region", { name: report.title })).toBeVisible();
@@ -68,7 +68,7 @@ export const Interactive: Story = {
   },
 };
 export const Print: Story = {
-  render: () => <ReportDocumentView report={report} presentation="print" />,
+  render: () => <ReportDocumentViewer report={report} presentation="print" />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("table", { name: "Learner reach by site exact values" })).toBeVisible();
@@ -76,7 +76,7 @@ export const Print: Story = {
   },
 };
 export const DuplicateBlocks: Story = {
-  render: () => <ReportDocumentView report={{ ...report, blocks: [...report.blocks, report.blocks[0]!] }} />,
+  render: () => <ReportDocumentViewer report={{ ...report, blocks: [...report.blocks, report.blocks[0]!] }} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("alert")).toHaveTextContent("Unsupported or invalid report definition.");
@@ -84,7 +84,7 @@ export const DuplicateBlocks: Story = {
   },
 };
 export const MismatchedScope: Story = {
-  render: () => <ReportDocumentView report={{ ...report, scope: "Different region" }} />,
+  render: () => <ReportDocumentViewer report={{ ...report, scope: "Different region" }} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("alert")).toBeVisible();
@@ -93,7 +93,7 @@ export const MismatchedScope: Story = {
 };
 export const MissingDefinitionVersion: Story = {
   render: () => (
-    <ReportDocumentView
+    <ReportDocumentViewer
       report={{
         ...report,
         blocks: [

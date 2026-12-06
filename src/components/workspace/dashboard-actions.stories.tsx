@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
   DashboardTaskQueue,
-  DashboardResume,
+  DashboardResumeActivity,
   DashboardLayout,
   DashboardTimeline,
   DashboardPanel,
@@ -20,7 +20,7 @@ function Example() {
       wallpaper={<RotatingDashboardBanner items={[{ id: "a", title: "Community learning", href: "#community" }]} />}
       primary={
         <Stack>
-          <DashboardResume
+          <DashboardResumeActivity
             item={{
               id: "class",
               title: "Digital skills",
@@ -79,7 +79,7 @@ function Recovery() {
         error={error ? "Unable to load tasks." : undefined}
         onRetry={() => setError(false)}
       />
-      <DashboardResume />
+      <DashboardResumeActivity />
     </Stack>
   );
 }

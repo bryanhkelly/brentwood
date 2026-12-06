@@ -8,7 +8,7 @@ import { AssessmentResponseField, type AssessmentQuestion, type AssessmentRespon
 import { Stack, Inline, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
-import { WorkspaceNotice } from "./notice";
+import { Notice } from "./notice";
 import { QRCodePanel, type QRCodeState } from "./link-sharing";
 import { useBrentwood } from "../ui/provider";
 
@@ -119,7 +119,7 @@ export function PairingCodePanel({
             </Typography>
           </>
         ) : (
-          <WorkspaceNotice tone="attention">{offer.detail}</WorkspaceNotice>
+          <Notice tone="attention">{offer.detail}</Notice>
         )}
         {onGenerate && (
           <Button variant="outline" className="self-start" disabled={disabled} onClick={onGenerate}>
@@ -204,9 +204,7 @@ export function DevicePairingPanel({
             {strings.classroom.requestPending}
           </p>
         )}
-        {"detail" in command && (
-          <WorkspaceNotice tone={command.kind === "failed" ? "danger" : "info"}>{command.detail}</WorkspaceNotice>
-        )}
+        {"detail" in command && <Notice tone={command.kind === "failed" ? "danger" : "info"}>{command.detail}</Notice>}
       </Stack>
     </Surface>
   );
@@ -326,9 +324,7 @@ export function SharedPlaybackControls({
           ))}
         </Inline>
         {command.kind === "pending" && <p role="status">{strings.classroom.commandPending}</p>}
-        {"detail" in command && (
-          <WorkspaceNotice tone={command.kind === "failed" ? "danger" : "info"}>{command.detail}</WorkspaceNotice>
-        )}
+        {"detail" in command && <Notice tone={command.kind === "failed" ? "danger" : "info"}>{command.detail}</Notice>}
         <Typography as="p" variant="caption" tone="muted">
           {strings.classroom.commandBoundary}
         </Typography>
@@ -362,9 +358,7 @@ export function PresentationDisplay({
         </Typography>
         {state.kind === "ready" ? (
           <div className="min-w-0">
-            {children ?? (
-              <WorkspaceNotice tone="attention">{strings.classroom.presentationUnavailable}</WorkspaceNotice>
-            )}
+            {children ?? <Notice tone="attention">{strings.classroom.presentationUnavailable}</Notice>}
           </div>
         ) : (
           <Surface tone="subtle" padding="relaxed">
@@ -454,9 +448,7 @@ export function ClassroomPromptComposer({
         >
           {strings.classroom.releaseQuestion}
         </Button>
-        {"detail" in command && (
-          <WorkspaceNotice tone={command.kind === "failed" ? "danger" : "info"}>{command.detail}</WorkspaceNotice>
-        )}
+        {"detail" in command && <Notice tone={command.kind === "failed" ? "danger" : "info"}>{command.detail}</Notice>}
       </Stack>
     </Surface>
   );
@@ -510,7 +502,7 @@ export function ClassroomPromptResponse({
               {strings.classroom.submitResponse}
             </Button>
             {"detail" in command && (
-              <WorkspaceNotice tone={command.kind === "failed" ? "danger" : "info"}>{command.detail}</WorkspaceNotice>
+              <Notice tone={command.kind === "failed" ? "danger" : "info"}>{command.detail}</Notice>
             )}
           </>
         ) : (

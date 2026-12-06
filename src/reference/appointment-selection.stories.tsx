@@ -14,7 +14,7 @@ import {
   Stack,
   StatusBadge,
   Typography,
-  WorkspaceNotice,
+  Notice,
 } from "../index";
 
 const meta = {
@@ -49,7 +49,7 @@ function Appointment() {
       <Stack gap="relaxed" className="mt-6">
         {booked && selected ? (
           <Stack gap="relaxed">
-            <WorkspaceNotice tone="success">Example appointment confirmed.</WorkspaceNotice>
+            <Notice tone="success">Example appointment confirmed.</Notice>
             <RecordFacts
               label="Confirmed appointment"
               columns={1}

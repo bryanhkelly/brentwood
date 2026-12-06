@@ -3,7 +3,7 @@ import { parseDecimal, stepNumber } from "../../src/components/ui/number-field";
 import { progressPercent } from "../../src/components/ui/progress";
 import { filterOptions } from "../../src/components/ui/combobox";
 import { typeaheadMatch } from "../../src/components/ui/menu";
-import { formatRecordedTime } from "../../src/components/workflow/recorded-time";
+import { formatTimestamp } from "../../src/components/workflow/recorded-time";
 import { defaultStrings, mergeStrings } from "../../src/components/ui/provider";
 import { mergeCoreStrings } from "../../src/components/ui/core-context";
 
@@ -91,13 +91,13 @@ describe("typeaheadMatch", () => {
 
 describe("formatRecordedTime", () => {
   test("requires an explicit offset", () => {
-    expect(formatRecordedTime("2026-11-20T15:30:00")).toBeNull();
-    expect(formatRecordedTime("not a date Z")).toBeNull();
+    expect(formatTimestamp("2026-11-20T15:30:00")).toBeNull();
+    expect(formatTimestamp("not a date Z")).toBeNull();
   });
   test("formats in the requested zone and locale", () => {
-    expect(formatRecordedTime("2026-11-20T15:30:00Z")).toMatch(/Nov 20, 2026.*3:30.*UTC/);
-    expect(formatRecordedTime("2026-11-20T15:30:00Z", "Europe/Berlin", "de-DE")).toMatch(/20\..*16:30/);
-    expect(formatRecordedTime("2026-11-20T15:30:00Z", "Not/AZone")).toBeNull();
+    expect(formatTimestamp("2026-11-20T15:30:00Z")).toMatch(/Nov 20, 2026.*3:30.*UTC/);
+    expect(formatTimestamp("2026-11-20T15:30:00Z", "Europe/Berlin", "de-DE")).toMatch(/20\..*16:30/);
+    expect(formatTimestamp("2026-11-20T15:30:00Z", "Not/AZone")).toBeNull();
   });
 });
 

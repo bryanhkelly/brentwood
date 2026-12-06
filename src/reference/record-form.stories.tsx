@@ -13,7 +13,7 @@ import {
   Textarea,
   Typography,
   UnsavedChangesNotice,
-  WorkspaceNotice,
+  Notice,
 } from "../index";
 
 const meta = { title: "06 Page archetypes/Record form", parameters: { layout: "fullscreen" } } satisfies Meta;
@@ -41,9 +41,9 @@ function RecordForm() {
       />
       <Stack gap="relaxed" className="mt-6">
         {notice && (
-          <WorkspaceNotice tone="success" onDismiss={() => setNotice("")}>
+          <Notice tone="success" onDismiss={() => setNotice("")}>
             {notice}
-          </WorkspaceNotice>
+          </Notice>
         )}
         <form
           noValidate

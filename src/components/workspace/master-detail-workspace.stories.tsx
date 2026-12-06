@@ -12,7 +12,7 @@ import {
   Inline,
   Surface,
   Typography,
-  WorkspaceNotice,
+  Notice,
 } from "../../index";
 
 const meta = {
@@ -133,7 +133,7 @@ function ReviewQueue() {
                   Review the supplied information before recording an outcome. No real record is modified.
                 </Typography>
               </Surface>
-              {message && <WorkspaceNotice tone="success">{message}</WorkspaceNotice>}
+              {message && <Notice tone="success">{message}</Notice>}
               <Button
                 className="self-start"
                 disabled={record.reviewed}

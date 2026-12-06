@@ -4,7 +4,7 @@ import { Textarea } from "../ui/textarea";
 import { Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { QueryState } from "./query-state";
-import { WorkspaceNotice } from "./notice";
+import { Notice } from "./notice";
 import { useBrentwood } from "../ui/provider";
 export type TextAnnotationRange = { start: number; end: number; quote: string };
 export type TextAnnotation = {
@@ -93,7 +93,7 @@ export function TextAnnotationPanel({
                     {value.range.quote}
                   </blockquote>
                 ) : value.range ? (
-                  <WorkspaceNotice tone="attention">{strings.annotations.stale}</WorkspaceNotice>
+                  <Notice tone="attention">{strings.annotations.stale}</Notice>
                 ) : null}
                 <Field label={strings.annotations.comment} required>
                   <Textarea

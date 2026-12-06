@@ -12,7 +12,7 @@ import {
   FormErrorSummary,
   Input,
   Modal,
-  Multiselect,
+  MultiSelect,
   OverflowMenu,
   PageFrame,
   PageHeader,
@@ -96,7 +96,7 @@ function Selection() {
       </Field>
       <p role="status">Selected site: {options.find((option) => option.value === site)?.label ?? "None"}</p>
       <Field label="Roles">
-        <Multiselect options={roleOptions} value={roles} onValueChange={setRoles} placeholder="Search roles" />
+        <MultiSelect options={roleOptions} value={roles} onValueChange={setRoles} placeholder="Search roles" />
       </Field>
       <Field label="Email notifications">
         <Switch checked={enabled} onChange={(event) => setEnabled(event.target.checked)} />
@@ -322,7 +322,7 @@ function ListboxInDialog() {
             <Combobox options={campuses} value={campus} onValueChange={setCampus} />
           </Field>
           <Field label="Teams">
-            <Multiselect options={campuses} value={teams} onValueChange={setTeams} />
+            <MultiSelect options={campuses} value={teams} onValueChange={setTeams} />
           </Field>
           <p role="status">Campus: {campus || "None"}</p>
         </Stack>

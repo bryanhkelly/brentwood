@@ -7,7 +7,7 @@ import { Stack, Inline } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { DirectoryTable, type DirectoryColumn } from "./directory-table";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
-import { WorkspaceNotice } from "./notice";
+import { Notice } from "./notice";
 import { EmptyState } from "./empty-state";
 import { useBrentwood } from "../ui/provider";
 
@@ -204,9 +204,9 @@ export function CollectionOperationResults({
           })}
         </Typography>
         {count("failed") > 0 && (
-          <WorkspaceNotice tone="attention" announcement="off">
+          <Notice tone="attention" announcement="off">
             {strings.collection.someFailed}
-          </WorkspaceNotice>
+          </Notice>
         )}
         {onRetry && retryable.length > 0 && (
           <Button variant="outline" className="self-start" disabled={disabled} onClick={() => onRetry(retryable)}>

@@ -13,8 +13,8 @@ import {
   Select,
   Stack,
   StatusBadge,
-  WorkspaceNotice,
-  WorkspacePanel,
+  Notice,
+  Panel,
 } from "../../index";
 
 const meta = {
@@ -43,7 +43,7 @@ function Purchase({ organization = false }: { organization?: boolean }) {
       />
       <Stack gap="section">
         <Grid>
-          <WorkspacePanel title="Offering">
+          <Panel title="Offering">
             <Stack>
               <RecordFacts
                 columns={1}
@@ -73,8 +73,8 @@ function Purchase({ organization = false }: { organization?: boolean }) {
                 </Field>
               )}
             </Stack>
-          </WorkspacePanel>
-          <WorkspacePanel title="Purchase summary">
+          </Panel>
+          <Panel title="Purchase summary">
             <Stack>
               <RecordFacts
                 columns={1}
@@ -106,22 +106,18 @@ function Purchase({ organization = false }: { organization?: boolean }) {
                 ]}
               />
               {state === "failed" && (
-                <WorkspaceNotice tone="danger">
+                <Notice tone="danger">
                   Payment failed. No charge was settled. Review and retry the same purchase.
-                </WorkspaceNotice>
+                </Notice>
               )}
-              {state === "pending" && (
-                <WorkspaceNotice>Payment processing. Refresh status rather than submitting again.</WorkspaceNotice>
-              )}
-              {state === "settled" && (
-                <WorkspaceNotice>Payment settled. Access has not yet been granted.</WorkspaceNotice>
-              )}
+              {state === "pending" && <Notice>Payment processing. Refresh status rather than submitting again.</Notice>}
+              {state === "settled" && <Notice>Payment settled. Access has not yet been granted.</Notice>}
               {state === "fulfilled" && (
-                <WorkspaceNotice tone="success">
+                <Notice tone="success">
                   {organization
                     ? "License active. Adoption is a separate action."
                     : "Entitlement active. Registration is a separate action."}
-                </WorkspaceNotice>
+                </Notice>
               )}
               <ActionFooter layout="inline">
                 {!locked && (
@@ -133,7 +129,7 @@ function Purchase({ organization = false }: { organization?: boolean }) {
                 {state === "settled" && <Button onClick={() => setState("fulfilled")}>Refresh access status</Button>}
               </ActionFooter>
             </Stack>
-          </WorkspacePanel>
+          </Panel>
         </Grid>
       </Stack>
       <ActionDialog
@@ -194,7 +190,7 @@ function Enrollment({ full = false, sponsored = false }: { full?: boolean; spons
         subtitle="Illustrative noncredit registration. Scores and completion remain available."
       />
       <Grid>
-        <WorkspacePanel title="Class information">
+        <Panel title="Class information">
           <RecordFacts
             columns={1}
             items={[
@@ -205,8 +201,8 @@ function Enrollment({ full = false, sponsored = false }: { full?: boolean; spons
               { label: "Registration", value: "Open" },
             ]}
           />
-        </WorkspacePanel>
-        <WorkspacePanel title="Registration status">
+        </Panel>
+        <Panel title="Registration status">
           <Stack>
             <RecordFacts
               columns={1}
@@ -236,19 +232,13 @@ function Enrollment({ full = false, sponsored = false }: { full?: boolean; spons
               ]}
             />
             {state === "held" && (
-              <WorkspaceNotice>
-                Seat offer expires December 4 at 5:00 PM Pacific. Enrollment is not yet confirmed.
-              </WorkspaceNotice>
+              <Notice>Seat offer expires December 4 at 5:00 PM Pacific. Enrollment is not yet confirmed.</Notice>
             )}
             {state === "expired" && (
-              <WorkspaceNotice tone="attention">
-                The seat offer expired. Refresh availability before registering.
-              </WorkspaceNotice>
+              <Notice tone="attention">The seat offer expired. Refresh availability before registering.</Notice>
             )}
             {state === "enrolled" && (
-              <WorkspaceNotice tone="success">
-                Enrollment confirmed. Class participation is a separate decision.
-              </WorkspaceNotice>
+              <Notice tone="success">Enrollment confirmed. Class participation is a separate decision.</Notice>
             )}
             <ActionFooter layout="inline">
               {state === "available" && <Button onClick={() => setConfirm(true)}>Review enrollment</Button>}
@@ -265,7 +255,7 @@ function Enrollment({ full = false, sponsored = false }: { full?: boolean; spons
               {state === "expired" && <Button onClick={() => setState("available")}>Refresh availability</Button>}
             </ActionFooter>
           </Stack>
-        </WorkspacePanel>
+        </Panel>
       </Grid>
       <ActionDialog
         open={confirm}

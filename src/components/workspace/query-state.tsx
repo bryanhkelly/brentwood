@@ -1,6 +1,6 @@
 import * as React from "react";
 import { EmptyState } from "./empty-state";
-import { WorkspaceNotice } from "./notice";
+import { Notice } from "./notice";
 import { Button } from "../ui/button";
 import { Inline } from "../ui/layout";
 import { Spinner } from "../ui/progress";
@@ -51,7 +51,7 @@ function QueryState({
   }
   if (!retained && error) {
     return (
-      <WorkspaceNotice tone="danger" className="mt-8">
+      <Notice tone="danger" className="mt-8">
         <Inline gap="compact">
           <div className="min-w-0 flex-1 basis-full [overflow-wrap:anywhere] sm:basis-auto">
             {error === true ? strings.common.loadFailed : error}
@@ -70,14 +70,14 @@ function QueryState({
             </Button>
           )}
         </Inline>
-      </WorkspaceNotice>
+      </Notice>
     );
   }
   if (!retained && isEmpty) return <>{empty ?? <EmptyState />}</>;
   return (
     <>
       {retained && (
-        <WorkspaceNotice className="mb-3" tone={retained.kind === "refreshing" ? "info" : "attention"}>
+        <Notice className="mb-3" tone={retained.kind === "refreshing" ? "info" : "attention"}>
           <p className="font-semibold">{labels[retained.kind]}</p>
           <p>{retained.detail}</p>
           {retained.lastUpdatedLabel && <p>{strings.common.lastUpdated(retained.lastUpdatedLabel)}</p>}
@@ -94,7 +94,7 @@ function QueryState({
               {retryLabel}
             </Button>
           )}
-        </WorkspaceNotice>
+        </Notice>
       )}
       <React.Fragment key="query-content">{children}</React.Fragment>
     </>

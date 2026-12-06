@@ -13,7 +13,7 @@ import {
   Stack,
   Textarea,
   Typography,
-  WorkspaceNotice,
+  Notice,
   type EntityPickerOption,
 } from "../index";
 const meta = {
@@ -49,7 +49,7 @@ function Example() {
       <Stack gap="relaxed" className="mt-6">
         {sent ? (
           <>
-            <WorkspaceNotice tone="success">Example distribution accepted. Delivery is not verified.</WorkspaceNotice>
+            <Notice tone="success">Example distribution accepted. Delivery is not verified.</Notice>
             <RecordFacts
               items={[
                 { label: "Recipients", value: recipients.map((person) => person.label).join(", ") },
@@ -59,11 +59,7 @@ function Example() {
           </>
         ) : (
           <>
-            {failed && (
-              <WorkspaceNotice tone="danger">
-                Example distribution failed. Recipients and message are retained.
-              </WorkspaceNotice>
-            )}
+            {failed && <Notice tone="danger">Example distribution failed. Recipients and message are retained.</Notice>}
             <EntityPicker
               label="Recipients"
               options={people.filter((person) => person.label.toLowerCase().includes(query.toLowerCase()))}

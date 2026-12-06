@@ -3,20 +3,20 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
   Button,
-  CalendarMonthGrid,
-  CalendarWeekGrid,
+  MonthCalendar,
+  WeekCalendar,
   ContentTabs,
-  ContextTray,
+  Drawer,
   EmptyState,
   Inline,
   LocalDateTimeField,
   PageFrame,
   PageHeader,
   RecordFacts,
-  ScheduleWeek,
+  WeeklyAgenda,
   Stack,
   Typography,
-  WorkspaceNotice,
+  Notice,
   type ScheduleDay,
   type ScheduleEntry,
 } from "../index";
@@ -100,14 +100,14 @@ function CalendarExample({ initialView = "month" }: { initialView?: "month" | "w
             {
               id: "month",
               label: "Month",
-              content: <CalendarMonthGrid {...shared} label="Month calendar" weekdays={weekdays} cells={cells} />,
+              content: <MonthCalendar {...shared} label="Month calendar" weekdays={weekdays} cells={cells} />,
             },
-            { id: "week", label: "Week", content: <CalendarWeekGrid {...shared} label="Week calendar" days={week} /> },
+            { id: "week", label: "Week", content: <WeekCalendar {...shared} label="Week calendar" days={week} /> },
             {
               id: "agenda",
               label: "Agenda",
               content: week.length ? (
-                <ScheduleWeek {...shared} days={week} label="Daily agenda" />
+                <WeeklyAgenda {...shared} days={week} label="Daily agenda" />
               ) : (
                 <EmptyState title="No days in this view" />
               ),
@@ -136,11 +136,11 @@ function CalendarExample({ initialView = "month" }: { initialView?: "month" | "w
             >
               Confirm time
             </Button>
-            {message && <WorkspaceNotice tone="success">{message}</WorkspaceNotice>}
+            {message && <Notice tone="success">{message}</Notice>}
           </Stack>
         </div>
       </Stack>
-      <ContextTray open={!!opened} title={opened?.title ?? "Event details"} onClose={() => setOpened(null)}>
+      <Drawer open={!!opened} title={opened?.title ?? "Event details"} onClose={() => setOpened(null)}>
         {opened && (
           <RecordFacts
             items={[
@@ -150,7 +150,7 @@ function CalendarExample({ initialView = "month" }: { initialView?: "month" | "w
             ]}
           />
         )}
-      </ContextTray>
+      </Drawer>
     </PageFrame>
   );
 }

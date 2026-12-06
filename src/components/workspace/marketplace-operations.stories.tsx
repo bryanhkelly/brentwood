@@ -16,8 +16,8 @@ import {
   Select,
   Stack,
   StatusBadge,
-  WorkspaceNotice,
-  WorkspacePanel,
+  Notice,
+  Panel,
 } from "../../index";
 
 const meta = {
@@ -92,7 +92,7 @@ function Marketplace() {
             />
             <Grid columns={3}>
               {rows.map((o) => (
-                <WorkspacePanel key={o.id} title={o.title}>
+                <Panel key={o.id} title={o.title}>
                   <Stack>
                     <RecordFacts
                       columns={1}
@@ -112,7 +112,7 @@ function Marketplace() {
                       View {o.title}
                     </Button>
                   </Stack>
-                </WorkspacePanel>
+                </Panel>
               ))}
             </Grid>
             {!rows.length && <EmptyState title="No matching offerings" />}
@@ -125,7 +125,7 @@ function Marketplace() {
               </Button>
             </ActionFooter>
             <Grid>
-              <WorkspacePanel title={selected.title}>
+              <Panel title={selected.title}>
                 <RecordFacts
                   columns={1}
                   items={[
@@ -135,8 +135,8 @@ function Marketplace() {
                     { label: "Release", value: "Published revision 2" },
                   ]}
                 />
-              </WorkspacePanel>
-              <WorkspacePanel title="Access and registration">
+              </Panel>
+              <Panel title="Access and registration">
                 <Stack>
                   <RecordFacts
                     columns={1}
@@ -176,24 +176,18 @@ function Marketplace() {
                       },
                     ]}
                   />
-                  {stage === "payment" && (
-                    <WorkspaceNotice>Payment pending. Refresh the existing transaction.</WorkspaceNotice>
-                  )}
-                  {stage === "entitlement" && (
-                    <WorkspaceNotice>Payment settled; awaiting entitlement or license.</WorkspaceNotice>
-                  )}
+                  {stage === "payment" && <Notice>Payment pending. Refresh the existing transaction.</Notice>}
+                  {stage === "entitlement" && <Notice>Payment settled; awaiting entitlement or license.</Notice>}
                   {stage === "registration" && (
-                    <WorkspaceNotice>
+                    <Notice>
                       {selected.price === "Free"
                         ? "Free registration available."
                         : "Access confirmed. Registration is a separate action."}
-                    </WorkspaceNotice>
+                    </Notice>
                   )}
-                  {stage === "enrolled" && <WorkspaceNotice tone="success">Enrollment confirmed.</WorkspaceNotice>}
+                  {stage === "enrolled" && <Notice tone="success">Enrollment confirmed.</Notice>}
                   {stage === "licensed" && (
-                    <WorkspaceNotice tone="success">
-                      Organization license active. Adoption remains separate.
-                    </WorkspaceNotice>
+                    <Notice tone="success">Organization license active. Adoption remains separate.</Notice>
                   )}
                   <ActionFooter layout="inline">
                     {stage === "detail" && (
@@ -212,7 +206,7 @@ function Marketplace() {
                     {stage === "registration" && <Button onClick={() => setConfirm(true)}>Review registration</Button>}
                   </ActionFooter>
                 </Stack>
-              </WorkspacePanel>
+              </Panel>
             </Grid>
           </>
         )}
@@ -272,7 +266,7 @@ function Subscription() {
         subtitle="Illustrative organization subscription. Billing and effective access are separate."
       />
       <Grid>
-        <WorkspacePanel title="Subscription">
+        <Panel title="Subscription">
           <Stack>
             <RecordFacts
               columns={1}
@@ -298,8 +292,8 @@ function Subscription() {
               )}
             </ActionFooter>
           </Stack>
-        </WorkspacePanel>
-        <WorkspacePanel title="Access rights">
+        </Panel>
+        <Panel title="Access rights">
           <Stack>
             <RecordFacts
               columns={1}
@@ -310,12 +304,10 @@ function Subscription() {
               ]}
             />
             {state !== "active" && (
-              <WorkspaceNotice>
-                Billing state changed. The supplied license remains active through its current term.
-              </WorkspaceNotice>
+              <Notice>Billing state changed. The supplied license remains active through its current term.</Notice>
             )}
           </Stack>
-        </WorkspacePanel>
+        </Panel>
       </Grid>
       <ActionDialog
         open={action !== null}

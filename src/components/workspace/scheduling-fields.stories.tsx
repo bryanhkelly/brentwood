@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
   AvailabilityPicker,
-  TimezoneField,
+  TimeZoneField,
   RecurrenceFields,
   ScheduleExceptionCollection,
   ScheduleConflictList,
@@ -34,7 +34,7 @@ function Availability() {
   return (
     <Stack className="max-w-2xl">
       <h2 className="text-lg font-semibold">Scheduling availability</h2>
-      <TimezoneField
+      <TimeZoneField
         value={timezone}
         onChange={setTimezone}
         options={[

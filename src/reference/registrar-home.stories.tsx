@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
   Button,
-  ContextTray,
+  Drawer,
   DirectoryTable,
   EmptyState,
   Field,
@@ -17,10 +17,10 @@ import {
   RecordFacts,
   Select,
   Stack,
-  StatCard,
+  MetricCard,
   StatusBadge,
   Typography,
-  WorkspaceNotice,
+  Notice,
   type DirectorySort,
 } from "../index";
 
@@ -135,14 +135,14 @@ function RegistrarHome() {
         />
         <Stack gap="relaxed">
           {notice && (
-            <WorkspaceNotice tone="success" onDismiss={() => setNotice("")}>
+            <Notice tone="success" onDismiss={() => setNotice("")}>
               {notice}
-            </WorkspaceNotice>
+            </Notice>
           )}
           <Grid columns={3}>
-            <StatCard surface="plain" label="Applications received" value={records.length} />
-            <StatCard surface="plain" label="Awaiting review" value={awaiting} />
-            <StatCard surface="plain" label="Missing documents" value={missing} />
+            <MetricCard surface="plain" label="Applications received" value={records.length} />
+            <MetricCard surface="plain" label="Awaiting review" value={awaiting} />
+            <MetricCard surface="plain" label="Missing documents" value={missing} />
           </Grid>
           <section id="application-queue" aria-labelledby="queue-title">
             <Inline justify="between">
@@ -245,7 +245,7 @@ function RegistrarHome() {
               }
             />
           </section>
-          <ContextTray open={!!record} title={record?.name ?? "Application details"} onClose={() => setOpened(null)}>
+          <Drawer open={!!record} title={record?.name ?? "Application details"} onClose={() => setOpened(null)}>
             {record && (
               <Stack gap="relaxed">
                 <RecordFacts
@@ -285,16 +285,14 @@ function RegistrarHome() {
                   </Button>
                 )}
                 {record.status === "Missing documents" && (
-                  <WorkspaceNotice tone="attention">
-                    Resolve the missing document before recording review.
-                  </WorkspaceNotice>
+                  <Notice tone="attention">Resolve the missing document before recording review.</Notice>
                 )}
                 <Typography as="p" variant="caption" tone="muted">
                   Document review does not approve or enroll an applicant.
                 </Typography>
               </Stack>
             )}
-          </ContextTray>
+          </Drawer>
           <Typography as="p" variant="caption" tone="muted">
             Fictional local records. Application policy and persistence remain outside the design system.
           </Typography>

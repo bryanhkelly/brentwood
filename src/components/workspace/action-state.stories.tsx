@@ -2,16 +2,16 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
-  ActionStateIndicator,
+  SaveStatus,
   AsyncOperationStatus,
   Button,
   Field,
   Grid,
   Input,
-  SaveAction,
+  SaveButton,
   Stack,
   Typography,
-  type ActionState,
+  type SaveState,
   type OperationState,
 } from "../../index";
 
@@ -21,7 +21,7 @@ const meta = {
 } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
-const examples: ActionState[] = [
+const examples: SaveState[] = [
   { kind: "unchanged" },
   { kind: "ready" },
   { kind: "saving" },
@@ -48,7 +48,7 @@ export const Gallery: Story = {
           Save states
         </Typography>
         {examples.map((state) => (
-          <ActionStateIndicator key={state.kind} state={state} />
+          <SaveStatus key={state.kind} state={state} />
         ))}
       </Stack>
       <Stack>
@@ -65,7 +65,7 @@ export const Gallery: Story = {
 
 function Recovery() {
   const [name, setName] = useState("Example program");
-  const [state, setState] = useState<ActionState>({ kind: "unchanged" });
+  const [state, setState] = useState<SaveState>({ kind: "unchanged" });
   const [attempts, setAttempts] = useState(0);
   const [refreshes, setRefreshes] = useState(0);
   return (
@@ -80,7 +80,7 @@ function Recovery() {
           }}
         />
       </Field>
-      <SaveAction
+      <SaveButton
         state={state}
         label="Save program"
         onSave={() => {

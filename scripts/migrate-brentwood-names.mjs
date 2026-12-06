@@ -1,13 +1,23 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { dirname, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import ts from "typescript";
 import { LEGACY_NAMES, canonicalName } from "./component-names.mjs";
 
 // Only bindings imported from Brentwood are migrated. Explicit local aliases,
 // property keys, unrelated identifiers and all business/UI strings stay intact.
-export function migrationEdits(source, checker) {
+export function migrationEdits(source, checker, internalRoot) {
+  const ownsImport = (specifier) => {
+    if (specifier === "@becomuna/brentwood") return true;
+    if (!internalRoot || !specifier?.startsWith(".")) return false;
+    const destination = resolve(dirname(source.fileName), specifier).replace(/\\.[cm]?[jt]sx?$/, "");
+    return (
+      destination === resolve(internalRoot, "src/index") ||
+      destination === resolve(internalRoot, "src/package-entry") ||
+      destination.startsWith(resolve(internalRoot, "src/components") + sep)
+    );
+  };
   const edits = [];
   const local = new Map();
   const namespaces = new Set();
@@ -19,7 +29,7 @@ export function migrationEdits(source, checker) {
   collect(source);
   const add = (node, value) => edits.push({ start: node.getStart(source), end: node.end, value });
   for (const statement of source.statements) {
-    if (ts.isExportDeclaration(statement) && statement.moduleSpecifier?.text === "@becomuna/brentwood") {
+    if (ts.isExportDeclaration(statement) && ownsImport(statement.moduleSpecifier?.text)) {
       if (statement.exportClause && ts.isNamedExports(statement.exportClause)) {
         for (const specifier of statement.exportClause.elements) {
           const imported = specifier.propertyName ?? specifier.name;
@@ -31,7 +41,7 @@ export function migrationEdits(source, checker) {
       }
       continue;
     }
-    if (!ts.isImportDeclaration(statement) || statement.moduleSpecifier.text !== "@becomuna/brentwood") continue;
+    if (!ts.isImportDeclaration(statement) || !ownsImport(statement.moduleSpecifier.text)) continue;
     const bindings = statement.importClause?.namedBindings;
     if (!bindings) continue;
     if (ts.isNamespaceImport(bindings)) {
@@ -91,23 +101,27 @@ export function migrationEdits(source, checker) {
   return edits.sort((a, b) => b.start - a.start);
 }
 
-export function migrateSource(source, checker) {
-  const edits = migrationEdits(source, checker);
+export function migrateSource(source, checker, internalRoot) {
+  const edits = migrationEdits(source, checker, internalRoot);
   let content = source.text;
   for (const edit of edits) content = content.slice(0, edit.start) + edit.value + content.slice(edit.end);
   return { content, edits: edits.length };
 }
 
 function main() {
-  const [checkoutArg, mode] = process.argv.slice(2);
+  const [checkoutArg, mode, scope] = process.argv.slice(2);
   if (!checkoutArg || !["--write", "--check"].includes(mode)) {
-    throw new Error("Usage: node scripts/migrate-brentwood-names.mjs <checkout> --write|--check");
+    throw new Error("Usage: node scripts/migrate-brentwood-names.mjs <checkout> --write|--check [--internal]");
   }
   const checkout = resolve(checkoutArg);
+  const internalRoot = scope === "--internal" ? checkout : undefined;
   const files = execFileSync("git", ["ls-files", "-z"], { cwd: checkout, encoding: "utf8" })
     .split("\0")
     .filter((file) => /\.[cm]?[jt]sx?$/.test(file))
-    .filter((file) => readFileSync(resolve(checkout, file), "utf8").includes("@becomuna/brentwood"));
+    .filter((file) => {
+      if (internalRoot) return /^(src|tests)\//.test(file) && !["src/index.ts", "src/package-entry.ts"].includes(file);
+      return readFileSync(resolve(checkout, file), "utf8").includes("@becomuna/brentwood");
+    });
   const program = ts.createProgram(
     files.map((file) => resolve(checkout, file)),
     { allowJs: true, noResolve: true, noLib: true, jsx: ts.JsxEmit.Preserve },
@@ -118,7 +132,7 @@ function main() {
     const path = resolve(checkout, file);
     const source = program.getSourceFile(path);
     if (!source) continue;
-    const { content, edits } = migrateSource(source, checker);
+    const { content, edits } = migrateSource(source, checker, internalRoot);
     if (!edits) continue;
     modified.push({ file, edits });
     if (mode === "--write") writeFileSync(path, content);

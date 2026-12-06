@@ -16,7 +16,7 @@ import {
   Surface,
   Textarea,
   Typography,
-  WorkspaceNotice,
+  Notice,
   type ScoreCriterion,
 } from "../index";
 
@@ -85,7 +85,7 @@ function ReviewExample() {
             </Typography>
             {released ? (
               <>
-                <WorkspaceNotice tone="success">Example score and feedback released.</WorkspaceNotice>
+                <Notice tone="success">Example score and feedback released.</Notice>
                 <RecordFacts
                   columns={1}
                   items={[
@@ -96,9 +96,7 @@ function ReviewExample() {
               </>
             ) : (
               <>
-                {draftSaved && (
-                  <WorkspaceNotice tone="info">Private grading draft saved. Feedback is not released.</WorkspaceNotice>
-                )}
+                {draftSaved && <Notice tone="info">Private grading draft saved. Feedback is not released.</Notice>}
                 <RubricScoreFields
                   criteria={criteria}
                   values={values}

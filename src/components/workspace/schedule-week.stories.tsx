@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { ContentTabs } from "./content-tabs";
-import { ScheduleWeek } from "./schedule-week";
+import { WeeklyAgenda } from "./schedule-week";
 import { Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 
@@ -35,7 +35,7 @@ function Example() {
             id: "agenda",
             label: "Agenda",
             content: (
-              <ScheduleWeek
+              <WeeklyAgenda
                 days={days}
                 selectedDate={selectedDate}
                 onDateChange={setSelectedDate}

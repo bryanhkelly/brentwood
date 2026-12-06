@@ -44,6 +44,7 @@ jobs:
             exit 1
           fi
       - run: node scripts/check-component-boundaries.mjs
+      - run: npm run naming:check
       - run: npm run test:unit
       - run: npm run test:foundations
       - run: npm run typecheck

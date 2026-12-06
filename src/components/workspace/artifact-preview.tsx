@@ -3,7 +3,7 @@ import { Button } from "../ui/button";
 import { Stack, Inline, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { QueryState } from "./query-state";
-import { WorkspaceNotice } from "./notice";
+import { Notice } from "./notice";
 import { useBrentwood } from "../ui/provider";
 export type ArtifactPreviewState =
   | { kind: "loading" }
@@ -43,7 +43,7 @@ export function ArtifactPreview({
         {state.kind === "ready" ? (
           <>
             <Surface tone="subtle" padding="standard">
-              {children ?? <WorkspaceNotice tone="attention">{strings.artifacts.unavailable}</WorkspaceNotice>}
+              {children ?? <Notice tone="attention">{strings.artifacts.unavailable}</Notice>}
             </Surface>
             {state.revisionLabel && (
               <Typography as="p" variant="caption">
@@ -59,7 +59,7 @@ export function ArtifactPreview({
         ) : state.kind === "loading" ? (
           <QueryState loading={strings.artifacts.preparing} />
         ) : (
-          <WorkspaceNotice tone={state.kind === "failed" ? "danger" : "attention"}>{state.detail}</WorkspaceNotice>
+          <Notice tone={state.kind === "failed" ? "danger" : "attention"}>{state.detail}</Notice>
         )}
         <Typography as="p" variant="caption" tone="muted">
           {strings.artifacts.boundary}

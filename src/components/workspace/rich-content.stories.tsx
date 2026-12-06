@@ -1,7 +1,13 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within, waitFor } from "storybook/test";
-import { RichContentEditor, RichContent, DocumentRevisionComparison, Stack, type ContentBlock } from "../../index";
+import {
+  RichContentEditor,
+  RichContentViewer,
+  DocumentRevisionComparison,
+  Stack,
+  type ContentBlock,
+} from "../../index";
 const meta = { title: "03 Components/Rich content", parameters: { layout: "padded" } } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -14,7 +20,7 @@ function Example() {
   return (
     <Stack className="max-w-2xl">
       <RichContentEditor blocks={blocks} onChange={setBlocks} createId={() => crypto.randomUUID()} />
-      <RichContent blocks={blocks} label="Learner preview" />
+      <RichContentViewer blocks={blocks} label="Learner preview" />
     </Stack>
   );
 }
@@ -39,7 +45,7 @@ export const EditAndReorder: Story = {
 };
 export const SafeRendering: Story = {
   render: () => (
-    <RichContent
+    <RichContentViewer
       blocks={[
         { id: "1", kind: "paragraph", text: "<script>alert(1)</script>" },
         { id: "2", kind: "link", text: "Unsafe link", href: "javascript:alert(1)" },
@@ -111,7 +117,7 @@ function InlineFormatting() {
         ]}
         renderResource={renderResource}
       />
-      <RichContent blocks={blocks} renderResource={renderResource} label="Formatted preview" />
+      <RichContentViewer blocks={blocks} renderResource={renderResource} label="Formatted preview" />
     </Stack>
   );
 }

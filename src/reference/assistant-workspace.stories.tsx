@@ -13,7 +13,7 @@ import {
   Stack,
   Textarea,
   Typography,
-  WorkspaceNotice,
+  Notice,
   type AssistantProposal,
   type OperationState,
 } from "../index";
@@ -77,9 +77,7 @@ function Example({ preview = false }: { preview?: boolean }) {
             }
           />
         )}
-        {state === "failed" && (
-          <WorkspaceNotice tone="danger">Example request failed. Your draft is retained.</WorkspaceNotice>
-        )}
+        {state === "failed" && <Notice tone="danger">Example request failed. Your draft is retained.</Notice>}
         {result.kind !== "idle" && (
           <AsyncOperationStatus
             title="Draft reminder"

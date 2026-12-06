@@ -5,7 +5,7 @@ import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { ActionFooter } from "./action-footer";
-import { ContextTray } from "./context-tray";
+import { Drawer } from "./context-tray";
 
 const meta = {
   id: "04-application-patterns-context-tray",
@@ -22,7 +22,7 @@ function Example() {
   return (
     <div className="p-6">
       <Button onClick={() => setOpen(true)}>Edit record</Button>
-      <ContextTray title="Edit record" open={open} pending={pending} onClose={() => setOpen(false)}>
+      <Drawer title="Edit record" open={open} pending={pending} onClose={() => setOpen(false)}>
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -41,7 +41,7 @@ function Example() {
             </Button>
           )}
         </form>
-      </ContextTray>
+      </Drawer>
     </div>
   );
 }
@@ -82,7 +82,7 @@ function DrawerVariants() {
       </Button>
       <Button onClick={() => setSide("end")}>Open details</Button>
       <p role="status">{saved ? "Details saved" : "Not saved"}</p>
-      <ContextTray
+      <Drawer
         title={side === "start" ? "Roster filters" : "Learner details"}
         description={side === "end" ? "Changes apply to this learner only." : undefined}
         side={side ?? "end"}
@@ -108,7 +108,7 @@ function DrawerVariants() {
         <Field label="Preferred name">
           <Input defaultValue="Jordan" />
         </Field>
-      </ContextTray>
+      </Drawer>
     </div>
   );
 }

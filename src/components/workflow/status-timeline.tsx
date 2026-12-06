@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "../../lib/utils";
 import { StatusBadge, type StatusTone } from "../workspace/workspace-panel";
-import { RecordedTime } from "./recorded-time";
+import { Timestamp } from "./recorded-time";
 import { useBrentwood } from "../ui/provider";
 
 /** Presentation-only history of events from an authoritative, authorized reader.
@@ -45,7 +45,7 @@ export function StatusTimeline({
         <li key={entry.id} className="flex min-w-0 flex-wrap items-start justify-between gap-3 p-3 text-sm">
           <div className="min-w-0">
             <p className="font-semibold text-foreground">{entry.title}</p>
-            <RecordedTime
+            <Timestamp
               value={entry.occurredAt}
               timeZone={timeZone}
               className="mt-1 block text-xs text-muted-foreground"

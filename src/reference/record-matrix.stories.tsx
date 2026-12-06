@@ -11,7 +11,7 @@ import {
   Select,
   Stack,
   Typography,
-  WorkspaceNotice,
+  Notice,
 } from "../index";
 
 const meta = { title: "06 Page archetypes/Record matrix", parameters: { layout: "fullscreen" } } satisfies Meta;
@@ -84,8 +84,8 @@ function MatrixExample({ attendance = false }: { attendance?: boolean }) {
             ? "Not recorded is distinct from absent."
             : "An empty score means not recorded. A score of zero is a recorded result."}
         </Typography>
-        {message && <WorkspaceNotice tone="success">{message}</WorkspaceNotice>}
-        {error && <WorkspaceNotice tone="danger">Correct the highlighted scores before saving.</WorkspaceNotice>}
+        {message && <Notice tone="success">{message}</Notice>}
+        {error && <Notice tone="danger">Correct the highlighted scores before saving.</Notice>}
         <form
           noValidate
           onSubmit={(event) => {

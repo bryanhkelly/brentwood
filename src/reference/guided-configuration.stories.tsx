@@ -14,7 +14,7 @@ import {
   Stack,
   Surface,
   Typography,
-  WorkspaceNotice,
+  Notice,
   type GuidedSetupStep,
 } from "../index";
 
@@ -77,7 +77,7 @@ function Configuration() {
               <Typography as="h2" variant="section" tabIndex={-1} data-step-title="">
                 Configuration complete
               </Typography>
-              <WorkspaceNotice tone="success">Example configuration saved.</WorkspaceNotice>
+              <Notice tone="success">Example configuration saved.</Notice>
               <RecordFacts
                 label="Saved example configuration"
                 items={[

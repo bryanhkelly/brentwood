@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
   ActionDialog,
-  ActionStateIndicator,
+  SaveStatus,
   AsyncOperationStatus,
   Button,
   Field,
@@ -15,7 +15,7 @@ import {
   Stack,
   StatusBadge,
   Typography,
-  WorkspacePanel,
+  Panel,
   type OperationState,
 } from "../index";
 
@@ -71,10 +71,7 @@ function LaunchExample({ initialStage = "Overview" }: { initialStage?: Stage }) 
         </nav>
         {stage === "Overview" && (
           <Stack gap="relaxed">
-            <WorkspacePanel
-              title="Your path to launch"
-              description="Saved milestones do not constitute operational approval."
-            >
+            <Panel title="Your path to launch" description="Saved milestones do not constitute operational approval.">
               <Grid columns={2} gap="standard">
                 {stageState.map((item) => (
                   <div key={item.label} className="min-w-0 border border-border bg-card p-4">
@@ -100,8 +97,8 @@ function LaunchExample({ initialStage = "Overview" }: { initialStage?: Stage }) 
                   </div>
                 ))}
               </Grid>
-            </WorkspacePanel>
-            <WorkspacePanel title="Current site status">
+            </Panel>
+            <Panel title="Current site status">
               <RecordFacts
                 items={[
                   { label: "Site", value: savedName || "Draft site" },
@@ -109,16 +106,16 @@ function LaunchExample({ initialStage = "Overview" }: { initialStage?: Stage }) 
                   { label: "Enrollment", value: enrollment ? "Enabled" : "Not enabled" },
                 ]}
               />
-            </WorkspacePanel>
+            </Panel>
           </Stack>
         )}
         {stage === "Establish" && (
-          <WorkspacePanel title="Site profile" description="Record the example site identity before outreach.">
+          <Panel title="Site profile" description="Record the example site identity before outreach.">
             <Stack>
               <Field label="Site name" required>
                 <Input value={name} onChange={(e) => setName(e.target.value)} />
               </Field>
-              <ActionStateIndicator
+              <SaveStatus
                 state={
                   !name.trim()
                     ? { kind: "blocked", detail: "Enter a site name." }
@@ -135,10 +132,10 @@ function LaunchExample({ initialStage = "Overview" }: { initialStage?: Stage }) 
                 Save site profile
               </Button>
             </Stack>
-          </WorkspacePanel>
+          </Panel>
         )}
         {stage === "Introduce" && (
-          <WorkspacePanel
+          <Panel
             title="Outreach preparation"
             description="Prepare an example program introduction and interest materials."
           >
@@ -153,11 +150,11 @@ function LaunchExample({ initialStage = "Overview" }: { initialStage?: Stage }) 
                 {outreach ? "Outreach prepared" : "Not prepared"}
               </StatusBadge>
             </Stack>
-          </WorkspacePanel>
+          </Panel>
         )}
         {stage === "Prepare" && (
           <Stack gap="relaxed">
-            <WorkspacePanel
+            <Panel
               title="Content preparation"
               description="Example asynchronous request with independent status reconciliation."
             >
@@ -198,11 +195,8 @@ function LaunchExample({ initialStage = "Overview" }: { initialStage?: Stage }) 
                   </Button>
                 )}
               </Stack>
-            </WorkspacePanel>
-            <WorkspacePanel
-              title="Readiness review"
-              description="The owning feature supplies recorded readiness results."
-            >
+            </Panel>
+            <Panel title="Readiness review" description="The owning feature supplies recorded readiness results.">
               <Stack>
                 <StatusBadge tone={review ? "success" : "attention"}>
                   {review ? "Example review recorded" : "Review required"}
@@ -215,15 +209,12 @@ function LaunchExample({ initialStage = "Overview" }: { initialStage?: Stage }) 
                   Record example review
                 </Button>
               </Stack>
-            </WorkspacePanel>
+            </Panel>
           </Stack>
         )}
         {stage === "Open" && (
           <Stack gap="relaxed">
-            <WorkspacePanel
-              title="Website publication"
-              description="Publishing a website does not enable registration."
-            >
+            <Panel title="Website publication" description="Publishing a website does not enable registration.">
               <Stack>
                 <StatusBadge tone={published ? "success" : "neutral"}>
                   {published ? "Published" : "Not published"}
@@ -241,8 +232,8 @@ function LaunchExample({ initialStage = "Overview" }: { initialStage?: Stage }) 
                   Publish site
                 </Button>
               </Stack>
-            </WorkspacePanel>
-            <WorkspacePanel
+            </Panel>
+            <Panel
               title="Enrollment activation"
               description="An independently confirmed offering may accept participants."
             >
@@ -258,7 +249,7 @@ function LaunchExample({ initialStage = "Overview" }: { initialStage?: Stage }) 
                   Enable enrollment
                 </Button>
               </Stack>
-            </WorkspacePanel>
+            </Panel>
           </Stack>
         )}
         <Typography as="p" variant="caption" tone="muted">

@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
   Button,
-  ContextTray,
+  Drawer,
   Field,
   Inline,
   PageFrame,
@@ -13,9 +13,9 @@ import {
   Stack,
   StatusBadge,
   Typography,
-  WorkspaceNotice,
+  Notice,
 } from "../index";
-import { ScheduleWeek, type ScheduleDay, type ScheduleEntry } from "../index";
+import { WeeklyAgenda, type ScheduleDay, type ScheduleEntry } from "../index";
 
 const meta = { title: "06 Page archetypes/Schedule", parameters: { layout: "fullscreen" } } satisfies Meta;
 export default meta;
@@ -118,8 +118,8 @@ function ScheduleExample() {
             </Select>
           </Field>
         </Inline>
-        {message && <WorkspaceNotice tone="info">{message}</WorkspaceNotice>}
-        <ScheduleWeek
+        {message && <Notice tone="info">{message}</Notice>}
+        <WeeklyAgenda
           days={days}
           selectedDate={date}
           onDateChange={setDate}
@@ -127,7 +127,7 @@ function ScheduleExample() {
           onEntryOpen={(entry) => setOpened(entry.id)}
         />
       </Stack>
-      <ContextTray title={event?.title ?? "Event details"} open={!!event} onClose={() => setOpened(null)}>
+      <Drawer title={event?.title ?? "Event details"} open={!!event} onClose={() => setOpened(null)}>
         {event && (
           <Stack gap="relaxed">
             <RecordFacts
@@ -150,7 +150,7 @@ function ScheduleExample() {
             </Button>
           </Stack>
         )}
-      </ContextTray>
+      </Drawer>
     </PageFrame>
   );
 }

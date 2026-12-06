@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
   Button,
-  ContextTray,
+  Drawer,
   DirectoryTable,
   EmptyState,
   FilterBar,
@@ -89,7 +89,7 @@ function ResourceExample() {
           }
         />
       </Stack>
-      <ContextTray title={selected?.title ?? "Resource preview"} open={!!selected} onClose={() => setOpened(null)}>
+      <Drawer title={selected?.title ?? "Resource preview"} open={!!selected} onClose={() => setOpened(null)}>
         {selected && (
           <Stack gap="relaxed">
             <RecordFacts
@@ -114,7 +114,7 @@ function ResourceExample() {
             </Typography>
           </Stack>
         )}
-      </ContextTray>
+      </Drawer>
     </PageFrame>
   );
 }

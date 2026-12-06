@@ -17,7 +17,7 @@ import {
   Surface,
   Textarea,
   Typography,
-  WorkspaceNotice,
+  Notice,
 } from "../index";
 
 const meta = { title: "06 Page archetypes/Editor studio", parameters: { layout: "fullscreen" } } satisfies Meta;
@@ -203,7 +203,7 @@ function Editor() {
               )}
               <div className="border-t border-border pt-4">
                 <Stack>
-                  {notice && <WorkspaceNotice tone="success">{notice}</WorkspaceNotice>}
+                  {notice && <Notice tone="success">{notice}</Notice>}
                   <Typography as="p" variant="caption" tone="muted">
                     {dirty ? "Unsaved changes" : "Draft up to date"} · Applies to all content sections
                   </Typography>

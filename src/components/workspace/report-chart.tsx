@@ -5,7 +5,7 @@ import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, Tabl
 import { formatReportChartValue, hasReportChartValues, hasNonzeroReportChartValues, validateReportChart, reportChartDomain, reportChartReferences, reportPartitionShare, reportSeriesSlot, rankReportComparison, reportComparisonRank, type ReportChartSpec } from "./report-chart-data";
 import {DashboardPanel} from "./dashboard-layout";
 import {EmptyState} from "./empty-state";
-import {WorkspaceNotice} from "./notice";
+import {Notice} from "./notice";
 import {QueryState} from "./query-state";
 import {formatReportChange,isSignedReportFormat,reportValueComparison,type ReportValueFormat} from "./report-value-format";
 import {reportMilestoneStyle,reportReferenceStyle,reportSeriesColors} from "./report-chart-palette";
@@ -16,7 +16,7 @@ const ReportChartPlot=lazy(()=>import("./report-chart-plot"));
 class PlotBoundary extends Component<{children:ReactNode},{failed:boolean}>{
   state={failed:false};
   static getDerivedStateFromError(){return {failed:true};}
-  render(){return this.state.failed?<WorkspaceNotice tone="attention">Chart unavailable. Exact values are below.</WorkspaceNotice>:this.props.children;}
+  render(){return this.state.failed?<Notice tone="attention">Chart unavailable. Exact values are below.</Notice>:this.props.children;}
 }
 function SeriesLabel({label,index}:{label:string;index:number}){
   return <span className="inline-flex items-center gap-2 break-words [overflow-wrap:anywhere]"><ReportSeriesMark index={index}/>{label}</span>;
@@ -130,7 +130,7 @@ export function ReportChart({spec:inputSpec,presentation="interactive",headingLe
   return <div data-report-chart={spec.kind} className="min-w-0">
     <DashboardPanel title={spec.title} description={spec.description} headingLevel={headingLevel}>
       <div className="min-w-0 space-y-4">
-        {!valid?<WorkspaceNotice tone="attention">{consistentUnit?"Invalid or unbounded chart data. Use the source report.":"Chart unit does not match measure context. Use the source report."}</WorkspaceNotice>:<>
+        {!valid?<Notice tone="attention">{consistentUnit?"Invalid or unbounded chart data. Use the source report.":"Chart unit does not match measure context. Use the source report."}</Notice>:<>
           {controls&&<div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
             <p role="status" className="text-xs text-muted-foreground">{focused?"Focused category: "+focused.label:controls.selectedId?"Focused category is unavailable in this view.":"No category focused. Select a category in the exact values to explore it."}</p>
             {controls.selectedId!==null&&<Button type="button" variant="outline" size="sm" onClick={()=>controls.onSelectionChange(null)}>Clear focus</Button>}

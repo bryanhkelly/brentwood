@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
   Button,
-  ContextTray,
+  Drawer,
   PageFrame,
   PageHeader,
   FilterBar,
@@ -13,7 +13,7 @@ import {
   Input,
   Select,
   StatusBadge,
-  WorkspaceNotice,
+  Notice,
   type DirectorySort,
 } from "../index";
 
@@ -78,9 +78,9 @@ function CollectionWorkspace() {
         }
       />
       {message && (
-        <WorkspaceNotice tone="success" onDismiss={() => setMessage("")}>
+        <Notice tone="success" onDismiss={() => setMessage("")}>
           {message}
-        </WorkspaceNotice>
+        </Notice>
       )}
       <DirectoryTable
         label="People"
@@ -132,11 +132,7 @@ function CollectionWorkspace() {
           />
         }
       />
-      <ContextTray
-        title={draft?.id ? "Edit person" : "Add person"}
-        open={draft !== null}
-        onClose={() => setDraft(null)}
-      >
+      <Drawer title={draft?.id ? "Edit person" : "Add person"} open={draft !== null} onClose={() => setDraft(null)}>
         {draft && (
           <form
             className="space-y-5"
@@ -179,7 +175,7 @@ function CollectionWorkspace() {
             </div>
           </form>
         )}
-      </ContextTray>
+      </Drawer>
     </PageFrame>
   );
 }

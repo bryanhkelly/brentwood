@@ -1,11 +1,11 @@
 import {useId} from "react";
-import {StatCard,type StatCardProps} from "./stat-card";
+import {MetricCard,type MetricCardProps} from "./stat-card";
 import {ReportChart} from "./report-chart";
 import type {ReportChartSpec} from "./report-chart-data";
 import {ReportMeasureDetails,type ReportMeasureContext} from "./report-measure-context";
 
 export type ReportDocumentBlock =
- | {id:string;kind:"metric";metric:Omit<StatCardProps,"asChild"|"children"|"measureContext">;context:ReportMeasureContext}
+ | {id:string;kind:"metric";metric:Omit<MetricCardProps,"asChild"|"children"|"measureContext">;context:ReportMeasureContext}
  | {id:string;kind:"chart";spec:ReportChartSpec;context:ReportMeasureContext}
  | {id:string;kind:"note";text:string};
 
@@ -25,7 +25,7 @@ export function ReportDocumentViewer({report,presentation="interactive"}:{report
   <header><h2 id={titleId} className="text-xl font-semibold">{report.title}</h2><p>{report.scope} · {report.period}</p><p>Evidence as of {report.asOf} · Revision {report.revision}</p></header>
   {report.blocks.map(block=>{
    switch(block.kind){
-    case "metric":return <div key={block.id}><StatCard {...block.metric} measureContext={block.context}/><ReportMeasureDetails context={block.context}/></div>;
+    case "metric":return <div key={block.id}><MetricCard {...block.metric} measureContext={block.context}/><ReportMeasureDetails context={block.context}/></div>;
     case "chart":return <ReportChart key={block.id} spec={block.spec} measureContext={block.context} presentation={presentation}/>;
     case "note":return <p key={block.id}>{block.text}</p>;
    }

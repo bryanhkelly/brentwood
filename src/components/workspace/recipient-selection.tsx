@@ -4,7 +4,7 @@ import { Textarea } from "../ui/textarea";
 import { Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { EntityPicker } from "./entity-picker";
-import { WorkspaceNotice } from "./notice";
+import { Notice } from "./notice";
 import { useBrentwood } from "../ui/provider";
 export type RecipientSelection = { groupIds: readonly string[]; personIds: readonly string[] };
 type PickerWindow = Omit<ComponentProps<typeof EntityPicker>, "selected" | "onChange" | "multiple" | "label">;
@@ -110,9 +110,7 @@ export function RecipientAddressField({
               " invalid."
             : strings.recipients.validationUnavailable}
       </p>
-      {!pending && validation?.limitExceeded && (
-        <WorkspaceNotice tone="attention">{strings.recipients.limitExceeded}</WorkspaceNotice>
-      )}
+      {!pending && validation?.limitExceeded && <Notice tone="attention">{strings.recipients.limitExceeded}</Notice>}
       {!pending && validation?.detail && (
         <Typography as="p" variant="caption">
           {validation.detail}

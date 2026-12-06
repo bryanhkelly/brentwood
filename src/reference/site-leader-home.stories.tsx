@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
   Button,
-  ContextTray,
+  Drawer,
   DashboardLayout,
   DashboardPanel,
   DashboardProgress,
@@ -17,11 +17,11 @@ import {
   ProductShell,
   RecordFacts,
   Stack,
-  StatCard,
+  MetricCard,
   StatusBadge,
   Surface,
   Typography,
-  WorkspaceNotice,
+  Notice,
 } from "../index";
 const meta = {
   title: "07 Reference experiences/Site leader command center",
@@ -148,12 +148,12 @@ function SiteLeaderHome() {
           primary={
             <Stack gap="relaxed">
               {notice && (
-                <WorkspaceNotice tone="success" onDismiss={() => setNotice("")}>
+                <Notice tone="success" onDismiss={() => setNotice("")}>
                   {notice}
-                </WorkspaceNotice>
+                </Notice>
               )}
               <Grid columns={3}>
-                <StatCard
+                <MetricCard
                   surface="plain"
                   emphasis="hero"
                   label="Active learners"
@@ -162,8 +162,8 @@ function SiteLeaderHome() {
                     site.prior > 0 ? { label: "+" + (site.learners - site.prior) + " vs prior snapshot" } : undefined
                   }
                 />
-                <StatCard surface="plain" label="Programs configured" value={site.programs} />
-                <StatCard surface="plain" label="Today's sessions" value={site.sessions} />
+                <MetricCard surface="plain" label="Programs configured" value={site.programs} />
+                <MetricCard surface="plain" label="Today's sessions" value={site.sessions} />
               </Grid>
               <DashboardPanel id="readiness" title="Attention and readiness">
                 <Stack>
@@ -254,7 +254,7 @@ function SiteLeaderHome() {
             </DashboardPanel>
           }
         />
-        <ContextTray title="Readiness details" open={opened} onClose={() => setOpened(false)}>
+        <Drawer title="Readiness details" open={opened} onClose={() => setOpened(false)}>
           <Stack gap="relaxed">
             <Typography as="p" variant="body">
               {site.label}
@@ -280,7 +280,7 @@ function SiteLeaderHome() {
               Record readiness review
             </Button>
           </Stack>
-        </ContextTray>
+        </Drawer>
         <Typography as="p" variant="caption" tone="muted" className="mt-6">
           Fictional scoped records. Actual site access, readiness policy, metrics and persistence belong to the
           application.

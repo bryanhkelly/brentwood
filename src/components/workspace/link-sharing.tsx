@@ -4,7 +4,7 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Stack, Inline, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
-import { WorkspaceNotice } from "./notice";
+import { Notice } from "./notice";
 import { QueryState } from "./query-state";
 import { useBrentwood } from "../ui/provider";
 /** Presentation safety only; the owner determines whether a destination is shareable. */
@@ -210,7 +210,7 @@ export function QRCodePanel({
           </Typography>
         </Inline>
         {!allowed ? (
-          <WorkspaceNotice tone="attention">{strings.sharing.qrUnavailable}</WorkspaceNotice>
+          <Notice tone="attention">{strings.sharing.qrUnavailable}</Notice>
         ) : state.kind === "idle" ? (
           <Button variant="outline" className="self-start" disabled={!onGenerate} onClick={onGenerate}>
             {strings.sharing.showQr}
@@ -221,7 +221,7 @@ export function QRCodePanel({
           src ? (
             <QRImage key={src} src={src} title={title} onRetry={onRetry} downloadName={downloadName} />
           ) : (
-            <WorkspaceNotice tone="attention">{strings.sharing.qrImageUnavailable}</WorkspaceNotice>
+            <Notice tone="attention">{strings.sharing.qrImageUnavailable}</Notice>
           )
         ) : (
           <QueryState error={"detail" in state ? state.detail : "QR code unavailable."} onRetry={onRetry} />

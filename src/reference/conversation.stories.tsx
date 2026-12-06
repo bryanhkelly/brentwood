@@ -13,7 +13,7 @@ import {
   Surface,
   Textarea,
   Typography,
-  WorkspaceNotice,
+  Notice,
 } from "../index";
 
 const meta = { title: "06 Page archetypes/Conversation", parameters: { layout: "fullscreen" } } satisfies Meta;
@@ -136,11 +136,9 @@ function ConversationExample() {
                 ))}
               </ol>
               {failed && (
-                <WorkspaceNotice tone="danger">
-                  Example delivery failed. Your draft is retained; use Retry send.
-                </WorkspaceNotice>
+                <Notice tone="danger">Example delivery failed. Your draft is retained; use Retry send.</Notice>
               )}
-              {notice && <WorkspaceNotice tone="success">{notice}</WorkspaceNotice>}
+              {notice && <Notice tone="success">{notice}</Notice>}
               <form
                 onSubmit={(event) => {
                   event.preventDefault();

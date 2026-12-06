@@ -7,7 +7,7 @@ import { Input } from "../ui/input";
 import { Modal } from "../ui/modal";
 import { Inline, Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
-import { WorkspaceNotice } from "./notice";
+import { Notice } from "./notice";
 import { useBrentwood } from "../ui/provider";
 export type WorkspaceSearchResult = { id: string; label: string; detail?: string; disabled?: boolean };
 export type WorkspaceSearchGroup = { id: string; label: string; items: readonly WorkspaceSearchResult[] };
@@ -98,7 +98,7 @@ export function WorkspaceSearchDialog({
           </Button>
         </Inline>
         {error && (
-          <WorkspaceNotice tone="attention">
+          <Notice tone="attention">
             {error}
             {onRetry && (
               <div className="mt-2">
@@ -115,7 +115,7 @@ export function WorkspaceSearchDialog({
                 </Button>
               </div>
             )}
-          </WorkspaceNotice>
+          </Notice>
         )}
         <p role="status" aria-atomic="true" className="text-sm text-muted-foreground">
           {searching

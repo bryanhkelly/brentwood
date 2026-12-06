@@ -18,7 +18,7 @@ import {
   Surface,
   Textarea,
   Typography,
-  WorkspaceNotice,
+  Notice,
   type InstructionalMediaState,
 } from "../index";
 import { exampleRecording } from "./fixtures/example-media";
@@ -141,9 +141,9 @@ function LearningWorkspace({ recorded = false }: { recorded?: boolean }) {
             </Stack>
           </Surface>
           {notice && (
-            <WorkspaceNotice tone="success" onDismiss={() => setNotice("")}>
+            <Notice tone="success" onDismiss={() => setNotice("")}>
               {notice}
-            </WorkspaceNotice>
+            </Notice>
           )}
           {recorded && (
             <InstructionalMedia

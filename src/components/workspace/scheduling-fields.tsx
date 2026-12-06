@@ -9,7 +9,7 @@ import { Typography } from "../ui/typography";
 import { SelectionCard } from "./selection-card";
 import { QueryState } from "./query-state";
 import { EmptyState } from "./empty-state";
-import { WorkspaceNotice } from "./notice";
+import { Notice } from "./notice";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { useBrentwood } from "../ui/provider";
 
@@ -354,7 +354,7 @@ export function ScheduleConflictList({ items }: { items: readonly ScheduleConfli
     <section aria-label={strings.schedule.conflicts} className="min-w-0">
       <Stack gap="compact">
         {items.map((item) => (
-          <WorkspaceNotice
+          <Notice
             key={item.id}
             tone={tone[item.severity]}
             announcement={item.severity === "blocking" ? "assertive" : "off"}
@@ -364,7 +364,7 @@ export function ScheduleConflictList({ items }: { items: readonly ScheduleConfli
               <span>{item.detail}</span>
               {item.action}
             </Stack>
-          </WorkspaceNotice>
+          </Notice>
         ))}
       </Stack>
     </section>

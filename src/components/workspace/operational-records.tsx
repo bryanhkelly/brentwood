@@ -5,9 +5,9 @@ import { Select } from "../ui/select";
 import { Stack, Inline, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { SelectionCard } from "./selection-card";
-import { WorkspacePanel, StatusBadge, type StatusTone } from "./workspace-panel";
+import { Panel, StatusBadge, type StatusTone } from "./workspace-panel";
 import { RecordFacts } from "./record-layout";
-import { WorkspaceNotice } from "./notice";
+import { Notice } from "./notice";
 import { EmptyState } from "./empty-state";
 import { QueryState } from "./query-state";
 import { useBrentwood } from "../ui/provider";
@@ -70,7 +70,7 @@ export function StructuralTemplatePicker({
           ))}
           {!options.length && <EmptyState title={strings.operations.noLayouts} />}
         </Stack>
-        <WorkspacePanel title={strings.operations.layoutPreview}>
+        <Panel title={strings.operations.layoutPreview}>
           <Stack>
             <Field label={strings.operations.previewPage}>
               <Select value={page} onChange={(event) => onPageChange(event.target.value)}>
@@ -102,7 +102,7 @@ export function StructuralTemplatePicker({
               )}
             </div>
           </Stack>
-        </WorkspacePanel>
+        </Panel>
       </div>
     </fieldset>
   );
@@ -142,7 +142,7 @@ export function ReadinessRequirements({
   const { strings } = useBrentwood();
   const title = titleProp ?? strings.operations.readiness;
   return (
-    <WorkspacePanel
+    <Panel
       title={title}
       description={description}
       actions={
@@ -198,7 +198,7 @@ export function ReadinessRequirements({
           ))}
         </ul>
       )}
-    </WorkspacePanel>
+    </Panel>
   );
 }
 export type RecipientConsentItem = {
@@ -332,7 +332,7 @@ export function OperationalFactSummary({
 }) {
   const { strings } = useBrentwood();
   return (
-    <WorkspacePanel title={title} description={description}>
+    <Panel title={title} description={description}>
       <Stack>
         {!facts.length ? (
           <EmptyState title={strings.operations.noFacts} />
@@ -355,9 +355,9 @@ export function OperationalFactSummary({
             ))}
           </ul>
         )}
-        {notice && <WorkspaceNotice announcement="off">{notice}</WorkspaceNotice>}
+        {notice && <Notice announcement="off">{notice}</Notice>}
         {actions}
       </Stack>
-    </WorkspacePanel>
+    </Panel>
   );
 }

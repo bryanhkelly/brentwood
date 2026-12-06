@@ -1,7 +1,7 @@
 import {useState} from "react";
 import type {Meta,StoryObj} from "@storybook/react-vite";
 import {expect,userEvent,within} from "storybook/test";
-import {Button,ContextTray,DashboardPanel,DirectoryTable,Field,Grid,Inline,PageFrame,PageHeader,ProductIcon,ProductShell,RecordFacts,ReportChart,Select,Stack,StatCard,StatusBadge,Typography,type ReportChartSpec,type ReportMeasureContext} from "../index";
+import {Button,Drawer,DashboardPanel,DirectoryTable,Field,Grid,Inline,PageFrame,PageHeader,ProductIcon,ProductShell,RecordFacts,ReportChart,Select,Stack,MetricCard,StatusBadge,Typography,type ReportChartSpec,type ReportMeasureContext} from "../index";
 import {formatReportValue} from "../components/workspace/report-value-format";
 const meta={title:"07 Reference experiences/Institutional reporting",parameters:{layout:"fullscreen"}} satisfies Meta;
 export default meta;
@@ -43,9 +43,9 @@ function AdditionalMeasures({kind,period,scope,context,document}:{kind:"funding"
    {id:"state",title:"Disclosure state",render:r=>r.suppressed?"Withheld from disclosure":r.value===null?"Unavailable":"Reported"}
   ]} rowActions={document?undefined:[{id:"source",label:r=>"Inspect "+measure.label+" "+r.label,allowed:r=>!r.suppressed&&r.value!==null,onClick:r=>setEvidence({measure,region:r.id,value:r.value})}]}/>
   </Stack>;
- })}{!document&&<ContextTray title="Measure evidence" open={!!evidence} onClose={()=>setEvidence(null)}>{evidence&&<Stack><RecordFacts columns={1} items={[
+ })}{!document&&<Drawer title="Measure evidence" open={!!evidence} onClose={()=>setEvidence(null)}>{evidence&&<Stack><RecordFacts columns={1} items={[
   {label:"Measure",value:evidence.measure.id},{label:"Region",value:evidence.region},{label:"Period",value:periods[period].label},{label:"Value",value:formatReportValue(evidence.value,evidence.measure.unit)},{label:"Source",value:evidence.measure.source},{label:"Verification",value:context.verification}
- ]}/><Button variant="outline" onClick={()=>setEvidence(null)}>Return to report</Button></Stack>}</ContextTray>}</Stack>;
+ ]}/><Button variant="outline" onClick={()=>setEvidence(null)}>Return to report</Button></Stack>}</Drawer>}</Stack>;
 }
 const partnerDelivery:Record<Period,Record<string,{delivered:number;due:number}>>={
  current:{"F-101":{delivered:8,due:10},"F-102":{delivered:4,due:5},"F-103":{delivered:2,due:4}},
@@ -87,9 +87,9 @@ function InstitutionalReport({kind,document=false}:{kind:"funding"|"impact";docu
    {scope==="unavailable"?<DashboardPanel title="Reporting scope unavailable"><Typography as="p" variant="body">The selected scope cannot be verified. No report results are shown. Select another scope or explicitly return to all authorized example regions.</Typography><Inline><Button variant="outline" onClick={()=>setScope("all")}>Clear reporting scope</Button></Inline></DashboardPanel>:<>
    <div className="v7-report-metadata"><RecordFacts items={[{label:"Scope",value:context.scope},{label:"Reporting period",value:context.period},{label:"Evidence as of",value:context.asOf},{label:"Verification",value:context.verification}]}/></div>
    <Grid columns={3}>
-    <StatCard label={funding?"Committed funding":"Completed engagements"} value={formatReportValue(total,context.unit)} measureContext={context} surface="plain" emphasis="hero"/>
-    <StatCard label={funding?"Commitment records":"Reporting sites"} value={rows.length} surface="plain"/>
-    <StatCard label="Regions represented" value={new Set(rows.map(r=>r.region)).size} surface="plain"/>
+    <MetricCard label={funding?"Committed funding":"Completed engagements"} value={formatReportValue(total,context.unit)} measureContext={context} surface="plain" emphasis="hero"/>
+    <MetricCard label={funding?"Commitment records":"Reporting sites"} value={rows.length} surface="plain"/>
+    <MetricCard label="Regions represented" value={new Set(rows.map(r=>r.region)).size} surface="plain"/>
    </Grid>
    <ReportChart spec={breakdown} headingLevel="h2" measureContext={context} presentation={document?"print":"interactive"}/>
    {funding&&<ReportChart headingLevel="h2" spec={{kind:"comparison",title:"Partner commitments",description:"Signed commitments by partner record; not a measure of partner effectiveness",valueLabel:"Committed USD",format:"usd",points:rows.map(r=>({id:r.id,label:r.name,value:r.value}))}} measureContext={context} presentation={document?"print":"interactive"}/>}
@@ -103,7 +103,7 @@ function InstitutionalReport({kind,document=false}:{kind:"funding"|"impact";docu
      rowActions={document?undefined:[{id:"source",label:r=>"Inspect "+r.id,allowed:()=>true,onClick:r=>setSelected(r)}]}/>
    </Stack></section>
    <DashboardPanel title="Interpretation and limits"><Typography as="p" variant="body">{funding?"Signed commitments are not disbursements or recognized revenue. No pipeline estimates are included.":"Completed engagements are not unique people or proof of mastery. No causal or financial impact is inferred."}</Typography></DashboardPanel>
-   {!document&&<ContextTray title="Source record" open={!!selected} onClose={()=>setSelected(null)}>{selected&&<Stack><Typography as="h3" variant="subheading">{selected.name}</Typography><RecordFacts columns={1} items={[{label:"Record ID",value:selected.id},{label:"Region",value:selected.region},{label:"Measure",value:context.id},{label:"Value",value:formatReportValue(selected.value,context.unit)},{label:"Source",value:selected.source},{label:"Period",value:context.period},{label:"Verification",value:context.verification}]}/><Inline><Button variant="outline" onClick={()=>setSelected(null)}>Return to report</Button></Inline></Stack>}</ContextTray>}
+   {!document&&<Drawer title="Source record" open={!!selected} onClose={()=>setSelected(null)}>{selected&&<Stack><Typography as="h3" variant="subheading">{selected.name}</Typography><RecordFacts columns={1} items={[{label:"Record ID",value:selected.id},{label:"Region",value:selected.region},{label:"Measure",value:context.id},{label:"Value",value:formatReportValue(selected.value,context.unit)},{label:"Source",value:selected.source},{label:"Period",value:context.period},{label:"Verification",value:context.verification}]}/><Inline><Button variant="outline" onClick={()=>setSelected(null)}>Return to report</Button></Inline></Stack>}</Drawer>}
    </>}
    <Typography as="p" variant="caption" tone="muted">Fictional reference report · Not a published institutional statement.</Typography>
   </Stack>

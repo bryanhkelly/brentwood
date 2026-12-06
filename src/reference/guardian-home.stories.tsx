@@ -16,10 +16,10 @@ import {
   ProductContextSwitcher,
   Stack,
   StatusBadge,
-  StatCard,
+  MetricCard,
   Surface,
   Typography,
-  ContextTray,
+  Drawer,
 } from "../index";
 const meta = { title: "07 Reference experiences/Guardian home", parameters: { layout: "fullscreen" } } satisfies Meta;
 export default meta;
@@ -108,13 +108,13 @@ function GuardianHome() {
           primary={
             <Stack gap="relaxed">
               <Grid columns={3}>
-                <StatCard surface="plain" label="Active classes" value={learner.classes} />
-                <StatCard
+                <MetricCard surface="plain" label="Active classes" value={learner.classes} />
+                <MetricCard
                   surface="plain"
                   label="Lessons completed"
                   value={learner.completed + " of " + learner.total}
                 />
-                <StatCard
+                <MetricCard
                   surface="plain"
                   label="Attendance recorded"
                   value={learner.attendance}
@@ -156,7 +156,7 @@ function GuardianHome() {
             </DashboardPanel>
           }
         />
-        <ContextTray open={detail} title="Learning details" onClose={() => setDetail(false)}>
+        <Drawer open={detail} title="Learning details" onClose={() => setDetail(false)}>
           <Stack>
             <Typography as="p" variant="reading">
               {learner.label}
@@ -176,7 +176,7 @@ function GuardianHome() {
               </Button>
             </Inline>
           </Stack>
-        </ContextTray>
+        </Drawer>
       </PageFrame>
     </ProductShell>
   );

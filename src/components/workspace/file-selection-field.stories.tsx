@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { FileSelectionField, Stack, Button, WorkspaceNotice } from "../../index";
+import { FileSelectionField, Stack, Button, Notice } from "../../index";
 
 const meta = { title: "03 Components/File selection", parameters: { layout: "padded" } } satisfies Meta;
 export default meta;
@@ -27,7 +27,7 @@ function Example() {
       <Button className="self-start" disabled={!file || !!error} onClick={() => setConfirmed(true)}>
         Confirm selection
       </Button>
-      {confirmed && <WorkspaceNotice tone="success">File selection confirmed locally.</WorkspaceNotice>}
+      {confirmed && <Notice tone="success">File selection confirmed locally.</Notice>}
     </Stack>
   );
 }

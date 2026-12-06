@@ -18,7 +18,7 @@ import {
   StatusBadge,
   Surface,
   Typography,
-  ContextTray,
+  Drawer,
 } from "../index";
 const meta = { title: "07 Reference experiences/Learner home", parameters: { layout: "fullscreen" } } satisfies Meta;
 export default meta;
@@ -174,7 +174,7 @@ function LearnerHome() {
             </DashboardPanel>
           }
         />
-        <ContextTray
+        <Drawer
           open={selected !== undefined}
           title={selected?.title ?? "Class details"}
           onClose={() => setOpened(null)}
@@ -201,7 +201,7 @@ function LearnerHome() {
               </Inline>
             </Stack>
           )}
-        </ContextTray>
+        </Drawer>
       </PageFrame>
     </ProductShell>
   );

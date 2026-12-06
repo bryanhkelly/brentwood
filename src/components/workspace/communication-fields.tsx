@@ -8,8 +8,8 @@ import { Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { ActionFooter } from "./action-footer";
 import { AttachmentCollection, type AttachmentItem, type AttachmentActions } from "./file-uploader";
-import { WorkspaceNotice } from "./notice";
-import { StatusBadge, PersonMark, type StatusTone } from "./workspace-panel";
+import { Notice } from "./notice";
+import { StatusBadge, Avatar, type StatusTone } from "./workspace-panel";
 import { EmptyState } from "./empty-state";
 import { useBrentwood } from "../ui/provider";
 
@@ -84,7 +84,7 @@ export function MessageComposer({
       }}
     >
       <Stack>
-        {state.kind === "failed" && <WorkspaceNotice tone="danger">{state.message}</WorkspaceNotice>}
+        {state.kind === "failed" && <Notice tone="danger">{state.message}</Notice>}
         <fieldset
           disabled={locked}
           className="min-w-0 space-y-3"
@@ -170,7 +170,7 @@ export function ConversationThread({
               <Surface tone={message.own ? "subtle" : "panel"} padding="standard">
                 <Stack gap="compact">
                   <div className="flex min-w-0 items-start gap-3">
-                    <PersonMark name={message.author} />
+                    <Avatar name={message.author} />
                     <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                       <Typography as="p" variant="subheading">
                         {message.author}

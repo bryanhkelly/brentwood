@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from "react";
 import { Button, type ButtonProps } from "../ui/button";
 import { cn } from "../../lib/utils";
-import { WorkspaceNotice } from "./notice";
+import { Notice } from "./notice";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { useBrentwood } from "../ui/provider";
 
@@ -93,13 +93,13 @@ export function AsyncOperationStatus({
           ? "attention"
           : "info";
   return (
-    <WorkspaceNotice tone={tone}>
+    <Notice tone={tone}>
       <p className="font-semibold">
         {title}: {strings.status.operation[state.kind]}
       </p>
       {"detail" in state && <p>{state.detail}</p>}
       {recovery && <div className="mt-2">{recovery}</div>}
-    </WorkspaceNotice>
+    </Notice>
   );
 }
 

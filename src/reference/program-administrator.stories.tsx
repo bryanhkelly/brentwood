@@ -4,7 +4,7 @@ import { expect, userEvent, within } from "storybook/test";
 import {
   ActionFooter,
   Button,
-  ContextTray,
+  Drawer,
   DirectoryTable,
   EmptyState,
   Field,
@@ -20,7 +20,7 @@ import {
   Stack,
   StatusBadge,
   Typography,
-  WorkspaceNotice,
+  Notice,
 } from "../index";
 
 const meta = {
@@ -174,9 +174,9 @@ function ProgramAdministration() {
             </Stack>
           </section>
           {notice && (
-            <WorkspaceNotice tone="success" onDismiss={() => setNotice("")}>
+            <Notice tone="success" onDismiss={() => setNotice("")}>
               {notice}
-            </WorkspaceNotice>
+            </Notice>
           )}
           <section id="offerings" aria-labelledby="offerings-title">
             <Inline justify="between">
@@ -280,11 +280,7 @@ function ProgramAdministration() {
               }
             />
           </section>
-          <ContextTray
-            title={draft?.id ? "Edit offering" : "Add offering"}
-            open={!!draft}
-            onClose={() => setDraft(null)}
-          >
+          <Drawer title={draft?.id ? "Edit offering" : "Add offering"} open={!!draft} onClose={() => setDraft(null)}>
             {draft && (
               <form
                 onSubmit={(e) => {
@@ -364,7 +360,7 @@ function ProgramAdministration() {
                 </ActionFooter>
               </form>
             )}
-          </ContextTray>
+          </Drawer>
           <Typography as="p" variant="caption" tone="muted">
             Fictional local records. Application policy owns offering availability, delivery requirements and
             enrollment.

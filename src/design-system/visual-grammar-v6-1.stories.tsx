@@ -2,9 +2,9 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
-import { StatusBadge, WorkspacePanel } from "../components/workspace/workspace-panel";
+import { StatusBadge, Panel } from "../components/workspace/workspace-panel";
 import { DashboardPanel } from "../components/workspace/dashboard-layout";
-import { StatCard } from "../components/workspace/stat-card";
+import { MetricCard } from "../components/workspace/stat-card";
 
 const meta = {
   id: "v6-1-foundations-visual-grammar",
@@ -51,9 +51,9 @@ export const ColorAndTypography: Story = {
       </div>
       <DashboardPanel title="Component hierarchy" action={<Button size="sm">Primary action</Button>}>
         <div className="grid gap-4 sm:grid-cols-3">
-          <StatCard label="Applications" value={24} hint="Neutral metric" />
-          <StatCard label="Actions" value={8} hint="3 require review" />
-          <StatCard label="Programs" value={3} hint="Authorized scope only" />
+          <MetricCard label="Applications" value={24} hint="Neutral metric" />
+          <MetricCard label="Actions" value={8} hint="3 require review" />
+          <MetricCard label="Programs" value={3} hint="Authorized scope only" />
         </div>
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <Button>Save changes</Button>
@@ -62,14 +62,14 @@ export const ColorAndTypography: Story = {
           <Input aria-label="Example search" placeholder="Search records…" className="max-w-xs" />
         </div>
       </DashboardPanel>
-      <WorkspacePanel
+      <Panel
         title="Canonical controls"
         description="Use the existing shared primitives; no new component library is needed."
       >
         <p className="text-sm text-muted-foreground">
           Status, layout and action state belong to verified domain data, not color-driven inference.
         </p>
-      </WorkspacePanel>
+      </Panel>
     </div>
   ),
   play: async ({ canvasElement }) => {

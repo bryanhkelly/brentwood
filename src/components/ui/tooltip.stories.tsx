@@ -8,7 +8,7 @@ import {
   Input,
   HelpPopover,
   Tooltip,
-  StatCard,
+  MetricCard,
   Stack,
   ProductNavigation,
   ProductIcon,
@@ -31,7 +31,7 @@ function Example() {
         </Tooltip>
         <p role="status">Exports: {exports}</p>
         <div className="relative">
-          <StatCard label="Active learners" value="1,248" />
+          <MetricCard label="Active learners" value="1,248" />
           <HelpPopover title="Active learners" className="absolute right-2 top-2">
             <p>Distinct learners with an active enrollment during the selected reporting period.</p>
           </HelpPopover>
