@@ -1,16 +1,27 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Button } from "../ui/button";
+import { Checkbox } from "../ui/choice";
 import { Field } from "../ui/field";
 import { FormErrorSummary } from "../ui/form-error-summary";
 import { Input } from "../ui/input";
-import { Stack } from "../ui/layout";
+import { Grid, Stack } from "../ui/layout";
 import { PageFrame, PageHeader } from "./page-frame";
 import { Panel } from "./workspace-panel";
+import { Notice } from "./notice";
 
 export type AccountAccessPageProps = {
   title?: string;
   subtitle?: string;
-  method: "access-link" | "access-code" | "password";
+  method: "access-link" | "access-code" | "password" | "registration" | "verification";
+  registration?: {
+    firstName: string;
+    lastName: string;
+    adultConfirmed: boolean;
+    onFirstNameChange: (value: string) => void;
+    onLastNameChange: (value: string) => void;
+    onAdultConfirmedChange: (value: boolean) => void;
+  };
+  verificationAvailable?: boolean;
   email: string;
   credential?: string;
   onEmailChange: (email: string) => void;
@@ -30,6 +41,8 @@ export function AccountAccessPage({
   title = "Sign in",
   subtitle,
   method,
+  registration,
+  verificationAvailable = false,
   email,
   credential = "",
   onEmailChange,
@@ -46,17 +59,27 @@ export function AccountAccessPage({
   const id = useId();
   const summaryRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
-  const hasCredential = method !== "access-link";
+  const hasCredential = method === "access-code" || method === "password";
+  const registering = method === "registration";
+  const verifying = method === "verification";
+  const blocked = pending || (registering && !registration?.adultConfirmed) || (verifying && !verificationAvailable);
+  const action = verifying
+    ? "Sign in securely"
+    : registering
+      ? "Continue"
+      : hasCredential
+        ? "Sign in"
+        : "Email me an access link";
   const credentialLabel = method === "access-code" ? "Access code" : "Password";
   const errors = [
-    ...(emailError ? [{ id: id + "-email", label: "Email address", message: emailError }] : []),
+    ...(!verifying && emailError ? [{ id: id + "-email", label: "Email address", message: emailError }] : []),
     ...(hasCredential && credentialError
       ? [{ id: id + "-credential", label: credentialLabel, message: credentialError }]
       : []),
   ];
   useEffect(() => {
-    if (emailError || (hasCredential && credentialError)) summaryRef.current?.focus();
-  }, [emailError, credentialError, hasCredential]);
+    if ((!verifying && emailError) || (hasCredential && credentialError)) summaryRef.current?.focus();
+  }, [emailError, credentialError, hasCredential, verifying]);
 
   return (
     <PageFrame width="reading" aria-labelledby={id + "-title"}>
@@ -69,21 +92,69 @@ export function AccountAccessPage({
             aria-busy={pending}
             onSubmit={(event) => {
               event.preventDefault();
-              if (!pending) onSubmit();
+              if (!blocked) onSubmit();
             }}
           >
             <Stack gap="standard">
-              <Field label="Email address" error={emailError}>
-                <Input
-                  id={id + "-email"}
-                  type="email"
-                  name="email"
-                  autoComplete="email"
-                  value={email}
-                  disabled={pending}
-                  onChange={(event) => onEmailChange(event.target.value)}
-                />
-              </Field>
+              {registering && registration && (
+                <Grid columns={2}>
+                  <Field label="First name" required>
+                    <Input
+                      name="given-name"
+                      autoComplete="given-name"
+                      maxLength={80}
+                      disabled={pending}
+                      value={registration.firstName}
+                      onChange={(event) => registration.onFirstNameChange(event.target.value)}
+                    />
+                  </Field>
+                  <Field label="Last name" required>
+                    <Input
+                      name="family-name"
+                      autoComplete="family-name"
+                      maxLength={80}
+                      disabled={pending}
+                      value={registration.lastName}
+                      onChange={(event) => registration.onLastNameChange(event.target.value)}
+                    />
+                  </Field>
+                </Grid>
+              )}
+              {verifying ? (
+                verificationAvailable ? (
+                  <Notice>Use the button to complete your sign-in.</Notice>
+                ) : (
+                  <Notice tone="attention">The access link is missing or unavailable. Request a new link.</Notice>
+                )
+              ) : (
+                <Field label="Email address" error={emailError}>
+                  <Input
+                    id={id + "-email"}
+                    type="email"
+                    name="email"
+                    autoComplete="email"
+                    maxLength={254}
+                    value={email}
+                    disabled={pending}
+                    onChange={(event) => onEmailChange(event.target.value)}
+                  />
+                </Field>
+              )}
+              {registering && registration && (
+                <>
+                  <label className="flex items-start gap-3 text-sm leading-6">
+                    <Checkbox
+                      required
+                      disabled={pending}
+                      checked={registration.adultConfirmed}
+                      onChange={(event) => registration.onAdultConfirmedChange(event.target.checked)}
+                    />
+                    I am at least 18 years old. Student accounts for minors are set up through an authorized school or
+                    guardian.
+                  </label>
+                  <Notice>Creating a personal account does not enroll you in a school or program.</Notice>
+                </>
+              )}
               {hasCredential && (
                 <>
                   <Field label={credentialLabel} error={credentialError}>
@@ -105,10 +176,11 @@ export function AccountAccessPage({
               )}
               <Button
                 type="submit"
+                disabled={blocked}
                 loading={pending}
-                loadingLabel={pendingLabel ?? (hasCredential ? "Signing in" : "Sending access link")}
+                loadingLabel={pendingLabel ?? (hasCredential ? "Signing in" : "Working…")}
               >
-                {submitLabel ?? (hasCredential ? "Sign in" : "Email me an access link")}
+                {submitLabel ?? action}
               </Button>
             </Stack>
           </form>
