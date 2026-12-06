@@ -25,7 +25,8 @@ const data = {
 };
 const escape = (value) =>
   String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
-const row = (name, value) => "<tr><th scope=\"row\">" + escape(name) + "</th><td>" + escape(value ?? "Not measured") + "</td></tr>";
+const row = (name, value) =>
+  '<tr><th scope="row">' + escape(name) + "</th><td>" + escape(value ?? "Not measured") + "</td></tr>";
 const entries = [
   ["Package", data.package],
   ["Version", data.version],
@@ -49,7 +50,7 @@ const html =
   "<p>Measured build evidence, not a release approval. Missing measurements are not passes.</p>" +
   "<table><caption>Exact revision health</caption><thead><tr><th>Metric</th><th>Value</th></tr></thead><tbody>" +
   entries.map(([name, value]) => row(name, value)).join("") +
-  "</tbody></table><p><a href=\"brentwood-health.json\">Machine-readable evidence</a></p>" +
+  '</tbody></table><p><a href="brentwood-health.json">Machine-readable evidence</a></p>' +
   '<p><a href="./">Storybook</a></p></main></html>';
 mkdirSync("artifacts", { recursive: true });
 mkdirSync("storybook-static", { recursive: true });
