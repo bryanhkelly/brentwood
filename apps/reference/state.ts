@@ -3,6 +3,8 @@ import { activities, learners, meetings } from "../../src/reference/fixtures/pil
 
 import { initialProfessionalProfile, type ProfileVersion } from "../../src/reference/fixtures/pilot-profile.ts";
 
+import { initialLaunch, initialWebsite, restoreLaunch, restoreWebsite, type LaunchSnapshot, type WebsiteSnapshot } from "../../src/reference/fixtures/site-launch-state.ts";
+
 export const storageKey = "brentwood-reference:pilot:v1";
 
 export type PilotState = {
@@ -16,6 +18,8 @@ export type PilotState = {
   privateProfile: ProfileVersion;
   publicProfile: ProfileVersion;
   profileRevision: number;
+  launch: LaunchSnapshot;
+  website: WebsiteSnapshot;
 };
 
 export function initialState(): PilotState {
@@ -28,6 +32,8 @@ export function initialState(): PilotState {
     privateProfile: { ...initialProfessionalProfile },
     publicProfile: { ...initialProfessionalProfile },
     profileRevision: 1,
+    launch: { ...initialLaunch },
+    website: { ...initialWebsite, revisions: [], approved: [] },
     attendance: Object.fromEntries(
       learners.flatMap((row, index) => [
         [row.id + ":m1", index === 2 ? "late" : "present"],
@@ -68,8 +74,11 @@ export function restoreState(raw: string | null): PilotState {
       activities,
       (v) => v === "" || (/^\d+(\.\d+)?$/.test(v) && Number(v) <= 20),
     );
+    const website = restoreWebsite(value.website);
     return {
       completed,
+      website,
+      launch: restoreLaunch(value.launch, website.published !== null),
       notes,
       attendance,
       scores,

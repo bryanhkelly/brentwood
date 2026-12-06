@@ -1,4 +1,16 @@
 export const routes = {
+  websiteBrand: {
+    path: "/organizations/community/sites/center/website",
+    catalogId: "administration.website-editor",
+    label: "Website & Brand",
+    icon: "settings",
+  },
+  websitePreview: {
+    path: "/website-preview/center",
+    catalogId: "administration.website-editor",
+    label: "Published website preview",
+    icon: "site",
+  },
   intelligence: {
     path: "/intelligence",
     catalogId: "intelligence.intelligence",
@@ -240,6 +252,8 @@ export function resolveRoute(path: string) {
   if (path === routes.conferences.path) return { kind: "conferences" } as const;
   if (path === routes.groups.path) return { kind: "groups" } as const;
   if (path === routes.events.path) return { kind: "events" } as const;
+  if (path === routes.websiteBrand.path) return { kind: "websiteBrand" } as const;
+  if (path === routes.websitePreview.path) return { kind: "websitePreview" } as const;
   const staff = /^\/teaching\/classes\/([^/?]+)(?:\?mode=(instructor|facilitator))?$/.exec(path);
   if (staff) {
     try {

@@ -28,7 +28,6 @@ import { routes } from "./routes";
 import { applicant, enrolledPeople, instructorFor, type PilotState } from "./state";
 
 const organization = "Community Learning Network";
-const site = "Community Learning Center";
 const program = "AI & Digital Skills";
 const active = { label: "Active", tone: "success" } as const;
 const enrolled = { label: "Enrolled", tone: "success" } as const;
@@ -65,6 +64,7 @@ export function AdminExperience({
   const [tab, setTab] = useState("overview");
   const [view, setView] = useState<EnrollmentQueueView["id"]>("applications");
   const [review, setReview] = useState(false);
+  const site = state.launch.savedName || "Community Learning Center";
   const roster = enrolledPeople(state);
   const matches = (name: string) => name.toLowerCase().includes(query.toLowerCase());
   const capacity = roster.length + " / 24";

@@ -29,6 +29,7 @@ import { extendedPages } from "./extended";
 import { ProfessionalExample } from "../../src/reference/fixtures/professional-profile-page-example";
 import { AdminExperience, type AdminKind } from "./admin";
 import { SharedExperience, type SharedKind } from "./shared";
+import { WebsiteBrandExample, PublishedWebsiteExample } from "../../src/reference/fixtures/website-brand-example";
 import { LaunchExample } from "../../src/reference/fixtures/launch-example";
 import { exampleClassArtwork, examplePortrait } from "../../src/reference/fixtures/example-record-images";
 import {
@@ -207,7 +208,7 @@ function ReferenceApp() {
       ? "platform"
       : route.kind === "registrar" || route.kind === "enrollment"
         ? "registrar"
-        : isAdmin || ["launch", "campaigns", "services", "curriculum", "course", "events"].includes(route.kind)
+        : isAdmin || ["launch", "websiteBrand", "websitePreview", "campaigns", "services", "curriculum", "course", "events"].includes(route.kind)
           ? "siteHome"
           : route.kind === "family" || route.kind === "familyRecords"
             ? "family"
@@ -253,6 +254,7 @@ function ReferenceApp() {
                 routes.classes,
                 routes.enrollment,
                 routes.launch,
+                routes.websiteBrand,
                 routes.curriculum,
                 routes.course,
                 routes.campaigns,
@@ -394,7 +396,40 @@ function ReferenceApp() {
     const Experience = extendedPages[route.kind as keyof typeof extendedPages];
     page = <Experience key={route.kind + epoch} />;
   } else if (route.kind === "launch") {
-    page = <LaunchExample key={epoch} />;
+    page = (
+      <LaunchExample
+        key={epoch}
+        snapshot={state.launch}
+        onSnapshotChange={(launch) => update({ ...state, launch })}
+        websitePublished={state.website.published !== null}
+        onOpenWebsite={() => navigate(routes.websiteBrand.path)}
+      />
+    );
+  } else if (route.kind === "websiteBrand") {
+    page = (
+      <WebsiteBrandExample
+        key={epoch}
+        state={state.website}
+        update={(website) => update({
+          ...state,
+          website,
+          launch: website.published === null ? { ...state.launch, enrollment: false } : state.launch,
+        })}
+        siteName={state.launch.savedName || "Community Learning Center"}
+        faculty={state.publicProfile.displayName}
+        onReturn={() => navigate(routes.launch.path)}
+        onPublicPreview={() => navigate(routes.websitePreview.path)}
+      />
+    );
+  } else if (route.kind === "websitePreview") {
+    page = (
+      <PublishedWebsiteExample
+        state={state.website}
+        enrollmentOpen={state.launch.enrollment}
+        onReturn={() => navigate(routes.websiteBrand.path)}
+        onRegistration={() => navigate(routes.registration.path)}
+      />
+    );
   } else {
     page = (
       <PageFrame aria-labelledby={missingTitleId}>

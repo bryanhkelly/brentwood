@@ -76,3 +76,19 @@ test("private profile saves do not publish; published projection survives reload
   assert.equal(instructorFor(restoreState(JSON.stringify(published))).name, "Jordan M. Williams");
   assert.equal(instructorFor(initialState()).name, "Jordan Williams");
 });
+
+test("saved website revisions are immutable and publication does not enable enrollment", async () => {
+  const { initialWebsiteDraft, saveWebsiteRevision, approveWebsiteRevision, publishWebsiteRevision } =
+    await import("../../src/reference/fixtures/site-launch-state.ts");
+  const seed = initialState();
+  const first = saveWebsiteRevision(seed.website, initialWebsiteDraft());
+  assert.equal(publishWebsiteRevision(first, 1), first);
+  const published = publishWebsiteRevision(approveWebsiteRevision(first, 1), 1);
+  const second = saveWebsiteRevision(published, { ...first.revisions[0]!.content, identity: "New name" });
+  assert.equal(second.published, 1);
+  assert.equal(second.revisions[0]!.content.identity, "Community Learning Center");
+  const restored = restoreState(JSON.stringify({ ...seed, website: second }));
+  assert.equal(restored.website.published, 1);
+  assert.equal(restored.launch.enrollment, false);
+  assert.equal(restored.website.revisions.length, 2);
+});

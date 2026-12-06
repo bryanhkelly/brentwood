@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { initialLaunch, type LaunchSnapshot } from "./site-launch-state";
 import {
   ActionDialog,
   SaveStatus,
@@ -20,15 +21,39 @@ import {
 const stages = ["Overview", "Establish", "Introduce", "Prepare", "Open"] as const;
 type Stage = (typeof stages)[number];
 
-export function LaunchExample({ initialStage = "Overview" }: { initialStage?: Stage }) {
+export function LaunchExample({
+  initialStage = "Overview",
+  snapshot,
+  onSnapshotChange,
+  websitePublished,
+  onOpenWebsite,
+}: {
+  initialStage?: Stage;
+  snapshot?: LaunchSnapshot;
+  onSnapshotChange?: (next: LaunchSnapshot) => void;
+  websitePublished?: boolean;
+  onOpenWebsite?: () => void;
+}) {
   const [stage, setStage] = useState<Stage>(initialStage);
-  const [name, setName] = useState("Community Learning Center");
-  const [savedName, setSavedName] = useState("");
-  const [outreach, setOutreach] = useState(false);
-  const [review, setReview] = useState(false);
-  const [generation, setGeneration] = useState<OperationState>({ kind: "idle" });
-  const [published, setPublished] = useState(false);
-  const [enrollment, setEnrollment] = useState(false);
+  const [local, setLocal] = useState(initialLaunch);
+  const current = snapshot ?? local;
+  const [name, setName] = useState(current.savedName || "Community Learning Center");
+  const [localPublished, setPublished] = useState(false);
+  const published = websitePublished ?? localPublished;
+  const { savedName, outreach, review, enrollment } = current;
+  const generation: OperationState = current.generation === "partial"
+    ? { kind: "partial", detail: "Content was saved, but the latest result could not be loaded." }
+    : { kind: current.generation };
+  function change(patch: Partial<LaunchSnapshot>) {
+    const next = { ...current, ...patch };
+    if (onSnapshotChange) onSnapshotChange(next);
+    else setLocal(next);
+  }
+  const setSavedName = (savedName: string) => change({ savedName });
+  const setOutreach = (outreach: boolean) => change({ outreach });
+  const setReview = (review: boolean) => change({ review });
+  const setEnrollment = (enrollment: boolean) => change({ enrollment });
+  const setGeneration = (next: { kind: LaunchSnapshot["generation"]; detail?: string }) => change({ generation: next.kind });
   const [confirm, setConfirm] = useState<"publish" | "enroll" | null>(null);
   const prepared = review && generation.kind === "succeeded";
   const canPublish = !!savedName && outreach && prepared;
@@ -219,13 +244,15 @@ export function LaunchExample({ initialStage = "Overview" }: { initialStage?: St
                     Recorded profile, outreach and readiness are required in this example.
                   </Typography>
                 )}
-                <Button
-                  className="self-start"
-                  disabled={!canPublish || published}
-                  onClick={() => setConfirm("publish")}
-                >
-                  Publish site
-                </Button>
+                {onOpenWebsite ? (
+                  <Button className="self-start" disabled={!canPublish} onClick={onOpenWebsite}>
+                    Open Website & Brand
+                  </Button>
+                ) : (
+                  <Button className="self-start" disabled={!canPublish || published} onClick={() => setConfirm("publish")}>
+                    Publish site
+                  </Button>
+                )}
               </Stack>
             </Panel>
             <Panel
