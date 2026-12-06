@@ -117,6 +117,7 @@ function Registration({ variant = "adult" }: { variant?: "adult" | "guardian" | 
         open={confirm}
         title={outcome === "held" ? "Claim held seat" : full ? "Join waitlist" : "Confirm registration"}
         confirmLabel="Confirm"
+        description="Example command and independent readback for the selected learner. No real record is changed."
         onClose={() => setConfirm(false)}
         onConfirm={() => {
           setOutcome(full && outcome !== "held" ? "queued" : "active");

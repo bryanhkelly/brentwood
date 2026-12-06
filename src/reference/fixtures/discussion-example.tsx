@@ -128,6 +128,7 @@ export function DiscussionExample({
         open={confirm && !!topic}
         title={topic?.locked ? "Unlock discussion" : "Lock discussion"}
         confirmLabel="Confirm"
+        description="Change whether participants can post replies to this topic."
         onClose={() => setConfirm(false)}
         onConfirm={() => {
           setTopics((previous) =>

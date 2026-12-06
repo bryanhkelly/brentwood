@@ -120,15 +120,21 @@ export function AdminExperience({
           ]}
           query={query}
           onQueryChange={setQuery}
-          rows={matches(applicant.label) ? [{
-            id: applicant.id,
-            name: applicant.label,
-            program,
-            received: "Dec 6",
-            status: queue.status.label,
-            tone: queue.status.tone,
-            openAllowed: true,
-          }] : []}
+          rows={
+            matches(applicant.label)
+              ? [
+                  {
+                    id: applicant.id,
+                    name: applicant.label,
+                    program,
+                    received: "Dec 6",
+                    status: queue.status.label,
+                    tone: queue.status.tone,
+                    openAllowed: true,
+                  },
+                ]
+              : []
+          }
           onOpen={to("enrollment")}
         />
       );
@@ -140,10 +146,18 @@ export function AdminExperience({
           table={{
             label: "Organizations",
             caption: "Reference network",
-            rows: matches(organization) ? [{
-              id: "community", name: organization, legalName: organization,
-              imageSrc: exampleOrganizationMark, status: active, openAllowed: true,
-            }] : [],
+            rows: matches(organization)
+              ? [
+                  {
+                    id: "community",
+                    name: organization,
+                    legalName: organization,
+                    imageSrc: exampleOrganizationMark,
+                    status: active,
+                    openAllowed: true,
+                  },
+                ]
+              : [],
           }}
           onOpen={to("organization")}
         />
@@ -152,13 +166,26 @@ export function AdminExperience({
       return (
         <OrganizationRecordPage
           {...tabProps}
-          state={{ kind: "ready", record: {
-            ...record, name: organization, imageSrc: exampleOrganizationMark,
-            subtitle: "Community education network", status: active,
-            operations: { rows: [{ id: "learning", name: "Community education", kind: "Learning" }] },
-            sites: { rows: [{ id: "center", name: site, kind: "Learning center", timezone: "Pacific", openAllowed: true }], onOpen: to("site") },
-          } }}
-          actions={<Button variant="outline" onClick={to("people")}>People directory</Button>}
+          state={{
+            kind: "ready",
+            record: {
+              ...record,
+              name: organization,
+              imageSrc: exampleOrganizationMark,
+              subtitle: "Community education network",
+              status: active,
+              operations: { rows: [{ id: "learning", name: "Community education", kind: "Learning" }] },
+              sites: {
+                rows: [{ id: "center", name: site, kind: "Learning center", timezone: "Pacific", openAllowed: true }],
+                onOpen: to("site"),
+              },
+            },
+          }}
+          actions={
+            <Button variant="outline" onClick={to("people")}>
+              People directory
+            </Button>
+          }
         />
       );
     case "people":
@@ -169,12 +196,26 @@ export function AdminExperience({
           query={query}
           onQueryChange={setQuery}
           table={{
-            label: "People", caption: "People in the reference organization",
+            label: "People",
+            caption: "People in the reference organization",
             rows: [
               { id: "teacher", name: pilotClass.instructor.name, role: "Instructor", scope: site, status: active },
-              ...roster.map((person) => ({ id: person.id, name: person.label, role: "Learner", scope: site, status: enrolled })),
+              ...roster.map((person) => ({
+                id: person.id,
+                name: person.label,
+                role: "Learner",
+                scope: site,
+                status: enrolled,
+              })),
             ].filter((person) => matches(person.name)),
-            rowActions: [{ id: "profile", label: "View profile", allowed: (row) => row.id === "teacher", onClick: () => go("/people/teacher") }],
+            rowActions: [
+              {
+                id: "profile",
+                label: "View profile",
+                allowed: (row) => row.id === "teacher",
+                onClick: () => go("/people/teacher"),
+              },
+            ],
           }}
         />
       );
@@ -182,13 +223,33 @@ export function AdminExperience({
       return (
         <SiteProfilePage
           {...tabProps}
-          state={{ kind: "ready", record: {
-            name: site, imageSrc: exampleSiteArtwork, subtitle: organization, status: active,
-            facts: [{ label: "Time zone", value: "America/Los_Angeles" }],
-            programs: { rows: [{ id: "digital", name: program, audience: "Community learners", enrollment: capacity, openAllowed: true }], onOpen: to("program") },
-            spaces: { rows: [{ id: "room", name: "Room A", kind: "Classroom", capacity: "24" }] },
-            staff: { rows: [{ id: "teacher", name: pilotClass.instructor.name, role: "Instructor", openAllowed: true }], onOpen: () => go("/people/teacher") },
-          } }}
+          state={{
+            kind: "ready",
+            record: {
+              name: site,
+              imageSrc: exampleSiteArtwork,
+              subtitle: organization,
+              status: active,
+              facts: [{ label: "Time zone", value: "America/Los_Angeles" }],
+              programs: {
+                rows: [
+                  {
+                    id: "digital",
+                    name: program,
+                    audience: "Community learners",
+                    enrollment: capacity,
+                    openAllowed: true,
+                  },
+                ],
+                onOpen: to("program"),
+              },
+              spaces: { rows: [{ id: "room", name: "Room A", kind: "Classroom", capacity: "24" }] },
+              staff: {
+                rows: [{ id: "teacher", name: pilotClass.instructor.name, role: "Instructor", openAllowed: true }],
+                onOpen: () => go("/people/teacher"),
+              },
+            },
+          }}
           actions={<Button onClick={to("launch")}>Launch Studio</Button>}
         />
       );
@@ -199,10 +260,22 @@ export function AdminExperience({
           selectedProgramId="digital"
           onProgramChange={() => undefined}
           program={{ name: program, description: pilotClass.description, facts: record.facts }}
-          offerings={matches(program) ? [{
-            id: "pilot", name: program, site, delivery: pilotClass.delivery,
-            capacity, state: "Active", tone: "success", editAllowed: false,
-          }] : []}
+          offerings={
+            matches(program)
+              ? [
+                  {
+                    id: "pilot",
+                    name: program,
+                    site,
+                    delivery: pilotClass.delivery,
+                    capacity,
+                    state: "Active",
+                    tone: "success",
+                    editAllowed: false,
+                  },
+                ]
+              : []
+          }
           query={query}
           onQueryChange={setQuery}
           related={<Button onClick={to("program")}>Open program profile</Button>}
@@ -212,12 +285,24 @@ export function AdminExperience({
       return (
         <ProgramProfilePage
           {...tabProps}
-          state={{ kind: "ready", record: {
-            ...record, name: program, imageSrc: exampleClassArtwork, description: pilotClass.description,
-            faculty: { rows: [{ id: "teacher", name: pilotClass.instructor.name, role: "Lead instructor", openAllowed: true }], onOpen: () => go("/people/teacher") },
-            deployments: { rows: [{ id: "pilot", name: program, operation: site, version: "1", openAllowed: true }], onOpen: to("deployment") },
-            offerings: { rows: [{ id: "digital", name: program, version: "1", participation: "Noncredit" }] },
-          } }}
+          state={{
+            kind: "ready",
+            record: {
+              ...record,
+              name: program,
+              imageSrc: exampleClassArtwork,
+              description: pilotClass.description,
+              faculty: {
+                rows: [{ id: "teacher", name: pilotClass.instructor.name, role: "Lead instructor", openAllowed: true }],
+                onOpen: () => go("/people/teacher"),
+              },
+              deployments: {
+                rows: [{ id: "pilot", name: program, operation: site, version: "1", openAllowed: true }],
+                onOpen: to("deployment"),
+              },
+              offerings: { rows: [{ id: "digital", name: program, version: "1", participation: "Noncredit" }] },
+            },
+          }}
           actions={<Button onClick={to("registration")}>Registration</Button>}
         />
       );
@@ -226,9 +311,23 @@ export function AdminExperience({
         <DeploymentDirectoryPage
           query={query}
           onQueryChange={setQuery}
-          table={{ label: "Deployments", caption: "Site offerings", rows: matches(program) ? [{
-            id: "pilot", name: program, offering: "Version 1", operation: site, classes: "1", status: active, openAllowed: true,
-          }] : [] }}
+          table={{
+            label: "Deployments",
+            caption: "Site offerings",
+            rows: matches(program)
+              ? [
+                  {
+                    id: "pilot",
+                    name: program,
+                    offering: "Version 1",
+                    operation: site,
+                    classes: "1",
+                    status: active,
+                    openAllowed: true,
+                  },
+                ]
+              : [],
+          }}
           onOpen={to("deployment")}
         />
       );
@@ -236,10 +335,15 @@ export function AdminExperience({
       return (
         <DeploymentRecordPage
           {...tabProps}
-          state={{ kind: "ready", record: {
-            ...record, name: program + " deployment", status: active,
-            classes: { rows: [classRow], onOpen: to("classRecord") },
-          } }}
+          state={{
+            kind: "ready",
+            record: {
+              ...record,
+              name: program + " deployment",
+              status: active,
+              classes: { rows: [classRow], onOpen: to("classRecord") },
+            },
+          }}
         />
       );
     case "classes":
@@ -255,52 +359,165 @@ export function AdminExperience({
       return (
         <ClassAdministrationPage
           {...tabProps}
-          state={{ kind: "ready", record: {
-            ...record, name: pilotClass.title, imageSrc: exampleClassArtwork, status: active,
-            summary: [{ id: "enrolled", label: "Enrolled", value: String(roster.length) }],
-            roster: { rows: roster.map((person) => ({ id: person.id, name: person.label, mode: "Noncredit", status: enrolled })) },
-            schedule: { rows: pilotLessons.map((lesson) => ({ id: lesson.id, name: lesson.title, planned: lesson.detail, actual: "Not recorded" })) },
-            staff: { rows: [{ id: "teacher", name: pilotClass.instructor.name, role: "Instructor", interval: pilotClass.dates, openAllowed: true }], onOpen: () => go("/people/teacher") },
-          } }}
+          state={{
+            kind: "ready",
+            record: {
+              ...record,
+              name: pilotClass.title,
+              imageSrc: exampleClassArtwork,
+              status: active,
+              summary: [{ id: "enrolled", label: "Enrolled", value: String(roster.length) }],
+              roster: {
+                rows: roster.map((person) => ({
+                  id: person.id,
+                  name: person.label,
+                  mode: "Noncredit",
+                  status: enrolled,
+                })),
+              },
+              schedule: {
+                rows: pilotLessons.map((lesson) => ({
+                  id: lesson.id,
+                  name: lesson.title,
+                  planned: lesson.detail,
+                  actual: "Not recorded",
+                })),
+              },
+              staff: {
+                rows: [
+                  {
+                    id: "teacher",
+                    name: pilotClass.instructor.name,
+                    role: "Instructor",
+                    interval: pilotClass.dates,
+                    openAllowed: true,
+                  },
+                ],
+                onOpen: () => go("/people/teacher"),
+              },
+            },
+          }}
           actions={<Button onClick={to("enrollment")}>Manage enrollment</Button>}
         />
       );
     case "enrollment": {
       const views: EnrollmentQueueView[] = [
-        { id: "applications", label: "Applications", state: { kind: "ready", data: matches(queue.name) ? [queue] : [] }, query, onQueryChange: setQuery, onReview: () => setReview(true) },
-        { id: "placements", label: "Placements", state: { kind: "ready", data: roster.filter((row) => matches(row.label)).map((row) => ({ ...queue, id: row.id, name: row.label, status: enrolled, reviewAllowed: false })) }, query, onQueryChange: setQuery },
+        {
+          id: "applications",
+          label: "Applications",
+          state: { kind: "ready", data: matches(queue.name) ? [queue] : [] },
+          query,
+          onQueryChange: setQuery,
+          onReview: () => setReview(true),
+        },
+        {
+          id: "placements",
+          label: "Placements",
+          state: {
+            kind: "ready",
+            data: roster
+              .filter((row) => matches(row.label))
+              .map((row) => ({ ...queue, id: row.id, name: row.label, status: enrolled, reviewAllowed: false })),
+          },
+          query,
+          onQueryChange: setQuery,
+        },
         { id: "waitlist", label: "Waitlist", state: { kind: "ready", data: [] }, query, onQueryChange: setQuery },
-        { id: "capacity", label: "Capacity", state: { kind: "ready", data: [{ ...queue, id: "digital", name: program, occupied: String(roster.length), held: "0", availability: String(24 - roster.length), waiting: "0", reviewAllowed: false }] }, query, onQueryChange: setQuery },
-        { id: "history", label: "History", state: { kind: "ready", data: state.applicantEnrolled ? [queue] : [] }, query, onQueryChange: setQuery },
+        {
+          id: "capacity",
+          label: "Capacity",
+          state: {
+            kind: "ready",
+            data: [
+              {
+                ...queue,
+                id: "digital",
+                name: program,
+                occupied: String(roster.length),
+                held: "0",
+                availability: String(24 - roster.length),
+                waiting: "0",
+                reviewAllowed: false,
+              },
+            ],
+          },
+          query,
+          onQueryChange: setQuery,
+        },
+        {
+          id: "history",
+          label: "History",
+          state: { kind: "ready", data: state.applicantEnrolled ? [queue] : [] },
+          query,
+          onQueryChange: setQuery,
+        },
       ];
       return (
         <EnrollmentOperationsPage
           context={site}
           selectedView={view}
-          onViewChange={(id) => { setView(id); setQuery(""); }}
-          state={{ kind: "ready", data: { metrics: [{ label: "Enrolled", value: roster.length }, { label: "Pending applications", value: state.applicantEnrolled ? 0 : 1 }], views } }}
-          review={review ? {
-            title: applicant.label, subtitle: program, status: queue.status,
-            facts: [{ label: "Participation", value: "Noncredit" }, { label: "Site", value: site }],
-            actions: <Button disabled={state.applicantEnrolled} onClick={approve}>Confirm placement</Button>,
-            onClose: () => setReview(false),
-          } : undefined}
+          onViewChange={(id) => {
+            setView(id);
+            setQuery("");
+          }}
+          state={{
+            kind: "ready",
+            data: {
+              metrics: [
+                { label: "Enrolled", value: roster.length },
+                { label: "Pending applications", value: state.applicantEnrolled ? 0 : 1 },
+              ],
+              views,
+            },
+          }}
+          review={
+            review
+              ? {
+                  title: applicant.label,
+                  subtitle: program,
+                  status: queue.status,
+                  facts: [
+                    { label: "Participation", value: "Noncredit" },
+                    { label: "Site", value: site },
+                  ],
+                  actions: (
+                    <Button disabled={state.applicantEnrolled} onClick={approve}>
+                      Confirm placement
+                    </Button>
+                  ),
+                  onClose: () => setReview(false),
+                }
+              : undefined
+          }
         />
       );
     }
     case "registration":
       return (
         <ClassRegistrationPage
-          state={{ kind: "ready", data: {
-            title: pilotClass.title, imageSrc: exampleClassArtwork, subtitle: site,
-            status: state.applicantEnrolled ? enrolled : { label: "Open", tone: "info" },
-            availability: [{ label: "Available seats", value: String(24 - roster.length) }],
-            participant: applicant.label,
-            registrationStatus: queue.status.label,
-            participation: "Noncredit community learning · No fee",
-            commands: <Button disabled={state.applicantEnrolled} onClick={approve}>Confirm registration</Button>,
-          } }}
-          actions={<Button variant="outline" onClick={to("program")}>View program</Button>}
+          state={{
+            kind: "ready",
+            data: {
+              title: pilotClass.title,
+              imageSrc: exampleClassArtwork,
+              subtitle: site,
+              status: state.applicantEnrolled ? enrolled : { label: "Open", tone: "info" },
+              availability: [{ label: "Available seats", value: String(24 - roster.length) }],
+              participant: applicant.label,
+              registrationStatus: queue.status.label,
+              participation: "Noncredit community learning · No fee",
+              commands: (
+                <Button disabled={state.applicantEnrolled} onClick={approve}>
+                  Confirm registration
+                </Button>
+              ),
+            },
+          }}
+          actions={
+            <Button variant="outline" onClick={to("program")}>
+              View program
+            </Button>
+          }
         />
       );
   }

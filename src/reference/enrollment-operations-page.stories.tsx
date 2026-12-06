@@ -317,6 +317,7 @@ function Operations({
         open={confirm}
         title="Record application decision"
         confirmLabel="Record decision"
+        description="This records an application decision only; enrollment is a separate action."
         onClose={() => setConfirm(false)}
         onConfirm={() => {
           setRecords((previous) =>

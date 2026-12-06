@@ -16,8 +16,17 @@ import { routes } from "./routes";
 import { progress, type PilotState } from "./state";
 
 export type SharedKind =
-  | "assignments" | "grades" | "attendance" | "records" | "reportCards" | "credentials"
-  | "familyRecords" | "messages" | "notifications" | "calendar" | "event";
+  | "assignments"
+  | "grades"
+  | "attendance"
+  | "records"
+  | "reportCards"
+  | "credentials"
+  | "familyRecords"
+  | "messages"
+  | "notifications"
+  | "calendar"
+  | "event";
 
 export function SharedExperience({
   kind,
@@ -38,79 +47,213 @@ export function SharedExperience({
   const [view, setView] = useState<CalendarPageProps["view"]>("week");
   const [tab, setTab] = useState("overview");
   if (kind === "assignments" || kind === "grades") {
-    const rows = activities.filter((a) => (kind === "assignments" || a.id === "a1") && a.label.toLowerCase().includes(query.toLowerCase())).map((a) => ({
-      id: a.id, title: a.label, className: pilotClass.title, detail: a.detail,
-      status: { label: a.id === "a1" ? "Released" : "Assigned", tone: "info" as const },
-      releasedResult: a.id === "a1" ? state.scores["alex:a1"] + " / " + a.max : undefined,
-    }));
+    const rows = activities
+      .filter((a) => (kind === "assignments" || a.id === "a1") && a.label.toLowerCase().includes(query.toLowerCase()))
+      .map((a) => ({
+        id: a.id,
+        title: a.label,
+        className: pilotClass.title,
+        detail: a.detail,
+        status: { label: a.id === "a1" ? "Released" : "Assigned", tone: "info" as const },
+        releasedResult: a.id === "a1" ? state.scores["alex:a1"] + " / " + a.max : undefined,
+      }));
     return <LearnerWorkPage view={kind} state={{ kind: "ready", rows }} query={query} onQueryChange={setQuery} />;
   }
-  if (kind === "attendance" || kind === "familyRecords" || kind === "records" || kind === "reportCards" || kind === "credentials") {
-    const view = kind === "records" ? "transcripts" : kind === "reportCards" ? "report-cards" : kind === "credentials" ? "credentials" : "attendance";
+  if (
+    kind === "attendance" ||
+    kind === "familyRecords" ||
+    kind === "records" ||
+    kind === "reportCards" ||
+    kind === "credentials"
+  ) {
+    const view =
+      kind === "records"
+        ? "transcripts"
+        : kind === "reportCards"
+          ? "report-cards"
+          : kind === "credentials"
+            ? "credentials"
+            : "attendance";
     // This noncredit pilot has no official academic transcript, report card or credential issued.
     // Session attendance is distinct from official daily attendance and is shown in the family dashboard.
-    return <LearnerRecordsPage
-      view={view}
-      family={kind === "familyRecords"}
-      state={{ kind: "ready", rows: [] }}
-      navigation={<Button variant="outline" onClick={() => go(kind === "familyRecords" ? routes.family.path : routes.learning.path)}>Back to overview</Button>}
-    />;
+    return (
+      <LearnerRecordsPage
+        view={view}
+        family={kind === "familyRecords"}
+        state={{ kind: "ready", rows: [] }}
+        navigation={
+          <Button
+            variant="outline"
+            onClick={() => go(kind === "familyRecords" ? routes.family.path : routes.learning.path)}
+          >
+            Back to overview
+          </Button>
+        }
+      />
+    );
   }
   if (kind === "messages") {
     const subject = "Welcome to AI & Digital Skills";
     const messages: ConversationMessage[] = [
-      { id: "welcome", author: pilotClass.instructor.name, body: "Welcome, Alex. Bring your questions to our next session.", timeLabel: "Dec 6" },
-      ...state.replies.map((body, i) => ({ id: "reply-" + i, author: "Alex Morgan", body, timeLabel: "Demo session", own: true })),
+      {
+        id: "welcome",
+        author: pilotClass.instructor.name,
+        body: "Welcome, Alex. Bring your questions to our next session.",
+        timeLabel: "Dec 6",
+      },
+      ...state.replies.map((body, i) => ({
+        id: "reply-" + i,
+        author: "Alex Morgan",
+        body,
+        timeLabel: "Demo session",
+        own: true,
+      })),
     ];
-    return <CommunicationsPage
-      context="Community learning"
-      threads={{ kind: "ready", value: (subject + pilotClass.instructor.name).toLowerCase().includes(query.toLowerCase()) ? [{
-        id: "welcome", title: pilotClass.instructor.name, subject, context: pilotClass.title, preview: messages.at(-1)?.body, time: "Dec 6",
-      }] : [] }}
-      detail={selected ? { kind: "ready", value: {
-        id: "welcome", title: pilotClass.instructor.name, context: pilotClass.title, subject, messages,
-        composer: { value: draft, onChange: setDraft, state: { kind: "editing" }, onSend: () => {
-          if (draft.body.trim()) update({ ...state, replies: [...state.replies, draft.body.trim()] });
-          setDraft({ subject: "", body: "" });
-        } },
-      } } : { kind: "none" }}
-      selected={selected ? "welcome" : ""}
-      mobileMode={selected ? "detail" : "list"}
-      onSelect={() => setSelected(true)}
-      onBack={() => setSelected(false)}
-      query={query}
-      onQueryChange={setQuery}
-    />;
+    return (
+      <CommunicationsPage
+        context="Community learning"
+        threads={{
+          kind: "ready",
+          value: (subject + pilotClass.instructor.name).toLowerCase().includes(query.toLowerCase())
+            ? [
+                {
+                  id: "welcome",
+                  title: pilotClass.instructor.name,
+                  subject,
+                  context: pilotClass.title,
+                  preview: messages.at(-1)?.body,
+                  time: "Dec 6",
+                },
+              ]
+            : [],
+        }}
+        detail={
+          selected
+            ? {
+                kind: "ready",
+                value: {
+                  id: "welcome",
+                  title: pilotClass.instructor.name,
+                  context: pilotClass.title,
+                  subject,
+                  messages,
+                  composer: {
+                    value: draft,
+                    onChange: setDraft,
+                    state: { kind: "editing" },
+                    onSend: () => {
+                      if (draft.body.trim()) update({ ...state, replies: [...state.replies, draft.body.trim()] });
+                      setDraft({ subject: "", body: "" });
+                    },
+                  },
+                },
+              }
+            : { kind: "none" }
+        }
+        selected={selected ? "welcome" : ""}
+        mobileMode={selected ? "detail" : "list"}
+        onSelect={() => setSelected(true)}
+        onBack={() => setSelected(false)}
+        query={query}
+        onQueryChange={setQuery}
+      />
+    );
   }
   if (kind === "notifications") {
-    return <NotificationsPage feed={{
-      items: state.noticeRead ? [{ id: "welcome", title: "Next class session", body: pilotClass.title, occurredAt: "2026-12-06T17:00:00Z", status: "read", href: "#/calendar/session/m3" }] : [{ id: "welcome", title: "Next class session", body: pilotClass.title, occurredAt: "2026-12-06T17:00:00Z", status: "unread", href: "#/calendar/session/m3" }],
-      filter, onFilterChange: setFilter,
-      onStatusChange: (_id, status) => update({ ...state, noticeRead: status !== "unread" }),
-      canChangeStatus: (_item, status) => status !== "dismissed",
-      onReadAll: () => update({ ...state, noticeRead: true }),
-    }} />;
+    return (
+      <NotificationsPage
+        feed={{
+          items: state.noticeRead
+            ? [
+                {
+                  id: "welcome",
+                  title: "Next class session",
+                  body: pilotClass.title,
+                  occurredAt: "2026-12-06T17:00:00Z",
+                  status: "read",
+                  href: "#/calendar/session/m3",
+                },
+              ]
+            : [
+                {
+                  id: "welcome",
+                  title: "Next class session",
+                  body: pilotClass.title,
+                  occurredAt: "2026-12-06T17:00:00Z",
+                  status: "unread",
+                  href: "#/calendar/session/m3",
+                },
+              ],
+          filter,
+          onFilterChange: setFilter,
+          onStatusChange: (_id, status) => update({ ...state, noticeRead: status !== "unread" }),
+          canChangeStatus: (_item, status) => status !== "dismissed",
+          onReadAll: () => update({ ...state, noticeRead: true }),
+        }}
+      />
+    );
   }
   if (kind === "calendar") {
     const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-    const days = Array.from({ length: 7 }, (_, i) => ({ date: "2026-12-" + String(i + 7).padStart(2, "0"), label: weekdays[i] + ", December " + (i + 7), shortLabel: String(i + 7) }));
-    const cells = [null, ...Array.from({ length: 31 }, (_, i) => ({ date: "2026-12-" + String(i + 1).padStart(2, "0"), label: "December " + (i + 1), shortLabel: String(i + 1) }))];
-    return <CalendarPage
-      state={{ kind: "ready", rows: [{ id: "m3", date: "2026-12-07", title: pilotClass.title, timeLabel: "9:00 AM", description: meetings[2]?.detail }] }}
-      context="Community learning" period="December 2026" timezone="Pacific time"
-      weekdays={weekdays} cells={cells} weekDays={days} selectedDate={date} onDateChange={setDate}
-      onEntryOpen={() => go(routes.event.path)} view={view} onViewChange={setView}
-    />;
+    const days = Array.from({ length: 7 }, (_, i) => ({
+      date: "2026-12-" + String(i + 7).padStart(2, "0"),
+      label: weekdays[i] + ", December " + (i + 7),
+      shortLabel: String(i + 7),
+    }));
+    const cells = [
+      null,
+      ...Array.from({ length: 31 }, (_, i) => ({
+        date: "2026-12-" + String(i + 1).padStart(2, "0"),
+        label: "December " + (i + 1),
+        shortLabel: String(i + 1),
+      })),
+    ];
+    return (
+      <CalendarPage
+        state={{
+          kind: "ready",
+          rows: [
+            {
+              id: "m3",
+              date: "2026-12-07",
+              title: pilotClass.title,
+              timeLabel: "9:00 AM",
+              description: meetings[2]?.detail,
+            },
+          ],
+        }}
+        context="Community learning"
+        period="December 2026"
+        timezone="Pacific time"
+        weekdays={weekdays}
+        cells={cells}
+        weekDays={days}
+        selectedDate={date}
+        onDateChange={setDate}
+        onEntryOpen={() => go(routes.event.path)}
+        view={view}
+        onViewChange={setView}
+      />
+    );
   }
   const result = progress(state);
-  return <EventProfilePage
-    state={{ kind: "ready", record: {
-      name: pilotClass.title + " · Digital evidence",
-      subtitle: "Dec 7 · 9:00 AM · Community learning center",
-      facts: [{ label: "Host", value: pilotClass.instructor.name }, { label: "Class progress", value: result.value + " / " + result.max }],
-      agenda: "Compare independent sources and evaluate claims.",
-    } }}
-    selectedTab={tab} onTabChange={setTab}
-    actions={<Button onClick={() => go("/learning/classes/digital")}>Open class</Button>}
-  />;
+  return (
+    <EventProfilePage
+      state={{
+        kind: "ready",
+        record: {
+          name: pilotClass.title + " · Digital evidence",
+          subtitle: "Dec 7 · 9:00 AM · Community learning center",
+          facts: [
+            { label: "Host", value: pilotClass.instructor.name },
+            { label: "Class progress", value: result.value + " / " + result.max },
+          ],
+          agenda: "Compare independent sources and evaluate claims.",
+        },
+      }}
+      selectedTab={tab}
+      onTabChange={setTab}
+      actions={<Button onClick={() => go("/learning/classes/digital")}>Open class</Button>}
+    />
+  );
 }

@@ -110,6 +110,7 @@ export function AnnouncementExample({
       <ActionDialog
         open={review}
         title="Review announcement"
+        description="Review the selected announcement and intended audience."
         confirmLabel="Close review"
         onClose={() => setReview(false)}
         onConfirm={() => setReview(false)}
@@ -122,6 +123,7 @@ export function AnnouncementExample({
       <ActionDialog
         open={!!item}
         title={item?.title ?? "Review"}
+        description="Review the recorded audience and status."
         confirmLabel="Close review"
         onClose={() => setSelected(undefined)}
         onConfirm={() => setSelected(undefined)}

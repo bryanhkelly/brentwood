@@ -140,9 +140,9 @@ export const Interactive: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("main")).toHaveAccessibleName("Deployments");
     await userEvent.type(canvas.getByRole("searchbox", { name: "Search deployments" }), "Winter digital skills");
-    await expect(canvas.getByRole("button", { name: "Winter digital skills", exact: true })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: /^Winter digital skills$/ })).toBeVisible();
     await expect(
-      canvas.queryByRole("button", { name: "Spring career exploration", exact: true }),
+      canvas.queryByRole("button", { name: /^Spring career exploration$/ }),
     ).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Actions for Winter digital skills" }));
     await userEvent.click(canvas.getByRole("menuitem", { name: "View details" }));
