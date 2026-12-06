@@ -39,31 +39,31 @@ function CollectionWorkspace() {
     });
   return (
     <DirectoryPage
-        width="wide"
-        titleId="people-title"
-        title="People directory"
-        eyebrow="Administration"
-        subtitle="Manage people across your organization."
-        actions={
-          <Button onClick={() => setDraft({ id: "", name: "", team: "Instruction", status: "Active" })}>
-            Add person
-          </Button>
-        }
-        query={query}
-        onQueryChange={(q) => {
-          setQuery(q);
-          setSelected(new Set());
-        }}
-        searchLabel="Search people"
-        filters={
-          <Field label="Team">
-            <Select
-              value={team}
-              onChange={(e) => {
-                setTeam(e.target.value);
-                setSelected(new Set());
-              }}
-            >
+      width="wide"
+      titleId="people-title"
+      title="People directory"
+      eyebrow="Administration"
+      subtitle="Manage people across your organization."
+      actions={
+        <Button onClick={() => setDraft({ id: "", name: "", team: "Instruction", status: "Active" })}>
+          Add person
+        </Button>
+      }
+      query={query}
+      onQueryChange={(q) => {
+        setQuery(q);
+        setSelected(new Set());
+      }}
+      searchLabel="Search people"
+      filters={
+        <Field label="Team">
+          <Select
+            value={team}
+            onChange={(e) => {
+              setTeam(e.target.value);
+              setSelected(new Set());
+            }}
+        >
               <option value="">All teams</option>
               <option>Instruction</option>
               <option>Operations</option>

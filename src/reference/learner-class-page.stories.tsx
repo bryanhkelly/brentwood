@@ -54,7 +54,7 @@ function PilotClass({ mode = "recorded", workshop = false }: { mode?: Mode; work
               kind: mode,
               session: {
                 title: "Live class",
-                provider: { label: "Zoom" },
+                provider: { id: "zoom", label: "Zoom" },
                 state: { kind: "scheduled" },
                 timeLabel: "Saturday, 10:00 AM",
                 description: "The join link will be available when the session opens.",
