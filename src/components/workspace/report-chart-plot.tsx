@@ -1,3 +1,4 @@
+import {useReportFormatting} from "./report-format-context";
 import {useState} from "react";
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import {hasNonzeroReportChartValues,formatReportAxisValue,reportChartLayout,truncateReportLabel,reportChartDomain,reportChartReferences,reportPartitionShare,reportSeriesSlot,type ReportChartSpec} from "./report-chart-data";
@@ -16,13 +17,14 @@ const bar={maxBarSize:reportPlotStyle.barHeight,isAnimationActive:false} as cons
  * Plot geometry is not a feature option; exact values live in ReportChart's table.
  */
 export default function ReportChartPlot({spec,focusedId}: {spec: ReportChartSpec;focusedId?:string}){
+  const formatting=useReportFormatting(spec.currency);
   const [width,setWidth]=useState(320);
   const prefix=useReportPaintPrefix();
   const layout=reportChartLayout(width);
   const labels=new Map((spec.kind==="stacked"?spec.rows:spec.points).map(p=>[p.id,p.label]));
   const normalized=spec.kind==="stacked"&&spec.normalization==="share";
   const plotFormat=normalized?"percent":spec.format;
-  const numberAxis={...axisGeometry,allowDataOverflow:normalized||spec.axisDomain!==undefined||spec.axisMax!==undefined||spec.format==="percent"||isSignedReportFormat(spec.format),tickFormatter:(n:number)=>formatReportAxisValue(n,plotFormat),
+  const numberAxis={...axisGeometry,allowDataOverflow:normalized||spec.axisDomain!==undefined||spec.axisMax!==undefined||spec.format==="percent"||isSignedReportFormat(spec.format),tickFormatter:(n:number)=>formatReportAxisValue(n,plotFormat,formatting),
     allowDecimals:!isIntegerReportFormat(plotFormat),tickCount:layout.tickCount};
   const domain=reportChartDomain(spec);
   const signed=isSignedReportFormat(spec.format);
@@ -40,12 +42,12 @@ export default function ReportChartPlot({spec,focusedId}: {spec: ReportChartSpec
     if(spec.kind==="stacked"&&normalized){
       const row=spec.rows.find(r=>r.id===String(label));
       if(!row)return null;
-      return <ReportChartTooltip title={row.label} format={spec.format} items={spec.series.map((s,i)=>({label:s.label,value:row.values[i]!,share:reportPartitionShare(row.values[i]!,row.total)}))}/>;
+      return <ReportChartTooltip title={row.label} format={spec.format} currency={spec.currency} items={spec.series.map((s,i)=>({label:s.label,value:row.values[i]!,share:reportPartitionShare(row.values[i]!,row.total)}))}/>;
     }
     if(!payload?.length)return null;
     const items=payload.map(entry=>({label:typeof entry.name==="string"?entry.name:spec.valueLabel,
       value:typeof entry.value==="number"&&Number.isFinite(entry.value)?entry.value:null}));
-    return <ReportChartTooltip title={spec.kind==="distribution"?spec.title:labelFor(label)||spec.title} items={items} format={plotFormat}/>;
+    return <ReportChartTooltip title={spec.kind==="distribution"?spec.title:labelFor(label)||spec.title} items={items} format={plotFormat} currency={spec.currency}/>;
   };
   const container={width:"100%" as const,minWidth:0,onResize:resize};
   if(spec.kind==="stacked"){
@@ -80,7 +82,7 @@ export default function ReportChartPlot({spec,focusedId}: {spec: ReportChartSpec
         </PieChart>
       </ResponsiveContainer>
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-foreground">
-        <span className="font-sans text-2xl font-semibold tabular-nums">{formatReportAxisValue(spec.total,spec.format)}</span>
+        <span className="font-sans text-2xl font-semibold tabular-nums">{formatReportAxisValue(spec.total,spec.format,formatting)}</span>
         <span className="text-xs text-muted-foreground">Total</span>
       </div>
     </div>;

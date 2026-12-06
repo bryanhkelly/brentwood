@@ -1,9 +1,9 @@
 /** Presentation-only contract. Source readers own all counting and authorization. */
 export type ReportChartPoint = { id: string; label: string; value: number | null };
-import {isSignedReportFormat,isReportValue,formatReportValue,formatReportAxis,type ReportValueFormat} from "./report-value-format";
+import {isSignedReportFormat,isReportValue,formatReportValue,formatReportAxis,validReportCurrency,type ReportValueFormat} from "./report-value-format";
 export type ChartFormat=ReportValueFormat;
 type AlignedSeries=readonly {id:string;label:string;points:readonly ReportChartPoint[]}[];
-type ChartBase = { title: string; description: string; valueLabel: string; format?: ChartFormat; axisMax?:number; axisDomain?:readonly [number,number]; seriesOrder?:readonly string[] };
+type ChartBase = { title: string; description: string; valueLabel: string; format?: ChartFormat; currency?:string; axisMax?:number; axisDomain?:readonly [number,number]; seriesOrder?:readonly string[] };
 export type ReportSingleChartSpec = ChartBase & (
   | {kind: "comparison"; points: readonly ReportChartPoint[]; orientation?:"horizontal"|"vertical"; comparisonSeries?:AlignedSeries;
       /** Optional display ranking of supplied primary observations; not a population-wide rank. */
@@ -40,6 +40,7 @@ function reconciles(values: readonly number[], total:number, format:ChartFormat=
 }
 export function validateReportChart(spec: ReportChartSpec): boolean {
   if (!spec.title.trim() || !spec.description.trim() || !spec.valueLabel.trim()) return false;
+  if(!validReportCurrency(spec.format,spec.currency))return false;
   if(isSignedReportFormat(spec.format)&&spec.kind!=="comparison"&&spec.kind!=="trend")return false;
   if(!validReportChartPresentation(spec))return false;
   if(spec.kind==="stacked"){

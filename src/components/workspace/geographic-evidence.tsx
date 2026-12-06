@@ -1,3 +1,4 @@
+import {useReportFormatting} from "./report-format-context";
 import {Button} from "../ui/button";
 import {Stack} from "../ui/layout";
 import {Typography} from "../ui/typography";
@@ -17,11 +18,12 @@ export function GeographicEvidence({title,regions,selected,onSelect,viewBox,sour
  colorScale?:ReportColorScale;
 }){
  const prefix=useReportPaintPrefix();
+ const formatting=useReportFormatting(colorScale?.currency??measureContext?.currency);
  const unknownPaint="url(#"+prefix+"-unknown)";
  const scale=colorScale&&validReportColorScale(colorScale,regions.map(r=>r.value),measureContext)?colorScale:undefined;
  const colors=scale?.kind==="diverging"?reportDivergingColors:reportSequentialColors;
- const labels=scale?reportColorLabels(scale):[];
- const format=(value:number|null)=>value===null?"Not reported":scale?formatReportValue(value,scale.format):formatValue(value);
+ const labels=scale?reportColorLabels(scale,formatting):[];
+ const format=(value:number|null)=>value===null?"Not reported":scale?formatReportValue(value,scale.format,formatting):formatValue===String&&measureContext?formatReportValue(value,measureContext.unit,formatting):formatValue(value);
  const band=(value:number|null)=>value===null?null:scale?reportColorBand(scale,value):null;
  return <Stack gap="standard">
   <Typography as="h2" variant="section">{title}</Typography>

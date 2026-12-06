@@ -30,14 +30,14 @@ Do not declare the whole system locked or tag a stable version until technical c
 1. **Visual review of the Unreleased changes.** Dark theme, compact density and the new core components pass automated checks: every story's axe rules in both themes, and contrast pairs in both themes. They have not had owner visual review. Evidence: `artifacts/adaptation-review/` from `npm run review:adaptation`.
 2. **Screen-reader verification.** Run the full checklist, including the toast accessible-name correction and always-mounted live regions, with real assistive technology before promotion.
 3. **Cross-browser baseline.** Firefox/WebKit and RTL are required candidate checks; exact-revision results remain pending.
-4. **Interface text in patterns and domain components.** Non-analytics components read their built-in defaults from `BrentwoodProvider`; applications supply translations. Reporting formatting remains owned by intelligence.
+4. **Interface text in patterns and domain components.** Non-analytics components read their built-in defaults from `BrentwoodProvider`; applications supply translations. Report numeric and currency presentation uses the provider locale and explicit source currency; analytical interface-copy translation remains a separate workstream.
 5. **Consuming-app Pass 1** against a pinned tarball ([application integration](APPLICATION-INTEGRATION.md)). This is application-owned.
 
 ## Open gaps: analytics (intelligence workstream)
 
 Detailed requests with proposed approaches: [workstreams/INTELLIGENCE-REQUESTS.md](workstreams/INTELLIGENCE-REQUESTS.md).
 
-1. `report-value-format.ts` formats with `en-US` and supports only USD. Moving it to the provider's locale is an analytics decision.
+1. Locale-aware report formatting and explicit ISO 4217 currencies are implemented; exact-revision tests and intelligence-owner acceptance are required.
 2. Dark-theme values for `--report-series-1…4` were added so charts meet 3:1 contrast on dark cards. They need the intelligence owner's review.
 3. Application metric calculation, authorization and issued-report versioning remain outside the design system.
 

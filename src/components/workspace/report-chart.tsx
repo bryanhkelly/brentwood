@@ -1,3 +1,4 @@
+import {useReportFormatting} from "./report-format-context";
 import { Component, lazy, Suspense, type ReactNode } from "react";
 import {Button} from "../ui/button";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow, TableRowHead } from "../ui/table";
@@ -57,11 +58,13 @@ function ReportDataBar({value,domain}:{value:number;domain:readonly [number,numb
     <span data-report-data-zero="" className="absolute inset-y-0 w-px bg-foreground" style={{left:zero+"%"}}/>
   </div>;
 }
-function ReportDelta({current,prior,format}:{current:number|null;prior:number|null;format?:ReportValueFormat}){
+function ReportDelta({current,prior,format,currency}:{current:number|null;prior:number|null;format?:ReportValueFormat;currency?:string}){
+  const formatting=useReportFormatting(currency);
   const delta=reportValueComparison(current,prior,format);
-  return <TableCell className="text-right tabular-nums">{delta?formatReportChange(delta.change,format):"Unavailable"}</TableCell>;
+  return <TableCell className="text-right tabular-nums">{delta?formatReportChange(delta.change,format,formatting):(formatting.unavailable??"Unavailable")}</TableCell>;
 }
 function ReportExactValues({spec,interaction}:{spec:ReportChartSpec;interaction?:ReportChartInteraction}){
+  const formatting=useReportFormatting(spec.currency);
   const label=spec.title+" exact values";
   if(spec.kind==="stacked"){
     if(!spec.rows.length)return null;
@@ -71,8 +74,8 @@ function ReportExactValues({spec,interaction}:{spec:ReportChartSpec;interaction?
         {spec.series.map((s,i)=><TableHead key={s.id} scope="col" className="text-right"><SeriesLabel label={s.label} index={reportSeriesSlot(spec,s.id,i)}/></TableHead>)}
         <TableHead scope="col" className="text-right">Total</TableHead>{interaction&&<TableHead scope="col" className="print:hidden">Actions</TableHead>}</TableRow></TableHeader>
       <TableBody>{spec.rows.map(row=><TableRow key={row.id}><TableRowHead className="break-words [overflow-wrap:anywhere]">{row.label}</TableRowHead>
-        {row.values.map((v,i)=><TableCell key={spec.series[i]!.id} className="text-right tabular-nums">{formatReportChartValue(v,spec.format)}{spec.normalization==="share"&&<span className="block text-xs text-muted-foreground">{row.total>0?formatReportChartValue(reportPartitionShare(v,row.total),"percent")+" share":"Share unavailable"}</span>}</TableCell>)}
-        <TableCell className="text-right tabular-nums">{formatReportChartValue(row.total,spec.format)}</TableCell>{interaction&&<ReportRowActions id={row.id} label={row.label} interaction={interaction}/>}</TableRow>)}</TableBody>
+        {row.values.map((v,i)=><TableCell key={spec.series[i]!.id} className="text-right tabular-nums">{formatReportChartValue(v,spec.format,formatting)}{spec.normalization==="share"&&<span className="block text-xs text-muted-foreground">{row.total>0?formatReportChartValue(reportPartitionShare(v,row.total),"percent",formatting)+" share":"Share unavailable"}</span>}</TableCell>)}
+        <TableCell className="text-right tabular-nums">{formatReportChartValue(row.total,spec.format,formatting)}</TableCell>{interaction&&<ReportRowActions id={row.id} label={row.label} interaction={interaction}/>}</TableRow>)}</TableBody>
     </Table>;
   }
   if(!spec.points.length)return null;
@@ -90,10 +93,10 @@ function ReportExactValues({spec,interaction}:{spec:ReportChartSpec;interaction?
     <TableBody>{spec.points.map((p,i)=><TableRow key={p.id}>
       {ranked&&<TableCell className="text-right tabular-nums text-muted-foreground">{reportComparisonRank(spec.points,i)??"Unranked"}</TableCell>}
       <TableRowHead className="break-words">{spec.kind==="distribution"?<SeriesLabel label={p.label} index={reportSeriesSlot(spec,p.id,i)}/>:p.label}</TableRowHead>
-      <TableCell className="text-right tabular-nums">{formatReportChartValue(p.value,spec.format)}{barDomain&&p.value!==null&&<ReportDataBar value={p.value} domain={barDomain}/>}</TableCell>
-      {comparisons.map(s=><TableCell key={s.id} className="text-right tabular-nums">{formatReportChartValue(s.points[i]!.value,spec.format)}</TableCell>)}
-      {baseline&&<ReportDelta current={p.value} prior={baseline.points[i]!.value} format={spec.format}/>}
-      {target&&<ReportDelta current={p.value} prior={target.value} format={spec.format}/>}
+      <TableCell className="text-right tabular-nums">{formatReportChartValue(p.value,spec.format,formatting)}{barDomain&&p.value!==null&&<ReportDataBar value={p.value} domain={barDomain}/>}</TableCell>
+      {comparisons.map(s=><TableCell key={s.id} className="text-right tabular-nums">{formatReportChartValue(s.points[i]!.value,spec.format,formatting)}</TableCell>)}
+      {baseline&&<ReportDelta current={p.value} prior={baseline.points[i]!.value} format={spec.format} currency={spec.currency}/>}
+      {target&&<ReportDelta current={p.value} prior={target.value} format={spec.format} currency={spec.currency}/>}
       {interaction&&<ReportRowActions id={p.id} label={p.label} interaction={interaction}/>}
     </TableRow>)}</TableBody>
   </Table>;
@@ -102,7 +105,7 @@ export type ReportPresentation="interactive"|"print";
 /** V6.1 visualization composition. The plot is supplementary, never the only
  * route to values. Print presentation deliberately uses exact tables, not SVG.
  */
-export function ReportChart({spec:sourceSpec,presentation="interactive",headingLevel="h3",definitions,asOf,measureContext,observation,interaction,visualization="chart",exactValues="visible"}:{
+export function ReportChart({spec:inputSpec,presentation="interactive",headingLevel="h3",definitions,asOf,measureContext,observation,interaction,visualization="chart",exactValues="visible"}:{
   spec:ReportChartSpec;presentation?:ReportPresentation;definitions?:ReactNode;asOf?:string;measureContext?:ReportMeasureContext;
   /** Owner-authored analytical observation, not generated by the chart. */
   observation?:string;
@@ -112,7 +115,9 @@ export function ReportChart({spec:sourceSpec,presentation="interactive",headingL
   /** Compact overview only. Print always exposes values. */
   exactValues?:"visible"|"disclosure";headingLevel?:"h2"|"h3"|"h4"|"h5"|"h6";
 }){
-  const consistentUnit=!measureContext||measureContext.unit===(sourceSpec.format??"count");
+  const sourceSpec=inputSpec.currency===undefined&&measureContext?.currency?{...inputSpec,currency:measureContext.currency}:inputSpec;
+  const formatting=useReportFormatting(sourceSpec.currency);
+  const consistentUnit=!measureContext||(measureContext.unit===(sourceSpec.format??"count")&&(!measureContext.currency||measureContext.currency===sourceSpec.currency));
   const valid=validateReportChart(sourceSpec)&&consistentUnit;
   const spec=valid?rankReportComparison(sourceSpec):sourceSpec;
   const references=reportChartReferences(spec);
@@ -132,14 +137,14 @@ export function ReportChart({spec:sourceSpec,presentation="interactive",headingL
           {observation?.trim()&&<p className="border-l-2 border-primary pl-3 text-sm leading-relaxed text-foreground">{observation}</p>}
           {asOf&&<p className="text-xs text-muted-foreground">Evidence as of {asOf}</p>}
           {spec.kind==="comparison"&&spec.tableDetail?.bars&&<p className="text-xs text-muted-foreground">Table bars share the disclosed numerical scale. Gaps and changes are actual minus reference, not an assessment of performance.</p>}
-          {spec.axisDomain&&<p className="text-xs text-muted-foreground">Shared axis: {formatReportChartValue(spec.axisDomain[0],spec.format)} to {formatReportChartValue(spec.axisDomain[1],spec.format)}.</p>}
-          {spec.axisMax!==undefined&&<p className="text-xs text-muted-foreground">{isSignedReportFormat(spec.format)?"Axis":"Shared axis"}: {formatReportChartValue(reportChartDomain(spec)[0],spec.format)} to {formatReportChartValue(spec.axisMax,spec.format)}.</p>}
-          {"population" in spec&&<p className="text-xs text-muted-foreground">Population: {spec.population}{spec.kind==="distribution"?". Total: "+formatReportChartValue(spec.total,spec.format):""}</p>}
+          {spec.axisDomain&&<p className="text-xs text-muted-foreground">Shared axis: {formatReportChartValue(spec.axisDomain[0],spec.format,formatting)} to {formatReportChartValue(spec.axisDomain[1],spec.format,formatting)}.</p>}
+          {spec.axisMax!==undefined&&<p className="text-xs text-muted-foreground">{isSignedReportFormat(spec.format)?"Axis":"Shared axis"}: {formatReportChartValue(reportChartDomain(spec)[0],spec.format,formatting)} to {formatReportChartValue(spec.axisMax,spec.format,formatting)}.</p>}
+          {"population" in spec&&<p className="text-xs text-muted-foreground">Population: {spec.population}{spec.kind==="distribution"?". Total: "+formatReportChartValue(spec.total,spec.format,formatting):""}</p>}
           {spec.kind==="stacked"&&spec.normalization==="share"&&<p className="text-xs text-muted-foreground">Each nonempty category represents 100% of its own population. Empty populations have no share; exact source values and shares are listed below.</p>}
           {!!references.length&&<ul aria-label="Chart references" className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-foreground">
             {references.map(r=><li key={r.id} className="inline-flex items-center gap-2">
               <svg aria-hidden="true" width="26" height="12" viewBox="0 0 26 12" className="shrink-0"><path d="M1 6H25" stroke={reportReferenceStyle[r.kind].stroke} strokeWidth="1.5" strokeDasharray={reportReferenceStyle[r.kind].dash}/></svg>
-              <span>{r.label}: <span className="font-semibold tabular-nums">{formatReportChartValue(r.value,spec.format)}</span></span>
+              <span>{r.label}: <span className="font-semibold tabular-nums">{formatReportChartValue(r.value,spec.format,formatting)}</span></span>
             </li>)}
           </ul>}
           {(hasReportChartValues(spec)&&!hasNonzeroReportChartValues(spec)&&!references.some(r=>r.value!==0))&&<p className="text-xs text-muted-foreground">All reported values are zero.{spec.kind==="distribution"||spec.kind==="stacked"&&spec.normalization==="share"?" No population share is available.":""}</p>}

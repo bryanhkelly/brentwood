@@ -74,7 +74,9 @@ mkdirSync("artifacts", { recursive: true });
 if (genericChecks.length) {
   const probe = resolve("artifacts/package-compatibility-probe.ts");
   const modulePath = (entry) => {
-    const value = relative(resolve("artifacts"), entry).replaceAll("\\", "/").replace(/\.d\.ts$/, "");
+    const value = relative(resolve("artifacts"), entry)
+      .replaceAll("\\", "/")
+      .replace(/\.d\.ts$/, "");
     return value.startsWith(".") ? value : "./" + value;
   };
   const lines = [

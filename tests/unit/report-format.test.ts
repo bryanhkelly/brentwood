@@ -1,5 +1,4 @@
-// Characterization tests for analytics formatting. Read-only coverage of analytics-owned
-// code (docs/ANALYTICS-CONTRACT.md); a failing case here means coordinate with that workstream.
+// Analytics formatting contracts: explicit source currency and locale-aware presentation.
 import { describe, expect, test } from "vitest";
 import {
   formatReportAxis,
@@ -55,5 +54,39 @@ describe("comparisons", () => {
     expect(formatReportAxis(12500)).toBe("12.5K");
     expect(formatReportAxis(-1, "count")).toBe("");
     expect(isReportValue(3, "count")).toBe(true);
+  });
+});
+
+describe("localized report measures", () => {
+  test("uses locale without changing the source currency", () => {
+    const options = { locale: "de-DE", currency: "EUR" };
+    expect(formatReportValue(1234.5, "currency", options)).toBe(
+      new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(1234.5),
+    );
+    expect(formatReportValue(1234.5, "decimal", { locale: "fr-FR" })).toBe(
+      new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(1234.5),
+    );
+    expect(formatReportValue(1500, "usd", { locale: "de-DE" })).toBe(
+      new Intl.NumberFormat("de-DE", { style: "currency", currency: "USD" }).format(1500),
+    );
+    expect(formatReportValue(-20, "signed-currency", options)).toBe(
+      "−" + new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(20),
+    );
+    expect(formatReportAxis(12500, "currency", options)).toBe(
+      new Intl.NumberFormat("de-DE", {
+        style: "currency",
+        currency: "EUR",
+        notation: "compact",
+        maximumFractionDigits: 1,
+        minimumFractionDigits: 0,
+      }).format(12500),
+    );
+  });
+  test("refuses missing, invalid, or contradictory source currency", () => {
+    expect(formatReportValue(10, "currency")).toBe("Unavailable");
+    expect(formatReportValue(10, "currency", { currency: "ZZZ" })).toBe("Unavailable");
+    expect(formatReportValue(10, "usd", { currency: "EUR" })).toBe("Unavailable");
+    expect(formatReportAxis(10, "currency")).toBe("");
+    expect(formatReportValue(null, "currency", { unavailable: "Nicht verfügbar" })).toBe("Nicht verfügbar");
   });
 });

@@ -1,6 +1,6 @@
 import type {Meta,StoryObj} from "@storybook/react-vite";
 import {expect,within} from "storybook/test";
-import {Grid,Stack,StatCard,Typography} from "../../index";
+import {BrentwoodProvider,Grid,Stack,StatCard,Typography} from "../../index";
 const meta={title:"04 Composites/Metric presentation",parameters:{layout:"padded"}} satisfies Meta;
 export default meta;
 type Story=StoryObj<typeof meta>;
@@ -101,5 +101,14 @@ export const SignatureMetrics:Story={
     await expect(canvas.getByText("At target")).toBeVisible();
     const view=canvasElement.ownerDocument.defaultView!;
     await expect(parseFloat(view.getComputedStyle(canvas.getByText("12",{exact:true})).fontSize)).toBeLessThan(parseFloat(view.getComputedStyle(canvas.getByText("78%",{exact:true,selector:'[data-type="metric"]'})).fontSize));
+  }
+};
+
+export const LocalizedCurrency:Story={
+  render:()=> <BrentwoodProvider locale="de-DE"><StatCard label="Funding" value={1234.5} measureContext={{id:"funding",definition:"Synthetic funding",unit:"currency",currency:"EUR",population:"Sites",aggregation:"Sum",scope:"North",period:"December",timeBasis:"Calendar",asOf:"2026-12-01",source:"Example",verification:"Synthetic",missingValues:"None"}} comparison={{current:1234.5,prior:1000,basis:"prior month"}}/></BrentwoodProvider>,
+  play:async({canvasElement})=>{
+    const canvas=within(canvasElement);
+    await expect(canvas.getByText(/1\.234,50\s*€/)).toBeVisible();
+    await expect(canvas.getByText(/Previously 1\.000,00\s*€/)).toBeVisible();
   }
 };

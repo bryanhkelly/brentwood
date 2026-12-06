@@ -1,3 +1,4 @@
+import {useReportFormatting} from "./report-format-context";
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 
@@ -35,22 +36,24 @@ export type StatCardProps = StatCardContent & (
   | { asChild?: false; children?: never }
 );
 
-function MetricComparisonDetails({comparison}:{comparison:MetricComparison}){
+function MetricComparisonDetails({comparison,measureContext}:{comparison:MetricComparison;measureContext?:ReportMeasureContext}){
+  const formatting=useReportFormatting(measureContext?.currency);
   const toneClasses={neutral:"text-muted-foreground",success:"text-success",attention:"text-warning",danger:"text-danger"} as const;
   const className=cn("mt-2 block text-xs font-medium",toneClasses[comparison.tone??"neutral"]);
   if("label" in comparison)return <span className={className}>{comparison.label}</span>;
-  const {current,prior,basis,format="count"}=comparison;
+  const {current,prior,basis,format=measureContext?.unit??"count"}=comparison;
   const change=reportValueComparison(current,prior,format);
   if(!change||!basis.trim())return <Typography variant="caption" tone="muted" className="mt-2 block">Comparison unavailable</Typography>;
-  const absolute=formatReportChange(change.change,format);
-  const relative=format!=="percent"&&format!=="percentage-points"&&change.relativePercent!==null?formatReportRelativeChange(change.relativePercent):null;
+  const absolute=formatReportChange(change.change,format,formatting);
+  const relative=format!=="percent"&&format!=="percentage-points"&&change.relativePercent!==null?formatReportRelativeChange(change.relativePercent,formatting):null;
   return <div className="mt-2 space-y-1" data-metric-comparison="structured">
     <p className={cn("text-xs font-medium",toneClasses[comparison.tone??"neutral"])}><span className="tabular-nums">{relative??absolute}</span> vs {basis}</p>
-    <Typography variant="caption" tone="muted" className="block">Previously {formatReportValue(prior,format)}{relative?" · Change "+absolute:!isSignedReportFormat(format)&&format!=="percent"&&prior===0?" · Relative change unavailable":""}</Typography>
+    <Typography variant="caption" tone="muted" className="block">Previously {formatReportValue(prior,format,formatting)}{relative?" · Change "+absolute:!isSignedReportFormat(format)&&format!=="percent"&&prior===0?" · Relative change unavailable":""}</Typography>
   </div>;
 }
-function MetricTrend({trend}: {trend: NonNullable<StatCardContent["trend"]>}) {
-  const {label,points,format="count",domain}=trend;
+function MetricTrend({trend,measureContext}:{trend:NonNullable<StatCardContent["trend"]>;measureContext?:ReportMeasureContext}){
+  const formatting=useReportFormatting(measureContext?.currency);
+  const {label,points,format=measureContext?.unit??"count",domain}=trend;
   const valid=points.length>=2&&points.length<=12&&points.every(p=>p.label.trim()&&(p.value===null||isReportValue(p.value,format)));
   const observed=points.flatMap(p=>p.value===null?[]:[p.value]);
   const validDomain=!domain||(isReportValue(domain[0],format)&&isReportValue(domain[1],format)&&domain[1]>domain[0]&&observed.every(v=>v>=domain[0]&&v<=domain[1]));
@@ -64,8 +67,8 @@ function MetricTrend({trend}: {trend: NonNullable<StatCardContent["trend"]>}) {
     else segment.push(point);
   }
   if(segment.length)segments.push(segment);
-  const scale=domain?"Shared scale: "+formatReportValue(min,format)+" to "+formatReportValue(max,format):"";
-  const summary=label+": "+points.map(p=>p.label+" "+formatReportValue(p.value,format)).join("; ")+(scale?"; "+scale:"");
+  const scale=domain?"Shared scale: "+formatReportValue(min,format,formatting)+" to "+formatReportValue(max,format,formatting):"";
+  const summary=label+": "+points.map(p=>p.label+" "+formatReportValue(p.value,format,formatting)).join("; ")+(scale?"; "+scale:"");
   return <div className="mt-3 min-w-0">
     <svg role="img" aria-label={summary} viewBox="0 0 160 40" className="h-10 w-full max-w-40 text-[var(--report-series-1)]" preserveAspectRatio="none">
       {segments.map((segment,i)=>segment.length===1?<circle key={i} cx={segment[0]!.x} cy={segment[0]!.y} r="2.5" fill="currentColor"/>:
@@ -75,10 +78,11 @@ function MetricTrend({trend}: {trend: NonNullable<StatCardContent["trend"]>}) {
   </div>;
 }
 
-function MetricTarget({target}: {target: NonNullable<StatCardContent["target"]>}) {
-  const {current,value,format="count",bullet}=target;
+function MetricTarget({target,measureContext}:{target:NonNullable<StatCardContent["target"]>;measureContext?:ReportMeasureContext}){
+  const formatting=useReportFormatting(measureContext?.currency);
+  const {current,value,format=measureContext?.unit??"count",bullet}=target;
   const attainment=reportTargetAttainment(current,value,format);
-  const gap=attainment&&current!==null?current===value?"At target":formatReportChange(Math.abs(current-value),format).replace(/^\+/,"")+(current<value?" below target":" above target"):null;
+  const gap=attainment&&current!==null?current===value?"At target":formatReportChange(Math.abs(current-value),format,formatting).replace(/^\+/,"")+(current<value?" below target":" above target"):null;
   if(bullet){
     const {maximum,benchmark}=bullet;
     const valid=!isSignedReportFormat(format)&&isReportValue(maximum,format)&&maximum>0&&isReportValue(value,format)&&value>0&&value<=maximum&&
@@ -92,12 +96,12 @@ function MetricTarget({target}: {target: NonNullable<StatCardContent["target"]>}
         {benchmark!==undefined&&<span className="absolute inset-y-0 border-l-2 border-dashed border-[var(--report-series-3)]" style={{left:percent(benchmark)}}/>}
         <span data-bullet-target className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-foreground" style={{left:percent(value)}}/>
       </div>
-      <div className="flex justify-between text-xs tabular-nums text-muted-foreground"><span>{formatReportValue(0,format)}</span><span>{formatReportValue(maximum,format)}</span></div>
+      <div className="flex justify-between text-xs tabular-nums text-muted-foreground"><span>{formatReportValue(0,format,formatting)}</span><span>{formatReportValue(maximum,format,formatting)}</span></div>
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-        <span>Actual: <strong className="font-medium text-foreground tabular-nums">{formatReportValue(current,format)}</strong></span>
-        <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="h-3 w-0.5 bg-foreground"/>Target: {formatReportValue(value,format)}</span>
-        {benchmark!==undefined&&<span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="h-3 border-l-2 border-dashed border-[var(--report-series-3)]"/>Benchmark: {formatReportValue(benchmark,format)}</span>}
-        {attainment&&<span>{Math.round(attainment.percent)}% of target</span>}
+        <span>Actual: <strong className="font-medium text-foreground tabular-nums">{formatReportValue(current,format,formatting)}</strong></span>
+        <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="h-3 w-0.5 bg-foreground"/>Target: {formatReportValue(value,format,formatting)}</span>
+        {benchmark!==undefined&&<span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="h-3 border-l-2 border-dashed border-[var(--report-series-3)]"/>Benchmark: {formatReportValue(benchmark,format,formatting)}</span>}
+        {attainment&&<span>{new Intl.NumberFormat(formatting.locale??"en-US",{style:"percent",maximumFractionDigits:0}).format(attainment.percent/100)} of target</span>}
         {gap&&<strong className="font-medium text-foreground">{gap}</strong>}
       </div>
     </div>;
@@ -106,8 +110,8 @@ function MetricTarget({target}: {target: NonNullable<StatCardContent["target"]>}
   return <div className="mt-3 space-y-1.5">
     <div aria-hidden="true" className="h-1.5 w-full bg-muted"><div className="h-full bg-[var(--report-series-1)]" style={{width:Math.min(attainment.percent,100)+"%"}}/></div>
     <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-xs text-muted-foreground">
-      <span>Target: {formatReportValue(value,format)}</span>
-      <span>{Math.round(attainment.percent)}% of target</span>
+      <span>Target: {formatReportValue(value,format,formatting)}</span>
+      <span>{new Intl.NumberFormat(formatting.locale??"en-US",{style:"percent",maximumFractionDigits:0}).format(attainment.percent/100)} of target</span>
     </div>
     {gap&&<p className="text-xs font-medium text-foreground">{gap}</p>}
   </div>;
@@ -115,13 +119,14 @@ function MetricTarget({target}: {target: NonNullable<StatCardContent["target"]>}
 
 /** Headline metric, with optional contextual comparison, trend and target. No business aggregation. */
 function StatCard({ label, value, hint, measureContext, comparison, surface = "panel", emphasis = "standard", trend, target, asChild = false, children, className }: StatCardProps) {
+  const formatting=useReportFormatting(measureContext?.currency);
   const Comp = asChild ? Slot : "div";
   const content = <>
     <Typography variant="body" className="block font-medium">{label}</Typography>
-    <Typography variant="metric" className="mt-2 block">{value}</Typography>
-    {comparison&&<MetricComparisonDetails comparison={comparison}/>}
-    {trend&&<MetricTrend trend={trend}/>}
-    {target&&<MetricTarget target={target}/>}
+    <Typography variant="metric" className="mt-2 block">{measureContext&&(typeof value==="number"||value===null)?formatReportValue(value,measureContext.unit,formatting):value}</Typography>
+    {comparison&&<MetricComparisonDetails comparison={comparison} measureContext={measureContext}/>}
+    {trend&&<MetricTrend trend={trend} measureContext={measureContext}/>}
+    {target&&<MetricTarget target={target} measureContext={measureContext}/>}
     {hint && <Typography variant="caption" tone="muted" className="mt-2 block">{hint}</Typography>}
     {measureContext&&<Typography variant="caption" tone="muted" className="mt-2 block">{measureContextSummary(measureContext)}</Typography>}
   </>;

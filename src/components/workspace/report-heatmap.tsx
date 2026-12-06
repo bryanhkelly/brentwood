@@ -1,3 +1,4 @@
+import {useReportFormatting} from "./report-format-context";
 import {Button} from "../ui/button";
 import {Table,TableBody,TableCell,TableHead,TableHeader,TableRow,TableRowHead} from "../ui/table";
 import {DashboardPanel} from "./dashboard-layout";
@@ -26,11 +27,12 @@ export function ReportHeatmap({spec,measureContext,interaction,presentation="int
  presentation?:"interactive"|"print";headingLevel?:"h2"|"h3"|"h4"|"h5"|"h6";
 }){
  const {columns,rows,colorScale}=spec;
+ const formatting=useReportFormatting(colorScale.currency??measureContext?.currency);
  const valid=!!spec.title.trim()&&!!spec.description.trim()&&!!spec.rowLabel.trim()&&!!spec.columnLabel.trim()&&
   validAxis(columns,12)&&validAxis(rows,30)&&rows.every(row=>row.values.length===columns.length)&&
   validReportColorScale(colorScale,rows.flatMap(row=>row.values),measureContext);
  const colors=colorScale.kind==="diverging"?reportDivergingColors:reportSequentialColors;
- const labels=valid?reportColorLabels(colorScale):[];
+ const labels=valid?reportColorLabels(colorScale,formatting):[];
  const controls=presentation==="interactive"?interaction:undefined;
  const label=spec.title+" exact values";
  const focusedRow=rows.find(r=>r.id===controls?.selected?.rowId);
@@ -54,7 +56,7 @@ export function ReportHeatmap({spec,measureContext,interaction,presentation="int
       {columns.map((column,i)=>{
        const value=row.values[i]??null;
        const band=value===null?null:reportColorBand(colorScale,value);
-       const text=value===null?"Not reported":formatReportValue(value,colorScale.format);
+       const text=value===null?"Not reported":formatReportValue(value,colorScale.format,formatting);
        const selected=controls?.selected?.rowId===row.id&&controls.selected.columnId===column.id;
        const mark=<span className="inline-block rounded-none bg-card px-1 py-0.5 text-foreground tabular-nums">{text}</span>;
        return <TableCell key={column.id} className="text-center" data-heatmap-band={band??"unavailable"}>

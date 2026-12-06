@@ -8,6 +8,8 @@ export type ReportMeasureContext={
  definitionVersion?:string;
  definition:string;
  unit:ReportValueFormat;
+ /** Explicit ISO 4217 source currency for currency/signed-currency measures. */
+ currency?:string;
  population:string;
  aggregation:string;
  scope:string;
@@ -34,6 +36,7 @@ export function ReportMeasureDetails({context}:{context:ReportMeasureContext}){
   {label:"Evidence as of",value:context.asOf},{label:"Source",value:context.source},
   {label:"Verification",value:context.verification},{label:"Missing values",value:context.missingValues}
  ];
+ if(context.currency)items.splice(3,0,{label:"Currency",value:context.currency});
  if(context.definitionVersion)items.splice(1,0,{label:"Definition version",value:context.definitionVersion});
  if(context.comparison)items.push({label:"Comparison basis",value:context.comparison});
  if(context.target)items.push({label:"Target basis",value:context.target});

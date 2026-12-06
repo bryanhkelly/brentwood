@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, within, waitFor, userEvent } from "storybook/test";
-import { ReportChart, type ReportChartSpec } from "../../index";
+import { BrentwoodProvider, ReportChart, type ReportChartSpec } from "../../index";
 const base={title:"Participation",description:"Synthetic example.",valueLabel:"Learners"};
 const comparison:ReportChartSpec={...base,kind:"comparison",points:[{id:"a",label:"North",value:40},{id:"b",label:"South",value:25}]};
 const meta={id:"03-components-reporting-charts", title:"04 Composites/Reporting/Charts",component:ReportChart,args:{spec:comparison}} satisfies Meta<typeof ReportChart>;
@@ -247,3 +247,14 @@ export const SignedTableGeometry:Story={args:{spec:{...variance,axisDomain:[-200
 export const InvalidTableScale:Story={args:{spec:{...comparison,tableDetail:{bars:true}}},play:async({canvasElement})=>{
   await expect(within(canvasElement).getByText(/Invalid or unbounded chart data/)).toBeVisible();
 }};
+
+export const LocalizedCurrency:Story={
+  args:{spec:{kind:"comparison",title:"Funding",description:"Synthetic example.",valueLabel:"Amount",format:"currency",currency:"EUR",points:[{id:"a",label:"North",value:1234.5},{id:"b",label:"South",value:2500}]}},
+  render:(args)=><BrentwoodProvider locale="de-DE"><ReportChart {...args}/></BrentwoodProvider>,
+  play:async({canvasElement})=>{
+    const canvas=within(canvasElement);
+    const table=within(canvas.getByRole("table",{name:"Funding exact values"}));
+    await expect(table.getByRole("cell",{name:/1\.234,50\s*€/})).toBeVisible();
+    await waitFor(()=>{const svg=canvasElement.querySelector("[data-report-chart-plot] .recharts-surface");if(!svg||svg.getBoundingClientRect().width<=0)throw Error("Plot not rendered");},{timeout:15000});
+  }
+};
