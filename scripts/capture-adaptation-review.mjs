@@ -90,7 +90,7 @@ const cases = [
     id: "collection",
     file: "administrative-collection.stories.tsx",
     story: "visual-review",
-    ready: { role: "cell", name: "Jordan Lee", exact: true },
+    ready: { role: "cell", name: /\bJordan Lee\b/ },
   },
   {
     id: "record-form",

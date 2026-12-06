@@ -80,7 +80,9 @@ function AccountLifecycle() {
         onCredentialChange={setPassword}
         onSubmit={submitSignIn}
         pending={signIn === "pending"}
-        emailError={signIn === "invalid" && !email.includes("@") ? "Enter the email address for the account." : undefined}
+        emailError={
+          signIn === "invalid" && !email.includes("@") ? "Enter the email address for the account." : undefined
+        }
         credentialError={signIn === "invalid" ? "Email or password is incorrect." : undefined}
         feedback={signIn === "success" ? <Notice tone="success">Example sign-in confirmed.</Notice> : undefined}
         secondaryActions={
@@ -119,7 +121,11 @@ function AccountLifecycle() {
             {recovery === "invalid" && (
               <FormErrorSummary
                 errors={[
-                  { id: "recovery-email", label: "Account email", message: "Enter an email address to request recovery." },
+                  {
+                    id: "recovery-email",
+                    label: "Account email",
+                    message: "Enter an email address to request recovery.",
+                  },
                 ]}
               />
             )}

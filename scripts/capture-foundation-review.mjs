@@ -49,7 +49,7 @@ const cases=[
  {id:"artifact-workflow-preview",file:"artifact-preview.stories.tsx",story:"visual-review",ready:{role:"heading",name:"Marketing artifact preview"}},
  // Page archetypes
  // Exact name: the row action "Edit Jordan Lee" is also a cell whose name contains that string.
- {id:"collection",file:"administrative-collection.stories.tsx",story:"visual-review",ready:{role:"cell",name:"Jordan Lee",exact:true}},
+ {id:"collection",file:"administrative-collection.stories.tsx",story:"visual-review",ready:{role:"cell",name:/\bJordan Lee\b/}},
  {id:"record",file:"record-layout.stories.tsx",story:"applicant-record",ready:{role:"heading",level:1}},
  {id:"record-form",file:"record-form.stories.tsx",story:"visual-review",ready:{role:"main",name:"Edit program information"}},
  {id:"dashboard",file:"executive-dashboard.stories.tsx",story:"visual-review",ready:{role:"main",name:"Community learning overview"}},
