@@ -3,12 +3,12 @@
   "compatibility_date": "2026-12-03",
   "assets": {
     "directory": "./storybook-static",
-    "not_found_handling": "none",
+    "not_found_handling": "none"
   },
   "build": {
-    "command": "npm run build-storybook",
+    "command": "npm run build-storybook"
   },
   "observability": {
-    "enabled": true,
-  },
+    "enabled": true
+  }
 }

@@ -5,6 +5,9 @@ node_modules
 package-lock.json
 coverage
 
+# Read by Cloudflare Workers Builds, which rejected Prettier's trailing commas.
+wrangler.jsonc
+
 # Analytics-owned: format only with the intelligence workstream.
 docs/ANALYTICS-CONTRACT.md
 src/components/workspace/report-*
