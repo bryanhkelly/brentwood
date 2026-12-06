@@ -94,7 +94,8 @@ test("saved website revisions are immutable and publication does not enable enro
 });
 
 test("website design and site-type contracts are separately pinned in immutable revisions", async () => {
-  const { initialWebsiteDraft, saveWebsiteRevision } = await import("../../src/reference/fixtures/site-launch-state.ts");
+  const { initialWebsiteDraft, saveWebsiteRevision } =
+    await import("../../src/reference/fixtures/site-launch-state.ts");
   const seed = initialState();
   const first = saveWebsiteRevision(seed.website, initialWebsiteDraft());
   const second = saveWebsiteRevision(first, {
