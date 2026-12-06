@@ -227,6 +227,18 @@ try {
   await page.goto(origin + "/#/website-preview/center");
   await page.getByRole("button", { name: "Register for AI & Digital Skills" }).click();
   await verifySurface("website-registration");
+  await page.goto(origin + "/#/teaching/attendance");
+  await page.getByRole("combobox", { name: "Attendance state" }).selectOption("Late");
+  await page.getByRole("button", { name: "Actions for Jordan Lee on Dec 4, 2026" }).click();
+  await page.getByRole("menuitem", { name: "Correct attendance" }).click();
+  await page.getByRole("dialog", { name: "Correct daily attendance" }).waitFor();
+  await verifySurface("daily-attendance-correction");
+  await page.goto(origin + "/#/account");
+  await page.getByRole("button", { name: "Forgot password" }).click();
+  await page.getByRole("textbox", { name: "Account email" }).fill("alex@example.com");
+  await page.getByRole("button", { name: "Send recovery link" }).click();
+  await page.getByText("Recovery instructions requested.", { exact: true }).waitFor();
+  await verifySurface("account-recovery");
   assert.deepEqual(external, [], "Reference app attempted external network access");
   assert.deepEqual(errors, [], "Reference app raised browser errors");
   console.log("Reference learner journey passed");

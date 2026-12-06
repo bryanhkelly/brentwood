@@ -225,6 +225,7 @@ function ReferenceApp() {
             : route.kind === "teaching" ||
                 route.kind === "professional" ||
                 route.kind === "scoring" ||
+                route.kind === "staffAttendance" ||
                 (route.kind === "staffClass" && route.mode === "instructor")
               ? "teaching"
               : route.kind === "facilitation" || (route.kind === "staffClass" && route.mode === "facilitator")
@@ -248,6 +249,7 @@ function ReferenceApp() {
           routes.groups,
           routes.conferences,
           routes.assistant,
+          routes.account,
         ]
       : activeRole === "family"
         ? [routes.family, routes.familyRecords, routes.conferences]
@@ -274,7 +276,7 @@ function ReferenceApp() {
             : activeRole === "intelligence"
               ? [routes.intelligence, routes.geography, routes.funding, routes.impact, routes.reports, routes.analysis]
               : activeRole === "teaching"
-                ? [routes.teaching, routes.scoring, routes.professional, routes.calendar, routes.messages]
+                ? [routes.teaching, routes.staffAttendance, routes.scoring, routes.professional, routes.calendar, routes.messages]
                 : [routes[activeRole]];
   const attendance = attendanceFor(state, "alex");
   const item = {

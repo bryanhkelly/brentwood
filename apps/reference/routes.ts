@@ -1,4 +1,11 @@
 export const routes = {
+  staffAttendance: {
+    path: "/teaching/attendance",
+    catalogId: "instruction.attendance",
+    label: "Attendance",
+    icon: "calendar",
+  },
+  account: { path: "/account", catalogId: "shared.account", label: "Account access", icon: "settings" },
   websiteBrand: {
     path: "/organizations/community/sites/center/website",
     catalogId: "administration.website-editor",
@@ -254,6 +261,8 @@ export function resolveRoute(path: string) {
   if (path === routes.events.path) return { kind: "events" } as const;
   if (path === routes.websiteBrand.path) return { kind: "websiteBrand" } as const;
   if (path === routes.websitePreview.path) return { kind: "websitePreview" } as const;
+  if (path === routes.staffAttendance.path) return { kind: "staffAttendance" } as const;
+  if (path === routes.account.path) return { kind: "account" } as const;
   const staff = /^\/teaching\/classes\/([^/?]+)(?:\?mode=(instructor|facilitator))?$/.exec(path);
   if (staff) {
     try {

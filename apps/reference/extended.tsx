@@ -17,7 +17,12 @@ import { StudyGroupExample } from "../../src/reference/fixtures/study-group-prof
 import { ProfessionalExample } from "../../src/reference/fixtures/professional-profile-page-example";
 import { CollaborationExample } from "../../src/reference/fixtures/collaboration-example";
 
+import { AttendanceExample } from "../../src/reference/fixtures/attendance-example";
+import { AccountLifecycle } from "../../src/reference/fixtures/account-example";
+
 export const extendedPages = {
+  staffAttendance: () => <AttendanceExample />,
+  account: () => <AccountLifecycle />,
   intelligence: () => <ExecutiveDashboard embedded />,
   geography: () => <GeographicExample />,
   funding: () => <InstitutionalReport kind="funding" embedded />,
