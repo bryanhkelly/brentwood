@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 import { layerOf, stabilityOf } from "./catalog-classification.mjs";
+import { canonicalName, LEGACY_NAMES } from "./component-names.mjs";
 
 const cwd = process.cwd();
 const entry = path.join(cwd, "src/index.ts");
@@ -19,7 +20,7 @@ const storyPaths = readdirSync("src", { recursive: true })
   .map((file) => "src/" + file.split(path.sep).join("/"));
 const stories = storyPaths.map((file) => ({ file, content: readFileSync(file, "utf8") }));
 const canonical = {
-  ContextTray: { purpose: "Contextual record editing and drawers", avoid: ["Custom drawer", "Parallel side panel"] },
+  Drawer: { purpose: "Contextual record editing and drawers", avoid: ["Custom drawer", "Parallel side panel"] },
   ActionDialog: { purpose: "Confirmation and task dialogs", avoid: ["Browser confirm", "Local dialog implementation"] },
   QueryState: { purpose: "Loading, empty and error states", avoid: ["Local query-state variants"] },
   ProductShell: { purpose: "Product navigation and shell", avoid: ["Parallel application shell"] },
@@ -37,25 +38,31 @@ const exports = checker
     const file = path.relative(cwd, declaration.getSourceFile().fileName).split(path.sep).join("/");
     const value = Boolean(target.flags & ts.SymbolFlags.Value);
     const modulePath = file.replace(/^src\/components\//, "").replace(/\.tsx?$/, "");
+    const preferredName = canonicalName(symbol.name);
+    const deprecated = preferredName !== symbol.name;
     const description = ts.displayPartsToString(target.getDocumentationComment(checker));
     const component = value && /^[A-Z]/.test(symbol.name) && file.endsWith(".tsx");
-    const references = component
-      ? stories
-          .filter((story) => new RegExp("<" + symbol.name + "(?:\\s|/|>)").test(story.content))
-          .map((story) => story.file)
-      : [];
+    const storyNames = [
+      preferredName,
+      ...Object.keys(LEGACY_NAMES).filter((name) => canonicalName(name) === preferredName),
+    ];
+    const storyPattern = new RegExp("<(?:" + storyNames.join("|") + ")(?:\\s|/|>)");
+    const matchingStories = stories.filter((story) => storyPattern.test(story.content));
+    const references = component ? matchingStories.map((story) => story.file) : [];
     return {
       name: symbol.name,
+      canonicalName: preferredName,
+      deprecated,
       source: file,
       kind: value ? "value" : "type",
       layer: layerOf(modulePath, symbol.name),
       stability: stabilityOf(modulePath, symbol.name),
       description,
-      ...(component
+      ...(component && !deprecated
         ? {
             governance: {
-              purpose: canonical[symbol.name]?.purpose ?? (description || null),
-              prohibitedAlternatives: canonical[symbol.name]?.avoid ?? [],
+              purpose: canonical[preferredName]?.purpose ?? (description || null),
+              prohibitedAlternatives: canonical[preferredName]?.avoid ?? [],
               storySources: references,
               adaptationRequirements: ["light", "dark", "compact", "rtl", "keyboard", "touch", "reduced-motion"],
               evidenceStatus: "requires-exact-revision-verification",
@@ -65,6 +72,19 @@ const exports = checker
     };
   })
   .sort((a, b) => a.name.localeCompare(b.name, "en"));
+const byName = new Map(exports.map((item) => [item.name, item]));
+for (const [legacy, preferred] of Object.entries(LEGACY_NAMES)) {
+  const old = byName.get(legacy);
+  const next = byName.get(preferred);
+  if (!old || !next || old.kind !== next.kind || old.source !== next.source || next.deprecated) {
+    throw new Error("Invalid canonical naming contract: " + legacy + " -> " + preferred);
+  }
+}
+for (const item of exports) {
+  if (item.governance && !/^[A-Z][A-Za-z0-9]*$/.test(item.name)) {
+    throw new Error("Public component must use PascalCase: " + item.name);
+  }
+}
 const pkg = JSON.parse(readFileSync("package.json", "utf8"));
 const catalog = { schemaVersion: 2, package: pkg.name, version: pkg.version, status: "candidate", exports };
 mkdirSync("dist", { recursive: true });

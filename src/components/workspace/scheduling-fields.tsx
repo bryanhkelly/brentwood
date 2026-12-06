@@ -95,9 +95,9 @@ export function AvailabilityPicker({
     </fieldset>
   );
 }
-export type TimezoneOption = { id: string; label: string; disabled?: boolean };
+export type TimeZoneOption = { id: string; label: string; disabled?: boolean };
 /** No implicit browser timezone or conversion. */
-export function TimezoneField({
+export function TimeZoneField({
   label: labelProp,
   value,
   options,
@@ -107,7 +107,7 @@ export function TimezoneField({
 }: {
   label?: string;
   value: string;
-  options: readonly TimezoneOption[];
+  options: readonly TimeZoneOption[];
   onChange: (value: string) => void;
   disabled?: boolean;
   error?: string;
@@ -370,3 +370,9 @@ export function ScheduleConflictList({ items }: { items: readonly ScheduleConfli
     </section>
   );
 }
+
+/** @deprecated Use TimeZoneField. Same canonical implementation; retained for V1 migration. */
+export const TimezoneField = TimeZoneField;
+
+/** @deprecated Use TimeZoneOption. Same canonical type; retained for V1 migration. */
+export type TimezoneOption = TimeZoneOption;

@@ -6,7 +6,7 @@ import { useCoreBrentwood } from "../ui/core-context";
  * Display only. A timestamp is source-owned evidence, not proof that a
  * notification or delivery was received. UTC prevents SSR hydration drift.
  */
-export function formatRecordedTime(value: string, timeZone = "UTC", locale = "en-US"): string | null {
+export function formatTimestamp(value: string, timeZone = "UTC", locale = "en-US"): string | null {
   // A local timestamp without an offset is ambiguous between SSR and browser.
   if (!/(?:Z|[+-]\d{2}:\d{2})$/i.test(value)) return null;
   const date = new Date(value);
@@ -31,7 +31,7 @@ export function formatRecordedTime(value: string, timeZone = "UTC", locale = "en
  * BrentwoodProvider's timeZone (UTC when there is no provider), so an app sets the
  * signed-in person's zone once instead of on every timestamp.
  */
-export function RecordedTime({
+export function Timestamp({
   value,
   timeZone,
   fallback,
@@ -48,9 +48,15 @@ export function RecordedTime({
   return (
     <time dateTime={value} className={cn("tabular-nums", className)}>
       {children}
-      {formatRecordedTime(value, timeZone ?? settings.timeZone, settings.locale) ??
+      {formatTimestamp(value, timeZone ?? settings.timeZone, settings.locale) ??
         fallback ??
         settings.strings.recordedTimeUnavailable}
     </time>
   );
 }
+
+/** @deprecated Use Timestamp. Same canonical implementation; retained for V1 migration. */
+export const RecordedTime = Timestamp;
+
+/** @deprecated Use formatTimestamp. Same canonical implementation; retained for V1 migration. */
+export const formatRecordedTime = formatTimestamp;

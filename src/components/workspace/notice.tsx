@@ -6,7 +6,7 @@ import { focusRingClasses } from "../ui/control-styles";
 import { cn } from "../../lib/utils";
 import { useBrentwood } from "../ui/provider";
 
-export const WorkspaceNotice = React.forwardRef<
+export const Notice = React.forwardRef<
   HTMLDivElement,
   {
     children: React.ReactNode;
@@ -52,4 +52,7 @@ export const WorkspaceNotice = React.forwardRef<
     </div>
   );
 });
-WorkspaceNotice.displayName = "WorkspaceNotice";
+Notice.displayName = "Notice";
+
+/** @deprecated Use Notice. Same canonical implementation; retained for V1 migration. */
+export const WorkspaceNotice = Notice;

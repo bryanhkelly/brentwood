@@ -11,7 +11,7 @@ import { cn } from "../../lib/utils";
  * drawer; it inherits Modal's focus containment, Escape, nesting and focus return.
  * Use Popover for small anchored content and Modal for short blocking decisions.
  */
-export function ContextTray({
+export function Drawer({
   title,
   open,
   onClose,
@@ -86,3 +86,6 @@ export function ContextTray({
     </Modal>
   );
 }
+
+/** @deprecated Use Drawer. Same canonical implementation; retained for V1 migration. */
+export const ContextTray = Drawer;

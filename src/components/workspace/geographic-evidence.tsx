@@ -12,7 +12,7 @@ import {useReportPaintPrefix} from "./report-chart-marks";
 export type GeographicRegion={id:string;label:string;value:number|null;path?:string};
 /** Owner supplies projected SVG geometry, exact authorized values and scope.
  * The map is supplementary; native table actions provide equivalent selection. */
-export function GeographicEvidence({title,regions,selected,onSelect,viewBox,source,metricLabel,formatValue=String,measureContext,colorScale}:{
+export function GeographicReport({title,regions,selected,onSelect,viewBox,source,metricLabel,formatValue=String,measureContext,colorScale}:{
  title:string;regions:readonly GeographicRegion[];selected:string;onSelect:(id:string)=>void;
  viewBox:string;source:string;metricLabel:string;formatValue?:(value:number)=>string;measureContext?:ReportMeasureContext;
  colorScale?:ReportColorScale;
@@ -70,3 +70,6 @@ export function GeographicEvidence({title,regions,selected,onSelect,viewBox,sour
   {measureContext&&<ReportMeasureDisclosure context={measureContext}/>}
  </Stack>;
 }
+
+/** @deprecated Use GeographicReport. Same canonical implementation; retained for V1 migration. */
+export const GeographicEvidence = GeographicReport;

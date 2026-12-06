@@ -15,7 +15,7 @@ import { cn } from "../../lib/utils";
  * The selected list is named after the field ("Selected Roles"), or `selectedLabel`.
  * Keyboard matches Combobox; Enter toggles the active option and keeps the list open.
  */
-export function Multiselect({
+export function MultiSelect({
   id,
   options,
   value,
@@ -224,3 +224,6 @@ export function Multiselect({
     </div>
   );
 }
+
+/** @deprecated Use MultiSelect. Same canonical implementation; retained for V1 migration. */
+export const Multiselect = MultiSelect;

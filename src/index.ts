@@ -8,7 +8,7 @@ export * from "./components/ui/field";
 export { Tooltip, HelpPopover } from "./components/ui/tooltip";
 export { DropdownMenu, OverflowMenu, type MenuItem } from "./components/ui/menu";
 export { Combobox, type ComboboxOption } from "./components/ui/combobox";
-export { Multiselect } from "./components/ui/multiselect";
+export { MultiSelect, Multiselect } from "./components/ui/multiselect";
 export { Pagination, type PaginationProps } from "./components/ui/pagination";
 export { ToastRegion, type ToastMessage } from "./components/ui/toast";
 export { Skeleton } from "./components/ui/skeleton";
@@ -115,6 +115,7 @@ export * from "./components/workspace/artifact-preview";
 export * from "./components/workflow/user-flow-map";
 
 export {
+  ReportDocumentViewer,
   ReportDocumentView,
   type ReportDocument,
   type ReportDocumentBlock,

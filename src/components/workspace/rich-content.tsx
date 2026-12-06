@@ -46,7 +46,7 @@ function TextContent({ block }: { block: ContentBlock }) {
   );
 }
 /** Structured, escaped text only; never interprets supplied HTML or script. */
-export function RichContent({
+export function RichContentViewer({
   blocks,
   label: labelProp,
   renderResource,
@@ -158,12 +158,12 @@ export function RichContentEditor(props: RichContentEditorProps) {
           <Typography id={id} as="h2" variant="subheading">
             {props.label ?? strings.content.editor}
           </Typography>
-          <RichContent blocks={props.blocks} renderResource={props.renderResource} />
+          <RichContentViewer blocks={props.blocks} renderResource={props.renderResource} />
         </Stack>
       </section>
     );
   }
-  const preview = <RichContent blocks={props.blocks} renderResource={props.renderResource} />;
+  const preview = <RichContentViewer blocks={props.blocks} renderResource={props.renderResource} />;
   return (
     <DeferredFeatureBoundary
       fallback={
@@ -213,10 +213,13 @@ export function DocumentRevisionComparison({ before, after }: { before: Document
             <Typography as="p" variant="caption" tone="muted">
               {[revision.status, revision.dateLabel, revision.authorLabel].filter(Boolean).join(" · ")}
             </Typography>
-            <RichContent blocks={revision.blocks} label={strings.content.contentOf(title)} />
+            <RichContentViewer blocks={revision.blocks} label={strings.content.contentOf(title)} />
           </Stack>
         </Surface>
       ))}
     </div>
   );
 }
+
+/** @deprecated Use RichContentViewer. Same canonical implementation; retained for V1 migration. */
+export const RichContent = RichContentViewer;

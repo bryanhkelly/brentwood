@@ -6,10 +6,10 @@ import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { useBrentwood } from "../ui/provider";
 
 /** Controlled view state only. Callers supply confirmed outcomes from their command. */
-export type ActionState =
+export type SaveState =
   | { kind: "unchanged" | "ready" | "saving" | "saved" }
   | { kind: "blocked" | "failed" | "conflict" | "partial"; detail: string };
-const presentation: Record<ActionState["kind"], { tone: StatusTone }> = {
+const presentation: Record<SaveState["kind"], { tone: StatusTone }> = {
   unchanged: { tone: "neutral" },
   ready: { tone: "attention" },
   saving: { tone: "info" },
@@ -19,7 +19,7 @@ const presentation: Record<ActionState["kind"], { tone: StatusTone }> = {
   conflict: { tone: "attention" },
   partial: { tone: "attention" },
 };
-export function ActionStateIndicator({ state }: { state: ActionState }) {
+export function SaveStatus({ state }: { state: SaveState }) {
   const { strings } = useBrentwood();
   const view = { ...presentation[state.kind], label: strings.status.saveState[state.kind] };
   return (
@@ -32,7 +32,7 @@ export function ActionStateIndicator({ state }: { state: ActionState }) {
 
 /** Does not own mutation or permission decisions. Partial/conflict requires recovery,
  * never a blind repeat of a possibly committed command. */
-export function SaveAction({
+export function SaveButton({
   state,
   label: labelProp,
   onSave,
@@ -40,7 +40,7 @@ export function SaveAction({
   className,
   size,
 }: {
-  state: ActionState;
+  state: SaveState;
   label?: string;
   onSave: () => void;
   recovery?: ReactNode;
@@ -52,7 +52,7 @@ export function SaveAction({
   return (
     <div className={cn("min-w-0 space-y-2", className)}>
       <div id={reasonId}>
-        <ActionStateIndicator state={state} />
+        <SaveStatus state={state} />
       </div>
       <Button
         size={size}
@@ -102,3 +102,12 @@ export function AsyncOperationStatus({
     </WorkspaceNotice>
   );
 }
+
+/** @deprecated Use SaveStatus. Same canonical implementation; retained for V1 migration. */
+export const ActionStateIndicator = SaveStatus;
+
+/** @deprecated Use SaveButton. Same canonical implementation; retained for V1 migration. */
+export const SaveAction = SaveButton;
+
+/** @deprecated Use SaveState. Same canonical type; retained for V1 migration. */
+export type ActionState = SaveState;

@@ -31,7 +31,7 @@ type StatCardContent = {
   className?: string;
 };
 
-export type StatCardProps = StatCardContent & (
+export type MetricCardProps = StatCardContent & (
   | { asChild: true; children: React.ReactElement<{ children?: React.ReactNode }> }
   | { asChild?: false; children?: never }
 );
@@ -118,7 +118,7 @@ function MetricTarget({target,measureContext}:{target:NonNullable<StatCardConten
 }
 
 /** Headline metric, with optional contextual comparison, trend and target. No business aggregation. */
-function StatCard({ label, value, hint, measureContext, comparison, surface = "panel", emphasis = "standard", trend, target, asChild = false, children, className }: StatCardProps) {
+function MetricCard({ label, value, hint, measureContext, comparison, surface = "panel", emphasis = "standard", trend, target, asChild = false, children, className }: MetricCardProps) {
   const formatting=useReportFormatting(measureContext?.currency);
   const Comp = asChild ? Slot : "div";
   const content = <>
@@ -142,4 +142,10 @@ function StatCard({ label, value, hint, measureContext, comparison, surface = "p
   );
 }
 
-export { StatCard };
+export { MetricCard };
+
+/** @deprecated Use MetricCard. Same canonical implementation; retained for V1 migration. */
+export const StatCard = MetricCard;
+
+/** @deprecated Use MetricCardProps. Same canonical type; retained for V1 migration. */
+export type StatCardProps = MetricCardProps;

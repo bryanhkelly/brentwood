@@ -16,7 +16,7 @@ export type ReportDocument={
 };
 
 /** Composes the canonical metric and chart renderers for screen and print. */
-export function ReportDocumentView({report,presentation="interactive"}:{report:ReportDocument;presentation?:"interactive"|"print"}){
+export function ReportDocumentViewer({report,presentation="interactive"}:{report:ReportDocument;presentation?:"interactive"|"print"}){
  const titleId=useId();
  const valid=report.version===1&&[report.id,report.revision,report.title,report.scope,report.period,report.asOf].every(v=>typeof v==="string"&&v.trim())&&
  report.blocks.length>0&&new Set(report.blocks.map(b=>b.id)).size===report.blocks.length&&report.blocks.every(b=>b.id.trim()&&(b.kind==="note"?b.text.trim():(b.kind==="metric"||b.kind==="chart")&&b.context.definitionVersion?.trim()&&b.context.scope===report.scope&&b.context.period===report.period&&b.context.asOf===report.asOf));
@@ -32,3 +32,6 @@ export function ReportDocumentView({report,presentation="interactive"}:{report:R
   })}
  </section>;
 }
+
+/** @deprecated Use ReportDocumentViewer. Same canonical implementation; retained for V1 migration. */
+export const ReportDocumentView = ReportDocumentViewer;

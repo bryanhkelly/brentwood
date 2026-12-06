@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { cn } from "../../lib/utils";
 import { useBrentwood } from "../ui/provider";
 
-export function PageNavigation({
+export function PreviousNextNavigation({
   label,
   previous,
   next,
@@ -42,3 +42,6 @@ export function PageNavigation({
     </nav>
   );
 }
+
+/** @deprecated Use PreviousNextNavigation. Same canonical implementation; retained for V1 migration. */
+export const PageNavigation = PreviousNextNavigation;

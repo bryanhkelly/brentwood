@@ -18,7 +18,7 @@ type CalendarProps = {
 
 /** Month cells are supplied in calendar order, including leading/trailing blanks.
  * Native date buttons remain keyboard accessible; no route or date arithmetic here. */
-export function CalendarMonthGrid({
+export function MonthCalendar({
   label,
   weekdays,
   cells,
@@ -111,7 +111,7 @@ export function CalendarMonthGrid({
 }
 
 /** Seven-day overview. Small screens stack dates in reading order. */
-export function CalendarWeekGrid({
+export function WeekCalendar({
   label,
   days,
   entries,
@@ -208,3 +208,9 @@ export function LocalDateTimeField({
     </Field>
   );
 }
+
+/** @deprecated Use WeekCalendar. Same canonical implementation; retained for V1 migration. */
+export const CalendarWeekGrid = WeekCalendar;
+
+/** @deprecated Use MonthCalendar. Same canonical implementation; retained for V1 migration. */
+export const CalendarMonthGrid = MonthCalendar;

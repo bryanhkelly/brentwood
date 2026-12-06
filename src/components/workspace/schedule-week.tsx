@@ -22,7 +22,7 @@ export type ScheduleEntry = {
 };
 
 /** A date selector and chronological agenda, not a recurrence or booking engine. */
-export function ScheduleWeek({
+export function WeeklyAgenda({
   days,
   selectedDate,
   onDateChange,
@@ -106,3 +106,6 @@ export function ScheduleWeek({
     </Stack>
   );
 }
+
+/** @deprecated Use WeeklyAgenda. Same canonical implementation; retained for V1 migration. */
+export const ScheduleWeek = WeeklyAgenda;

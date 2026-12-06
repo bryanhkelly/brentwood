@@ -143,7 +143,7 @@ export function DashboardTaskQueue({
     </DashboardPanel>
   );
 }
-export type DashboardResumeItem = {
+export type DashboardResumeActivityItem = {
   id: string;
   title: string;
   description?: string;
@@ -152,14 +152,14 @@ export type DashboardResumeItem = {
   actionAllowed: boolean;
 };
 /** Resume card for any learning or operational activity, using confirmed supplied progress. */
-export function DashboardResume({
+export function DashboardResumeActivity({
   title: titleProp,
   item,
   onOpen,
   emptyMessage: emptyMessageProp,
 }: {
   title?: string;
-  item?: DashboardResumeItem;
+  item?: DashboardResumeActivityItem;
   onOpen?: (id: string) => void;
   emptyMessage?: string;
 }) {
@@ -195,3 +195,9 @@ export function DashboardResume({
     </DashboardPanel>
   );
 }
+
+/** @deprecated Use DashboardResumeActivity. Same canonical implementation; retained for V1 migration. */
+export const DashboardResume = DashboardResumeActivity;
+
+/** @deprecated Use DashboardResumeActivityItem. Same canonical type; retained for V1 migration. */
+export type DashboardResumeItem = DashboardResumeActivityItem;

@@ -4,6 +4,8 @@ Brentwood remains the sole presentation authority. All work uses the same source
 
 ## Registry and architecture
 
+Use the [V1 component naming contract](COMPONENT-NAMING.md) and canonical export names. Deprecated names are temporary aliases, never independent components.
+
 Generate the registry with `npm run build:catalog`. The existing catalog includes layer, lifecycle, source, documented purpose, canonical alternatives, story references and required adaptation dimensions. Missing documentation is a gap, not a claim of support. Story references are source discovery, not test evidence.
 
 `node scripts/check-component-boundaries.mjs` inventories internal dependencies and blocks core imports of domain/analytics and component imports of public barrels. Pattern and domain dependencies remain subject to review; do not introduce circular or cross-owner dependencies. Tokens are authored only in the canonical stylesheet and generated into the package.

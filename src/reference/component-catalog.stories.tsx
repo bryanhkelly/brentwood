@@ -2,6 +2,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { LAYERS, layerOf, stabilityOf } from "../../scripts/catalog-classification.mjs";
+import { canonicalName, LEGACY_NAMES } from "../../scripts/component-names.mjs";
 import {
   Link,
   PageFrame,
@@ -27,7 +28,7 @@ const entries = Object.entries(modules)
   .flatMap(([path, exports]) => {
     const modulePath = path.replace("../components/", "").replace(/\.tsx$/, "");
     return Object.keys(exports)
-      .filter((name) => publicNames.has(name) && /^[A-Z]/.test(name))
+      .filter((name) => publicNames.has(name) && /^[A-Z]/.test(name) && canonicalName(name) === name)
       .map((name) => ({
         name,
         modulePath,
@@ -50,11 +51,12 @@ function Catalog() {
       <PageHeader
         titleId="catalog-title"
         title="Component catalog"
-        subtitle="Every public component by layer and maturity. Prefer core components; reach for patterns and domain components only when their purpose matches."
+        subtitle="Canonical components by layer and maturity. Legacy names are migration aliases, not separate components."
       />
       <Link href="./brentwood-health.html" variant="standalone" external>
         Build health and verification evidence
       </Link>
+      <p>Legacy migration aliases: {Object.keys(LEGACY_NAMES).length}. Use the canonical names below.</p>
       {LAYERS.map((layer) => {
         const rows = entries.filter((entry) => entry.layer === layer);
         return (
@@ -104,6 +106,8 @@ export const Overview: StoryObj<typeof meta> = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("table", { name: "core components" })).toBeVisible();
+    await expect(canvas.getByRole("rowheader", { name: "MultiSelect", exact: true })).toBeVisible();
+    await expect(canvas.queryByRole("rowheader", { name: "Multiselect", exact: true })).not.toBeInTheDocument();
     await expect(
       within(canvas.getByRole("table", { name: "core components" })).getByRole("rowheader", { name: "Popover" }),
     ).toBeVisible();

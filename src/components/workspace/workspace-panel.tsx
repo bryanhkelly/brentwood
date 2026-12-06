@@ -5,7 +5,7 @@ import { cn } from "../../lib/utils";
 import { Inline } from "../ui/layout";
 import { Typography } from "../ui/typography";
 
-export function WorkspacePanel({
+export function Panel({
   title,
   description,
   actions,
@@ -91,7 +91,7 @@ function PersonPhoto({ src }: { src: string }) {
   );
 }
 /** Decorative identity mark next to the caller-provided visible name. */
-export function PersonMark({ name, photoSrc }: { name: string; photoSrc?: string }) {
+export function Avatar({ name, photoSrc }: { name: string; photoSrc?: string }) {
   const initials = name
     .trim()
     .split(/\s+/)
@@ -108,3 +108,9 @@ export function PersonMark({ name, photoSrc }: { name: string; photoSrc?: string
     </span>
   );
 }
+
+/** @deprecated Use Panel. Same canonical implementation; retained for V1 migration. */
+export const WorkspacePanel = Panel;
+
+/** @deprecated Use Avatar. Same canonical implementation; retained for V1 migration. */
+export const PersonMark = Avatar;

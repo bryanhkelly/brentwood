@@ -28,6 +28,7 @@ try{
  execNpm(["install","--ignore-scripts","--no-audit","--no-fund",resolve(cwd,pack.filename),"@types/react@"+devDependencies["@types/react"],"@types/react-dom@"+devDependencies["@types/react-dom"]],{cwd,stdio:"inherit"});
  copyFileSync(new URL("./verify-published-fonts.mjs",import.meta.url),join(cwd,"verify-published-fonts.mjs"));
  copyFileSync(new URL("./public-api-freeze.mjs",import.meta.url),join(cwd,"public-api-freeze.mjs"));
+ copyFileSync(new URL("./component-names.mjs",import.meta.url),join(cwd,"component-names.mjs"));
  writeFileSync(join(cwd,"smoke.mjs"),`import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {createRequire} from "node:module";
@@ -40,6 +41,7 @@ import {
  CORE_CANDIDATE_VALUES,FOUNDATION_CANDIDATE_VALUES,FROZEN_FOUNDATION_TYPES,FROZEN_FOUNDATION_VALUES,
  OPERATIONAL_CANDIDATE_VALUES,isAnalyticsExport,
 } from "./public-api-freeze.mjs";
+import {LEGACY_NAMES} from "./component-names.mjs";
 const {Button, Field, Input, ProductShell, ReportChart, ReportDocumentView, StatCard}=api;
 assert.ok(Field && Input && ProductShell && ReportChart && ReportDocumentView && StatCard);
 assert.match(renderToStaticMarkup(createElement(Button,null,"Save")),/type="button"/);
@@ -64,6 +66,11 @@ const catalog=JSON.parse(readFileSync(createRequire(import.meta.url).resolve("@b
 assert.deepEqual(catalog.exports.filter(entry=>entry.kind==="value").map(entry=>entry.name).sort(),Object.keys(api).sort());
 assert.equal(catalog.status,"candidate");
 const byName=new Map(catalog.exports.map(entry=>[entry.name,entry]));
+for(const [legacy,canonical] of Object.entries(LEGACY_NAMES)){
+ const old=byName.get(legacy),next=byName.get(canonical);
+ assert.ok(old?.deprecated&&old.canonicalName===canonical&&!next?.deprecated&&old.kind===next?.kind,"Invalid alias catalog entry: "+legacy);
+ if(old.kind==="value")assert.equal(api[legacy],api[canonical],"Alias must reference the same implementation: "+legacy);
+}
 for(const name of ["ReportDocumentView","ReportDocument","ReportDocumentBlock"]){
  assert.ok(byName.has(name)&&isAnalyticsExport(byName.get(name)),"Missing analytics document export: "+name);
 }

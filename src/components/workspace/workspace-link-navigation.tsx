@@ -8,7 +8,7 @@ import { cn } from "../../lib/utils";
  * selectable views (DetailNavigation/SectionTab). Feature components retain
  * authority over destination URLs, access checks and visibility.
  */
-export function WorkspaceLinkNavigation({
+export function RelatedNavigation({
   label,
   children,
   surface = "panel",
@@ -33,3 +33,6 @@ export function WorkspaceLinkNavigation({
     </nav>
   );
 }
+
+/** @deprecated Use RelatedNavigation. Same canonical implementation; retained for V1 migration. */
+export const WorkspaceLinkNavigation = RelatedNavigation;

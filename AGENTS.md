@@ -36,6 +36,8 @@ Until non-reporting visual acceptance is recorded in [docs/OPEN-GAPS.md](docs/OP
 
 ## Public API
 
+Follow [docs/COMPONENT-NAMING.md](docs/COMPONENT-NAMING.md). Use canonical public names in new code. Compatibility aliases must reference the same implementation and are removed only after downstream migration and owner acceptance.
+
 Frozen **named** non-reporting exports and maturity contracts live in `scripts/public-api-freeze.mjs` and are enforced by `scripts/smoke-package.mjs`. Analytics baseline names must remain present; additional analytics exports are allowed. Changing frozen non-reporting names requires an owning story and an intentional freeze-list update. Catalog status stays `candidate` until both workstreams are accepted and the owner approves a tag.
 
 ## Working process
