@@ -63,7 +63,9 @@ export function MyLearningPage({
           isEmpty={classes.length === 0}
           empty={<EmptyState title="No classes yet" description="Confirmed enrollments will appear here." />}
         >
-          {partial && <Notice tone="attention">Additional classes are available. Refine your workspace or load more.</Notice>}
+          {partial && (
+            <Notice tone="attention">Additional classes are available. Refine your workspace or load more.</Notice>
+          )}
           <Grid columns={3}>
             {classes.map((item) => (
               <Surface key={item.id} tone="panel" padding="relaxed">

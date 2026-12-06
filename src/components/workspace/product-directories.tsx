@@ -124,9 +124,7 @@ export function OrganizationDirectoryPage(props: ProductDirectoryProps<Organizat
       title="Organizations"
       identity="Organization"
       icon="organization"
-      columns={[
-        { id: "legalName", title: "Legal name", render: (row) => row.legalName },
-      ]}
+      columns={[{ id: "legalName", title: "Legal name", render: (row) => row.legalName }]}
     />
   );
 }

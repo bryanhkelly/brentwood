@@ -12,7 +12,10 @@ import {
   type DirectorySort,
 } from "../index";
 
-const meta = { title: "07 Product pages/Administration/Deployments", parameters: { layout: "fullscreen" } } satisfies Meta;
+const meta = {
+  title: "07 Product pages/Administration/Deployments",
+  parameters: { layout: "fullscreen" },
+} satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
@@ -60,7 +63,9 @@ function Example({ state = "ready" }: { state?: "ready" | "empty" | "loading" | 
     .filter(
       (row) =>
         (!status || row.status?.label === status) &&
-        Object.values(row).some((value) => typeof value === "string" && value.toLowerCase().includes(query.toLowerCase())),
+        Object.values(row).some(
+          (value) => typeof value === "string" && value.toLowerCase().includes(query.toLowerCase()),
+        ),
     )
     .sort((a, b) => a.name.localeCompare(b.name) * (sort.direction === "ascending" ? 1 : -1));
   const record = records.find((row) => row.id === open);
@@ -106,12 +111,18 @@ function Example({ state = "ready" }: { state?: "ready" | "empty" | "loading" | 
         onRetry: () => setFailed(false),
         selectedKeys: selected,
         onSelectionChange: setSelected,
-        rowActions: [{ id: "open", label: "View details", allowed: (row) => !!row.openAllowed, onClick: (row) => setOpen(row.id) }],
+        rowActions: [
+          { id: "open", label: "View details", allowed: (row) => !!row.openAllowed, onClick: (row) => setOpen(row.id) },
+        ],
         empty: (
           <EmptyState
             title="No matching records"
             kind="matches"
-            actions={<Button variant="outline" onClick={clearFilters}>Clear filters</Button>}
+            actions={
+              <Button variant="outline" onClick={clearFilters}>
+                Clear filters
+              </Button>
+            }
           />
         ),
       }}
@@ -130,7 +141,9 @@ export const Interactive: Story = {
     await expect(canvas.getByRole("main")).toHaveAccessibleName("Deployments");
     await userEvent.type(canvas.getByRole("searchbox", { name: "Search deployments" }), "Winter digital skills");
     await expect(canvas.getByRole("button", { name: "Winter digital skills", exact: true })).toBeVisible();
-    await expect(canvas.queryByRole("button", { name: "Spring career exploration", exact: true })).not.toBeInTheDocument();
+    await expect(
+      canvas.queryByRole("button", { name: "Spring career exploration", exact: true }),
+    ).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Actions for Winter digital skills" }));
     await userEvent.click(canvas.getByRole("menuitem", { name: "View details" }));
     await expect(canvas.getByRole("dialog", { name: "Winter digital skills" })).toBeVisible();

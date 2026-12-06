@@ -12,7 +12,10 @@ import {
   type DirectorySort,
 } from "../index";
 
-const meta = { title: "07 Product pages/Administration/Organizations", parameters: { layout: "fullscreen" } } satisfies Meta;
+const meta = {
+  title: "07 Product pages/Administration/Organizations",
+  parameters: { layout: "fullscreen" },
+} satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
@@ -54,7 +57,9 @@ function Example({ state = "ready" }: { state?: "ready" | "empty" | "loading" | 
     .filter(
       (row) =>
         (!status || row.status?.label === status) &&
-        Object.values(row).some((value) => typeof value === "string" && value.toLowerCase().includes(query.toLowerCase())),
+        Object.values(row).some(
+          (value) => typeof value === "string" && value.toLowerCase().includes(query.toLowerCase()),
+        ),
     )
     .sort((a, b) => a.name.localeCompare(b.name) * (sort.direction === "ascending" ? 1 : -1));
   const record = records.find((row) => row.id === open);
@@ -99,12 +104,18 @@ function Example({ state = "ready" }: { state?: "ready" | "empty" | "loading" | 
         onRetry: () => setFailed(false),
         selectedKeys: selected,
         onSelectionChange: setSelected,
-        rowActions: [{ id: "open", label: "View details", allowed: (row) => !!row.openAllowed, onClick: (row) => setOpen(row.id) }],
+        rowActions: [
+          { id: "open", label: "View details", allowed: (row) => !!row.openAllowed, onClick: (row) => setOpen(row.id) },
+        ],
         empty: (
           <EmptyState
             title="No matching records"
             kind="matches"
-            actions={<Button variant="outline" onClick={clearFilters}>Clear filters</Button>}
+            actions={
+              <Button variant="outline" onClick={clearFilters}>
+                Clear filters
+              </Button>
+            }
           />
         ),
       }}
