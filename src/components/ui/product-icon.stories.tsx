@@ -45,6 +45,7 @@ function IconGallery() {
     </Stack>
   );
 }
+export const VisualReview: Story = { render: () => <IconGallery /> };
 export const Vocabulary: Story = {
   render: () => <IconGallery />,
   play: async ({ canvasElement }) => {

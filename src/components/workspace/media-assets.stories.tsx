@@ -110,7 +110,7 @@ export const AssetInteraction: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Learning image" }));
     await expect(canvas.getByRole("button", { name: "Learning image" })).toHaveAttribute("aria-pressed", "true");
     await expect(canvas.getByRole("textbox", { name: "Image name" })).toHaveValue("Learning image");
-    await userEvent.selectOptions(canvas.getByLabelText("Aspect ratio"), "1:1");
+    await userEvent.selectOptions(await canvas.findByLabelText("Aspect ratio"), "1:1");
     await expect(canvas.getByLabelText("Crop width (pixels)")).toHaveValue(300);
     await expect(canvas.getByLabelText("Crop height (pixels)")).toHaveValue(300);
     await expect(canvas.getByLabelText("Crop height (pixels)")).toBeDisabled();
@@ -265,7 +265,7 @@ export const CropZoomAndOffsets: Story = {
   render: () => <InteractiveCrop />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement),
-      zoom = c.getByRole("slider", { name: "Crop zoom" });
+      zoom = await c.findByRole("slider", { name: "Crop zoom" });
     await expect(c.getByLabelText("Crop width (pixels)")).toHaveValue(200);
     // The Storybook user-event adapter cannot emulate End on a range control.
     // Exercise the native value and bubbling input event rather than its unsupported keyboard emulation.
