@@ -192,7 +192,7 @@ export const Segmented: Story = {
     await userEvent.click(within(group).getByText("Month"));
     await expect(canvas.getByText("Showing: month")).toBeVisible();
     // Native radios: arrow keys move the selection within one Tab stop.
-    await userEvent.keyboard("{ArrowLeft}");
+    await userEvent.keyboard("{ArrowUp}");
     await expect(canvas.getByText("Showing: week")).toBeVisible();
     await expect(within(group).getByRole("radio", { name: "Term" })).toBeDisabled();
   },
@@ -219,18 +219,19 @@ export const ToolbarKeyboard: Story = {
   render: () => <EditorToolbar />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    const forward = getComputedStyle(canvasElement).direction === "rtl" ? "{ArrowLeft}" : "{ArrowRight}";
     canvas.getByRole("button", { name: "Before toolbar" }).focus();
     await userEvent.tab();
     await expect(canvas.getByRole("button", { name: "Bold" })).toHaveFocus();
-    await userEvent.keyboard("{ArrowRight}");
+    await userEvent.keyboard(forward);
     await expect(canvas.getByRole("button", { name: "Italic" })).toHaveFocus();
     // Disabled controls are skipped.
-    await userEvent.keyboard("{ArrowRight}");
+    await userEvent.keyboard(forward);
     await expect(canvas.getByRole("button", { name: "Clear" })).toHaveFocus();
     await userEvent.keyboard("{Home}{Enter}");
     await expect(canvas.getByText("Last command: Bold")).toBeVisible();
     // One Tab stop: Tab leaves the toolbar, Shift+Tab returns to the last focused control.
-    await userEvent.keyboard("{ArrowRight}");
+    await userEvent.keyboard(forward);
     await userEvent.tab();
     await expect(canvas.getByRole("button", { name: "After toolbar" })).toHaveFocus();
     await userEvent.tab({ shift: true });
