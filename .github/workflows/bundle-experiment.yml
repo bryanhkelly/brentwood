@@ -1,0 +1,35 @@
+name: Bundle optimization experiment
+on:
+  push:
+    branches: [perf/brentwood-release-experiment]
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [baseline, unminified, modern-unminified]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Apply build experiment
+        env:
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          case "$VARIANT" in
+            unminified) sed -i '/^  build: {/a\    minify: false,' vite.library.config.ts ;;
+            modern-unminified) sed -i '/^  build: {/a\    minify: false,\n    target: "esnext",' vite.library.config.ts ;;
+          esac
+      - run: npm run build
+      - run: npm run test:size
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bundle-${{ matrix.variant }}
+          path: artifacts/bundle-size.json

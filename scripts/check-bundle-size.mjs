@@ -54,6 +54,7 @@ async function gzipSize(code) {
     const lazyGzip = [...chunks.values()]
       .filter((chunk) => !seen.has(chunk.fileName))
       .reduce((sum, chunk) => sum + gzipSync(chunk.code, { level: 9 }).length, 0);
+    console.log("CHUNKS", JSON.stringify([...chunks.values()].map(chunk => ({file:chunk.fileName, initial:seen.has(chunk.fileName), gzip:gzipSync(chunk.code,{level:9}).length, modules:Object.entries(chunk.modules).sort((a,b)=>b[1].renderedLength-a[1].renderedLength).slice(0,25).map(([id,m])=>[id,m.renderedLength])}))));
     return { initialGzip, lazyGzip };
   } finally {
     rmSync(dir, { recursive: true, force: true });
