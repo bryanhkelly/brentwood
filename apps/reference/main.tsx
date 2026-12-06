@@ -201,22 +201,24 @@ function ReferenceApp() {
   const isExtended = Object.hasOwn(extendedPages, route.kind);
   const executive = ["intelligence", "geography", "funding", "impact", "reports", "analysis"].includes(route.kind);
   const platform = route.kind === "platform";
-  const activeRole =
-    executive
-      ? "intelligence"
-      : platform
-        ? "platform"
-        : route.kind === "registrar" || route.kind === "enrollment"
-      ? "registrar"
-      : isAdmin || ["launch", "campaigns", "services", "curriculum", "course", "events"].includes(route.kind)
-        ? "siteHome"
-        : route.kind === "family" || route.kind === "familyRecords"
-          ? "family"
-          : route.kind === "teaching" || route.kind === "professional" || route.kind === "scoring" || (route.kind === "staffClass" && route.mode === "instructor")
-            ? "teaching"
-            : route.kind === "facilitation" || (route.kind === "staffClass" && route.mode === "facilitator")
-              ? "facilitation"
-              : "dashboard";
+  const activeRole = executive
+    ? "intelligence"
+    : platform
+      ? "platform"
+      : route.kind === "registrar" || route.kind === "enrollment"
+        ? "registrar"
+        : isAdmin || ["launch", "campaigns", "services", "curriculum", "course", "events"].includes(route.kind)
+          ? "siteHome"
+          : route.kind === "family" || route.kind === "familyRecords"
+            ? "family"
+            : route.kind === "teaching" ||
+                route.kind === "professional" ||
+                route.kind === "scoring" ||
+                (route.kind === "staffClass" && route.mode === "instructor")
+              ? "teaching"
+              : route.kind === "facilitation" || (route.kind === "staffClass" && route.mode === "facilitator")
+                ? "facilitation"
+                : "dashboard";
   const navEntries =
     activeRole === "dashboard"
       ? [

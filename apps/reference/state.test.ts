@@ -1,7 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { classPath, resolveRoute, staffClassPath } from "./routes.ts";
-import { attendanceFor, completeActivity, enrolledPeople, initialState, progress, restoreState, saveNote, instructorFor, publishProfile, saveProfile } from "./state.ts";
+import {
+  attendanceFor,
+  completeActivity,
+  enrolledPeople,
+  initialState,
+  progress,
+  restoreState,
+  saveNote,
+  instructorFor,
+  publishProfile,
+  saveProfile,
+} from "./state.ts";
 
 test("one state drives learner home, learning collection and Class progress", () => {
   const seed = initialState();

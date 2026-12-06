@@ -2,7 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { Button, Field, FormErrorSummary, Inline, Input, PageFrame, PageHeader, Stack, Notice } from "../index";
-import { CampaignOperations, OperationalReporting, PlatformAdministration, ProfessionalServices } from "./fixtures/operational-examples";
+import {
+  CampaignOperations,
+  OperationalReporting,
+  PlatformAdministration,
+  ProfessionalServices,
+} from "./fixtures/operational-examples";
 
 const meta = {
   title: "07 Product pages/Administration/Operational completeness",

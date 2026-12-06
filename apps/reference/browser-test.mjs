@@ -148,86 +148,29 @@ try {
   await verifySurface("registrar-after-registration");
   await page.goto(origin + "/#/teaching/classes/digital?mode=instructor");
   await page.getByRole("tab", { name: "Roster" }).click();
-  await page.getByText("Morgan Chen", { exact: true }).waitFor();
+  await page.getByRole("table", { name: "Roster" }).getByText("Morgan Chen", { exact: true }).waitFor();
   await verifySurface("instructor-after-registration");
   for (const [path, name] of [
-  [
-    "/intelligence",
-    "intelligence"
-  ],
-  [
-    "/intelligence/geography",
-    "geography"
-  ],
-  [
-    "/intelligence/funding",
-    "funding"
-  ],
-  [
-    "/intelligence/impact",
-    "impact"
-  ],
-  [
-    "/reports",
-    "reports"
-  ],
-  [
-    "/reports/participation",
-    "analysis"
-  ],
-  [
-    "/platform/accounts",
-    "platform"
-  ],
-  [
-    "/organizations/community/campaigns",
-    "campaigns"
-  ],
-  [
-    "/organizations/community/professional-services",
-    "services"
-  ],
-  [
-    "/assistant",
-    "assistant"
-  ],
-  [
-    "/curriculum",
-    "curriculum"
-  ],
-  [
-    "/learning/classroom-connect",
-    "connect"
-  ],
-  [
-    "/assessment-scoring/pilot",
-    "scoring"
-  ],
-  [
-    "/courses/digital",
-    "course"
-  ],
-  [
-    "/learning/study-groups/digital",
-    "studyGroup"
-  ],
-  [
-    "/me/professional-profile",
-    "professional"
-  ],
-  [
-    "/conferences",
-    "conferences"
-  ],
-  [
-    "/study-groups",
-    "groups"
-  ],
-  [
-    "/events",
-    "events"
-  ]
-]) {
+    ["/intelligence", "intelligence"],
+    ["/intelligence/geography", "geography"],
+    ["/intelligence/funding", "funding"],
+    ["/intelligence/impact", "impact"],
+    ["/reports", "reports"],
+    ["/reports/participation", "analysis"],
+    ["/platform/accounts", "platform"],
+    ["/organizations/community/campaigns", "campaigns"],
+    ["/organizations/community/professional-services", "services"],
+    ["/assistant", "assistant"],
+    ["/curriculum", "curriculum"],
+    ["/learning/classroom-connect", "connect"],
+    ["/assessment-scoring/pilot", "scoring"],
+    ["/courses/digital", "course"],
+    ["/learning/study-groups/digital", "studyGroup"],
+    ["/me/professional-profile", "professional"],
+    ["/conferences", "conferences"],
+    ["/study-groups", "groups"],
+    ["/events", "events"],
+  ]) {
     await page.goto(origin + "/#" + path);
     await page.getByRole("main").waitFor();
     assert.equal(await page.getByRole("heading", { name: "Experience unavailable" }).count(), 0, path);

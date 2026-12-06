@@ -78,7 +78,8 @@ export function restoreState(raw: string | null): PilotState {
       noticeRead: value.noticeRead === true,
       privateProfile: restoreProfile(value.privateProfile),
       publicProfile: restoreProfile(value.publicProfile),
-      profileRevision: Number.isSafeInteger(value.profileRevision) && value.profileRevision > 0 ? value.profileRevision : 1,
+      profileRevision:
+        Number.isSafeInteger(value.profileRevision) && value.profileRevision > 0 ? value.profileRevision : 1,
     };
   } catch {
     return initialState();
