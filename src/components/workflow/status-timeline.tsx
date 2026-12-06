@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { cn } from "../../lib/utils";
 import { StatusBadge, type StatusTone } from "../workspace/workspace-panel";
 import { RecordedTime } from "./recorded-time";
+import { useBrentwood } from "../ui/provider";
 
 /** Presentation-only history of events from an authoritative, authorized reader.
  * No lifecycle inference, ordering, permission checks, or data fetching happens here.
@@ -17,8 +18,8 @@ export interface StatusTimelineEntry {
 
 export function StatusTimeline({
   entries,
-  label = "Status history",
-  emptyMessage = "No recorded history.",
+  label: labelProp,
+  emptyMessage: emptyMessageProp,
   timeZone = "UTC",
   className,
 }: {
@@ -29,6 +30,9 @@ export function StatusTimeline({
   timeZone?: string;
   className?: string;
 }) {
+  const { strings } = useBrentwood();
+  const emptyMessage = emptyMessageProp ?? strings.workflow.noHistory;
+  const label = labelProp ?? strings.workflow.statusHistory;
   if (!entries.length)
     return (
       <p role="status" className={cn("text-sm text-muted-foreground", className)}>

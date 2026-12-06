@@ -3,6 +3,7 @@ import { Stack, Surface, Inline } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { StatusBadge } from "../workspace/workspace-panel";
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell, TableCaption } from "../ui/table";
+import { useBrentwood } from "../ui/provider";
 export type UserFlowNode = {
   id: string;
   title: string;
@@ -26,6 +27,7 @@ export function UserFlowMap({
   transitions?: readonly UserFlowTransition[];
   description?: string;
 }) {
+  const { strings } = useBrentwood();
   const nodes = new Map(stages.flatMap((stage) => stage.nodes.map((node) => [node.id, node] as const)));
   return (
     <section aria-label={title} className="min-w-0">
@@ -35,7 +37,7 @@ export function UserFlowMap({
         </Typography>
         {description && <p>{description}</p>}
         {!stages.length ? (
-          <p role="status">No workflow stages supplied.</p>
+          <p role="status">{strings.flow.noStages}</p>
         ) : (
           <ol className="grid min-w-0 grid-cols-1 gap-3 lg:grid-cols-3">
             {stages.map((stage) => (
@@ -82,21 +84,21 @@ export function UserFlowMap({
           </ol>
         )}
         {!!transitions.length && (
-          <Table aria-label="Workflow transitions" scrollLabel="Workflow transitions scroll area">
-            <TableCaption>Transitions and decision branches</TableCaption>
+          <Table aria-label={strings.flow.transitions} scrollLabel={strings.flow.transitionsScroll}>
+            <TableCaption>{strings.flow.caption}</TableCaption>
             <TableHeader>
               <TableRow>
-                <TableHead>From</TableHead>
-                <TableHead>To</TableHead>
-                <TableHead>Outcome</TableHead>
-                <TableHead>Condition</TableHead>
+                <TableHead>{strings.flow.from}</TableHead>
+                <TableHead>{strings.flow.to}</TableHead>
+                <TableHead>{strings.flow.outcome}</TableHead>
+                <TableHead>{strings.flow.condition}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {transitions.map((edge, i) => (
                 <TableRow key={i}>
-                  <TableCell>{nodes.get(edge.from)?.title ?? "Unavailable step"}</TableCell>
-                  <TableCell>{nodes.get(edge.to)?.title ?? "Unavailable step"}</TableCell>
+                  <TableCell>{nodes.get(edge.from)?.title ?? strings.flow.unavailableStep}</TableCell>
+                  <TableCell>{nodes.get(edge.to)?.title ?? strings.flow.unavailableStep}</TableCell>
                   <TableCell>{edge.outcome ?? "—"}</TableCell>
                   <TableCell>{edge.condition ?? "—"}</TableCell>
                 </TableRow>

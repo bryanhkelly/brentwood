@@ -7,6 +7,7 @@ import { Textarea } from "../ui/textarea";
 import { Inline, Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { Link } from "../ui/link";
+import { useBrentwood } from "../ui/provider";
 
 export type ContentBlockKind =
   "paragraph" | "heading" | "quote" | "code" | "link" | "bulletList" | "numberedList" | "disclosure" | "resource";
@@ -22,18 +23,17 @@ export type ContentBlock = {
   marks?: readonly ContentInlineMark[];
   resourceId?: string;
 };
-const labels: Record<ContentBlockKind, string> = {
-  paragraph: "Paragraph",
-  heading: "Heading",
-  quote: "Quote",
-  code: "Code",
-  link: "Link",
-  bulletList: "Bulleted list",
-  numberedList: "Numbered list",
-  disclosure: "Collapsible content",
-  resource: "Resource reference",
-};
-const kinds = Object.keys(labels) as ContentBlockKind[];
+const kinds: readonly ContentBlockKind[] = [
+  "paragraph",
+  "heading",
+  "quote",
+  "code",
+  "link",
+  "bulletList",
+  "numberedList",
+  "disclosure",
+  "resource",
+];
 /** Only explicit absolute HTTP(S) and mailto links; no executable or protocol-relative URLs. */
 function safeLink(value?: string) {
   if (!value) return undefined;
@@ -80,13 +80,15 @@ function TextContent({ block }: { block: ContentBlock }) {
 /** Structured, escaped text only; never interprets supplied HTML or script. */
 export function RichContent({
   blocks,
-  label = "Content",
+  label: labelProp,
   renderResource,
 }: {
   blocks: readonly ContentBlock[];
   label?: string;
   renderResource?: (id: string) => ReactNode;
 }) {
+  const { strings } = useBrentwood();
+  const label = labelProp ?? strings.content.label;
   return (
     <section aria-label={label} className="min-w-0 space-y-3 [overflow-wrap:anywhere]">
       {blocks.map((block) => {
@@ -97,7 +99,7 @@ export function RichContent({
               <div key={block.id} className="border border-border p-3">
                 {block.text && <p>{block.text}</p>}
                 {(block.resourceId && renderResource?.(block.resourceId)) || (
-                  <p className="text-sm text-muted-foreground">Resource unavailable.</p>
+                  <p className="text-sm text-muted-foreground">{strings.content.resourceUnavailable}</p>
                 )}
               </div>
             );
@@ -130,7 +132,7 @@ export function RichContent({
                   <Link href={href}>{text}</Link>
                 ) : (
                   <>
-                    {text} <span className="text-muted-foreground">(Link unavailable)</span>
+                    {text} <span className="text-muted-foreground">{strings.content.linkUnavailable}</span>
                   </>
                 )}
               </p>
@@ -157,7 +159,7 @@ export function RichContent({
             return (
               <details key={block.id} className="border border-border p-3">
                 <summary className="min-h-11 cursor-pointer font-semibold focus-visible:outline-2 focus-visible:outline-ring">
-                  {block.title || "Details"}
+                  {block.title || strings.common.details}
                 </summary>
                 <p className="whitespace-pre-wrap">{text}</p>
               </details>
@@ -175,7 +177,7 @@ export function RichContent({
 }
 /** Controlled block editor. The owner supplies IDs, persistence, validation and publication. */
 export function RichContentEditor({
-  label = "Rich content editor",
+  label: labelProp,
   blocks,
   onChange,
   createId,
@@ -193,6 +195,8 @@ export function RichContentEditor({
   resources?: readonly ContentResourceOption[];
   renderResource?: (id: string) => ReactNode;
 }) {
+  const { strings } = useBrentwood();
+  const label = labelProp ?? strings.content.editor;
   const id = useId(),
     locked = disabled || readOnly;
   const [selection, setSelection] = useState<{ id: string; start: number; end: number; quote: string } | null>(null);
@@ -243,34 +247,32 @@ export function RichContentEditor({
           <RichContent blocks={blocks} renderResource={renderResource} />
         ) : (
           <>
-            {!blocks.length && (
-              <p className="text-sm text-muted-foreground">No content blocks. Add a paragraph to start.</p>
-            )}
+            {!blocks.length && <p className="text-sm text-muted-foreground">{strings.content.noBlocks}</p>}
             {blocks.map((block, index) => (
               <Surface key={block.id} tone="panel" padding="standard">
                 <Stack gap="compact">
                   <Inline justify="between">
                     <Typography as="h3" variant="subheading">
-                      Block {index + 1}
+                      {strings.content.block(index + 1)}
                     </Typography>
                     <Inline>
                       <Button
                         variant="outline"
                         size="sm"
                         disabled={locked || index === 0}
-                        aria-label={"Move up block " + (index + 1)}
+                        aria-label={strings.content.moveBlockUp(index + 1)}
                         onClick={() => move(index, -1)}
                       >
-                        Move up
+                        {strings.common.moveUp}
                       </Button>
                       <Button
                         variant="outline"
                         size="sm"
                         disabled={locked || index === blocks.length - 1}
-                        aria-label={"Move down block " + (index + 1)}
+                        aria-label={strings.content.moveBlockDown(index + 1)}
                         onClick={() => move(index, 1)}
                       >
-                        Move down
+                        {strings.common.moveDown}
                       </Button>
                       <Button
                         variant="outline"
@@ -280,17 +282,17 @@ export function RichContentEditor({
                           if (node) blockControls.current.set(block.id, node);
                           else blockControls.current.delete(block.id);
                         }}
-                        aria-label={"Remove block " + (index + 1)}
+                        aria-label={strings.content.removeBlock(index + 1)}
                         onClick={(event) => {
                           pendingRemoval.current = { id: block.id, index, trigger: event.currentTarget };
                           onChange(blocks.filter((entry) => entry.id !== block.id));
                         }}
                       >
-                        Remove
+                        {strings.common.remove}
                       </Button>
                     </Inline>
                   </Inline>
-                  <Field label={"Block " + (index + 1) + " type"}>
+                  <Field label={strings.content.blockPart(index + 1, strings.content.part_type)}>
                     <Select
                       value={block.kind}
                       disabled={locked}
@@ -298,13 +300,13 @@ export function RichContentEditor({
                     >
                       {kinds.map((kind) => (
                         <option key={kind} value={kind}>
-                          {labels[kind]}
+                          {strings.status.blockType[kind]}
                         </option>
                       ))}
                     </Select>
                   </Field>
                   {block.kind === "disclosure" && (
-                    <Field label={"Block " + (index + 1) + " title"}>
+                    <Field label={strings.content.blockPart(index + 1, strings.content.part_title)}>
                       <Input
                         value={block.title ?? ""}
                         disabled={locked}
@@ -314,10 +316,8 @@ export function RichContentEditor({
                   )}
                   {block.kind === "link" && (
                     <Field
-                      label={"Block " + (index + 1) + " URL"}
-                      error={
-                        block.href && !safeLink(block.href) ? "Enter an absolute HTTP, HTTPS or mailto URL." : undefined
-                      }
+                      label={strings.content.blockPart(index + 1, strings.content.part_url)}
+                      error={block.href && !safeLink(block.href) ? strings.content.urlHint : undefined}
                     >
                       <Input
                         value={block.href ?? ""}
@@ -327,16 +327,16 @@ export function RichContentEditor({
                     </Field>
                   )}
                   {block.kind === "resource" && (
-                    <Field label={"Block " + (index + 1) + " resource"}>
+                    <Field label={strings.content.blockPart(index + 1, strings.content.part_resource)}>
                       <Select
                         value={block.resourceId ?? ""}
                         disabled={locked}
                         onChange={(event) => update(block.id, { resourceId: event.target.value })}
                       >
-                        <option value="">Choose resource</option>
+                        <option value="">{strings.content.chooseResource}</option>
                         {block.resourceId && !resources.some((r) => r.id === block.resourceId) && (
                           <option value={block.resourceId} disabled>
-                            Previous resource unavailable
+                            {strings.content.previousResourceUnavailable}
                           </option>
                         )}
                         {resources.map((r) => (
@@ -348,10 +348,10 @@ export function RichContentEditor({
                     </Field>
                   )}
                   <Field
-                    label={"Block " + (index + 1) + " text"}
+                    label={strings.content.blockPart(index + 1, strings.content.part_text)}
                     description={
                       block.kind === "bulletList" || block.kind === "numberedList"
-                        ? "One list item per line."
+                        ? strings.content.listHint
                         : undefined
                     }
                   >
@@ -369,7 +369,10 @@ export function RichContentEditor({
                     />
                   </Field>
                   {["paragraph", "heading", "quote", "link", "disclosure"].includes(block.kind) && (
-                    <div role="group" aria-label={"Block " + (index + 1) + " formatting"}>
+                    <div
+                      role="group"
+                      aria-label={strings.content.blockPart(index + 1, strings.content.part_formatting)}
+                    >
                       <Inline>
                         {(["plain", "strong", "italic"] as const).map((emphasis) => (
                           <Button
@@ -380,7 +383,11 @@ export function RichContentEditor({
                             aria-pressed={(block.emphasis ?? "plain") === emphasis}
                             onClick={() => update(block.id, { emphasis })}
                           >
-                            {emphasis === "plain" ? "Plain" : emphasis === "strong" ? "Bold" : "Italic"}
+                            {emphasis === "plain"
+                              ? strings.content.emphasisPlain
+                              : emphasis === "strong"
+                                ? strings.content.emphasisStrong
+                                : strings.content.emphasisItalic}
                           </Button>
                         ))}
                       </Inline>
@@ -420,13 +427,11 @@ export function RichContentEditor({
                             disabled={locked}
                             onClick={() => update(block.id, { marks: [] })}
                           >
-                            Clear passage formatting
+                            {strings.content.clearFormatting}
                           </Button>
                         )}
                       </Inline>
-                      <p className="text-xs text-muted-foreground">
-                        Select text to format a passage. Editing the text clears passage formatting.
-                      </p>
+                      <p className="text-xs text-muted-foreground">{strings.content.formattingHint}</p>
                     </div>
                   )}
                 </Stack>
@@ -439,7 +444,7 @@ export function RichContentEditor({
               disabled={locked}
               onClick={() => onChange([...blocks, { id: createId(), kind: "paragraph", text: "" }])}
             >
-              Add content block
+              {strings.content.addBlock}
             </Button>
           </>
         )}
@@ -457,12 +462,13 @@ export type DocumentRevision = {
 };
 /** Side-by-side semantic revision comparison; not a computed diff or publication decision. */
 export function DocumentRevisionComparison({ before, after }: { before: DocumentRevision; after: DocumentRevision }) {
+  const { strings } = useBrentwood();
   return (
     <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2">
       {(
         [
-          ["Earlier revision", before],
-          ["Later revision", after],
+          [strings.content.earlierRevision, before],
+          [strings.content.laterRevision, after],
         ] as const
       ).map(([title, revision]) => (
         <Surface key={title} tone="panel" padding="standard">
@@ -473,7 +479,7 @@ export function DocumentRevisionComparison({ before, after }: { before: Document
             <Typography as="p" variant="caption" tone="muted">
               {[revision.status, revision.dateLabel, revision.authorLabel].filter(Boolean).join(" · ")}
             </Typography>
-            <RichContent blocks={revision.blocks} label={title + " content"} />
+            <RichContent blocks={revision.blocks} label={strings.content.contentOf(title)} />
           </Stack>
         </Surface>
       ))}

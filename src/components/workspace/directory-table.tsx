@@ -16,11 +16,12 @@ import { EmptyState } from "./empty-state";
 import { FilterBar } from "./filter-bar";
 import { DirectoryBulkActions, type DirectoryBulkAction } from "./directory-bulk-actions";
 import { WorkspaceShell, type WorkspaceShellProps } from "./workspace-shell";
+import { useBrentwood } from "../ui/provider";
 
 export function DirectoryPage({
   query,
   onQueryChange,
-  searchLabel = "Search",
+  searchLabel: searchLabelProp,
   searchPlaceholder,
   filters,
   views,
@@ -39,10 +40,12 @@ export function DirectoryPage({
   onViewChange?: (view: string) => void;
   children: ReactNode;
 }) {
+  const { strings } = useBrentwood();
+  const searchLabel = searchLabelProp ?? strings.collection.search;
   return (
     <WorkspaceShell {...shell}>
       <FilterBar
-        label={typeof shell.title === "string" ? shell.title : "Directory"}
+        label={typeof shell.title === "string" ? shell.title : strings.collection.directory}
         query={query}
         onQueryChange={onQueryChange}
         searchLabel={searchLabel}
@@ -111,6 +114,7 @@ export function DirectoryTable<T>({
   bulkPending?: boolean;
   density?: TableDensity;
 }) {
+  const { strings } = useBrentwood();
   const selectable = !!selectedKeys && !!onSelectionChange;
   const keysOnPage = rows.map(rowKey);
   const allSelected = keysOnPage.length > 0 && keysOnPage.every((key) => selectedKeys?.has(key));
@@ -143,7 +147,7 @@ export function DirectoryTable<T>({
           />
         )}
         {rows.length === 0 ? (
-          <div className="p-4">{empty ?? <EmptyState title="No records on this page." />}</div>
+          <div className="p-4">{empty ?? <EmptyState title={strings.collection.noRecordsOnPage} />}</div>
         ) : (
           <Table aria-label={label} scrollLabel={`${label} scroll area`} density={density} className="w-max min-w-full">
             <TableCaption className="px-4 pb-4 text-start">{caption}</TableCaption>
@@ -155,7 +159,7 @@ export function DirectoryTable<T>({
                       type="button"
                       variant="ghost"
                       size="sm"
-                      aria-label={allSelected ? "Deselect page" : "Select page"}
+                      aria-label={allSelected ? strings.collection.deselectPage : strings.collection.selectPage}
                       aria-pressed={allSelected ? true : someSelected ? "mixed" : false}
                       disabled={bulkPending}
                       onClick={() => toggle(keysOnPage, !allSelected)}
@@ -199,7 +203,7 @@ export function DirectoryTable<T>({
                 })}
                 {!!rowActions?.length && (
                   <TableHead scope="col" className="px-4">
-                    Actions
+                    {strings.collection.actions}
                   </TableHead>
                 )}
               </TableRow>
@@ -216,7 +220,11 @@ export function DirectoryTable<T>({
                           type="button"
                           variant="ghost"
                           size="sm"
-                          aria-label={`${selected ? "Deselect" : "Select"} row ${key}`}
+                          aria-label={
+                            selected
+                              ? strings.collection.deselectRow(String(key))
+                              : strings.collection.selectRow(String(key))
+                          }
                           aria-pressed={selected}
                           disabled={bulkPending}
                           onClick={() => toggle([key], !selected)}

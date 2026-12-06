@@ -4,6 +4,7 @@ import { WorkspaceNotice } from "./notice";
 import { Button } from "../ui/button";
 import { Inline } from "../ui/layout";
 import { Spinner } from "../ui/progress";
+import { useBrentwood } from "../ui/provider";
 
 export interface QueryStateProps {
   loading?: React.ReactNode;
@@ -27,16 +28,13 @@ function QueryState({
   children,
   onRetry,
   retrying,
-  retryLabel = "Retry",
+  retryLabel: retryLabelProp,
   retryingLabel = "Retrying…",
   retained,
 }: QueryStateProps) {
-  const labels = {
-    refreshing: "Refreshing",
-    stale: "Previously loaded information",
-    offline: "Offline",
-    partial: "Some information unavailable",
-  };
+  const { strings } = useBrentwood();
+  const retryLabel = retryLabelProp ?? strings.common.retry;
+  const labels = strings.status.query;
   if (!retained && loading) {
     return (
       <div
@@ -56,7 +54,7 @@ function QueryState({
       <WorkspaceNotice tone="danger" className="mt-8">
         <Inline gap="compact">
           <div className="min-w-0 flex-1 basis-full [overflow-wrap:anywhere] sm:basis-auto">
-            {error === true ? "Unable to load content." : error}
+            {error === true ? strings.common.loadFailed : error}
           </div>
           {onRetry && (
             <Button
@@ -82,7 +80,7 @@ function QueryState({
         <WorkspaceNotice className="mb-3" tone={retained.kind === "refreshing" ? "info" : "attention"}>
           <p className="font-semibold">{labels[retained.kind]}</p>
           <p>{retained.detail}</p>
-          {retained.lastUpdatedLabel && <p>Last updated: {retained.lastUpdatedLabel}</p>}
+          {retained.lastUpdatedLabel && <p>{strings.common.lastUpdated(retained.lastUpdatedLabel)}</p>}
           {onRetry && retained.kind !== "refreshing" && (
             <Button
               type="button"

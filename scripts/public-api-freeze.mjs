@@ -229,6 +229,7 @@ export const FROZEN_FOUNDATION_TYPES = [
   "BackgroundOperation",
   "BreadcrumbItem",
   "BrentwoodSettings",
+  "BrentwoodStringOverrides",
   "BrentwoodStrings",
   "ButtonProps",
   "ClassScoreColumn",

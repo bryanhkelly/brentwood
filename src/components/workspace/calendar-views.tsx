@@ -6,6 +6,7 @@ import { Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { cn } from "../../lib/utils";
 import type { ScheduleDay, ScheduleEntry } from "./schedule-week";
+import { useBrentwood } from "../ui/provider";
 
 type CalendarProps = {
   label: string;
@@ -118,6 +119,7 @@ export function CalendarWeekGrid({
   onDateChange,
   onEntryOpen,
 }: CalendarProps & { days: readonly ScheduleDay[] }) {
+  const { strings } = useBrentwood();
   return (
     <section aria-label={label} className="min-w-0 grid grid-cols-1 border border-border bg-card xl:grid-cols-7">
       {days.map((day) => (
@@ -139,7 +141,7 @@ export function CalendarWeekGrid({
             </Button>
             {entries.filter((entry) => entry.date === day.date).length === 0 ? (
               <Typography as="p" variant="caption" tone="muted">
-                Nothing scheduled.
+                {strings.schedule.nothingScheduled}
               </Typography>
             ) : (
               <ul className="space-y-2">

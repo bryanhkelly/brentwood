@@ -6,6 +6,7 @@ import { Stack, Inline, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { WorkspaceNotice } from "./notice";
 import { QueryState } from "./query-state";
+import { useBrentwood } from "../ui/provider";
 /** Presentation safety only; the owner determines whether a destination is shareable. */
 function approvedUrl(value: string | undefined) {
   try {
@@ -28,6 +29,7 @@ function CopySession({
   accessLabel?: string;
   writeText?: (text: string) => Promise<void>;
 }) {
+  const { strings } = useBrentwood();
   const [state, setState] = useState<"idle" | "copying" | "copied" | "manual">("idle");
   const inFlight = useRef(false);
   async function copy() {
@@ -53,22 +55,22 @@ function CopySession({
         onClick={() => void copy()}
       >
         {state === "copied" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-        {state === "copied" ? "Copied" : label}
+        {state === "copied" ? strings.sharing.copied : label}
       </Button>
       {!disabled && (
         <>
           <p role="status" aria-atomic="true" className="text-xs text-muted-foreground">
             {state === "copying"
-              ? "Copying…"
+              ? strings.sharing.copying
               : state === "copied"
-                ? "Link copied."
+                ? strings.sharing.linkCopied
                 : state === "manual"
-                  ? "Clipboard unavailable. Copy the link manually."
+                  ? strings.sharing.clipboardUnavailable
                   : ""}
           </p>
           {state === "manual" && (
             <Input
-              aria-label="Link to copy manually"
+              aria-label={strings.sharing.manualCopy}
               readOnly
               value={url}
               onFocus={(event) => event.currentTarget.select()}
@@ -89,7 +91,7 @@ export function CopyLinkButton({
   url,
   allowed = false,
   disabled = false,
-  label = "Copy link",
+  label: labelProp,
   accessLabel,
   writeText,
 }: {
@@ -101,6 +103,8 @@ export function CopyLinkButton({
   /** Optional host clipboard adapter; called directly from the user gesture. */
   writeText?: (text: string) => Promise<void>;
 }) {
+  const { strings } = useBrentwood();
+  const label = labelProp ?? strings.sharing.copyLink;
   const safe = allowed ? approvedUrl(url) : undefined;
   return safe ? (
     <CopySession
@@ -118,7 +122,7 @@ export function CopyLinkButton({
         {label}
       </Button>
       <Typography as="p" variant="caption" tone="muted">
-        Shareable link unavailable.
+        {strings.sharing.linkUnavailable}
       </Typography>
     </Stack>
   );
@@ -141,6 +145,7 @@ function QRImage({
   onRetry?: () => void;
   downloadName?: string;
 }) {
+  const { strings } = useBrentwood();
   const [failed, setFailed] = useState(false);
   return failed ? (
     <QueryState
@@ -167,7 +172,7 @@ function QRImage({
       {downloadName && (
         <Button asChild variant="outline" size="sm">
           <a href={src} download={downloadName}>
-            Download PNG
+            {strings.sharing.downloadPng}
           </a>
         </Button>
       )}
@@ -193,6 +198,7 @@ export function QRCodePanel({
   downloadName?: string;
   alternative?: ReactNode;
 }) {
+  const { strings } = useBrentwood();
   const src = allowed && state.kind === "ready" ? localImage(state.imageSrc) : undefined;
   return (
     <Surface tone="panel" padding="standard">
@@ -204,18 +210,18 @@ export function QRCodePanel({
           </Typography>
         </Inline>
         {!allowed ? (
-          <WorkspaceNotice tone="attention">QR code unavailable for this destination.</WorkspaceNotice>
+          <WorkspaceNotice tone="attention">{strings.sharing.qrUnavailable}</WorkspaceNotice>
         ) : state.kind === "idle" ? (
           <Button variant="outline" className="self-start" disabled={!onGenerate} onClick={onGenerate}>
-            Show QR code
+            {strings.sharing.showQr}
           </Button>
         ) : state.kind === "loading" ? (
-          <QueryState loading="Preparing QR code…" />
+          <QueryState loading={strings.sharing.preparingQr} />
         ) : state.kind === "ready" ? (
           src ? (
             <QRImage key={src} src={src} title={title} onRetry={onRetry} downloadName={downloadName} />
           ) : (
-            <WorkspaceNotice tone="attention">A local QR image is unavailable.</WorkspaceNotice>
+            <WorkspaceNotice tone="attention">{strings.sharing.qrImageUnavailable}</WorkspaceNotice>
           )
         ) : (
           <QueryState error={"detail" in state ? state.detail : "QR code unavailable."} onRetry={onRetry} />

@@ -21,7 +21,7 @@ export function ProgressBar({
   valueText,
   description,
   showValue = true,
-  unavailableText = "Unavailable",
+  unavailableText: unavailableTextProp,
   className,
 }: {
   label: string;
@@ -34,7 +34,8 @@ export function ProgressBar({
   unavailableText?: string;
   className?: string;
 }) {
-  const { locale } = useBrentwood();
+  const { locale, strings } = useBrentwood();
+  const unavailableText = unavailableTextProp ?? strings.common.unavailable;
   const indeterminate = value === undefined;
   const percent = progressPercent(value, max);
   const formatted =

@@ -11,6 +11,7 @@ import { QueryState } from "./query-state";
 import { EmptyState } from "./empty-state";
 import { WorkspaceNotice } from "./notice";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
+import { useBrentwood } from "../ui/provider";
 
 export type AvailabilitySlot = {
   id: string;
@@ -19,15 +20,9 @@ export type AvailabilitySlot = {
   detail?: string;
 };
 export type AvailabilityDay = { id: string; label: string; slots: readonly AvailabilitySlot[] };
-const slotLabels: Record<AvailabilitySlot["state"], string> = {
-  available: "Available",
-  unavailable: "Unavailable",
-  held: "Held",
-  conflict: "Conflict",
-};
 /** Owner supplies actual availability and localized times. Selection never reserves a slot. */
 export function AvailabilityPicker({
-  label = "Available times",
+  label: labelProp,
   days,
   selectedId,
   onChange,
@@ -47,19 +42,21 @@ export function AvailabilityPicker({
   error?: string;
   onRetry?: () => void;
 }) {
+  const { strings } = useBrentwood();
+  const label = labelProp ?? strings.schedule.availableTimes;
   const name = useId();
   return (
     <fieldset disabled={disabled} className="min-w-0 space-y-3">
       <legend className="font-semibold">{label}</legend>
       <Typography as="p" variant="caption" tone="muted">
-        Time zone: {timezone}
+        {strings.schedule.timeZoneValue(timezone)}
       </Typography>
       <QueryState
         loading={loading}
         error={error}
         onRetry={onRetry}
         isEmpty={!days.some((day) => day.slots.length)}
-        empty={<EmptyState title="No times available" description="Choose another date or check availability again." />}
+        empty={<EmptyState title={strings.schedule.noTimes} description={strings.schedule.noTimesHint} />}
       >
         <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2">
           {days.map((day) => (
@@ -70,7 +67,7 @@ export function AvailabilityPicker({
                 </Typography>
                 {!day.slots.length ? (
                   <Typography as="p" variant="caption" tone="muted">
-                    No times supplied.
+                    {strings.schedule.noTimesSupplied}
                   </Typography>
                 ) : (
                   day.slots.map((slot) => (
@@ -80,7 +77,7 @@ export function AvailabilityPicker({
                       name={name}
                       value={slot.id}
                       title={slot.label}
-                      detail={[slotLabels[slot.state], slot.detail].filter(Boolean).join(" · ")}
+                      detail={[strings.status.slot[slot.state], slot.detail].filter(Boolean).join(" · ")}
                       checked={selectedId === slot.id}
                       disabled={disabled || slot.state !== "available"}
                       compact
@@ -101,7 +98,7 @@ export function AvailabilityPicker({
 export type TimezoneOption = { id: string; label: string; disabled?: boolean };
 /** No implicit browser timezone or conversion. */
 export function TimezoneField({
-  label = "Time zone",
+  label: labelProp,
   value,
   options,
   onChange,
@@ -115,10 +112,12 @@ export function TimezoneField({
   disabled?: boolean;
   error?: string;
 }) {
+  const { strings } = useBrentwood();
+  const label = labelProp ?? strings.schedule.timeZone;
   return (
     <Field label={label} error={error}>
       <Select value={value} disabled={disabled} onChange={(event) => onChange(event.target.value)}>
-        <option value="">Choose time zone</option>
+        <option value="">{strings.schedule.chooseTimeZone}</option>
         {options.map((option) => (
           <option key={option.id} value={option.id} disabled={option.disabled}>
             {option.label}
@@ -138,15 +137,12 @@ export type RecurrenceDraft = {
   endDate: string;
   count: string;
 };
-const weekdays: readonly { id: RecurrenceWeekday; label: string }[] = [
-  { id: "MO", label: "Monday" },
-  { id: "TU", label: "Tuesday" },
-  { id: "WE", label: "Wednesday" },
-  { id: "TH", label: "Thursday" },
-  { id: "FR", label: "Friday" },
-  { id: "SA", label: "Saturday" },
-  { id: "SU", label: "Sunday" },
-];
+const weekdayIds: readonly RecurrenceWeekday[] = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"];
+/** Weekday names in the provider locale. January 1, 2024 was a Monday. */
+function weekdayOptions(locale: string) {
+  const format = new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" });
+  return weekdayIds.map((id, index) => ({ id, label: format.format(new Date(Date.UTC(2024, 0, 1 + index))) }));
+}
 /** Controlled recurrence draft, not a rule generator. No recurrence expansion, DST or date arithmetic. */
 export function RecurrenceFields({
   value,
@@ -159,28 +155,29 @@ export function RecurrenceFields({
   disabled?: boolean;
   errors?: Partial<Record<keyof RecurrenceDraft, string>>;
 }) {
+  const { strings, locale } = useBrentwood();
   function update(change: Partial<RecurrenceDraft>) {
     if (!disabled) onChange({ ...value, ...change });
   }
   return (
     <fieldset disabled={disabled} className="min-w-0 space-y-3">
-      <legend className="font-semibold">Recurrence</legend>
-      <Field label="Repeat" error={errors.frequency}>
+      <legend className="font-semibold">{strings.schedule.recurrence}</legend>
+      <Field label={strings.schedule.repeat} error={errors.frequency}>
         <Select
           value={value.frequency}
           onChange={(event) => update({ frequency: event.target.value as RecurrenceFrequency })}
         >
-          <option value="none">Does not repeat</option>
-          <option value="daily">Daily</option>
-          <option value="weekly">Weekly</option>
-          <option value="monthly">Monthly</option>
+          <option value="none">{strings.schedule.doesNotRepeat}</option>
+          <option value="daily">{strings.schedule.daily}</option>
+          <option value="weekly">{strings.schedule.weekly}</option>
+          <option value="monthly">{strings.schedule.monthly}</option>
         </Select>
       </Field>
       {value.frequency !== "none" && (
         <>
           <Field
-            label="Repeat interval"
-            description="Number of selected frequency units between occurrences."
+            label={strings.schedule.repeatInterval}
+            description={strings.schedule.repeatIntervalHint}
             error={errors.interval}
           >
             <Input
@@ -193,9 +190,9 @@ export function RecurrenceFields({
           </Field>
           {value.frequency === "weekly" && (
             <fieldset className="min-w-0 space-y-2">
-              <legend className="text-sm font-medium">Repeat on</legend>
+              <legend className="text-sm font-medium">{strings.schedule.repeatOn}</legend>
               <div className="flex min-w-0 flex-wrap gap-x-4 gap-y-2">
-                {weekdays.map((day) => (
+                {weekdayOptions(locale).map((day) => (
                   <label key={day.id} className="flex min-h-11 items-center gap-2 text-sm">
                     <Checkbox
                       checked={value.weekdays.includes(day.id)}
@@ -218,23 +215,23 @@ export function RecurrenceFields({
               )}
             </fieldset>
           )}
-          <Field label="Ends" error={errors.end}>
+          <Field label={strings.schedule.ends} error={errors.end}>
             <Select
               value={value.end}
               onChange={(event) => update({ end: event.target.value as RecurrenceDraft["end"] })}
             >
-              <option value="never">No end date</option>
-              <option value="date">On a date</option>
-              <option value="count">After occurrences</option>
+              <option value="never">{strings.schedule.noEndDate}</option>
+              <option value="date">{strings.schedule.onDate}</option>
+              <option value="count">{strings.schedule.afterOccurrences}</option>
             </Select>
           </Field>
           {value.end === "date" && (
-            <Field label="End date" error={errors.endDate}>
+            <Field label={strings.schedule.endDate} error={errors.endDate}>
               <Input type="date" value={value.endDate} onChange={(event) => update({ endDate: event.target.value })} />
             </Field>
           )}
           {value.end === "count" && (
-            <Field label="Occurrence count" error={errors.count}>
+            <Field label={strings.schedule.occurrenceCount} error={errors.count}>
               <Input
                 type="number"
                 min={1}
@@ -257,11 +254,6 @@ export type ScheduleException = {
   removable?: boolean;
   editable?: boolean;
 };
-const exceptionLabels: Record<ScheduleException["kind"], string> = {
-  cancelled: "Cancelled",
-  rescheduled: "Rescheduled",
-  unavailable: "Unavailable",
-};
 /** Explicit exception records, with caller-authorized edit/remove commands. */
 export function ScheduleExceptionCollection({
   items,
@@ -278,15 +270,16 @@ export function ScheduleExceptionCollection({
   disabled?: boolean;
   readOnly?: boolean;
 }) {
+  const { strings } = useBrentwood();
   return (
-    <section aria-label="Schedule exceptions" className="min-w-0">
+    <section aria-label={strings.schedule.exceptions} className="min-w-0">
       <Stack>
         <Typography as="h3" variant="subheading">
-          Schedule exceptions
+          {strings.schedule.exceptions}
         </Typography>
         {!items.length ? (
           <Typography as="p" variant="caption" tone="muted">
-            No exceptions.
+            {strings.schedule.noExceptions}
           </Typography>
         ) : (
           <ul className="divide-y divide-border border border-border">
@@ -296,7 +289,7 @@ export function ScheduleExceptionCollection({
                   <Typography as="p" className="[overflow-wrap:anywhere]">
                     {item.occurrenceLabel}
                   </Typography>
-                  <StatusBadge tone="neutral">{exceptionLabels[item.kind]}</StatusBadge>
+                  <StatusBadge tone="neutral">{strings.status.exception[item.kind]}</StatusBadge>
                   {item.detail && (
                     <Typography as="p" variant="caption" tone="muted">
                       {item.detail}
@@ -309,10 +302,10 @@ export function ScheduleExceptionCollection({
                           size="sm"
                           variant="outline"
                           disabled={disabled}
-                          aria-label={"Edit " + item.occurrenceLabel}
+                          aria-label={strings.common.editItem(item.occurrenceLabel)}
                           onClick={() => onEdit(item.id)}
                         >
-                          Edit
+                          {strings.common.edit}
                         </Button>
                       )}
                       {onRemove && item.removable && (
@@ -320,10 +313,10 @@ export function ScheduleExceptionCollection({
                           size="sm"
                           variant="outline"
                           disabled={disabled}
-                          aria-label={"Remove " + item.occurrenceLabel}
+                          aria-label={strings.remove(item.occurrenceLabel)}
                           onClick={() => onRemove(item.id)}
                         >
-                          Remove
+                          {strings.common.remove}
                         </Button>
                       )}
                     </Inline>
@@ -335,7 +328,7 @@ export function ScheduleExceptionCollection({
         )}
         {!readOnly && onAdd && (
           <Button variant="outline" disabled={disabled} className="self-start" onClick={onAdd}>
-            Add exception
+            {strings.schedule.addException}
           </Button>
         )}
       </Stack>
@@ -351,13 +344,14 @@ export type ScheduleConflict = {
 };
 /** Presents supplied conflicts. No inference of overlap or booking authority. */
 export function ScheduleConflictList({ items }: { items: readonly ScheduleConflict[] }) {
+  const { strings } = useBrentwood();
   const tone: Record<ScheduleConflict["severity"], Exclude<StatusTone, "neutral">> = {
     warning: "attention",
     blocking: "danger",
   };
   if (!items.length) return null;
   return (
-    <section aria-label="Scheduling conflicts" className="min-w-0">
+    <section aria-label={strings.schedule.conflicts} className="min-w-0">
       <Stack gap="compact">
         {items.map((item) => (
           <WorkspaceNotice

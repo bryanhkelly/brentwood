@@ -2,6 +2,7 @@ import { useId, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import { Button } from "../ui/button";
 import { cn } from "../../lib/utils";
+import { useBrentwood } from "../ui/provider";
 
 export interface GuidedSetupStep {
   id: string;
@@ -16,13 +17,15 @@ export function GuidedSetupProgress({
   steps,
   onStepChange,
   navigationDisabled = false,
-  label = "Setup progress",
+  label: labelProp,
 }: {
   steps: readonly GuidedSetupStep[];
   onStepChange?: (id: string) => void;
   navigationDisabled?: boolean;
   label?: string;
 }) {
+  const { strings } = useBrentwood();
+  const label = labelProp ?? strings.setup.progress;
   return (
     <ol
       aria-label={label}
@@ -61,7 +64,11 @@ export function GuidedSetupProgress({
                 </span>
               )}
               <span className="sr-only">
-                {step.status === "complete" ? "Complete" : step.status === "current" ? "Current step" : "Not started"}
+                {step.status === "complete"
+                  ? strings.setup.stepComplete
+                  : step.status === "current"
+                    ? strings.setup.stepCurrent
+                    : strings.setup.stepNotStarted}
               </span>
             </span>
           </>
@@ -119,6 +126,7 @@ export function GuidedSetupShell({
   progressLabel?: string;
   children: ReactNode;
 }) {
+  const { strings } = useBrentwood();
   const titleId = useId();
   return (
     <section
@@ -143,7 +151,7 @@ export function GuidedSetupShell({
       <div className={cn("grid gap-6 p-5 sm:p-6", aside && "lg:grid-cols-[minmax(0,1fr)_18rem]")}>
         <div className="min-w-0">{children}</div>
         {aside && (
-          <aside aria-label="Setup guidance" className="min-w-0 lg:border-s lg:border-border lg:ps-6">
+          <aside aria-label={strings.setup.guidance} className="min-w-0 lg:border-s lg:border-border lg:ps-6">
             {aside}
           </aside>
         )}

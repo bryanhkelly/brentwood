@@ -2,6 +2,7 @@ import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
+import { useBrentwood } from "../ui/provider";
 
 export type ScoreCriterion = { id: string; label: string; maxPoints: number; description?: string };
 
@@ -23,9 +24,10 @@ export function RubricScoreFields({
   pointsPossible: number | null;
   disabled?: boolean;
 }) {
+  const { strings } = useBrentwood();
   return (
     <fieldset disabled={disabled} className="min-w-0">
-      <legend className="mb-3 font-semibold">Rubric</legend>
+      <legend className="mb-3 font-semibold">{strings.education.rubric}</legend>
       <Stack gap="standard">
         {criteria.map((criterion) => (
           <Field
@@ -47,7 +49,7 @@ export function RubricScoreFields({
           </Field>
         ))}
         <Typography as="p" variant="subheading" role="status">
-          Total: {total ?? "—"} / {pointsPossible ?? "—"}
+          {strings.education.rubricTotal(total, pointsPossible)}
         </Typography>
       </Stack>
     </fieldset>

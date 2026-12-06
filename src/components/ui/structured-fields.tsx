@@ -4,6 +4,7 @@ import { Input } from "./input";
 import { Button } from "./button";
 import { Stack, Inline, Grid, Surface } from "./layout";
 import { Typography } from "./typography";
+import { useBrentwood } from "./provider";
 
 type TextFieldProps = {
   label: string;
@@ -94,7 +95,7 @@ export type AddressValue = {
 export type AddressFieldKey = keyof AddressValue;
 /** International address fields. Requiredness, validation and country-specific labels remain owner-controlled. */
 export function AddressFields({
-  label = "Address",
+  label: labelProp,
   value,
   onChange,
   labels = {},
@@ -116,15 +117,17 @@ export function AddressFields({
   idPrefix?: string;
   autoCompleteSection?: string;
 }) {
+  const { strings } = useBrentwood();
+  const label = labelProp ?? strings.forms.address;
   const generatedId = useId(),
     prefix = idPrefix ?? generatedId;
   const fields: Record<AddressFieldKey, { label: string; auto: string }> = {
-    line1: { label: "Address line 1", auto: "address-line1" },
-    line2: { label: "Address line 2", auto: "address-line2" },
-    locality: { label: "City or locality", auto: "address-level2" },
-    region: { label: "State or region", auto: "address-level1" },
-    postalCode: { label: "Postal code", auto: "postal-code" },
-    country: { label: "Country", auto: "country-name" },
+    line1: { label: strings.forms.address_line1, auto: "address-line1" },
+    line2: { label: strings.forms.address_line2, auto: "address-line2" },
+    locality: { label: strings.forms.address_locality, auto: "address-level2" },
+    region: { label: strings.forms.address_region, auto: "address-level1" },
+    postalCode: { label: strings.forms.address_postalCode, auto: "postal-code" },
+    country: { label: strings.forms.address_country, auto: "country-name" },
   };
   function render(key: AddressFieldKey) {
     return (
@@ -190,7 +193,7 @@ export function RepeatingFields<T extends { id: string }>({
   renderItem,
   onAdd,
   onRemove,
-  addLabel = "Add item",
+  addLabel: addLabelProp,
   minItems = 0,
   maxItems = Infinity,
   disabled = false,
@@ -207,6 +210,8 @@ export function RepeatingFields<T extends { id: string }>({
   disabled?: boolean;
   readOnly?: boolean;
 }) {
+  const { strings } = useBrentwood();
+  const addLabel = addLabelProp ?? strings.forms.addItem;
   const id = useId();
   return (
     <section aria-labelledby={id} className="min-w-0">
@@ -214,23 +219,23 @@ export function RepeatingFields<T extends { id: string }>({
         <Typography as="h3" variant="subheading" id={id}>
           {label}
         </Typography>
-        {!items.length && <p className="text-sm text-muted-foreground">No items added.</p>}
+        {!items.length && <p className="text-sm text-muted-foreground">{strings.forms.noItems}</p>}
         {items.map((item, index) => (
           <Surface key={item.id} tone="panel" padding="standard">
             <Stack>
               <Inline justify="between">
                 <Typography as="p" variant="body">
-                  Item {index + 1}
+                  {strings.forms.item(index + 1)}
                 </Typography>
                 {!readOnly && (
                   <Button
                     variant="outline"
                     size="sm"
                     disabled={disabled || items.length <= minItems}
-                    aria-label={"Remove " + label + " item " + (index + 1)}
+                    aria-label={strings.forms.removeItem(label, index + 1)}
                     onClick={() => onRemove(item.id)}
                   >
-                    Remove
+                    {strings.common.remove}
                   </Button>
                 )}
               </Inline>

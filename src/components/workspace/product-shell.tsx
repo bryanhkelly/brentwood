@@ -9,6 +9,7 @@ import { cn } from "../../lib/utils";
 import { ProductIcon } from "../ui/product-icon";
 import { Typography } from "../ui/typography";
 import { WorkspaceNotice } from "./notice";
+import { useBrentwood } from "../ui/provider";
 
 /** Fixed product wordmark. The compact letter is a typographic shorthand, not a new brand logo. */
 function ProductWordmark({ compact = false }: { compact?: boolean }) {
@@ -43,8 +44,9 @@ export function ProductNavigation({
   collapsed?: boolean;
   onNavigate?: (item: ProductNavigationItem, event: MouseEvent<HTMLAnchorElement>) => void;
 }) {
+  const { strings } = useBrentwood();
   return (
-    <nav aria-label="Primary navigation" className="min-h-0 flex-1 space-y-5 overflow-y-auto p-3">
+    <nav aria-label={strings.shell.primaryNavigation} className="min-h-0 flex-1 space-y-5 overflow-y-auto p-3">
       {groups.map((group) => (
         <div key={group.id}>
           {group.label && (
@@ -137,6 +139,7 @@ export function ProductContextSwitcher({
   searchable?: boolean;
   currentLabel?: string;
 }) {
+  const { strings } = useBrentwood();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const dialogId = useId(),
@@ -182,7 +185,7 @@ export function ProductContextSwitcher({
         <span className="min-w-0 flex-1">
           <span className="sr-only">{label}: </span>
           <span className="block break-words text-sm font-semibold">
-            {selected?.label ?? currentLabel ?? "Choose context"}
+            {selected?.label ?? currentLabel ?? strings.shell.chooseContext}
           </span>
           {selected?.detail && (
             <span className="block break-words text-xs font-normal text-muted-foreground">{selected.detail}</span>
@@ -194,7 +197,7 @@ export function ProductContextSwitcher({
         <div id={statusId} className="mt-1 px-2 text-xs">
           {state.kind === "pending" ? (
             <p role="status" className="text-muted-foreground">
-              Switching context…
+              {strings.shell.switchingContext}
             </p>
           ) : (
             <WorkspaceNotice tone={state.kind === "failed" ? "danger" : "attention"}>
@@ -220,13 +223,13 @@ export function ProductContextSwitcher({
         </header>
         <div className="p-3 space-y-3">
           {searchable && (
-            <Field label="Search available contexts">
+            <Field label={strings.shell.searchContexts}>
               <Input type="search" value={query} onChange={(event) => setQuery(event.target.value)} />
             </Field>
           )}
           {!matching.length && (
             <p role="status" className="p-3 text-sm text-muted-foreground">
-              {options.length ? "No matching contexts." : "No additional contexts available."}
+              {options.length ? strings.shell.noMatchingContexts : strings.shell.noOtherContexts}
             </p>
           )}
           {groups.map((group) => (
@@ -259,7 +262,7 @@ export function ProductContextSwitcher({
                             </span>
                           )}
                         </span>
-                        {option.id === value && <span className="text-xs font-medium">Current</span>}
+                        {option.id === value && <span className="text-xs font-medium">{strings.shell.current}</span>}
                       </Button>
                     </li>
                   ))}
@@ -295,6 +298,7 @@ export function ProductShell({
   onCollapsedChange?: (value: boolean) => void;
   onNavigate?: (item: ProductNavigationItem, event: MouseEvent<HTMLAnchorElement>) => void;
 }) {
+  const { strings } = useBrentwood();
   const [localCollapsed, setLocalCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const isCollapsed = collapsed ?? localCollapsed;
@@ -360,10 +364,10 @@ export function ProductShell({
         }}
         className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50 focus:bg-card focus:p-3 focus:outline-2"
       >
-        Skip to content
+        {strings.shell.skipToContent}
       </a>
       <aside
-        aria-label="Product sidebar"
+        aria-label={strings.shell.sidebar}
         className="hidden border-e border-border bg-card lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col"
       >
         <div
@@ -376,7 +380,7 @@ export function ProductShell({
           <Button
             variant="ghost"
             size="icon"
-            aria-label={isCollapsed ? "Expand navigation" : "Collapse navigation"}
+            aria-label={isCollapsed ? strings.shell.expandNavigation : strings.shell.collapseNavigation}
             aria-controls={navId}
             aria-expanded={!isCollapsed}
             onClick={toggleCollapsed}
@@ -392,14 +396,14 @@ export function ProductShell({
       <div className="min-w-0">
         <header
           ref={topbarRef}
-          aria-label="Product top bar"
+          aria-label={strings.shell.topBar}
           className="lg:sticky lg:top-0 z-20 grid grid-cols-[auto_minmax(0,1fr)_auto] sm:flex sm:flex-wrap min-h-[var(--topbar-height)] min-w-0 items-center gap-2 border-b border-border bg-card px-[var(--page-gutter)] py-2"
         >
           <Button
             variant="ghost"
             size="icon"
             className="lg:hidden"
-            aria-label="Open navigation"
+            aria-label={strings.shell.openNavigation}
             aria-expanded={mobileOpen}
             aria-controls={mobileOpen ? mobileId : undefined}
             onClick={() => setMobileOpen(true)}
@@ -433,13 +437,18 @@ export function ProductShell({
         id={mobileId}
         open={mobileOpen}
         onClose={() => setMobileOpen(false)}
-        label="Product navigation"
+        label={strings.shell.productNavigation}
         className="fixed inset-y-0 start-0 end-auto m-0 h-dvh max-h-dvh w-[min(20rem,90vw)] max-w-none p-0"
       >
         <div className="flex h-full flex-col">
           <div className="flex items-center justify-between border-b border-border p-3">
             <ProductWordmark />
-            <Button variant="ghost" size="icon" aria-label="Close navigation" onClick={() => setMobileOpen(false)}>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={strings.shell.closeNavigation}
+              onClick={() => setMobileOpen(false)}
+            >
               <X aria-hidden="true" />
             </Button>
           </div>

@@ -10,6 +10,7 @@ import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { QueryState } from "./query-state";
 import { WorkspaceNotice } from "./notice";
 import { EmptyState } from "./empty-state";
+import { useBrentwood } from "../ui/provider";
 export type ImportPreviewRow = {
   id: string;
   label: string;
@@ -17,17 +18,17 @@ export type ImportPreviewRow = {
   state: "valid" | "duplicate" | "rejected" | "unreviewed";
   detail?: ReactNode;
 };
-const previewLabels: Record<ImportPreviewRow["state"], { label: string; tone: StatusTone }> = {
-  valid: { label: "Valid", tone: "success" },
-  duplicate: { label: "Duplicate", tone: "attention" },
-  rejected: { label: "Rejected", tone: "danger" },
-  unreviewed: { label: "Not reviewed", tone: "neutral" },
+const previewTones: Record<ImportPreviewRow["state"], StatusTone> = {
+  valid: "success",
+  duplicate: "attention",
+  rejected: "danger",
+  unreviewed: "neutral",
 };
 /** Validated input preview, never an import execution result. Caller owns parsing,
  * validation, scope, exact input revision and eligibility to execute. */
 export function ImportPreview({
   rows,
-  label = "Import preview",
+  label: labelProp,
   summary,
   confirmed,
   onConfirmedChange,
@@ -52,11 +53,13 @@ export function ImportPreview({
   onRetry?: () => void;
   pagination?: ReactNode;
 }) {
+  const { strings } = useBrentwood();
+  const label = labelProp ?? strings.imports.preview;
   const locked = pending || !!loading || !!error;
   const columns: DirectoryColumn<ImportPreviewRow>[] = [
     {
       id: "source",
-      title: "Source record",
+      title: strings.imports.columnSource,
       render: (item) => (
         <div>
           {item.label}
@@ -66,12 +69,12 @@ export function ImportPreview({
     },
     {
       id: "state",
-      title: "Validation",
+      title: strings.imports.columnValidation,
       render: (item) => (
-        <StatusBadge tone={previewLabels[item.state].tone}>{previewLabels[item.state].label}</StatusBadge>
+        <StatusBadge tone={previewTones[item.state]}>{strings.imports.rowState[item.state]}</StatusBadge>
       ),
     },
-    { id: "detail", title: "Details", render: (item) => item.detail ?? "—" },
+    { id: "detail", title: strings.common.details, render: (item) => item.detail ?? "—" },
   ];
   return (
     <section aria-label={label} className="min-w-0">
@@ -86,23 +89,21 @@ export function ImportPreview({
             </Typography>
           )}
           <p role="status" className="text-sm">
-            Displayed rows:{" "}
-            {(["valid", "duplicate", "rejected", "unreviewed"] as const)
-              .map(
-                (state) =>
-                  rows.filter((row) => row.state === state).length + " " + previewLabels[state].label.toLowerCase(),
-              )
-              .join(", ")}
-            .
+            {strings.imports.displayedRows({
+              valid: rows.filter((row) => row.state === "valid").length,
+              duplicate: rows.filter((row) => row.state === "duplicate").length,
+              rejected: rows.filter((row) => row.state === "rejected").length,
+              unreviewed: rows.filter((row) => row.state === "unreviewed").length,
+            })}
           </p>
           <DirectoryTable<ImportPreviewRow>
-            label={label + " records"}
-            caption="Reported validation, not completed imports"
+            label={strings.imports.records(label)}
+            caption={strings.imports.validationCaption}
             rows={rows}
             columns={columns}
             rowKey={(row) => row.id}
             pagination={pagination}
-            empty={<EmptyState title="No validation results" />}
+            empty={<EmptyState title={strings.imports.noValidation} />}
           />
           <label className="flex items-start gap-2 text-sm">
             <Checkbox
@@ -110,10 +111,10 @@ export function ImportPreview({
               disabled={locked || !canReview}
               onChange={(e) => onConfirmedChange(e.target.checked)}
             />
-            I reviewed the validation results for this import.
+            {strings.imports.confirmReviewed}
           </label>
           <Button disabled={locked || !canReview || !confirmed} className="self-start" onClick={onReview}>
-            Review import action
+            {strings.imports.reviewAction}
           </Button>
         </QueryState>
       </Stack>
@@ -127,13 +128,6 @@ export type IdentityReconciliationRecord = {
   sourceReference?: string;
   state: "unmatched" | "ambiguous" | "matched" | "approved" | "unavailable";
   candidates: readonly ReconciliationCandidate[];
-};
-const reconciliationLabels: Record<IdentityReconciliationRecord["state"], string> = {
-  unmatched: "Unmatched",
-  ambiguous: "Ambiguous",
-  matched: "Candidate identified",
-  approved: "Mapping approved",
-  unavailable: "Unavailable",
 };
 /** Explicit external-to-existing-identity review. Never suggests or auto-approves a match. */
 export function IdentityReconciliationPanel({
@@ -157,6 +151,7 @@ export function IdentityReconciliationPanel({
   pending?: boolean;
   error?: string;
 }) {
+  const { strings } = useBrentwood();
   const id = useId(),
     selected = record.candidates.find((item) => item.id === selectedId && !item.disabled);
   const locked = pending || !canApprove || record.state === "unavailable" || record.state === "approved";
@@ -164,13 +159,13 @@ export function IdentityReconciliationPanel({
     <section aria-labelledby={id} className="min-w-0 border border-border bg-card p-3">
       <Stack>
         <Typography id={id} as="h2" variant="subheading">
-          Identity reconciliation
+          {strings.imports.identityReconciliation}
         </Typography>
         <Inline justify="between">
           <Typography as="p" className="font-semibold">
             {record.sourceLabel}
           </Typography>
-          <StatusBadge>{reconciliationLabels[record.state]}</StatusBadge>
+          <StatusBadge>{strings.status.reconciliation[record.state]}</StatusBadge>
         </Inline>
         {record.sourceReference && (
           <Typography as="p" variant="caption">
@@ -178,10 +173,10 @@ export function IdentityReconciliationPanel({
           </Typography>
         )}
         {record.state === "unavailable" ? (
-          <WorkspaceNotice tone="attention">Identity source unavailable. Review cannot proceed.</WorkspaceNotice>
+          <WorkspaceNotice tone="attention">{strings.imports.identitySourceUnavailable}</WorkspaceNotice>
         ) : (
           <>
-            <Field label="Existing identity">
+            <Field label={strings.imports.existingIdentity}>
               <Select
                 value={selectedId}
                 disabled={locked}
@@ -190,10 +185,10 @@ export function IdentityReconciliationPanel({
                   onSelect(e.target.value);
                 }}
               >
-                <option value="">Choose an existing identity</option>
+                <option value="">{strings.imports.chooseIdentity}</option>
                 {selectedId && !record.candidates.some((item) => item.id === selectedId) && (
                   <option value={selectedId} disabled>
-                    Previous identity unavailable
+                    {strings.imports.previousIdentityUnavailable}
                   </option>
                 )}
                 {record.candidates.map((item) => (
@@ -216,16 +211,16 @@ export function IdentityReconciliationPanel({
                     disabled={locked || !selected}
                     onChange={(e) => onConfirmedChange(e.target.checked)}
                   />
-                  I confirm the selected identity matches this source record.
+                  {strings.imports.confirmIdentity}
                 </label>
                 <Button
                   disabled={locked || !selected || !confirmed}
                   className="self-start"
                   loading={pending}
-                  loadingLabel="Submitting…"
+                  loadingLabel={strings.common.submitting}
                   onClick={onApprove}
                 >
-                  Approve mapping
+                  {strings.imports.approveMapping}
                 </Button>
               </>
             )}
@@ -233,7 +228,7 @@ export function IdentityReconciliationPanel({
         )}
         {error && <WorkspaceNotice tone="danger">{error}</WorkspaceNotice>}
         <Typography as="p" variant="caption" tone="muted">
-          Identity mapping does not create enrollment, access or other relationships.
+          {strings.imports.mappingBoundary}
         </Typography>
       </Stack>
     </section>

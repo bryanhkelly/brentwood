@@ -3,6 +3,7 @@ import { Slot } from "@radix-ui/react-slot";
 import { cn } from "../../lib/utils";
 import { Inline } from "../ui/layout";
 import { Typography } from "../ui/typography";
+import { useBrentwood } from "../ui/provider";
 
 /**
  * CAN V6.1 dashboard composition. Presentation only.
@@ -23,11 +24,12 @@ export function DashboardLayout({
   footer?: React.ReactNode;
   className?: string;
 }) {
+  const { strings } = useBrentwood();
   return (
     <div className={cn("can-dashboard space-y-5", className)}>
       {wallpaper}
       {quickActions && (
-        <nav aria-label="Dashboard shortcuts" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <nav aria-label={strings.dashboard.shortcuts} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {quickActions}
         </nav>
       )}
@@ -39,7 +41,7 @@ export function DashboardLayout({
       >
         <div className="min-w-0 space-y-5">{primary}</div>
         {rail && (
-          <aside aria-label="Dashboard calendar and updates" className="min-w-0 space-y-4">
+          <aside aria-label={strings.dashboard.calendarAndUpdates} className="min-w-0 space-y-4">
             {rail}
           </aside>
         )}

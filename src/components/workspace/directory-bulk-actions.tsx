@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Button } from "../ui/button";
+import { useBrentwood } from "../ui/provider";
 
 export type DirectoryBulkAction = {
   id: string;
@@ -27,14 +28,15 @@ export function DirectoryBulkActions({
   pending?: boolean;
   children?: ReactNode;
 }) {
+  const { strings } = useBrentwood();
   if (!selectedKeys.size) return null;
   return (
     <section
-      aria-label={`${label} bulk actions`}
+      aria-label={strings.collection.bulkActions(label)}
       className="flex flex-wrap items-center gap-3 border border-border bg-muted/30 p-3"
     >
       <p role="status" aria-live="polite" className="me-auto text-sm font-medium">
-        {selectedKeys.size} {selectedKeys.size === 1 ? "record" : "records"} selected
+        {strings.collection.recordsSelected(selectedKeys.size)}
       </p>
       {children}
       {actions.map((action) => (
@@ -50,7 +52,7 @@ export function DirectoryBulkActions({
         </Button>
       ))}
       <Button type="button" size="sm" variant="ghost" disabled={pending} onClick={onClear}>
-        Clear selection
+        {strings.collection.clearSelection}
       </Button>
     </section>
   );

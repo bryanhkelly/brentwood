@@ -10,6 +10,7 @@ import { RecordFacts } from "./record-layout";
 import { WorkspaceNotice } from "./notice";
 import { EmptyState } from "./empty-state";
 import { QueryState } from "./query-state";
+import { useBrentwood } from "../ui/provider";
 
 export type StructuralTemplateOption = {
   id: string;
@@ -44,10 +45,11 @@ export function StructuralTemplatePicker({
   preview?: ReactNode;
   disabled?: boolean;
 }) {
+  const { strings } = useBrentwood();
   const group = useId();
   return (
     <fieldset disabled={disabled} className="min-w-0 space-y-3">
-      <legend className="font-semibold">Choose a layout</legend>
+      <legend className="font-semibold">{strings.operations.chooseLayout}</legend>
       <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(15rem,20rem)_minmax(0,1fr)]">
         <Stack gap="compact">
           {options.map((option) => (
@@ -66,11 +68,11 @@ export function StructuralTemplatePicker({
               }}
             />
           ))}
-          {!options.length && <EmptyState title="No layouts supplied" />}
+          {!options.length && <EmptyState title={strings.operations.noLayouts} />}
         </Stack>
-        <WorkspacePanel title="Selected layout preview">
+        <WorkspacePanel title={strings.operations.layoutPreview}>
           <Stack>
-            <Field label="Preview page">
+            <Field label={strings.operations.previewPage}>
               <Select value={page} onChange={(event) => onPageChange(event.target.value)}>
                 {pages.map((item) => (
                   <option key={item.id} value={item.id}>
@@ -79,7 +81,7 @@ export function StructuralTemplatePicker({
                 ))}
               </Select>
             </Field>
-            <Inline role="group" aria-label="Preview viewport">
+            <Inline role="group" aria-label={strings.operations.previewViewport}>
               {(["desktop", "mobile"] as const).map((item) => (
                 <Button
                   key={item}
@@ -88,14 +90,14 @@ export function StructuralTemplatePicker({
                   disabled={disabled}
                   onClick={() => onModeChange(item)}
                 >
-                  {item === "desktop" ? "Desktop" : "Mobile"}
+                  {item === "desktop" ? strings.operations.desktop : strings.operations.mobile}
                 </Button>
               ))}
             </Inline>
             <div className={mode === "mobile" ? "mx-auto w-full max-w-64 min-w-0" : "w-full min-w-0"}>
               {preview ?? (
                 <Typography as="p" tone="muted">
-                  Preview unavailable.
+                  {strings.operations.previewUnavailable}
                 </Typography>
               )}
             </div>
@@ -113,15 +115,15 @@ export type ReadinessRequirement = {
   sourceLabel?: string;
   reviewAllowed?: boolean;
 };
-const readinessLabels: Record<ReadinessRequirement["state"], { label: string; tone: StatusTone }> = {
-  ready: { label: "Ready", tone: "success" },
-  pending: { label: "Pending", tone: "info" },
-  blocked: { label: "Blocked", tone: "attention" },
-  unavailable: { label: "Unavailable", tone: "neutral" },
+const readinessLabels: Record<ReadinessRequirement["state"], { tone: StatusTone }> = {
+  ready: { tone: "success" },
+  pending: { tone: "info" },
+  blocked: { tone: "attention" },
+  unavailable: { tone: "neutral" },
 };
 /** Independently observed requirements; no aggregate approval or publication inferred. */
 export function ReadinessRequirements({
-  title = "Readiness requirements",
+  title: titleProp,
   items,
   onReview,
   onRefresh,
@@ -137,6 +139,8 @@ export function ReadinessRequirements({
   disabled?: boolean;
   description?: string;
 }) {
+  const { strings } = useBrentwood();
+  const title = titleProp ?? strings.operations.readiness;
   return (
     <WorkspacePanel
       title={title}
@@ -148,16 +152,16 @@ export function ReadinessRequirements({
             size="sm"
             disabled={disabled || refreshing}
             loading={refreshing}
-            loadingLabel="Refreshing…"
+            loadingLabel={strings.common.refreshing}
             onClick={onRefresh}
           >
-            Refresh readiness
+            {strings.operations.refreshReadiness}
           </Button>
         )
       }
     >
       {!items.length ? (
-        <EmptyState title="No requirements supplied" />
+        <EmptyState title={strings.operations.noRequirements} />
       ) : (
         <ul className="divide-y divide-border">
           {items.map((item) => (
@@ -167,7 +171,9 @@ export function ReadinessRequirements({
                   <Typography as="h3" variant="subheading">
                     {item.label}
                   </Typography>
-                  <StatusBadge tone={readinessLabels[item.state].tone}>{readinessLabels[item.state].label}</StatusBadge>
+                  <StatusBadge tone={readinessLabels[item.state].tone}>
+                    {strings.status.readiness[item.state]}
+                  </StatusBadge>
                 </Inline>
                 {item.detail && <Typography as="p">{item.detail}</Typography>}
                 {item.sourceLabel && (
@@ -181,10 +187,10 @@ export function ReadinessRequirements({
                     size="sm"
                     disabled={disabled}
                     className="self-start"
-                    aria-label={"Review " + item.label}
+                    aria-label={strings.common.reviewItem(item.label)}
                     onClick={() => onReview(item.id)}
                   >
-                    Review
+                    {strings.common.review}
                   </Button>
                 )}
               </Stack>
@@ -205,11 +211,11 @@ export type RecipientConsentItem = {
   removeAllowed?: boolean;
   withdrawAllowed?: boolean;
 };
-const consentLabels: Record<RecipientConsentItem["state"], { label: string; tone: StatusTone }> = {
-  recorded: { label: "Consent recorded", tone: "success" },
-  suppressed: { label: "Suppressed", tone: "attention" },
-  unknown: { label: "Consent unconfirmed", tone: "neutral" },
-  withdrawn: { label: "Withdrawn", tone: "neutral" },
+const consentLabels: Record<RecipientConsentItem["state"], { tone: StatusTone }> = {
+  recorded: { tone: "success" },
+  suppressed: { tone: "attention" },
+  unknown: { tone: "neutral" },
+  withdrawn: { tone: "neutral" },
 };
 /** Removal from a list and consent withdrawal are separate review intents. */
 export function RecipientConsentCollection({
@@ -231,21 +237,22 @@ export function RecipientConsentCollection({
   onRetry?: () => void;
   disabled?: boolean;
 }) {
+  const { strings } = useBrentwood();
   return (
-    <section aria-label="Recipient consent" className="min-w-0">
+    <section aria-label={strings.operations.recipientConsent} className="min-w-0">
       <Stack>
         <Typography as="h2" variant="subheading">
-          Recipient consent
+          {strings.operations.recipientConsent}
         </Typography>
         <QueryState
           loading={loading}
           error={error}
           onRetry={onRetry}
           isEmpty={!items.length && !pagination}
-          empty={<EmptyState title="No recipients supplied" />}
+          empty={<EmptyState title={strings.operations.noRecipients} />}
         >
           {!items.length ? (
-            <EmptyState title="No recipients supplied" />
+            <EmptyState title={strings.operations.noRecipients} />
           ) : (
             <ul className="divide-y divide-border border border-border">
               {items.map((item) => (
@@ -255,7 +262,9 @@ export function RecipientConsentCollection({
                       <Typography as="h3" variant="subheading" className="[overflow-wrap:anywhere]">
                         {item.label}
                       </Typography>
-                      <StatusBadge tone={consentLabels[item.state].tone}>{consentLabels[item.state].label}</StatusBadge>
+                      <StatusBadge tone={consentLabels[item.state].tone}>
+                        {strings.status.consent[item.state]}
+                      </StatusBadge>
                     </Inline>
                     {(item.sourceLabel || item.dateLabel) && (
                       <Typography as="p" variant="caption" tone="muted">
@@ -269,10 +278,10 @@ export function RecipientConsentCollection({
                           variant="outline"
                           size="sm"
                           disabled={disabled}
-                          aria-label={"Review removal of " + item.label}
+                          aria-label={strings.operations.reviewRemovalOf(item.label)}
                           onClick={() => onReviewRemoval(item.id)}
                         >
-                          Review removal
+                          {strings.operations.reviewRemoval}
                         </Button>
                       )}
                       {item.withdrawAllowed && onReviewWithdrawal && (
@@ -280,10 +289,10 @@ export function RecipientConsentCollection({
                           variant="outline"
                           size="sm"
                           disabled={disabled}
-                          aria-label={"Review consent withdrawal for " + item.label}
+                          aria-label={strings.operations.reviewWithdrawalFor(item.label)}
                           onClick={() => onReviewWithdrawal(item.id)}
                         >
-                          Review consent withdrawal
+                          {strings.operations.reviewWithdrawal}
                         </Button>
                       )}
                     </Inline>
@@ -321,11 +330,12 @@ export function OperationalFactSummary({
   notice?: string;
   actions?: ReactNode;
 }) {
+  const { strings } = useBrentwood();
   return (
     <WorkspacePanel title={title} description={description}>
       <Stack>
         {!facts.length ? (
-          <EmptyState title="No facts supplied" />
+          <EmptyState title={strings.operations.noFacts} />
         ) : (
           <ul className="grid min-w-0 gap-3 sm:grid-cols-2">
             {facts.map((fact) => (

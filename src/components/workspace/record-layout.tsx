@@ -2,6 +2,7 @@ import * as React from "react";
 import { cn } from "../../lib/utils";
 import { PageEyebrow, PageTitle } from "./page-frame";
 import { DetailNavigation } from "./workspace-panel";
+import { useBrentwood } from "../ui/provider";
 
 /** Route-stable, entity-first record view. The route owns the data and permissions. */
 export function RecordHeader({
@@ -25,6 +26,7 @@ export function RecordHeader({
   className?: string;
   focusOnMount?: boolean;
 }) {
+  const { strings } = useBrentwood();
   const titleRef = React.useRef<HTMLHeadingElement>(null);
   React.useEffect(() => {
     if (focusOnMount) titleRef.current?.focus({ preventScroll: true });
@@ -32,7 +34,7 @@ export function RecordHeader({
   return (
     <header className={cn("min-w-0 border-b border-border pb-5", className)}>
       {breadcrumbs && (
-        <nav aria-label="Breadcrumb" className="mb-4 text-xs text-muted-foreground">
+        <nav aria-label={strings.shell.breadcrumb} className="mb-4 text-xs text-muted-foreground">
           {breadcrumbs}
         </nav>
       )}
@@ -56,7 +58,11 @@ export function RecordHeader({
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             {status}
             {actions && (
-              <div role="group" aria-label="Record actions" className="flex min-w-0 flex-wrap items-center gap-2">
+              <div
+                role="group"
+                aria-label={strings.records.actions}
+                className="flex min-w-0 flex-wrap items-center gap-2"
+              >
                 {actions}
               </div>
             )}
@@ -73,8 +79,8 @@ export function RecordLayout({
   main,
   rail,
   activity,
-  railLabel = "Related record context",
-  activityLabel = "Record activity",
+  railLabel: railLabelProp,
+  activityLabel: activityLabelProp,
   className,
 }: {
   header: React.ReactNode;
@@ -86,11 +92,14 @@ export function RecordLayout({
   activityLabel?: string;
   className?: string;
 }) {
+  const { strings } = useBrentwood();
+  const activityLabel = activityLabelProp ?? strings.records.activity;
+  const railLabel = railLabelProp ?? strings.records.relatedContext;
   return (
     <div className={cn("min-w-0 space-y-5", className)}>
       {header}
       {navigation && (
-        <DetailNavigation label="Record sections" variant="record">
+        <DetailNavigation label={strings.records.sections} variant="record">
           {navigation}
         </DetailNavigation>
       )}
@@ -182,7 +191,8 @@ type EntityCardProps = EntityCardBaseProps &
   );
 
 export function EntityCard(props: EntityCardProps) {
-  const { title, subtitle, meta, status, leading, children, openLabel = "Open", className } = props;
+  const { strings } = useBrentwood();
+  const { title, subtitle, meta, status, leading, children, openLabel = strings.records.open, className } = props;
   const body = (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/70 px-5 py-5">

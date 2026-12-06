@@ -8,6 +8,7 @@ import { Modal } from "../ui/modal";
 import { Inline, Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { WorkspaceNotice } from "./notice";
+import { useBrentwood } from "../ui/provider";
 export type WorkspaceSearchResult = { id: string; label: string; detail?: string; disabled?: boolean };
 export type WorkspaceSearchGroup = { id: string; label: string; items: readonly WorkspaceSearchResult[] };
 /** The caller supplies only authorized results for the current query and context.
@@ -22,7 +23,7 @@ export function WorkspaceSearchDialog({
   searching = false,
   error,
   onRetry,
-  label = "Search workspace",
+  label: labelProp,
 }: {
   open: boolean;
   onClose: () => void;
@@ -35,6 +36,8 @@ export function WorkspaceSearchDialog({
   onRetry?: () => void;
   label?: string;
 }) {
+  const { strings } = useBrentwood();
+  const label = labelProp ?? strings.search.workspace;
   const id = useId(),
     input = useRef<HTMLInputElement>(null),
     list = useRef<HTMLDivElement>(null);
@@ -67,14 +70,14 @@ export function WorkspaceSearchDialog({
           <Input
             ref={input}
             role="combobox"
-            aria-label="Search"
+            aria-label={strings.search.search}
             aria-autocomplete="list"
             aria-expanded={open}
             aria-controls={id + "-results"}
             aria-activedescendant={activeId}
             autoComplete="off"
             value={query}
-            placeholder="Search pages and records"
+            placeholder={strings.search.placeholder}
             onChange={(event) => {
               setActive(null);
               onQueryChange(event.target.value);
@@ -91,7 +94,7 @@ export function WorkspaceSearchDialog({
             }}
           />
           <Button variant="ghost" size="sm" onClick={onClose}>
-            Close
+            {strings.close}
           </Button>
         </Inline>
         {error && (
@@ -108,7 +111,7 @@ export function WorkspaceSearchDialog({
                     onRetry();
                   }}
                 >
-                  Retry search
+                  {strings.search.retry}
                 </Button>
               </div>
             )}
@@ -120,14 +123,14 @@ export function WorkspaceSearchDialog({
             : flat.length
               ? flat.length + " results available."
               : error
-                ? "No other results available."
-                : "No matching pages or records."}
+                ? strings.search.noOtherResults
+                : strings.search.noMatchesPages}
         </p>
         <div
           id={id + "-results"}
           ref={list}
           role="listbox"
-          aria-label="Search results"
+          aria-label={strings.search.results}
           aria-busy={searching}
           className="max-h-[50dvh] min-w-0 overflow-y-auto"
         >

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Check, Sparkles } from "lucide-react";
 import { Button } from "../ui/button";
 import { cn } from "../../lib/utils";
+import { useBrentwood } from "../ui/provider";
 
 export type SelectionChipProps = {
   children: ReactNode;
@@ -21,6 +22,7 @@ export function SelectionChip({
   density = "compact",
   recommended = false,
 }: SelectionChipProps) {
+  const { strings } = useBrentwood();
   return (
     <Button
       type="button"
@@ -36,7 +38,7 @@ export function SelectionChip({
         {selected ? <Check /> : recommended ? <Sparkles /> : null}
       </span>
       <span>{children}</span>
-      {recommended && <span className="sr-only"> (recommended)</span>}
+      {recommended && <span className="sr-only"> {strings.forms.recommended}</span>}
     </Button>
   );
 }

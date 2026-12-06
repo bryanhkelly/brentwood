@@ -6,6 +6,7 @@ import { Input } from "../ui/input";
 import { Inline, Stack } from "../ui/layout";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { cn } from "../../lib/utils";
+import { useBrentwood } from "../ui/provider";
 
 /** Owner-reported lifecycle; an empty collection represents the empty state. */
 export type FileUploadState =
@@ -38,16 +39,16 @@ export type AttachmentActions = {
   onCancel?: (id: string) => void;
   onDownloadVersion?: (id: string, versionId: string) => void;
 };
-const states: Record<FileUploadState["kind"], { label: string; tone: StatusTone }> = {
-  selected: { label: "Selected", tone: "neutral" },
-  validating: { label: "Validating", tone: "info" },
-  queued: { label: "Queued", tone: "info" },
-  uploading: { label: "Uploading", tone: "info" },
-  processing: { label: "Processing", tone: "info" },
-  complete: { label: "Complete", tone: "success" },
-  rejected: { label: "Rejected", tone: "danger" },
-  failed: { label: "Failed", tone: "danger" },
-  cancelled: { label: "Cancelled", tone: "neutral" },
+const states: Record<FileUploadState["kind"], { tone: StatusTone }> = {
+  selected: { tone: "neutral" },
+  validating: { tone: "info" },
+  queued: { tone: "info" },
+  uploading: { tone: "info" },
+  processing: { tone: "info" },
+  complete: { tone: "success" },
+  rejected: { tone: "danger" },
+  failed: { tone: "danger" },
+  cancelled: { tone: "neutral" },
 };
 function sizeLabel(bytes: number) {
   if (bytes < 1024) return bytes + " B";
@@ -86,8 +87,8 @@ function FileTypeIcon({ mimeType = "" }: { mimeType?: string }) {
 /** Controlled collection: no fetching, permission inference or lifecycle advancement. */
 export function AttachmentCollection({
   items,
-  label = "Attachments",
-  empty = "No attachments.",
+  label: labelProp,
+  empty: emptyProp,
   readOnly = false,
   disabled = false,
   actions = {},
@@ -101,6 +102,9 @@ export function AttachmentCollection({
   actions?: AttachmentActions;
   className?: string;
 }) {
+  const { strings } = useBrentwood();
+  const empty = emptyProp ?? strings.files.noAttachments;
+  const label = labelProp ?? strings.files.attachments;
   const root = useRef<HTMLElement>(null);
   const pendingFocus = useRef<{ id: string; button: HTMLElement } | null>(null);
   useLayoutEffect(() => {
@@ -120,36 +124,36 @@ export function AttachmentCollection({
       ) : (
         <ul className="divide-y divide-border border border-border bg-card">
           {items.map((item) => {
-            const status = states[item.state.kind];
+            const status = { ...states[item.state.kind], label: strings.status.upload[item.state.kind] };
             const commands = [
               {
                 key: "preview",
-                label: "Preview",
+                label: strings.files.action_preview,
                 callback: actions.onPreview,
                 available: item.state.kind === "complete",
               },
               {
                 key: "download",
-                label: "Download",
+                label: strings.files.action_download,
                 callback: actions.onDownload,
                 available: item.state.kind === "complete",
               },
               {
                 key: "replace",
-                label: "Replace",
+                label: strings.files.action_replace,
                 callback: actions.onReplace,
                 available: !readOnly && item.state.kind === "complete",
               },
-              { key: "remove", label: "Remove", callback: actions.onRemove, available: !readOnly },
+              { key: "remove", label: strings.files.action_remove, callback: actions.onRemove, available: !readOnly },
               {
                 key: "retry",
-                label: "Retry",
+                label: strings.files.action_retry,
                 callback: actions.onRetry,
                 available: !readOnly && ["failed", "cancelled"].includes(item.state.kind),
               },
               {
                 key: "cancel",
-                label: "Cancel",
+                label: strings.files.action_cancel,
                 callback: actions.onCancel,
                 available:
                   !readOnly &&
@@ -186,7 +190,7 @@ export function AttachmentCollection({
                   {item.state.kind === "uploading" && (
                     <div className="min-w-0">
                       <progress
-                        aria-label={"Upload progress for " + item.name}
+                        aria-label={strings.files.uploadProgress(item.name)}
                         max={100}
                         value={percent}
                         className="v7-native-progress block h-2 w-full"
@@ -221,7 +225,7 @@ export function AttachmentCollection({
                   {!!item.versions?.length && (
                     <details className="min-w-0 text-sm">
                       <summary className="min-h-11 cursor-pointer py-3 font-medium focus-visible:outline-2 focus-visible:outline-ring">
-                        Version history ({item.versions.length})
+                        {strings.files.versionHistory(item.versions.length)}
                       </summary>
                       <ul className="space-y-2">
                         {item.versions.map((version) => (
@@ -236,10 +240,10 @@ export function AttachmentCollection({
                                   variant="outline"
                                   size="sm"
                                   disabled={disabled}
-                                  aria-label={"Download " + item.name + " " + version.label}
+                                  aria-label={strings.files.downloadVersion(item.name, version.label)}
                                   onClick={() => actions.onDownloadVersion?.(item.id, version.id)}
                                 >
-                                  Download
+                                  {strings.files.download}
                                 </Button>
                               )}
                             </Inline>
@@ -290,6 +294,7 @@ export function FileUploader({
   /** Native folder picker for multiple-file workflows. No directory traversal on drop. */
   allowFolder?: boolean;
 }) {
+  const { strings } = useBrentwood();
   const id = useId();
   const [dragging, setDragging] = useState(false);
   const [replacementId, setReplacementId] = useState<string>();
@@ -306,26 +311,28 @@ export function FileUploader({
     let remaining = capacity;
     const results = files.map((file) => {
       const rejection = !matchesAccept(file, constraints.accept)
-        ? "File type is not allowed."
+        ? strings.files.typeNotAllowed
         : constraints.maxBytes !== undefined && file.size > constraints.maxBytes
-          ? "File exceeds the size limit."
+          ? strings.files.tooLarge
           : remaining <= 0
-            ? "File count limit reached."
+            ? strings.files.countReached
             : undefined;
       if (!rejection) remaining--;
       return { file, rejection, relativePath: file.webkitRelativePath || undefined };
     });
     const rejected = results.filter((result) => result.rejection).length;
     selectionBatch.current++;
-    setAnnouncement(
-      results.length - rejected + " selected; " + rejected + " rejected. Selection " + selectionBatch.current + ".",
-    );
+    setAnnouncement(strings.files.selectionResult(results.length - rejected, rejected, selectionBatch.current));
     onSelectFiles(results);
   }
   const limits = [
-    constraints.accept ? "Allowed types: " + constraints.accept : undefined,
-    constraints.maxBytes !== undefined ? "Maximum size: " + sizeLabel(constraints.maxBytes) : undefined,
-    constraints.maxFiles !== undefined ? "Maximum files: " + constraints.maxFiles : multiple ? undefined : "One file",
+    constraints.accept ? strings.files.allowedTypes(constraints.accept) : undefined,
+    constraints.maxBytes !== undefined ? strings.files.maxSize(sizeLabel(constraints.maxBytes)) : undefined,
+    constraints.maxFiles !== undefined
+      ? strings.files.maxFiles(constraints.maxFiles)
+      : multiple
+        ? undefined
+        : strings.files.oneFile,
   ]
     .filter(Boolean)
     .join(". ");
@@ -334,7 +341,7 @@ export function FileUploader({
       {!readOnly && (
         <div
           role="group"
-          aria-label={label + " drop area"}
+          aria-label={strings.files.dropArea(label)}
           className={cn(
             "min-w-0 border border-dashed p-3",
             dragging && !inactive ? "border-selection bg-selection-surface" : "border-input bg-card",
@@ -351,15 +358,9 @@ export function FileUploader({
           }}
         >
           <Field
-            label={required ? label + " (required)" : label}
+            label={required ? strings.files.required(label) : label}
             error={error}
-            description={[
-              description,
-              limits,
-              capacity === 0
-                ? "File limit reached. Remove or replace a file to continue."
-                : "Choose files or drop them here.",
-            ]
+            description={[description, limits, capacity === 0 ? strings.files.limitReached : strings.files.instructions]
               .filter(Boolean)
               .join(" ")}
           >
@@ -379,10 +380,7 @@ export function FileUploader({
             />
           </Field>
           {allowFolder && multiple && (
-            <Field
-              label={"Choose folder for " + label}
-              description="Includes files in nested folders when supported by this browser."
-            >
+            <Field label={strings.files.chooseFolder(label)} description={strings.files.folderHint}>
               <Input
                 type="file"
                 multiple
@@ -408,7 +406,10 @@ export function FileUploader({
       {!readOnly && replacement && onSelectReplacement && (
         <div className="min-w-0 border border-border bg-card p-3">
           <Stack gap="compact">
-            <Field label={"Replacement for " + replacement.name} description={limits || "Choose one replacement file."}>
+            <Field
+              label={strings.files.replacementFor(replacement.name)}
+              description={limits || strings.files.chooseReplacement}
+            >
               <Input
                 type="file"
                 accept={constraints.accept}
@@ -419,9 +420,9 @@ export function FileUploader({
                   event.currentTarget.value = "";
                   if (!file || disabled) return;
                   const rejection = !matchesAccept(file, constraints.accept)
-                    ? "File type is not allowed."
+                    ? strings.files.typeNotAllowed
                     : constraints.maxBytes !== undefined && file.size > constraints.maxBytes
-                      ? "File exceeds the size limit."
+                      ? strings.files.tooLarge
                       : undefined;
                   onSelectReplacement(replacement.id, { file, rejection });
                   if (!rejection) setReplacementId(undefined);
@@ -435,13 +436,13 @@ export function FileUploader({
               disabled={disabled}
               onClick={() => setReplacementId(undefined)}
             >
-              Cancel replacement
+              {strings.files.cancelReplacement}
             </Button>
           </Stack>
         </div>
       )}
       <AttachmentCollection
-        label={readOnly ? label : label + " attachments"}
+        label={readOnly ? label : strings.files.attachmentsOf(label)}
         items={items}
         actions={onSelectReplacement ? { ...actions, onReplace: setReplacementId } : actions}
         disabled={disabled}

@@ -12,6 +12,7 @@ import { Label } from "./label";
 import { HelpPopover } from "./tooltip";
 import { Stack } from "./layout";
 import { cn } from "../../lib/utils";
+import { useBrentwood } from "./provider";
 
 export const FieldError = forwardRef<HTMLParagraphElement, HTMLAttributes<HTMLParagraphElement>>(
   ({ id, className, children, ...props }, ref) => {
@@ -52,6 +53,7 @@ export function Field({
   children: ReactElement<AriaAttributes & { id?: string; required?: boolean }>;
   className?: string;
 }) {
+  const { strings } = useBrentwood();
   const generatedId = useId();
   const id = children.props.id || generatedId;
   const controlRef = useRef<HTMLDivElement>(null);
@@ -69,7 +71,7 @@ export function Field({
   const fieldLabel = (
     <Label htmlFor={id} className={cn(error && "text-destructive", visuallyHiddenLabel && "sr-only")}>
       {label}
-      {isRequired && <span className="ms-1 text-xs text-muted-foreground">{" (required)"}</span>}
+      {isRequired && <span className="ms-1 text-xs text-muted-foreground">{" " + strings.forms.required}</span>}
     </Label>
   );
   return (

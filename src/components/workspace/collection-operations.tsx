@@ -9,6 +9,7 @@ import { DirectoryTable, type DirectoryColumn } from "./directory-table";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { WorkspaceNotice } from "./notice";
 import { EmptyState } from "./empty-state";
+import { useBrentwood } from "../ui/provider";
 
 export type SavedCollectionView = { id: string; label: string; description?: string; editable?: boolean };
 /** View definitions and the active view are caller-owned. Does not persist filters. */
@@ -27,12 +28,13 @@ export function SavedViewPicker({
   onEdit?: (id: string) => void;
   disabled?: boolean;
 }) {
+  const { strings } = useBrentwood();
   const selected = views.find((view) => view.id === value);
   return (
     <Stack gap="compact">
-      <Field label="Saved view" description={selected?.description}>
+      <Field label={strings.collection.savedView} description={selected?.description}>
         <Select value={value} disabled={disabled} onChange={(event) => onChange(event.target.value)}>
-          <option value="">Current view</option>
+          <option value="">{strings.collection.currentView}</option>
           {views.map((view) => (
             <option key={view.id} value={view.id}>
               {view.label}
@@ -43,12 +45,12 @@ export function SavedViewPicker({
       <Inline>
         {onSave && (
           <Button variant="outline" disabled={disabled} onClick={onSave}>
-            Save current view
+            {strings.collection.saveView}
           </Button>
         )}
         {onEdit && selected?.editable && (
           <Button variant="outline" disabled={disabled} onClick={() => onEdit(selected.id)}>
-            Edit saved view
+            {strings.collection.editView}
           </Button>
         )}
       </Inline>
@@ -68,6 +70,7 @@ export function ColumnConfiguration({
   onChange: (ids: readonly string[]) => void;
   disabled?: boolean;
 }) {
+  const { strings } = useBrentwood();
   const selected = columns.filter((column) => visible.includes(column.id));
   function move(id: string, offset: number) {
     const index = visible.indexOf(id),
@@ -80,7 +83,7 @@ export function ColumnConfiguration({
   }
   return (
     <fieldset disabled={disabled} className="min-w-0 space-y-3">
-      <legend className="font-semibold">Columns</legend>
+      <legend className="font-semibold">{strings.collection.columns}</legend>
       <Stack gap="compact">
         {columns.map((column) => (
           <label key={column.id} className="flex min-h-11 items-center gap-2 text-sm">
@@ -99,7 +102,7 @@ export function ColumnConfiguration({
         ))}
       </Stack>
       <Typography as="h3" variant="subheading">
-        Visible column order
+        {strings.collection.columnOrder}
       </Typography>
       <ol className="divide-y divide-border border border-border">
         {visible.map((id, index) => {
@@ -113,20 +116,20 @@ export function ColumnConfiguration({
                   <Button
                     variant="outline"
                     size="sm"
-                    aria-label={"Move up " + column.label}
+                    aria-label={strings.common.moveItemUp(column.label)}
                     disabled={disabled || index === 0}
                     onClick={() => move(id, -1)}
                   >
-                    Move up
+                    {strings.common.moveUp}
                   </Button>
                   <Button
                     variant="outline"
                     size="sm"
-                    aria-label={"Move down " + column.label}
+                    aria-label={strings.common.moveItemDown(column.label)}
                     disabled={disabled || index === visible.length - 1}
                     onClick={() => move(id, 1)}
                   >
-                    Move down
+                    {strings.common.moveDown}
                   </Button>
                 </Inline>
               </Inline>
@@ -144,15 +147,15 @@ export type CollectionOperationItem = {
   detail?: string;
   retryAllowed?: boolean;
 };
-const resultLabels: Record<CollectionOperationItem["state"], { label: string; tone: StatusTone }> = {
-  pending: { label: "Pending", tone: "neutral" },
-  succeeded: { label: "Succeeded", tone: "success" },
-  failed: { label: "Failed", tone: "danger" },
-  skipped: { label: "Skipped", tone: "neutral" },
+const resultLabels: Record<CollectionOperationItem["state"], { tone: StatusTone }> = {
+  pending: { tone: "neutral" },
+  succeeded: { tone: "success" },
+  failed: { tone: "danger" },
+  skipped: { tone: "neutral" },
 };
 /** Counts only reported rows. The caller supplies authoritative totals if the window is partial. */
 export function CollectionOperationResults({
-  label = "Operation results",
+  label: labelProp,
   items,
   totalLabel,
   onRetry,
@@ -166,18 +169,20 @@ export function CollectionOperationResults({
   disabled?: boolean;
   pagination?: ReactNode;
 }) {
+  const { strings } = useBrentwood();
+  const label = labelProp ?? strings.collection.operationResults;
   const retryable = items.filter((item) => item.state === "failed" && item.retryAllowed).map((item) => item.id);
   const count = (state: CollectionOperationItem["state"]) => items.filter((item) => item.state === state).length;
   const columns: DirectoryColumn<CollectionOperationItem>[] = [
-    { id: "record", title: "Record", render: (item) => item.label },
+    { id: "record", title: strings.collection.columnRecord, render: (item) => item.label },
     {
       id: "state",
-      title: "Result",
+      title: strings.collection.columnResult,
       render: (item) => (
-        <StatusBadge tone={resultLabels[item.state].tone}>{resultLabels[item.state].label}</StatusBadge>
+        <StatusBadge tone={resultLabels[item.state].tone}>{strings.status.result[item.state]}</StatusBadge>
       ),
     },
-    { id: "detail", title: "Details", render: (item) => item.detail ?? "—" },
+    { id: "detail", title: strings.common.details, render: (item) => item.detail ?? "—" },
   ];
   return (
     <section aria-label={label} className="min-w-0">
@@ -191,27 +196,31 @@ export function CollectionOperationResults({
           </Typography>
         )}
         <Typography as="p" role="status" variant="body">
-          Displayed results: {count("succeeded")} succeeded, {count("failed")} failed, {count("pending")} pending,{" "}
-          {count("skipped")} skipped.
+          {strings.collection.resultCounts({
+            succeeded: count("succeeded"),
+            failed: count("failed"),
+            pending: count("pending"),
+            skipped: count("skipped"),
+          })}
         </Typography>
         {count("failed") > 0 && (
           <WorkspaceNotice tone="attention" announcement="off">
-            Some records failed. Review the reported details before retrying.
+            {strings.collection.someFailed}
           </WorkspaceNotice>
         )}
         {onRetry && retryable.length > 0 && (
           <Button variant="outline" className="self-start" disabled={disabled} onClick={() => onRetry(retryable)}>
-            Retry eligible failures ({retryable.length})
+            {strings.collection.retryFailures(retryable.length)}
           </Button>
         )}
         <DirectoryTable
           label={label + " table"}
-          caption="Reported record outcomes"
+          caption={strings.collection.outcomes}
           rows={items}
           columns={columns}
           rowKey={(item) => item.id}
           pagination={pagination}
-          empty={<EmptyState title="No results reported" />}
+          empty={<EmptyState title={strings.collection.noResults} />}
         />
       </Stack>
     </section>
@@ -233,12 +242,13 @@ export function ImportColumnMapping({
   onChange: (mapping: Record<string, string>) => void;
   disabled?: boolean;
 }) {
+  const { strings } = useBrentwood();
   return (
     <fieldset disabled={disabled} className="min-w-0 space-y-3">
-      <legend className="font-semibold">Map source columns</legend>
+      <legend className="font-semibold">{strings.collection.mapColumns}</legend>
       {!fields.length && (
         <Typography as="p" tone="muted">
-          No target fields supplied.
+          {strings.collection.noTargetFields}
         </Typography>
       )}
       {fields.map((field) => (
@@ -248,7 +258,7 @@ export function ImportColumnMapping({
             disabled={disabled}
             onChange={(event) => onChange({ ...mapping, [field.id]: event.target.value })}
           >
-            <option value="">Not mapped</option>
+            <option value="">{strings.collection.notMapped}</option>
             {sourceColumns.map((column) => (
               <option key={column.id} value={column.id}>
                 {column.label}
@@ -286,13 +296,18 @@ export function CollectionExportFields({
   disabled?: boolean;
   error?: string;
 }) {
-  const labels = { selected: "Selected records", filtered: "Filtered records", all: "All authorized records" };
+  const { strings } = useBrentwood();
+  const labels = {
+    selected: strings.collection.scopeSelected,
+    filtered: strings.collection.scopeFiltered,
+    all: strings.collection.scopeAll,
+  };
   return (
     <fieldset disabled={disabled} className="min-w-0 space-y-3">
-      <legend className="font-semibold">Export configuration</legend>
-      <Field label="Export format">
+      <legend className="font-semibold">{strings.collection.exportConfiguration}</legend>
+      <Field label={strings.collection.exportFormat}>
         <Select value={value.format} onChange={(event) => onChange({ ...value, format: event.target.value })}>
-          <option value="">Choose format</option>
+          <option value="">{strings.collection.chooseFormat}</option>
           {formats.map((format) => (
             <option key={format.id} value={format.id} disabled={format.disabled}>
               {format.label}
@@ -300,7 +315,7 @@ export function CollectionExportFields({
           ))}
         </Select>
       </Field>
-      <Field label="Export scope" error={error}>
+      <Field label={strings.collection.exportScope} error={error}>
         <Select
           value={value.scope}
           onChange={(event) => onChange({ ...value, scope: event.target.value as CollectionExportDraft["scope"] })}

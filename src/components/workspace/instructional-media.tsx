@@ -5,6 +5,7 @@ import { Typography } from "../ui/typography";
 import { Play } from "lucide-react";
 import { EmptyState } from "./empty-state";
 import { QueryState } from "./query-state";
+import { useBrentwood } from "../ui/provider";
 
 export type MediaCaption = { src: string; language: string; label: string; default?: boolean };
 export type InstructionalMediaState =
@@ -39,6 +40,7 @@ export function InstructionalMedia({
   VideoHTMLAttributes<HTMLVideoElement>,
   "onPlay" | "onPause" | "onEnded" | "onError" | "onLoadedMetadata" | "onTimeUpdate"
 >) {
+  const { strings } = useBrentwood();
   return (
     <section aria-label={title} className="min-w-0">
       <Stack gap="standard">
@@ -75,7 +77,7 @@ export function InstructionalMedia({
                 default={track.default}
               />
             ))}
-            Your browser does not support video playback.
+            {strings.media.videoUnsupported}
           </video>
         ) : (
           <Surface tone="subtle" padding="relaxed">
@@ -98,18 +100,18 @@ export function InstructionalMedia({
                   </span>
                 )}
                 <Typography as="p" variant={presentation === "learning" ? "reading" : "body"}>
-                  {state.description ?? "Open the recording when you are ready to watch."}
+                  {state.description ?? strings.media.recordingDescription}
                 </Typography>
                 <Button size={presentation === "learning" ? "lg" : "default"} onClick={onActivate}>
-                  Open recording
+                  {strings.media.openRecording}
                 </Button>
               </Stack>
             ) : state.kind === "loading" ? (
-              <QueryState loading="Opening recording…" />
+              <QueryState loading={strings.media.openingRecording} />
             ) : state.kind === "error" ? (
               <QueryState error={state.message} onRetry={onActivate} />
             ) : (
-              <EmptyState title="Recording unavailable" description={state.message} />
+              <EmptyState title={strings.media.recordingUnavailable} description={state.message} />
             )}
           </Surface>
         )}

@@ -86,8 +86,8 @@ export function Combobox({
     }
   }
   useEffect(() => {
-    input.current?.setCustomValidity(required && !value ? "Select an option." : "");
-  }, [required, value]);
+    input.current?.setCustomValidity(required && !value ? strings.forms.selectOption : "");
+  }, [required, value, strings.forms.selectOption]);
   // Disabling the field closes the list (state adjusted during render, not in an effect).
   const [wasDisabled, setWasDisabled] = useState(disabled);
   if (wasDisabled !== disabled) {

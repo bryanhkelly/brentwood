@@ -6,6 +6,7 @@ import { Stack, Inline } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { EntityPicker, type EntityPickerOption } from "./entity-picker";
 import { PersonMark } from "./workspace-panel";
+import { useBrentwood } from "../ui/provider";
 
 /** Metadata is supplied independently from the current search result window. */
 export type SelectedEntity = {
@@ -17,12 +18,12 @@ export type SelectedEntity = {
 };
 /** Retained identity summaries, including selections outside the visible search results. */
 export function SelectedEntityCollection({
-  label = "Selected entities",
+  label: labelProp,
   items,
   onRemove,
   disabled = false,
   readOnly = false,
-  empty = "No selections.",
+  empty: emptyProp,
 }: {
   label?: string;
   items: readonly SelectedEntity[];
@@ -31,6 +32,9 @@ export function SelectedEntityCollection({
   readOnly?: boolean;
   empty?: string;
 }) {
+  const { strings } = useBrentwood();
+  const empty = emptyProp ?? strings.relationships.noSelections;
+  const label = labelProp ?? strings.relationships.selectedEntities;
   const headingId = useId();
   return (
     <section aria-labelledby={headingId} className="min-w-0 space-y-2">
@@ -64,10 +68,10 @@ export function SelectedEntityCollection({
                     variant="outline"
                     size="sm"
                     disabled={disabled}
-                    aria-label={"Remove " + item.label}
+                    aria-label={strings.remove(item.label)}
                     onClick={() => onRemove(item.id)}
                   >
-                    Remove
+                    {strings.common.remove}
                   </Button>
                 )}
               </Inline>
@@ -82,13 +86,16 @@ export type TagOption = { id: string; label: string; detail?: ReactNode; disable
 /** Readable tags are separate from toggle actions and do not imply editable assignments. */
 export function TagCollection({
   tags,
-  label = "Tags",
-  empty = "No tags.",
+  label: labelProp,
+  empty: emptyProp,
 }: {
   tags: readonly TagOption[];
   label?: string;
   empty?: string;
 }) {
+  const { strings } = useBrentwood();
+  const empty = emptyProp ?? strings.relationships.noTags;
+  const label = labelProp ?? strings.relationships.tags;
   return (
     <section aria-label={label} className="min-w-0">
       {!tags.length ? (
@@ -112,9 +119,11 @@ export function TagCollection({
 }
 /** Tag selection is an entity selection specialization, not a separate search engine. */
 export function TagPicker({
-  label = "Tags",
+  label: labelProp,
   ...props
 }: Omit<ComponentProps<typeof EntityPicker>, "multiple" | "label"> & { label?: string }) {
+  const { strings } = useBrentwood();
+  const label = labelProp ?? strings.relationships.tags;
   return <EntityPicker {...props} label={label} multiple />;
 }
 export type HierarchyLevel = {
@@ -164,7 +173,7 @@ export function HierarchicalEntityPicker({
 export type RelationshipOption = { id: string; label: string; disabled?: boolean };
 /** Relationship type and target are distinct controlled values. Owner validates allowed combinations. */
 export function RelationshipPicker({
-  label = "Relationship",
+  label: labelProp,
   types,
   typeId,
   onTypeChange,
@@ -180,12 +189,14 @@ export function RelationshipPicker({
   disabled?: boolean;
   error?: string;
 }) {
+  const { strings } = useBrentwood();
+  const label = labelProp ?? strings.relationships.relationship;
   return (
     <fieldset className="min-w-0 space-y-3" disabled={disabled}>
       <legend className="font-semibold">{label}</legend>
-      <Field label="Relationship type" error={error}>
+      <Field label={strings.relationships.relationshipType} error={error}>
         <Select value={typeId} disabled={disabled} onChange={(event) => onTypeChange(event.target.value)}>
-          <option value="">Choose relationship type</option>
+          <option value="">{strings.relationships.chooseType}</option>
           {types.map((type) => (
             <option key={type.id} value={type.id} disabled={type.disabled}>
               {type.label}

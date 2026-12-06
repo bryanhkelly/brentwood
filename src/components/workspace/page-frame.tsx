@@ -3,6 +3,7 @@ import * as React from "react";
 import { cn } from "../../lib/utils";
 import { Inline } from "../ui/layout";
 import { Typography } from "../ui/typography";
+import { useBrentwood } from "../ui/provider";
 
 export type PageWidth = "reading" | "standard" | "wide" | "dashboard";
 
@@ -57,10 +58,14 @@ export function PageHeader({
   className?: string;
   children?: React.ReactNode;
 }) {
+  const { strings } = useBrentwood();
   return (
     <>
       {breadcrumbs && (
-        <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+        <nav
+          aria-label={strings.shell.breadcrumb}
+          className="mb-6 flex flex-wrap items-center gap-2 text-sm text-muted-foreground"
+        >
           {breadcrumbs}
         </nav>
       )}

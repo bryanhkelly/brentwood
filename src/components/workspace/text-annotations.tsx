@@ -5,6 +5,7 @@ import { Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { QueryState } from "./query-state";
 import { WorkspaceNotice } from "./notice";
+import { useBrentwood } from "../ui/provider";
 export type TextAnnotationRange = { start: number; end: number; quote: string };
 export type TextAnnotation = {
   id: string;
@@ -50,6 +51,7 @@ export function TextAnnotationPanel({
   error?: string;
   onRetry?: () => void;
 }) {
+  const { strings } = useBrentwood();
   const valid = validRange(text, value.range),
     locked = pending || loading || !!error;
   function capture(target: HTMLTextAreaElement) {
@@ -65,9 +67,9 @@ export function TextAnnotationPanel({
     <Surface tone="panel" padding="standard">
       <Stack>
         <Typography as="h2" variant="subheading">
-          Text annotations
+          {strings.annotations.title}
         </Typography>
-        <QueryState loading={loading ? "Loading annotations…" : undefined} error={error} onRetry={onRetry}>
+        <QueryState loading={loading ? strings.annotations.loading : undefined} error={error} onRetry={onRetry}>
           {canAnnotate && (
             <form
               onSubmit={(event) => {
@@ -76,7 +78,7 @@ export function TextAnnotationPanel({
               }}
             >
               <Stack>
-                <Field label="Submitted text" description="Select a passage using your pointer or keyboard.">
+                <Field label={strings.annotations.submittedText} description={strings.annotations.selectHint}>
                   <Textarea
                     readOnly
                     value={text}
@@ -91,11 +93,9 @@ export function TextAnnotationPanel({
                     {value.range.quote}
                   </blockquote>
                 ) : value.range ? (
-                  <WorkspaceNotice tone="attention">
-                    The selected passage no longer matches this revision. Select it again.
-                  </WorkspaceNotice>
+                  <WorkspaceNotice tone="attention">{strings.annotations.stale}</WorkspaceNotice>
                 ) : null}
-                <Field label="Annotation comment" required>
+                <Field label={strings.annotations.comment} required>
                   <Textarea
                     value={value.comment}
                     disabled={locked}
@@ -107,15 +107,15 @@ export function TextAnnotationPanel({
                   className="self-start"
                   disabled={locked || !valid || !value.comment.trim()}
                   loading={pending}
-                  loadingLabel="Saving…"
+                  loadingLabel={strings.common.saving}
                 >
-                  Save annotation
+                  {strings.annotations.save}
                 </Button>
               </Stack>
             </form>
           )}
           {!items.length ? (
-            <p className="text-sm text-muted-foreground">No annotations supplied.</p>
+            <p className="text-sm text-muted-foreground">{strings.annotations.none}</p>
           ) : (
             <ul className="space-y-3">
               {items.map((item) => (

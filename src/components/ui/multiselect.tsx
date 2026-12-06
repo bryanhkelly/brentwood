@@ -69,8 +69,8 @@ export function Multiselect({
     );
   }
   useEffect(() => {
-    input.current?.setCustomValidity(required && value.length === 0 ? "Select at least one option." : "");
-  }, [required, value]);
+    input.current?.setCustomValidity(required && value.length === 0 ? strings.forms.selectAtLeastOne : "");
+  }, [required, value, strings.forms.selectAtLeastOne]);
   useEffect(() => {
     // The visible field label names the selected list, so two multiselects never share a name.
     setFieldLabel(input.current?.labels?.[0]?.textContent?.trim() || undefined);

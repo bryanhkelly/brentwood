@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "../../lib/utils";
 import { Typography } from "../ui/typography";
+import { useBrentwood } from "../ui/provider";
 
 /**
  * Master/detail explorer for triage-heavy queues (admissions, staff, actions).
@@ -27,6 +28,7 @@ export function MasterDetailWorkspace({
   footer?: ReactNode;
   className?: string;
 }) {
+  const { strings } = useBrentwood();
   return (
     <section aria-label={title} className={cn("min-w-0 border border-border bg-card", className)}>
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-5 py-4">
@@ -40,7 +42,7 @@ export function MasterDetailWorkspace({
       </header>
       <div className="grid min-w-0 md:grid-cols-[minmax(14rem,18rem)_minmax(0,1fr)]">
         <section
-          aria-label="Records in queue"
+          aria-label={strings.records.queue}
           className={cn(
             "min-w-0 border-b border-border md:block md:border-b-0 md:border-e",
             mobileMode === "detail" && "hidden",
@@ -49,7 +51,7 @@ export function MasterDetailWorkspace({
           {list}
         </section>
         <section
-          aria-label="Selected record details"
+          aria-label={strings.records.selectedDetails}
           className={cn("min-w-0 md:block", mobileMode === "list" && "hidden")}
         >
           {detail}

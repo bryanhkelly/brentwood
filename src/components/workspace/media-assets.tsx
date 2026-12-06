@@ -8,6 +8,7 @@ import { Typography } from "../ui/typography";
 import { QueryState } from "./query-state";
 import { EmptyState } from "./empty-state";
 import { FileUploader } from "./file-uploader";
+import { useBrentwood } from "../ui/provider";
 
 /** Selection and transfer are identical to the canonical file uploader. */
 export function ImageUploader({ constraints, ...props }: ComponentProps<typeof FileUploader>) {
@@ -24,19 +25,21 @@ function MediaUnavailable({
   state: Exclude<MediaSourceState, { kind: "ready" }>;
   onRetry?: () => void;
 }) {
+  const { strings } = useBrentwood();
   return state.kind === "loading" ? (
-    <QueryState loading="Opening media…" />
+    <QueryState loading={strings.media.opening} />
   ) : state.kind === "error" ? (
     <QueryState error={state.message} onRetry={onRetry} />
   ) : (
-    <EmptyState title="Media unavailable" description={state.message} />
+    <EmptyState title={strings.media.unavailable} description={state.message} />
   );
 }
 function ResolvedImage({ src, alt, onRetry }: { src: string; alt: string; onRetry?: () => void }) {
+  const { strings } = useBrentwood();
   const [failed, setFailed] = useState(false);
   return failed ? (
     <QueryState
-      error="Image could not be displayed."
+      error={strings.media.imageFailed}
       onRetry={
         onRetry
           ? () => {
@@ -91,6 +94,7 @@ export function ImageGallery({
   onSelect: (id: string) => void;
   disabled?: boolean;
 }) {
+  const { strings } = useBrentwood();
   const selected = items.find((item) => item.id === selectedId);
   return (
     <section aria-label={label} className="min-w-0 space-y-3">
@@ -103,7 +107,7 @@ export function ImageGallery({
         />
       )}
       {!items.length ? (
-        <EmptyState title="No images" description="No image assets are available." />
+        <EmptyState title={strings.media.noImages} description={strings.media.noImagesHint} />
       ) : (
         <ul className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-3">
           {items.map((item) => (
@@ -138,9 +142,10 @@ export function ImageMetadataFields({
   disabled?: boolean;
   readOnly?: boolean;
 }) {
+  const { strings } = useBrentwood();
   return (
     <Stack>
-      <Field label="Image name">
+      <Field label={strings.media.imageName}>
         <Input
           value={value.name}
           disabled={disabled}
@@ -148,10 +153,7 @@ export function ImageMetadataFields({
           onChange={(event) => onChange({ ...value, name: event.target.value })}
         />
       </Field>
-      <Field
-        label="Alternative text"
-        description="Describe the image's purpose. Leave empty only for decorative images."
-      >
+      <Field label={strings.media.altText} description={strings.media.altTextHint}>
         <Input
           value={value.alt}
           disabled={disabled}
@@ -208,22 +210,18 @@ export function ImageCropper({
   disabled?: boolean;
   interactive?: boolean;
 }) {
+  const { strings } = useBrentwood();
   const clipId = useId();
   const drag = useRef<{ pointer: number; x: number; y: number; crop: ImageCrop; scale: number } | null>(null);
   if (!Number.isFinite(sourceWidth) || !Number.isFinite(sourceHeight) || sourceWidth < 1 || sourceHeight < 1)
-    return (
-      <EmptyState
-        title="Image dimensions unavailable"
-        description="Load the image dimensions before selecting a crop."
-      />
-    );
+    return <EmptyState title={strings.media.dimensionsUnavailable} description={strings.media.dimensionsHint} />;
   const crop = constrain(value, sourceWidth, sourceHeight, ratio);
   function update(key: keyof ImageCrop, number: number) {
     if (Number.isFinite(number)) onChange(constrain({ ...crop, [key]: number }, sourceWidth, sourceHeight, ratio));
   }
   return (
     <Stack className="min-w-0">
-      <Field label="Aspect ratio">
+      <Field label={strings.media.aspectRatio}>
         <Select
           value={ratio}
           disabled={disabled}
@@ -233,23 +231,23 @@ export function ImageCropper({
             onChange(constrain(crop, sourceWidth, sourceHeight, next));
           }}
         >
-          <option value="free">Free</option>
-          <option value="1:1">Square (1:1)</option>
-          <option value="4:3">Landscape (4:3)</option>
-          <option value="16:9">Wide (16:9)</option>
-          <option value="3:4">Portrait (3:4)</option>
+          <option value="free">{strings.media.ratioFree}</option>
+          <option value="1:1">{strings.media.ratioSquare}</option>
+          <option value="4:3">{strings.media.ratioLandscape}</option>
+          <option value="16:9">{strings.media.ratioWide}</option>
+          <option value="3:4">{strings.media.ratioPortrait}</option>
         </Select>
       </Field>
       <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
         {(
           [
-            ["x", "Left offset", 0, sourceWidth - crop.width],
-            ["y", "Top offset", 0, sourceHeight - crop.height],
-            ["width", "Crop width", 1, sourceWidth],
-            ["height", "Crop height", 1, sourceHeight],
+            ["x", strings.media.crop_x, 0, sourceWidth - crop.width],
+            ["y", strings.media.crop_y, 0, sourceHeight - crop.height],
+            ["width", strings.media.crop_width, 1, sourceWidth],
+            ["height", strings.media.crop_height, 1, sourceHeight],
           ] as const
         ).map(([key, label, min, max]) => (
-          <Field key={key} label={label + " (pixels)"}>
+          <Field key={key} label={strings.media.pixels(label)}>
             <Input
               type="number"
               min={min}
@@ -264,7 +262,7 @@ export function ImageCropper({
       </div>
       {interactive && (
         <Stack gap="compact">
-          <Field label="Crop zoom" description="Narrow or widen the selected area around its center.">
+          <Field label={strings.media.cropZoom} description={strings.media.cropZoomHint}>
             <Input
               type="range"
               min={1}
@@ -292,7 +290,7 @@ export function ImageCropper({
           </Field>
           <svg
             role="img"
-            aria-label="Crop selection on original image"
+            aria-label={strings.media.cropSelection}
             viewBox={`0 0 ${sourceWidth} ${sourceHeight}`}
             className="block w-full max-h-[45dvh]"
             onPointerDown={(event) => {
@@ -362,14 +360,14 @@ export function ImageCropper({
             />
           </svg>
           <Typography as="p" variant="caption" tone="muted">
-            Drag the crop region or use the numeric offset fields above.
+            {strings.media.cropHint}
           </Typography>
         </Stack>
       )}
       <Surface tone="subtle" padding="compact">
         <svg
           role="img"
-          aria-label={alt ? "Crop preview: " + alt : "Crop preview"}
+          aria-label={strings.media.cropPreview(alt)}
           viewBox={[crop.x, crop.y, crop.width, crop.height].join(" ")}
           className="block max-h-[45dvh] w-full"
         >
@@ -390,20 +388,21 @@ export function ImageCropper({
         </svg>
       </Surface>
       <Typography as="p" variant="caption" tone="muted">
-        Crop selection: {Math.round(crop.width)} × {Math.round(crop.height)} pixels. The application applies the crop to
-        the asset.
+        {strings.media.cropSummary(Math.round(crop.width), Math.round(crop.height))}
       </Typography>
     </Stack>
   );
 }
 export type MediaTranscriptLine = { id: string; timeLabel?: string; text: string };
 export function MediaTranscript({
-  title = "Transcript",
+  title: titleProp,
   lines,
 }: {
   title?: string;
   lines: readonly MediaTranscriptLine[];
 }) {
+  const { strings } = useBrentwood();
+  const title = titleProp ?? strings.media.transcript;
   const id = useId();
   return (
     <section aria-labelledby={id} className="min-w-0 space-y-2">
@@ -427,7 +426,7 @@ export function MediaTranscript({
         </ol>
       ) : (
         <Typography as="p" variant="body" tone="muted">
-          No transcript available.
+          {strings.media.noTranscript}
         </Typography>
       )}
     </section>
@@ -447,10 +446,11 @@ function ResolvedAudio({
   src: string;
   onRetry?: () => void;
 } & AudioObservations) {
+  const { strings } = useBrentwood();
   const [failed, setFailed] = useState(false);
   return failed ? (
     <QueryState
-      error="Audio could not be played."
+      error={strings.media.audioFailed}
       onRetry={
         onRetry
           ? () => {
@@ -477,7 +477,7 @@ function ResolvedAudio({
         onError?.(event);
       }}
     >
-      Your browser does not support audio playback.
+      {strings.media.audioUnsupported}
     </audio>
   );
 }
@@ -540,6 +540,7 @@ export function DocumentPreview({
   downloadAllowed?: boolean;
   state: { kind: "ready" } | Exclude<MediaSourceState, { kind: "ready" }>;
 }) {
+  const { strings } = useBrentwood();
   const selected = pages.findIndex((page) => page.id === pageId);
   const page = pages[selected];
   return (
@@ -550,14 +551,14 @@ export function DocumentPreview({
         </Typography>
         {downloadAllowed && onDownload && (
           <Button variant="outline" onClick={onDownload}>
-            Download document
+            {strings.media.downloadDocument}
           </Button>
         )}
       </Inline>
       {state.kind !== "ready" ? (
         <MediaUnavailable state={state} />
       ) : !page ? (
-        <EmptyState title="Preview unavailable" description="No document page is selected." />
+        <EmptyState title={strings.media.previewUnavailable} description={strings.media.noPageSelected} />
       ) : (
         <>
           <ImagePreview title={page.name} alt={page.alt} state={{ kind: "ready", src: page.src }} />
@@ -570,10 +571,10 @@ export function DocumentPreview({
                 if (previous) onPageChange(previous.id);
               }}
             >
-              Previous page
+              {strings.navigation.previousPage}
             </Button>
             <Typography as="p" role="status" variant="caption">
-              Page {selected + 1} of {pages.length}
+              {strings.pageOf(selected + 1, pages.length)}
             </Typography>
             <Button
               variant="outline"
@@ -583,7 +584,7 @@ export function DocumentPreview({
                 if (next) onPageChange(next.id);
               }}
             >
-              Next page
+              {strings.navigation.nextPage}
             </Button>
           </Inline>
         </>

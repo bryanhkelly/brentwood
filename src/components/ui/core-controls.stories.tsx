@@ -128,13 +128,18 @@ function Localized() {
     <BrentwoodProvider
       locale="de-DE"
       timeZone="Europe/Berlin"
-      strings={{ increase: (label) => label + " erhöhen", decrease: (label) => label + " verringern" }}
+      strings={{
+        increase: (label) => label + " erhöhen",
+        decrease: (label) => label + " verringern",
+        common: { unavailable: "Nicht verfügbar" },
+      }}
     >
       <Stack className="max-w-xs">
         <Field label="Stunden">
           <NumberField value={amount} onValueChange={setAmount} step={0.5} />
         </Field>
         <ProgressBar label="Fortschritt" value={42} />
+        <ProgressBar label="Rückstand" value={Number.NaN} />
         <p className="text-sm">
           Erfasst: <RecordedTime value="2026-11-20T15:30:00Z" />
         </p>
@@ -152,6 +157,8 @@ export const LocalizedWithProvider: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Stunden erhöhen" }));
     await expect(hours).toHaveValue("3");
     await expect(canvas.getByText(/42\s%/)).toBeVisible();
+    // Pattern namespaces override one key at a time; the rest stay English defaults.
+    await expect(canvas.getByText("Nicht verfügbar")).toBeVisible();
     // Timestamps use the provider's time zone (UTC+1 in November).
     await expect(canvas.getByText(/16:30/)).toBeVisible();
   },

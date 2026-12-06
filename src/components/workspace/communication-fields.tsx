@@ -11,20 +11,22 @@ import { AttachmentCollection, type AttachmentItem, type AttachmentActions } fro
 import { WorkspaceNotice } from "./notice";
 import { StatusBadge, PersonMark, type StatusTone } from "./workspace-panel";
 import { EmptyState } from "./empty-state";
+import { useBrentwood } from "../ui/provider";
 
 export type MessageDeliveryState = "draft" | "queued" | "sending" | "accepted" | "delivered" | "failed" | "cancelled";
-const deliveryLabels: Record<MessageDeliveryState, { label: string; tone: StatusTone }> = {
-  draft: { label: "Draft", tone: "neutral" },
-  queued: { label: "Queued", tone: "neutral" },
-  sending: { label: "Sending", tone: "info" },
-  accepted: { label: "Accepted for delivery", tone: "info" },
-  delivered: { label: "Delivered", tone: "success" },
-  failed: { label: "Delivery failed", tone: "danger" },
-  cancelled: { label: "Cancelled", tone: "neutral" },
+const deliveryLabels: Record<MessageDeliveryState, { tone: StatusTone }> = {
+  draft: { tone: "neutral" },
+  queued: { tone: "neutral" },
+  sending: { tone: "info" },
+  accepted: { tone: "info" },
+  delivered: { tone: "success" },
+  failed: { tone: "danger" },
+  cancelled: { tone: "neutral" },
 };
 /** Accepted for delivery is not delivered. State is always reported by the owner. */
 export function DeliveryStatus({ state, detail }: { state: MessageDeliveryState; detail?: string }) {
-  const item = deliveryLabels[state];
+  const { strings } = useBrentwood();
+  const item = { ...deliveryLabels[state], label: strings.status.delivery[state] };
   return (
     <div className="min-w-0" role="status" aria-atomic="true">
       <StatusBadge tone={item.tone}>{item.label}</StatusBadge>
@@ -40,7 +42,7 @@ export type MessageDraft = { subject: string; body: string };
 export type MessageComposerState = { kind: "editing" } | { kind: "sending" } | { kind: "failed"; message: string };
 /** Controlled text draft. Owner supplies recipient and file controls, validation and command outcome. */
 export function MessageComposer({
-  label = "Compose message",
+  label: labelProp,
   value,
   onChange,
   onSend,
@@ -52,7 +54,7 @@ export function MessageComposer({
   canSend = true,
   bodyError,
   subjectError,
-  sendLabel = "Send message",
+  sendLabel: sendLabelProp,
 }: {
   label?: string;
   value: MessageDraft;
@@ -68,6 +70,9 @@ export function MessageComposer({
   subjectError?: string;
   sendLabel?: string;
 }) {
+  const { strings } = useBrentwood();
+  const sendLabel = sendLabelProp ?? strings.communication.send;
+  const label = labelProp ?? strings.communication.compose;
   const locked = disabled || state.kind === "sending";
   return (
     <form
@@ -99,11 +104,11 @@ export function MessageComposer({
           <legend className="font-semibold">{label}</legend>
           {recipients}
           {showSubject && (
-            <Field label="Subject" error={subjectError}>
+            <Field label={strings.communication.subject} error={subjectError}>
               <Input value={value.subject} onChange={(event) => onChange({ ...value, subject: event.target.value })} />
             </Field>
           )}
-          <Field label="Message" error={bodyError} required>
+          <Field label={strings.communication.message} error={bodyError} required>
             <Textarea
               rows={5}
               value={value.body}
@@ -117,7 +122,7 @@ export function MessageComposer({
             type="submit"
             disabled={locked || !canSend || !value.body.trim()}
             loading={state.kind === "sending"}
-            loadingLabel="Sending…"
+            loadingLabel={strings.communication.sending}
           >
             {state.kind === "failed" ? "Retry send" : sendLabel}
           </Button>
@@ -140,7 +145,7 @@ export type ConversationMessage = {
 };
 /** Message history preserves supplied ordering and timestamps. No implied delivery, read receipt or auto-scroll. */
 export function ConversationThread({
-  label = "Message history",
+  label: labelProp,
   messages,
   onRetry,
   attachmentActions,
@@ -152,10 +157,12 @@ export function ConversationThread({
   attachmentActions?: AttachmentActions;
   disabled?: boolean;
 }) {
+  const { strings } = useBrentwood();
+  const label = labelProp ?? strings.communication.history;
   return (
     <section aria-label={label} className="min-w-0">
       {!messages.length ? (
-        <EmptyState title="No messages" description="Messages will appear here." />
+        <EmptyState title={strings.communication.noMessages} description={strings.communication.noMessagesHint} />
       ) : (
         <ol aria-label={label} className="min-w-0 space-y-3">
           {messages.map((message) => (
@@ -183,7 +190,7 @@ export function ConversationThread({
                   </Typography>
                   {!!message.attachments?.length && (
                     <AttachmentCollection
-                      label={"Attachments from " + message.author}
+                      label={strings.communication.attachmentsFrom(message.author)}
                       items={message.attachments}
                       actions={attachmentActions}
                       readOnly
@@ -197,10 +204,10 @@ export function ConversationThread({
                       size="sm"
                       disabled={disabled}
                       className="self-start"
-                      aria-label={"Retry delivery of message from " + message.author + " at " + message.timeLabel}
+                      aria-label={strings.communication.retryDeliveryOf(message.author, message.timeLabel)}
                       onClick={() => onRetry(message.id)}
                     >
-                      Retry delivery
+                      {strings.communication.retryDelivery}
                     </Button>
                   )}
                 </Stack>
@@ -238,12 +245,13 @@ export function NotificationPreferenceFields({
   disabled?: boolean;
   readOnly?: boolean;
 }) {
+  const { strings } = useBrentwood();
   return (
-    <section aria-label="Notification preferences" className="min-w-0">
+    <section aria-label={strings.communication.preferences} className="min-w-0">
       <Stack>
         {!items.length && (
           <Typography as="p" tone="muted">
-            No preferences available.
+            {strings.communication.noPreferences}
           </Typography>
         )}
         {items.map((item) => (
@@ -309,19 +317,20 @@ export function AnnouncementFields({
   disabled?: boolean;
   errors?: Partial<Record<keyof AnnouncementDraft, string>>;
 }) {
+  const { strings } = useBrentwood();
   return (
     <fieldset disabled={disabled} className="min-w-0 space-y-3">
-      <legend className="font-semibold">Announcement details</legend>
-      <Field label="Announcement title" required error={errors.title}>
+      <legend className="font-semibold">{strings.communication.announcementDetails}</legend>
+      <Field label={strings.communication.announcementTitle} required error={errors.title}>
         <Input value={value.title} onChange={(event) => onChange({ ...value, title: event.target.value })} />
       </Field>
-      <Field label="Announcement text" required error={errors.body}>
+      <Field label={strings.communication.announcementText} required error={errors.body}>
         <Textarea rows={5} value={value.body} onChange={(event) => onChange({ ...value, body: event.target.value })} />
       </Field>
       {audience}
       <Field
-        label="Scheduled publication"
-        description={"Optional local time. Time zone: " + timezone}
+        label={strings.communication.scheduledPublication}
+        description={strings.communication.publicationTimeHint(timezone)}
         error={errors.publishAt}
       >
         <Input

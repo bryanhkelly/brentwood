@@ -3,6 +3,7 @@ import { Button } from "../ui/button";
 import { Inline, Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { EmptyState } from "./empty-state";
+import { useBrentwood } from "../ui/provider";
 
 /** Calendar dates and localized display labels are supplied by the owner. */
 export type ScheduleDay = {
@@ -27,7 +28,7 @@ export function ScheduleWeek({
   onDateChange,
   entries,
   onEntryOpen,
-  label = "Schedule",
+  label: labelProp,
 }: {
   days: readonly ScheduleDay[];
   selectedDate: string;
@@ -36,6 +37,8 @@ export function ScheduleWeek({
   onEntryOpen: (entry: ScheduleEntry) => void;
   label?: string;
 }) {
+  const { strings } = useBrentwood();
+  const label = labelProp ?? strings.schedule.schedule;
   const headingId = useId();
   const selected = days.find((day) => day.date === selectedDate);
   const visible = entries.filter((entry) => entry.date === selectedDate);
@@ -63,7 +66,7 @@ export function ScheduleWeek({
       <section aria-labelledby={headingId} className="min-w-0">
         <Stack gap="standard">
           <Typography as="h2" id={headingId} variant="section">
-            {selected?.label ?? "Selected date"}
+            {selected?.label ?? strings.schedule.selectedDate}
           </Typography>
           {visible.length ? (
             <ul className="divide-y divide-border border border-border bg-card">
@@ -87,16 +90,16 @@ export function ScheduleWeek({
                     <Button
                       variant="outline"
                       onClick={() => onEntryOpen(entry)}
-                      aria-label={"View details for " + entry.title}
+                      aria-label={strings.schedule.viewDetailsFor(entry.title)}
                     >
-                      View details
+                      {strings.schedule.viewDetails}
                     </Button>
                   </Inline>
                 </li>
               ))}
             </ul>
           ) : (
-            <EmptyState title="No scheduled events" description="Choose another date to view its schedule." />
+            <EmptyState title={strings.schedule.noEvents} description={strings.schedule.noEventsHint} />
           )}
         </Stack>
       </section>

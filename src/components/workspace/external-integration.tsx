@@ -8,6 +8,7 @@ import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { QueryState } from "./query-state";
 import { WorkspaceNotice } from "./notice";
 import { RecordFacts } from "./record-layout";
+import { useBrentwood } from "../ui/provider";
 
 export type ExternalProvider = { id: string; label: string; icon?: ReactNode };
 export type ExternalLinkState =
@@ -33,7 +34,7 @@ export function ExternalLinkField({
   onInspect,
   disabled = false,
   error,
-  label = "External session URL",
+  label: labelProp,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -43,14 +44,12 @@ export function ExternalLinkField({
   error?: string;
   label?: string;
 }) {
+  const { strings } = useBrentwood();
+  const label = labelProp ?? strings.integration.sessionUrl;
   const pending = state.kind === "checking";
   return (
     <Stack>
-      <Field
-        label={label}
-        error={error}
-        description="Enter a secure HTTPS link. Link details are checked by the application."
-      >
+      <Field label={label} error={error} description={strings.integration.sessionUrlHint}>
         <Input
           type="url"
           value={value}
@@ -64,10 +63,10 @@ export function ExternalLinkField({
         className="self-start"
         disabled={disabled || pending || !safeExternalUrl(value)}
         loading={pending}
-        loadingLabel="Checking link…"
+        loadingLabel={strings.integration.checking}
         onClick={onInspect}
       >
-        Check link
+        {strings.integration.checkLink}
       </Button>
       <div role="status" aria-atomic="true">
         {state.kind === "identified" && (
@@ -78,7 +77,7 @@ export function ExternalLinkField({
                 <Typography as="p" variant="subheading">
                   {state.provider.label}
                 </Typography>
-                <StatusBadge tone="info">Provider identified</StatusBadge>
+                <StatusBadge tone="info">{strings.integration.providerIdentified}</StatusBadge>
               </Inline>
               {state.title && <Typography as="p">{state.title}</Typography>}
               {state.detail && (
@@ -99,14 +98,14 @@ export function ExternalLinkField({
 export type IntegrationConnectionState =
   | { kind: "not-connected" | "connecting" | "connected" | "disconnecting" }
   | { kind: "expired" | "failed" | "unavailable"; detail: string };
-const connectionLabels: Record<IntegrationConnectionState["kind"], { label: string; tone: StatusTone }> = {
-  "not-connected": { label: "Not connected", tone: "neutral" },
-  connecting: { label: "Connecting", tone: "info" },
-  connected: { label: "Connected", tone: "success" },
-  disconnecting: { label: "Disconnecting", tone: "info" },
-  expired: { label: "Connection expired", tone: "attention" },
-  failed: { label: "Connection failed", tone: "danger" },
-  unavailable: { label: "Status unavailable", tone: "attention" },
+const connectionLabels: Record<IntegrationConnectionState["kind"], { tone: StatusTone }> = {
+  "not-connected": { tone: "neutral" },
+  connecting: { tone: "info" },
+  connected: { tone: "success" },
+  disconnecting: { tone: "info" },
+  expired: { tone: "attention" },
+  failed: { tone: "danger" },
+  unavailable: { tone: "attention" },
 };
 /** Explicit provider state and authorized commands; no OAuth or credential management. */
 export function IntegrationConnectionCard({
@@ -126,7 +125,8 @@ export function IntegrationConnectionCard({
   onRecover?: () => void;
   disabled?: boolean;
 }) {
-  const presentation = connectionLabels[state.kind];
+  const { strings } = useBrentwood();
+  const presentation = { ...connectionLabels[state.kind], label: strings.status.connection[state.kind] };
   return (
     <Surface tone="panel" padding="standard">
       <Stack>
@@ -143,7 +143,9 @@ export function IntegrationConnectionCard({
           {provider.label}: {presentation.label}
           {"detail" in state ? ": " + state.detail : ""}
         </span>
-        {accountLabel && <RecordFacts items={[{ label: "Connected account", value: accountLabel }]} columns={1} />}
+        {accountLabel && (
+          <RecordFacts items={[{ label: strings.integration.connectedAccount, value: accountLabel }]} columns={1} />
+        )}
         {"detail" in state && (
           <Typography as="p" variant="body">
             {state.detail}
@@ -152,17 +154,17 @@ export function IntegrationConnectionCard({
         <Inline>
           {state.kind === "not-connected" && onConnect && (
             <Button disabled={disabled} onClick={onConnect}>
-              Connect
+              {strings.integration.connect}
             </Button>
           )}
           {state.kind === "connected" && onDisconnect && (
             <Button variant="outline" disabled={disabled} onClick={onDisconnect}>
-              Disconnect
+              {strings.integration.disconnect}
             </Button>
           )}
           {(state.kind === "expired" || state.kind === "failed" || state.kind === "unavailable") && onRecover && (
             <Button variant="outline" disabled={disabled} onClick={onRecover}>
-              Review connection
+              {strings.integration.reviewConnection}
             </Button>
           )}
         </Inline>
@@ -172,12 +174,12 @@ export function IntegrationConnectionCard({
 }
 export type ExternalSessionState =
   { kind: "scheduled" | "ready" | "ended" } | { kind: "unavailable" | "failed"; detail: string };
-const sessionLabels: Record<ExternalSessionState["kind"], { label: string; tone: StatusTone }> = {
-  scheduled: { label: "Scheduled", tone: "neutral" },
-  ready: { label: "Ready to join", tone: "info" },
-  ended: { label: "Ended", tone: "neutral" },
-  unavailable: { label: "Unavailable", tone: "attention" },
-  failed: { label: "Unable to open", tone: "danger" },
+const sessionLabels: Record<ExternalSessionState["kind"], { tone: StatusTone }> = {
+  scheduled: { tone: "neutral" },
+  ready: { tone: "info" },
+  ended: { tone: "neutral" },
+  unavailable: { tone: "attention" },
+  failed: { tone: "danger" },
 };
 /** Owner provides confirmed metadata and an authorized destination only when available. */
 export function ExternalSessionCard({
@@ -205,7 +207,8 @@ export function ExternalSessionCard({
   onRetry?: () => void;
   disabled?: boolean;
 }) {
-  const status = sessionLabels[state.kind],
+  const { strings } = useBrentwood();
+  const status = { ...sessionLabels[state.kind], label: strings.status.session[state.kind] },
     href = safeExternalUrl(joinHref);
   return (
     <Surface tone="panel" padding="standard">
@@ -235,13 +238,13 @@ export function ExternalSessionCard({
           <Inline>
             {embedAllowed && onOpenEmbedded && (
               <Button disabled={disabled} onClick={onOpenEmbedded}>
-                Open in workspace
+                {strings.integration.openInWorkspace}
               </Button>
             )}
             {externalAllowed && href && !disabled && (
               <Button asChild variant="outline">
                 <a href={href} target="_blank" rel="noopener noreferrer">
-                  Open in new tab
+                  {strings.integration.openInNewTab}
                 </a>
               </Button>
             )}
@@ -249,7 +252,7 @@ export function ExternalSessionCard({
         )}
         {state.kind === "failed" && onRetry && (
           <Button variant="outline" disabled={disabled} className="self-start" onClick={onRetry}>
-            Retry
+            {strings.common.retry}
           </Button>
         )}
       </Stack>
@@ -277,6 +280,7 @@ export function EmbeddedExperience({
   externalHref?: string;
   externalAllowed?: boolean;
 }) {
+  const { strings } = useBrentwood();
   const href = externalAllowed ? safeExternalUrl(externalHref) : undefined;
   return (
     <section aria-label={title} className="min-w-0">
@@ -286,24 +290,24 @@ export function EmbeddedExperience({
         </Typography>
         {state.kind === "ready" ? (
           <div className="min-w-0">
-            {children ?? <WorkspaceNotice tone="attention">Embedded content is unavailable.</WorkspaceNotice>}
+            {children ?? <WorkspaceNotice tone="attention">{strings.integration.embedUnavailable}</WorkspaceNotice>}
           </div>
         ) : state.kind === "idle" ? (
           <Surface tone="subtle" padding="relaxed">
             <Stack align="center">
-              <Typography as="p">Open this experience when you are ready.</Typography>
-              {onActivate && <Button onClick={onActivate}>Open embedded experience</Button>}
+              <Typography as="p">{strings.integration.openWhenReady}</Typography>
+              {onActivate && <Button onClick={onActivate}>{strings.integration.openEmbedded}</Button>}
             </Stack>
           </Surface>
         ) : state.kind === "loading" ? (
-          <QueryState loading="Opening experience…" />
+          <QueryState loading={strings.integration.opening} />
         ) : "message" in state ? (
           <WorkspaceNotice tone={state.kind === "failed" ? "danger" : "attention"}>
             {state.message}
             {state.kind === "failed" && onRetry && (
               <div className="mt-2">
                 <Button variant="outline" onClick={onRetry}>
-                  Retry
+                  {strings.common.retry}
                 </Button>
               </div>
             )}
@@ -312,7 +316,7 @@ export function EmbeddedExperience({
         {href && (
           <Button asChild variant="outline" className="self-start">
             <a href={href} target="_blank" rel="noopener noreferrer">
-              Open in new tab
+              {strings.integration.openInNewTab}
             </a>
           </Button>
         )}

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useBrentwood } from "../ui/provider";
 /** Shared editor geometry, not a builder engine. All slots are route-owned.
  * No nested main; narrow screens preserve reading and focus order. */
 export function StudioLayout({
@@ -7,9 +8,9 @@ export function StudioLayout({
   inspector,
   toolbar,
   footer,
-  navigationLabel = "Editor sections",
-  canvasLabel = "Editing canvas",
-  inspectorLabel = "Properties and preview",
+  navigationLabel: navigationLabelProp,
+  canvasLabel: canvasLabelProp,
+  inspectorLabel: inspectorLabelProp,
 }: {
   navigation: ReactNode;
   canvas: ReactNode;
@@ -20,12 +21,16 @@ export function StudioLayout({
   canvasLabel?: string;
   inspectorLabel?: string;
 }) {
+  const { strings } = useBrentwood();
+  const inspectorLabel = inspectorLabelProp ?? strings.studio.inspector;
+  const canvasLabel = canvasLabelProp ?? strings.studio.canvas;
+  const navigationLabel = navigationLabelProp ?? strings.studio.sections;
   return (
     <div className="v7-studio min-w-0 space-y-4">
       {toolbar && (
         <div
           role="group"
-          aria-label="Editor actions"
+          aria-label={strings.studio.actions}
           className="flex min-w-0 flex-wrap items-center gap-3 border border-border bg-card p-4"
         >
           {toolbar}

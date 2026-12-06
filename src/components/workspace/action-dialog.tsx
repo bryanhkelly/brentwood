@@ -3,6 +3,7 @@ import { Button } from "../ui/button";
 import { Modal } from "../ui/modal";
 import { ActionFooter } from "./action-footer";
 import { Typography } from "../ui/typography";
+import { useBrentwood } from "../ui/provider";
 
 export function ActionDialog({
   open,
@@ -30,6 +31,7 @@ export function ActionDialog({
   onClose: () => void;
   children?: ReactNode;
 }) {
+  const { strings } = useBrentwood();
   const cancel = useRef<HTMLButtonElement>(null);
   const titleId = useId();
   const descriptionId = useId();
@@ -72,7 +74,7 @@ export function ActionDialog({
         </fieldset>
         <ActionFooter layout="dialog">
           <Button ref={cancel} type="button" variant="outline" disabled={pending} onClick={onClose}>
-            Cancel
+            {strings.common.cancel}
           </Button>
           <Button
             type="submit"

@@ -23,6 +23,7 @@ export {
   useBrentwood,
   defaultStrings,
   type BrentwoodStrings,
+  type BrentwoodStringOverrides,
   type BrentwoodSettings,
 } from "./components/ui/provider";
 export { Popover, type PopoverTriggerProps } from "./components/ui/popover";

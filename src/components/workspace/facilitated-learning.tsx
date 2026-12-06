@@ -10,17 +10,18 @@ import { Typography } from "../ui/typography";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { WorkspaceNotice } from "./notice";
 import { QRCodePanel, type QRCodeState } from "./link-sharing";
+import { useBrentwood } from "../ui/provider";
 
 export type ClassroomConnectionState =
   | { kind: "checking" | "not-connected" }
   | { kind: "connected"; roomLabel: string; observedLabel?: string }
   | { kind: "ended" | "unavailable"; detail: string };
-const connectionLabels: Record<ClassroomConnectionState["kind"], { label: string; tone: StatusTone }> = {
-  checking: { label: "Checking connection", tone: "info" },
-  "not-connected": { label: "Not connected", tone: "neutral" },
-  connected: { label: "Connected", tone: "success" },
-  ended: { label: "Room no longer active", tone: "neutral" },
-  unavailable: { label: "Access unavailable", tone: "attention" },
+const connectionLabels: Record<ClassroomConnectionState["kind"], { tone: StatusTone }> = {
+  checking: { tone: "info" },
+  "not-connected": { tone: "neutral" },
+  connected: { tone: "success" },
+  ended: { tone: "neutral" },
+  unavailable: { tone: "attention" },
 };
 /** An observed device connection, not attendance or proof of viewing. */
 export function ClassroomConnectionStatus({
@@ -32,14 +33,15 @@ export function ClassroomConnectionStatus({
   onRecheck?: () => void;
   disabled?: boolean;
 }) {
-  const status = connectionLabels[state.kind];
+  const { strings } = useBrentwood();
+  const status = { ...connectionLabels[state.kind], label: strings.status.classroomConnection[state.kind] };
   return (
     <Surface tone="subtle" padding="standard">
       <Stack gap="compact">
         <div role="status" aria-atomic="true">
           <Inline>
             <Typography as="p" variant="subheading">
-              Classroom connection
+              {strings.classroom.connection}
             </Typography>
             <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
           </Inline>
@@ -52,7 +54,7 @@ export function ClassroomConnectionStatus({
           {"detail" in state && <p className="text-sm">{state.detail}</p>}
         </div>
         <Typography as="p" variant="caption" tone="muted">
-          Device connection does not verify attendance, viewing or completion.
+          {strings.classroom.connectionBoundary}
         </Typography>
         {onRecheck && (
           <Button
@@ -62,7 +64,7 @@ export function ClassroomConnectionStatus({
             disabled={disabled || state.kind === "checking"}
             onClick={onRecheck}
           >
-            Recheck connection
+            {strings.classroom.recheck}
           </Button>
         )}
       </Stack>
@@ -87,32 +89,33 @@ export function PairingCodePanel({
   onRetryQr?: () => void;
   disabled?: boolean;
 }) {
+  const { strings } = useBrentwood();
   return (
     <Surface tone="panel" padding="standard">
       <Stack>
         <Typography as="h2" variant="subheading">
-          Pair a learner device
+          {strings.classroom.pairDevice}
         </Typography>
         {offer.kind === "active" ? (
           <>
             <div className="min-w-0 border border-border bg-card p-3">
               <Typography as="p" variant="caption">
-                Pairing code
+                {strings.classroom.pairingCode}
               </Typography>
               <p className="break-all font-mono text-2xl font-semibold tracking-wider">{offer.code}</p>
               <Typography as="p" variant="caption" tone="muted">
-                Expires: {offer.expiresLabel}
+                {strings.classroom.expires(offer.expiresLabel)}
               </Typography>
             </div>
             <QRCodePanel
-              title="Classroom join"
+              title={strings.classroom.joinTitle}
               state={offer.qr}
               allowed
               onGenerate={disabled ? undefined : onGenerateQr}
               onRetry={disabled ? undefined : onRetryQr}
             />
             <Typography as="p" variant="caption" tone="muted">
-              Scan or enter the current code on your authorized device.
+              {strings.classroom.scanHint}
             </Typography>
           </>
         ) : (
@@ -120,7 +123,7 @@ export function PairingCodePanel({
         )}
         {onGenerate && (
           <Button variant="outline" className="self-start" disabled={disabled} onClick={onGenerate}>
-            Generate new code
+            {strings.classroom.newCode}
           </Button>
         )}
       </Stack>
@@ -152,6 +155,7 @@ export function DevicePairingPanel({
   canLeave?: boolean;
   disabled?: boolean;
 }) {
+  const { strings } = useBrentwood();
   const locked =
     disabled || command.kind === "pending" || connection.kind === "checking" || connection.kind === "unavailable";
   const join = canPair && connection.kind === "not-connected" && !!onPair;
@@ -159,7 +163,7 @@ export function DevicePairingPanel({
     <Surface tone="panel" padding="standard">
       <Stack>
         <Typography as="h2" variant="subheading">
-          Join a facilitated classroom
+          {strings.classroom.join}
         </Typography>
         <ClassroomConnectionStatus
           state={connection}
@@ -174,7 +178,7 @@ export function DevicePairingPanel({
             }}
           >
             <Stack>
-              <Field label="Facilitator pairing code">
+              <Field label={strings.classroom.facilitatorCode}>
                 <Input
                   presentation="code"
                   value={code}
@@ -185,19 +189,19 @@ export function DevicePairingPanel({
                 />
               </Field>
               <Button type="submit" disabled={locked || !code.trim()} className="self-start">
-                Pair device
+                {strings.classroom.pair}
               </Button>
             </Stack>
           </form>
         )}
         {connection.kind === "connected" && canLeave && onLeave && (
           <Button variant="outline" disabled={locked} onClick={onLeave} className="self-start">
-            Leave room
+            {strings.classroom.leave}
           </Button>
         )}
         {command.kind === "pending" && (
           <p role="status" className="text-sm">
-            Request pending…
+            {strings.classroom.requestPending}
           </p>
         )}
         {"detail" in command && (
@@ -218,13 +222,6 @@ export type PlaybackObservation =
   | { kind: "unavailable"; detail: string }
   | { kind: "ready" | "playing" | "paused" | "stopped"; detail?: string; observedLabel?: string };
 export type PlaybackCommandState = { kind: "idle" | "pending" } | { kind: "accepted" | "failed"; detail: string };
-const playbackLabels: Record<PlaybackCommandKind, string> = {
-  load: "Load video",
-  play: "Play",
-  pause: "Pause",
-  seek: "Seek",
-  stop: "Stop",
-};
 /** Owner-supplied capability flags, command intent and independent display observation.
  * No optimistic playback status or media authorization inference. */
 export function SharedPlaybackControls({
@@ -250,6 +247,7 @@ export function SharedPlaybackControls({
   enabled?: boolean;
   onRefresh?: () => void;
 }) {
+  const { strings } = useBrentwood();
   const selected = media.find((item) => item.id === selectedId && !item.disabled);
   const locked = !enabled || command.kind === "pending" || observation.kind === "unavailable";
   const seconds = Number(position),
@@ -258,11 +256,11 @@ export function SharedPlaybackControls({
     <Surface tone="panel" padding="standard">
       <Stack>
         <Typography as="h2" variant="subheading">
-          Shared display playback
+          {strings.classroom.sharedPlayback}
         </Typography>
         <div role="status" aria-atomic="true">
           <Typography as="p" variant="caption">
-            Observed display: {observation.kind}
+            {strings.classroom.observedDisplay(observation.kind)}
           </Typography>
           {observation.detail && <p className="text-sm">{observation.detail}</p>}
           {"observedLabel" in observation && observation.observedLabel && (
@@ -277,15 +275,15 @@ export function SharedPlaybackControls({
             disabled={command.kind === "pending"}
             onClick={onRefresh}
           >
-            Refresh display status
+            {strings.classroom.refreshDisplay}
           </Button>
         )}
-        <Field label="Approved recording">
+        <Field label={strings.classroom.approvedRecording}>
           <Select value={selectedId} disabled={locked} onChange={(event) => onMediaChange(event.target.value)}>
-            <option value="">Choose a recording</option>
+            <option value="">{strings.classroom.chooseRecording}</option>
             {selectedId && !media.some((item) => item.id === selectedId) && (
               <option value={selectedId} disabled>
-                Previous recording unavailable
+                {strings.classroom.previousRecordingUnavailable}
               </option>
             )}
             {media.map((item) => (
@@ -295,7 +293,7 @@ export function SharedPlaybackControls({
             ))}
           </Select>
         </Field>
-        <Field label="Position in seconds">
+        <Field label={strings.classroom.position}>
           <Input
             type="number"
             min={0}
@@ -306,7 +304,7 @@ export function SharedPlaybackControls({
           />
         </Field>
         <Inline>
-          {(Object.keys(playbackLabels) as PlaybackCommandKind[]).map((kind) => (
+          {(Object.keys(strings.status.playback) as PlaybackCommandKind[]).map((kind) => (
             <Button
               key={kind}
               size="sm"
@@ -323,16 +321,16 @@ export function SharedPlaybackControls({
                   onCommand(kind, selected.id, kind === "seek" || kind === "load" ? seconds : undefined);
               }}
             >
-              {playbackLabels[kind]}
+              {strings.status.playback[kind]}
             </Button>
           ))}
         </Inline>
-        {command.kind === "pending" && <p role="status">Command pending…</p>}
+        {command.kind === "pending" && <p role="status">{strings.classroom.commandPending}</p>}
         {"detail" in command && (
           <WorkspaceNotice tone={command.kind === "failed" ? "danger" : "info"}>{command.detail}</WorkspaceNotice>
         )}
         <Typography as="p" variant="caption" tone="muted">
-          An accepted command is not confirmation of playback.
+          {strings.classroom.commandBoundary}
         </Typography>
       </Stack>
     </Surface>
@@ -355,6 +353,7 @@ export function PresentationDisplay({
   onActivate?: () => void;
   onRecheck?: () => void;
 }) {
+  const { strings } = useBrentwood();
   return (
     <section aria-label={title} className="min-w-0">
       <Stack>
@@ -363,18 +362,20 @@ export function PresentationDisplay({
         </Typography>
         {state.kind === "ready" ? (
           <div className="min-w-0">
-            {children ?? <WorkspaceNotice tone="attention">Presentation content unavailable.</WorkspaceNotice>}
+            {children ?? (
+              <WorkspaceNotice tone="attention">{strings.classroom.presentationUnavailable}</WorkspaceNotice>
+            )}
           </div>
         ) : (
           <Surface tone="subtle" padding="relaxed">
             <Stack align="center" className="min-h-40 justify-center text-center">
               <p role="status">{state.detail}</p>
               {state.kind === "activation-required" && onActivate && (
-                <Button onClick={onActivate}>Activate display</Button>
+                <Button onClick={onActivate}>{strings.classroom.activateDisplay}</Button>
               )}
               {state.kind === "unavailable" && onRecheck && (
                 <Button variant="outline" onClick={onRecheck}>
-                  Recheck display access
+                  {strings.classroom.recheckDisplay}
                 </Button>
               )}
             </Stack>
@@ -407,35 +408,36 @@ export function ClassroomPromptComposer({
   disabled?: boolean;
   error?: string;
 }) {
+  const { strings } = useBrentwood();
   const locked = disabled || command.kind === "pending" || !canRelease;
   return (
     <Surface tone="panel" padding="standard">
       <Stack>
         <Typography as="h2" variant="subheading">
-          Ask the room
+          {strings.classroom.askRoom}
         </Typography>
         <Typography as="p" variant="caption" tone="muted">
-          Participants respond privately on their own devices.
+          {strings.classroom.privateResponses}
         </Typography>
-        <Field label="Question" error={error}>
+        <Field label={strings.classroom.question} error={error}>
           <Textarea
             value={value.prompt}
             disabled={locked}
             onChange={(event) => onChange({ ...value, prompt: event.target.value })}
           />
         </Field>
-        <Field label="Answer format">
+        <Field label={strings.classroom.answerFormat}>
           <Select
             value={value.kind}
             disabled={locked}
             onChange={(event) => onChange({ ...value, kind: event.target.value === "text" ? "text" : "single" })}
           >
-            <option value="single">Single choice</option>
-            <option value="text">Short written response</option>
+            <option value="single">{strings.classroom.singleChoice}</option>
+            <option value="text">{strings.classroom.shortResponse}</option>
           </Select>
         </Field>
         {value.kind === "single" && (
-          <Field label="Choices, one per line">
+          <Field label={strings.classroom.choices}>
             <Textarea
               value={value.choices}
               disabled={locked}
@@ -446,11 +448,11 @@ export function ClassroomPromptComposer({
         <Button
           disabled={locked || !valid || !value.prompt.trim()}
           loading={command.kind === "pending"}
-          loadingLabel="Releasing…"
+          loadingLabel={strings.classroom.releasing}
           className="self-start"
           onClick={onRelease}
         >
-          Release question
+          {strings.classroom.releaseQuestion}
         </Button>
         {"detail" in command && (
           <WorkspaceNotice tone={command.kind === "failed" ? "danger" : "info"}>{command.detail}</WorkspaceNotice>
@@ -481,12 +483,13 @@ export function ClassroomPromptResponse({
   valid?: boolean;
   error?: string;
 }) {
+  const { strings } = useBrentwood();
   const locked = !canSubmit || command.kind === "pending" || command.kind === "accepted";
   return (
     <Surface tone="panel" padding="standard">
       <Stack>
         <Typography as="h2" variant="subheading">
-          Your classroom response
+          {strings.classroom.yourResponse}
         </Typography>
         {state.kind === "open" ? (
           <>
@@ -501,10 +504,10 @@ export function ClassroomPromptResponse({
               className="self-start"
               disabled={locked || !valid}
               loading={command.kind === "pending"}
-              loadingLabel="Submitting…"
+              loadingLabel={strings.common.submitting}
               onClick={onSubmit}
             >
-              Submit response
+              {strings.classroom.submitResponse}
             </Button>
             {"detail" in command && (
               <WorkspaceNotice tone={command.kind === "failed" ? "danger" : "info"}>{command.detail}</WorkspaceNotice>

@@ -4,6 +4,7 @@ import { Field } from "../ui/field";
 import { Select } from "../ui/select";
 import { Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
+import { useBrentwood } from "../ui/provider";
 
 export type PaletteChoice = {
   id: string;
@@ -14,7 +15,7 @@ export type PaletteChoice = {
 };
 /** Preview-only color samples. No application theme mutation or website branding rules. */
 export function PaletteChoiceField({
-  label = "Color palette",
+  label: labelProp,
   options,
   value,
   onChange,
@@ -28,6 +29,8 @@ export function PaletteChoiceField({
   retainedLabel?: string;
   disabled?: boolean;
 }) {
+  const { strings } = useBrentwood();
+  const label = labelProp ?? strings.forms.palette;
   const name = useId();
   const outside = value && !options.some((option) => option.id === value);
   return (
@@ -35,7 +38,7 @@ export function PaletteChoiceField({
       <legend className="font-semibold">{label}</legend>
       {outside && (
         <Typography as="p" variant="caption" tone="muted">
-          Current choice: {retainedLabel ?? "Existing palette"}. Retained until you choose another.
+          {strings.forms.retainedPalette(retainedLabel)}
         </Typography>
       )}
       <div className="grid min-w-0 gap-3 sm:grid-cols-2">
@@ -63,7 +66,7 @@ export function PaletteChoiceField({
                     />
                     <span className="block text-xs [overflow-wrap:anywhere]">{swatch.label}</span>
                     <span className="block text-xs tabular-nums text-muted-foreground">
-                      {/^#[0-9a-f]{6}$/i.test(swatch.color) ? swatch.color : "Unavailable"}
+                      {/^#[0-9a-f]{6}$/i.test(swatch.color) ? swatch.color : strings.common.unavailable}
                     </span>
                   </div>
                 ))}
@@ -74,7 +77,7 @@ export function PaletteChoiceField({
       </div>
       {!options.length && (
         <Typography as="p" variant="caption" tone="muted">
-          No palette choices supplied.
+          {strings.forms.noPalettes}
         </Typography>
       )}
     </fieldset>
@@ -101,13 +104,14 @@ export function TypefaceChoiceField({
   disabled?: boolean;
   error?: string;
 }) {
+  const { strings } = useBrentwood();
   const outside = Boolean(value && !options.some((option) => option.id === value));
   return (
     <Stack gap="compact">
       <Field label={label} error={error}>
         <Select value={value} disabled={disabled} onChange={(event) => onChange(event.target.value)}>
-          <option value="">Use default</option>
-          {outside && <option value={value}>{retainedLabel ?? "Current typeface"} (retained)</option>}
+          <option value="">{strings.forms.useDefault}</option>
+          {outside && <option value={value}>{strings.forms.retainedTypeface(retainedLabel)}</option>}
           {options.map((option) => (
             <option key={option.id} value={option.id} disabled={option.disabled}>
               {option.label}
@@ -117,12 +121,12 @@ export function TypefaceChoiceField({
       </Field>
       <div
         role="group"
-        aria-label={label + " preview"}
+        aria-label={strings.forms.previewOf(label)}
         className="min-w-0 border border-border bg-card p-3 [overflow-wrap:anywhere]"
       >
         {preview ?? (
           <Typography as="p" variant="caption" tone="muted">
-            Preview unavailable.
+            {strings.operations.previewUnavailable}
           </Typography>
         )}
       </div>

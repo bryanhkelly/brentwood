@@ -12,6 +12,7 @@ import { RecordMatrix, type MatrixAxisItem } from "./record-matrix";
 import { SelectionCard } from "./selection-card";
 import { EmptyState } from "./empty-state";
 import { AttachmentCollection, type AttachmentItem, type AttachmentActions } from "./file-uploader";
+import { useBrentwood } from "../ui/provider";
 
 export type LearningActivityItem = {
   id: string;
@@ -20,24 +21,26 @@ export type LearningActivityItem = {
   state: "available" | "in-progress" | "complete" | "locked";
   openAllowed: boolean;
 };
-const activityLabels: Record<LearningActivityItem["state"], { label: string; tone: StatusTone }> = {
-  available: { label: "Available", tone: "neutral" },
-  "in-progress": { label: "In progress", tone: "info" },
-  complete: { label: "Complete", tone: "success" },
-  locked: { label: "Locked", tone: "neutral" },
+const activityLabels: Record<LearningActivityItem["state"], { tone: StatusTone }> = {
+  available: { tone: "neutral" },
+  "in-progress": { tone: "info" },
+  complete: { tone: "success" },
+  locked: { tone: "neutral" },
 };
 /** Ordered class activities supplied by the owner; no prerequisites inferred from sequence. */
 export function LearningActivityList({
   items,
   selectedId,
   onOpen,
-  label = "Class activities",
+  label: labelProp,
 }: {
   items: readonly LearningActivityItem[];
   selectedId?: string;
   onOpen?: (id: string) => void;
   label?: string;
 }) {
+  const { strings } = useBrentwood();
+  const label = labelProp ?? strings.education.activities;
   return (
     <section aria-label={label} className="min-w-0">
       <Stack>
@@ -45,7 +48,7 @@ export function LearningActivityList({
           {label}
         </Typography>
         {!items.length ? (
-          <EmptyState title="No activities supplied" />
+          <EmptyState title={strings.education.noActivities} />
         ) : (
           <ol className="divide-y divide-border border border-border">
             {items.map((item) => (
@@ -55,7 +58,9 @@ export function LearningActivityList({
                     <Typography as="h3" variant="subheading">
                       {item.title}
                     </Typography>
-                    <StatusBadge tone={activityLabels[item.state].tone}>{activityLabels[item.state].label}</StatusBadge>
+                    <StatusBadge tone={activityLabels[item.state].tone}>
+                      {strings.status.activity[item.state]}
+                    </StatusBadge>
                   </Inline>
                   {item.detail && (
                     <Typography as="p" variant="caption" tone="muted">
@@ -68,10 +73,10 @@ export function LearningActivityList({
                       aria-current={selectedId === item.id ? "step" : undefined}
                       size="sm"
                       className="self-start"
-                      aria-label={"Open " + item.title}
+                      aria-label={strings.common.openItem(item.title)}
                       onClick={() => onOpen(item.id)}
                     >
-                      Open
+                      {strings.records.open}
                     </Button>
                   )}
                 </Stack>
@@ -110,6 +115,7 @@ export function AssessmentResponseField({
   readOnly?: boolean;
   error?: string;
 }) {
+  const { strings } = useBrentwood();
   const id = useId(),
     locked = disabled || readOnly;
   if (question.kind === "text")
@@ -135,7 +141,7 @@ export function AssessmentResponseField({
       return (
         <div role="status" className="border border-border p-3">
           <p>{question.prompt}</p>
-          <p>Rating scale unavailable.</p>
+          <p>{strings.education.scaleUnavailable}</p>
         </div>
       );
     const values = Array.from({ length: scale.max - scale.min + 1 }, (_, i) => String(scale.min + i));
@@ -144,10 +150,10 @@ export function AssessmentResponseField({
     return (
       <Field label={question.prompt} description={question.description} required={question.required} error={error}>
         <Select value={current} disabled={locked} onChange={(event) => onChange(event.target.value)}>
-          <option value="">Select a rating</option>
+          <option value="">{strings.education.selectRating}</option>
           {retained && (
             <option value={current} disabled>
-              {current} (previous response)
+              {strings.education.previousResponse(current)}
             </option>
           )}
           {values.map((n) => (
@@ -217,13 +223,6 @@ export type ScoreRecord = {
   error?: string;
   editable?: boolean;
 };
-const scoreLabels: Record<ScoreRecordState, string> = {
-  "not-recorded": "Not recorded",
-  draft: "Draft",
-  recorded: "Recorded",
-  released: "Released",
-  excused: "Excused",
-};
 /** A score is distinct from credit, release, completion, and attendance. Zero remains a value. */
 export function ScoreRecordField({
   label,
@@ -240,6 +239,7 @@ export function ScoreRecordField({
   disabled?: boolean;
   compact?: boolean;
 }) {
+  const { strings } = useBrentwood();
   return (
     <Stack gap="compact">
       {record.editable && onChange ? (
@@ -267,7 +267,7 @@ export function ScoreRecordField({
         </div>
       )}
       <Typography as="p" variant="caption" tone="muted">
-        {scoreLabels[record.state]}
+        {strings.status.score[record.state]}
       </Typography>
     </Stack>
   );
@@ -280,7 +280,7 @@ export function ClassScoreMatrix({
   records,
   onChange,
   disabled = false,
-  label = "Class scores",
+  label: labelProp,
   keyboardNavigation = false,
 }: {
   learners: readonly MatrixAxisItem[];
@@ -291,12 +291,14 @@ export function ClassScoreMatrix({
   label?: string;
   keyboardNavigation?: boolean;
 }) {
+  const { strings } = useBrentwood();
+  const label = labelProp ?? strings.education.scores;
   return (
     <RecordMatrix
       label={label}
-      caption="Reported scores and release states"
+      caption={strings.education.scoresCaption}
       keyboardNavigation={keyboardNavigation}
-      rowLabel="Learner"
+      rowLabel={strings.education.learner}
       rows={learners}
       columns={activities}
       renderCell={(learner, activity) => (
@@ -322,7 +324,7 @@ export function ClassAttendanceMatrix({
   options,
   onChange,
   disabled = false,
-  label = "Class attendance",
+  label: labelProp,
 }: {
   learners: readonly MatrixAxisItem[];
   meetings: readonly MatrixAxisItem[];
@@ -332,11 +334,13 @@ export function ClassAttendanceMatrix({
   disabled?: boolean;
   label?: string;
 }) {
+  const { strings } = useBrentwood();
+  const label = labelProp ?? strings.education.attendance;
   return (
     <RecordMatrix
       label={label}
-      caption="Reported attendance by class meeting"
-      rowLabel="Learner"
+      caption={strings.education.attendanceCaption}
+      rowLabel={strings.education.learner}
       rows={learners}
       columns={meetings}
       renderCell={(learner, meeting) => {
@@ -348,10 +352,10 @@ export function ClassAttendanceMatrix({
               disabled={disabled}
               onChange={(event) => onChange(learner.id, meeting.id, event.target.value)}
             >
-              <option value="">Not recorded</option>
+              <option value="">{strings.education.notRecorded}</option>
               {record.value && !options.some((option) => option.id === record.value) && (
                 <option value={record.value} disabled>
-                  {record.displayLabel ?? record.value} (previously recorded)
+                  {strings.education.previouslyRecorded(record.displayLabel ?? record.value)}
                 </option>
               )}
               {options.map((option) => (
@@ -365,7 +369,7 @@ export function ClassAttendanceMatrix({
           <Typography as="p">
             {record?.displayLabel ??
               options.find((option) => option.id === record?.value)?.label ??
-              (record?.value || "Not recorded")}
+              (record?.value || strings.education.notRecorded)}
           </Typography>
         );
       }}
@@ -382,11 +386,11 @@ export type LearningCredential = {
   detail?: string;
   attachments?: readonly AttachmentItem[];
 };
-const credentialLabels: Record<LearningCredential["state"], { label: string; tone: StatusTone }> = {
-  pending: { label: "Pending", tone: "neutral" },
-  issued: { label: "Issued", tone: "success" },
-  revoked: { label: "Revoked", tone: "danger" },
-  superseded: { label: "Superseded", tone: "neutral" },
+const credentialLabels: Record<LearningCredential["state"], { tone: StatusTone }> = {
+  pending: { tone: "neutral" },
+  issued: { tone: "success" },
+  revoked: { tone: "danger" },
+  superseded: { tone: "neutral" },
 };
 /** Displays an authoritative credential record. Does not generate a certificate or verify authenticity. */
 export function LearningCredentialCard({
@@ -398,6 +402,7 @@ export function LearningCredentialCard({
   attachmentActions?: AttachmentActions;
   action?: ReactNode;
 }) {
+  const { strings } = useBrentwood();
   return (
     <Surface tone="panel" padding="standard">
       <Stack>
@@ -406,21 +411,25 @@ export function LearningCredentialCard({
             {credential.title}
           </Typography>
           <StatusBadge tone={credentialLabels[credential.state].tone}>
-            {credentialLabels[credential.state].label}
+            {strings.status.credential[credential.state]}
           </StatusBadge>
         </Inline>
         <RecordFacts
           items={[
-            { label: "Recipient", value: credential.recipient },
-            { label: "Issuer", value: credential.issuer },
-            ...(credential.issuedLabel ? [{ label: "Issued", value: credential.issuedLabel }] : []),
-            ...(credential.identifier ? [{ label: "Credential reference", value: credential.identifier }] : []),
+            { label: strings.education.credential_recipient, value: credential.recipient },
+            { label: strings.education.credential_issuer, value: credential.issuer },
+            ...(credential.issuedLabel
+              ? [{ label: strings.education.credential_issued, value: credential.issuedLabel }]
+              : []),
+            ...(credential.identifier
+              ? [{ label: strings.education.credential_reference, value: credential.identifier }]
+              : []),
           ]}
         />
         {credential.detail && <Typography as="p">{credential.detail}</Typography>}
         {!!credential.attachments?.length && (
           <AttachmentCollection
-            label="Credential documents"
+            label={strings.education.credentials}
             items={credential.attachments}
             actions={attachmentActions}
             readOnly

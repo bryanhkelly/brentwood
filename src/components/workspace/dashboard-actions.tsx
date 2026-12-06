@@ -6,6 +6,7 @@ import { DashboardPanel } from "./dashboard-layout";
 import { DashboardProgress } from "./dashboard-widgets";
 import { QueryState } from "./query-state";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
+import { useBrentwood } from "../ui/provider";
 
 export type DashboardTask = {
   id: string;
@@ -24,14 +25,14 @@ export type DashboardTask = {
 };
 /** Ordered, authorized task preview. No priority inference or task mutation. */
 export function DashboardTaskQueue({
-  title = "Tasks requiring attention",
+  title: titleProp,
   items,
   onOpen,
   action,
   loading,
   error,
   onRetry,
-  emptyMessage = "No tasks to show.",
+  emptyMessage: emptyMessageProp,
   limited = false,
   onAction,
 }: {
@@ -46,6 +47,9 @@ export function DashboardTaskQueue({
   limited?: boolean;
   onAction?: (taskId: string, actionId: string) => void;
 }) {
+  const { strings } = useBrentwood();
+  const emptyMessage = emptyMessageProp ?? strings.dashboard.noTasks;
+  const title = titleProp ?? strings.dashboard.tasks;
   return (
     <DashboardPanel title={title} action={action}>
       <QueryState
@@ -59,9 +63,7 @@ export function DashboardTaskQueue({
           </Typography>
         }
       >
-        {limited && (
-          <p className="mb-3 text-sm text-muted-foreground">{items.length} tasks shown; more may be available.</p>
-        )}
+        {limited && <p className="mb-3 text-sm text-muted-foreground">{strings.dashboard.tasksShown(items.length)}</p>}
         <ul className="divide-y divide-border">
           {items.map((item) => (
             <li key={item.id} className="min-w-0 py-3 first:pt-0">
@@ -82,13 +84,15 @@ export function DashboardTaskQueue({
                 {item.priority && item.priority !== "normal" && (
                   <div>
                     <StatusBadge tone={item.priority === "critical" ? "danger" : "attention"}>
-                      {item.priority === "critical" ? "Critical priority" : "High priority"}
+                      {item.priority === "critical"
+                        ? strings.dashboard.criticalPriority
+                        : strings.dashboard.highPriority}
                     </StatusBadge>
                   </div>
                 )}
                 {item.responsibility && (
                   <Typography as="p" variant="caption">
-                    Responsible: {item.responsibility}
+                    {strings.dashboard.responsible(item.responsibility)}
                   </Typography>
                 )}
                 {item.description && (
@@ -107,10 +111,10 @@ export function DashboardTaskQueue({
                     size="sm"
                     className="self-start"
                     disabled={item.actionDisabled}
-                    aria-label={(item.actionLabel ?? "Open task") + ": " + item.title}
+                    aria-label={(item.actionLabel ?? strings.dashboard.openTask) + ": " + item.title}
                     onClick={() => onOpen(item.id)}
                   >
-                    {item.actionLabel ?? "Open task"}
+                    {item.actionLabel ?? strings.dashboard.openTask}
                   </Button>
                 )}
                 {onAction && (
@@ -149,16 +153,19 @@ export type DashboardResumeItem = {
 };
 /** Resume card for any learning or operational activity, using confirmed supplied progress. */
 export function DashboardResume({
-  title = "Continue your activity",
+  title: titleProp,
   item,
   onOpen,
-  emptyMessage = "No activity to resume.",
+  emptyMessage: emptyMessageProp,
 }: {
   title?: string;
   item?: DashboardResumeItem;
   onOpen?: (id: string) => void;
   emptyMessage?: string;
 }) {
+  const { strings } = useBrentwood();
+  const emptyMessage = emptyMessageProp ?? strings.dashboard.noActivity;
+  const title = titleProp ?? strings.dashboard.continueActivity;
   return (
     <DashboardPanel title={title}>
       <Stack>

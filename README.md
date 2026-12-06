@@ -76,7 +76,7 @@ import { BrentwoodProvider, Button } from "@becomuna/brentwood";
 
 - **Theme:** `data-theme="light" | "dark" | "system"` on any ancestor (usually `<html>`). Without it, the light theme applies.
 - **Density:** `data-density="compact" | "standard"` on any ancestor.
-- **Locale and strings:** `BrentwoodProvider` supplies locale, time zone and the built-in interface strings (`defaultStrings`) to core components. It is optional; the defaults are en-US and UTC.
+- **Locale and strings:** `BrentwoodProvider` supplies locale, time zone and the built-in interface strings (`defaultStrings`) to every non-analytics component. Override any string, one namespace key at a time (`BrentwoodStringOverrides`). It is optional; the defaults are en-US, UTC and English.
 
 The package and Storybook share typography and product tokens. No application-specific imports or external website branding. Use [canonical page archetypes](docs/PAGE-ARCHETYPES.md), [interaction contracts](docs/INTERACTION-CONTRACTS.md) and [component guidance](docs/COMPONENT-GUIDANCE.md) for composition. The catalog marks every export with a layer (core, pattern, domain, analytics) and a stability. Prefer existing primitives over new wrappers. Start with the [developer guide](docs/DEVELOPER-GUIDE.md), the [decision log](docs/DECISIONS.md) and the [product capability comparison](docs/PRODUCT-CAPABILITY-COVERAGE.md).
 

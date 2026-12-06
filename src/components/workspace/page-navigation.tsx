@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "../../lib/utils";
+import { useBrentwood } from "../ui/provider";
 
 export function PageNavigation({
   label,
@@ -7,8 +8,8 @@ export function PageNavigation({
   next,
   children,
   showUnavailable = false,
-  previousLabel = "Previous page",
-  nextLabel = "Next page",
+  previousLabel: previousLabelProp,
+  nextLabel: nextLabelProp,
   className,
 }: {
   label: string;
@@ -20,6 +21,9 @@ export function PageNavigation({
   nextLabel?: string;
   className?: string;
 }) {
+  const { strings } = useBrentwood();
+  const nextLabel = nextLabelProp ?? strings.navigation.nextPage;
+  const previousLabel = previousLabelProp ?? strings.navigation.previousPage;
   return (
     <nav aria-label={label} className={cn("flex flex-wrap items-center gap-3 text-sm", className)}>
       {previous ||

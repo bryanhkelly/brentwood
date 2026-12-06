@@ -4,7 +4,7 @@ import { progressPercent } from "../../src/components/ui/progress";
 import { filterOptions } from "../../src/components/ui/combobox";
 import { typeaheadMatch } from "../../src/components/ui/menu";
 import { formatRecordedTime } from "../../src/components/workflow/recorded-time";
-import { defaultStrings } from "../../src/components/ui/provider";
+import { defaultStrings, mergeStrings } from "../../src/components/ui/provider";
 
 describe("parseDecimal", () => {
   test("reads plain and signed decimals", () => {
@@ -105,5 +105,24 @@ describe("defaultStrings", () => {
     expect(defaultStrings.selectedOptions("Roles")).toBe("Selected Roles");
     expect(defaultStrings.selectedOptions()).toBe("Selected options");
     expect(defaultStrings.pageOf(2, 5)).toBe("Page 2 of 5");
+  });
+});
+
+describe("mergeStrings", () => {
+  test("returns the English defaults without overrides", () => {
+    expect(mergeStrings()).toBe(defaultStrings);
+  });
+  test("overrides pattern namespaces one key at a time", () => {
+    const merged = mergeStrings({ schedule: { selectedDate: "Ausgewähltes Datum" }, moreActions: "Weitere Aktionen" });
+    expect(merged.schedule.selectedDate).toBe("Ausgewähltes Datum");
+    expect(merged.schedule).not.toBe(defaultStrings.schedule);
+    expect(merged.common).toBe(defaultStrings.common);
+    expect(merged.moreActions).toBe("Weitere Aktionen");
+    expect(merged.searchOptions).toBe(defaultStrings.searchOptions);
+  });
+  test("keeps interpolated strings as functions", () => {
+    const merged = mergeStrings({ collection: { selectRow: (key) => `Zeile ${key} auswählen` } });
+    expect(merged.collection.selectRow("7")).toBe("Zeile 7 auswählen");
+    expect(merged.collection.deselectRow("7")).toBe("Deselect row 7");
   });
 });

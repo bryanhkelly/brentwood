@@ -3,23 +3,25 @@ import { Button, type ButtonProps } from "../ui/button";
 import { cn } from "../../lib/utils";
 import { WorkspaceNotice } from "./notice";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
+import { useBrentwood } from "../ui/provider";
 
 /** Controlled view state only. Callers supply confirmed outcomes from their command. */
 export type ActionState =
   | { kind: "unchanged" | "ready" | "saving" | "saved" }
   | { kind: "blocked" | "failed" | "conflict" | "partial"; detail: string };
-const presentation: Record<ActionState["kind"], { label: string; tone: StatusTone }> = {
-  unchanged: { label: "No unsaved changes", tone: "neutral" },
-  ready: { label: "Unsaved changes", tone: "attention" },
-  saving: { label: "Saving", tone: "info" },
-  saved: { label: "Saved", tone: "success" },
-  blocked: { label: "Action required", tone: "attention" },
-  failed: { label: "Save failed", tone: "danger" },
-  conflict: { label: "Newer version exists", tone: "attention" },
-  partial: { label: "Saved; follow-up required", tone: "attention" },
+const presentation: Record<ActionState["kind"], { tone: StatusTone }> = {
+  unchanged: { tone: "neutral" },
+  ready: { tone: "attention" },
+  saving: { tone: "info" },
+  saved: { tone: "success" },
+  blocked: { tone: "attention" },
+  failed: { tone: "danger" },
+  conflict: { tone: "attention" },
+  partial: { tone: "attention" },
 };
 export function ActionStateIndicator({ state }: { state: ActionState }) {
-  const view = presentation[state.kind];
+  const { strings } = useBrentwood();
+  const view = { ...presentation[state.kind], label: strings.status.saveState[state.kind] };
   return (
     <div role="status" aria-live="polite" className="min-w-0 space-y-1">
       <StatusBadge tone={view.tone}>{view.label}</StatusBadge>
@@ -32,7 +34,7 @@ export function ActionStateIndicator({ state }: { state: ActionState }) {
  * never a blind repeat of a possibly committed command. */
 export function SaveAction({
   state,
-  label = "Save and continue",
+  label: labelProp,
   onSave,
   recovery,
   className,
@@ -43,6 +45,8 @@ export function SaveAction({
   onSave: () => void;
   recovery?: ReactNode;
 } & Pick<ButtonProps, "className" | "size">) {
+  const { strings } = useBrentwood();
+  const label = labelProp ?? strings.common.saveAndContinue;
   const reasonId = useId();
   const canSave = state.kind === "ready" || state.kind === "failed";
   return (
@@ -55,7 +59,7 @@ export function SaveAction({
         type="button"
         disabled={!canSave}
         loading={state.kind === "saving"}
-        loadingLabel="Saving…"
+        loadingLabel={strings.common.saving}
         aria-describedby={reasonId}
         onClick={onSave}
       >
@@ -70,17 +74,6 @@ export type OperationState =
   | { kind: "idle" | "queued" | "running" | "succeeded" | "cancelled" }
   | { kind: "paused"; detail: string }
   | { kind: "failed" | "partial" | "unavailable"; detail: string };
-const operationLabels = {
-  idle: "Not started",
-  queued: "Queued",
-  running: "Processing",
-  succeeded: "Completed",
-  failed: "Failed",
-  partial: "Completed with follow-up",
-  unavailable: "Status unavailable",
-  cancelled: "Cancelled",
-  paused: "Paused",
-};
 export function AsyncOperationStatus({
   title,
   state,
@@ -90,6 +83,7 @@ export function AsyncOperationStatus({
   state: OperationState;
   recovery?: ReactNode;
 }) {
+  const { strings } = useBrentwood();
   const tone =
     state.kind === "succeeded"
       ? "success"
@@ -101,7 +95,7 @@ export function AsyncOperationStatus({
   return (
     <WorkspaceNotice tone={tone}>
       <p className="font-semibold">
-        {title}: {operationLabels[state.kind]}
+        {title}: {strings.status.operation[state.kind]}
       </p>
       {"detail" in state && <p>{state.detail}</p>}
       {recovery && <div className="mt-2">{recovery}</div>}

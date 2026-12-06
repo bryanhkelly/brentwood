@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
+import { useBrentwood } from "../ui/provider";
 
 /**
  * Domain-neutral directory/filter controls. Feature owners supply filters,
@@ -10,13 +11,13 @@ import { Input } from "../ui/input";
 export function FilterBar({
   query,
   onQueryChange,
-  searchLabel = "Search",
+  searchLabel: searchLabelProp,
   searchPlaceholder,
   filters,
   views,
   view,
   onViewChange,
-  label = "Directory",
+  label: labelProp,
   className = "",
 }: {
   query: string;
@@ -30,6 +31,9 @@ export function FilterBar({
   label?: string;
   className?: string;
 }) {
+  const { strings } = useBrentwood();
+  const label = labelProp ?? strings.collection.directory;
+  const searchLabel = searchLabelProp ?? strings.collection.search;
   return (
     <div
       role="search"
@@ -46,7 +50,7 @@ export function FilterBar({
       </Field>
       {filters}
       {views && onViewChange && (
-        <div role="group" aria-label="Directory view" className="flex shrink-0 gap-1">
+        <div role="group" aria-label={strings.collection.directoryView} className="flex shrink-0 gap-1">
           {views.map((option) => (
             <Button
               key={option.value}

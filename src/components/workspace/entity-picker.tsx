@@ -6,6 +6,7 @@ import { Typography } from "../ui/typography";
 import { SelectionCard } from "./selection-card";
 import { QueryState } from "./query-state";
 import { EmptyState } from "./empty-state";
+import { useBrentwood } from "../ui/provider";
 
 export type EntityPickerOption = { id: string; label: string; detail?: ReactNode; disabled?: boolean };
 /** Owner supplies the authorized result window. Selections survive filtering. */
@@ -36,6 +37,7 @@ export function EntityPicker({
   onRetry?: () => void;
   pagination?: ReactNode;
 }) {
+  const { strings } = useBrentwood();
   const name = useId();
   return (
     <fieldset disabled={disabled} className="min-w-0">
@@ -45,7 +47,7 @@ export function EntityPicker({
           <Input type="search" value={query} onChange={(e) => onQueryChange(e.target.value)} />
         </Field>
         <Typography as="p" variant="caption" role="status">
-          {selected.length} selected
+          {strings.common.countSelected(selected.length)}
         </Typography>
         <QueryState
           loading={loading}

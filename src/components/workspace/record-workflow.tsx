@@ -8,6 +8,7 @@ import { RecordFacts } from "./record-layout";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { AttachmentCollection, type AttachmentItem, type AttachmentActions } from "./file-uploader";
 import { EmptyState } from "./empty-state";
+import { useBrentwood } from "../ui/provider";
 
 export type RecordVersionItem = {
   id: string;
@@ -19,17 +20,17 @@ export type RecordVersionItem = {
   reason?: string;
   viewAllowed?: boolean;
 };
-const versionLabels: Record<RecordVersionItem["state"], { label: string; tone: StatusTone }> = {
-  draft: { label: "Draft", tone: "neutral" },
-  current: { label: "Current", tone: "success" },
-  superseded: { label: "Superseded", tone: "neutral" },
-  withdrawn: { label: "Withdrawn", tone: "neutral" },
+const versionLabels: Record<RecordVersionItem["state"], { tone: StatusTone }> = {
+  draft: { tone: "neutral" },
+  current: { tone: "success" },
+  superseded: { tone: "neutral" },
+  withdrawn: { tone: "neutral" },
 };
 /** Historical identity and relationships are supplied by the authoritative reader, not inferred. */
 export function RecordVersionHistory({
   items,
   onView,
-  label = "Record versions",
+  label: labelProp,
   disabled = false,
 }: {
   items: readonly RecordVersionItem[];
@@ -37,6 +38,8 @@ export function RecordVersionHistory({
   label?: string;
   disabled?: boolean;
 }) {
+  const { strings } = useBrentwood();
+  const label = labelProp ?? strings.workflow.versions;
   return (
     <section aria-label={label} className="min-w-0">
       <Stack>
@@ -44,7 +47,7 @@ export function RecordVersionHistory({
           {label}
         </Typography>
         {!items.length ? (
-          <EmptyState title="No recorded versions" />
+          <EmptyState title={strings.workflow.noVersions} />
         ) : (
           <ol className="divide-y divide-border border border-border">
             {items.map((item) => (
@@ -54,14 +57,16 @@ export function RecordVersionHistory({
                     <Typography as="h3" variant="subheading">
                       {item.label}
                     </Typography>
-                    <StatusBadge tone={versionLabels[item.state].tone}>{versionLabels[item.state].label}</StatusBadge>
+                    <StatusBadge tone={versionLabels[item.state].tone}>
+                      {strings.status.version[item.state]}
+                    </StatusBadge>
                   </Inline>
                   <Typography as="p" variant="caption" tone="muted">
                     {[item.dateLabel, item.authorLabel].filter(Boolean).join(" · ")}
                   </Typography>
                   {item.supersedesLabel && (
                     <Typography as="p" variant="caption">
-                      Supersedes: {item.supersedesLabel}
+                      {strings.workflow.supersedes(item.supersedesLabel)}
                     </Typography>
                   )}
                   {item.reason && (
@@ -75,10 +80,10 @@ export function RecordVersionHistory({
                       size="sm"
                       className="self-start"
                       disabled={disabled}
-                      aria-label={"View " + item.label}
+                      aria-label={strings.common.viewItem(item.label)}
                       onClick={() => onView(item.id)}
                     >
-                      View
+                      {strings.common.view}
                     </Button>
                   )}
                 </Stack>
@@ -100,15 +105,19 @@ export type RecordComparisonField = {
 /** Explicitly supplied field changes; does not compare React nodes or calculate business deltas. */
 export function RecordChangeComparison({
   fields,
-  beforeLabel = "Previous",
-  afterLabel = "Proposed",
-  label = "Record changes",
+  beforeLabel: beforeLabelProp,
+  afterLabel: afterLabelProp,
+  label: labelProp,
 }: {
   fields: readonly RecordComparisonField[];
   beforeLabel?: string;
   afterLabel?: string;
   label?: string;
 }) {
+  const { strings } = useBrentwood();
+  const label = labelProp ?? strings.workflow.changes;
+  const afterLabel = afterLabelProp ?? strings.workflow.after;
+  const beforeLabel = beforeLabelProp ?? strings.workflow.before;
   return (
     <section aria-label={label} className="min-w-0">
       <Stack>
@@ -116,7 +125,7 @@ export function RecordChangeComparison({
           {label}
         </Typography>
         {!fields.length ? (
-          <EmptyState title="No changes supplied" />
+          <EmptyState title={strings.workflow.noChanges} />
         ) : (
           <ul className="divide-y divide-border border border-border">
             {fields.map((field) => (
@@ -128,12 +137,12 @@ export function RecordChangeComparison({
                     </Typography>
                     <StatusBadge tone={field.change === "unchanged" ? "neutral" : "info"}>
                       {field.change === "unchanged"
-                        ? "Unchanged"
+                        ? strings.records.change_unchanged
                         : field.change === "changed"
-                          ? "Changed"
+                          ? strings.records.change_changed
                           : field.change === "added"
-                            ? "Added"
-                            : "Removed"}
+                            ? strings.records.change_added
+                            : strings.records.change_removed}
                     </StatusBadge>
                   </Inline>
                   <RecordFacts
@@ -181,10 +190,11 @@ export function WorkflowDecisionFields({
   disabled?: boolean;
   error?: string;
 }) {
+  const { strings } = useBrentwood();
   const selected = decisions.find((item) => item.id === selectedId);
   return (
     <fieldset disabled={disabled} className="min-w-0 space-y-3">
-      <legend className="font-semibold">Review decision</legend>
+      <legend className="font-semibold">{strings.workflow.reviewDecision}</legend>
       <Stack gap="compact">
         {decisions.map((item) => (
           <div key={item.id} className="min-w-0 border border-border p-3">
@@ -205,7 +215,7 @@ export function WorkflowDecisionFields({
               )}
               {!item.allowed && (
                 <Typography as="p" variant="caption" tone="muted">
-                  {item.disabledReason ?? "Not available"}
+                  {item.disabledReason ?? strings.records.notAvailable}
                 </Typography>
               )}
             </Stack>
@@ -213,7 +223,7 @@ export function WorkflowDecisionFields({
         ))}
       </Stack>
       {selected && (
-        <Field label="Decision reason" required={selected.requiresReason} error={error}>
+        <Field label={strings.workflow.decisionReason} required={selected.requiresReason} error={error}>
           <Textarea value={reason} rows={4} onChange={(event) => onReasonChange(event.target.value)} />
         </Field>
       )}
@@ -222,7 +232,7 @@ export function WorkflowDecisionFields({
         disabled={disabled || !selected?.allowed || Boolean(selected.requiresReason && !reason.trim())}
         onClick={onReview}
       >
-        Review decision
+        {strings.workflow.reviewDecision}
       </Button>
     </fieldset>
   );
@@ -237,11 +247,11 @@ export type EvidenceRecordItem = {
   attachments?: readonly AttachmentItem[];
   reviewAllowed?: boolean;
 };
-const evidenceLabels: Record<EvidenceRecordItem["state"], { label: string; tone: StatusTone }> = {
-  provided: { label: "Provided", tone: "neutral" },
-  verified: { label: "Verified", tone: "success" },
-  rejected: { label: "Rejected", tone: "danger" },
-  unavailable: { label: "Unavailable", tone: "attention" },
+const evidenceLabels: Record<EvidenceRecordItem["state"], { tone: StatusTone }> = {
+  provided: { tone: "neutral" },
+  verified: { tone: "success" },
+  rejected: { tone: "danger" },
+  unavailable: { tone: "attention" },
 };
 /** Source evidence and verification outcomes are displayed exactly as supplied. */
 export function EvidenceRecordCollection({
@@ -249,7 +259,7 @@ export function EvidenceRecordCollection({
   onReview,
   attachmentActions,
   disabled = false,
-  label = "Evidence",
+  label: labelProp,
 }: {
   items: readonly EvidenceRecordItem[];
   onReview?: (id: string) => void;
@@ -257,6 +267,8 @@ export function EvidenceRecordCollection({
   disabled?: boolean;
   label?: string;
 }) {
+  const { strings } = useBrentwood();
+  const label = labelProp ?? strings.workflow.evidence;
   return (
     <section aria-label={label} className="min-w-0">
       <Stack>
@@ -264,7 +276,7 @@ export function EvidenceRecordCollection({
           {label}
         </Typography>
         {!items.length ? (
-          <EmptyState title="No evidence supplied" />
+          <EmptyState title={strings.workflow.noEvidence} />
         ) : (
           items.map((item) => (
             <Surface key={item.id} tone="panel" padding="standard">
@@ -273,7 +285,9 @@ export function EvidenceRecordCollection({
                   <Typography as="h3" variant="subheading">
                     {item.title}
                   </Typography>
-                  <StatusBadge tone={evidenceLabels[item.state].tone}>{evidenceLabels[item.state].label}</StatusBadge>
+                  <StatusBadge tone={evidenceLabels[item.state].tone}>
+                    {strings.status.evidence[item.state]}
+                  </StatusBadge>
                 </Inline>
                 <Typography as="p" variant="caption" tone="muted">
                   {[item.sourceLabel, item.dateLabel].filter(Boolean).join(" · ")}
@@ -285,7 +299,7 @@ export function EvidenceRecordCollection({
                 )}
                 {!!item.attachments?.length && (
                   <AttachmentCollection
-                    label={"Evidence files for " + item.title}
+                    label={strings.workflow.evidenceFiles(item.title)}
                     items={item.attachments}
                     actions={attachmentActions}
                     readOnly
@@ -298,10 +312,10 @@ export function EvidenceRecordCollection({
                     size="sm"
                     className="self-start"
                     disabled={disabled}
-                    aria-label={"Review " + item.title}
+                    aria-label={strings.common.reviewItem(item.title)}
                     onClick={() => onReview(item.id)}
                   >
-                    Review
+                    {strings.common.review}
                   </Button>
                 )}
               </Stack>

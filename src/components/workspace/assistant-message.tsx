@@ -3,6 +3,7 @@ import { Inline, Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { StatusBadge } from "./workspace-panel";
 import { Link } from "../ui/link";
+import { useBrentwood } from "../ui/provider";
 
 export type AssistantEvidence = { id: string; label: string; href?: string };
 export type AssistantProposal = {
@@ -29,7 +30,13 @@ export function AssistantMessage({
   onReview?: (id: string) => void;
   onDecline?: (id: string) => void;
 }) {
-  const label = author === "user" ? "You" : author === "assistant" ? "Assistant" : "System";
+  const { strings } = useBrentwood();
+  const label =
+    author === "user"
+      ? strings.assistant.authorUser
+      : author === "assistant"
+        ? strings.assistant.authorAssistant
+        : strings.assistant.authorSystem;
   return (
     <article aria-label={label} className="min-w-0">
       <Surface tone={author === "user" ? "subtle" : "panel"} padding="standard" className="min-w-0">
@@ -41,10 +48,10 @@ export function AssistantMessage({
             {body}
           </Typography>
           {evidence.length > 0 && (
-            <section aria-label="Evidence references">
+            <section aria-label={strings.assistant.evidence}>
               <Stack gap="compact">
                 <Typography as="h4" variant="caption" className="font-semibold">
-                  Evidence references
+                  {strings.assistant.evidence}
                 </Typography>
                 <ul className="space-y-1 text-sm">
                   {evidence.map((ref) => (
@@ -61,14 +68,14 @@ export function AssistantMessage({
               <Stack>
                 <Inline justify="between">
                   <Typography as="h4" variant="subheading">
-                    Proposed action
+                    {strings.assistant.proposedAction}
                   </Typography>
                   <StatusBadge tone={proposal.state === "proposed" ? "attention" : "neutral"}>
                     {proposal.state === "proposed"
-                      ? "Decision required"
+                      ? strings.assistant.decisionRequired
                       : proposal.state === "confirmed"
-                        ? "Decision confirmed"
-                        : "Declined"}
+                        ? strings.assistant.decisionConfirmed
+                        : strings.assistant.declined}
                   </StatusBadge>
                 </Inline>
                 <Typography as="p" variant="body">
@@ -82,10 +89,10 @@ export function AssistantMessage({
                 {proposal.state === "proposed" && (
                   <Inline>
                     <Button disabled={busy || !onReview} onClick={() => onReview?.(proposal.id)}>
-                      Review action
+                      {strings.assistant.reviewAction}
                     </Button>
                     <Button variant="outline" disabled={busy || !onDecline} onClick={() => onDecline?.(proposal.id)}>
-                      Not now
+                      {strings.assistant.notNow}
                     </Button>
                   </Inline>
                 )}

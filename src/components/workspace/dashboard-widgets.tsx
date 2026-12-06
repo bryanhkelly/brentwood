@@ -1,6 +1,7 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { cn } from "../../lib/utils";
+import { useBrentwood } from "../ui/provider";
 
 /** Reusable dashboard progress: server-computed values only. */
 export function DashboardProgress({
@@ -18,6 +19,7 @@ export function DashboardProgress({
   className?: string;
   appearance?: "primary" | "analytical";
 }) {
+  const { strings } = useBrentwood();
   const valid = Number.isFinite(value) && Number.isFinite(max) && max > 0 && value >= 0 && value <= max;
   const progress = valid ? Math.min(100, Math.max(0, (value / max) * 100)) : 0;
   return (
@@ -25,7 +27,7 @@ export function DashboardProgress({
       <div className="flex items-center justify-between gap-3 text-xs">
         <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">{label}</span>
         <span data-progress-value="" className="shrink-0 whitespace-nowrap tabular-nums text-muted-foreground">
-          {valid ? `${Math.round(progress)}%` : "Unavailable"}
+          {valid ? `${Math.round(progress)}%` : strings.common.unavailable}
         </span>
       </div>
       {valid ? (
@@ -44,7 +46,7 @@ export function DashboardProgress({
         </div>
       ) : (
         <div role="status" className="text-xs text-muted-foreground">
-          Progress cannot be verified.
+          {strings.dashboard.progressUnverified}
         </div>
       )}
       {description && <p className="text-xs text-muted-foreground">{description}</p>}
@@ -62,13 +64,15 @@ export interface TimelineEntry {
 }
 export function DashboardTimeline({
   entries,
-  emptyMessage = "Nothing scheduled.",
+  emptyMessage: emptyMessageProp,
   className,
 }: {
   entries: readonly TimelineEntry[];
   emptyMessage?: string;
   className?: string;
 }) {
+  const { strings } = useBrentwood();
+  const emptyMessage = emptyMessageProp ?? strings.schedule.nothingScheduled;
   if (!entries.length)
     return (
       <p className="text-xs text-muted-foreground" role="status">
@@ -114,13 +118,15 @@ export interface DashboardPreviewItem {
 }
 export function DashboardPreviewList({
   items,
-  emptyMessage = "No items to show.",
+  emptyMessage: emptyMessageProp,
   className,
 }: {
   items: readonly DashboardPreviewItem[];
   emptyMessage?: string;
   className?: string;
 }) {
+  const { strings } = useBrentwood();
+  const emptyMessage = emptyMessageProp ?? strings.dashboard.noItems;
   if (!items.length)
     return (
       <p role="status" className="text-xs text-muted-foreground">
@@ -203,13 +209,15 @@ export interface DashboardBannerItem {
 /** One highlight at a time. Auto-advance pauses for reduced motion, hover, focus, and an explicit pause control. */
 export function RotatingDashboardBanner({
   items,
-  label = "Highlights",
+  label: labelProp,
   intervalMs = 8000,
 }: {
   items: readonly DashboardBannerItem[];
   label?: string;
   intervalMs?: number;
 }) {
+  const { strings } = useBrentwood();
+  const label = labelProp ?? strings.dashboard.highlights;
   const [activeId, setActiveId] = useState<string | undefined>(() => items[0]?.id);
   const [pointerPaused, setPointerPaused] = useState(false);
   const [focusPaused, setFocusPaused] = useState(false);
@@ -252,7 +260,7 @@ export function RotatingDashboardBanner({
   }, [rotationStopped, count, duration, idsKey]);
   if (!count) return null;
   const item = items[safeIndex]!;
-  const position = `${safeIndex + 1} of ${count}`;
+  const position = strings.dashboard.position(safeIndex + 1, count);
   function step(direction: -1 | 1) {
     const next = (safeIndex + direction + count) % count;
     const nextItem = items[next]!;
@@ -261,7 +269,7 @@ export function RotatingDashboardBanner({
   }
   return (
     <section
-      aria-roledescription="carousel"
+      aria-roledescription={strings.dashboard.carousel}
       aria-label={label}
       className="space-y-3"
       onMouseEnter={() => setPointerPaused(true)}
@@ -271,7 +279,7 @@ export function RotatingDashboardBanner({
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocusPaused(false);
       }}
     >
-      <div role="group" aria-roledescription="slide" aria-label={position}>
+      <div role="group" aria-roledescription={strings.dashboard.slide} aria-label={position}>
         <DashboardMediaTile
           title={item.title}
           subtitle={item.subtitle}
@@ -281,7 +289,11 @@ export function RotatingDashboardBanner({
         />
       </div>
       {count > 1 && (
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label={label + " controls"}>
+        <div
+          className="flex flex-wrap items-center gap-2"
+          role="group"
+          aria-label={strings.dashboard.bannerControls(label)}
+        >
           <Button
             type="button"
             variant="outline"
@@ -290,13 +302,13 @@ export function RotatingDashboardBanner({
             aria-describedby={reducedMotion ? motionNoteId : undefined}
             onClick={() => setUserPaused((current) => !current)}
           >
-            {userPaused ? "Play highlights" : "Pause highlights"}
+            {userPaused ? strings.dashboard.playHighlights : strings.dashboard.pauseHighlights}
           </Button>
           <Button type="button" variant="outline" className="min-h-11" onClick={() => step(-1)}>
-            Previous highlight
+            {strings.dashboard.previousHighlight}
           </Button>
           <Button type="button" variant="outline" className="min-h-11" onClick={() => step(1)}>
-            Next highlight
+            {strings.dashboard.nextHighlight}
           </Button>
           <p className="text-sm text-muted-foreground">
             {item.title}, {position}
@@ -305,7 +317,7 @@ export function RotatingDashboardBanner({
       )}
       {reducedMotion && (
         <p id={motionNoteId} className="sr-only">
-          Automatic rotation starts paused because reduced motion is on. Play resumes it only for this visit.
+          {strings.dashboard.reducedMotionNote}
         </p>
       )}
       <p className="sr-only" aria-live="polite">

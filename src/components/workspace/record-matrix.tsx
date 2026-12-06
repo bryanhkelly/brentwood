@@ -11,6 +11,7 @@ import {
   TableRowHead,
   type TableDensity,
 } from "../ui/table";
+import { useBrentwood } from "../ui/provider";
 
 export type MatrixAxisItem = { id: string; label: string; detail?: string };
 
@@ -39,6 +40,7 @@ export function RecordMatrix({
   columns: readonly MatrixAxisItem[];
   renderCell: (row: MatrixAxisItem, column: MatrixAxisItem) => ReactNode;
 }) {
+  const { strings } = useBrentwood();
   function navigate(event: KeyboardEvent<HTMLTableElement>) {
     if (
       !keyboardNavigation ||
@@ -97,9 +99,7 @@ export function RecordMatrix({
       >
         <TableCaption className="px-4 pb-3 text-start">
           {caption}
-          {keyboardNavigation && (
-            <span className="block">Use Alt + arrow keys to move between available cell controls.</span>
-          )}
+          {keyboardNavigation && <span className="block">{strings.records.matrixKeyboardHint}</span>}
         </TableCaption>
         <TableHeader>
           <TableRow>

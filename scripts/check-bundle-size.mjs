@@ -14,7 +14,8 @@ export const budgets = [
   {
     name: "Core controls",
     code: "export { Button, Input, Select, Combobox, Multiselect, DropdownMenu, Popover, ContextTray, Modal, ToastRegion, NumberField, BrentwoodProvider } from 'brentwood';",
-    maxGzip: 28_000,
+    // Includes the English default string table (about 2.5 kB gzip) that BrentwoodProvider supplies.
+    maxGzip: 32_000,
   },
   { name: "Whole library", code: "export * from 'brentwood';", maxGzip: 100_000 },
 ];

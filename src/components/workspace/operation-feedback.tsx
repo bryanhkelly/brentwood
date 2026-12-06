@@ -4,6 +4,7 @@ import { Inline, Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { AsyncOperationStatus, type OperationState } from "./action-state";
 import { EmptyState } from "./empty-state";
+import { useBrentwood } from "../ui/provider";
 
 export type BackgroundOperation = {
   id: string;
@@ -17,7 +18,7 @@ export type BackgroundOperation = {
 /** Owner-reported jobs. No polling, inferred completion, or automatic retry of commands. */
 export function BackgroundOperationList({
   items,
-  label = "Background operations",
+  label: labelProp,
   onCancel,
   onRetry,
   onReview,
@@ -32,6 +33,8 @@ export function BackgroundOperationList({
   disabled?: boolean;
   pagination?: ReactNode;
 }) {
+  const { strings } = useBrentwood();
+  const label = labelProp ?? strings.operations.background;
   return (
     <section aria-label={label} className="min-w-0">
       <Stack>
@@ -39,7 +42,7 @@ export function BackgroundOperationList({
           {label}
         </Typography>
         {!items.length ? (
-          <EmptyState title="No background operations" />
+          <EmptyState title={strings.operations.noBackground} />
         ) : (
           <ul className="min-w-0 space-y-3">
             {items.map((item) => {
@@ -64,19 +67,19 @@ export function BackgroundOperationList({
                     {active && (
                       <div>
                         <progress
-                          aria-label={item.title + " progress"}
+                          aria-label={strings.operations.progressOf(item.title)}
                           value={progress}
                           max={100}
                           className="v7-native-progress block h-2 w-full"
                         />
                         <Typography as="p" variant="caption" tone="muted">
-                          {progress === undefined ? "Progress not reported" : progress + "%"}
+                          {progress === undefined ? strings.workflow.progressNotReported : progress + "%"}
                         </Typography>
                       </div>
                     )}
                     {item.updatedLabel && (
                       <Typography as="p" variant="caption" tone="muted">
-                        Updated: {item.updatedLabel}
+                        {strings.common.updatedAt(item.updatedLabel)}
                       </Typography>
                     )}
                     <Inline>
@@ -85,10 +88,10 @@ export function BackgroundOperationList({
                           variant="outline"
                           size="sm"
                           disabled={disabled}
-                          aria-label={"Cancel " + item.title}
+                          aria-label={strings.common.cancelItem(item.title)}
                           onClick={() => onCancel(item.id)}
                         >
-                          Cancel
+                          {strings.common.cancel}
                         </Button>
                       )}
                       {item.state.kind === "failed" && item.actions?.retry && onRetry && (
@@ -96,10 +99,10 @@ export function BackgroundOperationList({
                           variant="outline"
                           size="sm"
                           disabled={disabled}
-                          aria-label={"Retry " + item.title}
+                          aria-label={strings.common.retryItem(item.title)}
                           onClick={() => onRetry(item.id)}
                         >
-                          Retry
+                          {strings.common.retry}
                         </Button>
                       )}
                       {item.actions?.review && onReview && (
@@ -107,10 +110,10 @@ export function BackgroundOperationList({
                           variant="outline"
                           size="sm"
                           disabled={disabled}
-                          aria-label={"Review " + item.title}
+                          aria-label={strings.common.reviewItem(item.title)}
                           onClick={() => onReview(item.id)}
                         >
-                          Review
+                          {strings.common.review}
                         </Button>
                       )}
                     </Inline>

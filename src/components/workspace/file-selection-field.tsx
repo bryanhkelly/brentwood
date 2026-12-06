@@ -4,6 +4,7 @@ import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
+import { useBrentwood } from "../ui/provider";
 
 /** Native selection only. Validation, transport and persistence remain caller-owned. */
 export function FileSelectionField({
@@ -25,6 +26,7 @@ export function FileSelectionField({
   description?: string;
   error?: string;
 }) {
+  const { strings } = useBrentwood();
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (!file && input.current) input.current.value = "";
@@ -44,7 +46,7 @@ export function FileSelectionField({
       {file && (
         <Stack gap="compact" align="start">
           <Typography as="p" variant="caption" className="[overflow-wrap:anywhere]" role="status">
-            Selected: {file.name}
+            {strings.files.selectedFile(file.name)}
           </Typography>
           <Button
             type="button"
@@ -57,7 +59,7 @@ export function FileSelectionField({
               input.current?.focus();
             }}
           >
-            Clear file
+            {strings.files.clearFile}
           </Button>
         </Stack>
       )}
