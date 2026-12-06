@@ -8,7 +8,7 @@
 | Last verified pin           | ff793e5, recorded in [verified package baseline](VERIFIED-PACKAGE-BASELINE.md). Use only that artifact for application integration until a newer pin is recorded.                                                                                                    |
 | Owner decisions             | December 4, 2026: non-reporting foundations accepted (visual approval and manual accessibility review closed); intelligence/analytics accepted; stable release approved. See [review record](VISUAL-REVIEW-CHECKLIST.md#owner-acceptance-decision--december-4-2026). |
 | Technical release clearance | **Pending.** Needs exact-revision CI, rendered evidence review and integration verification.                                                                                                                                                                         |
-| Unreleased changes          | The pending notes in [.changeset/](../.changeset/) (owner-requested December 6, 2026). These are **not** covered by the December 4 approvals and need fresh CI, a new pin and owner visual review.                                                                   |
+| Unreleased changes          | The pending notes in [.changeset/](../.changeset/) (owner-requested December 5, 2026). These are **not** covered by the December 4 approvals and need fresh CI, a new pin and owner visual review.                                                                   |
 
 ## Dual acceptance
 
@@ -21,16 +21,16 @@ Do not declare the whole system locked or tag a stable version until technical c
 
 ## Freeze
 
-- The named non-reporting API is `scripts/public-api-freeze.mjs`, enforced by package smoke. The December 6 additions (Popover, Link, ProgressBar, Spinner, NumberField, SegmentedControl, Toolbar, BrentwoodProvider) were added to it intentionally, under `CORE_CANDIDATE_VALUES`.
+- The named non-reporting API is `scripts/public-api-freeze.mjs`, enforced by package smoke. The December 5 additions (Popover, Link, ProgressBar, Spinner, NumberField, SegmentedControl, Toolbar, BrentwoodProvider) were added to it intentionally, under `CORE_CANDIDATE_VALUES`.
 - One implementation per pattern. ContextTray is the drawer; extend it rather than adding another.
 - The analytics workstream is not frozen. Coordinate before editing analytics-owned paths (see `AGENTS.md`).
 
 ## Open gaps: non-reporting
 
 1. **Visual review of the Unreleased changes.** Dark theme, compact density and the new core components pass automated checks: every story's axe rules in both themes, and contrast pairs in both themes. They have not had owner visual review. Evidence: `artifacts/adaptation-review/` from `npm run review:adaptation`.
-2. **Toast correction.** Verify the toast accessible-name correction and the always-mounted live regions with a screen reader before promotion.
-3. **Cross-browser baseline.** The Firefox/WebKit CI job reports but does not block until its first green run is recorded here.
-4. **Interface text in patterns and domain components.** Core components read their text from `BrentwoodProvider`. Pattern and domain components still contain English defaults and take overrides through props.
+2. **Screen-reader verification.** Run the full checklist, including the toast accessible-name correction and always-mounted live regions, with real assistive technology before promotion.
+3. **Cross-browser baseline.** Firefox/WebKit and RTL are required candidate checks; exact-revision results remain pending.
+4. **Interface text in patterns and domain components.** Non-analytics components read their built-in defaults from `BrentwoodProvider`; applications supply translations. Reporting formatting remains owned by intelligence.
 5. **Consuming-app Pass 1** against a pinned tarball ([application integration](APPLICATION-INTEGRATION.md)). This is application-owned.
 
 ## Open gaps: analytics (intelligence workstream)
