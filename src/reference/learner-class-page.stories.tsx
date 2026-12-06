@@ -12,6 +12,7 @@ import {
   type LearnerClassDelivery,
   type LearnerClassPageProps,
 } from "../index";
+import { DiscussionExample } from "./fixtures/discussion-example";
 import { exampleRecording } from "./fixtures/example-media";
 import { exampleClassArtwork, examplePortrait } from "./fixtures/example-record-images";
 
@@ -30,9 +31,9 @@ const lessons = [
   { id: "review", title: "Putting it into practice", detail: "Session 4" },
 ];
 
-function PilotClass({ mode = "recorded", workshop = false }: { mode?: Mode; workshop?: boolean }) {
+function PilotClass({ mode = "recorded", workshop = false, initialTab = "overview" }: { mode?: Mode; workshop?: boolean; initialTab?: string }) {
   const [selected, setSelected] = useState(workshop ? "intro" : "practice");
-  const [tab, setTab] = useState("overview");
+  const [tab, setTab] = useState(initialTab);
   const [media, setMedia] = useState<InstructionalMediaState>({ kind: "idle" });
   const [muted, setMuted] = useState(true);
   const [notes, setNotes] = useState<Record<string, string>>({});
@@ -107,6 +108,7 @@ function PilotClass({ mode = "recorded", workshop = false }: { mode?: Mode; work
       value: mode === "completed" ? items.length : workshop ? 0 : 1,
       max: items.length,
     },
+    sessionTabId: "overview",
     tabs: [
       {
         id: "overview",
@@ -115,6 +117,7 @@ function PilotClass({ mode = "recorded", workshop = false }: { mode?: Mode; work
           <Typography as="p">Learn how to evaluate AI-generated information and apply it to everyday tasks.</Typography>
         ),
       },
+      { id: "discussions", label: "Discussions", content: <DiscussionExample /> },
       {
         id: "resources",
         label: "Resources",
@@ -221,3 +224,18 @@ export const Error: Story = {
 };
 
 export const RecordedVisualReview: Story = { render: () => <PilotClass /> };
+
+export const DiscussionsVisualReview: Story = { render: () => <PilotClass initialTab="discussions" /> };
+export const DiscussionParticipation: Story = {
+  render: () => <PilotClass initialTab="discussions" />,
+  play: async ({canvasElement}) => {
+    const c = within(canvasElement);
+    await expect(c.getByRole("main")).toHaveAccessibleName("AI & Digital Skills");
+    await userEvent.click(c.getByRole("button", {name:"Evaluating information online"}));
+    await userEvent.type(c.getByRole("textbox", {name:"Message"}), "Compare evidence from independent sources.");
+    await userEvent.click(c.getByRole("button", {name:"Post reply"}));
+    await expect(c.getByText("Compare evidence from independent sources.")).toBeVisible();
+    await userEvent.click(c.getByRole("button", {name:"Back to topics"}));
+    await expect(c.getByRole("button", {name:"Responsible AI reflection"})).toBeVisible();
+  },
+};

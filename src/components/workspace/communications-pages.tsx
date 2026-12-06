@@ -9,17 +9,15 @@ import { Typography } from "../ui/typography";
 import {
   ConversationThread,
   MessageComposer,
-  AnnouncementFields,
   type ConversationMessage,
 } from "./communication-fields";
-import { DirectoryTable, type DirectoryRowAction } from "./directory-table";
 import { EmptyState } from "./empty-state";
 import { MasterDetailListItem, MasterDetailWorkspace } from "./master-detail-workspace";
 import { Notice } from "./notice";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
 import { RecordFacts, type RecordFact } from "./record-layout";
-import { Avatar, Panel, StatusBadge, type StatusTone } from "./workspace-panel";
+import { Avatar, StatusBadge, type StatusTone } from "./workspace-panel";
 
 type Status = { label: string; tone: StatusTone };
 type WindowState<T> =
@@ -52,7 +50,6 @@ type ThreadDetail = {
 };
 
 export type CommunicationsPageProps = {
-  mode: "messages" | "discussions";
   context: string;
   threads: WindowState<readonly ThreadRow[]>;
   detail: WindowState<ThreadDetail> | { kind: "none" };
@@ -82,7 +79,7 @@ export type CommunicationsPageProps = {
  * Unavailable list/detail state never renders stale conversation content. */
 export function CommunicationsPage(props: CommunicationsPageProps) {
   const titleId = useId();
-  const title = props.mode === "messages" ? "Messages" : "Class discussions";
+  const title = "Messages";
   const queue = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const focusIntent = useRef<"list" | "detail" | null>(null);
@@ -132,7 +129,7 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                   {props.filters}
                 </Inline>
                 <MasterDetailWorkspace
-                  title={props.mode === "messages" ? "Conversations" : "Discussion topics"}
+                  title="Conversations"
                   mobileMode={props.mobileMode}
                   toolbar={
                     <Toolbar label="Conversation commands">
@@ -150,7 +147,7 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                         {props.onCompose && (
                           <Button onClick={props.onCompose}>
                             <ProductIcon name="add" />
-                            {props.mode === "messages" ? "New message" : "New discussion"}
+                            New message
                           </Button>
                         )}
                         <Typography variant="caption" tone="muted" className="px-2">
@@ -196,7 +193,6 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                                   <Avatar
                                     name={row.title}
                                     photoSrc={row.photoSrc}
-                                    shape={props.mode === "discussions" ? "square" : "circle"}
                                   />
                                 }
                                 subject={row.subject ?? row.context}
@@ -300,144 +296,6 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                     </div>
                   }
                 />
-              </>
-            )}
-          </QueryState>
-        )}
-      </Stack>
-    </PageFrame>
-  );
-}
-
-export type CommunicationComposePageProps = {
-  kind: "private" | "discussion" | "announcement";
-  context: string;
-  message?: ComponentProps<typeof MessageComposer>;
-  announcement?: ComponentProps<typeof AnnouncementFields>;
-  actions?: ReactNode;
-  notice?: ReactNode;
-  review?: ReactNode;
-};
-
-/** Recipient selection and command outcomes remain owner-controlled. */
-export function CommunicationComposePage(props: CommunicationComposePageProps) {
-  const id = useId();
-  const title =
-    props.kind === "private" ? "New message" : props.kind === "discussion" ? "Start discussion" : "New announcement";
-  return (
-    <PageFrame width="standard" id="main-content" aria-labelledby={id}>
-      <PageHeader title={title} titleId={id} eyebrow="Communications" subtitle={props.context} />
-      <Stack gap="relaxed" className="mt-6">
-        {props.notice}
-        <Panel title="Compose">
-          {props.kind === "announcement"
-            ? props.announcement && (
-                <Stack>
-                  <AnnouncementFields {...props.announcement} />
-                  {props.actions}
-                </Stack>
-              )
-            : props.message && <MessageComposer {...props.message} />}
-        </Panel>
-        {props.review}
-      </Stack>
-    </PageFrame>
-  );
-}
-
-type QueueRow = {
-  id: string;
-  title: string;
-  context: string;
-  author: string;
-  date: string;
-  status: Status;
-  detail?: string;
-};
-export type CommunicationQueuePageProps = {
-  kind: "announcements" | "moderation";
-  context: string;
-  state: WindowState<readonly QueueRow[]>;
-  query: string;
-  onQueryChange: (value: string) => void;
-  filters?: ReactNode;
-  actions?: ReactNode;
-  pagination?: ReactNode;
-  rowActions?: readonly DirectoryRowAction<QueueRow>[];
-  onRetry?: () => void;
-  review?: ReactNode;
-};
-
-/** Publication, moderation and delivery decisions are independent commands. */
-export function CommunicationQueuePage(props: CommunicationQueuePageProps) {
-  const id = useId();
-  const title = props.kind === "announcements" ? "Announcements" : "Discussion moderation";
-  return (
-    <PageFrame width="wide" id="main-content" aria-labelledby={id}>
-      <PageHeader
-        title={title}
-        titleId={id}
-        eyebrow="Communications"
-        subtitle={props.context}
-        actions={props.state.kind === "ready" ? props.actions : undefined}
-      />
-      <Stack gap="relaxed" className="mt-6">
-        {props.state.kind === "restricted" ? (
-          <Notice tone="attention">{props.state.message}</Notice>
-        ) : (
-          <QueryState
-            loading={props.state.kind === "loading" && "Loading records…"}
-            error={props.state.kind === "error" ? props.state.message : undefined}
-            onRetry={props.onRetry}
-          >
-            {props.state.kind === "ready" && (
-              <>
-                <Inline align="end">
-                  <Field label="Search records">
-                    <Input
-                      type="search"
-                      value={props.query}
-                      onChange={(event) => props.onQueryChange(event.target.value)}
-                    />
-                  </Field>
-                  {props.filters}
-                </Inline>
-                {props.state.partial && <Notice tone="attention">{props.state.partial}</Notice>}
-                <DirectoryTable
-                  label={title}
-                  caption="Authorized records in this view"
-                  rows={props.state.value}
-                  rowKey={(row) => row.id}
-                  columns={[
-                    {
-                      id: "title",
-                      title: props.kind === "announcements" ? "Announcement" : "Reported post",
-                      render: (row) => (
-                        <Stack gap="compact">
-                          <Typography className="font-semibold">{row.title}</Typography>
-                          {row.detail && (
-                            <Typography variant="caption" tone="muted">
-                              {row.detail}
-                            </Typography>
-                          )}
-                        </Stack>
-                      ),
-                    },
-                    { id: "context", title: "Context", render: (row) => row.context },
-                    { id: "author", title: "Author", render: (row) => row.author },
-                    { id: "date", title: "Date", render: (row) => row.date },
-                    {
-                      id: "state",
-                      title: "Status",
-                      render: (row) => <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>,
-                    },
-                  ]}
-                  rowActions={props.rowActions}
-                  rowActionsPresentation="menu"
-                  rowActionLabel={(row) => "Actions for " + row.title}
-                  pagination={props.pagination}
-                />
-                {props.review}
               </>
             )}
           </QueryState>

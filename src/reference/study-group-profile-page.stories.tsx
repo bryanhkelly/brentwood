@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { Button, Panel, Stack, StudyGroupProfilePage } from "../index";
+import { DiscussionExample } from "./fixtures/discussion-example";
 import { exampleClassArtwork, examplePortrait } from "./fixtures/example-record-images";
 
 const meta = {
@@ -11,8 +12,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-function Example({ variant = "member" }: { variant?: "member" | "visitor" | "facilitator" }) {
-  const [tab, setTab] = useState("overview");
+function Example({ variant = "member", initialTab = "overview" }: { variant?: "member" | "visitor" | "facilitator"; initialTab?: string }) {
+  const [tab, setTab] = useState(initialTab);
   const [requested, setRequested] = useState(false);
   const [session, setSession] = useState(false);
   const approved = variant !== "visitor";
@@ -46,14 +47,7 @@ function Example({ variant = "member" }: { variant?: "member" | "visitor" | "fac
             { label: "Group type", value: "Study circle" },
             { label: "Membership", value: "Approval required" },
           ],
-          discussion: approved ? (
-            <Panel title="Discussion">
-              <Stack>
-                <p>Jordan Williams · Welcome to the study circle.</p>
-                <p>Alex Morgan · Which worksheet should we review?</p>
-              </Stack>
-            </Panel>
-          ) : undefined,
+          discussion: approved ? <DiscussionExample group moderator={variant === "facilitator"} /> : undefined,
           resources: approved ? (
             <Panel title="Study resources">
               <p>Session worksheet and practice guide</p>
@@ -145,7 +139,7 @@ export const Member: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Weekly practice" }));
     await expect(canvas.getByText("Weekly practice · Dec 9 · 4:00 PM Pacific")).toBeVisible();
     await userEvent.click(canvas.getByRole("tab", { name: "Discussion" }));
-    await expect(canvas.getByText("Jordan Williams · Welcome to the study circle.")).toBeVisible();
+    await expect(canvas.getByRole("button", {name: "Weekly practice questions"})).toBeVisible();
   },
 };
 export const Visitor: Story = {
@@ -169,3 +163,5 @@ export const Restricted: Story = {
     />
   ),
 };
+
+export const DiscussionVisualReview: Story = { render: () => <Example initialTab="discussion" /> };

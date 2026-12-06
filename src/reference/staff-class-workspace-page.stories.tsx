@@ -11,6 +11,7 @@ import {
   type AttendanceRecord,
   type ScoreRecord,
 } from "../index";
+import { DiscussionExample } from "./fixtures/discussion-example";
 import { exampleClassArtwork, examplePortrait } from "./fixtures/example-record-images";
 
 const meta = {
@@ -174,6 +175,7 @@ function Example({ initial = "overview", facilitator = false }: { initial?: stri
                 notice: notice && <Notice tone="success">{notice}</Notice>,
               }
         }
+        discussions={facilitator ? undefined : <DiscussionExample moderator />}
         submissions={
           facilitator
             ? undefined
@@ -235,4 +237,17 @@ export const Restricted: Story = {
       onTabChange={() => undefined}
     />
   ),
+};
+
+export const DiscussionsVisualReview: Story = { render: () => <Example initial="discussions" /> };
+export const DiscussionModeration: Story = {
+  render: () => <Example initial="discussions" />,
+  play: async ({canvasElement}) => {
+    const c = within(canvasElement);
+    await userEvent.click(c.getByRole("button",{name:"Evaluating information online"}));
+    await userEvent.click(c.getByRole("button",{name:"Lock discussion"}));
+    await userEvent.click(within(c.getByRole("dialog",{name:"Lock discussion"})).getByRole("button",{name:"Confirm"}));
+    await expect(c.queryByRole("button",{name:"Post reply"})).not.toBeInTheDocument();
+    await expect(c.getByRole("button",{name:"Unlock discussion"})).toBeVisible();
+  },
 };
