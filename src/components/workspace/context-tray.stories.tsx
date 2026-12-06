@@ -121,12 +121,15 @@ export const SidesDescriptionAndFooter: Story = {
     await expect(details).toHaveAccessibleDescription("Changes apply to this learner only.");
     const view = canvasElement.ownerDocument.defaultView!;
     // Opens from the inline end edge.
-    await expect(Math.round(details.getBoundingClientRect().right)).toBe(Math.round(view.innerWidth));
+    const rtl = view.getComputedStyle(details).direction === "rtl";
+    const detailRect = details.getBoundingClientRect();
+    await expect(Math.round(rtl ? detailRect.left : detailRect.right)).toBe(rtl ? 0 : Math.round(view.innerWidth));
     await userEvent.click(within(details).getByRole("button", { name: "Save" }));
     await expect(canvas.getByText("Details saved")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Open filters" }));
     const filters = canvas.getByRole("dialog", { name: "Roster filters" });
-    await expect(Math.round(filters.getBoundingClientRect().left)).toBe(0);
+    const filterRect = filters.getBoundingClientRect();
+    await expect(Math.round(rtl ? filterRect.right : filterRect.left)).toBe(rtl ? Math.round(view.innerWidth) : 0);
     await userEvent.keyboard("{Escape}");
     await expect(canvas.queryByRole("dialog", { name: "Roster filters" })).not.toBeInTheDocument();
   },
