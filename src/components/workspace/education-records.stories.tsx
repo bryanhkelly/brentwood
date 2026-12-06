@@ -249,7 +249,8 @@ export const MatrixKeyboardNavigation: Story = {
     first.focus();
     await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
     await expect(second).toHaveFocus();
-    await userEvent.keyboard("{Alt>}{ArrowRight}{/Alt}");
+    const forward = getComputedStyle(second).direction === "rtl" ? "ArrowLeft" : "ArrowRight";
+    await userEvent.keyboard(`{Alt>}{${forward}}{/Alt}`);
     await expect(third).toHaveFocus();
     await expect(first).toHaveValue(1);
     await expect(second).toHaveValue(3);
