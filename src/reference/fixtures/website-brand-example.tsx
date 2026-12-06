@@ -84,7 +84,9 @@ export function WebsiteBrandExample({
                 onChange={(event) => setDraft({ ...draft, templateCode: event.target.value })}
               >
                 {siteTemplateContracts.map((item) => (
-                  <option key={item.code} value={item.code}>{item.name} · v1</option>
+                  <option key={item.code} value={item.code}>
+                    {item.name} · v1
+                  </option>
                 ))}
               </Select>
             </Field>
@@ -282,7 +284,10 @@ function WebsitePreviewContent({ content }: { content: ReturnType<typeof initial
           { label: "Program", value: "AI & Digital Skills" },
           { label: "Featured faculty", value: content.faculty },
           { label: "Contact", value: content.contact },
-          { label: "Template contract", value: siteTemplateContracts.find((item) => item.code === content.templateCode)?.name },
+          {
+            label: "Template contract",
+            value: siteTemplateContracts.find((item) => item.code === content.templateCode)?.name,
+          },
           { label: "Structural design", value: siteDesigns.find((item) => item.id === content.designId)?.name },
           { label: "Palette", value: content.palette },
           { label: "Typography", value: content.typography },
