@@ -743,7 +743,7 @@
         "src/routes/staff.students.$personId.tsx"
       ],
       "requirements": "Person/staff/learner views; individual profile may be a distinct record.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [

@@ -29,12 +29,14 @@ export function DropdownMenu({
   onSelect,
   disabled = false,
   iconOnly = false,
+  appearance = "outline",
 }: {
   label: string;
   items: readonly MenuItem[];
   onSelect: (id: string) => void;
   disabled?: boolean;
   iconOnly?: boolean;
+  appearance?: "outline" | "ghost";
 }) {
   const menuId = useId();
   const trigger = useRef<HTMLButtonElement>(null);
@@ -144,7 +146,7 @@ export function DropdownMenu({
       <Button
         ref={trigger}
         type="button"
-        variant="outline"
+        variant={appearance}
         size={iconOnly ? "icon" : "default"}
         disabled={disabled}
         aria-label={iconOnly ? label : undefined}
@@ -199,14 +201,23 @@ export function OverflowMenu({
   items,
   onSelect,
   disabled,
+  appearance,
 }: {
   label?: string;
   items: readonly MenuItem[];
   onSelect: (id: string) => void;
   disabled?: boolean;
+  appearance?: "outline" | "ghost";
 }) {
   const { strings } = useCoreBrentwood();
   return (
-    <DropdownMenu label={label ?? strings.moreActions} items={items} onSelect={onSelect} disabled={disabled} iconOnly />
+    <DropdownMenu
+      label={label ?? strings.moreActions}
+      items={items}
+      onSelect={onSelect}
+      disabled={disabled}
+      appearance={appearance}
+      iconOnly
+    />
   );
 }

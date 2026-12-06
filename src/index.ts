@@ -41,6 +41,7 @@ export * from "./components/workspace/query-state";
 export * from "./components/workspace/directory-bulk-actions";
 export * from "./components/workspace/filter-bar";
 export * from "./components/workspace/directory-table";
+export * from "./components/workspace/people-directory-page";
 export { CreateAction } from "./components/workspace/create-action";
 export * from "./components/workspace/page-navigation";
 export * from "./components/workspace/dashboard-layout";
