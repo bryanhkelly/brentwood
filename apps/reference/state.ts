@@ -16,6 +16,9 @@ export const storageKey = "brentwood-reference:pilot:v1";
 
 export type PilotState = {
   settings: { email: string; timezone: string };
+  groupPermission: boolean;
+  surveyOpen: boolean;
+  surveyResponse: string;
   completed: string[];
   notes: Record<string, string>;
   attendance: Record<string, string>;
@@ -33,6 +36,9 @@ export type PilotState = {
 export function initialState(): PilotState {
   return {
     settings: { email: "office@example.org", timezone: "America/Los_Angeles" },
+    groupPermission: false,
+    surveyOpen: false,
+    surveyResponse: "",
     completed: ["intro"],
     notes: {},
     applicantEnrolled: false,
@@ -90,6 +96,9 @@ export function restoreState(raw: string | null): PilotState {
         timezone: ["America/Los_Angeles", "America/Chicago", "America/New_York"].includes(value.settings?.timezone)
           ? value.settings.timezone : baseline.settings.timezone,
       },
+      groupPermission: value.groupPermission === true,
+      surveyOpen: value.surveyOpen === true,
+      surveyResponse: typeof value.surveyResponse === "string" ? value.surveyResponse.slice(0, 1000) : "",
       completed,
       website,
       launch: restoreLaunch(value.launch, website.published !== null),

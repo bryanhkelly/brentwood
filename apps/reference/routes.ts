@@ -1,4 +1,23 @@
 export const routes = {
+  guardianGroups: {
+    path: "/family/study-groups",
+    catalogId: "guardian.study-groups",
+    label: "Study group permissions",
+    icon: "people",
+  },
+  surveys: {
+    path: "/surveys",
+    catalogId: "administration.surveys",
+    label: "Surveys",
+    icon: "people",
+  },
+  surveyResponse: {
+    path: "/surveys/pilot/respond",
+    catalogId: "shared.survey-response",
+    label: "Workshop feedback",
+    icon: "people",
+  },
+
   settings: {
     path: "/organizations/community/settings",
     catalogId: "administration.settings",
@@ -314,6 +333,9 @@ export function resolveRoute(path: string) {
   if (path === routes.relationships.path) return { kind: "relationships" } as const;
   if (path === routes.classification.path) return { kind: "classification" } as const;
   if (path === routes.settings.path) return { kind: "settings" } as const;
+  if (path === routes.guardianGroups.path) return { kind: "guardianGroups" } as const;
+  if (path === routes.surveys.path) return { kind: "surveys" } as const;
+  if (path === routes.surveyResponse.path) return { kind: "surveyResponse" } as const;
   const staff = /^\/teaching\/classes\/([^/?]+)(?:\?mode=(instructor|facilitator))?$/.exec(path);
   if (staff) {
     try {

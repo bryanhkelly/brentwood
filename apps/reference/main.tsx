@@ -27,6 +27,7 @@ import { classPath, resolveRoute, routes, staffClassPath } from "./routes";
 import { StaffClass, StaffHome } from "./staff";
 import { extendedPages } from "./extended";
 import { InstitutionalSettings } from "./settings";
+import { Participation } from "./participation";
 import { ProfessionalExample } from "../../src/reference/fixtures/professional-profile-page-example";
 import { AdminExperience, type AdminKind } from "./admin";
 import { SharedExperience, type SharedKind } from "./shared";
@@ -215,6 +216,7 @@ function ReferenceApp() {
               "relationships",
               "classification",
               "settings",
+              "surveys",
               "websiteBrand",
               "websitePreview",
               "campaigns",
@@ -226,7 +228,7 @@ function ReferenceApp() {
               "events",
             ].includes(route.kind)
           ? "siteHome"
-          : route.kind === "family" || route.kind === "familyRecords"
+          : route.kind === "family" || route.kind === "familyRecords" || route.kind === "guardianGroups"
             ? "family"
             : route.kind === "teaching" ||
                 route.kind === "professional" ||
@@ -260,9 +262,10 @@ function ReferenceApp() {
           routes.assistant,
           routes.account,
           routes.purchase,
+          routes.surveyResponse,
         ]
       : activeRole === "family"
-        ? [routes.family, routes.familyRecords, routes.conferences]
+        ? [routes.family, routes.familyRecords, routes.guardianGroups, routes.conferences]
         : activeRole === "registrar"
           ? [routes.registrar, routes.enrollment]
           : activeRole === "siteHome"
@@ -280,6 +283,7 @@ function ReferenceApp() {
                 routes.curriculum,
                 routes.course,
                 routes.campaigns,
+                routes.surveys,
                 routes.events,
                 routes.services,
                 routes.procurement,
@@ -425,6 +429,8 @@ function ReferenceApp() {
         }
       />
     );
+  } else if (route.kind === "guardianGroups" || route.kind === "surveys" || route.kind === "surveyResponse") {
+    page = <Participation key={route.kind + epoch} kind={route.kind} state={state} update={update} go={navigate} />;
   } else if (route.kind === "settings") {
     page = <InstitutionalSettings key={epoch} state={state} update={update} />;
   } else if (isExtended) {

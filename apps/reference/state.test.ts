@@ -109,3 +109,10 @@ test("website design and site-type contracts are separately pinned in immutable 
   const restored = restoreState(JSON.stringify({ ...seed, website: second }));
   assert.equal(restored.website.revisions[1]!.content.designId, "classic");
 });
+
+test("survey and guardian decisions persist in the shared reference state", () => {
+  const next = { ...initialState(), groupPermission: true, surveyOpen: true, surveyResponse: "Useful practice." };
+  assert.deepEqual(restoreState(JSON.stringify(next)), next);
+  assert.equal(initialState().groupPermission, false);
+  assert.equal(initialState().surveyOpen, false);
+});
