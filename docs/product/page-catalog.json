@@ -571,7 +571,7 @@
       "components": ["DeploymentDetailPage", "DeploymentCredentialAdministrationPage"],
       "legacySources": ["src/routes/canonical.program-operations.tsx"],
       "requirements": "Record and credential administration scoped to deployment; assess if credential page remains distinct.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
@@ -586,7 +586,9 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": []
+      "referenceStories": ["src/reference/deployment-record-page.stories.tsx"],
+      "productionExport": "DeploymentRecordPage",
+      "productionSource": "src/components/workspace/administrative-record-pages.tsx"
     },
     {
       "id": "administration.classes",
@@ -625,7 +627,7 @@
       "components": ["SharedClassPage", "ClassCredentialAdministrationPage"],
       "legacySources": ["src/routes/class_.$classId.tsx"],
       "requirements": "Shared route dispatches to learner/instructional or admin by authorized context; administrative registration, roster, curriculum, schedule, staff, and credentials.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
@@ -640,7 +642,9 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": []
+      "referenceStories": ["src/reference/class-administration-page.stories.tsx"],
+      "productionExport": "ClassAdministrationPage",
+      "productionSource": "src/components/workspace/administrative-record-pages.tsx"
     },
     {
       "id": "administration.enrollments",
@@ -748,7 +752,7 @@
         "src/routes/student.my-school.tsx"
       ],
       "requirements": "Operation/site context.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
@@ -758,7 +762,9 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": []
+      "referenceStories": ["src/reference/organization-record-page.stories.tsx"],
+      "productionExport": "OrganizationRecordPage",
+      "productionSource": "src/components/workspace/administrative-record-pages.tsx"
     },
     {
       "id": "administration.people",

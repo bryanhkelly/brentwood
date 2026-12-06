@@ -23,3 +23,7 @@ Standard product directories use fixed domain columns, readable identity, caller
 ## Person and professional profiles
 
 Use one PersonProfilePage composition for all authorized person identities. Show a real owner-supplied photo when available, otherwise initials, with name, role or context, readable biography and explicitly authorized connections. Person identity, account security, relationships, professional background, qualifications and published faculty biographies remain separate projections. Do not show hidden fields merely because a role is selected; omit unauthorized tabs and commands entirely. Professional edits create private versions; publication and consent require independent actions and verified state. Keep the account access and security pages separate. For launch faculty and class instructor views reuse the authorized published professional snapshot, not an unsaved draft.
+
+## Administrative records
+
+Use the shared record header, overview facts, controlled content tabs and named related collections for organization, deployment and native Class records. A missing collection is not an authorized empty result. Preserve read and command permissions per collection and per row; caller-owned pagination, pending states and related actions remain independent. Use recognizable names, avatars for people and authorized record navigation. Do not infer publication, placement, attendance, credentials or access from a displayed record. Lifecycle forms and credential commands require their own complete contracts and verification.

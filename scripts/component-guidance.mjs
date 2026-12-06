@@ -29,7 +29,7 @@ const groups = [
     "Use named destinations and expose current state; preserve native link behavior and keyboard navigation.",
   ],
   [
-    "ui/layout ui/typography workspace/page-frame workspace/workspace-panel workspace/dashboard-layout workspace/record-layout workspace/profile-pages workspace/studio-layout workspace/master-detail-workspace",
+    "ui/layout ui/typography workspace/page-frame workspace/workspace-panel workspace/dashboard-layout workspace/record-layout workspace/administrative-record-pages workspace/profile-pages workspace/studio-layout workspace/master-detail-workspace",
     "Composition",
     "Compose semantic content regions with Brentwood geometry and typography.",
     "Applying local visual overrides or embedding routing and business logic.",
