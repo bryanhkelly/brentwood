@@ -27,8 +27,8 @@ export default defineConfig({
   plugins: [tailwindcss(), storybookTest({ configDir: fileURLToPath(new URL("./.storybook", import.meta.url)) })],
   test: {
     name: "storybook",
-    // Firefox focus is document/window-sensitive; serialize its interaction suites.
-    maxWorkers: engines.includes("firefox") ? 1 : 2,
+    // Playwright 1.65 fixes Firefox focus transfer across the test iframe.
+    maxWorkers: 2,
     reporters: ["default", "json"],
     outputFile: { json: "artifacts/storybook-interaction-results.json" },
     browser: { enabled: true, headless: true, provider: playwright(), instances },

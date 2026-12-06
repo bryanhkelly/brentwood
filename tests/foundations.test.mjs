@@ -30,7 +30,10 @@ test("light region restores exactly the tokens dark changes, with :root values",
 });
 test("standard density restores :root sizing", () => {
   const restore = Object.fromEntries(
-    [...ruleBody('[data-density="standard"]:not(.v7-table)').matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]),
+    [...ruleBody('[data-density="standard"]:not(.v7-table)').matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [
+      m[1],
+      m[2].trim(),
+    ]),
   );
   const rootAll = Object.fromEntries(
     [...ruleBody(":root").matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]),
