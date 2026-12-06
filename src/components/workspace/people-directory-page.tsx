@@ -15,7 +15,10 @@ export type PeopleDirectoryRow = {
 };
 
 export type PeopleDirectoryPageProps = Omit<ComponentProps<typeof DirectoryPage>, "children" | "titleId"> & {
-  table: Omit<ComponentProps<typeof DirectoryTable<PeopleDirectoryRow>>, "columns" | "rowKey" | "rowActionLabel" | "rowActionsPresentation">;
+  table: Omit<
+    ComponentProps<typeof DirectoryTable<PeopleDirectoryRow>>,
+    "columns" | "rowKey" | "rowActionLabel" | "rowActionsPresentation"
+  >;
   overlays?: ReactNode;
 };
 

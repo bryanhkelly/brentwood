@@ -16,27 +16,36 @@ import {
 
 type Person = { id: string; name: string; team: string; status: "Active" | "Inactive" };
 const sample: Person[] = [
-  { id: "P-101", name: "Alex Morgan", team: "Instruction", status: "Active" },
-  { id: "P-102", name: "Jordan Lee", team: "Operations", status: "Active" },
-  { id: "P-103", name: "Sam Rivera", team: "Instruction", status: "Inactive" },
-  { id: "P-104", name: "Taylor Brooks", team: "Support", status: "Active" },
+  { id: "P-101", name: "Alex Morgan", team: "Instructor", status: "Active" },
+  { id: "P-102", name: "Jordan Lee", team: "Site administrator", status: "Active" },
+  { id: "P-103", name: "Sam Rivera", team: "Instructor", status: "Inactive" },
+  { id: "P-104", name: "Taylor Brooks", team: "Registrar", status: "Active" },
 ];
 
 function CollectionWorkspace() {
   const [records, setRecords] = useState(sample);
   const [query, setQuery] = useState("");
   const [team, setTeam] = useState("");
+  const [status, setStatus] = useState("");
+  const [profile, setProfile] = useState<PeopleDirectoryRow | null>(null);
   const [sort, setSort] = useState<DirectorySort>({ column: "name", direction: "ascending" });
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [draft, setDraft] = useState<Person | null>(null);
   const [message, setMessage] = useState("");
   const rows: PeopleDirectoryRow[] = records
-    .filter((r) => (!team || r.team === team) && r.name.toLowerCase().includes(query.toLowerCase()))
+    .filter(
+      (r) =>
+        (!team || r.team === team) &&
+        (!status || r.status === status) &&
+        (r.name + " " + r.name.toLowerCase().replaceAll(" ", ".") + "@example.org")
+          .toLowerCase()
+          .includes(query.trim().toLowerCase()),
+    )
     .sort((a, b) => {
       const key = sort.column === "role" ? "team" : "name";
       return a[key].localeCompare(b[key]) * (sort.direction === "ascending" ? 1 : -1);
     })
-    .map((person) => ({
+    .map<PeopleDirectoryRow>((person) => ({
       id: person.id,
       name: person.name,
       secondary: person.name.toLowerCase().replaceAll(" ", ".") + "@example.org",
@@ -51,7 +60,7 @@ function CollectionWorkspace() {
       eyebrow="Administration"
       subtitle="Manage people across your organization."
       actions={
-        <Button onClick={() => setDraft({ id: "", name: "", team: "Instruction", status: "Active" })}>
+        <Button onClick={() => setDraft({ id: "", name: "", team: "Instructor", status: "Active" })}>
           Add person
         </Button>
       }
@@ -61,21 +70,37 @@ function CollectionWorkspace() {
         setSelected(new Set());
       }}
       searchLabel="Search people"
+      searchPlaceholder="Name or email"
       filters={
-        <Field label="Team">
-          <Select
-            value={team}
-            onChange={(e) => {
-              setTeam(e.target.value);
-              setSelected(new Set());
-            }}
-          >
-            <option value="">All teams</option>
-            <option>Instruction</option>
-            <option>Operations</option>
-            <option>Support</option>
-          </Select>
-        </Field>
+        <>
+          <Field label="Role">
+            <Select
+              value={team}
+              onChange={(e) => {
+                setTeam(e.target.value);
+                setSelected(new Set());
+              }}
+            >
+              <option value="">All roles</option>
+              <option>Instructor</option>
+              <option>Site administrator</option>
+              <option>Registrar</option>
+            </Select>
+          </Field>
+          <Field label="Status">
+            <Select
+              value={status}
+              onChange={(e) => {
+                setStatus(e.target.value);
+                setSelected(new Set());
+              }}
+            >
+              <option value="">All statuses</option>
+              <option>Active</option>
+              <option>Inactive</option>
+            </Select>
+          </Field>
+        </>
       }
       table={{
         label: "People",
@@ -86,6 +111,7 @@ function CollectionWorkspace() {
         selectedKeys: selected,
         onSelectionChange: setSelected,
         rowActions: [
+          { id: "view", label: "View profile", allowed: () => true, onClick: setProfile },
           {
             id: "edit",
             label: "Edit details",
@@ -117,6 +143,7 @@ function CollectionWorkspace() {
                 onClick={() => {
                   setQuery("");
                   setTeam("");
+                  setStatus("");
                 }}
               >
                 Clear filters
@@ -132,6 +159,17 @@ function CollectionWorkspace() {
               {message}
             </Notice>
           )}
+          <Drawer title="Person profile" open={profile !== null} onClose={() => setProfile(null)}>
+            {profile && (
+              <div className="space-y-3">
+                <p className="font-semibold">{profile.name}</p>
+                <p>{profile.secondary}</p>
+                <p>{profile.role}</p>
+                <p>{profile.scope}</p>
+                <p>{profile.status?.label}</p>
+              </div>
+            )}
+          </Drawer>
           <Drawer title={draft?.id ? "Edit person" : "Add person"} open={draft !== null} onClose={() => setDraft(null)}>
             {draft && (
               <form
@@ -149,11 +187,11 @@ function CollectionWorkspace() {
                 <Field label="Full name" required>
                   <Input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
                 </Field>
-                <Field label="Team">
+                <Field label="Role">
                   <Select value={draft.team} onChange={(e) => setDraft({ ...draft, team: e.target.value })}>
-                    <option>Instruction</option>
-                    <option>Operations</option>
-                    <option>Support</option>
+                    <option>Instructor</option>
+                    <option>Site administrator</option>
+                    <option>Registrar</option>
                   </Select>
                 </Field>
                 <Field label="Status">

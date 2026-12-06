@@ -307,3 +307,38 @@ export const PendingBulkSelection: Story = {
     await expect(canvas.getByText("2 records selected")).toBeVisible();
   },
 };
+
+/** Menu actions use the same explicit row authorization as inline actions. */
+export const PermissionGatedRowMenu: Story = {
+  render: () => (
+    <DirectoryTable
+      label="People"
+      caption="Authorized row commands"
+      rows={fixtures}
+      rowKey={(row) => row.id}
+      columns={[{ id: "name", title: "Name", render: (row) => row.name }]}
+      rowActionsPresentation="menu"
+      rowActionLabel={(row) => "Actions for " + row.name}
+      rowActions={[
+        { id: "view", label: "View profile", allowed: (row) => row.id !== "c", onClick: () => undefined },
+        {
+          id: "edit",
+          label: "Edit details",
+          allowed: (row) => row.id === "b",
+          disabled: () => true,
+          onClick: () => undefined,
+        },
+      ]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole("button", { name: "Actions for Morgan Avery" })).not.toBeInTheDocument();
+    const trigger = canvas.getByRole("button", { name: "Actions for Jordan Lee" });
+    await userEvent.click(trigger);
+    await expect(canvas.getByRole("menuitem", { name: "View profile" })).toBeVisible();
+    await expect(canvas.getByRole("menuitem", { name: "Edit details" })).toBeDisabled();
+    await userEvent.keyboard("{Escape}");
+    await expect(trigger).toHaveFocus();
+  },
+};

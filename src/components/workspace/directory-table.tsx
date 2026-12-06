@@ -277,7 +277,7 @@ export function DirectoryTable<T>({
                               >
                                 {typeof action.label === "function" ? action.label(row) : action.label}
                               </Button>
-                              ))}
+                            ))}
                           </div>
                         )}
                       </TableCell>
