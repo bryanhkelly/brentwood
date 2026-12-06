@@ -134,3 +134,4 @@ export * from "./components/workspace/teaching-dashboard-page";
 export * from "./components/workspace/registrar-dashboard-page";
 export * from "./components/workspace/program-administration-page";
 export * from "./components/workspace/administrative-record-pages";
+export * from "./components/workspace/learner-records-pages";

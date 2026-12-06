@@ -117,7 +117,7 @@
         "src/routes/student.assignments_.$assessmentId.tsx"
       ],
       "requirements": "Distinct assignments and released-grade views; assessment detail is a possible page, not silently a tab.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
@@ -136,8 +136,11 @@
       ],
       "referenceStories": [
         "src/reference/assessment.stories.tsx",
-        "src/reference/submission-review.stories.tsx"
-      ]
+        "src/reference/submission-review.stories.tsx",
+        "src/reference/learner-work-page.stories.tsx"
+      ],
+      "productionExport": "LearnerWorkPage",
+      "productionSource": "src/components/workspace/learner-records-pages.tsx"
     },
     {
       "id": "learner.records",
@@ -160,7 +163,7 @@
         "src/routes/guardian.attendance.tsx"
       ],
       "requirements": "Shared learner/guardian presentation variants, attendance, transcript, report cards, credential wallet; verify distinct route purposes.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
@@ -216,8 +219,11 @@
       ],
       "referenceStories": [
         "src/reference/record-matrix.stories.tsx",
-        "src/reference/record-form.stories.tsx"
-      ]
+        "src/reference/record-form.stories.tsx",
+        "src/reference/learner-records-page.stories.tsx"
+      ],
+      "productionExport": "LearnerRecordsPage",
+      "productionSource": "src/components/workspace/learner-records-pages.tsx"
     },
     {
       "id": "learner.classroom-connect",
