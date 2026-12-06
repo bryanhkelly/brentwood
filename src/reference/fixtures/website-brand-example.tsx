@@ -148,7 +148,7 @@ export function WebsiteBrandExample({
 function WebsitePreviewContent({ content }: { content: ReturnType<typeof initialWebsiteDraft> }) {
   return (
     <Stack gap="standard">
-      <Typography as="h3" variant="heading">{content.identity}</Typography>
+      <Typography as="h3" variant="section">{content.identity}</Typography>
       <Typography as="p">{content.about}</Typography>
       <RecordFacts items={[
         { label: "Program", value: "AI & Digital Skills" },
