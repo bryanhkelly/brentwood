@@ -68,7 +68,9 @@ export function validWebsiteDraft(draft: WebsiteDraft) {
     (palettes as readonly string[]).includes(draft.palette) &&
     (typography as readonly string[]).includes(draft.typography) &&
     typeof draft.faculty === "string" &&
-    draft.faculty.length <= 200
+    draft.faculty.length <= 200 &&
+    siteTemplateContracts.some((item) => item.code === draft.templateCode) &&
+    siteDesigns.some((item) => item.id === draft.designId)
   );
 }
 

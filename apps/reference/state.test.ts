@@ -104,6 +104,7 @@ test("website design and site-type contracts are separately pinned in immutable 
   });
   assert.equal(second.revisions[0]!.content.designId, "community");
   assert.equal(second.revisions[1]!.content.templateCode, "licensed-school");
+  assert.equal(saveWebsiteRevision(second, { ...second.revisions[1]!.content, designId: "unknown" }), second);
   const restored = restoreState(JSON.stringify({ ...seed, website: second }));
   assert.equal(restored.website.revisions[1]!.content.designId, "classic");
 });
