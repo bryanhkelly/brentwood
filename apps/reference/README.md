@@ -1,0 +1,31 @@
+# Brentwood reference application
+
+This private app is a thin, static consumer of the same exported React pages that Storybook and Becomuna use. The Vite alias resolves the public root export to its source for hot reload; it is not an alternate component entrypoint. The library's package-consumption tests remain independent. No runtime server, database, live API, credentials or real users. The demo only changes browser-local fictional data.
+
+## Run
+
+From the repository root with the pinned Node version and installed dependencies:
+
+- npm run reference:dev
+- npm run reference:test
+- npm run reference:build
+- npm run reference:preview
+- npm run reference:deploy (requires configured Cloudflare deployment authorization)
+
+The static output is apps/reference/dist. Hash destinations preserve refresh and back/forward on a static host. The separate Wrangler target is not the Storybook worker. No deployed URL is claimed until verified.
+
+## Initial reconciliation
+
+- Brentwood: page-consolidation revision e80b2ec8ccec2754382f78909cfef932814f6858; reuse ProductShell, LearnerDashboardPage, MyLearningPage and LearnerClassPage. Extract the existing pilot lesson fixture from learner-class-page.stories.tsx; do not create competing page implementations.
+- CAN OS: src/routes/learn.my-courses.tsx retains noncredit activity and registration management; src/routes/class_.$classId.tsx and src/routes/home.tsx are retained catalog sources. This slice uses native Class; no separate credit/noncredit application.
+- Becomuna: apps/web/src/app.tsx consumes the canonical Brentwood shell, uses production React Router and authentication; do not import its runtime. The route map is limited to three existing catalog entries.
+- Launch Studio: CAN OS src/routes/launch.index.tsx uses authorized Site selection; Becomuna apps/web/src/app.tsx lazy-loads launch and website brand/template routes. Recover these in the next slice, not a new wizard.
+- CAN OS Demo: no matching connected repository was returned by installed-repository discovery. Its source harness has not been recovered. Do not claim legacy demo parity or build replacement surfaces before finding it.
+
+## Status
+
+Initial learner journey: dashboard -> My classes -> Class, activity selection, local completion and notes, shared progress, reload and reset. This is a limited implementation candidate, not the complete product. Existing discussion, profile, enrollment, teacher, reporting and Launch Studio experiences require reconciliation and routing. No actual API coverage, persistence integrity or authorization is verified by this simulation. Production contracts must be reconciled with the generated SDK before declaring integration readiness.
+
+## Acceptance
+
+Run existing Brentwood checks without relaxing gates, then reference build and tests. Add browser journey verification (single shell/main; navigate, complete activity, return to dashboard, reload, reset; no external network). Compare each new route with actual source and the canonical catalog before adding it. Preserve Storybook sections and product-page ownership. Changes to tokens, components and page exports must appear in both consumers without copies.

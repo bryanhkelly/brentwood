@@ -1,0 +1,229 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  BrentwoodProvider,
+  Button,
+  Field,
+  LearnerClassPage,
+  LearnerDashboardPage,
+  MyLearningPage,
+  Notice,
+  PageFrame,
+  PageHeader,
+  ProductIcon,
+  ProductShell,
+  Stack,
+  Textarea,
+  Typography,
+} from "@becomuna/brentwood";
+import "../../src/library.css";
+import "../../src/fonts.css";
+import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
+import { classPath, resolveRoute, routes } from "./routes";
+import { completeActivity, initialState, progress, restoreState, saveNote, storageKey, type PilotState } from "./state";
+
+function readState() {
+  try {
+    return restoreState(localStorage.getItem(storageKey));
+  } catch {
+    return initialState();
+  }
+}
+
+function currentPath() {
+  return window.location.hash.slice(1) || "/";
+}
+
+function navigate(path: string) {
+  window.location.hash = path;
+}
+
+function ClassExperience({ state, update }: { state: PilotState; update: (next: PilotState) => void }) {
+  const [selected, setSelected] = useState(pilotLessons.find((item) => !state.completed.includes(item.id))?.id ?? "intro");
+  const [tab, setTab] = useState("overview");
+  const lesson = pilotLessons.find((item) => item.id === selected) ?? pilotLessons[0]!;
+  const [draft, setDraft] = useState(state.notes[lesson.id] ?? "");
+  const done = state.completed.includes(lesson.id);
+  return (
+    <LearnerClassPage
+      state={{
+        kind: "ready",
+        title: pilotClass.title,
+        description: pilotClass.description,
+        instructors: [pilotClass.instructor],
+        headerMetadata: [{ label: "Sessions", value: String(pilotLessons.length) }],
+        session: { title: lesson.title, detail: lesson.detail },
+        delivery: {
+          kind: "independent",
+          title: "Independent practice",
+          detail: "Review the session materials and record your demonstration progress.",
+          actions: (
+            <Button disabled={done} onClick={() => update(completeActivity(state, lesson.id))}>
+              {done ? "Activity completed" : "Mark activity complete"}
+            </Button>
+          ),
+        },
+        activities: pilotLessons.map((item) => ({
+          ...item,
+          state: state.completed.includes(item.id) ? "complete" : "available",
+          openAllowed: true,
+        })),
+        selectedActivityId: selected,
+        progress: { label: "Class progress", ...progress(state) },
+        sessionTabId: "overview",
+        selectedTab: tab,
+        tabs: [
+          {
+            id: "overview",
+            label: "Overview",
+            content: <Typography as="p">Explore practical ways to use AI responsibly.</Typography>,
+          },
+          {
+            id: "resources",
+            label: "Resources",
+            content: <Typography as="p">Session worksheet and practice guide.</Typography>,
+          },
+          {
+            id: "notes",
+            label: "My notes",
+            content: (
+              <Stack>
+                <Field label="Session notes">
+                  <Textarea value={draft} onChange={(event) => setDraft(event.target.value)} />
+                </Field>
+                <Button disabled={draft === (state.notes[lesson.id] ?? "")} onClick={() => update(saveNote(state, lesson.id, draft))}>
+                  Save notes
+                </Button>
+                {state.notes[lesson.id] !== undefined && draft === state.notes[lesson.id] && (
+                  <p role="status">Notes saved.</p>
+                )}
+              </Stack>
+            ),
+          },
+        ],
+      }}
+      onSelectActivity={(id) => {
+        setSelected(id);
+        setDraft(state.notes[id] ?? "");
+        setTab("overview");
+      }}
+      onTabChange={setTab}
+    />
+  );
+}
+
+function ReferenceApp() {
+  const [path, setPath] = useState(currentPath);
+  const [state, setState] = useState(readState);
+  const [epoch, setEpoch] = useState(0);
+  const [storageFailed, setStorageFailed] = useState(false);
+
+  useEffect(() => {
+    const sync = () => setPath(currentPath());
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
+
+  function update(next: PilotState) {
+    setState(next);
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(next));
+      setStorageFailed(false);
+    } catch {
+      setStorageFailed(true);
+    }
+  }
+
+  const route = resolveRoute(path);
+  const result = progress(state);
+  const item = {
+    id: pilotClass.id,
+    title: pilotClass.title,
+    description: pilotClass.description,
+    next: pilotLessons.find((lesson) => !state.completed.includes(lesson.id))?.title,
+    openAllowed: true,
+    progress: { ...result, description: result.value + " of " + result.max + " sessions completed" },
+  };
+  const open = (id: string) => navigate(classPath(id));
+  let page: ReactNode;
+  if (route.kind === "dashboard") {
+    page = (
+      <LearnerDashboardPage
+        classes={[item]}
+        resume={item.next ? item : undefined}
+        overallProgress={item.progress}
+        upcoming={[]}
+        onOpen={open}
+      />
+    );
+  } else if (route.kind === "learning") {
+    page = (
+      <MyLearningPage
+        classes={[
+          {
+            ...item,
+            dates: pilotClass.dates,
+            delivery: pilotClass.delivery,
+            status: result.value === result.max ? { label: "Completed", tone: "success" } : { label: "In progress", tone: "info" },
+          },
+        ]}
+        onOpen={open}
+      />
+    );
+  } else if (route.kind === "class" && route.classId === pilotClass.id) {
+    page = <ClassExperience key={epoch} state={state} update={update} />;
+  } else {
+    page = (
+      <PageFrame>
+        <PageHeader title="Experience unavailable" />
+        <Notice tone="attention">This destination is not included in the current reference scenario.</Notice>
+        <Button onClick={() => navigate(routes.learning.path)}>My classes</Button>
+      </PageFrame>
+    );
+  }
+
+  return (
+    <ProductShell
+      groups={[
+        {
+          id: "learning",
+          label: "Learning",
+          items: [routes.dashboard, routes.learning].map((entry) => ({
+            id: entry.catalogId,
+            label: entry.label,
+            icon: <ProductIcon name={entry.icon} />,
+            href: "#" + entry.path,
+            current: entry.path === path || (entry === routes.learning && route.kind === "class"),
+          })),
+        },
+      ]}
+      context={
+        <Stack gap="none">
+          <Typography as="div">Community learning</Typography>
+          <Typography as="div" variant="caption" tone="muted">Alex Morgan · Reference scenario</Typography>
+        </Stack>
+      }
+      actions={
+        <Button
+          variant="outline"
+          onClick={() => {
+            update(initialState());
+            setEpoch((value) => value + 1);
+            navigate(routes.dashboard.path);
+          }}
+        >
+          Reset scenario
+        </Button>
+      }
+    >
+      {storageFailed && <Notice tone="attention">Browser storage unavailable. Changes last only until reload.</Notice>}
+      {page}
+    </ProductShell>
+  );
+}
+
+createRoot(document.getElementById("root")!).render(
+  <BrentwoodProvider timeZone="America/Los_Angeles">
+    <ReferenceApp />
+  </BrentwoodProvider>,
+);

@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true
+  },
+  "include": [
+    "main.tsx",
+    "state.ts",
+    "routes.ts",
+    "vite.config.ts",
+    "state.test.ts"
+  ]
+}

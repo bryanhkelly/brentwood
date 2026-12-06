@@ -24,12 +24,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 type Mode = LearnerClassDelivery["kind"];
 
-const lessons = [
-  { id: "intro", title: "Introduction to AI", detail: "Session 1" },
-  { id: "practice", title: "Working with AI", detail: "Session 2" },
-  { id: "apply", title: "Digital productivity", detail: "Session 3" },
-  { id: "review", title: "Putting it into practice", detail: "Session 4" },
-];
+import { pilotLessons as lessons } from "./fixtures/pilot-learning";
+
 
 function PilotClass({
   mode = "recorded",
