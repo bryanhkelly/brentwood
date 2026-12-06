@@ -38,3 +38,15 @@ test("mapping coverage does not imply experience acceptance", () => {
   assert.equal(invalid.duplicates.length, 1);
   assert.equal(invalid.unknownPageIds.length, 1);
 });
+
+test("canonical catalog reconciles every pinned source route", () => {
+  const catalog = JSON.parse(readFileSync(new URL("../docs/product/page-catalog.json", import.meta.url), "utf8"));
+  const report = compareLevelZero(baseline, catalog);
+  assert.equal(report.mapped, 196);
+  assert.deepEqual(report.missing, []);
+  assert.deepEqual(report.unexpected, []);
+  assert.deepEqual(report.duplicates, []);
+  assert.deepEqual(report.unknownPageIds, []);
+  const registration = catalog.legacyRoutes.find((route) => route.path === "src/routes/access.register.tsx");
+  assert.deepEqual(registration.pageIds, ["shared.account"]);
+});

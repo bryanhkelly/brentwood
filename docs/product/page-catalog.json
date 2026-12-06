@@ -1980,7 +1980,6 @@
         "RegistrationPage"
       ],
       "legacySources": [
-        "src/routes/access.register.tsx",
         "src/routes/learn.enroll.tsx",
         "src/routes/join.tsx",
         "src/routes/family.join.tsx"
@@ -2076,9 +2075,10 @@
         "src/routes/access.index.tsx",
         "src/routes/access.verify.tsx",
         "src/routes/account.index.tsx",
-        "src/routes/account.sessions.tsx"
+        "src/routes/account.sessions.tsx",
+        "src/routes/access.register.tsx"
       ],
-      "requirements": "Sign-in and recovery presentation; auth callback is transport.",
+      "requirements": "Sign-in, personal account registration, access verification, recovery and session restoration. Identity operations and session lifecycle belong to the application; connected reference routing remains unverified.",
       "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
@@ -3249,7 +3249,7 @@
       "path": "src/routes/access.register.tsx",
       "disposition": "mapped-candidate",
       "pageIds": [
-        "shared.registration"
+        "shared.account"
       ]
     },
     {

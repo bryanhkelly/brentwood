@@ -6,7 +6,7 @@ Owner decision, December 6, 2026: the pre-rebuild CAN OS product is the minimum 
 
 - [CAN OS source](https://github.com/bryanhkelly/can-os/tree/e8a513cded5e3140551f92e2ef464444b49f3324), pinned to e8a513cded5e3140551f92e2ef464444b49f3324.
 - [Route file inventory](level-0/can-os-routes.json): 196 source route paths and blob SHAs, enumerated from the non-truncated Git tree. This is immutable evidence, not another product-page catalog.
-- Use the existing canonical product-page catalog under development in PR #27. PR #28 contains the reference consumer. Reconcile existing work before developing competing pages. Neither draft is accepted on its current failed verification.
+- Use the [canonical product-page catalog](product/page-catalog.json), recovered from PR #27 and PR #28. Unmerged implementation evidence retains the pinned draft revision. Reconcile existing work before developing competing pages. Neither draft is accepted on its current failed verification.
 - The earlier CAN OS demo may inform connected journeys but cannot replace the pinned functional source.
 
 ## Acceptance
@@ -17,11 +17,11 @@ Reuse existing controls and pages, maintain zero styling overrides, preserve nat
 
 ## First slice: account access
 
-The pinned `src/routes/access.index.tsx` supports email access-link requests, synthetic access-code sign-in, registration, site creation and public discovery. Recover those presentation modes with a caller-controlled AccountAccessPage, retaining the existing password/recovery/session-expiry reference. The library must not determine eligibility, validate credentials, send links or grant access. The reference consumer must subsequently start logged out, connect these actions to fictional journeys, preserve intended destinations and return to login on logout. Personal registration and access verification remain separate retained experiences.
+The pinned `src/routes/access.index.tsx` supports email access-link requests, synthetic access-code sign-in, registration, site creation and public discovery. Recover those presentation modes with a caller-controlled AccountAccessPage, retaining the existing password/recovery/session-expiry reference. The library must not determine eligibility, validate credentials, send links or grant access. The reference consumer must subsequently start logged out, connect these actions to fictional journeys, preserve intended destinations and return to login on logout. Personal registration and access verification now have dedicated presentation variants of AccountAccessPage, separate from Class registration. Their connected fixture covers adult acknowledgement, missing-link recovery, confirmation and logout. Full reference application routing and persisted session acceptance remain outstanding.
 
 ## Verification
 
-Run `npm run test:level-zero` for the immutable inventory contract. Run `npm run level-zero:report` when the canonical catalog is present; it reports source mapping coverage and unresolved entries, not parity. The existing package, visual, accessibility and consumer acceptance requirements remain unchanged. No Level 0 completion is claimed until all retained experiences have evidence.
+Run `npm run test:level-zero` for the immutable inventory contract. Run `npm run level-zero:report`; it reports source mapping coverage and unresolved entries, not parity. The existing package, visual, accessibility and consumer acceptance requirements remain unchanged. No Level 0 completion is claimed until all retained experiences have evidence.
 
 ## Integration order
 
