@@ -215,6 +215,8 @@ function ReferenceApp() {
               "websitePreview",
               "campaigns",
               "services",
+              "procurement",
+              "billing",
               "curriculum",
               "course",
               "events",
@@ -250,6 +252,7 @@ function ReferenceApp() {
           routes.conferences,
           routes.assistant,
           routes.account,
+          routes.purchase,
         ]
       : activeRole === "family"
         ? [routes.family, routes.familyRecords, routes.conferences]
@@ -272,11 +275,20 @@ function ReferenceApp() {
                 routes.campaigns,
                 routes.events,
                 routes.services,
+                routes.procurement,
+                routes.billing,
               ]
             : activeRole === "intelligence"
               ? [routes.intelligence, routes.geography, routes.funding, routes.impact, routes.reports, routes.analysis]
               : activeRole === "teaching"
-                ? [routes.teaching, routes.staffAttendance, routes.scoring, routes.professional, routes.calendar, routes.messages]
+                ? [
+                    routes.teaching,
+                    routes.staffAttendance,
+                    routes.scoring,
+                    routes.professional,
+                    routes.calendar,
+                    routes.messages,
+                  ]
                 : [routes[activeRole]];
   const attendance = attendanceFor(state, "alex");
   const item = {

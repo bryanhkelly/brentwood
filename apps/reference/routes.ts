@@ -1,4 +1,17 @@
 export const routes = {
+  purchase: {
+    path: "/marketplace/purchase",
+    catalogId: "commerce.purchasing",
+    label: "Purchase learning",
+    icon: "program",
+  },
+  procurement: {
+    path: "/marketplace/procurement",
+    catalogId: "commerce.purchasing",
+    label: "Curriculum licensing",
+    icon: "program",
+  },
+  billing: { path: "/billing", catalogId: "commerce.billing", label: "Billing", icon: "evidence" },
   staffAttendance: {
     path: "/teaching/attendance",
     catalogId: "instruction.attendance",
@@ -263,6 +276,9 @@ export function resolveRoute(path: string) {
   if (path === routes.websitePreview.path) return { kind: "websitePreview" } as const;
   if (path === routes.staffAttendance.path) return { kind: "staffAttendance" } as const;
   if (path === routes.account.path) return { kind: "account" } as const;
+  if (path === routes.purchase.path) return { kind: "purchase" } as const;
+  if (path === routes.procurement.path) return { kind: "procurement" } as const;
+  if (path === routes.billing.path) return { kind: "billing" } as const;
   const staff = /^\/teaching\/classes\/([^/?]+)(?:\?mode=(instructor|facilitator))?$/.exec(path);
   if (staff) {
     try {
