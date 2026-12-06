@@ -2,7 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent
 import { MoreHorizontal } from "lucide-react";
 import { Button } from "./button";
 import { floatingStyle, hideLayer, onOutsideInteraction, placeBelow, trackFloating } from "./floating";
-import { useBrentwood } from "./provider";
+import { useCoreBrentwood } from "./core-context";
 import { cn } from "../../lib/utils";
 
 export type MenuItem = { id: string; label: string; disabled?: boolean; destructive?: boolean };
@@ -205,7 +205,7 @@ export function OverflowMenu({
   onSelect: (id: string) => void;
   disabled?: boolean;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useCoreBrentwood();
   return (
     <DropdownMenu label={label ?? strings.moreActions} items={items} onSelect={onSelect} disabled={disabled} iconOnly />
   );

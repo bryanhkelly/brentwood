@@ -11,7 +11,7 @@ import {
   showLayer,
   trackFloating,
 } from "./floating";
-import { useBrentwood } from "./provider";
+import { useCoreBrentwood } from "./core-context";
 import { cn } from "../../lib/utils";
 
 /** Props to spread on the element that opens the popover (normally a Button). */
@@ -155,7 +155,7 @@ export function Popover({
   className?: string;
   showClose?: boolean;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useCoreBrentwood();
   const headingId = useId();
   const layer = usePopoverLayer({ placement, open, onOpenChange, initialFocus });
   return (

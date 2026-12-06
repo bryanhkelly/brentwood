@@ -2,11 +2,11 @@ import { useEffect } from "react";
 import { Button } from "./button";
 import { Modal } from "./modal";
 import { Typography } from "./typography";
-import { useBrentwood } from "./provider";
+import { useCoreBrentwood } from "./core-context";
 
 /** Visible dirty-state notice. Registers a leave warning only while mounted. */
 export function UnsavedChangesNotice({ message }: { message?: string }) {
-  const { strings } = useBrentwood();
+  const { strings } = useCoreBrentwood();
   useEffect(() => {
     const warn = (event: BeforeUnloadEvent) => {
       event.preventDefault();
@@ -39,7 +39,7 @@ export function UnsavedChangesDialog({
   title?: string;
   description?: string;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useCoreBrentwood();
   const title = titleProp ?? strings.discardChangesTitle;
   return (
     <Modal open={open} onClose={onStay} label={title} dismissible>

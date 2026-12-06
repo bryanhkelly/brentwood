@@ -2,7 +2,7 @@ import * as React from "react";
 import { Minus, Plus } from "lucide-react";
 import { Button } from "./button";
 import { fieldControlClasses, standardControlHeight, textEntryClasses } from "./control-styles";
-import { useBrentwood } from "./provider";
+import { useCoreBrentwood } from "./core-context";
 import { cn } from "../../lib/utils";
 
 /** Parses a typed number using the locale's decimal separator. Returns null for anything else. */
@@ -58,7 +58,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
     { value, onValueChange, min, max, step = 1, stepLabel, disabled, readOnly, className, onKeyDown, ...props },
     forwarded,
   ) => {
-    const { locale, strings } = useBrentwood();
+    const { locale, strings } = useCoreBrentwood();
     const input = React.useRef<HTMLInputElement | null>(null);
     const [fieldLabel, setFieldLabel] = React.useState<string>();
     React.useEffect(() => {

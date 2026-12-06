@@ -4,7 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { fieldControlClasses, standardControlHeight, textEntryClasses } from "./control-styles";
 import { floatingStyle, hideLayer, onOutsideInteraction, placeBelow, showLayer, trackFloating } from "./floating";
 import { useListboxNavigation } from "./listbox";
-import { useBrentwood } from "./provider";
+import { useCoreBrentwood } from "./core-context";
 import { cn } from "../../lib/utils";
 
 export type ComboboxOption = { value: string; label: string; description?: string; disabled?: boolean };
@@ -52,7 +52,7 @@ export function Combobox({
   "aria-invalid"?: boolean | "true" | "false";
   "aria-describedby"?: string;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useCoreBrentwood();
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const listId = useId();

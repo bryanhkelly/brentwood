@@ -2,7 +2,7 @@ import { useId, type ReactNode } from "react";
 import { Typography } from "../ui/typography";
 import { Button } from "../ui/button";
 import { Modal } from "../ui/modal";
-import { useBrentwood } from "../ui/provider";
+import { useCoreBrentwood } from "../ui/core-context";
 import { cn } from "../../lib/utils";
 
 /**
@@ -38,7 +38,7 @@ export function ContextTray({
   side?: "start" | "end";
   size?: "standard" | "wide";
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useCoreBrentwood();
   const titleId = useId();
   const descriptionId = useId();
   return (

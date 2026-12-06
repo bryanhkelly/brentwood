@@ -1,6 +1,6 @@
 import { X } from "lucide-react";
 import { Button } from "./button";
-import { useBrentwood } from "./provider";
+import { useCoreBrentwood } from "./core-context";
 import { statusAppearance, standardIconClass, type StatusTone } from "./status-appearance";
 import { cn } from "../../lib/utils";
 
@@ -23,7 +23,7 @@ export function ToastRegion({
   onDismiss: (id: string) => void;
   label?: string;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useCoreBrentwood();
   const card = (toast: ToastMessage) => {
     const appearance = statusAppearance[toast.tone ?? "info"];
     const Icon = appearance.icon;

@@ -5,6 +5,7 @@ import { filterOptions } from "../../src/components/ui/combobox";
 import { typeaheadMatch } from "../../src/components/ui/menu";
 import { formatRecordedTime } from "../../src/components/workflow/recorded-time";
 import { defaultStrings, mergeStrings } from "../../src/components/ui/provider";
+import { mergeCoreStrings } from "../../src/components/ui/core-context";
 
 describe("parseDecimal", () => {
   test("reads plain and signed decimals", () => {
@@ -124,5 +125,21 @@ describe("mergeStrings", () => {
     const merged = mergeStrings({ collection: { selectRow: (key) => `Zeile ${key} auswählen` } });
     expect(merged.collection.selectRow("7")).toBe("Zeile 7 auswählen");
     expect(merged.collection.deselectRow("7")).toBe("Deselect row 7");
+  });
+});
+
+describe("core-only localization", () => {
+  test("uses the same shared defaults without including pattern namespaces", () => {
+    const strings = mergeCoreStrings();
+    expect(strings.forms.required).toBe(defaultStrings.forms.required);
+    expect(strings.forms.selectOption).toBe(defaultStrings.forms.selectOption);
+    expect(strings.common.unavailable).toBe(defaultStrings.common.unavailable);
+    expect(strings).not.toHaveProperty("schedule");
+  });
+  test("preserves core and nested overrides", () => {
+    const strings = mergeCoreStrings({ close: "Schließen", forms: { required: "(Pflichtfeld)" } });
+    expect(strings.close).toBe("Schließen");
+    expect(strings.forms.required).toBe("(Pflichtfeld)");
+    expect(strings.forms.selectAtLeastOne).toBe(defaultStrings.forms.selectAtLeastOne);
   });
 });

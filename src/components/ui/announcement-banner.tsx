@@ -3,7 +3,7 @@ import { X } from "lucide-react";
 import { Button } from "./button";
 import { statusAppearance, standardIconClass, type StatusTone } from "./status-appearance";
 import { cn } from "../../lib/utils";
-import { useBrentwood } from "./provider";
+import { useCoreBrentwood } from "./core-context";
 
 /** Page-level announcement. Static information is not an alert unless the tone is danger. */
 export function AnnouncementBanner({
@@ -19,7 +19,7 @@ export function AnnouncementBanner({
   onDismiss?: () => void;
   action?: ReactNode;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useCoreBrentwood();
   const appearance = statusAppearance[tone];
   const Icon = appearance.icon;
   return (

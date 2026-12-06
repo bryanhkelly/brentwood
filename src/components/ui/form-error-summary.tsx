@@ -1,12 +1,12 @@
 import { forwardRef } from "react";
-import { useBrentwood } from "./provider";
+import { useCoreBrentwood } from "./core-context";
 
 export type FormErrorItem = { id: string; label: string; message: string };
 
 /** Focusable summary of field errors. Links move to the named controls. */
 export const FormErrorSummary = forwardRef<HTMLDivElement, { title?: string; errors: readonly FormErrorItem[] }>(
   ({ title, errors }, ref) => {
-    const { strings } = useBrentwood();
+    const { strings } = useCoreBrentwood();
     if (!errors.length) return null;
     return (
       <div

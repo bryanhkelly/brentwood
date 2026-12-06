@@ -136,7 +136,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         aria-busy={loading || props["aria-busy"] || undefined}
         className={classes}
       >
-        {loading && <LoaderCircle aria-hidden="true" className="animate-spin" />}
+        {loading && <LoaderCircle aria-hidden="true" className="animate-spin motion-reduce:animate-none" />}
         {loading && loadingLabel ? loadingLabel : children}
       </button>
     );

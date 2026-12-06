@@ -1,5 +1,5 @@
 import { Button } from "./button";
-import { useBrentwood } from "./provider";
+import { useCoreBrentwood } from "./core-context";
 
 function pages(page: number, pageCount: number): (number | "gap")[] {
   if (pageCount <= 7) return Array.from({ length: pageCount }, (_, index) => index + 1);
@@ -27,7 +27,7 @@ export type PaginationProps = { label?: string; disabled?: boolean } & (
     }
 );
 export function Pagination(props: PaginationProps) {
-  const { strings } = useBrentwood();
+  const { strings } = useCoreBrentwood();
   const { label = strings.pagination, disabled = false } = props;
   if (props.mode === "cursor")
     return (

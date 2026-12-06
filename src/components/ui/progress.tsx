@@ -1,5 +1,5 @@
 import { LoaderCircle } from "lucide-react";
-import { useBrentwood } from "./provider";
+import { useCoreBrentwood } from "./core-context";
 import { cn } from "../../lib/utils";
 
 /** Percentage (0–100) for a value within [0, max], or null when the value cannot be shown. */
@@ -34,7 +34,7 @@ export function ProgressBar({
   unavailableText?: string;
   className?: string;
 }) {
-  const { locale, strings } = useBrentwood();
+  const { locale, strings } = useCoreBrentwood();
   const unavailableText = unavailableTextProp ?? strings.common.unavailable;
   const indeterminate = value === undefined;
   const percent = progressPercent(value, max);
@@ -81,7 +81,7 @@ export function Spinner({
   size?: "compact" | "standard" | "emphasis";
   className?: string;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useCoreBrentwood();
   const icon = (
     <LoaderCircle
       aria-hidden="true"

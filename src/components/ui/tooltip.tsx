@@ -12,7 +12,7 @@ import { Info, X } from "lucide-react";
 import { Button } from "./button";
 import { floatingStyle, placeBelow, placeBeside, trackFloating } from "./floating";
 import { usePopoverLayer } from "./popover";
-import { useBrentwood } from "./provider";
+import { useCoreBrentwood } from "./core-context";
 import { cn } from "../../lib/utils";
 
 // Native popovers use the top layer so help is not clipped by navigation, tables or dialogs.
@@ -154,7 +154,7 @@ export function HelpPopover({
   className?: string;
   avoid?: RefObject<HTMLElement | null>;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useCoreBrentwood();
   const headingId = useId();
   const closeButton = useRef<HTMLButtonElement>(null);
   const layer = usePopoverLayer({ placement: "bottom", avoid, initialFocus: closeButton });

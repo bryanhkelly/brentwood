@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "../../lib/utils";
-import { useBrentwood } from "../ui/provider";
+import { useCoreBrentwood } from "../ui/core-context";
 
 /**
  * Display only. A timestamp is source-owned evidence, not proof that a
@@ -44,7 +44,7 @@ export function RecordedTime({
   className?: string;
   children?: ReactNode;
 }) {
-  const settings = useBrentwood();
+  const settings = useCoreBrentwood();
   return (
     <time dateTime={value} className={cn("tabular-nums", className)}>
       {children}

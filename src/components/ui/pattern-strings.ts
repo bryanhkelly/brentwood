@@ -1,5 +1,6 @@
 // Generated from the localization inventory. Interface text for pattern components.
 // Applications override any part through <BrentwoodProvider strings={{ ns: { key } }}>.
+import { sharedCoreStrings } from "./core-context";
 
 export type PatternStrings = {
   shell: {
@@ -791,7 +792,7 @@ export const defaultPatternStrings: PatternStrings = {
     cancelItem: (item) => "Cancel " + item,
     retryItem: (item) => "Retry " + item,
     lastUpdated: (time) => "Last updated: " + time,
-    unavailable: "Unavailable",
+    unavailable: sharedCoreStrings.common.unavailable,
     dismissNotice: "Dismiss notice",
     openItem: (item) => "Open " + item,
     details: "Details",
@@ -1097,7 +1098,7 @@ export const defaultPatternStrings: PatternStrings = {
     noItems: "No items added.",
     item: (number) => "Item " + number,
     removeItem: (label, number) => "Remove " + label + " item " + number,
-    required: "(required)",
+    required: sharedCoreStrings.forms.required,
     recommended: "(recommended)",
     palette: "Color palette",
     retainedPalette: (label) =>
@@ -1106,8 +1107,8 @@ export const defaultPatternStrings: PatternStrings = {
     useDefault: "Use default",
     retainedTypeface: (label) => (label ?? "Current typeface") + " (retained)",
     previewOf: (label) => label + " preview",
-    selectOption: "Select an option.",
-    selectAtLeastOne: "Select at least one option.",
+    selectOption: sharedCoreStrings.forms.selectOption,
+    selectAtLeastOne: sharedCoreStrings.forms.selectAtLeastOne,
     address_line1: "Address line 1",
     address_line2: "Address line 2",
     address_locality: "City or locality",

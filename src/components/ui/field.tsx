@@ -12,7 +12,7 @@ import { Label } from "./label";
 import { HelpPopover } from "./tooltip";
 import { Stack } from "./layout";
 import { cn } from "../../lib/utils";
-import { useBrentwood } from "./provider";
+import { useCoreBrentwood } from "./core-context";
 
 export const FieldError = forwardRef<HTMLParagraphElement, HTMLAttributes<HTMLParagraphElement>>(
   ({ id, className, children, ...props }, ref) => {
@@ -53,7 +53,7 @@ export function Field({
   children: ReactElement<AriaAttributes & { id?: string; required?: boolean }>;
   className?: string;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useCoreBrentwood();
   const generatedId = useId();
   const id = children.props.id || generatedId;
   const controlRef = useRef<HTMLDivElement>(null);

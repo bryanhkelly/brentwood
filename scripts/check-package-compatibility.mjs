@@ -1,5 +1,5 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { relative, resolve } from "node:path";
 import ts from "typescript";
 
 // The approved artifact is verified by checksum before extraction in CI.
@@ -14,14 +14,15 @@ const missing = oldCatalog.exports
   .map((entry) => entry.name);
 
 const entries = [baseline, candidate].map((dir) => resolve(dir, "index.d.ts"));
-const program = ts.createProgram(entries, {
+const compilerOptions = {
   target: ts.ScriptTarget.ESNext,
   module: ts.ModuleKind.ESNext,
   moduleResolution: ts.ModuleResolutionKind.Bundler,
   strict: true,
   skipLibCheck: true,
   jsx: ts.JsxEmit.ReactJSX,
-});
+};
+const program = ts.createProgram(entries, compilerOptions);
 const checker = program.getTypeChecker();
 function publicSymbols(entry) {
   const source = program.getSourceFile(entry);
@@ -35,6 +36,7 @@ function publicSymbols(entry) {
 }
 const [oldSymbols, newSymbols] = entries.map(publicSymbols);
 const incompatible = [];
+const genericChecks = [];
 for (const entry of oldCatalog.exports) {
   const a = oldSymbols.get(entry.name);
   const b = newSymbols.get(entry.name);
@@ -49,11 +51,49 @@ for (const entry of oldCatalog.exports) {
       incompatible.push({ name: entry.name, reason: "Candidate value is not assignable to approved value" });
     }
   } else {
+    const parameters = a.declarations?.find((declaration) => declaration.typeParameters?.length)?.typeParameters;
+    if (parameters) {
+      genericChecks.push({
+        name: entry.name,
+        parameters: parameters.map((parameter) => parameter.getText()).join(", "),
+        arguments: parameters.map((parameter) => parameter.name.getText()).join(", "),
+      });
+      continue;
+    }
     const oldType = checker.getDeclaredTypeOfSymbol(a);
     const newType = checker.getDeclaredTypeOfSymbol(b);
     if (!checker.isTypeAssignableTo(oldType, newType)) {
       incompatible.push({ name: entry.name, reason: "Approved type is not assignable to candidate type" });
     }
+  }
+}
+
+// Generic aliases must be instantiated with the same type parameters. Comparing their
+// uninstantiated compiler symbols treats identical DirectoryColumn<T> types as distinct.
+mkdirSync("artifacts", { recursive: true });
+if (genericChecks.length) {
+  const probe = resolve("artifacts/package-compatibility-probe.ts");
+  const modulePath = (entry) => {
+    const value = relative(resolve("artifacts"), entry).replaceAll("\\", "/").replace(/\.d\.ts$/, "");
+    return value.startsWith(".") ? value : "./" + value;
+  };
+  const lines = [
+    "import type * as Approved from " + JSON.stringify(modulePath(entries[0])) + ";",
+    "import type * as Candidate from " + JSON.stringify(modulePath(entries[1])) + ";",
+    ...genericChecks.map(
+      ({ name, parameters, arguments: args }, index) =>
+        `export function check${index}<${parameters}>(value: Approved.${name}<${args}>): Candidate.${name}<${args}> { return value; }`,
+    ),
+  ];
+  writeFileSync(probe, lines.join("\n") + "\n");
+  const probeProgram = ts.createProgram([probe], compilerOptions);
+  for (const diagnostic of ts.getPreEmitDiagnostics(probeProgram)) {
+    if (diagnostic.file?.fileName !== probe) continue;
+    const line = diagnostic.file.getLineAndCharacterOfPosition(diagnostic.start ?? 0).line;
+    incompatible.push({
+      name: genericChecks[line - 2]?.name ?? "generic compatibility probe",
+      reason: ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n"),
+    });
   }
 }
 

@@ -2,7 +2,7 @@ import { Field } from "./field";
 import { Input } from "./input";
 import { Button } from "./button";
 import { Inline } from "./layout";
-import { useBrentwood } from "./provider";
+import { useCoreBrentwood } from "./core-context";
 
 export type DateRangePreset = { id: string; label: string; start: string; end: string };
 
@@ -28,7 +28,7 @@ export function DateRangeField({
   presets?: readonly DateRangePreset[];
   groupLabel?: string;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useCoreBrentwood();
   const invalid = Boolean(start && end && end < start);
   const active = presets?.find((preset) => preset.start === start && preset.end === end);
   return (
