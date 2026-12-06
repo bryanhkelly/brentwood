@@ -15,6 +15,7 @@ import {
 export const storageKey = "brentwood-reference:pilot:v1";
 
 export type PilotState = {
+  settings: { email: string; timezone: string };
   completed: string[];
   notes: Record<string, string>;
   attendance: Record<string, string>;
@@ -31,6 +32,7 @@ export type PilotState = {
 
 export function initialState(): PilotState {
   return {
+    settings: { email: "office@example.org", timezone: "America/Los_Angeles" },
     completed: ["intro"],
     notes: {},
     applicantEnrolled: false,
@@ -83,6 +85,11 @@ export function restoreState(raw: string | null): PilotState {
     );
     const website = restoreWebsite(value.website);
     return {
+      settings: {
+        email: typeof value.settings?.email === "string" ? value.settings.email : baseline.settings.email,
+        timezone: ["America/Los_Angeles", "America/Chicago", "America/New_York"].includes(value.settings?.timezone)
+          ? value.settings.timezone : baseline.settings.timezone,
+      },
       completed,
       website,
       launch: restoreLaunch(value.launch, website.published !== null),

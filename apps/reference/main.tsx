@@ -26,6 +26,7 @@ import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-lea
 import { classPath, resolveRoute, routes, staffClassPath } from "./routes";
 import { StaffClass, StaffHome } from "./staff";
 import { extendedPages } from "./extended";
+import { InstitutionalSettings } from "./settings";
 import { ProfessionalExample } from "../../src/reference/fixtures/professional-profile-page-example";
 import { AdminExperience, type AdminKind } from "./admin";
 import { SharedExperience, type SharedKind } from "./shared";
@@ -213,6 +214,7 @@ function ReferenceApp() {
               "launch",
               "relationships",
               "classification",
+              "settings",
               "websiteBrand",
               "websitePreview",
               "campaigns",
@@ -423,6 +425,8 @@ function ReferenceApp() {
         }
       />
     );
+  } else if (route.kind === "settings") {
+    page = <InstitutionalSettings key={epoch} state={state} update={update} />;
   } else if (isExtended) {
     const Experience = extendedPages[route.kind as keyof typeof extendedPages];
     page = <Experience key={route.kind + epoch} />;

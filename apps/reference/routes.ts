@@ -1,4 +1,10 @@
 export const routes = {
+  settings: {
+    path: "/organizations/community/settings",
+    catalogId: "administration.settings",
+    label: "Organization settings",
+    icon: "settings",
+  },
   relationships: {
     path: "/organizations/community/relationships",
     catalogId: "administration.relationships",
@@ -307,6 +313,7 @@ export function resolveRoute(path: string) {
   if (path === routes.display.path) return { kind: "display" } as const;
   if (path === routes.relationships.path) return { kind: "relationships" } as const;
   if (path === routes.classification.path) return { kind: "classification" } as const;
+  if (path === routes.settings.path) return { kind: "settings" } as const;
   const staff = /^\/teaching\/classes\/([^/?]+)(?:\?mode=(instructor|facilitator))?$/.exec(path);
   if (staff) {
     try {

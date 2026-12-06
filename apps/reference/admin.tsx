@@ -175,7 +175,7 @@ export function AdminExperience({
               status: active,
               operations: { rows: [{ id: "learning", name: "Community education", kind: "Learning" }] },
               sites: {
-                rows: [{ id: "center", name: site, kind: "Learning center", timezone: "Pacific", openAllowed: true }],
+                rows: [{ id: "center", name: site, kind: "Learning center", timezone: state.settings.timezone, openAllowed: true }],
                 onOpen: to("site"),
               },
             },
@@ -190,6 +190,9 @@ export function AdminExperience({
               </Button>
               <Button variant="outline" onClick={to("classification")}>
                 Classification
+              </Button>
+              <Button variant="outline" onClick={to("settings")}>
+                Settings
               </Button>
             </Inline>
           }
@@ -237,7 +240,7 @@ export function AdminExperience({
               imageSrc: exampleSiteArtwork,
               subtitle: organization,
               status: active,
-              facts: [{ label: "Time zone", value: "America/Los_Angeles" }],
+              facts: [{ label: "Time zone", value: state.settings.timezone }],
               programs: {
                 rows: [
                   {
