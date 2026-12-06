@@ -27,7 +27,8 @@ export default defineConfig({
   plugins: [tailwindcss(), storybookTest({ configDir: fileURLToPath(new URL("./.storybook", import.meta.url)) })],
   test: {
     name: "storybook",
-    maxWorkers: 2,
+    // Firefox focus is document/window-sensitive; serialize its interaction suites.
+    maxWorkers: engines.includes("firefox") ? 1 : 2,
     reporters: ["default", "json"],
     outputFile: { json: "artifacts/storybook-interaction-results.json" },
     browser: { enabled: true, headless: true, provider: playwright(), instances },
