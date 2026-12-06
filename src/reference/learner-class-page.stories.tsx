@@ -31,7 +31,15 @@ const lessons = [
   { id: "review", title: "Putting it into practice", detail: "Session 4" },
 ];
 
-function PilotClass({ mode = "recorded", workshop = false, initialTab = "overview" }: { mode?: Mode; workshop?: boolean; initialTab?: string }) {
+function PilotClass({
+  mode = "recorded",
+  workshop = false,
+  initialTab = "overview",
+}: {
+  mode?: Mode;
+  workshop?: boolean;
+  initialTab?: string;
+}) {
   const [selected, setSelected] = useState(workshop ? "intro" : "practice");
   const [tab, setTab] = useState(initialTab);
   const [media, setMedia] = useState<InstructionalMediaState>({ kind: "idle" });
@@ -228,14 +236,14 @@ export const RecordedVisualReview: Story = { render: () => <PilotClass /> };
 export const DiscussionsVisualReview: Story = { render: () => <PilotClass initialTab="discussions" /> };
 export const DiscussionParticipation: Story = {
   render: () => <PilotClass initialTab="discussions" />,
-  play: async ({canvasElement}) => {
+  play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     await expect(c.getByRole("main")).toHaveAccessibleName("AI & Digital Skills");
-    await userEvent.click(c.getByRole("button", {name:"Evaluating information online"}));
-    await userEvent.type(c.getByRole("textbox", {name:"Message"}), "Compare evidence from independent sources.");
-    await userEvent.click(c.getByRole("button", {name:"Post reply"}));
+    await userEvent.click(c.getByRole("button", { name: "Evaluating information online" }));
+    await userEvent.type(c.getByRole("textbox", { name: "Message" }), "Compare evidence from independent sources.");
+    await userEvent.click(c.getByRole("button", { name: "Post reply" }));
     await expect(c.getByText("Compare evidence from independent sources.")).toBeVisible();
-    await userEvent.click(c.getByRole("button", {name:"Back to topics"}));
-    await expect(c.getByRole("button", {name:"Responsible AI reflection"})).toBeVisible();
+    await userEvent.click(c.getByRole("button", { name: "Back to topics" }));
+    await expect(c.getByRole("button", { name: "Responsible AI reflection" })).toBeVisible();
   },
 };

@@ -12,7 +12,15 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-function Example({ manage = true, initialTab = "overview", composeFirst = false }: { manage?: boolean; initialTab?: string; composeFirst?: boolean }) {
+function Example({
+  manage = true,
+  initialTab = "overview",
+  composeFirst = false,
+}: {
+  manage?: boolean;
+  initialTab?: string;
+  composeFirst?: boolean;
+}) {
   const [tab, setTab] = useState(initialTab);
   const [opened, setOpened] = useState<string>();
   return (

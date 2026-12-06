@@ -12,7 +12,13 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-function Example({ variant = "member", initialTab = "overview" }: { variant?: "member" | "visitor" | "facilitator"; initialTab?: string }) {
+function Example({
+  variant = "member",
+  initialTab = "overview",
+}: {
+  variant?: "member" | "visitor" | "facilitator";
+  initialTab?: string;
+}) {
   const [tab, setTab] = useState(initialTab);
   const [requested, setRequested] = useState(false);
   const [session, setSession] = useState(false);
@@ -139,7 +145,7 @@ export const Member: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Weekly practice" }));
     await expect(canvas.getByText("Weekly practice · Dec 9 · 4:00 PM Pacific")).toBeVisible();
     await userEvent.click(canvas.getByRole("tab", { name: "Discussion" }));
-    await expect(canvas.getByRole("button", {name: "Weekly practice questions"})).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Weekly practice questions" })).toBeVisible();
   },
 };
 export const Visitor: Story = {

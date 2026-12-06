@@ -185,15 +185,39 @@ function Inbox({ detailFirst = false, composeFirst = false }: { detailFirst?: bo
         onBack={() => setMobile("list")}
         query={query}
         onQueryChange={setQuery}
-        detail={row ? { kind: "ready", value: {
-          id: row.id, title: row.title, subject: row.subject, context: row.context,
-          participant: { name: row.title, photoSrc: "photoSrc" in row ? row.photoSrc : undefined },
-          messages: messages[selected] ?? [],
-          actions: unread.includes(selected) && <Button variant="outline" size="sm" onClick={() => setUnread((previous) => previous.filter((id) => id !== selected))}>Mark read</Button>,
-          composer: { value: draft, onChange: (value) => setDrafts((previous) => ({ ...previous, [selected]: value })), onSend: send,
-            state: failed ? { kind: "failed", message: "Example send failed. Draft retained." } : { kind: "editing" }, sendLabel: "Send message" },
-        } } : { kind: "none" }}
-
+        detail={
+          row
+            ? {
+                kind: "ready",
+                value: {
+                  id: row.id,
+                  title: row.title,
+                  subject: row.subject,
+                  context: row.context,
+                  participant: { name: row.title, photoSrc: "photoSrc" in row ? row.photoSrc : undefined },
+                  messages: messages[selected] ?? [],
+                  actions: unread.includes(selected) && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setUnread((previous) => previous.filter((id) => id !== selected))}
+                    >
+                      Mark read
+                    </Button>
+                  ),
+                  composer: {
+                    value: draft,
+                    onChange: (value) => setDrafts((previous) => ({ ...previous, [selected]: value })),
+                    onSend: send,
+                    state: failed
+                      ? { kind: "failed", message: "Example send failed. Draft retained." }
+                      : { kind: "editing" },
+                    sendLabel: "Send message",
+                  },
+                },
+              }
+            : { kind: "none" }
+        }
       />
       <Drawer open={composeOpen} title="New message" onClose={() => setComposeOpen(false)}>
         <Compose />
@@ -246,7 +270,12 @@ function Compose() {
       </Field>
     ),
   };
-  return <>{sent && <Notice tone="success">Example message accepted. No real message was sent.</Notice>}<MessageComposer {...message} /></>;
+  return (
+    <>
+      {sent && <Notice tone="success">Example message accepted. No real message was sent.</Notice>}
+      <MessageComposer {...message} />
+    </>
+  );
 }
 export const ComposeVisualReview: Story = { render: () => <Inbox detailFirst composeFirst /> };
 export const Restricted: Story = {

@@ -6,11 +6,7 @@ import { Inline, Stack } from "../ui/layout";
 import { Toolbar } from "../ui/toolbar";
 import { ProductIcon } from "../ui/product-icon";
 import { Typography } from "../ui/typography";
-import {
-  ConversationThread,
-  MessageComposer,
-  type ConversationMessage,
-} from "./communication-fields";
+import { ConversationThread, MessageComposer, type ConversationMessage } from "./communication-fields";
 import { EmptyState } from "./empty-state";
 import { MasterDetailListItem, MasterDetailWorkspace } from "./master-detail-workspace";
 import { Notice } from "./notice";
@@ -189,12 +185,7 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                             <li key={row.id}>
                               <MasterDetailListItem
                                 title={row.title}
-                                leading={
-                                  <Avatar
-                                    name={row.title}
-                                    photoSrc={row.photoSrc}
-                                  />
-                                }
+                                leading={<Avatar name={row.title} photoSrc={row.photoSrc} />}
                                 subject={row.subject ?? row.context}
                                 description={row.preview ?? row.context}
                                 timestamp={row.time}

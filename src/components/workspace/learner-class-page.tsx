@@ -171,61 +171,69 @@ export function LearnerClassPage({
             <Stack gap="relaxed">
               {(!state.sessionTabId || !state.tabs.some((tab) => tab.id === state.sessionTabId)) && (
                 <>
-              <Surface tone="editorial" padding="relaxed">
-                <Stack gap="compact">
-                  <h2
-                    ref={sessionHeading}
-                    tabIndex={-1}
-                    data-type="section"
-                    className="v7-type text-balance focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
-                  >
-                    {state.session.title}
-                  </h2>
-                  {state.session.detail && (
-                    <Typography as="p" variant="caption" tone="muted">
-                      {state.session.detail}
-                    </Typography>
-                  )}
-                  {state.session.description && (
-                    <Typography as="p" variant="reading">
-                      {state.session.description}
-                    </Typography>
-                  )}
-                </Stack>
-              </Surface>
-              <Delivery delivery={state.delivery} />
-
+                  <Surface tone="editorial" padding="relaxed">
+                    <Stack gap="compact">
+                      <h2
+                        ref={sessionHeading}
+                        tabIndex={-1}
+                        data-type="section"
+                        className="v7-type text-balance focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
+                      >
+                        {state.session.title}
+                      </h2>
+                      {state.session.detail && (
+                        <Typography as="p" variant="caption" tone="muted">
+                          {state.session.detail}
+                        </Typography>
+                      )}
+                      {state.session.description && (
+                        <Typography as="p" variant="reading">
+                          {state.session.description}
+                        </Typography>
+                      )}
+                    </Stack>
+                  </Surface>
+                  <Delivery delivery={state.delivery} />
                 </>
               )}
               {state.tabs.length > 0 && (
                 <ContentTabs
                   label="Class content"
-                  tabs={state.tabs.map((tab) => tab.id === state.sessionTabId ? { ...tab, content: <Stack gap="relaxed">
-              <Surface tone="editorial" padding="relaxed">
-                <Stack gap="compact">
-                  <h2
-                    ref={sessionHeading}
-                    tabIndex={-1}
-                    data-type="section"
-                    className="v7-type text-balance focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
-                  >
-                    {state.session.title}
-                  </h2>
-                  {state.session.detail && (
-                    <Typography as="p" variant="caption" tone="muted">
-                      {state.session.detail}
-                    </Typography>
+                  tabs={state.tabs.map((tab) =>
+                    tab.id === state.sessionTabId
+                      ? {
+                          ...tab,
+                          content: (
+                            <Stack gap="relaxed">
+                              <Surface tone="editorial" padding="relaxed">
+                                <Stack gap="compact">
+                                  <h2
+                                    ref={sessionHeading}
+                                    tabIndex={-1}
+                                    data-type="section"
+                                    className="v7-type text-balance focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
+                                  >
+                                    {state.session.title}
+                                  </h2>
+                                  {state.session.detail && (
+                                    <Typography as="p" variant="caption" tone="muted">
+                                      {state.session.detail}
+                                    </Typography>
+                                  )}
+                                  {state.session.description && (
+                                    <Typography as="p" variant="reading">
+                                      {state.session.description}
+                                    </Typography>
+                                  )}
+                                </Stack>
+                              </Surface>
+                              <Delivery delivery={state.delivery} />
+                              {tab.content}
+                            </Stack>
+                          ),
+                        }
+                      : tab,
                   )}
-                  {state.session.description && (
-                    <Typography as="p" variant="reading">
-                      {state.session.description}
-                    </Typography>
-                  )}
-                </Stack>
-              </Surface>
-              <Delivery delivery={state.delivery} />
-                    {tab.content}
-                  </Stack> } : tab)}
                   selected={state.selectedTab}
                   onChange={onTabChange}
                 />

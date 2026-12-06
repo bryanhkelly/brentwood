@@ -394,21 +394,40 @@ export function DiscussionPanel(props: DiscussionPanelProps) {
   const detail = selected && props.detail?.topicId === selected.id ? props.detail : undefined;
   if (props.restricted) return <Notice tone="attention">{props.restricted}</Notice>;
   if (props.loading) return <p role="status">Loading discussions…</p>;
-  if (props.error) return <Notice tone="danger">{props.error}{props.onRetry && <Button variant="outline" onClick={props.onRetry}>Retry</Button>}</Notice>;
+  if (props.error)
+    return (
+      <Notice tone="danger">
+        {props.error}
+        {props.onRetry && (
+          <Button variant="outline" onClick={props.onRetry}>
+            Retry
+          </Button>
+        )}
+      </Notice>
+    );
   return (
     <Stack gap="relaxed">
       <Inline justify="between">
-        <Typography as="h2" variant="section">Discussions</Typography>
+        <Typography as="h2" variant="section">
+          Discussions
+        </Typography>
         {props.actions}
       </Inline>
       {props.partial && <Notice tone="attention">{props.partial}</Notice>}
       {selected ? (
         <Stack gap="relaxed">
-          <Button className="self-start" variant="ghost" onClick={props.onBack}>Back to topics</Button>
-          <Panel title={selected.title} description={[selected.context, selected.author, selected.timeLabel].filter(Boolean).join(" · ")}>
+          <Button className="self-start" variant="ghost" onClick={props.onBack}>
+            Back to topics
+          </Button>
+          <Panel
+            title={selected.title}
+            description={[selected.context, selected.author, selected.timeLabel].filter(Boolean).join(" · ")}
+          >
             <Stack>
               {detail?.actions}
-              <StatusBadge tone={selected.locked ? "attention" : "success"}>{selected.locked ? "Locked" : "Open"}</StatusBadge>
+              <StatusBadge tone={selected.locked ? "attention" : "success"}>
+                {selected.locked ? "Locked" : "Open"}
+              </StatusBadge>
               <Typography as="p">{selected.prompt}</Typography>
               {detail ? (
                 <>
@@ -417,32 +436,56 @@ export function DiscussionPanel(props: DiscussionPanelProps) {
                   {detail.messageControls}
                   {!selected.locked && detail.composer && <MessageComposer compact {...detail.composer} />}
                 </>
-              ) : <p role="status">Discussion responses are not available.</p>}
+              ) : (
+                <p role="status">Discussion responses are not available.</p>
+              )}
             </Stack>
           </Panel>
         </Stack>
       ) : (
         <>
-          {props.topics.length ? <ul className="space-y-3">{props.topics.map((topic) => (
-            <li key={topic.id}>
-              <Surface tone="panel" padding="standard">
-                <Stack gap="compact">
-                  <Inline justify="between" align="start">
-                    <Inline wrap={false}>
-                      <Avatar name={topic.author} />
-                      <Stack gap="none">
-                        <Button variant="ghost" className="self-start text-start" onClick={() => props.onSelect(topic.id)}>{topic.title}</Button>
-                        <Typography variant="caption" tone="muted">{[topic.context, topic.author, topic.timeLabel].filter(Boolean).join(" · ")}</Typography>
-                      </Stack>
-                    </Inline>
-                    {topic.locked ? <StatusBadge tone="attention">Locked</StatusBadge> : topic.unreadLabel && <StatusBadge tone="info">{topic.unreadLabel}</StatusBadge>}
-                  </Inline>
-                  <Typography as="p">{topic.prompt}</Typography>
-                  {topic.replyCount !== undefined && <Typography variant="caption" tone="muted">{topic.replyCount} replies</Typography>}
-                </Stack>
-              </Surface>
-            </li>
-          ))}</ul> : <EmptyState title="No discussion topics" />}
+          {props.topics.length ? (
+            <ul className="space-y-3">
+              {props.topics.map((topic) => (
+                <li key={topic.id}>
+                  <Surface tone="panel" padding="standard">
+                    <Stack gap="compact">
+                      <Inline justify="between" align="start">
+                        <Inline wrap={false}>
+                          <Avatar name={topic.author} />
+                          <Stack gap="none">
+                            <Button
+                              variant="ghost"
+                              className="self-start text-start"
+                              onClick={() => props.onSelect(topic.id)}
+                            >
+                              {topic.title}
+                            </Button>
+                            <Typography variant="caption" tone="muted">
+                              {[topic.context, topic.author, topic.timeLabel].filter(Boolean).join(" · ")}
+                            </Typography>
+                          </Stack>
+                        </Inline>
+                        {topic.locked ? (
+                          <StatusBadge tone="attention">Locked</StatusBadge>
+                        ) : (
+                          topic.unreadLabel && <StatusBadge tone="info">{topic.unreadLabel}</StatusBadge>
+                        )}
+                      </Inline>
+                      <Typography as="p">{topic.prompt}</Typography>
+                      {topic.replyCount !== undefined && (
+                        <Typography variant="caption" tone="muted">
+                          {topic.replyCount} replies
+                        </Typography>
+                      )}
+                    </Stack>
+                  </Surface>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <EmptyState title="No discussion topics" />
+          )}
           {props.pagination}
         </>
       )}

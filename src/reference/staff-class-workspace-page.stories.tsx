@@ -37,7 +37,15 @@ const activities = [
   { id: "a2", label: "Fact checking", max: 10, detail: "10 points" },
   { id: "a3", label: "Evidence reflection", max: 15, detail: "15 points" },
 ];
-function Example({ initial = "overview", facilitator = false, initialTopic }: { initial?: string; facilitator?: boolean; initialTopic?: string }) {
+function Example({
+  initial = "overview",
+  facilitator = false,
+  initialTopic,
+}: {
+  initial?: string;
+  facilitator?: boolean;
+  initialTopic?: string;
+}) {
   const [tab, setTab] = useState(initial);
   const [opened, setOpened] = useState<string>();
   const [notice, setNotice] = useState("");
@@ -242,13 +250,15 @@ export const Restricted: Story = {
 export const DiscussionsVisualReview: Story = { render: () => <Example initial="discussions" /> };
 export const DiscussionModeration: Story = {
   render: () => <Example initial="discussions" />,
-  play: async ({canvasElement}) => {
+  play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    await userEvent.click(c.getByRole("button",{name:"Evaluating information online"}));
-    await userEvent.click(c.getByRole("button",{name:"Lock discussion"}));
-    await userEvent.click(within(c.getByRole("dialog",{name:"Lock discussion"})).getByRole("button",{name:"Confirm"}));
-    await expect(c.queryByRole("button",{name:"Post reply"})).not.toBeInTheDocument();
-    await expect(c.getByRole("button",{name:"Unlock discussion"})).toBeVisible();
+    await userEvent.click(c.getByRole("button", { name: "Evaluating information online" }));
+    await userEvent.click(c.getByRole("button", { name: "Lock discussion" }));
+    await userEvent.click(
+      within(c.getByRole("dialog", { name: "Lock discussion" })).getByRole("button", { name: "Confirm" }),
+    );
+    await expect(c.queryByRole("button", { name: "Post reply" })).not.toBeInTheDocument();
+    await expect(c.getByRole("button", { name: "Unlock discussion" })).toBeVisible();
   },
 };
 

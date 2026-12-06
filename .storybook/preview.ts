@@ -54,7 +54,7 @@ const shellReviewTitles = new Set([
   "07 Product pages/Shared/Person profile",
   "07 Product pages/Shared/Professional profile",
   "07 Product pages/Shared/Notifications",
-  "07 Product pages/Shared/Messages"
+  "07 Product pages/Shared/Messages",
 ]);
 const withProductPageShell: Decorator = (Story, context) =>
   shellReviewTitles.has(context.title)

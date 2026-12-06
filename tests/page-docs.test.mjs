@@ -42,9 +42,9 @@ test("reject ownership gaps and dependency cycles", () => {
 });
 
 test("require a complete surface classification and valid contextual parent", () => {
- const c = catalog();
- delete c.pages[0].surface;
- assert.ok(validate(c, state()).some((error) => error.startsWith("Missing or invalid surface classification:")));
- c.pages[0].surface = { kind: "contextual", parentPageId: "missing" };
- assert.ok(validate(c, state()).some((error) => error.startsWith("Invalid contextual parent:")));
+  const c = catalog();
+  delete c.pages[0].surface;
+  assert.ok(validate(c, state()).some((error) => error.startsWith("Missing or invalid surface classification:")));
+  c.pages[0].surface = { kind: "contextual", parentPageId: "missing" };
+  assert.ok(validate(c, state()).some((error) => error.startsWith("Invalid contextual parent:")));
 });
