@@ -36,7 +36,8 @@ if (
   throw new Error("Candidate archive digest mismatch");
 }
 const run = (command, args, cwd) => execFileSync(command, args, { cwd, stdio: "inherit" });
-const revision = execFileSync("git", ["rev-parse", "origin/main"], { cwd: checkout, encoding: "utf8" }).trim();
+// The checked-out revision: Becomuna main by default, or the pinned BECOMUNA_REF in CI.
+const revision = execFileSync("git", ["rev-parse", "HEAD"], { cwd: checkout, encoding: "utf8" }).trim();
 const temp = mkdtempSync(join(tmpdir(), "brentwood-consumer-"));
 const worktree = join(temp, "becomuna");
 let added = false;

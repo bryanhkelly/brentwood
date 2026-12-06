@@ -18,7 +18,7 @@
     "test:publish": "publint --strict && attw --pack . --profile esm-only --exclude-entrypoints styles.css fonts.css",
     "test:package": "node scripts/smoke-package.mjs",
     "build:catalog": "node scripts/generate-catalog.mjs",
-    "naming:check": "node scripts/migrate-brentwood-names.mjs . --check --internal",
+    "naming:check": "node scripts/migrate-brentwood-names.mjs . --check --internal && node scripts/check-doc-names.mjs",
     "review:foundation": "node scripts/capture-foundation-review.mjs",
     "deploy:storybook": "npx --yes wrangler@4.170.0 deploy --config wrangler.jsonc",
     "check:storybook-deploy": "npx --yes wrangler@4.170.0 deploy --config wrangler.jsonc --dry-run",

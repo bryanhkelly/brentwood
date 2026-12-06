@@ -9,7 +9,7 @@ Dark theme, compact density, localization provider, new core controls and packag
 - Dark theme (`data-theme="dark"`, or `"system"` to follow the operating system) and compact density (`data-density="compact"`). All token contrast pairs are tested in both themes.
 - `BrentwoodProvider`, `useBrentwood` and `defaultStrings`: locale, time zone and interface strings for core components.
 - Core components: `Link`, `Popover`, `ProgressBar`, `Spinner`, `NumberField`, `SegmentedControl`, `Toolbar`.
-- `ContextTray` is the canonical drawer: `description`, `footer`, `side` and `size` props.
+- `Drawer` (formerly `ContextTray`) is the canonical drawer: `description`, `footer`, `side` and `size` props.
 - `tokens.json` package export (DTCG 2025.10, dark values under `$extensions`).
 - `fonts.css` package export.
 - Catalog schema 2: every export has a `layer` (core, pattern, domain, analytics) and a `stability`.

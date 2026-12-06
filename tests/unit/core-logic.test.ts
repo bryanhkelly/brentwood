@@ -5,6 +5,7 @@ import { filterOptions } from "../../src/components/ui/combobox";
 import { typeaheadMatch } from "../../src/components/ui/menu";
 import { formatTimestamp } from "../../src/components/workflow/recorded-time";
 import { defaultStrings, mergeStrings } from "../../src/components/ui/provider";
+import { isChunkLoadError } from "../../src/components/workspace/deferred-feature-boundary";
 import { mergeCoreStrings } from "../../src/components/ui/core-context";
 
 describe("parseDecimal", () => {
@@ -141,5 +142,28 @@ describe("core-only localization", () => {
     expect(strings.close).toBe("Schließen");
     expect(strings.forms.required).toBe("(Pflichtfeld)");
     expect(strings.forms.selectAtLeastOne).toBe(defaultStrings.forms.selectAtLeastOne);
+  });
+});
+
+describe("isChunkLoadError", () => {
+  test("recognizes failed module downloads across bundlers and engines", () => {
+    expect(isChunkLoadError(new TypeError("Failed to fetch dynamically imported module: /a.js"))).toBe(true);
+    expect(isChunkLoadError(new TypeError("Importing a module script failed."))).toBe(true);
+    expect(isChunkLoadError(new TypeError("error loading dynamically imported module: /a.js"))).toBe(true);
+    expect(isChunkLoadError(Object.assign(new Error("Loading chunk 42 failed."), { name: "ChunkLoadError" }))).toBe(
+      true,
+    );
+  });
+  test("leaves feature defects to the application's error boundary", () => {
+    expect(isChunkLoadError(new TypeError("Cannot read properties of undefined (reading 'map')"))).toBe(false);
+    expect(isChunkLoadError("Failed to fetch dynamically imported module")).toBe(false);
+  });
+});
+
+describe("string merge caching", () => {
+  test("merges once per overrides object", () => {
+    const overrides = { schedule: { selectedDate: "Datum" } };
+    expect(mergeStrings(overrides)).toBe(mergeStrings(overrides));
+    expect(mergeStrings({ ...overrides })).not.toBe(mergeStrings(overrides));
   });
 });

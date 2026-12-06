@@ -80,14 +80,23 @@ export const sharedCoreStrings = {
 
 const defaultControlStrings = { ...defaultCoreStrings, ...sharedCoreStrings };
 
-export function mergeCoreStrings(overrides?: BrentwoodStringOverrides) {
+type ControlStrings = typeof defaultControlStrings;
+const mergedByOverrides = new WeakMap<BrentwoodStringOverrides, ControlStrings>();
+
+/** Merged once per overrides object, not once per component. */
+export function mergeCoreStrings(overrides?: BrentwoodStringOverrides): ControlStrings {
   if (!overrides) return defaultControlStrings;
-  return {
-    ...defaultControlStrings,
-    ...overrides,
-    forms: { ...sharedCoreStrings.forms, ...overrides.forms },
-    common: { ...sharedCoreStrings.common, ...overrides.common },
-  };
+  let merged = mergedByOverrides.get(overrides);
+  if (!merged) {
+    merged = {
+      ...defaultControlStrings,
+      ...overrides,
+      forms: { ...sharedCoreStrings.forms, ...overrides.forms },
+      common: { ...sharedCoreStrings.common, ...overrides.common },
+    };
+    mergedByOverrides.set(overrides, merged);
+  }
+  return merged;
 }
 
 type ContextSettings = {

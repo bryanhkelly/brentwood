@@ -62,7 +62,10 @@ jobs:
           tar -xzf "$archive" -C approved-package
       - name: Compare approved API declarations, CSS classes and tokens
         run: node scripts/check-package-compatibility.mjs approved-package/package/dist dist scripts/baselines/ff793e5-tokens.css
+      # Blocking on main; reported but non-blocking on pull requests, so a newly published advisory
+      # does not fail unrelated changes. Fix advisories on main promptly.
       - name: Audit runtime dependencies
+        continue-on-error: ${{ github.event_name == 'pull_request' }}
         run: npm audit --omit=dev --audit-level=high
       - name: Check package metadata and type resolution
         run: npm run test:publish
@@ -202,12 +205,25 @@ jobs:
         with:
           name: verification-evidence
           path: .
-      - name: Download visual baseline from the last green main run
+      # The baseline is the newest unexpired evidence from a push to main whose verify job passed.
+      # It does not depend on later jobs (consumer, audit), so one red job on main does not block every PR.
+      - name: Download visual baseline from the last verified main run
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow design-system.yml --branch main --status success --limit 1 --json databaseId -q '.[0].databaseId')
-          if [ -n "$run_id" ]; then gh run download "$run_id" --repo "$GITHUB_REPOSITORY" -n verification-evidence -D visual-baseline || echo "Baseline unavailable"; fi
+          baseline=""
+          for run_id in $(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=verification-evidence&per_page=100" \
+              -q '.artifacts[] | select(.expired == false and .workflow_run.head_branch == "main") | .workflow_run.id'); do
+            event=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" -q '.event')
+            verify=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/jobs" -q '.jobs[] | select(.name == "verify") | .conclusion')
+            if [ "$event" = "push" ] && [ "$verify" = "success" ]; then baseline=$run_id; break; fi
+          done
+          if [ -n "$baseline" ]; then
+            echo "Visual baseline: run $baseline"
+            gh run download "$baseline" --repo "$GITHUB_REPOSITORY" -n verification-evidence -D visual-baseline || echo "Baseline unavailable"
+          else
+            echo "Baseline unavailable"
+          fi
       # Fail closed by default. The approval label permits intentional pixel changes, never missing evidence.
       - name: Compare screenshots with baseline
         env:
@@ -235,9 +251,16 @@ jobs:
         with:
           name: candidate-staging
           path: candidate
-      - name: Verify candidate against current Becomuna main without modifying its pin
+      # Set the repository variable BECOMUNA_REF to a Becomuna commit to make this check reproducible;
+      # without it the check follows Becomuna main, so a change there can fail unrelated Brentwood PRs.
+      - name: Verify candidate against Becomuna without modifying its pin
+        env:
+          BECOMUNA_REF: ${{ vars.BECOMUNA_REF || 'main' }}
         run: |
-          git clone --depth 1 --branch main https://github.com/bryanhkelly/becomuna.git "$RUNNER_TEMP/becomuna"
+          git init -q "$RUNNER_TEMP/becomuna"
+          git -C "$RUNNER_TEMP/becomuna" fetch -q --depth 1 https://github.com/bryanhkelly/becomuna.git "$BECOMUNA_REF"
+          git -C "$RUNNER_TEMP/becomuna" checkout -q --detach FETCH_HEAD
+          echo "Becomuna revision: $(git -C "$RUNNER_TEMP/becomuna" rev-parse HEAD)"
           node scripts/check-becomuna-consumer.mjs "$RUNNER_TEMP/becomuna" candidate
       - uses: actions/upload-artifact@v4
         if: always()

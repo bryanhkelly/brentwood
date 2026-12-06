@@ -22,7 +22,7 @@ Do not declare the whole system locked or tag a stable version until technical c
 ## Freeze
 
 - The named non-reporting API is `scripts/public-api-freeze.mjs`, enforced by package smoke. The December 5 additions (Popover, Link, ProgressBar, Spinner, NumberField, SegmentedControl, Toolbar, BrentwoodProvider) were added to it intentionally, under `CORE_CANDIDATE_VALUES`.
-- One implementation per pattern. ContextTray is the drawer; extend it rather than adding another.
+- One implementation per pattern. Drawer is the only drawer; extend it rather than adding another. Deprecated names are aliases of the canonical component ([naming contract](COMPONENT-NAMING.md)).
 - The analytics workstream is not frozen. Coordinate before editing analytics-owned paths (see `AGENTS.md`).
 
 ## Open gaps: non-reporting
@@ -31,7 +31,8 @@ Do not declare the whole system locked or tag a stable version until technical c
 2. **Screen-reader verification.** Run the full checklist, including the toast accessible-name correction and always-mounted live regions, with real assistive technology before promotion.
 3. **Cross-browser baseline.** Firefox/WebKit and RTL are required candidate checks; exact-revision results remain pending.
 4. **Interface text in patterns and domain components.** Non-analytics components read their built-in defaults from `BrentwoodProvider`; applications supply translations. Report numeric and currency presentation uses the provider locale and explicit source currency; analytical interface-copy translation remains a separate workstream.
-5. **Consuming-app Pass 1** against a pinned tarball ([application integration](APPLICATION-INTEGRATION.md)). This is application-owned.
+5. **Whole-library size headroom.** Initial JavaScript is 99.6 of 100 kB gzip, so the next addition fails the gate. Largest contributors: `tailwind-merge` (about 17 kB, also in every single-component import), the pattern string dictionary (about 8 kB) and ReportChart. Reaching the 85–90 kB target needs an owner decision, for example replacing `tailwind-merge` in `cn()` with a smaller conflict resolver or deferring more editors.
+6. **Consuming-app Pass 1** against a pinned tarball ([application integration](APPLICATION-INTEGRATION.md)). This is application-owned.
 
 ## Open gaps: analytics (intelligence workstream)
 

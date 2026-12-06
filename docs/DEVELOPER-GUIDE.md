@@ -22,12 +22,12 @@ import { PageFrame, PageHeader, Stack, Button, Field, Input } from "@becomuna/br
 | Need                           | Prefer                                           | Avoid                                                            |
 | ------------------------------ | ------------------------------------------------ | ---------------------------------------------------------------- |
 | Record list                    | FilterBar + DirectoryTable                       | New table/selection engine                                       |
-| Small record edit              | ContextTray + Field + ActionFooter               | Nested form frameworks                                           |
+| Small record edit              | Drawer + Field + ActionFooter                    | Nested form frameworks                                           |
 | Full editor                    | StudioLayout                                     | Route-aware builder framework                                    |
 | Local content switch           | ContentTabs                                      | Fake links or route navigation                                   |
 | Navigate to another record     | Native link / caller-owned route                 | Buttons impersonating links                                      |
 | Confirm a command              | ActionDialog                                     | Unreviewed automatic actions                                     |
-| Save and recover               | SaveAction, ActionStateIndicator                 | Blind retries after partial or unknown outcomes                  |
+| Save and recover               | SaveButton, SaveStatus                           | Blind retries after partial or unknown outcomes                  |
 | Long-running operation         | AsyncOperationStatus                             | Invented progress or completion                                  |
 | Scores and attendance          | RecordMatrix + owner-supplied controls           | Treating missing as zero or absent                               |
 | Evidence reporting             | ReportChart and exact-value table                | Charts as the sole source of information                         |
@@ -47,11 +47,11 @@ Choose Table/DirectoryTable density="compact" for dense read-only operational co
 
 ## Iconography
 
-Use ProductIcon with a semantic name for shared product concepts, navigation and actions. The component is decorative: supply visible labels or accessible names on the containing control. Use the searchable Product iconography Storybook foundation to choose the icon. StatusBadge and WorkspaceNotice own status/severity icons; do not substitute entity icons. See [design excellence](DESIGN-EXCELLENCE.md) for size and stroke rules.
+Use ProductIcon with a semantic name for shared product concepts, navigation and actions. The component is decorative: supply visible labels or accessible names on the containing control. Use the searchable Product iconography Storybook foundation to choose the icon. StatusBadge and Notice own status/severity icons; do not substitute entity icons. See [design excellence](DESIGN-EXCELLENCE.md) for size and stroke rules.
 
 ## Intelligence presentation
 
-Review the [analytics contract](ANALYTICS-CONTRACT.md) before composing a dashboard. StatCard supports standard and hero emphasis, small complete labeled trends and target comparisons. Use ReportChart for full analytical visualizations and disclose exact values. Do not treat an illustrative reference as proof of business measures or authorized evidence.
+Review the [analytics contract](ANALYTICS-CONTRACT.md) before composing a dashboard. MetricCard supports standard and hero emphasis, small complete labeled trends and target comparisons. Use ReportChart for full analytical visualizations and disclose exact values. Do not treat an illustrative reference as proof of business measures or authorized evidence.
 
 ## Learning composition
 
@@ -59,7 +59,7 @@ Use cool neutrals for the default composition and the soft-blue editorial Surfac
 
 ## Persona home pages
 
-See Learner home and Guardian home under Reference experiences. Compose with ProductShell, PageFrame, DashboardLayout, Surface, DashboardProgress, StatCard and ContextTray. A learner home leads with the next meaningful learning action, not administrative KPIs. A guardian home makes the selected learner explicit and presents authorized facts, updates and schedule in plain language. Do not share progress across selected learners or imply an actual relationship from the presentation control. Keep detailed business workflows in the appropriate application pages.
+See Learner home and Guardian home under Reference experiences. Compose with ProductShell, PageFrame, DashboardLayout, Surface, DashboardProgress, MetricCard and Drawer. A learner home leads with the next meaningful learning action, not administrative KPIs. A guardian home makes the selected learner explicit and presents authorized facts, updates and schedule in plain language. Do not share progress across selected learners or imply an actual relationship from the presentation control. Keep detailed business workflows in the appropriate application pages.
 
 For instructional staff, use the Teaching and facilitation command center references. Start with the next assigned session, then show role-appropriate work and attendance. Route into the established delivery workspace rather than duplicating session controls on home. Do not equate instructional media playback, attendance, completed learning and assessment review. Keep facilitator and teacher responsibilities separate.
 
@@ -71,7 +71,7 @@ Institutional reporting has four reference families: executive overview, geograp
 
 ## Program administration
 
-Use the Program administration reference for the portfolio-to-offering workflow. Keep reusable program definitions separate from site-specific offerings, delivery modes, capacity and enrollment state. Use compact DirectoryTable, explicit scope/filter controls and ContextTray for editing. Existing enrollments constrain capacity in the fictional example. Saving is not publication or enrollment activation; the application owns real policies and transactions.
+Use the Program administration reference for the portfolio-to-offering workflow. Keep reusable program definitions separate from site-specific offerings, delivery modes, capacity and enrollment state. Use compact DirectoryTable, explicit scope/filter controls and Drawer for editing. Existing enrollments constrain capacity in the fictional example. Saving is not publication or enrollment activation; the application owns real policies and transactions.
 
 ## Content creation
 

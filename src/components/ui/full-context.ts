@@ -16,15 +16,21 @@ export type BrentwoodStringOverrides = Partial<CoreStrings> & {
   [Namespace in keyof PatternStrings]?: Partial<PatternStrings[Namespace]>;
 };
 
-/** @internal Exported for tests; applications pass overrides to BrentwoodProvider. */
+const mergedByOverrides = new WeakMap<BrentwoodStringOverrides, BrentwoodStrings>();
+
+/** @internal Exported for tests; applications pass overrides to BrentwoodProvider.
+ * Merged once per overrides object, not once per component. */
 export function mergeStrings(overrides?: BrentwoodStringOverrides): BrentwoodStrings {
   if (!overrides) return defaultStrings;
+  const cached = mergedByOverrides.get(overrides);
+  if (cached) return cached;
   const merged: Record<string, unknown> = { ...defaultStrings };
   for (const [key, value] of Object.entries(overrides)) {
     const base = merged[key];
     merged[key] =
       value && typeof value === "object" && base && typeof base === "object" ? { ...base, ...value } : value;
   }
+  mergedByOverrides.set(overrides, merged as BrentwoodStrings);
   return merged as BrentwoodStrings;
 }
 

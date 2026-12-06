@@ -13,7 +13,7 @@ Status: design contract candidate; not an implemented or accepted journey. Revie
 
 ## Scenario and composition matrix
 
-IDs below are proposed shared fixture identifiers, not claims that fixtures already exist. Reuse ProductShell, PageFrame, PageHeader/RecordHeader, FilterBar, DirectoryTable, RecordFacts, Field, ActionFooter, ActionDialog, QueryState and WorkspaceNotice per existing contracts; use existing page archetypes and status labels. No new public exports assumed.
+IDs below are proposed shared fixture identifiers, not claims that fixtures already exist. Reuse ProductShell, PageFrame, PageHeader/RecordHeader, FilterBar, DirectoryTable, RecordFacts, Field, ActionFooter, ActionDialog, QueryState and Notice per existing contracts; use existing page archetypes and status labels. No new public exports assumed.
 
 | ID / actor                    | User sequence and canonical records                                                                                                                                                             | Acceptance outcome / evidence needed                                                                                                                                                                               |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within, waitFor } from "storybook/test";
 import {
@@ -8,6 +8,8 @@ import {
   Stack,
   type ContentBlock,
 } from "../../index";
+import { QueryState } from "./query-state";
+import { DeferredFeatureBoundary, useRetryableLazy } from "./deferred-feature-boundary";
 const meta = { title: "03 Components/Rich content", parameters: { layout: "padded" } } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -140,5 +142,39 @@ export const PassageFormatting: Story = {
     await userEvent.clear(field);
     await userEvent.type(field, "Revised text.");
     await expect(preview.getByText("Revised text.")).toBeVisible();
+  },
+};
+
+// Deferred editing surfaces recover from a failed download without a page reload.
+function flakyLoader() {
+  let attempts = 0;
+  return () => {
+    attempts += 1;
+    return attempts === 1
+      ? Promise.reject(new TypeError("Failed to fetch dynamically imported module: /editor-fields.js"))
+      : Promise.resolve({ default: () => <p>Editor ready</p> });
+  };
+}
+function DeferredRecovery() {
+  const [load] = useState(flakyLoader);
+  const [Feature, reload] = useRetryableLazy(load);
+  return (
+    <DeferredFeatureBoundary
+      onRetry={reload}
+      fallback={(retry) => <QueryState error="Unable to load content." onRetry={retry} />}
+    >
+      <Suspense fallback={<QueryState loading="Loading" />}>
+        <Feature />
+      </Suspense>
+    </DeferredFeatureBoundary>
+  );
+}
+export const DeferredLoadRecovery: Story = {
+  render: () => <DeferredRecovery />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText("Unable to load content.")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: /retry/i }));
+    await expect(await canvas.findByText("Editor ready")).toBeVisible();
   },
 };

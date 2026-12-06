@@ -20,7 +20,7 @@ Action, selection, information and status are different colors. Primary actions 
 
 ## Hierarchy and interaction
 
-Instrument Serif remains the page and major-section voice. Routine dashboard panel titles use the existing DM Sans subheading role, consistent with WorkspacePanel. Reserve editorial typography for meaningful hierarchy. Filled primary/destructive buttons use darker hover surfaces rather than underlined button labels; preserve native focus, pending and disabled behavior.
+Instrument Serif remains the page and major-section voice. Routine dashboard panel titles use the existing DM Sans subheading role, consistent with Panel. Reserve editorial typography for meaningful hierarchy. Filled primary/destructive buttons use darker hover surfaces rather than underlined button labels; preserve native focus, pending and disabled behavior.
 
 ## Acceptance and next passes
 
@@ -28,7 +28,7 @@ Review semantic families and button states alongside existing reference composit
 
 ## Executive dashboard refinement
 
-StatCard now presents the label before the metric, supports a plain surface and accepts caller-supplied comparison copy with explicit optional severity. Do not assume a positive numeric change is a good outcome. Use the existing report-value-format helper rather than duplicate formatting logic. Percentage changes in rates use percentage points, not relative percent. No comparison is shown when the selected period lacks a baseline. ReportChart offers an opt-in native exact-value disclosure for overview pages; detailed and print presentations retain visible tables by default. The executive reference uses both capabilities and verifies the period change and access to exact values. The semantic color family story is included in the five-width screenshot matrix.
+MetricCard now presents the label before the metric, supports a plain surface and accepts caller-supplied comparison copy with explicit optional severity. Do not assume a positive numeric change is a good outcome. Use the existing report-value-format helper rather than duplicate formatting logic. Percentage changes in rates use percentage points, not relative percent. No comparison is shown when the selected period lacks a baseline. ReportChart offers an opt-in native exact-value disclosure for overview pages; detailed and print presentations retain visible tables by default. The executive reference uses both capabilities and verifies the period change and access to exact values. The semantic color family story is included in the five-width screenshot matrix.
 
 ## Canonical icon vocabulary (guidance)
 
@@ -44,7 +44,7 @@ ProductIcon now owns the documented entity, navigation and action mappings; it i
 
 ## Intelligence metric hierarchy
 
-StatCard now supports a hero metric role, a compact non-interactive trend and an explicit target comparison. The trend uses labeled source points and an accessible exact-value description; it never connects missing points or substitutes zeros. Target values use existing report formatting and attainment utilities, preserve above-target text and cap only the decorative bar. No status is inferred from direction or target attainment. The executive reference shows a monthly participation trend and an 85% completion target using fictional data. The metric story covers above-target, missing and standard/hero presentations at five widths.
+MetricCard now supports a hero metric role, a compact non-interactive trend and an explicit target comparison. The trend uses labeled source points and an accessible exact-value description; it never connects missing points or substitutes zeros. Target values use existing report formatting and attainment utilities, preserve above-target text and cap only the decorative bar. No status is inferred from direction or target attainment. The executive reference shows a monthly participation trend and an 85% completion target using fictional data. The metric story covers above-target, missing and standard/hero presentations at five widths.
 
 ## Strong outlined secondary action
 
@@ -74,7 +74,7 @@ Shared DashboardTimeline titles now use the body text scale (14px) rather than t
 
 ## Registrar and site leader command centers
 
-Registrar prioritizes the operational queue over decorative cards: plain metrics, compact DirectoryTable, search and review-state filters, actionable exceptions and a ContextTray for the selected application. The example records a document review without implying approval or enrollment. Site leader prioritizes scoped readiness, learner/program/session metrics, attendance record coverage, daily schedule and distinct website/enrollment state. Switching sites replaces the visible scope and preserves only the relevant local review state. Use existing semantic colors: ordinary review waiting is neutral; missing required documents warrant attention. No new public components or dependencies. Two additional capture cases at five widths and interactive stories; await full execution verification. All records are fictional; actual scope, metrics, authorization and lifecycle decisions belong to the application.
+Registrar prioritizes the operational queue over decorative cards: plain metrics, compact DirectoryTable, search and review-state filters, actionable exceptions and a Drawer for the selected application. The example records a document review without implying approval or enrollment. Site leader prioritizes scoped readiness, learner/program/session metrics, attendance record coverage, daily schedule and distinct website/enrollment state. Switching sites replaces the visible scope and preserves only the relevant local review state. Use existing semantic colors: ordinary review waiting is neutral; missing required documents warrant attention. No new public components or dependencies. Two additional capture cases at five widths and interactive stories; await full execution verification. All records are fictional; actual scope, metrics, authorization and lifecycle decisions belong to the application.
 
 ## Release quality pass: focus and print
 

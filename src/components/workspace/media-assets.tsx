@@ -1,4 +1,4 @@
-import { lazy, Suspense, useId, useState, type ComponentProps, type ReactNode } from "react";
+import { Suspense, useId, useState, type ComponentProps, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
@@ -9,7 +9,7 @@ import { QueryState } from "./query-state";
 import { EmptyState } from "./empty-state";
 import { FileUploader } from "./file-uploader";
 import { useBrentwood } from "../ui/provider";
-import { DeferredFeatureBoundary } from "./deferred-feature-boundary";
+import { DeferredFeatureBoundary, useRetryableLazy } from "./deferred-feature-boundary";
 import type { ImageCropperProps } from "./image-cropper-model";
 
 export type { ImageCrop, CropAspectRatio } from "./image-cropper-model";
@@ -168,12 +168,14 @@ export function ImageMetadataFields({
     </Stack>
   );
 }
-const CropperFields = lazy(() => import("./image-cropper-fields"));
+const loadCropperFields = () => import("./image-cropper-fields");
+// Passed in rather than imported by the lazy module; see the note on RichContentEditor.
 const cropControls = { Field, Input, Select, Stack, Surface, Typography, EmptyState };
 
 /** The specialized crop editor loads on demand; the owner retains the controlled selection. */
 export function ImageCropper(props: ImageCropperProps) {
   const { strings } = useBrentwood();
+  const [CropperFields, reloadCropper] = useRetryableLazy(loadCropperFields);
   if (
     !Number.isFinite(props.sourceWidth) ||
     !Number.isFinite(props.sourceHeight) ||
@@ -182,7 +184,10 @@ export function ImageCropper(props: ImageCropperProps) {
   )
     return <EmptyState title={strings.media.dimensionsUnavailable} description={strings.media.dimensionsHint} />;
   return (
-    <DeferredFeatureBoundary fallback={<QueryState error={strings.common.loadFailed} />}>
+    <DeferredFeatureBoundary
+      onRetry={reloadCropper}
+      fallback={(retry) => <QueryState error={strings.common.loadFailed} onRetry={retry} />}
+    >
       <Suspense fallback={<QueryState loading={strings.loading} />}>
         <CropperFields {...props} controls={cropControls} strings={strings} />
       </Suspense>

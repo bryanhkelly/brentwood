@@ -1,4 +1,4 @@
-import { lazy, Suspense, useId, type ReactNode } from "react";
+import { Suspense, useId, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
@@ -9,7 +9,7 @@ import { Typography } from "../ui/typography";
 import { Link } from "../ui/link";
 import { useBrentwood } from "../ui/provider";
 import { QueryState } from "./query-state";
-import { DeferredFeatureBoundary } from "./deferred-feature-boundary";
+import { DeferredFeatureBoundary, useRetryableLazy } from "./deferred-feature-boundary";
 import { kinds, safeLink, type ContentBlock, type RichContentEditorProps } from "./rich-content-model";
 
 export type { ContentBlockKind, ContentInlineMark, ContentResourceOption, ContentBlock } from "./rich-content-model";
@@ -145,12 +145,15 @@ export function RichContentViewer({
 }
 /** The edit controls are loaded only when an editing surface is mounted.
  * Reading and server-rendered previews remain synchronous. */
-const EditorFields = lazy(() => import("./rich-content-editor-fields"));
+const loadEditorFields = () => import("./rich-content-editor-fields");
+// Controls are passed in rather than imported by the lazy module: shared imports would be split
+// into extra chunks that compress worse (measured: +1.7 kB gzip for the whole library).
 const editorControls = { Button, Field, Input, Select, Textarea, Inline, Stack, Surface, Typography, kinds, safeLink };
 
 export function RichContentEditor(props: RichContentEditorProps) {
   const { strings } = useBrentwood();
   const id = useId();
+  const [EditorFields, reloadEditor] = useRetryableLazy(loadEditorFields);
   if (props.readOnly) {
     return (
       <section aria-labelledby={id} className="min-w-0">
@@ -166,12 +169,13 @@ export function RichContentEditor(props: RichContentEditorProps) {
   const preview = <RichContentViewer blocks={props.blocks} renderResource={props.renderResource} />;
   return (
     <DeferredFeatureBoundary
-      fallback={
+      onRetry={reloadEditor}
+      fallback={(retry) => (
         <Stack>
-          <QueryState error={strings.common.loadFailed} />
+          <QueryState error={strings.common.loadFailed} onRetry={retry} />
           {preview}
         </Stack>
-      }
+      )}
     >
       <Suspense
         fallback={

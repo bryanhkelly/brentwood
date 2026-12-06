@@ -15,7 +15,8 @@ export const budgets = [
     name: "Core controls",
     code: "export { Button, Input, Select, Combobox, MultiSelect, DropdownMenu, Popover, Drawer, Modal, ToastRegion, NumberField, BrentwoodProvider } from 'brentwood';",
     // Includes provider and controls; a full dictionary import should not be needed.
-    maxGzip: 32_000,
+    // Measured 23.1 kB once core strings were split from the pattern dictionary.
+    maxGzip: 28_000,
   },
   { name: "Whole library", code: "export * from 'brentwood';", maxGzip: 100_000 },
 ];
