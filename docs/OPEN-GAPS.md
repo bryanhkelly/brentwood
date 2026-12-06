@@ -27,7 +27,7 @@ Do not declare the whole system locked or tag a stable version until technical c
 
 ## Open gaps: non-reporting
 
-1. **Visual review of the Unreleased changes.** Dark theme, compact density and the new core components pass automated checks: every story's axe rules in both themes, and contrast pairs in both themes. They have not had owner visual review. Evidence: `artifacts/adaptation-review/` from `npm run review:adaptation`.
+1. **Visual review of the Unreleased changes.** December 6, 2026: the owner approved the 42 changed foundation screenshots (of 470) on [PR #26](https://github.com/bryanhkelly/brentwood/pull/26), compared with main run 47355427809. Still to review: the dark theme and compact density adaptation captures (`artifacts/adaptation-review/` from `npm run review:adaptation`), which the baseline comparison does not cover.
 2. **Screen-reader verification.** Run the full checklist, including the toast accessible-name correction and always-mounted live regions, with real assistive technology before promotion.
 3. **Cross-browser baseline.** Firefox/WebKit and RTL are required candidate checks; exact-revision results remain pending.
 4. **Interface text in patterns and domain components.** Non-analytics components read their built-in defaults from `BrentwoodProvider`; applications supply translations. Report numeric and currency presentation uses the provider locale and explicit source currency; analytical interface-copy translation remains a separate workstream.
