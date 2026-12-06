@@ -114,6 +114,27 @@ jobs:
           name: storybook-static
           path: storybook-static/
 
+  # Review-only static build for inspection even when acceptance gates fail.
+  # It is not a staging artifact and does not participate in candidate promotion.
+  page-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build-storybook
+      - uses: actions/upload-artifact@v4
+        with:
+          name: page-review-storybook
+          path: storybook-static/
+          if-no-files-found: error
+
   # Required candidate checks; do not promote until every matrix entry passes.
   cross-browser:
     runs-on: ubuntu-latest
