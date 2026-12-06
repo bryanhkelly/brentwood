@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    # "labeled" re-runs the check after a reviewer adds visual-change-approved.
+    # "labeled" re-runs the check after a reviewer adds visual-approved-<head-sha>.
     types: [opened, synchronize, reopened, labeled]
   workflow_dispatch:
 permissions:
@@ -43,6 +43,7 @@ jobs:
             git diff -- .
             exit 1
           fi
+      - run: node scripts/check-component-boundaries.mjs
       - run: npm run test:unit
       - run: npm run test:foundations
       - run: npm run typecheck
@@ -67,6 +68,8 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:package
       - run: npm run build-storybook
+      - name: Generate revision-bound health dashboard
+        run: node scripts/build-health-report.mjs
       - name: Verify Storybook Worker deployment packaging (dry run)
         run: npm run check:storybook-deploy
       - run: npm run test:storybook
@@ -86,7 +89,7 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           BRENTWOOD_VISUAL_BASELINE_REQUIRED: '1'
-          BRENTWOOD_VISUAL_STRICT: ${{ !contains(github.event.pull_request.labels.*.name, 'visual-change-approved') && '1' || '0' }}
+          BRENTWOOD_VISUAL_STRICT: ${{ !contains(github.event.pull_request.labels.*.name, format('visual-approved-{0}', github.event.pull_request.head.sha)) && '1' || '0' }}
         run: npm run review:compare -- visual-baseline/artifacts/foundation-visual-review
       - uses: actions/upload-artifact@v4
         if: always()
@@ -97,6 +100,9 @@ jobs:
             dist/
             artifacts/storybook-interaction-results.json
             artifacts/package-compatibility.json
+            artifacts/component-boundaries.json
+            artifacts/bundle-size.json
+            artifacts/brentwood-health.json
             artifacts/consumer-package/provenance.json
             artifacts/consumer-package/SHA256SUMS
             artifacts/foundation-visual-review/
@@ -182,5 +188,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: integration-candidate
+          retention-days: 90
           path: candidate/
           if-no-files-found: error
