@@ -24,8 +24,8 @@ export default tseslint.config(
           depth: 3,
         },
       ],
-      "react-hooks/rules-of-hooks": "error",
-      "react-hooks/exhaustive-deps": "warn",
+      // The plugin's recommended set, including the React Compiler rules.
+      ...reactHooks.configs.flat.recommended.rules,
       "@typescript-eslint/no-unused-vars": [
         "error",
         { argsIgnorePattern: "^_", varsIgnorePattern: "^_", ignoreRestSiblings: true },

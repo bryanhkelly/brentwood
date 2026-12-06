@@ -75,9 +75,12 @@ export function Multiselect({
     // The visible field label names the selected list, so two multiselects never share a name.
     setFieldLabel(input.current?.labels?.[0]?.textContent?.trim() || undefined);
   }, []);
-  useEffect(() => {
+  // Disabling the field closes the list (state adjusted during render, not in an effect).
+  const [wasDisabled, setWasDisabled] = useState(disabled);
+  if (wasDisabled !== disabled) {
+    setWasDisabled(disabled);
     if (disabled) close();
-  }, [disabled]);
+  }
   useEffect(() => {
     const field = input.current,
       p = popup.current,

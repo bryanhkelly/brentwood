@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode, type Ref, type RefObject } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type Ref, type RefObject } from "react";
 import { X } from "lucide-react";
 import { Button } from "./button";
 import {
@@ -42,7 +42,9 @@ export function usePopoverLayer({ placement, avoid, open: controlled, onOpenChan
   const popup = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const changeRef = useRef(onOpenChange);
-  changeRef.current = onOpenChange;
+  useLayoutEffect(() => {
+    changeRef.current = onOpenChange;
+  });
   useEffect(() => {
     const a = trigger.current,
       p = popup.current;

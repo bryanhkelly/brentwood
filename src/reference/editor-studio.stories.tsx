@@ -50,15 +50,18 @@ function Editor() {
   const [notice, setNotice] = useState("");
   const [invalid, setInvalid] = useState(false);
   const [discard, setDiscard] = useState(false);
-  const [focusField, setFocusField] = useState<"title" | "body" | "points" | null>(null);
+  const [focusRequest, setFocusRequest] = useState<{ field: "title" | "body" | "points" } | null>(null);
+  const handledFocus = useRef<typeof focusRequest>(null);
+  const setFocusField = (field: "title" | "body" | "points") => setFocusRequest({ field });
   const titleRef = useRef<HTMLInputElement>(null),
     bodyRef = useRef<HTMLTextAreaElement>(null),
     pointsRef = useRef<HTMLInputElement>(null);
   useLayoutEffect(() => {
-    if (!focusField) return;
-    (focusField === "title" ? titleRef.current : focusField === "body" ? bodyRef.current : pointsRef.current)?.focus();
-    setFocusField(null);
-  }, [focusField, selected]);
+    if (!focusRequest || handledFocus.current === focusRequest) return;
+    handledFocus.current = focusRequest;
+    const field = focusRequest.field;
+    (field === "title" ? titleRef.current : field === "body" ? bodyRef.current : pointsRef.current)?.focus();
+  }, [focusRequest, selected]);
   function update(field: "title" | "body" | "points", value: string) {
     setItems((previous) => previous.map((entry) => (entry.id === selected ? { ...entry, [field]: value } : entry)));
     setNotice("");

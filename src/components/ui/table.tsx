@@ -16,11 +16,7 @@ function useScrollOverflow(enabled: boolean) {
   const [overflowX, setOverflowX] = React.useState("none");
   const [overflowY, setOverflowY] = React.useState("none");
   React.useLayoutEffect(() => {
-    if (!enabled) {
-      setOverflowX("none");
-      setOverflowY("none");
-      return;
-    }
+    if (!enabled) return;
     const region = regionRef.current;
     if (!region) return;
     const sync = () => {
@@ -39,7 +35,7 @@ function useScrollOverflow(enabled: boolean) {
       region.removeEventListener("scroll", sync);
     };
   }, [enabled]);
-  return { regionRef, overflowX, overflowY };
+  return { regionRef, overflowX: enabled ? overflowX : "none", overflowY: enabled ? overflowY : "none" };
 }
 
 function revealTableFocus(event: React.FocusEvent<HTMLDivElement>) {

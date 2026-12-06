@@ -221,11 +221,8 @@ export function RotatingDashboardBanner({
   const count = items.length;
   const foundIndex = items.findIndex((item) => item.id === activeId);
   const safeIndex = Math.max(0, foundIndex);
-  // idsKey stands in for items: re-run when the set of ids changes, not on every new array.
-  useEffect(() => {
-    if (foundIndex < 0 && items[0]) setActiveId(items[0].id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [foundIndex, idsKey]);
+  // When the active item disappears, fall back to the first one (adjusted during render).
+  if (foundIndex < 0 && items[0] && activeId !== items[0].id) setActiveId(items[0].id);
   const duration = Number.isFinite(intervalMs) && intervalMs >= 5000 ? intervalMs : 8000;
   useEffect(() => {
     if (typeof window === "undefined") return;

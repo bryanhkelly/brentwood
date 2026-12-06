@@ -61,14 +61,15 @@ function LearningWorkspace({ recorded = false }: { recorded?: boolean }) {
   const lessonHeading = useRef<HTMLHeadingElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const [arrival, setArrival] = useState<{ kind: "lesson" | "panel" } | null>(null);
+  const handledArrival = useRef<typeof arrival>(null);
   useLayoutEffect(() => {
-    if (!arrival) return;
+    if (!arrival || handledArrival.current === arrival) return;
+    handledArrival.current = arrival;
     const target =
       arrival.kind === "lesson"
         ? lessonHeading.current
         : content.current?.querySelector<HTMLElement>('[role="tabpanel"]:not([hidden])');
     target?.focus();
-    setArrival(null);
   }, [arrival, lessonId, tab]);
   const openContent = (id: string) => {
     setTab(id);

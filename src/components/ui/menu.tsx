@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { MoreHorizontal } from "lucide-react";
 import { Button } from "./button";
 import { floatingStyle, hideLayer, onOutsideInteraction, placeBelow, trackFloating } from "./floating";
@@ -41,7 +41,9 @@ export function DropdownMenu({
   const popup = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const itemsRef = useRef(items);
-  itemsRef.current = items;
+  useLayoutEffect(() => {
+    itemsRef.current = items;
+  });
   const typed = useRef({ text: "", at: 0 });
   const [open, setOpen] = useState(false);
   const enabled = items.map((item, index) => ({ item, index })).filter((entry) => !entry.item.disabled);

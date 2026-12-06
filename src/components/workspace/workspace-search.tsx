@@ -46,9 +46,7 @@ export function WorkspaceSearchDialog({
   const selected =
     (active?.query === query ? enabled.find((result) => result.identity === active.key) : undefined) ?? enabled[0];
   const activeId = selected ? id + "-option-" + selected.key : undefined;
-  useEffect(() => {
-    if (!open) setActive(null);
-  }, [open]);
+  if (!open && active !== null) setActive(null);
   useEffect(() => {
     if (open && activeId) list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
   }, [open, activeId]);
