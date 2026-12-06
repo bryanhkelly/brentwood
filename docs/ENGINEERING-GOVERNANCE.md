@@ -18,7 +18,7 @@ CI exercises Chromium light/dark, compact, RTL, Firefox and WebKit. Capture evid
 
 ## Release and health
 
-CI publishes a staging package only after primary checks and a candidate only after every required browser job passes. Verify checksum and provenance. Intentional screenshot changes require a review label named `visual-approved-<full PR head SHA>`, backed by the rendered evidence for that exact revision. A new commit invalidates the previous label. Never approve missing evidence.
+CI publishes a staging package only after primary checks and a candidate only after every required browser job passes. Verify checksum and provenance. Intentional screenshot changes require a review label named `visual-ok-<full PR head SHA>`, backed by the rendered evidence for that exact revision. A new commit invalidates the previous label. Never approve missing evidence.
 
 The build health report is available at `storybook-static/brentwood-health.html` and as JSON. It reflects measured build evidence and identifies missing measurements; it does not imply manual or downstream acceptance.
 
