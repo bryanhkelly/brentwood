@@ -114,11 +114,26 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { browser: firefox, theme: light, density: standard, direction: ltr }
-          - { browser: webkit, theme: light, density: standard, direction: ltr }
-          - { browser: chromium, theme: dark, density: standard, direction: ltr }
-          - { browser: chromium, theme: light, density: compact, direction: ltr }
-          - { browser: chromium, theme: light, density: standard, direction: rtl }
+          - browser: firefox
+            theme: light
+            density: standard
+            direction: ltr
+          - browser: webkit
+            theme: light
+            density: standard
+            direction: ltr
+          - browser: chromium
+            theme: dark
+            density: standard
+            direction: ltr
+          - browser: chromium
+            theme: light
+            density: compact
+            direction: ltr
+          - browser: chromium
+            theme: light
+            density: standard
+            direction: rtl
     steps:
       - uses: actions/checkout@v4
         with:
