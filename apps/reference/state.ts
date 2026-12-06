@@ -49,12 +49,14 @@ export function restoreState(raw: string | null): PilotState {
       Object.entries(value.notes).filter(([id, note]) => ids.has(id) && typeof note === "string"),
     ) as Record<string, string>;
     const baseline = initialState();
-    const attendance = restoreCells(value.attendance, baseline.attendance, meetings, (v) =>
+    const people = enrolledPeople({ applicantEnrolled: value.applicantEnrolled === true });
+    const attendance = restoreCells(value.attendance, baseline.attendance, people, meetings, (v) =>
       ["", "present", "late", "absent"].includes(v),
     );
     const scores = restoreCells(
       value.scores,
       baseline.scores,
+      people,
       activities,
       (v) => v === "" || (/^\d+(\.\d+)?$/.test(v) && Number(v) <= 20),
     );
@@ -89,11 +91,12 @@ export function progress(state: PilotState) {
 function restoreCells(
   value: unknown,
   fallback: Record<string, string>,
+  people: readonly { id: string }[],
   columns: readonly { id: string }[],
   valid: (value: string) => boolean,
 ) {
   if (!value || typeof value !== "object") return fallback;
-  const keys = new Set(learners.flatMap((row) => columns.map((column) => row.id + ":" + column.id)));
+  const keys = new Set(people.flatMap((row) => columns.map((column) => row.id + ":" + column.id)));
   const entries = Object.entries(value).filter(
     ([key, cell]) => keys.has(key) && typeof cell === "string" && valid(cell),
   );
@@ -106,4 +109,10 @@ export function attendanceFor(state: PilotState, learnerId: string) {
     attended: values.filter((value) => value === "present" || value === "late").length,
     recorded: values.filter(Boolean).length,
   };
+}
+
+export const applicant = { id: "applicant", label: "Morgan Chen", detail: "Adult learner" };
+
+export function enrolledPeople(state: Pick<PilotState, "applicantEnrolled">) {
+  return state.applicantEnrolled ? [...learners, applicant] : learners;
 }

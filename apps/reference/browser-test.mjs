@@ -146,6 +146,10 @@ try {
   await page.goto(origin + "/#/registrar");
   await page.getByText("Available places", { exact: true }).waitFor();
   await verifySurface("registrar-after-registration");
+  await page.goto(origin + "/#/teaching/classes/digital?mode=instructor");
+  await page.getByRole("tab", { name: "Roster" }).click();
+  await page.getByText("Morgan Chen", { exact: true }).waitFor();
+  await verifySurface("instructor-after-registration");
   for (const [path, name] of [
   [
     "/intelligence",

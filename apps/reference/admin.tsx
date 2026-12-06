@@ -19,19 +19,17 @@ import {
   type EnrollmentQueueView,
 } from "@becomuna/brentwood";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
-import { learners } from "../../src/reference/fixtures/pilot-teaching";
 import {
   exampleClassArtwork,
   exampleOrganizationMark,
   exampleSiteArtwork,
 } from "../../src/reference/fixtures/example-record-images";
 import { routes } from "./routes";
-import type { PilotState } from "./state";
+import { applicant, enrolledPeople, type PilotState } from "./state";
 
 const organization = "Community Learning Network";
 const site = "Community Learning Center";
 const program = "AI & Digital Skills";
-const applicant = { id: "applicant", label: "Morgan Chen", detail: "Adult learner" };
 const active = { label: "Active", tone: "success" } as const;
 const enrolled = { label: "Enrolled", tone: "success" } as const;
 const pending = { label: "Awaiting review", tone: "attention" } as const;
@@ -67,7 +65,7 @@ export function AdminExperience({
   const [tab, setTab] = useState("overview");
   const [view, setView] = useState<EnrollmentQueueView["id"]>("applications");
   const [review, setReview] = useState(false);
-  const roster = state.applicantEnrolled ? [...learners, applicant] : learners;
+  const roster = enrolledPeople(state);
   const matches = (name: string) => name.toLowerCase().includes(query.toLowerCase());
   const capacity = roster.length + " / 24";
   const record = { facts: [{ label: "Site", value: site }] };

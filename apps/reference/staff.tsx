@@ -9,13 +9,14 @@ import {
   type ScoreRecord,
 } from "@becomuna/brentwood";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
-import { activities, learners, meetings } from "../../src/reference/fixtures/pilot-teaching";
+import { activities, meetings } from "../../src/reference/fixtures/pilot-teaching";
 import { exampleClassArtwork } from "../../src/reference/fixtures/example-record-images";
-import { type PilotState } from "./state";
+import { enrolledPeople, type PilotState } from "./state";
 
 export type StaffMode = "instructor" | "facilitator";
 
 export function StaffHome({ state, mode, open }: { state: PilotState; mode: StaffMode; open: () => void }) {
+  const learners = enrolledPeople(state);
   const recorded = learners.filter((row) => state.attendance[row.id + ":m3"]).length;
   return (
     <TeachingDashboardPage
@@ -54,6 +55,7 @@ export function StaffClass({
   state: PilotState;
   update: (state: PilotState) => void;
 }) {
+  const learners = enrolledPeople(state);
   const [tab, setTab] = useState("overview");
   const [attendance, setAttendance] = useState(state.attendance);
   const [scores, setScores] = useState(state.scores);

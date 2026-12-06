@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { classPath, resolveRoute, staffClassPath } from "./routes.ts";
-import { attendanceFor, completeActivity, initialState, progress, restoreState, saveNote } from "./state.ts";
+import { attendanceFor, completeActivity, enrolledPeople, initialState, progress, restoreState, saveNote } from "./state.ts";
 
 test("one state drives learner home, learning collection and Class progress", () => {
   const seed = initialState();
@@ -46,4 +46,13 @@ test("shared session attendance survives refresh and updates guardian projection
   const next = { ...state, attendance: { ...state.attendance, "alex:m3": "present" } };
   assert.deepEqual(attendanceFor(state, "alex"), { attended: 2, recorded: 2 });
   assert.deepEqual(attendanceFor(restoreState(JSON.stringify(next)), "alex"), { attended: 3, recorded: 3 });
+});
+
+test("registration updates the shared roster and preserves attendance across reload", () => {
+  const next = { ...initialState(), applicantEnrolled: true };
+  assert.equal(enrolledPeople(next).length, 5);
+  next.attendance = { ...next.attendance, "applicant:m3": "present" };
+  const restored = restoreState(JSON.stringify(next));
+  assert.equal(enrolledPeople(restored).length, 5);
+  assert.equal(restored.attendance["applicant:m3"], "present");
 });
