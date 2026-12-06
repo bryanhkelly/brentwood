@@ -14,7 +14,7 @@ export const budgets = [
   {
     name: "Core controls",
     code: "export { Button, Input, Select, Combobox, MultiSelect, DropdownMenu, Popover, Drawer, Modal, ToastRegion, NumberField, BrentwoodProvider } from 'brentwood';",
-    // Includes the English default string table (about 2.5 kB gzip) that BrentwoodProvider supplies.
+    // Includes provider and controls; a full dictionary import should not be needed.
     maxGzip: 32_000,
   },
   { name: "Whole library", code: "export * from 'brentwood';", maxGzip: 100_000 },
@@ -64,9 +64,8 @@ async function gzipSize(code) {
         .map(([id, module]) => ({ id: id.replaceAll(process.cwd(), "."), renderedBytes: module.renderedLength })),
     }));
     if (
-      chunkInventory.some(
-        (chunk) =>
-          chunk.initial && chunk.largestModules.some((module) => /node_modules[\\/]recharts[\\/]/.test(module.id)),
+      [...chunks.values()].some(
+        (chunk) => seen.has(chunk.fileName) && Object.keys(chunk.modules).some((id) => /node_modules[\\/]recharts[\\/]/.test(id)),
       )
     )
       throw new Error("Chart runtime leaked into initial JavaScript");

@@ -1,6 +1,7 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import ts from "typescript";
+import { buildTokens } from "./tokens.mjs";
 
 // The approved artifact is verified by checksum before extraction in CI.
 const baseline = resolve(process.argv[2] ?? "approved-package/package/dist");
@@ -113,8 +114,12 @@ function inventory(dir) {
 const before = inventory(baseline);
 const after = inventory(candidate);
 const removed = (a, b) => [...a].filter((name) => !b.has(name)).sort();
-function tokenContract(dir) {
-  const document = JSON.parse(read(dir, "tokens.json"));
+function tokenContract(dir, legacySource) {
+  const document = existsSync(resolve(dir, "tokens.json"))
+    ? JSON.parse(read(dir, "tokens.json"))
+    : legacySource
+      ? buildTokens(readFileSync(legacySource, "utf8") + '\n[data-theme="dark"] {}\n', { version: "approved-pre-token-export" })
+      : (() => { throw new Error("Missing published token contract: " + dir); })();
   const extension = "com.becomuna.brentwood";
   const result = new Map();
   for (const [group, values] of Object.entries(document)) {
@@ -132,7 +137,8 @@ function tokenContract(dir) {
     result.set("css." + name, { type: "css", variable: "--" + name, modes: [] });
   return result;
 }
-const oldTokens = tokenContract(baseline);
+const legacySource = process.argv[4];
+const oldTokens = tokenContract(baseline, legacySource);
 const newTokens = tokenContract(candidate);
 const tokenBreaks = [];
 for (const [name, token] of oldTokens) {
@@ -153,6 +159,7 @@ const report = {
   removedClasses: removed(before.classes, after.classes),
   removedTokens: removed(before.tokens, after.tokens),
   tokenBreaks,
+  tokenBaseline: existsSync(resolve(baseline, "tokens.json")) ? "published-token-json" : legacySource,
 };
 mkdirSync("artifacts", { recursive: true });
 writeFileSync("artifacts/package-compatibility.json", JSON.stringify(report, null, 2) + "\n");

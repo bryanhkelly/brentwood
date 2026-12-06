@@ -61,7 +61,7 @@ jobs:
           mkdir -p approved-package
           tar -xzf "$archive" -C approved-package
       - name: Compare approved API declarations, CSS classes and tokens
-        run: node scripts/check-package-compatibility.mjs
+        run: node scripts/check-package-compatibility.mjs approved-package/package/dist dist scripts/baselines/ff793e5-tokens.css
       - name: Audit runtime dependencies
         run: npm audit --omit=dev --audit-level=high
       - name: Check package metadata and type resolution

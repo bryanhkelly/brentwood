@@ -92,6 +92,7 @@ const CANDIDATE_CORE_MODULES = new Set([
   "ui/segmented-control",
   "ui/toolbar",
   "ui/provider",
+  "ui/full-context",
 ]);
 // Established flagship widgets retain their existing candidate classification.
 const FLAGSHIP_CANDIDATES = new Set([

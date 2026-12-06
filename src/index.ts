@@ -18,14 +18,14 @@ export { AnnouncementBanner } from "./components/ui/announcement-banner";
 export { FormErrorSummary, type FormErrorItem } from "./components/ui/form-error-summary";
 export { UnsavedChangesNotice, UnsavedChangesDialog } from "./components/ui/unsaved-changes";
 export * from "./components/ui/modal";
+export { BrentwoodProvider } from "./components/ui/provider";
 export {
-  BrentwoodProvider,
   useBrentwood,
   defaultStrings,
   type BrentwoodStrings,
   type BrentwoodStringOverrides,
   type BrentwoodSettings,
-} from "./components/ui/provider";
+} from "./components/ui/full-context";
 export { Popover, type PopoverTriggerProps } from "./components/ui/popover";
 export { Link, type LinkProps } from "./components/ui/link";
 export { ProgressBar, Spinner } from "./components/ui/progress";
