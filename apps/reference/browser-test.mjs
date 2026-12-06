@@ -249,6 +249,15 @@ try {
   await page.getByRole("button", { name: "Activate display" }).click();
   await page.getByText("Public lesson prompt", { exact: true }).waitFor();
   await verifySurface("classroom-display");
+  await page.goto(origin + "/#/teaching");
+  await page.getByRole("heading", { name: "Teaching command center" }).waitFor();
+  await page.getByRole("link", { name: "Messages", exact: true }).click();
+  await page.getByRole("link", { name: "Attendance", exact: true }).waitFor();
+  await page.reload();
+  await page.getByRole("link", { name: "Attendance", exact: true }).waitFor();
+  await page.goto(origin + "/#/unknown-reference-route");
+  await page.getByRole("button", { name: "Return to workspace home" }).click();
+  await page.getByRole("heading", { name: "Teaching command center" }).waitFor();
   assert.deepEqual(external, [], "Reference app attempted external network access");
   assert.deepEqual(errors, [], "Reference app raised browser errors");
   console.log("Reference learner journey passed");

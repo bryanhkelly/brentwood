@@ -449,3 +449,9 @@ export function resolveRoute(path: string) {
 export function staffClassPath(id: string, mode: "instructor" | "facilitator") {
   return routes.staffClass.path.replace(":classId", encodeURIComponent(id)) + "?mode=" + mode;
 }
+
+// Contextual catalog entries reuse existing route behavior; no duplicate page or route.
+export const contextualCatalog = {
+  "shared.dashboard": "persona-selected workspace home",
+  "shared.not-found": "missing-route recovery",
+} as const;

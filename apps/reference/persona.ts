@@ -1,0 +1,67 @@
+import { resolveRoute, routes } from "./routes.ts";
+
+export const personas = ["dashboard", "family", "teaching", "facilitation", "registrar", "siteHome", "intelligence", "platform"] as const;
+export type Persona = (typeof personas)[number];
+
+const adminRouteKinds = new Set<string>(["siteHome", "organizations", "organization", "people", "site", "programs", "program", "deployments", "deployment", "classes", "classRecord"]);
+
+export function routePersona(route: ReturnType<typeof resolveRoute>): Persona | undefined {
+  if (route.kind === "dashboard" || route.kind === "learning" || route.kind === "class" || route.kind === "activity" || route.kind === "studentCare" || route.kind === "discovery") return "dashboard";
+  const executive = ["intelligence", "geography", "funding", "impact", "reports", "analysis"].includes(route.kind);
+  const platform = route.kind === "platform";
+  return executive
+    ? "intelligence"
+    : platform
+      ? "platform"
+      : route.kind === "registrar" || route.kind === "enrollment"
+        ? "registrar"
+        : adminRouteKinds.has(route.kind) ||
+            [
+              "launch",
+              "relationships",
+              "classification",
+              "settings",
+              "surveys",
+              "studentServices",
+              "catalog",
+              "completion",
+              "fieldTrips",
+              "schoolYears",
+              "goLinks",
+              "enrichment",
+              "workflows",
+              "safeguarding",
+              "websiteBrand",
+              "websitePreview",
+              "campaigns",
+              "services",
+              "procurement",
+              "billing",
+              "curriculum",
+              "course",
+              "events",
+            ].includes(route.kind)
+          ? "siteHome"
+          : route.kind === "family" || route.kind === "familyRecords" || route.kind === "guardianGroups"
+            ? "family"
+            : route.kind === "teaching" ||
+                route.kind === "professional" ||
+                route.kind === "scoring" ||
+                route.kind === "staffAttendance" ||
+                (route.kind === "staffClass" && route.mode === "instructor")
+              ? "teaching"
+              : route.kind === "facilitation" ||
+                  route.kind === "session" ||
+                  route.kind === "display" ||
+                  (route.kind === "staffClass" && route.mode === "facilitator")
+                ? "facilitation"
+                : undefined;
+}
+
+export function homeFor(persona: Persona) {
+  return routes[persona].path;
+}
+
+export function readPersona(value: string | null): Persona {
+  return personas.find((persona) => persona === value) ?? "dashboard";
+}

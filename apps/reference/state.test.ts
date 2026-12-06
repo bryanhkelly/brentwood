@@ -136,3 +136,4 @@ test("site operations persist and unpublished links cannot be active", () => {
   assert.deepEqual(restoreState(JSON.stringify(next)), next);
   assert.equal(restoreState(JSON.stringify({ ...next, goLinkActive: true })).goLinkActive, false);
 });
+

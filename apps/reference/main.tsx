@@ -31,6 +31,7 @@ import { Participation } from "./participation";
 import { StudentCare } from "./student-care";
 import { LearningOperations } from "./learning-operations";
 import { SiteOperations } from "./site-operations";
+import { homeFor, readPersona, routePersona, type Persona } from "./persona";
 import { ProfessionalExample } from "../../src/reference/fixtures/professional-profile-page-example";
 import { AdminExperience, type AdminKind } from "./admin";
 import { SharedExperience, type SharedKind } from "./shared";
@@ -151,6 +152,13 @@ function ClassExperience({ state, update }: { state: PilotState; update: (next: 
 function ReferenceApp() {
   const missingTitleId = useId();
   const [path, setPath] = useState(currentPath);
+  const [persona, setPersona] = useState<Persona>(() => {
+    try {
+      return readPersona(sessionStorage.getItem("brentwood-reference:persona"));
+    } catch {
+      return "dashboard";
+    }
+  });
   const [state, setState] = useState(readState);
   const [epoch, setEpoch] = useState(0);
   const [storageFailed, setStorageFailed] = useState(false);
@@ -173,6 +181,17 @@ function ReferenceApp() {
 
   const route = resolveRoute(path);
   const result = progress(state);
+  useEffect(() => {
+    const next = routePersona(route);
+    if (next) setPersona(next);
+  }, [path]);
+  useEffect(() => {
+    try {
+      sessionStorage.setItem("brentwood-reference:persona", persona);
+    } catch {
+      // Persona continuity remains available in memory.
+    }
+  }, [persona]);
   const adminKinds = [
     "registrar",
     "siteHome",
@@ -205,55 +224,7 @@ function ReferenceApp() {
   const isAdmin = adminKinds.some((kind) => kind === route.kind);
   const isShared = sharedKinds.some((kind) => kind === route.kind);
   const isExtended = Object.hasOwn(extendedPages, route.kind);
-  const executive = ["intelligence", "geography", "funding", "impact", "reports", "analysis"].includes(route.kind);
-  const platform = route.kind === "platform";
-  const activeRole = executive
-    ? "intelligence"
-    : platform
-      ? "platform"
-      : route.kind === "registrar" || route.kind === "enrollment"
-        ? "registrar"
-        : isAdmin ||
-            [
-              "launch",
-              "relationships",
-              "classification",
-              "settings",
-              "surveys",
-              "studentServices",
-              "catalog",
-              "completion",
-              "fieldTrips",
-              "schoolYears",
-              "goLinks",
-              "enrichment",
-              "workflows",
-              "safeguarding",
-              "websiteBrand",
-              "websitePreview",
-              "campaigns",
-              "services",
-              "procurement",
-              "billing",
-              "curriculum",
-              "course",
-              "events",
-            ].includes(route.kind)
-          ? "siteHome"
-          : route.kind === "family" || route.kind === "familyRecords" || route.kind === "guardianGroups"
-            ? "family"
-            : route.kind === "teaching" ||
-                route.kind === "professional" ||
-                route.kind === "scoring" ||
-                route.kind === "staffAttendance" ||
-                (route.kind === "staffClass" && route.mode === "instructor")
-              ? "teaching"
-              : route.kind === "facilitation" ||
-                  route.kind === "session" ||
-                  route.kind === "display" ||
-                  (route.kind === "staffClass" && route.mode === "facilitator")
-                ? "facilitation"
-                : "dashboard";
+  const activeRole = routePersona(route) ?? persona;
   const navEntries =
     activeRole === "dashboard"
       ? [
@@ -509,7 +480,7 @@ function ReferenceApp() {
       <PageFrame aria-labelledby={missingTitleId}>
         <PageHeader titleId={missingTitleId} title="Experience unavailable" />
         <Notice tone="attention">This destination is not included in the current reference scenario.</Notice>
-        <Button onClick={() => navigate(routes.learning.path)}>My classes</Button>
+        <Button onClick={() => navigate(homeFor(activeRole))}>Return to workspace home</Button>
       </PageFrame>
     );
   }
@@ -557,7 +528,8 @@ function ReferenceApp() {
               id === "intelligence" ||
               id === "platform"
             ) {
-              navigate(routes[id].path);
+              setPersona(id);
+              navigate(homeFor(id));
             }
           }}
         />
@@ -566,6 +538,7 @@ function ReferenceApp() {
         <Button
           variant="outline"
           onClick={() => {
+            setPersona("dashboard");
             update(initialState());
             setEpoch((value) => value + 1);
             navigate(routes.dashboard.path);
