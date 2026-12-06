@@ -28,6 +28,8 @@ Shared files (`scripts/smoke-package.mjs`, `scripts/capture-foundation-review.mj
 
 ## Non-reporting freeze
 
+The owner-authorized page-consolidation initiative may add the named page exports and owning stories on its integration branch, with explicit freeze-list updates and full verification. This is not a general removal of the freeze.
+
 Until non-reporting visual acceptance is recorded in [docs/OPEN-GAPS.md](docs/OPEN-GAPS.md) / [docs/VISUAL-REVIEW-CHECKLIST.md](docs/VISUAL-REVIEW-CHECKLIST.md):
 
 - Do not add persona/reference screens, non-analytics public exports, non-reporting capture cases, or dependencies.

@@ -1,0 +1,154 @@
+import { useState } from "react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, within } from "storybook/test";
+import {
+  Button,
+  LearnerClassPage,
+  Typography,
+  type InstructionalMediaState,
+  type LearnerClassDelivery,
+  type LearnerClassPageProps,
+} from "../index";
+import { exampleRecording } from "./fixtures/example-media";
+
+const meta = {
+  title: "07 Product pages/Learner/Class",
+  parameters: { layout: "fullscreen" },
+} satisfies Meta;
+export default meta;
+type Story = StoryObj<typeof meta>;
+type Mode = LearnerClassDelivery["kind"];
+
+const lessons = [
+  { id: "intro", title: "Introduction to AI", detail: "Session 1" },
+  { id: "practice", title: "Working with AI", detail: "Session 2" },
+  { id: "apply", title: "Digital productivity", detail: "Session 3" },
+  { id: "review", title: "Putting it into practice", detail: "Session 4" },
+];
+
+function PilotClass({ mode = "recorded", workshop = false }: { mode?: Mode; workshop?: boolean }) {
+  const [selected, setSelected] = useState(workshop ? "intro" : "practice");
+  const [tab, setTab] = useState("overview");
+  const [media, setMedia] = useState<InstructionalMediaState>({ kind: "idle" });
+  const [muted, setMuted] = useState(true);
+  const items = workshop ? lessons.slice(0, 1) : lessons;
+  const lesson = items.find((item) => item.id === selected) ?? items[0]!;
+  const recording = {
+    title: lesson.title + " recording",
+    state: media,
+    onActivate: () => setMedia(exampleRecording),
+    onError: () => setMedia({ kind: "error", message: "Recording could not be played." }),
+  };
+  const delivery: LearnerClassDelivery =
+    mode === "recorded"
+      ? { kind: mode, media: recording }
+      : mode === "synchronized"
+        ? {
+            kind: mode,
+            detail: "Playback follows the classroom facilitator.",
+            media: { ...recording, muted },
+            actions: <Button onClick={() => setMuted((value) => !value)}>{muted ? "Enable sound" : "Mute sound"}</Button>,
+          }
+        : mode === "live"
+          ? {
+              kind: mode,
+              session: {
+                title: "Live class",
+                provider: { label: "Zoom" },
+                state: { kind: "scheduled" },
+                timeLabel: "Saturday, 10:00 AM",
+                description: "The join link will be available when the session opens.",
+              },
+            }
+          : {
+              kind: mode,
+              title:
+                mode === "in-person" ? "Class location" : mode === "completed" ? "Class completed" : "Independent study",
+              detail:
+                mode === "in-person"
+                  ? "Community Learning Center · Room 2"
+                  : mode === "completed"
+                    ? "Your completion has been recorded."
+                    : "Work through the materials at your own pace.",
+            };
+  const state: LearnerClassPageProps["state"] = {
+    kind: "ready",
+    title: workshop ? "Introduction to AI" : "AI & Digital Skills",
+    description: workshop ? "One-hour introductory workshop" : "Four-session community learning program",
+    instructors: [{ id: "teacher", name: "Jordan Williams", detail: "Lead instructor" }],
+    session: { title: lesson.title, detail: lesson.detail, description: "Explore practical ways to use AI responsibly." },
+    delivery,
+    activities: items.map((item) => ({
+      ...item,
+      state: mode === "completed" || (!workshop && item.id === "intro") ? "complete" : "available",
+      openAllowed: true,
+    })),
+    selectedActivityId: selected,
+    progress: {
+      label: "Class progress",
+      value: mode === "completed" ? items.length : workshop ? 0 : 1,
+      max: items.length,
+    },
+    tabs: [
+      {
+        id: "overview",
+        label: "Overview",
+        content: <Typography as="p">Learn how to evaluate AI-generated information and apply it to everyday tasks.</Typography>,
+      },
+      {
+        id: "resources",
+        label: "Resources",
+        content: <Typography as="p">Session worksheet and practice guide.</Typography>,
+      },
+      {
+        id: "notes",
+        label: "My notes",
+        content: <Typography as="p">No notes saved for this session.</Typography>,
+      },
+    ],
+    selectedTab: tab,
+  };
+  return (
+    <LearnerClassPage
+      state={state}
+      onTabChange={setTab}
+      onSelectActivity={(id) => {
+        setSelected(id);
+        setMedia({ kind: "idle" });
+        setTab("overview");
+      }}
+    />
+  );
+}
+
+export const PhaseOneWorkshop: Story = { render: () => <PilotClass workshop mode="live" /> };
+export const PhaseTwoProgram: Story = {
+  render: () => <PilotClass />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("main")).toHaveAccessibleName("AI & Digital Skills");
+    await expect(canvas.getByText("Jordan Williams")).toBeVisible();
+    await userEvent.click(canvas.getByRole("tab", { name: "Resources" }));
+    await expect(canvas.getByText("Session worksheet and practice guide.")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Open Digital productivity" }));
+    await expect(canvas.getByRole("heading", { name: "Digital productivity", level: 2 })).toBeVisible();
+  },
+};
+export const Recorded: Story = { render: () => <PilotClass /> };
+export const Synchronized: Story = { render: () => <PilotClass mode="synchronized" /> };
+export const Independent: Story = { render: () => <PilotClass mode="independent" /> };
+export const InPerson: Story = { render: () => <PilotClass mode="in-person" /> };
+export const Completed: Story = { render: () => <PilotClass mode="completed" /> };
+export const Loading: Story = {
+  render: () => <LearnerClassPage state={{ kind: "loading" }} onTabChange={() => undefined} />,
+};
+export const Restricted: Story = {
+  render: () => (
+    <LearnerClassPage state={{ kind: "restricted", message: "Class access is unavailable." }} onTabChange={() => undefined} />
+  ),
+};
+export const Error: Story = {
+  render: () => (
+    <LearnerClassPage state={{ kind: "error", message: "Class could not be loaded." }} onTabChange={() => undefined} />
+  ),
+};

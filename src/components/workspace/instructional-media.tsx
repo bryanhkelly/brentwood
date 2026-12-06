@@ -23,6 +23,8 @@ export function InstructionalMedia({
   onActivate,
   videoRef,
   presentation = "standard",
+  controls = true,
+  muted,
   onPlay,
   onPause,
   onEnded,
@@ -36,6 +38,9 @@ export function InstructionalMedia({
   videoRef?: Ref<HTMLVideoElement>;
   /** Learning presentation only; delivery and media state remain caller-owned. */
   presentation?: "standard" | "learning";
+  /** Facilitator-controlled playback can disable independent seeking. */
+  controls?: boolean;
+  muted?: boolean;
 } & Pick<
   VideoHTMLAttributes<HTMLVideoElement>,
   "onPlay" | "onPause" | "onEnded" | "onError" | "onLoadedMetadata" | "onTimeUpdate"
@@ -57,7 +62,8 @@ export function InstructionalMedia({
             src={state.src}
             className="aspect-video w-full bg-black"
             playsInline
-            controls
+            controls={controls}
+            muted={muted}
             preload="metadata"
             crossOrigin={state.crossOrigin}
             onPlay={onPlay}

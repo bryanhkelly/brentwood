@@ -4,9 +4,7 @@ import { expect, userEvent, within } from "storybook/test";
 import {
   Button,
   Drawer,
-  PageFrame,
-  PageHeader,
-  FilterBar,
+  DirectoryPage,
   DirectoryTable,
   EmptyState,
   Field,
@@ -40,8 +38,8 @@ function CollectionWorkspace() {
       return a[key].localeCompare(b[key]) * (sort.direction === "ascending" ? 1 : -1);
     });
   return (
-    <PageFrame width="wide" aria-labelledby="people-title">
-      <PageHeader
+    <DirectoryPage
+        width="wide"
         titleId="people-title"
         title="People directory"
         eyebrow="Administration"
@@ -51,9 +49,6 @@ function CollectionWorkspace() {
             Add person
           </Button>
         }
-      />
-      <FilterBar
-        label="People directory"
         query={query}
         onQueryChange={(q) => {
           setQuery(q);
@@ -76,7 +71,7 @@ function CollectionWorkspace() {
             </Select>
           </Field>
         }
-      />
+      >
       {message && (
         <Notice tone="success" onDismiss={() => setMessage("")}>
           {message}
@@ -176,13 +171,12 @@ function CollectionWorkspace() {
           </form>
         )}
       </Drawer>
-    </PageFrame>
+    </DirectoryPage>
   );
 }
 const meta = {
   id: "09-reference-experiences-administrative-collection",
   title: "07 Product pages/Administration/Directories",
-  id: "07-reference-experiences-administrative-collection",
   parameters: { layout: "fullscreen" },
 } satisfies Meta;
 export default meta;

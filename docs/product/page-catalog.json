@@ -25,7 +25,7 @@
       "components": ["ClassWorkspacePage"],
       "legacySources": ["src/routes/class_.$classId.tsx", "src/routes/learn.course.$courseAttemptId.tsx"],
       "requirements": "Class details and instructor above media; lesson/session navigation; live, recorded, synchronized, self-paced, in-person and completed variants. Reconcile discussions, homework, knowledge checks and notes; no separate credit/noncredit product.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [

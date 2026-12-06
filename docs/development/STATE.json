@@ -14,10 +14,13 @@
     },
     {
       "id": "PAGE-TEMPLATES",
-      "status": "queued",
+      "status": "in-progress",
       "title": "Prove page templates and flagship learner Class",
-      "dependsOn": ["PAGE-INVENTORY"],
-      "spec": "work/PAGE-TEMPLATES.md"
+      "dependsOn": [
+        "PAGE-INVENTORY"
+      ],
+      "spec": "work/PAGE-TEMPLATES.md",
+      "owner": "lead page architecture"
     }
   ],
   "deferred": [
