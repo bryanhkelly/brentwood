@@ -39,7 +39,18 @@ async function gzipSize(code) {
     const outputs = (Array.isArray(result) ? result : [result]).flatMap((r) => r.output);
     // Only the initial chunk counts; lazily loaded chunks (chart plotting) are excluded.
     const initial = outputs.find((o) => o.type === "chunk" && o.isEntry);
-    return gzipSync(initial.code, { level: 9 }).length;
+    if (!initial || initial.type !== "chunk") throw new Error("Missing consumer entry chunk");
+    const chunks = new Map(outputs.filter((o) => o.type === "chunk").map((o) => [o.fileName, o]));
+    const seen = new Set();
+    function staticSize(chunk) {
+      if (seen.has(chunk.fileName)) return 0;
+      seen.add(chunk.fileName);
+      return (
+        gzipSync(chunk.code, { level: 9 }).length +
+        chunk.imports.reduce((sum, name) => sum + (chunks.has(name) ? staticSize(chunks.get(name)) : 0), 0)
+      );
+    }
+    return staticSize(initial);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -51,6 +62,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const size = await gzipSize(budget.code);
     const ok = size <= budget.maxGzip;
     failed ||= !ok;
+    if (ok && size >= budget.maxGzip * 0.95) {
+      console.warn(`${budget.name}: less than 5% bundle headroom; optimize before raising the budget.`);
+    }
     console.log(
       `${ok ? "✓" : "✗"} ${budget.name}: ${(size / 1000).toFixed(1)} kB gzip (budget ${budget.maxGzip / 1000} kB)`,
     );
