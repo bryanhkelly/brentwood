@@ -3,7 +3,7 @@ import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
-import { Grid, Inline, Stack } from "../ui/layout";
+import { Grid, Inline, Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { ActionFooter } from "./action-footer";
 import { ContentTabs, type ContentTab } from "./content-tabs";
@@ -19,6 +19,9 @@ export type PersonProfileData = {
   photoSrc?: string;
   status?: { label: string; tone: StatusTone };
   facts?: readonly RecordFact[];
+  summary?: readonly { id: string; label: string; value: string; detail?: string }[];
+  background?: readonly RecordFact[];
+  portfolio?: readonly { id: string; title: string; detail?: string; openAllowed?: boolean }[];
   biography?: string;
   expertise?: readonly string[];
   connections?: readonly { id: string; name: string; detail: string; photoSrc?: string }[];
@@ -36,6 +39,7 @@ export type PersonProfilePageProps = {
   rail?: ReactNode;
   breadcrumbs?: ReactNode;
   onRetry?: () => void;
+  onOpenPortfolioItem?: (id: string) => void;
 };
 
 /** All supplied fields, connections, tabs and actions must already be authorized.
@@ -49,6 +53,7 @@ export function PersonProfilePage({
   rail,
   breadcrumbs,
   onRetry,
+  onOpenPortfolioItem,
 }: PersonProfilePageProps) {
   const titleId = useId();
   if (state.kind !== "ready") {
@@ -70,6 +75,27 @@ export function PersonProfilePage({
   const profile = state.profile;
   const overview = (
     <Stack gap="relaxed">
+      {!!profile.summary?.length && (
+        <Grid columns={4} aria-label="Profile summary">
+          {profile.summary.map((metric) => (
+            <Surface key={metric.id} tone="panel" padding="standard">
+              <Stack gap="compact">
+                <Typography as="p" variant="caption" tone="muted">
+                  {metric.label}
+                </Typography>
+                <Typography as="p" variant="metric">
+                  {metric.value}
+                </Typography>
+                {metric.detail && (
+                  <Typography as="p" variant="caption" tone="muted">
+                    {metric.detail}
+                  </Typography>
+                )}
+              </Stack>
+            </Surface>
+          ))}
+        </Grid>
+      )}
       {profile.biography && (
         <Panel title="About">
           <Typography as="p" variant="reading" className="whitespace-pre-wrap">
@@ -86,6 +112,36 @@ export function PersonProfilePage({
               </span>
             ))}
           </Inline>
+        </Panel>
+      )}
+      {!!profile.background?.length && (
+        <Panel title="Background and qualifications">
+          <RecordFacts items={profile.background} />
+        </Panel>
+      )}
+      {!!profile.portfolio?.length && (
+        <Panel title="Teaching and learning portfolio">
+          <Stack>
+            {profile.portfolio.map((item) => (
+              <Inline key={item.id} justify="between">
+                <Stack gap="compact" className="min-w-0">
+                  <Typography as="h3" variant="subheading">
+                    {item.title}
+                  </Typography>
+                  {item.detail && (
+                    <Typography as="p" variant="caption" tone="muted">
+                      {item.detail}
+                    </Typography>
+                  )}
+                </Stack>
+                {item.openAllowed && onOpenPortfolioItem && (
+                  <Button variant="outline" size="sm" onClick={() => onOpenPortfolioItem(item.id)}>
+                    View details<span className="sr-only"> {item.title}</span>
+                  </Button>
+                )}
+              </Inline>
+            ))}
+          </Stack>
         </Panel>
       )}
       {!!profile.facts?.length && (
