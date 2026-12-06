@@ -231,9 +231,9 @@ export const RetryInteraction: Story = {
   render: () => <Inbox detailFirst />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.type(canvas.getByRole("textbox", { name: "Message" }), "Thanks for the feedback.");
+    await userEvent.type(canvas.getByRole("textbox", { name: /^Message\b/ }), "Thanks for the feedback.");
     await userEvent.click(canvas.getByRole("button", { name: "Send message" }));
-    await expect(canvas.getByRole("textbox", { name: "Message" })).toHaveValue("Thanks for the feedback.");
+    await expect(canvas.getByRole("textbox", { name: /^Message\b/ })).toHaveValue("Thanks for the feedback.");
     await userEvent.click(canvas.getByRole("button", { name: "Retry send" }));
     await expect(canvas.getByText("Thanks for the feedback.")).toBeVisible();
   },

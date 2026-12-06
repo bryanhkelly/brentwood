@@ -475,7 +475,7 @@ export function DiscussionPanel(props: DiscussionPanelProps) {
                       <Typography as="p">{topic.prompt}</Typography>
                       {topic.replyCount !== undefined && (
                         <Typography variant="caption" tone="muted">
-                          {topic.replyCount} replies
+                          {topic.replyCount} {topic.replyCount === 1 ? "reply" : "replies"}
                         </Typography>
                       )}
                     </Stack>

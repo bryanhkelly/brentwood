@@ -113,6 +113,34 @@ export function LearnerClassPage({
       sessionHeading.current?.focus();
     }
   }, [selectedActivityId]);
+  const sessionContent =
+    state.kind === "ready" ? (
+      <>
+        <Surface tone="editorial" padding="relaxed">
+          <Stack gap="compact">
+            <h2
+              ref={sessionHeading}
+              tabIndex={-1}
+              data-type="section"
+              className="v7-type text-balance focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
+            >
+              {state.session.title}
+            </h2>
+            {state.session.detail && (
+              <Typography as="p" variant="caption" tone="muted">
+                {state.session.detail}
+              </Typography>
+            )}
+            {state.session.description && (
+              <Typography as="p" variant="reading">
+                {state.session.description}
+              </Typography>
+            )}
+          </Stack>
+        </Surface>
+        <Delivery delivery={state.delivery} />
+      </>
+    ) : null;
   return (
     <PageFrame id="main-content" width="wide" aria-labelledby={titleId}>
       {state.kind === "ready" ? (
@@ -169,33 +197,7 @@ export function LearnerClassPage({
           )}
           <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(14rem,18rem)]">
             <Stack gap="relaxed">
-              {(!state.sessionTabId || !state.tabs.some((tab) => tab.id === state.sessionTabId)) && (
-                <>
-                  <Surface tone="editorial" padding="relaxed">
-                    <Stack gap="compact">
-                      <h2
-                        ref={sessionHeading}
-                        tabIndex={-1}
-                        data-type="section"
-                        className="v7-type text-balance focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
-                      >
-                        {state.session.title}
-                      </h2>
-                      {state.session.detail && (
-                        <Typography as="p" variant="caption" tone="muted">
-                          {state.session.detail}
-                        </Typography>
-                      )}
-                      {state.session.description && (
-                        <Typography as="p" variant="reading">
-                          {state.session.description}
-                        </Typography>
-                      )}
-                    </Stack>
-                  </Surface>
-                  <Delivery delivery={state.delivery} />
-                </>
-              )}
+              {(!state.sessionTabId || !state.tabs.some((tab) => tab.id === state.sessionTabId)) && sessionContent}
               {state.tabs.length > 0 && (
                 <ContentTabs
                   label="Class content"
@@ -205,29 +207,7 @@ export function LearnerClassPage({
                           ...tab,
                           content: (
                             <Stack gap="relaxed">
-                              <Surface tone="editorial" padding="relaxed">
-                                <Stack gap="compact">
-                                  <h2
-                                    ref={sessionHeading}
-                                    tabIndex={-1}
-                                    data-type="section"
-                                    className="v7-type text-balance focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
-                                  >
-                                    {state.session.title}
-                                  </h2>
-                                  {state.session.detail && (
-                                    <Typography as="p" variant="caption" tone="muted">
-                                      {state.session.detail}
-                                    </Typography>
-                                  )}
-                                  {state.session.description && (
-                                    <Typography as="p" variant="reading">
-                                      {state.session.description}
-                                    </Typography>
-                                  )}
-                                </Stack>
-                              </Surface>
-                              <Delivery delivery={state.delivery} />
+                              {sessionContent}
                               {tab.content}
                             </Stack>
                           ),
