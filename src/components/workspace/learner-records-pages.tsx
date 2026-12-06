@@ -253,7 +253,9 @@ export function LearnerRecordsPage({
           <Notice tone="info">Official daily attendance is distinct from session participation.</Notice>
         )}
         {ready && view === "transcripts" && (
-          <Notice tone="info">Issued transcripts are distinct from report cards and noncredit completion records.</Notice>
+          <Notice tone="info">
+            Issued transcripts are distinct from report cards and noncredit completion records.
+          </Notice>
         )}
         <RecordWindow state={state} emptyTitle={"No " + title.toLowerCase() + " returned"} onRetry={onRetry}>
           <Typography as="h2" variant="subheading">
@@ -290,7 +292,14 @@ export function LearnerRecordsPage({
             ]}
             rowActions={
               onOpen
-                ? [{ id: "open", label: "View record", allowed: (row) => !!row.openAllowed, onClick: (row) => onOpen(row.id) }]
+                ? [
+                    {
+                      id: "open",
+                      label: "View record",
+                      allowed: (row) => !!row.openAllowed,
+                      onClick: (row) => onOpen(row.id),
+                    },
+                  ]
                 : undefined
             }
             rowActionsPresentation="menu"

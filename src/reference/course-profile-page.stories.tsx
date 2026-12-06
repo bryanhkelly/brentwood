@@ -23,7 +23,8 @@ function Example({ manage = true }: { manage?: boolean }) {
             name: "Practical Digital Skills",
             imageSrc: exampleClassArtwork,
             subtitle: "DS-101 · Digital literacy · Publisher curriculum",
-            description: "Develop confidence with digital tools, evaluate online information and practice responsible AI use.",
+            description:
+              "Develop confidence with digital tools, evaluate online information and practice responsible AI use.",
             status: { label: "Published", tone: "success" },
             summary: [
               { id: "metric-0", label: "Units", value: "4", detail: "Example scoped snapshot" },
@@ -72,9 +73,21 @@ function Example({ manage = true }: { manage?: boolean }) {
               ],
               onOpen: () => setOpened("AI & Digital Skills"),
             },
-            objectives: <Panel title="Objectives"><p>Example authorized objectives content.</p></Panel>,
-            assets: <Panel title="Resources and rights"><p>Example authorized resources and rights content.</p></Panel>,
-            reviews: manage ? <Panel title="Reviews and publication"><p>Example authorized reviews and publication content.</p></Panel> : undefined,
+            objectives: (
+              <Panel title="Objectives">
+                <p>Example authorized objectives content.</p>
+              </Panel>
+            ),
+            assets: (
+              <Panel title="Resources and rights">
+                <p>Example authorized resources and rights content.</p>
+              </Panel>
+            ),
+            reviews: manage ? (
+              <Panel title="Reviews and publication">
+                <p>Example authorized reviews and publication content.</p>
+              </Panel>
+            ) : undefined,
           },
         }}
         selectedTab={tab}
@@ -125,9 +138,7 @@ export const Restricted: Story = {
   ),
 };
 export const Loading: Story = {
-  render: () => (
-    <CourseProfilePage state={{ kind: "loading" }} selectedTab="overview" onTabChange={() => undefined} />
-  ),
+  render: () => <CourseProfilePage state={{ kind: "loading" }} selectedTab="overview" onTabChange={() => undefined} />,
 };
 export const Error: Story = {
   render: () => (

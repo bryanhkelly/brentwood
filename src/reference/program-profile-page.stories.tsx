@@ -23,7 +23,8 @@ function Example({ manage = true }: { manage?: boolean }) {
             name: "Community Digital Skills",
             imageSrc: exampleClassArtwork,
             subtitle: "Central Community Learning · Adult education",
-            description: "Practical digital literacy and AI learning through instructor-led workshops and guided activities.",
+            description:
+              "Practical digital literacy and AI learning through instructor-led workshops and guided activities.",
             status: { label: "Active", tone: "success" },
             summary: [
               { id: "metric-0", label: "Offering versions", value: "3", detail: "Example scoped snapshot" },
@@ -60,20 +61,30 @@ function Example({ manage = true }: { manage?: boolean }) {
               ],
               onOpen: () => setOpened("Winter digital skills"),
             },
-            faculty: manage ? {
-              rows: [
-                {
-                  id: "faculty-1",
-                  name: "Jordan Williams",
-                  photoSrc: examplePortrait,
-                  role: "Lead instructor",
-                  openAllowed: true,
-                },
-              ],
-              onOpen: () => setOpened("Jordan Williams"),
-            } : undefined,
-            outcomes: <Panel title="Outcomes"><p>Example authorized outcomes content.</p></Panel>,
-            versionImpact: manage ? <Panel title="Version impact"><p>Example authorized version impact content.</p></Panel> : undefined,
+            faculty: manage
+              ? {
+                  rows: [
+                    {
+                      id: "faculty-1",
+                      name: "Jordan Williams",
+                      photoSrc: examplePortrait,
+                      role: "Lead instructor",
+                      openAllowed: true,
+                    },
+                  ],
+                  onOpen: () => setOpened("Jordan Williams"),
+                }
+              : undefined,
+            outcomes: (
+              <Panel title="Outcomes">
+                <p>Example authorized outcomes content.</p>
+              </Panel>
+            ),
+            versionImpact: manage ? (
+              <Panel title="Version impact">
+                <p>Example authorized version impact content.</p>
+              </Panel>
+            ) : undefined,
           },
         }}
         selectedTab={tab}
@@ -124,9 +135,7 @@ export const Restricted: Story = {
   ),
 };
 export const Loading: Story = {
-  render: () => (
-    <ProgramProfilePage state={{ kind: "loading" }} selectedTab="overview" onTabChange={() => undefined} />
-  ),
+  render: () => <ProgramProfilePage state={{ kind: "loading" }} selectedTab="overview" onTabChange={() => undefined} />,
 };
 export const Error: Story = {
   render: () => (

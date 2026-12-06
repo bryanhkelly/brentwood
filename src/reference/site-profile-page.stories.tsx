@@ -23,7 +23,8 @@ function Example({ manage = true }: { manage?: boolean }) {
             name: "North Learning Center",
             imageSrc: exampleSiteArtwork,
             subtitle: "Central Community Learning · Physical site · Pacific time",
-            description: "A community learning center providing instructor-led and facilitated learning for youth and adults.",
+            description:
+              "A community learning center providing instructor-led and facilitated learning for youth and adults.",
             status: { label: "Active", tone: "success" },
             summary: [
               { id: "metric-0", label: "Active learners", value: "86", detail: "Example scoped snapshot" },
@@ -60,22 +61,40 @@ function Example({ manage = true }: { manage?: boolean }) {
               ],
               onOpen: () => setOpened("Room A"),
             },
-            staff: manage ? {
-              rows: [
-                {
-                  id: "staff-1",
-                  name: "Jordan Williams",
-                  photoSrc: examplePortrait,
-                  role: "Instructor",
-                  openAllowed: true,
-                },
-              ],
-              onOpen: () => setOpened("Jordan Williams"),
-            } : undefined,
-            calendar: <Panel title="Calendar"><p>Example authorized calendar content.</p></Panel>,
-            announcements: <Panel title="Announcements"><p>Example authorized announcements content.</p></Panel>,
-            conferences: <Panel title="Teacher conferences"><p>Example authorized teacher conferences content.</p></Panel>,
-            management: manage ? <Panel title="Site management"><p>Example authorized site management content.</p></Panel> : undefined,
+            staff: manage
+              ? {
+                  rows: [
+                    {
+                      id: "staff-1",
+                      name: "Jordan Williams",
+                      photoSrc: examplePortrait,
+                      role: "Instructor",
+                      openAllowed: true,
+                    },
+                  ],
+                  onOpen: () => setOpened("Jordan Williams"),
+                }
+              : undefined,
+            calendar: (
+              <Panel title="Calendar">
+                <p>Example authorized calendar content.</p>
+              </Panel>
+            ),
+            announcements: (
+              <Panel title="Announcements">
+                <p>Example authorized announcements content.</p>
+              </Panel>
+            ),
+            conferences: (
+              <Panel title="Teacher conferences">
+                <p>Example authorized teacher conferences content.</p>
+              </Panel>
+            ),
+            management: manage ? (
+              <Panel title="Site management">
+                <p>Example authorized site management content.</p>
+              </Panel>
+            ) : undefined,
           },
         }}
         selectedTab={tab}
@@ -126,9 +145,7 @@ export const Restricted: Story = {
   ),
 };
 export const Loading: Story = {
-  render: () => (
-    <SiteProfilePage state={{ kind: "loading" }} selectedTab="overview" onTabChange={() => undefined} />
-  ),
+  render: () => <SiteProfilePage state={{ kind: "loading" }} selectedTab="overview" onTabChange={() => undefined} />,
 };
 export const Error: Story = {
   render: () => (

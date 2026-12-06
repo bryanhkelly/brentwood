@@ -176,7 +176,9 @@ function AdministrativeRecord<T extends RecordIdentity>({
                       <Panel title={label + " details"}>
                         <Stack>
                           {state.record.description && (
-                            <Typography as="p" variant="reading">{state.record.description}</Typography>
+                            <Typography as="p" variant="reading">
+                              {state.record.description}
+                            </Typography>
                           )}
                           <RecordFacts items={state.record.facts} />
                         </Stack>
@@ -554,16 +556,16 @@ export function SiteProfilePage(props: SiteProfilePageProps) {
           identity="Person"
           collection={record.staff}
           people
-          columns={[
-            { id: "role", title: "Assignment", render: (row) => row.role },
-          ]}
+          columns={[{ id: "role", title: "Assignment", render: (row) => row.role }]}
         />
       ),
     });
   }
   if (record?.calendar) sections.push({ id: "calendar", label: "Calendar", content: record.calendar });
-  if (record?.announcements) sections.push({ id: "announcements", label: "Announcements", content: record.announcements });
-  if (record?.conferences) sections.push({ id: "conferences", label: "Teacher conferences", content: record.conferences });
+  if (record?.announcements)
+    sections.push({ id: "announcements", label: "Announcements", content: record.announcements });
+  if (record?.conferences)
+    sections.push({ id: "conferences", label: "Teacher conferences", content: record.conferences });
   if (record?.management) sections.push({ id: "management", label: "Site management", content: record.management });
   return <AdministrativeRecord {...props} label="Site" identityKind="site" sections={sections} />;
 }
@@ -625,15 +627,14 @@ export function ProgramProfilePage(props: ProgramProfilePageProps) {
           identity="Person"
           collection={record.faculty}
           people
-          columns={[
-            { id: "role", title: "Role", render: (row) => row.role },
-          ]}
+          columns={[{ id: "role", title: "Role", render: (row) => row.role }]}
         />
       ),
     });
   }
   if (record?.outcomes) sections.push({ id: "outcomes", label: "Outcomes", content: record.outcomes });
-  if (record?.versionImpact) sections.push({ id: "versionImpact", label: "Version impact", content: record.versionImpact });
+  if (record?.versionImpact)
+    sections.push({ id: "versionImpact", label: "Version impact", content: record.versionImpact });
   return <AdministrativeRecord {...props} label="Program" identityKind="program" sections={sections} />;
 }
 

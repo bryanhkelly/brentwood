@@ -137,7 +137,7 @@ jobs:
       - name: Capture current product page review PNGs
         run: npm run review:foundation
         env:
-          BRENTWOOD_REVIEW_CASES: instructor-portfolio,collection,learner-class-pilot,class-administration-page,organization-record-page,teacher-command-center,event-profile,study-group-profile,site-profile-page,program-profile-page,course-profile-page
+          BRENTWOOD_REVIEW_CASES: instructor-portfolio,collection,learner-class-pilot,class-administration-page,organization-record-page,teacher-command-center,event-profile,study-group-profile,site-profile-page,program-profile-page,course-profile-page,learner-assignments,learner-released-grades,learner-attendance,learner-transcripts,learner-report-cards,learner-credentials
           BRENTWOOD_REVIEW_WIDTHS: "1440"
       - uses: actions/upload-artifact@v4
         if: always()

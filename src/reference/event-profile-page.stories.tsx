@@ -23,18 +23,21 @@ function Example({ organizer = true }: { organizer?: boolean }) {
           name: "Community learning open house",
           imageSrc: exampleSiteArtwork,
           subtitle: "Open house · Central Community Learning",
-          description: "Meet the teaching team, explore upcoming programs, and learn how to participate in community learning.",
+          description:
+            "Meet the teaching team, explore upcoming programs, and learn how to participate in community learning.",
           status: { label: "Scheduled", tone: "info" },
           headerMetadata: [
             { label: "Date and time", value: "Dec 12 · 10:00 AM–12:00 PM Pacific" },
             { label: "Location", value: "North Learning Center · Main hall" },
             { label: "RSVP access", value: "Invitation only" },
           ],
-          summary: organizer ? [
-            { id: "rsvp", label: "RSVPs", value: "24", detail: "Confirmed registrations" },
-            { id: "attended", label: "Checked in", value: attendance === "Attended" ? "1" : "0" },
-            { id: "capacity", label: "Capacity", value: "40" },
-          ] : undefined,
+          summary: organizer
+            ? [
+                { id: "rsvp", label: "RSVPs", value: "24", detail: "Confirmed registrations" },
+                { id: "attended", label: "Checked in", value: attendance === "Attended" ? "1" : "0" },
+                { id: "capacity", label: "Capacity", value: "40" },
+              ]
+            : undefined,
           facts: [
             { label: "Program", value: "Community learning" },
             { label: "Organizer", value: "Taylor Brooks" },
@@ -52,19 +55,41 @@ function Example({ organizer = true }: { organizer?: boolean }) {
           hosts: {
             rows: [{ id: "host", name: "Jordan Williams", photoSrc: examplePortrait, role: "Instructor" }],
           },
-          registrations: organizer ? {
-            rows: [{ id: "registration", name: "Alex Morgan", response: "Confirmed", attendance }],
-            rowActions: [
-              { id: "check-in", label: "Check in", allowed: () => attendance === "Not recorded", onClick: () => setAttendance("Attended") },
-              { id: "no-show", label: "Mark no-show", allowed: () => attendance === "Not recorded", onClick: () => setAttendance("No-show") },
-            ],
-          } : undefined,
+          registrations: organizer
+            ? {
+                rows: [{ id: "registration", name: "Alex Morgan", response: "Confirmed", attendance }],
+                rowActions: [
+                  {
+                    id: "check-in",
+                    label: "Check in",
+                    allowed: () => attendance === "Not recorded",
+                    onClick: () => setAttendance("Attended"),
+                  },
+                  {
+                    id: "no-show",
+                    label: "Mark no-show",
+                    allowed: () => attendance === "Not recorded",
+                    onClick: () => setAttendance("No-show"),
+                  },
+                ],
+              }
+            : undefined,
         },
       }}
       selectedTab={tab}
       onTabChange={setTab}
-      actions={!organizer && <Button disabled={rsvp} onClick={() => setRsvp(true)}>{rsvp ? "RSVP confirmed" : "RSVP"}</Button>}
-      overviewContent={<Panel title="What to expect"><p>Bring questions about programs, enrollment and the learning experience.</p></Panel>}
+      actions={
+        !organizer && (
+          <Button disabled={rsvp} onClick={() => setRsvp(true)}>
+            {rsvp ? "RSVP confirmed" : "RSVP"}
+          </Button>
+        )
+      }
+      overviewContent={
+        <Panel title="What to expect">
+          <p>Bring questions about programs, enrollment and the learning experience.</p>
+        </Panel>
+      }
     />
   );
 }
@@ -89,5 +114,11 @@ export const Attendee: Story = {
 };
 export const VisualReview: Story = { render: () => <Example /> };
 export const Restricted: Story = {
-  render: () => <EventProfilePage state={{ kind: "restricted", message: "This event is not available." }} selectedTab="overview" onTabChange={() => undefined} />,
+  render: () => (
+    <EventProfilePage
+      state={{ kind: "restricted", message: "This event is not available." }}
+      selectedTab="overview"
+      onTabChange={() => undefined}
+    />
+  ),
 };
