@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ArrowRight } from "lucide-react";
 import { expect, userEvent, within } from "storybook/test";
 import { Button } from "./button";
+import {tokenColor} from "../../testing/token-color";
 
 const meta = {
   id: "foundations-button", title: "02 Primitives/Button",
@@ -130,15 +131,15 @@ export const ActionHierarchy: Story = {
     const canvas=within(canvasElement),view=canvasElement.ownerDocument.defaultView!;
     const outline=canvas.getByRole("button",{name:"Export report"});
     const style=view.getComputedStyle(outline);
-    await expect(style.borderTopColor).toBe("rgb(16, 29, 57)");
-    await expect(style.backgroundColor).toBe("rgb(255, 255, 255)");
-    await expect(style.color).toBe("rgb(16, 29, 57)");
+    await expect(style.borderTopColor).toBe(tokenColor(canvasElement,"--action-outline"));
+    await expect(style.backgroundColor).toBe(tokenColor(canvasElement,"--action-outline-surface"));
+    await expect(style.color).toBe(tokenColor(canvasElement,"--action-outline"));
     await expect(style.borderTopWidth).toBe("1px");
     await expect(style.borderTopLeftRadius).toBe("0px");
     for(const disabled of [canvas.getByRole("button",{name:"Unavailable export"}),canvas.getByRole("button",{name:"Preparing report…"}),canvas.getByRole("link",{name:"Unavailable preview"})]){
       const computed=view.getComputedStyle(disabled);
-      await expect(computed.borderTopColor).toBe("rgb(203, 213, 225)");
-      await expect(computed.color).toBe("rgb(82, 98, 124)");
+      await expect(computed.borderTopColor).toBe(tokenColor(canvasElement,"--action-outline-disabled-border"));
+      await expect(computed.color).toBe(tokenColor(canvasElement,"--muted-foreground"));
     }
     await expect(canvas.getByRole("button",{name:"Unavailable export"})).toBeDisabled();
     await expect(canvas.getByRole("button",{name:"Preparing report…"})).toHaveAttribute("aria-busy","true");

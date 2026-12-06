@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { ActionFooter, Button, ContentTabs, DashboardProgress, Field, InstructionalMedia, Inline, MasterDetailListItem, PageFrame, PageHeader, ProductIcon, Stack, StatusBadge, Surface, Textarea, Typography, WorkspaceNotice, type InstructionalMediaState } from "../index";
 import {exampleRecording} from "./fixtures/example-media";
+import {tokenColor} from "../testing/token-color";
 
 const meta={title:"06 Page archetypes/Instructional workspace",parameters:{layout:"fullscreen"}} satisfies Meta;
 export default meta;
@@ -105,7 +106,7 @@ export const Interactive:Story={
     await expect(canvas.getByRole("main")).toHaveAccessibleName("Digital information skills");
     const orientation=canvasElement.querySelector('[data-tone="editorial"]');
     await expect(orientation).not.toBeNull();
-    await expect(orientation).toHaveStyle({backgroundColor:"rgb(245, 248, 255)",borderColor:"rgb(205, 221, 244)"});
+    await expect(orientation).toHaveStyle({backgroundColor:tokenColor(canvasElement,"--editorial-surface"),borderColor:tokenColor(canvasElement,"--editorial-border")});
     const tablist=within(canvas.getByRole("tablist",{name:"Lesson content"}));
     const lesson=tablist.getByRole("tab",{name:"Lesson"});
     canvas.getByRole("button",{name:"View resources"}).focus();

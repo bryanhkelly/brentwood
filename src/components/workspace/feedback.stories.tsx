@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { Button, EmptyState, QueryState, Stack, StatusBadge, WorkspaceNotice } from "../../index";
+import {tokenColor} from "../../testing/token-color";
 
 const meta = {id:"04-application-patterns-feedback-and-recovery", title:"05 Interaction patterns/Feedback and recovery", parameters:{layout:"padded"} } satisfies Meta;
 export default meta;
@@ -49,7 +50,7 @@ export const DefaultAndEmpty:Story={
     await expect(canvas.getByRole("alert")).toHaveTextContent("Unable to load content.");
     await expect(canvas.getByText("No records yet")).toBeVisible();
     const empty=canvasElement.querySelector('[data-empty-kind="records"]')!;
-    await expect(canvasElement.ownerDocument.defaultView!.getComputedStyle(empty).borderTopColor).toBe("rgb(226, 232, 240)");
+    await expect(canvasElement.ownerDocument.defaultView!.getComputedStyle(empty).borderTopColor).toBe(tokenColor(canvasElement,"--border"));
     await expect(canvas.getByText("No matching records")).toBeVisible();
     await expect(canvas.queryByText("Not displayed")).not.toBeInTheDocument();
   }

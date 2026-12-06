@@ -42,7 +42,8 @@ Frozen **named** non-reporting exports and maturity contracts live in `scripts/p
 
 - Prefer a branch and pull request for multi-file work. Do not push one-file commits that leave main red between steps.
 - Batch related changes: implementation + stories + docs + capture updates in one coherent revision.
-- Keep status docs short (`FOUNDATION-READINESS`, `RELEASE-READINESS`, `OPEN-GAPS`). Do not append long agent pass journals there.
+- Run `npm run check` (lint, format, tokens, unit, typecheck, build, package smoke) and `npm run test:storybook` before pushing. Analytics-owned and shared capture/smoke scripts are excluded from Prettier.
+- Keep status docs short (`FOUNDATION-READINESS`, `RELEASE-READINESS`, `OPEN-GAPS`). Do not append long agent pass journals there. `docs/OPEN-GAPS.md` is the single status page; record decisions in `docs/DECISIONS.md`.
 
 ## Interface contracts
 

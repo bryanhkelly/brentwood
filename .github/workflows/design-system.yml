@@ -6,6 +6,12 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  # Reads the last green main run's screenshots as the visual baseline.
+  actions: read
+# A newer push to the same branch or pull request supersedes an in-progress run.
+concurrency:
+  group: design-system-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -19,8 +25,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
+          cache: npm
       - name: Install exact dependency tree
         run: npm ci --no-audit --no-fund
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run test:unit
       - run: npm run test:foundations
       - run: npm run typecheck
       - run: npm run build
@@ -32,6 +47,18 @@ jobs:
       - run: npm run test:storybook
       - name: Capture foundation visual evidence
         run: npm run review:foundation
+      - name: Capture theme, density and text-adaptation evidence
+        run: npm run review:adaptation
+      - name: Download visual baseline from the last green main run
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow design-system.yml --branch main --status success --limit 1 --json databaseId -q '.[0].databaseId')
+          if [ -n "$run_id" ]; then gh run download "$run_id" --repo "$GITHUB_REPOSITORY" -n verification-evidence -D visual-baseline || echo "Baseline unavailable"; fi
+      - name: Compare screenshots with baseline (report only)
+        if: github.event_name == 'pull_request'
+        run: npm run review:compare -- visual-baseline/artifacts/foundation-visual-review
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -43,6 +70,7 @@ jobs:
             artifacts/consumer-package/provenance.json
             artifacts/consumer-package/SHA256SUMS
             artifacts/foundation-visual-review/
+            artifacts/adaptation-review/
       - uses: actions/upload-artifact@v4
         if: success()
         with:
@@ -54,3 +82,27 @@ jobs:
         with:
           name: storybook-static
           path: storybook-static/
+
+  # Firefox and WebKit run the same Storybook interaction suite. This job reports
+  # engine differences without blocking merges until its first green baseline is recorded.
+  cross-browser:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-all-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - run: npx playwright install --with-deps firefox webkit
+      - run: npm run test:storybook
+        env:
+          BRENTWOOD_BROWSERS: firefox,webkit

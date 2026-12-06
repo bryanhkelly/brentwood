@@ -2,6 +2,7 @@ import {Button} from "../ui/button";
 import {Inline,Stack,Surface} from "../ui/layout";
 import {Typography} from "../ui/typography";
 import {StatusBadge} from "./workspace-panel";
+import {Link} from "../ui/link";
 
 export type AssistantEvidence={id:string;label:string;href?:string};
 export type AssistantProposal={id:string;summary:string;state:"proposed"|"declined"|"confirmed";details?:string};
@@ -18,7 +19,7 @@ export function AssistantMessage({author,body,evidence=[],proposal,busy=false,on
     <Typography as="p" variant="reading" className="whitespace-pre-wrap [overflow-wrap:anywhere]">{body}</Typography>
     {evidence.length>0&&<section aria-label="Evidence references"><Stack gap="compact">
       <Typography as="h4" variant="caption" className="font-semibold">Evidence references</Typography>
-      <ul className="space-y-1 text-sm">{evidence.map(ref=><li key={ref.id} className="[overflow-wrap:anywhere]">{ref.href?<a href={ref.href} className="text-primary underline">{ref.label}</a>:ref.label}</li>)}</ul>
+      <ul className="space-y-1 text-sm">{evidence.map(ref=><li key={ref.id} className="[overflow-wrap:anywhere]">{ref.href?<Link href={ref.href}>{ref.label}</Link>:ref.label}</li>)}</ul>
     </Stack></section>}
     {proposal&&<Surface tone="subtle" padding="standard"><Stack>
      <Inline justify="between"><Typography as="h4" variant="subheading">Proposed action</Typography><StatusBadge tone={proposal.state==="proposed"?"attention":"neutral"}>{proposal.state==="proposed"?"Decision required":proposal.state==="confirmed"?"Decision confirmed":"Declined"}</StatusBadge></Inline>

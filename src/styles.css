@@ -1,13 +1,8 @@
 @import "tailwindcss" source(none);
-/* Single font entry for Storybook and the published stylesheet.
-   A JS side-effect import is dropped by the Vite library build, so these
-   faces have to be reached from this CSS file. Library mode embeds the
-   woff2 files as data URIs; the font licenses are copied beside the build. */
-@import "@fontsource-variable/dm-sans";
-@import "@fontsource-variable/jetbrains-mono";
-@import "@fontsource/instrument-serif/400.css";
-@import "@fontsource/instrument-serif/400-italic.css";
-@source "./";
+/* Tokens, theme and composition rules shared by every entry.
+   Content scanning lives in the entry files: library.css (published package,
+   components only) and storybook.css (components plus stories). Fonts live in
+   fonts.css so the published build can ship them as separate cacheable files. */
 @theme inline {
   --spacing: 0.25rem;
   --default-transition-duration: 150ms;
@@ -153,6 +148,9 @@
   --control-height-compact: 2.25rem;
   --control-height-standard: 2.5rem;
   --control-height-comfortable: 2.75rem;
+  /* Values the compact density maps "comfortable" onto; see [data-density]. */
+  --control-height-standard-compact: 2.5rem;
+  --table-cell-standard-compact: 0.5rem;
   --table-cell-compact: 0.25rem;
   --table-cell-standard: 0.5rem;
   --table-cell-comfortable: 0.75rem;
@@ -271,6 +269,301 @@
   --sidebar-ring: #135fdb;
 }
 
+
+/* Dark theme. Opt in with data-theme="dark" on <html> (or on any subtree), or follow the
+   operating system with data-theme="system". Without the attribute the light theme applies,
+   so existing screens never change appearance unexpectedly. Screen only: print stays light.
+   data-theme="light" (or no attribute) keeps the light tokens defined on :root.
+   The two blocks below must stay identical; tests/foundations.test.mjs enforces it. */
+@media screen {
+  [data-theme="dark"] {
+    color-scheme: dark;
+  --eyebrow-color: var(--workspace-accent-ink);
+  --workspace-accent-soft: #15284a;
+  --workspace-accent-ink: #8db7ff;
+  --elevation-floating: 0 4px 12px rgb(0 0 0 / 45%);
+  --elevation-overlay: 0 12px 36px rgb(0 0 0 / 60%);
+
+  --background: #0b1220;
+  --stone-warm: #131c2e;
+  --editorial-surface: #101a2d;
+  --editorial-border: #2b3c5a;
+  --foreground: #e6ecf5;
+  --ink: #e6ecf5;
+  --ink-soft: #a6b3c7;
+
+  --card: #111a2b;
+  --card-foreground: #e6ecf5;
+  --popover: #172236;
+  --popover-foreground: #e6ecf5;
+
+  --primary: #6ea3ff;
+  --primary-foreground: #0b1220;
+  --primary-hover: #94bbff;
+
+  --action-outline: #c9d4e5;
+  --action-outline-surface: #111a2b;
+  --action-outline-hover: #e6ecf5;
+  --action-outline-hover-foreground: #0b1220;
+  --action-outline-pressed: #a6b3c7;
+  --action-outline-disabled-border: #334155;
+
+  --report-series-1: #9fb4cf;
+  --report-series-2: #6f93b5;
+  --report-series-3: #b79bd3;
+  --report-series-4: #5fb5bd;
+
+  --secondary: #1a2539;
+  --secondary-foreground: #e6ecf5;
+  --muted: #1a2539;
+  --muted-foreground: #a6b3c7;
+  --accent: #15284a;
+  --accent-foreground: #e6ecf5;
+
+  --destructive: #f38a8a;
+  --destructive-foreground: #0b1220;
+  --destructive-hover: #f9b0b0;
+
+  --border: #263247;
+  --input: #7f8ea6;
+  --ring: #6ea3ff;
+
+  --success: #5fd39b;
+  --warning: #f5b453;
+  --danger: #f38a8a;
+  --info: #4fd1c5;
+  --selection: #b9a0ff;
+  --selection-surface: #251c45;
+  --selection-foreground: #0b1220;
+
+  --status-neutral-foreground: #cbd5e1;
+  --status-neutral-accent: #94a3b8;
+  --status-neutral-border: #334155;
+  --status-neutral-background: #131c2e;
+  --status-info-foreground: #7ee6da;
+  --status-info-accent: #2fc4b4;
+  --status-info-border: #115e59;
+  --status-info-background: #0a2422;
+  --status-success-foreground: #8ee6b4;
+  --status-success-accent: #4cc98a;
+  --status-success-border: #166534;
+  --status-success-background: #0b2417;
+  --status-warning-foreground: #fcd58a;
+  --status-warning-accent: #f0a63a;
+  --status-warning-border: #854d0e;
+  --status-warning-background: #261a06;
+  --status-danger-foreground: #fcb4b4;
+  --status-danger-accent: #f07a7a;
+  --status-danger-border: #7f1d1d;
+  --status-danger-background: #2a1111;
+
+  --sidebar: #0f1727;
+  --sidebar-foreground: #e6ecf5;
+  --sidebar-primary: #6ea3ff;
+  --sidebar-primary-foreground: #0b1220;
+  --sidebar-accent: #15284a;
+  --sidebar-accent-foreground: #e6ecf5;
+  --sidebar-border: #263247;
+  --sidebar-ring: #6ea3ff;
+  }
+}
+@media screen and (prefers-color-scheme: dark) {
+  [data-theme="system"] {
+    color-scheme: dark;
+  --eyebrow-color: var(--workspace-accent-ink);
+  --workspace-accent-soft: #15284a;
+  --workspace-accent-ink: #8db7ff;
+  --elevation-floating: 0 4px 12px rgb(0 0 0 / 45%);
+  --elevation-overlay: 0 12px 36px rgb(0 0 0 / 60%);
+
+  --background: #0b1220;
+  --stone-warm: #131c2e;
+  --editorial-surface: #101a2d;
+  --editorial-border: #2b3c5a;
+  --foreground: #e6ecf5;
+  --ink: #e6ecf5;
+  --ink-soft: #a6b3c7;
+
+  --card: #111a2b;
+  --card-foreground: #e6ecf5;
+  --popover: #172236;
+  --popover-foreground: #e6ecf5;
+
+  --primary: #6ea3ff;
+  --primary-foreground: #0b1220;
+  --primary-hover: #94bbff;
+
+  --action-outline: #c9d4e5;
+  --action-outline-surface: #111a2b;
+  --action-outline-hover: #e6ecf5;
+  --action-outline-hover-foreground: #0b1220;
+  --action-outline-pressed: #a6b3c7;
+  --action-outline-disabled-border: #334155;
+
+  --report-series-1: #9fb4cf;
+  --report-series-2: #6f93b5;
+  --report-series-3: #b79bd3;
+  --report-series-4: #5fb5bd;
+
+  --secondary: #1a2539;
+  --secondary-foreground: #e6ecf5;
+  --muted: #1a2539;
+  --muted-foreground: #a6b3c7;
+  --accent: #15284a;
+  --accent-foreground: #e6ecf5;
+
+  --destructive: #f38a8a;
+  --destructive-foreground: #0b1220;
+  --destructive-hover: #f9b0b0;
+
+  --border: #263247;
+  --input: #7f8ea6;
+  --ring: #6ea3ff;
+
+  --success: #5fd39b;
+  --warning: #f5b453;
+  --danger: #f38a8a;
+  --info: #4fd1c5;
+  --selection: #b9a0ff;
+  --selection-surface: #251c45;
+  --selection-foreground: #0b1220;
+
+  --status-neutral-foreground: #cbd5e1;
+  --status-neutral-accent: #94a3b8;
+  --status-neutral-border: #334155;
+  --status-neutral-background: #131c2e;
+  --status-info-foreground: #7ee6da;
+  --status-info-accent: #2fc4b4;
+  --status-info-border: #115e59;
+  --status-info-background: #0a2422;
+  --status-success-foreground: #8ee6b4;
+  --status-success-accent: #4cc98a;
+  --status-success-border: #166534;
+  --status-success-background: #0b2417;
+  --status-warning-foreground: #fcd58a;
+  --status-warning-accent: #f0a63a;
+  --status-warning-border: #854d0e;
+  --status-warning-background: #261a06;
+  --status-danger-foreground: #fcb4b4;
+  --status-danger-accent: #f07a7a;
+  --status-danger-border: #7f1d1d;
+  --status-danger-background: #2a1111;
+
+  --sidebar: #0f1727;
+  --sidebar-foreground: #e6ecf5;
+  --sidebar-primary: #6ea3ff;
+  --sidebar-primary-foreground: #0b1220;
+  --sidebar-accent: #15284a;
+  --sidebar-accent-foreground: #e6ecf5;
+  --sidebar-border: #263247;
+  --sidebar-ring: #6ea3ff;
+  }
+}
+
+/* A light region inside a dark page (for example an embedded print preview). Restores only
+   the tokens the dark theme changes; generated from :root and checked by the foundations test. */
+[data-theme="light"] {
+  color-scheme: light;
+  --eyebrow-color: var(--workspace-accent-ink);
+  --workspace-accent-soft: #eaf1ff;
+  --workspace-accent-ink: #104aa9;
+  --elevation-floating: 0 4px 12px rgb(16 29 57 / 10%);
+  --elevation-overlay: 0 12px 36px rgb(16 29 57 / 18%);
+  --background: #f6f8fb;
+  --stone-warm: #eef2f7;
+  --editorial-surface: #f5f8ff;
+  --editorial-border: #cdddf4;
+  --foreground: #101d39;
+  --ink: #101d39;
+  --ink-soft: #52627c;
+  --card: #ffffff;
+  --card-foreground: #101d39;
+  --popover: #ffffff;
+  --popover-foreground: #101d39;
+  --primary: #135fdb;
+  --primary-foreground: #ffffff;
+  --primary-hover: #104aa9;
+  --action-outline: #101d39;
+  --action-outline-surface: #ffffff;
+  --action-outline-hover: #101d39;
+  --action-outline-hover-foreground: #ffffff;
+  --action-outline-pressed: #344b69;
+  --action-outline-disabled-border: #cbd5e1;
+  --report-series-1: #344b69;
+  --report-series-2: #607b94;
+  --report-series-3: #705287;
+  --report-series-4: #276b73;
+  --secondary: #eef2f7;
+  --secondary-foreground: #101d39;
+  --muted: #eef2f7;
+  --muted-foreground: #52627c;
+  --accent: #eaf1ff;
+  --accent-foreground: #101d39;
+  --destructive: #c93232;
+  --destructive-foreground: #ffffff;
+  --destructive-hover: #a92323;
+  --border: #e2e8f0;
+  --input: #7a899f;
+  --ring: #135fdb;
+  --success: #10724d;
+  --warning: #92400e;
+  --danger: #c93232;
+  --info: #0f766e;
+  --selection: #5b21b6;
+  --selection-surface: #f5f3ff;
+  --selection-foreground: #ffffff;
+  --status-neutral-foreground: #475569;
+  --status-neutral-accent: #64748b;
+  --status-neutral-border: #cbd5e1;
+  --status-neutral-background: #f8fafc;
+  --status-info-foreground: #115e59;
+  --status-info-accent: #0f766e;
+  --status-info-border: #99f6e4;
+  --status-info-background: #f0fdfa;
+  --status-success-foreground: #10724d;
+  --status-success-accent: #10724d;
+  --status-success-border: #bbf7d0;
+  --status-success-background: #f0fdf4;
+  --status-warning-foreground: #92400e;
+  --status-warning-accent: #b45309;
+  --status-warning-border: #fcd34d;
+  --status-warning-background: #fffbeb;
+  --status-danger-foreground: #991b1b;
+  --status-danger-accent: #c93232;
+  --status-danger-border: #fecaca;
+  --status-danger-background: #fef2f2;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #101d39;
+  --sidebar-primary: #135fdb;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eaf1ff;
+  --sidebar-accent-foreground: #101d39;
+  --sidebar-border: #e2e8f0;
+  --sidebar-ring: #135fdb;
+}
+
+/* Density. data-density="compact" on <html> (or a subtree) tightens control heights,
+   table rows and layout spacing for dense operational screens. Touch targets sized with
+   min-h-11 (44px) are deliberately unchanged, so compact never drops below WCAG 2.2 target size. */
+[data-density="compact"] {
+  --control-height-standard: var(--control-height-compact);
+  --control-height-comfortable: var(--control-height-standard-compact);
+  --table-cell-standard: var(--table-cell-compact);
+  --table-cell-comfortable: var(--table-cell-standard-compact);
+  --space-standard: 0.75rem;
+  --space-relaxed: 1rem;
+  --space-section: 1.5rem;
+}
+/* Standard density inside a compact page restores the :root values. */
+[data-density="standard"] {
+  --control-height-standard: 2.5rem;
+  --control-height-comfortable: 2.75rem;
+  --table-cell-standard: 0.5rem;
+  --table-cell-comfortable: 0.75rem;
+  --space-standard: 1rem;
+  --space-relaxed: 1.5rem;
+  --space-section: 2rem;
+}
 
 body {margin:0;background:var(--background);color:var(--foreground);font-family:var(--font-sans)}
 /* Box shadows disappear in forced-colors mode; preserve an actual focus outline. */

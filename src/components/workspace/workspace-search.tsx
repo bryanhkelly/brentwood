@@ -1,3 +1,5 @@
+/* eslint-disable jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus --
+   Listbox options use aria-activedescendant: keyboard selection is handled on the combobox input. */
 import {useEffect,useId,useRef,useState} from "react";
 import {Search} from "lucide-react";
 import {Button} from "../ui/button";

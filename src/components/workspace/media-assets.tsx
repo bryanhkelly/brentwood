@@ -8,7 +8,6 @@ import { Typography } from "../ui/typography";
 import { QueryState } from "./query-state";
 import { EmptyState } from "./empty-state";
 import { FileUploader } from "./file-uploader";
-import { cn } from "../../lib/utils";
 
 /** Selection and transfer are identical to the canonical file uploader. */
 export function ImageUploader({constraints,...props}:ComponentProps<typeof FileUploader>){
@@ -160,6 +159,8 @@ function ResolvedAudio({title,src,onRetry,onPlay,onPause,onEnded,onError}:{
 }&AudioObservations){
  const [failed,setFailed]=useState(false);
  return failed?<QueryState error="Audio could not be played." onRetry={onRetry?()=>{setFailed(false);onRetry();}:undefined}/>:
+  // Audio has no caption track; AudioPlayer pairs it with a text transcript instead (WCAG 1.2.1).
+  // eslint-disable-next-line jsx-a11y/media-has-caption
   <audio aria-label={title} src={src} controls preload="metadata" className="block w-full"
    onPlay={onPlay} onPause={onPause} onEnded={onEnded} onError={event=>{setFailed(true);onError?.(event);}}>Your browser does not support audio playback.</audio>;
 }

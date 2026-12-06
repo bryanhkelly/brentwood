@@ -3,6 +3,7 @@ import {createReadStream} from "node:fs";
 import {readFile,mkdir,stat,writeFile} from "node:fs/promises";
 import {resolve,extname,relative,isAbsolute} from "node:path";
 import {chromium} from "playwright";
+import {chromiumLaunchOptions} from "./browser-launch.mjs";
 
 // Render the actual static Storybook build, not an independently styled fixture.
 const root=resolve("storybook-static");
@@ -131,7 +132,7 @@ await new Promise((resolve,reject)=>{server.once("error",reject);server.listen(0
 let browser;
 const results=[];
 try{
- browser=await chromium.launch({headless:true});
+ browser=await chromium.launch(chromiumLaunchOptions());
  const origin="http://127.0.0.1:"+server.address().port;
  for(const item of cases){
   const entry=Object.values(index.entries).find(e=>e.type==="story"&&e.importPath?.endsWith("/"+item.file)&&e.id.endsWith("--"+item.story));
@@ -341,7 +342,7 @@ try{
     errors.push(error instanceof Error?error.message:String(error));
     // Preserve the failed view and finish the rest of the matrix.
     let captured=false;
-    try{await page.screenshot({path:resolve(out,filename),fullPage:true,animations:"disabled",timeout:5000});captured=true;}catch{}
+    try{await page.screenshot({path:resolve(out,filename),fullPage:true,animations:"disabled",timeout:5000});captured=true;}catch{/* The failure is already recorded; a screenshot is best effort. */}
     results.push({story:entry.id,filename:captured?filename:null,width,height,...metrics,errors,status:"failed"});
     console.error(item.id,width,errors.join("\n"));
    }finally{await page.close();}

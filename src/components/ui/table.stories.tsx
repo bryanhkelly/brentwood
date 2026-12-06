@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { Button } from "./button";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow, TableRowHead } from "./table";
+import {tokenColor} from "../../testing/token-color";
 
 const meta = {
   id: "v6-1-foundations-semantic-tables", title: "02 Primitives/Semantic tables",
@@ -53,7 +54,7 @@ export const ResponsiveGradebookSemantics: Story = {
     const table = canvas.getByRole("table", { name: "Gradebook student assessment grid" });
     await expect(table).toBeVisible();
     const headerRow=within(table).getAllByRole("row")[0]!;
-    await expect(canvasElement.ownerDocument.defaultView!.getComputedStyle(headerRow).borderBottomColor).toBe("rgb(226, 232, 240)");
+    await expect(canvasElement.ownerDocument.defaultView!.getComputedStyle(headerRow).borderBottomColor).toBe(tokenColor(canvasElement,"--border"));
     await expect(within(table).getAllByRole("columnheader")).toHaveLength(4);
     await expect(within(table).getAllByRole("rowheader")).toHaveLength(2);
     const submitted = within(table).getAllByRole("button", { name: "Submitted" })[0];

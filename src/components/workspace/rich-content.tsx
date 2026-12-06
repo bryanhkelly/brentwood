@@ -6,6 +6,7 @@ import { Select } from "../ui/select";
 import { Textarea } from "../ui/textarea";
 import { Inline, Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
+import {Link} from "../ui/link";
 
 export type ContentBlockKind = "paragraph"|"heading"|"quote"|"code"|"link"|"bulletList"|"numberedList"|"disclosure"|"resource";
 export type ContentInlineMark={start:number;end:number;quote:string;kind:"strong"|"italic"};
@@ -35,7 +36,7 @@ export function RichContent({blocks,label="Content",renderResource}:{blocks:read
       case "heading":return <Typography key={block.id} as="h3" variant="subheading">{text}</Typography>;
       case "quote":return <blockquote key={block.id} className="border-l-2 border-border pl-3 whitespace-pre-wrap">{text}</blockquote>;
       case "code":return <pre key={block.id} className="overflow-x-auto whitespace-pre-wrap border border-border bg-muted p-3 text-sm"><code>{block.text}</code></pre>;
-      case "link":{const href=safeLink(block.href);return <p key={block.id}>{href?<a href={href} className="text-primary underline focus-visible:outline-2 focus-visible:outline-ring">{text}</a>:<>{text} <span className="text-muted-foreground">(Link unavailable)</span></>}</p>;}
+      case "link":{const href=safeLink(block.href);return <p key={block.id}>{href?<Link href={href}>{text}</Link>:<>{text} <span className="text-muted-foreground">(Link unavailable)</span></>}</p>;}
       case "bulletList":case "numberedList":{const List=block.kind==="bulletList"?"ul":"ol";return <List key={block.id} className={block.kind==="bulletList"?"list-disc space-y-1 pl-5":"list-decimal space-y-1 pl-5"}>{block.text.split("\n").filter(line=>line.trim()).map((line,i)=><li key={i}>{line}</li>)}</List>;}
       case "disclosure":return <details key={block.id} className="border border-border p-3"><summary className="min-h-11 cursor-pointer font-semibold focus-visible:outline-2 focus-visible:outline-ring">{block.title||"Details"}</summary><p className="whitespace-pre-wrap">{text}</p></details>;
       default:return <p key={block.id} className="whitespace-pre-wrap">{text}</p>;

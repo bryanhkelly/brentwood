@@ -24,6 +24,8 @@ export function CalendarMonthGrid({label,weekdays,cells,entries,selectedDate,onD
   const heading=useId();
   return <section aria-labelledby={heading} className="min-w-0">
     <Typography as="h2" variant="section" id={heading} className="mb-3">{label}</Typography>
+    {/* A scrollable region must be focusable so keyboard users can scroll it (WCAG 2.1.1). */}
+    {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
     <div className="min-w-0 overflow-x-auto border border-border bg-card focus-visible:outline-2 focus-visible:outline-ring" role="region" aria-label={label+" scroll area"} tabIndex={0}>
       <table className="w-full min-w-[35rem] table-fixed border-collapse text-sm" aria-label={label}>
         <thead><tr>{weekdays.map((day,i)=><th key={i} scope="col" className="border-b border-r border-border p-2 text-center text-xs font-medium text-muted-foreground last:border-r-0">{day}</th>)}</tr></thead>

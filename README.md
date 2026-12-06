@@ -2,23 +2,34 @@
 
 Brentwood is the independently named design foundation for Becomuna. Becomuna remains the product, not a renamed customer experience. Public websites, partner branding, authentication, APIs, database and business workflows are out of scope.
 
-Source baseline: [can-os e8a513c](https://github.com/bryanhkelly/can-os/tree/e8a513cded5e3140551f92e2ef464444b49f3324). Status: alpha candidate. Non-reporting package is ready for application Pass 1 ([application integration](docs/APPLICATION-INTEGRATION.md)); owner visual signoff and intelligence/analytics acceptance remain open. Whole-system lock requires both workstreams. See [foundation readiness](docs/FOUNDATION-READINESS.md) and [open gaps](docs/OPEN-GAPS.md).
+Source baseline: [can-os e8a513c](https://github.com/bryanhkelly/can-os/tree/e8a513cded5e3140551f92e2ef464444b49f3324). Status: **alpha candidate**. The current state, approvals and open gaps live on one page: [docs/OPEN-GAPS.md](docs/OPEN-GAPS.md).
+
+### Names
+
+| Name | Meaning |
+| --- | --- |
+| Becomuna | The product. Brentwood serves it; it is not renamed. |
+| Brentwood (`@becomuna/brentwood`) | This package and its Storybook: tokens, components, compositions and reference experiences. |
+| V7 | The implementation program that produces Brentwood V1 (see `AGENTS.md`). |
+| V6.1 | The previous visual language. V7 preserves it until changes are reviewed. |
+
+V7 owns the fixed Becomuna product visual language: foundations, components, composites, interaction contracts, page archetypes and reference experiences. Public websites and branding are separate. Flagship administrative, executive, instructional, teacher and guided configuration compositions drive reusable capabilities. Every capability needs a typed public API, an entry in the machine-readable catalog, accessibility, responsive layout and independent package consumption.
 
 ## Development
 
 Use Node 24 (.nvmrc) and `npm ci`.
 
 ```sh
-npm run storybook
-npm run test:foundations
-npm run typecheck
-npm run build
-npm run test:package
-npm run build-storybook
+npm run storybook          # local Storybook; theme and density switch in the toolbar
+npm run check              # lint, format, token/contrast, unit, typecheck, build, package smoke, Storybook build
 npx playwright install chromium
-npm run test:storybook
-npm run review:foundation
+npm run test:storybook     # browser interaction suite (BRENTWOOD_THEME=dark, BRENTWOOD_BROWSERS=firefox,webkit)
+npm run review:foundation  # screenshot capture at five widths
+npm run review:adaptation  # dark, compact, text-spacing and 200% text checks
+npm run review:compare -- <baseline-dir>  # pixel diff against an earlier capture
 ```
+
+If the Playwright browser revision does not match the installed one, set `BRENTWOOD_CHROMIUM_EXECUTABLE` to a Chromium binary. See [CONTRIBUTING.md](CONTRIBUTING.md) for the change process and [CHANGELOG.md](CHANGELOG.md) for unreleased changes.
 
 ## Storybook deployment (Cloudflare Workers)
 
@@ -50,13 +61,23 @@ Confirm the deployed root, `/index.json`, a real `/iframe.html?id=...` story URL
 
 ## Package
 
-`npm run build` produces ESM, TypeScript declarations, compiled CSS, and font licenses under dist. The stylesheet embeds the product webfonts. The package stays private during foundation review; `npm pack` and `npm run test:package` exercise independent installation.
+`npm run build` produces ESM (with a `"use client"` banner), TypeScript declarations, compiled CSS, packaged WOFF2 fonts with their licenses, `tokens.json` (DTCG format, light and dark values) and `catalog.json` under dist. The package stays private during foundation review; `npm pack` and `npm run test:package` exercise independent installation.
 
 ```tsx
-import "@becomuna/brentwood/styles.css";
-import { Button } from "@becomuna/brentwood";
+import "@becomuna/brentwood/styles.css"; // includes fonts.css
+import { BrentwoodProvider, Button } from "@becomuna/brentwood";
+
+<html data-theme="system" data-density="standard">
+  <BrentwoodProvider locale="en-US" timeZone="America/Chicago">
+    <Button>Save</Button>
+  </BrentwoodProvider>
+</html>
 ```
 
-The package and Storybook share typography and product tokens. No application-specific imports or external website branding. Use [canonical page archetypes](docs/PAGE-ARCHETYPES.md) and [interaction contracts](docs/INTERACTION-CONTRACTS.md) for composition. Storybook organizes foundations, primitives, components, composites, interaction patterns, page archetypes and reference experiences. The package catalog distinguishes foundation candidates, other candidates and experimental components. Prefer existing primitives over new wrappers. Start with the [developer guide](docs/DEVELOPER-GUIDE.md) and [product capability comparison](docs/PRODUCT-CAPABILITY-COVERAGE.md).
+- **Theme:** `data-theme="light" | "dark" | "system"` on any ancestor (usually `<html>`). Without it, the light theme applies.
+- **Density:** `data-density="compact" | "standard"` on any ancestor.
+- **Locale and strings:** `BrentwoodProvider` supplies locale, time zone and the built-in interface strings (`defaultStrings`) to core components. It is optional; the defaults are en-US and UTC.
+
+The package and Storybook share typography and product tokens. No application-specific imports or external website branding. Use [canonical page archetypes](docs/PAGE-ARCHETYPES.md), [interaction contracts](docs/INTERACTION-CONTRACTS.md) and [component guidance](docs/COMPONENT-GUIDANCE.md) for composition. The catalog marks every export with a layer (core, pattern, domain, analytics) and a stability. Prefer existing primitives over new wrappers. Start with the [developer guide](docs/DEVELOPER-GUIDE.md), the [decision log](docs/DECISIONS.md) and the [product capability comparison](docs/PRODUCT-CAPABILITY-COVERAGE.md).
 
 Brentwood V1 identity, verified package steps and the retained database/capability alignment are summarized in [the Brentwood V1 integration capability matrix](docs/BRENTWOOD-V1-INTEGRATION-CAPABILITY-MATRIX.md).

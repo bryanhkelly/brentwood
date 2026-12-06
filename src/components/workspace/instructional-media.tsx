@@ -27,6 +27,8 @@ export function InstructionalMedia({title,state,onActivate,videoRef,presentation
   return <section aria-label={title} className="min-w-0">
     <Stack gap="standard">
       <Typography as="h3" variant="subheading">{title}</Typography>
+      {/* Caption tracks come from state.captions; the rule cannot see a mapped list. */}
+      {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
       {state.kind==="ready"?<video key={state.src} ref={videoRef} aria-label={title} src={state.src}
         className="aspect-video w-full bg-black" playsInline controls preload="metadata" crossOrigin={state.crossOrigin}
         onPlay={onPlay} onPause={onPause} onEnded={onEnded} onError={onError} onLoadedMetadata={onLoadedMetadata} onTimeUpdate={onTimeUpdate}>

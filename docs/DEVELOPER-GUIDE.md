@@ -14,7 +14,7 @@ import { PageFrame, PageHeader, Stack, Button, Field, Input } from "@becomuna/br
 1. Choose the closest [page archetype](PAGE-ARCHETYPES.md). Use ProductShell only at the application shell boundary, and exactly one PageFrame/main and one primary heading per page.
 2. Compose using Stack, Inline, Grid and Surface. Use PageHeader or RecordHeader, then reusable presentation components; do not create a second shell for each feature.
 3. Put state and business commands in the owning feature. Pass authorized values, destinations, callbacks and explicit outcomes to the design system. Do not import route, API, database or auth/session logic into this package.
-4. Consult the generated catalog (package subpath `./catalog.json`) and [interaction contracts](INTERACTION-CONTRACTS.md). Candidate is not stable; experimental components need explicit review before wider adoption. Do not deep-import internals.
+4. Read the [component guidance](COMPONENT-GUIDANCE.md) for when to use each core control, then consult the generated catalog (package subpath `./catalog.json`) and [interaction contracts](INTERACTION-CONTRACTS.md). Candidate is not stable; experimental components need explicit review before wider adoption. Do not deep-import internals.
 5. For new capabilities, first check the [source-backed comparison](PRODUCT-CAPABILITY-COVERAGE.md) and existing stories. Prefer direct composition or a narrow prop extension over parallel implementations.
 
 ## Common decisions

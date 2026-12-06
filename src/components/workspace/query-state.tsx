@@ -3,9 +3,7 @@ import { EmptyState } from "./empty-state";
 import { WorkspaceNotice } from "./notice";
 import { Button } from "../ui/button";
 import { Inline } from "../ui/layout";
-import { LoaderCircle } from "lucide-react";
-import { standardIconClass } from "../ui/status-appearance";
-import { cn } from "../../lib/utils";
+import {Spinner} from "../ui/progress";
 
 export interface QueryStateProps {
   loading?: React.ReactNode;
@@ -26,7 +24,7 @@ function QueryState({ loading, error, isEmpty, empty, children, onRetry, retryin
   if (!retained && loading) {
     return <div className="mt-8 min-w-0 border border-border bg-card p-4 text-sm leading-6 text-muted-foreground [overflow-wrap:anywhere]" role="status" aria-live="polite">
       <Inline align="start" wrap={false}>
-        <LoaderCircle aria-hidden="true" strokeWidth={2} className={cn(standardIconClass,"mt-1 animate-spin motion-reduce:animate-none text-primary")}/>
+        <Spinner className="mt-1"/>
         <div className="min-w-0 flex-1">{loading === true ? "Loading…" : loading}</div>
       </Inline>
     </div>;

@@ -1,6 +1,40 @@
-import type { Preview } from "@storybook/react-vite";
-import "../src/styles.css";
+import type { Decorator, Preview } from "@storybook/react-vite";
+import "../src/storybook.css";
+
+declare const __BRENTWOOD_THEME__: string | undefined;
+declare const __BRENTWOOD_DENSITY__: string | undefined;
+// The interaction suite can run every story in another theme or density:
+// BRENTWOOD_THEME=dark npm run test:storybook
+const initialTheme = typeof __BRENTWOOD_THEME__ === "string" ? __BRENTWOOD_THEME__ : "light";
+const initialDensity = typeof __BRENTWOOD_DENSITY__ === "string" ? __BRENTWOOD_DENSITY__ : "standard";
+
+/** Applies the theme and density globals the way an application would: on <html>. */
+const withAppearance: Decorator = (Story, context) => {
+  const root = document.documentElement;
+  const theme = String(context.globals.theme ?? initialTheme);
+  const density = String(context.globals.density ?? initialDensity);
+  if (theme === "light") root.removeAttribute("data-theme"); else root.dataset.theme = theme;
+  if (density === "standard") root.removeAttribute("data-density"); else root.dataset.density = density;
+  return Story();
+};
+
 const preview: Preview = {
+  decorators: [withAppearance],
+  globalTypes: {
+    theme: {
+      description: "Color theme",
+      toolbar: { title: "Theme", icon: "contrast", dynamicTitle: true, items: [
+        { value: "light", title: "Light" }, { value: "dark", title: "Dark" }, { value: "system", title: "System" },
+      ] },
+    },
+    density: {
+      description: "Density",
+      toolbar: { title: "Density", icon: "component", dynamicTitle: true, items: [
+        { value: "standard", title: "Standard" }, { value: "compact", title: "Compact" },
+      ] },
+    },
+  },
+  initialGlobals: { theme: initialTheme, density: initialDensity },
   parameters:{
     a11y:{test:"error"},
     viewport:{options:{

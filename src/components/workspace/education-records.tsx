@@ -11,7 +11,6 @@ import {RecordFacts} from "./record-layout";
 import {RecordMatrix,type MatrixAxisItem} from "./record-matrix";
 import {SelectionCard} from "./selection-card";
 import {EmptyState} from "./empty-state";
-import {DashboardProgress} from "./dashboard-widgets";
 import {AttachmentCollection,type AttachmentItem,type AttachmentActions} from "./file-uploader";
 
 export type LearningActivityItem={id:string;title:string;detail?:string;state:"available"|"in-progress"|"complete"|"locked";openAllowed:boolean};

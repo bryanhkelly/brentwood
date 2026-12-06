@@ -23,6 +23,8 @@ export function PageEyebrow({ className, ...props }: React.ComponentProps<"p">) 
 }
 
 export function PageTitle({ className, ...props }: React.ComponentProps<"h1">) {
+  // Content arrives through props.children.
+  // eslint-disable-next-line jsx-a11y/heading-has-content
   return <h1 {...props} className={cn("can-page-title", className)} />;
 }
 

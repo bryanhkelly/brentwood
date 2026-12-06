@@ -4,6 +4,7 @@ import { expect, fireEvent, userEvent, within } from "storybook/test";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
+import { ActionFooter } from "./action-footer";
 import { ContextTray } from "./context-tray";
 
 const meta = {id:"04-application-patterns-context-tray", title:"05 Interaction patterns/Context tray",parameters:{layout:"fullscreen"}} satisfies Meta;
@@ -49,5 +50,39 @@ export const DraftAndPendingDismissal:Story={
     await userEvent.click(content.getByRole("button",{name:"Close Edit record"}));
     await expect(trigger).toHaveFocus();
     await expect(canvas.queryByRole("dialog",{name:"Edit record"})).not.toBeInTheDocument();
+  }
+};
+
+function DrawerVariants(){
+  const [side,setSide]=useState<"start"|"end"|null>(null);
+  const [saved,setSaved]=useState(false);
+  return <div className="flex gap-3 p-6">
+    <Button variant="outline" onClick={()=>setSide("start")}>Open filters</Button>
+    <Button onClick={()=>setSide("end")}>Open details</Button>
+    <p role="status">{saved?"Details saved":"Not saved"}</p>
+    <ContextTray title={side==="start"?"Roster filters":"Learner details"} description={side==="end"?"Changes apply to this learner only.":undefined}
+      side={side??"end"} size={side==="end"?"wide":"standard"} open={side!==null} onClose={()=>setSide(null)}
+      footer={<ActionFooter><Button variant="outline" onClick={()=>setSide(null)}>Cancel</Button><Button onClick={()=>{setSaved(true);setSide(null);}}>Save</Button></ActionFooter>}>
+      <Field label="Preferred name"><Input defaultValue="Jordan"/></Field>
+    </ContextTray>
+  </div>;
+}
+export const SidesDescriptionAndFooter:Story={
+  render:()=> <DrawerVariants/>,
+  play:async({canvasElement})=>{
+    const canvas=within(canvasElement);
+    await userEvent.click(canvas.getByRole("button",{name:"Open details"}));
+    const details=canvas.getByRole("dialog",{name:"Learner details"});
+    await expect(details).toHaveAccessibleDescription("Changes apply to this learner only.");
+    const view=canvasElement.ownerDocument.defaultView!;
+    // Opens from the inline end edge.
+    await expect(Math.round(details.getBoundingClientRect().right)).toBe(Math.round(view.innerWidth));
+    await userEvent.click(within(details).getByRole("button",{name:"Save"}));
+    await expect(canvas.getByText("Details saved")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button",{name:"Open filters"}));
+    const filters=canvas.getByRole("dialog",{name:"Roster filters"});
+    await expect(Math.round(filters.getBoundingClientRect().left)).toBe(0);
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.queryByRole("dialog",{name:"Roster filters"})).not.toBeInTheDocument();
   }
 };

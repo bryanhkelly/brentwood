@@ -12,7 +12,7 @@ import { WorkspaceNotice } from "./notice";
 
 /** Fixed product wordmark. The compact letter is a typographic shorthand, not a new brand logo. */
 function ProductWordmark({compact=false}:{compact?:boolean}){
-  return compact?<span aria-label="Becomuna" className="inline-flex size-8 shrink-0 items-center justify-center bg-ink font-serif text-2xl text-white">B</span>:<span className="font-serif text-2xl leading-none text-foreground">Becomuna</span>;
+  return compact?<span aria-label="Becomuna" className="inline-flex size-8 shrink-0 items-center justify-center bg-ink font-serif text-2xl text-card">B</span>:<span className="font-serif text-2xl leading-none text-foreground">Becomuna</span>;
 }
 
 export type ProductNavigationItem = {

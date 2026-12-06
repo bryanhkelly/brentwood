@@ -23,8 +23,21 @@ test("reject missing required weight",()=>{
   assert.throws(()=>verifyPublishedFonts(fixture.join("").replace("100 1000","400")),/Missing weight 600/);
 });
 test("reject external source for required face",()=>{
-  assert.throws(()=>verifyPublishedFonts(fixture.join("").replace(data,"https://example.invalid/font.woff2")),/Missing embedded WOFF2/);
+  assert.throws(()=>verifyPublishedFonts(fixture.join("").replace(data,"https://example.invalid/font.woff2")),/Missing WOFF2 source/);
 });
 test("reject data URI without WOFF2 signature",()=>{
-  assert.throws(()=>verifyPublishedFonts(fixture.join("").replace(data,"data:font/woff2;base64,AAAAAA==")),/Missing embedded WOFF2/);
+  assert.throws(()=>verifyPublishedFonts(fixture.join("").replace(data,"data:font/woff2;base64,AAAAAA==")),/Missing WOFF2 source/);
+});
+test("packaged woff2 files reached through @import",()=>{
+  const files={"./fonts.css":fixture.join("").replaceAll(data,"./fonts/face.woff2"),"./fonts/face.woff2":Buffer.from("wOF2fixture")};
+  const result=verifyPublishedFonts('@import "./fonts.css";\n.a{}',{load:url=>files[url]});
+  assert.equal(result.faces,4);
+});
+test("reject packaged file that is missing or not woff2",()=>{
+  const css=fixture.join("").replaceAll(data,"./fonts/face.woff2");
+  assert.throws(()=>verifyPublishedFonts(css,{load:()=>undefined}),/Missing WOFF2 source/);
+  assert.throws(()=>verifyPublishedFonts(css,{load:()=>Buffer.from("nope")}),/Missing WOFF2 source/);
+});
+test("reject unresolved stylesheet import",()=>{
+  assert.throws(()=>verifyPublishedFonts('@import "./fonts.css";',{load:()=>undefined}),/Unresolved stylesheet import/);
 });

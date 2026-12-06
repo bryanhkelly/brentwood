@@ -1,7 +1,7 @@
 import {useState} from "react";
 import type {Meta,StoryObj} from "@storybook/react-vite";
 import {expect,userEvent,within} from "storybook/test";
-import {PageFrame,PageHeader,Grid,Stack,Field,Select,StatCard,ReportChart,WorkspacePanel,RecordFacts,WorkspaceNotice,Button,ActionFooter,DirectoryTable,StatusBadge,type ReportMeasureContext,type ReportChartSpec} from "../../index";
+import {PageFrame,PageHeader,Grid,Stack,Field,Select,StatCard,ReportChart,WorkspacePanel,RecordFacts,WorkspaceNotice,Button,DirectoryTable,StatusBadge,type ReportMeasureContext,type ReportChartSpec} from "../../index";
 
 const meta={id:"reference-institutional-integration",title:"07 Reference experiences/Institutional intelligence",parameters:{layout:"fullscreen"}} satisfies Meta;
 export default meta;

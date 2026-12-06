@@ -1,29 +1,30 @@
-import {useEffect,useId,useMemo,useRef,useState,type CSSProperties} from "react";
+/* eslint-disable jsx-a11y/click-events-have-key-events --
+   Listbox options use aria-activedescendant: keyboard selection is handled on the combobox input. */
+import {useEffect,useId,useMemo,useRef,useState} from "react";
 import {fieldControlClasses,standardControlHeight,textEntryClasses} from "./control-styles";
+import {floatingStyle,hideLayer,onOutsideInteraction,placeBelow,showLayer,trackFloating} from "./floating";
+import {useListboxNavigation} from "./listbox";
+import {useBrentwood} from "./provider";
 import {cn} from "../../lib/utils";
-
-const floatingStyle:CSSProperties={position:"fixed",inset:"auto",margin:0,width:"max-content",minWidth:"16rem",maxWidth:"min(24rem,calc(100vw - 1rem))"};
 
 export type ComboboxOption={value:string;label:string;description?:string;disabled?:boolean};
 
-function placeList(anchor:HTMLElement,popup:HTMLElement){
-  const win=anchor.ownerDocument.defaultView;
-  if(!win)return;
-  const margin=8,gap=4;
-  const a=anchor.getBoundingClientRect();
-  popup.style.width=Math.max(a.width,200)+"px";
-  const p=popup.getBoundingClientRect();
-  const left=Math.max(margin,Math.min(a.left,win.innerWidth-margin-p.width));
-  const below=a.bottom+gap;
-  const top=below+p.height<=win.innerHeight-margin?below:Math.max(margin,a.top-gap-p.height);
-  popup.style.left=left+"px";
-  popup.style.top=top+"px";
+/** Options whose label (or description) contains the query, case-insensitively. */
+export function filterOptions(options:readonly ComboboxOption[],query:string,{descriptions=true}:{descriptions?:boolean}={}){
+  const needle=query.trim().toLocaleLowerCase();
+  if(!needle)return [...options];
+  return options.filter(option=>option.label.toLocaleLowerCase().includes(needle)||(descriptions&&option.description?.toLocaleLowerCase().includes(needle)));
 }
 
-/** Single-value searchable combobox. The caller owns the selected value. */
-export function Combobox({id,options,value,onValueChange,placeholder="Search",emptyMessage="No matching options",disabled,required,"aria-invalid":invalid,"aria-describedby":describedBy}:{
+/**
+ * Single-value searchable combobox. The caller owns the selected value.
+ * Keyboard: ArrowDown opens and moves, ArrowUp moves, Enter chooses, Escape closes
+ * (without closing a surrounding dialog), Home/End edit the search text.
+ */
+export function Combobox({id,options,value,onValueChange,placeholder,emptyMessage,disabled,required,"aria-invalid":invalid,"aria-describedby":describedBy}:{
   id?:string;options:readonly ComboboxOption[];value:string;onValueChange:(value:string)=>void;placeholder?:string;emptyMessage?:string;disabled?:boolean;required?:boolean;"aria-invalid"?:boolean|"true"|"false";"aria-describedby"?:string;
 }){
+  const {strings}=useBrentwood();
   const generatedId=useId();
   const inputId=id??generatedId;
   const listId=useId();
@@ -33,22 +34,16 @@ export function Combobox({id,options,value,onValueChange,placeholder="Search",em
   const selected=options.find(option=>option.value===value);
   const [query,setQuery]=useState("");
   const [open,setOpen]=useState(false);
-  const [active,setActive]=useState(0);
   const skipFocus=useRef(false);
-  const matches=useMemo(()=>{
-    const needle=query.trim().toLowerCase();
-    return options.filter(option=>!needle||option.label.toLowerCase().includes(needle)||option.description?.toLowerCase().includes(needle));
-  },[options,query]);
+  const matches=useMemo(()=>filterOptions(options,query),[options,query]);
+  const nav=useListboxNavigation(matches,listId,open);
   function openList(nextQuery:string){
+    if(disabled)return;
     setQuery(nextQuery);
+    nav.reset();
     setOpen(true);
-    setActive(0);
-    const p=popup.current;
-    if(p&&typeof p.showPopover==="function"&&!p.matches(":popover-open"))p.showPopover();
   }
   function closeList(){
-    const p=popup.current;
-    if(p?.matches(":popover-open"))p.hidePopover();
     setOpen(false);
     setQuery("");
   }
@@ -60,60 +55,41 @@ export function Combobox({id,options,value,onValueChange,placeholder="Search",em
     if(field&&field.ownerDocument.activeElement!==field){skipFocus.current=true;field.focus();}
   }
   useEffect(()=>{
-    const field=input.current;
-    if(!field)return;
-    field.setCustomValidity(required&&!value?"Select an option.":"");
+    input.current?.setCustomValidity(required&&!value?"Select an option.":"");
   },[required,value]);
   useEffect(()=>{if(disabled)closeList();},[disabled]);
   useEffect(()=>{
     const a=anchor.current,p=popup.current;
     if(!a||!p)return;
-    if(!open){if(p.matches(":popover-open"))p.hidePopover();return;}
-    if(!p.matches(":popover-open"))p.showPopover();
-    placeList(a,p);
-    const doc=a.ownerDocument;
-    const win=a.ownerDocument.defaultView;
-    const place=()=>placeList(a,p);
-    const outside=(event:Event)=>{
-      if(!p.matches(":popover-open"))return;
-      const path=event.composedPath();
-      if(path.includes(p)||path.includes(a))return;
-      if(p.matches(":popover-open"))p.hidePopover();
-      setOpen(false);
-      setQuery("");
-    };
-    doc.addEventListener("focusin",outside,true);
-    doc.addEventListener("pointerdown",outside,true);
-    win?.addEventListener("scroll",place,true);
-    win?.addEventListener("resize",place);
-    return ()=>{
-      doc.removeEventListener("focusin",outside,true);
-      doc.removeEventListener("pointerdown",outside,true);
-      win?.removeEventListener("scroll",place,true);
-      win?.removeEventListener("resize",place);
-    };
-  },[open,matches.length,query]);
-  const activeOption=matches[active];
+    if(!open){hideLayer(p);return;}
+    showLayer(p);
+    const stopTracking=trackFloating(a,p,()=>placeBelow(a,p,{width:"anchor",minWidth:200,maxWidth:384}));
+    const stopOutside=onOutsideInteraction(a.ownerDocument,()=>[a,p],closeList);
+    return ()=>{stopTracking();stopOutside();};
+  },[open]);
+  const activeOption=matches[nav.active];
   return <div ref={anchor} className="relative min-w-0">
     <input ref={input} id={inputId} role="combobox" aria-required={required||undefined} disabled={disabled} aria-invalid={invalid||undefined} aria-describedby={describedBy}
-      aria-expanded={open} aria-controls={listId} aria-autocomplete="list" aria-activedescendant={open&&activeOption?listId+"-"+activeOption.value:undefined}
+      aria-expanded={open} aria-controls={listId} aria-autocomplete="list" aria-activedescendant={nav.activeId}
       className={cn("flex w-full",standardControlHeight,fieldControlClasses,textEntryClasses)}
-      placeholder={placeholder} value={open?query:selected?.label??""}
+      placeholder={placeholder??strings.searchOptions} value={open?query:selected?.label??""}
       onChange={event=>openList(event.target.value)}
       onPointerDown={()=>{if(!open)openList("");}}
       onFocus={()=>{if(skipFocus.current){skipFocus.current=false;return;}openList("");}}
       onKeyDown={event=>{
-        if(event.key==="ArrowDown"){event.preventDefault();if(!open)openList(query);else setActive(index=>Math.min(matches.length-1,index+1));}
-        if(event.key==="ArrowUp"){event.preventDefault();setActive(index=>Math.max(0,index-1));}
-        if(event.key==="Enter"&&open&&activeOption&&!activeOption.disabled){event.preventDefault();choose(activeOption);}
+        if(event.key==="ArrowDown"&&!open){event.preventDefault();openList(query);return;}
+        if(open&&nav.onArrow(event))return;
+        if(event.key==="Enter"&&open&&activeOption){event.preventDefault();choose(activeOption);}
         if(event.key==="Escape"&&open){event.preventDefault();event.stopPropagation();closeList();}
       }}/>
     <ul ref={popup} id={listId} role="listbox" popover="manual" style={floatingStyle}
-      className="max-h-60 overflow-auto border border-input bg-popover p-1 text-popover-foreground shadow-md">
-      {matches.length===0?<li className="px-3 py-2 text-sm text-muted-foreground" role="presentation">{emptyMessage}</li>:matches.map((option,index)=><li key={option.value} id={listId+"-"+option.value} role="option" aria-selected={option.value===value} aria-disabled={option.disabled||undefined}
-        className={cn("flex min-h-11 cursor-pointer flex-col justify-center px-3 py-2 text-sm",index===active&&"bg-selection-surface text-selection",option.disabled&&"cursor-not-allowed text-muted-foreground")}
-        onMouseEnter={()=>setActive(index)}
-        onPointerDown={event=>{event.preventDefault();choose(option);}}>
+      className="overflow-auto border border-input bg-popover p-1 text-popover-foreground shadow-md [max-block-size:min(15rem,calc(100dvh-1rem))]">
+      {matches.length===0?<li className="px-3 py-2 text-sm text-muted-foreground" role="presentation">{emptyMessage??strings.noMatchingOptions}</li>:matches.map((option,index)=><li key={option.value} id={nav.optionId(index)} role="option" aria-selected={option.value===value} aria-disabled={option.disabled||undefined}
+        className={cn("flex min-h-11 cursor-pointer flex-col justify-center px-3 py-2 text-sm",index===nav.active&&"bg-selection-surface text-selection",option.disabled&&"cursor-not-allowed text-muted-foreground")}
+        onMouseEnter={()=>{if(!option.disabled)nav.setActive(index);}}
+        // Keep focus in the field; choose on click so a touch that starts a scroll does not select.
+        onPointerDown={event=>event.preventDefault()}
+        onClick={()=>choose(option)}>
         <span className="font-medium">{option.label}</span>
         {option.description&&<span className="text-xs text-muted-foreground">{option.description}</span>}
       </li>)}

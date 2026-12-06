@@ -8,6 +8,11 @@ export default defineConfig({
   plugins:[react(),tailwindcss()],
   build:{
     lib:{entry:"src/package-entry.ts",formats:["es"],fileName:()=> "index.js",cssFileName:"styles"},
-    rollupOptions:{external:id=>externalPackages.some(name=>id===name||id.startsWith(name+"/"))}
+    rollupOptions:{
+      external:id=>externalPackages.some(name=>id===name||id.startsWith(name+"/")),
+      // Components use hooks and browser APIs. React Server Component frameworks need
+      // this directive to treat the package as a client boundary.
+      output:{banner:'"use client";'}
+    }
   }
 });

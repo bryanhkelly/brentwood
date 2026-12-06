@@ -1,7 +1,7 @@
 import {useState} from "react";
 import type {Meta,StoryObj} from "@storybook/react-vite";
 import {expect,userEvent,within} from "storybook/test";
-import {AnnouncementBanner,Breadcrumbs,Button,Combobox,DateRangeField,DropdownMenu,Field,FormErrorSummary,Input,Multiselect,OverflowMenu,PageFrame,PageHeader,Pagination,Skeleton,Stack,Switch,ToastRegion,UnsavedChangesDialog,UnsavedChangesNotice,type ToastMessage} from "../../index";
+import {AnnouncementBanner,Breadcrumbs,Button,Combobox,DateRangeField,DropdownMenu,Field,FormErrorSummary,Input,Modal,Multiselect,OverflowMenu,PageFrame,PageHeader,Pagination,Skeleton,Stack,Switch,ToastRegion,UnsavedChangesDialog,UnsavedChangesNotice,type ToastMessage} from "../../index";
 
 const meta={title:"03 Components/Enterprise interactions",parameters:{layout:"padded"}} satisfies Meta;
 export default meta;
@@ -73,7 +73,7 @@ export const SelectionInteractive:Story={render:()=> <Selection/>,play:async({ca
   await expect(canvas.getByText("Selected site: North site")).toBeVisible();
   await userEvent.click(roles);
   await userEvent.keyboard("{Enter}");
-  await expect(canvas.getByRole("list",{name:"Selected options"})).toHaveTextContent("Registrar");
+  await expect(canvas.getByRole("list",{name:"Selected Roles"})).toHaveTextContent("Registrar");
   await userEvent.keyboard("{Escape}");
   await expect(canvas.queryByRole("listbox")).not.toBeInTheDocument();
   await userEvent.click(roles);
@@ -167,4 +167,116 @@ export const NavigationInteractive:Story={render:()=> <NavigationAndDrafts/>,pla
   await userEvent.click(within(canvas.getByRole("dialog",{name:"Discard unsaved changes?"})).getByRole("button",{name:"Discard changes"}));
   await expect(title).toHaveValue("Digital skills");
   await expect(canvas.queryByText("You have unsaved changes.")).not.toBeInTheDocument();
+}};
+
+// Regression coverage for listbox behaviour shared by Combobox and Multiselect.
+const campuses=[
+  {value:"north campus",label:"North campus"},
+  {value:"east/annex",label:"East annex",disabled:true},
+  {value:"south & west",label:"South and west campus"},
+  ...Array.from({length:12},(_,index)=>({value:"site "+(index+1),label:"Satellite site "+(index+1)})),
+];
+function ListboxInDialog(){
+  const [open,setOpen]=useState(true);
+  const [campus,setCampus]=useState("");
+  const [teams,setTeams]=useState<string[]>([]);
+  return <>
+    <Button onClick={()=>setOpen(true)}>Open campus dialog</Button>
+    <Modal open={open} onClose={()=>setOpen(false)} label="Assign campus">
+      <Stack className="p-6">
+        <Field label="Campus"><Combobox options={campuses} value={campus} onValueChange={setCampus}/></Field>
+        <Field label="Teams"><Multiselect options={campuses} value={teams} onValueChange={setTeams}/></Field>
+        <p role="status">Campus: {campus||"None"}</p>
+      </Stack>
+    </Modal>
+  </>;
+}
+export const ListboxKeyboardInDialog:Story={render:()=> <ListboxInDialog/>,play:async({canvasElement})=>{
+  const body=within(canvasElement.ownerDocument.body);
+  const dialog=await body.findByRole("dialog",{name:"Assign campus"});
+  const campus=within(dialog).getByRole("combobox",{name:"Campus"});
+  await userEvent.click(campus);
+  // Option ids are positional, so values with spaces and punctuation still yield valid references.
+  const active=campus.getAttribute("aria-activedescendant");
+  await expect(active).toMatch(/^[^\s]+$/);
+  await expect(canvasElement.ownerDocument.getElementById(active!)).toHaveTextContent("North campus");
+  // ArrowDown skips the disabled option.
+  await userEvent.keyboard("{ArrowDown}");
+  await expect(canvasElement.ownerDocument.getElementById(campus.getAttribute("aria-activedescendant")!)).toHaveTextContent("South and west campus");
+  // The active option is scrolled into view in a long list.
+  for(let step=0;step<12;step++)await userEvent.keyboard("{ArrowDown}");
+  const last=canvasElement.ownerDocument.getElementById(campus.getAttribute("aria-activedescendant")!)!;
+  await expect(last).toHaveTextContent("Satellite site 12");
+  const list=body.getByRole("listbox");
+  const listBox=list.getBoundingClientRect(),optionBox=last.getBoundingClientRect();
+  await expect(optionBox.bottom).toBeLessThanOrEqual(listBox.bottom+1);
+  // ArrowDown at the end stays on the last option.
+  await userEvent.keyboard("{ArrowDown}");
+  await expect(canvasElement.ownerDocument.getElementById(campus.getAttribute("aria-activedescendant")!)).toHaveTextContent("Satellite site 12");
+  // Escape closes the list but not the surrounding dialog.
+  await userEvent.keyboard("{Escape}");
+  await expect(campus).toHaveAttribute("aria-expanded","false");
+  await expect(dialog).toBeVisible();
+  const teams=within(dialog).getByRole("combobox",{name:"Teams"});
+  await userEvent.click(teams);
+  await userEvent.keyboard("{Enter}");
+  await expect(within(dialog).getByRole("list",{name:"Selected Teams"})).toHaveTextContent("North campus");
+  await userEvent.keyboard("{Escape}");
+  await expect(teams).toHaveAttribute("aria-expanded","false");
+  await expect(dialog).toBeVisible();
+  // A touch that lands on an option selects only on release (click), not on contact.
+  await userEvent.click(campus);
+  const south=body.getByRole("option",{name:"South and west campus"});
+  south.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true,cancelable:true,pointerType:"touch"}));
+  await expect(within(dialog).getByText("Campus: None")).toBeVisible();
+  await userEvent.pointer([{keys:"[TouchA>]",target:south},{keys:"[/TouchA]"}]);
+  await expect(within(dialog).getByText("Campus: south & west")).toBeVisible();
+}};
+
+function TypeaheadMenu(){
+  const [action,setAction]=useState("None");
+  return <Stack>
+    <p role="status">Chosen: {action}</p>
+    <DropdownMenu label="Enrollment actions" items={[{id:"approve",label:"Approve"},{id:"archive",label:"Archive"},{id:"defer",label:"Defer",disabled:true},{id:"duplicate",label:"Duplicate"},{id:"export",label:"Export"}]} onSelect={setAction}/>
+  </Stack>;
+}
+export const MenuTypeahead:Story={render:()=> <TypeaheadMenu/>,play:async({canvasElement})=>{
+  const canvas=within(canvasElement);
+  await userEvent.click(canvas.getByRole("button",{name:"Enrollment actions"}));
+  const menu=await canvas.findByRole("menu",{name:"Enrollment actions"});
+  await expect(within(menu).getByRole("menuitem",{name:"Approve"})).toHaveFocus();
+  await userEvent.keyboard("a");
+  await expect(within(menu).getByRole("menuitem",{name:"Archive"})).toHaveFocus();
+  // Disabled items are skipped by typeahead.
+  await userEvent.keyboard("d");
+  await expect(within(menu).getByRole("menuitem",{name:"Duplicate"})).toHaveFocus();
+  await userEvent.keyboard("{End}");
+  await expect(within(menu).getByRole("menuitem",{name:"Export"})).toHaveFocus();
+  await userEvent.keyboard("{Home}");
+  await expect(within(menu).getByRole("menuitem",{name:"Approve"})).toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  await expect(canvas.getByRole("button",{name:"Enrollment actions"})).toHaveFocus();
+}};
+
+function ToastAnnouncements(){
+  const [toasts,setToasts]=useState<ToastMessage[]>([]);
+  return <Stack>
+    <Button onClick={()=>setToasts(current=>[...current,{id:"saved-"+current.length,title:"Roster saved",tone:"success"}])}>Save roster</Button>
+    <Button variant="outline" onClick={()=>setToasts(current=>[...current,{id:"failed-"+current.length,title:"Roster sync failed",tone:"danger"}])}>Simulate failure</Button>
+    <ToastRegion toasts={toasts} onDismiss={id=>setToasts(current=>current.filter(toast=>toast.id!==id))}/>
+  </Stack>;
+}
+export const ToastLiveRegions:Story={render:()=> <ToastAnnouncements/>,play:async({canvasElement})=>{
+  const canvas=within(canvasElement);
+  // Live regions exist before any toast so the first one is announced.
+  const politeBefore=canvasElement.querySelector('[aria-live="polite"]');
+  const assertiveBefore=canvasElement.querySelector('[aria-live="assertive"]');
+  await expect(politeBefore).not.toBeNull();
+  await expect(assertiveBefore).not.toBeNull();
+  await userEvent.click(canvas.getByRole("button",{name:"Save roster"}));
+  await expect(canvasElement.querySelector('[aria-live="polite"]')).toBe(politeBefore);
+  await expect(politeBefore).toHaveTextContent("Roster saved");
+  await userEvent.click(canvas.getByRole("button",{name:"Simulate failure"}));
+  await expect(assertiveBefore).toHaveTextContent("Roster sync failed");
+  await expect(canvas.getByRole("group",{name:"Notifications"})).toBeVisible();
 }};

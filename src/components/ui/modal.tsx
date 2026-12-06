@@ -58,6 +58,8 @@ export function Modal({ open, onClose, label, children, className, initialFocus,
       if (!stack.length) modalStacks.delete(owner);
     };
   }, [open, initialFocus]);
+  // Native <dialog> is interactive; the rule does not model it.
+  // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
   return <dialog id={id} ref={ref} aria-label={label} aria-labelledby={labelledBy}
     aria-describedby={describedBy} aria-busy={busy}
     onCancel={event => { event.preventDefault(); if (dismissible) onClose(); }}

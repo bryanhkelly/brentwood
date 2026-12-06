@@ -4,7 +4,7 @@ import {Field} from "../ui/field";
 import {Input} from "../ui/input";
 import {Textarea} from "../ui/textarea";
 import {Checkbox} from "../ui/choice";
-import {Inline,Stack,Surface} from "../ui/layout";
+import {Stack,Surface} from "../ui/layout";
 import {Typography} from "../ui/typography";
 import {ActionFooter} from "./action-footer";
 import {AttachmentCollection,type AttachmentItem,type AttachmentActions} from "./file-uploader";

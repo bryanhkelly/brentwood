@@ -1,7 +1,7 @@
 import {useState} from "react";
 import type {Meta,StoryObj} from "@storybook/react-vite";
 import {expect,userEvent,within} from "storybook/test";
-import {DashboardTaskQueue,DashboardResume,DashboardLayout,DashboardTimeline,DashboardPanel,RotatingDashboardBanner,Stack,Button} from "../../index";
+import {DashboardTaskQueue,DashboardResume,DashboardLayout,DashboardTimeline,DashboardPanel,RotatingDashboardBanner,Stack} from "../../index";
 const meta={title:"03 Components/Dashboard actions",parameters:{layout:"padded"}} satisfies Meta;
 export default meta;
 type Story=StoryObj<typeof meta>;

@@ -33,6 +33,18 @@ This is a private candidate, not stable `1.0.0`. Non-reporting visual approval a
 - Use the generated catalog.json for discovery and candidate classifications. Prefer foundation-candidate and documented candidate components; keep legacy experimental wrappers out of new routes. No stable-release claim until explicit approval.
 - Run the package's existing test:package (Chromium must be installed) and application build. The external consumer verifies TypeScript and production bundling; its browser test exercises the packed product shell, record editing, scoped rows and history navigation at 320/1280px. A local fictional fixture is not proof of actual application data flow.
 
+## Runtime requirements (unreleased changes)
+
+These apply to the unreleased changes listed in [CHANGELOG.md](../CHANGELOG.md), not to the ff793e5 pin.
+
+- **Browsers:** current Chrome and Edge, Firefox 125+, and Safari 17+. Popovers, menus and listboxes use the native popover API; dialogs use native `<dialog>`. Older browsers are not supported and there is no polyfill.
+- **Theme and density:** set `data-theme="light" | "dark" | "system"` and `data-density="compact" | "standard"` on `<html>` (or a subtree). The application owns the user's preference and its persistence; set the attribute during server rendering to avoid a flash of the wrong theme.
+- **Locale:** wrap the app in `BrentwoodProvider` with the user's `locale` and `timeZone`, and pass `strings` to translate built-in labels. Pattern and domain components are not fully localized yet.
+- **Server components:** the ESM entry starts with `"use client"`. Import Brentwood from client components or pass server data to them as props.
+- **Fonts:** `styles.css` imports `fonts.css`, which references packaged WOFF2 files. Your bundler must copy them; do not self-host different font files.
+- **Tokens:** `@becomuna/brentwood/tokens.json` (DTCG 2025.10) is for tools such as charts or email templates that cannot read CSS variables. Components read CSS variables, not this file.
+- **Bundle size:** the chart plotting code is already a separate chunk that `ReportChart` loads on first render. Pages without charts do not download it; keep it that way by not importing chart internals.
+
 ## Integration sequence
 
 | Pass | Application work | Acceptance |

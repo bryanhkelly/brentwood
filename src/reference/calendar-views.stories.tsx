@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { Button, CalendarMonthGrid, CalendarWeekGrid, ContentTabs, ContextTray, EmptyState, Inline, LocalDateTimeField, PageFrame, PageHeader, RecordFacts, ScheduleWeek, Stack, Typography, WorkspaceNotice, type ScheduleDay, type ScheduleEntry } from "../index";
+import {tokenColor} from "../testing/token-color";
 
 const meta={title:"06 Page archetypes/Calendar views",parameters:{layout:"fullscreen"}} satisfies Meta;
 export default meta;
@@ -64,7 +65,7 @@ export const Interactive:Story={render:()=> <CalendarExample/>,play:async({canva
  const canvas=within(canvasElement);
  const monthTable=canvas.getByRole("table",{name:"Month calendar"});
  const month=within(monthTable);
- await expect(canvasElement.ownerDocument.defaultView!.getComputedStyle(month.getAllByRole("columnheader")[0]!).borderBottomColor).toBe("rgb(226, 232, 240)");
+ await expect(canvasElement.ownerDocument.defaultView!.getComputedStyle(month.getAllByRole("columnheader")[0]!).borderBottomColor).toBe(tokenColor(canvasElement,"--border"));
  await userEvent.click(month.getByRole("button",{name:"Family conference"}));
  await expect(within(canvas.getByRole("dialog",{name:"Family conference"})).getByText("Online meeting")).toBeVisible();
  await userEvent.keyboard("{Escape}");

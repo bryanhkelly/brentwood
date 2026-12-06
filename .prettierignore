@@ -1,0 +1,20 @@
+dist
+storybook-static
+artifacts
+node_modules
+package-lock.json
+coverage
+
+# Analytics-owned: format only with the intelligence workstream.
+docs/ANALYTICS-CONTRACT.md
+src/components/workspace/report-*
+src/components/workspace/stat-card*
+src/components/workspace/geographic-evidence*
+src/reference/analytical-report.stories.tsx
+src/reference/geographic-reporting.stories.tsx
+src/reference/institutional-reporting.stories.tsx
+src/reference/executive-dashboard.stories.tsx
+
+# Shared with the intelligence workstream: avoid whole-file reformatting.
+scripts/capture-foundation-review.mjs
+scripts/smoke-package.mjs

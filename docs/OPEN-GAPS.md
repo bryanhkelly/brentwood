@@ -1,53 +1,50 @@
-# Brentwood V1 open gaps and acceptance decisions
+# Brentwood status and open gaps
 
-Current technical package candidate: [verified package baseline](VERIFIED-PACKAGE-BASELINE.md), exact source ff793e5. Cross-foundation snapshot findings: [crosswalk](workstreams/CROSS-FOUNDATION-CROSSWALK.md). Older counts below are historical. On December 4, 2026, the owner expressly closed non-reporting manual accessibility review and owner visual approval for this candidate; see [review record](VISUAL-REVIEW-CHECKLIST.md#owner-acceptance-decision--december-4-2026).
+**This page is the single source of truth for current status.** README, [foundation readiness](FOUNDATION-READINESS.md) and [release readiness](RELEASE-READINESS.md) link here instead of repeating it. Keep it short; history belongs in git and the [changelog](../CHANGELOG.md).
 
-Status: **acceptance revision is in the tree**; whole-system technical lock remains open until exact-revision CI, rendered evidence review and integration verification are complete. Both workstreams and stable release have owner approval as of December 4, 2026. Package `@becomuna/brentwood@1.0.0-alpha.1`. The named export freeze includes the authorized enterprise controls. Historical baselines, including `ba41e104` and other `design-system` artifacts, are not the current contract.
+| | |
+| --- | --- |
+| Package | `@becomuna/brentwood@1.0.0-alpha.1` (private, catalog `status: candidate`) |
+| Last verified pin | ff793e5, recorded in [verified package baseline](VERIFIED-PACKAGE-BASELINE.md). Use only that artifact for application integration until a newer pin is recorded. |
+| Owner decisions | December 4, 2026: non-reporting foundations accepted (visual approval and manual accessibility review closed); intelligence/analytics accepted; stable release approved. See [review record](VISUAL-REVIEW-CHECKLIST.md#owner-acceptance-decision--december-4-2026). |
+| Technical release clearance | **Pending.** Needs exact-revision CI, rendered evidence review and integration verification. |
+| Unreleased changes | The [changelog's Unreleased section](../CHANGELOG.md#unreleased) (owner-requested December 6, 2026). These are **not** covered by the December 4 approvals and need fresh CI, a new pin and owner visual review. |
 
-Current integration candidate: exact ff793e5 artifact 15850006336. Later code corrections must pass fresh CI and independent provenance/checksum verification before changing the pin.
+## Dual acceptance
 
-## Dual acceptance (required)
-
-Do **not** declare the entire V7 design system locked until both tracks complete:
-
-| Track | Acceptance | Owner decision |
+| Track | Owner decision | Still needed |
 | --- | --- | --- |
-| Shared foundations + non-reporting | Package delivery and Pass 1 contract ready; 360 browser tests and 460 captures; 58 rendered views reviewed; owner closed manual accessibility review and visual approval | **Accepted by owner, December 4, 2026 (non-reporting)** |
-| Intelligence / analytics | Analytical tables, coordinated exploration, geographic intelligence, executive dashboard, funding and community impact. Browser stories for those references passed in this revision's 258-test run. Capture cases A1–A6 are in the same matrix. | **Accepted by owner, December 4, 2026 (intelligence); final technical verification pending** |
+| Shared foundations + non-reporting | Accepted December 4, 2026 | Review of the Unreleased changes (below) |
+| Intelligence / analytics | Accepted December 4, 2026 | Final technical verification; review of the dark report-series colors |
 
-**Whole-system lock/tag:** _both owner approvals recorded; technical release clearance pending_
+Do not declare the whole system locked or tag a stable version until technical clearance is recorded here.
 
-## Non-reporting freeze (active)
+## Freeze
 
-Applies only to shared foundations and non-reporting experiences:
+- The named non-reporting API is `scripts/public-api-freeze.mjs`, enforced by package smoke. The December 6 additions (Popover, Link, ProgressBar, Spinner, NumberField, SegmentedControl, Toolbar, BrentwoodProvider) were added to it intentionally, under `CORE_CANDIDATE_VALUES`.
+- One implementation per pattern. ContextTray is the drawer; extend it rather than adding another.
+- The analytics workstream is not frozen. Coordinate before editing analytics-owned paths (see `AGENTS.md`).
 
-- Owner has authorized product-completeness and the missing enterprise interaction patterns. The named freeze in `scripts/public-api-freeze.mjs` includes those controls. Do not add a second implementation of the same pattern.
-- Named freeze lists: `scripts/public-api-freeze.mjs` (not count-only).
-- Defects fixed in owning non-reporting components.
+## Open gaps: non-reporting
 
-## Analytics workstream (not frozen)
+1. **Visual review of the Unreleased changes.** Dark theme, compact density and the new core components pass automated checks: every story's axe rules in both themes, and contrast pairs in both themes. They have not had owner visual review. Evidence: `artifacts/adaptation-review/` from `npm run review:adaptation`.
+2. **Toast correction.** Verify the toast accessible-name correction and the always-mounted live regions with a screen reader before promotion.
+3. **Cross-browser baseline.** The Firefox/WebKit CI job reports but does not block until its first green run is recorded here.
+4. **Interface text in patterns and domain components.** Core components read their text from `BrentwoodProvider`. Pattern and domain components still contain English defaults and take overrides through props.
+5. **Consuming-app Pass 1** against a pinned tarball ([application integration](APPLICATION-INTEGRATION.md)). This is application-owned.
 
-The intelligence agent may continue changing analytics-owned components, stories, contracts, and analytics capture cases. Coordinate before editing those paths from other agents. Preserve concurrent main changes in shared files. Named analytics baseline includes `ReportHeatmap` / `ReportHeatmapSpec` / `ReportColorScale`.
+## Open gaps: analytics (intelligence workstream)
 
-## Open gaps — non-reporting
+1. `report-value-format.ts` formats with `en-US`. Moving it to the provider's locale is an analytics decision.
+2. Dark-theme values for `--report-series-1…4` were added so charts meet 3:1 contrast on dark cards. They need the intelligence owner's review.
+3. Application metric calculation, authorization and issued-report versioning remain outside the design system.
 
-1. Verify the committed toast accessible-name correction and reconcile the resulting package artifact before promotion. Manual accessibility review and owner visual approval are closed by owner decision; remaining evidence limitations are recorded, not represented as exhaustive accessibility certification. Compact identity is accepted for this release under the non-reporting approval.
-2. Consuming-app Pass 1 in the rebuilt Becomuna application against the pinned verified tarball ([APPLICATION-INTEGRATION.md](APPLICATION-INTEGRATION.md)). Package delivery and installed-consumer browser proof are complete; the rebuilt app itself is outside this repository.
+## Accepted limitations
 
-**Non-reporting package readiness:** _ready for Pass 1 implementation against this revision's verified tarball_  
-**Non-reporting owner acceptance:** **Complete** (manual accessibility and visual approval, owner decision December 4, 2026).
-
-## Open gaps — analytics
-
-The intelligence references called for by `docs/ANALYTICS-CONTRACT.md` are present and covered by interaction tests: coordinated analytical report, geographic evidence (table owns selection; unavailable is distinct from zero), executive dashboard print tables, national funding and community impact, plus the curated chart recipes in the capture matrix. Expanded institutional references passed intermediate verification run 47351995602. Versioned measures, scope recovery and structured report documents require exact-head verification and rendered review. Owner approval is recorded. Application metric calculation, authorization and issued-report versioning remain outside the design system.
-
-**Analytics acceptance:** _owner approved; final technical verification and integration pending_
-
-## Accepted limitations (candidate)
-
-- No stable API or version claim for the whole system.
-- Storybook fixtures are not application/SDK parity.
-- Overflow-clean screenshots are not visual approval. The 320px named table scroll regions intentionally reveal additional columns through scrolling; long closed native-select labels may truncate (full campaign sender is shown in the projection).
+- No stable API or version claim for the whole system yet.
+- Storybook fixtures are not application or SDK parity.
+- Overflow-clean screenshots and passing automated checks are not visual approval.
+- Narrow operational tables may scroll horizontally inside their named region; edge fades mark remaining content.
+- Long closed native-select labels may truncate at 320px.
 - Experimental wrappers remain non-preferred for new routes.
-- Narrow operational tables may still require horizontal scrolling inside the named region; edge fades mark remaining content.
-- Compact product mark (B) is accepted for this release; no separate brand redesign is implied.
+- The compact product mark (B) is accepted for this release; no brand redesign is implied.

@@ -1,7 +1,10 @@
 import {cn} from "../../lib/utils";
+import {useBrentwood} from "./provider";
 
 /** Non-interactive placeholder while the caller is loading. It does not imply data or success. */
-export function Skeleton({label="Loading",className}:{label?:string;className?:string}){
+export function Skeleton({label:labelProp,className}:{label?:string;className?:string}){
+  const {strings}=useBrentwood();
+  const label=labelProp??strings.loading;
   return <div role="status" aria-busy="true" aria-label={label} className={cn("space-y-2",className)}>
     <span className="sr-only">{label}</span>
     <span className="block h-4 w-full animate-pulse bg-muted"/>

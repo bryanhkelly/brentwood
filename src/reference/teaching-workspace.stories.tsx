@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState,type ReactNode} from "react";
 import type {Meta,StoryObj} from "@storybook/react-vite";
 import {expect,userEvent,within} from "storybook/test";
-import {ActionDialog,ActionFooter,Button,ContextTray,DashboardLayout,DashboardPanel,DashboardProgress,DashboardTimeline,Field,Grid,Inline,InstructionalMedia,PageFrame,PageHeader,ProductIcon,ProductShell,RecordFacts,RecordMatrix,Select,Stack,StatCard,StatusBadge,Surface,Typography,WorkspaceNotice,WorkspacePanel,type InstructionalMediaState} from "../index";
+import {ActionDialog,ActionFooter,Button,ContextTray,DashboardLayout,DashboardPanel,DashboardProgress,DashboardTimeline,Grid,Inline,InstructionalMedia,PageFrame,PageHeader,ProductIcon,ProductShell,RecordFacts,RecordMatrix,Select,Stack,StatCard,StatusBadge,Surface,Typography,WorkspaceNotice,WorkspacePanel,type InstructionalMediaState} from "../index";
 import {exampleRecording} from "./fixtures/example-media";
 
 const meta={title:"07 Reference experiences/Teaching and facilitation",parameters:{layout:"fullscreen"}} satisfies Meta;
