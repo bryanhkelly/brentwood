@@ -1,37 +1,138 @@
-import {Button} from "../ui/button";
-import {Field} from "../ui/field";
-import {Textarea} from "../ui/textarea";
-import {Stack,Surface} from "../ui/layout";
-import {Typography} from "../ui/typography";
-import {QueryState} from "./query-state";
-import {WorkspaceNotice} from "./notice";
-export type TextAnnotationRange={start:number;end:number;quote:string};
-export type TextAnnotation={id:string;range:TextAnnotationRange;comment:string;authorLabel:string;recordedLabel?:string};
-export type TextAnnotationDraft={range:TextAnnotationRange|null;comment:string};
-function validRange(text:string,range:TextAnnotationRange|null){
- return !!range&&Number.isSafeInteger(range.start)&&Number.isSafeInteger(range.end)&&range.start>=0&&range.end>range.start&&range.end<=text.length&&text.slice(range.start,range.end)===range.quote;
+import { Button } from "../ui/button";
+import { Field } from "../ui/field";
+import { Textarea } from "../ui/textarea";
+import { Stack, Surface } from "../ui/layout";
+import { Typography } from "../ui/typography";
+import { QueryState } from "./query-state";
+import { WorkspaceNotice } from "./notice";
+export type TextAnnotationRange = { start: number; end: number; quote: string };
+export type TextAnnotation = {
+  id: string;
+  range: TextAnnotationRange;
+  comment: string;
+  authorLabel: string;
+  recordedLabel?: string;
+};
+export type TextAnnotationDraft = { range: TextAnnotationRange | null; comment: string };
+function validRange(text: string, range: TextAnnotationRange | null) {
+  return (
+    !!range &&
+    Number.isSafeInteger(range.start) &&
+    Number.isSafeInteger(range.end) &&
+    range.start >= 0 &&
+    range.end > range.start &&
+    range.end <= text.length &&
+    text.slice(range.start, range.end) === range.quote
+  );
 }
 /** Owner supplies authorized immutable revision text, annotation records and command outcome.
  * Offsets are UTF-16 textarea offsets. No persistence, release inference or PDF markup. */
-export function TextAnnotationPanel({text,items,value,onChange,onSave,canAnnotate=false,pending=false,loading,error,onRetry}:{
- text:string;items:readonly TextAnnotation[];value:TextAnnotationDraft;onChange:(draft:TextAnnotationDraft)=>void;onSave:()=>void;
- canAnnotate?:boolean;pending?:boolean;loading?:boolean;error?:string;onRetry?:()=>void;
-}){
- const valid=validRange(text,value.range),locked=pending||loading||!!error;
- function capture(target:HTMLTextAreaElement){if(locked)return;const start=target.selectionStart,end=target.selectionEnd;if(end<=start)return;const quote=text.slice(start,end);if(value.range?.start===start&&value.range.end===end&&value.range.quote===quote)return;onChange({...value,range:{start,end,quote}});}
- return <Surface tone="panel" padding="standard"><Stack>
-  <Typography as="h2" variant="subheading">Text annotations</Typography>
-  <QueryState loading={loading?"Loading annotations…":undefined} error={error} onRetry={onRetry}>
-   {canAnnotate&&<form onSubmit={event=>{event.preventDefault();if(!locked&&valid&&value.comment.trim())onSave();}}><Stack>
-    <Field label="Submitted text" description="Select a passage using your pointer or keyboard."><Textarea readOnly value={text} rows={5} onSelect={event=>capture(event.currentTarget)} onKeyUp={event=>capture(event.currentTarget)} onPointerUp={event=>capture(event.currentTarget)}/></Field>
-    {valid&&value.range?<blockquote className="border-l-2 border-border pl-3 whitespace-pre-wrap [overflow-wrap:anywhere]">{value.range.quote}</blockquote>:value.range?<WorkspaceNotice tone="attention">The selected passage no longer matches this revision. Select it again.</WorkspaceNotice>:null}
-    <Field label="Annotation comment" required><Textarea value={value.comment} disabled={locked} onChange={event=>onChange({...value,comment:event.target.value})}/></Field>
-    <Button type="submit" className="self-start" disabled={locked||!valid||!value.comment.trim()} loading={pending} loadingLabel="Saving…">Save annotation</Button>
-   </Stack></form>}
-   {!items.length?<p className="text-sm text-muted-foreground">No annotations supplied.</p>:<ul className="space-y-3">{items.map(item=><li key={item.id} className="min-w-0 border border-border p-3 [overflow-wrap:anywhere]">
-    <blockquote className="border-l-2 border-border pl-3 whitespace-pre-wrap">{item.range.quote}</blockquote>
-    <p className="mt-2 whitespace-pre-wrap">{item.comment}</p><p className="mt-2 text-xs text-muted-foreground">{[item.authorLabel,item.recordedLabel].filter(Boolean).join(" · ")}</p>
-   </li>)}</ul>}
-  </QueryState>
- </Stack></Surface>;
+export function TextAnnotationPanel({
+  text,
+  items,
+  value,
+  onChange,
+  onSave,
+  canAnnotate = false,
+  pending = false,
+  loading,
+  error,
+  onRetry,
+}: {
+  text: string;
+  items: readonly TextAnnotation[];
+  value: TextAnnotationDraft;
+  onChange: (draft: TextAnnotationDraft) => void;
+  onSave: () => void;
+  canAnnotate?: boolean;
+  pending?: boolean;
+  loading?: boolean;
+  error?: string;
+  onRetry?: () => void;
+}) {
+  const valid = validRange(text, value.range),
+    locked = pending || loading || !!error;
+  function capture(target: HTMLTextAreaElement) {
+    if (locked) return;
+    const start = target.selectionStart,
+      end = target.selectionEnd;
+    if (end <= start) return;
+    const quote = text.slice(start, end);
+    if (value.range?.start === start && value.range.end === end && value.range.quote === quote) return;
+    onChange({ ...value, range: { start, end, quote } });
+  }
+  return (
+    <Surface tone="panel" padding="standard">
+      <Stack>
+        <Typography as="h2" variant="subheading">
+          Text annotations
+        </Typography>
+        <QueryState loading={loading ? "Loading annotations…" : undefined} error={error} onRetry={onRetry}>
+          {canAnnotate && (
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (!locked && valid && value.comment.trim()) onSave();
+              }}
+            >
+              <Stack>
+                <Field label="Submitted text" description="Select a passage using your pointer or keyboard.">
+                  <Textarea
+                    readOnly
+                    value={text}
+                    rows={5}
+                    onSelect={(event) => capture(event.currentTarget)}
+                    onKeyUp={(event) => capture(event.currentTarget)}
+                    onPointerUp={(event) => capture(event.currentTarget)}
+                  />
+                </Field>
+                {valid && value.range ? (
+                  <blockquote className="border-l-2 border-border pl-3 whitespace-pre-wrap [overflow-wrap:anywhere]">
+                    {value.range.quote}
+                  </blockquote>
+                ) : value.range ? (
+                  <WorkspaceNotice tone="attention">
+                    The selected passage no longer matches this revision. Select it again.
+                  </WorkspaceNotice>
+                ) : null}
+                <Field label="Annotation comment" required>
+                  <Textarea
+                    value={value.comment}
+                    disabled={locked}
+                    onChange={(event) => onChange({ ...value, comment: event.target.value })}
+                  />
+                </Field>
+                <Button
+                  type="submit"
+                  className="self-start"
+                  disabled={locked || !valid || !value.comment.trim()}
+                  loading={pending}
+                  loadingLabel="Saving…"
+                >
+                  Save annotation
+                </Button>
+              </Stack>
+            </form>
+          )}
+          {!items.length ? (
+            <p className="text-sm text-muted-foreground">No annotations supplied.</p>
+          ) : (
+            <ul className="space-y-3">
+              {items.map((item) => (
+                <li key={item.id} className="min-w-0 border border-border p-3 [overflow-wrap:anywhere]">
+                  <blockquote className="border-l-2 border-border pl-3 whitespace-pre-wrap">
+                    {item.range.quote}
+                  </blockquote>
+                  <p className="mt-2 whitespace-pre-wrap">{item.comment}</p>
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    {[item.authorLabel, item.recordedLabel].filter(Boolean).join(" · ")}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </QueryState>
+      </Stack>
+    </Surface>
+  );
 }

@@ -10,7 +10,7 @@
 const EXTENSION = "com.becomuna.brentwood";
 
 export function declarations(body) {
-  return Object.fromEntries([...body.matchAll(/--([\w-]+)\s*:\s*([^;]+);/g)].map(m => [m[1], m[2].trim()]));
+  return Object.fromEntries([...body.matchAll(/--([\w-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
 }
 
 export function ruleBody(css, selector) {
@@ -22,7 +22,10 @@ export function ruleBody(css, selector) {
 
 function color(hex) {
   const value = hex.toLowerCase();
-  const components = value.slice(1).match(/../g).map(part => Math.round(parseInt(part, 16) / 255 * 10000) / 10000);
+  const components = value
+    .slice(1)
+    .match(/../g)
+    .map((part) => Math.round((parseInt(part, 16) / 255) * 10000) / 10000);
   return { colorSpace: "srgb", components, hex: value };
 }
 
@@ -38,7 +41,8 @@ export function toToken(raw) {
   return null;
 }
 
-const groupFor = type => ({ color: "color", dimension: "dimension", duration: "duration", number: "number", fontFamily: "fontFamily" })[type];
+const groupFor = (type) =>
+  ({ color: "color", dimension: "dimension", duration: "duration", number: "number", fontFamily: "fontFamily" })[type];
 
 export function buildTokens(css, { name = "brentwood", version = "0.0.0" } = {}) {
   const light = declarations(ruleBody(css, ":root"));
@@ -57,27 +61,44 @@ export function buildTokens(css, { name = "brentwood", version = "0.0.0" } = {})
   };
   for (const [key, raw] of Object.entries(light)) {
     const token = resolve(raw);
-    if (!token) { cssOnly.push(key); continue; }
+    if (!token) {
+      cssOnly.push(key);
+      continue;
+    }
     resolved.set(key, token.$type);
   }
   for (const [key, raw] of Object.entries(light)) {
     const type = resolved.get(key);
     if (!type) continue;
     const alias = raw.match(/^var\(--([\w-]+)\)$/);
-    const entry = { $type: type, $value: alias && resolved.has(alias[1]) ? "{" + groupFor(resolved.get(alias[1])) + "." + alias[1] + "}" : resolve(raw).$value };
+    const entry = {
+      $type: type,
+      $value:
+        alias && resolved.has(alias[1])
+          ? "{" + groupFor(resolved.get(alias[1])) + "." + alias[1] + "}"
+          : resolve(raw).$value,
+    };
     const extension = { cssVariable: "--" + key };
     if (key in dark) {
       const darkAlias = dark[key].match(/^var\(--([\w-]+)\)$/);
       const darkToken = darkAlias ? null : toToken(dark[key]);
-      extension.modes = { dark: darkAlias ? "{" + groupFor(resolved.get(darkAlias[1])) + "." + darkAlias[1] + "}" : darkToken?.$value ?? dark[key] };
+      extension.modes = {
+        dark: darkAlias
+          ? "{" + groupFor(resolved.get(darkAlias[1])) + "." + darkAlias[1] + "}"
+          : (darkToken?.$value ?? dark[key]),
+      };
     }
     entry.$extensions = { [EXTENSION]: extension };
     (tokens[groupFor(type)] ??= {})[key] = entry;
   }
   for (const key of ["font-sans", "font-serif", "font-mono"]) {
     if (!theme[key]) continue;
-    const families = theme[key].split(",").map(part => part.trim().replace(/^"|"$/g, ""));
-    (tokens.fontFamily ??= {})[key.replace("font-", "")] = { $type: "fontFamily", $value: families, $extensions: { [EXTENSION]: { cssVariable: "--" + key } } };
+    const families = theme[key].split(",").map((part) => part.trim().replace(/^"|"$/g, ""));
+    (tokens.fontFamily ??= {})[key.replace("font-", "")] = {
+      $type: "fontFamily",
+      $value: families,
+      $extensions: { [EXTENSION]: { cssVariable: "--" + key } },
+    };
   }
   return {
     $description: name + " " + version + " design tokens. Generated from src/styles.css; do not edit.",

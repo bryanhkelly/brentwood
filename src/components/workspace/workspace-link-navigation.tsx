@@ -9,19 +9,27 @@ import { cn } from "../../lib/utils";
  * authority over destination URLs, access checks and visibility.
  */
 export function WorkspaceLinkNavigation({
-  label, children, surface = "panel", className,
+  label,
+  children,
+  surface = "panel",
+  className,
 }: {
   label: string;
   children: ReactNode;
   surface?: "panel" | "plain";
   className?: string;
 }) {
-  return <nav aria-label={label} data-workspace-link-navigation={surface}
-    className={cn(
-      "flex min-w-0 flex-wrap items-center gap-4 text-sm [&>a]:min-w-0 [&>a]:max-w-full [&>a]:[overflow-wrap:anywhere]",
-      surface === "panel" && "border border-border bg-card p-4",
-      className,
-    )}>
-    {children}
-  </nav>;
+  return (
+    <nav
+      aria-label={label}
+      data-workspace-link-navigation={surface}
+      className={cn(
+        "flex min-w-0 flex-wrap items-center gap-4 text-sm [&>a]:min-w-0 [&>a]:max-w-full [&>a]:[overflow-wrap:anywhere]",
+        surface === "panel" && "border border-border bg-card p-4",
+        className,
+      )}
+    >
+      {children}
+    </nav>
+  );
 }

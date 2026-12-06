@@ -13,7 +13,8 @@ import { CreateAction } from "./create-action";
 import { PageNavigation } from "./page-navigation";
 
 const meta = {
-  id: "foundations-directory-table", title: "04 Composites/Directory table",
+  id: "foundations-directory-table",
+  title: "04 Composites/Directory table",
 } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -22,31 +23,71 @@ const fixtures = [
   { id: "b", name: "Jordan Lee", students: 24 },
   { id: "c", name: "Morgan Avery", students: 18 },
 ];
-function Example({ loading = false, error = "", empty = false }: { loading?: boolean; error?: string; empty?: boolean }) {
+function Example({
+  loading = false,
+  error = "",
+  empty = false,
+}: {
+  loading?: boolean;
+  error?: string;
+  empty?: boolean;
+}) {
   const [sort, setSort] = useState<DirectorySort>({ column: "name", direction: "ascending" });
   const [page, setPage] = useState(0);
   const [failed, setFailed] = useState(Boolean(error));
-  const rows = [...fixtures].sort((a, b) => {
-    const result = sort.column === "name" ? a.name.localeCompare(b.name) : a.students - b.students;
-    return sort.direction === "ascending" ? result : -result;
-  }).slice(page * 2, page * 2 + 2);
-  return <div className="min-w-0 bg-background p-6 text-foreground">
-    <DirectoryTable label="Teacher directory" caption="Isolated example records. Use the scroll area on narrow screens."
-      rows={empty ? [] : rows} rowKey={row => row.id} sort={sort} onSort={next => { setSort(next); setPage(0); }}
-      loading={loading && "Loading directory..."} error={failed ? error : undefined} onRetry={() => setFailed(false)}
-      columns={[
-        { id: "name", title: "Teacher", sortable: true, render: row => row.name },
-        { id: "students", title: "Students", sortable: true, render: row => row.students },
-      ]}
-      pagination={<PageNavigation label="Directory pages" showUnavailable
-        previous={page > 0 && <Button variant="outline" onClick={() => setPage(page - 1)}>Previous page</Button>}
-        next={page < 1 && <Button variant="outline" onClick={() => setPage(page + 1)}>Next page</Button>}>
-        <span>Page {page + 1} of 2</span>
-      </PageNavigation>}/>
-  </div>;
+  const rows = [...fixtures]
+    .sort((a, b) => {
+      const result = sort.column === "name" ? a.name.localeCompare(b.name) : a.students - b.students;
+      return sort.direction === "ascending" ? result : -result;
+    })
+    .slice(page * 2, page * 2 + 2);
+  return (
+    <div className="min-w-0 bg-background p-6 text-foreground">
+      <DirectoryTable
+        label="Teacher directory"
+        caption="Isolated example records. Use the scroll area on narrow screens."
+        rows={empty ? [] : rows}
+        rowKey={(row) => row.id}
+        sort={sort}
+        onSort={(next) => {
+          setSort(next);
+          setPage(0);
+        }}
+        loading={loading && "Loading directory..."}
+        error={failed ? error : undefined}
+        onRetry={() => setFailed(false)}
+        columns={[
+          { id: "name", title: "Teacher", sortable: true, render: (row) => row.name },
+          { id: "students", title: "Students", sortable: true, render: (row) => row.students },
+        ]}
+        pagination={
+          <PageNavigation
+            label="Directory pages"
+            showUnavailable
+            previous={
+              page > 0 && (
+                <Button variant="outline" onClick={() => setPage(page - 1)}>
+                  Previous page
+                </Button>
+              )
+            }
+            next={
+              page < 1 && (
+                <Button variant="outline" onClick={() => setPage(page + 1)}>
+                  Next page
+                </Button>
+              )
+            }
+          >
+            <span>Page {page + 1} of 2</span>
+          </PageNavigation>
+        }
+      />
+    </div>
+  );
 }
 export const SortingAndPaging: Story = {
-  render: () => <Example/>,
+  render: () => <Example />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("columnheader", { name: "Teacher" })).toHaveAttribute("aria-sort", "ascending");
@@ -64,10 +105,10 @@ export const SortingAndPaging: Story = {
     await expect(canvas.getByText("Page 1 of 2")).toBeVisible();
   },
 };
-export const Loading: Story = { render: () => <Example loading/> };
-export const Empty: Story = { render: () => <Example empty/> };
+export const Loading: Story = { render: () => <Example loading /> };
+export const Empty: Story = { render: () => <Example empty /> };
 export const ErrorWithRetry: Story = {
-  render: () => <Example error="Directory unavailable. Retry loading authorized records."/>,
+  render: () => <Example error="Directory unavailable. Retry loading authorized records." />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.queryByRole("table")).not.toBeInTheDocument();
@@ -80,37 +121,111 @@ function PageExample() {
   const [query, setQuery] = useState("");
   const [view, setView] = useState("table");
   const [filter, setFilter] = useState("all");
-  const rows = fixtures.filter(row => row.name.toLowerCase().includes(query.toLowerCase()) && (filter === "all" || row.students >= 20));
-  const empty = <EmptyState kind="matches" actions={<Button variant="outline" onClick={() => { setQuery(""); setFilter("all"); }}>Clear filters</Button>}/>;
-  return <DirectoryPage title="Teacher directory" query={query} onQueryChange={setQuery}
-    actions={<CreateAction><a href="#invite">Invite teacher</a></CreateAction>}
-    filters={<Field label="Roster size"><Select value={filter} onChange={event => setFilter(event.target.value)}>
-      <option value="all">All rosters</option><option value="large">20 or more students</option>
-    </Select></Field>}
-    view={view} onViewChange={setView} views={[{ value: "table", label: "Table view", icon: <List/> }, { value: "grid", label: "Grid view", icon: <LayoutGrid/> }]}>
-    {view === "table" ? <DirectoryTable label="Teachers" caption="Isolated example records." rows={rows} rowKey={row => row.id} empty={empty}
-      columns={[{ id: "name", title: "Teacher", render: row => row.name }, { id: "students", title: "Students", render: row => row.students }]}/>
-      : rows.length ? <div className="mt-6 grid gap-4 sm:grid-cols-2">{rows.map(row => <article key={row.id} className="min-w-0 border p-4"><h2>{row.name}</h2><p>{row.students} students</p></article>)}</div> : empty}
-  </DirectoryPage>;
+  const rows = fixtures.filter(
+    (row) => row.name.toLowerCase().includes(query.toLowerCase()) && (filter === "all" || row.students >= 20),
+  );
+  const empty = (
+    <EmptyState
+      kind="matches"
+      actions={
+        <Button
+          variant="outline"
+          onClick={() => {
+            setQuery("");
+            setFilter("all");
+          }}
+        >
+          Clear filters
+        </Button>
+      }
+    />
+  );
+  return (
+    <DirectoryPage
+      title="Teacher directory"
+      query={query}
+      onQueryChange={setQuery}
+      actions={
+        <CreateAction>
+          <a href="#invite">Invite teacher</a>
+        </CreateAction>
+      }
+      filters={
+        <Field label="Roster size">
+          <Select value={filter} onChange={(event) => setFilter(event.target.value)}>
+            <option value="all">All rosters</option>
+            <option value="large">20 or more students</option>
+          </Select>
+        </Field>
+      }
+      view={view}
+      onViewChange={setView}
+      views={[
+        { value: "table", label: "Table view", icon: <List /> },
+        { value: "grid", label: "Grid view", icon: <LayoutGrid /> },
+      ]}
+    >
+      {view === "table" ? (
+        <DirectoryTable
+          label="Teachers"
+          caption="Isolated example records."
+          rows={rows}
+          rowKey={(row) => row.id}
+          empty={empty}
+          columns={[
+            { id: "name", title: "Teacher", render: (row) => row.name },
+            { id: "students", title: "Students", render: (row) => row.students },
+          ]}
+        />
+      ) : rows.length ? (
+        <div className="mt-6 grid gap-4 sm:grid-cols-2">
+          {rows.map((row) => (
+            <article key={row.id} className="min-w-0 border p-4">
+              <h2>{row.name}</h2>
+              <p>{row.students} students</p>
+            </article>
+          ))}
+        </div>
+      ) : (
+        empty
+      )}
+    </DirectoryPage>
+  );
 }
-export const DirectoryComposition: Story = { render: () => <PageExample/> };
-export const NoRecords: Story = { render: () => <EmptyState kind="records" actions={<Button variant="outline">Create first record</Button>}/> };
-export const NoMatches: Story = { render: () => <EmptyState kind="matches" actions={<Button variant="outline">Clear filters</Button>}/> };
+export const DirectoryComposition: Story = { render: () => <PageExample /> };
+export const NoRecords: Story = {
+  render: () => <EmptyState kind="records" actions={<Button variant="outline">Create first record</Button>} />,
+};
+export const NoMatches: Story = {
+  render: () => <EmptyState kind="matches" actions={<Button variant="outline">Clear filters</Button>} />,
+};
 
 function FilterBarExample() {
   const [query, setQuery] = useState("");
   const [view, setView] = useState("list");
-  return <div className="bg-background p-6">
-    <FilterBar label="Class roster" query={query} onQueryChange={setQuery}
-      searchLabel="Search participants" searchPlaceholder="Name or email"
-      view={view} onViewChange={setView}
-      views={[{ value: "list", label: "List view", icon: <List/> },
-        { value: "grid", label: "Grid view", icon: <LayoutGrid/> }]}/>
-    <output aria-live="polite">{query || "No query"} / {view}</output>
-  </div>;
+  return (
+    <div className="bg-background p-6">
+      <FilterBar
+        label="Class roster"
+        query={query}
+        onQueryChange={setQuery}
+        searchLabel="Search participants"
+        searchPlaceholder="Name or email"
+        view={view}
+        onViewChange={setView}
+        views={[
+          { value: "list", label: "List view", icon: <List /> },
+          { value: "grid", label: "Grid view", icon: <LayoutGrid /> },
+        ]}
+      />
+      <output aria-live="polite">
+        {query || "No query"} / {view}
+      </output>
+    </div>
+  );
 }
 export const ReusableFilterBar: Story = {
-  render: () => <FilterBarExample/>,
+  render: () => <FilterBarExample />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.type(canvas.getByRole("searchbox", { name: "Search participants" }), "Jordan");
@@ -123,27 +238,42 @@ export const ReusableFilterBar: Story = {
 
 /** Selection remains stable until a caller-owned bulk command completes. */
 function BulkSelectionExample() {
-  const [selected,setSelected]=useState<ReadonlySet<string>>(new Set(["a"]));
-  const [pending,setPending]=useState(false);
-  return <>
-    <DirectoryTable label="Teachers" caption="Example teachers" rows={fixtures} rowKey={row=>row.id}
-      selectedKeys={selected} onSelectionChange={setSelected} bulkPending={pending}
-      columns={[{id:"name",title:"Teacher",render:row=>row.name}]}
-      bulkActions={[{id:"update",label:"Update selected",onClick:()=>setPending(true)}]}/>
-    {pending&&<Button onClick={()=>setPending(false)}>Complete example update</Button>}
-  </>;
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set(["a"]));
+  const [pending, setPending] = useState(false);
+  return (
+    <>
+      <DirectoryTable
+        label="Teachers"
+        caption="Example teachers"
+        rows={fixtures}
+        rowKey={(row) => row.id}
+        selectedKeys={selected}
+        onSelectionChange={setSelected}
+        bulkPending={pending}
+        columns={[{ id: "name", title: "Teacher", render: (row) => row.name }]}
+        bulkActions={[{ id: "update", label: "Update selected", onClick: () => setPending(true) }]}
+      />
+      {pending && <Button onClick={() => setPending(false)}>Complete example update</Button>}
+    </>
+  );
 }
 /** Narrow containers scroll the table. Status words stay intact. */
 export const NarrowReadableColumns: Story = {
-  render: () => <div className="w-80 max-w-full bg-background p-4 text-foreground">
-    <DirectoryTable label="People" caption="Narrow example" rows={[{ id: "p", name: "Jordan Lee", status: "Active" }]}
-      rowKey={row => row.id}
-      columns={[
-        { id: "name", title: "Name", render: row => row.name },
-        { id: "status", title: "Status", render: row => <StatusBadge tone="success">{row.status}</StatusBadge> },
-      ]}
-      rowActions={[{ id: "edit", label: "Edit Jordan Lee", allowed: () => true, onClick: () => undefined }]}/>
-  </div>,
+  render: () => (
+    <div className="w-80 max-w-full bg-background p-4 text-foreground">
+      <DirectoryTable
+        label="People"
+        caption="Narrow example"
+        rows={[{ id: "p", name: "Jordan Lee", status: "Active" }]}
+        rowKey={(row) => row.id}
+        columns={[
+          { id: "name", title: "Name", render: (row) => row.name },
+          { id: "status", title: "Status", render: (row) => <StatusBadge tone="success">{row.status}</StatusBadge> },
+        ]}
+        rowActions={[{ id: "edit", label: "Edit Jordan Lee", allowed: () => true, onClick: () => undefined }]}
+      />
+    </div>
+  ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const region = canvas.getByRole("region", { name: "People scroll area" });
@@ -162,18 +292,18 @@ export const NarrowReadableColumns: Story = {
 };
 
 export const PendingBulkSelection: Story = {
-  render:()=> <BulkSelectionExample/>,
-  play:async({canvasElement})=>{
-    const canvas=within(canvasElement);
-    await expect(canvas.getByRole("button",{name:"Select page"})).toHaveAttribute("aria-pressed","mixed");
-    await userEvent.click(canvas.getByRole("button",{name:"Update selected"}));
-    for(const name of ["Select page","Deselect row a","Select row b","Update selected","Clear selection"]){
-      await expect(canvas.getByRole("button",{name})).toBeDisabled();
+  render: () => <BulkSelectionExample />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("button", { name: "Select page" })).toHaveAttribute("aria-pressed", "mixed");
+    await userEvent.click(canvas.getByRole("button", { name: "Update selected" }));
+    for (const name of ["Select page", "Deselect row a", "Select row b", "Update selected", "Clear selection"]) {
+      await expect(canvas.getByRole("button", { name })).toBeDisabled();
     }
-    await userEvent.click(canvas.getByRole("button",{name:"Complete example update"}));
-    await expect(canvas.getByRole("button",{name:"Select row b"})).toBeEnabled();
-    await userEvent.click(canvas.getByRole("button",{name:"Select row b"}));
-    await expect(canvas.getByRole("button",{name:"Deselect row b"})).toHaveAttribute("aria-pressed","true");
+    await userEvent.click(canvas.getByRole("button", { name: "Complete example update" }));
+    await expect(canvas.getByRole("button", { name: "Select row b" })).toBeEnabled();
+    await userEvent.click(canvas.getByRole("button", { name: "Select row b" }));
+    await expect(canvas.getByRole("button", { name: "Deselect row b" })).toHaveAttribute("aria-pressed", "true");
     await expect(canvas.getByText("2 records selected")).toBeVisible();
-  }
+  },
 };

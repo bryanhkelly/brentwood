@@ -16,10 +16,20 @@ export default tseslint.config(
     rules: {
       ...jsxA11y.flatConfigs.recommended.rules,
       // Labels may wrap the design system's own controls, which render native inputs.
-      "jsx-a11y/label-has-associated-control": ["error", { controlComponents: ["Checkbox", "Radio", "Switch", "Input", "Select", "Textarea"], assert: "either", depth: 3 }],
+      "jsx-a11y/label-has-associated-control": [
+        "error",
+        {
+          controlComponents: ["Checkbox", "Radio", "Switch", "Input", "Select", "Textarea"],
+          assert: "either",
+          depth: 3,
+        },
+      ],
       "react-hooks/rules-of-hooks": "error",
       "react-hooks/exhaustive-deps": "warn",
-      "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_", ignoreRestSiblings: true }],
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        { argsIgnorePattern: "^_", varsIgnorePattern: "^_", ignoreRestSiblings: true },
+      ],
     },
   },
   {

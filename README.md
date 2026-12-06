@@ -6,12 +6,12 @@ Source baseline: [can-os e8a513c](https://github.com/bryanhkelly/can-os/tree/e8a
 
 ### Names
 
-| Name | Meaning |
-| --- | --- |
-| Becomuna | The product. Brentwood serves it; it is not renamed. |
+| Name                              | Meaning                                                                                     |
+| --------------------------------- | ------------------------------------------------------------------------------------------- |
+| Becomuna                          | The product. Brentwood serves it; it is not renamed.                                        |
 | Brentwood (`@becomuna/brentwood`) | This package and its Storybook: tokens, components, compositions and reference experiences. |
-| V7 | The implementation program that produces Brentwood V1 (see `AGENTS.md`). |
-| V6.1 | The previous visual language. V7 preserves it until changes are reviewed. |
+| V7                                | The implementation program that produces Brentwood V1 (see `AGENTS.md`).                    |
+| V6.1                              | The previous visual language. V7 preserves it until changes are reviewed.                   |
 
 V7 owns the fixed Becomuna product visual language: foundations, components, composites, interaction contracts, page archetypes and reference experiences. Public websites and branding are separate. Flagship administrative, executive, instructional, teacher and guided configuration compositions drive reusable capabilities. Every capability needs a typed public API, an entry in the machine-readable catalog, accessibility, responsive layout and independent package consumption.
 
@@ -39,13 +39,13 @@ The `brentwood` Worker serves the static Storybook website, not the library outp
 
 In Cloudflare Workers & Pages → brentwood → Settings → Build, use:
 
-| Setting | Value |
-| --- | --- |
-| Repository | `bryanhkelly/brentwood` |
-| Production branch | `main` |
-| Root directory | Repository root |
-| Build command | Leave empty (the deploy command builds Storybook) |
-| Deploy command | `npm run deploy:storybook` |
+| Setting           | Value                                             |
+| ----------------- | ------------------------------------------------- |
+| Repository        | `bryanhkelly/brentwood`                           |
+| Production branch | `main`                                            |
+| Root directory    | Repository root                                   |
+| Build command     | Leave empty (the deploy command builds Storybook) |
+| Deploy command    | `npm run deploy:storybook`                        |
 
 The custom build command in Wrangler also builds Storybook when the existing dashboard deploy command is `npx wrangler deploy`. If the previous dashboard build command is still `npm run build`, it additionally builds the library; it is unnecessary for hosting and can be cleared. The preferred deploy script explicitly selects Wrangler 4.170.0, matching the version in the observed deployment log. This is an exact CLI invocation, not a lockfile-pinned development dependency; do not add Wrangler to package.json dependencies without regenerating and verifying the lockfile with npm.
 
@@ -71,7 +71,7 @@ import { BrentwoodProvider, Button } from "@becomuna/brentwood";
   <BrentwoodProvider locale="en-US" timeZone="America/Chicago">
     <Button>Save</Button>
   </BrentwoodProvider>
-</html>
+</html>;
 ```
 
 - **Theme:** `data-theme="light" | "dark" | "system"` on any ancestor (usually `<html>`). Without it, the light theme applies.

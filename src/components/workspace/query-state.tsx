@@ -3,7 +3,7 @@ import { EmptyState } from "./empty-state";
 import { WorkspaceNotice } from "./notice";
 import { Button } from "../ui/button";
 import { Inline } from "../ui/layout";
-import {Spinner} from "../ui/progress";
+import { Spinner } from "../ui/progress";
 
 export interface QueryStateProps {
   loading?: React.ReactNode;
@@ -16,37 +16,90 @@ export interface QueryStateProps {
   retryLabel?: string;
   retryingLabel?: string;
   /** Retain previously loaded content only when the owner explicitly permits it. */
-  retained?: {kind:"refreshing"|"stale"|"offline"|"partial";detail:string;lastUpdatedLabel?:string};
+  retained?: { kind: "refreshing" | "stale" | "offline" | "partial"; detail: string; lastUpdatedLabel?: string };
 }
 
-function QueryState({ loading, error, isEmpty, empty, children, onRetry, retrying, retryLabel = "Retry", retryingLabel = "Retrying…", retained }: QueryStateProps) {
-  const labels={refreshing:"Refreshing",stale:"Previously loaded information",offline:"Offline",partial:"Some information unavailable"};
+function QueryState({
+  loading,
+  error,
+  isEmpty,
+  empty,
+  children,
+  onRetry,
+  retrying,
+  retryLabel = "Retry",
+  retryingLabel = "Retrying…",
+  retained,
+}: QueryStateProps) {
+  const labels = {
+    refreshing: "Refreshing",
+    stale: "Previously loaded information",
+    offline: "Offline",
+    partial: "Some information unavailable",
+  };
   if (!retained && loading) {
-    return <div className="mt-8 min-w-0 border border-border bg-card p-4 text-sm leading-6 text-muted-foreground [overflow-wrap:anywhere]" role="status" aria-live="polite">
-      <Inline align="start" wrap={false}>
-        <Spinner className="mt-1"/>
-        <div className="min-w-0 flex-1">{loading === true ? "Loading…" : loading}</div>
-      </Inline>
-    </div>;
+    return (
+      <div
+        className="mt-8 min-w-0 border border-border bg-card p-4 text-sm leading-6 text-muted-foreground [overflow-wrap:anywhere]"
+        role="status"
+        aria-live="polite"
+      >
+        <Inline align="start" wrap={false}>
+          <Spinner className="mt-1" />
+          <div className="min-w-0 flex-1">{loading === true ? "Loading…" : loading}</div>
+        </Inline>
+      </div>
+    );
   }
   if (!retained && error) {
-    return <WorkspaceNotice tone="danger" className="mt-8">
-      <Inline gap="compact">
-        <div className="min-w-0 flex-1 basis-full [overflow-wrap:anywhere] sm:basis-auto">{error === true ? "Unable to load content." : error}</div>
-        {onRetry && <Button type="button" variant="ghost" size="sm" onClick={onRetry} loading={retrying} loadingLabel={retryingLabel} disabled={retrying}>{retryLabel}</Button>}
-      </Inline>
-    </WorkspaceNotice>;
+    return (
+      <WorkspaceNotice tone="danger" className="mt-8">
+        <Inline gap="compact">
+          <div className="min-w-0 flex-1 basis-full [overflow-wrap:anywhere] sm:basis-auto">
+            {error === true ? "Unable to load content." : error}
+          </div>
+          {onRetry && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={onRetry}
+              loading={retrying}
+              loadingLabel={retryingLabel}
+              disabled={retrying}
+            >
+              {retryLabel}
+            </Button>
+          )}
+        </Inline>
+      </WorkspaceNotice>
+    );
   }
   if (!retained && isEmpty) return <>{empty ?? <EmptyState />}</>;
-  return <>
-    {retained&&(
-      <WorkspaceNotice className="mb-3" tone={retained.kind==="refreshing"?"info":"attention"}>
-        <p className="font-semibold">{labels[retained.kind]}</p><p>{retained.detail}</p>
-        {retained.lastUpdatedLabel&&<p>Last updated: {retained.lastUpdatedLabel}</p>}
-        {onRetry&&retained.kind!=="refreshing"&&<Button type="button" variant="outline" size="sm" onClick={onRetry} disabled={retrying} loading={retrying} loadingLabel={retryingLabel}>{retryLabel}</Button>}
-      </WorkspaceNotice>
-    )}
-    <React.Fragment key="query-content">{children}</React.Fragment>
-  </>;
+  return (
+    <>
+      {retained && (
+        <WorkspaceNotice className="mb-3" tone={retained.kind === "refreshing" ? "info" : "attention"}>
+          <p className="font-semibold">{labels[retained.kind]}</p>
+          <p>{retained.detail}</p>
+          {retained.lastUpdatedLabel && <p>Last updated: {retained.lastUpdatedLabel}</p>}
+          {onRetry && retained.kind !== "refreshing" && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onRetry}
+              disabled={retrying}
+              loading={retrying}
+              loadingLabel={retryingLabel}
+            >
+              {retryLabel}
+            </Button>
+          )}
+        </WorkspaceNotice>
+      )}
+      <React.Fragment key="query-content">{children}</React.Fragment>
+    </>
+  );
 }
 export { QueryState };

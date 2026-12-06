@@ -47,13 +47,13 @@ These apply to the unreleased changes listed in [CHANGELOG.md](../CHANGELOG.md),
 
 ## Integration sequence
 
-| Pass | Application work | Acceptance |
-| --- | --- | --- |
-| 1 | Establish one product shell and canonical route/page composition | Router owns actual destinations and active state; one main and one primary page heading; skip and return focus work |
-| 2 | Connect identity and organization/site context | Server-authorized options only; owner-controlled pending, failed and confirmed state; replace scoped data when confirmed |
-| 3 | Restore learner, guardian, teacher, facilitator and registrar workflows | Real canonical HTTP API and generated SDK commands; verify persisted outcomes and visibility, not just UI |
-| 4 | Connect program offerings, site establishment, authoring and administrative records | Preserve independent lifecycle states; no hidden side-effect from a draft save |
-| 5 | Complete remaining operational surfaces and regression acceptance | Keyboard/pointer/touch, error recovery, reflow and manual visual review with real authorized data |
+| Pass | Application work                                                                    | Acceptance                                                                                                               |
+| ---- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| 1    | Establish one product shell and canonical route/page composition                    | Router owns actual destinations and active state; one main and one primary page heading; skip and return focus work      |
+| 2    | Connect identity and organization/site context                                      | Server-authorized options only; owner-controlled pending, failed and confirmed state; replace scoped data when confirmed |
+| 3    | Restore learner, guardian, teacher, facilitator and registrar workflows             | Real canonical HTTP API and generated SDK commands; verify persisted outcomes and visibility, not just UI                |
+| 4    | Connect program offerings, site establishment, authoring and administrative records | Preserve independent lifecycle states; no hidden side-effect from a draft save                                           |
+| 5    | Complete remaining operational surfaces and regression acceptance                   | Keyboard/pointer/touch, error recovery, reflow and manual visual review with real authorized data                        |
 
 ## State and interaction contract
 

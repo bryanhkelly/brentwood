@@ -1,75 +1,208 @@
-import {useId} from "react";
-import {Button} from "../ui/button";
-import {Field} from "../ui/field";
-import {Input} from "../ui/input";
-import {Stack} from "../ui/layout";
-import {Typography} from "../ui/typography";
-import {cn} from "../../lib/utils";
-import type {ScheduleDay,ScheduleEntry} from "./schedule-week";
+import { useId } from "react";
+import { Button } from "../ui/button";
+import { Field } from "../ui/field";
+import { Input } from "../ui/input";
+import { Stack } from "../ui/layout";
+import { Typography } from "../ui/typography";
+import { cn } from "../../lib/utils";
+import type { ScheduleDay, ScheduleEntry } from "./schedule-week";
 
-type CalendarProps={
-  label:string;
-  entries:readonly ScheduleEntry[];
-  selectedDate:string;
-  onDateChange:(date:string)=>void;
-  onEntryOpen:(entry:ScheduleEntry)=>void;
+type CalendarProps = {
+  label: string;
+  entries: readonly ScheduleEntry[];
+  selectedDate: string;
+  onDateChange: (date: string) => void;
+  onEntryOpen: (entry: ScheduleEntry) => void;
 };
 
 /** Month cells are supplied in calendar order, including leading/trailing blanks.
  * Native date buttons remain keyboard accessible; no route or date arithmetic here. */
-export function CalendarMonthGrid({label,weekdays,cells,entries,selectedDate,onDateChange,onEntryOpen}:CalendarProps&{
-  weekdays:readonly string[];
-  cells:readonly (ScheduleDay|null)[];
-}){
-  const heading=useId();
-  return <section aria-labelledby={heading} className="min-w-0">
-    <Typography as="h2" variant="section" id={heading} className="mb-3">{label}</Typography>
-    {/* A scrollable region must be focusable so keyboard users can scroll it (WCAG 2.1.1). */}
-    {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
-    <div className="min-w-0 overflow-x-auto border border-border bg-card focus-visible:outline-2 focus-visible:outline-ring" role="region" aria-label={label+" scroll area"} tabIndex={0}>
-      <table className="w-full min-w-[35rem] table-fixed border-collapse text-sm" aria-label={label}>
-        <thead><tr>{weekdays.map((day,i)=><th key={i} scope="col" className="border-b border-r border-border p-2 text-center text-xs font-medium text-muted-foreground last:border-r-0">{day}</th>)}</tr></thead>
-        <tbody>{Array.from({length:Math.ceil(cells.length/7)},(_,week)=><tr key={week}>{Array.from({length:7},(_,index)=>{
-          const day=cells[week*7+index];
-          const items=day?entries.filter(item=>item.date===day.date):[];
-          return <td key={index} className={cn("h-24 border-b border-r border-border p-1 align-top last:border-r-0",day?.date===selectedDate&&"bg-accent")}>
-            {day&&<Stack gap="compact">
-              <Button size="sm" variant={day.date===selectedDate?"outline-selected":"ghost"} aria-label={day.shortLabel+" — "+day.label}
-                aria-pressed={day.date===selectedDate} aria-current={day.today?"date":undefined}
-                className="w-full justify-start" onClick={()=>onDateChange(day.date)}>{day.shortLabel}</Button>
-              {items.map(item=><Button key={item.id} variant="outline" size="sm" className="h-auto w-full justify-start text-left [overflow-wrap:anywhere]" onClick={()=>onEntryOpen(item)}>{item.title}</Button>)}
-            </Stack>}
-          </td>;
-        })}</tr>)}</tbody>
-      </table>
-    </div>
-  </section>;
+export function CalendarMonthGrid({
+  label,
+  weekdays,
+  cells,
+  entries,
+  selectedDate,
+  onDateChange,
+  onEntryOpen,
+}: CalendarProps & {
+  weekdays: readonly string[];
+  cells: readonly (ScheduleDay | null)[];
+}) {
+  const heading = useId();
+  return (
+    <section aria-labelledby={heading} className="min-w-0">
+      <Typography as="h2" variant="section" id={heading} className="mb-3">
+        {label}
+      </Typography>
+      {/* A scrollable region must be focusable so keyboard users can scroll it (WCAG 2.1.1). */}
+      <div
+        className="min-w-0 overflow-x-auto border border-border bg-card focus-visible:outline-2 focus-visible:outline-ring"
+        role="region"
+        aria-label={label + " scroll area"}
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        tabIndex={0}
+      >
+        <table className="w-full min-w-[35rem] table-fixed border-collapse text-sm" aria-label={label}>
+          <thead>
+            <tr>
+              {weekdays.map((day, i) => (
+                <th
+                  key={i}
+                  scope="col"
+                  className="border-b border-r border-border p-2 text-center text-xs font-medium text-muted-foreground last:border-r-0"
+                >
+                  {day}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {Array.from({ length: Math.ceil(cells.length / 7) }, (_, week) => (
+              <tr key={week}>
+                {Array.from({ length: 7 }, (_, index) => {
+                  const day = cells[week * 7 + index];
+                  const items = day ? entries.filter((item) => item.date === day.date) : [];
+                  return (
+                    <td
+                      key={index}
+                      className={cn(
+                        "h-24 border-b border-r border-border p-1 align-top last:border-r-0",
+                        day?.date === selectedDate && "bg-accent",
+                      )}
+                    >
+                      {day && (
+                        <Stack gap="compact">
+                          <Button
+                            size="sm"
+                            variant={day.date === selectedDate ? "outline-selected" : "ghost"}
+                            aria-label={day.shortLabel + " — " + day.label}
+                            aria-pressed={day.date === selectedDate}
+                            aria-current={day.today ? "date" : undefined}
+                            className="w-full justify-start"
+                            onClick={() => onDateChange(day.date)}
+                          >
+                            {day.shortLabel}
+                          </Button>
+                          {items.map((item) => (
+                            <Button
+                              key={item.id}
+                              variant="outline"
+                              size="sm"
+                              className="h-auto w-full justify-start text-left [overflow-wrap:anywhere]"
+                              onClick={() => onEntryOpen(item)}
+                            >
+                              {item.title}
+                            </Button>
+                          ))}
+                        </Stack>
+                      )}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
 }
 
 /** Seven-day overview. Small screens stack dates in reading order. */
-export function CalendarWeekGrid({label,days,entries,selectedDate,onDateChange,onEntryOpen}:CalendarProps&{days:readonly ScheduleDay[]}){
-  return <section aria-label={label} className="min-w-0 grid grid-cols-1 border border-border bg-card xl:grid-cols-7">
-    {days.map(day=><section key={day.date} aria-label={day.label} className="min-w-0 border-b border-border p-3 last:border-b-0 xl:border-b-0 xl:border-r xl:last:border-r-0">
-      <Stack gap="compact">
-        <Button variant={day.date===selectedDate?"outline-selected":"outline"} aria-label={day.shortLabel+" — "+day.label} aria-pressed={day.date===selectedDate} aria-current={day.today?"date":undefined}
-          className="w-full" onClick={()=>onDateChange(day.date)}>{day.shortLabel}</Button>
-        {entries.filter(entry=>entry.date===day.date).length===0?<Typography as="p" variant="caption" tone="muted">Nothing scheduled.</Typography>:
-          <ul className="space-y-2">{entries.filter(entry=>entry.date===day.date).map(entry=><li key={entry.id} className="min-w-0 border border-border bg-muted/30 p-2">
-            <Stack gap="compact"><Typography variant="caption" tone="muted">{entry.timeLabel}</Typography>
-              <Button variant="ghost" size="sm" className="h-auto justify-start px-1 text-left [overflow-wrap:anywhere]" onClick={()=>onEntryOpen(entry)}>{entry.title}</Button>
-              {entry.description&&<Typography as="p" variant="caption">{entry.description}</Typography>}
-            </Stack>
-          </li>)}</ul>}
-      </Stack>
-    </section>)}
-  </section>;
+export function CalendarWeekGrid({
+  label,
+  days,
+  entries,
+  selectedDate,
+  onDateChange,
+  onEntryOpen,
+}: CalendarProps & { days: readonly ScheduleDay[] }) {
+  return (
+    <section aria-label={label} className="min-w-0 grid grid-cols-1 border border-border bg-card xl:grid-cols-7">
+      {days.map((day) => (
+        <section
+          key={day.date}
+          aria-label={day.label}
+          className="min-w-0 border-b border-border p-3 last:border-b-0 xl:border-b-0 xl:border-r xl:last:border-r-0"
+        >
+          <Stack gap="compact">
+            <Button
+              variant={day.date === selectedDate ? "outline-selected" : "outline"}
+              aria-label={day.shortLabel + " — " + day.label}
+              aria-pressed={day.date === selectedDate}
+              aria-current={day.today ? "date" : undefined}
+              className="w-full"
+              onClick={() => onDateChange(day.date)}
+            >
+              {day.shortLabel}
+            </Button>
+            {entries.filter((entry) => entry.date === day.date).length === 0 ? (
+              <Typography as="p" variant="caption" tone="muted">
+                Nothing scheduled.
+              </Typography>
+            ) : (
+              <ul className="space-y-2">
+                {entries
+                  .filter((entry) => entry.date === day.date)
+                  .map((entry) => (
+                    <li key={entry.id} className="min-w-0 border border-border bg-muted/30 p-2">
+                      <Stack gap="compact">
+                        <Typography variant="caption" tone="muted">
+                          {entry.timeLabel}
+                        </Typography>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-auto justify-start px-1 text-left [overflow-wrap:anywhere]"
+                          onClick={() => onEntryOpen(entry)}
+                        >
+                          {entry.title}
+                        </Button>
+                        {entry.description && (
+                          <Typography as="p" variant="caption">
+                            {entry.description}
+                          </Typography>
+                        )}
+                      </Stack>
+                    </li>
+                  ))}
+              </ul>
+            )}
+          </Stack>
+        </section>
+      ))}
+    </section>
+  );
 }
 
 /** Displays a local wall-clock value; conversion and DST policy are owner-owned. */
-export function LocalDateTimeField({label,timezone,value,onChange,required,disabled,error}:{
-  label:string;timezone:string;value:string;onChange:(value:string)=>void;required?:boolean;disabled?:boolean;error?:string;
-}){
-  return <Field label={label} description={"Time zone: "+timezone} required={required} error={error}>
-    <Input type="datetime-local" value={value} disabled={disabled} onChange={event=>onChange(event.target.value)} className="min-w-0 max-w-full"/>
-  </Field>;
+export function LocalDateTimeField({
+  label,
+  timezone,
+  value,
+  onChange,
+  required,
+  disabled,
+  error,
+}: {
+  label: string;
+  timezone: string;
+  value: string;
+  onChange: (value: string) => void;
+  required?: boolean;
+  disabled?: boolean;
+  error?: string;
+}) {
+  return (
+    <Field label={label} description={"Time zone: " + timezone} required={required} error={error}>
+      <Input
+        type="datetime-local"
+        value={value}
+        disabled={disabled}
+        onChange={(event) => onChange(event.target.value)}
+        className="min-w-0 max-w-full"
+      />
+    </Field>
+  );
 }

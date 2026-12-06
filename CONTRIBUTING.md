@@ -10,13 +10,13 @@ Read [AGENTS.md](AGENTS.md) first: it sets the scope, the dual workstreams, the 
 
 ## Maturity
 
-| Stage | Meaning | How it moves |
-| --- | --- | --- |
-| Proposal | Discussed in an issue or decision entry; not exported | Owner agrees on the need |
-| Candidate | Exported, story and tests exist, listed in the catalog | Visual and accessibility review recorded |
-| Foundation candidate | Reviewed, frozen by name in `public-api-freeze.mjs` | Owner approves a stable tag |
-| Stable | Covered by semantic versioning | Breaking change needs a major version |
-| Experimental / legacy | Kept for compatibility; not for new routes | Removed or promoted by decision |
+| Stage                 | Meaning                                                | How it moves                             |
+| --------------------- | ------------------------------------------------------ | ---------------------------------------- |
+| Proposal              | Discussed in an issue or decision entry; not exported  | Owner agrees on the need                 |
+| Candidate             | Exported, story and tests exist, listed in the catalog | Visual and accessibility review recorded |
+| Foundation candidate  | Reviewed, frozen by name in `public-api-freeze.mjs`    | Owner approves a stable tag              |
+| Stable                | Covered by semantic versioning                         | Breaking change needs a major version    |
+| Experimental / legacy | Kept for compatibility; not for new routes             | Removed or promoted by decision          |
 
 ## Versioning
 

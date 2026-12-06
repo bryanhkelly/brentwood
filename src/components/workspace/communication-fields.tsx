@@ -1,108 +1,336 @@
-import type {ReactNode} from "react";
-import {Button} from "../ui/button";
-import {Field} from "../ui/field";
-import {Input} from "../ui/input";
-import {Textarea} from "../ui/textarea";
-import {Checkbox} from "../ui/choice";
-import {Stack,Surface} from "../ui/layout";
-import {Typography} from "../ui/typography";
-import {ActionFooter} from "./action-footer";
-import {AttachmentCollection,type AttachmentItem,type AttachmentActions} from "./file-uploader";
-import {WorkspaceNotice} from "./notice";
-import {StatusBadge,PersonMark,type StatusTone} from "./workspace-panel";
-import {EmptyState} from "./empty-state";
+import type { ReactNode } from "react";
+import { Button } from "../ui/button";
+import { Field } from "../ui/field";
+import { Input } from "../ui/input";
+import { Textarea } from "../ui/textarea";
+import { Checkbox } from "../ui/choice";
+import { Stack, Surface } from "../ui/layout";
+import { Typography } from "../ui/typography";
+import { ActionFooter } from "./action-footer";
+import { AttachmentCollection, type AttachmentItem, type AttachmentActions } from "./file-uploader";
+import { WorkspaceNotice } from "./notice";
+import { StatusBadge, PersonMark, type StatusTone } from "./workspace-panel";
+import { EmptyState } from "./empty-state";
 
-export type MessageDeliveryState="draft"|"queued"|"sending"|"accepted"|"delivered"|"failed"|"cancelled";
-const deliveryLabels:Record<MessageDeliveryState,{label:string;tone:StatusTone}>={
- draft:{label:"Draft",tone:"neutral"},queued:{label:"Queued",tone:"neutral"},sending:{label:"Sending",tone:"info"},
- accepted:{label:"Accepted for delivery",tone:"info"},delivered:{label:"Delivered",tone:"success"},
- failed:{label:"Delivery failed",tone:"danger"},cancelled:{label:"Cancelled",tone:"neutral"}
+export type MessageDeliveryState = "draft" | "queued" | "sending" | "accepted" | "delivered" | "failed" | "cancelled";
+const deliveryLabels: Record<MessageDeliveryState, { label: string; tone: StatusTone }> = {
+  draft: { label: "Draft", tone: "neutral" },
+  queued: { label: "Queued", tone: "neutral" },
+  sending: { label: "Sending", tone: "info" },
+  accepted: { label: "Accepted for delivery", tone: "info" },
+  delivered: { label: "Delivered", tone: "success" },
+  failed: { label: "Delivery failed", tone: "danger" },
+  cancelled: { label: "Cancelled", tone: "neutral" },
 };
 /** Accepted for delivery is not delivered. State is always reported by the owner. */
-export function DeliveryStatus({state,detail}:{state:MessageDeliveryState;detail?:string}){
- const item=deliveryLabels[state];
- return <div className="min-w-0" role="status" aria-atomic="true"><StatusBadge tone={item.tone}>{item.label}</StatusBadge>
-  {detail&&<Typography as="p" variant="caption" tone="muted" className="mt-1 [overflow-wrap:anywhere]">{detail}</Typography>}
- </div>;
+export function DeliveryStatus({ state, detail }: { state: MessageDeliveryState; detail?: string }) {
+  const item = deliveryLabels[state];
+  return (
+    <div className="min-w-0" role="status" aria-atomic="true">
+      <StatusBadge tone={item.tone}>{item.label}</StatusBadge>
+      {detail && (
+        <Typography as="p" variant="caption" tone="muted" className="mt-1 [overflow-wrap:anywhere]">
+          {detail}
+        </Typography>
+      )}
+    </div>
+  );
 }
-export type MessageDraft={subject:string;body:string};
-export type MessageComposerState={kind:"editing"}|{kind:"sending"}|{kind:"failed";message:string};
+export type MessageDraft = { subject: string; body: string };
+export type MessageComposerState = { kind: "editing" } | { kind: "sending" } | { kind: "failed"; message: string };
 /** Controlled text draft. Owner supplies recipient and file controls, validation and command outcome. */
-export function MessageComposer({label="Compose message",value,onChange,onSend,state,recipients,attachments,showSubject=false,disabled=false,canSend=true,bodyError,subjectError,sendLabel="Send message"}:{
- label?:string;value:MessageDraft;onChange:(value:MessageDraft)=>void;onSend:()=>void;state:MessageComposerState;
- recipients?:ReactNode;attachments?:ReactNode;showSubject?:boolean;disabled?:boolean;canSend?:boolean;bodyError?:string;subjectError?:string;sendLabel?:string;
-}){
- const locked=disabled||state.kind==="sending";
- return <form aria-label={label} className="min-w-0" onSubmit={event=>{event.preventDefault();if(!locked&&canSend&&value.body.trim())onSend();}}>
-  <Stack>
-   {state.kind==="failed"&&<WorkspaceNotice tone="danger">{state.message}</WorkspaceNotice>}
-   <fieldset disabled={locked} className="min-w-0 space-y-3" onDropCapture={event=>{if(locked){event.preventDefault();event.stopPropagation();}}} onDragOverCapture={event=>{if(locked){event.preventDefault();event.stopPropagation();}}}>
-    <legend className="font-semibold">{label}</legend>
-    {recipients}
-    {showSubject&&<Field label="Subject" error={subjectError}><Input value={value.subject} onChange={event=>onChange({...value,subject:event.target.value})}/></Field>}
-    <Field label="Message" error={bodyError} required><Textarea rows={5} value={value.body} onChange={event=>onChange({...value,body:event.target.value})}/></Field>
-    {attachments}
-   </fieldset>
-   <ActionFooter><Button type="submit" disabled={locked||!canSend||!value.body.trim()} loading={state.kind==="sending"} loadingLabel="Sending…">{state.kind==="failed"?"Retry send":sendLabel}</Button></ActionFooter>
-  </Stack>
- </form>;
+export function MessageComposer({
+  label = "Compose message",
+  value,
+  onChange,
+  onSend,
+  state,
+  recipients,
+  attachments,
+  showSubject = false,
+  disabled = false,
+  canSend = true,
+  bodyError,
+  subjectError,
+  sendLabel = "Send message",
+}: {
+  label?: string;
+  value: MessageDraft;
+  onChange: (value: MessageDraft) => void;
+  onSend: () => void;
+  state: MessageComposerState;
+  recipients?: ReactNode;
+  attachments?: ReactNode;
+  showSubject?: boolean;
+  disabled?: boolean;
+  canSend?: boolean;
+  bodyError?: string;
+  subjectError?: string;
+  sendLabel?: string;
+}) {
+  const locked = disabled || state.kind === "sending";
+  return (
+    <form
+      aria-label={label}
+      className="min-w-0"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!locked && canSend && value.body.trim()) onSend();
+      }}
+    >
+      <Stack>
+        {state.kind === "failed" && <WorkspaceNotice tone="danger">{state.message}</WorkspaceNotice>}
+        <fieldset
+          disabled={locked}
+          className="min-w-0 space-y-3"
+          onDropCapture={(event) => {
+            if (locked) {
+              event.preventDefault();
+              event.stopPropagation();
+            }
+          }}
+          onDragOverCapture={(event) => {
+            if (locked) {
+              event.preventDefault();
+              event.stopPropagation();
+            }
+          }}
+        >
+          <legend className="font-semibold">{label}</legend>
+          {recipients}
+          {showSubject && (
+            <Field label="Subject" error={subjectError}>
+              <Input value={value.subject} onChange={(event) => onChange({ ...value, subject: event.target.value })} />
+            </Field>
+          )}
+          <Field label="Message" error={bodyError} required>
+            <Textarea
+              rows={5}
+              value={value.body}
+              onChange={(event) => onChange({ ...value, body: event.target.value })}
+            />
+          </Field>
+          {attachments}
+        </fieldset>
+        <ActionFooter>
+          <Button
+            type="submit"
+            disabled={locked || !canSend || !value.body.trim()}
+            loading={state.kind === "sending"}
+            loadingLabel="Sending…"
+          >
+            {state.kind === "failed" ? "Retry send" : sendLabel}
+          </Button>
+        </ActionFooter>
+      </Stack>
+    </form>
+  );
 }
-export type ConversationMessage={id:string;author:string;body:string;timeLabel:string;own?:boolean;subject?:string;delivery?:MessageDeliveryState;deliveryDetail?:string;attachments?:readonly AttachmentItem[];retryAllowed?:boolean};
+export type ConversationMessage = {
+  id: string;
+  author: string;
+  body: string;
+  timeLabel: string;
+  own?: boolean;
+  subject?: string;
+  delivery?: MessageDeliveryState;
+  deliveryDetail?: string;
+  attachments?: readonly AttachmentItem[];
+  retryAllowed?: boolean;
+};
 /** Message history preserves supplied ordering and timestamps. No implied delivery, read receipt or auto-scroll. */
-export function ConversationThread({label="Message history",messages,onRetry,attachmentActions,disabled=false}:{
- label?:string;messages:readonly ConversationMessage[];onRetry?:(id:string)=>void;attachmentActions?:AttachmentActions;disabled?:boolean;
-}){
- return <section aria-label={label} className="min-w-0">
-  {!messages.length?<EmptyState title="No messages" description="Messages will appear here."/>:
-  <ol aria-label={label} className="min-w-0 space-y-3">{messages.map(message=><li key={message.id} className="min-w-0">
-   <Surface tone={message.own?"subtle":"panel"} padding="standard">
-    <Stack gap="compact">
-     <div className="flex min-w-0 items-start gap-3"><PersonMark name={message.author}/><div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-      <Typography as="p" variant="subheading">{message.author}</Typography>
-      <Typography as="p" variant="caption" tone="muted">{message.timeLabel}</Typography>
-     </div></div>
-     {message.subject&&<Typography as="h3" variant="subheading">{message.subject}</Typography>}
-     <Typography as="p" className="whitespace-pre-wrap [overflow-wrap:anywhere]">{message.body}</Typography>
-     {!!message.attachments?.length&&<AttachmentCollection label={"Attachments from "+message.author} items={message.attachments} actions={attachmentActions} readOnly disabled={disabled}/>}
-     {message.delivery&&<DeliveryStatus state={message.delivery} detail={message.deliveryDetail}/>}
-     {message.delivery==="failed"&&message.retryAllowed&&onRetry&&<Button variant="outline" size="sm" disabled={disabled} className="self-start" aria-label={"Retry delivery of message from "+message.author+" at "+message.timeLabel} onClick={()=>onRetry(message.id)}>Retry delivery</Button>}
-    </Stack>
-   </Surface>
-  </li>)}</ol>}
- </section>;
+export function ConversationThread({
+  label = "Message history",
+  messages,
+  onRetry,
+  attachmentActions,
+  disabled = false,
+}: {
+  label?: string;
+  messages: readonly ConversationMessage[];
+  onRetry?: (id: string) => void;
+  attachmentActions?: AttachmentActions;
+  disabled?: boolean;
+}) {
+  return (
+    <section aria-label={label} className="min-w-0">
+      {!messages.length ? (
+        <EmptyState title="No messages" description="Messages will appear here." />
+      ) : (
+        <ol aria-label={label} className="min-w-0 space-y-3">
+          {messages.map((message) => (
+            <li key={message.id} className="min-w-0">
+              <Surface tone={message.own ? "subtle" : "panel"} padding="standard">
+                <Stack gap="compact">
+                  <div className="flex min-w-0 items-start gap-3">
+                    <PersonMark name={message.author} />
+                    <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                      <Typography as="p" variant="subheading">
+                        {message.author}
+                      </Typography>
+                      <Typography as="p" variant="caption" tone="muted">
+                        {message.timeLabel}
+                      </Typography>
+                    </div>
+                  </div>
+                  {message.subject && (
+                    <Typography as="h3" variant="subheading">
+                      {message.subject}
+                    </Typography>
+                  )}
+                  <Typography as="p" className="whitespace-pre-wrap [overflow-wrap:anywhere]">
+                    {message.body}
+                  </Typography>
+                  {!!message.attachments?.length && (
+                    <AttachmentCollection
+                      label={"Attachments from " + message.author}
+                      items={message.attachments}
+                      actions={attachmentActions}
+                      readOnly
+                      disabled={disabled}
+                    />
+                  )}
+                  {message.delivery && <DeliveryStatus state={message.delivery} detail={message.deliveryDetail} />}
+                  {message.delivery === "failed" && message.retryAllowed && onRetry && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={disabled}
+                      className="self-start"
+                      aria-label={"Retry delivery of message from " + message.author + " at " + message.timeLabel}
+                      onClick={() => onRetry(message.id)}
+                    >
+                      Retry delivery
+                    </Button>
+                  )}
+                </Stack>
+              </Surface>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  );
 }
-export type NotificationChannelOption={id:string;label:string;description?:string;mandatory?:boolean;disabled?:boolean};
-export type NotificationPreference={id:string;label:string;description?:string;channels:readonly NotificationChannelOption[];enabled:readonly string[]};
+export type NotificationChannelOption = {
+  id: string;
+  label: string;
+  description?: string;
+  mandatory?: boolean;
+  disabled?: boolean;
+};
+export type NotificationPreference = {
+  id: string;
+  label: string;
+  description?: string;
+  channels: readonly NotificationChannelOption[];
+  enabled: readonly string[];
+};
 /** Every row describes a category. Mandatory and unavailable options are visibly distinguished. */
-export function NotificationPreferenceFields({items,onChange,disabled=false,readOnly=false}:{
- items:readonly NotificationPreference[];onChange:(categoryId:string,channelIds:readonly string[])=>void;disabled?:boolean;readOnly?:boolean;
-}){
- return <section aria-label="Notification preferences" className="min-w-0">
-  <Stack>
-   {!items.length&&<Typography as="p" tone="muted">No preferences available.</Typography>}
-   {items.map(item=><fieldset key={item.id} className="min-w-0 space-y-2 border border-border p-3" disabled={disabled||readOnly}>
-    <legend className="font-semibold">{item.label}</legend>
-    {item.description&&<Typography as="p" variant="caption" tone="muted">{item.description}</Typography>}
-    <Stack gap="compact">{item.channels.map(channel=><label key={channel.id} className="flex min-w-0 min-h-11 items-start gap-2 text-sm">
-      <Checkbox className="mt-1" checked={item.enabled.includes(channel.id)} disabled={disabled||readOnly||channel.mandatory||channel.disabled}
-        onChange={event=>{if(disabled||readOnly||channel.mandatory||channel.disabled)return;onChange(item.id,event.target.checked?[...new Set([...item.enabled,channel.id])]:item.enabled.filter(id=>id!==channel.id));}}/>
-      <span className="min-w-0 [overflow-wrap:anywhere]">{channel.label}{channel.mandatory&&" (required)"}{channel.disabled&&!channel.mandatory&&" (unavailable)"}
-       {channel.description&&<span className="block text-xs text-muted-foreground">{channel.description}</span>}</span>
-    </label>)}</Stack>
-   </fieldset>)}
-  </Stack>
- </section>;
+export function NotificationPreferenceFields({
+  items,
+  onChange,
+  disabled = false,
+  readOnly = false,
+}: {
+  items: readonly NotificationPreference[];
+  onChange: (categoryId: string, channelIds: readonly string[]) => void;
+  disabled?: boolean;
+  readOnly?: boolean;
+}) {
+  return (
+    <section aria-label="Notification preferences" className="min-w-0">
+      <Stack>
+        {!items.length && (
+          <Typography as="p" tone="muted">
+            No preferences available.
+          </Typography>
+        )}
+        {items.map((item) => (
+          <fieldset
+            key={item.id}
+            className="min-w-0 space-y-2 border border-border p-3"
+            disabled={disabled || readOnly}
+          >
+            <legend className="font-semibold">{item.label}</legend>
+            {item.description && (
+              <Typography as="p" variant="caption" tone="muted">
+                {item.description}
+              </Typography>
+            )}
+            <Stack gap="compact">
+              {item.channels.map((channel) => (
+                <label key={channel.id} className="flex min-w-0 min-h-11 items-start gap-2 text-sm">
+                  <Checkbox
+                    className="mt-1"
+                    checked={item.enabled.includes(channel.id)}
+                    disabled={disabled || readOnly || channel.mandatory || channel.disabled}
+                    onChange={(event) => {
+                      if (disabled || readOnly || channel.mandatory || channel.disabled) return;
+                      onChange(
+                        item.id,
+                        event.target.checked
+                          ? [...new Set([...item.enabled, channel.id])]
+                          : item.enabled.filter((id) => id !== channel.id),
+                      );
+                    }}
+                  />
+                  <span className="min-w-0 [overflow-wrap:anywhere]">
+                    {channel.label}
+                    {channel.mandatory && " (required)"}
+                    {channel.disabled && !channel.mandatory && " (unavailable)"}
+                    {channel.description && (
+                      <span className="block text-xs text-muted-foreground">{channel.description}</span>
+                    )}
+                  </span>
+                </label>
+              ))}
+            </Stack>
+          </fieldset>
+        ))}
+      </Stack>
+    </section>
+  );
 }
-export type AnnouncementDraft={title:string;body:string;publishAt:string};
- /** Draft editor only; review, audience authorization, scheduling and publication are caller-owned. */
-export function AnnouncementFields({value,onChange,audience,timezone,disabled=false,errors={}}:{
- value:AnnouncementDraft;onChange:(value:AnnouncementDraft)=>void;audience?:ReactNode;timezone:string;disabled?:boolean;errors?:Partial<Record<keyof AnnouncementDraft,string>>;
-}){
- return <fieldset disabled={disabled} className="min-w-0 space-y-3">
-  <legend className="font-semibold">Announcement details</legend>
-  <Field label="Announcement title" required error={errors.title}><Input value={value.title} onChange={event=>onChange({...value,title:event.target.value})}/></Field>
-  <Field label="Announcement text" required error={errors.body}><Textarea rows={5} value={value.body} onChange={event=>onChange({...value,body:event.target.value})}/></Field>
-  {audience}
-  <Field label="Scheduled publication" description={"Optional local time. Time zone: "+timezone} error={errors.publishAt}><Input type="datetime-local" className="min-w-0 max-w-full" value={value.publishAt} onChange={event=>onChange({...value,publishAt:event.target.value})}/></Field>
- </fieldset>;
+export type AnnouncementDraft = { title: string; body: string; publishAt: string };
+/** Draft editor only; review, audience authorization, scheduling and publication are caller-owned. */
+export function AnnouncementFields({
+  value,
+  onChange,
+  audience,
+  timezone,
+  disabled = false,
+  errors = {},
+}: {
+  value: AnnouncementDraft;
+  onChange: (value: AnnouncementDraft) => void;
+  audience?: ReactNode;
+  timezone: string;
+  disabled?: boolean;
+  errors?: Partial<Record<keyof AnnouncementDraft, string>>;
+}) {
+  return (
+    <fieldset disabled={disabled} className="min-w-0 space-y-3">
+      <legend className="font-semibold">Announcement details</legend>
+      <Field label="Announcement title" required error={errors.title}>
+        <Input value={value.title} onChange={(event) => onChange({ ...value, title: event.target.value })} />
+      </Field>
+      <Field label="Announcement text" required error={errors.body}>
+        <Textarea rows={5} value={value.body} onChange={(event) => onChange({ ...value, body: event.target.value })} />
+      </Field>
+      {audience}
+      <Field
+        label="Scheduled publication"
+        description={"Optional local time. Time zone: " + timezone}
+        error={errors.publishAt}
+      >
+        <Input
+          type="datetime-local"
+          className="min-w-0 max-w-full"
+          value={value.publishAt}
+          onChange={(event) => onChange({ ...value, publishAt: event.target.value })}
+        />
+      </Field>
+    </fieldset>
+  );
 }

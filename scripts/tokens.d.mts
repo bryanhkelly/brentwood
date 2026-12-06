@@ -1,5 +1,9 @@
 export type DtcgValue = unknown;
-export type DtcgToken = { $type: string; $value: DtcgValue; $extensions: Record<string, { cssVariable?: string; modes?: { dark?: DtcgValue } }> };
+export type DtcgToken = {
+  $type: string;
+  $value: DtcgValue;
+  $extensions: Record<string, { cssVariable?: string; modes?: { dark?: DtcgValue } }>;
+};
 export type DtcgDocument = {
   $description: string;
   $extensions: Record<string, { modes: string[]; defaultMode: string; cssOnly: string[] }>;

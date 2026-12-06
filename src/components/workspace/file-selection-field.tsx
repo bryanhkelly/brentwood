@@ -6,30 +6,61 @@ import { Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 
 /** Native selection only. Validation, transport and persistence remain caller-owned. */
-export function FileSelectionField({label,accept,file,onChange,disabled,required,description,error}:{
-  label:string;
-  accept?:string;
-  file:File|null;
-  onChange:(file:File|null)=>void;
-  disabled?:boolean;
-  required?:boolean;
-  description?:string;
-  error?:string;
-}){
-  const input=useRef<HTMLInputElement>(null);
-  useEffect(()=>{if(!file&&input.current)input.current.value="";},[file]);
-  return <Stack gap="compact">
-    <Field label={label} required={required} error={error} description={description}>
-      <Input ref={input} type="file" accept={accept} disabled={disabled}
-        className="h-auto min-h-10 max-w-full py-2 file:mr-3"
-        onChange={event=>onChange(event.target.files?.[0]??null)}/>
-    </Field>
-    {file&&<Stack gap="compact" align="start">
-      <Typography as="p" variant="caption" className="[overflow-wrap:anywhere]" role="status">Selected: {file.name}</Typography>
-      <Button type="button" variant="outline" size="sm" disabled={disabled} onClick={()=>{
-        if(input.current)input.current.value="";
-        onChange(null);input.current?.focus();
-      }}>Clear file</Button>
-    </Stack>}
-  </Stack>;
+export function FileSelectionField({
+  label,
+  accept,
+  file,
+  onChange,
+  disabled,
+  required,
+  description,
+  error,
+}: {
+  label: string;
+  accept?: string;
+  file: File | null;
+  onChange: (file: File | null) => void;
+  disabled?: boolean;
+  required?: boolean;
+  description?: string;
+  error?: string;
+}) {
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (!file && input.current) input.current.value = "";
+  }, [file]);
+  return (
+    <Stack gap="compact">
+      <Field label={label} required={required} error={error} description={description}>
+        <Input
+          ref={input}
+          type="file"
+          accept={accept}
+          disabled={disabled}
+          className="h-auto min-h-10 max-w-full py-2 file:mr-3"
+          onChange={(event) => onChange(event.target.files?.[0] ?? null)}
+        />
+      </Field>
+      {file && (
+        <Stack gap="compact" align="start">
+          <Typography as="p" variant="caption" className="[overflow-wrap:anywhere]" role="status">
+            Selected: {file.name}
+          </Typography>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={disabled}
+            onClick={() => {
+              if (input.current) input.current.value = "";
+              onChange(null);
+              input.current?.focus();
+            }}
+          >
+            Clear file
+          </Button>
+        </Stack>
+      )}
+    </Stack>
+  );
 }

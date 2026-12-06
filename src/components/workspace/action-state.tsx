@@ -20,37 +20,91 @@ const presentation: Record<ActionState["kind"], { label: string; tone: StatusTon
 };
 export function ActionStateIndicator({ state }: { state: ActionState }) {
   const view = presentation[state.kind];
-  return <div role="status" aria-live="polite" className="min-w-0 space-y-1">
-    <StatusBadge tone={view.tone}>{view.label}</StatusBadge>
-    {"detail" in state && <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">{state.detail}</p>}
-  </div>;
+  return (
+    <div role="status" aria-live="polite" className="min-w-0 space-y-1">
+      <StatusBadge tone={view.tone}>{view.label}</StatusBadge>
+      {"detail" in state && <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">{state.detail}</p>}
+    </div>
+  );
 }
 
 /** Does not own mutation or permission decisions. Partial/conflict requires recovery,
  * never a blind repeat of a possibly committed command. */
-export function SaveAction({ state, label = "Save and continue", onSave, recovery, className, size }: {
-  state: ActionState; label?: string; onSave: () => void; recovery?: ReactNode;
-} & Pick<ButtonProps,"className"|"size">) {
+export function SaveAction({
+  state,
+  label = "Save and continue",
+  onSave,
+  recovery,
+  className,
+  size,
+}: {
+  state: ActionState;
+  label?: string;
+  onSave: () => void;
+  recovery?: ReactNode;
+} & Pick<ButtonProps, "className" | "size">) {
   const reasonId = useId();
   const canSave = state.kind === "ready" || state.kind === "failed";
-  return <div className={cn("min-w-0 space-y-2", className)}>
-    <div id={reasonId}><ActionStateIndicator state={state}/></div>
-    <Button size={size} type="button" disabled={!canSave} loading={state.kind === "saving"} loadingLabel="Saving…" aria-describedby={reasonId}
-      onClick={onSave}>{state.kind === "failed" ? "Retry save" : label}</Button>
-    {recovery}
-  </div>;
+  return (
+    <div className={cn("min-w-0 space-y-2", className)}>
+      <div id={reasonId}>
+        <ActionStateIndicator state={state} />
+      </div>
+      <Button
+        size={size}
+        type="button"
+        disabled={!canSave}
+        loading={state.kind === "saving"}
+        loadingLabel="Saving…"
+        aria-describedby={reasonId}
+        onClick={onSave}
+      >
+        {state.kind === "failed" ? "Retry save" : label}
+      </Button>
+      {recovery}
+    </div>
+  );
 }
 
 export type OperationState =
   | { kind: "idle" | "queued" | "running" | "succeeded" | "cancelled" }
   | { kind: "paused"; detail: string }
   | { kind: "failed" | "partial" | "unavailable"; detail: string };
-const operationLabels = { idle: "Not started", queued: "Queued", running: "Processing", succeeded: "Completed", failed: "Failed", partial: "Completed with follow-up", unavailable: "Status unavailable", cancelled: "Cancelled", paused: "Paused" };
-export function AsyncOperationStatus({ title, state, recovery }: { title: string; state: OperationState; recovery?: ReactNode }) {
-  const tone = state.kind === "succeeded" ? "success" : state.kind === "failed" ? "danger" : state.kind === "partial" || state.kind === "unavailable" || state.kind === "paused" ? "attention" : "info";
-  return <WorkspaceNotice tone={tone}>
-    <p className="font-semibold">{title}: {operationLabels[state.kind]}</p>
-    {"detail" in state && <p>{state.detail}</p>}
-    {recovery && <div className="mt-2">{recovery}</div>}
-  </WorkspaceNotice>;
+const operationLabels = {
+  idle: "Not started",
+  queued: "Queued",
+  running: "Processing",
+  succeeded: "Completed",
+  failed: "Failed",
+  partial: "Completed with follow-up",
+  unavailable: "Status unavailable",
+  cancelled: "Cancelled",
+  paused: "Paused",
+};
+export function AsyncOperationStatus({
+  title,
+  state,
+  recovery,
+}: {
+  title: string;
+  state: OperationState;
+  recovery?: ReactNode;
+}) {
+  const tone =
+    state.kind === "succeeded"
+      ? "success"
+      : state.kind === "failed"
+        ? "danger"
+        : state.kind === "partial" || state.kind === "unavailable" || state.kind === "paused"
+          ? "attention"
+          : "info";
+  return (
+    <WorkspaceNotice tone={tone}>
+      <p className="font-semibold">
+        {title}: {operationLabels[state.kind]}
+      </p>
+      {"detail" in state && <p>{state.detail}</p>}
+      {recovery && <div className="mt-2">{recovery}</div>}
+    </WorkspaceNotice>
+  );
 }

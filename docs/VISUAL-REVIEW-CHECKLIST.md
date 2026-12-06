@@ -6,25 +6,25 @@ Widths: inspect **320** and **1280** for every row; spot-check 390/768/1440 when
 
 ## Non-reporting (foundations + experiences)
 
-| # | Artifact stem (`artifacts/foundation-visual-review/`) | What to judge |
-| ---: | --- | --- |
-| 1 | `collection-{320,1280}.png` | Directory hierarchy, readable status/actions via scroll region, no document overflow |
-| 2 | `record-{320,1280}.png` | Record header hierarchy, status/actions, facts |
-| 3 | `record-form-{320,1280}.png` | Form layout, primary actions reachable, validation affordances clear |
-| 4 | `master-detail-selected-{320,1280}.png` | Selected detail; narrow return control; queue hidden when required |
-| 5 | `instructional-{320,1280}.png` | Lesson hierarchy, tabs, next action; editorial surface not a second theme |
-| 6 | `assessment-{320,1280}.png` | Prompt/response clarity; confirmation path obvious |
-| 7 | `score-matrix-{320,1280}.png` | Named scroll region; blank vs zero readable |
-| 8 | `product-shell-{320,1280}.png` | Top bar not cramped; skip-to-content geometry; context readable |
-| 9 | `learner-home-{320,1280}.png` | Next learning action first; progress values not clipped |
-| 10 | `teacher-command-center-{320,1280}.png` | Staff flagship; session/attendance/review distinct |
-| 11 | `program-administrator-{320,1280}.png` | Offering identity/actions reachable without surprise scroll |
-| 12 | `confirmation-{320,1280}.png` | Pending save state; dialog hierarchy |
-| 13 | `account-lifecycle-{320,1280}.png` | Sign-in is distinct from recovery and session restoration |
-| 14 | `professional-services-{320,1280}.png` | Stage navigation does not imply a mutated service status |
-| 15 | `platform-administration-{320,1280}.png` | Role grant, scope and history are readable |
-| 16 | `campaign-operations-{320,1280}.png` | Schedule, message, sender and audience are visible |
-| 17 | `operational-reporting-{320,1280}.png` | Scope, measures, chart and evidence read as one report |
+|   # | Artifact stem (`artifacts/foundation-visual-review/`) | What to judge                                                                        |
+| --: | ----------------------------------------------------- | ------------------------------------------------------------------------------------ |
+|   1 | `collection-{320,1280}.png`                           | Directory hierarchy, readable status/actions via scroll region, no document overflow |
+|   2 | `record-{320,1280}.png`                               | Record header hierarchy, status/actions, facts                                       |
+|   3 | `record-form-{320,1280}.png`                          | Form layout, primary actions reachable, validation affordances clear                 |
+|   4 | `master-detail-selected-{320,1280}.png`               | Selected detail; narrow return control; queue hidden when required                   |
+|   5 | `instructional-{320,1280}.png`                        | Lesson hierarchy, tabs, next action; editorial surface not a second theme            |
+|   6 | `assessment-{320,1280}.png`                           | Prompt/response clarity; confirmation path obvious                                   |
+|   7 | `score-matrix-{320,1280}.png`                         | Named scroll region; blank vs zero readable                                          |
+|   8 | `product-shell-{320,1280}.png`                        | Top bar not cramped; skip-to-content geometry; context readable                      |
+|   9 | `learner-home-{320,1280}.png`                         | Next learning action first; progress values not clipped                              |
+|  10 | `teacher-command-center-{320,1280}.png`               | Staff flagship; session/attendance/review distinct                                   |
+|  11 | `program-administrator-{320,1280}.png`                | Offering identity/actions reachable without surprise scroll                          |
+|  12 | `confirmation-{320,1280}.png`                         | Pending save state; dialog hierarchy                                                 |
+|  13 | `account-lifecycle-{320,1280}.png`                    | Sign-in is distinct from recovery and session restoration                            |
+|  14 | `professional-services-{320,1280}.png`                | Stage navigation does not imply a mutated service status                             |
+|  15 | `platform-administration-{320,1280}.png`              | Role grant, scope and history are readable                                           |
+|  16 | `campaign-operations-{320,1280}.png`                  | Schedule, message, sender and audience are visible                                   |
+|  17 | `operational-reporting-{320,1280}.png`                | Scope, measures, chart and evidence read as one report                               |
 
 Non-reporting outcome does not lock analytics or the whole system. Record in OPEN-GAPS.md.
 
@@ -32,44 +32,44 @@ Non-reporting outcome does not lock analytics or the whole system. Record in OPE
 
 Owned by the intelligence agent. Do not treat these as blocked by the non-reporting freeze. Review when that workstream is ready:
 
-| # | Artifact stem | What to judge |
-| ---: | --- | --- |
-| A1 | `dashboard-{320,1280}.png` | Shell + metrics + charts; print tables available |
-| A2 | `analytical-report-{320,1280}.png` | Scope/period, exact values, definitions |
-| A3 | `geographic-reporting-{320,1280}.png` | Map supplementary; table owns selection; null ≠ zero |
-| A4 | `national-funding-{320,1280}.png` | Institutional funding composition |
-| A5 | `impact-document` + `community-impact-report-print.pdf` | Print tables/definitions; filters hidden in print |
-| A6 | Curated chart recipes (`grouped-comparison`, `normalized-stacked`, `signed-variance`, `comparative-trend`, `signature-metrics`) | Contract fidelity per ANALYTICS-CONTRACT.md |
+|   # | Artifact stem                                                                                                                   | What to judge                                        |
+| --: | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+|  A1 | `dashboard-{320,1280}.png`                                                                                                      | Shell + metrics + charts; print tables available     |
+|  A2 | `analytical-report-{320,1280}.png`                                                                                              | Scope/period, exact values, definitions              |
+|  A3 | `geographic-reporting-{320,1280}.png`                                                                                           | Map supplementary; table owns selection; null ≠ zero |
+|  A4 | `national-funding-{320,1280}.png`                                                                                               | Institutional funding composition                    |
+|  A5 | `impact-document` + `community-impact-report-print.pdf`                                                                         | Print tables/definitions; filters hidden in print    |
+|  A6 | Curated chart recipes (`grouped-comparison`, `normalized-stacked`, `signed-variance`, `comparative-trend`, `signature-metrics`) | Contract fidelity per ANALYTICS-CONTRACT.md          |
 
 ## Review record
 
-| Field | Non-reporting | Analytics |
-| --- | --- | --- |
-| Commit | This acceptance revision. GitHub Actions on the same commit is the recorded run. Prior pin `40124b39` is historical. | Same capture matrix and browser suite as the non-reporting column |
-| CI run / artifact ID | Pending the green `verify` job for this commit | Same job; no separate analytics workflow |
-| Reviewer | Assistant visual review; owner signoff pending | Assistant behavior and capture review; owner acceptance pending |
-| Date | 2026-12-03 PT | 2026-12-03 PT |
-| Outcome | Recommended pass with limitations; not owner approval | Recommended pass with limitations; not owner approval |
-| Defects filed | Narrow tables may scroll horizontally inside the named region. Closed campaign sender select truncates the long address at 320; the eligibility projection shows the full sender. Compact identity remains provisional. Help popover at 320/390 is kept inside the viewport. | Narrow geographic legend wraps at 320; the table remains the source of exact values and selection. Executive, analytical, funding and impact captures show measures, exact values and definitions. |
+| Field                | Non-reporting                                                                                                                                                                                                                                                                | Analytics                                                                                                                                                                                          |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Commit               | This acceptance revision. GitHub Actions on the same commit is the recorded run. Prior pin `40124b39` is historical.                                                                                                                                                         | Same capture matrix and browser suite as the non-reporting column                                                                                                                                  |
+| CI run / artifact ID | Pending the green `verify` job for this commit                                                                                                                                                                                                                               | Same job; no separate analytics workflow                                                                                                                                                           |
+| Reviewer             | Assistant visual review; owner signoff pending                                                                                                                                                                                                                               | Assistant behavior and capture review; owner acceptance pending                                                                                                                                    |
+| Date                 | 2026-12-03 PT                                                                                                                                                                                                                                                                | 2026-12-03 PT                                                                                                                                                                                      |
+| Outcome              | Recommended pass with limitations; not owner approval                                                                                                                                                                                                                        | Recommended pass with limitations; not owner approval                                                                                                                                              |
+| Defects filed        | Narrow tables may scroll horizontally inside the named region. Closed campaign sender select truncates the long address at 320; the eligibility projection shows the full sender. Compact identity remains provisional. Help popover at 320/390 is kept inside the viewport. | Narrow geographic legend wraps at 320; the table remains the source of exact values and selection. Executive, analytical, funding and impact captures show measures, exact values and definitions. |
 
 ### Non-reporting inspection evidence
 
 All 12 named states were inspected at 320 and 1280 from green 4866a469 (artifact 15672808032), then compared pixel-for-pixel against green 40124b39 (artifact 15673807957). All 24 RGB images are identical. The latest manifest records 260 captures with zero reported runtime/capture errors and zero document overflow.
 
-| Artifact | Review recommendation |
-| --- | --- |
-| collection | Pass with limitation: mobile status/action columns require named internal scrolling |
-| record | Pass |
-| record-form | Pass |
-| master-detail-selected | Pass |
-| instructional | Pass |
-| assessment | Pass |
-| score-matrix | Pass with limitation: mobile matrix needs horizontal scroll; zero/blank distinct in full table |
-| product-shell | Pass; capture shows intentional skip-focus outline |
-| learner-home | Pass |
-| teacher-command-center | Pass |
-| program-administrator | Pass with limitation: identity/edit visible; other columns require horizontal scroll |
-| confirmation | Pass; pending controls and dialog hierarchy visible |
+| Artifact               | Review recommendation                                                                          |
+| ---------------------- | ---------------------------------------------------------------------------------------------- |
+| collection             | Pass with limitation: mobile status/action columns require named internal scrolling            |
+| record                 | Pass                                                                                           |
+| record-form            | Pass                                                                                           |
+| master-detail-selected | Pass                                                                                           |
+| instructional          | Pass                                                                                           |
+| assessment             | Pass                                                                                           |
+| score-matrix           | Pass with limitation: mobile matrix needs horizontal scroll; zero/blank distinct in full table |
+| product-shell          | Pass; capture shows intentional skip-focus outline                                             |
+| learner-home           | Pass                                                                                           |
+| teacher-command-center | Pass                                                                                           |
+| program-administrator  | Pass with limitation: identity/edit visible; other columns require horizontal scroll           |
+| confirmation           | Pass; pending controls and dialog hierarchy visible                                            |
 
 Current integration pin `8b21149` (run 47020396964, verification artifact 15679320807) is historical. This acceptance pass re-captured the flagship matrix, including operational account, services, administration, campaign and reporting states, and the analytics rows A1–A6. Local capture reported no document overflow. Help at 320/390 had been clipped by an unclamped popover; placement now stays in the viewport and off the associated field when that fit exists. Operational reporting capture waits until the chart geometry is rendered. Owner signoff is still pending.
 

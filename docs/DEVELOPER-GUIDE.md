@@ -19,18 +19,18 @@ import { PageFrame, PageHeader, Stack, Button, Field, Input } from "@becomuna/br
 
 ## Common decisions
 
-| Need | Prefer | Avoid |
-| --- | --- | --- |
-| Record list | FilterBar + DirectoryTable | New table/selection engine |
-| Small record edit | ContextTray + Field + ActionFooter | Nested form frameworks |
-| Full editor | StudioLayout | Route-aware builder framework |
-| Local content switch | ContentTabs | Fake links or route navigation |
-| Navigate to another record | Native link / caller-owned route | Buttons impersonating links |
-| Confirm a command | ActionDialog | Unreviewed automatic actions |
-| Save and recover | SaveAction, ActionStateIndicator | Blind retries after partial or unknown outcomes |
-| Long-running operation | AsyncOperationStatus | Invented progress or completion |
-| Scores and attendance | RecordMatrix + owner-supplied controls | Treating missing as zero or absent |
-| Evidence reporting | ReportChart and exact-value table | Charts as the sole source of information |
+| Need                           | Prefer                                           | Avoid                                                            |
+| ------------------------------ | ------------------------------------------------ | ---------------------------------------------------------------- |
+| Record list                    | FilterBar + DirectoryTable                       | New table/selection engine                                       |
+| Small record edit              | ContextTray + Field + ActionFooter               | Nested form frameworks                                           |
+| Full editor                    | StudioLayout                                     | Route-aware builder framework                                    |
+| Local content switch           | ContentTabs                                      | Fake links or route navigation                                   |
+| Navigate to another record     | Native link / caller-owned route                 | Buttons impersonating links                                      |
+| Confirm a command              | ActionDialog                                     | Unreviewed automatic actions                                     |
+| Save and recover               | SaveAction, ActionStateIndicator                 | Blind retries after partial or unknown outcomes                  |
+| Long-running operation         | AsyncOperationStatus                             | Invented progress or completion                                  |
+| Scores and attendance          | RecordMatrix + owner-supplied controls           | Treating missing as zero or absent                               |
+| Evidence reporting             | ReportChart and exact-value table                | Charts as the sole source of information                         |
 | Notifications and AI proposals | NotificationFeed, AssistantMessage, ActionDialog | Implying delivery, approval or execution from presentation alone |
 
 ## Acceptance of a change
@@ -41,11 +41,9 @@ Use the established clean-install/typecheck/package/Storybook/visual capture pip
 
 Review the source-backed capability inventory and mark unsupported capabilities honestly. Review the public surface for duplicate and experimental abstractions, inspect actual screenshots, record exact green revision and release approval. The original Becomuna repo is a reference, not a dependency. The design system does not implement the database, canonical API or generated SDK. Public site rendering and partner identity remain separate from the Becomuna product identity.
 
-
 ## Operational density
 
 Choose Table/DirectoryTable density="compact" for dense read-only operational collections, "standard" for routine tables and "comfortable" for lower-density records. RecordMatrix defaults to compact spacing without shrinking input controls. Freeze identifying row headers only in genuine matrices with a named internal scroll region. Never substitute a horizontal page scroll for a contained table. Named scroll regions show edge fades while more columns remain off-screen.
-
 
 ## Iconography
 
@@ -55,25 +53,19 @@ Use ProductIcon with a semantic name for shared product concepts, navigation and
 
 Review the [analytics contract](ANALYTICS-CONTRACT.md) before composing a dashboard. StatCard supports standard and hero emphasis, small complete labeled trends and target comparisons. Use ReportChart for full analytical visualizations and disclose exact values. Do not treat an illustrative reference as proof of business measures or authorized evidence.
 
-
 ## Learning composition
 
 Use cool neutrals for the default composition and the soft-blue editorial Surface tone sparingly to orient and welcome learners; never substitute it for status or selection. Do not introduce sand, ivory or an additional brand color family. Use the reading typography role, comfortable buttons, one next action, and a clear completion requirement. InstructionalMedia supports a learning presentation without changing playback authorization or persistence. Keep learning progress supplied by the owning feature and never equate a played recording with completion.
-
 
 ## Persona home pages
 
 See Learner home and Guardian home under Reference experiences. Compose with ProductShell, PageFrame, DashboardLayout, Surface, DashboardProgress, StatCard and ContextTray. A learner home leads with the next meaningful learning action, not administrative KPIs. A guardian home makes the selected learner explicit and presents authorized facts, updates and schedule in plain language. Do not share progress across selected learners or imply an actual relationship from the presentation control. Keep detailed business workflows in the appropriate application pages.
 
-
 For instructional staff, use the Teaching and facilitation command center references. Start with the next assigned session, then show role-appropriate work and attendance. Route into the established delivery workspace rather than duplicating session controls on home. Do not equate instructional media playback, attendance, completed learning and assessment review. Keep facilitator and teacher responsibilities separate.
-
 
 For operations, use the Registrar command center and Site leader command center references. Registrar uses compact tables and explicit filters with contextual record review; site leadership uses authorized scope selection and a concise readiness/operations overview. Keep document review separate from enrollment, readiness separate from approval, publication separate from enabling enrollment, and attendance recording coverage separate from attendance rates.
 
-
 See [Composition profiles](./COMPOSITION-PROFILES.md) for the intended learning, operational and intelligence defaults. They are composition contracts, not themes or role authorization.
-
 
 Institutional reporting has four reference families: executive overview, geographic opportunity intelligence, partnerships/funding and community impact. Use ReportMeasureContext for shared metadata and existing chart, metric, geography and record presentation. The impact document is a printable reference composition, not an export service. Reported values and source records must share the same scope and period.
 
@@ -85,18 +77,15 @@ Use the Program administration reference for the portfolio-to-offering workflow.
 
 The editor studio reference demonstrates content and assessment authoring within a single ordered draft. Use StudioLayout, existing fields, action footer, learner preview and confirmation. Keep optional scoring independent of credit, and save independent of publication. Container width determines studio columns; narrow views retain document order. Application owns curriculum versioning, release and scoring rules.
 
-
 ## Candidate release discipline
 
 [Release readiness](./RELEASE-READINESS.md) records the acceptance gates and the reserved intelligence/reporting scope. Prefer ProductShell, PageFrame, ProductIcon and ContentTabs; keep legacy experimental wrappers out of new work. Do not infer stable API status from a candidate classification. Keep the package version unchanged until explicit release approval.
-
 
 When a directory's primary record action is contextual editing, consider making the record identity itself a named native Button in the first column rather than repeating a long action in a distant column. Preserve explicit accessible action names, focus return and the labeled horizontal table region for secondary data. For editor studios, put whole-draft save/discard controls after editable fields and before the preview, with explicit scope and one primary action. Do not rearrange visual order independently of keyboard order.
 
 ## Application integration boundary
 
 Install an exact approved packed artifact and import compiled CSS once. The installed-package smoke test includes a typed Vite consumer composition using only public entry points. Use ProductShell's optional onNavigate(item,event) for ordinary link activation: an application router may preventDefault for a client-side route transition; modified clicks retain native browser behavior. The app owns route loading, current selection, arrival focus, authorized context, unsaved draft policy, API/SDK calls and confirmed mutation outcomes. Do not introduce an application router or data client in this package. Use full localized date labels supplied by the owning schedule feature; date arithmetic remains application-owned.
-
 
 ## Application handoff
 

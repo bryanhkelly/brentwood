@@ -1,67 +1,227 @@
-import {useRef,useState,type ReactNode} from "react";
-import {Check,Copy,QrCode} from "lucide-react";
-import {Button} from "../ui/button";
-import {Input} from "../ui/input";
-import {Stack,Inline,Surface} from "../ui/layout";
-import {Typography} from "../ui/typography";
-import {WorkspaceNotice} from "./notice";
-import {QueryState} from "./query-state";
+import { useRef, useState, type ReactNode } from "react";
+import { Check, Copy, QrCode } from "lucide-react";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
+import { Stack, Inline, Surface } from "../ui/layout";
+import { Typography } from "../ui/typography";
+import { WorkspaceNotice } from "./notice";
+import { QueryState } from "./query-state";
 /** Presentation safety only; the owner determines whether a destination is shareable. */
-function approvedUrl(value:string|undefined){
- try{const url=new URL(value??"");return url.protocol==="https:"&&!url.username&&!url.password?url.href:undefined;}catch{return undefined;}
+function approvedUrl(value: string | undefined) {
+  try {
+    const url = new URL(value ?? "");
+    return url.protocol === "https:" && !url.username && !url.password ? url.href : undefined;
+  } catch {
+    return undefined;
+  }
 }
-function CopySession({url,label,disabled,accessLabel,writeText}:{
- url:string;label:string;disabled:boolean;accessLabel?:string;writeText?:(text:string)=>Promise<void>;
-}){
- const [state,setState]=useState<"idle"|"copying"|"copied"|"manual">("idle");
- const inFlight=useRef(false);
- async function copy(){
-  if(disabled||inFlight.current)return;
-  inFlight.current=true;setState("copying");
-  try{await (writeText?writeText(url):navigator.clipboard.writeText(url));setState("copied");}
-  catch{setState("manual");}finally{inFlight.current=false;}
- }
- return <Stack gap="compact">
-  <Button variant="outline" size="sm" className="self-start" disabled={disabled||state==="copying"} onClick={()=>void copy()}>
-   {state==="copied"?<Check aria-hidden="true"/>:<Copy aria-hidden="true"/>}{state==="copied"?"Copied":label}
-  </Button>
-  {!disabled&&<><p role="status" aria-atomic="true" className="text-xs text-muted-foreground">{state==="copying"?"Copying…":state==="copied"?"Link copied.":state==="manual"?"Clipboard unavailable. Copy the link manually.":""}</p>
-   {state==="manual"&&<Input aria-label="Link to copy manually" readOnly value={url} onFocus={event=>event.currentTarget.select()}/>}
-   {accessLabel&&<Typography as="p" variant="caption" tone="muted">{accessLabel}</Typography>}</>}
- </Stack>;
+function CopySession({
+  url,
+  label,
+  disabled,
+  accessLabel,
+  writeText,
+}: {
+  url: string;
+  label: string;
+  disabled: boolean;
+  accessLabel?: string;
+  writeText?: (text: string) => Promise<void>;
+}) {
+  const [state, setState] = useState<"idle" | "copying" | "copied" | "manual">("idle");
+  const inFlight = useRef(false);
+  async function copy() {
+    if (disabled || inFlight.current) return;
+    inFlight.current = true;
+    setState("copying");
+    try {
+      await (writeText ? writeText(url) : navigator.clipboard.writeText(url));
+      setState("copied");
+    } catch {
+      setState("manual");
+    } finally {
+      inFlight.current = false;
+    }
+  }
+  return (
+    <Stack gap="compact">
+      <Button
+        variant="outline"
+        size="sm"
+        className="self-start"
+        disabled={disabled || state === "copying"}
+        onClick={() => void copy()}
+      >
+        {state === "copied" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+        {state === "copied" ? "Copied" : label}
+      </Button>
+      {!disabled && (
+        <>
+          <p role="status" aria-atomic="true" className="text-xs text-muted-foreground">
+            {state === "copying"
+              ? "Copying…"
+              : state === "copied"
+                ? "Link copied."
+                : state === "manual"
+                  ? "Clipboard unavailable. Copy the link manually."
+                  : ""}
+          </p>
+          {state === "manual" && (
+            <Input
+              aria-label="Link to copy manually"
+              readOnly
+              value={url}
+              onFocus={(event) => event.currentTarget.select()}
+            />
+          )}
+          {accessLabel && (
+            <Typography as="p" variant="caption" tone="muted">
+              {accessLabel}
+            </Typography>
+          )}
+        </>
+      )}
+    </Stack>
+  );
 }
 /** Only a caller-approved absolute HTTPS URL may be copied; no origin discovery, token creation or share authorization. */
-export function CopyLinkButton({url,allowed=false,disabled=false,label="Copy link",accessLabel,writeText}:{
- url?:string;allowed?:boolean;disabled?:boolean;label?:string;accessLabel?:string;
- /** Optional host clipboard adapter; called directly from the user gesture. */
- writeText?:(text:string)=>Promise<void>;
-}){
- const safe=allowed?approvedUrl(url):undefined;
- return safe?<CopySession key={safe} url={safe} label={label} disabled={disabled} accessLabel={accessLabel} writeText={writeText}/>:
-  <Stack gap="compact"><Button variant="outline" size="sm" className="self-start" disabled><Copy aria-hidden="true"/>{label}</Button><Typography as="p" variant="caption" tone="muted">Shareable link unavailable.</Typography></Stack>;
+export function CopyLinkButton({
+  url,
+  allowed = false,
+  disabled = false,
+  label = "Copy link",
+  accessLabel,
+  writeText,
+}: {
+  url?: string;
+  allowed?: boolean;
+  disabled?: boolean;
+  label?: string;
+  accessLabel?: string;
+  /** Optional host clipboard adapter; called directly from the user gesture. */
+  writeText?: (text: string) => Promise<void>;
+}) {
+  const safe = allowed ? approvedUrl(url) : undefined;
+  return safe ? (
+    <CopySession
+      key={safe}
+      url={safe}
+      label={label}
+      disabled={disabled}
+      accessLabel={accessLabel}
+      writeText={writeText}
+    />
+  ) : (
+    <Stack gap="compact">
+      <Button variant="outline" size="sm" className="self-start" disabled>
+        <Copy aria-hidden="true" />
+        {label}
+      </Button>
+      <Typography as="p" variant="caption" tone="muted">
+        Shareable link unavailable.
+      </Typography>
+    </Stack>
+  );
 }
-export type QRCodeState={kind:"idle"|"loading"}|{kind:"ready";imageSrc:string}|{kind:"failed"|"unavailable";detail:string};
-function localImage(src:string){return /^(data:image\/png;base64,[A-Za-z0-9+/=]+|blob:)/.test(src)?src:undefined;}
-function QRImage({src,title,onRetry,downloadName}:{src:string;title:string;onRetry?:()=>void;downloadName?:string}){
- const [failed,setFailed]=useState(false);
- return failed?<QueryState error="QR image unavailable." onRetry={onRetry?()=>{setFailed(false);onRetry();}:undefined}/>:
-  <Stack align="center"><img alt={"QR code for "+title} src={src} width={240} height={240} className="h-auto max-w-full bg-white p-2" onError={()=>setFailed(true)}/>
-   {downloadName&&<Button asChild variant="outline" size="sm"><a href={src} download={downloadName}>Download PNG</a></Button>}
-  </Stack>;
+export type QRCodeState =
+  | { kind: "idle" | "loading" }
+  | { kind: "ready"; imageSrc: string }
+  | { kind: "failed" | "unavailable"; detail: string };
+function localImage(src: string) {
+  return /^(data:image\/png;base64,[A-Za-z0-9+/=]+|blob:)/.test(src) ? src : undefined;
+}
+function QRImage({
+  src,
+  title,
+  onRetry,
+  downloadName,
+}: {
+  src: string;
+  title: string;
+  onRetry?: () => void;
+  downloadName?: string;
+}) {
+  const [failed, setFailed] = useState(false);
+  return failed ? (
+    <QueryState
+      error="QR image unavailable."
+      onRetry={
+        onRetry
+          ? () => {
+              setFailed(false);
+              onRetry();
+            }
+          : undefined
+      }
+    />
+  ) : (
+    <Stack align="center">
+      <img
+        alt={"QR code for " + title}
+        src={src}
+        width={240}
+        height={240}
+        className="h-auto max-w-full bg-white p-2"
+        onError={() => setFailed(true)}
+      />
+      {downloadName && (
+        <Button asChild variant="outline" size="sm">
+          <a href={src} download={downloadName}>
+            Download PNG
+          </a>
+        </Button>
+      )}
+    </Stack>
+  );
 }
 /** Hosts a locally generated QR image supplied by the owner. No QR encoding, remote QR service,
  * secret handling, URL creation or eligibility inference. The owner binds image to destination. */
-export function QRCodePanel({title,state,allowed=false,onGenerate,onRetry,downloadName,alternative}:{
- title:string;state:QRCodeState;allowed?:boolean;onGenerate?:()=>void;onRetry?:()=>void;downloadName?:string;alternative?:ReactNode;
-}){
- const src=allowed&&state.kind==="ready"?localImage(state.imageSrc):undefined;
- return <Surface tone="panel" padding="standard"><Stack>
-  <Inline><QrCode aria-hidden="true" className="size-5"/><Typography as="h3" variant="subheading">{title}</Typography></Inline>
-  {!allowed?<WorkspaceNotice tone="attention">QR code unavailable for this destination.</WorkspaceNotice>:
-   state.kind==="idle"?<Button variant="outline" className="self-start" disabled={!onGenerate} onClick={onGenerate}>Show QR code</Button>:
-   state.kind==="loading"?<QueryState loading="Preparing QR code…"/>:
-   state.kind==="ready"?src?<QRImage key={src} src={src} title={title} onRetry={onRetry} downloadName={downloadName}/>:<WorkspaceNotice tone="attention">A local QR image is unavailable.</WorkspaceNotice>:
-   <QueryState error={"detail" in state?state.detail:"QR code unavailable."} onRetry={onRetry}/>}
-  {allowed&&alternative}
- </Stack></Surface>;
+export function QRCodePanel({
+  title,
+  state,
+  allowed = false,
+  onGenerate,
+  onRetry,
+  downloadName,
+  alternative,
+}: {
+  title: string;
+  state: QRCodeState;
+  allowed?: boolean;
+  onGenerate?: () => void;
+  onRetry?: () => void;
+  downloadName?: string;
+  alternative?: ReactNode;
+}) {
+  const src = allowed && state.kind === "ready" ? localImage(state.imageSrc) : undefined;
+  return (
+    <Surface tone="panel" padding="standard">
+      <Stack>
+        <Inline>
+          <QrCode aria-hidden="true" className="size-5" />
+          <Typography as="h3" variant="subheading">
+            {title}
+          </Typography>
+        </Inline>
+        {!allowed ? (
+          <WorkspaceNotice tone="attention">QR code unavailable for this destination.</WorkspaceNotice>
+        ) : state.kind === "idle" ? (
+          <Button variant="outline" className="self-start" disabled={!onGenerate} onClick={onGenerate}>
+            Show QR code
+          </Button>
+        ) : state.kind === "loading" ? (
+          <QueryState loading="Preparing QR code…" />
+        ) : state.kind === "ready" ? (
+          src ? (
+            <QRImage key={src} src={src} title={title} onRetry={onRetry} downloadName={downloadName} />
+          ) : (
+            <WorkspaceNotice tone="attention">A local QR image is unavailable.</WorkspaceNotice>
+          )
+        ) : (
+          <QueryState error={"detail" in state ? state.detail : "QR code unavailable."} onRetry={onRetry} />
+        )}
+        {allowed && alternative}
+      </Stack>
+    </Surface>
+  );
 }

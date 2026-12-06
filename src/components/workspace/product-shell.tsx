@@ -11,8 +11,17 @@ import { Typography } from "../ui/typography";
 import { WorkspaceNotice } from "./notice";
 
 /** Fixed product wordmark. The compact letter is a typographic shorthand, not a new brand logo. */
-function ProductWordmark({compact=false}:{compact?:boolean}){
-  return compact?<span aria-label="Becomuna" className="inline-flex size-8 shrink-0 items-center justify-center bg-ink font-serif text-2xl text-card">B</span>:<span className="font-serif text-2xl leading-none text-foreground">Becomuna</span>;
+function ProductWordmark({ compact = false }: { compact?: boolean }) {
+  return compact ? (
+    <span
+      aria-label="Becomuna"
+      className="inline-flex size-8 shrink-0 items-center justify-center bg-ink font-serif text-2xl text-card"
+    >
+      B
+    </span>
+  ) : (
+    <span className="font-serif text-2xl leading-none text-foreground">Becomuna</span>
+  );
 }
 
 export type ProductNavigationItem = {
@@ -25,79 +34,256 @@ export type ProductNavigationItem = {
 export type ProductNavigationGroup = { id: string; label?: string; items: readonly ProductNavigationItem[] };
 
 /** Presentation only. The consuming application supplies authorized destinations and current state. */
-export function ProductNavigation({ groups, collapsed = false, onNavigate }: {
+export function ProductNavigation({
+  groups,
+  collapsed = false,
+  onNavigate,
+}: {
   groups: readonly ProductNavigationGroup[];
   collapsed?: boolean;
   onNavigate?: (item: ProductNavigationItem, event: MouseEvent<HTMLAnchorElement>) => void;
 }) {
-  return <nav aria-label="Primary navigation" className="min-h-0 flex-1 space-y-5 overflow-y-auto p-3">
-    {groups.map(group => <div key={group.id}>
-      {group.label && <p className={cn("mb-2 px-3 text-xs font-semibold text-muted-foreground",collapsed && "sr-only")}>{group.label}</p>}
-      <ul className="space-y-1">{group.items.map(item => {
-        const link=<a href={item.href} aria-current={item.current?"page":undefined}
-          onClick={event=>{
-            if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
-            onNavigate?.(item,event);
-          }}
-          className={cn("flex min-h-11 items-center gap-3 border-l-2 border-transparent px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2",
-            item.current?"border-selection bg-selection-surface text-selection":"text-muted-foreground hover:bg-muted hover:text-foreground",collapsed&&"justify-center px-1")}>
-          <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center [&_svg]:size-4">{item.icon}</span>
-          <span className={cn("min-w-0 break-words",collapsed&&"sr-only")}>{item.label}</span>
-        </a>;
-        return <li key={item.id}>{collapsed?<Tooltip content={item.label} describe={false} placement="right" className="flex w-full [&>a]:w-full">{link}</Tooltip>:link}</li>;
-      })}</ul>
-    </div>)}
-  </nav>;
+  return (
+    <nav aria-label="Primary navigation" className="min-h-0 flex-1 space-y-5 overflow-y-auto p-3">
+      {groups.map((group) => (
+        <div key={group.id}>
+          {group.label && (
+            <p className={cn("mb-2 px-3 text-xs font-semibold text-muted-foreground", collapsed && "sr-only")}>
+              {group.label}
+            </p>
+          )}
+          <ul className="space-y-1">
+            {group.items.map((item) => {
+              const link = (
+                <a
+                  href={item.href}
+                  aria-current={item.current ? "page" : undefined}
+                  onClick={(event) => {
+                    if (
+                      event.defaultPrevented ||
+                      event.button !== 0 ||
+                      event.metaKey ||
+                      event.ctrlKey ||
+                      event.shiftKey ||
+                      event.altKey
+                    )
+                      return;
+                    onNavigate?.(item, event);
+                  }}
+                  className={cn(
+                    "flex min-h-11 items-center gap-3 border-l-2 border-transparent px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2",
+                    item.current
+                      ? "border-selection bg-selection-surface text-selection"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                    collapsed && "justify-center px-1",
+                  )}
+                >
+                  <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center [&_svg]:size-4">
+                    {item.icon}
+                  </span>
+                  <span className={cn("min-w-0 break-words", collapsed && "sr-only")}>{item.label}</span>
+                </a>
+              );
+              return (
+                <li key={item.id}>
+                  {collapsed ? (
+                    <Tooltip
+                      content={item.label}
+                      describe={false}
+                      placement="right"
+                      className="flex w-full [&>a]:w-full"
+                    >
+                      {link}
+                    </Tooltip>
+                  ) : (
+                    link
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  );
 }
 
-export type ProductContextOption = {id:string;label:string;detail?:string;disabled?:boolean;group?:string};
+export type ProductContextOption = { id: string; label: string; detail?: string; disabled?: boolean; group?: string };
 /** Owner-observed state. Current value changes only after the application confirms the new scope. */
-export type ProductContextState={kind:"idle"}|{kind:"pending"}|{kind:"failed";detail:string}|{kind:"unavailable";detail:string};
+export type ProductContextState =
+  { kind: "idle" } | { kind: "pending" } | { kind: "failed"; detail: string } | { kind: "unavailable"; detail: string };
 
 /** Caller-owned choices. This control neither discovers nor grants workspace/account access. */
-export function ProductContextSwitcher({label,kind="workspace",options,value,onChange,disabled=false,state={kind:"idle"},recovery,searchable=false,currentLabel}:{
-  label:string;kind?:"workspace"|"account";options:readonly ProductContextOption[];value:string;onChange:(id:string)=>void;disabled?:boolean;state?:ProductContextState;recovery?:ReactNode;searchable?:boolean;currentLabel?:string;
-}){
-  const [open,setOpen]=useState(false);
-  const [query,setQuery]=useState("");
-  const dialogId=useId(),titleId=useId();
-  const selected=options.find(option=>option.id===value);
-  const matching=options.filter(option=>!searchable||[option.label,option.detail,option.group].filter(Boolean).join(" ").toLowerCase().includes(query.trim().toLowerCase()));
-  const groups=Array.from(new Set(matching.map(option=>option.group??"")));
-  const blocked=state.kind==="pending"||state.kind==="unavailable";
-  const statusId=useId();
-  return <div className="min-w-0 max-w-full">
-    <Button variant="ghost" disabled={disabled} aria-disabled={blocked||undefined} aria-describedby={state.kind!=="idle"?statusId:undefined} aria-busy={state.kind==="pending"||undefined} aria-haspopup="dialog" aria-expanded={open} aria-controls={open?dialogId:undefined}
-      onClick={()=>{if(!blocked){setQuery("");setOpen(true);}}} className="max-w-full justify-start gap-2 px-2 text-left">
-      <span className="flex size-8 shrink-0 items-center justify-center border border-border bg-muted text-foreground" aria-hidden="true"><ProductIcon name={kind==="workspace"?"organization":"people"}/></span>
-      <span className="min-w-0 flex-1"><span className="sr-only">{label}: </span><span className="block break-words text-sm font-semibold">{selected?.label??currentLabel??"Choose context"}</span>{selected?.detail&&<span className="block break-words text-xs font-normal text-muted-foreground">{selected.detail}</span>}</span>
-      <ProductIcon name="expand" size="compact"/>
-    </Button>
-    {state.kind!=="idle"&&<div id={statusId} className="mt-1 px-2 text-xs">
-      {state.kind==="pending"?<p role="status" className="text-muted-foreground">Switching context…</p>:<WorkspaceNotice tone={state.kind==="failed"?"danger":"attention"}><p>{state.detail}</p>{recovery}</WorkspaceNotice>}
-    </div>}
-    <Modal id={dialogId} open={open} onClose={()=>setOpen(false)} label={label} labelledBy={titleId}>
-      <header className="flex items-start justify-between gap-3 border-b border-border p-4">
-        <Typography id={titleId} as="h2" variant="section">{label}</Typography>
-        <Button variant="ghost" size="icon" aria-label={"Close "+label.toLowerCase()} onClick={()=>setOpen(false)}><X aria-hidden="true"/></Button>
-      </header>
-      <div className="p-3 space-y-3">
-        {searchable&&<Field label="Search available contexts"><Input type="search" value={query} onChange={event=>setQuery(event.target.value)}/></Field>}
-        {!matching.length&&<p role="status" className="p-3 text-sm text-muted-foreground">{options.length?"No matching contexts.":"No additional contexts available."}</p>}
-        {groups.map(group=><div key={group} className="space-y-1">{group&&<p className="px-3 text-xs font-semibold text-muted-foreground">{group}</p>}<ul aria-label={group||undefined} className="space-y-1">{matching.filter(option=>(option.group??"")===group).map(option=><li key={option.id}>
-        <Button variant="ghost" disabled={option.disabled||blocked} aria-pressed={option.id===value} onClick={()=>{setOpen(false);if(option.id!==value)onChange(option.id);}} className={cn("w-full justify-start px-3 py-3 text-left",option.id===value&&"bg-selection-surface text-selection")}>
-          <ProductIcon name={kind==="workspace"?"organization":"people"}/>
-          <span className="min-w-0 flex-1"><span className="block break-words text-sm">{option.label}</span>{option.detail&&<span className="block break-words text-xs font-normal text-muted-foreground">{option.detail}</span>}</span>
-          {option.id===value&&<span className="text-xs font-medium">Current</span>}
-        </Button>
-      </li>)}</ul></div>)}
-        {recovery&&state.kind==="idle"&&<div className="border-t border-border pt-3">{recovery}</div>}
-      </div>
-    </Modal>
-  </div>;
+export function ProductContextSwitcher({
+  label,
+  kind = "workspace",
+  options,
+  value,
+  onChange,
+  disabled = false,
+  state = { kind: "idle" },
+  recovery,
+  searchable = false,
+  currentLabel,
+}: {
+  label: string;
+  kind?: "workspace" | "account";
+  options: readonly ProductContextOption[];
+  value: string;
+  onChange: (id: string) => void;
+  disabled?: boolean;
+  state?: ProductContextState;
+  recovery?: ReactNode;
+  searchable?: boolean;
+  currentLabel?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const dialogId = useId(),
+    titleId = useId();
+  const selected = options.find((option) => option.id === value);
+  const matching = options.filter(
+    (option) =>
+      !searchable ||
+      [option.label, option.detail, option.group]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
+  );
+  const groups = Array.from(new Set(matching.map((option) => option.group ?? "")));
+  const blocked = state.kind === "pending" || state.kind === "unavailable";
+  const statusId = useId();
+  return (
+    <div className="min-w-0 max-w-full">
+      <Button
+        variant="ghost"
+        disabled={disabled}
+        aria-disabled={blocked || undefined}
+        aria-describedby={state.kind !== "idle" ? statusId : undefined}
+        aria-busy={state.kind === "pending" || undefined}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-controls={open ? dialogId : undefined}
+        onClick={() => {
+          if (!blocked) {
+            setQuery("");
+            setOpen(true);
+          }
+        }}
+        className="max-w-full justify-start gap-2 px-2 text-left"
+      >
+        <span
+          className="flex size-8 shrink-0 items-center justify-center border border-border bg-muted text-foreground"
+          aria-hidden="true"
+        >
+          <ProductIcon name={kind === "workspace" ? "organization" : "people"} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="sr-only">{label}: </span>
+          <span className="block break-words text-sm font-semibold">
+            {selected?.label ?? currentLabel ?? "Choose context"}
+          </span>
+          {selected?.detail && (
+            <span className="block break-words text-xs font-normal text-muted-foreground">{selected.detail}</span>
+          )}
+        </span>
+        <ProductIcon name="expand" size="compact" />
+      </Button>
+      {state.kind !== "idle" && (
+        <div id={statusId} className="mt-1 px-2 text-xs">
+          {state.kind === "pending" ? (
+            <p role="status" className="text-muted-foreground">
+              Switching context…
+            </p>
+          ) : (
+            <WorkspaceNotice tone={state.kind === "failed" ? "danger" : "attention"}>
+              <p>{state.detail}</p>
+              {recovery}
+            </WorkspaceNotice>
+          )}
+        </div>
+      )}
+      <Modal id={dialogId} open={open} onClose={() => setOpen(false)} label={label} labelledBy={titleId}>
+        <header className="flex items-start justify-between gap-3 border-b border-border p-4">
+          <Typography id={titleId} as="h2" variant="section">
+            {label}
+          </Typography>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={"Close " + label.toLowerCase()}
+            onClick={() => setOpen(false)}
+          >
+            <X aria-hidden="true" />
+          </Button>
+        </header>
+        <div className="p-3 space-y-3">
+          {searchable && (
+            <Field label="Search available contexts">
+              <Input type="search" value={query} onChange={(event) => setQuery(event.target.value)} />
+            </Field>
+          )}
+          {!matching.length && (
+            <p role="status" className="p-3 text-sm text-muted-foreground">
+              {options.length ? "No matching contexts." : "No additional contexts available."}
+            </p>
+          )}
+          {groups.map((group) => (
+            <div key={group} className="space-y-1">
+              {group && <p className="px-3 text-xs font-semibold text-muted-foreground">{group}</p>}
+              <ul aria-label={group || undefined} className="space-y-1">
+                {matching
+                  .filter((option) => (option.group ?? "") === group)
+                  .map((option) => (
+                    <li key={option.id}>
+                      <Button
+                        variant="ghost"
+                        disabled={option.disabled || blocked}
+                        aria-pressed={option.id === value}
+                        onClick={() => {
+                          setOpen(false);
+                          if (option.id !== value) onChange(option.id);
+                        }}
+                        className={cn(
+                          "w-full justify-start px-3 py-3 text-left",
+                          option.id === value && "bg-selection-surface text-selection",
+                        )}
+                      >
+                        <ProductIcon name={kind === "workspace" ? "organization" : "people"} />
+                        <span className="min-w-0 flex-1">
+                          <span className="block break-words text-sm">{option.label}</span>
+                          {option.detail && (
+                            <span className="block break-words text-xs font-normal text-muted-foreground">
+                              {option.detail}
+                            </span>
+                          )}
+                        </span>
+                        {option.id === value && <span className="text-xs font-medium">Current</span>}
+                      </Button>
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          ))}
+          {recovery && state.kind === "idle" && <div className="border-t border-border pt-3">{recovery}</div>}
+        </div>
+      </Modal>
+    </div>
+  );
 }
 
-export function ProductShell({ groups, context, actions, account, footer, children, collapsed, onCollapsedChange, onNavigate }: {
+export function ProductShell({
+  groups,
+  context,
+  actions,
+  account,
+  footer,
+  children,
+  collapsed,
+  onCollapsedChange,
+  onNavigate,
+}: {
   groups: readonly ProductNavigationGroup[];
   context?: ReactNode;
   actions?: ReactNode;
@@ -109,72 +295,164 @@ export function ProductShell({ groups, context, actions, account, footer, childr
   onCollapsedChange?: (value: boolean) => void;
   onNavigate?: (item: ProductNavigationItem, event: MouseEvent<HTMLAnchorElement>) => void;
 }) {
-  const [localCollapsed,setLocalCollapsed]=useState(false);
-  const [mobileOpen,setMobileOpen]=useState(false);
-  const isCollapsed=collapsed??localCollapsed;
-  const navId=useId(), mobileId=useId(), contentId=useId();
-  const contentRef=useRef<HTMLDivElement>(null);
-  const shellRef=useRef<HTMLDivElement>(null);
-  const topbarRef=useRef<HTMLElement>(null);
-  useEffect(()=>{
-    const header=topbarRef.current,shell=shellRef.current;
-    if(!header||!shell)return;
-    const update=()=>shell.style.setProperty("--product-header-height",header.getBoundingClientRect().height+"px");
+  const [localCollapsed, setLocalCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const isCollapsed = collapsed ?? localCollapsed;
+  const navId = useId(),
+    mobileId = useId(),
+    contentId = useId();
+  const contentRef = useRef<HTMLDivElement>(null);
+  const shellRef = useRef<HTMLDivElement>(null);
+  const topbarRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const header = topbarRef.current,
+      shell = shellRef.current;
+    if (!header || !shell) return;
+    const update = () =>
+      shell.style.setProperty("--product-header-height", header.getBoundingClientRect().height + "px");
     update();
-    const observer=new ResizeObserver(update);
+    const observer = new ResizeObserver(update);
     observer.observe(header);
-    return ()=>observer.disconnect();
-  },[]);
-  function revealContentFocus(event:FocusEvent<HTMLDivElement>){
-    const target=event.target,header=topbarRef.current;
-    if(!(target instanceof HTMLElement)||!header)return;
-    requestAnimationFrame(()=>{
-      if(target.ownerDocument.activeElement!==target||getComputedStyle(header).position!=="sticky")return;
-      const obstruction=header.getBoundingClientRect().bottom;
-      const bounds=target.getBoundingClientRect();
-      if(bounds.top<obstruction+4)window.scrollBy({top:bounds.top-obstruction-8,behavior:"instant"});
+    return () => observer.disconnect();
+  }, []);
+  function revealContentFocus(event: FocusEvent<HTMLDivElement>) {
+    const target = event.target,
+      header = topbarRef.current;
+    if (!(target instanceof HTMLElement) || !header) return;
+    requestAnimationFrame(() => {
+      if (target.ownerDocument.activeElement !== target || getComputedStyle(header).position !== "sticky") return;
+      const obstruction = header.getBoundingClientRect().bottom;
+      const bounds = target.getBoundingClientRect();
+      if (bounds.top < obstruction + 4) window.scrollBy({ top: bounds.top - obstruction - 8, behavior: "instant" });
     });
   }
-  function toggleCollapsed(){ if(collapsed===undefined)setLocalCollapsed(!isCollapsed);onCollapsedChange?.(!isCollapsed); }
-  useEffect(()=>{
-    const media=window.matchMedia("(min-width: 1024px)");
-    const close=(event:MediaQueryListEvent)=>{if(event.matches)setMobileOpen(false);};
-    media.addEventListener("change",close);
-    return ()=>media.removeEventListener("change",close);
-  },[]);
-  return <div ref={shellRef} data-product-shell="" className={cn("min-h-dvh bg-background text-foreground lg:grid",isCollapsed?"lg:grid-cols-[var(--sidebar-collapsed-width)_minmax(0,1fr)]":"lg:grid-cols-[var(--sidebar-width)_minmax(0,1fr)]")}>
-    <a href={"#"+contentId} onClick={event=>{
-      const main=contentRef.current?.querySelector<HTMLElement>("main");
-      if (!main) return; // Retain native link behavior for embedded content.
-      event.preventDefault();
-      main.focus({preventScroll:true});
-      main.scrollIntoView({block:"start"});
-    }} className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:bg-card focus:p-3 focus:outline-2">Skip to content</a>
-    <aside aria-label="Product sidebar" className="hidden border-r border-border bg-card lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
-      <div className={cn("flex shrink-0 items-center justify-between gap-2 border-b border-border px-3",isCollapsed?"flex-col py-3":"h-[var(--topbar-height)]")}>
-        <ProductWordmark compact={isCollapsed}/>
-        <Button variant="ghost" size="icon" aria-label={isCollapsed?"Expand navigation":"Collapse navigation"} aria-controls={navId} aria-expanded={!isCollapsed} onClick={toggleCollapsed}>
-          {isCollapsed?<PanelLeftOpen aria-hidden="true"/>:<PanelLeftClose aria-hidden="true"/>}
-        </Button>
+  function toggleCollapsed() {
+    if (collapsed === undefined) setLocalCollapsed(!isCollapsed);
+    onCollapsedChange?.(!isCollapsed);
+  }
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 1024px)");
+    const close = (event: MediaQueryListEvent) => {
+      if (event.matches) setMobileOpen(false);
+    };
+    media.addEventListener("change", close);
+    return () => media.removeEventListener("change", close);
+  }, []);
+  return (
+    <div
+      ref={shellRef}
+      data-product-shell=""
+      className={cn(
+        "min-h-dvh bg-background text-foreground lg:grid",
+        isCollapsed
+          ? "lg:grid-cols-[var(--sidebar-collapsed-width)_minmax(0,1fr)]"
+          : "lg:grid-cols-[var(--sidebar-width)_minmax(0,1fr)]",
+      )}
+    >
+      <a
+        href={"#" + contentId}
+        onClick={(event) => {
+          const main = contentRef.current?.querySelector<HTMLElement>("main");
+          if (!main) return; // Retain native link behavior for embedded content.
+          event.preventDefault();
+          main.focus({ preventScroll: true });
+          main.scrollIntoView({ block: "start" });
+        }}
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:bg-card focus:p-3 focus:outline-2"
+      >
+        Skip to content
+      </a>
+      <aside
+        aria-label="Product sidebar"
+        className="hidden border-r border-border bg-card lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col"
+      >
+        <div
+          className={cn(
+            "flex shrink-0 items-center justify-between gap-2 border-b border-border px-3",
+            isCollapsed ? "flex-col py-3" : "h-[var(--topbar-height)]",
+          )}
+        >
+          <ProductWordmark compact={isCollapsed} />
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={isCollapsed ? "Expand navigation" : "Collapse navigation"}
+            aria-controls={navId}
+            aria-expanded={!isCollapsed}
+            onClick={toggleCollapsed}
+          >
+            {isCollapsed ? <PanelLeftOpen aria-hidden="true" /> : <PanelLeftClose aria-hidden="true" />}
+          </Button>
+        </div>
+        <div id={navId} className="flex min-h-0 flex-1 flex-col">
+          <ProductNavigation groups={groups} collapsed={isCollapsed} onNavigate={onNavigate} />
+        </div>
+        {footer && !isCollapsed && <div className="border-t border-border p-3">{footer}</div>}
+      </aside>
+      <div className="min-w-0">
+        <header
+          ref={topbarRef}
+          aria-label="Product top bar"
+          className="lg:sticky lg:top-0 z-20 grid grid-cols-[auto_minmax(0,1fr)_auto] sm:flex sm:flex-wrap min-h-[var(--topbar-height)] min-w-0 items-center gap-2 border-b border-border bg-card px-[var(--page-gutter)] py-2"
+        >
+          <Button
+            variant="ghost"
+            size="icon"
+            className="lg:hidden"
+            aria-label="Open navigation"
+            aria-expanded={mobileOpen}
+            aria-controls={mobileOpen ? mobileId : undefined}
+            onClick={() => setMobileOpen(true)}
+          >
+            <Menu aria-hidden="true" />
+          </Button>
+          <div data-product-context="" className="min-w-0 sm:flex-[1_1_12rem]">
+            {context ?? <ProductWordmark />}
+          </div>
+          {actions && <div className="flex min-w-0 flex-wrap items-center gap-2 sm:shrink-0">{actions}</div>}
+          {account && (
+            <div
+              data-product-account=""
+              className="col-span-full min-w-0 max-w-full border-t border-border pt-2 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-3"
+            >
+              {account}
+            </div>
+          )}
+        </header>
+        <div
+          ref={contentRef}
+          id={contentId}
+          onFocusCapture={revealContentFocus}
+          tabIndex={-1}
+          className="min-w-0 focus:outline-none"
+        >
+          {children}
+        </div>
       </div>
-      <div id={navId} className="flex min-h-0 flex-1 flex-col"><ProductNavigation groups={groups} collapsed={isCollapsed} onNavigate={onNavigate}/></div>
-      {footer&&!isCollapsed&&<div className="border-t border-border p-3">{footer}</div>}
-    </aside>
-    <div className="min-w-0">
-      <header ref={topbarRef} aria-label="Product top bar" className="lg:sticky lg:top-0 z-20 grid grid-cols-[auto_minmax(0,1fr)_auto] sm:flex sm:flex-wrap min-h-[var(--topbar-height)] min-w-0 items-center gap-2 border-b border-border bg-card px-[var(--page-gutter)] py-2">
-        <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open navigation" aria-expanded={mobileOpen} aria-controls={mobileOpen?mobileId:undefined} onClick={()=>setMobileOpen(true)}><Menu aria-hidden="true"/></Button>
-        <div data-product-context="" className="min-w-0 sm:flex-[1_1_12rem]">{context??<ProductWordmark/>}</div>
-        {actions&&<div className="flex min-w-0 flex-wrap items-center gap-2 sm:shrink-0">{actions}</div>}
-        {account&&<div data-product-account="" className="col-span-full min-w-0 max-w-full border-t border-border pt-2 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-3">{account}</div>}
-      </header>
-      <div ref={contentRef} id={contentId} onFocusCapture={revealContentFocus} tabIndex={-1} className="min-w-0 focus:outline-none">{children}</div>
+      <Modal
+        id={mobileId}
+        open={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+        label="Product navigation"
+        className="fixed inset-y-0 left-0 right-auto m-0 h-dvh max-h-dvh w-[min(20rem,90vw)] max-w-none p-0"
+      >
+        <div className="flex h-full flex-col">
+          <div className="flex items-center justify-between border-b border-border p-3">
+            <ProductWordmark />
+            <Button variant="ghost" size="icon" aria-label="Close navigation" onClick={() => setMobileOpen(false)}>
+              <X aria-hidden="true" />
+            </Button>
+          </div>
+          <ProductNavigation
+            groups={groups}
+            onNavigate={(item, event) => {
+              setMobileOpen(false);
+              onNavigate?.(item, event);
+            }}
+          />
+          {footer && <div className="border-t border-border p-3">{footer}</div>}
+        </div>
+      </Modal>
     </div>
-    <Modal id={mobileId} open={mobileOpen} onClose={()=>setMobileOpen(false)} label="Product navigation" className="fixed inset-y-0 left-0 right-auto m-0 h-dvh max-h-dvh w-[min(20rem,90vw)] max-w-none p-0">
-      <div className="flex h-full flex-col">
-        <div className="flex items-center justify-between border-b border-border p-3"><ProductWordmark/><Button variant="ghost" size="icon" aria-label="Close navigation" onClick={()=>setMobileOpen(false)}><X aria-hidden="true"/></Button></div>
-        <ProductNavigation groups={groups} onNavigate={(item,event)=>{setMobileOpen(false);onNavigate?.(item,event);}}/>
-        {footer&&<div className="border-t border-border p-3">{footer}</div>}
-      </div>
-    </Modal>
-  </div>;
+  );
 }

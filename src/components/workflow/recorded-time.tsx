@@ -13,8 +13,13 @@ export function formatRecordedTime(value: string, timeZone = "UTC", locale = "en
   if (!Number.isFinite(date.getTime())) return null;
   try {
     return new Intl.DateTimeFormat(locale, {
-      year: "numeric", month: "short", day: "numeric", hour: "numeric",
-      minute: "2-digit", timeZone, timeZoneName: "short",
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      timeZone,
+      timeZoneName: "short",
     }).format(date);
   } catch {
     return null;
@@ -26,8 +31,13 @@ export function formatRecordedTime(value: string, timeZone = "UTC", locale = "en
  * BrentwoodProvider's timeZone (UTC when there is no provider), so an app sets the
  * signed-in person's zone once instead of on every timestamp.
  */
-export function RecordedTime({ value, timeZone,
-  fallback, className, children }: {
+export function RecordedTime({
+  value,
+  timeZone,
+  fallback,
+  className,
+  children,
+}: {
   value: string;
   timeZone?: string;
   fallback?: string;
@@ -35,7 +45,12 @@ export function RecordedTime({ value, timeZone,
   children?: ReactNode;
 }) {
   const settings = useBrentwood();
-  return <time dateTime={value} className={cn("tabular-nums", className)}>
-    {children}{formatRecordedTime(value, timeZone ?? settings.timeZone, settings.locale) ?? fallback ?? settings.strings.recordedTimeUnavailable}
-  </time>;
+  return (
+    <time dateTime={value} className={cn("tabular-nums", className)}>
+      {children}
+      {formatRecordedTime(value, timeZone ?? settings.timeZone, settings.locale) ??
+        fallback ??
+        settings.strings.recordedTimeUnavailable}
+    </time>
+  );
 }

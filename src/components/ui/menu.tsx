@@ -1,19 +1,19 @@
-import {useEffect,useId,useRef,useState,type KeyboardEvent} from "react";
-import {MoreHorizontal} from "lucide-react";
-import {Button} from "./button";
-import {floatingStyle,hideLayer,onOutsideInteraction,placeBelow,trackFloating} from "./floating";
-import {useBrentwood} from "./provider";
-import {cn} from "../../lib/utils";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { MoreHorizontal } from "lucide-react";
+import { Button } from "./button";
+import { floatingStyle, hideLayer, onOutsideInteraction, placeBelow, trackFloating } from "./floating";
+import { useBrentwood } from "./provider";
+import { cn } from "../../lib/utils";
 
-export type MenuItem={id:string;label:string;disabled?:boolean;destructive?:boolean};
+export type MenuItem = { id: string; label: string; disabled?: boolean; destructive?: boolean };
 
 /** Next enabled item after `from` whose label starts with the typed text (wraps around). */
-export function typeaheadMatch(items:readonly MenuItem[],from:number,text:string){
-  const needle=text.toLocaleLowerCase();
-  for(let offset=1;offset<=items.length;offset++){
-    const index=(from+offset+items.length)%items.length;
-    const item=items[index];
-    if(item&&!item.disabled&&item.label.toLocaleLowerCase().startsWith(needle))return index;
+export function typeaheadMatch(items: readonly MenuItem[], from: number, text: string) {
+  const needle = text.toLocaleLowerCase();
+  for (let offset = 1; offset <= items.length; offset++) {
+    const index = (from + offset + items.length) % items.length;
+    const item = items[index];
+    if (item && !item.disabled && item.label.toLocaleLowerCase().startsWith(needle)) return index;
   }
   return -1;
 }
@@ -23,84 +23,188 @@ export function typeaheadMatch(items:readonly MenuItem[],from:number,text:string
  * Keyboard: arrows move (wrapping), Home/End jump, typing a letter moves to the next
  * item starting with it, Escape or Tab closes and returns focus to the trigger.
  */
-export function DropdownMenu({label,items,onSelect,disabled=false,iconOnly=false}:{
-  label:string;items:readonly MenuItem[];onSelect:(id:string)=>void;disabled?:boolean;iconOnly?:boolean;
-}){
-  const menuId=useId();
-  const trigger=useRef<HTMLButtonElement>(null);
-  const popup=useRef<HTMLDivElement>(null);
-  const itemRefs=useRef<Array<HTMLButtonElement|null>>([]);
-  const itemsRef=useRef(items);
-  itemsRef.current=items;
-  const typed=useRef({text:"",at:0});
-  const [open,setOpen]=useState(false);
-  const enabled=items.map((item,index)=>({item,index})).filter(entry=>!entry.item.disabled);
-  function hide(restore=true){
+export function DropdownMenu({
+  label,
+  items,
+  onSelect,
+  disabled = false,
+  iconOnly = false,
+}: {
+  label: string;
+  items: readonly MenuItem[];
+  onSelect: (id: string) => void;
+  disabled?: boolean;
+  iconOnly?: boolean;
+}) {
+  const menuId = useId();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const popup = useRef<HTMLDivElement>(null);
+  const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
+  const typed = useRef({ text: "", at: 0 });
+  const [open, setOpen] = useState(false);
+  const enabled = items.map((item, index) => ({ item, index })).filter((entry) => !entry.item.disabled);
+  function hide(restore = true) {
     hideLayer(popup.current);
     setOpen(false);
-    if(restore)trigger.current?.focus();
+    if (restore) trigger.current?.focus();
   }
-  function move(from:number,direction:1|-1){
-    if(!enabled.length)return;
-    const current=enabled.findIndex(entry=>entry.index===from);
-    const next=enabled[(current+direction+enabled.length)%enabled.length]!;
+  function move(from: number, direction: 1 | -1) {
+    if (!enabled.length) return;
+    const current = enabled.findIndex((entry) => entry.index === from);
+    const next = enabled[(current + direction + enabled.length) % enabled.length]!;
     itemRefs.current[next.index]?.focus();
   }
-  useEffect(()=>{
-    const a=trigger.current,p=popup.current;
-    if(!a||!p)return;
-    let stop:(()=>void)|undefined;
-    const toggle=()=>{
-      const visible=p.matches(":popover-open");
+  useEffect(() => {
+    const a = trigger.current,
+      p = popup.current;
+    if (!a || !p) return;
+    let stop: (() => void) | undefined;
+    const toggle = () => {
+      const visible = p.matches(":popover-open");
       setOpen(visible);
-      stop?.();stop=undefined;
-      if(!visible)return;
-      const stopTracking=trackFloating(a,p,()=>placeBelow(a,p,{maxWidth:280}));
-      const stopOutside=onOutsideInteraction(a.ownerDocument,()=>[a,p],()=>{hideLayer(p);setOpen(false);});
-      stop=()=>{stopTracking();stopOutside();};
-      const first=itemsRef.current.findIndex(item=>!item.disabled);
-      if(first>=0)itemRefs.current[first]?.focus();
+      stop?.();
+      stop = undefined;
+      if (!visible) return;
+      const stopTracking = trackFloating(a, p, () => placeBelow(a, p, { maxWidth: 280 }));
+      const stopOutside = onOutsideInteraction(
+        a.ownerDocument,
+        () => [a, p],
+        () => {
+          hideLayer(p);
+          setOpen(false);
+        },
+      );
+      stop = () => {
+        stopTracking();
+        stopOutside();
+      };
+      const first = itemsRef.current.findIndex((item) => !item.disabled);
+      if (first >= 0) itemRefs.current[first]?.focus();
     };
-    p.addEventListener("toggle",toggle);
-    return ()=>{stop?.();p.removeEventListener("toggle",toggle);hideLayer(p);};
-  },[]);
-  function onMenuKey(event:KeyboardEvent<HTMLDivElement>){
-    const index=itemRefs.current.findIndex(node=>node===event.target);
-    if(event.key==="Escape"){event.preventDefault();event.stopPropagation();hide();return;}
-    if(event.key==="Tab"){hide(false);return;}
-    if(event.key==="ArrowDown"){event.preventDefault();move(index,1);return;}
-    if(event.key==="ArrowUp"){event.preventDefault();move(index,-1);return;}
-    if(event.key==="Home"){event.preventDefault();const first=enabled[0];if(first)itemRefs.current[first.index]?.focus();return;}
-    if(event.key==="End"){event.preventDefault();const last=enabled[enabled.length-1];if(last)itemRefs.current[last.index]?.focus();return;}
-    if(event.key.length===1&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&event.key.trim()){
+    p.addEventListener("toggle", toggle);
+    return () => {
+      stop?.();
+      p.removeEventListener("toggle", toggle);
+      hideLayer(p);
+    };
+  }, []);
+  function onMenuKey(event: KeyboardEvent<HTMLDivElement>) {
+    const index = itemRefs.current.findIndex((node) => node === event.target);
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      hide();
+      return;
+    }
+    if (event.key === "Tab") {
+      hide(false);
+      return;
+    }
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      move(index, 1);
+      return;
+    }
+    if (event.key === "ArrowUp") {
+      event.preventDefault();
+      move(index, -1);
+      return;
+    }
+    if (event.key === "Home") {
+      event.preventDefault();
+      const first = enabled[0];
+      if (first) itemRefs.current[first.index]?.focus();
+      return;
+    }
+    if (event.key === "End") {
+      event.preventDefault();
+      const last = enabled[enabled.length - 1];
+      if (last) itemRefs.current[last.index]?.focus();
+      return;
+    }
+    if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey && event.key.trim()) {
       // Letters typed in quick succession extend the search ("ar" finds "Archive").
-      const now=event.timeStamp;
-      typed.current={text:(now-typed.current.at<700?typed.current.text:"")+event.key,at:now};
-      let match=typeaheadMatch(items,typed.current.text.length>1?index-1:index,typed.current.text);
+      const now = event.timeStamp;
+      typed.current = { text: (now - typed.current.at < 700 ? typed.current.text : "") + event.key, at: now };
+      let match = typeaheadMatch(items, typed.current.text.length > 1 ? index - 1 : index, typed.current.text);
       // No item starts with the combined text: treat the latest key as a fresh search.
-      if(match<0&&typed.current.text.length>1){typed.current.text=event.key;match=typeaheadMatch(items,index,event.key);}
-      if(match>=0)itemRefs.current[match]?.focus();
+      if (match < 0 && typed.current.text.length > 1) {
+        typed.current.text = event.key;
+        match = typeaheadMatch(items, index, event.key);
+      }
+      if (match >= 0) itemRefs.current[match]?.focus();
     }
   }
-  return <>
-    <Button ref={trigger} type="button" variant="outline" size={iconOnly?"icon":"default"} disabled={disabled}
-      aria-label={iconOnly?label:undefined} aria-haspopup="menu" aria-expanded={open} aria-controls={menuId} popoverTarget={menuId}>
-      {iconOnly?<MoreHorizontal aria-hidden="true"/>:label}
-    </Button>
-    <div ref={popup} id={menuId} popover="auto" role="menu" aria-label={label} tabIndex={-1} style={floatingStyle} onKeyDown={onMenuKey}
-      className="min-w-44 border border-input bg-popover p-1 text-popover-foreground shadow-md">
-      {items.map((item,index)=><button key={item.id} ref={node=>{itemRefs.current[index]=node;}} type="button" role="menuitem"
-        disabled={item.disabled} tabIndex={-1}
-        className={cn("flex min-h-11 w-full items-center px-3 text-left text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:text-muted-foreground",item.destructive?"text-destructive":"text-foreground")}
-        onClick={()=>{onSelect(item.id);hide();}}>
-        {item.label}
-      </button>)}
-    </div>
-  </>;
+  return (
+    <>
+      <Button
+        ref={trigger}
+        type="button"
+        variant="outline"
+        size={iconOnly ? "icon" : "default"}
+        disabled={disabled}
+        aria-label={iconOnly ? label : undefined}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={menuId}
+        popoverTarget={menuId}
+      >
+        {iconOnly ? <MoreHorizontal aria-hidden="true" /> : label}
+      </Button>
+      <div
+        ref={popup}
+        id={menuId}
+        popover="auto"
+        role="menu"
+        aria-label={label}
+        tabIndex={-1}
+        style={floatingStyle}
+        onKeyDown={onMenuKey}
+        className="min-w-44 border border-input bg-popover p-1 text-popover-foreground shadow-md"
+      >
+        {items.map((item, index) => (
+          <button
+            key={item.id}
+            ref={(node) => {
+              itemRefs.current[index] = node;
+            }}
+            type="button"
+            role="menuitem"
+            disabled={item.disabled}
+            tabIndex={-1}
+            className={cn(
+              "flex min-h-11 w-full items-center px-3 text-left text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:text-muted-foreground",
+              item.destructive ? "text-destructive" : "text-foreground",
+            )}
+            onClick={() => {
+              onSelect(item.id);
+              hide();
+            }}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+    </>
+  );
 }
 
 /** Icon trigger for secondary actions that should not compete with the primary command. */
-export function OverflowMenu({label,items,onSelect,disabled}:{label?:string;items:readonly MenuItem[];onSelect:(id:string)=>void;disabled?:boolean}){
-  const {strings}=useBrentwood();
-  return <DropdownMenu label={label??strings.moreActions} items={items} onSelect={onSelect} disabled={disabled} iconOnly/>;
+export function OverflowMenu({
+  label,
+  items,
+  onSelect,
+  disabled,
+}: {
+  label?: string;
+  items: readonly MenuItem[];
+  onSelect: (id: string) => void;
+  disabled?: boolean;
+}) {
+  const { strings } = useBrentwood();
+  return (
+    <DropdownMenu label={label ?? strings.moreActions} items={items} onSelect={onSelect} disabled={disabled} iconOnly />
+  );
 }

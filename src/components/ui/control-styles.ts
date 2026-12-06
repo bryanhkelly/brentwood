@@ -8,11 +8,9 @@
 export const focusRingClasses =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
-export const disabledControlClasses =
-  "disabled:cursor-not-allowed disabled:opacity-50";
+export const disabledControlClasses = "disabled:cursor-not-allowed disabled:opacity-50";
 
-export const invalidFieldClasses =
-  "aria-invalid:border-destructive aria-invalid:ring-destructive";
+export const invalidFieldClasses = "aria-invalid:border-destructive aria-invalid:ring-destructive";
 
 export const standardControlHeight = "min-h-[var(--control-height-standard)]";
 export const compactControlHeight = "min-h-[var(--control-height-compact)]";
@@ -31,5 +29,4 @@ export const fieldControlClasses = [
 /** Read-only is distinct from disabled: preserve focus, selection and readable value. */
 export const readOnlyTextClasses = "read-only:bg-muted/50 read-only:cursor-text";
 
-export const textEntryClasses =
-  "text-base placeholder:text-muted-foreground md:text-sm";
+export const textEntryClasses = "text-base placeholder:text-muted-foreground md:text-sm";

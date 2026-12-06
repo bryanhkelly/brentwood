@@ -10,15 +10,15 @@ Intelligence and reporting remain a separately authorized, **active** workstream
 
 ## Canonical non-reporting compositions
 
-| Experience | Primary reference | Contract |
-| --- | --- | --- |
-| Learner | Learner home, Instructional workspace, Assessment | Clear next action; reading and completion independent of playback |
-| Guardian | Guardian home | Explicit authorized learner scope |
-| Teacher / facilitator | Teaching workspace, command centers | Session/attendance and distinct review responsibilities |
-| Registrar | Registrar command center | Searchable records and document review distinct from enrollment |
-| Site operations | Site leader, Launch Studio | Readiness, publication and enrollment remain separate |
-| Program administration | Program administration | Program scope and offerings; draft and availability distinct |
-| Content creator | Editor studio | Ordered content, optional scored assessments, preview, validation and draft confirmation |
+| Experience             | Primary reference                                 | Contract                                                                                 |
+| ---------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Learner                | Learner home, Instructional workspace, Assessment | Clear next action; reading and completion independent of playback                        |
+| Guardian               | Guardian home                                     | Explicit authorized learner scope                                                        |
+| Teacher / facilitator  | Teaching workspace, command centers               | Session/attendance and distinct review responsibilities                                  |
+| Registrar              | Registrar command center                          | Searchable records and document review distinct from enrollment                          |
+| Site operations        | Site leader, Launch Studio                        | Readiness, publication and enrollment remain separate                                    |
+| Program administration | Program administration                            | Program scope and offerings; draft and availability distinct                             |
+| Content creator        | Editor studio                                     | Ordered content, optional scored assessments, preview, validation and draft confirmation |
 
 These are synthetic reference experiences, not application feature parity or authorization/persistence evidence.
 

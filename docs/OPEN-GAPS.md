@@ -2,20 +2,20 @@
 
 **This page is the single source of truth for current status.** README, [foundation readiness](FOUNDATION-READINESS.md) and [release readiness](RELEASE-READINESS.md) link here instead of repeating it. Keep it short; history belongs in git and the [changelog](../CHANGELOG.md).
 
-| | |
-| --- | --- |
-| Package | `@becomuna/brentwood@1.0.0-alpha.1` (private, catalog `status: candidate`) |
-| Last verified pin | ff793e5, recorded in [verified package baseline](VERIFIED-PACKAGE-BASELINE.md). Use only that artifact for application integration until a newer pin is recorded. |
-| Owner decisions | December 4, 2026: non-reporting foundations accepted (visual approval and manual accessibility review closed); intelligence/analytics accepted; stable release approved. See [review record](VISUAL-REVIEW-CHECKLIST.md#owner-acceptance-decision--december-4-2026). |
-| Technical release clearance | **Pending.** Needs exact-revision CI, rendered evidence review and integration verification. |
-| Unreleased changes | The [changelog's Unreleased section](../CHANGELOG.md#unreleased) (owner-requested December 6, 2026). These are **not** covered by the December 4 approvals and need fresh CI, a new pin and owner visual review. |
+|                             |                                                                                                                                                                                                                                                                      |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Package                     | `@becomuna/brentwood@1.0.0-alpha.1` (private, catalog `status: candidate`)                                                                                                                                                                                           |
+| Last verified pin           | ff793e5, recorded in [verified package baseline](VERIFIED-PACKAGE-BASELINE.md). Use only that artifact for application integration until a newer pin is recorded.                                                                                                    |
+| Owner decisions             | December 4, 2026: non-reporting foundations accepted (visual approval and manual accessibility review closed); intelligence/analytics accepted; stable release approved. See [review record](VISUAL-REVIEW-CHECKLIST.md#owner-acceptance-decision--december-4-2026). |
+| Technical release clearance | **Pending.** Needs exact-revision CI, rendered evidence review and integration verification.                                                                                                                                                                         |
+| Unreleased changes          | The [changelog's Unreleased section](../CHANGELOG.md#unreleased) (owner-requested December 6, 2026). These are **not** covered by the December 4 approvals and need fresh CI, a new pin and owner visual review.                                                     |
 
 ## Dual acceptance
 
-| Track | Owner decision | Still needed |
-| --- | --- | --- |
-| Shared foundations + non-reporting | Accepted December 4, 2026 | Review of the Unreleased changes (below) |
-| Intelligence / analytics | Accepted December 4, 2026 | Final technical verification; review of the dark report-series colors |
+| Track                              | Owner decision            | Still needed                                                          |
+| ---------------------------------- | ------------------------- | --------------------------------------------------------------------- |
+| Shared foundations + non-reporting | Accepted December 4, 2026 | Review of the Unreleased changes (below)                              |
+| Intelligence / analytics           | Accepted December 4, 2026 | Final technical verification; review of the dark report-series colors |
 
 Do not declare the whole system locked or tag a stable version until technical clearance is recorded here.
 

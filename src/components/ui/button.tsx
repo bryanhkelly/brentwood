@@ -3,29 +3,39 @@ import { Slot } from "@radix-ui/react-slot";
 import { LoaderCircle } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/utils";
-import { focusRingClasses, standardControlHeight, compactControlHeight, comfortableControlHeight } from "./control-styles";
+import {
+  focusRingClasses,
+  standardControlHeight,
+  compactControlHeight,
+  comfortableControlHeight,
+} from "./control-styles";
 
 const buttonVariants = cva(
-  cn("inline-flex min-w-0 max-w-full shrink-0 items-center justify-center gap-2 whitespace-normal break-words text-center text-sm font-semibold transition-colors disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:size-[var(--icon-size-standard)] [&_svg]:stroke-2 [&_svg]:shrink-0", focusRingClasses),
+  cn(
+    "inline-flex min-w-0 max-w-full shrink-0 items-center justify-center gap-2 whitespace-normal break-words text-center text-sm font-semibold transition-colors disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:size-[var(--icon-size-standard)] [&_svg]:stroke-2 [&_svg]:shrink-0",
+    focusRingClasses,
+  ),
   {
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground hover:bg-primary-hover",
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/75",
-        outline: "border border-action-outline bg-action-outline-surface text-action-outline hover:border-action-outline-hover hover:bg-action-outline-hover hover:text-action-outline-hover-foreground active:border-action-outline-pressed active:bg-action-outline-pressed active:text-action-outline-hover-foreground",
+        outline:
+          "border border-action-outline bg-action-outline-surface text-action-outline hover:border-action-outline-hover hover:bg-action-outline-hover hover:text-action-outline-hover-foreground active:border-action-outline-pressed active:bg-action-outline-pressed active:text-action-outline-hover-foreground",
         "outline-selected": "border border-selection bg-selection-surface text-selection hover:bg-selection-surface",
         ghost: "text-foreground hover:bg-muted",
         destructive: "bg-destructive text-destructive-foreground hover:bg-destructive-hover",
         "selection-chip": "border border-input bg-card text-foreground hover:bg-muted",
-        "selection-chip-selected": "border border-selection bg-selection-surface text-selection hover:bg-selection-surface",
+        "selection-chip-selected":
+          "border border-selection bg-selection-surface text-selection hover:bg-selection-surface",
         "selection-chip-recommended": "border border-selection bg-card text-selection hover:bg-selection-surface",
         "local-tab": "border-b-2 border-transparent text-muted-foreground hover:text-foreground",
         "local-tab-selected": "border-b-2 border-selection text-selection",
       },
       size: {
-        default: cn(standardControlHeight,"px-4 py-2"),
-        sm: cn(compactControlHeight,"px-3 text-xs"),
-        lg: cn(comfortableControlHeight,"px-5"),
+        default: cn(standardControlHeight, "px-4 py-2"),
+        sm: cn(compactControlHeight, "px-3 text-xs"),
+        lg: cn(comfortableControlHeight, "px-5"),
         icon: "size-[var(--control-height-standard)]",
         "chip-compact": "min-h-7 px-2 py-1 text-xs font-medium",
         "chip-standard": "min-h-9 px-3 py-1 text-sm font-medium",
@@ -44,12 +54,26 @@ export interface ButtonProps extends React.ComponentProps<"button">, VariantProp
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, type, loading = false, loadingLabel, disabled, children, ...props }, ref) => {
-    const nativeChild = asChild && React.isValidElement<React.ComponentProps<"button">>(children) && children.type === "button" ? children : undefined;
+  (
+    { className, variant, size, asChild = false, type, loading = false, loadingLabel, disabled, children, ...props },
+    ref,
+  ) => {
+    const nativeChild =
+      asChild && React.isValidElement<React.ComponentProps<"button">>(children) && children.type === "button"
+        ? children
+        : undefined;
     const inactive = disabled || loading || nativeChild?.props.disabled;
     const filled = !variant || variant === "default" || variant === "secondary" || variant === "destructive";
-    const classes = cn(buttonVariants({ variant, size }), className,
-      inactive && (variant === "outline" ? "border-action-outline-disabled-border bg-background text-muted-foreground hover:border-action-outline-disabled-border hover:bg-background hover:text-muted-foreground active:border-action-outline-disabled-border active:bg-background active:text-muted-foreground" : filled ? "bg-muted text-muted-foreground hover:bg-muted hover:no-underline" : "text-muted-foreground hover:no-underline"));
+    const classes = cn(
+      buttonVariants({ variant, size }),
+      className,
+      inactive &&
+        (variant === "outline"
+          ? "border-action-outline-disabled-border bg-background text-muted-foreground hover:border-action-outline-disabled-border hover:bg-background hover:text-muted-foreground active:border-action-outline-disabled-border active:bg-background active:text-muted-foreground"
+          : filled
+            ? "bg-muted text-muted-foreground hover:bg-muted hover:no-underline"
+            : "text-muted-foreground hover:no-underline"),
+    );
     // Radix Slot requires one element and doesn't confer native button
     // disabled semantics on an <a>. Give slotted actions the same pending
     // guard as native buttons, without emitting an invalid disabled attribute.
@@ -65,35 +89,57 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         "aria-busy"?: React.AriaAttributes["aria-busy"];
         onClickCapture?: React.MouseEventHandler<HTMLElement>;
       }>;
-      const normalizedChild = nativeChild ? React.cloneElement(child, {
-        type: child.props.type ?? type ?? "button",
-        disabled: Boolean(inactive),
-      }) : child;
-      const guardedChild = inactive ? React.cloneElement(normalizedChild, {
-        tabIndex: -1,
-        "aria-disabled": true,
-        "aria-busy": loading || normalizedChild.props["aria-busy"] || props["aria-busy"] || undefined,
-        onClickCapture: event => { event.preventDefault(); event.stopPropagation(); },
-      }) : normalizedChild;
-      return <Slot ref={ref} {...props}
-        className={cn(classes, inactive && "pointer-events-none")}
-        aria-busy={loading || props["aria-busy"] || undefined}
-        aria-disabled={inactive || props["aria-disabled"] || undefined}
-        tabIndex={inactive ? -1 : props.tabIndex}
-        onClickCapture={event => {
-          if (inactive) {
-            event.preventDefault();
-            event.stopPropagation();
-            return;
-          }
-          props.onClickCapture?.(event as React.MouseEvent<HTMLButtonElement>);
-        }}>{guardedChild}</Slot>;
+      const normalizedChild = nativeChild
+        ? React.cloneElement(child, {
+            type: child.props.type ?? type ?? "button",
+            disabled: Boolean(inactive),
+          })
+        : child;
+      const guardedChild = inactive
+        ? React.cloneElement(normalizedChild, {
+            tabIndex: -1,
+            "aria-disabled": true,
+            "aria-busy": loading || normalizedChild.props["aria-busy"] || props["aria-busy"] || undefined,
+            onClickCapture: (event) => {
+              event.preventDefault();
+              event.stopPropagation();
+            },
+          })
+        : normalizedChild;
+      return (
+        <Slot
+          ref={ref}
+          {...props}
+          className={cn(classes, inactive && "pointer-events-none")}
+          aria-busy={loading || props["aria-busy"] || undefined}
+          aria-disabled={inactive || props["aria-disabled"] || undefined}
+          tabIndex={inactive ? -1 : props.tabIndex}
+          onClickCapture={(event) => {
+            if (inactive) {
+              event.preventDefault();
+              event.stopPropagation();
+              return;
+            }
+            props.onClickCapture?.(event as React.MouseEvent<HTMLButtonElement>);
+          }}
+        >
+          {guardedChild}
+        </Slot>
+      );
     }
-    return <button ref={ref} type={type ?? "button"} disabled={disabled || loading}
-      {...props} aria-busy={loading || props["aria-busy"] || undefined} className={classes}>
-      {loading && <LoaderCircle aria-hidden="true" className="animate-spin" />}
-      {loading && loadingLabel ? loadingLabel : children}
-    </button>;
+    return (
+      <button
+        ref={ref}
+        type={type ?? "button"}
+        disabled={disabled || loading}
+        {...props}
+        aria-busy={loading || props["aria-busy"] || undefined}
+        className={classes}
+      >
+        {loading && <LoaderCircle aria-hidden="true" className="animate-spin" />}
+        {loading && loadingLabel ? loadingLabel : children}
+      </button>
+    );
   },
 );
 Button.displayName = "Button";

@@ -6,13 +6,13 @@ First refinement pass. Candidate until rendered visual review and verification o
 
 Each status has explicit foreground, accent (icon), border and background tokens. The warning surface is amber ivory rather than a brown opacity wash. The dark foreground remains readable; the accent has at least 3:1 contrast on its own surface. Borders are decorative, not the sole indicator of state. Keep status text and an icon; never convey severity through color alone.
 
-| Family | Foreground | Icon accent | Border | Background |
-| --- | --- | --- | --- | --- |
-| neutral | `#475569` | `#64748b` | `#cbd5e1` | `#f8fafc` |
-| info | `#115e59` | `#0f766e` | `#99f6e4` | `#f0fdfa` |
-| success | `#10724d` | `#10724d` | `#bbf7d0` | `#f0fdf4` |
-| warning | `#92400e` | `#b45309` | `#fcd34d` | `#fffbeb` |
-| danger | `#991b1b` | `#c93232` | `#fecaca` | `#fef2f2` |
+| Family  | Foreground | Icon accent | Border    | Background |
+| ------- | ---------- | ----------- | --------- | ---------- |
+| neutral | `#475569`  | `#64748b`   | `#cbd5e1` | `#f8fafc`  |
+| info    | `#115e59`  | `#0f766e`   | `#99f6e4` | `#f0fdfa`  |
+| success | `#10724d`  | `#10724d`   | `#bbf7d0` | `#f0fdf4`  |
+| warning | `#92400e`  | `#b45309`   | `#fcd34d` | `#fffbeb`  |
+| danger  | `#991b1b`  | `#c93232`   | `#fecaca` | `#fef2f2`  |
 
 Use neutral for draft or ordinary waiting; info for scheduled or active work; success for confirmed completion; attention for a real exception or risk; danger for actual failure or critical conditions. The application determines business state and severity. The existing StatusTone names and component props remain unchanged.
 
@@ -46,18 +46,15 @@ ProductIcon now owns the documented entity, navigation and action mappings; it i
 
 StatCard now supports a hero metric role, a compact non-interactive trend and an explicit target comparison. The trend uses labeled source points and an accessible exact-value description; it never connects missing points or substitutes zeros. Target values use existing report formatting and attainment utilities, preserve above-target text and cap only the decorative bar. No status is inferred from direction or target attainment. The executive reference shows a monthly participation trend and an 85% completion target using fictional data. The metric story covers above-target, missing and standard/hero presentations at five widths.
 
-
 ## Strong outlined secondary action
 
 The existing Button variant="outline" now uses the dedicated action-outline family instead of the input border. Default: 1px midnight navy (#101d39) on white, matching navy text. Hover: navy fill and white text. Pressed: deep slate (#344b69) and white text. Unavailable and pending: canvas surface, muted readable text and light slate border (#cbd5e1). Primary remains filled blue; secondary remains the existing subtle filled variant for compatibility; ghost remains low-emphasis. No new public variant or global border change. Selection chips, input boundaries and ordinary containers retain their existing treatments. The button hierarchy story and five-width capture validate the default, actual pointer hover/pressed, keyboard focus and disabled/pending/slotted states.
 
 The first pointer capture run (46981225543) sampled the default colors immediately after hover. Capture now uses a non-mutating story and waits for the actual computed hover, pressed and restored states; failures retain pointer/media-query diagnostics. This is not a relaxation of the color checks. Full rerun required.
 
-
 ## Product shell and context
 
 ProductShell retains a stable typographic wordmark, including a compact B shorthand (not an approved new logo). The existing shell has a persistent account slot alongside contextual workspace and actions. ProductContextSwitcher renders caller-provided workspace or account choices using the native Modal and existing Button/ProductIcon components. It has an accessible dialog name, explicit current selection, disabled choices and Escape/focus-return behavior. No account discovery, auth, persistence or switching business logic lives in V7. The interactive reference demonstrates both choices and captures the shell at five widths. Keep context selection distinct from navigation and reporting filters.
-
 
 ## Learning expression and editorial surfaces
 
@@ -65,11 +62,9 @@ Surface tone="editorial" is a limited soft-blue surface (#f5f8ff, boundary #cddd
 
 Context trigger names now derive directly from the visible option label and detail, with a visually hidden action prefix. This removes the separately assembled aria-label and its punctuation mismatch with visible text (axe label-content-name-mismatch, run 46983509487). No accessibility rule is suppressed.
 
-
 ## Learner and guardian flagship references
 
 Two complete home compositions demonstrate the same fixed product language without adding a new component family. Learner home prioritizes the next learning action, clear class progress, active classes and upcoming sessions; the reference opens the corresponding class details preview and restores focus. Guardian home uses the existing context switcher for an authorized learner selection, with progress, attendance, upcoming activity and learning updates changing together. Both use the cool neutral/soft-blue editorial treatment, comfortable actions and native interaction patterns. Story data is fictional; class navigation, learner relationships, permissions, academic rules and persistence remain application responsibilities. Added two responsive capture cases and browser interactions. No new public exports or dependencies.
-
 
 ## Teaching and facilitation command centers
 
@@ -77,26 +72,21 @@ Extend the existing delivery reference instead of duplicating session controls. 
 
 Shared DashboardTimeline titles now use the body text scale (14px) rather than the caption scale, and the status/title row wraps within the available rail width. This maintains the schedule's visual hierarchy and contained layout on learner, guardian and staff home pages.
 
-
 ## Registrar and site leader command centers
 
 Registrar prioritizes the operational queue over decorative cards: plain metrics, compact DirectoryTable, search and review-state filters, actionable exceptions and a ContextTray for the selected application. The example records a document review without implying approval or enrollment. Site leader prioritizes scoped readiness, learner/program/session metrics, attendance record coverage, daily schedule and distinct website/enrollment state. Switching sites replaces the visible scope and preserves only the relevant local review state. Use existing semantic colors: ordinary review waiting is neutral; missing required documents warrant attention. No new public components or dependencies. Two additional capture cases at five widths and interactive stories; await full execution verification. All records are fictional; actual scope, metrics, authorization and lifecycle decisions belong to the application.
-
 
 ## Release quality pass: focus and print
 
 Implemented explicit arrival focus for Start activity, View resources and Next lesson in the instructional reference; normal tab arrow-key focus remains on the tab. Closed exact-value disclosures now have an independent print-only table, so browser print does not depend on opening details or a JS print event. Definitions remain available in print. Narrow product headers scroll with the page; wide sticky headers measure their actual height and reveal content focus when obscured. Frozen matrix rows now require adequate container width and use measured sticky cell geometry to reveal keyboard-focused controls. Capture tests exercise actual forward/backward Tab scrolling, shell skip focus and print media exact tables. These changes require full CI and manual visual review; no release tag.
 
-
 ## Controlled context and partial trend quality
 
 ProductContextSwitcher accepts optional owner-controlled pending/failed/unavailable status and recovery. The story exercises retained selection during pending and failure, then a confirmed retry. Metric trends accept null observations; draw separate consecutive runs and isolated points, show how many observations are present, and retain exact accessible labels. Never connect across a missing observation or substitute zero. Reclassify flagship dashboard widgets as candidates rather than experimental; no stable release is implied.
 
-
 ## Institutional dashboard families and report documents
 
 The existing executive overview and geographic opportunity reference now share the typed measure-context contract with the analytical report. Added national partnerships and funding and community impact references as two compositions of existing shell, metrics, charts, exact tables, record facts and source tray. The illustrative funding measure distinguishes signed commitments from cash receipt; impact counts engagements, not unique people or causal outcomes. Scope/period updates change all corresponding values, breakdown and evidence records. The community impact document uses the same measure/context and source records with print tables, repeated headers and hidden filters; CI captures print-media visibility and an A4 PDF for review. All values and references are fictional; no real funder/denominational claim, export authorization, aggregation engine or new public runtime component. Actual printed pagination and visual approval remain separate gates.
-
 
 ## Rendered review corrections (7654af36)
 

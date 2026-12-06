@@ -5,7 +5,22 @@ export type TypographyRole = "page" | "section" | "subheading" | "body" | "readi
 type TypographyElement = "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "p" | "span" | "div";
 
 /** Visual role never selects the document heading level. Supply the semantic element explicitly. */
-export function Typography({ as: Element = "span", variant: visualRole = "body", tone = "default", children, className, ...props }:
- ComponentPropsWithoutRef<"span"> & { as?: TypographyElement; variant?: TypographyRole; tone?: "default" | "muted" | "inherit"; children?: ReactNode }) {
-  return <Element {...props} data-type={visualRole} data-tone={tone} className={cn("v7-type",className)}>{children}</Element>;
+export function Typography({
+  as: Element = "span",
+  variant: visualRole = "body",
+  tone = "default",
+  children,
+  className,
+  ...props
+}: ComponentPropsWithoutRef<"span"> & {
+  as?: TypographyElement;
+  variant?: TypographyRole;
+  tone?: "default" | "muted" | "inherit";
+  children?: ReactNode;
+}) {
+  return (
+    <Element {...props} data-type={visualRole} data-tone={tone} className={cn("v7-type", className)}>
+      {children}
+    </Element>
+  );
 }

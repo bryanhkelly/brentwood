@@ -39,18 +39,18 @@ The package is ready for Pass 1 implementation now. Do not add non-reporting per
 
 ## Verification gates
 
-| Gate | Evidence |
-| --- | --- |
-| Semantic color contrast | Every pairing in tests/foundations.test.mjs, checked in both light and dark themes |
-| Lint | ESLint (`npm run lint`): TypeScript, React hooks rules and jsx-a11y |
-| Unit | Vitest in Node (`npm run test:unit`): parsing, formatting, token and catalog builds |
-| Themes and adaptation | `npm run review:adaptation`: dark, compact density, WCAG 1.4.12 text spacing and 200% text, with overflow and clipping checks |
-| Runtime and lockfile | Node 24 (`.nvmrc`); committed `package-lock.json`; `npm ci` |
+| Gate                           | Evidence                                                                                                                         |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| Semantic color contrast        | Every pairing in tests/foundations.test.mjs, checked in both light and dark themes                                               |
+| Lint                           | ESLint (`npm run lint`): TypeScript, React hooks rules and jsx-a11y                                                              |
+| Unit                           | Vitest in Node (`npm run test:unit`): parsing, formatting, token and catalog builds                                              |
+| Themes and adaptation          | `npm run review:adaptation`: dark, compact density, WCAG 1.4.12 text spacing and 200% text, with overflow and clipping checks    |
+| Runtime and lockfile           | Node 24 (`.nvmrc`); committed `package-lock.json`; `npm ci`                                                                      |
 | Typecheck / package / consumer | CI on latest green revision; installed-package smoke includes fonts, catalog maturity, typed consumer build and browser workflow |
-| Storybook + browser | Interaction and axe stories; failures fixed at owning components |
-| Responsive capture | Flagship matrix only; document overflow >1px fails; internal table scroll allowed |
-| Visual approval | Manual; not implied by CI green |
-| Application integration | See APPLICATION-INTEGRATION.md; not established by Storybook fixtures |
+| Storybook + browser            | Interaction and axe stories; failures fixed at owning components                                                                 |
+| Responsive capture             | Flagship matrix only; document overflow >1px fails; internal table scroll allowed                                                |
+| Visual approval                | Manual; not implied by CI green                                                                                                  |
+| Application integration        | See APPLICATION-INTEGRATION.md; not established by Storybook fixtures                                                            |
 
 ## Exit criteria for lock
 

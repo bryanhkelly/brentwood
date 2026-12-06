@@ -2,10 +2,11 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ArrowRight } from "lucide-react";
 import { expect, userEvent, within } from "storybook/test";
 import { Button } from "./button";
-import {tokenColor} from "../../testing/token-color";
+import { tokenColor } from "../../testing/token-color";
 
 const meta = {
-  id: "foundations-button", title: "02 Primitives/Button",
+  id: "foundations-button",
+  title: "02 Primitives/Button",
   component: Button,
   args: { children: "Continue" },
 } satisfies Meta<typeof Button>;
@@ -13,17 +14,27 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Variants: Story = {
-  render: args => <div className="flex flex-wrap gap-3 bg-background p-6">
-    <Button {...args} />
-    <Button {...args} variant="secondary" />
-    <Button {...args} variant="outline" />
-    <Button {...args} variant="ghost" />
-    <Button {...args} variant="destructive">Delete draft</Button>
-  </div>,
+  render: (args) => (
+    <div className="flex flex-wrap gap-3 bg-background p-6">
+      <Button {...args} />
+      <Button {...args} variant="secondary" />
+      <Button {...args} variant="outline" />
+      <Button {...args} variant="ghost" />
+      <Button {...args} variant="destructive">
+        Delete draft
+      </Button>
+    </div>
+  ),
 };
 
 export const Loading: Story = {
-  render: () => <div className="bg-background p-6"><Button loading loadingLabel="Saving changes…">Save changes</Button></div>,
+  render: () => (
+    <div className="bg-background p-6">
+      <Button loading loadingLabel="Saving changes…">
+        Save changes
+      </Button>
+    </div>
+  ),
   play: async ({ canvasElement }) => {
     const button = within(canvasElement).getByRole("button", { name: "Saving changes…" });
     await expect(button).toBeDisabled();
@@ -32,9 +43,15 @@ export const Loading: Story = {
 };
 
 export const KeyboardFocus: Story = {
-  render: () => <div className="flex gap-3 bg-background p-6">
-    <Button>First action</Button><Button variant="outline">Second action<ArrowRight aria-hidden="true" /></Button>
-  </div>,
+  render: () => (
+    <div className="flex gap-3 bg-background p-6">
+      <Button>First action</Button>
+      <Button variant="outline">
+        Second action
+        <ArrowRight aria-hidden="true" />
+      </Button>
+    </div>
+  ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("button", { name: "Second action" })).toHaveClass("border-action-outline");
@@ -46,12 +63,18 @@ export const KeyboardFocus: Story = {
 };
 
 export const UnavailableSaveActions: Story = {
-  render: () => <div className="flex flex-wrap gap-3 bg-background p-6">
-    <Button>Save &amp; Finish</Button>
-    <Button disabled>Save &amp; Continue</Button>
-    <Button variant="ghost" disabled>Save &amp; Exit</Button>
-    <Button asChild disabled><a href="#unavailable">Unavailable link</a></Button>
-  </div>,
+  render: () => (
+    <div className="flex flex-wrap gap-3 bg-background p-6">
+      <Button>Save &amp; Finish</Button>
+      <Button disabled>Save &amp; Continue</Button>
+      <Button variant="ghost" disabled>
+        Save &amp; Exit
+      </Button>
+      <Button asChild disabled>
+        <a href="#unavailable">Unavailable link</a>
+      </Button>
+    </div>
+  ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("button", { name: "Save & Finish" })).toBeEnabled();
@@ -71,7 +94,12 @@ export const UnavailableSaveActions: Story = {
 
 /** Filled button base and hover token contracts. */
 export const FilledHoverContrast: Story = {
-  render: () => <div className="flex flex-wrap gap-3 bg-background p-6"><Button>Continue</Button><Button variant="destructive">Delete draft</Button></div>,
+  render: () => (
+    <div className="flex flex-wrap gap-3 bg-background p-6">
+      <Button>Continue</Button>
+      <Button variant="destructive">Delete draft</Button>
+    </div>
+  ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     for (const name of ["Continue", "Delete draft"]) {
@@ -84,69 +112,101 @@ export const FilledHoverContrast: Story = {
       const probe = document.createElement("span");
       probe.style.color = scope.getPropertyValue(token).trim();
       button.append(probe);
-      try { await expect(style.backgroundColor).toBe(getComputedStyle(probe).color); }
-      finally { probe.remove(); }
+      try {
+        await expect(style.backgroundColor).toBe(getComputedStyle(probe).color);
+      } finally {
+        probe.remove();
+      }
     }
   },
 };
 
 export const SlottedNativeButton: Story = {
-  render: () => <form onSubmit={e=>{e.preventDefault(); e.currentTarget.dataset.submitted="yes";}}>
-    <Button asChild><button>Open details</button></Button>
-    <Button asChild disabled><button>Unavailable action</button></Button>
-    <Button asChild type="submit"><button>Submit form</button></Button>
-  </form>,
-  play: async ({canvasElement})=>{
-    const canvas=within(canvasElement);
-    const action=canvas.getByRole("button",{name:"Open details"});
-    await expect(action).toHaveAttribute("type","button");
+  render: () => (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        e.currentTarget.dataset.submitted = "yes";
+      }}
+    >
+      <Button asChild>
+        <button>Open details</button>
+      </Button>
+      <Button asChild disabled>
+        <button>Unavailable action</button>
+      </Button>
+      <Button asChild type="submit">
+        <button>Submit form</button>
+      </Button>
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const action = canvas.getByRole("button", { name: "Open details" });
+    await expect(action).toHaveAttribute("type", "button");
     await userEvent.click(action);
     await expect(action.closest("form")).not.toHaveAttribute("data-submitted");
-    await expect(canvas.getByRole("button",{name:"Unavailable action"})).toBeDisabled();
-    await userEvent.click(canvas.getByRole("button",{name:"Submit form"}));
-    await expect(action.closest("form")).toHaveAttribute("data-submitted","yes");
-  }
+    await expect(canvas.getByRole("button", { name: "Unavailable action" })).toBeDisabled();
+    await userEvent.click(canvas.getByRole("button", { name: "Submit form" }));
+    await expect(action.closest("form")).toHaveAttribute("data-submitted", "yes");
+  },
 };
 
 /** Strong outlined alternative actions are distinct from subtle actions and field borders. */
-const renderActionHierarchy = () => <div className="min-w-0 space-y-5 bg-background p-4 sm:p-6">
+const renderActionHierarchy = () => (
+  <div className="min-w-0 space-y-5 bg-background p-4 sm:p-6">
     <h1 className="font-serif text-3xl">Button hierarchy</h1>
     <div className="flex flex-wrap items-center gap-3">
       <Button>Share report</Button>
-      <Button variant="outline">Export report<ArrowRight aria-hidden="true"/></Button>
+      <Button variant="outline">
+        Export report
+        <ArrowRight aria-hidden="true" />
+      </Button>
       <Button variant="secondary">Download</Button>
       <Button variant="ghost">Cancel</Button>
     </div>
     <div className="flex flex-wrap items-center gap-3">
-      <Button variant="outline" disabled>Unavailable export</Button>
-      <Button variant="outline" loading loadingLabel="Preparing report…">Prepare report</Button>
-      <Button variant="outline" asChild disabled><a href="#unavailable">Unavailable preview</a></Button>
+      <Button variant="outline" disabled>
+        Unavailable export
+      </Button>
+      <Button variant="outline" loading loadingLabel="Preparing report…">
+        Prepare report
+      </Button>
+      <Button variant="outline" asChild disabled>
+        <a href="#unavailable">Unavailable preview</a>
+      </Button>
       <Button variant="destructive">Delete draft</Button>
     </div>
-  </div>;
-export const ActionHierarchyVisualReview: Story = {render:renderActionHierarchy};
+  </div>
+);
+export const ActionHierarchyVisualReview: Story = { render: renderActionHierarchy };
 export const ActionHierarchy: Story = {
-  render:renderActionHierarchy,
-  play: async ({canvasElement}) => {
-    const canvas=within(canvasElement),view=canvasElement.ownerDocument.defaultView!;
-    const outline=canvas.getByRole("button",{name:"Export report"});
-    const style=view.getComputedStyle(outline);
-    await expect(style.borderTopColor).toBe(tokenColor(canvasElement,"--action-outline"));
-    await expect(style.backgroundColor).toBe(tokenColor(canvasElement,"--action-outline-surface"));
-    await expect(style.color).toBe(tokenColor(canvasElement,"--action-outline"));
+  render: renderActionHierarchy,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement),
+      view = canvasElement.ownerDocument.defaultView!;
+    const outline = canvas.getByRole("button", { name: "Export report" });
+    const style = view.getComputedStyle(outline);
+    await expect(style.borderTopColor).toBe(tokenColor(canvasElement, "--action-outline"));
+    await expect(style.backgroundColor).toBe(tokenColor(canvasElement, "--action-outline-surface"));
+    await expect(style.color).toBe(tokenColor(canvasElement, "--action-outline"));
     await expect(style.borderTopWidth).toBe("1px");
     await expect(style.borderTopLeftRadius).toBe("0px");
-    for(const disabled of [canvas.getByRole("button",{name:"Unavailable export"}),canvas.getByRole("button",{name:"Preparing report…"}),canvas.getByRole("link",{name:"Unavailable preview"})]){
-      const computed=view.getComputedStyle(disabled);
-      await expect(computed.borderTopColor).toBe(tokenColor(canvasElement,"--action-outline-disabled-border"));
-      await expect(computed.color).toBe(tokenColor(canvasElement,"--muted-foreground"));
+    for (const disabled of [
+      canvas.getByRole("button", { name: "Unavailable export" }),
+      canvas.getByRole("button", { name: "Preparing report…" }),
+      canvas.getByRole("link", { name: "Unavailable preview" }),
+    ]) {
+      const computed = view.getComputedStyle(disabled);
+      await expect(computed.borderTopColor).toBe(tokenColor(canvasElement, "--action-outline-disabled-border"));
+      await expect(computed.color).toBe(tokenColor(canvasElement, "--muted-foreground"));
     }
-    await expect(canvas.getByRole("button",{name:"Unavailable export"})).toBeDisabled();
-    await expect(canvas.getByRole("button",{name:"Preparing report…"})).toHaveAttribute("aria-busy","true");
-    await expect(canvas.getByRole("link",{name:"Unavailable preview"})).toHaveAttribute("aria-disabled","true");
+    await expect(canvas.getByRole("button", { name: "Unavailable export" })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "Preparing report…" })).toHaveAttribute("aria-busy", "true");
+    await expect(canvas.getByRole("link", { name: "Unavailable preview" })).toHaveAttribute("aria-disabled", "true");
     await userEvent.tab();
-    await expect(canvas.getByRole("button",{name:"Share report"})).toHaveFocus();
+    await expect(canvas.getByRole("button", { name: "Share report" })).toHaveFocus();
     await userEvent.tab();
     await expect(outline).toHaveFocus();
-  }
+  },
 };

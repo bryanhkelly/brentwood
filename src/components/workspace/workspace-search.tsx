@@ -1,62 +1,183 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus --
    Listbox options use aria-activedescendant: keyboard selection is handled on the combobox input. */
-import {useEffect,useId,useRef,useState} from "react";
-import {Search} from "lucide-react";
-import {Button} from "../ui/button";
-import {Input} from "../ui/input";
-import {Modal} from "../ui/modal";
-import {Inline,Stack} from "../ui/layout";
-import {Typography} from "../ui/typography";
-import {WorkspaceNotice} from "./notice";
-export type WorkspaceSearchResult={id:string;label:string;detail?:string;disabled?:boolean};
-export type WorkspaceSearchGroup={id:string;label:string;items:readonly WorkspaceSearchResult[]};
+import { useEffect, useId, useRef, useState } from "react";
+import { Search } from "lucide-react";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
+import { Modal } from "../ui/modal";
+import { Inline, Stack } from "../ui/layout";
+import { Typography } from "../ui/typography";
+import { WorkspaceNotice } from "./notice";
+export type WorkspaceSearchResult = { id: string; label: string; detail?: string; disabled?: boolean };
+export type WorkspaceSearchGroup = { id: string; label: string; items: readonly WorkspaceSearchResult[] };
 /** The caller supplies only authorized results for the current query and context.
  * No navigation, network access, global key binding, or stale-result retention is inferred. */
-export function WorkspaceSearchDialog({open,onClose,query,onQueryChange,groups,onChoose,searching=false,error,onRetry,label="Search workspace"}:{
- open:boolean;onClose:()=>void;query:string;onQueryChange:(query:string)=>void;
- groups:readonly WorkspaceSearchGroup[];onChoose:(result:WorkspaceSearchResult)=>void;
- searching?:boolean;error?:string;onRetry?:()=>void;label?:string;
-}){
- const id=useId(),input=useRef<HTMLInputElement>(null),list=useRef<HTMLDivElement>(null);
- const [active,setActive]=useState<{query:string;key:string}|null>(null);
- const flat=groups.flatMap((group,g)=>group.items.map((item,i)=>({item,key:g+"-"+i,identity:JSON.stringify([group.id,item.id])})));
- const enabled=flat.filter(result=>!result.item.disabled);
- const selected=(active?.query===query?enabled.find(result=>result.identity===active.key):undefined)??enabled[0];
- const activeId=selected?id+"-option-"+selected.key:undefined;
- useEffect(()=>{if(!open)setActive(null);},[open]);
- useEffect(()=>{if(open&&activeId)list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({block:"nearest"});},[open,activeId]);
- function move(delta:number){
-  if(!enabled.length)return;
-  const position=enabled.findIndex(result=>result.identity===selected?.identity);
-  const next=enabled[(position+delta+enabled.length)%enabled.length];
-  if(next)setActive({query,key:next.identity});
- }
- return <Modal open={open} onClose={onClose} label={label} initialFocus={input}>
-  <Stack className="p-4">
-   <Typography as="h2" variant="subheading">{label}</Typography>
-   <Inline wrap={false}><Search aria-hidden="true" className="size-5 shrink-0"/>
-    <Input ref={input} role="combobox" aria-label="Search" aria-autocomplete="list" aria-expanded={open} aria-controls={id+"-results"}
-     aria-activedescendant={activeId} autoComplete="off" value={query} placeholder="Search pages and records"
-     onChange={event=>{setActive(null);onQueryChange(event.target.value);}}
-     onKeyDown={event=>{if(event.nativeEvent.isComposing)return;
-      if(event.key==="ArrowDown"||event.key==="ArrowUp"){event.preventDefault();move(event.key==="ArrowDown"?1:-1);}
-      else if(event.key==="Enter"&&selected){event.preventDefault();onChoose(selected.item);}
-     }}/>
-    <Button variant="ghost" size="sm" onClick={onClose}>Close</Button>
-   </Inline>
-   {error&&<WorkspaceNotice tone="attention">{error}{onRetry&&<div className="mt-2"><Button size="sm" variant="outline" disabled={searching} onClick={()=>{input.current?.focus();onRetry();}}>Retry search</Button></div>}</WorkspaceNotice>}
-   <p role="status" aria-atomic="true" className="text-sm text-muted-foreground">{searching?"Searching…":flat.length?flat.length+" results available.":error?"No other results available.":"No matching pages or records."}</p>
-   <div id={id+"-results"} ref={list} role="listbox" aria-label="Search results" aria-busy={searching} className="max-h-[50dvh] min-w-0 overflow-y-auto">
-    {groups.map((group,g)=>group.items.length>0&&<div key={group.id} role="group" aria-labelledby={id+"-group-"+g} className="mb-2">
-     <p id={id+"-group-"+g} className="px-2 py-1 text-xs font-semibold text-muted-foreground">{group.label}</p>
-     {group.items.map((item,i)=>{const key=g+"-"+i,chosen=selected?.key===key;return <div key={item.id} id={id+"-option-"+key} role="option" aria-selected={chosen} aria-disabled={item.disabled||undefined}
-      className={"min-w-0 border border-transparent px-3 py-2 [overflow-wrap:anywhere] "+(item.disabled?"text-muted-foreground":chosen?"border-selection bg-selection-surface text-selection cursor-pointer":"cursor-pointer hover:bg-muted")}
-      onPointerDown={event=>{if(event.pointerType==="mouse")event.preventDefault();}}
-      onClick={()=>{if(!item.disabled){setActive({query,key:JSON.stringify([group.id,item.id])});onChoose(item);}}}>
-      <span className="block font-semibold">{item.label}</span>{item.detail&&<span className="block text-xs">{item.detail}</span>}
-     </div>;})}
-    </div>)}
-   </div>
-  </Stack>
- </Modal>;
+export function WorkspaceSearchDialog({
+  open,
+  onClose,
+  query,
+  onQueryChange,
+  groups,
+  onChoose,
+  searching = false,
+  error,
+  onRetry,
+  label = "Search workspace",
+}: {
+  open: boolean;
+  onClose: () => void;
+  query: string;
+  onQueryChange: (query: string) => void;
+  groups: readonly WorkspaceSearchGroup[];
+  onChoose: (result: WorkspaceSearchResult) => void;
+  searching?: boolean;
+  error?: string;
+  onRetry?: () => void;
+  label?: string;
+}) {
+  const id = useId(),
+    input = useRef<HTMLInputElement>(null),
+    list = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState<{ query: string; key: string } | null>(null);
+  const flat = groups.flatMap((group, g) =>
+    group.items.map((item, i) => ({ item, key: g + "-" + i, identity: JSON.stringify([group.id, item.id]) })),
+  );
+  const enabled = flat.filter((result) => !result.item.disabled);
+  const selected =
+    (active?.query === query ? enabled.find((result) => result.identity === active.key) : undefined) ?? enabled[0];
+  const activeId = selected ? id + "-option-" + selected.key : undefined;
+  useEffect(() => {
+    if (!open) setActive(null);
+  }, [open]);
+  useEffect(() => {
+    if (open && activeId) list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
+  }, [open, activeId]);
+  function move(delta: number) {
+    if (!enabled.length) return;
+    const position = enabled.findIndex((result) => result.identity === selected?.identity);
+    const next = enabled[(position + delta + enabled.length) % enabled.length];
+    if (next) setActive({ query, key: next.identity });
+  }
+  return (
+    <Modal open={open} onClose={onClose} label={label} initialFocus={input}>
+      <Stack className="p-4">
+        <Typography as="h2" variant="subheading">
+          {label}
+        </Typography>
+        <Inline wrap={false}>
+          <Search aria-hidden="true" className="size-5 shrink-0" />
+          <Input
+            ref={input}
+            role="combobox"
+            aria-label="Search"
+            aria-autocomplete="list"
+            aria-expanded={open}
+            aria-controls={id + "-results"}
+            aria-activedescendant={activeId}
+            autoComplete="off"
+            value={query}
+            placeholder="Search pages and records"
+            onChange={(event) => {
+              setActive(null);
+              onQueryChange(event.target.value);
+            }}
+            onKeyDown={(event) => {
+              if (event.nativeEvent.isComposing) return;
+              if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                event.preventDefault();
+                move(event.key === "ArrowDown" ? 1 : -1);
+              } else if (event.key === "Enter" && selected) {
+                event.preventDefault();
+                onChoose(selected.item);
+              }
+            }}
+          />
+          <Button variant="ghost" size="sm" onClick={onClose}>
+            Close
+          </Button>
+        </Inline>
+        {error && (
+          <WorkspaceNotice tone="attention">
+            {error}
+            {onRetry && (
+              <div className="mt-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={searching}
+                  onClick={() => {
+                    input.current?.focus();
+                    onRetry();
+                  }}
+                >
+                  Retry search
+                </Button>
+              </div>
+            )}
+          </WorkspaceNotice>
+        )}
+        <p role="status" aria-atomic="true" className="text-sm text-muted-foreground">
+          {searching
+            ? "Searching…"
+            : flat.length
+              ? flat.length + " results available."
+              : error
+                ? "No other results available."
+                : "No matching pages or records."}
+        </p>
+        <div
+          id={id + "-results"}
+          ref={list}
+          role="listbox"
+          aria-label="Search results"
+          aria-busy={searching}
+          className="max-h-[50dvh] min-w-0 overflow-y-auto"
+        >
+          {groups.map(
+            (group, g) =>
+              group.items.length > 0 && (
+                <div key={group.id} role="group" aria-labelledby={id + "-group-" + g} className="mb-2">
+                  <p id={id + "-group-" + g} className="px-2 py-1 text-xs font-semibold text-muted-foreground">
+                    {group.label}
+                  </p>
+                  {group.items.map((item, i) => {
+                    const key = g + "-" + i,
+                      chosen = selected?.key === key;
+                    return (
+                      <div
+                        key={item.id}
+                        id={id + "-option-" + key}
+                        role="option"
+                        aria-selected={chosen}
+                        aria-disabled={item.disabled || undefined}
+                        className={
+                          "min-w-0 border border-transparent px-3 py-2 [overflow-wrap:anywhere] " +
+                          (item.disabled
+                            ? "text-muted-foreground"
+                            : chosen
+                              ? "border-selection bg-selection-surface text-selection cursor-pointer"
+                              : "cursor-pointer hover:bg-muted")
+                        }
+                        onPointerDown={(event) => {
+                          if (event.pointerType === "mouse") event.preventDefault();
+                        }}
+                        onClick={() => {
+                          if (!item.disabled) {
+                            setActive({ query, key: JSON.stringify([group.id, item.id]) });
+                            onChoose(item);
+                          }
+                        }}
+                      >
+                        <span className="block font-semibold">{item.label}</span>
+                        {item.detail && <span className="block text-xs">{item.detail}</span>}
+                      </div>
+                    );
+                  })}
+                </div>
+              ),
+          )}
+        </div>
+      </Stack>
+    </Modal>
+  );
 }

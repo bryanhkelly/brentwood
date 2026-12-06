@@ -1,94 +1,109 @@
-import {describe,expect,test} from "vitest";
-import {parseDecimal,stepNumber} from "../../src/components/ui/number-field";
-import {progressPercent} from "../../src/components/ui/progress";
-import {filterOptions} from "../../src/components/ui/combobox";
-import {typeaheadMatch} from "../../src/components/ui/menu";
-import {formatRecordedTime} from "../../src/components/workflow/recorded-time";
-import {defaultStrings} from "../../src/components/ui/provider";
+import { describe, expect, test } from "vitest";
+import { parseDecimal, stepNumber } from "../../src/components/ui/number-field";
+import { progressPercent } from "../../src/components/ui/progress";
+import { filterOptions } from "../../src/components/ui/combobox";
+import { typeaheadMatch } from "../../src/components/ui/menu";
+import { formatRecordedTime } from "../../src/components/workflow/recorded-time";
+import { defaultStrings } from "../../src/components/ui/provider";
 
-describe("parseDecimal",()=>{
-  test("reads plain and signed decimals",()=>{
+describe("parseDecimal", () => {
+  test("reads plain and signed decimals", () => {
     expect(parseDecimal("12")).toBe(12);
     expect(parseDecimal(" -3.5 ")).toBe(-3.5);
     expect(parseDecimal(".25")).toBe(0.25);
     expect(parseDecimal("−2")).toBe(-2);
   });
-  test("uses the locale's separators",()=>{
-    expect(parseDecimal("2,5","de-DE")).toBe(2.5);
-    expect(parseDecimal("1.234,5","de-DE")).toBe(1234.5);
-    expect(parseDecimal("1,234.5","en-US")).toBe(1234.5);
-    expect(parseDecimal("1 234,5","fr-FR")).toBe(1234.5);
+  test("uses the locale's separators", () => {
+    expect(parseDecimal("2,5", "de-DE")).toBe(2.5);
+    expect(parseDecimal("1.234,5", "de-DE")).toBe(1234.5);
+    expect(parseDecimal("1,234.5", "en-US")).toBe(1234.5);
+    expect(parseDecimal("1 234,5", "fr-FR")).toBe(1234.5);
   });
-  test("rejects anything that is not a number",()=>{
-    for(const text of ["","abc","1e3","1.2.3","--1","Infinity"])expect(parseDecimal(text)).toBeNull();
-  });
-});
-
-describe("stepNumber",()=>{
-  test("steps and clamps",()=>{
-    expect(stepNumber(5,1,{})).toBe(6);
-    expect(stepNumber(5,-10,{min:0})).toBe(0);
-    expect(stepNumber(29,10,{max:30})).toBe(30);
-  });
-  test("keeps the step's precision",()=>{
-    expect(stepNumber(0.1,1,{step:0.2})).toBe(0.3);
-    expect(stepNumber(1.5,1,{step:0.5})).toBe(2);
-  });
-  test("starts from min (or zero) when the draft is empty",()=>{
-    expect(stepNumber(null,1,{min:5})).toBe(5);
-    expect(stepNumber(null,1,{})).toBe(0);
-    expect(stepNumber(null,-1,{min:-10})).toBe(0);
+  test("rejects anything that is not a number", () => {
+    for (const text of ["", "abc", "1e3", "1.2.3", "--1", "Infinity"]) expect(parseDecimal(text)).toBeNull();
   });
 });
 
-describe("progressPercent",()=>{
-  test("computes within range",()=>{
-    expect(progressPercent(12,30)).toBe(40);
+describe("stepNumber", () => {
+  test("steps and clamps", () => {
+    expect(stepNumber(5, 1, {})).toBe(6);
+    expect(stepNumber(5, -10, { min: 0 })).toBe(0);
+    expect(stepNumber(29, 10, { max: 30 })).toBe(30);
+  });
+  test("keeps the step's precision", () => {
+    expect(stepNumber(0.1, 1, { step: 0.2 })).toBe(0.3);
+    expect(stepNumber(1.5, 1, { step: 0.5 })).toBe(2);
+  });
+  test("starts from min (or zero) when the draft is empty", () => {
+    expect(stepNumber(null, 1, { min: 5 })).toBe(5);
+    expect(stepNumber(null, 1, {})).toBe(0);
+    expect(stepNumber(null, -1, { min: -10 })).toBe(0);
+  });
+});
+
+describe("progressPercent", () => {
+  test("computes within range", () => {
+    expect(progressPercent(12, 30)).toBe(40);
     expect(progressPercent(0)).toBe(0);
     expect(progressPercent(100)).toBe(100);
   });
-  test("refuses values it cannot show honestly",()=>{
-    for(const [value,max] of [[undefined,100],[-1,100],[101,100],[Number.NaN,100],[5,0]] as const)expect(progressPercent(value,max)).toBeNull();
+  test("refuses values it cannot show honestly", () => {
+    for (const [value, max] of [
+      [undefined, 100],
+      [-1, 100],
+      [101, 100],
+      [Number.NaN, 100],
+      [5, 0],
+    ] as const)
+      expect(progressPercent(value, max)).toBeNull();
   });
 });
 
-describe("filterOptions",()=>{
-  const options=[{value:"a",label:"North site",description:"Main building"},{value:"b",label:"Central learning center"}];
-  test("matches label or description case-insensitively",()=>{
-    expect(filterOptions(options,"NORTH").map(o=>o.value)).toEqual(["a"]);
-    expect(filterOptions(options,"building").map(o=>o.value)).toEqual(["a"]);
-    expect(filterOptions(options,"building",{descriptions:false})).toEqual([]);
-    expect(filterOptions(options,"  ")).toHaveLength(2);
+describe("filterOptions", () => {
+  const options = [
+    { value: "a", label: "North site", description: "Main building" },
+    { value: "b", label: "Central learning center" },
+  ];
+  test("matches label or description case-insensitively", () => {
+    expect(filterOptions(options, "NORTH").map((o) => o.value)).toEqual(["a"]);
+    expect(filterOptions(options, "building").map((o) => o.value)).toEqual(["a"]);
+    expect(filterOptions(options, "building", { descriptions: false })).toEqual([]);
+    expect(filterOptions(options, "  ")).toHaveLength(2);
   });
 });
 
-describe("typeaheadMatch",()=>{
-  const items=[{id:"1",label:"Approve"},{id:"2",label:"Archive"},{id:"3",label:"Defer",disabled:true},{id:"4",label:"Duplicate"}];
-  test("finds the next enabled item and wraps",()=>{
-    expect(typeaheadMatch(items,0,"a")).toBe(1);
-    expect(typeaheadMatch(items,1,"a")).toBe(0);
-    expect(typeaheadMatch(items,0,"d")).toBe(3);
-    expect(typeaheadMatch(items,-1,"ar")).toBe(1);
-    expect(typeaheadMatch(items,0,"z")).toBe(-1);
+describe("typeaheadMatch", () => {
+  const items = [
+    { id: "1", label: "Approve" },
+    { id: "2", label: "Archive" },
+    { id: "3", label: "Defer", disabled: true },
+    { id: "4", label: "Duplicate" },
+  ];
+  test("finds the next enabled item and wraps", () => {
+    expect(typeaheadMatch(items, 0, "a")).toBe(1);
+    expect(typeaheadMatch(items, 1, "a")).toBe(0);
+    expect(typeaheadMatch(items, 0, "d")).toBe(3);
+    expect(typeaheadMatch(items, -1, "ar")).toBe(1);
+    expect(typeaheadMatch(items, 0, "z")).toBe(-1);
   });
 });
 
-describe("formatRecordedTime",()=>{
-  test("requires an explicit offset",()=>{
+describe("formatRecordedTime", () => {
+  test("requires an explicit offset", () => {
     expect(formatRecordedTime("2026-11-20T15:30:00")).toBeNull();
     expect(formatRecordedTime("not a date Z")).toBeNull();
   });
-  test("formats in the requested zone and locale",()=>{
+  test("formats in the requested zone and locale", () => {
     expect(formatRecordedTime("2026-11-20T15:30:00Z")).toMatch(/Nov 20, 2026.*3:30.*UTC/);
-    expect(formatRecordedTime("2026-11-20T15:30:00Z","Europe/Berlin","de-DE")).toMatch(/20\..*16:30/);
-    expect(formatRecordedTime("2026-11-20T15:30:00Z","Not/AZone")).toBeNull();
+    expect(formatRecordedTime("2026-11-20T15:30:00Z", "Europe/Berlin", "de-DE")).toMatch(/20\..*16:30/);
+    expect(formatRecordedTime("2026-11-20T15:30:00Z", "Not/AZone")).toBeNull();
   });
 });
 
-describe("defaultStrings",()=>{
-  test("compose caller text",()=>{
+describe("defaultStrings", () => {
+  test("compose caller text", () => {
     expect(defaultStrings.selectedOptions("Roles")).toBe("Selected Roles");
     expect(defaultStrings.selectedOptions()).toBe("Selected options");
-    expect(defaultStrings.pageOf(2,5)).toBe("Page 2 of 5");
+    expect(defaultStrings.pageOf(2, 5)).toBe("Page 2 of 5");
   });
 });

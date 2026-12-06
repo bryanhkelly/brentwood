@@ -10,10 +10,10 @@ Prioritize independent installation, committed lockfile, typecheck, Storybook bu
 
 V7 acceptance has two authorized tracks. Do **not** declare the entire design system locked until both have finished their acceptance reviews.
 
-| Workstream | Scope | Freeze |
-| --- | --- | --- |
+| Workstream                                     | Scope                                                                                                                                                       | Freeze                                                                                                                                       |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | Shared foundations + non-reporting experiences | Tokens/primitives/controls, shells, collection/record/form/workflow/learning/admin references, installed-package readiness, non-reporting visual acceptance | Active: no new non-reporting screens, capture cases, dependencies, or non-analytics public exports without an intentional freeze-list update |
-| Intelligence / analytics | Analytical tables, coordinated exploration, geographic intelligence, institutional dashboards, ReportChart/StatCard/geography contracts | **Active and not frozen.** Owned by the intelligence workstream |
+| Intelligence / analytics                       | Analytical tables, coordinated exploration, geographic intelligence, institutional dashboards, ReportChart/StatCard/geography contracts                     | **Active and not frozen.** Owned by the intelligence workstream                                                                              |
 
 ### Analytics ownership (do not edit without coordination)
 

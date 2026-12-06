@@ -10,11 +10,21 @@ export type PageWidth = "reading" | "standard" | "wide" | "dashboard";
  * The only element that may render a workspace `<main>`. It applies the shell
  * gutter and left-aligns content so every page title starts at the same x.
  */
-export function PageFrame({ width = "standard", className, frameClassName, children, tabIndex = -1, ...props }:
-  React.ComponentProps<"main"> & { width?: PageWidth; frameClassName?: string }) {
-  return <main {...props} tabIndex={tabIndex} className={cn("can-page", className)}>
-    <div data-width={width} className={cn("can-page-frame", frameClassName)}>{children}</div>
-  </main>;
+export function PageFrame({
+  width = "standard",
+  className,
+  frameClassName,
+  children,
+  tabIndex = -1,
+  ...props
+}: React.ComponentProps<"main"> & { width?: PageWidth; frameClassName?: string }) {
+  return (
+    <main {...props} tabIndex={tabIndex} className={cn("can-page", className)}>
+      <div data-width={width} className={cn("can-page-frame", frameClassName)}>
+        {children}
+      </div>
+    </main>
+  );
 }
 
 /** Small uppercase section label above a page or record title. Brand lives in the shell, not here. */
@@ -28,7 +38,16 @@ export function PageTitle({ className, ...props }: React.ComponentProps<"h1">) {
   return <h1 {...props} className={cn("can-page-title", className)} />;
 }
 
-export function PageHeader({ eyebrow, title, titleId, subtitle, actions, breadcrumbs, className, children }: {
+export function PageHeader({
+  eyebrow,
+  title,
+  titleId,
+  subtitle,
+  actions,
+  breadcrumbs,
+  className,
+  children,
+}: {
   eyebrow?: React.ReactNode;
   title: React.ReactNode;
   titleId?: string;
@@ -38,18 +57,30 @@ export function PageHeader({ eyebrow, title, titleId, subtitle, actions, breadcr
   className?: string;
   children?: React.ReactNode;
 }) {
-  return <>
-    {breadcrumbs && <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">{breadcrumbs}</nav>}
-    <header className={cn("can-workspace-header border-b border-border/60", className)}>
-      <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 [overflow-wrap:anywhere]">
-          {eyebrow && <PageEyebrow>{eyebrow}</PageEyebrow>}
-          <PageTitle id={titleId} className="mt-2">{title}</PageTitle>
-          {subtitle && <Typography as="div" variant="body" tone="muted" className="mt-2 max-w-3xl">{subtitle}</Typography>}
+  return (
+    <>
+      {breadcrumbs && (
+        <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+          {breadcrumbs}
+        </nav>
+      )}
+      <header className={cn("can-workspace-header border-b border-border/60", className)}>
+        <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 [overflow-wrap:anywhere]">
+            {eyebrow && <PageEyebrow>{eyebrow}</PageEyebrow>}
+            <PageTitle id={titleId} className="mt-2">
+              {title}
+            </PageTitle>
+            {subtitle && (
+              <Typography as="div" variant="body" tone="muted" className="mt-2 max-w-3xl">
+                {subtitle}
+              </Typography>
+            )}
+          </div>
+          {actions && <Inline className="max-w-full">{actions}</Inline>}
         </div>
-        {actions && <Inline className="max-w-full">{actions}</Inline>}
-      </div>
-      {children}
-    </header>
-  </>;
+        {children}
+      </header>
+    </>
+  );
 }

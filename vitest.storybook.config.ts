@@ -6,10 +6,15 @@ import { fileURLToPath, URL } from "node:url";
 import { chromiumLaunchOptions } from "./scripts/browser-launch.mjs";
 
 // Chromium is the default gate. BRENTWOOD_BROWSERS=chromium,firefox,webkit adds engines.
-const engines = (process.env.BRENTWOOD_BROWSERS ?? "chromium").split(",").map(name => name.trim()).filter(Boolean);
-const instances = engines.map(browser => browser === "chromium"
-  ? { browser: "chromium" as const, provider: playwright({ launchOptions: chromiumLaunchOptions() }) }
-  : { browser: browser as "firefox" | "webkit" });
+const engines = (process.env.BRENTWOOD_BROWSERS ?? "chromium")
+  .split(",")
+  .map((name) => name.trim())
+  .filter(Boolean);
+const instances = engines.map((browser) =>
+  browser === "chromium"
+    ? { browser: "chromium" as const, provider: playwright({ launchOptions: chromiumLaunchOptions() }) }
+    : { browser: browser as "firefox" | "webkit" },
+);
 
 export default defineConfig({
   envDir: false,
@@ -18,14 +23,14 @@ export default defineConfig({
     __BRENTWOOD_THEME__: JSON.stringify(process.env.BRENTWOOD_THEME ?? "light"),
     __BRENTWOOD_DENSITY__: JSON.stringify(process.env.BRENTWOOD_DENSITY ?? "standard"),
   },
-  plugins: [tailwindcss(), storybookTest({configDir:fileURLToPath(new URL("./.storybook",import.meta.url))})],
+  plugins: [tailwindcss(), storybookTest({ configDir: fileURLToPath(new URL("./.storybook", import.meta.url)) })],
   test: {
-    name:"storybook",
-    maxWorkers:2,
-    reporters:["default","json"],
-    outputFile:{json:"artifacts/storybook-interaction-results.json"},
-    browser:{enabled:true,headless:true,provider:playwright(),instances},
-    setupFiles:["./.storybook/vitest.setup.ts"],
-    testTimeout:30000
-  }
+    name: "storybook",
+    maxWorkers: 2,
+    reporters: ["default", "json"],
+    outputFile: { json: "artifacts/storybook-interaction-results.json" },
+    browser: { enabled: true, headless: true, provider: playwright(), instances },
+    setupFiles: ["./.storybook/vitest.setup.ts"],
+    testTimeout: 30000,
+  },
 });

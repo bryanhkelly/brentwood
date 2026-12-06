@@ -2,18 +2,18 @@
 
 These conventions apply to the fixed Becomuna product interface, not partner websites. They do not define business rules or permissions.
 
-| Situation | Use | Contract |
-| --- | --- | --- |
-| Field | Field + native Input, Select or Textarea | Visible label, required state, relevant instructions, and actionable validation linked to the control. Placeholder is supplementary. |
-| Read-only value | Input/Textarea readOnly or ordinary text | Preserve readable values and selection. Disabled means unavailable, not merely recorded. |
-| Selection | Checkbox/Radio, SelectionCard or SelectionChip | Name the choice; expose description separately. Use a radio group for one choice, checkboxes for many, toggle buttons for independent toggles. |
-| Loading, error, empty | QueryState | Owner supplies actual state and specific text. Loading precedes error, which precedes empty, then content. Avoid showing an empty state while loading. Retry remains optional. |
-| Empty collection vs search results | EmptyState records/matches | Distinguish first-use from no matches. Suggest a real next action when available. |
-| Feedback | WorkspaceNotice | Polite for ordinary updates; assertive for urgent failures; off for static notices. Use explicit outcome language, not color alone. |
-| Status | StatusBadge | Describe a verified state, not a command or implied permission. Keep the label on one line; a narrow collection scrolls the table rather than splitting the word. |
-| Action confirmation | ActionDialog | Name the consequence and action. Keep async pending state owner-controlled; enable retry after validation or failure. |
-| Contextual editing | ContextTray | Owner provides draft, validation, save and unsaved-change handling. |
-| Actions | Button + ActionFooter | Specific verb and object where needed; one clear primary action. Native button defaults to non-submit. |
+| Situation                          | Use                                            | Contract                                                                                                                                                                       |
+| ---------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Field                              | Field + native Input, Select or Textarea       | Visible label, required state, relevant instructions, and actionable validation linked to the control. Placeholder is supplementary.                                           |
+| Read-only value                    | Input/Textarea readOnly or ordinary text       | Preserve readable values and selection. Disabled means unavailable, not merely recorded.                                                                                       |
+| Selection                          | Checkbox/Radio, SelectionCard or SelectionChip | Name the choice; expose description separately. Use a radio group for one choice, checkboxes for many, toggle buttons for independent toggles.                                 |
+| Loading, error, empty              | QueryState                                     | Owner supplies actual state and specific text. Loading precedes error, which precedes empty, then content. Avoid showing an empty state while loading. Retry remains optional. |
+| Empty collection vs search results | EmptyState records/matches                     | Distinguish first-use from no matches. Suggest a real next action when available.                                                                                              |
+| Feedback                           | WorkspaceNotice                                | Polite for ordinary updates; assertive for urgent failures; off for static notices. Use explicit outcome language, not color alone.                                            |
+| Status                             | StatusBadge                                    | Describe a verified state, not a command or implied permission. Keep the label on one line; a narrow collection scrolls the table rather than splitting the word.              |
+| Action confirmation                | ActionDialog                                   | Name the consequence and action. Keep async pending state owner-controlled; enable retry after validation or failure.                                                          |
+| Contextual editing                 | ContextTray                                    | Owner provides draft, validation, save and unsaved-change handling.                                                                                                            |
+| Actions                            | Button + ActionFooter                          | Specific verb and object where needed; one clear primary action. Native button defaults to non-submit.                                                                         |
 
 ## Language
 
@@ -73,19 +73,15 @@ ActionStateIndicator and SaveAction render caller-owned command outcomes. Only r
 
 NotificationFeed is controlled; filtering affects visibility only, read/unread/dismissed are explicit caller-owned states, and timestamps are recorded evidence rather than receipt confirmation. Related-record links must come from authorized destinations. AssistantMessage displays plain text and supplied evidence references; never imply that a supplied reference has been verified by the renderer. Proposed actions are separate from answers and require explicit review/decision. Approval is not execution or delivery. Use ActionDialog and AsyncOperationStatus for confirmation and independently observed outcomes; refresh/reconcile ambiguous or partial results instead of blindly resubmitting. Preserve failed input drafts. The application owns history, provider access, streaming, security, action eligibility and actual execution.
 
-
 ## Action hierarchy
 
 Use Button default for one primary action; outline for an important alternative (navy boundary and inverse hover); secondary for supporting actions with a subtle neutral fill; ghost for low-emphasis actions; destructive for confirmed destructive commands. Keep existing variant names. A strong action outline is not a field border or selected-state treatment. Keep outline buttons disabled or pending with a subdued boundary and no active inverse treatment. Prefer specific labels over visual emphasis alone.
-
 
 ## Product context
 
 ProductShell is the application shell; its context and account slots can use ProductContextSwitcher for caller-provided authorized alternatives. The control displays the current choice and detail, opens a named native modal, and requests a change through onChange. The owner determines when the current value actually changes and is responsible for access enforcement, pending/failure feedback and the effect on routes. Never infer a successful account change from a click alone.
 
-
 Context switching accepts owner-observed pending, failed or unavailable state. Keep the current selection visible until a confirmed change. A failed change may be retried through selection; an unavailable outcome requires owner-provided recovery rather than a blind repeat. Pending/unavailable triggers remain focusable but cannot start another request. State feedback is announced and associated with the trigger. No auth or command service is provided.
-
 
 ## Enterprise interaction patterns
 

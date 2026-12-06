@@ -7,7 +7,16 @@ import { Typography } from "../ui/typography";
  * Selection lives in URL/router state owned by the route, not in this shell.
  * At narrow widths the caller controls which pane is visible and supplies a return action.
  */
-export function MasterDetailWorkspace({ title, description, toolbar, list, detail, footer, mobileMode = "list", className }: {
+export function MasterDetailWorkspace({
+  title,
+  description,
+  toolbar,
+  list,
+  detail,
+  footer,
+  mobileMode = "list",
+  className,
+}: {
   title: string;
   description?: string;
   toolbar?: ReactNode;
@@ -18,20 +27,37 @@ export function MasterDetailWorkspace({ title, description, toolbar, list, detai
   footer?: ReactNode;
   className?: string;
 }) {
-  return <section aria-label={title} className={cn("min-w-0 border border-border bg-card", className)}>
-    <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-5 py-4">
-      <div className="min-w-0">
-        <Typography as="h2" variant="section">{title}</Typography>
-        {description && <p className="mt-1 text-xs text-muted-foreground">{description}</p>}
+  return (
+    <section aria-label={title} className={cn("min-w-0 border border-border bg-card", className)}>
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-5 py-4">
+        <div className="min-w-0">
+          <Typography as="h2" variant="section">
+            {title}
+          </Typography>
+          {description && <p className="mt-1 text-xs text-muted-foreground">{description}</p>}
+        </div>
+        {toolbar}
+      </header>
+      <div className="grid min-w-0 md:grid-cols-[minmax(14rem,18rem)_minmax(0,1fr)]">
+        <section
+          aria-label="Records in queue"
+          className={cn(
+            "min-w-0 border-b border-border md:block md:border-b-0 md:border-r",
+            mobileMode === "detail" && "hidden",
+          )}
+        >
+          {list}
+        </section>
+        <section
+          aria-label="Selected record details"
+          className={cn("min-w-0 md:block", mobileMode === "list" && "hidden")}
+        >
+          {detail}
+        </section>
       </div>
-      {toolbar}
-    </header>
-    <div className="grid min-w-0 md:grid-cols-[minmax(14rem,18rem)_minmax(0,1fr)]">
-      <section aria-label="Records in queue" className={cn("min-w-0 border-b border-border md:block md:border-b-0 md:border-r", mobileMode === "detail" && "hidden")}>{list}</section>
-      <section aria-label="Selected record details" className={cn("min-w-0 md:block", mobileMode === "list" && "hidden")}>{detail}</section>
-    </div>
-    {footer && <footer className="border-t border-border px-5 py-3 text-xs text-muted-foreground">{footer}</footer>}
-  </section>;
+      {footer && <footer className="border-t border-border px-5 py-3 text-xs text-muted-foreground">{footer}</footer>}
+    </section>
+  );
 }
 
 /** Route links and in-place selection have distinct native semantics. */
@@ -43,14 +69,38 @@ type ListItemProps = {
   className?: string;
 } & ({ href: string; onSelect?: never } | { href?: never; onSelect: () => void });
 
-export function MasterDetailListItem({ title, description, status, selected = false, href, onSelect, className }: ListItemProps) {
-  const classes=cn("block w-full min-w-0 border-b border-border border-l-[3px] px-4 py-3 text-left transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-    selected ? "border-l-primary bg-accent/60" : "border-l-transparent", className);
-  const content=<>
-    <span className="flex flex-wrap items-start justify-between gap-2"><span className="min-w-0 text-sm font-semibold [overflow-wrap:anywhere]">{title}</span>{status}</span>
-    {description && <span className="mt-1 block text-xs text-muted-foreground [overflow-wrap:anywhere]">{description}</span>}
-  </>;
-  return href!==undefined
-    ? <a href={href} aria-current={selected ? "page" : undefined} className={classes}>{content}</a>
-    : <button type="button" aria-pressed={selected} onClick={onSelect} className={classes}>{content}</button>;
+export function MasterDetailListItem({
+  title,
+  description,
+  status,
+  selected = false,
+  href,
+  onSelect,
+  className,
+}: ListItemProps) {
+  const classes = cn(
+    "block w-full min-w-0 border-b border-border border-l-[3px] px-4 py-3 text-left transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+    selected ? "border-l-primary bg-accent/60" : "border-l-transparent",
+    className,
+  );
+  const content = (
+    <>
+      <span className="flex flex-wrap items-start justify-between gap-2">
+        <span className="min-w-0 text-sm font-semibold [overflow-wrap:anywhere]">{title}</span>
+        {status}
+      </span>
+      {description && (
+        <span className="mt-1 block text-xs text-muted-foreground [overflow-wrap:anywhere]">{description}</span>
+      )}
+    </>
+  );
+  return href !== undefined ? (
+    <a href={href} aria-current={selected ? "page" : undefined} className={classes}>
+      {content}
+    </a>
+  ) : (
+    <button type="button" aria-pressed={selected} onClick={onSelect} className={classes}>
+      {content}
+    </button>
+  );
 }

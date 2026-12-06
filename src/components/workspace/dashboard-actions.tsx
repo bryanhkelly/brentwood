@@ -1,47 +1,190 @@
-import type {ReactNode} from "react";
-import {Button} from "../ui/button";
-import {Stack,Inline} from "../ui/layout";
-import {Typography} from "../ui/typography";
-import {DashboardPanel} from "./dashboard-layout";
-import {DashboardProgress} from "./dashboard-widgets";
-import {QueryState} from "./query-state";
-import {StatusBadge,type StatusTone} from "./workspace-panel";
+import type { ReactNode } from "react";
+import { Button } from "../ui/button";
+import { Stack, Inline } from "../ui/layout";
+import { Typography } from "../ui/typography";
+import { DashboardPanel } from "./dashboard-layout";
+import { DashboardProgress } from "./dashboard-widgets";
+import { QueryState } from "./query-state";
+import { StatusBadge, type StatusTone } from "./workspace-panel";
 
-export type DashboardTask={id:string;title:string;description?:string;dueLabel?:string;status?:string;tone?:StatusTone;actionLabel?:string;actionAllowed?:boolean;actionDisabled?:boolean;category?:string;priority?:"critical"|"high"|"normal";responsibility?:string;actions?:readonly {id:string;label:string;allowed:boolean;disabled?:boolean}[]};
+export type DashboardTask = {
+  id: string;
+  title: string;
+  description?: string;
+  dueLabel?: string;
+  status?: string;
+  tone?: StatusTone;
+  actionLabel?: string;
+  actionAllowed?: boolean;
+  actionDisabled?: boolean;
+  category?: string;
+  priority?: "critical" | "high" | "normal";
+  responsibility?: string;
+  actions?: readonly { id: string; label: string; allowed: boolean; disabled?: boolean }[];
+};
 /** Ordered, authorized task preview. No priority inference or task mutation. */
-export function DashboardTaskQueue({title="Tasks requiring attention",items,onOpen,action,loading,error,onRetry,emptyMessage="No tasks to show.",limited=false,onAction}:{
- title?:string;items:readonly DashboardTask[];onOpen?:(id:string)=>void;action?:ReactNode;loading?:string;error?:string;onRetry?:()=>void;emptyMessage?:string;limited?:boolean;onAction?:(taskId:string,actionId:string)=>void;
-}){
- return <DashboardPanel title={title} action={action}>
-  <QueryState loading={loading} error={error} onRetry={onRetry} isEmpty={!items.length} empty={<Typography as="p" role="status" variant="caption" tone="muted">{emptyMessage}</Typography>}>
-   {limited&&<p className="mb-3 text-sm text-muted-foreground">{items.length} tasks shown; more may be available.</p>}
-   <ul className="divide-y divide-border">{items.map(item=><li key={item.id} className="min-w-0 py-3 first:pt-0">
-    <Stack gap="compact"><Inline justify="between" align="start">
-     <div className="min-w-0">{item.category&&<Typography as="p" variant="caption" tone="muted">{item.category}</Typography>}<Typography as="h3" variant="subheading" className="min-w-0 [overflow-wrap:anywhere]">{item.title}</Typography></div>
-     {item.status&&<StatusBadge tone={item.tone??"neutral"}>{item.status}</StatusBadge>}
-    </Inline>
-    {item.priority&&item.priority!=="normal"&&<div><StatusBadge tone={item.priority==="critical"?"danger":"attention"}>{item.priority==="critical"?"Critical priority":"High priority"}</StatusBadge></div>}
-    {item.responsibility&&<Typography as="p" variant="caption">Responsible: {item.responsibility}</Typography>}
-    {item.description&&<Typography as="p" variant="body">{item.description}</Typography>}
-    {item.dueLabel&&<Typography as="p" variant="caption" tone="muted">{item.dueLabel}</Typography>}
-    {item.actionAllowed&&onOpen&&<Button variant="outline" size="sm" className="self-start" disabled={item.actionDisabled}
-     aria-label={(item.actionLabel??"Open task")+": "+item.title} onClick={()=>onOpen(item.id)}>{item.actionLabel??"Open task"}</Button>}
-    {onAction&&<Inline>{item.actions?.filter(action=>action.allowed).map(action=><Button key={action.id} variant="outline" size="sm" disabled={action.disabled} aria-label={action.label+": "+item.title} onClick={()=>onAction(item.id,action.id)}>{action.label}</Button>)}</Inline>}
-    </Stack>
-   </li>)}</ul>
-  </QueryState>
- </DashboardPanel>;
+export function DashboardTaskQueue({
+  title = "Tasks requiring attention",
+  items,
+  onOpen,
+  action,
+  loading,
+  error,
+  onRetry,
+  emptyMessage = "No tasks to show.",
+  limited = false,
+  onAction,
+}: {
+  title?: string;
+  items: readonly DashboardTask[];
+  onOpen?: (id: string) => void;
+  action?: ReactNode;
+  loading?: string;
+  error?: string;
+  onRetry?: () => void;
+  emptyMessage?: string;
+  limited?: boolean;
+  onAction?: (taskId: string, actionId: string) => void;
+}) {
+  return (
+    <DashboardPanel title={title} action={action}>
+      <QueryState
+        loading={loading}
+        error={error}
+        onRetry={onRetry}
+        isEmpty={!items.length}
+        empty={
+          <Typography as="p" role="status" variant="caption" tone="muted">
+            {emptyMessage}
+          </Typography>
+        }
+      >
+        {limited && (
+          <p className="mb-3 text-sm text-muted-foreground">{items.length} tasks shown; more may be available.</p>
+        )}
+        <ul className="divide-y divide-border">
+          {items.map((item) => (
+            <li key={item.id} className="min-w-0 py-3 first:pt-0">
+              <Stack gap="compact">
+                <Inline justify="between" align="start">
+                  <div className="min-w-0">
+                    {item.category && (
+                      <Typography as="p" variant="caption" tone="muted">
+                        {item.category}
+                      </Typography>
+                    )}
+                    <Typography as="h3" variant="subheading" className="min-w-0 [overflow-wrap:anywhere]">
+                      {item.title}
+                    </Typography>
+                  </div>
+                  {item.status && <StatusBadge tone={item.tone ?? "neutral"}>{item.status}</StatusBadge>}
+                </Inline>
+                {item.priority && item.priority !== "normal" && (
+                  <div>
+                    <StatusBadge tone={item.priority === "critical" ? "danger" : "attention"}>
+                      {item.priority === "critical" ? "Critical priority" : "High priority"}
+                    </StatusBadge>
+                  </div>
+                )}
+                {item.responsibility && (
+                  <Typography as="p" variant="caption">
+                    Responsible: {item.responsibility}
+                  </Typography>
+                )}
+                {item.description && (
+                  <Typography as="p" variant="body">
+                    {item.description}
+                  </Typography>
+                )}
+                {item.dueLabel && (
+                  <Typography as="p" variant="caption" tone="muted">
+                    {item.dueLabel}
+                  </Typography>
+                )}
+                {item.actionAllowed && onOpen && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="self-start"
+                    disabled={item.actionDisabled}
+                    aria-label={(item.actionLabel ?? "Open task") + ": " + item.title}
+                    onClick={() => onOpen(item.id)}
+                  >
+                    {item.actionLabel ?? "Open task"}
+                  </Button>
+                )}
+                {onAction && (
+                  <Inline>
+                    {item.actions
+                      ?.filter((action) => action.allowed)
+                      .map((action) => (
+                        <Button
+                          key={action.id}
+                          variant="outline"
+                          size="sm"
+                          disabled={action.disabled}
+                          aria-label={action.label + ": " + item.title}
+                          onClick={() => onAction(item.id, action.id)}
+                        >
+                          {action.label}
+                        </Button>
+                      ))}
+                  </Inline>
+                )}
+              </Stack>
+            </li>
+          ))}
+        </ul>
+      </QueryState>
+    </DashboardPanel>
+  );
 }
-export type DashboardResumeItem={id:string;title:string;description?:string;progress?:{label:string;value:number;max:number;description?:string};actionLabel:string;actionAllowed:boolean};
- /** Resume card for any learning or operational activity, using confirmed supplied progress. */
-export function DashboardResume({title="Continue your activity",item,onOpen,emptyMessage="No activity to resume."}:{
- title?:string;item?:DashboardResumeItem;onOpen?:(id:string)=>void;emptyMessage?:string;
-}){
- return <DashboardPanel title={title}><Stack>
-  {item?<><Typography as="h3" variant="subheading">{item.title}</Typography>
-   {item.description&&<Typography as="p" variant="body">{item.description}</Typography>}
-   {item.progress&&<DashboardProgress {...item.progress}/>}
-   {item.actionAllowed&&onOpen&&<Button className="self-start" onClick={()=>onOpen(item.id)}>{item.actionLabel}</Button>}
-  </>:<Typography as="p" role="status" variant="caption" tone="muted">{emptyMessage}</Typography>}
- </Stack></DashboardPanel>;
+export type DashboardResumeItem = {
+  id: string;
+  title: string;
+  description?: string;
+  progress?: { label: string; value: number; max: number; description?: string };
+  actionLabel: string;
+  actionAllowed: boolean;
+};
+/** Resume card for any learning or operational activity, using confirmed supplied progress. */
+export function DashboardResume({
+  title = "Continue your activity",
+  item,
+  onOpen,
+  emptyMessage = "No activity to resume.",
+}: {
+  title?: string;
+  item?: DashboardResumeItem;
+  onOpen?: (id: string) => void;
+  emptyMessage?: string;
+}) {
+  return (
+    <DashboardPanel title={title}>
+      <Stack>
+        {item ? (
+          <>
+            <Typography as="h3" variant="subheading">
+              {item.title}
+            </Typography>
+            {item.description && (
+              <Typography as="p" variant="body">
+                {item.description}
+              </Typography>
+            )}
+            {item.progress && <DashboardProgress {...item.progress} />}
+            {item.actionAllowed && onOpen && (
+              <Button className="self-start" onClick={() => onOpen(item.id)}>
+                {item.actionLabel}
+              </Button>
+            )}
+          </>
+        ) : (
+          <Typography as="p" role="status" variant="caption" tone="muted">
+            {emptyMessage}
+          </Typography>
+        )}
+      </Stack>
+    </DashboardPanel>
+  );
 }

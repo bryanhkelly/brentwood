@@ -7,10 +7,6 @@
     "rootDir": "src",
     "outDir": "dist"
   },
-  "include": [
-    "src/index.ts"
-  ],
-  "exclude": [
-    "**/*.stories.tsx"
-  ]
+  "include": ["src/index.ts"],
+  "exclude": ["**/*.stories.tsx"]
 }

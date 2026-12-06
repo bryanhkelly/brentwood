@@ -15,8 +15,13 @@ export interface StatusTimelineEntry {
   tone?: StatusTone;
 }
 
-export function StatusTimeline({ entries, label = "Status history",
-  emptyMessage = "No recorded history.", timeZone = "UTC", className }: {
+export function StatusTimeline({
+  entries,
+  label = "Status history",
+  emptyMessage = "No recorded history.",
+  timeZone = "UTC",
+  className,
+}: {
   entries: readonly StatusTimelineEntry[];
   label?: string;
   emptyMessage?: string;
@@ -24,16 +29,28 @@ export function StatusTimeline({ entries, label = "Status history",
   timeZone?: string;
   className?: string;
 }) {
-  if (!entries.length) return <p role="status"
-    className={cn("text-sm text-muted-foreground", className)}>{emptyMessage}</p>;
-  return <ol aria-label={label} className={cn("divide-y divide-border border border-border", className)}>
-    {entries.map(entry => <li key={entry.id} className="flex min-w-0 flex-wrap items-start justify-between gap-3 p-3 text-sm">
-      <div className="min-w-0">
-        <p className="font-semibold text-foreground">{entry.title}</p>
-        <RecordedTime value={entry.occurredAt} timeZone={timeZone} className="mt-1 block text-xs text-muted-foreground"/>
-        {entry.description && <div className="mt-1 text-xs text-muted-foreground">{entry.description}</div>}
-      </div>
-      {entry.status && <StatusBadge tone={entry.tone ?? "neutral"}>{entry.status}</StatusBadge>}
-    </li>)}
-  </ol>;
+  if (!entries.length)
+    return (
+      <p role="status" className={cn("text-sm text-muted-foreground", className)}>
+        {emptyMessage}
+      </p>
+    );
+  return (
+    <ol aria-label={label} className={cn("divide-y divide-border border border-border", className)}>
+      {entries.map((entry) => (
+        <li key={entry.id} className="flex min-w-0 flex-wrap items-start justify-between gap-3 p-3 text-sm">
+          <div className="min-w-0">
+            <p className="font-semibold text-foreground">{entry.title}</p>
+            <RecordedTime
+              value={entry.occurredAt}
+              timeZone={timeZone}
+              className="mt-1 block text-xs text-muted-foreground"
+            />
+            {entry.description && <div className="mt-1 text-xs text-muted-foreground">{entry.description}</div>}
+          </div>
+          {entry.status && <StatusBadge tone={entry.tone ?? "neutral"}>{entry.status}</StatusBadge>}
+        </li>
+      ))}
+    </ol>
+  );
 }
