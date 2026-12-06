@@ -42,8 +42,10 @@ export function usePopoverLayer({ placement, avoid, open: controlled, onOpenChan
   const popup = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const changeRef = useRef(onOpenChange);
+  const controlledRef = useRef(controlled);
   useLayoutEffect(() => {
     changeRef.current = onOpenChange;
+    controlledRef.current = controlled;
   });
   useEffect(() => {
     const a = trigger.current,
@@ -53,7 +55,7 @@ export function usePopoverLayer({ placement, avoid, open: controlled, onOpenChan
     const toggle = () => {
       const visible = p.matches(":popover-open");
       setOpen(visible);
-      changeRef.current?.(visible);
+      if (controlledRef.current !== visible) changeRef.current?.(visible);
       stop?.();
       stop = undefined;
       if (!visible) return;
@@ -92,7 +94,7 @@ export function usePopoverLayer({ placement, avoid, open: controlled, onOpenChan
     if (controlled === undefined) return;
     if (controlled) showLayer(popup.current);
     else hideLayer(popup.current);
-  }, [controlled]);
+  }, [controlled, open]);
   function close() {
     hideLayer(popup.current);
     trigger.current?.focus();
@@ -101,7 +103,7 @@ export function usePopoverLayer({ placement, avoid, open: controlled, onOpenChan
     ref: trigger,
     popoverTarget: id,
     "aria-haspopup": "dialog",
-    "aria-expanded": open,
+    "aria-expanded": controlled ?? open,
     "aria-controls": id,
   };
   const layerProps = {
