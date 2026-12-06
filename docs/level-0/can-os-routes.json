@@ -1,0 +1,790 @@
+{
+  "repository": "bryanhkelly/can-os",
+  "revision": "e8a513cded5e3140551f92e2ef464444b49f3324",
+  "routeFiles": [
+    {
+      "path": "src/routes/__root.tsx",
+      "sha": "b3bd88c181392cb7dc682f419647eb42d870b3bd"
+    },
+    {
+      "path": "src/routes/access.index.tsx",
+      "sha": "141218ac0ca261e36d78b81e826f90e6da08e48f"
+    },
+    {
+      "path": "src/routes/access.logout.ts",
+      "sha": "3599acb88a77656556b04c7a1f7788d24ae07f71"
+    },
+    {
+      "path": "src/routes/access.register.tsx",
+      "sha": "8543bed6929f71bd276c023ed6d14341fab76730"
+    },
+    {
+      "path": "src/routes/access.request.ts",
+      "sha": "97236f66133e7c0188e0ea380fa52ee0a9767dae"
+    },
+    {
+      "path": "src/routes/access.session.ts",
+      "sha": "7f1b47fd4eadb9d86f2ba48e73ea0be81a300dc5"
+    },
+    {
+      "path": "src/routes/access.sessions.ts",
+      "sha": "0ddbfa003b47a0b7a0bf50c689f8b26160712c53"
+    },
+    {
+      "path": "src/routes/access.verify.tsx",
+      "sha": "2bf6a713385432593ca5b5318f9f04ff8dc1cb13"
+    },
+    {
+      "path": "src/routes/account.index.tsx",
+      "sha": "7ba1a4893572859ba3cac44becd99cb5164fde24"
+    },
+    {
+      "path": "src/routes/account.sessions.tsx",
+      "sha": "a8da3154a346b1fb6e1eec193feaa91799475b3c"
+    },
+    {
+      "path": "src/routes/actions.$actionId.tsx",
+      "sha": "1c9eb03e7cd7c1ad2da9066dd6b1a26938d61de5"
+    },
+    {
+      "path": "src/routes/admin_.invite.tsx",
+      "sha": "48893eca8791a4f9ae0b4fdb1afd733d23de164c"
+    },
+    {
+      "path": "src/routes/admin_.people.tsx",
+      "sha": "8fb341855f259408953ed345694257e391d4efb6"
+    },
+    {
+      "path": "src/routes/admin.tsx",
+      "sha": "3f1605786ff54e4a10adf1da670e07ae7088d879"
+    },
+    {
+      "path": "src/routes/admissions.capacity.tsx",
+      "sha": "9954d6935d6af48daeac8afb51b7b89d33f4aad4"
+    },
+    {
+      "path": "src/routes/admissions.credential-delivery.tsx",
+      "sha": "a2f25cf8508a71cab3c8b6e41a3a308c15f55590"
+    },
+    {
+      "path": "src/routes/admissions.families.tsx",
+      "sha": "17ef72e4d187c0e6597f46be56fa1adeddd2559b"
+    },
+    {
+      "path": "src/routes/admissions.graduation.tsx",
+      "sha": "8672833be1c6e9df9d6f81bbd5e48ce8c06c6a35"
+    },
+    {
+      "path": "src/routes/admissions.index.tsx",
+      "sha": "d263054b9719febc11527a389a53b3be2d2f79a4"
+    },
+    {
+      "path": "src/routes/admissions.intake_.new.tsx",
+      "sha": "d818d664a664b4233b89e127a17c2f0a30aba9ec"
+    },
+    {
+      "path": "src/routes/admissions.intake.tsx",
+      "sha": "9ce7e845f3a49f1ee1bb2fdf4770f718631dda3b"
+    },
+    {
+      "path": "src/routes/admissions.invite-families.tsx",
+      "sha": "dc61d49a6f44f700d0cc05b5072f13c2661ca70b"
+    },
+    {
+      "path": "src/routes/admissions.my-credentials.tsx",
+      "sha": "6999afcf3fc408a57d9bb9ad85d4c8a6669a8b4b"
+    },
+    {
+      "path": "src/routes/admissions.transcripts.tsx",
+      "sha": "a380caeb869ea414074115925e1ee9e71f42143b"
+    },
+    {
+      "path": "src/routes/admissions.tsx",
+      "sha": "0cc01d16d35fe26c554e94d7ac4930c86483ddde"
+    },
+    {
+      "path": "src/routes/api.campaigns.unsubscribe.ts",
+      "sha": "bafdb3606b86d4978e6f27a5c0d571aeafc2e8c6"
+    },
+    {
+      "path": "src/routes/api.family-alert-delivery.tsx",
+      "sha": "aa93b39e6660fc55e177a2b0e3a75bc9ed1cf030"
+    },
+    {
+      "path": "src/routes/api.jobs.ts",
+      "sha": "f40f9820ba6a6335f6649352d6d3f64f11acca93"
+    },
+    {
+      "path": "src/routes/api.school-family-deliveries.ts",
+      "sha": "030da7d6145d499dcd27dc693247d7c9c59d2993"
+    },
+    {
+      "path": "src/routes/api.webhooks.resend.ts",
+      "sha": "6f5ac22267faaceecff979092a728f04a703ed8c"
+    },
+    {
+      "path": "src/routes/ask.tsx",
+      "sha": "356bd3984e070f861a6191054fb783ce2412ca5e"
+    },
+    {
+      "path": "src/routes/brand-preview.ts",
+      "sha": "cdd91ed8f01a429d564f2ab74f95b7ad5b5eb0e8"
+    },
+    {
+      "path": "src/routes/calendar-export.tsx",
+      "sha": "c4c2d06893e2524a94bdeb7b11bb91e54baf8b34"
+    },
+    {
+      "path": "src/routes/calendar.tsx",
+      "sha": "910706ad3d51c536bcef4c0a8c039b8b5e926f56"
+    },
+    {
+      "path": "src/routes/canonical_.noncredit-review-queue.tsx",
+      "sha": "54b71df8a2f7f6c94b71f604968160bd0afc4dcc"
+    },
+    {
+      "path": "src/routes/canonical.assessment-publications.tsx",
+      "sha": "204266b55a3f48f5b5ac0070bfdc2305a8564dc6"
+    },
+    {
+      "path": "src/routes/canonical.assessment-reviews.tsx",
+      "sha": "f3ccd7edb3892aead04308839356671379cb4223"
+    },
+    {
+      "path": "src/routes/canonical.blueprint-reviews.tsx",
+      "sha": "108cafee15f0bb5c52bd34c002d5250e2bf5467b"
+    },
+    {
+      "path": "src/routes/canonical.blueprints.tsx",
+      "sha": "2ea7e9537f8d88791ad2778f5f643ca74a5e1eb9"
+    },
+    {
+      "path": "src/routes/canonical.capability-lab.tsx",
+      "sha": "c1e5c02bfc7bc2c065c859e007dfb19f54587fe9"
+    },
+    {
+      "path": "src/routes/canonical.completion-evidence-reviews.tsx",
+      "sha": "60a303c0d900d5c9b2c23d98151298348eb158af"
+    },
+    {
+      "path": "src/routes/canonical.index.tsx",
+      "sha": "32ce8178a084742805390d4e2f5bd12cf77f9f4e"
+    },
+    {
+      "path": "src/routes/canonical.issuer-access.tsx",
+      "sha": "c4c7900e5234f2463a582508c671dcc9a7d3b758"
+    },
+    {
+      "path": "src/routes/canonical.lab.credentials.tsx",
+      "sha": "781346012543cf27c50762219e9590c382c595bb"
+    },
+    {
+      "path": "src/routes/canonical.lab.deployments.tsx",
+      "sha": "7c96f1b6b88af7c3d3a9fa517aa14d9a5eaca543"
+    },
+    {
+      "path": "src/routes/canonical.lab.devices.tsx",
+      "sha": "68a738b3a7d6506a66d28eea9e4a755cf90c0616"
+    },
+    {
+      "path": "src/routes/canonical.lab.enrollment.tsx",
+      "sha": "a1a652de0b5ae9084b9fa13bedfacbfc18db7cf2"
+    },
+    {
+      "path": "src/routes/canonical.lab.facilitated.tsx",
+      "sha": "a065c89983b7c671550eb4a610973bf61eeb0b12"
+    },
+    {
+      "path": "src/routes/canonical.lab.impact.tsx",
+      "sha": "e5931d188de986c84d75aa2a64305ae5692fe235"
+    },
+    {
+      "path": "src/routes/canonical.lab.noncredit.tsx",
+      "sha": "efa177f803d3b30f5151d7c0f30dfbdab5d0e366"
+    },
+    {
+      "path": "src/routes/canonical.lab.readiness.tsx",
+      "sha": "e2977ffb34b51cfcbbaf9b0b1446201e10077f3e"
+    },
+    {
+      "path": "src/routes/canonical.lab.site-qualification.tsx",
+      "sha": "5fb19c32daea835b2bac37686fd7e9a9dc7065d2"
+    },
+    {
+      "path": "src/routes/canonical.lab.survey-drafts.tsx",
+      "sha": "0636192623c6fec92e083db4cf387a9b174bd5e3"
+    },
+    {
+      "path": "src/routes/canonical.lab.survey-publications.tsx",
+      "sha": "797d9a3d982eb7d31ee234602dc89173ce60c7cd"
+    },
+    {
+      "path": "src/routes/canonical.lab.survey-reviews.tsx",
+      "sha": "8b140bacfea0d6d1074b3e19e0d8d3c5c681cf53"
+    },
+    {
+      "path": "src/routes/canonical.lab.surveys.tsx",
+      "sha": "15411579cf650038ac7408db1e90d833703d8340"
+    },
+    {
+      "path": "src/routes/canonical.my-credentials.tsx",
+      "sha": "5de0d2bb8a719e0e1a82f3c6f606414a94d75e4a"
+    },
+    {
+      "path": "src/routes/canonical.noncredit.completion.tsx",
+      "sha": "7695215fc5ea881676bd54014cc964b0fc89961e"
+    },
+    {
+      "path": "src/routes/canonical.program-operations.tsx",
+      "sha": "b77905b26dfa04ed3aab9aec8d780afee3a5bc47"
+    },
+    {
+      "path": "src/routes/church.apply.tsx",
+      "sha": "b878c3e6c3830efd42da908d9fc3c1777ce76b41"
+    },
+    {
+      "path": "src/routes/class_.$classId.tsx",
+      "sha": "6816c64e870c14a1fdef4edd7371c879e3e098af"
+    },
+    {
+      "path": "src/routes/class.tsx",
+      "sha": "a4c0121b24266d72d1d122608aed35924d4b7629"
+    },
+    {
+      "path": "src/routes/classroom.$sessionId.presentation.tsx",
+      "sha": "cdd08fbca80ed109964e39cb914c84ab42e43945"
+    },
+    {
+      "path": "src/routes/classroom.companion.tsx",
+      "sha": "3827638f90300ce999168b877f239f8159f1c93c"
+    },
+    {
+      "path": "src/routes/enrichment_.$seasonId.tsx",
+      "sha": "452a0bf23f0b47b3d35f246d7d0ad40fac2ab263"
+    },
+    {
+      "path": "src/routes/enrichment-review.tsx",
+      "sha": "b64ed8f05f34051f458be84e5b2b9e48b58c8a76"
+    },
+    {
+      "path": "src/routes/enrichment.tsx",
+      "sha": "abf509d2f5bd237b5f2f7580bfba9f3cd4e71242"
+    },
+    {
+      "path": "src/routes/explore.index.tsx",
+      "sha": "202d21fb241025759429b8f293628562691f4255"
+    },
+    {
+      "path": "src/routes/family.interest.ts",
+      "sha": "a704a7bbf3f352c2e6a9a1b8a76c1a28b58620de"
+    },
+    {
+      "path": "src/routes/family.join.tsx",
+      "sha": "b3b5916ac3d19268c2b690cb08ca6dbd8c614fe7"
+    },
+    {
+      "path": "src/routes/go.$code.ts",
+      "sha": "505e1327192ab6b3201a00d8596959cc20bc60bf"
+    },
+    {
+      "path": "src/routes/groups_.$groupId.tsx",
+      "sha": "b89db192b3dfaef84840b98483e4990bf262ac50"
+    },
+    {
+      "path": "src/routes/groups_.new.tsx",
+      "sha": "0fabf6572a183d91e7ef4ad937e89ce66f511b50"
+    },
+    {
+      "path": "src/routes/groups.tsx",
+      "sha": "e52b13d4a959c6ff25e08d459c2e61f708c2af6b"
+    },
+    {
+      "path": "src/routes/guardian.admission-offers.tsx",
+      "sha": "b78030fb5105530ef142870d2fd9553b08119524"
+    },
+    {
+      "path": "src/routes/guardian.attendance.tsx",
+      "sha": "5ac36b0c3bdad60b8db4426c3072dd8a05807c21"
+    },
+    {
+      "path": "src/routes/guardian.course-approvals.tsx",
+      "sha": "93e109c04e714fa900a30df682fae239f9bb3820"
+    },
+    {
+      "path": "src/routes/guardian.enrichment.tsx",
+      "sha": "dabe40b174ca3b993b4ef7d1b4fcc51bf7b0edd7"
+    },
+    {
+      "path": "src/routes/guardian.enrollment-changes.tsx",
+      "sha": "6d93763b15be020497172681a5f15ea699183a05"
+    },
+    {
+      "path": "src/routes/guardian.experiences.tsx",
+      "sha": "b7cff58cbd09dfea02f90b2c59f9a8c22e67595d"
+    },
+    {
+      "path": "src/routes/guardian.field-trips.tsx",
+      "sha": "c325fb4aae0565fe2f6f5b08e772f5be214201a7"
+    },
+    {
+      "path": "src/routes/guardian.group-permissions.tsx",
+      "sha": "a68355c1b79916986d246c8baebebd3e5fa9f78c"
+    },
+    {
+      "path": "src/routes/guardian.health.tsx",
+      "sha": "b55098baaadf79e21273d08196ec31a59de20c93"
+    },
+    {
+      "path": "src/routes/guardian.native-classes.tsx",
+      "sha": "0fefa3419f43bacabeae2f88ccb629955e0ce203"
+    },
+    {
+      "path": "src/routes/guardian.report-cards.tsx",
+      "sha": "984573b481a8e73f52dc132217a1a7c4230dbd65"
+    },
+    {
+      "path": "src/routes/guardian.students.tsx",
+      "sha": "6b04c012c05416d21203ac310df388288eb91587"
+    },
+    {
+      "path": "src/routes/guardian.study-group-consent.tsx",
+      "sha": "8afb4b7d27f8bfc6493fb97437c6d76db8201789"
+    },
+    {
+      "path": "src/routes/guardian.watching.tsx",
+      "sha": "166ef560e737a59f07a8779f0f4c424dfc2a4b6e"
+    },
+    {
+      "path": "src/routes/home.tsx",
+      "sha": "12213a94387a89fd99629c32d45efbb11d130c11"
+    },
+    {
+      "path": "src/routes/index.tsx",
+      "sha": "7db2c94da0ce58cab77aa313a783913688444f4f"
+    },
+    {
+      "path": "src/routes/interest-event.ts",
+      "sha": "904cede010edb2d70833824ece32f4123704e650"
+    },
+    {
+      "path": "src/routes/join.tsx",
+      "sha": "a28f4f8648bdcbd8bef94600edfe82ea1eb8928a"
+    },
+    {
+      "path": "src/routes/landing.$journeyId.tsx",
+      "sha": "4cb8616ba2cf570949a48da7c9548c691bd18892"
+    },
+    {
+      "path": "src/routes/landing.index.tsx",
+      "sha": "9ea37807e20822a54ff90606f916b65d6fb59951"
+    },
+    {
+      "path": "src/routes/landing.tsx",
+      "sha": "e2f8f20e3d6379d6729b73a90df99336dd723788"
+    },
+    {
+      "path": "src/routes/launch.family.tsx",
+      "sha": "e5598192cdacec3d1ae57990a682121cc515b724"
+    },
+    {
+      "path": "src/routes/launch.index.tsx",
+      "sha": "1eb5745ba39ffaab72539e48b6ef15fd4e8176a1"
+    },
+    {
+      "path": "src/routes/launch.school_.$programId.tsx",
+      "sha": "e049560ed79af3e607474ab17bffd66b05d326be"
+    },
+    {
+      "path": "src/routes/launch.site-preview.ts",
+      "sha": "9fe76dc157233baaebf46c6fc6dd47aefcd90fda"
+    },
+    {
+      "path": "src/routes/launch.site.tsx",
+      "sha": "3dfdd3f471e6f1cd38629d2c1c320e6a08403803"
+    },
+    {
+      "path": "src/routes/launch.staff.tsx",
+      "sha": "a7d6baefde827f11663ca1c402b1d74e10948abc"
+    },
+    {
+      "path": "src/routes/launch.student.tsx",
+      "sha": "6c88efe1f9ae7bfa94ebe22df56e6ecc6e1d0923"
+    },
+    {
+      "path": "src/routes/launch.tsx",
+      "sha": "2173e00d6577eb47076a0ebf25d8bd3db5635a1f"
+    },
+    {
+      "path": "src/routes/launch.website.tsx",
+      "sha": "3b3d6bc73d3420c2f0da72f18662ec5a5cef8637"
+    },
+    {
+      "path": "src/routes/learn.activity.tsx",
+      "sha": "7f77680498e263d8ce59fe9d745188e687f72f51"
+    },
+    {
+      "path": "src/routes/learn.course.$courseAttemptId.tsx",
+      "sha": "e74dbf46f2ce88dda4a87fb10fca4c2a023e9356"
+    },
+    {
+      "path": "src/routes/learn.enroll.tsx",
+      "sha": "af0293f2c09402ddb7b8d56510416cd0e6c562fd"
+    },
+    {
+      "path": "src/routes/learn.my-activity.tsx",
+      "sha": "db005fcce352488cbf843ba900061173e37fc0ad"
+    },
+    {
+      "path": "src/routes/learn.my-courses.tsx",
+      "sha": "aeed94dbe11731043bfa9a76b8d4e6f45a12f8c6"
+    },
+    {
+      "path": "src/routes/learn.my-programs.tsx",
+      "sha": "abf0cd318f8ed9b5dab1137adff2ed014e1b674d"
+    },
+    {
+      "path": "src/routes/messages.tsx",
+      "sha": "66722ba0986aa85f2ac2cd151345f09609edfc0d"
+    },
+    {
+      "path": "src/routes/next.$journeyId.tsx",
+      "sha": "9b2e12c63bb51cfd8d66351a2b7f29564e7ddcbe"
+    },
+    {
+      "path": "src/routes/notifications.tsx",
+      "sha": "e52c31f802a4f0254bcfae23164d6b68ce248189"
+    },
+    {
+      "path": "src/routes/o.$organizationSlug.$siteSlug.go-links.tsx",
+      "sha": "378c9333035d77622a88a7cdc503fa08bb10e311"
+    },
+    {
+      "path": "src/routes/o.$organizationSlug.$siteSlug.index.tsx",
+      "sha": "dec440ffe44efb3e8606760f79c9064671cdf4e2"
+    },
+    {
+      "path": "src/routes/o.$organizationSlug.$siteSlug.launch.tsx",
+      "sha": "00e01e7187ebec343e799b7100437473a6ee0385"
+    },
+    {
+      "path": "src/routes/o.$organizationSlug.$siteSlug.profile.tsx",
+      "sha": "a3e6df33070fe8b60011a4e2c5be380ba001774a"
+    },
+    {
+      "path": "src/routes/o.$organizationSlug.$siteSlug.tsx",
+      "sha": "a1bc0be3559402c58bf1ecfee03bdf84344d247a"
+    },
+    {
+      "path": "src/routes/o.$organizationSlug.$siteSlug.website.tsx",
+      "sha": "79b2c6f0d5805557678cde590cbbd3ece20c26f9"
+    },
+    {
+      "path": "src/routes/operations.course-policies.tsx",
+      "sha": "ad35f47a0104eddc87a1230e11400d46f8e914a9"
+    },
+    {
+      "path": "src/routes/operations.course-requests.tsx",
+      "sha": "13fc1c032eefef1d79c84af80d25b61a63a45cfe"
+    },
+    {
+      "path": "src/routes/operations.curriculum_.$courseId.tsx",
+      "sha": "3770b34def01495eaf64993b9703b5a6e4e516a6"
+    },
+    {
+      "path": "src/routes/operations.curriculum_.new.tsx",
+      "sha": "c00aeabe9c381fe0f793b4d8c6b37e93ea43c232"
+    },
+    {
+      "path": "src/routes/operations.curriculum_.publishing.tsx",
+      "sha": "f6ec7a12e7c88702a837fb6d76a128932e938109"
+    },
+    {
+      "path": "src/routes/operations.curriculum-marketplace_.imports.tsx",
+      "sha": "824d4e6d49aa91482830bee2d279047b08b643c2"
+    },
+    {
+      "path": "src/routes/operations.curriculum-marketplace_.resources.tsx",
+      "sha": "3616b31410caf4f5dcaac86cf30495e2ff34cf7a"
+    },
+    {
+      "path": "src/routes/operations.curriculum-marketplace_.roster.tsx",
+      "sha": "7c1bde760c5fdc4a0a47d0a8fd8461c42b91feb2"
+    },
+    {
+      "path": "src/routes/operations.curriculum-marketplace.tsx",
+      "sha": "fb5e80b12f4cd4e501537cbdecb33fbbbf0a0e2d"
+    },
+    {
+      "path": "src/routes/operations.curriculum.tsx",
+      "sha": "c052b60541f0d1c96869861c6854e1dafe4db53a"
+    },
+    {
+      "path": "src/routes/operations.family-alerts_.compose.tsx",
+      "sha": "9babf5ebc214f39d98ee771120b3d3b867d8ccce"
+    },
+    {
+      "path": "src/routes/operations.family-alerts.tsx",
+      "sha": "782866a62f3023b8149dd4ec1861b4f656028e49"
+    },
+    {
+      "path": "src/routes/operations.field-trips_.$tripId.tsx",
+      "sha": "b6e654c8553a9a1a01d1aa76f5d6e3551e138e26"
+    },
+    {
+      "path": "src/routes/operations.field-trips_.new.tsx",
+      "sha": "3a479bfb8dc0044d56804bdae59560f826b9043c"
+    },
+    {
+      "path": "src/routes/operations.field-trips.tsx",
+      "sha": "74042392b8242ef20773a6fff28b4d2b39412d00"
+    },
+    {
+      "path": "src/routes/operations.health-review.tsx",
+      "sha": "1c5195c6076322bc30ef9c3ca6977bf419eba408"
+    },
+    {
+      "path": "src/routes/operations.insights.tsx",
+      "sha": "f982793bcc3d58ccc035aaf37fb6a6ee206a8518"
+    },
+    {
+      "path": "src/routes/operations.interest-events_.$eventId.tsx",
+      "sha": "2be37868fe36890c79d2dc77bdcdab618634a46d"
+    },
+    {
+      "path": "src/routes/operations.interest-events_.new.tsx",
+      "sha": "6ca7714257e490389ffa3e35ae541ec9fca298d7"
+    },
+    {
+      "path": "src/routes/operations.interest-events.tsx",
+      "sha": "1d058e61ad59af109bd58bc5f4241053b95e2420"
+    },
+    {
+      "path": "src/routes/operations.jurisdiction-profiles.tsx",
+      "sha": "8ca95f095de0aa5dfffcc2eef6eb5ba4b9a4e2ab"
+    },
+    {
+      "path": "src/routes/operations.school-years_.$yearId.tsx",
+      "sha": "107b7a450e6e4282831c7d18e8a0489576c4c58a"
+    },
+    {
+      "path": "src/routes/operations.school-years_.new.tsx",
+      "sha": "06400f1c91e5cf48c8ddaba4a2b5c71e7daba0eb"
+    },
+    {
+      "path": "src/routes/operations.school-years.tsx",
+      "sha": "d0d0719ab5fa4b7147a777d913b27d78a0b7d25e"
+    },
+    {
+      "path": "src/routes/operations.teacher-marketplace.tsx",
+      "sha": "4bb1848d4395068da2946d46dadf365e6e4f5c60"
+    },
+    {
+      "path": "src/routes/operations.transfer-records.tsx",
+      "sha": "ed1b53d3f5cc5a6c1814eee60b997110765461d0"
+    },
+    {
+      "path": "src/routes/operations.tsx",
+      "sha": "4e1b44f9902a66a6e99b55998a23eeccfbe83574"
+    },
+    {
+      "path": "src/routes/operations.workflows.tsx",
+      "sha": "082e7e1fcb322a2babb8cdc99bb997b020bbeb9f"
+    },
+    {
+      "path": "src/routes/platform.tsx",
+      "sha": "457b1ec5dcf974ed0e6e2846eca157fc7b999d49"
+    },
+    {
+      "path": "src/routes/profiles.tsx",
+      "sha": "26c0b22b739941be615da8426857b14da39f4f26"
+    },
+    {
+      "path": "src/routes/programs.noncredit.enrollment.tsx",
+      "sha": "55301d89f43385f694debe0423ae6a7d86b9f010"
+    },
+    {
+      "path": "src/routes/published-site.$page.ts",
+      "sha": "bae19315a8486cf958f0862e967c5b5d5fd39d27"
+    },
+    {
+      "path": "src/routes/published-site.family-start.ts",
+      "sha": "bb963a761d0dcce1789a7768c99a8d0afc4a5311"
+    },
+    {
+      "path": "src/routes/published-site.inquiry.ts",
+      "sha": "bb2124bcdd7cd2a87a4918688cf74346bbf8a8db"
+    },
+    {
+      "path": "src/routes/published-site.media.$assetId.ts",
+      "sha": "d52dc83acd15ba6f4fea524c793885bee2e7e19d"
+    },
+    {
+      "path": "src/routes/published-site.ts",
+      "sha": "2924f244b097a2602a0358b7f4829553ee3a7487"
+    },
+    {
+      "path": "src/routes/readiness.tsx",
+      "sha": "1a4e2060719afaa84c147cd75902346e3b6cba8e"
+    },
+    {
+      "path": "src/routes/release-fingerprint.ts",
+      "sha": "55292688ad0591eab759aa8a98a183f5c9808f4c"
+    },
+    {
+      "path": "src/routes/reports.index.tsx",
+      "sha": "f694138c9fe73f739f7765f30aa22327c9b9e9eb"
+    },
+    {
+      "path": "src/routes/safeguarding.tsx",
+      "sha": "fa754378d300a5b387729c8030b6772b2a8faea1"
+    },
+    {
+      "path": "src/routes/settings_.school.$module.tsx",
+      "sha": "87b22d8ddff0972455d8e0caf66d6b8f3f0eee01"
+    },
+    {
+      "path": "src/routes/settings.tsx",
+      "sha": "bdd3dd46c24155cfb26121e4938574726e4c8320"
+    },
+    {
+      "path": "src/routes/site-identity.tsx",
+      "sha": "d2689818a2a8f3b51d9bd945224a0542d28ea5e4"
+    },
+    {
+      "path": "src/routes/site-website.tsx",
+      "sha": "c2bd66c2d57c5af08e9637f424ba1154c7be41d8"
+    },
+    {
+      "path": "src/routes/site.new.tsx",
+      "sha": "2e3cc914053502a40b9c82b0496a3dada2c88a4e"
+    },
+    {
+      "path": "src/routes/sites.$siteId.go-links.tsx",
+      "sha": "d5695d5d9f08e0369d21ccb8506df88380a7fc08"
+    },
+    {
+      "path": "src/routes/sites.$siteId.index.tsx",
+      "sha": "9e46aa6f705fce1a774c70451afb118df2406daa"
+    },
+    {
+      "path": "src/routes/sites.$siteId.parent-information.tsx",
+      "sha": "b186ab9b04acf17c03caed68ec69c0bc1ea32348"
+    },
+    {
+      "path": "src/routes/sites.$siteId.profile.tsx",
+      "sha": "569a5369b0c5f7e78fdb5f0274aec059bfb455d0"
+    },
+    {
+      "path": "src/routes/sites.$siteId.publish.tsx",
+      "sha": "c1d64789e0151379050ec9767187ed1dfecbcd70"
+    },
+    {
+      "path": "src/routes/sites.$siteId.tsx",
+      "sha": "f7345e3be7754171a984cef09e41ad3346899217"
+    },
+    {
+      "path": "src/routes/sites.index.tsx",
+      "sha": "cccb71f503f771b53a3eb5badd42786df20cf9fe"
+    },
+    {
+      "path": "src/routes/staff.attendance.tsx",
+      "sha": "be7c3dadd3b090e078216151cf8b8e62a2156e58"
+    },
+    {
+      "path": "src/routes/staff.students.$personId.tsx",
+      "sha": "07cfca39b4fa1ce49c075b89d6c006b6a6d34da7"
+    },
+    {
+      "path": "src/routes/staff.students.index.tsx",
+      "sha": "ef0857f7c7ab9650c20da575afb2d71c2bfde2fc"
+    },
+    {
+      "path": "src/routes/staff.students.tsx",
+      "sha": "081e56fb1fd915835cc0eea2610b3a0c424224f3"
+    },
+    {
+      "path": "src/routes/staff.teachers.tsx",
+      "sha": "8f72cccc68f86ab3feaed733646db3d1b1dbbc18"
+    },
+    {
+      "path": "src/routes/student.assignments_.$assessmentId.tsx",
+      "sha": "58143464387d33e008d030f34c1b5e637c63da5b"
+    },
+    {
+      "path": "src/routes/student.assignments.tsx",
+      "sha": "9c37ce56659fcd660fc07a2ff38ce3abbf8a3b66"
+    },
+    {
+      "path": "src/routes/student.courses.tsx",
+      "sha": "ed2f309fcccf9b7bff32ce783d578ff75fe642ae"
+    },
+    {
+      "path": "src/routes/student.discussions.tsx",
+      "sha": "b92f80347629e727a9ea1c6b5a648935e7b78a8f"
+    },
+    {
+      "path": "src/routes/student.experiences.tsx",
+      "sha": "6fdd649b51362e24c84754d9b2a3fb768d6f4054"
+    },
+    {
+      "path": "src/routes/student.field-trips.tsx",
+      "sha": "5e81d3de48758edd8b16c658a17bfb57677c443b"
+    },
+    {
+      "path": "src/routes/student.my-school.tsx",
+      "sha": "88218bddbb0e69bcb6e442a06622085a99cdaa5d"
+    },
+    {
+      "path": "src/routes/student.notifications.tsx",
+      "sha": "d5315f00c62cc03125ca6d8b27f076d5190a3b6f"
+    },
+    {
+      "path": "src/routes/student.report-card.tsx",
+      "sha": "055b698899930318227e2ce97fd9c86182d40963"
+    },
+    {
+      "path": "src/routes/student.settings.tsx",
+      "sha": "57038c7037c4d47d4843f5a6d4d636c19bb9d598"
+    },
+    {
+      "path": "src/routes/student.support.tsx",
+      "sha": "7f0a80c1c46e9a594092e6c64df01dd8c0edf59b"
+    },
+    {
+      "path": "src/routes/student.tsx",
+      "sha": "d70a4425c727423ab21e6aac5dfeb2d6389ebecc"
+    },
+    {
+      "path": "src/routes/support.tsx",
+      "sha": "29b1dabf301a3bacbdd6aa973a819dfd0019c00b"
+    },
+    {
+      "path": "src/routes/teacher.discussions.tsx",
+      "sha": "64ba1c70aeb24830f13c96dd71f6fdd4525e7e60"
+    },
+    {
+      "path": "src/routes/teacher.gradebook.tsx",
+      "sha": "b4d5b1fd6389458041bf42483d9bbb4d93f87b6b"
+    },
+    {
+      "path": "src/routes/teacher.missing-work.tsx",
+      "sha": "4c8783d28c854166b3dbd5006c2e16d6d767e1bc"
+    },
+    {
+      "path": "src/routes/teacher.notices.tsx",
+      "sha": "218d34ea7f511cf977736d9d45b16b53b3f7e848"
+    },
+    {
+      "path": "src/routes/template-photo-status.ts",
+      "sha": "bb790db746fa02fd1bd990c980eeec4777bf0ca9"
+    },
+    {
+      "path": "src/routes/template-photo.$template.$role.ts",
+      "sha": "7ad9d1e22003b97d6fa63aa3c7fcfaac4bcc7be8"
+    },
+    {
+      "path": "src/routes/website-preview.ts",
+      "sha": "0385fede146965b916f3fda66a25f605b89f8b72"
+    }
+  ]
+}

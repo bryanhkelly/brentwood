@@ -11,6 +11,7 @@ export function isAnalyticsExport(entry) {
 
 /** Exact frozen non-analytics value exports (sorted). */
 export const FROZEN_FOUNDATION_VALUES = [
+  "AccountAccessPage",
   "ActionDialog",
   "ActionFooter",
   "ActionStateIndicator",
@@ -226,6 +227,7 @@ export const FROZEN_FOUNDATION_VALUES = [
 
 /** Exact frozen non-analytics type exports (sorted). */
 export const FROZEN_FOUNDATION_TYPES = [
+  "AccountAccessPageProps",
   "ActionState",
   "AddressFieldKey",
   "AddressValue",

@@ -34,6 +34,7 @@ export { SegmentedControl, type SegmentedOption } from "./components/ui/segmente
 export { Toolbar } from "./components/ui/toolbar";
 export * from "./components/ui/table";
 export * from "./components/workspace/page-frame";
+export { AccountAccessPage, type AccountAccessPageProps } from "./components/workspace/account-access-page";
 export * from "./components/workspace/workspace-shell";
 export * from "./components/workspace/notice";
 export * from "./components/workspace/empty-state";

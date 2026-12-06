@@ -2,6 +2,10 @@
 
 Product design system only. No websites, partner branding, application routes, authentication, API clients, databases or business services. Use can-os as read-only reference. Preserve V6.1 visual language until changes are reviewed. One canonical component per capability; native HTML is encouraged where appropriate. Stories use fictional data and local state.
 
+## Level 0 product parity
+
+The owner has established [Level 0](docs/LEVEL-0-PARITY.md) as retained CAN OS experience parity at the pinned pre-rebuild revision. Close retained experience gaps before discretionary enrichment. Canonical controlled product-page exports and their synthetic reference consumers are authorized; keep application routing, simulated state and credentials outside the library. Update the named export freeze intentionally with an owning story and preserve all existing release gates. Reconcile the active page and reference-application work rather than creating a competing implementation.
+
 ## Foundation-first milestone
 
 Prioritize independent installation, committed lockfile, typecheck, Storybook build, actual browser interactions, visual review, accessibility and package consumption. Do not expand reference screens until these foundational results are established. Resolve defects in the owning component rather than adding story-only workarounds. Do not declare validation successful from source inspection or CI configuration alone.
