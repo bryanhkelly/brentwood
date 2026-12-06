@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { AccountAccessPage, Button, Notice } from "../index";
+import { AccountAccessPage, Button, Notice, PageFrame, PageHeader } from "../index";
 
 const meta = {
   title: "07 Reference experiences/Account access",
@@ -88,5 +88,129 @@ export const LegacyAccessInteractive: Story = {
     await userEvent.type(code, "000000");
     await userEvent.keyboard("{Enter}");
     await expect(await canvas.findByText("Fictional learner selected.")).toBeVisible();
+  },
+};
+
+function AccountJourney() {
+  const [view, setView] = useState<"sign-in" | "registration" | "verification" | "home">("sign-in");
+  const [email, setEmail] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [adultConfirmed, setAdultConfirmed] = useState(false);
+  const [available, setAvailable] = useState(false);
+  const [feedback, setFeedback] = useState("");
+  const [emailError, setEmailError] = useState<string>();
+  function signOut() {
+    setView("sign-in");
+    setAvailable(false);
+    setFeedback("");
+    setEmailError(undefined);
+    setEmail("");
+    setFirstName("");
+    setLastName("");
+    setAdultConfirmed(false);
+  }
+  if (view === "home") {
+    return (
+      <PageFrame width="reading">
+        <PageHeader title="Reference workspace" subtitle="Fictional session; no actual account was created." />
+        <Button onClick={signOut}>Sign out</Button>
+      </PageFrame>
+    );
+  }
+  return (
+    <AccountAccessPage
+      title={
+        view === "registration" ? "Create a personal account" : view === "verification" ? "Confirm access" : "Sign in"
+      }
+      subtitle="Synthetic account journey. No messages are sent and no actual identity is created."
+      method={view === "sign-in" ? "access-link" : view}
+      email={email}
+      emailError={emailError}
+      onEmailChange={(value) => {
+        setEmail(value);
+        setEmailError(undefined);
+        setFeedback("");
+      }}
+      registration={{
+        firstName,
+        lastName,
+        adultConfirmed,
+        onFirstNameChange: setFirstName,
+        onLastNameChange: setLastName,
+        onAdultConfirmedChange: setAdultConfirmed,
+      }}
+      verificationAvailable={available}
+      onSubmit={() => {
+        if (view === "verification") {
+          if (available) setView("home");
+          return;
+        }
+        if (!email.endsWith("@example.test")) {
+          setEmailError("Use a fictional example.test email address.");
+          return;
+        }
+        if (view === "registration" && (!firstName.trim() || !lastName.trim())) {
+          setFeedback("Enter both fictional names.");
+          return;
+        }
+        setAvailable(true);
+        setFeedback("");
+        setView("verification");
+      }}
+      feedback={feedback ? <Notice tone="attention">{feedback}</Notice> : undefined}
+      secondaryActions={
+        view === "sign-in" ? (
+          <>
+            <Button variant="outline" onClick={() => setView("registration")}>
+              Create a personal account
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setAvailable(false);
+                setView("verification");
+              }}
+            >
+              Preview missing access link
+            </Button>
+          </>
+        ) : (
+          <Button
+            variant="outline"
+            onClick={() => {
+              setFeedback("");
+              setEmailError(undefined);
+              setView("sign-in");
+            }}
+          >
+            {view === "verification" ? "Request a new access link" : "Return to sign in"}
+          </Button>
+        )
+      }
+    />
+  );
+}
+
+export const RegistrationAndVerification: Story = {
+  render: () => <AccountJourney />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Preview missing access link" }));
+    await expect(canvas.getByRole("button", { name: "Sign in securely" })).toBeDisabled();
+    await userEvent.click(canvas.getByRole("button", { name: "Request a new access link" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Create a personal account" }));
+    await expect(canvas.getByRole("button", { name: "Continue" })).toBeDisabled();
+    await userEvent.type(canvas.getByLabelText(/First name/), "Alex");
+    await userEvent.type(canvas.getByLabelText(/Last name/), "Morgan");
+    await userEvent.type(canvas.getByRole("textbox", { name: "Email address" }), "alex@example.test");
+    await userEvent.click(canvas.getByRole("checkbox", { name: /I am at least 18/ }));
+    await userEvent.click(canvas.getByRole("button", { name: "Continue" }));
+    await expect(canvas.getByRole("heading", { name: "Confirm access", level: 1 })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Sign in securely" }));
+    await expect(canvas.getByRole("heading", { name: "Reference workspace" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Sign out" }));
+    await expect(canvas.getByRole("heading", { name: "Sign in", level: 1 })).toBeVisible();
+    await expect(canvas.getByRole("textbox", { name: "Email address" })).toHaveValue("");
   },
 };
