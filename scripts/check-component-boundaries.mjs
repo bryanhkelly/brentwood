@@ -7,7 +7,11 @@ const root = path.resolve("src/components");
 const files = readdirSync(root, { recursive: true })
   .map(String)
   .filter((file) => /\.tsx?$/.test(file) && !/\.stories\.tsx$/.test(file));
-const moduleName = (file) => file.split(path.sep).join("/").replace(/\.tsx?$/, "");
+const moduleName = (file) =>
+  file
+    .split(path.sep)
+    .join("/")
+    .replace(/\.tsx?$/, "");
 const violations = [];
 const edges = [];
 for (const file of files) {
