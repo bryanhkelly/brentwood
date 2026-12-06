@@ -1,5 +1,5 @@
 ---
-"@becomuna/brentwood": major
+"@becomuna/brentwood": minor
 ---
 
 Dark theme, compact density, localization provider, new core controls and package hardening. Not covered by the December 4, 2026 approvals, which apply to the ff793e5 pin.
