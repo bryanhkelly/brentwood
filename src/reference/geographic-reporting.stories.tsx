@@ -1,6 +1,5 @@
 import type {Meta,StoryObj} from "@storybook/react-vite";
 import {expect,userEvent,within} from "storybook/test";
-import { Select } from "../index";
 import { GeographicExample } from "./fixtures/geographic-reporting-example";
 
 const meta={title: "07 Product pages/Intelligence/Geographic reporting", id: "07-reference-experiences-geographic-reporting",parameters:{layout:"fullscreen"}} satisfies Meta;
