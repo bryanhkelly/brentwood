@@ -52,8 +52,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download 47348366244 --repo "$GITHUB_REPOSITORY" -n integration-candidate -D approved-artifact
+          mkdir -p approved-artifact
           archive=approved-artifact/becomuna-brentwood-1.0.0-alpha.1.tgz
+          curl --fail --location --retry 3 --output "$archive" \
+            https://raw.githubusercontent.com/bryanhkelly/becomuna/07360f69fb73fdaac1c5f5b7917218a56fde3651/apps/web/vendor/becomuna-brentwood-1.0.0-alpha.1.tgz
           echo "8c8da19f50e04235fef2cf57899f9e1892ddb8a50fa154f46189bc40e506d971  $archive" | sha256sum -c -
           mkdir -p approved-package
           tar -xzf "$archive" -C approved-package
@@ -191,3 +193,22 @@ jobs:
           retention-days: 90
           path: candidate/
           if-no-files-found: error
+
+  consumer:
+    needs: candidate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@v4
+        with:
+          name: integration-candidate
+          path: candidate
+      - name: Verify candidate against current Becomuna main without modifying its pin
+        run: |
+          git clone --depth 1 --branch main https://github.com/bryanhkelly/becomuna.git "$RUNNER_TEMP/becomuna"
+          node scripts/check-becomuna-consumer.mjs "$RUNNER_TEMP/becomuna" candidate
