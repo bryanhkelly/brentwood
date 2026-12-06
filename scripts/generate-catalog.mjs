@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 import { layerOf, stabilityOf } from "./catalog-classification.mjs";
-import { canonicalName, LEGACY_NAMES } from "./component-names.mjs";
+import { canonicalName, categoryOf, LEGACY_NAMES } from "./component-names.mjs";
 
 const cwd = process.cwd();
 const entry = path.join(cwd, "src/index.ts");
@@ -56,6 +56,8 @@ const exports = checker
       source: file,
       kind: value ? "value" : "type",
       layer: layerOf(modulePath, symbol.name),
+      category: categoryOf(modulePath, preferredName),
+      owner: layerOf(modulePath, symbol.name) === "analytics" ? "intelligence" : "shared-foundations",
       stability: stabilityOf(modulePath, symbol.name),
       description,
       ...(component && !deprecated

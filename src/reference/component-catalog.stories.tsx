@@ -2,7 +2,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { LAYERS, layerOf, stabilityOf } from "../../scripts/catalog-classification.mjs";
-import { canonicalName, LEGACY_NAMES } from "../../scripts/component-names.mjs";
+import { canonicalName, categoryOf, LEGACY_NAMES } from "../../scripts/component-names.mjs";
 import {
   Link,
   PageFrame,
@@ -33,6 +33,7 @@ const entries = Object.entries(modules)
         name,
         modulePath,
         layer: layerOf(modulePath, name),
+        category: categoryOf(modulePath, name),
         stability: stabilityOf(modulePath, name),
       }));
   })
@@ -67,6 +68,7 @@ function Catalog() {
             <TableHeader>
               <TableRow>
                 <TableHead>Component</TableHead>
+                <TableHead>Category</TableHead>
                 <TableHead>Maturity</TableHead>
                 <TableHead>Source</TableHead>
               </TableRow>
@@ -75,6 +77,7 @@ function Catalog() {
               {rows.map((row) => (
                 <TableRow key={row.name}>
                   <TableRowHead>{row.name}</TableRowHead>
+                  <TableCell>{row.category}</TableCell>
                   <TableCell>
                     <StatusBadge tone={tone[row.stability]}>{row.stability}</StatusBadge>
                   </TableCell>

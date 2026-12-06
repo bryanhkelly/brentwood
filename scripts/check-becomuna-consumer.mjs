@@ -68,7 +68,15 @@ try {
   run("npm", ["run", "build:web"], worktree);
   run("npm", ["run", "typecheck", "-w", "@becomuna/web"], worktree);
   run("npm", ["test", "-w", "@becomuna/web"], worktree);
-  console.log("Consumer build and compliance passed. Authenticated browser workflows remain a separate release gate.");
+  console.log("Legacy-compatible consumer build and compliance passed.");
+  const migration = resolve("scripts/migrate-brentwood-names.mjs");
+  run(process.execPath, [migration, worktree, "--write"], checkout);
+  run(process.execPath, [migration, worktree, "--check"], checkout);
+  run("npm", ["run", "brentwood:check"], worktree);
+  run("npm", ["run", "build:web"], worktree);
+  run("npm", ["run", "typecheck", "-w", "@becomuna/web"], worktree);
+  run("npm", ["test", "-w", "@becomuna/web"], worktree);
+  console.log("Canonical-name consumer build and compliance passed. Authenticated browser workflows remain separate.");
 } finally {
   if (added) run("git", ["worktree", "remove", "--force", worktree], checkout);
   rmSync(temp, { recursive: true, force: true });
