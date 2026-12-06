@@ -53,12 +53,16 @@ export function initialWebsiteDraft(identity = "Community Learning Center", facu
 
 export function validWebsiteDraft(draft: WebsiteDraft) {
   return (
-    !!draft.identity.trim() && draft.identity.length <= 200 &&
-    !!draft.about.trim() && draft.about.length <= 4000 &&
-    !!draft.contact.trim() && draft.contact.length <= 200 &&
+    !!draft.identity.trim() &&
+    draft.identity.length <= 200 &&
+    !!draft.about.trim() &&
+    draft.about.length <= 4000 &&
+    !!draft.contact.trim() &&
+    draft.contact.length <= 200 &&
     (palettes as readonly string[]).includes(draft.palette) &&
     (typography as readonly string[]).includes(draft.typography) &&
-    typeof draft.faculty === "string" && draft.faculty.length <= 200
+    typeof draft.faculty === "string" &&
+    draft.faculty.length <= 200
   );
 }
 
@@ -89,12 +93,16 @@ export function restoreWebsite(raw: unknown): WebsiteSnapshot {
   if (Array.isArray(input.revisions)) {
     for (const value of input.revisions) {
       if (
-        value && typeof value === "object" &&
-        Number.isSafeInteger(value.id) && value.id > (revisions.at(-1)?.id ?? 0) &&
-        value.content && typeof value.content === "object" &&
-        ["identity", "about", "contact", "palette", "typography", "faculty"].every(
+        value &&
+        typeof value === "object" &&
+        Number.isSafeInteger(value.id) &&
+        value.id > (revisions.at(-1)?.id ?? 0) &&
+        value.content &&
+        typeof value.content === "object" &&
+        (["identity", "about", "contact", "palette", "typography", "faculty"] as const).every(
           (key) => typeof value.content[key] === "string",
-        ) && validWebsiteDraft(value.content)
+        ) &&
+        validWebsiteDraft(value.content)
       ) {
         revisions.push({ id: value.id, content: { ...value.content } });
       }
@@ -111,9 +119,8 @@ export function restoreLaunch(raw: unknown, websitePublished: boolean): LaunchSn
   const v = raw as Partial<LaunchSnapshot>;
   const savedName = typeof v.savedName === "string" ? v.savedName.trim().slice(0, 200) : "";
   const outreach = !!savedName && v.outreach === true;
-  const generation = outreach && ["queued", "running", "partial", "succeeded"].includes(v.generation ?? "")
-    ? v.generation!
-    : "idle";
+  const generation =
+    outreach && ["queued", "running", "partial", "succeeded"].includes(v.generation ?? "") ? v.generation! : "idle";
   const review = generation === "succeeded" && v.review === true;
   return { savedName, outreach, generation, review, enrollment: websitePublished && review && v.enrollment === true };
 }

@@ -208,7 +208,17 @@ function ReferenceApp() {
       ? "platform"
       : route.kind === "registrar" || route.kind === "enrollment"
         ? "registrar"
-        : isAdmin || ["launch", "websiteBrand", "websitePreview", "campaigns", "services", "curriculum", "course", "events"].includes(route.kind)
+        : isAdmin ||
+            [
+              "launch",
+              "websiteBrand",
+              "websitePreview",
+              "campaigns",
+              "services",
+              "curriculum",
+              "course",
+              "events",
+            ].includes(route.kind)
           ? "siteHome"
           : route.kind === "family" || route.kind === "familyRecords"
             ? "family"
@@ -410,11 +420,13 @@ function ReferenceApp() {
       <WebsiteBrandExample
         key={epoch}
         state={state.website}
-        update={(website) => update({
-          ...state,
-          website,
-          launch: website.published === null ? { ...state.launch, enrollment: false } : state.launch,
-        })}
+        update={(website) =>
+          update({
+            ...state,
+            website,
+            launch: website.published === null ? { ...state.launch, enrollment: false } : state.launch,
+          })
+        }
         siteName={state.launch.savedName || "Community Learning Center"}
         faculty={state.publicProfile.displayName}
         onReturn={() => navigate(routes.launch.path)}

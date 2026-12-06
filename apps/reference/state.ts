@@ -3,7 +3,14 @@ import { activities, learners, meetings } from "../../src/reference/fixtures/pil
 
 import { initialProfessionalProfile, type ProfileVersion } from "../../src/reference/fixtures/pilot-profile.ts";
 
-import { initialLaunch, initialWebsite, restoreLaunch, restoreWebsite, type LaunchSnapshot, type WebsiteSnapshot } from "../../src/reference/fixtures/site-launch-state.ts";
+import {
+  initialLaunch,
+  initialWebsite,
+  restoreLaunch,
+  restoreWebsite,
+  type LaunchSnapshot,
+  type WebsiteSnapshot,
+} from "../../src/reference/fixtures/site-launch-state.ts";
 
 export const storageKey = "brentwood-reference:pilot:v1";
 

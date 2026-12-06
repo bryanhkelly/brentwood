@@ -41,9 +41,10 @@ export function LaunchExample({
   const [localPublished, setPublished] = useState(false);
   const published = websitePublished ?? localPublished;
   const { savedName, outreach, review, enrollment } = current;
-  const generation: OperationState = current.generation === "partial"
-    ? { kind: "partial", detail: "Content was saved, but the latest result could not be loaded." }
-    : { kind: current.generation };
+  const generation: OperationState =
+    current.generation === "partial"
+      ? { kind: "partial", detail: "Content was saved, but the latest result could not be loaded." }
+      : { kind: current.generation };
   function change(patch: Partial<LaunchSnapshot>) {
     const next = { ...current, ...patch };
     if (onSnapshotChange) onSnapshotChange(next);
@@ -53,7 +54,8 @@ export function LaunchExample({
   const setOutreach = (outreach: boolean) => change({ outreach });
   const setReview = (review: boolean) => change({ review });
   const setEnrollment = (enrollment: boolean) => change({ enrollment });
-  const setGeneration = (next: { kind: LaunchSnapshot["generation"]; detail?: string }) => change({ generation: next.kind });
+  const setGeneration = (next: { kind: LaunchSnapshot["generation"]; detail?: string }) =>
+    change({ generation: next.kind });
   const [confirm, setConfirm] = useState<"publish" | "enroll" | null>(null);
   const prepared = review && generation.kind === "succeeded";
   const canPublish = !!savedName && outreach && prepared;
@@ -249,7 +251,11 @@ export function LaunchExample({
                     Open Website & Brand
                   </Button>
                 ) : (
-                  <Button className="self-start" disabled={!canPublish || published} onClick={() => setConfirm("publish")}>
+                  <Button
+                    className="self-start"
+                    disabled={!canPublish || published}
+                    onClick={() => setConfirm("publish")}
+                  >
                     Publish site
                   </Button>
                 )}
