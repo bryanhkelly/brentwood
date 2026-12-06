@@ -1,5 +1,24 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { ActionFooter, Button, ContentTabs, DashboardProgress, Field, InstructionalMedia, Inline, MasterDetailListItem, PageFrame, PageHeader, ProductIcon, Stack, StatusBadge, Surface, Textarea, Typography, Notice, type InstructionalMediaState } from "../../index";
+import {
+  ActionFooter,
+  Button,
+  ContentTabs,
+  DashboardProgress,
+  Field,
+  InstructionalMedia,
+  Inline,
+  MasterDetailListItem,
+  PageFrame,
+  PageHeader,
+  ProductIcon,
+  Stack,
+  StatusBadge,
+  Surface,
+  Textarea,
+  Typography,
+  Notice,
+  type InstructionalMediaState,
+} from "../../index";
 import { exampleRecording } from "./example-media";
 
 const lessons = [

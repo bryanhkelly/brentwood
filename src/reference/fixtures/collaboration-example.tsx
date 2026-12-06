@@ -1,5 +1,13 @@
 import { useState } from "react";
-import { Button, CollaborationDirectoryPage, Drawer, Notice, Panel, Stack, type CollaborationDirectoryPageProps } from "../../index";
+import {
+  Button,
+  CollaborationDirectoryPage,
+  Drawer,
+  Notice,
+  Panel,
+  Stack,
+  type CollaborationDirectoryPageProps,
+} from "../../index";
 import { exampleSiteArtwork } from "./example-record-images";
 
 const events = [

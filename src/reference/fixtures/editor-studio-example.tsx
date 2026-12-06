@@ -1,5 +1,22 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { ActionDialog, ActionFooter, Button, Field, Inline, Input, MasterDetailListItem, PageFrame, PageHeader, Stack, StatusBadge, StudioLayout, Surface, Textarea, Typography, Notice } from "../../index";
+import {
+  ActionDialog,
+  ActionFooter,
+  Button,
+  Field,
+  Inline,
+  Input,
+  MasterDetailListItem,
+  PageFrame,
+  PageHeader,
+  Stack,
+  StatusBadge,
+  StudioLayout,
+  Surface,
+  Textarea,
+  Typography,
+  Notice,
+} from "../../index";
 
 type Section = { id: string; kind: "content" | "assessment"; title: string; body: string; points: string };
 const initial: Section[] = [

@@ -1,5 +1,20 @@
 import { useState } from "react";
-import { ActionDialog, ActionFooter, AssistantMessage, AsyncOperationStatus, Button, Field, PageFrame, PageHeader, Stack, Textarea, Typography, Notice, type AssistantProposal, type OperationState } from "../../index";
+import {
+  ActionDialog,
+  ActionFooter,
+  AssistantMessage,
+  AsyncOperationStatus,
+  Button,
+  Field,
+  PageFrame,
+  PageHeader,
+  Stack,
+  Textarea,
+  Typography,
+  Notice,
+  type AssistantProposal,
+  type OperationState,
+} from "../../index";
 
 const initialProposal: AssistantProposal = {
   id: "reminder",
