@@ -177,7 +177,15 @@ export function AdminExperience({
               status: active,
               operations: { rows: [{ id: "learning", name: "Community education", kind: "Learning" }] },
               sites: {
-                rows: [{ id: "center", name: site, kind: "Learning center", timezone: state.settings.timezone, openAllowed: true }],
+                rows: [
+                  {
+                    id: "center",
+                    name: site,
+                    kind: "Learning center",
+                    timezone: state.settings.timezone,
+                    openAllowed: true,
+                  },
+                ],
                 onOpen: to("site"),
               },
             },

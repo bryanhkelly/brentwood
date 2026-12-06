@@ -155,7 +155,9 @@ function ReferenceApp() {
   const [path, setPath] = useState(currentPath);
   const [persona, setPersona] = useState<Persona>(() => {
     try {
-      return routePersona(resolveRoute(currentPath())) ?? readPersona(sessionStorage.getItem("brentwood-reference:persona"));
+      return (
+        routePersona(resolveRoute(currentPath())) ?? readPersona(sessionStorage.getItem("brentwood-reference:persona"))
+      );
     } catch {
       return "dashboard";
     }
@@ -426,10 +428,23 @@ function ReferenceApp() {
         }
       />
     );
-  } else if (route.kind === "fieldTrips" || route.kind === "schoolYears" || route.kind === "goLinks" || route.kind === "enrichment" || route.kind === "workflows") {
+  } else if (
+    route.kind === "fieldTrips" ||
+    route.kind === "schoolYears" ||
+    route.kind === "goLinks" ||
+    route.kind === "enrichment" ||
+    route.kind === "workflows"
+  ) {
     page = <SiteOperations key={route.kind + epoch} kind={route.kind} state={state} update={update} go={navigate} />;
-  } else if (route.kind === "catalog" || route.kind === "completion" || route.kind === "activity" || route.kind === "discovery") {
-    page = <LearningOperations key={route.kind + epoch} kind={route.kind} state={state} update={update} go={navigate} />;
+  } else if (
+    route.kind === "catalog" ||
+    route.kind === "completion" ||
+    route.kind === "activity" ||
+    route.kind === "discovery"
+  ) {
+    page = (
+      <LearningOperations key={route.kind + epoch} kind={route.kind} state={state} update={update} go={navigate} />
+    );
   } else if (route.kind === "studentServices" || route.kind === "safeguarding" || route.kind === "studentCare") {
     page = <StudentCare key={route.kind + epoch} kind={route.kind} state={state} update={update} />;
   } else if (route.kind === "guardianGroups" || route.kind === "surveys" || route.kind === "surveyResponse") {

@@ -1,12 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import {
-  SelectedEntityCollection,
-  HierarchicalEntityPicker,
-  Stack,
-  type SelectedEntity,
-} from "../../index";
+import { SelectedEntityCollection, HierarchicalEntityPicker, Stack, type SelectedEntity } from "../../index";
 import { PeopleAndTags, Relationship } from "../../reference/fixtures/relationship-example";
 
 const meta = { title: "03 Components/Entity relationships", parameters: { layout: "padded" } } satisfies Meta;

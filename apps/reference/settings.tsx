@@ -9,23 +9,33 @@ export function InstitutionalSettings({ state, update }: { state: PilotState; up
     <PageFrame width="reading">
       <PageHeader title="Organization settings" subtitle="Community Learning Network · reference simulation" />
       <Surface tone="panel" padding="standard">
-        <form onSubmit={(event) => {
-          event.preventDefault();
-          update({ ...state, settings: draft });
-          setSaved(true);
-        }}>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            update({ ...state, settings: draft });
+            setSaved(true);
+          }}
+        >
           <Stack gap="relaxed">
             <Field label="Organization contact email" required>
-              <Input type="email" required value={draft.email} onChange={(event) => {
-                setDraft({ ...draft, email: event.target.value });
-                setSaved(false);
-              }} />
+              <Input
+                type="email"
+                required
+                value={draft.email}
+                onChange={(event) => {
+                  setDraft({ ...draft, email: event.target.value });
+                  setSaved(false);
+                }}
+              />
             </Field>
             <Field label="Time zone">
-              <Select value={draft.timezone} onChange={(event) => {
-                setDraft({ ...draft, timezone: event.target.value });
-                setSaved(false);
-              }}>
+              <Select
+                value={draft.timezone}
+                onChange={(event) => {
+                  setDraft({ ...draft, timezone: event.target.value });
+                  setSaved(false);
+                }}
+              >
                 <option value="America/Los_Angeles">Pacific</option>
                 <option value="America/Chicago">Central</option>
                 <option value="America/New_York">Eastern</option>

@@ -108,7 +108,8 @@ export function restoreState(raw: string | null): PilotState {
       settings: {
         email: typeof value.settings?.email === "string" ? value.settings.email : baseline.settings.email,
         timezone: ["America/Los_Angeles", "America/Chicago", "America/New_York"].includes(value.settings?.timezone)
-          ? value.settings.timezone : baseline.settings.timezone,
+          ? value.settings.timezone
+          : baseline.settings.timezone,
       },
       groupPermission: value.groupPermission === true,
       surveyOpen: value.surveyOpen === true,
@@ -232,6 +233,14 @@ export function siteProjection(state: PilotState) {
 
 export function credentialProjection(state: PilotState) {
   return state.completionAwarded && pilotLessons.every((lesson) => state.completed.includes(lesson.id))
-    ? [{ id: "digital-completion", title: "AI & Digital Skills", period: "December 2026", detail: "Noncredit workshop completion", status: { label: "Confirmed", tone: "success" as const } }]
+    ? [
+        {
+          id: "digital-completion",
+          title: "AI & Digital Skills",
+          period: "December 2026",
+          detail: "Noncredit workshop completion",
+          status: { label: "Confirmed", tone: "success" as const },
+        },
+      ]
     : [];
 }

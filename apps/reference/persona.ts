@@ -1,12 +1,41 @@
 import { resolveRoute, routes } from "./routes.ts";
 
-export const personas = ["dashboard", "family", "teaching", "facilitation", "registrar", "siteHome", "intelligence", "platform"] as const;
+export const personas = [
+  "dashboard",
+  "family",
+  "teaching",
+  "facilitation",
+  "registrar",
+  "siteHome",
+  "intelligence",
+  "platform",
+] as const;
 export type Persona = (typeof personas)[number];
 
-const adminRouteKinds = new Set<string>(["siteHome", "organizations", "organization", "people", "site", "programs", "program", "deployments", "deployment", "classes", "classRecord"]);
+const adminRouteKinds = new Set<string>([
+  "siteHome",
+  "organizations",
+  "organization",
+  "people",
+  "site",
+  "programs",
+  "program",
+  "deployments",
+  "deployment",
+  "classes",
+  "classRecord",
+]);
 
 export function routePersona(route: ReturnType<typeof resolveRoute>): Persona | undefined {
-  if (route.kind === "dashboard" || route.kind === "learning" || route.kind === "class" || route.kind === "activity" || route.kind === "studentCare" || route.kind === "discovery") return "dashboard";
+  if (
+    route.kind === "dashboard" ||
+    route.kind === "learning" ||
+    route.kind === "class" ||
+    route.kind === "activity" ||
+    route.kind === "studentCare" ||
+    route.kind === "discovery"
+  )
+    return "dashboard";
   const executive = ["intelligence", "geography", "funding", "impact", "reports", "analysis"].includes(route.kind);
   const platform = route.kind === "platform";
   return executive

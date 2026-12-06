@@ -23,7 +23,10 @@ import { AccountLifecycle } from "../../src/reference/fixtures/account-example";
 import { Billing } from "../../src/reference/fixtures/billing-example";
 import { Purchase } from "../../src/reference/fixtures/purchase-example";
 
-import { FacilitatorSessionExample, ClassroomDisplayExample } from "../../src/reference/fixtures/facilitated-learning-example";
+import {
+  FacilitatorSessionExample,
+  ClassroomDisplayExample,
+} from "../../src/reference/fixtures/facilitated-learning-example";
 
 import { ClassificationExample, RelationshipsExample } from "../../src/reference/fixtures/relationship-example";
 
