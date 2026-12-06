@@ -1,6 +1,6 @@
 import type {Meta,StoryObj} from "@storybook/react-vite";
 import {expect,within} from "storybook/test";
-import {Grid,Stack,StatCard,Typography} from "../../index";
+import {BrentwoodProvider,Grid,Stack,MetricCard,Typography} from "../../index";
 const meta={title:"04 Composites/Metric presentation",parameters:{layout:"padded"}} satisfies Meta;
 export default meta;
 type Story=StoryObj<typeof meta>;
@@ -8,11 +8,11 @@ export const MetricVariants:Story={
   render:()=> <Stack gap="section">
     <Typography as="h1" variant="page">Metric presentation</Typography>
     <Grid columns={2} gap="relaxed">
-      <StatCard label="Active learners" value="12,480" emphasis="hero" comparison={{label:"+1,680 vs prior quarter"}}
+      <MetricCard label="Active learners" value="12,480" emphasis="hero" comparison={{label:"+1,680 vs prior quarter"}}
         trend={{label:"Monthly learners",points:[{label:"September",value:9800},{label:"October",value:11200},{label:"November",value:12480}]}}/>
-      <StatCard label="Completion rate" value="78%" target={{current:78,value:85,format:"percent"}} hint="Selected cohort"/>
-      <StatCard surface="plain" label="Participants reached" value="120" target={{current:120,value:100}}/>
-      <StatCard surface="plain" label="Evidence coverage" value="Unavailable" target={{current:null,value:100,format:"percent"}}
+      <MetricCard label="Completion rate" value="78%" target={{current:78,value:85,format:"percent"}} hint="Selected cohort"/>
+      <MetricCard surface="plain" label="Participants reached" value="120" target={{current:120,value:100}}/>
+      <MetricCard surface="plain" label="Evidence coverage" value="Unavailable" target={{current:null,value:100,format:"percent"}}
         trend={{label:"Coverage",format:"percent",points:[{label:"September",value:90},{label:"October",value:null},{label:"November",value:95}]}}/>
     </Grid>
   </Stack>,
@@ -36,9 +36,9 @@ export const SharedScaleTrends:Story={
   render:()=> <Stack gap="section">
     <Typography as="h1" variant="page">Comparable metric trends</Typography>
     <Grid columns={2}>
-      <StatCard label="West" value="82%" trend={{label:"West completion",format:"percent",domain:[0,100],points:[{label:"October",value:80},{label:"November",value:82}]}}/>
-      <StatCard label="South" value="82%" trend={{label:"South completion",format:"percent",domain:[0,100],points:[{label:"October",value:50},{label:"November",value:82}]}}/>
-      <StatCard label="Invalid comparison scale" value="82%" trend={{label:"Invalid",format:"percent",domain:[0,50],points:[{label:"October",value:80},{label:"November",value:82}]}}/>
+      <MetricCard label="West" value="82%" trend={{label:"West completion",format:"percent",domain:[0,100],points:[{label:"October",value:80},{label:"November",value:82}]}}/>
+      <MetricCard label="South" value="82%" trend={{label:"South completion",format:"percent",domain:[0,100],points:[{label:"October",value:50},{label:"November",value:82}]}}/>
+      <MetricCard label="Invalid comparison scale" value="82%" trend={{label:"Invalid",format:"percent",domain:[0,50],points:[{label:"October",value:80},{label:"November",value:82}]}}/>
     </Grid>
   </Stack>,
   play:async({canvasElement})=>{
@@ -56,10 +56,10 @@ export const BulletScorecard:Story={
   render:()=> <Stack gap="section">
     <Typography as="h1" variant="page">Performance scorecard</Typography>
     <Grid columns={2} gap="relaxed">
-      <StatCard label="West completion" value="78%" target={{current:78,value:85,format:"percent",bullet:{maximum:100,benchmark:70}}}/>
-      <StatCard label="South completion" value="94%" target={{current:94,value:85,format:"percent",bullet:{maximum:100,benchmark:70}}}/>
-      <StatCard label="East completion" value="Unavailable" target={{current:null,value:85,format:"percent",bullet:{maximum:100}}}/>
-      <StatCard label="Invalid scale" value="94%" target={{current:94,value:85,format:"percent",bullet:{maximum:90}}}/>
+      <MetricCard label="West completion" value="78%" target={{current:78,value:85,format:"percent",bullet:{maximum:100,benchmark:70}}}/>
+      <MetricCard label="South completion" value="94%" target={{current:94,value:85,format:"percent",bullet:{maximum:100,benchmark:70}}}/>
+      <MetricCard label="East completion" value="Unavailable" target={{current:null,value:85,format:"percent",bullet:{maximum:100}}}/>
+      <MetricCard label="Invalid scale" value="94%" target={{current:94,value:85,format:"percent",bullet:{maximum:90}}}/>
     </Grid>
   </Stack>,
   play:async({canvasElement})=>{
@@ -79,12 +79,12 @@ export const SignatureMetrics:Story={
   render:()=> <Stack gap="section">
     <Typography as="h1" variant="page">Signature intelligence metrics</Typography>
     <Grid columns={2} gap="relaxed">
-      <StatCard label="Active learners" value="12,480" emphasis="hero" comparison={{current:12480,prior:10800,basis:"prior quarter",tone:"success"}} trend={{label:"Monthly learners",points:[{label:"September",value:9800},{label:"October",value:11200},{label:"November",value:12480}]}}/>
-      <StatCard label="Completion rate" value="78%" comparison={{current:78,prior:72,basis:"prior quarter",format:"percent",tone:"success"}} target={{current:78,value:85,format:"percent",bullet:{maximum:100}}}/>
-      <StatCard label="New sites" value="12" emphasis="compact" comparison={{current:12,prior:0,basis:"prior quarter"}} target={{current:12,value:10}}/>
-      <StatCard label="Evidence coverage" value="Unavailable" emphasis="compact" comparison={{current:null,prior:80,basis:"prior quarter",format:"percent"}}/>
-      <StatCard label="Operating cost" value="$80.00" emphasis="compact" comparison={{current:80,prior:100,basis:"prior quarter",format:"usd",tone:"success"}}/>
-      <StatCard label="Target achieved" value="85%" emphasis="compact" target={{current:85,value:85,format:"percent"}}/>
+      <MetricCard label="Active learners" value="12,480" emphasis="hero" comparison={{current:12480,prior:10800,basis:"prior quarter",tone:"success"}} trend={{label:"Monthly learners",points:[{label:"September",value:9800},{label:"October",value:11200},{label:"November",value:12480}]}}/>
+      <MetricCard label="Completion rate" value="78%" comparison={{current:78,prior:72,basis:"prior quarter",format:"percent",tone:"success"}} target={{current:78,value:85,format:"percent",bullet:{maximum:100}}}/>
+      <MetricCard label="New sites" value="12" emphasis="compact" comparison={{current:12,prior:0,basis:"prior quarter"}} target={{current:12,value:10}}/>
+      <MetricCard label="Evidence coverage" value="Unavailable" emphasis="compact" comparison={{current:null,prior:80,basis:"prior quarter",format:"percent"}}/>
+      <MetricCard label="Operating cost" value="$80.00" emphasis="compact" comparison={{current:80,prior:100,basis:"prior quarter",format:"usd",tone:"success"}}/>
+      <MetricCard label="Target achieved" value="85%" emphasis="compact" target={{current:85,value:85,format:"percent"}}/>
     </Grid>
   </Stack>,
   play:async({canvasElement})=>{
@@ -101,5 +101,14 @@ export const SignatureMetrics:Story={
     await expect(canvas.getByText("At target")).toBeVisible();
     const view=canvasElement.ownerDocument.defaultView!;
     await expect(parseFloat(view.getComputedStyle(canvas.getByText("12",{exact:true})).fontSize)).toBeLessThan(parseFloat(view.getComputedStyle(canvas.getByText("78%",{exact:true,selector:'[data-type="metric"]'})).fontSize));
+  }
+};
+
+export const LocalizedCurrency:Story={
+  render:()=> <BrentwoodProvider locale="de-DE"><MetricCard label="Funding" value={1234.5} measureContext={{id:"funding",definition:"Synthetic funding",unit:"currency",currency:"EUR",population:"Sites",aggregation:"Sum",scope:"North",period:"December",timeBasis:"Calendar",asOf:"2026-12-01",source:"Example",verification:"Synthetic",missingValues:"None"}} comparison={{current:1234.5,prior:1000,basis:"prior month"}}/></BrentwoodProvider>,
+  play:async({canvasElement})=>{
+    const canvas=within(canvasElement);
+    await expect(canvas.getByText(/1\.234,50\s*€/)).toBeVisible();
+    await expect(canvas.getByText(/Previously 1\.000,00\s*€/)).toBeVisible();
   }
 };

@@ -1,0 +1,117 @@
+import { createContext, useContext, useMemo } from "react";
+import type { BrentwoodStringOverrides } from "./provider";
+
+export type CoreStrings = {
+  searchOptions: string;
+  noMatchingOptions: string;
+  selectedOptions: (fieldLabel?: string) => string;
+  remove: (itemLabel: string) => string;
+  dismiss: (itemLabel: string) => string;
+  moreActions: string;
+  notifications: string;
+  help: (topic: string) => string;
+  closeHelp: string;
+  close: string;
+  loading: string;
+  pagination: string;
+  previous: string;
+  next: string;
+  pageOf: (page: number, pageCount: number) => string;
+  recordWindow: string;
+  startDate: string;
+  endDate: string;
+  dateRange: string;
+  endBeforeStart: string;
+  datesUseTimeZone: (timeZone: string) => string;
+  correctErrors: string;
+  unsavedChanges: string;
+  discardChangesTitle: string;
+  discardChangesDescription: string;
+  stayOnPage: string;
+  discardChanges: string;
+  recordedTimeUnavailable: string;
+  progressComplete: (percent: string) => string;
+  decrease: (fieldLabel: string) => string;
+  increase: (fieldLabel: string) => string;
+};
+
+export const defaultCoreStrings: CoreStrings = {
+  searchOptions: "Search options",
+  noMatchingOptions: "No matching options",
+  selectedOptions: (fieldLabel) => (fieldLabel ? "Selected " + fieldLabel : "Selected options"),
+  remove: (itemLabel) => "Remove " + itemLabel,
+  dismiss: (itemLabel) => "Dismiss " + itemLabel,
+  moreActions: "More actions",
+  notifications: "Notifications",
+  help: (topic) => "Help: " + topic,
+  closeHelp: "Close help",
+  close: "Close",
+  loading: "Loading",
+  pagination: "Pagination",
+  previous: "Previous",
+  next: "Next",
+  pageOf: (page, pageCount) => "Page " + page + " of " + pageCount,
+  recordWindow: "Record window",
+  startDate: "Start date",
+  endDate: "End date",
+  dateRange: "Date range",
+  endBeforeStart: "End date must be on or after the start date.",
+  datesUseTimeZone: (timeZone) => "Dates use " + timeZone + ". This control does not convert timezones.",
+  correctErrors: "Correct the following before continuing",
+  unsavedChanges: "You have unsaved changes.",
+  discardChangesTitle: "Discard unsaved changes?",
+  discardChangesDescription: "Your unsaved changes will be lost.",
+  stayOnPage: "Stay on this page",
+  discardChanges: "Discard changes",
+  recordedTimeUnavailable: "Recorded time unavailable",
+  progressComplete: (percent) => percent + " complete",
+  decrease: (fieldLabel) => "Decrease " + fieldLabel,
+  increase: (fieldLabel) => "Increase " + fieldLabel,
+};
+
+export const sharedCoreStrings = {
+  forms: {
+    required: "(required)",
+    selectOption: "Select an option.",
+    selectAtLeastOne: "Select at least one option.",
+  },
+  common: { unavailable: "Unavailable" },
+};
+
+const defaultControlStrings = { ...defaultCoreStrings, ...sharedCoreStrings };
+
+type ControlStrings = typeof defaultControlStrings;
+const mergedByOverrides = new WeakMap<BrentwoodStringOverrides, ControlStrings>();
+
+/** Merged once per overrides object, not once per component. */
+export function mergeCoreStrings(overrides?: BrentwoodStringOverrides): ControlStrings {
+  if (!overrides) return defaultControlStrings;
+  let merged = mergedByOverrides.get(overrides);
+  if (!merged) {
+    merged = {
+      ...defaultControlStrings,
+      ...overrides,
+      forms: { ...sharedCoreStrings.forms, ...overrides.forms },
+      common: { ...sharedCoreStrings.common, ...overrides.common },
+    };
+    mergedByOverrides.set(overrides, merged);
+  }
+  return merged;
+}
+
+type ContextSettings = {
+  locale: string;
+  timeZone: string;
+  overrides?: BrentwoodStringOverrides;
+};
+
+export const BrentwoodContext = createContext<ContextSettings>({ locale: "en-US", timeZone: "UTC" });
+
+/** Internal controls resolve only core copy, keeping the pattern dictionary tree-shakable. */
+export function useCoreBrentwood() {
+  const settings = useContext(BrentwoodContext);
+  return useMemo(
+    () => ({ locale: settings.locale, timeZone: settings.timeZone, strings: mergeCoreStrings(settings.overrides) }),
+    [settings],
+  );
+}

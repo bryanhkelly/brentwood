@@ -12,9 +12,18 @@ export function CreateAction({ children }: { children: ReactElement }) {
   // The canonical Button owns visual treatments and link-style semantics.
   // Preserve the Link/button's original navigation and event props.
   const child = children as ReactElement<{ children?: ReactNode }>;
-  return <Button asChild size="lg" data-create-action="" className="can-create-action">
-    {cloneElement(child, undefined, <><Plus aria-hidden="true" />{child.props.children}</>)}
-  </Button>;
+  return (
+    <Button asChild size="lg" data-create-action="" className="can-create-action">
+      {cloneElement(
+        child,
+        undefined,
+        <>
+          <Plus aria-hidden="true" />
+          {child.props.children}
+        </>,
+      )}
+    </Button>
+  );
 }
 
 /** Secondary header navigation next to a CreateAction; never styled as primary. */

@@ -10,10 +10,10 @@ Prioritize independent installation, committed lockfile, typecheck, Storybook bu
 
 V7 acceptance has two authorized tracks. Do **not** declare the entire design system locked until both have finished their acceptance reviews.
 
-| Workstream | Scope | Freeze |
-| --- | --- | --- |
+| Workstream                                     | Scope                                                                                                                                                       | Freeze                                                                                                                                       |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | Shared foundations + non-reporting experiences | Tokens/primitives/controls, shells, collection/record/form/workflow/learning/admin references, installed-package readiness, non-reporting visual acceptance | Active: no new non-reporting screens, capture cases, dependencies, or non-analytics public exports without an intentional freeze-list update |
-| Intelligence / analytics | Analytical tables, coordinated exploration, geographic intelligence, institutional dashboards, ReportChart/StatCard/geography contracts | **Active and not frozen.** Owned by the intelligence workstream |
+| Intelligence / analytics                       | Analytical tables, coordinated exploration, geographic intelligence, institutional dashboards, ReportChart/StatCard/geography contracts                     | **Active and not frozen.** Owned by the intelligence workstream                                                                              |
 
 ### Analytics ownership (do not edit without coordination)
 
@@ -36,13 +36,16 @@ Until non-reporting visual acceptance is recorded in [docs/OPEN-GAPS.md](docs/OP
 
 ## Public API
 
+Follow [docs/COMPONENT-NAMING.md](docs/COMPONENT-NAMING.md). Use canonical public names in new code. Compatibility aliases must reference the same implementation and are removed only after downstream migration and owner acceptance.
+
 Frozen **named** non-reporting exports and maturity contracts live in `scripts/public-api-freeze.mjs` and are enforced by `scripts/smoke-package.mjs`. Analytics baseline names must remain present; additional analytics exports are allowed. Changing frozen non-reporting names requires an owning story and an intentional freeze-list update. Catalog status stays `candidate` until both workstreams are accepted and the owner approves a tag.
 
 ## Working process
 
 - Prefer a branch and pull request for multi-file work. Do not push one-file commits that leave main red between steps.
 - Batch related changes: implementation + stories + docs + capture updates in one coherent revision.
-- Keep status docs short (`FOUNDATION-READINESS`, `RELEASE-READINESS`, `OPEN-GAPS`). Do not append long agent pass journals there.
+- Run `npm run check` (lint, format, tokens, unit, typecheck, build, package smoke) and `npm run test:storybook` before pushing. Analytics-owned and shared capture/smoke scripts are excluded from Prettier.
+- Keep status docs short (`FOUNDATION-READINESS`, `RELEASE-READINESS`, `OPEN-GAPS`). Do not append long agent pass journals there. `docs/OPEN-GAPS.md` is the single status page; record decisions in `docs/DECISIONS.md`.
 
 ## Interface contracts
 

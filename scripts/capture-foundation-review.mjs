@@ -3,6 +3,7 @@ import {createReadStream} from "node:fs";
 import {readFile,mkdir,stat,writeFile} from "node:fs/promises";
 import {resolve,extname,relative,isAbsolute} from "node:path";
 import {chromium} from "playwright";
+import {chromiumLaunchOptions} from "./browser-launch.mjs";
 
 // Render the actual static Storybook build, not an independently styled fixture.
 const root=resolve("storybook-static");
@@ -19,7 +20,7 @@ const cases=[
  {id:"confirmation",file:"action-dialog.stories.tsx",story:"pending-cannot-dismiss",ready:{role:"dialog",name:"Revoke preview"}},
  {id:"button-hierarchy",file:"button.stories.tsx",story:"action-hierarchy-visual-review",ready:{role:"heading",name:"Button hierarchy"}},
  {id:"semantic-colors",file:"feedback.stories.tsx",story:"semantic-color-families",ready:{role:"heading",name:"Semantic color families"}},
- {id:"product-icons",file:"product-icon.stories.tsx",story:"vocabulary",ready:{role:"heading",name:"Product iconography"}},
+ {id:"product-icons",file:"product-icon.stories.tsx",story:"visual-review",ready:{role:"heading",name:"Product iconography"}},
  {id:"frozen-focus",file:"table.stories.tsx",story:"frozen-focus",ready:{role:"heading",name:"Frozen row focus"}},
  {id:"table-density",file:"table.stories.tsx",story:"density-and-row-identity",ready:{role:"heading",name:"Table density"}},
  {id:"contextual-tooltip",file:"tooltip.stories.tsx",story:"visual-review",ready:{role:"heading",name:"Contextual help"}},
@@ -131,7 +132,7 @@ await new Promise((resolve,reject)=>{server.once("error",reject);server.listen(0
 let browser;
 const results=[];
 try{
- browser=await chromium.launch({headless:true});
+ browser=await chromium.launch(chromiumLaunchOptions());
  const origin="http://127.0.0.1:"+server.address().port;
  for(const item of cases){
   const entry=Object.values(index.entries).find(e=>e.type==="story"&&e.importPath?.endsWith("/"+item.file)&&e.id.endsWith("--"+item.story));
@@ -149,6 +150,7 @@ try{
     if(text)target=target.filter({hasText:text});
     await target.waitFor({state:"visible",timeout:30000});
     await page.evaluate(()=>document.fonts.ready.then(()=>true));
+    if(item.id==="image-assets")await page.getByRole("combobox",{name:"Aspect ratio"}).waitFor({state:"visible"});
     if(item.id==="contextual-tooltip"||item.id==="contextual-help"){
       const isTooltip=item.id==="contextual-tooltip";
       if(isTooltip)await page.getByRole("button",{name:"Export report"}).hover();
@@ -243,9 +245,8 @@ try{
     }
     if(["analytical-report","national-funding","signed-variance","comparative-trend","grouped-comparison","normalized-stacked","dashboard","operational-reporting"].includes(item.id)){
       await page.waitForFunction(()=>{
-        const plot=document.querySelector("[data-report-chart-plot] .recharts-surface");
-        const box=plot?.getBoundingClientRect();
-        return !!box&&box.width>0&&box.height>0&&!document.body.innerText.includes("Loading chart");
+        const plots=[...document.querySelectorAll("[data-report-chart-plot] .recharts-surface")];
+        return plots.length>0&&plots.every(plot=>{const box=plot.getBoundingClientRect();return box.width>0&&box.height>0;})&&!document.body.innerText.includes("Loading chart");
       },undefined,{timeout:30000});
     }
     if(item.id==="resource-preview"){
@@ -341,7 +342,7 @@ try{
     errors.push(error instanceof Error?error.message:String(error));
     // Preserve the failed view and finish the rest of the matrix.
     let captured=false;
-    try{await page.screenshot({path:resolve(out,filename),fullPage:true,animations:"disabled",timeout:5000});captured=true;}catch{}
+    try{await page.screenshot({path:resolve(out,filename),fullPage:true,animations:"disabled",timeout:5000});captured=true;}catch{/* The failure is already recorded; a screenshot is best effort. */}
     results.push({story:entry.id,filename:captured?filename:null,width,height,...metrics,errors,status:"failed"});
     console.error(item.id,width,errors.join("\n"));
    }finally{await page.close();}

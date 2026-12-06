@@ -1,20 +1,12 @@
 ## Summary
 
--
+<!-- What changes for consumers, and why. -->
 
-## Workstream
+## Checklist
 
-- [ ] Non-reporting / shared foundations only, **or**
-- [ ] Intelligence / analytics (authorized), **or**
-- [ ] Shared-file integration that preserves concurrent main changes
-
-## Freeze check (non-reporting)
-
-- [ ] No new non-reporting screens, non-analytics public exports, non-reporting capture cases, or dependencies unless freeze lists in `scripts/public-api-freeze.mjs` are updated intentionally
-- [ ] Analytics-owned paths were not modified without coordination
-- [ ] Defects fixed in owning components (not story-only workarounds)
-
-## Test plan
-
-- [ ] `npm run check` (or targeted foundations/typecheck/build/package/storybook as appropriate)
-- [ ] If public API changed: `npm run test:package` (named freeze + analytics baseline)
+- [ ] Changeset added (`npx changeset`), or not needed because nothing consumers see changed
+- [ ] Owning story with an interaction test for new or changed behavior
+- [ ] `npm run check` and `npm run test:storybook` pass locally
+- [ ] Adaptation and visual-diff artifacts reviewed for changed screens
+- [ ] Analytics-owned files untouched, or the intelligence workstream has agreed
+- [ ] Freeze list (`scripts/public-api-freeze.mjs`) updated intentionally if exports changed

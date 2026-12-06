@@ -8,6 +8,7 @@ import {createServer} from "node:http";
 import {readFile,stat} from "node:fs/promises";
 import {extname,relative,isAbsolute} from "node:path";
 import {chromium} from "playwright";
+import {chromiumLaunchOptions} from "./browser-launch.mjs";
 const npm=process.platform==="win32"?"npm.cmd":"npm";
 const npmExecPath=process.env.npm_execpath;
 const execNpm=(args,options={})=>{
@@ -27,6 +28,7 @@ try{
  execNpm(["install","--ignore-scripts","--no-audit","--no-fund",resolve(cwd,pack.filename),"@types/react@"+devDependencies["@types/react"],"@types/react-dom@"+devDependencies["@types/react-dom"]],{cwd,stdio:"inherit"});
  copyFileSync(new URL("./verify-published-fonts.mjs",import.meta.url),join(cwd,"verify-published-fonts.mjs"));
  copyFileSync(new URL("./public-api-freeze.mjs",import.meta.url),join(cwd,"public-api-freeze.mjs"));
+ copyFileSync(new URL("./component-names.mjs",import.meta.url),join(cwd,"component-names.mjs"));
  writeFileSync(join(cwd,"smoke.mjs"),`import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {createRequire} from "node:module";
@@ -36,9 +38,10 @@ import * as api from "@becomuna/brentwood";
 import {verifyPublishedFonts} from "./verify-published-fonts.mjs";
 import {
  ANALYTICS_TYPE_BASELINE,ANALYTICS_VALUE_BASELINE,EXPERIMENTAL_VALUES,FORBIDDEN_EXPORTS,
- FOUNDATION_CANDIDATE_VALUES,FROZEN_FOUNDATION_TYPES,FROZEN_FOUNDATION_VALUES,
+ CORE_CANDIDATE_VALUES,FOUNDATION_CANDIDATE_VALUES,FROZEN_FOUNDATION_TYPES,FROZEN_FOUNDATION_VALUES,
  OPERATIONAL_CANDIDATE_VALUES,isAnalyticsExport,
 } from "./public-api-freeze.mjs";
+import {LEGACY_NAMES} from "./component-names.mjs";
 const {Button, Field, Input, ProductShell, ReportChart, ReportDocumentView, StatCard}=api;
 assert.ok(Field && Input && ProductShell && ReportChart && ReportDocumentView && StatCard);
 assert.match(renderToStaticMarkup(createElement(Button,null,"Save")),/type="button"/);
@@ -46,15 +49,28 @@ assert.match(renderToStaticMarkup(createElement(StatCard,{label:"Learners",value
 const report={version:1,id:"smoke-report",revision:"r1",title:"Installed report",scope:"Example",period:"Example period",asOf:"2026-11-30",blocks:[{id:"note",kind:"note",text:"Installed report evidence"}]};
 assert.match(renderToStaticMarkup(createElement(ReportDocumentView,{report,presentation:"print"})),/Installed report evidence/);
 assert.match(renderToStaticMarkup(createElement(ReportDocumentView,{report:{...report,blocks:[...report.blocks,...report.blocks]}})),/Unsupported or invalid report definition/);
-const css=readFileSync(createRequire(import.meta.url).resolve("@becomuna/brentwood/styles.css"),"utf8");
+const stylesheetPath=createRequire(import.meta.url).resolve("@becomuna/brentwood/styles.css");
+const css=readFileSync(stylesheetPath,"utf8");
 assert.ok(css.includes("--primary"));
-const fontMetrics=verifyPublishedFonts(css);
+assert.ok(/data-theme=("?)dark\\1\\]/.test(css),"Published stylesheet lacks the dark theme");
+const loadPackaged=url=>{try{return readFileSync(new URL(url,"file://"+stylesheetPath));}catch{return undefined;}};
+const fontMetrics=verifyPublishedFonts(css,{load:loadPackaged});
+// Fonts ship as separate files; the render-blocking stylesheet must stay small.
+assert.ok(fontMetrics.gzipBytes<40000,"Published stylesheet exceeds its 40 kB gzip budget: "+fontMetrics.gzipBytes);
 assert.ok(fontMetrics.faces>=12,"Published font face coverage regressed below the established baseline");
 console.log("Published stylesheet baseline:",JSON.stringify(fontMetrics));
+const tokens=JSON.parse(readFileSync(createRequire(import.meta.url).resolve("@becomuna/brentwood/tokens.json"),"utf8"));
+assert.equal(tokens.color.primary.$type,"color");
+assert.ok(tokens.color.background.$extensions["com.becomuna.brentwood"].modes.dark,"Token export lacks dark mode values");
 const catalog=JSON.parse(readFileSync(createRequire(import.meta.url).resolve("@becomuna/brentwood/catalog.json"),"utf8"));
 assert.deepEqual(catalog.exports.filter(entry=>entry.kind==="value").map(entry=>entry.name).sort(),Object.keys(api).sort());
 assert.equal(catalog.status,"candidate");
 const byName=new Map(catalog.exports.map(entry=>[entry.name,entry]));
+for(const [legacy,canonical] of Object.entries(LEGACY_NAMES)){
+ const old=byName.get(legacy),next=byName.get(canonical);
+ assert.ok(old?.deprecated&&old.canonicalName===canonical&&!next?.deprecated&&old.kind===next?.kind,"Invalid alias catalog entry: "+legacy);
+ if(old.kind==="value")assert.equal(api[legacy],api[canonical],"Alias must reference the same implementation: "+legacy);
+}
 for(const name of ["ReportDocumentView","ReportDocument","ReportDocumentBlock"]){
  assert.ok(byName.has(name)&&isAnalyticsExport(byName.get(name)),"Missing analytics document export: "+name);
 }
@@ -80,6 +96,11 @@ for(const name of EXPERIMENTAL_VALUES){
  assert.ok(api[name],"Missing experimental component: "+name);
  assert.equal(byName.get(name)?.stability,"experimental",name+" maturity");
 }
+for(const name of CORE_CANDIDATE_VALUES){
+ assert.ok(api[name],"Missing core component: "+name);
+ assert.equal(byName.get(name)?.stability,"candidate",name+" maturity");
+ assert.equal(byName.get(name)?.layer,"core",name+" layer");
+}
 for(const name of OPERATIONAL_CANDIDATE_VALUES){
  assert.ok(api[name],"Missing operational or learning component: "+name);
  assert.equal(byName.get(name)?.stability,"candidate",name+" maturity");
@@ -93,6 +114,8 @@ for(const name of ["DashboardProgress","DashboardTimeline","DashboardPreviewList
  assert.equal(byName.get(name)?.stability,"candidate",name+" maturity");
 }
 assert.ok(catalog.exports.every(entry=>["foundation-candidate","experimental","candidate"].includes(entry.stability)),"Catalog entry lacks a maturity classification");
+assert.ok(catalog.exports.every(entry=>["core","pattern","domain","analytics"].includes(entry.layer)),"Catalog entry lacks a layer classification");
+assert.ok(catalog.exports.filter(entry=>isAnalyticsExport(entry)).every(entry=>entry.layer==="analytics"),"Analytics export classified outside the analytics layer");
 console.log("Public API acceptance:",JSON.stringify({
  exports:catalog.exports.length,values:Object.keys(api).length,
  frozenValues:frozenValues.length,frozenTypes:frozenTypes.length,
@@ -126,7 +149,7 @@ console.log("Installed package: public exports, SSR rendering, compiled styleshe
  await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
  let browser;
  try{
-  browser=await chromium.launch({headless:true});
+  browser=await chromium.launch(chromiumLaunchOptions());
   const origin="http://127.0.0.1:"+server.address().port;
   for(const width of [320,1280]){
    const page=await browser.newPage({viewport:{width,height:900},reducedMotion:"reduce",hasTouch:width===320});

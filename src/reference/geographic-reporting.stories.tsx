@@ -1,7 +1,7 @@
 import {useState} from "react";
 import type {Meta,StoryObj} from "@storybook/react-vite";
 import {expect,userEvent,within} from "storybook/test";
-import {Button,Field,GeographicEvidence,Grid,PageFrame,PageHeader,RecordFacts,ReportChart,ReportGeographyFilter,Select,Stack,StatCard,WorkspacePanel,type GeographicRegion,type ReportMeasureContext} from "../index";
+import {Button,Field,GeographicReport,Grid,PageFrame,PageHeader,RecordFacts,ReportChart,ReportGeographyFilter,Select,Stack,MetricCard,Panel,type GeographicRegion,type ReportMeasureContext} from "../index";
 const meta={title:"07 Reference experiences/Geographic reporting",parameters:{layout:"fullscreen"}} satisfies Meta;
 export default meta;
 type Story=StoryObj<typeof meta>;
@@ -32,21 +32,21 @@ function Example(){
     <Field label="Map measure"><Select value={metric} onChange={event=>setMetric(event.target.value as typeof metric)}><option value="coverage">Reporting coverage</option><option value="gap">Coverage gap vs benchmark</option></Select></Field>
    </Grid>
    <Grid columns={3} gap="standard">
-    <StatCard label="Reporting sites" value={selected?(selected.value??"Unavailable"):totalSites} emphasis="hero" hint="Resolved markets only"/>
-    <StatCard label="Eligible sites" value={selected?(selected.eligible??"Unavailable"):totalEligible} hint="Illustrative eligible population"/>
-    <StatCard label="Reporting coverage" value={selectedCoverage===null?"Unavailable":new Intl.NumberFormat("en-US",{maximumFractionDigits:1}).format(selectedCoverage)+"%"} target={{current:selectedCoverage,value:target,format:"percent",bullet:{maximum:100}}}/>
+    <MetricCard label="Reporting sites" value={selected?(selected.value??"Unavailable"):totalSites} emphasis="hero" hint="Resolved markets only"/>
+    <MetricCard label="Eligible sites" value={selected?(selected.eligible??"Unavailable"):totalEligible} hint="Illustrative eligible population"/>
+    <MetricCard label="Reporting coverage" value={selectedCoverage===null?"Unavailable":new Intl.NumberFormat("en-US",{maximumFractionDigits:1}).format(selectedCoverage)+"%"} target={{current:selectedCoverage,value:target,format:"percent",bullet:{maximum:100}}}/>
    </Grid>
    <Grid columns={2} gap="relaxed">
-   <WorkspacePanel title="Delivery evidence">
-    <GeographicEvidence title="Market coverage" regions={mapRegions} selected={scope} onSelect={setScope} viewBox="0 0 330 220" metricLabel={metric==="coverage"?"Coverage":"Gap"} measureContext={measureContext}
+   <Panel title="Delivery evidence">
+    <GeographicReport title="Market coverage" regions={mapRegions} selected={scope} onSelect={setScope} viewBox="0 0 330 220" metricLabel={metric==="coverage"?"Coverage":"Gap"} measureContext={measureContext}
       colorScale={metric==="coverage"?{kind:"sequential",breaks:[25,50,75,100],format:"percent",basis:"Reporting sites divided by eligible sites"}:{kind:"diverging",breaks:[20,100],format:"percentage-points",basis:"Coverage minus 60% benchmark"}}
       source="Fictional schematic only; not actual geographic boundaries. Example reporting snapshot: November 2026."/>
-   </WorkspacePanel>
-   <WorkspacePanel title="Selected reporting scope" actions={<Button variant="outline" disabled={!scope} onClick={()=>setScope("")}>Clear geography</Button>}>
+   </Panel>
+   <Panel title="Selected reporting scope" actions={<Button variant="outline" disabled={!scope} onClick={()=>setScope("")}>Clear geography</Button>}>
     <Stack>
      <RecordFacts items={[{label:"Scope",value:selected?.label??"All authorized geographies"},{label:"Reporting sites",value:selected?(selected.value??"Not reported"):totalSites+" (reported only)"},{label:"Eligible sites",value:selected?(selected.eligible??"Unavailable"):totalEligible},{label:"Coverage",value:selectedCoverage===null?"Coverage unavailable":selectedCoverage.toFixed(1)+"%"},{label:"Basis",value:"Current site delivery"},{label:"Source",value:"Fictional monthly snapshot"}]}/>
     </Stack>
-   </WorkspacePanel>
+   </Panel>
    </Grid>
    <ReportChart headingLevel="h2" visualization="table" spec={{kind:"comparison",title:"Market opportunity scorecard",description:"Ranked by remaining eligible sites not yet represented in the reporting snapshot; not a prediction of demand.",valueLabel:"Eligible sites not reporting",ranking:"descending",axisMax:60,tableDetail:{bars:true},points:regions.map(region=>({id:region.id,label:region.label,value:region.value===null||region.eligible===null?null:region.eligible-region.value}))}} interaction={{selectedId:scope||null,onSelectionChange:id=>setScope(id??"")}}/>
   </Stack>

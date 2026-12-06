@@ -3,6 +3,7 @@ import { Button } from "../ui/button";
 import { Inline, Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { EmptyState } from "./empty-state";
+import { useBrentwood } from "../ui/provider";
 
 /** Calendar dates and localized display labels are supplied by the owner. */
 export type ScheduleDay = {
@@ -21,41 +22,90 @@ export type ScheduleEntry = {
 };
 
 /** A date selector and chronological agenda, not a recurrence or booking engine. */
-export function ScheduleWeek({days, selectedDate, onDateChange, entries, onEntryOpen, label="Schedule"}:{
+export function WeeklyAgenda({
+  days,
+  selectedDate,
+  onDateChange,
+  entries,
+  onEntryOpen,
+  label: labelProp,
+}: {
   days: readonly ScheduleDay[];
   selectedDate: string;
   onDateChange: (date: string) => void;
   entries: readonly ScheduleEntry[];
   onEntryOpen: (entry: ScheduleEntry) => void;
   label?: string;
-}){
-  const headingId=useId();
-  const selected=days.find(day=>day.date===selectedDate);
-  const visible=entries.filter(entry=>entry.date===selectedDate);
-  return <Stack gap="relaxed">
-    <div role="group" aria-label={label+" dates"} className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
-      {days.map(day=>{const count=entries.filter(entry=>entry.date===day.date).length;return <Button key={day.date} variant={day.date===selectedDate?"outline-selected":"outline"} aria-pressed={day.date===selectedDate}
-        aria-current={day.today?"date":undefined} title={day.label} className="min-h-14 w-full flex-col gap-1 px-2 py-2"
-        onClick={()=>onDateChange(day.date)}>
-        <span>{day.shortLabel}</span>
-        <span className="text-xs font-normal">{`${count} ${count===1?"event":"events"}`}</span>
-      </Button>})}
-    </div>
-    <section aria-labelledby={headingId} className="min-w-0">
-      <Stack gap="standard">
-        <Typography as="h2" id={headingId} variant="section">{selected?.label??"Selected date"}</Typography>
-        {visible.length?<ul className="divide-y divide-border border border-border bg-card">{visible.map(entry=><li key={entry.id} className="p-4">
-          <Inline align="start" justify="between" gap="standard">
-            <Stack gap="compact" className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-              <Typography variant="caption" tone="muted">{entry.timeLabel}</Typography>
-              <Typography as="h3" variant="subheading">{entry.title}</Typography>
-              {entry.description&&<Typography as="p" variant="body" tone="muted">{entry.description}</Typography>}
-              {entry.status}
-            </Stack>
-            <Button variant="outline" onClick={()=>onEntryOpen(entry)} aria-label={"View details for "+entry.title}>View details</Button>
-          </Inline>
-        </li>)}</ul>:<EmptyState title="No scheduled events" description="Choose another date to view its schedule."/>}
-      </Stack>
-    </section>
-  </Stack>;
+}) {
+  const { strings } = useBrentwood();
+  const label = labelProp ?? strings.schedule.schedule;
+  const headingId = useId();
+  const selected = days.find((day) => day.date === selectedDate);
+  const visible = entries.filter((entry) => entry.date === selectedDate);
+  return (
+    <Stack gap="relaxed">
+      <div role="group" aria-label={label + " dates"} className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+        {days.map((day) => {
+          const count = entries.filter((entry) => entry.date === day.date).length;
+          return (
+            <Button
+              key={day.date}
+              variant={day.date === selectedDate ? "outline-selected" : "outline"}
+              aria-pressed={day.date === selectedDate}
+              aria-current={day.today ? "date" : undefined}
+              title={day.label}
+              className="min-h-14 w-full flex-col gap-1 px-2 py-2"
+              onClick={() => onDateChange(day.date)}
+            >
+              <span>{day.shortLabel}</span>
+              <span className="text-xs font-normal">{`${count} ${count === 1 ? "event" : "events"}`}</span>
+            </Button>
+          );
+        })}
+      </div>
+      <section aria-labelledby={headingId} className="min-w-0">
+        <Stack gap="standard">
+          <Typography as="h2" id={headingId} variant="section">
+            {selected?.label ?? strings.schedule.selectedDate}
+          </Typography>
+          {visible.length ? (
+            <ul className="divide-y divide-border border border-border bg-card">
+              {visible.map((entry) => (
+                <li key={entry.id} className="p-4">
+                  <Inline align="start" justify="between" gap="standard">
+                    <Stack gap="compact" className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                      <Typography variant="caption" tone="muted">
+                        {entry.timeLabel}
+                      </Typography>
+                      <Typography as="h3" variant="subheading">
+                        {entry.title}
+                      </Typography>
+                      {entry.description && (
+                        <Typography as="p" variant="body" tone="muted">
+                          {entry.description}
+                        </Typography>
+                      )}
+                      {entry.status}
+                    </Stack>
+                    <Button
+                      variant="outline"
+                      onClick={() => onEntryOpen(entry)}
+                      aria-label={strings.schedule.viewDetailsFor(entry.title)}
+                    >
+                      {strings.schedule.viewDetails}
+                    </Button>
+                  </Inline>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <EmptyState title={strings.schedule.noEvents} description={strings.schedule.noEventsHint} />
+          )}
+        </Stack>
+      </section>
+    </Stack>
+  );
 }
+
+/** @deprecated Use WeeklyAgenda. Same canonical implementation; retained for V1 migration. */
+export const ScheduleWeek = WeeklyAgenda;

@@ -1,7 +1,8 @@
+import {useReportFormatting} from "./report-format-context";
 import {Button} from "../ui/button";
 import {Table,TableBody,TableCell,TableHead,TableHeader,TableRow,TableRowHead} from "../ui/table";
 import {DashboardPanel} from "./dashboard-layout";
-import {WorkspaceNotice} from "./notice";
+import {Notice} from "./notice";
 import {EmptyState} from "./empty-state";
 import {formatReportValue} from "./report-value-format";
 import {ReportMeasureDisclosure,ReportMeasureDetails,type ReportMeasureContext} from "./report-measure-context";
@@ -26,18 +27,19 @@ export function ReportHeatmap({spec,measureContext,interaction,presentation="int
  presentation?:"interactive"|"print";headingLevel?:"h2"|"h3"|"h4"|"h5"|"h6";
 }){
  const {columns,rows,colorScale}=spec;
+ const formatting=useReportFormatting(colorScale.currency??measureContext?.currency);
  const valid=!!spec.title.trim()&&!!spec.description.trim()&&!!spec.rowLabel.trim()&&!!spec.columnLabel.trim()&&
   validAxis(columns,12)&&validAxis(rows,30)&&rows.every(row=>row.values.length===columns.length)&&
   validReportColorScale(colorScale,rows.flatMap(row=>row.values),measureContext);
  const colors=colorScale.kind==="diverging"?reportDivergingColors:reportSequentialColors;
- const labels=valid?reportColorLabels(colorScale):[];
+ const labels=valid?reportColorLabels(colorScale,formatting):[];
  const controls=presentation==="interactive"?interaction:undefined;
  const label=spec.title+" exact values";
  const focusedRow=rows.find(r=>r.id===controls?.selected?.rowId);
  const focusedColumn=columns.find(c=>c.id===controls?.selected?.columnId);
  return <DashboardPanel title={spec.title} description={spec.description} headingLevel={headingLevel}>
   <div className="min-w-0 space-y-4">
-   {!valid?<WorkspaceNotice tone="attention">Invalid or unbounded heatmap data. Use the source report.</WorkspaceNotice>:!columns.length||!rows.length?<EmptyState title="No heatmap observations" description="No rows or columns were supplied."/>:<>
+   {!valid?<Notice tone="attention">Invalid or unbounded heatmap data. Use the source report.</Notice>:!columns.length||!rows.length?<EmptyState title="No heatmap observations" description="No rows or columns were supplied."/>:<>
     <p className="text-xs text-muted-foreground">{colorScale.basis} · Fixed bands · Columns: {spec.columnLabel}</p>
     <ul aria-label="Heatmap value bands" className="flex flex-wrap gap-x-4 gap-y-2 text-xs">
      {labels.map((label,i)=><li key={i} className="inline-flex items-center gap-2"><span aria-hidden="true" className="size-4 shrink-0 border border-border" style={{background:colors[i]}}/>{label}</li>)}
@@ -54,7 +56,7 @@ export function ReportHeatmap({spec,measureContext,interaction,presentation="int
       {columns.map((column,i)=>{
        const value=row.values[i]??null;
        const band=value===null?null:reportColorBand(colorScale,value);
-       const text=value===null?"Not reported":formatReportValue(value,colorScale.format);
+       const text=value===null?"Not reported":formatReportValue(value,colorScale.format,formatting);
        const selected=controls?.selected?.rowId===row.id&&controls.selected.columnId===column.id;
        const mark=<span className="inline-block rounded-none bg-card px-1 py-0.5 text-foreground tabular-nums">{text}</span>;
        return <TableCell key={column.id} className="text-center" data-heatmap-band={band??"unavailable"}>

@@ -6,7 +6,7 @@ Status: candidate. Consume an explicitly selected, green Git revision and its pa
 
 ## Implementation readiness
 
-The Brentwood V1 package is prepared for final independent package verification and subsequent Becomuna Pass 1 consumption. Use only the exact green candidate produced from `1.0.0-alpha.1`, verify provenance and install the inner tarball. Non-reporting owner visual approval and manual accessibility review are accepted by owner decision December 4, 2026. Stable `1.0.0` approval remains separate.
+The Brentwood V1 package is prepared for final independent package verification and subsequent Becomuna Pass 1 consumption. Use only the exact green candidate produced from `1.0.0-alpha.1`, verify provenance and install the inner tarball. Non-reporting owner visual approval and manual accessibility review are accepted by owner decision December 4, 2026. Stable release owner approval was recorded December 4; technical clearance of the exact new artifact remains separate.
 
 ## Pass 1 checklist (rebuilt app)
 
@@ -24,7 +24,7 @@ Pass 1 targets the rebuilt Becomuna application foundation only. Do not retrofit
 
 Use the authoritative [verified package baseline](VERIFIED-PACKAGE-BASELINE.md): ff793e5, run 47348366244, artifact 15850006336. Independent provenance/checksum verification completed; installed-package smoke and typed consumer browser workflow passed. Catalog: 353 exports (191 runtime values, 162 types). Node 24, React peer `^19.2.0`. Exact archive and checksum are recorded in the baseline document. Subsequent corrective code requires a fresh verified artifact before changing the pin.
 
-This is a private candidate, not stable `1.0.0`. Non-reporting visual approval and manual accessibility review are closed. Separate analytics acceptance, backend phase acceptance, and real rebuilt-app Pass 1 remain open. Do not install historical tarballs or floating branches.
+This is a private candidate, not stable `1.0.0`. Non-reporting visual approval and manual accessibility review are closed. Analytics owner acceptance was recorded December 4; new analytics dark colors, backend phase acceptance, and real rebuilt-app Pass 1 remain open. Do not install historical tarballs or floating branches.
 
 ## Install and consume
 
@@ -33,27 +33,39 @@ This is a private candidate, not stable `1.0.0`. Non-reporting visual approval a
 - Use the generated catalog.json for discovery and candidate classifications. Prefer foundation-candidate and documented candidate components; keep legacy experimental wrappers out of new routes. No stable-release claim until explicit approval.
 - Run the package's existing test:package (Chromium must be installed) and application build. The external consumer verifies TypeScript and production bundling; its browser test exercises the packed product shell, record editing, scoped rows and history navigation at 320/1280px. A local fictional fixture is not proof of actual application data flow.
 
+## Runtime requirements (unreleased changes)
+
+These apply to the unreleased changes pending in [.changeset/](../.changeset/), not to the ff793e5 pin.
+
+- **Browsers:** current Chrome and Edge, Firefox 125+, and Safari 17+. Popovers, menus and listboxes use the native popover API; dialogs use native `<dialog>`. Older browsers are not supported and there is no polyfill.
+- **Theme and density:** set `data-theme="light" | "dark" | "system"` and `data-density="compact" | "standard"` on `<html>` (or a subtree). The application owns the user's preference and its persistence; set the attribute during server rendering to avoid a flash of the wrong theme.
+- **Locale:** wrap the app in `BrentwoodProvider` with the user's `locale` and `timeZone`, and pass `strings` to translate built-in labels. Core strings are top-level keys; pattern and domain strings sit in namespaces (for example `strings={{ schedule: { selectedDate: "…" } }}`) and can be overridden one key at a time (`BrentwoodStringOverrides`). Interpolated strings are functions. Weekday names come from `Intl` for the provider's locale. Text the application supplies (titles, labels, statuses it names) is never translated by the design system.
+- **Server components:** the ESM entry starts with `"use client"`. Import Brentwood from client components or pass server data to them as props.
+- **Fonts:** `styles.css` imports `fonts.css`, which references packaged WOFF2 files. Your bundler must copy them; do not self-host different font files.
+- **Tokens:** `@becomuna/brentwood/tokens.json` (DTCG 2025.10) is for tools such as charts or email templates that cannot read CSS variables. Components read CSS variables, not this file.
+- **Bundle size:** the chart plotting code is already a separate chunk that `ReportChart` loads on first render. Pages without charts do not download it; keep it that way by not importing chart internals.
+
 ## Integration sequence
 
-| Pass | Application work | Acceptance |
-| --- | --- | --- |
-| 1 | Establish one product shell and canonical route/page composition | Router owns actual destinations and active state; one main and one primary page heading; skip and return focus work |
-| 2 | Connect identity and organization/site context | Server-authorized options only; owner-controlled pending, failed and confirmed state; replace scoped data when confirmed |
-| 3 | Restore learner, guardian, teacher, facilitator and registrar workflows | Real canonical HTTP API and generated SDK commands; verify persisted outcomes and visibility, not just UI |
-| 4 | Connect program offerings, site establishment, authoring and administrative records | Preserve independent lifecycle states; no hidden side-effect from a draft save |
-| 5 | Complete remaining operational surfaces and regression acceptance | Keyboard/pointer/touch, error recovery, reflow and manual visual review with real authorized data |
+| Pass | Application work                                                                    | Acceptance                                                                                                               |
+| ---- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| 1    | Establish one product shell and canonical route/page composition                    | Router owns actual destinations and active state; one main and one primary page heading; skip and return focus work      |
+| 2    | Connect identity and organization/site context                                      | Server-authorized options only; owner-controlled pending, failed and confirmed state; replace scoped data when confirmed |
+| 3    | Restore learner, guardian, teacher, facilitator and registrar workflows             | Real canonical HTTP API and generated SDK commands; verify persisted outcomes and visibility, not just UI                |
+| 4    | Connect program offerings, site establishment, authoring and administrative records | Preserve independent lifecycle states; no hidden side-effect from a draft save                                           |
+| 5    | Complete remaining operational surfaces and regression acceptance                   | Keyboard/pointer/touch, error recovery, reflow and manual visual review with real authorized data                        |
 
 ## State and interaction contract
 
 Application owns query state, authorization, route transitions, draft validity, commands and persisted results. Provide controlled values, authorized options, valid destinations and explicit callbacks to Brentwood. ProductShell onNavigate receives the ordinary activation event; preventDefault only when the application router handles that destination. Keep modified clicks native. On actual route transition focus the new page heading or PageFrame; do not override normal dialog close focus unnecessarily.
 
-Use QueryState for observed query loading/error/empty state. Use ContextTray or ActionDialog for local editing and confirmation. Preserve drafts during failed commands and pending state; announce success only after an actual confirmed outcome. Avoid duplicate requests. Use canonical controls, Field, ActionFooter, StatusBadge and WorkspaceNotice. Authorization is never inferred from a hidden or disabled action.
+Use QueryState for observed query loading/error/empty state. Use Drawer or ActionDialog for local editing and confirmation. Preserve drafts during failed commands and pending state; announce success only after an actual confirmed outcome. Avoid duplicate requests. Use canonical controls, Field, ActionFooter, StatusBadge and Notice. Authorization is never inferred from a hidden or disabled action.
 
 Use native Classes in the application instructional model, never a parallel school Section model. Content sections within an editor are document organization, not instructional roster entities. Participation, attendance, assignment submission, review and grade are distinct. Non-credit learning can still have scores. Site readiness, website publication and enrollment availability are distinct. Programs and offerings are distinct. Persist business records through the canonical API/SDK; database readback is evidence, not a replacement mutation path.
 
 ## Acceptance and ownership
 
-The consuming application must provide real end-to-end API-driven verification and accessibility of each retained workflow. Review all role-specific paths at 320/390/768/1280/1440 CSS px, with keyboard navigation, focus visibility and native browser zoom/text resize in representative real app pages. The package's 320px viewport verifies reflow geometry; its CSS root-font resize probe is not equivalent to full native zoom or assistive-technology certification. Review actual rendered artifacts at the chosen commit; report failures and accepted limitations. Do not modify the old application/database during design-system preparation. Version locking and publication require explicit approval, including the separate intelligence pass.
+The consuming application must provide real end-to-end API-driven verification and accessibility of each retained workflow. Review all role-specific paths at 320/390/768/1280/1440 CSS px, with keyboard navigation, focus visibility and native browser zoom/text resize in representative real app pages. The package's 320px viewport verifies reflow geometry; its CSS root-font resize probe is not equivalent to full native zoom or assistive-technology certification. Review actual rendered artifacts at the chosen commit; report failures and accepted limitations. Do not modify the old application/database during design-system preparation. Version locking and publication require technical clearance of the exact artifact and fresh approval of unreleased changes.
 
 ## Expanded product reference evidence
 

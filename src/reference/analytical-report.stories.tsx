@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { Button, Field, Grid, Inline, PageFrame, PageHeader, RecordFacts, ReportChart, Select, Stack, StatCard, Typography, WorkspacePanel, type ReportChartSpec, type ReportMeasureContext } from "../index";
+import { Button, Field, Grid, Inline, PageFrame, PageHeader, RecordFacts, ReportChart, Select, Stack, MetricCard, Typography, Panel, type ReportChartSpec, type ReportMeasureContext } from "../index";
 
 const meta={title:"06 Page archetypes/Analytical report",parameters:{layout:"fullscreen"}} satisfies Meta;
 export default meta;
@@ -35,28 +35,28 @@ function ReportExample(){
         <Button variant="outline" disabled={region==="all"} onClick={()=>changeScope("all")}>Clear region</Button>
       </Inline>
       <Grid columns={2} gap="standard">
-        <StatCard label="Participants in selected scope" value={scopeTotal} hint="Illustrative reported values" measureContext={measureContext}/>
-        <StatCard label="Completion in selected scope" value={new Intl.NumberFormat("en-US",{maximumFractionDigits:1}).format(completion)+"%"} hint={"Completed share · "+measureContext.scope} target={{current:completion,value:80,format:"percent",bullet:{maximum:100}}}/>
+        <MetricCard label="Participants in selected scope" value={scopeTotal} hint="Illustrative reported values" measureContext={measureContext}/>
+        <MetricCard label="Completion in selected scope" value={new Intl.NumberFormat("en-US",{maximumFractionDigits:1}).format(completion)+"%"} hint={"Completed share · "+measureContext.scope} target={{current:completion,value:80,format:"percent",bullet:{maximum:100}}}/>
       </Grid>
       <Grid columns={2} gap="relaxed">
       <ReportChart headingLevel="h2" spec={spec} measureContext={{...measureContext,scope:"All example regions"}} interaction={{selectedId:region==="all"?null:region,onSelectionChange:id=>changeScope(id??"all"),onInvestigate:id=>{returnFocus.current=document.activeElement as HTMLElement;setRegion(id);setInvestigation(id);}}}/>
       <ReportChart headingLevel="h2" spec={completionSpec} visualization="table" measureContext={{...measureContext,id:"participants.completion",definition:"Completed participants divided by all participants in the same region and period",unit:"percent",aggregation:"Completed count divided by eligible participant count",scope:"All example regions"}} interaction={{selectedId:region==="all"?null:region,onSelectionChange:id=>changeScope(id??"all")}}/>
       </Grid>
-      {investigated&&<WorkspacePanel title={"Investigate "+investigated.label}>
+      {investigated&&<Panel title={"Investigate "+investigated.label}>
         <Stack>
           <Typography as="p" variant="caption">Retained scope: {investigated.label} · {measureContext.period}</Typography>
           <RecordFacts columns={2} items={[{label:"Source record",value:"Illustrative monthly regional snapshot"},{label:"Participants",value:investigated[period]},{label:"Evidence as of",value:measureContext.asOf},{label:"Verification",value:measureContext.verification}]}/>
           <Button variant="outline" onClick={()=>{setInvestigation(null);returnFocus.current?.focus();}}>Return to analysis</Button>
         </Stack>
-      </WorkspacePanel>}
-      <WorkspacePanel title="Explore regional evidence">
+      </Panel>}
+      <Panel title="Explore regional evidence">
         <Stack>
           {visible.map(item=><Inline key={item.id} justify="between"><Typography>{item.label}</Typography><Button variant="outline" onClick={()=>changeScope(item.id)} aria-label={"View region "+item.label}>View region</Button></Inline>)}
         </Stack>
-      </WorkspacePanel>
-      <WorkspacePanel title="Report definitions">
+      </Panel>
+      <Panel title="Report definitions">
         <RecordFacts columns={1} items={[{label:"Measure",value:"Distinct participants in the selected period."},{label:"Scope",value:selected?.label??"All regions"},{label:"Source",value:"Fictional monthly reporting snapshots."}]}/>
-      </WorkspacePanel>
+      </Panel>
     </Stack>
   </PageFrame>;
 }

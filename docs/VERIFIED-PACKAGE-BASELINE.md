@@ -2,22 +2,22 @@
 
 **Status: technically verified candidate, not a stable release or whole-system acceptance.**
 
-| Field | Verified value |
-| --- | --- |
-| Package | `@becomuna/brentwood@1.0.0-alpha.1` |
-| Source revision | [ff793e563b20f8a106931a65235c96393cfc96d0](https://github.com/bryanhkelly/brentwood/commit/ff793e563b20f8a106931a65235c96393cfc96d0) |
-| Source tree | `489e5c1471bb9b6abb09a2604e0c331d17664587` |
-| CI | [47348366244](https://github.com/bryanhkelly/brentwood/actions/runs/47348366244), attempt 1, successful |
-| Artifact | [integration-candidate 15850006336](https://github.com/bryanhkelly/brentwood/actions/runs/47348366244/artifacts/15850006336) |
-| Evidence | [verification-evidence 15849781150](https://github.com/bryanhkelly/brentwood/actions/runs/47348366244/artifacts/15849781150) |
-| Inner archive | `becomuna-brentwood-1.0.0-alpha.1.tgz` |
-| SHA-256 | `8c8da19f50e04235fef2cf57899f9e1892ddb8a50fa154f46189bc40e506d971` |
-| Source clean | true |
-| Node | v24.22.3 |
-| Catalog | 353 named public exports: 191 runtime values, 162 types |
-| Browser verification | 360/360 tests; 95/95 files |
-| Responsive capture | 460 screenshots (92 states × 5 widths); no reported document overflow or capture errors |
-| Deployment | Workers Builds passed for the merged revision; live Storybook index readback includes the new families |
+| Field                | Verified value                                                                                                                       |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Package              | `@becomuna/brentwood@1.0.0-alpha.1`                                                                                                  |
+| Source revision      | [ff793e563b20f8a106931a65235c96393cfc96d0](https://github.com/bryanhkelly/brentwood/commit/ff793e563b20f8a106931a65235c96393cfc96d0) |
+| Source tree          | `489e5c1471bb9b6abb09a2604e0c331d17664587`                                                                                           |
+| CI                   | [47348366244](https://github.com/bryanhkelly/brentwood/actions/runs/47348366244), attempt 1, successful                              |
+| Artifact             | [integration-candidate 15850006336](https://github.com/bryanhkelly/brentwood/actions/runs/47348366244/artifacts/15850006336)         |
+| Evidence             | [verification-evidence 15849781150](https://github.com/bryanhkelly/brentwood/actions/runs/47348366244/artifacts/15849781150)         |
+| Inner archive        | `becomuna-brentwood-1.0.0-alpha.1.tgz`                                                                                               |
+| SHA-256              | `8c8da19f50e04235fef2cf57899f9e1892ddb8a50fa154f46189bc40e506d971`                                                                   |
+| Source clean         | true                                                                                                                                 |
+| Node                 | v24.22.3                                                                                                                             |
+| Catalog              | 353 named public exports: 191 runtime values, 162 types                                                                              |
+| Browser verification | 360/360 tests; 95/95 files                                                                                                           |
+| Responsive capture   | 460 screenshots (92 states × 5 widths); no reported document overflow or capture errors                                              |
+| Deployment           | Workers Builds passed for the merged revision; live Storybook index readback includes the new families                               |
 
 The exact main artifact was downloaded independently. Its provenance, SHA256SUMS and computed inner archive digest agree. The catalog was counted from the packed archive. PR #23's independently built inner tarball has the same digest; its source tree matches this main revision. Earlier 7cd7741 package pin is historical.
 

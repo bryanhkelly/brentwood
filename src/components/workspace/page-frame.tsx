@@ -3,6 +3,7 @@ import * as React from "react";
 import { cn } from "../../lib/utils";
 import { Inline } from "../ui/layout";
 import { Typography } from "../ui/typography";
+import { useBrentwood } from "../ui/provider";
 
 export type PageWidth = "reading" | "standard" | "wide" | "dashboard";
 
@@ -10,11 +11,21 @@ export type PageWidth = "reading" | "standard" | "wide" | "dashboard";
  * The only element that may render a workspace `<main>`. It applies the shell
  * gutter and left-aligns content so every page title starts at the same x.
  */
-export function PageFrame({ width = "standard", className, frameClassName, children, tabIndex = -1, ...props }:
-  React.ComponentProps<"main"> & { width?: PageWidth; frameClassName?: string }) {
-  return <main {...props} tabIndex={tabIndex} className={cn("can-page", className)}>
-    <div data-width={width} className={cn("can-page-frame", frameClassName)}>{children}</div>
-  </main>;
+export function PageFrame({
+  width = "standard",
+  className,
+  frameClassName,
+  children,
+  tabIndex = -1,
+  ...props
+}: React.ComponentProps<"main"> & { width?: PageWidth; frameClassName?: string }) {
+  return (
+    <main {...props} tabIndex={tabIndex} className={cn("can-page", className)}>
+      <div data-width={width} className={cn("can-page-frame", frameClassName)}>
+        {children}
+      </div>
+    </main>
+  );
 }
 
 /** Small uppercase section label above a page or record title. Brand lives in the shell, not here. */
@@ -23,10 +34,21 @@ export function PageEyebrow({ className, ...props }: React.ComponentProps<"p">) 
 }
 
 export function PageTitle({ className, ...props }: React.ComponentProps<"h1">) {
+  // Content arrives through props.children.
+  // eslint-disable-next-line jsx-a11y/heading-has-content
   return <h1 {...props} className={cn("can-page-title", className)} />;
 }
 
-export function PageHeader({ eyebrow, title, titleId, subtitle, actions, breadcrumbs, className, children }: {
+export function PageHeader({
+  eyebrow,
+  title,
+  titleId,
+  subtitle,
+  actions,
+  breadcrumbs,
+  className,
+  children,
+}: {
   eyebrow?: React.ReactNode;
   title: React.ReactNode;
   titleId?: string;
@@ -36,18 +58,34 @@ export function PageHeader({ eyebrow, title, titleId, subtitle, actions, breadcr
   className?: string;
   children?: React.ReactNode;
 }) {
-  return <>
-    {breadcrumbs && <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">{breadcrumbs}</nav>}
-    <header className={cn("can-workspace-header border-b border-border/60", className)}>
-      <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 [overflow-wrap:anywhere]">
-          {eyebrow && <PageEyebrow>{eyebrow}</PageEyebrow>}
-          <PageTitle id={titleId} className="mt-2">{title}</PageTitle>
-          {subtitle && <Typography as="div" variant="body" tone="muted" className="mt-2 max-w-3xl">{subtitle}</Typography>}
+  const { strings } = useBrentwood();
+  return (
+    <>
+      {breadcrumbs && (
+        <nav
+          aria-label={strings.shell.breadcrumb}
+          className="mb-6 flex flex-wrap items-center gap-2 text-sm text-muted-foreground"
+        >
+          {breadcrumbs}
+        </nav>
+      )}
+      <header className={cn("can-workspace-header border-b border-border/60", className)}>
+        <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 [overflow-wrap:anywhere]">
+            {eyebrow && <PageEyebrow>{eyebrow}</PageEyebrow>}
+            <PageTitle id={titleId} className="mt-2">
+              {title}
+            </PageTitle>
+            {subtitle && (
+              <Typography as="div" variant="body" tone="muted" className="mt-2 max-w-3xl">
+                {subtitle}
+              </Typography>
+            )}
+          </div>
+          {actions && <Inline className="max-w-full">{actions}</Inline>}
         </div>
-        {actions && <Inline className="max-w-full">{actions}</Inline>}
-      </div>
-      {children}
-    </header>
-  </>;
+        {children}
+      </header>
+    </>
+  );
 }

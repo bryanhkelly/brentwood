@@ -1,0 +1,6 @@
+/* Published stylesheet entry. Only shipped component source is scanned, so
+   classes that appear only in stories and reference screens are not published. */
+@import "./styles.css";
+@source "./components";
+@source "./lib";
+@source not "./**/*.stories.tsx";

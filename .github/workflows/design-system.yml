@@ -3,9 +3,17 @@ on:
   push:
     branches: [main]
   pull_request:
+    # "labeled" re-runs the check after a reviewer adds visual-ok-<head-sha>.
+    types: [opened, synchronize, reopened, labeled]
   workflow_dispatch:
 permissions:
   contents: read
+  # Reads the last green main run's screenshots as the visual baseline.
+  actions: read
+# A newer push to the same branch or pull request supersedes an in-progress run.
+concurrency:
+  group: design-system-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -19,11 +27,48 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
+          cache: npm
       - name: Install exact dependency tree
         run: npm ci --no-audit --no-fund
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - run: npm run lint
+      - name: Check formatting and show exact remediation diff on failure
+        run: |
+          if ! npm run format:check; then
+            npm run format
+            git diff -- .
+            exit 1
+          fi
+      - run: node scripts/check-component-boundaries.mjs
+      - run: npm run naming:check
+      - run: npm run test:unit
       - run: npm run test:foundations
       - run: npm run typecheck
       - run: npm run build
+      - name: Download and verify the approved package baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p approved-artifact
+          archive=approved-artifact/becomuna-brentwood-1.0.0-alpha.1.tgz
+          curl --fail --location --retry 3 --output "$archive" \
+            https://raw.githubusercontent.com/bryanhkelly/becomuna/07360f69fb73fdaac1c5f5b7917218a56fde3651/apps/web/vendor/becomuna-brentwood-1.0.0-alpha.1.tgz
+          echo "8c8da19f50e04235fef2cf57899f9e1892ddb8a50fa154f46189bc40e506d971  $archive" | sha256sum -c -
+          mkdir -p approved-package
+          tar -xzf "$archive" -C approved-package
+      - name: Compare approved API declarations, CSS classes and tokens
+        run: node scripts/check-package-compatibility.mjs approved-package/package/dist dist scripts/baselines/ff793e5-tokens.css
+      # Blocking on main; reported but non-blocking on pull requests, so a newly published advisory
+      # does not fail unrelated changes. Fix advisories on main promptly.
+      - name: Audit runtime dependencies
+        continue-on-error: ${{ github.event_name == 'pull_request' }}
+        run: npm audit --omit=dev --audit-level=high
+      - name: Check package metadata and type resolution
+        run: npm run test:publish
       - run: npx playwright install --with-deps chromium
       - run: npm run test:package
       - run: npm run build-storybook
@@ -32,6 +77,13 @@ jobs:
       - run: npm run test:storybook
       - name: Capture foundation visual evidence
         run: npm run review:foundation
+      - name: Capture theme, density and text-adaptation evidence
+        run: npm run review:adaptation
+      - name: Measure bundle size for the health report
+        run: npm run test:size
+        continue-on-error: true
+      - name: Generate revision-bound health dashboard
+        run: node scripts/build-health-report.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -40,13 +92,18 @@ jobs:
             package-lock.json
             dist/
             artifacts/storybook-interaction-results.json
+            artifacts/package-compatibility.json
+            artifacts/component-boundaries.json
+            artifacts/bundle-size.json
+            artifacts/brentwood-health.json
             artifacts/consumer-package/provenance.json
             artifacts/consumer-package/SHA256SUMS
             artifacts/foundation-visual-review/
+            artifacts/adaptation-review/
       - uses: actions/upload-artifact@v4
         if: success()
         with:
-          name: integration-candidate
+          name: candidate-staging
           path: artifacts/consumer-package/
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
@@ -54,3 +111,179 @@ jobs:
         with:
           name: storybook-static
           path: storybook-static/
+
+  # Required candidate checks; do not promote until every matrix entry passes.
+  cross-browser:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: firefox
+            theme: light
+            density: standard
+            direction: ltr
+          - browser: webkit
+            theme: light
+            density: standard
+            direction: ltr
+          - browser: chromium
+            theme: dark
+            density: standard
+            direction: ltr
+          - browser: chromium
+            theme: light
+            density: compact
+            direction: ltr
+          - browser: chromium
+            theme: light
+            density: standard
+            direction: rtl
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-all-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run test:storybook
+        env:
+          BRENTWOOD_BROWSERS: ${{ matrix.browser }}
+          BRENTWOOD_THEME: ${{ matrix.theme }}
+          BRENTWOOD_DENSITY: ${{ matrix.density }}
+          BRENTWOOD_DIRECTION: ${{ matrix.direction }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: storybook-${{ matrix.browser }}-${{ matrix.theme }}-${{ matrix.density }}-${{ matrix.direction }}
+          path: artifacts/storybook-interaction-results.json
+
+  # A separate hard budget gate preserves independent package, consumer and visual evidence.
+  performance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - run: npm run test:size
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-evidence
+          path: artifacts/bundle-size.json
+
+  # Technical evidence and consumer compatibility are independent of human visual approval.
+  visual:
+    if: github.event_name == 'pull_request'
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: verification-evidence
+          path: .
+      # The baseline is the newest unexpired evidence from a push to main whose verify job passed.
+      # It does not depend on later jobs (consumer, audit), so one red job on main does not block every PR.
+      - name: Download visual baseline from the last verified main run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          baseline=""
+          for run_id in $(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=verification-evidence&per_page=100" \
+              -q '.artifacts[] | select(.expired == false and .workflow_run.head_branch == "main") | .workflow_run.id'); do
+            event=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" -q '.event')
+            verify=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/jobs" -q '.jobs[] | select(.name == "verify") | .conclusion')
+            if [ "$event" = "push" ] && [ "$verify" = "success" ]; then baseline=$run_id; break; fi
+          done
+          if [ -n "$baseline" ]; then
+            echo "Visual baseline: run $baseline"
+            gh run download "$baseline" --repo "$GITHUB_REPOSITORY" -n verification-evidence -D visual-baseline || echo "Baseline unavailable"
+          else
+            echo "Baseline unavailable"
+          fi
+      # Fail closed by default. The approval label permits intentional pixel changes, never missing evidence.
+      - name: Compare screenshots with baseline
+        env:
+          BRENTWOOD_VISUAL_BASELINE_REQUIRED: "1"
+          BRENTWOOD_VISUAL_STRICT: ${{ !contains(github.event.pull_request.labels.*.name, format('visual-ok-{0}', github.event.pull_request.head.sha)) && '1' || '0' }}
+        run: npm run review:compare -- visual-baseline/artifacts/foundation-visual-review
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-comparison
+          path: artifacts/foundation-visual-review/visual-diff.*
+
+  consumer:
+    needs: [verify, cross-browser]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate-staging
+          path: candidate
+      # Set the repository variable BECOMUNA_REF to a Becomuna commit to make this check reproducible;
+      # without it the check follows Becomuna main, so a change there can fail unrelated Brentwood PRs.
+      - name: Verify candidate against Becomuna without modifying its pin
+        env:
+          BECOMUNA_REF: ${{ vars.BECOMUNA_REF || 'main' }}
+        run: |
+          git init -q "$RUNNER_TEMP/becomuna"
+          git -C "$RUNNER_TEMP/becomuna" fetch -q --depth 1 https://github.com/bryanhkelly/becomuna.git "$BECOMUNA_REF"
+          git -C "$RUNNER_TEMP/becomuna" checkout -q --detach FETCH_HEAD
+          echo "Becomuna revision: $(git -C "$RUNNER_TEMP/becomuna" rev-parse HEAD)"
+          node scripts/check-becomuna-consumer.mjs "$RUNNER_TEMP/becomuna" candidate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: consumer-performance
+          path: artifacts/consumer-performance/
+
+  # An integration candidate is available only after every browser/adaptation gate passes.
+  candidate:
+    needs: [verify, cross-browser, visual, consumer, performance]
+    if: always() && needs.verify.result == 'success' && needs.cross-browser.result == 'success' && needs.consumer.result == 'success' && needs.performance.result == 'success' && (needs.visual.result == 'success' || (github.event_name != 'pull_request' && needs.visual.result == 'skipped'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate-staging
+          path: candidate
+      - name: Verify candidate checksum
+        working-directory: candidate
+        run: sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: integration-candidate
+          retention-days: 90
+          path: candidate/
+          if-no-files-found: error

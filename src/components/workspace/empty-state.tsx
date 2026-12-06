@@ -11,10 +11,21 @@ export interface EmptyStateProps {
   className?: string;
 }
 function EmptyState({ title, description, kind = "records", actions, className }: EmptyStateProps) {
-  return <div data-empty-kind={kind} className={cn("min-w-0 border border-border border-dashed bg-muted/20 p-6 [overflow-wrap:anywhere]", className)}>
-    <Typography as="div" variant="subheading">{title ?? (kind === "matches" ? "No matching records" : "No records yet")}</Typography>
-    {description && <Typography as="div" variant="body" tone="muted" className="mt-1">{description}</Typography>}
-    {actions && <Inline className="mt-4">{actions}</Inline>}
-  </div>;
+  return (
+    <div
+      data-empty-kind={kind}
+      className={cn("min-w-0 border border-border border-dashed bg-muted/20 p-6 [overflow-wrap:anywhere]", className)}
+    >
+      <Typography as="div" variant="subheading">
+        {title ?? (kind === "matches" ? "No matching records" : "No records yet")}
+      </Typography>
+      {description && (
+        <Typography as="div" variant="body" tone="muted" className="mt-1">
+          {description}
+        </Typography>
+      )}
+      {actions && <Inline className="mt-4">{actions}</Inline>}
+    </div>
+  );
 }
 export { EmptyState };

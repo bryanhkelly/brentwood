@@ -2,20 +2,20 @@
 
 Consume the exact verified Brentwood tarball selected in [VERIFIED-PACKAGE-BASELINE](../VERIFIED-PACKAGE-BASELINE.md). This is a proposed consumer standard for owner review, not application code or a stable-release declaration. Public websites remain separate.
 
-| Surface | Canonical composition | Required interaction states |
-| --- | --- | --- |
-| Product shell | ProductShell, ProductNavigation, ProductContextSwitcher, PageFrame | authorized context options, pending, unavailable, confirmed scope change, router-owned focus |
-| Dashboard | DashboardLayout, DashboardPanel, RotatingDashboardBanner, DashboardTaskQueue, DashboardResume | no highlights, one/many, loading, stale, denied, explicitly available tasks |
-| Directory | PageHeader, FilterBar, DirectoryTable, Pagination, ColumnConfiguration | loading, empty, no match, partial, failure/retry, scoped row/bulk actions; stable identity |
-| Record detail | RecordHeader, RecordFacts, RecordLayout, ContentTabs, RecordVersionHistory | status, scope, chronology, revision, unavailable and authorized actions |
-| Editing | Field, FormSection, controlled native choices, FormErrorSummary, ActionFooter, UnsavedChangesDialog | dirty, pending, invalid, failure, concurrency conflict, confirmed result |
-| Transaction | OperationalFactSummary, WorkflowDecisionFields, ActionDialog, AsyncOperationStatus | review, explicit confirmation, pending, partial/failure, confirmed outcome; no inferred success |
-| Configuration | GuidedSetupShell, GuidedSetupProgress, ReadinessRequirements, visual choices | independent observed stages, draft, review, authorization, publication |
-| Learning | LearningActivityList, InstructionalMedia, RichContent, AssessmentResponseField, ClassScoreMatrix, ClassAttendanceMatrix | authorized access, progress, credit/noncredit scoring, no score vs zero, correction, release |
-| Evidence | FileUploader, AttachmentCollection, ImagePreview, DocumentPreview, EvidenceRecordCollection | selection/validation/transfer/retry/cancel/replace, version, permitted access |
-| Communications | MessageComposer, ConversationThread, RecipientConsentCollection, NotificationFeed | draft, pending, accepted vs delivered, consent/suppression, failure/retry |
-| Reporting | ReportChart, ReportHeatmap, GeographicEvidence, StatCard, DirectoryTable | scoped measure/period, missing vs zero, exact values, print/accessibility; WS-09 authority |
-| Background work | BackgroundOperationList, QueryState, WorkspaceNotice | queued/running/paused/failed/cancelled/complete, unknown outcome, explicit retry/review |
+| Surface         | Canonical composition                                                                                                         | Required interaction states                                                                     |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Product shell   | ProductShell, ProductNavigation, ProductContextSwitcher, PageFrame                                                            | authorized context options, pending, unavailable, confirmed scope change, router-owned focus    |
+| Dashboard       | DashboardLayout, DashboardPanel, RotatingDashboardBanner, DashboardTaskQueue, DashboardResumeActivity                         | no highlights, one/many, loading, stale, denied, explicitly available tasks                     |
+| Directory       | PageHeader, FilterBar, DirectoryTable, Pagination, ColumnConfiguration                                                        | loading, empty, no match, partial, failure/retry, scoped row/bulk actions; stable identity      |
+| Record detail   | RecordHeader, RecordFacts, RecordLayout, ContentTabs, RecordVersionHistory                                                    | status, scope, chronology, revision, unavailable and authorized actions                         |
+| Editing         | Field, FormSection, controlled native choices, FormErrorSummary, ActionFooter, UnsavedChangesDialog                           | dirty, pending, invalid, failure, concurrency conflict, confirmed result                        |
+| Transaction     | OperationalFactSummary, WorkflowDecisionFields, ActionDialog, AsyncOperationStatus                                            | review, explicit confirmation, pending, partial/failure, confirmed outcome; no inferred success |
+| Configuration   | GuidedSetupShell, GuidedSetupProgress, ReadinessRequirements, visual choices                                                  | independent observed stages, draft, review, authorization, publication                          |
+| Learning        | LearningActivityList, InstructionalMedia, RichContentViewer, AssessmentResponseField, ClassScoreMatrix, ClassAttendanceMatrix | authorized access, progress, credit/noncredit scoring, no score vs zero, correction, release    |
+| Evidence        | FileUploader, AttachmentCollection, ImagePreview, DocumentPreview, EvidenceRecordCollection                                   | selection/validation/transfer/retry/cancel/replace, version, permitted access                   |
+| Communications  | MessageComposer, ConversationThread, RecipientConsentCollection, NotificationFeed                                             | draft, pending, accepted vs delivered, consent/suppression, failure/retry                       |
+| Reporting       | ReportChart, ReportHeatmap, GeographicReport, MetricCard, DirectoryTable                                                      | scoped measure/period, missing vs zero, exact values, print/accessibility; WS-09 authority      |
+| Background work | BackgroundOperationList, QueryState, Notice                                                                                   | queued/running/paused/failed/cancelled/complete, unknown outcome, explicit retry/review         |
 
 ## Consumer compliance
 

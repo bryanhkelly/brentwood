@@ -22,7 +22,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           fieldControlClasses,
           textEntryClasses,
           readOnly && readOnlyTextClasses,
-          leadingIconInset && "pl-10",
+          leadingIconInset && "ps-10",
           presentation === "code" && "font-mono text-xl tracking-wider md:text-xl",
           className,
         )}

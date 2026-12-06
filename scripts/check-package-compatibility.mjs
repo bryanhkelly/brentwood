@@ -1,0 +1,171 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { relative, resolve } from "node:path";
+import ts from "typescript";
+import { buildTokens } from "./tokens.mjs";
+
+// The approved artifact is verified by checksum before extraction in CI.
+const baseline = resolve(process.argv[2] ?? "approved-package/package/dist");
+const candidate = resolve(process.argv[3] ?? "dist");
+const read = (dir, file) => readFileSync(resolve(dir, file), "utf8");
+const oldCatalog = JSON.parse(read(baseline, "catalog.json"));
+const newCatalog = JSON.parse(read(candidate, "catalog.json"));
+const next = new Map(newCatalog.exports.map((entry) => [entry.name, entry]));
+const missing = oldCatalog.exports
+  .filter((entry) => next.get(entry.name)?.kind !== entry.kind)
+  .map((entry) => entry.name);
+
+const entries = [baseline, candidate].map((dir) => resolve(dir, "index.d.ts"));
+const compilerOptions = {
+  target: ts.ScriptTarget.ESNext,
+  module: ts.ModuleKind.ESNext,
+  moduleResolution: ts.ModuleResolutionKind.Bundler,
+  strict: true,
+  skipLibCheck: true,
+  jsx: ts.JsxEmit.ReactJSX,
+};
+const program = ts.createProgram(entries, compilerOptions);
+const checker = program.getTypeChecker();
+function publicSymbols(entry) {
+  const source = program.getSourceFile(entry);
+  const symbol = source && checker.getSymbolAtLocation(source);
+  if (!symbol) throw new Error("Cannot resolve package declaration entry: " + entry);
+  return new Map(
+    checker
+      .getExportsOfModule(symbol)
+      .map((item) => [item.name, item.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(item) : item]),
+  );
+}
+const [oldSymbols, newSymbols] = entries.map(publicSymbols);
+const incompatible = [];
+const genericChecks = [];
+for (const entry of oldCatalog.exports) {
+  const a = oldSymbols.get(entry.name);
+  const b = newSymbols.get(entry.name);
+  if (!a || !b) {
+    incompatible.push({ name: entry.name, reason: "Unresolved declaration" });
+    continue;
+  }
+  if (entry.kind === "value") {
+    const oldType = checker.getTypeOfSymbolAtLocation(a, a.valueDeclaration ?? a.declarations[0]);
+    const newType = checker.getTypeOfSymbolAtLocation(b, b.valueDeclaration ?? b.declarations[0]);
+    if (!checker.isTypeAssignableTo(newType, oldType)) {
+      incompatible.push({ name: entry.name, reason: "Candidate value is not assignable to approved value" });
+    }
+  } else {
+    const parameters = a.declarations?.find((declaration) => declaration.typeParameters?.length)?.typeParameters;
+    if (parameters) {
+      genericChecks.push({
+        name: entry.name,
+        parameters: parameters.map((parameter) => parameter.getText()).join(", "),
+        arguments: parameters.map((parameter) => parameter.name.getText()).join(", "),
+      });
+      continue;
+    }
+    const oldType = checker.getDeclaredTypeOfSymbol(a);
+    const newType = checker.getDeclaredTypeOfSymbol(b);
+    if (!checker.isTypeAssignableTo(oldType, newType)) {
+      incompatible.push({ name: entry.name, reason: "Approved type is not assignable to candidate type" });
+    }
+  }
+}
+
+// Generic aliases must be instantiated with the same type parameters. Comparing their
+// uninstantiated compiler symbols treats identical DirectoryColumn<T> types as distinct.
+mkdirSync("artifacts", { recursive: true });
+if (genericChecks.length) {
+  const probe = resolve("artifacts/package-compatibility-probe.ts");
+  const modulePath = (entry) => {
+    const value = relative(resolve("artifacts"), entry)
+      .replaceAll("\\", "/")
+      .replace(/\.d\.ts$/, "");
+    return value.startsWith(".") ? value : "./" + value;
+  };
+  const lines = [
+    "import type * as Approved from " + JSON.stringify(modulePath(entries[0])) + ";",
+    "import type * as Candidate from " + JSON.stringify(modulePath(entries[1])) + ";",
+    ...genericChecks.map(
+      ({ name, parameters, arguments: args }, index) =>
+        `export function check${index}<${parameters}>(value: Approved.${name}<${args}>): Candidate.${name}<${args}> { return value; }`,
+    ),
+  ];
+  writeFileSync(probe, lines.join("\n") + "\n");
+  const probeProgram = ts.createProgram([probe], compilerOptions);
+  for (const diagnostic of ts.getPreEmitDiagnostics(probeProgram)) {
+    if (diagnostic.file?.fileName !== probe) continue;
+    const line = diagnostic.file.getLineAndCharacterOfPosition(diagnostic.start ?? 0).line;
+    incompatible.push({
+      name: genericChecks[line - 2]?.name ?? "generic compatibility probe",
+      reason: ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n"),
+    });
+  }
+}
+
+// Inventory compiled selector candidates and custom-property names. Utility classes are
+// not a public API: their removals are review evidence for the consuming application.
+function inventory(dir) {
+  const css = read(dir, "styles.css")
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/url\([^)]*\)/g, "");
+  return {
+    classes: new Set([...css.matchAll(/\.((?:[a-zA-Z_][\w-]*|\\.)[\w\\:-]*)/g)].map((match) => match[1])),
+    tokens: new Set([...css.matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1])),
+  };
+}
+const before = inventory(baseline);
+const after = inventory(candidate);
+const removed = (a, b) => [...a].filter((name) => !b.has(name)).sort();
+function tokenContract(dir, legacySource) {
+  const document = existsSync(resolve(dir, "tokens.json"))
+    ? JSON.parse(read(dir, "tokens.json"))
+    : legacySource
+      ? buildTokens(readFileSync(legacySource, "utf8") + '\n[data-theme="dark"] {}\n', {
+          version: "approved-pre-token-export",
+        })
+      : (() => {
+          throw new Error("Missing published token contract: " + dir);
+        })();
+  const extension = "com.becomuna.brentwood";
+  const result = new Map();
+  for (const [group, values] of Object.entries(document)) {
+    if (group.startsWith("$")) continue;
+    for (const [name, token] of Object.entries(values)) {
+      const meta = token.$extensions?.[extension];
+      result.set(group + "." + name, {
+        type: token.$type,
+        variable: meta?.cssVariable,
+        modes: Object.keys(meta?.modes ?? {}),
+      });
+    }
+  }
+  for (const name of document.$extensions?.[extension]?.cssOnly ?? [])
+    result.set("css." + name, { type: "css", variable: "--" + name, modes: [] });
+  return result;
+}
+const legacySource = process.argv[4];
+const oldTokens = tokenContract(baseline, legacySource);
+const newTokens = tokenContract(candidate);
+const tokenBreaks = [];
+for (const [name, token] of oldTokens) {
+  const updated = newTokens.get(name);
+  if (
+    !updated ||
+    updated.type !== token.type ||
+    updated.variable !== token.variable ||
+    token.modes.some((mode) => !updated.modes.includes(mode))
+  )
+    tokenBreaks.push(name);
+}
+const report = {
+  baseline: oldCatalog.version,
+  candidate: newCatalog.version,
+  missing,
+  incompatible,
+  removedClasses: removed(before.classes, after.classes),
+  removedTokens: removed(before.tokens, after.tokens),
+  tokenBreaks,
+  tokenBaseline: existsSync(resolve(baseline, "tokens.json")) ? "published-token-json" : legacySource,
+};
+mkdirSync("artifacts", { recursive: true });
+writeFileSync("artifacts/package-compatibility.json", JSON.stringify(report, null, 2) + "\n");
+console.log(JSON.stringify(report, null, 2));
+if (missing.length || incompatible.length || tokenBreaks.length) process.exitCode = 1;

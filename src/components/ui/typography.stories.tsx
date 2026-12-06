@@ -1,49 +1,80 @@
-import type {Meta, StoryObj} from "@storybook/react-vite";
-import {expect,within} from "storybook/test";
-import {Stack,Surface,Typography,WorkspacePanel,DashboardPanel,StatCard} from "../../index";
-const meta={title:"01 Foundations/Typography and elevation",parameters:{layout:"padded"}} satisfies Meta;
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, within } from "storybook/test";
+import { Stack, Surface, Typography, Panel, DashboardPanel, MetricCard } from "../../index";
+const meta = { title: "01 Foundations/Typography and elevation", parameters: { layout: "padded" } } satisfies Meta;
 export default meta;
-type Story=StoryObj<typeof meta>;
-export const TypeRoles:Story={
- render:()=> <Stack gap="relaxed">
-   <Typography as="h1" variant="page">Page title</Typography>
-   <Typography as="h2" variant="section">Section heading</Typography>
-   <Typography as="h3" variant="subheading">Subheading</Typography>
-   <Typography as="p" variant="body">Operational body text.</Typography>
-   <Typography as="p" variant="reading">Reading content has a comfortable line height and an intentionally bounded measure.</Typography>
-   <Typography as="p" variant="caption" tone="muted">Supporting information</Typography>
-   <Typography variant="metric">12,480</Typography>
-   <Typography as="h3" variant="section">A level-three heading with section presentation</Typography>
- </Stack>,
- play:async({canvasElement})=>{
-   const canvas=within(canvasElement),view=canvasElement.ownerDocument.defaultView!;
-   const section=canvas.getByRole("heading",{level:2,name:"Section heading"});
-   const nested=canvas.getByRole("heading",{level:3,name:/level-three/});
-   const a=view.getComputedStyle(section),b=view.getComputedStyle(nested);
-   await expect(a.fontSize).toBe(b.fontSize);
-   const page=view.getComputedStyle(canvas.getByRole("heading",{level:1,name:"Page title"}));
-   await expect(parseFloat(page.fontSize)/parseFloat(a.fontSize)).toBeGreaterThanOrEqual(1.4);
-   await expect(a.fontFamily).toBe(b.fontFamily);
-   await expect(view.getComputedStyle(canvas.getByText("12,480")).fontVariantNumeric).toContain("tabular-nums");
-   const reading=view.getComputedStyle(canvas.getByText(/Reading content/));
-   await expect(parseFloat(reading.lineHeight)/parseFloat(reading.fontSize)).toBeCloseTo(1.65);
- }
+type Story = StoryObj<typeof meta>;
+export const TypeRoles: Story = {
+  render: () => (
+    <Stack gap="relaxed">
+      <Typography as="h1" variant="page">
+        Page title
+      </Typography>
+      <Typography as="h2" variant="section">
+        Section heading
+      </Typography>
+      <Typography as="h3" variant="subheading">
+        Subheading
+      </Typography>
+      <Typography as="p" variant="body">
+        Operational body text.
+      </Typography>
+      <Typography as="p" variant="reading">
+        Reading content has a comfortable line height and an intentionally bounded measure.
+      </Typography>
+      <Typography as="p" variant="caption" tone="muted">
+        Supporting information
+      </Typography>
+      <Typography variant="metric">12,480</Typography>
+      <Typography as="h3" variant="section">
+        A level-three heading with section presentation
+      </Typography>
+    </Stack>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement),
+      view = canvasElement.ownerDocument.defaultView!;
+    const section = canvas.getByRole("heading", { level: 2, name: "Section heading" });
+    const nested = canvas.getByRole("heading", { level: 3, name: /level-three/ });
+    const a = view.getComputedStyle(section),
+      b = view.getComputedStyle(nested);
+    await expect(a.fontSize).toBe(b.fontSize);
+    const page = view.getComputedStyle(canvas.getByRole("heading", { level: 1, name: "Page title" }));
+    await expect(parseFloat(page.fontSize) / parseFloat(a.fontSize)).toBeGreaterThanOrEqual(1.4);
+    await expect(a.fontFamily).toBe(b.fontFamily);
+    await expect(view.getComputedStyle(canvas.getByText("12,480")).fontVariantNumeric).toContain("tabular-nums");
+    const reading = view.getComputedStyle(canvas.getByText(/Reading content/));
+    await expect(parseFloat(reading.lineHeight) / parseFloat(reading.fontSize)).toBeCloseTo(1.65);
+  },
 };
-export const SurfaceHierarchy:Story={
- render:()=> <Stack gap="relaxed">
-   <WorkspacePanel title="Routine workspace panel">Flat by default.</WorkspacePanel>
-   <DashboardPanel title="Routine dashboard panel"><StatCard label="Participants" value={24}/></DashboardPanel>
-   <Surface tone="panel" padding="standard" className="v7-elevation-floating" data-testid="floating">Floating surface sample</Surface>
-   <Surface tone="panel" padding="standard" className="v7-elevation-overlay" data-testid="overlay">Overlay surface sample</Surface>
- </Stack>,
- play:async({canvasElement})=>{
-   const canvas=within(canvasElement),view=canvasElement.ownerDocument.defaultView!;
-   await expect(view.getComputedStyle(canvas.getByRole("region",{name:"Routine workspace panel"})).boxShadow).toBe("none");
-   const panelTitle = canvas.getByRole("heading",{name:"Routine dashboard panel"});
-   const workspaceTitle = canvas.getByRole("heading",{name:"Routine workspace panel"});
-   await expect(panelTitle).toHaveAttribute("data-type","subheading");
-   await expect(view.getComputedStyle(panelTitle).fontFamily).toBe(view.getComputedStyle(workspaceTitle).fontFamily);
-   await expect(view.getComputedStyle(canvas.getByTestId("floating")).boxShadow).not.toBe("none");
-   await expect(view.getComputedStyle(canvas.getByTestId("overlay")).boxShadow).not.toBe(view.getComputedStyle(canvas.getByTestId("floating")).boxShadow);
- }
+export const SurfaceHierarchy: Story = {
+  render: () => (
+    <Stack gap="relaxed">
+      <Panel title="Routine workspace panel">Flat by default.</Panel>
+      <DashboardPanel title="Routine dashboard panel">
+        <MetricCard label="Participants" value={24} />
+      </DashboardPanel>
+      <Surface tone="panel" padding="standard" className="v7-elevation-floating" data-testid="floating">
+        Floating surface sample
+      </Surface>
+      <Surface tone="panel" padding="standard" className="v7-elevation-overlay" data-testid="overlay">
+        Overlay surface sample
+      </Surface>
+    </Stack>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement),
+      view = canvasElement.ownerDocument.defaultView!;
+    await expect(view.getComputedStyle(canvas.getByRole("region", { name: "Routine workspace panel" })).boxShadow).toBe(
+      "none",
+    );
+    const panelTitle = canvas.getByRole("heading", { name: "Routine dashboard panel" });
+    const workspaceTitle = canvas.getByRole("heading", { name: "Routine workspace panel" });
+    await expect(panelTitle).toHaveAttribute("data-type", "subheading");
+    await expect(view.getComputedStyle(panelTitle).fontFamily).toBe(view.getComputedStyle(workspaceTitle).fontFamily);
+    await expect(view.getComputedStyle(canvas.getByTestId("floating")).boxShadow).not.toBe("none");
+    await expect(view.getComputedStyle(canvas.getByTestId("overlay")).boxShadow).not.toBe(
+      view.getComputedStyle(canvas.getByTestId("floating")).boxShadow,
+    );
+  },
 };

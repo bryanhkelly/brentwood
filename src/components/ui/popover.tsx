@@ -1,0 +1,195 @@
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type Ref, type RefObject } from "react";
+import { X } from "lucide-react";
+import { Button } from "./button";
+import {
+  floatingStyle,
+  hideLayer,
+  onOutsideInteraction,
+  placeAvoiding,
+  placeBelow,
+  placeBeside,
+  showLayer,
+  trackFloating,
+} from "./floating";
+import { useCoreBrentwood } from "./core-context";
+import { cn } from "../../lib/utils";
+
+/** Props to spread on the element that opens the popover (normally a Button). */
+export type PopoverTriggerProps = {
+  ref: Ref<HTMLButtonElement>;
+  popoverTarget: string;
+  "aria-haspopup": "dialog";
+  "aria-expanded": boolean;
+  "aria-controls": string;
+};
+
+type LayerOptions = {
+  placement: "bottom" | "right";
+  avoid?: RefObject<HTMLElement | null>;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  initialFocus?: RefObject<HTMLElement | null>;
+};
+
+/**
+ * Internal: an anchored, light-dismiss layer opened by a trigger button. Shared by Popover
+ * and HelpPopover. Native popover="auto" provides top-layer rendering and Escape; this adds
+ * positioning, outside dismissal, focus entry and focus return.
+ */
+export function usePopoverLayer({ placement, avoid, open: controlled, onOpenChange, initialFocus }: LayerOptions) {
+  const id = useId();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const popup = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const changeRef = useRef(onOpenChange);
+  const controlledRef = useRef(controlled);
+  useLayoutEffect(() => {
+    changeRef.current = onOpenChange;
+    controlledRef.current = controlled;
+  });
+  useEffect(() => {
+    const a = trigger.current,
+      p = popup.current;
+    if (!a || !p) return;
+    let stop: (() => void) | undefined;
+    const toggle = () => {
+      const visible = p.matches(":popover-open");
+      setOpen(visible);
+      if (controlledRef.current !== visible) changeRef.current?.(visible);
+      stop?.();
+      stop = undefined;
+      if (!visible) return;
+      const place = () =>
+        avoid
+          ? placeAvoiding(a, p, avoid.current ?? null)
+          : placement === "right"
+            ? placeBeside(a, p)
+            : placeBelow(a, p, { fitHeight: true });
+      const stopTracking = trackFloating(a, p, place);
+      const stopOutside = onOutsideInteraction(
+        a.ownerDocument,
+        () => [a, p],
+        () => hideLayer(p),
+      );
+      stop = () => {
+        stopTracking();
+        stopOutside();
+      };
+      const target =
+        initialFocus?.current ??
+        p.querySelector<HTMLElement>(
+          "button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex='-1'])",
+        ) ??
+        p;
+      target.focus();
+    };
+    p.addEventListener("toggle", toggle);
+    return () => {
+      stop?.();
+      p.removeEventListener("toggle", toggle);
+      hideLayer(p);
+    };
+  }, [placement, avoid, initialFocus]);
+  useEffect(() => {
+    if (controlled === undefined) return;
+    if (controlled) showLayer(popup.current);
+    else hideLayer(popup.current);
+  }, [controlled, open]);
+  function close() {
+    hideLayer(popup.current);
+    trigger.current?.focus();
+  }
+  const triggerProps: PopoverTriggerProps = {
+    ref: trigger,
+    popoverTarget: id,
+    "aria-haspopup": "dialog",
+    "aria-expanded": controlled ?? open,
+    "aria-controls": id,
+  };
+  const layerProps = {
+    ref: popup,
+    id,
+    popover: "auto" as const,
+    role: "dialog" as const,
+    tabIndex: -1,
+    style: floatingStyle,
+    onKeyDown: (event: React.KeyboardEvent<HTMLDivElement>) => {
+      // Handle Escape here so focus always returns to the trigger and outer dialogs stay open.
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        close();
+      }
+    },
+  };
+  return { open, close, triggerProps, layerProps };
+}
+
+/**
+ * Anchored, non-modal panel for supplementary interactive content (filters, quick settings,
+ * details). Opens from a button, moves focus inside, closes on Escape, outside press or
+ * `close()`, and returns focus to the trigger. Use Modal when the task must block the page,
+ * Drawer for a side panel, Tooltip for short non-interactive text, and DropdownMenu for actions.
+ */
+export function Popover({
+  label,
+  trigger,
+  children,
+  placement = "bottom",
+  open,
+  onOpenChange,
+  initialFocus,
+  className,
+  showClose = true,
+}: {
+  /** Accessible name of the panel, also shown as its heading. */
+  label: string;
+  /** Renders the opening control. Spread the props onto a Button. */
+  trigger: (props: PopoverTriggerProps) => ReactNode;
+  children: ReactNode | ((close: () => void) => ReactNode);
+  placement?: "bottom" | "right";
+  /** Controlled open state. Omit for an uncontrolled popover. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  initialFocus?: RefObject<HTMLElement | null>;
+  className?: string;
+  showClose?: boolean;
+}) {
+  const { strings } = useCoreBrentwood();
+  const headingId = useId();
+  const layer = usePopoverLayer({ placement, open, onOpenChange, initialFocus });
+  return (
+    <>
+      {trigger(layer.triggerProps)}
+      <div
+        {...layer.layerProps}
+        aria-labelledby={headingId}
+        className={cn(
+          "w-80 max-w-[calc(100vw-1rem)] overflow-auto border border-input bg-popover p-4 text-sm text-popover-foreground shadow-md focus-visible:outline-none",
+          className,
+        )}
+      >
+        <div className="mb-3 flex items-start justify-between gap-2">
+          <p id={headingId} className="min-w-0 break-words font-semibold">
+            {label}
+          </p>
+          {showClose && (
+            <Button
+              type="button"
+              size="icon"
+              variant="ghost"
+              className="-my-2 -me-2"
+              aria-label={strings.close}
+              onClick={layer.close}
+            >
+              <X aria-hidden="true" />
+            </Button>
+          )}
+        </div>
+        <div className="min-w-0 break-words [overflow-wrap:anywhere]">
+          {typeof children === "function" ? children(layer.close) : children}
+        </div>
+      </div>
+    </>
+  );
+}

@@ -1,8 +1,17 @@
 import type { ReactNode } from "react";
 import { cn } from "../../lib/utils";
+import { useBrentwood } from "../ui/provider";
 
-export function PageNavigation({ label, previous, next, children, showUnavailable = false,
-  previousLabel = "Previous page", nextLabel = "Next page", className }: {
+export function PreviousNextNavigation({
+  label,
+  previous,
+  next,
+  children,
+  showUnavailable = false,
+  previousLabel: previousLabelProp,
+  nextLabel: nextLabelProp,
+  className,
+}: {
   label: string;
   previous?: ReactNode;
   next?: ReactNode;
@@ -12,9 +21,27 @@ export function PageNavigation({ label, previous, next, children, showUnavailabl
   nextLabel?: string;
   className?: string;
 }) {
-  return <nav aria-label={label} className={cn("flex flex-wrap items-center gap-3 text-sm", className)}>
-    {previous || (showUnavailable && <span aria-disabled="true" className="border px-3 py-2 opacity-50">{previousLabel}</span>)}
-    {children}
-    {next || (showUnavailable && <span aria-disabled="true" className="border px-3 py-2 opacity-50">{nextLabel}</span>)}
-  </nav>;
+  const { strings } = useBrentwood();
+  const nextLabel = nextLabelProp ?? strings.navigation.nextPage;
+  const previousLabel = previousLabelProp ?? strings.navigation.previousPage;
+  return (
+    <nav aria-label={label} className={cn("flex flex-wrap items-center gap-3 text-sm", className)}>
+      {previous ||
+        (showUnavailable && (
+          <span aria-disabled="true" className="border px-3 py-2 opacity-50">
+            {previousLabel}
+          </span>
+        ))}
+      {children}
+      {next ||
+        (showUnavailable && (
+          <span aria-disabled="true" className="border px-3 py-2 opacity-50">
+            {nextLabel}
+          </span>
+        ))}
+    </nav>
+  );
 }
+
+/** @deprecated Use PreviousNextNavigation. Same canonical implementation; retained for V1 migration. */
+export const PageNavigation = PreviousNextNavigation;

@@ -1,2 +1,2 @@
-import "./styles.css";
+import "./library.css";
 export * from "./index";

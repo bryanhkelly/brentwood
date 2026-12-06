@@ -3,9 +3,21 @@ import { Button } from "../ui/button";
 import { Modal } from "../ui/modal";
 import { ActionFooter } from "./action-footer";
 import { Typography } from "../ui/typography";
+import { useBrentwood } from "../ui/provider";
 
-export function ActionDialog({ open, title, description, confirmLabel, pending = false,
-  confirmDisabled = false, destructive = false, pendingLabel = "Saving...", onConfirm, onClose, children }: {
+export function ActionDialog({
+  open,
+  title,
+  description,
+  confirmLabel,
+  pending = false,
+  confirmDisabled = false,
+  destructive = false,
+  pendingLabel = "Saving...",
+  onConfirm,
+  onClose,
+  children,
+}: {
   open: boolean;
   title: string;
   description: ReactNode;
@@ -19,6 +31,7 @@ export function ActionDialog({ open, title, description, confirmLabel, pending =
   onClose: () => void;
   children?: ReactNode;
 }) {
+  const { strings } = useBrentwood();
   const cancel = useRef<HTMLButtonElement>(null);
   const titleId = useId();
   const descriptionId = useId();
@@ -28,21 +41,52 @@ export function ActionDialog({ open, title, description, confirmLabel, pending =
     event.preventDefault();
     if (!open || pending || confirmDisabled || submitted.current) return;
     submitted.current = true;
-    try { onConfirm(); }
-    finally { queueMicrotask(() => { submitted.current = false; }); }
+    try {
+      onConfirm();
+    } finally {
+      queueMicrotask(() => {
+        submitted.current = false;
+      });
+    }
   }
-  return <Modal open={open} label={title} labelledBy={titleId} describedBy={descriptionId}
-    busy={pending} className="max-w-lg p-6" initialFocus={cancel}
-    dismissOnBackdrop={false} dismissible={!pending} onClose={onClose}>
-    <form onSubmit={confirm}>
-      <Typography as="h2" id={titleId} variant="section">{title}</Typography>
-      <div id={descriptionId} className="mt-3 text-sm text-muted-foreground">{description}</div>
-      <fieldset disabled={pending} className="mt-4 space-y-3">{children}</fieldset>
-      <ActionFooter layout="dialog">
-        <Button ref={cancel} type="button" variant="outline" disabled={pending} onClick={onClose}>Cancel</Button>
-        <Button type="submit" variant={destructive ? "destructive" : "default"} loading={pending}
-          loadingLabel={pendingLabel} disabled={pending || confirmDisabled}>{confirmLabel}</Button>
-      </ActionFooter>
-    </form>
-  </Modal>;
+  return (
+    <Modal
+      open={open}
+      label={title}
+      labelledBy={titleId}
+      describedBy={descriptionId}
+      busy={pending}
+      className="max-w-lg p-6"
+      initialFocus={cancel}
+      dismissOnBackdrop={false}
+      dismissible={!pending}
+      onClose={onClose}
+    >
+      <form onSubmit={confirm}>
+        <Typography as="h2" id={titleId} variant="section">
+          {title}
+        </Typography>
+        <div id={descriptionId} className="mt-3 text-sm text-muted-foreground">
+          {description}
+        </div>
+        <fieldset disabled={pending} className="mt-4 space-y-3">
+          {children}
+        </fieldset>
+        <ActionFooter layout="dialog">
+          <Button ref={cancel} type="button" variant="outline" disabled={pending} onClick={onClose}>
+            {strings.common.cancel}
+          </Button>
+          <Button
+            type="submit"
+            variant={destructive ? "destructive" : "default"}
+            loading={pending}
+            loadingLabel={pendingLabel}
+            disabled={pending || confirmDisabled}
+          >
+            {confirmLabel}
+          </Button>
+        </ActionFooter>
+      </form>
+    </Modal>
+  );
 }
