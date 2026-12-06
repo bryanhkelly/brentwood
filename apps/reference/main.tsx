@@ -24,6 +24,7 @@ import "../../src/fonts.css";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
 import { classPath, resolveRoute, routes, staffClassPath } from "./routes";
 import { StaffClass, StaffHome } from "./staff";
+import { extendedPages } from "./extended";
 import { AdminExperience, type AdminKind } from "./admin";
 import { SharedExperience, type SharedKind } from "./shared";
 import { LaunchExample } from "../../src/reference/fixtures/launch-example";
@@ -192,14 +193,21 @@ function ReferenceApp() {
   ] as const;
   const isAdmin = adminKinds.some((kind) => kind === route.kind);
   const isShared = sharedKinds.some((kind) => kind === route.kind);
+  const isExtended = Object.hasOwn(extendedPages, route.kind);
+  const executive = ["intelligence", "geography", "funding", "impact", "reports", "analysis"].includes(route.kind);
+  const platform = route.kind === "platform";
   const activeRole =
-    route.kind === "registrar" || route.kind === "enrollment"
+    executive
+      ? "intelligence"
+      : platform
+        ? "platform"
+        : route.kind === "registrar" || route.kind === "enrollment"
       ? "registrar"
-      : isAdmin || route.kind === "launch"
+      : isAdmin || ["launch", "campaigns", "services", "curriculum", "course", "events"].includes(route.kind)
         ? "siteHome"
         : route.kind === "family" || route.kind === "familyRecords"
           ? "family"
-          : route.kind === "teaching" || (route.kind === "staffClass" && route.mode === "instructor")
+          : route.kind === "teaching" || route.kind === "professional" || route.kind === "scoring" || (route.kind === "staffClass" && route.mode === "instructor")
             ? "teaching"
             : route.kind === "facilitation" || (route.kind === "staffClass" && route.mode === "facilitator")
               ? "facilitation"
@@ -218,9 +226,13 @@ function ReferenceApp() {
           routes.messages,
           routes.calendar,
           routes.notifications,
+          routes.connect,
+          routes.groups,
+          routes.conferences,
+          routes.assistant,
         ]
       : activeRole === "family"
-        ? [routes.family, routes.familyRecords]
+        ? [routes.family, routes.familyRecords, routes.conferences]
         : activeRole === "registrar"
           ? [routes.registrar, routes.enrollment]
           : activeRole === "siteHome"
@@ -234,8 +246,17 @@ function ReferenceApp() {
                 routes.classes,
                 routes.enrollment,
                 routes.launch,
+                routes.curriculum,
+                routes.course,
+                routes.campaigns,
+                routes.events,
+                routes.services,
               ]
-            : [routes[activeRole]];
+            : activeRole === "intelligence"
+              ? [routes.intelligence, routes.geography, routes.funding, routes.impact, routes.reports, routes.analysis]
+              : activeRole === "teaching"
+                ? [routes.teaching, routes.scoring, routes.professional, routes.calendar, routes.messages]
+                : [routes[activeRole]];
   const attendance = attendanceFor(state, "alex");
   const item = {
     id: pilotClass.id,
@@ -333,6 +354,9 @@ function ReferenceApp() {
         go={navigate}
       />
     );
+  } else if (isExtended) {
+    const Experience = extendedPages[route.kind as keyof typeof extendedPages];
+    page = <Experience key={route.kind + epoch} />;
   } else if (route.kind === "launch") {
     page = <LaunchExample key={epoch} />;
   } else {
@@ -374,6 +398,8 @@ function ReferenceApp() {
             { id: "facilitation", label: "Room facilitator", detail: "Facilitator" },
             { id: "registrar", label: "Registrar", detail: "Enrollment operations" },
             { id: "siteHome", label: "Site leader", detail: "Site administration" },
+            { id: "intelligence", label: "National executive", detail: "Intelligence and reporting" },
+            { id: "platform", label: "Platform administrator", detail: "Platform operations" },
           ]}
           onChange={(id) => {
             if (
@@ -382,7 +408,9 @@ function ReferenceApp() {
               id === "teaching" ||
               id === "facilitation" ||
               id === "registrar" ||
-              id === "siteHome"
+              id === "siteHome" ||
+              id === "intelligence" ||
+              id === "platform"
             ) {
               navigate(routes[id].path);
             }

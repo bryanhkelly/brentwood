@@ -1,4 +1,23 @@
 export const routes = {
+  intelligence: { path: "/intelligence", catalogId: "intelligence.intelligence", label: "Executive intelligence", icon: "reporting" },
+  geography: { path: "/intelligence/geography", catalogId: "intelligence.intelligence", label: "Geographic intelligence", icon: "reporting" },
+  funding: { path: "/intelligence/funding", catalogId: "commerce.funding", label: "Partnerships & funding", icon: "reporting" },
+  impact: { path: "/intelligence/impact", catalogId: "intelligence.intelligence", label: "Community impact", icon: "reporting" },
+  reports: { path: "/reports", catalogId: "intelligence.reports", label: "Operational reports", icon: "reporting" },
+  analysis: { path: "/reports/participation", catalogId: "intelligence.reports", label: "Participation analysis", icon: "reporting" },
+  platform: { path: "/platform/accounts", catalogId: "administration.accounts", label: "Platform administration", icon: "settings" },
+  campaigns: { path: "/organizations/community/campaigns", catalogId: "administration.campaigns", label: "Campaigns", icon: "people" },
+  services: { path: "/organizations/community/professional-services", catalogId: "commerce.services", label: "Professional services", icon: "people" },
+  assistant: { path: "/assistant", catalogId: "shared.assistant", label: "Assistant", icon: "home" },
+  curriculum: { path: "/curriculum", catalogId: "administration.curriculum", label: "Curriculum studio", icon: "class" },
+  connect: { path: "/learning/classroom-connect", catalogId: "learner.classroom-connect", label: "Classroom Connect", icon: "class" },
+  scoring: { path: "/assessment-scoring/pilot", catalogId: "instruction.scoring", label: "Assessment scoring", icon: "assessment" },
+  course: { path: "/courses/digital", catalogId: "administration.course-profile", label: "Course profile", icon: "class" },
+  studyGroup: { path: "/learning/study-groups/digital", catalogId: "shared.study-groups", label: "Study group", icon: "people" },
+  professional: { path: "/me/professional-profile", catalogId: "shared.profile", label: "Professional profile", icon: "people" },
+  conferences: { path: "/conferences", catalogId: "shared.conferences", label: "Conferences", icon: "calendar" },
+  groups: { path: "/study-groups", catalogId: "shared.study-groups", label: "Study groups", icon: "people" },
+  events: { path: "/events", catalogId: "administration.interest-events", label: "Interest events", icon: "calendar" },
   registrar: { path: "/registrar", catalogId: "administration.registrar", label: "Registrar", icon: "home" },
   siteHome: {
     path: "/site-overview",
@@ -132,6 +151,25 @@ export function resolveRoute(path: string) {
   if (path === routes.calendar.path) return { kind: "calendar" } as const;
   if (path === routes.event.path) return { kind: "event" } as const;
   if (path === routes.launch.path) return { kind: "launch" } as const;
+  if (path === routes.intelligence.path) return { kind: "intelligence" } as const;
+  if (path === routes.geography.path) return { kind: "geography" } as const;
+  if (path === routes.funding.path) return { kind: "funding" } as const;
+  if (path === routes.impact.path) return { kind: "impact" } as const;
+  if (path === routes.reports.path) return { kind: "reports" } as const;
+  if (path === routes.analysis.path) return { kind: "analysis" } as const;
+  if (path === routes.platform.path) return { kind: "platform" } as const;
+  if (path === routes.campaigns.path) return { kind: "campaigns" } as const;
+  if (path === routes.services.path) return { kind: "services" } as const;
+  if (path === routes.assistant.path) return { kind: "assistant" } as const;
+  if (path === routes.curriculum.path) return { kind: "curriculum" } as const;
+  if (path === routes.connect.path) return { kind: "connect" } as const;
+  if (path === routes.scoring.path) return { kind: "scoring" } as const;
+  if (path === routes.course.path) return { kind: "course" } as const;
+  if (path === routes.studyGroup.path) return { kind: "studyGroup" } as const;
+  if (path === routes.professional.path) return { kind: "professional" } as const;
+  if (path === routes.conferences.path) return { kind: "conferences" } as const;
+  if (path === routes.groups.path) return { kind: "groups" } as const;
+  if (path === routes.events.path) return { kind: "events" } as const;
   const staff = /^\/teaching\/classes\/([^/?]+)(?:\?mode=(instructor|facilitator))?$/.exec(path);
   if (staff) {
     try {

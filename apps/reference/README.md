@@ -39,3 +39,7 @@ Reuse the existing staff Class story fixtures (`pilot-teaching.ts`) and canonica
 ## Product assembly expansion
 
 The route catalog now connects administrative and shared experience families using their existing exports; registration and registrar capacity share state, as do class records and rosters. Launch Studio uses the extracted existing Storybook composition, not a newly designed wizard. Its fixture-local lifecycle is not yet linked to site state. Empty official learner records are intentional in the initial noncredit pilot. Scope remains a synthetic pilot; additional ecosystems, remaining catalog routes, mature Launch Studio and intelligence integration are outstanding. No live API or database connections.
+
+## Extended existing experiences
+
+Promoted existing Storybook compositions into shared reference fixtures (not production library exports), preserving their test stories. Executive, geographic, funding, community impact, analytical and operational reports; platform administration, professional services, campaigns, assistant, curriculum, instructional media, scoring, profile editing and collaboration are routed from the same shell. Report fixtures retain illustrative aggregate datasets separate from the pilot; the promoted interactions are not yet synchronized with the pilot ecosystem. Classroom Connect uses the existing instructional media archetype and is not proof of live meeting integration. Dedicated web/brand workflow and remaining catalog capabilities still require recovery. No runtime network dependencies or production credentials.

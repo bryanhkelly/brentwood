@@ -4,7 +4,6 @@ import { expect, userEvent, within } from "storybook/test";
 import {
   Button,
   CalendarPage,
-  CollaborationDirectoryPage,
   Drawer,
   Field,
   Notice,
@@ -13,11 +12,11 @@ import {
   Select,
   Stack,
   type CalendarPageProps,
-  type CollaborationDirectoryPageProps,
   type ScheduleDay,
   type ScheduleEntry,
 } from "../index";
-import { exampleSiteArtwork } from "./fixtures/example-record-images";
+
+import { CollaborationExample } from "./fixtures/collaboration-example";
 
 const meta = {
   title: "07 Product pages/Shared/Collaboration and scheduling",
@@ -25,142 +24,6 @@ const meta = {
 } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
-const events = [
-  {
-    id: "1",
-    title: "Community learning open house",
-    detail: "Open house",
-    person: "North Learning Center",
-    date: "Dec 12 · 10:00 AM",
-    context: "Main hall",
-    participation: "24 confirmed",
-    status: { label: "Scheduled", tone: "info" },
-    openAllowed: true,
-    photoSrc: exampleSiteArtwork,
-  },
-  {
-    id: "2",
-    title: "Family information evening",
-    detail: "Information session",
-    person: "Valor Academy",
-    date: "Dec 15 · 6:00 PM",
-    context: "Online",
-    participation: "18 confirmed",
-    status: { label: "Scheduled", tone: "info" },
-    openAllowed: true,
-  },
-  {
-    id: "3",
-    title: "Winter campus tour",
-    detail: "Campus tour",
-    person: "Valor Academy",
-    date: "Dec 19 · 11:00 AM",
-    context: "Main campus",
-    participation: "Not open",
-    status: { label: "Draft", tone: "neutral" },
-    openAllowed: true,
-  },
-] as const;
-const groups = [
-  {
-    id: "1",
-    title: "Digital skills study circle",
-    detail: "Class group",
-    person: "Jordan Williams",
-    date: "Dec 8 · 4:00 PM",
-    context: "Technology",
-    participation: "12",
-    status: { label: "Member", tone: "success" },
-    openAllowed: true,
-  },
-  {
-    id: "2",
-    title: "Algebra study lab",
-    detail: "Class group",
-    person: "Taylor Brooks",
-    date: "Dec 10 · 3:30 PM",
-    context: "Mathematics",
-    participation: "8",
-    status: { label: "Request pending", tone: "attention" },
-    openAllowed: true,
-  },
-  {
-    id: "3",
-    title: "Creative writing collective",
-    detail: "Interest group",
-    person: "Morgan Lee",
-    date: "Dec 11 · 4:00 PM",
-    context: "Language arts",
-    participation: "16",
-    status: { label: "Open to requests", tone: "info" },
-    openAllowed: true,
-  },
-] as const;
-const conferences = [
-  {
-    id: "1",
-    title: "Fall progress conference",
-    person: "Jordan Williams",
-    context: "Alex Morgan · Digital skills",
-    date: "Dec 9 · 11:00 AM Pacific",
-    status: { label: "Confirmed", tone: "success" },
-    openAllowed: true,
-  },
-  {
-    id: "2",
-    title: "Academic planning meeting",
-    person: "Taylor Brooks",
-    context: "Alex Morgan · Algebra I",
-    date: "Dec 15 · 4:00 PM Pacific",
-    status: { label: "Requested", tone: "info" },
-    openAllowed: true,
-  },
-] as const;
-function Directory({ kind }: { kind: CollaborationDirectoryPageProps["kind"] }) {
-  const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState("");
-  const rows = kind === "events" ? events : kind === "groups" ? groups : conferences;
-  const item = rows.find((row) => row.id === selected);
-  return (
-    <>
-      <CollaborationDirectoryPage
-        kind={kind}
-        query={query}
-        onQueryChange={setQuery}
-        onOpen={setSelected}
-        state={{ kind: "ready", rows: rows.filter((row) => row.title.toLowerCase().includes(query.toLowerCase())) }}
-        context={
-          kind === "events"
-            ? "Central Community Learning · All authorized sites"
-            : kind === "groups"
-              ? "Explore your learning community and upcoming study sessions."
-              : "Alex Morgan · Fall 2026"
-        }
-        summary={
-          kind === "events"
-            ? [
-                { label: "Scheduled events", value: "2" },
-                { label: "Draft events", value: "1" },
-              ]
-            : undefined
-        }
-        supportingContent={
-          kind === "conferences" ? (
-            <Panel title="Available appointments">
-              <Stack>
-                <p>Jordan Williams · December 10 · 2:00 PM Pacific</p>
-                <Button onClick={() => setSelected("slot")}>Review available time</Button>
-              </Stack>
-            </Panel>
-          ) : undefined
-        }
-      />
-      <Drawer open={!!selected} title={item?.title ?? "Available appointment"} onClose={() => setSelected("")}>
-        {item ? <p>{item.context}</p> : <Notice>Example appointment details; no booking has been created.</Notice>}
-      </Drawer>
-    </>
-  );
-}
 const entries: ScheduleEntry[] = [
   { id: "a", title: "Digital skills class", date: "2026-12-07", timeLabel: "9:00–10:00 AM", description: "Room A" },
   { id: "b", title: "Algebra study lab", date: "2026-12-08", timeLabel: "3:30–4:30 PM", description: "Library" },
@@ -271,11 +134,11 @@ export const CalendarInteractive: Story = {
     await expect(canvas.getByRole("region", { name: "Week calendar" })).toBeVisible();
   },
 };
-export const Events: Story = { render: () => <Directory kind="events" /> };
-export const StudyGroups: Story = { render: () => <Directory kind="groups" /> };
-export const Conferences: Story = { render: () => <Directory kind="conferences" /> };
+export const Events: Story = { render: () => <CollaborationExample kind="events" /> };
+export const StudyGroups: Story = { render: () => <CollaborationExample kind="groups" /> };
+export const Conferences: Story = { render: () => <CollaborationExample kind="conferences" /> };
 export const DirectoryInteractive: Story = {
-  render: () => <Directory kind="groups" />,
+  render: () => <CollaborationExample kind="groups" />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.type(canvas.getByRole("textbox", { name: "Search study groups" }), "algebra");
