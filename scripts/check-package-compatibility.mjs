@@ -9,7 +9,9 @@ const read = (dir, file) => readFileSync(resolve(dir, file), "utf8");
 const oldCatalog = JSON.parse(read(baseline, "catalog.json"));
 const newCatalog = JSON.parse(read(candidate, "catalog.json"));
 const next = new Map(newCatalog.exports.map((entry) => [entry.name, entry]));
-const missing = oldCatalog.exports.filter((entry) => next.get(entry.name)?.kind !== entry.kind).map((entry) => entry.name);
+const missing = oldCatalog.exports
+  .filter((entry) => next.get(entry.name)?.kind !== entry.kind)
+  .map((entry) => entry.name);
 
 const entries = [baseline, candidate].map((dir) => resolve(dir, "index.d.ts"));
 const program = ts.createProgram(entries, {
