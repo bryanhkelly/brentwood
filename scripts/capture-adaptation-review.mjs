@@ -13,7 +13,7 @@
  * text-spacing views must not clip text inside fixed-height boxes. In forced colors, the
  * first focusable elements must show an outline when focused (box-shadow rings vanish). Screenshots go to
  * artifacts/adaptation-review/ for manual review; passing checks are not visual approval.
- * Analytics compositions are left to the intelligence workstream's own matrix.
+ * Analytical views also capture dark, RTL and forced-colors presentation for intelligence review.
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -26,6 +26,29 @@ const out = resolve("artifacts/adaptation-review");
 await mkdir(out, { recursive: true });
 const index = JSON.parse(await readFile(resolve(root, "index.json"), "utf8"));
 const cases = [
+  {
+    id: "report-grouped",
+    file: "report-chart.stories.tsx",
+    story: "grouped-comparison",
+    ready: { role: "table", name: "Completion by program exact values" },
+    analytics: true,
+    plot: true,
+  },
+  {
+    id: "report-currency",
+    file: "report-chart.stories.tsx",
+    story: "localized-currency",
+    ready: { role: "table", name: "Funding exact values" },
+    analytics: true,
+    plot: true,
+  },
+  {
+    id: "report-metric",
+    file: "stat-card.stories.tsx",
+    story: "metric-variants",
+    ready: { role: "heading", name: "Metric presentation" },
+    analytics: true,
+  },
   { id: "themes", file: "themes.stories.tsx", story: "side-by-side", ready: { role: "heading", name: "Dark" } },
   {
     id: "core-controls",
@@ -36,13 +59,13 @@ const cases = [
   {
     id: "segmented",
     file: "core-controls.stories.tsx",
-    story: "segmented",
+    story: "segmented-visual-review",
     ready: { role: "group", name: "Calendar view" },
   },
   {
     id: "selection-controls",
     file: "enterprise-interactions.stories.tsx",
-    story: "selection-interactive",
+    story: "selection-visual-review",
     ready: { role: "switch", name: "Email notifications" },
   },
   {
@@ -127,7 +150,10 @@ try {
       (e) => e.type === "story" && e.importPath?.endsWith("/" + item.file) && e.id.endsWith("--" + item.story),
     );
     if (!entry) throw Error("Missing Storybook story: " + item.file + " / " + item.story);
-    for (const condition of conditions)
+    const viewConditions = item.analytics
+      ? conditions.filter((value) => ["dark", "rtl", "forced-colors"].includes(value.id))
+      : conditions;
+    for (const condition of viewConditions)
       for (const width of condition.widths) {
         const page = await browser.newPage({
           viewport: { width, height: 900 },
@@ -149,6 +175,25 @@ try {
           if (condition.css) await page.addStyleTag({ content: condition.css });
           if (condition.script) await page.evaluate(condition.script);
           await page.evaluate(() => document.fonts.ready.then(() => true));
+          if (item.plot) {
+            await page.waitForFunction(() => {
+              const plot = document.querySelector("[data-report-chart-plot] .recharts-surface");
+              const box = plot?.getBoundingClientRect();
+              return !!box && box.width > 0 && box.height > 0;
+            });
+          }
+          if (item.id === "button-hierarchy" && condition.id === "dark") {
+            const colors = await page.getByRole("heading", { name: "Button hierarchy" }).evaluate((heading) => {
+              const style = getComputedStyle(heading);
+              const probe = document.createElement("span");
+              probe.style.color = "var(--foreground)";
+              heading.append(probe);
+              const expected = getComputedStyle(probe).color;
+              probe.remove();
+              return { actual: style.color, expected };
+            });
+            if (colors.actual !== colors.expected) errors.push("Dark heading does not use the foreground token");
+          }
           if (condition.forcedColors) {
             for (let step = 0; step < 6; step += 1) {
               await page.keyboard.press("Tab");

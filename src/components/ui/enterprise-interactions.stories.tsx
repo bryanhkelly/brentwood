@@ -105,6 +105,7 @@ function Selection() {
     </Stack>
   );
 }
+export const SelectionVisualReview: Story = { render: () => <Selection /> };
 export const SelectionInteractive: Story = {
   render: () => <Selection />,
   play: async ({ canvasElement }) => {

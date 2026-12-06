@@ -183,6 +183,7 @@ function CalendarView() {
     </Stack>
   );
 }
+export const SegmentedVisualReview: Story = { render: () => <CalendarView /> };
 export const Segmented: Story = {
   render: () => <CalendarView />,
   play: async ({ canvasElement }) => {

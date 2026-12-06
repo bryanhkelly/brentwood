@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ArrowRight } from "lucide-react";
 import { expect, userEvent, within } from "storybook/test";
 import { Button } from "./button";
+import { Typography } from "./typography";
 import { tokenColor } from "../../testing/token-color";
 
 const meta = {
@@ -155,7 +156,9 @@ export const SlottedNativeButton: Story = {
 /** Strong outlined alternative actions are distinct from subtle actions and field borders. */
 const renderActionHierarchy = () => (
   <div className="min-w-0 space-y-5 bg-background p-4 sm:p-6">
-    <h1 className="font-serif text-3xl">Button hierarchy</h1>
+    <Typography as="h1" variant="page">
+      Button hierarchy
+    </Typography>
     <div className="flex flex-wrap items-center gap-3">
       <Button>Share report</Button>
       <Button variant="outline">
