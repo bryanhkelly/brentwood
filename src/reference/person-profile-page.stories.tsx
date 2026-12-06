@@ -174,3 +174,5 @@ export const InstructorReadOnly: Story = {
     await expect(canvas.queryByRole("button", { name: "View details Logic II" })).not.toBeInTheDocument();
   },
 };
+
+export const InstructorPortfolioVisualReview: Story = { render: () => <RichInstructor /> };

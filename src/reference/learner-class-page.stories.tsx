@@ -216,3 +216,5 @@ export const Error: Story = {
     <LearnerClassPage state={{ kind: "error", message: "Class could not be loaded." }} onTabChange={() => undefined} />
   ),
 };
+
+export const RecordedVisualReview: Story = { render: () => <PilotClass /> };

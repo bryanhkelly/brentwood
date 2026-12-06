@@ -13,6 +13,7 @@ const index=JSON.parse(await readFile(resolve(root,"index.json"),"utf8"));
 // Flagship capture set: one distinct state per case. Interactive Storybook stories remain the
 // regression surface for facilitator/week/prepare/niche chart variants removed from this matrix.
 const cases=[
+ {id:"instructor-portfolio",file:"person-profile-page.stories.tsx",story:"instructor-portfolio-visual-review",ready:{role:"main",name:"Jordan Williams"}},
  {id:"organization-record-page",file:"organization-record-page.stories.tsx",story:"visual-review",ready:{role:"main",name:"Central Community Learning"}},
  {id:"deployment-record-page",file:"deployment-record-page.stories.tsx",story:"visual-review",ready:{role:"main",name:"Winter digital skills"}},
  {id:"class-administration-page",file:"class-administration-page.stories.tsx",story:"visual-review",ready:{role:"main",name:"AI & Digital Skills"}},
@@ -22,7 +23,7 @@ const cases=[
  {id:"organization-directory",file:"organizations-directory.stories.tsx",story:"visual-review",ready:{role:"main",name:"Organizations"}},
  {id:"deployment-directory",file:"deployments-directory.stories.tsx",story:"visual-review",ready:{role:"main",name:"Deployments"}},
  {id:"my-learning",file:"my-learning-page.stories.tsx",story:"visual-review",ready:{role:"main",name:"My learning"}},
- {id:"learner-class-pilot",file:"learner-class-page.stories.tsx",story:"recorded",ready:{role:"main",name:"AI & Digital Skills"}},
+ {id:"learner-class-pilot",file:"learner-class-page.stories.tsx",story:"recorded-visual-review",ready:{role:"main",name:"AI & Digital Skills"}},
  {id:"notifications-page",file:"notifications-page.stories.tsx",story:"visual-review",ready:{role:"main",name:"Notifications"}},
  {id:"brentwood-welcome",file:"welcome.stories.tsx",story:"welcome",ready:{role:"heading",name:"Brentwood Design System V1",level:1}},
  // Foundation controls
@@ -127,6 +128,10 @@ const cases=[
  {id:"impact-document",file:"institutional-reporting.stories.tsx",story:"impact-document",ready:{role:"main",name:"Community impact report"}},
 ];
 const widths=[[320,640],[390,844],[768,1024],[1280,800],[1440,900]];
+const requestedCases = process.env.BRENTWOOD_REVIEW_CASES?.split(",");
+const requestedWidths = process.env.BRENTWOOD_REVIEW_WIDTHS?.split(",").map(Number);
+if(requestedCases?.some(id=>!cases.some(item=>item.id===id)))throw Error("Unknown review capture case");
+if(requestedWidths?.some(width=>!widths.some(([w])=>w===width)))throw Error("Unknown review capture width");
 const mime={".html":"text/html; charset=utf-8",".js":"text/javascript",".mjs":"text/javascript",".css":"text/css",".json":"application/json",".svg":"image/svg+xml",".woff2":"font/woff2",".woff":"font/woff",".png":"image/png",".jpg":"image/jpeg",".webp":"image/webp",".ico":"image/x-icon"};
 const server=createServer(async(req,res)=>{
  try{
@@ -145,10 +150,10 @@ const results=[];
 try{
  browser=await chromium.launch(chromiumLaunchOptions());
  const origin="http://127.0.0.1:"+server.address().port;
- for(const item of cases){
+ for(const item of cases.filter(item=>!requestedCases||requestedCases.includes(item.id))){
   const entry=Object.values(index.entries).find(e=>e.type==="story"&&e.importPath?.endsWith("/"+item.file)&&e.id.endsWith("--"+item.story));
   if(!entry)throw Error("Missing existing Storybook story: "+item.file+" / "+item.story);
-  for(const [width,height] of widths){
+  for(const [width,height] of widths.filter(([width])=>!requestedWidths||requestedWidths.includes(width))){
    const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,reducedMotion:"reduce"});
    const errors=[];
    const filename=item.id+"-"+width+".png";
@@ -273,7 +278,7 @@ try{
       await page.getByRole("combobox",{name:"Alex Morgan attendance",exact:true}).waitFor({state:"visible"});
       if(!await page.getByRole("combobox",{name:"Alex Morgan attendance",exact:true}).isEnabled())throw Error("Attendance remains disabled after opening session");
     }
-    if(item.id==="recorded-learning"){
+    if(item.id==="recorded-learning"||item.id==="learner-class-pilot"){
       await page.getByRole("button",{name:"Open recording",exact:true}).click();
       await page.waitForFunction(()=>{const video=document.querySelector("video");return !!video&&video.readyState>=1;},undefined,{timeout:30000});
     }
