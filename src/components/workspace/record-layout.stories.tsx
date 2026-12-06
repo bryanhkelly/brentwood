@@ -148,7 +148,8 @@ export const ApplicantRecord: Story = {
     const heading = canvas.getByRole("heading", { name: "Avery Kelly" });
     const eyebrow = canvas.getByText("Admissions / APP-2026-1042");
     const portrait = canvas.getByRole("img", { name: "Avery Kelly: no profile photo" });
-    await expect(heading.getBoundingClientRect().left).toBe(eyebrow.getBoundingClientRect().left);
+    const edge = getComputedStyle(heading).direction === "rtl" ? "right" : "left";
+    await expect(heading.getBoundingClientRect()[edge]).toBe(eyebrow.getBoundingClientRect()[edge]);
     await expect(heading).toHaveFocus();
     const style = heading.ownerDocument.defaultView!.getComputedStyle(heading);
     await expect(style.outlineStyle).toBe("none");
