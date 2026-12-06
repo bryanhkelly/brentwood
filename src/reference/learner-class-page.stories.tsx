@@ -13,6 +13,7 @@ import {
   type LearnerClassPageProps,
 } from "../index";
 import { exampleRecording } from "./fixtures/example-media";
+import { exampleClassArtwork, examplePortrait } from "./fixtures/example-record-images";
 
 const meta = {
   title: "07 Product pages/Learner/Class",
@@ -84,9 +85,11 @@ function PilotClass({ mode = "recorded", workshop = false }: { mode?: Mode; work
             };
   const state: LearnerClassPageProps["state"] = {
     kind: "ready",
+    imageSrc: exampleClassArtwork,
+    headerMetadata: [{ label: "Sessions", value: workshop ? "1" : "4" }],
     title: workshop ? "Introduction to AI" : "AI & Digital Skills",
     description: workshop ? "One-hour introductory workshop" : "Four-session community learning program",
-    instructors: [{ id: "teacher", name: "Jordan Williams", detail: "Lead instructor" }],
+    instructors: [{ id: "teacher", name: "Jordan Williams", detail: "Lead instructor", photoSrc: examplePortrait }],
     session: {
       title: lesson.title,
       detail: lesson.detail,

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { exampleClassArtwork } from "./fixtures/example-record-images";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { Drawer, DeploymentRecordPage } from "../index";
@@ -20,6 +21,7 @@ function Example() {
           kind: "ready",
           record: {
             name: "Winter digital skills",
+            imageSrc: exampleClassArtwork,
             subtitle: "Central operation · Digital skills v2",
             status: { label: "Active", tone: "info" },
             facts: [

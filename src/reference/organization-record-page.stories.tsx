@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { exampleOrganizationMark } from "./fixtures/example-record-images";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { Drawer, OrganizationRecordPage } from "../index";
@@ -20,6 +21,11 @@ function Example() {
           kind: "ready",
           record: {
             name: "Central Community Learning",
+            imageSrc: exampleOrganizationMark,
+            summary: [
+              { id: "operations", label: "Operations", value: "1", detail: "Authorized records" },
+              { id: "sites", label: "Sites", value: "1", detail: "Authorized records" },
+            ],
             subtitle: "Community learning network",
             status: { label: "Active", tone: "info" },
             facts: [

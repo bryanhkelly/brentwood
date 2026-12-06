@@ -3,7 +3,7 @@ import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
-import { Grid, Inline, Stack, Surface } from "../ui/layout";
+import { Grid, Inline, Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { ActionFooter } from "./action-footer";
 import { ContentTabs, type ContentTab } from "./content-tabs";
@@ -17,6 +17,7 @@ export type PersonProfileData = {
   name: string;
   subtitle: string;
   photoSrc?: string;
+  headerMetadata?: readonly RecordFact[];
   status?: { label: string; tone: StatusTone };
   facts?: readonly RecordFact[];
   summary?: readonly { id: string; label: string; value: string; detail?: string }[];
@@ -75,27 +76,6 @@ export function PersonProfilePage({
   const profile = state.profile;
   const overview = (
     <Stack gap="relaxed">
-      {!!profile.summary?.length && (
-        <Grid columns={4} aria-label="Profile summary">
-          {profile.summary.map((metric) => (
-            <Surface key={metric.id} tone="panel" padding="standard">
-              <Stack gap="compact">
-                <Typography as="p" variant="caption" tone="muted">
-                  {metric.label}
-                </Typography>
-                <Typography as="p" variant="metric">
-                  {metric.value}
-                </Typography>
-                {metric.detail && (
-                  <Typography as="p" variant="caption" tone="muted">
-                    {metric.detail}
-                  </Typography>
-                )}
-              </Stack>
-            </Surface>
-          ))}
-        </Grid>
-      )}
       {profile.biography && (
         <Panel title="About">
           <Typography as="p" variant="reading" className="whitespace-pre-wrap">
@@ -177,7 +157,9 @@ export function PersonProfilePage({
             title={profile.name}
             titleId={titleId}
             subtitle={profile.subtitle}
-            leading={<Avatar name={profile.name} photoSrc={profile.photoSrc} size="profile" />}
+            identity={{ kind: "person", imageSrc: profile.photoSrc }}
+            metadata={profile.headerMetadata}
+            summary={profile.summary}
             status={profile.status && <StatusBadge tone={profile.status.tone}>{profile.status.label}</StatusBadge>}
             actions={actions}
             breadcrumbs={breadcrumbs}

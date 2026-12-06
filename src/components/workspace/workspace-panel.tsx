@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { statusAppearance, compactIconClass, type StatusTone } from "../ui/status-appearance";
 export type { StatusTone } from "../ui/status-appearance";
 import { cn } from "../../lib/utils";
+import { ProductIcon, type ProductIconName } from "../ui/product-icon";
 import { PanelFrame, type PanelFrameProps } from "./panel-frame";
 
 export function Panel(props: PanelFrameProps) {
@@ -46,10 +47,15 @@ export function StatusBadge({ children, tone = "neutral" }: { children: ReactNod
   );
 }
 
-function PersonPhoto({ src }: { src: string }) {
+function PersonPhoto({ src, fit }: { src: string; fit: "cover" | "contain" }) {
   const [failed, setFailed] = useState(false);
   return failed ? null : (
-    <img src={src} alt="" className="absolute inset-0 size-full object-cover" onError={() => setFailed(true)} />
+    <img
+      src={src}
+      alt=""
+      className={cn("absolute inset-0 size-full", fit === "contain" ? "bg-card object-contain" : "object-cover")}
+      onError={() => setFailed(true)}
+    />
   );
 }
 /** Decorative identity mark next to the caller-provided visible name. */
@@ -57,10 +63,16 @@ export function Avatar({
   name,
   photoSrc,
   size = "standard",
+  shape = "circle",
+  fallbackIcon,
+  photoFit = "cover",
 }: {
   name: string;
   photoSrc?: string;
-  size?: "standard" | "profile";
+  size?: "standard" | "profile" | "record";
+  shape?: "circle" | "square";
+  fallbackIcon?: ProductIconName;
+  photoFit?: "cover" | "contain";
 }) {
   const initials = name
     .trim()
@@ -72,12 +84,13 @@ export function Avatar({
     <span
       aria-hidden="true"
       className={cn(
-        "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-muted font-semibold",
-        size === "profile" ? "size-20 text-xl" : "size-11 text-sm",
+        "relative inline-flex shrink-0 items-center justify-center overflow-hidden border border-border bg-muted font-semibold",
+        shape === "circle" && "rounded-full",
+        size === "record" ? "size-20 text-2xl sm:size-28" : size === "profile" ? "size-20 text-xl" : "size-11 text-sm",
       )}
     >
-      {initials}
-      {photoSrc && <PersonPhoto key={photoSrc} src={photoSrc} />}
+      {fallbackIcon ? <ProductIcon name={fallbackIcon} size={size === "record" ? "display" : "prominent"} /> : initials}
+      {photoSrc && <PersonPhoto key={photoSrc} src={photoSrc} fit={photoFit} />}
     </span>
   );
 }

@@ -4,6 +4,7 @@ import { EntityCard, RecordHeader, RecordLayout, RecordFacts } from "./record-la
 import { DashboardPanel } from "./dashboard-layout";
 import { StatusBadge } from "./workspace-panel";
 import { Button } from "../ui/button";
+import { examplePortrait, exampleClassArtwork, exampleOrganizationMark, exampleSiteArtwork } from "../../reference/fixtures/example-record-images";
 
 const meta = {
   id: "v6-1-templates-directories-and-records",
@@ -228,5 +229,57 @@ export const SchoolDayEvidenceTiles: Story = {
     await expect(facts).toHaveClass("sm:grid-cols-3");
     await expect(canvas.getByText("Not yet observable")).toBeVisible();
     await expect(canvas.getByText(/These example values are not attendance/)).toBeVisible();
+  },
+};
+
+export const IdentityHeaderFamily: Story = {
+  render: () => (
+    <div className="space-y-8 bg-background p-4 sm:p-8">
+      <RecordHeader
+        eyebrow="People"
+        title="Jordan Williams"
+        subtitle="Instructor · Central Learning Center"
+        identity={{ kind: "person", imageSrc: examplePortrait }}
+        metadata={[{ label: "Specialty", value: "Digital skills" }]}
+        summary={[{ id: "classes", label: "Current Classes", value: "4", detail: "Current term" }]}
+        actions={<Button>Schedule meeting</Button>}
+      />
+      <RecordHeader
+        eyebrow="Learning / Class"
+        title="AI & Digital Skills"
+        subtitle="Four-session community learning program"
+        identity={{ kind: "class", imageSrc: exampleClassArtwork }}
+        status={<StatusBadge>Scheduled</StatusBadge>}
+      />
+      <RecordHeader
+        eyebrow="Organizations"
+        title="Central Community Learning"
+        subtitle="Community learning network"
+        identity={{ kind: "organization", imageSrc: exampleOrganizationMark }}
+      />
+      <RecordHeader
+        eyebrow="Sites"
+        title="North Learning Center"
+        subtitle="Physical learning site · Pacific time"
+        identity={{ kind: "site", imageSrc: exampleSiteArtwork }}
+      />
+      <RecordHeader eyebrow="Programs" title="Digital skills" identity={{ kind: "program" }} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const headers = [...canvasElement.querySelectorAll("header")];
+    await expect(headers).toHaveLength(5);
+    for (const header of headers) {
+      const image = header.querySelector("[data-record-identity]")!;
+      const heading = header.querySelector("h1")!;
+      await expect(image).toBeVisible();
+      await expect(image.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      const direction = getComputedStyle(header).direction;
+      const imageRect = image.getBoundingClientRect();
+      const headingRect = heading.getBoundingClientRect();
+      if (header.clientWidth >= 500) {
+        await expect(direction === "rtl" ? imageRect.left >= headingRect.right : imageRect.right <= headingRect.left).toBe(true);
+      }
+    }
   },
 };

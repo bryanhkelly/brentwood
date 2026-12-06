@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { examplePortrait } from "./fixtures/example-record-images";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { Button, Drawer, Panel, PersonProfilePage, RecordFacts, Stack, type PersonProfileData } from "../index";
@@ -103,6 +104,7 @@ export const Error: Story = {
 export const VisualReview: Story = { render: () => <Teacher /> };
 
 const demoInstructor: PersonProfileData = {
+  photoSrc: examplePortrait,
   name: "Jordan Williams",
   subtitle: "Logic and rhetoric instructor · Central Learning Center",
   biography:

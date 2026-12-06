@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { exampleClassArtwork } from "./fixtures/example-record-images";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { Drawer, ClassAdministrationPage } from "../index";
@@ -20,6 +21,11 @@ function Example() {
           kind: "ready",
           record: {
             name: "AI & Digital Skills",
+            imageSrc: exampleClassArtwork,
+            summary: [
+              { id: "capacity", label: "Occupied seats", value: "12 / 20" },
+              { id: "sessions", label: "Sessions", value: "4" },
+            ],
             subtitle: "Winter digital skills · Central Learning Center",
             status: { label: "Scheduled", tone: "info" },
             facts: [

@@ -14,6 +14,9 @@ import { Avatar, Panel, StatusBadge, type StatusTone } from "./workspace-panel";
 type RecordIdentity = {
   name: string;
   subtitle?: string;
+  imageSrc?: string;
+  headerMetadata?: readonly RecordFact[];
+  summary?: readonly { id: string; label: string; value: string; detail?: string }[];
   status?: { label: string; tone: StatusTone };
   facts: readonly RecordFact[];
 };
@@ -118,6 +121,7 @@ function RelatedRecords<T extends RelatedRow>({
  * Missing collections are not equivalent to authorized, empty collections. */
 function AdministrativeRecord<T extends RecordIdentity>({
   label,
+  identityKind,
   state,
   sections,
   selectedTab,
@@ -127,7 +131,7 @@ function AdministrativeRecord<T extends RecordIdentity>({
   rail,
   additionalTabs = [],
   onRetry,
-}: RecordControls<T> & { label: string; sections: readonly ContentTab[] }) {
+}: RecordControls<T> & { label: string; identityKind: "organization" | "deployment" | "class" | "site" | "program"; sections: readonly ContentTab[] }) {
   const titleId = useId();
   return (
     <PageFrame id="main-content" width="wide" aria-labelledby={titleId}>
@@ -139,6 +143,9 @@ function AdministrativeRecord<T extends RecordIdentity>({
               eyebrow={label}
               title={state.record.name}
               subtitle={state.record.subtitle}
+              identity={{ kind: identityKind, imageSrc: state.record.imageSrc }}
+              metadata={state.record.headerMetadata}
+              summary={state.record.summary}
               status={
                 state.record.status && (
                   <StatusBadge tone={state.record.status.tone}>{state.record.status.label}</StatusBadge>
@@ -229,7 +236,7 @@ export function OrganizationRecordPage(props: OrganizationRecordPageProps) {
       ),
     });
   }
-  return <AdministrativeRecord {...props} label="Organization" sections={sections} />;
+  return <AdministrativeRecord {...props} label="Organization" identityKind="organization" sections={sections} />;
 }
 
 export type DeploymentRecordPageProps = RecordControls<
@@ -259,7 +266,7 @@ export function DeploymentRecordPage(props: DeploymentRecordPageProps) {
       ),
     });
   }
-  return <AdministrativeRecord {...props} label="Deployment" sections={sections} />;
+  return <AdministrativeRecord {...props} label="Deployment" identityKind="deployment" sections={sections} />;
 }
 
 export type ClassAdministrationPageProps = RecordControls<
@@ -360,5 +367,5 @@ export function ClassAdministrationPage(props: ClassAdministrationPageProps) {
       ),
     });
   }
-  return <AdministrativeRecord {...props} label="Class" sections={sections} />;
+  return <AdministrativeRecord {...props} label="Class" identityKind="class" sections={sections} />;
 }

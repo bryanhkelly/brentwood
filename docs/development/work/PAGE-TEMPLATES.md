@@ -22,3 +22,5 @@ Review source at CAN OS main `e8a513cded5e3140551f92e2ef464444b49f3324` and the 
 | Site/executive | [Demo sites](https://can-os-demo.netlify.app/church-sites), [demo home](https://can-os-demo.netlify.app/) | Site-level operational measures, ownership, unresolved tasks, regional and network comparisons with validated measures. |
 
 Evidence from demo text was retrieved 2026-12-06. Live visual comparison still requires browser captures. The demo includes illustrative data and speculative indicators: do not copy those into business logic. For each row reconcile actual Becomuna API/SDK fields and permissions before integration. Existing candidates remain unaccepted until this work is complete.
+
+Consolidate every entity-centric page on the shared RecordHeader identity and summary contract (person, organization, site, program, course, Class, deployment and applicable records). Review visual hierarchy, actual image and fallback behavior, accessibility and action placement before adding pages. Do not introduce an additional header implementation. Site and program detail routes not yet promoted must use this same pattern.

@@ -2,6 +2,7 @@ import { useId, useRef, useLayoutEffect, type ComponentProps, type ReactNode } f
 import { Inline, Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { PageFrame, PageHeader } from "./page-frame";
+import { RecordHeader, type RecordFact } from "./record-layout";
 import { ContentTabs, type ContentTab } from "./content-tabs";
 import { DashboardProgress } from "./dashboard-widgets";
 import { LearningActivityList, type LearningActivityItem } from "./education-records";
@@ -33,6 +34,8 @@ export type LearnerClassPageProps = {
         kind: "ready";
         title: string;
         description: string;
+        imageSrc?: string;
+        headerMetadata?: readonly RecordFact[];
         instructors: readonly {
           id: string;
           name: string;
@@ -110,13 +113,19 @@ export function LearnerClassPage({
   }, [selectedActivityId]);
   return (
     <PageFrame id="main-content" width="wide" aria-labelledby={titleId}>
-      <PageHeader
-        titleId={titleId}
-        eyebrow="My learning"
-        title={state.kind === "ready" ? state.title : "Class"}
-        subtitle={state.kind === "ready" ? state.description : undefined}
-        actions={state.kind === "ready" ? state.actions : undefined}
-      />
+      {state.kind === "ready" ? (
+        <RecordHeader
+          titleId={titleId}
+          eyebrow="My learning / Class"
+          title={state.title}
+          subtitle={state.description}
+          identity={{ kind: "class", imageSrc: state.imageSrc }}
+          metadata={state.headerMetadata}
+          actions={state.actions}
+        />
+      ) : (
+        <PageHeader titleId={titleId} eyebrow="My learning" title="Class" />
+      )}
       {state.kind === "loading" ? (
         <QueryState loading="Loading class…" />
       ) : state.kind === "error" ? (
