@@ -7,7 +7,13 @@ import { Textarea } from "../ui/textarea";
 import { Inline, Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { useBrentwood } from "../ui/provider";
-import { kinds, safeLink, type ContentBlock, type ContentBlockKind, type RichContentEditorProps } from "./rich-content-model";
+import {
+  kinds,
+  safeLink,
+  type ContentBlock,
+  type ContentBlockKind,
+  type RichContentEditorProps,
+} from "./rich-content-model";
 
 /** Controlled block editor. The owner supplies IDs, persistence, validation and publication. */
 export default function RichContentEditorFields({
@@ -169,9 +175,7 @@ export default function RichContentEditorFields({
               <Field
                 label={strings.content.blockPart(index + 1, strings.content.part_text)}
                 description={
-                  block.kind === "bulletList" || block.kind === "numberedList"
-                    ? strings.content.listHint
-                    : undefined
+                  block.kind === "bulletList" || block.kind === "numberedList" ? strings.content.listHint : undefined
                 }
               >
                 <Textarea
@@ -188,10 +192,7 @@ export default function RichContentEditorFields({
                 />
               </Field>
               {["paragraph", "heading", "quote", "link", "disclosure"].includes(block.kind) && (
-                <div
-                  role="group"
-                  aria-label={strings.content.blockPart(index + 1, strings.content.part_formatting)}
-                >
+                <div role="group" aria-label={strings.content.blockPart(index + 1, strings.content.part_formatting)}>
                   <Inline>
                     {(["plain", "strong", "italic"] as const).map((emphasis) => (
                       <Button

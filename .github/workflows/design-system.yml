@@ -70,8 +70,6 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:package
       - run: npm run build-storybook
-      - name: Generate revision-bound health dashboard
-        run: node scripts/build-health-report.mjs
       - name: Verify Storybook Worker deployment packaging (dry run)
         run: npm run check:storybook-deploy
       - run: npm run test:storybook
@@ -79,20 +77,8 @@ jobs:
         run: npm run review:foundation
       - name: Capture theme, density and text-adaptation evidence
         run: npm run review:adaptation
-      - name: Download visual baseline from the last green main run
-        if: github.event_name == 'pull_request'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow design-system.yml --branch main --status success --limit 1 --json databaseId -q '.[0].databaseId')
-          if [ -n "$run_id" ]; then gh run download "$run_id" --repo "$GITHUB_REPOSITORY" -n verification-evidence -D visual-baseline || echo "Baseline unavailable"; fi
-      # Fail closed by default. The approval label permits intentional pixel changes, never missing evidence.
-      - name: Compare screenshots with baseline
-        if: github.event_name == 'pull_request'
-        env:
-          BRENTWOOD_VISUAL_BASELINE_REQUIRED: "1"
-          BRENTWOOD_VISUAL_STRICT: ${{ !contains(github.event.pull_request.labels.*.name, format('visual-ok-{0}', github.event.pull_request.head.sha)) && '1' || '0' }}
-        run: npm run review:compare -- visual-baseline/artifacts/foundation-visual-review
+      - name: Generate revision-bound health dashboard
+        run: node scripts/build-health-report.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -175,9 +161,66 @@ jobs:
           name: storybook-${{ matrix.browser }}-${{ matrix.theme }}-${{ matrix.density }}-${{ matrix.direction }}
           path: artifacts/storybook-interaction-results.json
 
+  # Technical evidence and consumer compatibility are independent of human visual approval.
+  visual:
+    if: github.event_name == 'pull_request'
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: verification-evidence
+          path: .
+      - name: Download visual baseline from the last green main run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow design-system.yml --branch main --status success --limit 1 --json databaseId -q '.[0].databaseId')
+          if [ -n "$run_id" ]; then gh run download "$run_id" --repo "$GITHUB_REPOSITORY" -n verification-evidence -D visual-baseline || echo "Baseline unavailable"; fi
+      # Fail closed by default. The approval label permits intentional pixel changes, never missing evidence.
+      - name: Compare screenshots with baseline
+        env:
+          BRENTWOOD_VISUAL_BASELINE_REQUIRED: "1"
+          BRENTWOOD_VISUAL_STRICT: ${{ !contains(github.event.pull_request.labels.*.name, format('visual-ok-{0}', github.event.pull_request.head.sha)) && '1' || '0' }}
+        run: npm run review:compare -- visual-baseline/artifacts/foundation-visual-review
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-comparison
+          path: artifacts/foundation-visual-review/visual-diff.*
+
+  consumer:
+    needs: [verify, cross-browser]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate-staging
+          path: candidate
+      - name: Verify candidate against current Becomuna main without modifying its pin
+        run: |
+          git clone --depth 1 --branch main https://github.com/bryanhkelly/becomuna.git "$RUNNER_TEMP/becomuna"
+          node scripts/check-becomuna-consumer.mjs "$RUNNER_TEMP/becomuna" candidate
+
   # An integration candidate is available only after every browser/adaptation gate passes.
   candidate:
-    needs: [verify, cross-browser]
+    needs: [verify, cross-browser, visual, consumer]
+    if: always() && needs.verify.result == 'success' && needs.cross-browser.result == 'success' && needs.consumer.result == 'success' && (needs.visual.result == 'success' || (github.event_name != 'pull_request' && needs.visual.result == 'skipped'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -193,22 +236,3 @@ jobs:
           retention-days: 90
           path: candidate/
           if-no-files-found: error
-
-  consumer:
-    needs: candidate
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-      - uses: actions/download-artifact@v4
-        with:
-          name: integration-candidate
-          path: candidate
-      - name: Verify candidate against current Becomuna main without modifying its pin
-        run: |
-          git clone --depth 1 --branch main https://github.com/bryanhkelly/becomuna.git "$RUNNER_TEMP/becomuna"
-          node scripts/check-becomuna-consumer.mjs "$RUNNER_TEMP/becomuna" candidate

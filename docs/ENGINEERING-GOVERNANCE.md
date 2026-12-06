@@ -18,11 +18,11 @@ CI exercises Chromium light/dark, compact, RTL, Firefox and WebKit. Capture evid
 
 ## Release and health
 
-CI publishes a staging package only after primary checks and a candidate only after every required browser job passes. Verify checksum and provenance. Intentional screenshot changes require a review label named `visual-ok-<full PR head SHA>`, backed by the rendered evidence for that exact revision. A new commit invalidates the previous label. Never approve missing evidence.
+CI publishes a staging package only after primary technical checks, runs the isolated Becomuna consumer preflight independently of visual approval, and publishes an integration candidate only after all required browser, consumer and visual checks pass. Verify checksum and provenance. Intentional screenshot changes require a review label named `visual-ok-<full PR head SHA>`, backed by the rendered evidence for that exact revision. A new commit invalidates the previous label. Never approve missing evidence.
 
 The build health report is available at `storybook-static/brentwood-health.html` and as JSON. It reflects measured build evidence and identifies missing measurements; it does not imply manual or downstream acceptance.
 
-Use the isolated Becomuna preflight against an authenticated checkout, then complete authenticated browser business scenarios before promoting the approved pin. Store approved tarball, checksums, provenance and visual review manifest as durable versioned release assets after explicit owner acceptance. The ordinary CI artifact retention period is not archival storage.
+The consumer CI job checks a disposable Becomuna main checkout; complete authenticated browser business scenarios before promoting the approved pin. Store approved tarball, checksums, provenance and visual review manifest as durable versioned release assets after explicit owner acceptance. The ordinary CI artifact retention period is not archival storage.
 
 ## Acceptance
 
