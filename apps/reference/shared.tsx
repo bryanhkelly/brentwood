@@ -13,7 +13,7 @@ import {
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning";
 import { activities, meetings } from "../../src/reference/fixtures/pilot-teaching";
 import { routes } from "./routes";
-import { progress, type PilotState } from "./state";
+import { instructorFor, progress, type PilotState } from "./state";
 
 export type SharedKind =
   | "assignments"
@@ -97,7 +97,7 @@ export function SharedExperience({
     const messages: ConversationMessage[] = [
       {
         id: "welcome",
-        author: pilotClass.instructor.name,
+        author: instructorFor(state).name,
         body: "Welcome, Alex. Bring your questions to our next session.",
         timeLabel: "Dec 6",
       },
@@ -114,11 +114,11 @@ export function SharedExperience({
         context="Community learning"
         threads={{
           kind: "ready",
-          value: (subject + pilotClass.instructor.name).toLowerCase().includes(query.toLowerCase())
+          value: (subject + instructorFor(state).name).toLowerCase().includes(query.toLowerCase())
             ? [
                 {
                   id: "welcome",
-                  title: pilotClass.instructor.name,
+                  title: instructorFor(state).name,
                   subject,
                   context: pilotClass.title,
                   preview: messages.at(-1)?.body,
@@ -133,7 +133,7 @@ export function SharedExperience({
                 kind: "ready",
                 value: {
                   id: "welcome",
-                  title: pilotClass.instructor.name,
+                  title: instructorFor(state).name,
                   context: pilotClass.title,
                   subject,
                   messages,
@@ -245,7 +245,7 @@ export function SharedExperience({
           name: pilotClass.title + " · Digital evidence",
           subtitle: "Dec 7 · 9:00 AM · Community learning center",
           facts: [
-            { label: "Host", value: pilotClass.instructor.name },
+            { label: "Host", value: instructorFor(state).name },
             { label: "Class progress", value: result.value + " / " + result.max },
           ],
           agenda: "Compare independent sources and evaluate claims.",

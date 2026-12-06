@@ -11,7 +11,7 @@ import {
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
 import { activities, meetings } from "../../src/reference/fixtures/pilot-teaching";
 import { exampleClassArtwork } from "../../src/reference/fixtures/example-record-images";
-import { enrolledPeople, type PilotState } from "./state";
+import { enrolledPeople, instructorFor, type PilotState } from "./state";
 
 export type StaffMode = "instructor" | "facilitator";
 
@@ -97,7 +97,7 @@ export function StaffClass({
           subtitle: (facilitator ? "Room facilitator" : "Instructor") + " · Community learning",
           status: { label: "In progress", tone: "info" },
           facts: [
-            { label: "Instructor", value: pilotClass.instructor.name },
+            { label: "Instructor", value: instructorFor(state).name },
             { label: "Delivery", value: pilotClass.delivery },
             { label: "Schedule", value: pilotClass.dates },
           ],

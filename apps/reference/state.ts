@@ -1,6 +1,8 @@
 import { pilotLessons } from "../../src/reference/fixtures/pilot-learning.ts";
 import { activities, learners, meetings } from "../../src/reference/fixtures/pilot-teaching.ts";
 
+import { initialProfessionalProfile, type ProfileVersion } from "../../src/reference/fixtures/pilot-profile.ts";
+
 export const storageKey = "brentwood-reference:pilot:v1";
 
 export type PilotState = {
@@ -11,6 +13,9 @@ export type PilotState = {
   applicantEnrolled: boolean;
   replies: string[];
   noticeRead: boolean;
+  privateProfile: ProfileVersion;
+  publicProfile: ProfileVersion;
+  profileRevision: number;
 };
 
 export function initialState(): PilotState {
@@ -20,6 +25,9 @@ export function initialState(): PilotState {
     applicantEnrolled: false,
     replies: [],
     noticeRead: false,
+    privateProfile: { ...initialProfessionalProfile },
+    publicProfile: { ...initialProfessionalProfile },
+    profileRevision: 1,
     attendance: Object.fromEntries(
       learners.flatMap((row, index) => [
         [row.id + ":m1", index === 2 ? "late" : "present"],
@@ -68,6 +76,9 @@ export function restoreState(raw: string | null): PilotState {
       applicantEnrolled: value.applicantEnrolled === true,
       replies: Array.isArray(value.replies) ? value.replies.filter((v: unknown) => typeof v === "string") : [],
       noticeRead: value.noticeRead === true,
+      privateProfile: restoreProfile(value.privateProfile),
+      publicProfile: restoreProfile(value.publicProfile),
+      profileRevision: Number.isSafeInteger(value.profileRevision) && value.profileRevision > 0 ? value.profileRevision : 1,
     };
   } catch {
     return initialState();
@@ -115,4 +126,40 @@ export const applicant = { id: "applicant", label: "Morgan Chen", detail: "Adult
 
 export function enrolledPeople(state: Pick<PilotState, "applicantEnrolled">) {
   return state.applicantEnrolled ? [...learners, applicant] : learners;
+}
+
+function restoreProfile(value: unknown): ProfileVersion {
+  if (!value || typeof value !== "object") return { ...initialProfessionalProfile };
+  const v = value as Partial<ProfileVersion>;
+  if (
+    typeof v.displayName !== "string" ||
+    !v.displayName.trim() ||
+    v.displayName.length > 200 ||
+    typeof v.title !== "string" ||
+    !v.title.trim() ||
+    v.title.length > 200 ||
+    typeof v.biography !== "string" ||
+    v.biography.length > 4000 ||
+    typeof v.expertise !== "string"
+  ) {
+    return { ...initialProfessionalProfile };
+  }
+  const topics = v.expertise
+    .split("\n")
+    .map((topic) => topic.trim())
+    .filter(Boolean);
+  if (topics.length > 20 || topics.some((topic) => topic.length > 100)) return { ...initialProfessionalProfile };
+  return { displayName: v.displayName, title: v.title, biography: v.biography, expertise: v.expertise };
+}
+
+export function saveProfile(state: PilotState, profile: ProfileVersion): PilotState {
+  return { ...state, privateProfile: restoreProfile(profile), profileRevision: state.profileRevision + 1 };
+}
+
+export function publishProfile(state: PilotState): PilotState {
+  return { ...state, publicProfile: { ...state.privateProfile } };
+}
+
+export function instructorFor(state: PilotState) {
+  return { id: "teacher", name: state.publicProfile.displayName, detail: state.publicProfile.title };
 }

@@ -12,6 +12,7 @@ import {
   PageFrame,
   PageHeader,
   PersonProfilePage,
+  Panel,
   ProductContextSwitcher,
   ProductIcon,
   ProductShell,
@@ -25,6 +26,7 @@ import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-lea
 import { classPath, resolveRoute, routes, staffClassPath } from "./routes";
 import { StaffClass, StaffHome } from "./staff";
 import { extendedPages } from "./extended";
+import { ProfessionalExample } from "../../src/reference/fixtures/professional-profile-page-example";
 import { AdminExperience, type AdminKind } from "./admin";
 import { SharedExperience, type SharedKind } from "./shared";
 import { LaunchExample } from "../../src/reference/fixtures/launch-example";
@@ -33,6 +35,9 @@ import {
   attendanceFor,
   completeActivity,
   initialState,
+  instructorFor,
+  publishProfile,
+  saveProfile,
   progress,
   restoreState,
   saveNote,
@@ -71,7 +76,7 @@ function ClassExperience({ state, update }: { state: PilotState; update: (next: 
         title: pilotClass.title,
         description: pilotClass.description,
         imageSrc: exampleClassArtwork,
-        instructors: [{ ...pilotClass.instructor, photoSrc: examplePortrait, profileAllowed: true }],
+        instructors: [{ ...instructorFor(state), photoSrc: examplePortrait, profileAllowed: true }],
         headerMetadata: [{ label: "Sessions", value: String(pilotLessons.length) }],
         session: { title: lesson.title, detail: lesson.detail },
         delivery: {
@@ -324,9 +329,11 @@ function ReferenceApp() {
         state={{
           kind: "ready",
           profile: {
-            name: pilotClass.instructor.name,
-            subtitle: pilotClass.instructor.detail,
+            name: instructorFor(state).name,
+            subtitle: instructorFor(state).detail,
             photoSrc: examplePortrait,
+            biography: state.publicProfile.biography,
+            expertise: state.publicProfile.expertise.split("\n").filter(Boolean),
             facts: [{ label: "Current class", value: pilotClass.title }],
             portfolio: [{ id: pilotClass.id, title: pilotClass.title, openAllowed: true }],
           },
@@ -352,6 +359,33 @@ function ReferenceApp() {
         state={state}
         update={update}
         go={navigate}
+      />
+    );
+  } else if (route.kind === "professional") {
+    page = (
+      <ProfessionalExample
+        key={epoch}
+        version={{ profile: state.privateProfile, revision: state.profileRevision }}
+        onSaveVersion={(profile) => update(saveProfile(state, profile))}
+        publication={
+          <Panel
+            title="Profile publication"
+            description="Publish the saved private version to the fictional reference ecosystem."
+          >
+            <Stack>
+              <Typography as="p">Published name: {state.publicProfile.displayName}</Typography>
+              <Button
+                disabled={JSON.stringify(state.privateProfile) === JSON.stringify(state.publicProfile)}
+                onClick={() => update(publishProfile(state))}
+              >
+                Publish saved profile
+              </Button>
+              <Button variant="outline" onClick={() => navigate("/people/teacher")}>
+                View published profile
+              </Button>
+            </Stack>
+          </Panel>
+        }
       />
     );
   } else if (isExtended) {
@@ -394,7 +428,7 @@ function ReferenceApp() {
           options={[
             { id: "dashboard", label: "Alex Morgan", detail: "Learner" },
             { id: "family", label: "Family of Alex Morgan", detail: "Guardian" },
-            { id: "teaching", label: pilotClass.instructor.name, detail: "Instructor" },
+            { id: "teaching", label: instructorFor(state).name, detail: "Instructor" },
             { id: "facilitation", label: "Room facilitator", detail: "Facilitator" },
             { id: "registrar", label: "Registrar", detail: "Enrollment operations" },
             { id: "siteHome", label: "Site leader", detail: "Site administration" },

@@ -25,7 +25,7 @@ import {
   exampleSiteArtwork,
 } from "../../src/reference/fixtures/example-record-images";
 import { routes } from "./routes";
-import { applicant, enrolledPeople, type PilotState } from "./state";
+import { applicant, enrolledPeople, instructorFor, type PilotState } from "./state";
 
 const organization = "Community Learning Network";
 const site = "Community Learning Center";
@@ -197,7 +197,7 @@ export function AdminExperience({
             label: "People",
             caption: "People in the reference organization",
             rows: [
-              { id: "teacher", name: pilotClass.instructor.name, role: "Instructor", scope: site, status: active },
+              { id: "teacher", name: instructorFor(state).name, role: "Instructor", scope: site, status: active },
               ...roster.map((person) => ({
                 id: person.id,
                 name: person.label,
@@ -243,7 +243,7 @@ export function AdminExperience({
               },
               spaces: { rows: [{ id: "room", name: "Room A", kind: "Classroom", capacity: "24" }] },
               staff: {
-                rows: [{ id: "teacher", name: pilotClass.instructor.name, role: "Instructor", openAllowed: true }],
+                rows: [{ id: "teacher", name: instructorFor(state).name, role: "Instructor", openAllowed: true }],
                 onOpen: () => go("/people/teacher"),
               },
             },
@@ -291,7 +291,7 @@ export function AdminExperience({
               imageSrc: exampleClassArtwork,
               description: pilotClass.description,
               faculty: {
-                rows: [{ id: "teacher", name: pilotClass.instructor.name, role: "Lead instructor", openAllowed: true }],
+                rows: [{ id: "teacher", name: instructorFor(state).name, role: "Lead instructor", openAllowed: true }],
                 onOpen: () => go("/people/teacher"),
               },
               deployments: {
@@ -385,7 +385,7 @@ export function AdminExperience({
                 rows: [
                   {
                     id: "teacher",
-                    name: pilotClass.instructor.name,
+                    name: instructorFor(state).name,
                     role: "Instructor",
                     interval: pilotClass.dates,
                     openAllowed: true,

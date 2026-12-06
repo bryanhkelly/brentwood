@@ -1,17 +1,22 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ProfessionalProfilePage, type ProfessionalProfileDraft } from "../../index";
 
-const initial: ProfessionalProfileDraft = {
-  displayName: "Jordan Williams",
-  title: "Digital skills instructor",
-  biography: "Helping community learners build confidence with technology.",
-  expertise: "Digital literacy\nResponsible AI\nAdult learning",
-};
-export function ProfessionalExample() {
-  const [saved, setSaved] = useState(initial);
-  const [draft, setDraft] = useState(initial);
+import { initialProfessionalProfile as initial } from "./pilot-profile";
+export function ProfessionalExample({
+  version,
+  onSaveVersion,
+  publication,
+}: {
+  version?: { profile: ProfessionalProfileDraft; revision: number };
+  onSaveVersion?: (profile: ProfessionalProfileDraft) => void;
+  publication?: ReactNode;
+} = {}) {
+  const [localSaved, setSaved] = useState(initial);
+  const saved = version?.profile ?? localSaved;
+  const [draft, setDraft] = useState(saved);
   const [tab, setTab] = useState("overview");
-  const [revision, setRevision] = useState(1);
+  const [localRevision, setRevision] = useState(1);
+  const revision = version?.revision ?? localRevision;
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
   return (
     <ProfessionalProfilePage
@@ -29,11 +34,15 @@ export function ProfessionalExample() {
       onDraftChange={setDraft}
       dirty={dirty}
       onSave={() => {
-        setSaved({ ...draft });
-        setRevision((value) => value + 1);
+        if (onSaveVersion) onSaveVersion({ ...draft });
+        else {
+          setSaved({ ...draft });
+          setRevision((value) => value + 1);
+        }
       }}
       revisionLabel={"Saved version " + revision}
       savedMessage={!dirty && revision > 1 ? "Profile version saved." : undefined}
+      publication={publication}
       selectedTab={tab}
       onTabChange={setTab}
     />

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { classPath, resolveRoute, staffClassPath } from "./routes.ts";
-import { attendanceFor, completeActivity, enrolledPeople, initialState, progress, restoreState, saveNote } from "./state.ts";
+import { attendanceFor, completeActivity, enrolledPeople, initialState, progress, restoreState, saveNote, instructorFor, publishProfile, saveProfile } from "./state.ts";
 
 test("one state drives learner home, learning collection and Class progress", () => {
   const seed = initialState();
@@ -55,4 +55,13 @@ test("registration updates the shared roster and preserves attendance across rel
   const restored = restoreState(JSON.stringify(next));
   assert.equal(enrolledPeople(restored).length, 5);
   assert.equal(restored.attendance["applicant:m3"], "present");
+});
+
+test("private profile saves do not publish; published projection survives reload", () => {
+  const seed = initialState();
+  const draft = saveProfile(seed, { ...seed.privateProfile, displayName: "Jordan M. Williams" });
+  assert.equal(instructorFor(draft).name, "Jordan Williams");
+  const published = publishProfile(draft);
+  assert.equal(instructorFor(restoreState(JSON.stringify(published))).name, "Jordan M. Williams");
+  assert.equal(instructorFor(initialState()).name, "Jordan Williams");
 });

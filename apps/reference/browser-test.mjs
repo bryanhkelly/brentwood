@@ -233,6 +233,21 @@ try {
     assert.equal(await page.getByRole("heading", { name: "Experience unavailable" }).count(), 0, path);
     await verifySurface("extended-" + name);
   }
+  await page.goto(origin + "/#/me/professional-profile");
+  await page.getByRole("button", { name: "Edit profile" }).click();
+  await page.getByRole("textbox", { name: /Professional name/ }).fill("Jordan M. Williams");
+  await page.getByRole("button", { name: "Save profile version" }).click();
+  await page.getByText("Profile version saved.").waitFor();
+  await page.getByRole("tab", { name: "Publication" }).click();
+  await page.getByRole("button", { name: "Publish saved profile" }).click();
+  await page.getByRole("button", { name: "View published profile" }).click();
+  await page.getByRole("heading", { name: "Jordan M. Williams" }).waitFor();
+  await page.reload();
+  await page.getByRole("heading", { name: "Jordan M. Williams" }).waitFor();
+  await verifySurface("published-profile");
+  await page.goto(origin + "/#/learning/classes/digital");
+  await page.getByRole("button", { name: /Jordan M. Williams/ }).waitFor();
+  await verifySurface("class-after-profile-publication");
   assert.deepEqual(external, [], "Reference app attempted external network access");
   assert.deepEqual(errors, [], "Reference app raised browser errors");
   console.log("Reference learner journey passed");
