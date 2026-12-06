@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Button, Checkbox, Field, Modal, Popover, Stack } from "../../index";
 
 const meta = { title: "03 Components/Popover", component: Popover, parameters: { layout: "padded" } } satisfies Meta<
@@ -102,5 +102,37 @@ export const EscapeInsideDialog: Story = {
     await expect(body.queryByRole("dialog", { name: "Cohort tips" })).not.toBeInTheDocument();
     // The surrounding modal stays open.
     await expect(dialog).toBeVisible();
+  },
+};
+
+function ControlledFilters() {
+  const [requested, setRequested] = useState(false);
+  return (
+    <Stack>
+      <Popover
+        label="Controlled filters"
+        open={false}
+        onOpenChange={setRequested}
+        trigger={(props) => <Button {...props}>Controlled trigger</Button>}
+      >
+        Filter settings
+      </Popover>
+      <p role="status">Requested: {requested ? "open" : "closed"}</p>
+    </Stack>
+  );
+}
+
+export const ControlledRejection: Story = {
+  args: { label: "", trigger: () => null, children: null },
+  render: () => <ControlledFilters />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole("button", { name: "Controlled trigger" });
+    await userEvent.click(trigger);
+    await waitFor(async () => {
+      await expect(canvas.getByText("Requested: open")).toBeVisible();
+      await expect(trigger).toHaveAttribute("aria-expanded", "false");
+      await expect(canvas.queryByRole("dialog", { name: "Controlled filters" })).not.toBeInTheDocument();
+    });
   },
 };
