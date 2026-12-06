@@ -35,7 +35,8 @@ function publicProps(target, declaration) {
   const type = checker.getTypeOfSymbolAtLocation(target, declaration);
   const signature = type.getCallSignatures()[0];
   const parameter = signature?.parameters[0];
-  if (!parameter) return { signature: checker.typeToString(type, declaration, ts.TypeFormatFlags.NoTruncation), props: [] };
+  if (!parameter)
+    return { signature: checker.typeToString(type, declaration, ts.TypeFormatFlags.NoTruncation), props: [] };
   const propsType = checker.getTypeOfSymbolAtLocation(parameter, declaration);
   return {
     signature: checker.signatureToString(signature, declaration, ts.TypeFormatFlags.NoTruncation),
@@ -114,7 +115,16 @@ for (const item of exports.filter((entry) => entry.governance)) {
   if (!g.purpose || !g.whenToUse || !g.whenNotToUse || !g.accessibilityContract || !g.publicContract.signature) {
     throw new Error("Incomplete registry contract: " + item.name);
   }
-  g.relatedComponents = [...new Set([...g.relatedComponents, ...exports.filter((other) => other.governance && other.name !== item.name && other.source === item.source).map((other) => other.name)])].filter((name) => byName.get(name)?.governance).sort();
+  g.relatedComponents = [
+    ...new Set([
+      ...g.relatedComponents,
+      ...exports
+        .filter((other) => other.governance && other.name !== item.name && other.source === item.source)
+        .map((other) => other.name),
+    ]),
+  ]
+    .filter((name) => byName.get(name)?.governance)
+    .sort();
 }
 const pkg = JSON.parse(readFileSync("package.json", "utf8"));
 const components = exports.filter((entry) => entry.governance);
@@ -123,7 +133,14 @@ const registryCoverage = {
   componentSpecificGuidance: components.filter((entry) => entry.governance.guidanceLevel === "component").length,
   missingStorySources: components.filter((entry) => !entry.governance.storySources.length).map((entry) => entry.name),
 };
-const catalog = { schemaVersion: 2, package: pkg.name, version: pkg.version, status: "candidate", registryCoverage, exports };
+const catalog = {
+  schemaVersion: 2,
+  package: pkg.name,
+  version: pkg.version,
+  status: "candidate",
+  registryCoverage,
+  exports,
+};
 mkdirSync("dist", { recursive: true });
 writeFileSync("dist/catalog.json", JSON.stringify(catalog, null, 2) + "\n");
 console.log("Generated catalog for " + exports.length + " named public exports.");

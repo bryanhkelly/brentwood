@@ -121,10 +121,15 @@ function tokenContract(dir) {
     if (group.startsWith("$")) continue;
     for (const [name, token] of Object.entries(values)) {
       const meta = token.$extensions?.[extension];
-      result.set(group + "." + name, { type: token.$type, variable: meta?.cssVariable, modes: Object.keys(meta?.modes ?? {}) });
+      result.set(group + "." + name, {
+        type: token.$type,
+        variable: meta?.cssVariable,
+        modes: Object.keys(meta?.modes ?? {}),
+      });
     }
   }
-  for (const name of document.$extensions?.[extension]?.cssOnly ?? []) result.set("css." + name, {type:"css",variable:"--"+name,modes:[]});
+  for (const name of document.$extensions?.[extension]?.cssOnly ?? [])
+    result.set("css." + name, { type: "css", variable: "--" + name, modes: [] });
   return result;
 }
 const oldTokens = tokenContract(baseline);
@@ -132,7 +137,13 @@ const newTokens = tokenContract(candidate);
 const tokenBreaks = [];
 for (const [name, token] of oldTokens) {
   const updated = newTokens.get(name);
-  if (!updated || updated.type !== token.type || updated.variable !== token.variable || token.modes.some((mode) => !updated.modes.includes(mode))) tokenBreaks.push(name);
+  if (
+    !updated ||
+    updated.type !== token.type ||
+    updated.variable !== token.variable ||
+    token.modes.some((mode) => !updated.modes.includes(mode))
+  )
+    tokenBreaks.push(name);
 }
 const report = {
   baseline: oldCatalog.version,

@@ -4,15 +4,20 @@ import ts from "typescript";
 import { layerOf } from "./catalog-classification.mjs";
 
 const root = path.resolve("src");
-const componentRoot = path.join(root, "components");
 const relative = (file) => path.relative(root, file).split(path.sep).join("/");
-const layer = (file) => file.startsWith("components/") ? layerOf(file.slice(11).replace(/\.tsx?$/, ""), "") : "shared";
+const layer = (file) =>
+  file.startsWith("components/") ? layerOf(file.slice(11).replace(/\.tsx?$/, ""), "") : "shared";
 const configFile = ts.readConfigFile("tsconfig.json", ts.sys.readFile);
 if (configFile.error) throw new Error("Cannot read tsconfig");
 const options = ts.parseJsonConfigFileContent(configFile.config, ts.sys, process.cwd()).options;
-const files = readdirSync(root, { recursive: true }).map(String).filter((file) =>
-  /\.tsx?$/.test(file) && !/\.stories\.tsx$/.test(file) && /^(components|lib)\//.test(file.split(path.sep).join("/"))
-);
+const files = readdirSync(root, { recursive: true })
+  .map(String)
+  .filter(
+    (file) =>
+      /\.tsx?$/.test(file) &&
+      !/\.stories\.tsx$/.test(file) &&
+      /^(components|lib)\//.test(file.split(path.sep).join("/")),
+  );
 const graph = new Map();
 const edges = [];
 const violations = [];
@@ -35,22 +40,44 @@ for (const file of files) {
       if (node.moduleSpecifier && ts.isStringLiteralLike(node.moduleSpecifier)) {
         const clause = node.importClause;
         const named = clause?.namedBindings;
-        const typeOnly = node.isTypeOnly || clause?.isTypeOnly ||
-          (!clause?.name && named && ts.isNamedImports(named) && named.elements.length > 0 && named.elements.every((item) => item.isTypeOnly)) ||
-          (node.exportClause && ts.isNamedExports(node.exportClause) && node.exportClause.elements.length > 0 && node.exportClause.elements.every((item) => item.isTypeOnly));
+        const typeOnly =
+          node.isTypeOnly ||
+          clause?.isTypeOnly ||
+          (!clause?.name &&
+            named &&
+            ts.isNamedImports(named) &&
+            named.elements.length > 0 &&
+            named.elements.every((item) => item.isTypeOnly)) ||
+          (node.exportClause &&
+            ts.isNamedExports(node.exportClause) &&
+            node.exportClause.elements.length > 0 &&
+            node.exportClause.elements.every((item) => item.isTypeOnly));
         references.push({ specifier: node.moduleSpecifier.text, kind: typeOnly ? "type" : "static" });
       }
-    } else if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument) && ts.isStringLiteralLike(node.argument.literal)) {
-      references.push({specifier: node.argument.literal.text, kind: "type"});
-    } else if (ts.isCallExpression(node) && (node.expression.kind === ts.SyntaxKind.ImportKeyword || (ts.isIdentifier(node.expression) && node.expression.text === "require"))) {
+    } else if (
+      ts.isImportTypeNode(node) &&
+      ts.isLiteralTypeNode(node.argument) &&
+      ts.isStringLiteralLike(node.argument.literal)
+    ) {
+      references.push({ specifier: node.argument.literal.text, kind: "type" });
+    } else if (
+      ts.isCallExpression(node) &&
+      (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
+        (ts.isIdentifier(node.expression) && node.expression.text === "require"))
+    ) {
       const arg = node.arguments[0];
-      if (!arg || !ts.isStringLiteralLike(arg)) addViolation(from, "<computed>", "Computed module import prevents architecture verification");
-      else references.push({specifier: arg.text, kind: node.expression.kind === ts.SyntaxKind.ImportKeyword ? "dynamic" : "static"});
+      if (!arg || !ts.isStringLiteralLike(arg))
+        addViolation(from, "<computed>", "Computed module import prevents architecture verification");
+      else
+        references.push({
+          specifier: arg.text,
+          kind: node.expression.kind === ts.SyntaxKind.ImportKeyword ? "dynamic" : "static",
+        });
     }
     ts.forEachChild(node, visit);
   };
   visit(source);
-  for (const {specifier, kind} of references) {
+  for (const { specifier, kind } of references) {
     if (specifier === "@becomuna/brentwood" || specifier.startsWith("@becomuna/brentwood/")) {
       addViolation(from, specifier, "Internal source cannot import the public package or private package paths");
       continue;
@@ -70,14 +97,15 @@ for (const file of files) {
       addViolation(from, to, "Production components cannot depend on stories, tests or application internals");
       continue;
     }
-    const edge = {from, to, layer: layer(from), targetLayer: layer(to), kind};
+    const edge = { from, to, layer: layer(from), targetLayer: layer(to), kind };
     edges.push(edge);
     if (kind !== "type") {
       const list = graph.get(from) ?? [];
       list.push(to);
       graph.set(from, list);
     }
-    if (!allowed[edge.layer]?.has(edge.targetLayer)) addViolation(from, to, "Forbidden " + edge.layer + " -> " + edge.targetLayer + " dependency (" + kind + ")");
+    if (!allowed[edge.layer]?.has(edge.targetLayer))
+      addViolation(from, to, "Forbidden " + edge.layer + " -> " + edge.targetLayer + " dependency (" + kind + ")");
   }
 }
 const visited = new Set();
@@ -107,13 +135,21 @@ for (const node of graph.keys()) {
     const to = route.at(-1);
     if (seen.has(to)) continue;
     seen.add(to);
-    if (route.length > 2 && !allowed[layer(node)]?.has(layer(to))) addViolation(node, route.join(" -> "), "Forbidden transitive dependency");
+    if (route.length > 2 && !allowed[layer(node)]?.has(layer(to)))
+      addViolation(node, route.join(" -> "), "Forbidden transitive dependency");
     for (const next of graph.get(to) ?? []) if (!seen.has(next)) queue.push([...route, next]);
   }
 }
 mkdirSync("artifacts", { recursive: true });
 writeFileSync("artifacts/component-boundaries.json", JSON.stringify({ edges, cycles, violations }, null, 2) + "\n");
-console.log("Component dependency edges:", edges.length, "runtime cycles:", cycles.length, "violations:", violations.length);
+console.log(
+  "Component dependency edges:",
+  edges.length,
+  "runtime cycles:",
+  cycles.length,
+  "violations:",
+  violations.length,
+);
 if (violations.length) {
   console.error(JSON.stringify(violations, null, 2));
   process.exitCode = 1;

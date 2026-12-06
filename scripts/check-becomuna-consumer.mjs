@@ -48,7 +48,17 @@ try {
   const previous = json(join(vendor, "approved-baseline.json"));
   const evidence = resolve("artifacts/consumer-performance");
   mkdirSync(evidence, { recursive: true });
-  const measure = (name, source) => run(process.execPath, [resolve("scripts/measure-consumer-routes.mjs"), join(worktree,"apps/web/dist"), join(evidence,name+".json"), source], checkout);
+  const measure = (name, source) =>
+    run(
+      process.execPath,
+      [
+        resolve("scripts/measure-consumer-routes.mjs"),
+        join(worktree, "apps/web/dist"),
+        join(evidence, name + ".json"),
+        source,
+      ],
+      checkout,
+    );
   run("npm", ["ci"], worktree);
   run("npm", ["run", "build:web"], worktree);
   measure("approved", revision + ":" + previous.sourceRevision);
@@ -83,7 +93,16 @@ try {
   run("npm", ["run", "typecheck", "-w", "@becomuna/web"], worktree);
   run("npm", ["test", "-w", "@becomuna/web"], worktree);
   measure("candidate", revision + ":" + sourceRevision);
-  run(process.execPath, [resolve("scripts/compare-consumer-routes.mjs"),join(evidence,"approved.json"),join(evidence,"candidate.json"),join(evidence,"comparison.json")], checkout);
+  run(
+    process.execPath,
+    [
+      resolve("scripts/compare-consumer-routes.mjs"),
+      join(evidence, "approved.json"),
+      join(evidence, "candidate.json"),
+      join(evidence, "comparison.json"),
+    ],
+    checkout,
+  );
   console.log("Canonical-name consumer build and compliance passed. Authenticated browser workflows remain separate.");
 } finally {
   if (added) run("git", ["worktree", "remove", "--force", worktree], checkout);

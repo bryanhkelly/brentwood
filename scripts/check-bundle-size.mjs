@@ -58,9 +58,18 @@ async function gzipSize(code) {
       file: chunk.fileName,
       initial: seen.has(chunk.fileName),
       gzipBytes: gzipSync(chunk.code, { level: 9 }).length,
-      largestModules: Object.entries(chunk.modules).sort(([,a],[,b])=>b.renderedLength-a.renderedLength).slice(0,20).map(([id,module])=>({id:id.replaceAll(process.cwd(),"."),renderedBytes:module.renderedLength})),
+      largestModules: Object.entries(chunk.modules)
+        .sort(([, a], [, b]) => b.renderedLength - a.renderedLength)
+        .slice(0, 20)
+        .map(([id, module]) => ({ id: id.replaceAll(process.cwd(), "."), renderedBytes: module.renderedLength })),
     }));
-    if (chunkInventory.some((chunk) => chunk.initial && chunk.largestModules.some((module) => /node_modules[\\/]recharts[\\/]/.test(module.id)))) throw new Error("Chart runtime leaked into initial JavaScript");
+    if (
+      chunkInventory.some(
+        (chunk) =>
+          chunk.initial && chunk.largestModules.some((module) => /node_modules[\\/]recharts[\\/]/.test(module.id)),
+      )
+    )
+      throw new Error("Chart runtime leaked into initial JavaScript");
     return { initialGzip, lazyGzip, chunkInventory };
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -74,7 +83,15 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const { initialGzip: size, lazyGzip, chunkInventory } = await gzipSize(budget.code);
     const ok = size <= budget.maxGzip;
     failed ||= !ok;
-    measurements.push({ name: budget.name, initialGzip: size, lazyGzip, limit: budget.maxGzip, passed: ok, headroom: budget.maxGzip - size, chunkInventory });
+    measurements.push({
+      name: budget.name,
+      initialGzip: size,
+      lazyGzip,
+      limit: budget.maxGzip,
+      passed: ok,
+      headroom: budget.maxGzip - size,
+      chunkInventory,
+    });
     if (ok && size >= budget.maxGzip * 0.95) {
       console.warn(`${budget.name}: less than 5% bundle headroom; optimize before raising the budget.`);
     }
