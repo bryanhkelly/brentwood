@@ -122,3 +122,10 @@ test("student support and safeguarding review persist independently", () => {
   assert.deepEqual(restoreState(JSON.stringify(next)), next);
   assert.equal(initialState().careStatus, "none");
 });
+
+test("completion award cannot be restored without complete activity evidence", () => {
+  const seed = initialState();
+  assert.equal(restoreState(JSON.stringify({ ...seed, completionAwarded: true })).completionAwarded, false);
+  const complete = ["practice", "apply", "review"].reduce(completeActivity, seed);
+  assert.equal(restoreState(JSON.stringify({ ...complete, completionAwarded: true })).completionAwarded, true);
+});

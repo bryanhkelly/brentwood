@@ -21,6 +21,7 @@ export type PilotState = {
   surveyResponse: string;
   careStatus: "none" | "requested" | "reviewed";
   safeguardingReviewed: boolean;
+  completionAwarded: boolean;
   completed: string[];
   notes: Record<string, string>;
   attendance: Record<string, string>;
@@ -43,6 +44,7 @@ export function initialState(): PilotState {
     surveyResponse: "",
     careStatus: "none",
     safeguardingReviewed: false,
+    completionAwarded: false,
     completed: ["intro"],
     notes: {},
     applicantEnrolled: false,
@@ -105,6 +107,7 @@ export function restoreState(raw: string | null): PilotState {
       surveyResponse: typeof value.surveyResponse === "string" ? value.surveyResponse.slice(0, 1000) : "",
       careStatus: value.careStatus === "requested" || value.careStatus === "reviewed" ? value.careStatus : "none",
       safeguardingReviewed: value.safeguardingReviewed === true,
+      completionAwarded: value.completionAwarded === true && completed.length === pilotLessons.length,
       completed,
       website,
       launch: restoreLaunch(value.launch, website.published !== null),

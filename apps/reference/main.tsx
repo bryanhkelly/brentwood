@@ -29,6 +29,7 @@ import { extendedPages } from "./extended";
 import { InstitutionalSettings } from "./settings";
 import { Participation } from "./participation";
 import { StudentCare } from "./student-care";
+import { LearningOperations } from "./learning-operations";
 import { ProfessionalExample } from "../../src/reference/fixtures/professional-profile-page-example";
 import { AdminExperience, type AdminKind } from "./admin";
 import { SharedExperience, type SharedKind } from "./shared";
@@ -219,6 +220,8 @@ function ReferenceApp() {
               "settings",
               "surveys",
               "studentServices",
+              "catalog",
+              "completion",
               "safeguarding",
               "websiteBrand",
               "websitePreview",
@@ -267,6 +270,8 @@ function ReferenceApp() {
           routes.purchase,
           routes.surveyResponse,
           routes.studentCare,
+          routes.activity,
+          routes.discovery,
         ]
       : activeRole === "family"
         ? [routes.family, routes.familyRecords, routes.guardianGroups, routes.conferences]
@@ -289,6 +294,8 @@ function ReferenceApp() {
                 routes.campaigns,
                 routes.surveys,
                 routes.studentServices,
+                routes.catalog,
+                routes.completion,
                 routes.safeguarding,
                 routes.events,
                 routes.services,
@@ -435,6 +442,8 @@ function ReferenceApp() {
         }
       />
     );
+  } else if (route.kind === "catalog" || route.kind === "completion" || route.kind === "activity" || route.kind === "discovery") {
+    page = <LearningOperations key={route.kind + epoch} kind={route.kind} state={state} update={update} go={navigate} />;
   } else if (route.kind === "studentServices" || route.kind === "safeguarding" || route.kind === "studentCare") {
     page = <StudentCare key={route.kind + epoch} kind={route.kind} state={state} update={update} />;
   } else if (route.kind === "guardianGroups" || route.kind === "surveys" || route.kind === "surveyResponse") {
