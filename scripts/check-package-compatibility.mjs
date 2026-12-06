@@ -118,8 +118,12 @@ function tokenContract(dir, legacySource) {
   const document = existsSync(resolve(dir, "tokens.json"))
     ? JSON.parse(read(dir, "tokens.json"))
     : legacySource
-      ? buildTokens(readFileSync(legacySource, "utf8") + '\n[data-theme="dark"] {}\n', { version: "approved-pre-token-export" })
-      : (() => { throw new Error("Missing published token contract: " + dir); })();
+      ? buildTokens(readFileSync(legacySource, "utf8") + '\n[data-theme="dark"] {}\n', {
+          version: "approved-pre-token-export",
+        })
+      : (() => {
+          throw new Error("Missing published token contract: " + dir);
+        })();
   const extension = "com.becomuna.brentwood";
   const result = new Map();
   for (const [group, values] of Object.entries(document)) {

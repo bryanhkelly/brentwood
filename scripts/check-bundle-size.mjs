@@ -65,7 +65,9 @@ async function gzipSize(code) {
     }));
     if (
       [...chunks.values()].some(
-        (chunk) => seen.has(chunk.fileName) && Object.keys(chunk.modules).some((id) => /node_modules[\\/]recharts[\\/]/.test(id)),
+        (chunk) =>
+          seen.has(chunk.fileName) &&
+          Object.keys(chunk.modules).some((id) => /node_modules[\\/]recharts[\\/]/.test(id)),
       )
     )
       throw new Error("Chart runtime leaked into initial JavaScript");
