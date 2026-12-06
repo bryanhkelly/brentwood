@@ -49,9 +49,36 @@ export type CollaborationDirectoryPageProps = {
   rowActions?: readonly DirectoryRowAction<Row>[];
 };
 const views = {
-  events: { title: "Interest events", eyebrow: "Administration", date: "Date and time", person: "Organizer", context: "Location", participation: "Registration", status: "Event status", icon: "calendar" },
-  groups: { title: "Study groups", eyebrow: "Collaboration", date: "Next session", person: "Facilitator", context: "Subject", participation: "Members", status: "Membership", icon: "people" },
-  conferences: { title: "Parent-teacher conferences", eyebrow: "Family and staff", date: "Scheduled time", person: "Participant", context: "Learner / Class", participation: "Attendance outcome", status: "Booking status", icon: "calendar" },
+  events: {
+    title: "Interest events",
+    eyebrow: "Administration",
+    date: "Date and time",
+    person: "Organizer",
+    context: "Location",
+    participation: "Registration",
+    status: "Event status",
+    icon: "calendar",
+  },
+  groups: {
+    title: "Study groups",
+    eyebrow: "Collaboration",
+    date: "Next session",
+    person: "Facilitator",
+    context: "Subject",
+    participation: "Members",
+    status: "Membership",
+    icon: "people",
+  },
+  conferences: {
+    title: "Parent-teacher conferences",
+    eyebrow: "Family and staff",
+    date: "Scheduled time",
+    person: "Participant",
+    context: "Learner / Class",
+    participation: "Attendance outcome",
+    status: "Booking status",
+    icon: "calendar",
+  },
 } as const;
 
 /** Caller-owned, permission-filtered directory. Registration, membership, booking and actual participation remain independent. */
@@ -61,15 +88,29 @@ export function CollaborationDirectoryPage(props: CollaborationDirectoryPageProp
   const ready = props.state.kind === "ready";
   return (
     <PageFrame width="wide" id="main-content" aria-labelledby={id}>
-      <PageHeader title={view.title} titleId={id} eyebrow={view.eyebrow} subtitle={props.context} actions={ready ? props.actions : undefined} />
+      <PageHeader
+        title={view.title}
+        titleId={id}
+        eyebrow={view.eyebrow}
+        subtitle={props.context}
+        actions={ready ? props.actions : undefined}
+      />
       <Stack gap="relaxed" className="mt-6">
         {props.state.kind === "restricted" ? (
           <Notice tone="attention">{props.state.message}</Notice>
         ) : (
-          <QueryState loading={props.state.kind === "loading" && "Loading records…"} error={props.state.kind === "error" ? props.state.message : undefined} onRetry={props.onRetry}>
+          <QueryState
+            loading={props.state.kind === "loading" && "Loading records…"}
+            error={props.state.kind === "error" ? props.state.message : undefined}
+            onRetry={props.onRetry}
+          >
             {props.state.kind === "ready" && (
               <>
-                {props.summary && <Panel title="Overview"><RecordFacts items={props.summary} /></Panel>}
+                {props.summary && (
+                  <Panel title="Overview">
+                    <RecordFacts items={props.summary} />
+                  </Panel>
+                )}
                 <Inline align="end">
                   <Field label={"Search " + view.title.toLowerCase()}>
                     <Input value={props.query} onChange={(event) => props.onQueryChange(event.target.value)} />
@@ -83,20 +124,42 @@ export function CollaborationDirectoryPage(props: CollaborationDirectoryPageProp
                   rows={props.state.rows}
                   rowKey={(row) => row.id}
                   columns={[
-                    { id: "title", title: "Name", render: (row) => (
-                      <Inline wrap={false} gap="standard">
-                        <Avatar name={row.title} photoSrc={row.photoSrc} shape="square" fallbackIcon={view.icon} />
-                        <Stack gap="none">
-                          {row.openAllowed && props.onOpen ? <Button variant="ghost" className="justify-start px-0 text-primary" onClick={() => props.onOpen?.(row.id)}>{row.title}</Button> : <Typography className="font-semibold">{row.title}</Typography>}
-                          {row.detail && <Typography variant="caption" tone="muted">{row.detail}</Typography>}
-                        </Stack>
-                      </Inline>
-                    ) },
+                    {
+                      id: "title",
+                      title: "Name",
+                      render: (row) => (
+                        <Inline wrap={false} gap="standard">
+                          <Avatar name={row.title} photoSrc={row.photoSrc} shape="square" fallbackIcon={view.icon} />
+                          <Stack gap="none">
+                            {row.openAllowed && props.onOpen ? (
+                              <Button
+                                variant="ghost"
+                                className="justify-start px-0 text-primary"
+                                onClick={() => props.onOpen?.(row.id)}
+                              >
+                                {row.title}
+                              </Button>
+                            ) : (
+                              <Typography className="font-semibold">{row.title}</Typography>
+                            )}
+                            {row.detail && (
+                              <Typography variant="caption" tone="muted">
+                                {row.detail}
+                              </Typography>
+                            )}
+                          </Stack>
+                        </Inline>
+                      ),
+                    },
                     { id: "person", title: view.person, render: (row) => row.person },
                     { id: "date", title: view.date, render: (row) => row.date },
                     { id: "context", title: view.context, render: (row) => row.context },
                     { id: "participation", title: view.participation, render: (row) => row.participation ?? "—" },
-                    { id: "status", title: view.status, render: (row) => <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge> },
+                    {
+                      id: "status",
+                      title: view.status,
+                      render: (row) => <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>,
+                    },
                   ]}
                   pagination={props.pagination}
                   rowActions={props.rowActions}
@@ -135,33 +198,88 @@ export type CalendarPageProps = Omit<MonthProps, "label" | "entries"> & {
 export function CalendarPage(props: CalendarPageProps) {
   const id = useId();
   const ready = props.state.kind === "ready";
-  const shared = { entries: ready ? props.state.rows : [], selectedDate: props.selectedDate, onDateChange: props.onDateChange, onEntryOpen: props.onEntryOpen };
+  const shared = {
+    entries: props.state.kind === "ready" ? props.state.rows : [],
+    selectedDate: props.selectedDate,
+    onDateChange: props.onDateChange,
+    onEntryOpen: props.onEntryOpen,
+  };
   return (
     <PageFrame width="wide" id="main-content" aria-labelledby={id}>
-      <PageHeader title="Calendar" titleId={id} eyebrow="Workspace" subtitle={props.context} actions={ready ? props.actions : undefined} />
+      <PageHeader
+        title="Calendar"
+        titleId={id}
+        eyebrow="Workspace"
+        subtitle={props.context}
+        actions={ready ? props.actions : undefined}
+      />
       <Stack gap="relaxed" className="mt-6">
-        {props.state.kind === "restricted" ? <Notice tone="attention">{props.state.message}</Notice> : (
-          <QueryState loading={props.state.kind === "loading" && "Loading calendar…"} error={props.state.kind === "error" ? props.state.message : undefined} onRetry={props.onRetry}>
+        {props.state.kind === "restricted" ? (
+          <Notice tone="attention">{props.state.message}</Notice>
+        ) : (
+          <QueryState
+            loading={props.state.kind === "loading" && "Loading calendar…"}
+            error={props.state.kind === "error" ? props.state.message : undefined}
+            onRetry={props.onRetry}
+          >
             {props.state.kind === "ready" && (
               <>
                 {props.state.partial && <Notice tone="attention">{props.state.partial}</Notice>}
                 <Inline justify="between" align="end">
                   <Stack gap="compact">
-                    <Typography as="h2" variant="section">{props.period}</Typography>
-                    <Typography variant="caption" tone="muted">{props.timezone}</Typography>
+                    <Typography as="h2" variant="section">
+                      {props.period}
+                    </Typography>
+                    <Typography variant="caption" tone="muted">
+                      {props.timezone}
+                    </Typography>
                   </Stack>
                   <Inline>
-                    {props.onToday && <Button variant="outline" onClick={props.onToday}>Today</Button>}
-                    <Button variant="outline" disabled={!props.onPrevious} onClick={props.onPrevious}>Previous</Button>
-                    <Button variant="outline" disabled={!props.onNext} onClick={props.onNext}>Next</Button>
+                    {props.onToday && (
+                      <Button variant="outline" onClick={props.onToday}>
+                        Today
+                      </Button>
+                    )}
+                    <Button variant="outline" disabled={!props.onPrevious} onClick={props.onPrevious}>
+                      Previous
+                    </Button>
+                    <Button variant="outline" disabled={!props.onNext} onClick={props.onNext}>
+                      Next
+                    </Button>
                     {props.filters}
                   </Inline>
                 </Inline>
-                <ContentTabs label="Calendar view" selected={props.view} onChange={(value) => { if (value === "month" || value === "week" || value === "agenda") props.onViewChange(value); }} tabs={[
-                  { id: "month", label: "Month", content: <MonthCalendar {...shared} label="Month calendar" weekdays={props.weekdays} cells={props.cells} /> },
-                  { id: "week", label: "Week", content: <WeekCalendar {...shared} label="Week calendar" days={props.weekDays} /> },
-                  { id: "agenda", label: "Agenda", content: <WeeklyAgenda {...shared} label="Daily agenda" days={props.weekDays} /> },
-                ]} />
+                <ContentTabs
+                  label="Calendar view"
+                  selected={props.view}
+                  onChange={(value) => {
+                    if (value === "month" || value === "week" || value === "agenda") props.onViewChange(value);
+                  }}
+                  tabs={[
+                    {
+                      id: "month",
+                      label: "Month",
+                      content: (
+                        <MonthCalendar
+                          {...shared}
+                          label="Month calendar"
+                          weekdays={props.weekdays}
+                          cells={props.cells}
+                        />
+                      ),
+                    },
+                    {
+                      id: "week",
+                      label: "Week",
+                      content: <WeekCalendar {...shared} label="Week calendar" days={props.weekDays} />,
+                    },
+                    {
+                      id: "agenda",
+                      label: "Agenda",
+                      content: <WeeklyAgenda {...shared} label="Daily agenda" days={props.weekDays} />,
+                    },
+                  ]}
+                />
                 {props.detail}
               </>
             )}
