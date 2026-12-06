@@ -11,10 +11,47 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 const initialRows = [
-  { id: "a1", learner: "Alex Morgan", photoSrc: examplePortrait, context: "Grade 10", date: "Dec 4, 2026", status: { label: "Present", tone: "success" }, revision: "Current · initial", evidence: "Recorded presence", correctionAllowed: true },
-  { id: "a2", learner: "Jordan Lee", context: "Grade 10", date: "Dec 4, 2026", status: { label: "Late", tone: "attention" }, revision: "Current · corrected", evidence: "Verified check-in", correctionAllowed: true },
-  { id: "a3", learner: "Sam Rivera", context: "Grade 10", date: "Dec 4, 2026", status: { label: "Absent", tone: "attention" }, revision: "Current · initial", evidence: "Recorded observation", correctionAllowed: true },
-  { id: "a4", learner: "Maya Chen", context: "Grade 10", date: "Dec 4, 2026", status: { label: "Excused", tone: "neutral" }, revision: "Current · corrected", evidence: "Authorized explanation", correctionAllowed: false },
+  {
+    id: "a1",
+    learner: "Alex Morgan",
+    photoSrc: examplePortrait,
+    context: "Grade 10",
+    date: "Dec 4, 2026",
+    status: { label: "Present", tone: "success" },
+    revision: "Current · initial",
+    evidence: "Recorded presence",
+    correctionAllowed: true,
+  },
+  {
+    id: "a2",
+    learner: "Jordan Lee",
+    context: "Grade 10",
+    date: "Dec 4, 2026",
+    status: { label: "Late", tone: "attention" },
+    revision: "Current · corrected",
+    evidence: "Verified check-in",
+    correctionAllowed: true,
+  },
+  {
+    id: "a3",
+    learner: "Sam Rivera",
+    context: "Grade 10",
+    date: "Dec 4, 2026",
+    status: { label: "Absent", tone: "attention" },
+    revision: "Current · initial",
+    evidence: "Recorded observation",
+    correctionAllowed: true,
+  },
+  {
+    id: "a4",
+    learner: "Maya Chen",
+    context: "Grade 10",
+    date: "Dec 4, 2026",
+    status: { label: "Excused", tone: "neutral" },
+    revision: "Current · corrected",
+    evidence: "Authorized explanation",
+    correctionAllowed: false,
+  },
 ] as const;
 function Example() {
   const [filter, setFilter] = useState("all");
@@ -34,7 +71,11 @@ function Example() {
         filters={
           <Field label="Attendance state">
             <Select value={filter} onChange={(event) => setFilter(event.target.value)}>
-              <option value="all">All states</option><option>Present</option><option>Late</option><option>Absent</option><option>Excused</option>
+              <option value="all">All states</option>
+              <option>Present</option>
+              <option>Late</option>
+              <option>Absent</option>
+              <option>Excused</option>
             </Select>
           </Field>
         }
@@ -43,9 +84,16 @@ function Example() {
       <Drawer open={!!selected} title="Correct daily attendance" onClose={() => setCorrection(undefined)}>
         {selected && (
           <Stack>
-            <p>{selected.learner} · {selected.date}</p>
-            <Notice tone="info">Correction requires authoritative evidence and supersession. This example only opens the correction workflow.</Notice>
-            <Button variant="outline" onClick={() => setCorrection(undefined)}>Cancel correction</Button>
+            <p>
+              {selected.learner} · {selected.date}
+            </p>
+            <Notice tone="info">
+              Correction requires authoritative evidence and supersession. This example only opens the correction
+              workflow.
+            </Notice>
+            <Button variant="outline" onClick={() => setCorrection(undefined)}>
+              Cancel correction
+            </Button>
           </Stack>
         )}
       </Drawer>
@@ -65,5 +113,10 @@ export const Interactive: Story = {
   },
 };
 export const Restricted: Story = {
-  render: () => <AttendancePage context="Select a workspace" state={{ kind: "restricted", message: "Daily records are not available." }} />,
+  render: () => (
+    <AttendancePage
+      context="Select a workspace"
+      state={{ kind: "restricted", message: "Daily records are not available." }}
+    />
+  ),
 };

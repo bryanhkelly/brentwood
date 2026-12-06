@@ -134,12 +134,14 @@ export function StaffClassWorkspacePage({
                 ]}
                 rowActions={
                   onReview
-                    ? [{
-                        id: "review",
-                        label: "Review submission",
-                        allowed: (row) => !!row.reviewAllowed,
-                        onClick: (row) => onReview(row.id),
-                      }]
+                    ? [
+                        {
+                          id: "review",
+                          label: "Review submission",
+                          allowed: (row) => !!row.reviewAllowed,
+                          onClick: (row) => onReview(row.id),
+                        },
+                      ]
                     : undefined
                 }
                 rowActionsPresentation="menu"
@@ -213,8 +215,14 @@ export function AttendancePage({
           <>
             {ready && (
               <>
-                {summary && <Panel title="Attendance summary"><RecordFacts items={summary} /></Panel>}
-                <Notice tone="info">Daily attendance, session presence and activity participation are separate facts.</Notice>
+                {summary && (
+                  <Panel title="Attendance summary">
+                    <RecordFacts items={summary} />
+                  </Panel>
+                )}
+                <Notice tone="info">
+                  Daily attendance, session presence and activity participation are separate facts.
+                </Notice>
                 {filters}
                 {state.partial && <Notice tone="attention">{state.partial}</Notice>}
               </>
@@ -228,7 +236,9 @@ export function AttendancePage({
               error={state.kind === "error" ? state.message : undefined}
               onRetry={onRetry}
               pagination={ready ? pagination : undefined}
-              empty={<EmptyState title="No matching attendance records" description="An unrecorded day is not an absence." />}
+              empty={
+                <EmptyState title="No matching attendance records" description="An unrecorded day is not an absence." />
+              }
               columns={[
                 {
                   id: "learner",
@@ -238,19 +248,45 @@ export function AttendancePage({
                       <Avatar name={row.learner} photoSrc={row.photoSrc} />
                       <Stack gap="none">
                         <Typography>{row.learner}</Typography>
-                        {row.context && <Typography variant="caption" tone="muted">{row.context}</Typography>}
+                        {row.context && (
+                          <Typography variant="caption" tone="muted">
+                            {row.context}
+                          </Typography>
+                        )}
                       </Stack>
                     </Inline>
                   ),
                 },
                 { id: "date", title: "Date", render: (row) => row.date },
-                { id: "state", title: "Attendance", render: (row) => <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge> },
+                {
+                  id: "state",
+                  title: "Attendance",
+                  render: (row) => <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>,
+                },
                 { id: "revision", title: "Record revision", render: (row) => row.revision },
                 { id: "evidence", title: "Evidence", render: (row) => row.evidence ?? "—" },
               ]}
               rowActions={[
-                ...(onOpen ? [{ id: "open", label: "View record", allowed: (row: DailyRow) => !!row.detailAllowed, onClick: (row: DailyRow) => onOpen(row.id) }] : []),
-                ...(onCorrect ? [{ id: "correct", label: "Correct attendance", allowed: (row: DailyRow) => !!row.correctionAllowed, onClick: (row: DailyRow) => onCorrect(row.id) }] : []),
+                ...(onOpen
+                  ? [
+                      {
+                        id: "open",
+                        label: "View record",
+                        allowed: (row: DailyRow) => !!row.detailAllowed,
+                        onClick: (row: DailyRow) => onOpen(row.id),
+                      },
+                    ]
+                  : []),
+                ...(onCorrect
+                  ? [
+                      {
+                        id: "correct",
+                        label: "Correct attendance",
+                        allowed: (row: DailyRow) => !!row.correctionAllowed,
+                        onClick: (row: DailyRow) => onCorrect(row.id),
+                      },
+                    ]
+                  : []),
               ]}
               rowActionsPresentation="menu"
               rowActionLabel={(row) => "Actions for " + row.learner + " on " + row.date}
@@ -344,7 +380,9 @@ export function AssessmentScoringPage({
                         >
                           <Stack gap="compact">
                             <Typography className="font-semibold">{row.label}</Typography>
-                            <Typography variant="caption" tone="muted">{row.learner} · {row.revision}</Typography>
+                            <Typography variant="caption" tone="muted">
+                              {row.learner} · {row.revision}
+                            </Typography>
                             <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>
                           </Stack>
                         </Button>
@@ -355,11 +393,15 @@ export function AssessmentScoringPage({
                     <Panel title={item.label} description={item.learner + " · " + item.revision}>
                       <Stack gap="relaxed">
                         <div>
-                          <Typography as="h3" variant="subheading">Prompt</Typography>
+                          <Typography as="h3" variant="subheading">
+                            Prompt
+                          </Typography>
                           {item.prompt}
                         </div>
                         <div>
-                          <Typography as="h3" variant="subheading">Learner response</Typography>
+                          <Typography as="h3" variant="subheading">
+                            Learner response
+                          </Typography>
                           {item.response}
                         </div>
                         {item.scoringKey !== undefined && (
@@ -378,7 +420,11 @@ export function AssessmentScoringPage({
                           />
                         </Field>
                         {item.scoreAllowed && onRecordScore && (
-                          <Button loading={item.pending} disabled={!item.points.trim() || !!item.error} onClick={() => onRecordScore(item.id)}>
+                          <Button
+                            loading={item.pending}
+                            disabled={!item.points.trim() || !!item.error}
+                            onClick={() => onRecordScore(item.id)}
+                          >
                             Record score
                           </Button>
                         )}
@@ -390,7 +436,10 @@ export function AssessmentScoringPage({
                   )}
                 </Grid>
                 {attempts && (
-                  <Panel title="Attempt results" description="Finalization does not independently review or release a gradebook result.">
+                  <Panel
+                    title="Attempt results"
+                    description="Finalization does not independently review or release a gradebook result."
+                  >
                     <Stack>
                       {attempts.map((attempt) => (
                         <Inline key={attempt.id} justify="between">
