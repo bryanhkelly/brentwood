@@ -544,7 +544,7 @@
 /* Density. data-density="compact" on <html> (or a subtree) tightens control heights,
    table rows and layout spacing for dense operational screens. Touch targets sized with
    min-h-11 (44px) are deliberately unchanged, so compact never drops below WCAG 2.2 target size. */
-[data-density="compact"] {
+[data-density="compact"]:not(.v7-table) {
   --control-height-standard: var(--control-height-compact);
   --control-height-comfortable: var(--control-height-standard-compact);
   --table-cell-standard: var(--table-cell-compact);
@@ -554,7 +554,7 @@
   --space-section: 1.5rem;
 }
 /* Standard density inside a compact page restores the :root values. */
-[data-density="standard"] {
+[data-density="standard"]:not(.v7-table) {
   --control-height-standard: 2.5rem;
   --control-height-comfortable: 2.75rem;
   --table-cell-standard: 0.5rem;
@@ -907,8 +907,11 @@ dialog[data-v7-modal-active] {
 .v7-table[data-density="compact"] {
   --table-cell-y: var(--table-cell-compact);
 }
+.v7-table[data-density="standard"] {
+  --table-cell-y: var(--table-cell-standard-compact);
+}
 .v7-table[data-density="comfortable"] {
-  --table-cell-y: var(--table-cell-comfortable);
+  --table-cell-y: 0.75rem;
 }
 /* Named scroll regions use inset edge cues so fades stay above opaque cells. */
 .v7-table-scroll[data-overflow-x="end"] {
