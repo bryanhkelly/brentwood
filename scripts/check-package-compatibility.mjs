@@ -28,10 +28,9 @@ function publicSymbols(entry) {
   const symbol = source && checker.getSymbolAtLocation(source);
   if (!symbol) throw new Error("Cannot resolve package declaration entry: " + entry);
   return new Map(
-    checker.getExportsOfModule(symbol).map((item) => [
-      item.name,
-      item.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(item) : item,
-    ]),
+    checker
+      .getExportsOfModule(symbol)
+      .map((item) => [item.name, item.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(item) : item]),
   );
 }
 const [oldSymbols, newSymbols] = entries.map(publicSymbols);
