@@ -40,7 +40,9 @@ const exports = checker
     const description = ts.displayPartsToString(target.getDocumentationComment(checker));
     const component = value && /^[A-Z]/.test(symbol.name) && file.endsWith(".tsx");
     const references = component
-      ? stories.filter((story) => new RegExp("<" + symbol.name + "(?:\\s|/|>)").test(story.content)).map((story) => story.file)
+      ? stories
+          .filter((story) => new RegExp("<" + symbol.name + "(?:\\s|/|>)").test(story.content))
+          .map((story) => story.file)
       : [];
     return {
       name: symbol.name,
