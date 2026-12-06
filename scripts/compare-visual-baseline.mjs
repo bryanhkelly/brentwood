@@ -25,7 +25,8 @@ if (!baselineArg) {
 const baseline = resolve(baselineArg),
   current = resolve(currentArg);
 if (!existsSync(baseline)) {
-  const required = process.env.BRENTWOOD_VISUAL_STRICT === "1" || process.env.BRENTWOOD_VISUAL_BASELINE_REQUIRED === "1";
+  const required =
+    process.env.BRENTWOOD_VISUAL_STRICT === "1" || process.env.BRENTWOOD_VISUAL_BASELINE_REQUIRED === "1";
   console.error("No visual baseline at " + baseline + (required ? "; comparison required." : "; skipping comparison."));
   process.exit(required ? 1 : 0);
 }
