@@ -6,15 +6,15 @@ Brentwood remains the sole presentation authority. All work uses the same source
 
 Use the [V1 component naming contract](COMPONENT-NAMING.md) and canonical export names. Deprecated names are temporary aliases, never independent components.
 
-Generate the registry with `npm run build:catalog`. The existing catalog includes layer, lifecycle, source, documented purpose, canonical alternatives, story references and required adaptation dimensions. Missing documentation is a gap, not a claim of support. Story references are source discovery, not test evidence.
+Generate the registry with `npm run build:catalog`. The existing catalog includes layer, lifecycle, source, documented purpose, canonical alternatives, story references and required adaptation dimensions. The generated registry requires authored family guidance, typed public signatures, prop metadata, related components and accessibility expectations. Component-specific guidance and story source coverage are reported separately; source discovery is not passing test evidence. Story references are source discovery, not test evidence.
 
-`node scripts/check-component-boundaries.mjs` inventories internal dependencies and blocks core imports of domain/analytics and component imports of public barrels. Pattern and domain dependencies remain subject to review; do not introduce circular or cross-owner dependencies. Tokens are authored only in the canonical stylesheet and generated into the package.
+`node scripts/check-component-boundaries.mjs` inventories internal dependencies and blocks core imports of domain/analytics and component imports of public barrels. Resolve TypeScript static, type-only and literal dynamic imports through compiler configuration. Block upward and cross-domain/analytics dependencies, transitive runtime violations, runtime cycles, unresolved internal imports and production dependencies on test/story/application internals. Type-only edges do not count as runtime cycles. Tokens are authored only in the canonical stylesheet and generated into the package.
 
 Before adding a component, search the registry, extend an appropriate canonical component or submit a component request containing the scenario, proposed public contract, owner, adaptation and accessibility tests. Do not implement a competing application component.
 
 ## Performance and adaptation
 
-The existing 16/32/100 kB compressed initial JavaScript limits remain hard gates. The whole-library optimization target is 85–90 kB, not an excuse to remove features. The bundle evidence separates initial and lazy JavaScript and inventories CSS and font bytes. Route-level measurements are downstream-owned. Do not increase budgets without measured justification and approval.
+The existing 16/32/100 kB compressed initial JavaScript limits remain hard gates. The whole-library optimization target is 85–90 kB, not an excuse to remove features. The bundle evidence separates initial and lazy JavaScript and inventories CSS and font bytes. The isolated consumer builds the approved package and candidate on the same Becomuna revision; its Vite manifest measures cold and incremental page-module JavaScript, CSS and assets in raw, gzip and Brotli bytes. These are transfer estimates, not measured network timing. Route budgets require a reviewed baseline. Do not increase budgets without measured justification and approval.
 
 CI exercises Chromium light/dark, compact, RTL, Firefox and WebKit. Capture evidence also covers enlarged text, text spacing, forced colors and reduced motion. Actual Safari/iOS and real assistive technology are manual gates. Intelligence retains ownership of reporting locale, currency and chart acceptance. Locale never implies currency conversion.
 

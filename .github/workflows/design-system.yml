@@ -239,6 +239,11 @@ jobs:
         run: |
           git clone --depth 1 --branch main https://github.com/bryanhkelly/becomuna.git "$RUNNER_TEMP/becomuna"
           node scripts/check-becomuna-consumer.mjs "$RUNNER_TEMP/becomuna" candidate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: consumer-performance
+          path: artifacts/consumer-performance/
 
   # An integration candidate is available only after every browser/adaptation gate passes.
   candidate:

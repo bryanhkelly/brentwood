@@ -3,6 +3,7 @@ import path from "node:path";
 import ts from "typescript";
 import { layerOf, stabilityOf } from "./catalog-classification.mjs";
 import { canonicalName, categoryOf, LEGACY_NAMES } from "./component-names.mjs";
+import { guidanceFor } from "./component-guidance.mjs";
 
 const cwd = process.cwd();
 const entry = path.join(cwd, "src/index.ts");
@@ -29,6 +30,23 @@ const canonical = {
   Field: { purpose: "Field labels, hints and validation", avoid: ["Unassociated form labels"] },
   Popover: { purpose: "Anchored interactive supplementary content", avoid: ["Custom floating panel"] },
 };
+const revision = process.env.PROVENANCE_REVISION ?? process.env.GITHUB_SHA ?? null;
+function publicProps(target, declaration) {
+  const type = checker.getTypeOfSymbolAtLocation(target, declaration);
+  const signature = type.getCallSignatures()[0];
+  const parameter = signature?.parameters[0];
+  if (!parameter) return { signature: checker.typeToString(type, declaration, ts.TypeFormatFlags.NoTruncation), props: [] };
+  const propsType = checker.getTypeOfSymbolAtLocation(parameter, declaration);
+  return {
+    signature: checker.signatureToString(signature, declaration, ts.TypeFormatFlags.NoTruncation),
+    props: checker.getPropertiesOfType(propsType).map((prop) => ({
+      name: prop.name,
+      required: !(prop.flags & ts.SymbolFlags.Optional),
+      type: checker.typeToString(checker.getTypeOfSymbolAtLocation(prop, declaration), declaration),
+      description: ts.displayPartsToString(prop.getDocumentationComment(checker)),
+    })),
+  };
+}
 const exports = checker
   .getExportsOfModule(moduleSymbol)
   .map((symbol) => {
@@ -63,7 +81,11 @@ const exports = checker
       ...(component && !deprecated
         ? {
             governance: {
-              purpose: canonical[preferredName]?.purpose ?? (description || null),
+              ...guidanceFor(modulePath, preferredName, description),
+              publicContract: publicProps(target, declaration),
+              firstKnownPackageVersion: "1.0.0-alpha.1",
+              compositionExamples: references,
+              testEvidence: { revision, status: "source-references-only", storySources: references },
               prohibitedAlternatives: canonical[preferredName]?.avoid ?? [],
               storySources: references,
               adaptationRequirements: ["light", "dark", "compact", "rtl", "keyboard", "touch", "reduced-motion"],
@@ -87,8 +109,21 @@ for (const item of exports) {
     throw new Error("Public component must use PascalCase: " + item.name);
   }
 }
+for (const item of exports.filter((entry) => entry.governance)) {
+  const g = item.governance;
+  if (!g.purpose || !g.whenToUse || !g.whenNotToUse || !g.accessibilityContract || !g.publicContract.signature) {
+    throw new Error("Incomplete registry contract: " + item.name);
+  }
+  g.relatedComponents = [...new Set([...g.relatedComponents, ...exports.filter((other) => other.governance && other.name !== item.name && other.source === item.source).map((other) => other.name)])].filter((name) => byName.get(name)?.governance).sort();
+}
 const pkg = JSON.parse(readFileSync("package.json", "utf8"));
-const catalog = { schemaVersion: 2, package: pkg.name, version: pkg.version, status: "candidate", exports };
+const components = exports.filter((entry) => entry.governance);
+const registryCoverage = {
+  canonicalComponents: components.length,
+  componentSpecificGuidance: components.filter((entry) => entry.governance.guidanceLevel === "component").length,
+  missingStorySources: components.filter((entry) => !entry.governance.storySources.length).map((entry) => entry.name),
+};
+const catalog = { schemaVersion: 2, package: pkg.name, version: pkg.version, status: "candidate", registryCoverage, exports };
 mkdirSync("dist", { recursive: true });
 writeFileSync("dist/catalog.json", JSON.stringify(catalog, null, 2) + "\n");
 console.log("Generated catalog for " + exports.length + " named public exports.");

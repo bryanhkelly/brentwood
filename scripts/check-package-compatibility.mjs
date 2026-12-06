@@ -113,6 +113,27 @@ function inventory(dir) {
 const before = inventory(baseline);
 const after = inventory(candidate);
 const removed = (a, b) => [...a].filter((name) => !b.has(name)).sort();
+function tokenContract(dir) {
+  const document = JSON.parse(read(dir, "tokens.json"));
+  const extension = "com.becomuna.brentwood";
+  const result = new Map();
+  for (const [group, values] of Object.entries(document)) {
+    if (group.startsWith("$")) continue;
+    for (const [name, token] of Object.entries(values)) {
+      const meta = token.$extensions?.[extension];
+      result.set(group + "." + name, { type: token.$type, variable: meta?.cssVariable, modes: Object.keys(meta?.modes ?? {}) });
+    }
+  }
+  for (const name of document.$extensions?.[extension]?.cssOnly ?? []) result.set("css." + name, {type:"css",variable:"--"+name,modes:[]});
+  return result;
+}
+const oldTokens = tokenContract(baseline);
+const newTokens = tokenContract(candidate);
+const tokenBreaks = [];
+for (const [name, token] of oldTokens) {
+  const updated = newTokens.get(name);
+  if (!updated || updated.type !== token.type || updated.variable !== token.variable || token.modes.some((mode) => !updated.modes.includes(mode))) tokenBreaks.push(name);
+}
 const report = {
   baseline: oldCatalog.version,
   candidate: newCatalog.version,
@@ -120,8 +141,9 @@ const report = {
   incompatible,
   removedClasses: removed(before.classes, after.classes),
   removedTokens: removed(before.tokens, after.tokens),
+  tokenBreaks,
 };
 mkdirSync("artifacts", { recursive: true });
 writeFileSync("artifacts/package-compatibility.json", JSON.stringify(report, null, 2) + "\n");
 console.log(JSON.stringify(report, null, 2));
-if (missing.length || incompatible.length) process.exitCode = 1;
+if (missing.length || incompatible.length || tokenBreaks.length) process.exitCode = 1;

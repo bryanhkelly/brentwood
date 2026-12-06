@@ -13,7 +13,7 @@ export const budgets = [
   { name: "Button only", code: "export { Button } from 'brentwood';", maxGzip: 16_000 },
   {
     name: "Core controls",
-    code: "export { Button, Input, Select, Combobox, Multiselect, DropdownMenu, Popover, ContextTray, Modal, ToastRegion, NumberField, BrentwoodProvider } from 'brentwood';",
+    code: "export { Button, Input, Select, Combobox, MultiSelect, DropdownMenu, Popover, Drawer, Modal, ToastRegion, NumberField, BrentwoodProvider } from 'brentwood';",
     // Includes the English default string table (about 2.5 kB gzip) that BrentwoodProvider supplies.
     maxGzip: 32_000,
   },
@@ -54,7 +54,14 @@ async function gzipSize(code) {
     const lazyGzip = [...chunks.values()]
       .filter((chunk) => !seen.has(chunk.fileName))
       .reduce((sum, chunk) => sum + gzipSync(chunk.code, { level: 9 }).length, 0);
-    return { initialGzip, lazyGzip };
+    const chunkInventory = [...chunks.values()].map((chunk) => ({
+      file: chunk.fileName,
+      initial: seen.has(chunk.fileName),
+      gzipBytes: gzipSync(chunk.code, { level: 9 }).length,
+      largestModules: Object.entries(chunk.modules).sort(([,a],[,b])=>b.renderedLength-a.renderedLength).slice(0,20).map(([id,module])=>({id:id.replaceAll(process.cwd(),"."),renderedBytes:module.renderedLength})),
+    }));
+    if (chunkInventory.some((chunk) => chunk.initial && chunk.largestModules.some((module) => /node_modules[\\/]recharts[\\/]/.test(module.id)))) throw new Error("Chart runtime leaked into initial JavaScript");
+    return { initialGzip, lazyGzip, chunkInventory };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -64,10 +71,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   let failed = false;
   const measurements = [];
   for (const budget of budgets) {
-    const { initialGzip: size, lazyGzip } = await gzipSize(budget.code);
+    const { initialGzip: size, lazyGzip, chunkInventory } = await gzipSize(budget.code);
     const ok = size <= budget.maxGzip;
     failed ||= !ok;
-    measurements.push({ name: budget.name, initialGzip: size, lazyGzip, limit: budget.maxGzip, passed: ok });
+    measurements.push({ name: budget.name, initialGzip: size, lazyGzip, limit: budget.maxGzip, passed: ok, headroom: budget.maxGzip - size, chunkInventory });
     if (ok && size >= budget.maxGzip * 0.95) {
       console.warn(`${budget.name}: less than 5% bundle headroom; optimize before raising the budget.`);
     }

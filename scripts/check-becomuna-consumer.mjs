@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 
@@ -46,6 +46,12 @@ try {
   console.log("Testing candidate", sourceRevision, "against Becomuna", revision);
   const vendor = join(worktree, "apps/web/vendor");
   const previous = json(join(vendor, "approved-baseline.json"));
+  const evidence = resolve("artifacts/consumer-performance");
+  mkdirSync(evidence, { recursive: true });
+  const measure = (name, source) => run(process.execPath, [resolve("scripts/measure-consumer-routes.mjs"), join(worktree,"apps/web/dist"), join(evidence,name+".json"), source], checkout);
+  run("npm", ["ci"], worktree);
+  run("npm", ["run", "build:web"], worktree);
+  measure("approved", revision + ":" + previous.sourceRevision);
   if (previous.filename !== filename) rmSync(join(vendor, previous.filename), { force: true });
   copyFileSync(archive, join(vendor, filename));
   copyFileSync(join(artifact, "provenance.json"), join(vendor, "provenance.json"));
@@ -76,6 +82,8 @@ try {
   run("npm", ["run", "build:web"], worktree);
   run("npm", ["run", "typecheck", "-w", "@becomuna/web"], worktree);
   run("npm", ["test", "-w", "@becomuna/web"], worktree);
+  measure("candidate", revision + ":" + sourceRevision);
+  run(process.execPath, [resolve("scripts/compare-consumer-routes.mjs"),join(evidence,"approved.json"),join(evidence,"candidate.json"),join(evidence,"comparison.json")], checkout);
   console.log("Canonical-name consumer build and compliance passed. Authenticated browser workflows remain separate.");
 } finally {
   if (added) run("git", ["worktree", "remove", "--force", worktree], checkout);
