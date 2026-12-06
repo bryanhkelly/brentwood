@@ -55,6 +55,8 @@ export function SegmentedControl({
                 "peer-checked:bg-selection-surface peer-checked:text-selection peer-checked:shadow-[inset_0_-2px_0_var(--selection)]",
                 "peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2 peer-focus-visible:outline-ring",
                 "peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-disabled:hover:bg-transparent",
+                // Forced colors drop backgrounds and shadows; mark the selection with system colors.
+                "forced-colors:peer-checked:bg-[Highlight] forced-colors:peer-checked:text-[HighlightText] forced-colors:peer-checked:[forced-color-adjust:none]",
               )}
             >
               {option.label}

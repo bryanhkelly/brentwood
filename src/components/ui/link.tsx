@@ -57,7 +57,7 @@ export const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(
             {children}
             {external && (
               <>
-                <ExternalLink aria-hidden="true" className="ml-1 inline size-[0.9em] align-[-0.1em]" />
+                <ExternalLink aria-hidden="true" className="ms-1 inline size-[0.9em] align-[-0.1em]" />
                 <span className="sr-only"> {externalHint}</span>
               </>
             )}

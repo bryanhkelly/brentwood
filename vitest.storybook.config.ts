@@ -22,6 +22,7 @@ export default defineConfig({
   define: {
     __BRENTWOOD_THEME__: JSON.stringify(process.env.BRENTWOOD_THEME ?? "light"),
     __BRENTWOOD_DENSITY__: JSON.stringify(process.env.BRENTWOOD_DENSITY ?? "standard"),
+    __BRENTWOOD_DIRECTION__: JSON.stringify(process.env.BRENTWOOD_DIRECTION ?? "ltr"),
   },
   plugins: [tailwindcss(), storybookTest({ configDir: fileURLToPath(new URL("./.storybook", import.meta.url)) })],
   test: {

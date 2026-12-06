@@ -33,7 +33,7 @@ export function DirectoryBulkActions({
       aria-label={`${label} bulk actions`}
       className="flex flex-wrap items-center gap-3 border border-border bg-muted/30 p-3"
     >
-      <p role="status" aria-live="polite" className="mr-auto text-sm font-medium">
+      <p role="status" aria-live="polite" className="me-auto text-sm font-medium">
         {selectedKeys.size} {selectedKeys.size === 1 ? "record" : "records"} selected
       </p>
       {children}

@@ -175,7 +175,7 @@ export function DropdownMenu({
             disabled={item.disabled}
             tabIndex={-1}
             className={cn(
-              "flex min-h-11 w-full items-center px-3 text-left text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:text-muted-foreground",
+              "flex min-h-11 w-full items-center px-3 text-start text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:text-muted-foreground",
               item.destructive ? "text-destructive" : "text-foreground",
             )}
             onClick={() => {

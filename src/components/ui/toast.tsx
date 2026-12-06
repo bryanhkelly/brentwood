@@ -56,7 +56,7 @@ export function ToastRegion({
     <div
       role={toasts.length ? "group" : undefined}
       aria-label={toasts.length ? (label ?? strings.notifications) : undefined}
-      className="pointer-events-none fixed bottom-4 right-4 z-50 flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-2"
+      className="pointer-events-none fixed bottom-4 end-4 z-50 flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-2"
     >
       <div aria-live="assertive" aria-relevant="additions" className="flex flex-col gap-2 empty:hidden">
         {urgent.map(card)}

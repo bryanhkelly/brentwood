@@ -1,4 +1,5 @@
 import type { ReactNode, KeyboardEvent } from "react";
+import { logicalArrowKey } from "../../lib/direction";
 import {
   Table,
   TableBody,
@@ -55,7 +56,7 @@ export function RecordMatrix({
       ArrowLeft: [0, -1],
       ArrowRight: [0, 1],
     };
-    const offset = offsets[event.key];
+    const offset = offsets[logicalArrowKey(event.key, event.currentTarget)];
     if (!offset || !(event.target instanceof HTMLElement)) return;
     const cell = event.target.closest<HTMLTableCellElement>("td[data-matrix-column]");
     if (!cell || cell.closest("table") !== event.currentTarget) return;
@@ -94,7 +95,7 @@ export function RecordMatrix({
         freezeRowHeader
         className="w-max min-w-full"
       >
-        <TableCaption className="px-4 pb-3 text-left">
+        <TableCaption className="px-4 pb-3 text-start">
           {caption}
           {keyboardNavigation && (
             <span className="block">Use Alt + arrow keys to move between available cell controls.</span>

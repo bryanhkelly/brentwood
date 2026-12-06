@@ -17,12 +17,19 @@ export default defineConfig({
   publicDir: false,
   plugins: [react(), tailwindcss()],
   build: {
-    lib: { entry: "src/package-entry.ts", formats: ["es"], fileName: () => "index.js", cssFileName: "styles" },
+    lib: { entry: { index: "src/package-entry.ts" }, formats: ["es"], cssFileName: "styles" },
     rollupOptions: {
       external: (id) => externalPackages.some((name) => id === name || id.startsWith(name + "/")),
       // Components use hooks and browser APIs. React Server Component frameworks need
       // this directive to treat the package as a client boundary.
-      output: { banner: '"use client";' },
+      // One output module per source module lets consumers' bundlers drop unused
+      // components entirely ("sideEffects" marks only CSS as side-effectful).
+      output: {
+        banner: '"use client";',
+        preserveModules: true,
+        preserveModulesRoot: "src",
+        entryFileNames: (chunk) => (chunk.name === "package-entry" ? "index.js" : "[name].js"),
+      },
     },
   },
 });

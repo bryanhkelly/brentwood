@@ -184,7 +184,7 @@ export function DashboardMediaTile({
       />
       <span className="font-serif text-2xl leading-tight">{title}</span>
       {subtitle && <span className="mt-1 text-xs text-white/90">{subtitle}</span>}
-      <span className="absolute bottom-4 right-4 font-semibold" aria-hidden="true">
+      <span className="absolute bottom-4 end-4 font-semibold" aria-hidden="true">
         →
       </span>
     </a>

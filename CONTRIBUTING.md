@@ -20,7 +20,7 @@ Read [AGENTS.md](AGENTS.md) first: it sets the scope, the dual workstreams, the 
 
 ## Versioning
 
-Until the owner approves a stable tag, versions are `1.0.0-alpha.N` and any change may break consumers; list such changes in [CHANGELOG.md](CHANGELOG.md). After that, Brentwood follows Semantic Versioning: removed or renamed exports, changed prop meaning, and visible token changes are major; new components and props are minor; fixes are patch.
+Until the owner approves a stable tag, versions are `1.0.0-alpha.N` and any change may break consumers; add a changeset (`npx changeset`, see [.changeset/README.md](.changeset/README.md)) describing what consumers must do. Released notes collect in [CHANGELOG.md](CHANGELOG.md). After that, Brentwood follows Semantic Versioning: removed or renamed exports, changed prop meaning, and visible token changes are major; new components and props are minor; fixes are patch.
 
 ## Checks
 

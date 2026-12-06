@@ -192,7 +192,8 @@ export function Multiselect({
                 aria-disabled={option.disabled || undefined}
                 className={cn(
                   "flex min-h-11 cursor-pointer items-center gap-2 px-3 text-sm",
-                  index === nav.active && "bg-selection-surface text-selection",
+                  index === nav.active &&
+                    "bg-selection-surface text-selection forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none]",
                   isSelected && index !== nav.active && "text-selection",
                   option.disabled && "cursor-not-allowed text-muted-foreground",
                 )}

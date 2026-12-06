@@ -42,7 +42,7 @@ export function MasterDetailWorkspace({
         <section
           aria-label="Records in queue"
           className={cn(
-            "min-w-0 border-b border-border md:block md:border-b-0 md:border-r",
+            "min-w-0 border-b border-border md:block md:border-b-0 md:border-e",
             mobileMode === "detail" && "hidden",
           )}
         >
@@ -79,8 +79,8 @@ export function MasterDetailListItem({
   className,
 }: ListItemProps) {
   const classes = cn(
-    "block w-full min-w-0 border-b border-border border-l-[3px] px-4 py-3 text-left transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-    selected ? "border-l-primary bg-accent/60" : "border-l-transparent",
+    "block w-full min-w-0 border-b border-border border-s-[3px] px-4 py-3 text-start transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+    selected ? "border-s-primary bg-accent/60" : "border-s-transparent",
     className,
   );
   const content = (

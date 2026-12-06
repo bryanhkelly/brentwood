@@ -138,7 +138,7 @@ const TableHead = React.forwardRef<HTMLTableCellElement, React.ThHTMLAttributes<
       ref={ref}
       scope="col"
       className={cn(
-        "h-10 px-2 py-[var(--table-cell-y)] text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
+        "h-10 px-2 py-[var(--table-cell-y)] text-start align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pe-0 [&>[role=checkbox]]:translate-y-[2px]",
         className,
       )}
       {...props}
@@ -157,7 +157,7 @@ const TableRowHead = React.forwardRef<HTMLTableCellElement, React.ThHTMLAttribut
       ref={ref}
       {...props}
       scope="row"
-      className={cn("px-2 py-[var(--table-cell-y)] text-left align-middle font-medium text-foreground", className)}
+      className={cn("px-2 py-[var(--table-cell-y)] text-start align-middle font-medium text-foreground", className)}
     />
   ),
 );
@@ -168,7 +168,7 @@ const TableCell = React.forwardRef<HTMLTableCellElement, React.TdHTMLAttributes<
     <td
       ref={ref}
       className={cn(
-        "px-2 py-[var(--table-cell-y)] align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
+        "px-2 py-[var(--table-cell-y)] align-middle [&:has([role=checkbox])]:pe-0 [&>[role=checkbox]]:translate-y-[2px]",
         className,
       )}
       {...props}

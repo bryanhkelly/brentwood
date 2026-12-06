@@ -176,7 +176,8 @@ export function Combobox({
               aria-disabled={option.disabled || undefined}
               className={cn(
                 "flex min-h-11 cursor-pointer flex-col justify-center px-3 py-2 text-sm",
-                index === nav.active && "bg-selection-surface text-selection",
+                index === nav.active &&
+                  "bg-selection-surface text-selection forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none]",
                 option.disabled && "cursor-not-allowed text-muted-foreground",
               )}
               onMouseEnter={() => {

@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { buildTokens, toToken } from "../../scripts/tokens.mjs";
 import { layerOf, stabilityOf } from "../../scripts/catalog-classification.mjs";
+import { rewriteSpecifiers } from "../../scripts/fix-declaration-extensions.mjs";
 
 describe("DTCG token export", () => {
   const tokens = buildTokens(readFileSync(new URL("../../src/styles.css", import.meta.url), "utf8"));
@@ -39,5 +40,20 @@ describe("catalog classification", () => {
     expect(stabilityOf("ui/button", "Button")).toBe("foundation-candidate");
     expect(stabilityOf("ui/popover", "Popover")).toBe("candidate");
     expect(stabilityOf("workspace/workspace-shell", "WorkspaceShell")).toBe("experimental");
+  });
+});
+
+describe("declaration specifier rewriting", () => {
+  const target = (path: string) => (path.endsWith("/ui") ? path + "/index.js" : path + ".js");
+  test("adds explicit extensions to relative specifiers", () => {
+    expect(rewriteSpecifiers('export * from "./components/ui/button";', target)).toBe(
+      'export * from "./components/ui/button.js";',
+    );
+    expect(rewriteSpecifiers("import { a } from '../ui';", target)).toBe("import { a } from '../ui/index.js';");
+    expect(rewriteSpecifiers('type T = import("./x").T;', target)).toBe('type T = import("./x.js").T;');
+  });
+  test("leaves packages and explicit extensions alone", () => {
+    const source = 'import React from "react";\nexport * from "./a.js";\nimport "./styles.css";';
+    expect(rewriteSpecifiers(source, target)).toBe(source);
   });
 });

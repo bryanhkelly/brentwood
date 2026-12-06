@@ -182,7 +182,7 @@ export function HelpPopover({
             ref={closeButton}
             size="icon"
             variant="ghost"
-            className="-my-2 -mr-2"
+            className="-my-2 -me-2"
             aria-label={strings.closeHelp}
             onClick={layer.close}
           >

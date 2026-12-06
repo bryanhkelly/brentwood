@@ -174,7 +174,7 @@ export function Popover({
               type="button"
               size="icon"
               variant="ghost"
-              className="-my-2 -mr-2"
+              className="-my-2 -me-2"
               aria-label={strings.close}
               onClick={layer.close}
             >

@@ -101,7 +101,7 @@ export function PersonMark({ name, photoSrc }: { name: string; photoSrc?: string
   return (
     <span
       aria-hidden="true"
-      className="relative inline-flex size-11 shrink-0 items-center justify-center overflow-hidden border bg-muted text-sm font-semibold"
+      className="relative inline-flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-muted text-sm font-semibold"
     >
       {initials}
       {photoSrc && <PersonPhoto key={photoSrc} src={photoSrc} />}

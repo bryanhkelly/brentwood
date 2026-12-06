@@ -71,7 +71,7 @@ export function ProductNavigation({
                     onNavigate?.(item, event);
                   }}
                   className={cn(
-                    "flex min-h-11 items-center gap-3 border-l-2 border-transparent px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2",
+                    "flex min-h-11 items-center gap-3 border-s-2 border-transparent px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2",
                     item.current
                       ? "border-selection bg-selection-surface text-selection"
                       : "text-muted-foreground hover:bg-muted hover:text-foreground",
@@ -171,7 +171,7 @@ export function ProductContextSwitcher({
             setOpen(true);
           }
         }}
-        className="max-w-full justify-start gap-2 px-2 text-left"
+        className="max-w-full justify-start gap-2 px-2 text-start"
       >
         <span
           className="flex size-8 shrink-0 items-center justify-center border border-border bg-muted text-foreground"
@@ -246,7 +246,7 @@ export function ProductContextSwitcher({
                           if (option.id !== value) onChange(option.id);
                         }}
                         className={cn(
-                          "w-full justify-start px-3 py-3 text-left",
+                          "w-full justify-start px-3 py-3 text-start",
                           option.id === value && "bg-selection-surface text-selection",
                         )}
                       >
@@ -358,13 +358,13 @@ export function ProductShell({
           main.focus({ preventScroll: true });
           main.scrollIntoView({ block: "start" });
         }}
-        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:bg-card focus:p-3 focus:outline-2"
+        className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50 focus:bg-card focus:p-3 focus:outline-2"
       >
         Skip to content
       </a>
       <aside
         aria-label="Product sidebar"
-        className="hidden border-r border-border bg-card lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col"
+        className="hidden border-e border-border bg-card lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col"
       >
         <div
           className={cn(
@@ -413,7 +413,7 @@ export function ProductShell({
           {account && (
             <div
               data-product-account=""
-              className="col-span-full min-w-0 max-w-full border-t border-border pt-2 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-3"
+              className="col-span-full min-w-0 max-w-full border-t border-border pt-2 sm:border-t-0 sm:border-s sm:pt-0 sm:ps-3"
             >
               {account}
             </div>
@@ -434,7 +434,7 @@ export function ProductShell({
         open={mobileOpen}
         onClose={() => setMobileOpen(false)}
         label="Product navigation"
-        className="fixed inset-y-0 left-0 right-auto m-0 h-dvh max-h-dvh w-[min(20rem,90vw)] max-w-none p-0"
+        className="fixed inset-y-0 start-0 end-auto m-0 h-dvh max-h-dvh w-[min(20rem,90vw)] max-w-none p-0"
       >
         <div className="flex h-full flex-col">
           <div className="flex items-center justify-between border-b border-border p-3">

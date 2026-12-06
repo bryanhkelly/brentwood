@@ -32,9 +32,9 @@ export const Switch = forwardRef<HTMLInputElement, ChoiceProps>(({ className, ..
     <span
       data-switch-track=""
       aria-hidden="true"
-      className="pointer-events-none relative h-6 w-11 border border-input bg-muted peer-checked:border-selection peer-checked:bg-selection peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background peer-disabled:opacity-50 peer-checked:[&>span]:translate-x-5"
+      className="pointer-events-none relative h-6 w-11 border border-input bg-muted peer-checked:border-selection peer-checked:bg-selection peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background peer-disabled:opacity-50 peer-checked:[&>span]:translate-x-5 rtl:peer-checked:[&>span]:-translate-x-5"
     >
-      <span className="absolute left-0.5 top-0.5 size-5 bg-card transition-transform" />
+      <span className="absolute start-0.5 top-0.5 size-5 bg-card transition-transform forced-colors:bg-[CanvasText] forced-colors:[forced-color-adjust:none]" />
     </span>
   </span>
 ));

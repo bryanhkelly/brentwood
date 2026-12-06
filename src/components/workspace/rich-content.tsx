@@ -109,7 +109,7 @@ export function RichContent({
             );
           case "quote":
             return (
-              <blockquote key={block.id} className="border-l-2 border-border pl-3 whitespace-pre-wrap">
+              <blockquote key={block.id} className="border-s-2 border-border ps-3 whitespace-pre-wrap">
                 {text}
               </blockquote>
             );
@@ -142,7 +142,7 @@ export function RichContent({
             return (
               <List
                 key={block.id}
-                className={block.kind === "bulletList" ? "list-disc space-y-1 pl-5" : "list-decimal space-y-1 pl-5"}
+                className={block.kind === "bulletList" ? "list-disc space-y-1 ps-5" : "list-decimal space-y-1 ps-5"}
               >
                 {block.text
                   .split("\n")

@@ -1,5 +1,6 @@
 import { useId, type ReactNode, type KeyboardEvent } from "react";
 import { cn } from "../../lib/utils";
+import { logicalArrowKey } from "../../lib/direction";
 
 export type ContentTab = { id: string; label: string; content: ReactNode };
 
@@ -20,7 +21,7 @@ export function ContentTabs({
   const active = activeIndex < 0 ? 0 : activeIndex;
   function handleKey(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     let next: number;
-    switch (event.key) {
+    switch (logicalArrowKey(event.key, event.currentTarget)) {
       case "ArrowRight":
         next = (index + 1) % tabs.length;
         break;

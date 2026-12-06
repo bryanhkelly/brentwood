@@ -370,7 +370,7 @@ export function FileUploader({
               multiple={multiple}
               disabled={inactive}
               aria-required={required || undefined}
-              className="h-auto min-h-10 max-w-full py-2 file:mr-3"
+              className="h-auto min-h-10 max-w-full py-2 file:me-3"
               onChange={(event) => {
                 const files = Array.from(event.currentTarget.files ?? []);
                 event.currentTarget.value = "";
@@ -391,7 +391,7 @@ export function FileUploader({
                 }}
                 accept={constraints.accept}
                 disabled={inactive}
-                className="h-auto min-h-10 max-w-full py-2 file:mr-3"
+                className="h-auto min-h-10 max-w-full py-2 file:me-3"
                 onChange={(event) => {
                   const files = Array.from(event.currentTarget.files ?? []);
                   event.currentTarget.value = "";
@@ -413,7 +413,7 @@ export function FileUploader({
                 type="file"
                 accept={constraints.accept}
                 disabled={disabled}
-                className="h-auto min-h-10 max-w-full py-2 file:mr-3"
+                className="h-auto min-h-10 max-w-full py-2 file:me-3"
                 onChange={(event) => {
                   const file = event.currentTarget.files?.[0];
                   event.currentTarget.value = "";

@@ -230,3 +230,20 @@ export const ToolbarKeyboard: Story = {
     await expect(canvas.getByRole("button", { name: "Italic" })).toHaveFocus();
   },
 };
+
+export const ToolbarRightToLeft: Story = {
+  render: () => (
+    <div dir="rtl">
+      <EditorToolbar />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    canvas.getByRole("button", { name: "Bold" }).focus();
+    // In right-to-left layouts ArrowLeft moves forward in reading order.
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(canvas.getByRole("button", { name: "Italic" })).toHaveFocus();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(canvas.getByRole("button", { name: "Bold" })).toHaveFocus();
+  },
+};

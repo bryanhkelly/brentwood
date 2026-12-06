@@ -30,7 +30,7 @@ export function SelectionChip({
       disabled={disabled}
       onClick={() => onChange(!selected)}
       data-selection-chip={density}
-      className="max-w-full min-w-0 gap-1 whitespace-normal text-left [&_svg]:size-3"
+      className="max-w-full min-w-0 gap-1 whitespace-normal text-start [&_svg]:size-3"
     >
       <span aria-hidden="true" className="flex size-3 shrink-0 items-center justify-center">
         {selected ? <Check /> : recommended ? <Sparkles /> : null}

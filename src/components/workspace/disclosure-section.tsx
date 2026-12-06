@@ -44,7 +44,7 @@ export function DisclosureSection({
           aria-controls={panelId}
           onClick={change}
           size="lg"
-          className="flex min-h-14 h-auto w-full items-start justify-between gap-4 text-left"
+          className="flex min-h-14 h-auto w-full items-start justify-between gap-4 text-start"
         >
           <span className="min-w-0 flex-1 whitespace-normal [overflow-wrap:anywhere]">
             <span className="block text-sm font-semibold leading-5">{title}</span>

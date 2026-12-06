@@ -81,7 +81,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
           aria-label={strings.decrease(name)}
           disabled={disabled || readOnly || (parsed !== null && min !== undefined && parsed <= min)}
           onClick={() => change(-1)}
-          className="border-r-0"
+          className="border-e-0"
         >
           <Minus aria-hidden="true" />
         </Button>
@@ -141,7 +141,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
           aria-label={strings.increase(name)}
           disabled={disabled || readOnly || (parsed !== null && max !== undefined && parsed >= max)}
           onClick={() => change(1)}
-          className="border-l-0"
+          className="border-s-0"
         >
           <Plus aria-hidden="true" />
         </Button>

@@ -35,7 +35,7 @@ This is a private candidate, not stable `1.0.0`. Non-reporting visual approval a
 
 ## Runtime requirements (unreleased changes)
 
-These apply to the unreleased changes listed in [CHANGELOG.md](../CHANGELOG.md), not to the ff793e5 pin.
+These apply to the unreleased changes pending in [.changeset/](../.changeset/), not to the ff793e5 pin.
 
 - **Browsers:** current Chrome and Edge, Firefox 125+, and Safari 17+. Popovers, menus and listboxes use the native popover API; dialogs use native `<dialog>`. Older browsers are not supported and there is no polyfill.
 - **Theme and density:** set `data-theme="light" | "dark" | "system"` and `data-density="compact" | "standard"` on `<html>` (or a subtree). The application owns the user's preference and its persistence; set the attribute during server rendering to avoid a flash of the wrong theme.

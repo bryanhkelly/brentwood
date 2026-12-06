@@ -69,7 +69,7 @@ export function Field({
   const fieldLabel = (
     <Label htmlFor={id} className={cn(error && "text-destructive", visuallyHiddenLabel && "sr-only")}>
       {label}
-      {isRequired && <span className="ml-1 text-xs text-muted-foreground">{" (required)"}</span>}
+      {isRequired && <span className="ms-1 text-xs text-muted-foreground">{" (required)"}</span>}
     </Label>
   );
   return (

@@ -146,7 +146,7 @@ export function DirectoryTable<T>({
           <div className="p-4">{empty ?? <EmptyState title="No records on this page." />}</div>
         ) : (
           <Table aria-label={label} scrollLabel={`${label} scroll area`} density={density} className="w-max min-w-full">
-            <TableCaption className="px-4 pb-4 text-left">{caption}</TableCaption>
+            <TableCaption className="px-4 pb-4 text-start">{caption}</TableCaption>
             <TableHeader>
               <TableRow>
                 {selectable && (

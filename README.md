@@ -29,7 +29,7 @@ npm run review:adaptation  # dark, compact, text-spacing and 200% text checks
 npm run review:compare -- <baseline-dir>  # pixel diff against an earlier capture
 ```
 
-If the Playwright browser revision does not match the installed one, set `BRENTWOOD_CHROMIUM_EXECUTABLE` to a Chromium binary. See [CONTRIBUTING.md](CONTRIBUTING.md) for the change process and [CHANGELOG.md](CHANGELOG.md) for unreleased changes.
+If the Playwright browser revision does not match the installed one, set `BRENTWOOD_CHROMIUM_EXECUTABLE` to a Chromium binary. See [CONTRIBUTING.md](CONTRIBUTING.md) for the change process, [.changeset/](.changeset/) for unreleased changes and [CHANGELOG.md](CHANGELOG.md) for released ones.
 
 ## Storybook deployment (Cloudflare Workers)
 

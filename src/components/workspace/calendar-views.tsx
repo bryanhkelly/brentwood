@@ -50,7 +50,7 @@ export function CalendarMonthGrid({
                 <th
                   key={i}
                   scope="col"
-                  className="border-b border-r border-border p-2 text-center text-xs font-medium text-muted-foreground last:border-r-0"
+                  className="border-b border-e border-border p-2 text-center text-xs font-medium text-muted-foreground last:border-e-0"
                 >
                   {day}
                 </th>
@@ -67,7 +67,7 @@ export function CalendarMonthGrid({
                     <td
                       key={index}
                       className={cn(
-                        "h-24 border-b border-r border-border p-1 align-top last:border-r-0",
+                        "h-24 border-b border-e border-border p-1 align-top last:border-e-0",
                         day?.date === selectedDate && "bg-accent",
                       )}
                     >
@@ -89,7 +89,7 @@ export function CalendarMonthGrid({
                               key={item.id}
                               variant="outline"
                               size="sm"
-                              className="h-auto w-full justify-start text-left [overflow-wrap:anywhere]"
+                              className="h-auto w-full justify-start text-start [overflow-wrap:anywhere]"
                               onClick={() => onEntryOpen(item)}
                             >
                               {item.title}
@@ -124,7 +124,7 @@ export function CalendarWeekGrid({
         <section
           key={day.date}
           aria-label={day.label}
-          className="min-w-0 border-b border-border p-3 last:border-b-0 xl:border-b-0 xl:border-r xl:last:border-r-0"
+          className="min-w-0 border-b border-border p-3 last:border-b-0 xl:border-b-0 xl:border-e xl:last:border-e-0"
         >
           <Stack gap="compact">
             <Button
@@ -154,7 +154,7 @@ export function CalendarWeekGrid({
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="h-auto justify-start px-1 text-left [overflow-wrap:anywhere]"
+                          className="h-auto justify-start px-1 text-start [overflow-wrap:anywhere]"
                           onClick={() => onEntryOpen(entry)}
                         >
                           {entry.title}

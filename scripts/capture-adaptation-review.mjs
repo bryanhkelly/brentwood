@@ -6,9 +6,12 @@
  *   compact       data-density="compact"                    (1280)
  *   text-spacing  WCAG 1.4.12 overrides                     (1280 and 320)
  *   text-200      root font size 200%, WCAG 1.4.4           (1280)
+ *   forced-colors Windows High Contrast emulation            (1280)
+ *   rtl           dir="rtl"                                 (1280 and 320)
  *
  * Each view must render without page errors or document-level horizontal overflow, and
- * text-spacing views must not clip text inside fixed-height boxes. Screenshots go to
+ * text-spacing views must not clip text inside fixed-height boxes. In forced colors, the
+ * first focusable elements must show an outline when focused (box-shadow rings vanish). Screenshots go to
  * artifacts/adaptation-review/ for manual review; passing checks are not visual approval.
  * Analytics compositions are left to the intelligence workstream's own matrix.
  */
@@ -29,6 +32,18 @@ const cases = [
     file: "core-controls.stories.tsx",
     story: "progress",
     ready: { role: "progressbar", name: "Course completion" },
+  },
+  {
+    id: "segmented",
+    file: "core-controls.stories.tsx",
+    story: "segmented",
+    ready: { role: "group", name: "Calendar view" },
+  },
+  {
+    id: "selection-controls",
+    file: "enterprise-interactions.stories.tsx",
+    story: "selection-interactive",
+    ready: { role: "switch", name: "Email notifications" },
   },
   {
     id: "button-hierarchy",
@@ -99,6 +114,8 @@ const conditions = [
       document.documentElement.style.fontSize = "200%";
     },
   },
+  { id: "forced-colors", widths: [1280], forcedColors: true },
+  { id: "rtl", widths: [1280, 320], globals: "direction:rtl" },
 ];
 
 const server = await serveStatic(root);
@@ -117,6 +134,7 @@ try {
           deviceScaleFactor: 1,
           reducedMotion: "reduce",
         });
+        if (condition.forcedColors) await page.emulateMedia({ forcedColors: "active" });
         const errors = [];
         page.on("pageerror", (error) => errors.push(error.message));
         const filename = item.id + "-" + condition.id + "-" + width + ".png";
@@ -131,6 +149,24 @@ try {
           if (condition.css) await page.addStyleTag({ content: condition.css });
           if (condition.script) await page.evaluate(condition.script);
           await page.evaluate(() => document.fonts.ready.then(() => true));
+          if (condition.forcedColors) {
+            for (let step = 0; step < 6; step += 1) {
+              await page.keyboard.press("Tab");
+              const focus = await page.evaluate(() => {
+                const element = document.activeElement;
+                if (!element || element === document.body) return null;
+                const style = getComputedStyle(element);
+                return {
+                  name: (element.getAttribute("aria-label") || element.textContent || element.tagName)
+                    .trim()
+                    .slice(0, 40),
+                  visible: style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0,
+                };
+              });
+              if (focus && !focus.visible) errors.push("No forced-colors focus outline: " + focus.name);
+            }
+            await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+          }
           const metrics = await page.evaluate((checkClipping) => {
             const overflow = Math.max(0, document.documentElement.scrollWidth - innerWidth);
             const clipped = [];
@@ -156,12 +192,15 @@ try {
               clipped,
               theme: document.documentElement.dataset.theme ?? "light",
               density: document.documentElement.dataset.density ?? "standard",
+              direction: document.documentElement.dir || "ltr",
             };
           }, !!condition.checkClipping);
           if (condition.globals?.startsWith("theme:") && metrics.theme !== "dark")
             errors.push("Theme global was not applied");
           if (condition.globals?.startsWith("density:") && metrics.density !== "compact")
             errors.push("Density global was not applied");
+          if (condition.globals?.startsWith("direction:") && metrics.direction !== "rtl")
+            errors.push("Direction global was not applied");
           if (metrics.overflow > 1) errors.push("Document-level horizontal overflow: " + metrics.overflow + "px");
           if (metrics.clipped.length) errors.push("Clipped text: " + metrics.clipped.join(" | "));
           await page.screenshot({ path: resolve(out, filename), fullPage: true, animations: "disabled" });

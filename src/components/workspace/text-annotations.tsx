@@ -87,7 +87,7 @@ export function TextAnnotationPanel({
                   />
                 </Field>
                 {valid && value.range ? (
-                  <blockquote className="border-l-2 border-border pl-3 whitespace-pre-wrap [overflow-wrap:anywhere]">
+                  <blockquote className="border-s-2 border-border ps-3 whitespace-pre-wrap [overflow-wrap:anywhere]">
                     {value.range.quote}
                   </blockquote>
                 ) : value.range ? (
@@ -120,7 +120,7 @@ export function TextAnnotationPanel({
             <ul className="space-y-3">
               {items.map((item) => (
                 <li key={item.id} className="min-w-0 border border-border p-3 [overflow-wrap:anywhere]">
-                  <blockquote className="border-l-2 border-border pl-3 whitespace-pre-wrap">
+                  <blockquote className="border-s-2 border-border ps-3 whitespace-pre-wrap">
                     {item.range.quote}
                   </blockquote>
                   <p className="mt-2 whitespace-pre-wrap">{item.comment}</p>

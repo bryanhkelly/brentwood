@@ -3,20 +3,27 @@ import "../src/storybook.css";
 
 declare const __BRENTWOOD_THEME__: string | undefined;
 declare const __BRENTWOOD_DENSITY__: string | undefined;
+declare const __BRENTWOOD_DIRECTION__: string | undefined;
 // The interaction suite can run every story in another theme or density:
 // BRENTWOOD_THEME=dark npm run test:storybook
 const initialTheme = typeof __BRENTWOOD_THEME__ === "string" ? __BRENTWOOD_THEME__ : "light";
 const initialDensity = typeof __BRENTWOOD_DENSITY__ === "string" ? __BRENTWOOD_DENSITY__ : "standard";
+const initialDirection = typeof __BRENTWOOD_DIRECTION__ === "string" ? __BRENTWOOD_DIRECTION__ : "ltr";
 
-/** Applies the theme and density globals the way an application would: on <html>. */
+/** Applies theme, density and direction the way an application would: on <html>. */
 const withAppearance: Decorator = (Story, context) => {
+  // Stories are also rendered on the server (tests/ssr), where there is no document.
+  if (typeof document === "undefined") return Story();
   const root = document.documentElement;
   const theme = String(context.globals.theme ?? initialTheme);
   const density = String(context.globals.density ?? initialDensity);
+  const direction = String(context.globals.direction ?? initialDirection);
   if (theme === "light") root.removeAttribute("data-theme");
   else root.dataset.theme = theme;
   if (density === "standard") root.removeAttribute("data-density");
   else root.dataset.density = density;
+  if (direction === "ltr") root.removeAttribute("dir");
+  else root.dir = direction;
   return Story();
 };
 
@@ -48,8 +55,20 @@ const preview: Preview = {
         ],
       },
     },
+    direction: {
+      description: "Text direction",
+      toolbar: {
+        title: "Direction",
+        icon: "transfer",
+        dynamicTitle: true,
+        items: [
+          { value: "ltr", title: "Left to right" },
+          { value: "rtl", title: "Right to left" },
+        ],
+      },
+    },
   },
-  initialGlobals: { theme: initialTheme, density: initialDensity },
+  initialGlobals: { theme: initialTheme, density: initialDensity, direction: initialDirection },
   parameters: {
     a11y: { test: "error" },
     viewport: {

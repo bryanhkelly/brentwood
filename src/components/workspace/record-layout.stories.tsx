@@ -80,7 +80,7 @@ export const ApplicantRecord: Story = {
               <span
                 role="img"
                 aria-label="Avery Kelly: no profile photo"
-                className="flex size-16 items-center justify-center border bg-muted"
+                className="flex size-16 items-center justify-center rounded-full border border-border bg-muted"
               >
                 AK
               </span>
@@ -161,7 +161,8 @@ export const ApplicantRecord: Story = {
     );
     await expect(canvas.getByLabelText("Application facts")).toBeVisible();
     await expect(canvas.getByRole("complementary", { name: "Application review context" })).toBeVisible();
-    await expect(portrait).toHaveStyle({ borderRadius: "0px" });
+    // Person portraits are circles (owner decision, December 6, 2026); other surfaces stay square.
+    await expect(getComputedStyle(portrait).borderRadius).not.toBe("0px");
     await expect(portrait.getBoundingClientRect().width).toBe(portrait.getBoundingClientRect().height);
   },
 };

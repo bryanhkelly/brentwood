@@ -1,5 +1,6 @@
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "../../lib/utils";
+import { logicalArrowKey } from "../../lib/direction";
 
 const focusable = "button:not(:disabled),a[href],[role='checkbox'],[role='radio'],select:not(:disabled)";
 const textEntry = "input:not([type=checkbox]):not([type=radio]):not([type=button]),textarea,[contenteditable='true']";
@@ -52,11 +53,12 @@ export function Toolbar({
     const index = all.indexOf(event.target as HTMLElement);
     if (index < 0) return;
     const inText = (event.target as HTMLElement).matches(textEntry);
+    const key = logicalArrowKey(event.key, event.currentTarget);
     const next = orientation === "vertical" ? "ArrowDown" : "ArrowRight";
     const previous = orientation === "vertical" ? "ArrowUp" : "ArrowLeft";
     let target = -1;
-    if (event.key === next && !inText) target = (index + 1) % all.length;
-    else if (event.key === previous && !inText) target = (index - 1 + all.length) % all.length;
+    if (key === next && !inText) target = (index + 1) % all.length;
+    else if (key === previous && !inText) target = (index - 1 + all.length) % all.length;
     else if (event.key === "Home" && !inText) target = 0;
     else if (event.key === "End" && !inText) target = all.length - 1;
     if (target < 0) return;

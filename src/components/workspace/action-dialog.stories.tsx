@@ -66,6 +66,10 @@ export const NestedConfirmation: Story = {
     await expect(parent).toHaveAttribute("open");
     await expect(parent).not.toBeVisible();
     let dialog = within(canvas.getByRole("dialog", { name: "Revoke preview" }));
+    // The dialog box is a container: a hairline border and no focus ring of its own.
+    const box = canvas.getByRole("dialog", { name: "Revoke preview" });
+    await expect(getComputedStyle(box).borderTopWidth).toBe("1px");
+    await expect(getComputedStyle(box).outlineStyle).toBe("none");
     await expect(dialog.getByRole("button", { name: "Cancel" })).toHaveFocus();
     await userEvent.keyboard("[Escape]");
     await expect(canvas.queryByRole("dialog", { name: "Revoke preview" })).not.toBeInTheDocument();

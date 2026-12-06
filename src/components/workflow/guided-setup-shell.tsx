@@ -67,7 +67,7 @@ export function GuidedSetupProgress({
           </>
         );
         const itemClass = cn(
-          "flex h-full min-h-11 min-w-0 items-start gap-2 border p-3 text-left",
+          "flex h-full min-h-11 min-w-0 items-start gap-2 border p-3 text-start",
           step.status === "current" ? "border-primary/40 bg-accent" : "border-transparent",
         );
         return (
@@ -76,7 +76,7 @@ export function GuidedSetupProgress({
               <Button
                 type="button"
                 variant={step.status === "current" ? "secondary" : "ghost"}
-                className="h-full min-h-11 w-full min-w-0 shrink items-start justify-start gap-2 whitespace-normal text-left"
+                className="h-full min-h-11 w-full min-w-0 shrink items-start justify-start gap-2 whitespace-normal text-start"
                 aria-current={step.status === "current" ? "step" : undefined}
                 disabled={navigationDisabled}
                 onClick={() => onStepChange(step.id)}
@@ -143,7 +143,7 @@ export function GuidedSetupShell({
       <div className={cn("grid gap-6 p-5 sm:p-6", aside && "lg:grid-cols-[minmax(0,1fr)_18rem]")}>
         <div className="min-w-0">{children}</div>
         {aside && (
-          <aside aria-label="Setup guidance" className="min-w-0 lg:border-l lg:border-border lg:pl-6">
+          <aside aria-label="Setup guidance" className="min-w-0 lg:border-s lg:border-border lg:ps-6">
             {aside}
           </aside>
         )}

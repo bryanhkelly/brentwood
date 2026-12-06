@@ -8,7 +8,7 @@
 | Last verified pin           | ff793e5, recorded in [verified package baseline](VERIFIED-PACKAGE-BASELINE.md). Use only that artifact for application integration until a newer pin is recorded.                                                                                                    |
 | Owner decisions             | December 4, 2026: non-reporting foundations accepted (visual approval and manual accessibility review closed); intelligence/analytics accepted; stable release approved. See [review record](VISUAL-REVIEW-CHECKLIST.md#owner-acceptance-decision--december-4-2026). |
 | Technical release clearance | **Pending.** Needs exact-revision CI, rendered evidence review and integration verification.                                                                                                                                                                         |
-| Unreleased changes          | The [changelog's Unreleased section](../CHANGELOG.md#unreleased) (owner-requested December 6, 2026). These are **not** covered by the December 4 approvals and need fresh CI, a new pin and owner visual review.                                                     |
+| Unreleased changes          | The pending notes in [.changeset/](../.changeset/) (owner-requested December 6, 2026). These are **not** covered by the December 4 approvals and need fresh CI, a new pin and owner visual review.                                                                   |
 
 ## Dual acceptance
 
@@ -35,7 +35,9 @@ Do not declare the whole system locked or tag a stable version until technical c
 
 ## Open gaps: analytics (intelligence workstream)
 
-1. `report-value-format.ts` formats with `en-US`. Moving it to the provider's locale is an analytics decision.
+Detailed requests with proposed approaches: [workstreams/INTELLIGENCE-REQUESTS.md](workstreams/INTELLIGENCE-REQUESTS.md).
+
+1. `report-value-format.ts` formats with `en-US` and supports only USD. Moving it to the provider's locale is an analytics decision.
 2. Dark-theme values for `--report-series-1…4` were added so charts meet 3:1 contrast on dark cards. They need the intelligence owner's review.
 3. Application metric calculation, authorization and issued-report versioning remain outside the design system.
 

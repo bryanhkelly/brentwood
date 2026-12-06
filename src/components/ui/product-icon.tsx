@@ -76,7 +76,7 @@ export function ProductIcon({
       focusable="false"
       data-product-icon={name}
       strokeWidth={size === "prominent" || size === "display" ? 1.5 : 2}
-      className={cn("shrink-0", sizeClasses[size], className)}
+      className={cn("shrink-0", sizeClasses[size], name === "back" && "rtl:-scale-x-100", className)}
     />
   );
 }
