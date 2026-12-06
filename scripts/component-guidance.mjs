@@ -64,7 +64,7 @@ const groups = [
     "Name actions and regions; represent empty and unavailable states; respect reduced motion.",
   ],
   [
-    "workspace/schedule-week workspace/calendar-views workspace/scheduling-fields workflow/recorded-time",
+    "workspace/schedule-week workspace/calendar-views workspace/collaboration-pages workspace/scheduling-fields workflow/recorded-time",
     "Scheduling",
     "Present dates, time zones, calendar entries and controlled scheduling selections.",
     "Inferring timezone conversion or writing schedules without caller authority.",
