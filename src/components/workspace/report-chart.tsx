@@ -9,7 +9,8 @@ import {WorkspaceNotice} from "./notice";
 import {QueryState} from "./query-state";
 import {formatReportChange,isSignedReportFormat,reportValueComparison,type ReportValueFormat} from "./report-value-format";
 import {reportMilestoneStyle,reportReferenceStyle,reportSeriesColors} from "./report-chart-palette";
-import {ReportSeriesMark,ReportSeriesLegend} from "./report-chart-marks";
+import {ReportSeriesMark,ReportSeriesLegend,useReportPaintPrefix} from "./report-chart-marks";
+import {reportPlotServices} from "./report-chart-services";
 import {ReportMeasureDetails,ReportMeasureDisclosure,type ReportMeasureContext} from "./report-measure-context";
 const ReportChartPlot=lazy(()=>import("./report-chart-plot"));
 class PlotBoundary extends Component<{children:ReactNode},{failed:boolean}>{
@@ -117,6 +118,7 @@ export function ReportChart({spec:inputSpec,presentation="interactive",headingLe
 }){
   const sourceSpec=inputSpec.currency===undefined&&measureContext?.currency?{...inputSpec,currency:measureContext.currency}:inputSpec;
   const formatting=useReportFormatting(sourceSpec.currency);
+  const plotPrefix=useReportPaintPrefix();
   const consistentUnit=!measureContext||(measureContext.unit===(sourceSpec.format??"count")&&(!measureContext.currency||measureContext.currency===sourceSpec.currency));
   const valid=validateReportChart(sourceSpec)&&consistentUnit;
   const spec=valid?rankReportComparison(sourceSpec):sourceSpec;
@@ -156,7 +158,7 @@ export function ReportChart({spec:inputSpec,presentation="interactive",headingLe
               {(hasNonzeroReportChartValues(spec)||references.some(r=>r.value!==0)||spec.kind!=="distribution"&&!(spec.kind==="stacked"&&spec.normalization==="share"))?<>
                 <PlotBoundary key={spec.kind+":"+spec.title}>
                   <Suspense fallback={<QueryState loading="Loading chart… Exact values are below."/>}>
-                    <ReportChartPlot spec={spec} focusedId={focused?.id}/>
+                    <ReportChartPlot spec={spec} focusedId={focused?.id} prefix={plotPrefix} services={reportPlotServices(formatting)}/>
                   </Suspense>
                 </PlotBoundary>
                 {spec.kind!=="distribution"&&<p className="text-xs text-muted-foreground">Axis labels may be abbreviated. See full labels and values below.</p>}
