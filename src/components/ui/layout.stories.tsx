@@ -91,19 +91,20 @@ export const ControlGeometry: Story = {
     const canvas = within(canvasElement);
     const view = canvasElement.ownerDocument.defaultView!;
     const rootRem = parseFloat(view.getComputedStyle(canvasElement.ownerDocument.documentElement).fontSize);
+    const compact = canvasElement.ownerDocument.documentElement.dataset.density === "compact";
     for (const el of [
       canvas.getByRole("textbox", { name: "Name" }),
       canvas.getByRole("combobox", { name: "Role" }),
       canvas.getByRole("button", { name: "Continue" }),
     ]) {
-      await expect(parseFloat(view.getComputedStyle(el).minHeight)).toBeCloseTo(rootRem * 2.5);
+      await expect(parseFloat(view.getComputedStyle(el).minHeight)).toBeCloseTo(rootRem * (compact ? 2.25 : 2.5));
     }
     await expect(
       parseFloat(view.getComputedStyle(canvas.getByRole("button", { name: "Compact" })).minHeight),
     ).toBeCloseTo(rootRem * 2.25);
     await expect(
       parseFloat(view.getComputedStyle(canvas.getByRole("button", { name: "Comfortable" })).minHeight),
-    ).toBeCloseTo(rootRem * 2.75);
+    ).toBeCloseTo(rootRem * (compact ? 2.5 : 2.75));
     await expect(canvas.getByRole("button", { name: "Pending" })).toHaveAttribute("aria-busy", "true");
   },
 };
@@ -124,6 +125,7 @@ export const ContainerWidths: Story = {
     const grid = within(canvasElement).getByTestId("grid-matrix");
     const view = canvasElement.ownerDocument.defaultView!;
     const rem = parseFloat(view.getComputedStyle(canvasElement.ownerDocument.documentElement).fontSize);
+    const compact = canvasElement.ownerDocument.documentElement.dataset.density === "compact";
     const originalWidth = grid.style.width,
       originalGap = grid.dataset.gap,
       originalColumns = grid.dataset.columns;
@@ -133,9 +135,9 @@ export const ContainerWidths: Story = {
           for (const [gap, multiple] of [
             ["none", 0],
             ["compact", 0.5],
-            ["standard", 1],
-            ["relaxed", 1.5],
-            ["section", 2],
+            ["standard", compact ? 0.75 : 1],
+            ["relaxed", compact ? 1 : 1.5],
+            ["section", compact ? 1.5 : 2],
           ] as const) {
             grid.style.width = width + "px";
             grid.dataset.columns = String(columns);
