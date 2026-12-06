@@ -3,22 +3,15 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
   Button,
+  RegistrarDashboardPage,
   Drawer,
-  DirectoryTable,
-  EmptyState,
   Field,
-  FilterBar,
-  Grid,
   Inline,
-  PageFrame,
-  PageHeader,
   ProductIcon,
   ProductShell,
   RecordFacts,
   Select,
   Stack,
-  MetricCard,
-  StatusBadge,
   Typography,
   Notice,
   type DirectorySort,
@@ -128,124 +121,41 @@ function RegistrarHome() {
         </div>
       }
     >
-      <PageFrame id="registrar-overview" width="wide" aria-labelledby="registrar-title">
-        <PageHeader
-          titleId="registrar-title"
-          title="Registrar command center"
-          subtitle="Enrollment records, document review and operational exceptions."
-        />
-        <Stack gap="relaxed">
-          {notice && (
-            <Notice tone="success" onDismiss={() => setNotice("")}>
-              {notice}
-            </Notice>
-          )}
-          <Grid columns={3}>
-            <MetricCard surface="plain" label="Applications received" value={records.length} />
-            <MetricCard surface="plain" label="Awaiting review" value={awaiting} />
-            <MetricCard surface="plain" label="Missing documents" value={missing} />
-          </Grid>
-          <section id="application-queue" aria-labelledby="queue-title">
-            <Inline justify="between">
-              <Typography as="h2" id="queue-title" variant="section">
-                Enrollment work queue
-              </Typography>
-              <Inline>
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setQuery("");
-                    setFilter("Missing documents");
-                  }}
-                >
-                  View missing documents
-                </Button>
-                <Button
-                  onClick={() => {
-                    setQuery("");
-                    setFilter("Awaiting review");
-                  }}
-                >
-                  Review applications
-                </Button>
-              </Inline>
-            </Inline>
-            <FilterBar
-              label="Applications"
-              searchLabel="Search applications"
-              query={query}
-              onQueryChange={setQuery}
-              filters={
-                <Field label="Review status">
-                  <Select value={filter} onChange={(e) => setFilter(e.target.value)}>
-                    <option value="all">All applications</option>
-                    <option>Awaiting review</option>
-                    <option>Missing documents</option>
-                    <option>Reviewed</option>
-                  </Select>
-                </Field>
-              }
-            />
-            <DirectoryTable
-              density="compact"
-              label="Enrollment applications"
-              caption={rows.length + " matching applications"}
-              rows={rows}
-              rowKey={(r) => r.id}
-              sort={sort}
-              onSort={setSort}
-              columns={[
-                {
-                  id: "name",
-                  title: "Applicant",
-                  sortable: true,
-                  render: (r) => (
-                    <Stack gap="none">
-                      <span className="font-medium">{r.name}</span>
-                      <Typography variant="caption" tone="muted">
-                        {r.id}
-                      </Typography>
-                    </Stack>
-                  ),
-                },
-                { id: "program", title: "Program", sortable: true, render: (r) => r.program },
-                { id: "received", title: "Received", render: (r) => r.received },
-                {
-                  id: "status",
-                  title: "Review status",
-                  render: (r) => (
-                    <StatusBadge
-                      tone={
-                        r.status === "Missing documents" ? "attention" : r.status === "Reviewed" ? "success" : "neutral"
-                      }
-                    >
-                      {r.status}
-                    </StatusBadge>
-                  ),
-                },
-              ]}
-              rowActions={[
-                { id: "open", label: (r) => "Open " + r.name, allowed: () => true, onClick: (r) => setOpened(r.id) },
-              ]}
-              empty={
-                <EmptyState
-                  kind="matches"
-                  title="No matching applications"
-                  actions={
-                    <Button
-                      variant="outline"
-                      onClick={() => {
-                        setQuery("");
-                        setFilter("all");
-                      }}
-                    >
-                      Clear filters
-                    </Button>
-                  }
-                />
-              }
-            />
-          </section>
+      <RegistrarDashboardPage
+        metrics={[
+          { label: "Applications received", value: records.length },
+          { label: "Awaiting review", value: awaiting },
+          { label: "Missing documents", value: missing },
+        ]}
+        rows={rows.map((row) => ({
+          ...row,
+          tone: row.status === "Missing documents" ? "attention" : row.status === "Reviewed" ? "success" : "neutral",
+          openAllowed: true,
+        }))}
+        query={query}
+        onQueryChange={setQuery}
+        filters={
+          <Field label="Review status">
+            <Select value={filter} onChange={(event) => setFilter(event.target.value)}>
+              <option value="all">All applications</option>
+              <option>Awaiting review</option>
+              <option>Missing documents</option>
+              <option>Reviewed</option>
+            </Select>
+          </Field>
+        }
+        sort={sort}
+        onSort={setSort}
+        onOpen={setOpened}
+        onClear={() => { setQuery(""); setFilter("all"); }}
+        queueActions={
+          <Inline>
+            <Button variant="outline" onClick={() => { setQuery(""); setFilter("Missing documents"); }}>View missing documents</Button>
+            <Button onClick={() => { setQuery(""); setFilter("Awaiting review"); }}>Review applications</Button>
+          </Inline>
+        }
+        notice={notice && <Notice tone="success" onDismiss={() => setNotice("")}>{notice}</Notice>}
+        overlays={
           <Drawer open={!!record} title={record?.name ?? "Application details"} onClose={() => setOpened(null)}>
             {record && (
               <Stack gap="relaxed">
@@ -294,11 +204,8 @@ function RegistrarHome() {
               </Stack>
             )}
           </Drawer>
-          <Typography as="p" variant="caption" tone="muted">
-            Fictional local records. Application policy and persistence remain outside the design system.
-          </Typography>
-        </Stack>
-      </PageFrame>
+        }
+      />
     </ProductShell>
   );
 }

@@ -4,21 +4,14 @@ import { expect, userEvent, within } from "storybook/test";
 import {
   ActionFooter,
   Button,
+  ProgramAdministrationPage,
   Drawer,
-  DirectoryTable,
-  EmptyState,
   Field,
-  FilterBar,
-  Inline,
   Input,
-  PageFrame,
-  PageHeader,
   ProductIcon,
   ProductShell,
-  RecordFacts,
   Select,
   Stack,
-  StatusBadge,
   Typography,
   Notice,
 } from "../index";
@@ -140,147 +133,50 @@ function ProgramAdministration() {
         </div>
       }
     >
-      <PageFrame id="portfolio" width="wide" aria-labelledby="program-title">
-        <PageHeader
-          titleId="program-title"
-          title="Program administration"
-          subtitle="Manage the program portfolio and its site-specific offerings."
-        />
-        <Stack gap="relaxed">
-          <div className="max-w-lg">
-            <Field label="Program">
-              <Select value={programId} onChange={(e) => changeProgram(e.target.value)}>
-                {programs.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-          </div>
-          <section aria-labelledby="selected-program-title" className="border border-border bg-card p-4 sm:p-6">
-            <Stack>
-              <Typography as="h2" id="selected-program-title" variant="section">
-                {program.name}
-              </Typography>
-              <Typography as="p" variant="body">
-                {program.description}
-              </Typography>
-              <RecordFacts
-                items={[
-                  { label: "Intended audience", value: program.audience },
-                  { label: "Program type", value: "Non-credit learning" },
-                ]}
-              />
-            </Stack>
-          </section>
-          {notice && (
-            <Notice tone="success" onDismiss={() => setNotice("")}>
-              {notice}
-            </Notice>
-          )}
-          <section id="offerings" aria-labelledby="offerings-title">
-            <Inline justify="between">
-              <Typography as="h2" id="offerings-title" variant="section">
-                Offerings
-              </Typography>
-              <Button
-                onClick={() =>
-                  setDraft({
-                    id: "",
-                    program: programId,
-                    name: "",
-                    site: "North community center",
-                    delivery: "Independent",
-                    state: "Draft",
-                    capacity: 16,
-                    enrolled: 0,
-                  })
-                }
-              >
-                Add offering
-              </Button>
-            </Inline>
-            <FilterBar
-              label="Offerings"
-              searchLabel="Search offerings"
-              query={query}
-              onQueryChange={setQuery}
-              filters={
-                <Field label="Offering state">
-                  <Select value={state} onChange={(e) => setState(e.target.value)}>
-                    <option value="">All states</option>
-                    <option>Draft</option>
-                    <option>Available</option>
-                    <option>Closed</option>
-                  </Select>
-                </Field>
-              }
-            />
-            <DirectoryTable
-              label="Program offerings"
-              caption={rows.length + " matching offerings"}
-              density="compact"
-              rows={rows}
-              rowKey={(o) => o.id}
-              columns={[
-                {
-                  id: "name",
-                  title: "Offering",
-                  render: (o) => (
-                    <Stack gap="none">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="max-w-[14rem] justify-start px-0 py-1 text-left text-sm text-primary underline underline-offset-4"
-                        onClick={() => setDraft({ ...o })}
-                      >
-                        <span className="sr-only">Edit </span>
-                        <span className="min-w-0 [overflow-wrap:anywhere]">{o.name}</span>
-                      </Button>
-                      <Typography variant="caption" tone="muted">
-                        {o.site}
-                      </Typography>
-                    </Stack>
-                  ),
-                },
-                { id: "delivery", title: "Delivery", render: (o) => o.delivery },
-                {
-                  id: "seats",
-                  title: "Enrolled / capacity",
-                  render: (o) => (
-                    <span className="tabular-nums">
-                      {o.enrolled} / {o.capacity}
-                    </span>
-                  ),
-                },
-                {
-                  id: "state",
-                  title: "State",
-                  render: (o) => (
-                    <StatusBadge tone={o.state === "Available" ? "info" : "neutral"}>{o.state}</StatusBadge>
-                  ),
-                },
-              ]}
-              empty={
-                <EmptyState
-                  title="No matching offerings"
-                  kind="matches"
-                  actions={
-                    <Button
-                      variant="outline"
-                      onClick={() => {
-                        setQuery("");
-                        setState("");
-                      }}
-                    >
-                      Clear filters
-                    </Button>
-                  }
-                />
-              }
-            />
-          </section>
+      <ProgramAdministrationPage
+        programs={programs}
+        selectedProgramId={programId}
+        onProgramChange={changeProgram}
+        program={{
+          name: program.name,
+          description: program.description,
+          facts: [{ label: "Intended audience", value: program.audience }, { label: "Program type", value: "Non-credit learning" }],
+        }}
+        offerings={rows.map((row) => ({
+          ...row,
+          capacity: row.enrolled + " / " + row.capacity,
+          tone: row.state === "Available" ? "info" : "neutral",
+          editAllowed: true,
+        }))}
+        query={query}
+        onQueryChange={setQuery}
+        filters={
+          <Field label="Offering state">
+            <Select value={state} onChange={(event) => setState(event.target.value)}>
+              <option value="">All states</option>
+              <option>Draft</option>
+              <option>Available</option>
+              <option>Closed</option>
+            </Select>
+          </Field>
+        }
+        onClear={() => { setQuery(""); setState(""); }}
+        onAdd={() => setDraft({
+          id: "",
+          program: programId,
+          name: "",
+          site: "North community center",
+          delivery: "Independent",
+          state: "Draft",
+          capacity: 16,
+          enrolled: 0,
+        })}
+        onEdit={(id) => {
+          const offering = offerings.find((row) => row.id === id);
+          if (offering) setDraft({ ...offering });
+        }}
+        notice={notice && <Notice tone="success" onDismiss={() => setNotice("")}>{notice}</Notice>}
+        overlays={
           <Drawer title={draft?.id ? "Edit offering" : "Add offering"} open={!!draft} onClose={() => setDraft(null)}>
             {draft && (
               <form
@@ -362,12 +258,8 @@ function ProgramAdministration() {
               </form>
             )}
           </Drawer>
-          <Typography as="p" variant="caption" tone="muted">
-            Fictional local records. Application policy owns offering availability, delivery requirements and
-            enrollment.
-          </Typography>
-        </Stack>
-      </PageFrame>
+        }
+      />
     </ProductShell>
   );
 }

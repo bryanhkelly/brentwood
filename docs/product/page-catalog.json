@@ -275,7 +275,7 @@
       "components": ["TeachingDashboardPage"],
       "legacySources": ["src/routes/home.tsx", "src/routes/teacher.missing-work.tsx"],
       "requirements": "Teacher classes, gradebook entry and facilitator sessions; separate stories by role.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
@@ -298,7 +298,9 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": ["src/reference/teaching-workspace.stories.tsx"]
+      "referenceStories": ["src/reference/teaching-workspace.stories.tsx"],
+      "productionExport": "TeachingDashboardPage",
+      "productionSource": "src/components/workspace/teaching-dashboard-page.tsx"
     },
     {
       "id": "instruction.class",
@@ -428,7 +430,7 @@
         "src/routes/operations.transfer-records.tsx"
       ],
       "requirements": "Registrar operations, transcript and completion handoffs.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
@@ -438,7 +440,9 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": ["src/reference/registrar-home.stories.tsx"]
+      "referenceStories": ["src/reference/registrar-home.stories.tsx"],
+      "productionExport": "RegistrarDashboardPage",
+      "productionSource": "src/components/workspace/registrar-dashboard-page.tsx"
     },
     {
       "id": "administration.site-dashboard",
@@ -468,7 +472,7 @@
       "components": ["OverviewPage"],
       "legacySources": ["src/routes/canonical.program-operations.tsx"],
       "requirements": "Program operations entry point.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
@@ -478,7 +482,9 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": ["src/reference/program-administrator.stories.tsx"]
+      "referenceStories": ["src/reference/program-administrator.stories.tsx"],
+      "productionExport": "ProgramAdministrationPage",
+      "productionSource": "src/components/workspace/program-administration-page.tsx"
     },
     {
       "id": "administration.catalog",

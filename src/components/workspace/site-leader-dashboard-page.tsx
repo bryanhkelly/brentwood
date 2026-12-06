@@ -55,9 +55,7 @@ export function SiteLeaderDashboardPage({
         title="Site leader command center"
         subtitle={snapshot && [snapshot.name, snapshot.snapshotLabel].filter(Boolean).join(" · ")}
         actions={
-          snapshot?.enrollment && (
-            <StatusBadge tone={snapshot.enrollment.tone}>{snapshot.enrollment.label}</StatusBadge>
-          )
+          snapshot?.enrollment && <StatusBadge tone={snapshot.enrollment.tone}>{snapshot.enrollment.label}</StatusBadge>
         }
       />
       <QueryState loading={loading && "Loading site overview…"} error={error} onRetry={onRetry}>

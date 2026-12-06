@@ -34,7 +34,13 @@ export type GuardianDashboardPageProps = {
 };
 
 /** The owner selects and authorizes the represented learner before supplying a snapshot. */
-export function GuardianDashboardPage({ state, onViewDetails, onRetry, related, overlays }: GuardianDashboardPageProps) {
+export function GuardianDashboardPage({
+  state,
+  onViewDetails,
+  onRetry,
+  related,
+  overlays,
+}: GuardianDashboardPageProps) {
   const titleId = useId();
   const learner = state.kind === "ready" ? state.learner : undefined;
   return (

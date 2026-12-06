@@ -130,3 +130,6 @@ export {
 export * from "./components/workspace/profile-pages";
 export * from "./components/workspace/guardian-dashboard-page";
 export * from "./components/workspace/site-leader-dashboard-page";
+export * from "./components/workspace/teaching-dashboard-page";
+export * from "./components/workspace/registrar-dashboard-page";
+export * from "./components/workspace/program-administration-page";

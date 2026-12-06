@@ -33,7 +33,13 @@ export type LearnerClassPageProps = {
         kind: "ready";
         title: string;
         description: string;
-        instructors: readonly { id: string; name: string; detail?: string; photoSrc?: string; profileAllowed?: boolean }[];
+        instructors: readonly {
+          id: string;
+          name: string;
+          detail?: string;
+          photoSrc?: string;
+          profileAllowed?: boolean;
+        }[];
         session: { title: string; detail?: string; description?: string };
         delivery: LearnerClassDelivery;
         activities: readonly LearningActivityItem[];

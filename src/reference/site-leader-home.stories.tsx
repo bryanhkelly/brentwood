@@ -103,28 +103,48 @@ function SiteLeaderHome() {
         snapshot={{
           name: site.label,
           snapshotLabel: "Example reporting snapshot · December 2, 2026",
-          enrollment: { label: site.enrollment ? "Enabled" : "Not enabled", tone: site.enrollment ? "success" : "neutral" },
-          website: { label: site.published ? "Published" : "Not published", tone: site.published ? "success" : "neutral" },
+          enrollment: {
+            label: site.enrollment ? "Enabled" : "Not enabled",
+            tone: site.enrollment ? "success" : "neutral",
+          },
+          website: {
+            label: site.published ? "Published" : "Not published",
+            tone: site.published ? "success" : "neutral",
+          },
           readiness: { value: readiness, max: site.total },
           review: {
             title: site.exception,
             description: "Record the outcome of the example review.",
-            status: { label: reviewRecorded ? "Review recorded" : "Review required", tone: reviewRecorded ? "success" : "attention" },
+            status: {
+              label: reviewRecorded ? "Review recorded" : "Review required",
+              tone: reviewRecorded ? "success" : "attention",
+            },
           },
           learners: site.learners,
           learnerComparison: site.prior > 0 ? "+" + (site.learners - site.prior) + " vs prior snapshot" : undefined,
           programs: site.programs,
           sessions: site.sessions,
-          attendanceCoverage: site.expected > 0 ? {
-            value: site.attendance,
-            max: site.expected,
-            description: site.attendance + " of " + site.expected + " expected records",
-          } : undefined,
-          schedule: site.sessions > 0 ? [
-            { id: "next", time: "9:00 AM", title: site.next, description: site.room + " · Instructor-led" },
-            { id: "second", time: "11:00 AM", title: "Creative problem solving", description: "Room B · Facilitated" },
-            { id: "third", time: "2:00 PM", title: "Career exploration", description: "Room A · Instructor-led" },
-          ] : [],
+          attendanceCoverage:
+            site.expected > 0
+              ? {
+                  value: site.attendance,
+                  max: site.expected,
+                  description: site.attendance + " of " + site.expected + " expected records",
+                }
+              : undefined,
+          schedule:
+            site.sessions > 0
+              ? [
+                  { id: "next", time: "9:00 AM", title: site.next, description: site.room + " · Instructor-led" },
+                  {
+                    id: "second",
+                    time: "11:00 AM",
+                    title: "Creative problem solving",
+                    description: "Room B · Facilitated",
+                  },
+                  { id: "third", time: "2:00 PM", title: "Career exploration", description: "Room A · Instructor-led" },
+                ]
+              : [],
         }}
         onReview={() => setOpened(true)}
         notice={
@@ -191,7 +211,9 @@ export const Interactive: Story = {
     await expect(progress()).toHaveAttribute("aria-valuenow", "2");
     await expect(canvas.getByText("No attendance coverage information supplied.")).toBeVisible();
     await expect(canvas.getByText("Not published", { exact: true })).toBeVisible();
-    await expect(within(canvas.getByRole("region", { name: "Site status" })).getByText("Not enabled", { exact: true })).toBeVisible();
+    await expect(
+      within(canvas.getByRole("region", { name: "Site status" })).getByText("Not enabled", { exact: true }),
+    ).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: /Switch site: West community center/ }));
     await userEvent.click(
       within(canvas.getByRole("dialog", { name: "Switch site" })).getByRole("button", {
