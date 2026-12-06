@@ -98,7 +98,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: success()
         with:
-          name: integration-candidate
+          name: candidate-staging
           path: artifacts/consumer-package/
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
@@ -145,3 +145,21 @@ jobs:
         with:
           name: storybook-${{ matrix.browser }}-${{ matrix.theme }}-${{ matrix.density }}-${{ matrix.direction }}
           path: artifacts/storybook-interaction-results.json
+
+  # An integration candidate is available only after every browser/adaptation gate passes.
+  candidate:
+    needs: [verify, cross-browser]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate-staging
+          path: candidate
+      - name: Verify candidate checksum
+        working-directory: candidate
+        run: sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: integration-candidate
+          path: candidate/
+          if-no-files-found: error
