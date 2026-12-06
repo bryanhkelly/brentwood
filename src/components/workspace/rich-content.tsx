@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useId, type ReactNode } from "react";
+import { lazy, Suspense, useId, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
@@ -9,6 +9,7 @@ import { Typography } from "../ui/typography";
 import { Link } from "../ui/link";
 import { useBrentwood } from "../ui/provider";
 import { QueryState } from "./query-state";
+import { DeferredFeatureBoundary } from "./deferred-feature-boundary";
 import { kinds, safeLink, type ContentBlock, type RichContentEditorProps } from "./rich-content-model";
 
 export type { ContentBlockKind, ContentInlineMark, ContentResourceOption, ContentBlock } from "./rich-content-model";
@@ -147,16 +148,6 @@ export function RichContent({
 const EditorFields = lazy(() => import("./rich-content-editor-fields"));
 const editorControls = { Button, Field, Input, Select, Textarea, Inline, Stack, Surface, Typography, kinds, safeLink };
 
-class EditorLoadBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
-  }
-}
-
 export function RichContentEditor(props: RichContentEditorProps) {
   const { strings } = useBrentwood();
   const id = useId();
@@ -174,7 +165,7 @@ export function RichContentEditor(props: RichContentEditorProps) {
   }
   const preview = <RichContent blocks={props.blocks} renderResource={props.renderResource} />;
   return (
-    <EditorLoadBoundary
+    <DeferredFeatureBoundary
       fallback={
         <Stack>
           <QueryState error={strings.common.loadFailed} />
@@ -192,7 +183,7 @@ export function RichContentEditor(props: RichContentEditorProps) {
       >
         <EditorFields {...props} controls={editorControls} strings={strings} />
       </Suspense>
-    </EditorLoadBoundary>
+    </DeferredFeatureBoundary>
   );
 }
 export type DocumentRevision = {
