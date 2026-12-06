@@ -1,4 +1,4 @@
-import { useId, type ComponentProps, type ReactNode } from "react";
+import { useId, useRef, useLayoutEffect, type ComponentProps, type ReactNode } from "react";
 import { Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { PageFrame, PageHeader } from "./page-frame";
@@ -84,6 +84,15 @@ function Delivery({ delivery }: { delivery: LearnerClassDelivery }) {
  * sources, observed progress, capability-gated actions and tab content. */
 export function LearnerClassPage({ state, onRetry, onSelectActivity, onTabChange }: LearnerClassPageProps) {
   const titleId = useId();
+  const sessionHeading = useRef<HTMLHeadingElement>(null);
+  const requestedActivity = useRef<string | undefined>(undefined);
+  const selectedActivityId = state.kind === "ready" ? state.selectedActivityId : undefined;
+  useLayoutEffect(() => {
+    if (selectedActivityId !== undefined && requestedActivity.current === selectedActivityId) {
+      requestedActivity.current = undefined;
+      sessionHeading.current?.focus();
+    }
+  }, [selectedActivityId]);
   return (
     <PageFrame id="main-content" width="wide" aria-labelledby={titleId}>
       <PageHeader
@@ -126,9 +135,14 @@ export function LearnerClassPage({ state, onRetry, onSelectActivity, onTabChange
             <Stack gap="relaxed">
               <Surface tone="editorial" padding="relaxed">
                 <Stack gap="compact">
-                  <Typography as="h2" variant="section">
+                  <h2
+                    ref={sessionHeading}
+                    tabIndex={-1}
+                    data-type="section"
+                    className="v7-type text-balance focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
+                  >
                     {state.session.title}
-                  </Typography>
+                  </h2>
                   {state.session.detail && (
                     <Typography as="p" variant="caption" tone="muted">
                       {state.session.detail}
@@ -157,7 +171,14 @@ export function LearnerClassPage({ state, onRetry, onSelectActivity, onTabChange
                 label="Class activities"
                 items={state.activities}
                 selectedId={state.selectedActivityId}
-                onOpen={onSelectActivity}
+                onOpen={
+                  onSelectActivity
+                    ? (id) => {
+                        if (id !== selectedActivityId) requestedActivity.current = id;
+                        onSelectActivity(id);
+                      }
+                    : undefined
+                }
               />
             </Stack>
           </div>

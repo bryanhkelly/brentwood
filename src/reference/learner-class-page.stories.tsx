@@ -3,7 +3,10 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
   Button,
+  Field,
   LearnerClassPage,
+  Stack,
+  Textarea,
   Typography,
   type InstructionalMediaState,
   type LearnerClassDelivery,
@@ -31,6 +34,8 @@ function PilotClass({ mode = "recorded", workshop = false }: { mode?: Mode; work
   const [tab, setTab] = useState("overview");
   const [media, setMedia] = useState<InstructionalMediaState>({ kind: "idle" });
   const [muted, setMuted] = useState(true);
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  const [savedNotes, setSavedNotes] = useState<Record<string, string>>({});
   const items = workshop ? lessons.slice(0, 1) : lessons;
   const lesson = items.find((item) => item.id === selected) ?? items[0]!;
   const recording = {
@@ -93,7 +98,11 @@ function PilotClass({ mode = "recorded", workshop = false }: { mode?: Mode; work
       {
         id: "overview",
         label: "Overview",
-        content: <Typography as="p">Learn how to evaluate AI-generated information and apply it to everyday tasks.</Typography>,
+        content: (
+          <Typography as="p">
+            Learn how to evaluate AI-generated information and apply it to everyday tasks.
+          </Typography>
+        ),
       },
       {
         id: "resources",
@@ -103,7 +112,26 @@ function PilotClass({ mode = "recorded", workshop = false }: { mode?: Mode; work
       {
         id: "notes",
         label: "My notes",
-        content: <Typography as="p">No notes saved for this session.</Typography>,
+        content: (
+          <Stack>
+            <Field label="Session notes">
+              <Textarea
+                value={notes[lesson.id] ?? savedNotes[lesson.id] ?? ""}
+                onChange={(event) => setNotes((previous) => ({ ...previous, [lesson.id]: event.target.value }))}
+              />
+            </Field>
+            <Button
+              className="self-start"
+              disabled={(notes[lesson.id] ?? "") === (savedNotes[lesson.id] ?? "")}
+              onClick={() => setSavedNotes((previous) => ({ ...previous, [lesson.id]: notes[lesson.id] ?? "" }))}
+            >
+              Save notes
+            </Button>
+            {savedNotes[lesson.id] !== undefined && notes[lesson.id] === savedNotes[lesson.id] && (
+              <p role="status">Notes saved.</p>
+            )}
+          </Stack>
+        ),
       },
     ],
     selectedTab: tab,
@@ -130,12 +158,37 @@ export const PhaseTwoProgram: Story = {
     await expect(canvas.getByText("Jordan Williams")).toBeVisible();
     await userEvent.click(canvas.getByRole("tab", { name: "Resources" }));
     await expect(canvas.getByText("Session worksheet and practice guide.")).toBeVisible();
+    await userEvent.click(canvas.getByRole("tab", { name: "My notes" }));
+    await userEvent.type(canvas.getByRole("textbox", { name: "Session notes" }), "Check the source.");
+    await userEvent.click(canvas.getByRole("button", { name: "Save notes" }));
+    await expect(canvas.getByText("Notes saved.")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Open Digital productivity" }));
     await expect(canvas.getByRole("heading", { name: "Digital productivity", level: 2 })).toBeVisible();
   },
 };
-export const Recorded: Story = { render: () => <PilotClass /> };
-export const Synchronized: Story = { render: () => <PilotClass mode="synchronized" /> };
+export const Recorded: Story = {
+  render: () => <PilotClass />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Open recording" }));
+    const video = canvasElement.querySelector("video");
+    await expect(video).toBeInTheDocument();
+    await expect(video).toHaveAttribute("controls");
+    await expect(canvas.getByRole("progressbar", { name: "Class progress" })).toHaveAttribute("aria-valuenow", "1");
+    await userEvent.click(canvas.getByRole("button", { name: "Open Digital productivity" }));
+    await expect(canvasElement.querySelector("video")).toBeNull();
+  },
+};
+export const Synchronized: Story = {
+  render: () => <PilotClass mode="synchronized" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Open recording" }));
+    await expect(canvasElement.querySelector("video")).not.toHaveAttribute("controls");
+    await userEvent.click(canvas.getByRole("button", { name: "Enable sound" }));
+    await expect(canvas.getByRole("button", { name: "Mute sound" })).toBeVisible();
+  },
+};
 export const Independent: Story = { render: () => <PilotClass mode="independent" /> };
 export const InPerson: Story = { render: () => <PilotClass mode="in-person" /> };
 export const Completed: Story = { render: () => <PilotClass mode="completed" /> };
