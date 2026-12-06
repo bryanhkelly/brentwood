@@ -13,7 +13,7 @@ import {
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning";
 import { activities, meetings } from "../../src/reference/fixtures/pilot-teaching";
 import { routes } from "./routes";
-import { instructorFor, progress, type PilotState } from "./state";
+import { instructorFor, progress, credentialProjection, type PilotState } from "./state";
 
 export type SharedKind =
   | "assignments"
@@ -74,13 +74,13 @@ export function SharedExperience({
           : kind === "credentials"
             ? "credentials"
             : "attendance";
-    // This noncredit pilot has no official academic transcript, report card or credential issued.
+    // Noncredit completion is separate from official academic transcripts and report cards.
     // Session attendance is distinct from official daily attendance and is shown in the family dashboard.
     return (
       <LearnerRecordsPage
         view={view}
         family={kind === "familyRecords"}
-        state={{ kind: "ready", rows: [] }}
+        state={{ kind: "ready", rows: kind === "credentials" ? credentialProjection(state) : [] }}
         navigation={
           <Button
             variant="outline"

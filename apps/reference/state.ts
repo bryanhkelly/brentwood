@@ -217,3 +217,21 @@ export function publishProfile(state: PilotState): PilotState {
 export function instructorFor(state: PilotState) {
   return { id: "teacher", name: state.publicProfile.displayName, detail: state.publicProfile.title };
 }
+
+export function siteProjection(state: PilotState) {
+  const enrolled = enrolledPeople(state).length;
+  return {
+    organization: "Community Learning Network",
+    site: state.launch.savedName || "Community Learning Center",
+    capacity: 24,
+    enrolled,
+    available: Math.max(0, 24 - enrolled),
+    registrationOpen: state.launch.enrollment,
+  };
+}
+
+export function credentialProjection(state: PilotState) {
+  return state.completionAwarded && pilotLessons.every((lesson) => state.completed.includes(lesson.id))
+    ? [{ id: "digital-completion", title: "AI & Digital Skills", period: "December 2026", detail: "Noncredit workshop completion", status: { label: "Confirmed", tone: "success" as const } }]
+    : [];
+}

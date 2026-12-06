@@ -49,6 +49,7 @@ import {
   restoreState,
   saveNote,
   storageKey,
+  siteProjection,
   type PilotState,
 } from "./state";
 
@@ -460,7 +461,7 @@ function ReferenceApp() {
             launch: website.published === null ? { ...state.launch, enrollment: false } : state.launch,
           })
         }
-        siteName={state.launch.savedName || "Community Learning Center"}
+        siteName={siteProjection(state).site}
         faculty={state.publicProfile.displayName}
         onReturn={() => navigate(routes.launch.path)}
         onPublicPreview={() => navigate(routes.websitePreview.path)}

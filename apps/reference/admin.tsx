@@ -26,10 +26,9 @@ import {
   exampleSiteArtwork,
 } from "../../src/reference/fixtures/example-record-images";
 import { routes } from "./routes";
-import { applicant, enrolledPeople, instructorFor, type PilotState } from "./state";
+import { applicant, enrolledPeople, instructorFor, siteProjection, type PilotState } from "./state";
 
-const organization = "Community Learning Network";
-const program = "AI & Digital Skills";
+const program = pilotClass.title;
 const active = { label: "Active", tone: "success" } as const;
 const enrolled = { label: "Enrolled", tone: "success" } as const;
 const pending = { label: "Awaiting review", tone: "attention" } as const;
@@ -65,10 +64,11 @@ export function AdminExperience({
   const [tab, setTab] = useState("overview");
   const [view, setView] = useState<EnrollmentQueueView["id"]>("applications");
   const [review, setReview] = useState(false);
-  const site = state.launch.savedName || "Community Learning Center";
+  const projection = siteProjection(state);
+  const { organization, site } = projection;
   const roster = enrolledPeople(state);
   const matches = (name: string) => name.toLowerCase().includes(query.toLowerCase());
-  const capacity = roster.length + " / 24";
+  const capacity = projection.enrolled + " / " + projection.capacity;
   const record = { facts: [{ label: "Site", value: site }] };
   const classRow = {
     id: pilotClass.id,
@@ -103,7 +103,9 @@ export function AdminExperience({
             learners: roster.length,
             programs: 1,
             sessions: pilotLessons.length,
-            enrollment: { label: "Enrollment open", tone: "success" },
+            enrollment: projection.registrationOpen
+              ? { label: "Enrollment open", tone: "success" }
+              : { label: "Enrollment closed", tone: "attention" },
             schedule: [{ id: "m3", title: program, time: "Dec 7" }],
           }}
           related={<Button onClick={to("site")}>Open site profile</Button>}
@@ -115,7 +117,7 @@ export function AdminExperience({
           metrics={[
             { label: "Applications awaiting review", value: state.applicantEnrolled ? 0 : 1 },
             { label: "Enrolled learners", value: roster.length },
-            { label: "Available places", value: 24 - roster.length },
+            { label: "Available places", value: projection.available },
           ]}
           query={query}
           onQueryChange={setQuery}
@@ -445,7 +447,7 @@ export function AdminExperience({
                 name: program,
                 occupied: String(roster.length),
                 held: "0",
-                availability: String(24 - roster.length),
+                availability: String(projection.available),
                 waiting: "0",
                 reviewAllowed: false,
               },
@@ -512,7 +514,7 @@ export function AdminExperience({
               imageSrc: exampleClassArtwork,
               subtitle: site,
               status: state.applicantEnrolled ? enrolled : { label: "Open", tone: "info" },
-              availability: [{ label: "Available seats", value: String(24 - roster.length) }],
+              availability: [{ label: "Available seats", value: String(projection.available) }],
               participant: applicant.label,
               registrationStatus: queue.status.label,
               participation: "Noncredit community learning · No fee",

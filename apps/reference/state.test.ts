@@ -137,3 +137,13 @@ test("site operations persist and unpublished links cannot be active", () => {
   assert.equal(restoreState(JSON.stringify({ ...next, goLinkActive: true })).goLinkActive, false);
 });
 
+
+test("site capacity and completion records derive from shared evidence", async () => {
+  const { siteProjection, credentialProjection } = await import("./state.ts");
+  const seed = initialState();
+  assert.equal(siteProjection({ ...seed, applicantEnrolled: true }).available, siteProjection(seed).available - 1);
+  assert.equal(siteProjection(seed).registrationOpen, seed.launch.enrollment);
+  assert.deepEqual(credentialProjection({ ...seed, completionAwarded: true }), []);
+  const complete = ["practice", "apply", "review"].reduce(completeActivity, seed);
+  assert.equal(credentialProjection({ ...complete, completionAwarded: true }).length, 1);
+});
