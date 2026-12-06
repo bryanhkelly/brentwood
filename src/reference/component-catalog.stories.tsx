@@ -52,6 +52,9 @@ function Catalog() {
         title="Component catalog"
         subtitle="Every public component by layer and maturity. Prefer core components; reach for patterns and domain components only when their purpose matches."
       />
+      <Link href="./brentwood-health.html" variant="standalone" external>
+        Build health and verification evidence
+      </Link>
       {LAYERS.map((layer) => {
         const rows = entries.filter((entry) => entry.layer === layer);
         return (
