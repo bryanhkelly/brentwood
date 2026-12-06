@@ -168,10 +168,16 @@ export function ConversationThread({
       {!messages.length ? (
         <EmptyState title={strings.communication.noMessages} description={strings.communication.noMessagesHint} />
       ) : (
-        <ol aria-label={label} className={presentation === "reading" ? "min-w-0 divide-y divide-border" : "min-w-0 space-y-3"}>
+        <ol
+          aria-label={label}
+          className={presentation === "reading" ? "min-w-0 divide-y divide-border" : "min-w-0 space-y-3"}
+        >
           {messages.map((message) => (
             <li key={message.id} className="min-w-0">
-              <Surface tone={presentation === "reading" ? "plain" : message.own ? "subtle" : "panel"} padding="standard">
+              <Surface
+                tone={presentation === "reading" ? "plain" : message.own ? "subtle" : "panel"}
+                padding="standard"
+              >
                 <Stack gap="compact">
                   <div className="flex min-w-0 items-start gap-3">
                     <Avatar name={message.author} />

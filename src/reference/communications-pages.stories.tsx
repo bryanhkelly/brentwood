@@ -52,11 +52,47 @@ const inbox = [
     preview: "See you at the workshop.",
     time: "Dec 3",
   },
-  { id: "d", title: "Maya Bennett", context: "Digital skills", subject: "Study group invitation", preview: "Would you like to join our study session?", time: "Dec 2", unread: "Unread" },
-  { id: "e", title: "Sam Rivera", context: "Teaching team", subject: "December class materials", preview: "The materials are available in class.", time: "Dec 1" },
-  { id: "f", title: "Avery Chen", context: "Community learning", subject: "Community open house", preview: "Thank you for your interest.", time: "Nov 30" },
-  { id: "g", title: "Jamie Patel", context: "Instructor", subject: "Session recording", preview: "Here is an update on the recording.", time: "Nov 29" },
-  { id: "h", title: "Casey Thompson", context: "Program coordinator", subject: "Winter workshop", preview: "Please review the upcoming dates.", time: "Nov 28" },
+  {
+    id: "d",
+    title: "Maya Bennett",
+    context: "Digital skills",
+    subject: "Study group invitation",
+    preview: "Would you like to join our study session?",
+    time: "Dec 2",
+    unread: "Unread",
+  },
+  {
+    id: "e",
+    title: "Sam Rivera",
+    context: "Teaching team",
+    subject: "December class materials",
+    preview: "The materials are available in class.",
+    time: "Dec 1",
+  },
+  {
+    id: "f",
+    title: "Avery Chen",
+    context: "Community learning",
+    subject: "Community open house",
+    preview: "Thank you for your interest.",
+    time: "Nov 30",
+  },
+  {
+    id: "g",
+    title: "Jamie Patel",
+    context: "Instructor",
+    subject: "Session recording",
+    preview: "Here is an update on the recording.",
+    time: "Nov 29",
+  },
+  {
+    id: "h",
+    title: "Casey Thompson",
+    context: "Program coordinator",
+    subject: "Winter workshop",
+    preview: "Please review the upcoming dates.",
+    time: "Nov 28",
+  },
 ];
 const discussions = [
   {
@@ -147,7 +183,13 @@ function Inbox({
   const [confirm, setConfirm] = useState(false);
   const rows = discussion ? discussions : inbox;
   const row = rows.find((item) => item.id === selected);
-  const visible = rows.filter((item) => (view !== "unread" || unread.includes(item.id)) && (item.title + item.context + ("subject" in item ? String(item.subject) : "")).toLowerCase().includes(query.toLowerCase()));
+  const visible = rows.filter(
+    (item) =>
+      (view !== "unread" || unread.includes(item.id)) &&
+      (item.title + item.context + ("subject" in item ? String(item.subject) : ""))
+        .toLowerCase()
+        .includes(query.toLowerCase()),
+  );
   const draft = drafts[selected] ?? { subject: "", body: "" };
   function send() {
     if (failNext) {
@@ -182,11 +224,25 @@ function Inbox({
         }
         threads={{
           kind: "ready",
-          value: visible.map((item) => ({ ...item, unread: !discussion && unread.includes(item.id) ? "Unread" : undefined })),
+          value: visible.map((item) => ({
+            ...item,
+            unread: !discussion && unread.includes(item.id) ? "Unread" : undefined,
+          })),
         }}
-        navigation={discussion ? [{ id: "all", label: "All topics" }] : [{ id: "all", label: "All conversations", count: String(inbox.length) }, { id: "unread", label: "Unread", count: String(unread.length) }]}
+        navigation={
+          discussion
+            ? [{ id: "all", label: "All topics" }]
+            : [
+                { id: "all", label: "All conversations", count: String(inbox.length) },
+                { id: "unread", label: "Unread", count: String(unread.length) },
+              ]
+        }
         activeView={view}
-        onViewChange={(id) => { setView(id); setSelected(""); setMobile("list"); }}
+        onViewChange={(id) => {
+          setView(id);
+          setSelected("");
+          setMobile("list");
+        }}
         onCompose={!discussion ? () => setComposeOpen(true) : undefined}
         onRefresh={() => setQuery("")}
         selected={selected}
@@ -199,40 +255,57 @@ function Inbox({
         onBack={() => setMobile("list")}
         query={query}
         onQueryChange={setQuery}
-        detail={row ? {
-          kind: "ready",
-          value: {
-            id: selected,
-            title: row.title,
-            subject: "subject" in row ? String(row.subject) : undefined,
-            context: row.context,
-            participant: !discussion
-              ? { name: row.title, photoSrc: selected === "a" ? examplePortrait : undefined }
-              : undefined,
-            status: discussion
-              ? { label: locked ? "Locked" : "Open", tone: locked ? "attention" : "success" }
-              : undefined,
-            messages: messages[selected] ?? [],
-            actions: !discussion && unread.includes(selected) ? <Button variant="outline" size="sm" onClick={() => setUnread((previous) => previous.filter((id) => id !== selected))}>Mark read</Button> : moderator && (
-              <Button variant="outline" onClick={() => setConfirm(true)}>
-                {locked ? "Unlock discussion" : "Lock discussion"}
-              </Button>
-            ),
-            composer: !locked
-              ? {
-                  value: draft,
-                  onChange: (value) => setDrafts((previous) => ({ ...previous, [selected]: value })),
-                  onSend: send,
-                  state: failed
-                    ? { kind: "failed", message: "Example send failed. Draft retained." }
-                    : { kind: "editing" },
-                  sendLabel: discussion ? "Post reply" : "Send message",
-                }
-              : undefined,
-          },
-        } : { kind: "none" }}
+        detail={
+          row
+            ? {
+                kind: "ready",
+                value: {
+                  id: selected,
+                  title: row.title,
+                  subject: "subject" in row ? String(row.subject) : undefined,
+                  context: row.context,
+                  participant: !discussion
+                    ? { name: row.title, photoSrc: selected === "a" ? examplePortrait : undefined }
+                    : undefined,
+                  status: discussion
+                    ? { label: locked ? "Locked" : "Open", tone: locked ? "attention" : "success" }
+                    : undefined,
+                  messages: messages[selected] ?? [],
+                  actions:
+                    !discussion && unread.includes(selected) ? (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setUnread((previous) => previous.filter((id) => id !== selected))}
+                      >
+                        Mark read
+                      </Button>
+                    ) : (
+                      moderator && (
+                        <Button variant="outline" onClick={() => setConfirm(true)}>
+                          {locked ? "Unlock discussion" : "Lock discussion"}
+                        </Button>
+                      )
+                    ),
+                  composer: !locked
+                    ? {
+                        value: draft,
+                        onChange: (value) => setDrafts((previous) => ({ ...previous, [selected]: value })),
+                        onSend: send,
+                        state: failed
+                          ? { kind: "failed", message: "Example send failed. Draft retained." }
+                          : { kind: "editing" },
+                        sendLabel: discussion ? "Post reply" : "Send message",
+                      }
+                    : undefined,
+                },
+              }
+            : { kind: "none" }
+        }
       />
-      <Drawer open={composeOpen} title="New message" onClose={() => setComposeOpen(false)}><Compose embedded /></Drawer>
+      <Drawer open={composeOpen} title="New message" onClose={() => setComposeOpen(false)}>
+        <Compose embedded />
+      </Drawer>
       <ActionDialog
         open={confirm}
         title={locked ? "Unlock discussion" : "Lock discussion"}
@@ -270,17 +343,30 @@ const contacts = [
 ];
 function Compose({ embedded = false }: { embedded?: boolean } = {}) {
   const [recipient, setRecipient] = useState("j");
-  const [draft, setDraft] = useState({ subject: "Question about project feedback", body: "Hi Jordan, could you clarify the source evaluation feedback before our next session? Thank you!" });
+  const [draft, setDraft] = useState({
+    subject: "Question about project feedback",
+    body: "Hi Jordan, could you clarify the source evaluation feedback before our next session? Thank you!",
+  });
   const [sent, setSent] = useState(false);
   const message = {
-        value: draft,
-        onChange: setDraft,
-        onSend: () => setSent(true),
-        state: { kind: "editing" as const },
-        showSubject: true,
-        canSend: !!recipient && !!draft.subject.trim() && !sent,
-        recipients: <Field label="To" required><Combobox options={contacts.map((item) => ({value: item.id, label: item.label, description: item.detail}))} value={recipient} onValueChange={setRecipient} placeholder="Find an authorized contact" required /></Field>,
-      };
+    value: draft,
+    onChange: setDraft,
+    onSend: () => setSent(true),
+    state: { kind: "editing" as const },
+    showSubject: true,
+    canSend: !!recipient && !!draft.subject.trim() && !sent,
+    recipients: (
+      <Field label="To" required>
+        <Combobox
+          options={contacts.map((item) => ({ value: item.id, label: item.label, description: item.detail }))}
+          value={recipient}
+          onValueChange={setRecipient}
+          placeholder="Find an authorized contact"
+          required
+        />
+      </Field>
+    ),
+  };
   if (embedded) return <MessageComposer {...message} />;
   return (
     <CommunicationComposePage

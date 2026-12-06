@@ -121,35 +121,84 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                 {props.threads.partial && <Notice tone="attention">{props.threads.partial}</Notice>}
                 <Inline align="end" justify="between">
                   <div className="min-w-0 flex-1">
-                  <Field label="Search conversations">
-                    <Input
-                      type="search"
-                      value={props.query}
-                      onChange={(event) => props.onQueryChange(event.target.value)}
-                    />
-                  </Field>
+                    <Field label="Search conversations">
+                      <Input
+                        type="search"
+                        value={props.query}
+                        onChange={(event) => props.onQueryChange(event.target.value)}
+                      />
+                    </Field>
                   </div>
                   {props.filters}
                 </Inline>
                 <MasterDetailWorkspace
                   title={props.mode === "messages" ? "Conversations" : "Discussion topics"}
                   mobileMode={props.mobileMode}
-                  toolbar={<Toolbar label="Conversation commands">{props.onRefresh && <Button variant="ghost" size="sm" onClick={props.onRefresh}>Refresh</Button>}{props.listToolbar}</Toolbar>}
-                  navigation={(props.navigation?.length || props.onCompose) ? <Stack gap="compact" className="p-3">
-                    {props.onCompose && <Button onClick={props.onCompose}><ProductIcon name="add" />{props.mode === "messages" ? "New message" : "New discussion"}</Button>}
-                    <Typography variant="caption" tone="muted" className="px-2">VIEWS</Typography>
-                    <nav aria-label="Conversation views"><Stack gap="none">{props.navigation?.map((item) => <Button key={item.id} variant={props.activeView === item.id ? "outline-selected" : "ghost"} className="justify-between text-start" aria-pressed={props.activeView === item.id} disabled={!props.onViewChange} onClick={() => props.onViewChange?.(item.id)}><span>{item.label}</span>{item.count && <Typography variant="caption">{item.count}</Typography>}</Button>)}</Stack></nav>
-                  </Stack> : undefined}
+                  toolbar={
+                    <Toolbar label="Conversation commands">
+                      {props.onRefresh && (
+                        <Button variant="ghost" size="sm" onClick={props.onRefresh}>
+                          Refresh
+                        </Button>
+                      )}
+                      {props.listToolbar}
+                    </Toolbar>
+                  }
+                  navigation={
+                    props.navigation?.length || props.onCompose ? (
+                      <Stack gap="compact" className="p-3">
+                        {props.onCompose && (
+                          <Button onClick={props.onCompose}>
+                            <ProductIcon name="add" />
+                            {props.mode === "messages" ? "New message" : "New discussion"}
+                          </Button>
+                        )}
+                        <Typography variant="caption" tone="muted" className="px-2">
+                          VIEWS
+                        </Typography>
+                        <nav aria-label="Conversation views">
+                          <Stack gap="none">
+                            {props.navigation?.map((item) => (
+                              <Button
+                                key={item.id}
+                                variant={props.activeView === item.id ? "outline-selected" : "ghost"}
+                                className="justify-between text-start"
+                                aria-pressed={props.activeView === item.id}
+                                disabled={!props.onViewChange}
+                                onClick={() => props.onViewChange?.(item.id)}
+                              >
+                                <span>{item.label}</span>
+                                {item.count && <Typography variant="caption">{item.count}</Typography>}
+                              </Button>
+                            ))}
+                          </Stack>
+                        </nav>
+                      </Stack>
+                    ) : undefined
+                  }
                   list={
                     <div ref={queue} className="min-w-0">
-                      <Inline justify="between" className="border-b border-border px-4 py-3"><Typography variant="subheading">{props.navigation?.find((item) => item.id === props.activeView)?.label ?? "All conversations"}</Typography><Typography variant="caption" tone="muted">{props.threads.value.length} shown</Typography></Inline>
+                      <Inline justify="between" className="border-b border-border px-4 py-3">
+                        <Typography variant="subheading">
+                          {props.navigation?.find((item) => item.id === props.activeView)?.label ?? "All conversations"}
+                        </Typography>
+                        <Typography variant="caption" tone="muted">
+                          {props.threads.value.length} shown
+                        </Typography>
+                      </Inline>
                       {props.threads.value.length ? (
                         <ul>
                           {props.threads.value.map((row) => (
                             <li key={row.id}>
                               <MasterDetailListItem
                                 title={row.title}
-                                leading={<Avatar name={row.title} photoSrc={row.photoSrc} shape={props.mode === "discussions" ? "square" : "circle"} />}
+                                leading={
+                                  <Avatar
+                                    name={row.title}
+                                    photoSrc={row.photoSrc}
+                                    shape={props.mode === "discussions" ? "square" : "circle"}
+                                  />
+                                }
                                 subject={row.subject ?? row.context}
                                 description={row.preview ?? row.context}
                                 timestamp={row.time}
@@ -203,26 +252,32 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                             {detail && (
                               <>
                                 <Stack gap="compact" className="border-b border-border pb-4">
-                                  {detail.subject && <Typography as="h2" variant="section">{detail.subject}</Typography>}
+                                  {detail.subject && (
+                                    <Typography as="h2" variant="section">
+                                      {detail.subject}
+                                    </Typography>
+                                  )}
                                   <Inline justify="between" align="start">
-                                  <Inline wrap={false}>
-                                    {detail.participant && (
-                                      <Avatar name={detail.participant.name} photoSrc={detail.participant.photoSrc} />
-                                    )}
-                                    <Stack gap="compact">
-                                      <h3 ref={heading} tabIndex={-1}>
-                                        <Typography variant="section">{detail.title}</Typography>
-                                      </h3>
-                                      <Typography variant="caption" tone="muted">
-                                        {detail.context}
-                                      </Typography>
-                                      {detail.status && (
-                                        <StatusBadge tone={detail.status.tone}>{detail.status.label}</StatusBadge>
+                                    <Inline wrap={false}>
+                                      {detail.participant && (
+                                        <Avatar name={detail.participant.name} photoSrc={detail.participant.photoSrc} />
                                       )}
-                                    </Stack>
+                                      <Stack gap="compact">
+                                        <h3 ref={heading} tabIndex={-1}>
+                                          <Typography variant="section">{detail.title}</Typography>
+                                        </h3>
+                                        <Typography variant="caption" tone="muted">
+                                          {detail.context}
+                                        </Typography>
+                                        {detail.status && (
+                                          <StatusBadge tone={detail.status.tone}>{detail.status.label}</StatusBadge>
+                                        )}
+                                      </Stack>
+                                    </Inline>
+                                    {detail.actions && (
+                                      <Toolbar label="Selected conversation actions">{detail.actions}</Toolbar>
+                                    )}
                                   </Inline>
-                                  {detail.actions && <Toolbar label="Selected conversation actions">{detail.actions}</Toolbar>}
-                                </Inline>
                                 </Stack>
                                 {detail.facts && <RecordFacts items={detail.facts} />}
                                 {props.detail.kind === "ready" && props.detail.partial && (
