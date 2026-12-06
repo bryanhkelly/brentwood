@@ -4,7 +4,7 @@ import { Grid, Inline, Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { DashboardLayout, DashboardPanel } from "./dashboard-layout";
 import { DashboardProgress, DashboardTimeline, type TimelineEntry } from "./dashboard-widgets";
-import { MetricCard } from "./stat-card";
+import { OperationalMetricCard } from "./metric-card-layout";
 import { RecordFacts } from "./record-layout";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
@@ -86,7 +86,7 @@ export function SiteLeaderDashboardPage({
                 {notice}
                 <Grid columns={3}>
                   {snapshot.learners !== undefined && (
-                    <MetricCard
+                    <OperationalMetricCard
                       surface="plain"
                       emphasis="hero"
                       label="Active learners"
@@ -95,10 +95,10 @@ export function SiteLeaderDashboardPage({
                     />
                   )}
                   {snapshot.programs !== undefined && (
-                    <MetricCard surface="plain" label="Programs configured" value={snapshot.programs} />
+                    <OperationalMetricCard surface="plain" label="Programs configured" value={snapshot.programs} />
                   )}
                   {snapshot.sessions !== undefined && (
-                    <MetricCard surface="plain" label="Today's sessions" value={snapshot.sessions} />
+                    <OperationalMetricCard surface="plain" label="Today's sessions" value={snapshot.sessions} />
                   )}
                 </Grid>
                 {snapshot.review && (

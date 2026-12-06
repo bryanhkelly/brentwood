@@ -7,7 +7,7 @@ import { FilterBar } from "./filter-bar";
 import { EmptyState } from "./empty-state";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
-import { MetricCard } from "./stat-card";
+import { OperationalMetricCard } from "./metric-card-layout";
 import { Avatar, StatusBadge, type StatusTone } from "./workspace-panel";
 
 export type RegistrarApplication = {
@@ -76,7 +76,7 @@ export function RegistrarDashboardPage({
           {!!metrics.length && (
             <Grid columns={3}>
               {metrics.map((metric) => (
-                <MetricCard key={metric.label} surface="plain" {...metric} />
+                <OperationalMetricCard key={metric.label} surface="plain" {...metric} />
               ))}
             </Grid>
           )}

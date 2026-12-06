@@ -7,7 +7,7 @@ import { DashboardLayout, DashboardPanel } from "./dashboard-layout";
 import { DashboardProgress, DashboardTimeline, type TimelineEntry } from "./dashboard-widgets";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
-import { MetricCard } from "./stat-card";
+import { OperationalMetricCard } from "./metric-card-layout";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
 
 type LabelStatus = { label: string; tone: StatusTone };
@@ -112,7 +112,7 @@ export function TeachingDashboardPage({
               {!!metrics.length && (
                 <Grid columns={3}>
                   {metrics.map((metric) => (
-                    <MetricCard key={metric.label} surface="plain" {...metric} />
+                    <OperationalMetricCard key={metric.label} surface="plain" {...metric} />
                   ))}
                 </Grid>
               )}

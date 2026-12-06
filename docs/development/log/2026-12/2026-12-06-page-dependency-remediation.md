@@ -1,0 +1,3 @@
+# Page dependency remediation
+
+Run 47682470771: all five browser matrix jobs and page review passed; verify reported four operational dashboards depending on analytics MetricCard and the instructional workspace misclassified as a generic pattern. Extract one internal metric-card anatomy used by both report and operational metrics. The operational projection retains caller-formatted values and comparison labels, without report-specific formatting or analytics dependencies. Classify staff instruction as domain, like learner Class. No new public exports; no change to allowed dependency rules or package budget. The 118 kB whole-library initial bundle still requires optimization.

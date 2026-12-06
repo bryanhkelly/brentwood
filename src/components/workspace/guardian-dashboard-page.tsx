@@ -4,7 +4,7 @@ import { Grid, Inline, Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { DashboardLayout, DashboardPanel } from "./dashboard-layout";
 import { DashboardProgress, DashboardTimeline, type TimelineEntry } from "./dashboard-widgets";
-import { MetricCard } from "./stat-card";
+import { OperationalMetricCard } from "./metric-card-layout";
 import { Notice } from "./notice";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
@@ -89,17 +89,17 @@ export function GuardianDashboardPage({
                 <Stack gap="relaxed">
                   <Grid columns={3}>
                     {learner.classes !== undefined && (
-                      <MetricCard surface="plain" label="Active classes" value={learner.classes} />
+                      <OperationalMetricCard surface="plain" label="Active classes" value={learner.classes} />
                     )}
                     {learner.progress && (
-                      <MetricCard
+                      <OperationalMetricCard
                         surface="plain"
                         label="Lessons completed"
                         value={learner.progress.value + " of " + learner.progress.max}
                       />
                     )}
                     {learner.attendance !== undefined && (
-                      <MetricCard
+                      <OperationalMetricCard
                         surface="plain"
                         label="Attendance recorded"
                         value={learner.attendance}
