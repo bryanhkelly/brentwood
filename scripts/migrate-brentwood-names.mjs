@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import ts from "typescript";
 import { LEGACY_NAMES, canonicalName } from "./component-names.mjs";
 
@@ -18,11 +19,24 @@ export function migrationEdits(source, checker) {
   collect(source);
   const add = (node, value) => edits.push({ start: node.getStart(source), end: node.end, value });
   for (const statement of source.statements) {
+    if (ts.isExportDeclaration(statement) && statement.moduleSpecifier?.text === "@becomuna/brentwood") {
+      if (statement.exportClause && ts.isNamedExports(statement.exportClause)) {
+        for (const specifier of statement.exportClause.elements) {
+          const imported = specifier.propertyName ?? specifier.name;
+          const preferred = canonicalName(imported.text);
+          if (preferred !== imported.text) {
+            add(imported, specifier.propertyName ? preferred : preferred + " as " + imported.text);
+          }
+        }
+      }
+      continue;
+    }
     if (!ts.isImportDeclaration(statement) || statement.moduleSpecifier.text !== "@becomuna/brentwood") continue;
     const bindings = statement.importClause?.namedBindings;
     if (!bindings) continue;
     if (ts.isNamespaceImport(bindings)) {
-      namespaces.add(checker.getSymbolAtLocation(bindings.name));
+      const symbol = checker.getSymbolAtLocation(bindings.name);
+      if (symbol) namespaces.add(symbol);
       continue;
     }
     if (!ts.isNamedImports(bindings)) continue;
@@ -35,14 +49,20 @@ export function migrationEdits(source, checker) {
       } else if (allNames.has(preferred)) {
         add(imported, preferred + " as " + imported.text);
       } else {
-        local.set(checker.getSymbolAtLocation(specifier.name), preferred);
+        const symbol = checker.getSymbolAtLocation(specifier.name);
+        if (!symbol) throw new Error("Unresolved Brentwood import: " + specifier.name.text);
+        local.set(symbol, preferred);
         add(imported, preferred);
       }
     }
   }
   const visit = (node) => {
     if (ts.isImportDeclaration(node)) return;
-    if (ts.isPropertyAccessExpression(node) && namespaces.has(checker.getSymbolAtLocation(node.expression))) {
+    if (ts.isExportDeclaration(node) && node.moduleSpecifier) return;
+    if (ts.isQualifiedName(node) && namespaces.has(checker.getSymbolAtLocation(node.left))) {
+      const preferred = canonicalName(node.right.text);
+      if (preferred !== node.right.text) add(node.right, preferred);
+    } else if (ts.isPropertyAccessExpression(node) && namespaces.has(checker.getSymbolAtLocation(node.expression))) {
       const preferred = canonicalName(node.name.text);
       if (preferred !== node.name.text) add(node.name, preferred);
     } else if (ts.isElementAccessExpression(node) && ts.isStringLiteral(node.argumentExpression)) {
@@ -71,31 +91,40 @@ export function migrationEdits(source, checker) {
   return edits.sort((a, b) => b.start - a.start);
 }
 
-const [checkoutArg, mode] = process.argv.slice(2);
-if (!checkoutArg || !["--write", "--check"].includes(mode)) {
-  throw new Error("Usage: node scripts/migrate-brentwood-names.mjs <checkout> --write|--check");
-}
-const checkout = resolve(checkoutArg);
-const files = execFileSync("git", ["ls-files", "-z"], { cwd: checkout, encoding: "utf8" })
-  .split("\0")
-  .filter((file) => /\.[cm]?[jt]sx?$/.test(file))
-  .filter((file) => readFileSync(resolve(checkout, file), "utf8").includes("@becomuna/brentwood"));
-const program = ts.createProgram(
-  files.map((file) => resolve(checkout, file)),
-  { allowJs: true, noResolve: true, noLib: true, jsx: ts.JsxEmit.Preserve },
-);
-const checker = program.getTypeChecker();
-const modified = [];
-for (const file of files) {
-  const path = resolve(checkout, file);
-  const source = program.getSourceFile(path);
-  if (!source) continue;
+export function migrateSource(source, checker) {
   const edits = migrationEdits(source, checker);
-  if (!edits.length) continue;
   let content = source.text;
   for (const edit of edits) content = content.slice(0, edit.start) + edit.value + content.slice(edit.end);
-  modified.push({ file, edits: edits.length });
-  if (mode === "--write") writeFileSync(path, content);
+  return { content, edits: edits.length };
 }
-console.log(JSON.stringify({ mode, aliases: Object.keys(LEGACY_NAMES).length, files: modified }, null, 2));
-if (mode === "--check" && modified.length) process.exitCode = 1;
+
+function main() {
+  const [checkoutArg, mode] = process.argv.slice(2);
+  if (!checkoutArg || !["--write", "--check"].includes(mode)) {
+    throw new Error("Usage: node scripts/migrate-brentwood-names.mjs <checkout> --write|--check");
+  }
+  const checkout = resolve(checkoutArg);
+  const files = execFileSync("git", ["ls-files", "-z"], { cwd: checkout, encoding: "utf8" })
+    .split("\0")
+    .filter((file) => /\.[cm]?[jt]sx?$/.test(file))
+    .filter((file) => readFileSync(resolve(checkout, file), "utf8").includes("@becomuna/brentwood"));
+  const program = ts.createProgram(
+    files.map((file) => resolve(checkout, file)),
+    { allowJs: true, noResolve: true, noLib: true, jsx: ts.JsxEmit.Preserve },
+  );
+  const checker = program.getTypeChecker();
+  const modified = [];
+  for (const file of files) {
+    const path = resolve(checkout, file);
+    const source = program.getSourceFile(path);
+    if (!source) continue;
+    const { content, edits } = migrateSource(source, checker);
+    if (!edits) continue;
+    modified.push({ file, edits });
+    if (mode === "--write") writeFileSync(path, content);
+  }
+  console.log(JSON.stringify({ mode, aliases: Object.keys(LEGACY_NAMES).length, files: modified }, null, 2));
+  if (mode === "--check" && modified.length) process.exitCode = 1;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) main();

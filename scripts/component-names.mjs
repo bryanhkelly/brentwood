@@ -35,17 +35,31 @@ export function categoryOf(modulePath, name) {
   const canonical = canonicalName(name);
   if (/^(Avatar|ProductIcon|Typography|BrentwoodProvider)$/.test(canonical)) return "Primitives";
   if (/^(Panel|DashboardPanel|Stack|Inline|Grid|Surface)$/.test(canonical)) return "Layout";
-  if (/^(DetailNavigation|RelatedNavigation|PreviousNextNavigation|ContentTabs|ProductNavigation|Breadcrumbs|Pagination)$/.test(canonical))
+  if (
+    /^(DetailNavigation|RelatedNavigation|PreviousNextNavigation|ContentTabs|ProductNavigation|Breadcrumbs|Pagination)$/.test(
+      canonical,
+    )
+  )
     return "Navigation";
   if (/^(Modal|Drawer|Popover|HelpPopover|ActionDialog|UnsavedChangesDialog)$/.test(canonical)) return "Overlays";
-  if (/^(Notice|StatusBadge|EmptyState|QueryState|ProgressBar|Spinner|ToastRegion|SaveStatus|SaveButton)$/.test(canonical))
+  if (
+    /^(Notice|StatusBadge|EmptyState|QueryState|ProgressBar|Spinner|ToastRegion|SaveStatus|SaveButton)$/.test(canonical)
+  )
     return "Feedback";
   if (/^workspace\/(report-|stat-card|geographic-evidence)/.test(modulePath)) return "Analytics";
-  if (/^workspace\/(education-records|facilitated-learning|rubric-score-fields|instructional-media|visual-choice-fields)/.test(modulePath))
+  if (
+    /^workspace\/(education-records|facilitated-learning|rubric-score-fields|instructional-media|visual-choice-fields)/.test(
+      modulePath,
+    )
+  )
     return "Education and domain";
   if (/^workspace\/(media-assets|rich-content|file-uploader|artifact-preview|text-annotations)/.test(modulePath))
     return "Media and content";
-  if (/^(ui\/(field|structured-fields|number-field|date-range|combobox|multiselect|choice|select|input|textarea|label)|workspace\/(scheduling-fields|communication-fields|file-selection-field|recipient-selection))/.test(modulePath))
+  if (
+    /^(ui\/(field|structured-fields|number-field|date-range|combobox|multiselect|choice|select|input|textarea|label)|workspace\/(scheduling-fields|communication-fields|file-selection-field|recipient-selection))/.test(
+      modulePath,
+    )
+  )
     return "Forms";
   if (/^ui\//.test(modulePath)) return "Primitives";
   if (/^workspace\/(directory-|record-|entity-|collection-|import-review)/.test(modulePath)) return "Data and records";

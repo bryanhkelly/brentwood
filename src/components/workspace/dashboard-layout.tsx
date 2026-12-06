@@ -1,8 +1,7 @@
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cn } from "../../lib/utils";
-import { Inline } from "../ui/layout";
-import { Typography } from "../ui/typography";
+import { PanelFrame, type PanelFrameProps } from "./panel-frame";
 import { useBrentwood } from "../ui/provider";
 
 /**
@@ -51,43 +50,8 @@ export function DashboardLayout({
   );
 }
 
-export function DashboardPanel({
-  title,
-  description,
-  action,
-  children,
-  className,
-  id,
-  headingLevel: Heading = "h2",
-}: {
-  title: string;
-  description?: string;
-  action?: React.ReactNode;
-  children: React.ReactNode;
-  className?: string;
-  id?: string;
-  headingLevel?: "h2" | "h3" | "h4" | "h5" | "h6";
-}) {
-  const generatedId = React.useId();
-  const titleId = id ? `${id}-title` : generatedId;
-  return (
-    <section id={id} aria-labelledby={titleId} className={cn("min-w-0 border border-border bg-card", className)}>
-      <header className="flex min-w-0 flex-wrap items-start justify-between gap-3 border-b border-border/70 px-4 py-4 sm:px-5">
-        <div className="min-w-0 [overflow-wrap:anywhere]">
-          <Typography as={Heading} id={titleId} variant="subheading">
-            {title}
-          </Typography>
-          {description && (
-            <Typography as="p" variant="caption" tone="muted" className="mt-1">
-              {description}
-            </Typography>
-          )}
-        </div>
-        {action && <Inline className="max-w-full text-sm">{action}</Inline>}
-      </header>
-      <div className="min-w-0 p-4 sm:p-5">{children}</div>
-    </section>
-  );
+export function DashboardPanel({ action, ...props }: Omit<PanelFrameProps, "actions"> & { action?: React.ReactNode }) {
+  return <PanelFrame {...props} actions={action} variant="dashboard" />;
 }
 
 /** Must receive a real Link or button as child, not an inert clickable container. */

@@ -2,48 +2,10 @@ import { useState, type ReactNode } from "react";
 import { statusAppearance, compactIconClass, type StatusTone } from "../ui/status-appearance";
 export type { StatusTone } from "../ui/status-appearance";
 import { cn } from "../../lib/utils";
-import { Inline } from "../ui/layout";
-import { Typography } from "../ui/typography";
+import { PanelFrame, type PanelFrameProps } from "./panel-frame";
 
-export function Panel({
-  title,
-  description,
-  actions,
-  children,
-  className,
-  id,
-  headingLevel: Heading = "h2",
-}: {
-  title: string;
-  description?: string;
-  actions?: ReactNode;
-  children: ReactNode;
-  className?: string;
-  id?: string;
-  headingLevel?: "h2" | "h3" | "h4" | "h5" | "h6";
-}) {
-  return (
-    <section
-      id={id}
-      aria-label={title}
-      className={cn("min-w-0 overflow-hidden border border-border/70 bg-card", className)}
-    >
-      <header className="flex min-w-0 flex-wrap items-start justify-between gap-3 border-b border-border/70 px-4 py-4 sm:px-5 sm:py-5">
-        <div className="min-w-0 [overflow-wrap:anywhere]">
-          <Typography as={Heading} variant="subheading">
-            {title}
-          </Typography>
-          {description && (
-            <Typography as="p" variant="body" tone="muted" className="mt-1">
-              {description}
-            </Typography>
-          )}
-        </div>
-        {actions && <Inline className="max-w-full">{actions}</Inline>}
-      </header>
-      <div className="min-w-0 p-4 sm:p-6">{children}</div>
-    </section>
-  );
+export function Panel(props: PanelFrameProps) {
+  return <PanelFrame {...props} variant="standard" />;
 }
 
 export function DetailNavigation({
