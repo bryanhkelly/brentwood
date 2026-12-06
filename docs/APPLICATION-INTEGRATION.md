@@ -6,7 +6,7 @@ Status: candidate. Consume an explicitly selected, green Git revision and its pa
 
 ## Implementation readiness
 
-The Brentwood V1 package is prepared for final independent package verification and subsequent Becomuna Pass 1 consumption. Use only the exact green candidate produced from `1.0.0-alpha.1`, verify provenance and install the inner tarball. Non-reporting owner visual approval and manual accessibility review are accepted by owner decision December 4, 2026. Stable `1.0.0` approval remains separate.
+The Brentwood V1 package is prepared for final independent package verification and subsequent Becomuna Pass 1 consumption. Use only the exact green candidate produced from `1.0.0-alpha.1`, verify provenance and install the inner tarball. Non-reporting owner visual approval and manual accessibility review are accepted by owner decision December 4, 2026. Stable release owner approval was recorded December 4; technical clearance of the exact new artifact remains separate.
 
 ## Pass 1 checklist (rebuilt app)
 
@@ -24,7 +24,7 @@ Pass 1 targets the rebuilt Becomuna application foundation only. Do not retrofit
 
 Use the authoritative [verified package baseline](VERIFIED-PACKAGE-BASELINE.md): ff793e5, run 47348366244, artifact 15850006336. Independent provenance/checksum verification completed; installed-package smoke and typed consumer browser workflow passed. Catalog: 353 exports (191 runtime values, 162 types). Node 24, React peer `^19.2.0`. Exact archive and checksum are recorded in the baseline document. Subsequent corrective code requires a fresh verified artifact before changing the pin.
 
-This is a private candidate, not stable `1.0.0`. Non-reporting visual approval and manual accessibility review are closed. Separate analytics acceptance, backend phase acceptance, and real rebuilt-app Pass 1 remain open. Do not install historical tarballs or floating branches.
+This is a private candidate, not stable `1.0.0`. Non-reporting visual approval and manual accessibility review are closed. Analytics owner acceptance was recorded December 4; new analytics dark colors, backend phase acceptance, and real rebuilt-app Pass 1 remain open. Do not install historical tarballs or floating branches.
 
 ## Install and consume
 
@@ -65,7 +65,7 @@ Use native Classes in the application instructional model, never a parallel scho
 
 ## Acceptance and ownership
 
-The consuming application must provide real end-to-end API-driven verification and accessibility of each retained workflow. Review all role-specific paths at 320/390/768/1280/1440 CSS px, with keyboard navigation, focus visibility and native browser zoom/text resize in representative real app pages. The package's 320px viewport verifies reflow geometry; its CSS root-font resize probe is not equivalent to full native zoom or assistive-technology certification. Review actual rendered artifacts at the chosen commit; report failures and accepted limitations. Do not modify the old application/database during design-system preparation. Version locking and publication require explicit approval, including the separate intelligence pass.
+The consuming application must provide real end-to-end API-driven verification and accessibility of each retained workflow. Review all role-specific paths at 320/390/768/1280/1440 CSS px, with keyboard navigation, focus visibility and native browser zoom/text resize in representative real app pages. The package's 320px viewport verifies reflow geometry; its CSS root-font resize probe is not equivalent to full native zoom or assistive-technology certification. Review actual rendered artifacts at the chosen commit; report failures and accepted limitations. Do not modify the old application/database during design-system preparation. Version locking and publication require technical clearance of the exact artifact and fresh approval of unreleased changes.
 
 ## Expanded product reference evidence
 
