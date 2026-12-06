@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import {
   BrentwoodProvider,
@@ -91,7 +91,10 @@ function ClassExperience({ state, update }: { state: PilotState; update: (next: 
                 <Field label="Session notes">
                   <Textarea value={draft} onChange={(event) => setDraft(event.target.value)} />
                 </Field>
-                <Button disabled={draft === (state.notes[lesson.id] ?? "")} onClick={() => update(saveNote(state, lesson.id, draft))}>
+                <Button
+                  disabled={draft === (state.notes[lesson.id] ?? "")}
+                  onClick={() => update(saveNote(state, lesson.id, draft))}
+                >
                   Save notes
                 </Button>
                 {state.notes[lesson.id] !== undefined && draft === state.notes[lesson.id] && (
@@ -113,6 +116,7 @@ function ClassExperience({ state, update }: { state: PilotState; update: (next: 
 }
 
 function ReferenceApp() {
+  const missingTitleId = useId();
   const [path, setPath] = useState(currentPath);
   const [state, setState] = useState(readState);
   const [epoch, setEpoch] = useState(0);
@@ -164,7 +168,10 @@ function ReferenceApp() {
             ...item,
             dates: pilotClass.dates,
             delivery: pilotClass.delivery,
-            status: result.value === result.max ? { label: "Completed", tone: "success" } : { label: "In progress", tone: "info" },
+            status:
+              result.value === result.max
+                ? { label: "Completed", tone: "success" }
+                : { label: "In progress", tone: "info" },
           },
         ]}
         onOpen={open}
@@ -174,8 +181,8 @@ function ReferenceApp() {
     page = <ClassExperience key={epoch} state={state} update={update} />;
   } else {
     page = (
-      <PageFrame>
-        <PageHeader title="Experience unavailable" />
+      <PageFrame aria-labelledby={missingTitleId}>
+        <PageHeader titleId={missingTitleId} title="Experience unavailable" />
         <Notice tone="attention">This destination is not included in the current reference scenario.</Notice>
         <Button onClick={() => navigate(routes.learning.path)}>My classes</Button>
       </PageFrame>
@@ -200,7 +207,9 @@ function ReferenceApp() {
       context={
         <Stack gap="none">
           <Typography as="div">Community learning</Typography>
-          <Typography as="div" variant="caption" tone="muted">Alex Morgan · Reference scenario</Typography>
+          <Typography as="div" variant="caption" tone="muted">
+            Alex Morgan · Reference scenario
+          </Typography>
         </Stack>
       }
       actions={

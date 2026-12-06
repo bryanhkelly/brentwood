@@ -1,7 +1,12 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "allowImportingTsExtensions": true
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "@becomuna/brentwood": [
+        "../../src/index.ts"
+      ]
+    }
   },
   "include": [
     "main.tsx",

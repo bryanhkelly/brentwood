@@ -10,6 +10,7 @@ From the repository root with the pinned Node version and installed dependencies
 - npm run reference:test
 - npm run reference:build
 - npm run reference:preview
+- npm run reference:browser (after build; launches its own preview)
 - npm run reference:deploy (requires configured Cloudflare deployment authorization)
 
 The static output is apps/reference/dist. Hash destinations preserve refresh and back/forward on a static host. The separate Wrangler target is not the Storybook worker. No deployed URL is claimed until verified.
@@ -28,4 +29,4 @@ Initial learner journey: dashboard -> My classes -> Class, activity selection, l
 
 ## Acceptance
 
-Run existing Brentwood checks without relaxing gates, then reference build and tests. Add browser journey verification (single shell/main; navigate, complete activity, return to dashboard, reload, reset; no external network). Compare each new route with actual source and the canonical catalog before adding it. Preserve Storybook sections and product-page ownership. Changes to tokens, components and page exports must appear in both consumers without copies.
+Run existing Brentwood checks without relaxing gates, then reference build and tests. The browser journey test checks single shell/main, navigation, completion, dashboard progress, persisted notes, reload, reset and external-network isolation; it captures full application PNGs. A passing test run is required before claiming acceptance. Compare each new route with actual source and the canonical catalog before adding it. Preserve Storybook sections and product-page ownership. Changes to tokens, components and page exports must appear in both consumers without copies.

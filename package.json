@@ -37,7 +37,8 @@
     "reference:build": "tsc -p apps/reference/tsconfig.json && vite build --config apps/reference/vite.config.ts",
     "reference:test": "node --experimental-strip-types --test apps/reference/state.test.ts",
     "reference:preview": "vite preview --config apps/reference/vite.config.ts --host 127.0.0.1 --port 4174",
-    "reference:deploy": "npm run reference:build && npx --yes wrangler@4.170.0 deploy --config apps/reference/wrangler.jsonc"
+    "reference:deploy": "npm run reference:build && npx --yes wrangler@4.170.0 deploy --config apps/reference/wrangler.jsonc",
+    "reference:browser": "node apps/reference/browser-test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "5.3.0",

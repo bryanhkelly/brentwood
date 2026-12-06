@@ -327,3 +327,31 @@ jobs:
           retention-days: 90
           path: candidate/
           if-no-files-found: error
+
+  # Separate static reference evidence; does not weaken the existing package and visual gates.
+  reference-application:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run reference:test
+      - run: npm run reference:build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run reference:browser
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: reference-application-static
+          path: apps/reference/dist/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reference-application-png
+          path: artifacts/reference-application/

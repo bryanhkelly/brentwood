@@ -15,6 +15,7 @@ import {
 import { DiscussionExample } from "./fixtures/discussion-example";
 import { exampleRecording } from "./fixtures/example-media";
 import { exampleClassArtwork, examplePortrait } from "./fixtures/example-record-images";
+import { pilotClass, pilotLessons as lessons } from "./fixtures/pilot-learning";
 
 const meta = {
   title: "07 Product pages/Learner/Class",
@@ -23,9 +24,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 type Mode = LearnerClassDelivery["kind"];
-
-import { pilotLessons as lessons } from "./fixtures/pilot-learning";
-
 
 function PilotClass({
   mode = "recorded",
@@ -92,9 +90,9 @@ function PilotClass({
     kind: "ready",
     imageSrc: exampleClassArtwork,
     headerMetadata: [{ label: "Sessions", value: workshop ? "1" : "4" }],
-    title: workshop ? "Introduction to AI" : "AI & Digital Skills",
-    description: workshop ? "One-hour introductory workshop" : "Four-session community learning program",
-    instructors: [{ id: "teacher", name: "Jordan Williams", detail: "Lead instructor", photoSrc: examplePortrait }],
+    title: workshop ? "Introduction to AI" : pilotClass.title,
+    description: workshop ? "One-hour introductory workshop" : pilotClass.description,
+    instructors: [{ ...pilotClass.instructor, photoSrc: examplePortrait }],
     session: {
       title: lesson.title,
       detail: lesson.detail,

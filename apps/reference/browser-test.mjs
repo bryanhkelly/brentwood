@@ -1,0 +1,87 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { mkdir } from "node:fs/promises";
+import { chromium } from "playwright";
+
+const origin = "http://127.0.0.1:4174";
+const server = spawn(process.execPath, [
+  "node_modules/vite/bin/vite.js",
+  "preview",
+  "--config",
+  "apps/reference/vite.config.ts",
+  "--host",
+  "127.0.0.1",
+  "--port",
+  "4174",
+  "--strictPort",
+], { stdio: "inherit" });
+let browser;
+try {
+  let ready = false;
+  for (let attempt = 0; attempt < 60; attempt++) {
+    try {
+      if ((await fetch(origin)).ok) {
+        ready = true;
+        break;
+      }
+    } catch {
+      // Preview has not started yet.
+    }
+    if (server.exitCode !== null) break;
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  assert.ok(ready, "Static preview did not start");
+  browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const external = [];
+  const errors = [];
+  await page.route("**/*", async (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin !== origin) {
+      external.push(url.href);
+      await route.abort();
+    } else {
+      await route.continue();
+    }
+  });
+  page.on("pageerror", (error) => errors.push(error.message));
+  await mkdir("artifacts/reference-application", { recursive: true });
+  async function verifySurface(name) {
+    await page.getByRole("main").waitFor();
+    assert.equal(await page.locator("[data-product-shell]").count(), 1);
+    assert.equal(await page.getByRole("main").count(), 1);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    await page.screenshot({ path: "artifacts/reference-application/" + name + ".png", fullPage: true });
+  }
+  await page.goto(origin);
+  await page.getByRole("heading", { name: "Your learning", exact: true }).waitFor();
+  await verifySurface("dashboard");
+  await page.getByRole("link", { name: "My classes", exact: true }).click();
+  await page.getByRole("heading", { name: "My learning", exact: true }).waitFor();
+  await verifySurface("my-learning");
+  await page.getByRole("button", { name: "Open class AI & Digital Skills" }).click();
+  await page.getByRole("heading", { name: "AI & Digital Skills", exact: true }).waitFor();
+  await verifySurface("class");
+  await page.getByRole("button", { name: "Mark activity complete" }).click();
+  assert.equal(await page.getByRole("progressbar", { name: "Class progress" }).getAttribute("aria-valuenow"), "2");
+  await page.getByRole("tab", { name: "My notes" }).click();
+  await page.getByRole("textbox", { name: "Session notes" }).fill("Check the original source.");
+  await page.getByRole("button", { name: "Save notes" }).click();
+  await page.getByText("Notes saved.").waitFor();
+  await page.reload();
+  await page.getByRole("button", { name: "Open Working with AI" }).click();
+  await page.getByRole("tab", { name: "My notes" }).click();
+  assert.equal(await page.getByRole("textbox", { name: "Session notes" }).inputValue(), "Check the original source.");
+  await verifySurface("class-notes");
+  await page.getByRole("link", { name: "Home", exact: true }).click();
+  await page.getByRole("heading", { name: "Your learning", exact: true }).waitFor();
+  assert.equal(await page.getByRole("progressbar", { name: "Overall lesson progress" }).getAttribute("aria-valuenow"), "2");
+  await page.getByRole("button", { name: "Reset scenario" }).click();
+  assert.equal(await page.getByRole("progressbar", { name: "Overall lesson progress" }).getAttribute("aria-valuenow"), "1");
+  assert.deepEqual(external, [], "Reference app attempted external network access");
+  assert.deepEqual(errors, [], "Reference app raised browser errors");
+  console.log("Reference learner journey passed");
+} finally {
+  await browser?.close();
+  server.kill();
+}
