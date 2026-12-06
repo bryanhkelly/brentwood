@@ -1605,11 +1605,13 @@
       "components": [],
       "legacySources": ["src/routes/groups.tsx", "src/routes/groups_.$groupId.tsx", "src/routes/groups_.new.tsx"],
       "requirements": "CAN OS group directory, detail, membership requests, moderation, sessions and discussion. Current Class study group panel and guardian consent do not establish standalone parity.",
-      "status": "legacy-gap-candidate",
+      "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [],
-      "referenceStories": []
+      "referenceStories": ["src/reference/study-group-profile-page.stories.tsx"],
+      "productionExport": "StudyGroupProfilePage",
+      "productionSource": "src/components/workspace/administrative-record-pages.tsx"
     },
     {
       "id": "administration.field-trips",
@@ -1686,11 +1688,13 @@
         "src/routes/operations.interest-events_.new.tsx"
       ],
       "requirements": "Event creation/detail, registrations and RSVP evidence. Confirm canonical event contract rather than copy.",
-      "status": "legacy-gap-candidate",
+      "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [],
-      "referenceStories": []
+      "referenceStories": ["src/reference/event-profile-page.stories.tsx"],
+      "productionExport": "EventProfilePage",
+      "productionSource": "src/components/workspace/administrative-record-pages.tsx"
     },
     {
       "id": "administration.enrichment",

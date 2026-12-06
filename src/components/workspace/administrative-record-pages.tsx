@@ -19,6 +19,7 @@ type RecordIdentity = {
   summary?: readonly { id: string; label: string; value: string; detail?: string }[];
   status?: { label: string; tone: StatusTone };
   facts: readonly RecordFact[];
+  description?: string;
 };
 
 type RecordState<T> =
@@ -32,6 +33,7 @@ type RecordControls<T> = {
   breadcrumbs?: ReactNode;
   rail?: ReactNode;
   additionalTabs?: readonly ContentTab[];
+  overviewContent?: ReactNode;
   onRetry?: () => void;
 };
 
@@ -130,8 +132,13 @@ function AdministrativeRecord<T extends RecordIdentity>({
   breadcrumbs,
   rail,
   additionalTabs = [],
+  overviewContent,
   onRetry,
-}: RecordControls<T> & { label: string; identityKind: "organization" | "deployment" | "class" | "site" | "program"; sections: readonly ContentTab[] }) {
+}: RecordControls<T> & {
+  label: string;
+  identityKind: "organization" | "deployment" | "class" | "site" | "program" | "event" | "study-group" | "course";
+  sections: readonly ContentTab[];
+}) {
   const titleId = useId();
   return (
     <PageFrame id="main-content" width="wide" aria-labelledby={titleId}>
@@ -165,9 +172,17 @@ function AdministrativeRecord<T extends RecordIdentity>({
                   id: "overview",
                   label: "Overview",
                   content: (
-                    <Panel title={label + " details"}>
-                      <RecordFacts items={state.record.facts} />
-                    </Panel>
+                    <Stack gap="relaxed">
+                      <Panel title={label + " details"}>
+                        <Stack>
+                          {state.record.description && (
+                            <Typography as="p" variant="reading">{state.record.description}</Typography>
+                          )}
+                          <RecordFacts items={state.record.facts} />
+                        </Stack>
+                      </Panel>
+                      {overviewContent}
+                    </Stack>
                   ),
                 },
                 ...sections,
@@ -368,4 +383,114 @@ export function ClassAdministrationPage(props: ClassAdministrationPageProps) {
     });
   }
   return <AdministrativeRecord {...props} label="Class" identityKind="class" sections={sections} />;
+}
+
+export type EventProfilePageProps = RecordControls<
+  RecordIdentity & {
+    agenda?: ReactNode;
+    hosts?: RelatedCollection<RelatedRow & { role: string }>;
+    registrations?: RelatedCollection<RelatedRow & { response: string; attendance: string }>;
+    resources?: ReactNode;
+    updates?: ReactNode;
+  }
+>;
+
+/** Calendar/interest event presentation. RSVP and observed attendance are distinct,
+ * and a public attendee view never receives private registration details. */
+export function EventProfilePage(props: EventProfilePageProps) {
+  const record = props.state.kind === "ready" ? props.state.record : undefined;
+  const sections: ContentTab[] = [];
+  if (record?.agenda) sections.push({ id: "agenda", label: "Agenda", content: record.agenda });
+  if (record?.hosts) {
+    sections.push({
+      id: "hosts",
+      label: "Hosts",
+      content: (
+        <RelatedRecords
+          title="Hosts and speakers"
+          identity="Person"
+          collection={record.hosts}
+          people
+          columns={[{ id: "role", title: "Role", render: (row) => row.role }]}
+        />
+      ),
+    });
+  }
+  if (record?.registrations) {
+    sections.push({
+      id: "registrations",
+      label: "RSVPs and check-in",
+      content: (
+        <RelatedRecords
+          title="Registrations"
+          identity="Participant"
+          collection={record.registrations}
+          people
+          columns={[
+            { id: "response", title: "RSVP", render: (row) => row.response },
+            { id: "attendance", title: "Attendance", render: (row) => row.attendance },
+          ]}
+        />
+      ),
+    });
+  }
+  if (record?.resources) sections.push({ id: "resources", label: "Resources", content: record.resources });
+  if (record?.updates) sections.push({ id: "updates", label: "Updates", content: record.updates });
+  return <AdministrativeRecord {...props} label="Event" identityKind="event" sections={sections} />;
+}
+
+export type StudyGroupProfilePageProps = RecordControls<
+  RecordIdentity & {
+    members?: RelatedCollection<RelatedRow & { role: string; membership: string }>;
+    sessions?: RelatedCollection<RelatedRow & { starts: string; location: string }>;
+    discussion?: ReactNode;
+    resources?: ReactNode;
+    moderation?: ReactNode;
+  }
+>;
+
+/** Membership, guardian consent and moderation commands belong to the owning
+ * Class-scoped adapter. Private content must be omitted, not merely hidden. */
+export function StudyGroupProfilePage(props: StudyGroupProfilePageProps) {
+  const record = props.state.kind === "ready" ? props.state.record : undefined;
+  const sections: ContentTab[] = [];
+  if (record?.discussion) sections.push({ id: "discussion", label: "Discussion", content: record.discussion });
+  if (record?.resources) sections.push({ id: "resources", label: "Resources", content: record.resources });
+  if (record?.sessions) {
+    sections.push({
+      id: "sessions",
+      label: "Sessions",
+      content: (
+        <RelatedRecords
+          title="Sessions"
+          identity="Session"
+          collection={record.sessions}
+          columns={[
+            { id: "starts", title: "Starts", render: (row) => row.starts },
+            { id: "location", title: "Location", render: (row) => row.location },
+          ]}
+        />
+      ),
+    });
+  }
+  if (record?.members) {
+    sections.push({
+      id: "members",
+      label: "Members",
+      content: (
+        <RelatedRecords
+          title="Members"
+          identity="Person"
+          collection={record.members}
+          people
+          columns={[
+            { id: "role", title: "Role", render: (row) => row.role },
+            { id: "membership", title: "Membership", render: (row) => row.membership },
+          ]}
+        />
+      ),
+    });
+  }
+  if (record?.moderation) sections.push({ id: "moderation", label: "Moderation", content: record.moderation });
+  return <AdministrativeRecord {...props} label="Study group" identityKind="study-group" sections={sections} />;
 }

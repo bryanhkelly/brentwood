@@ -1,6 +1,7 @@
 // Original fictional vector assets for visual review; not production photos or logos.
 const svg = (body: string) =>
-  "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 112">' + body + "</svg>");
+  "data:image/svg+xml;charset=utf-8," +
+  encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 112">' + body + "</svg>");
 
 export const examplePortrait = svg(
   '<rect width="112" height="112" fill="#dbe7f5"/><path d="M0 112c1-31 26-44 56-44s55 13 56 44" fill="#213a59"/><path d="M42 63h28v19L56 93 42 82z" fill="#b87956"/><ellipse cx="56" cy="43" rx="24" ry="30" fill="#d39a72"/><path d="M31 43C26 10 44 5 61 10c17 0 25 15 21 32L74 30l-6-8c-9 7-23 10-31 10z" fill="#273343"/><path d="M47 55q9 7 18 0" stroke="#824c39" fill="none" stroke-width="2"/><circle cx="46" cy="43" r="2" fill="#273343"/><circle cx="66" cy="43" r="2" fill="#273343"/><path d="m42 79 14 14 14-14 9 5-13 28H46L33 84z" fill="#f4f7fb"/>',

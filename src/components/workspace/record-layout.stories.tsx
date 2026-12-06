@@ -4,7 +4,12 @@ import { EntityCard, RecordHeader, RecordLayout, RecordFacts } from "./record-la
 import { DashboardPanel } from "./dashboard-layout";
 import { StatusBadge } from "./workspace-panel";
 import { Button } from "../ui/button";
-import { examplePortrait, exampleClassArtwork, exampleOrganizationMark, exampleSiteArtwork } from "../../reference/fixtures/example-record-images";
+import {
+  examplePortrait,
+  exampleClassArtwork,
+  exampleOrganizationMark,
+  exampleSiteArtwork,
+} from "../../reference/fixtures/example-record-images";
 
 const meta = {
   id: "v6-1-templates-directories-and-records",
@@ -234,7 +239,7 @@ export const SchoolDayEvidenceTiles: Story = {
 
 export const IdentityHeaderFamily: Story = {
   render: () => (
-    <div className="space-y-8 bg-background p-4 sm:p-8">
+    <main className="space-y-8 bg-background p-4 sm:p-8">
       <RecordHeader
         eyebrow="People"
         title="Jordan Williams"
@@ -264,11 +269,13 @@ export const IdentityHeaderFamily: Story = {
         identity={{ kind: "site", imageSrc: exampleSiteArtwork }}
       />
       <RecordHeader eyebrow="Programs" title="Digital skills" identity={{ kind: "program" }} />
-    </div>
+      <RecordHeader eyebrow="Events" title="Community open house" identity={{ kind: "event" }} />
+      <RecordHeader eyebrow="Study groups" title="Digital skills study circle" identity={{ kind: "study-group" }} />
+    </main>
   ),
   play: async ({ canvasElement }) => {
     const headers = [...canvasElement.querySelectorAll("header")];
-    await expect(headers).toHaveLength(5);
+    await expect(headers).toHaveLength(7);
     for (const header of headers) {
       const image = header.querySelector("[data-record-identity]")!;
       const heading = header.querySelector("h1")!;
@@ -278,7 +285,9 @@ export const IdentityHeaderFamily: Story = {
       const imageRect = image.getBoundingClientRect();
       const headingRect = heading.getBoundingClientRect();
       if (header.clientWidth >= 500) {
-        await expect(direction === "rtl" ? imageRect.left >= headingRect.right : imageRect.right <= headingRect.left).toBe(true);
+        await expect(
+          direction === "rtl" ? imageRect.left >= headingRect.right : imageRect.right <= headingRect.left,
+        ).toBe(true);
       }
     }
   },

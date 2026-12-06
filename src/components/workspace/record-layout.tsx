@@ -28,7 +28,7 @@ export function RecordHeader({
   subtitle?: React.ReactNode;
   leading?: React.ReactNode;
   identity?: {
-    kind: "person" | "organization" | "site" | "program" | "class" | "deployment";
+    kind: "person" | "organization" | "site" | "program" | "class" | "deployment" | "event" | "study-group" | "course";
     imageSrc?: string;
   };
   metadata?: readonly RecordFact[];
@@ -61,7 +61,17 @@ export function RecordHeader({
                 size="record"
                 shape={identity.kind === "person" ? "circle" : "square"}
                 fallbackIcon={
-                  identity.kind === "person" ? undefined : identity.kind === "deployment" ? "program" : identity.kind
+                  identity.kind === "person"
+                    ? undefined
+                    : identity.kind === "deployment"
+                      ? "program"
+                      : identity.kind === "event"
+                        ? "calendar"
+                        : identity.kind === "study-group"
+                          ? "people"
+                          : identity.kind === "course"
+                            ? "class"
+                            : identity.kind
                 }
                 photoFit={identity.kind === "organization" ? "contain" : "cover"}
               />
