@@ -1,4 +1,5 @@
 import { readFileSync, writeFileSync } from "node:fs";
+import { ROUTE_LIMITS, routeBudgetFindings } from "./route-budgets.mjs";
 const [beforeArg, afterArg, out] = process.argv.slice(2);
 const before = JSON.parse(readFileSync(beforeArg, "utf8"));
 const after = JSON.parse(readFileSync(afterArg, "utf8"));
@@ -29,5 +30,12 @@ const report = {
     .map((route) => route.module),
   methodology: after.methodology,
 };
+const findings = routeBudgetFindings(report);
+report.budgets = { limits: ROUTE_LIMITS, passed: findings.length === 0, findings };
 writeFileSync(out, JSON.stringify(report, null, 2) + "\n");
 console.log("Route performance comparison", JSON.stringify(report));
+if (findings.length) {
+  console.error("Consumer page budgets exceeded:\n" + findings.join("\n"));
+  process.exit(1);
+}
+console.log("Consumer page budgets passed.");

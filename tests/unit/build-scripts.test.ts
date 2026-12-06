@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 import { buildTokens, toToken } from "../../scripts/tokens.mjs";
 import { layerOf, stabilityOf } from "../../scripts/catalog-classification.mjs";
 import { rewriteSpecifiers } from "../../scripts/fix-declaration-extensions.mjs";
+import { routeBudgetFindings } from "../../scripts/route-budgets.mjs";
 
 describe("DTCG token export", () => {
   const tokens = buildTokens(readFileSync(new URL("../../src/styles.css", import.meta.url), "utf8"));
@@ -55,5 +56,30 @@ describe("declaration specifier rewriting", () => {
   test("leaves packages and explicit extensions alone", () => {
     const source = 'import React from "react";\nexport * from "./a.js";\nimport "./styles.css";';
     expect(rewriteSpecifiers(source, target)).toBe(source);
+  });
+});
+
+describe("consumer page budgets", () => {
+  // Measured December 6, 2026 on Becomuna 07360f69: approved package versus candidate.
+  const measured = {
+    initial: { before: 138243, after: 135201 },
+    routes: [
+      { module: "src/pages/intelligence-page.tsx", before: 151436, after: 161162 },
+      { module: "src/pages/class-detail.tsx", before: 144487, after: 146520 },
+      { module: "src/pages/new-page.tsx", before: null, after: 90000 },
+    ],
+  };
+  test("pass the first measured comparison", () => {
+    expect(routeBudgetFindings(measured)).toEqual([]);
+  });
+  test("flag initial and page growth past the limits", () => {
+    const grown = {
+      initial: { before: 100000, after: 106000 },
+      routes: [{ module: "src/pages/a.tsx", before: 100000, after: 111000 }],
+    };
+    expect(routeBudgetFindings(grown)).toEqual([
+      "initial JavaScript grew 6.0% (limit 5%)",
+      "src/pages/a.tsx grew 11.0% (limit 10%)",
+    ]);
   });
 });
