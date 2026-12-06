@@ -230,7 +230,10 @@ function ReferenceApp() {
                 route.kind === "staffAttendance" ||
                 (route.kind === "staffClass" && route.mode === "instructor")
               ? "teaching"
-              : route.kind === "facilitation" || (route.kind === "staffClass" && route.mode === "facilitator")
+              : route.kind === "facilitation" ||
+                  route.kind === "session" ||
+                  route.kind === "display" ||
+                  (route.kind === "staffClass" && route.mode === "facilitator")
                 ? "facilitation"
                 : "dashboard";
   const navEntries =
@@ -289,7 +292,9 @@ function ReferenceApp() {
                     routes.calendar,
                     routes.messages,
                   ]
-                : [routes[activeRole]];
+                : activeRole === "facilitation"
+                  ? [routes.facilitation, routes.session, routes.display]
+                  : [routes[activeRole]];
   const attendance = attendanceFor(state, "alex");
   const item = {
     id: pilotClass.id,

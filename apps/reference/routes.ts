@@ -1,4 +1,16 @@
 export const routes = {
+  session: {
+    path: "/facilitation/session",
+    catalogId: "instruction.session",
+    label: "Facilitator session",
+    icon: "class",
+  },
+  display: {
+    path: "/facilitation/display",
+    catalogId: "instruction.display",
+    label: "Classroom display",
+    icon: "class",
+  },
   purchase: {
     path: "/marketplace/purchase",
     catalogId: "commerce.purchasing",
@@ -279,6 +291,8 @@ export function resolveRoute(path: string) {
   if (path === routes.purchase.path) return { kind: "purchase" } as const;
   if (path === routes.procurement.path) return { kind: "procurement" } as const;
   if (path === routes.billing.path) return { kind: "billing" } as const;
+  if (path === routes.session.path) return { kind: "session" } as const;
+  if (path === routes.display.path) return { kind: "display" } as const;
   const staff = /^\/teaching\/classes\/([^/?]+)(?:\?mode=(instructor|facilitator))?$/.exec(path);
   if (staff) {
     try {

@@ -239,6 +239,16 @@ try {
   await page.getByRole("button", { name: "Send recovery link" }).click();
   await page.getByText("Recovery instructions requested.", { exact: true }).waitFor();
   await verifySurface("account-recovery");
+  await page.goto(origin + "/#/facilitation/session");
+  await page.getByRole("heading", { name: "Facilitator session", exact: true }).waitFor();
+  await page.getByRole("textbox", { name: "Facilitator pairing code" }).fill("DEMO-ABCDE");
+  await page.getByRole("button", { name: "Pair device" }).click();
+  await page.getByRole("button", { name: "Recheck connection" }).click();
+  await verifySurface("facilitator-session");
+  await page.goto(origin + "/#/facilitation/display");
+  await page.getByRole("button", { name: "Activate display" }).click();
+  await page.getByText("Public lesson prompt", { exact: true }).waitFor();
+  await verifySurface("classroom-display");
   assert.deepEqual(external, [], "Reference app attempted external network access");
   assert.deepEqual(errors, [], "Reference app raised browser errors");
   console.log("Reference learner journey passed");
