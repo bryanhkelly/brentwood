@@ -25,7 +25,11 @@ import { Purchase } from "../../src/reference/fixtures/purchase-example";
 
 import { FacilitatorSessionExample, ClassroomDisplayExample } from "../../src/reference/fixtures/facilitated-learning-example";
 
+import { ClassificationExample, RelationshipsExample } from "../../src/reference/fixtures/relationship-example";
+
 export const extendedPages = {
+  relationships: () => <RelationshipsExample />,
+  classification: () => <ClassificationExample />,
   session: () => <FacilitatorSessionExample />,
   display: () => <ClassroomDisplayExample />,
   purchase: () => <Purchase />,

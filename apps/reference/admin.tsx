@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   Button,
+  Inline,
   ClassAdministrationPage,
   ClassDirectoryPage,
   ClassRegistrationPage,
@@ -180,9 +181,17 @@ export function AdminExperience({
             },
           }}
           actions={
-            <Button variant="outline" onClick={to("people")}>
-              People directory
-            </Button>
+            <Inline>
+              <Button variant="outline" onClick={to("people")}>
+                People directory
+              </Button>
+              <Button variant="outline" onClick={to("relationships")}>
+                Relationships
+              </Button>
+              <Button variant="outline" onClick={to("classification")}>
+                Classification
+              </Button>
+            </Inline>
           }
         />
       );

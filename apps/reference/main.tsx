@@ -211,6 +211,8 @@ function ReferenceApp() {
         : isAdmin ||
             [
               "launch",
+              "relationships",
+              "classification",
               "websiteBrand",
               "websitePreview",
               "campaigns",
