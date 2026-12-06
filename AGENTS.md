@@ -44,6 +44,7 @@ Frozen **named** non-reporting exports and maturity contracts live in `scripts/p
 
 - Prefer a branch and pull request for multi-file work. Do not push one-file commits that leave main red between steps.
 - Batch related changes: implementation + stories + docs + capture updates in one coherent revision.
+- Run `npm run docs:check` and `npm run docs:test` for documentation and catalog changes. Use `npm run docs:status`, `npm run docs:log` and `npm run docs:inventory` to read the current local projections.
 - Run `npm run check` (lint, format, tokens, unit, typecheck, build, package smoke) and `npm run test:storybook` before pushing. Analytics-owned and shared capture/smoke scripts are excluded from Prettier.
 - For initiative work, update the existing product catalog and permanent guidance; record a unique dated development log entry with actual verification, limitations and exact revision. Remove accepted work specifications and state records through the coordinator. No archive directory or competing inventory.
 - Keep status docs short (`FOUNDATION-READINESS`, `RELEASE-READINESS`, `OPEN-GAPS`). Do not append long agent pass journals there. `docs/OPEN-GAPS.md` is the single status page; record decisions in `docs/DECISIONS.md`.

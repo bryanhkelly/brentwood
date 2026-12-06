@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit",
     "test:foundations": "node --test tests/foundations.test.mjs tests/published-fonts.test.mjs tests/component-naming.test.mjs",
     "test:storybook": "vitest run --config vitest.storybook.config.ts",
-    "check": "npm run lint && npm run format:check && npm run naming:check && npm run test:foundations && npm run test:unit && npm run typecheck && npm run build && npm run test:publish && npm run test:size && npm run test:package && npm run build-storybook && npm run test:storybook",
+    "check": "npm run docs:check && npm run docs:test && npm run lint && npm run format:check && npm run naming:check && npm run test:foundations && npm run test:unit && npm run typecheck && npm run build && npm run test:publish && npm run test:size && npm run test:package && npm run build-storybook && npm run test:storybook",
     "build": "vite build --config vite.library.config.ts && tsc -p tsconfig.build.json && node scripts/fix-declaration-extensions.mjs && node scripts/build-fonts.mjs && node scripts/copy-font-licenses.mjs && node scripts/build-tokens.mjs && npm run build:catalog",
     "test:size": "node scripts/check-bundle-size.mjs",
     "test:publish": "publint --strict && attw --pack . --profile esm-only --exclude-entrypoints styles.css fonts.css",
@@ -27,7 +27,12 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "review:adaptation": "node scripts/capture-adaptation-review.mjs",
-    "review:compare": "node scripts/compare-visual-baseline.mjs"
+    "review:compare": "node scripts/compare-visual-baseline.mjs",
+    "docs:check": "node scripts/check-page-docs.mjs",
+    "docs:test": "node --test tests/page-docs.test.mjs",
+    "docs:status": "node scripts/check-page-docs.mjs status",
+    "docs:log": "node scripts/check-page-docs.mjs log",
+    "docs:inventory": "node scripts/check-page-docs.mjs inventory"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "5.3.0",

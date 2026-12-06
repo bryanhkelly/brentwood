@@ -35,6 +35,8 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - run: npm run docs:check
+      - run: npm run docs:test
       - run: npm run lint
       - name: Check formatting and show exact remediation diff on failure
         run: |

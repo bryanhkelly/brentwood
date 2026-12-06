@@ -11,7 +11,8 @@
     "Inventory candidates, not owner-approved production page contracts. Route aliases, transport and public branded surfaces do not become authenticated pages.",
     "A route grouping is a working hypothesis; distinguish separate detail pages and role variants during semantic review.",
     "CAN OS route files and navigation metadata are source inventory; unresolved items are explicitly not accepted or dropped.",
-    "No page export or API implementation is claimed. Storybook references remain examples pending promotion."
+    "No page export or API implementation is claimed. Storybook references remain examples pending promotion.",
+    "Legacy gap candidates were retained where source inspection demonstrates distinct workflows (groups, field trips, school years, managed links, interest events, connected workflows). Enrichment may consolidate into common program discovery. No additional pages are asserted necessary until domain and API review."
   ],
   "pages": [
     {
@@ -38,6 +39,9 @@
           "component": "ClassWorkspacePage",
           "source": "consolidation"
         }
+      ],
+      "referenceStories": [
+        "src/reference/instructional-workspace.stories.tsx"
       ]
     },
     {
@@ -55,7 +59,10 @@
       "status": "inventory-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
-      "routes": []
+      "routes": [],
+      "referenceStories": [
+        "src/reference/learner-home.stories.tsx"
+      ]
     },
     {
       "id": "learner.my-learning",
@@ -82,6 +89,9 @@
           "component": "MyLearningPage",
           "source": "consolidation"
         }
+      ],
+      "referenceStories": [
+        "src/reference/administrative-collection.stories.tsx"
       ]
     },
     {
@@ -115,6 +125,10 @@
           "variant": "grades",
           "source": "consolidation"
         }
+      ],
+      "referenceStories": [
+        "src/reference/assessment.stories.tsx",
+        "src/reference/submission-review.stories.tsx"
       ]
     },
     {
@@ -191,6 +205,10 @@
           "component": "FamilyClassGradesPage",
           "source": "consolidation"
         }
+      ],
+      "referenceStories": [
+        "src/reference/record-matrix.stories.tsx",
+        "src/reference/record-form.stories.tsx"
       ]
     },
     {
@@ -216,6 +234,9 @@
           "component": "ClassroomConnectPage",
           "source": "consolidation"
         }
+      ],
+      "referenceStories": [
+        "src/reference/instructional-workspace.stories.tsx"
       ]
     },
     {
@@ -244,6 +265,9 @@
           "component": "FamilyPage",
           "source": "consolidation"
         }
+      ],
+      "referenceStories": [
+        "src/reference/guardian-home.stories.tsx"
       ]
     },
     {
@@ -270,7 +294,8 @@
           "component": "StudyGroupGuardianPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "referenceStories": []
     },
     {
       "id": "instruction.dashboard",
@@ -309,6 +334,9 @@
           "variant": "sessions",
           "source": "consolidation"
         }
+      ],
+      "referenceStories": [
+        "src/reference/teaching-workspace.stories.tsx"
       ]
     },
     {
@@ -335,6 +363,10 @@
           "component": "StaffClassWorkspacePage",
           "source": "consolidation"
         }
+      ],
+      "referenceStories": [
+        "src/reference/teaching-workspace.stories.tsx",
+        "src/reference/instructional-workspace.stories.tsx"
       ]
     },
     {
@@ -360,7 +392,8 @@
           "component": "FacilitatorSessionPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "referenceStories": []
     },
     {
       "id": "instruction.display",
@@ -385,7 +418,8 @@
           "component": "ClassroomDisplayPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "referenceStories": []
     },
     {
       "id": "instruction.scoring",
@@ -410,6 +444,10 @@
           "component": "AssessmentScoringPage",
           "source": "consolidation"
         }
+      ],
+      "referenceStories": [
+        "src/reference/assessment.stories.tsx",
+        "src/reference/submission-review.stories.tsx"
       ]
     },
     {
@@ -435,6 +473,9 @@
           "component": "AttendancePage",
           "source": "consolidation"
         }
+      ],
+      "referenceStories": [
+        "src/reference/record-matrix.stories.tsx"
       ]
     },
     {
@@ -463,6 +504,9 @@
           "component": "RegistrarPage",
           "source": "consolidation"
         }
+      ],
+      "referenceStories": [
+        "src/reference/registrar-home.stories.tsx"
       ]
     },
     {
@@ -481,7 +525,10 @@
       "status": "inventory-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
-      "routes": []
+      "routes": [],
+      "referenceStories": [
+        "src/reference/site-leader-home.stories.tsx"
+      ]
     },
     {
       "id": "administration.programs",
@@ -506,6 +553,9 @@
           "component": "OverviewPage",
           "source": "consolidation"
         }
+      ],
+      "referenceStories": [
+        "src/reference/program-administrator.stories.tsx"
       ]
     },
     {
@@ -531,7 +581,8 @@
           "component": "CatalogPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "referenceStories": []
     },
     {
       "id": "administration.curriculum",
@@ -547,7 +598,9 @@
         "src/routes/operations.curriculum.tsx",
         "src/routes/operations.curriculum_.$courseId.tsx",
         "src/routes/operations.curriculum_.new.tsx",
-        "src/routes/operations.curriculum_.publishing.tsx"
+        "src/routes/operations.curriculum_.publishing.tsx",
+        "src/routes/canonical.assessment-publications.tsx",
+        "src/routes/canonical.blueprint-reviews.tsx"
       ],
       "requirements": "Authoring and publishing; verify editor states.",
       "status": "inventory-candidate",
@@ -559,6 +612,9 @@
           "component": "CurriculumPage",
           "source": "consolidation"
         }
+      ],
+      "referenceStories": [
+        "src/reference/editor-studio.stories.tsx"
       ]
     },
     {
@@ -584,7 +640,8 @@
           "component": "DeploymentsPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "referenceStories": []
     },
     {
       "id": "administration.deployment-detail",
@@ -615,7 +672,8 @@
           "component": "DeploymentCredentialAdministrationPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "referenceStories": []
     },
     {
       "id": "administration.classes",
@@ -640,6 +698,9 @@
           "component": "ClassesPage",
           "source": "consolidation"
         }
+      ],
+      "referenceStories": [
+        "src/reference/administrative-collection.stories.tsx"
       ]
     },
     {
@@ -671,7 +732,8 @@
           "component": "ClassCredentialAdministrationPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "referenceStories": []
     },
     {
       "id": "administration.enrollments",
@@ -688,7 +750,11 @@
         "src/routes/admissions.intake_.new.tsx",
         "src/routes/programs.noncredit.enrollment.tsx",
         "src/routes/guardian.enrollment-changes.tsx",
-        "src/routes/guardian.admission-offers.tsx"
+        "src/routes/guardian.admission-offers.tsx",
+        "src/routes/admissions.capacity.tsx",
+        "src/routes/admissions.invite-families.tsx",
+        "src/routes/guardian.course-approvals.tsx",
+        "src/routes/operations.course-requests.tsx"
       ],
       "requirements": "Registration through enrollment, waitlist, consent, transfer and withdrawal.",
       "status": "inventory-candidate",
@@ -700,6 +766,9 @@
           "component": "EnrollmentsPage",
           "source": "consolidation"
         }
+      ],
+      "referenceStories": [
+        "src/reference/guided-configuration.stories.tsx"
       ]
     },
     {
@@ -716,7 +785,10 @@
         "src/routes/admissions.graduation.tsx",
         "src/routes/admissions.credential-delivery.tsx",
         "src/routes/admissions.transcripts.tsx",
-        "src/routes/canonical.noncredit.completion.tsx"
+        "src/routes/canonical.noncredit.completion.tsx",
+        "src/routes/canonical.completion-evidence-reviews.tsx",
+        "src/routes/canonical.issuer-access.tsx",
+        "src/routes/canonical_.noncredit-review-queue.tsx"
       ],
       "requirements": "Review and award outcomes without inferring evidence.",
       "status": "inventory-candidate",
@@ -728,7 +800,8 @@
           "component": "CompletionPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "referenceStories": []
     },
     {
       "id": "administration.organizations",
@@ -754,6 +827,9 @@
           "component": "OrganizationsPage",
           "source": "consolidation"
         }
+      ],
+      "referenceStories": [
+        "src/reference/administrative-collection.stories.tsx"
       ]
     },
     {
@@ -768,7 +844,11 @@
       ],
       "legacySources": [
         "src/routes/sites.$siteId.index.tsx",
-        "src/routes/sites.$siteId.profile.tsx"
+        "src/routes/sites.$siteId.profile.tsx",
+        "src/routes/o.$organizationSlug.$siteSlug.index.tsx",
+        "src/routes/o.$organizationSlug.$siteSlug.profile.tsx",
+        "src/routes/sites.$siteId.parent-information.tsx",
+        "src/routes/student.my-school.tsx"
       ],
       "requirements": "Operation/site context.",
       "status": "inventory-candidate",
@@ -780,7 +860,8 @@
           "component": "OrganizationPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "referenceStories": []
     },
     {
       "id": "administration.people",
@@ -796,7 +877,9 @@
         "src/routes/admin_.people.tsx",
         "src/routes/staff.students.index.tsx",
         "src/routes/staff.teachers.tsx",
-        "src/routes/profiles.tsx"
+        "src/routes/profiles.tsx",
+        "src/routes/admin_.invite.tsx",
+        "src/routes/staff.students.$personId.tsx"
       ],
       "requirements": "Person/staff/learner views; individual profile may be a distinct record.",
       "status": "inventory-candidate",
@@ -808,6 +891,9 @@
           "component": "InstitutionalPeoplePage",
           "source": "consolidation"
         }
+      ],
+      "referenceStories": [
+        "src/reference/administrative-collection.stories.tsx"
       ]
     },
     {
@@ -833,7 +919,8 @@
           "component": "InstitutionalRelationshipsPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "referenceStories": []
     },
     {
       "id": "administration.classification",
@@ -858,7 +945,8 @@
           "component": "InstitutionalTagsPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "referenceStories": []
     },
     {
       "id": "administration.settings",
@@ -874,7 +962,8 @@
         "src/routes/settings.tsx",
         "src/routes/settings_.school.$module.tsx",
         "src/routes/operations.course-policies.tsx",
-        "src/routes/operations.jurisdiction-profiles.tsx"
+        "src/routes/operations.jurisdiction-profiles.tsx",
+        "src/routes/student.settings.tsx"
       ],
       "requirements": "Capability-gated policy and institutional settings.",
       "status": "inventory-candidate",
@@ -886,7 +975,8 @@
           "component": "InstitutionalSettingsPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "referenceStories": []
     },
     {
       "id": "administration.accounts",
@@ -913,6 +1003,9 @@
           "component": "PlatformAccountsPage",
           "source": "consolidation"
         }
+      ],
+      "referenceStories": [
+        "src/reference/brentwood-operational-experiences.stories.tsx"
       ]
     },
     {
@@ -932,7 +1025,9 @@
         "src/routes/launch.school_.$programId.tsx",
         "src/routes/launch.staff.tsx",
         "src/routes/launch.student.tsx",
-        "src/routes/launch.family.tsx"
+        "src/routes/launch.family.tsx",
+        "src/routes/o.$organizationSlug.$siteSlug.launch.tsx",
+        "src/routes/readiness.tsx"
       ],
       "requirements": "Entry resolver is not separate design; launch lifecycle stages.",
       "status": "inventory-candidate",
@@ -949,6 +1044,9 @@
           "component": "LaunchWorkspacePage",
           "source": "consolidation"
         }
+      ],
+      "referenceStories": [
+        "src/reference/launch-studio.stories.tsx"
       ]
     },
     {
@@ -983,6 +1081,9 @@
           "component": "WebsiteBrandPage",
           "source": "consolidation"
         }
+      ],
+      "referenceStories": [
+        "src/reference/launch-studio.stories.tsx"
       ]
     },
     {
@@ -1010,7 +1111,8 @@
           "component": "SurveyAdministrationPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "referenceStories": []
     },
     {
       "id": "administration.campaigns",
@@ -1042,6 +1144,10 @@
           "component": "CampaignDetailPage",
           "source": "consolidation"
         }
+      ],
+      "referenceStories": [
+        "src/reference/brentwood-operational-experiences.stories.tsx",
+        "src/reference/recipient-distribution.stories.tsx"
       ]
     },
     {
@@ -1068,7 +1174,8 @@
           "component": "StudentServicesPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "referenceStories": []
     },
     {
       "id": "administration.safeguarding",
@@ -1098,7 +1205,8 @@
           "component": "SafeguardingWorkspacePage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "referenceStories": []
     },
     {
       "id": "shared.student-care",
@@ -1113,7 +1221,8 @@
       ],
       "legacySources": [
         "src/routes/student.support.tsx",
-        "src/routes/guardian.health.tsx"
+        "src/routes/guardian.health.tsx",
+        "src/routes/support.tsx"
       ],
       "requirements": "Personal/guardian and staff-authorized variants; do not expose private fields by visual role alone.",
       "status": "inventory-candidate",
@@ -1140,7 +1249,8 @@
           "component": "StaffStudentCarePage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "referenceStories": []
     },
     {
       "id": "shared.dashboard",
@@ -1166,7 +1276,8 @@
           "component": "DashboardRoute",
           "source": "consolidation"
         }
-      ]
+      ],
+      "referenceStories": []
     },
     {
       "id": "shared.calendar",
@@ -1209,6 +1320,10 @@
           "component": "CalendarEventPage",
           "source": "consolidation"
         }
+      ],
+      "referenceStories": [
+        "src/reference/calendar-views.stories.tsx",
+        "src/reference/schedule.stories.tsx"
       ]
     },
     {
@@ -1235,6 +1350,9 @@
           "component": "NotificationsPage",
           "source": "consolidation"
         }
+      ],
+      "referenceStories": [
+        "src/reference/notification-center.stories.tsx"
       ]
     },
     {
@@ -1255,7 +1373,10 @@
       "status": "inventory-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
-      "routes": []
+      "routes": [],
+      "referenceStories": [
+        "src/reference/conversation.stories.tsx"
+      ]
     },
     {
       "id": "shared.profile",
@@ -1280,7 +1401,8 @@
           "component": "ProfessionalProfilePage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "referenceStories": []
     },
     {
       "id": "shared.activity",
@@ -1306,7 +1428,8 @@
           "component": "PersonalActivityPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "referenceStories": []
     },
     {
       "id": "shared.conferences",
@@ -1329,6 +1452,9 @@
           "component": "ConferencesPage",
           "source": "consolidation"
         }
+      ],
+      "referenceStories": [
+        "src/reference/appointment-selection.stories.tsx"
       ]
     },
     {
@@ -1343,7 +1469,9 @@
         "DiscoveryDetailPage"
       ],
       "legacySources": [
-        "src/routes/explore.index.tsx"
+        "src/routes/explore.index.tsx",
+        "src/routes/enrichment.tsx",
+        "src/routes/enrichment_.$seasonId.tsx"
       ],
       "requirements": "Catalog and offering detail; read-only public source where appropriate.",
       "status": "inventory-candidate",
@@ -1360,7 +1488,8 @@
           "component": "DiscoveryDetailPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "referenceStories": []
     },
     {
       "id": "shared.registration",
@@ -1375,7 +1504,8 @@
       "legacySources": [
         "src/routes/access.register.tsx",
         "src/routes/learn.enroll.tsx",
-        "src/routes/join.tsx"
+        "src/routes/join.tsx",
+        "src/routes/family.join.tsx"
       ],
       "requirements": "Consent, capacity, entitlement and enrollment confirmation supplied by caller.",
       "status": "inventory-candidate",
@@ -1387,7 +1517,8 @@
           "component": "RegistrationPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "referenceStories": []
     },
     {
       "id": "shared.survey-response",
@@ -1410,7 +1541,8 @@
           "component": "SurveyInvitationPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "referenceStories": []
     },
     {
       "id": "shared.assistant",
@@ -1427,7 +1559,10 @@
       "status": "inventory-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
-      "routes": []
+      "routes": [],
+      "referenceStories": [
+        "src/reference/assistant-workspace.stories.tsx"
+      ]
     },
     {
       "id": "shared.account",
@@ -1455,6 +1590,9 @@
           "component": "SignInPage",
           "source": "consolidation"
         }
+      ],
+      "referenceStories": [
+        "src/reference/brentwood-operational-experiences.stories.tsx"
       ]
     },
     {
@@ -1478,7 +1616,8 @@
           "component": "NotFoundPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "referenceStories": []
     },
     {
       "id": "commerce.services",
@@ -1503,6 +1642,9 @@
           "component": "ProfessionalServicesPage",
           "source": "consolidation"
         }
+      ],
+      "referenceStories": [
+        "src/reference/brentwood-operational-experiences.stories.tsx"
       ]
     },
     {
@@ -1528,6 +1670,9 @@
           "component": "FundingWorkspacePage",
           "source": "consolidation"
         }
+      ],
+      "referenceStories": [
+        "src/reference/institutional-reporting.stories.tsx"
       ]
     },
     {
@@ -1543,7 +1688,8 @@
       "legacySources": [
         "src/routes/operations.curriculum-marketplace.tsx",
         "src/routes/operations.curriculum-marketplace_.imports.tsx",
-        "src/routes/operations.curriculum-marketplace_.resources.tsx"
+        "src/routes/operations.curriculum-marketplace_.resources.tsx",
+        "src/routes/operations.curriculum-marketplace_.roster.tsx"
       ],
       "requirements": "Catalog purchase and entitlements.",
       "status": "inventory-candidate",
@@ -1555,7 +1701,8 @@
           "component": "InstitutionalPurchasingPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "referenceStories": []
     },
     {
       "id": "commerce.billing",
@@ -1584,7 +1731,8 @@
           "component": "OrganizationInvoicePage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "referenceStories": []
     },
     {
       "id": "intelligence.intelligence",
@@ -1614,6 +1762,11 @@
           "component": "IntelligencePage",
           "source": "consolidation"
         }
+      ],
+      "referenceStories": [
+        "src/reference/executive-dashboard.stories.tsx",
+        "src/reference/geographic-reporting.stories.tsx",
+        "src/reference/institutional-reporting.stories.tsx"
       ]
     },
     {
@@ -1645,7 +1798,151 @@
           "component": "StandardReportPage",
           "source": "consolidation"
         }
+      ],
+      "referenceStories": [
+        "src/reference/analytical-report.stories.tsx",
+        "src/reference/report-document.stories.tsx"
       ]
+    },
+    {
+      "id": "shared.study-groups",
+      "title": "Study groups",
+      "section": "07 Product pages/Shared/Study groups",
+      "group": "Shared",
+      "generation": "assisted",
+      "template": "Collection / Record",
+      "components": [],
+      "legacySources": [
+        "src/routes/groups.tsx",
+        "src/routes/groups_.$groupId.tsx",
+        "src/routes/groups_.new.tsx"
+      ],
+      "requirements": "CAN OS group directory, detail, membership requests, moderation, sessions and discussion. Current Class study group panel and guardian consent do not establish standalone parity.",
+      "status": "legacy-gap-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [],
+      "referenceStories": []
+    },
+    {
+      "id": "administration.field-trips",
+      "title": "Field trips",
+      "section": "07 Product pages/Administration/Field trips",
+      "group": "Administration",
+      "generation": "assisted",
+      "template": "Collection / Record",
+      "components": [],
+      "legacySources": [
+        "src/routes/operations.field-trips.tsx",
+        "src/routes/operations.field-trips_.$tripId.tsx",
+        "src/routes/operations.field-trips_.new.tsx",
+        "src/routes/guardian.field-trips.tsx",
+        "src/routes/student.field-trips.tsx"
+      ],
+      "requirements": "Legacy field-trip collection, creation and detail; learner/guardian participation and consent variants. Verify canonical contracts before building.",
+      "status": "legacy-gap-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [],
+      "referenceStories": []
+    },
+    {
+      "id": "administration.school-years",
+      "title": "School-year setup",
+      "section": "07 Product pages/Administration/School-year setup",
+      "group": "Administration",
+      "generation": "assisted",
+      "template": "Guided workflow",
+      "components": [],
+      "legacySources": [
+        "src/routes/operations.school-years.tsx",
+        "src/routes/operations.school-years_.$yearId.tsx",
+        "src/routes/operations.school-years_.new.tsx"
+      ],
+      "requirements": "Academic calendar configuration and school-year studio; determine retained scope.",
+      "status": "legacy-gap-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [],
+      "referenceStories": []
+    },
+    {
+      "id": "administration.go-links",
+      "title": "Managed Go Links",
+      "section": "07 Product pages/Administration/Managed Go Links",
+      "group": "Administration",
+      "generation": "generated",
+      "template": "Collection / Record",
+      "components": [],
+      "legacySources": [
+        "src/routes/sites.$siteId.go-links.tsx",
+        "src/routes/o.$organizationSlug.$siteSlug.go-links.tsx"
+      ],
+      "requirements": "One exact-site management experience, friendly alias; resolver is transport. Active Becomuna URL reconciliation.",
+      "status": "legacy-gap-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [],
+      "referenceStories": []
+    },
+    {
+      "id": "administration.interest-events",
+      "title": "Interest events",
+      "section": "07 Product pages/Administration/Interest events",
+      "group": "Administration",
+      "generation": "assisted",
+      "template": "Collection / Record",
+      "components": [],
+      "legacySources": [
+        "src/routes/operations.interest-events.tsx",
+        "src/routes/operations.interest-events_.$eventId.tsx",
+        "src/routes/operations.interest-events_.new.tsx"
+      ],
+      "requirements": "Event creation/detail, registrations and RSVP evidence. Confirm canonical event contract rather than copy.",
+      "status": "legacy-gap-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [],
+      "referenceStories": []
+    },
+    {
+      "id": "administration.enrichment",
+      "title": "Enrichment programs",
+      "section": "07 Product pages/Administration/Enrichment programs",
+      "group": "Administration",
+      "generation": "assisted",
+      "template": "Collection / Record",
+      "components": [],
+      "legacySources": [
+        "src/routes/enrichment-review.tsx",
+        "src/routes/guardian.enrichment.tsx",
+        "src/routes/student.experiences.tsx"
+      ],
+      "requirements": "Program/camp discovery and enrollment may share Discover/Registration; retain distinct approval or operations capability only if proven necessary.",
+      "status": "legacy-gap-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [],
+      "referenceStories": []
+    },
+    {
+      "id": "administration.workflow",
+      "title": "Connected workflows",
+      "section": "07 Product pages/Administration/Connected workflows",
+      "group": "Administration",
+      "generation": "assisted",
+      "template": "Master-detail / Record",
+      "components": [],
+      "legacySources": [
+        "src/routes/operations.workflows.tsx",
+        "src/routes/actions.$actionId.tsx"
+      ],
+      "requirements": "Action detail links to owning workflow. Verify whether current dashboard/action surfaces suffice.",
+      "status": "legacy-gap-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [],
+      "referenceStories": []
     }
   ],
   "routes": [
@@ -2235,7 +2532,7 @@
   "legacyRoutes": [
     {
       "path": "src/routes/__root.tsx",
-      "disposition": "unresolved-functional-review",
+      "disposition": "layout-or-route-container-review",
       "pageIds": []
     },
     {
@@ -2297,8 +2594,10 @@
     },
     {
       "path": "src/routes/actions.$actionId.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.workflow"
+      ]
     },
     {
       "path": "src/routes/admin.tsx",
@@ -2309,8 +2608,10 @@
     },
     {
       "path": "src/routes/admin_.invite.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.people"
+      ]
     },
     {
       "path": "src/routes/admin_.people.tsx",
@@ -2321,8 +2622,10 @@
     },
     {
       "path": "src/routes/admissions.capacity.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.enrollments"
+      ]
     },
     {
       "path": "src/routes/admissions.credential-delivery.tsx",
@@ -2369,8 +2672,10 @@
     },
     {
       "path": "src/routes/admissions.invite-families.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.enrollments"
+      ]
     },
     {
       "path": "src/routes/admissions.my-credentials.tsx",
@@ -2388,7 +2693,7 @@
     },
     {
       "path": "src/routes/admissions.tsx",
-      "disposition": "unresolved-functional-review",
+      "disposition": "layout-or-route-container-review",
       "pageIds": []
     },
     {
@@ -2442,8 +2747,10 @@
     },
     {
       "path": "src/routes/canonical.assessment-publications.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.curriculum"
+      ]
     },
     {
       "path": "src/routes/canonical.assessment-reviews.tsx",
@@ -2454,8 +2761,10 @@
     },
     {
       "path": "src/routes/canonical.blueprint-reviews.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.curriculum"
+      ]
     },
     {
       "path": "src/routes/canonical.blueprints.tsx",
@@ -2471,8 +2780,10 @@
     },
     {
       "path": "src/routes/canonical.completion-evidence-reviews.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.completion"
+      ]
     },
     {
       "path": "src/routes/canonical.index.tsx",
@@ -2481,8 +2792,10 @@
     },
     {
       "path": "src/routes/canonical.issuer-access.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.completion"
+      ]
     },
     {
       "path": "src/routes/canonical.lab.credentials.tsx",
@@ -2580,12 +2893,14 @@
     },
     {
       "path": "src/routes/canonical_.noncredit-review-queue.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.completion"
+      ]
     },
     {
       "path": "src/routes/church.apply.tsx",
-      "disposition": "unresolved-functional-review",
+      "disposition": "public-or-onboarding-boundary-review",
       "pageIds": []
     },
     {
@@ -2621,18 +2936,24 @@
     },
     {
       "path": "src/routes/enrichment-review.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.enrichment"
+      ]
     },
     {
       "path": "src/routes/enrichment.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "shared.discovery"
+      ]
     },
     {
       "path": "src/routes/enrichment_.$seasonId.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "shared.discovery"
+      ]
     },
     {
       "path": "src/routes/explore.index.tsx",
@@ -2648,8 +2969,10 @@
     },
     {
       "path": "src/routes/family.join.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "shared.registration"
+      ]
     },
     {
       "path": "src/routes/go.$code.ts",
@@ -2658,18 +2981,24 @@
     },
     {
       "path": "src/routes/groups.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "shared.study-groups"
+      ]
     },
     {
       "path": "src/routes/groups_.$groupId.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "shared.study-groups"
+      ]
     },
     {
       "path": "src/routes/groups_.new.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "shared.study-groups"
+      ]
     },
     {
       "path": "src/routes/guardian.admission-offers.tsx",
@@ -2687,13 +3016,17 @@
     },
     {
       "path": "src/routes/guardian.course-approvals.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.enrollments"
+      ]
     },
     {
       "path": "src/routes/guardian.enrichment.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.enrichment"
+      ]
     },
     {
       "path": "src/routes/guardian.enrollment-changes.tsx",
@@ -2711,8 +3044,10 @@
     },
     {
       "path": "src/routes/guardian.field-trips.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.field-trips"
+      ]
     },
     {
       "path": "src/routes/guardian.group-permissions.tsx",
@@ -2795,17 +3130,17 @@
     },
     {
       "path": "src/routes/landing.$journeyId.tsx",
-      "disposition": "unresolved-functional-review",
+      "disposition": "public-or-onboarding-boundary-review",
       "pageIds": []
     },
     {
       "path": "src/routes/landing.index.tsx",
-      "disposition": "unresolved-functional-review",
+      "disposition": "public-or-onboarding-boundary-review",
       "pageIds": []
     },
     {
       "path": "src/routes/landing.tsx",
-      "disposition": "unresolved-functional-review",
+      "disposition": "layout-or-route-container-review",
       "pageIds": []
     },
     {
@@ -2857,7 +3192,7 @@
     },
     {
       "path": "src/routes/launch.tsx",
-      "disposition": "unresolved-functional-review",
+      "disposition": "layout-or-route-container-review",
       "pageIds": []
     },
     {
@@ -2918,7 +3253,7 @@
     },
     {
       "path": "src/routes/next.$journeyId.tsx",
-      "disposition": "unresolved-functional-review",
+      "disposition": "public-or-onboarding-boundary-review",
       "pageIds": []
     },
     {
@@ -2930,27 +3265,35 @@
     },
     {
       "path": "src/routes/o.$organizationSlug.$siteSlug.go-links.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.go-links"
+      ]
     },
     {
       "path": "src/routes/o.$organizationSlug.$siteSlug.index.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.organization"
+      ]
     },
     {
       "path": "src/routes/o.$organizationSlug.$siteSlug.launch.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.launch"
+      ]
     },
     {
       "path": "src/routes/o.$organizationSlug.$siteSlug.profile.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.organization"
+      ]
     },
     {
       "path": "src/routes/o.$organizationSlug.$siteSlug.tsx",
-      "disposition": "unresolved-functional-review",
+      "disposition": "layout-or-route-container-review",
       "pageIds": []
     },
     {
@@ -2969,8 +3312,10 @@
     },
     {
       "path": "src/routes/operations.course-requests.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.enrollments"
+      ]
     },
     {
       "path": "src/routes/operations.curriculum-marketplace.tsx",
@@ -2995,8 +3340,10 @@
     },
     {
       "path": "src/routes/operations.curriculum-marketplace_.roster.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "commerce.purchasing"
+      ]
     },
     {
       "path": "src/routes/operations.curriculum.tsx",
@@ -3042,18 +3389,24 @@
     },
     {
       "path": "src/routes/operations.field-trips.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.field-trips"
+      ]
     },
     {
       "path": "src/routes/operations.field-trips_.$tripId.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.field-trips"
+      ]
     },
     {
       "path": "src/routes/operations.field-trips_.new.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.field-trips"
+      ]
     },
     {
       "path": "src/routes/operations.health-review.tsx",
@@ -3072,18 +3425,24 @@
     },
     {
       "path": "src/routes/operations.interest-events.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.interest-events"
+      ]
     },
     {
       "path": "src/routes/operations.interest-events_.$eventId.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.interest-events"
+      ]
     },
     {
       "path": "src/routes/operations.interest-events_.new.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.interest-events"
+      ]
     },
     {
       "path": "src/routes/operations.jurisdiction-profiles.tsx",
@@ -3094,18 +3453,24 @@
     },
     {
       "path": "src/routes/operations.school-years.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.school-years"
+      ]
     },
     {
       "path": "src/routes/operations.school-years_.$yearId.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.school-years"
+      ]
     },
     {
       "path": "src/routes/operations.school-years_.new.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.school-years"
+      ]
     },
     {
       "path": "src/routes/operations.teacher-marketplace.tsx",
@@ -3123,13 +3488,15 @@
     },
     {
       "path": "src/routes/operations.tsx",
-      "disposition": "unresolved-functional-review",
+      "disposition": "layout-or-route-container-review",
       "pageIds": []
     },
     {
       "path": "src/routes/operations.workflows.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.workflow"
+      ]
     },
     {
       "path": "src/routes/platform.tsx",
@@ -3180,8 +3547,10 @@
     },
     {
       "path": "src/routes/readiness.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.launch"
+      ]
     },
     {
       "path": "src/routes/release-fingerprint.ts",
@@ -3219,8 +3588,9 @@
     },
     {
       "path": "src/routes/site-identity.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "retired-identity-correspondence-review",
+      "pageIds": [],
+      "note": "Source exports RetiredStaffPersonCorrespondence; verify replacement in identity/organization domain."
     },
     {
       "path": "src/routes/site-website.tsx",
@@ -3231,13 +3601,15 @@
     },
     {
       "path": "src/routes/site.new.tsx",
-      "disposition": "unresolved-functional-review",
+      "disposition": "public-or-onboarding-boundary-review",
       "pageIds": []
     },
     {
       "path": "src/routes/sites.$siteId.go-links.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.go-links"
+      ]
     },
     {
       "path": "src/routes/sites.$siteId.index.tsx",
@@ -3249,8 +3621,10 @@
     },
     {
       "path": "src/routes/sites.$siteId.parent-information.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.organization"
+      ]
     },
     {
       "path": "src/routes/sites.$siteId.profile.tsx",
@@ -3268,7 +3642,7 @@
     },
     {
       "path": "src/routes/sites.$siteId.tsx",
-      "disposition": "unresolved-functional-review",
+      "disposition": "layout-or-route-container-review",
       "pageIds": []
     },
     {
@@ -3289,7 +3663,8 @@
       "path": "src/routes/staff.students.$personId.tsx",
       "disposition": "mapped-candidate",
       "pageIds": [
-        "administration.student-services"
+        "administration.student-services",
+        "administration.people"
       ]
     },
     {
@@ -3301,7 +3676,7 @@
     },
     {
       "path": "src/routes/staff.students.tsx",
-      "disposition": "unresolved-functional-review",
+      "disposition": "layout-or-route-container-review",
       "pageIds": []
     },
     {
@@ -3341,18 +3716,24 @@
     },
     {
       "path": "src/routes/student.experiences.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.enrichment"
+      ]
     },
     {
       "path": "src/routes/student.field-trips.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.field-trips"
+      ]
     },
     {
       "path": "src/routes/student.my-school.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.organization"
+      ]
     },
     {
       "path": "src/routes/student.notifications.tsx",
@@ -3370,8 +3751,10 @@
     },
     {
       "path": "src/routes/student.settings.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "administration.settings"
+      ]
     },
     {
       "path": "src/routes/student.support.tsx",
@@ -3382,13 +3765,15 @@
     },
     {
       "path": "src/routes/student.tsx",
-      "disposition": "unresolved-functional-review",
+      "disposition": "layout-or-route-container-review",
       "pageIds": []
     },
     {
       "path": "src/routes/support.tsx",
-      "disposition": "unresolved-functional-review",
-      "pageIds": []
+      "disposition": "mapped-candidate",
+      "pageIds": [
+        "shared.student-care"
+      ]
     },
     {
       "path": "src/routes/teacher.discussions.tsx",
