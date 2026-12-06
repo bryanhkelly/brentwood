@@ -8,12 +8,18 @@ export type PilotState = {
   notes: Record<string, string>;
   attendance: Record<string, string>;
   scores: Record<string, string>;
+  applicantEnrolled: boolean;
+  replies: string[];
+  noticeRead: boolean;
 };
 
 export function initialState(): PilotState {
   return {
     completed: ["intro"],
     notes: {},
+    applicantEnrolled: false,
+    replies: [],
+    noticeRead: false,
     attendance: Object.fromEntries(
       learners.flatMap((row, index) => [
         [row.id + ":m1", index === 2 ? "late" : "present"],
@@ -46,10 +52,21 @@ export function restoreState(raw: string | null): PilotState {
     const attendance = restoreCells(value.attendance, baseline.attendance, meetings, (v) =>
       ["", "present", "late", "absent"].includes(v),
     );
-    const scores = restoreCells(value.scores, baseline.scores, activities, (v) =>
-      v === "" || (/^\d+(\.\d+)?$/.test(v) && Number(v) <= 20),
+    const scores = restoreCells(
+      value.scores,
+      baseline.scores,
+      activities,
+      (v) => v === "" || (/^\d+(\.\d+)?$/.test(v) && Number(v) <= 20),
     );
-    return { completed, notes, attendance, scores };
+    return {
+      completed,
+      notes,
+      attendance,
+      scores,
+      applicantEnrolled: value.applicantEnrolled === true,
+      replies: Array.isArray(value.replies) ? value.replies.filter((v: unknown) => typeof v === "string") : [],
+      noticeRead: value.noticeRead === true,
+    };
   } catch {
     return initialState();
   }

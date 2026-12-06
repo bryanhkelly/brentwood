@@ -15,15 +15,7 @@ import { type PilotState } from "./state";
 
 export type StaffMode = "instructor" | "facilitator";
 
-export function StaffHome({
-  state,
-  mode,
-  open,
-}: {
-  state: PilotState;
-  mode: StaffMode;
-  open: () => void;
-}) {
+export function StaffHome({ state, mode, open }: { state: PilotState; mode: StaffMode; open: () => void }) {
   const recorded = learners.filter((row) => state.attendance[row.id + ":m3"]).length;
   return (
     <TeachingDashboardPage
@@ -167,7 +159,7 @@ export function StaffClass({
             Save attendance
           </Button>
         ),
-        notice: notice && <Notice tone="success">{notice}</Notice>,
+        notice: notice === "Attendance saved." && <Notice tone="success">{notice}</Notice>,
       }}
       gradebook={
         facilitator
@@ -197,7 +189,7 @@ export function StaffClass({
                   Save grading draft
                 </Button>
               ),
-              notice: notice && <Notice tone="success">{notice}</Notice>,
+              notice: notice === "Grading draft saved." && <Notice tone="success">{notice}</Notice>,
             }
       }
     />

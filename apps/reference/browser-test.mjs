@@ -95,7 +95,7 @@ try {
   await page.getByRole("tab", { name: "Attendance" }).click();
   await page.getByRole("combobox", { name: "Alex Morgan — Dec 7" }).selectOption("present");
   await page.getByRole("button", { name: "Save attendance" }).click();
-  await page.getByText("Attendance saved.").waitFor();
+  await page.getByRole("tabpanel", { name: "Attendance" }).getByText("Attendance saved.").waitFor();
   await verifySurface("instructor-attendance");
   await page.getByRole("tab", { name: "Gradebook" }).click();
   await verifySurface("instructor-gradebook");
@@ -109,6 +109,31 @@ try {
   assert.equal(await page.getByRole("tab", { name: "Gradebook" }).count(), 0);
   await verifySurface("facilitator-class");
   await page.getByRole("button", { name: "Reset scenario" }).click();
+  for (const [path, name] of [
+    ["/registrar", "registrar"], ["/site-overview", "site-overview"],
+    ["/organizations", "organizations"], ["/organizations/community", "organization"],
+    ["/organizations/community/people", "people"], ["/organizations/community/sites/center", "site"],
+    ["/programs", "programs"], ["/programs/digital", "program"],
+    ["/deployments", "deployments"], ["/deployments/pilot", "deployment"],
+    ["/classes", "classes"], ["/classes/digital", "class-record"],
+    ["/enrollments", "enrollment"], ["/register/digital", "registration"],
+    ["/learning/assignments", "assignments"], ["/learning/grades", "grades"],
+    ["/learning/attendance", "attendance"], ["/learning/records", "transcripts"],
+    ["/learning/report-cards", "report-cards"], ["/learning/credentials", "credentials"],
+    ["/messages", "messages"], ["/notifications", "notifications"],
+    ["/calendar", "calendar"], ["/calendar/session/m3", "event"],
+    ["/organizations/community/sites/center/launch", "launch"],
+  ]) {
+    await page.goto(origin + "/#" + path);
+    await page.getByRole("main").waitFor();
+    assert.equal(await page.getByRole("heading", { name: "Experience unavailable" }).count(), 0, path);
+    await verifySurface(name);
+  }
+  await page.goto(origin + "/#/register/digital");
+  await page.getByRole("button", { name: "Confirm registration" }).click();
+  await page.goto(origin + "/#/registrar");
+  await page.getByText("Available places", { exact: true }).waitFor();
+  await verifySurface("registrar-after-registration");
   assert.deepEqual(external, [], "Reference app attempted external network access");
   assert.deepEqual(errors, [], "Reference app raised browser errors");
   console.log("Reference learner journey passed");

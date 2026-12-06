@@ -24,6 +24,9 @@ import "../../src/fonts.css";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
 import { classPath, resolveRoute, routes, staffClassPath } from "./routes";
 import { StaffClass, StaffHome } from "./staff";
+import { AdminExperience, type AdminKind } from "./admin";
+import { SharedExperience, type SharedKind } from "./shared";
+import { LaunchExample } from "../../src/reference/fixtures/launch-example";
 import { exampleClassArtwork, examplePortrait } from "../../src/reference/fixtures/example-record-images";
 import {
   attendanceFor,
@@ -158,9 +161,17 @@ function ReferenceApp() {
 
   const route = resolveRoute(path);
   const result = progress(state);
+  const adminKinds = ["registrar","siteHome","organizations","organization","people","site","programs","program","deployments","deployment","classes","classRecord","enrollment","registration"] as const;
+  const sharedKinds = ["assignments","grades","attendance","records","reportCards","credentials","familyRecords","messages","notifications","calendar","event"] as const;
+  const isAdmin = adminKinds.some((kind) => kind === route.kind);
+  const isShared = sharedKinds.some((kind) => kind === route.kind);
   const activeRole =
-    route.kind === "family"
-      ? "family"
+    route.kind === "registrar" || route.kind === "enrollment"
+      ? "registrar"
+      : isAdmin || route.kind === "launch"
+        ? "siteHome"
+        : route.kind === "family" || route.kind === "familyRecords"
+          ? "family"
       : route.kind === "teaching" || (route.kind === "staffClass" && route.mode === "instructor")
         ? "teaching"
         : route.kind === "facilitation" || (route.kind === "staffClass" && route.mode === "facilitator")
@@ -168,10 +179,14 @@ function ReferenceApp() {
           : "dashboard";
   const navEntries =
     activeRole === "dashboard"
-      ? [routes.dashboard, routes.learning]
+      ? [routes.dashboard, routes.learning, routes.assignments, routes.grades, routes.attendance, routes.records, routes.reportCards, routes.credentials, routes.messages, routes.calendar, routes.notifications]
       : activeRole === "family"
-        ? [routes.family]
-        : [routes[activeRole]];
+        ? [routes.family, routes.familyRecords]
+        : activeRole === "registrar"
+          ? [routes.registrar, routes.enrollment]
+          : activeRole === "siteHome"
+            ? [routes.siteHome, routes.organizations, routes.people, routes.site, routes.programs, routes.deployments, routes.classes, routes.enrollment, routes.launch]
+            : [routes[activeRole]];
   const attendance = attendanceFor(state, "alex");
   const item = {
     id: pilotClass.id,
@@ -249,6 +264,12 @@ function ReferenceApp() {
         onOpenPortfolioItem={open}
       />
     );
+  } else if (isAdmin) {
+    page = <AdminExperience key={route.kind + epoch} kind={route.kind as AdminKind} state={state} update={update} go={navigate} />;
+  } else if (isShared) {
+    page = <SharedExperience key={route.kind + epoch} kind={route.kind as SharedKind} state={state} update={update} go={navigate} />;
+  } else if (route.kind === "launch") {
+    page = <LaunchExample key={epoch} />;
   } else {
     page = (
       <PageFrame aria-labelledby={missingTitleId}>
@@ -266,7 +287,7 @@ function ReferenceApp() {
           id: "learning",
           label: activeRole === "dashboard" ? "Learning" : "Workspace",
           items: navEntries.map((entry) => ({
-            id: entry.catalogId,
+            id: entry.path,
             label: entry.label,
             icon: <ProductIcon name={entry.icon} />,
             href: "#" + entry.path,
@@ -286,9 +307,11 @@ function ReferenceApp() {
             { id: "family", label: "Family of Alex Morgan", detail: "Guardian" },
             { id: "teaching", label: pilotClass.instructor.name, detail: "Instructor" },
             { id: "facilitation", label: "Room facilitator", detail: "Facilitator" },
+            { id: "registrar", label: "Registrar", detail: "Enrollment operations" },
+            { id: "siteHome", label: "Site leader", detail: "Site administration" },
           ]}
           onChange={(id) => {
-            if (id === "dashboard" || id === "family" || id === "teaching" || id === "facilitation") {
+            if (id === "dashboard" || id === "family" || id === "teaching" || id === "facilitation" || id === "registrar" || id === "siteHome") {
               navigate(routes[id].path);
             }
           }}

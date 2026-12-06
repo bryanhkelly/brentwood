@@ -35,3 +35,7 @@ Run existing Brentwood checks without relaxing gates, then reference build and t
 ## Connected role expansion
 
 Reuse the existing staff Class story fixtures (`pilot-teaching.ts`) and canonical staff Class, teaching and family dashboards. The reference switcher follows the recovered demo portal model with explicit learner, instructor, facilitator and guardian views. Class attendance and draft scoring use the same local state across routes; guardian summary shows session attendance, not official daily attendance. Instructor profiles reuse PersonProfilePage. These are limited synthetic role projections, not a permission system. Other legacy personas remain to be reconciled against the canonical catalog.
+
+## Product assembly expansion
+
+The route catalog now connects administrative and shared experience families using their existing exports; registration and registrar capacity share state, as do class records and rosters. Launch Studio uses the extracted existing Storybook composition, not a newly designed wizard. Its fixture-local lifecycle is not yet linked to site state. Empty official learner records are intentional in the initial noncredit pilot. Scope remains a synthetic pilot; additional ecosystems, remaining catalog routes, mature Launch Studio and intelligence integration are outstanding. No live API or database connections.
