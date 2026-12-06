@@ -4,7 +4,6 @@ import ts from "typescript";
 import { layerOf } from "./catalog-classification.mjs";
 
 const root = path.resolve("src");
-const componentRoot = path.join(root, "components");
 const relative = (file) => path.relative(root, file).split(path.sep).join("/");
 const layer = (file) => file.startsWith("components/") ? layerOf(file.slice(11).replace(/\.tsx?$/, ""), "") : "shared";
 const configFile = ts.readConfigFile("tsconfig.json", ts.sys.readFile);

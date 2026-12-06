@@ -1,0 +1,96 @@
+name: Registry, architecture and bundle experiments
+on:
+  push:
+    branches: [perf/brentwood-governance-bench]
+permissions:
+  contents: read
+jobs:
+  governance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Formatter evidence
+        run: |
+          npm run format
+          git diff -- .
+      - run: npm run lint
+      - name: Graph audit
+        run: node scripts/check-component-boundaries.mjs
+        continue-on-error: true
+      - run: npm run build
+      - name: Catalog completeness
+        run: node -e 'const c=require("./dist/catalog.json"); console.log(JSON.stringify(c.registryCoverage))'
+      - name: Approved token contract
+        run: |
+          mkdir -p approved-package
+          curl -fsSL https://raw.githubusercontent.com/bryanhkelly/becomuna/07360f69fb73fdaac1c5f5b7917218a56fde3651/apps/web/vendor/becomuna-brentwood-1.0.0-alpha.1.tgz -o /tmp/approved.tgz
+          echo '8c8da19f50e04235fef2cf57899f9e1892ddb8a50fa154f46189bc40e506d971  /tmp/approved.tgz' | sha256sum -c
+          tar -xf /tmp/approved.tgz -C approved-package
+          node scripts/check-package-compatibility.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: governance
+          path: artifacts/
+  compression:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [default, esbuild, esnext, preserve-unminified]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Compare supported build variants
+        env:
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          case "$VARIANT" in
+            esbuild) sed -i 's/minify: true,/minify: "esbuild",/' scripts/check-bundle-size.mjs ;;
+            esnext) sed -i '/^  build: {/a\    target: "esnext",' vite.library.config.ts; sed -i '/^      build: {/a\        target: "esnext",' scripts/check-bundle-size.mjs ;;
+            preserve-unminified) sed -i '/^  build: {/a\    minify: false,' vite.library.config.ts ;;
+          esac
+          npm run build
+          npm run test:size
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-${{ matrix.variant }}
+          path: artifacts/bundle-size.json
+  consumer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Compare route isolation with approved package
+        run: |
+          git clone --depth 1 --branch main https://github.com/bryanhkelly/becomuna.git "$RUNNER_TEMP/becomuna"
+          cd "$RUNNER_TEMP/becomuna"
+          npm ci
+          npm run build:web
+          node "$GITHUB_WORKSPACE/scripts/measure-consumer-routes.mjs" apps/web/dist "$GITHUB_WORKSPACE/artifacts/route-approved.json" "$(git rev-parse HEAD)"
+          node "$GITHUB_WORKSPACE/scripts/optimize-consumer-routes.mjs" .
+          npm run build:web
+          npm run typecheck -w @becomuna/web
+          npm test -w @becomuna/web
+          node "$GITHUB_WORKSPACE/scripts/measure-consumer-routes.mjs" apps/web/dist "$GITHUB_WORKSPACE/artifacts/route-optimized.json" "$(git rev-parse HEAD):route-isolation"
+          node "$GITHUB_WORKSPACE/scripts/compare-consumer-routes.mjs" "$GITHUB_WORKSPACE/artifacts/route-approved.json" "$GITHUB_WORKSPACE/artifacts/route-optimized.json" "$GITHUB_WORKSPACE/artifacts/route-comparison.json"
+          git diff -- apps/web/src
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: route-experiment
+          path: artifacts/route*.json
