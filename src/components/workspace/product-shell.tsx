@@ -26,6 +26,7 @@ import { cn } from "../../lib/utils";
 import { ProductIcon } from "../ui/product-icon";
 import { Typography } from "../ui/typography";
 import { Notice } from "./notice";
+import { SystemAnnouncementChannel } from "./system-announcement-channel";
 import { useBrentwood } from "../ui/provider";
 import { HomePresentationContext, type HomePresentation } from "./home-presentation-context";
 
@@ -356,6 +357,7 @@ export function ProductShell({
   onCollapsedChange,
   navigationMode = "workspace",
   homePresentation,
+  systemAnnouncements,
   onNavigate,
 }: {
   groups: readonly ProductNavigationGroup[];
@@ -376,6 +378,8 @@ export function ProductShell({
   onCollapsedChange?: (value: boolean) => void;
   navigationMode?: "workspace" | "account" | "none";
   homePresentation?: HomePresentation;
+  /** Authorized active broadcasts, independent of personal notification preferences and unread counts. */
+  systemAnnouncements?: ComponentProps<typeof SystemAnnouncementChannel>;
   onNavigate?: (item: ProductNavigationItem, event: MouseEvent<HTMLAnchorElement>) => void;
 }) {
   const { strings } = useBrentwood();
@@ -527,6 +531,7 @@ export function ProductShell({
             </div>
           )}
         </header>
+        {systemAnnouncements && <SystemAnnouncementChannel {...systemAnnouncements} />}
         <div className="flex min-w-0 flex-col xl:flex-row">
           {supportPanelRef && (
             <div

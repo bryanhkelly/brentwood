@@ -468,3 +468,48 @@ export const NotificationTray: Story = {
     await expect(canvas.getByRole("button", { name: "Notification inbox" })).toHaveFocus();
   },
 };
+
+function SystemAnnouncementsExample() {
+  const [dismissed, setDismissed] = useState<string[]>([]);
+  const [page, setPage] = useState("Home");
+  const items = [
+    { id: "info", tone: "info" as const, title: "Scheduled maintenance", description: "Saturday, 10 PM to midnight.", dismissible: true },
+    { id: "attention", tone: "attention" as const, title: "Action required", description: "Review your registration.", dismissible: true },
+    { id: "danger", tone: "danger" as const, title: "Service disruption", description: "Classroom Connect is unavailable." },
+    { id: "success", tone: "success" as const, title: "Service restored", description: "The previous interruption has ended.", dismissible: true },
+    { id: "neutral", tone: "neutral" as const, title: "Demo context", description: "You are viewing fictional data.", dismissible: true },
+  ].filter((item) => !dismissed.includes(item.id));
+  return (
+    <ProductShell
+      groups={[]}
+      systemAnnouncements={{
+        items,
+        onDismiss: (id) => setDismissed((previous) => [...previous, id]),
+      }}
+      actions={<Button onClick={() => setPage("Classes")}>Open classes</Button>}
+    >
+      <PageFrame>
+        <PageHeader title={page} />
+      </PageFrame>
+    </ProductShell>
+  );
+}
+export const SystemAnnouncements: Story = {
+  render: () => <SystemAnnouncementsExample />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const region = within(canvas.getByRole("region", { name: "System announcements" }));
+    await expect(region.getByText("Service disruption")).toBeVisible();
+    await expect(region.queryByRole("button", { name: "Dismiss Service disruption" })).not.toBeInTheDocument();
+    await userEvent.click(region.getByRole("button", { name: "Show 4 more announcements" }));
+    await expect(region.getByText("Scheduled maintenance")).toBeVisible();
+    await expect(region.getByText("Action required")).toBeVisible();
+    await expect(region.getByText("Service restored")).toBeVisible();
+    await expect(region.getByText("Demo context")).toBeVisible();
+    await userEvent.click(region.getByRole("button", { name: "Dismiss Scheduled maintenance" }));
+    await expect(region.queryByText("Scheduled maintenance")).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Open classes" }));
+    await expect(canvas.getByRole("heading", { name: "Classes" })).toBeVisible();
+    await expect(region.getByText("Service disruption")).toBeVisible();
+  },
+};
