@@ -906,6 +906,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         id: offering.id,
         title: offering.title,
         description: offering.description,
+        organization: offering.organization,
+        participation: offering.id === "demo-secondary" ? "Academic learning" : "Noncredit learning",
         next: offering.lessons.find((lesson) => !completed.includes(lesson)),
         openAllowed: true,
         progress: {
@@ -1095,11 +1097,23 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   } else if (route.kind === "learning") {
     page = (
       <MyLearningPage
+        learnerName={identity.name}
+        achievements={
+          <Panel title="Learning records and achievements">
+            <Stack>
+              <Typography as="p" tone="muted">
+                Explore issued credentials and academic records across your learning experiences.
+              </Typography>
+              <Inline>
+                <Link href={"#" + routes.credentials.path}>Open credential wallet</Link>
+                <Link href={"#" + routes.records.path}>Open transcripts</Link>
+                <Link href={"#" + routes.reportCards.path}>Open report cards</Link>
+              </Inline>
+            </Stack>
+          </Panel>
+        }
         relatedNavigation={
           <Inline>
-            <Link href={"#" + routes.credentials.path}>Certificates and badges</Link>
-            <Link href={"#" + routes.records.path}>Transcripts</Link>
-            <Link href={"#" + routes.reportCards.path}>Report cards</Link>
             <Link href={"#" + routes.activity.path}>Learning activity</Link>
             <Link href={"#" + routes.discovery.path}>Discover learning</Link>
           </Inline>
@@ -1107,6 +1121,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         classes={[
           {
             ...item,
+            organization: "Community Learning Network",
+            participation: "Noncredit learning",
             dates: scheduleRange,
             delivery: pilotClass.delivery,
             status:
