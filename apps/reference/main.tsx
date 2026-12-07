@@ -1395,7 +1395,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 ),
               },
             ],
-            portfolio: [{ id: pilotClass.id, title: pilotClass.title, openAllowed: Boolean(classHref), href: classHref }],
+            portfolio: [
+              { id: pilotClass.id, title: pilotClass.title, openAllowed: Boolean(classHref), href: classHref },
+            ],
           },
         }}
         actions={<Link href={"#" + calendarPath(undefined, undefined, "faculty")}>View faculty schedule</Link>}
