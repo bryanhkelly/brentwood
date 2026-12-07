@@ -1,0 +1,9 @@
+# Launch Studio multi-space preparation
+
+Brentwood Reference only. Existing controlled facility editor supports the original primary space and up to 20 additional fictional spaces, with duplicate-name rejection, editable individual capacity, device-category quantities, connectivity and accessibility notes. Saved space inventory projects into the existing Site profile. Existing pilot meeting IDs are used for room assignments and the Class record displays those assignments; no duplicate Class or schedule is introduced.
+
+Physical/hybrid readiness requires every assigned session room to fit the deployment capacity. Online delivery does not require a room. Removing an assigned additional room clears the assignment and schedule confirmation; readiness fingerprints reconcile against the current rooms and operations plan. Legacy single-space snapshots continue to use the primary room. Device-category totals must match the stated count.
+
+Expanded existing state/browser coverage for duplicate rooms, invalid inventory totals, undersized assigned rooms, reload, removal and alternate room selection. Run 47753486852 reported 38/39 state tests, failing restoration of the additional room because of an over-escaped identifier regex. Corrected in f5684e3; exact-head execution pending. Previous integrated commit 04c9e3d passed the reference application job with 39 state tests, zero reference design findings and browser journey, and all five cross-browser jobs. Whole-library size failed at 153.3 kB gzip against 150 kB, before this increment; repository formatting also failed. No gate was changed. No local checkout is possible in this runtime because GitHub DNS resolution fails.
+
+Remaining: actual editing of dates/times in shared scheduling, complete broader qualification questionnaire and audience evidence/review workflows, and exact-head regression/visual acceptance. No production integration is required.
