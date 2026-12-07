@@ -1,4 +1,5 @@
 import * as React from "react";
+import { ChevronRight } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { PageEyebrow, PageTitle } from "./page-frame";
 import { Avatar, DetailNavigation } from "./workspace-panel";
@@ -304,7 +305,7 @@ type EntityCardBaseProps = {
   openLabel?: string;
   className?: string;
   /** Rich previews expose independently navigable relationships and commands. */
-  presentation?: "summary" | "rich";
+  presentation?: "summary" | "rich" | "compact";
   eyebrow?: string;
   facts?: readonly RecordFact[];
   actions?: React.ReactNode;
@@ -324,6 +325,34 @@ type EntityCardProps = EntityCardBaseProps &
 export function EntityCard(props: EntityCardProps) {
   const { strings } = useBrentwood();
   const { title, subtitle, meta, status, leading, children, openLabel = strings.records.open, className } = props;
+  if (props.presentation === "compact") {
+    const Heading = props.headingLevel ?? "h3";
+    const body = (
+      <>
+        {leading && <div className="shrink-0 self-start">{leading}</div>}
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <div className="min-w-0">
+            <Typography as={Heading} variant="subheading">{title}</Typography>
+            {subtitle && <div className="mt-0.5 text-xs text-muted-foreground">{subtitle}</div>}
+          </div>
+          {children}
+          {meta && <Typography as="p" variant="caption" tone="muted">{meta}</Typography>}
+        </div>
+        <ChevronRight aria-hidden="true" className="size-5 shrink-0 self-center text-muted-foreground group-hover:text-primary" />
+      </>
+    );
+    const cardClassName = cn(
+      "group flex min-w-0 max-w-sm items-start gap-3 border border-border/70 bg-card p-4 transition-colors hover:border-primary v7-focus-boundary",
+      className,
+    );
+    if (props.renderLink) return props.renderLink({ className: cardClassName, children: body });
+    if (props.href) return (
+      <a href={props.href} className={cardClassName} aria-label={openLabel + " " + title} data-entity-card="compact">
+        {body}
+      </a>
+    );
+    throw new Error("Compact EntityCard requires either href or renderLink.");
+  }
   if (props.presentation === "rich" && !props.renderLink) {
     const Heading = props.headingLevel ?? "h3";
     return (
