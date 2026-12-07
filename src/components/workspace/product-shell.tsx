@@ -514,7 +514,10 @@ export function ProductShell({
             {context ?? (hasNavigation ? <ProductWordmark /> : null)}
           </div>
           {actions && (
-            <div data-product-actions="" className="col-span-full row-start-2 flex min-w-0 flex-wrap items-center justify-end gap-2 sm:shrink-0">
+            <div
+              data-product-actions=""
+              className="col-span-full row-start-2 flex min-w-0 flex-wrap items-center justify-end gap-2 sm:shrink-0"
+            >
               {actions}
             </div>
           )}

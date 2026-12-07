@@ -122,25 +122,51 @@ function TemplateWireframe({
   const base = structuralLayouts[design] ?? [];
   const mobile = viewport === "mobile";
   const shapes: readonly (readonly [number, number, number, number, number?])[] = mobile
-    ? [[0, 0, 200, 17, 1], [10, 27, 180, 12, 2], [10, 48, 180, 83, 0], [10, 143, 170, 5, 1],
-      [10, 158, 150, 5], [10, 175, 180, 38, 0], [10, 222, 180, 33, 0]]
-    : page === "home" ? base : [
-      ...base.slice(0, design === "modern" ? 2 : 1),
-      [13, 29, 108, 10, 2], [13, 48, 164, 5, 1], [13, 60, 145, 5],
-      [13, 82, 54, 54, 0], [73, 82, 54, 54, 0], [133, 82, 54, 54, 0],
-    ];
+    ? [
+        [0, 0, 200, 17, 1],
+        [10, 27, 180, 12, 2],
+        [10, 48, 180, 83, 0],
+        [10, 143, 170, 5, 1],
+        [10, 158, 150, 5],
+        [10, 175, 180, 38, 0],
+        [10, 222, 180, 33, 0],
+      ]
+    : page === "home"
+      ? base
+      : [
+          ...base.slice(0, design === "modern" ? 2 : 1),
+          [13, 29, 108, 10, 2],
+          [13, 48, 164, 5, 1],
+          [13, 60, 145, 5],
+          [13, 82, 54, 54, 0],
+          [73, 82, 54, 54, 0],
+          [133, 82, 54, 54, 0],
+        ];
   const height = mobile ? 270 : 155;
   // The outer mobile canvas preserves a narrow phone proportion without
   // overriding application layout styles.
   const canvasWidth = mobile && !thumbnail ? 600 : 200;
   return (
-    <svg viewBox={`0 0 ${canvasWidth} ${height}`} width={thumbnail ? 72 : "100%"} role="img"
-      aria-label={design + " " + page + " " + viewport + " structural wireframe"}>
+    <svg
+      viewBox={`0 0 ${canvasWidth} ${height}`}
+      width={thumbnail ? 72 : "100%"}
+      role="img"
+      aria-label={design + " " + page + " " + viewport + " structural wireframe"}
+    >
       <g transform={`translate(${(canvasWidth - 200) / 2}, 0)`}>
         <rect width="200" height={height} fill="#fafafa" stroke="#d4d4d8" />
         {shapes.map(([x, y, width, height, tone], index) => (
-          <rect key={index} x={x} y={y} width={width} height={height} rx={tone === 0 ? 0 : 1}
-            fill={shades[tone ?? 3]} stroke="#d4d4d8" strokeWidth="0.6" />
+          <rect
+            key={index}
+            x={x}
+            y={y}
+            width={width}
+            height={height}
+            rx={tone === 0 ? 0 : 1}
+            fill={shades[tone ?? 3]}
+            stroke="#d4d4d8"
+            strokeWidth="0.6"
+          />
         ))}
       </g>
     </svg>

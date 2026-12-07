@@ -236,14 +236,28 @@ export function UpcomingEvents({
           {entries.map((entry) => (
             <li key={entry.id} className="py-2">
               <Stack gap="compact">
-                <Typography variant="caption" tone="muted">{entry.date} · {entry.timeLabel} · {entry.sourceLabel}</Typography>
-                <Button variant="ghost" className="h-auto justify-start px-0 text-start whitespace-normal" onClick={() => onEntryOpen(entry)}>{entry.title}</Button>
-                {entry.description && <Typography variant="caption" tone="muted">{entry.description}</Typography>}
+                <Typography variant="caption" tone="muted">
+                  {entry.date} · {entry.timeLabel} · {entry.sourceLabel}
+                </Typography>
+                <Button
+                  variant="ghost"
+                  className="h-auto justify-start px-0 text-start whitespace-normal"
+                  onClick={() => onEntryOpen(entry)}
+                >
+                  {entry.title}
+                </Button>
+                {entry.description && (
+                  <Typography variant="caption" tone="muted">
+                    {entry.description}
+                  </Typography>
+                )}
               </Stack>
             </li>
           ))}
         </ul>
-      ) : <EmptyState title="No upcoming events" />}
+      ) : (
+        <EmptyState title="No upcoming events" />
+      )}
     </Panel>
   );
 }

@@ -553,14 +553,20 @@ export function resolveRoute(path: string) {
   if (calendarRecord) {
     try {
       const eventId = decodeURIComponent(calendarRecord[1]!);
-      if (eventId.length <= 250) return { kind: "event", eventId, ...(recordScope ? { scope: recordScope } : {}) } as const;
+      if (eventId.length <= 250)
+        return { kind: "event", eventId, ...(recordScope ? { scope: recordScope } : {}) } as const;
     } catch {
       // Invalid record identifiers are not valid destinations.
     }
     return { kind: "missing" } as const;
   }
   const assignment = /^\/learning\/assignments\/(a[1-3])$/.exec(recordPath!);
-  if (assignment) return { kind: "assignments", assignmentId: assignment[1]!, ...(recordScope ? { scope: recordScope } : {}) } as const;
+  if (assignment)
+    return {
+      kind: "assignments",
+      assignmentId: assignment[1]!,
+      ...(recordScope ? { scope: recordScope } : {}),
+    } as const;
   if (path === routes.scopedReporting.path) return { kind: "scopedReporting" } as const;
   const accountSection = accountSections.find((section) => accountSectionPath(section.id) === path);
   if (accountSection) return { kind: "personalAccount", section: accountSection.id } as const;

@@ -181,7 +181,12 @@ export function DirectoryTable<T>({
         {configuration && <div className="border-b border-border p-4">{configuration}</div>}
         {onSortOrderChange && (
           <div className="flex justify-end border-b border-border px-4 py-2">
-            <Button variant="outline" size="sm" aria-pressed={additiveSort} onClick={() => setAdditiveSort(!additiveSort)}>
+            <Button
+              variant="outline"
+              size="sm"
+              aria-pressed={additiveSort}
+              onClick={() => setAdditiveSort(!additiveSort)}
+            >
               Multi-column sort
             </Button>
           </div>
@@ -292,7 +297,7 @@ export function DirectoryTable<T>({
                       <TableCell
                         key={column.id}
                         data-directory-width={columnWidths?.[column.id]}
-                      data-directory-pinned={pinned && column.id === pinned.id ? "" : undefined}
+                        data-directory-pinned={pinned && column.id === pinned.id ? "" : undefined}
                         className="px-4 align-top"
                       >
                         {column.render(row)}

@@ -55,7 +55,14 @@ import { activities } from "../../src/reference/fixtures/pilot-teaching";
 import { serviceSlots } from "./professional-state";
 
 const demoToday = "2026-12-06";
-const scopeLabels: Record<CalendarScope, string> = { class: "Class calendar", program: "Program schedule", site: "Site calendar", organization: "Organization calendar", faculty: "Faculty schedule", family: "Family calendar" };
+const scopeLabels: Record<CalendarScope, string> = {
+  class: "Class calendar",
+  program: "Program schedule",
+  site: "Site calendar",
+  organization: "Organization calendar",
+  faculty: "Faculty schedule",
+  family: "Family calendar",
+};
 const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const sources = [
   "Classes",
@@ -175,17 +182,19 @@ export function projectCalendar(state: PilotState, persona: Persona): Entry[] {
   }
   if (academic) {
     rows.push(
-      ...activities.filter((activity) => activity.dueDate).map((activity): Entry => ({
-        id: "due-" + activity.id,
-        date: activity.dueDate!,
-        title: activity.label,
-        assignmentId: activity.id,
-        timeLabel: "Due 5:00 PM",
-        startMinute: 1020,
-        sourceLabel: "Assignments",
-        description: pilotClass.title + " · " + activity.detail,
-        organizer: instructorFor(state).name,
-      })),
+      ...activities
+        .filter((activity) => activity.dueDate)
+        .map((activity): Entry => ({
+          id: "due-" + activity.id,
+          date: activity.dueDate!,
+          title: activity.label,
+          assignmentId: activity.id,
+          timeLabel: "Due 5:00 PM",
+          startMinute: 1020,
+          sourceLabel: "Assignments",
+          description: pilotClass.title + " · " + activity.detail,
+          organizer: instructorFor(state).name,
+        })),
       {
         id: "conf-1",
         date: "2026-12-10",
@@ -278,23 +287,42 @@ export function projectCalendar(state: PilotState, persona: Persona): Entry[] {
   return rows
     .map((entry): Entry => {
       const kind: CalendarRecordReference["kind"] =
-        entry.sourceLabel === "Classes" ? "session" :
-        entry.sourceLabel === "Assignments" ? "assignment" :
-        entry.sourceLabel === "Study groups" ? "study-group" :
-        entry.sourceLabel === "Conferences" ? "conference" :
-        entry.sourceLabel === "Professional services" ? "appointment" :
-        entry.sourceLabel === "Observances" ? "observance" :
-        entry.sourceLabel === "Personal" ? "personal" : "event";
+        entry.sourceLabel === "Classes"
+          ? "session"
+          : entry.sourceLabel === "Assignments"
+            ? "assignment"
+            : entry.sourceLabel === "Study groups"
+              ? "study-group"
+              : entry.sourceLabel === "Conferences"
+                ? "conference"
+                : entry.sourceLabel === "Professional services"
+                  ? "appointment"
+                  : entry.sourceLabel === "Observances"
+                    ? "observance"
+                    : entry.sourceLabel === "Personal"
+                      ? "personal"
+                      : "event";
       const scopes: CalendarScope[] =
         kind === "session" || kind === "assignment" || kind === "study-group"
           ? ["class", "program", "site", "organization", "faculty", "family"]
-          : kind === "conference" ? ["site", "faculty", "family"]
-          : kind === "event" ? ["site", "organization", "family"]
-          : kind === "appointment" ? ["faculty"] : [];
+          : kind === "conference"
+            ? ["site", "faculty", "family"]
+            : kind === "event"
+              ? ["site", "organization", "family"]
+              : kind === "appointment"
+                ? ["faculty"]
+                : [];
       return {
         ...entry,
         color: sourceColors[entry.sourceLabel],
-        record: { kind, id: entry.assignmentId ?? entry.seriesId ?? (kind === "appointment" ? entry.id.replace(/^professional-/, "") : entry.id), occurrenceId: entry.id },
+        record: {
+          kind,
+          id:
+            entry.assignmentId ??
+            entry.seriesId ??
+            (kind === "appointment" ? entry.id.replace(/^professional-/, "") : entry.id),
+          occurrenceId: entry.id,
+        },
         scopes,
       };
     })
@@ -352,7 +380,9 @@ export function ReferenceCalendar({
   const [showAvailability, setShowAvailability] = useState(false);
   const events = projectCalendar(state, persona);
   const scopedEvents = scope ? events.filter((entry) => entry.scopes?.includes(scope)) : events;
-  const availableScopes = calendarScopes.filter((item) => item === scope || events.some((entry) => entry.scopes?.includes(item)));
+  const availableScopes = calendarScopes.filter(
+    (item) => item === scope || events.some((entry) => entry.scopes?.includes(item)),
+  );
   const rows = scopedEvents.filter(
     (event) =>
       activeSources.includes(event.sourceLabel) &&
@@ -393,15 +423,28 @@ export function ReferenceCalendar({
             minute(visibleDraft.end) > event.startMinute,
         )
       : [];
-  const participants = visibleDraft ? [persona, ...visibleDraft.invitees].map((participant) => ({
-    id: participant,
-    name: personaNames[participant],
-    busy: projectCalendar(state, participant)
-      .filter((entry) => entry.date === visibleDraft.date && !entry.cancelled && entry.seriesId !== visibleDraft.id &&
-        !entry.title.endsWith(" (Declined)") && entry.sourceLabel !== "Observances")
-      .flatMap((entry) => entry.allDay ? [{ start: 0, end: 1440 }] :
-        entry.startMinute !== undefined && entry.endMinute !== undefined ? [{ start: entry.startMinute, end: entry.endMinute }] : []),
-  })) : [];
+  const participants = visibleDraft
+    ? [persona, ...visibleDraft.invitees].map((participant) => ({
+        id: participant,
+        name: personaNames[participant],
+        busy: projectCalendar(state, participant)
+          .filter(
+            (entry) =>
+              entry.date === visibleDraft.date &&
+              !entry.cancelled &&
+              entry.seriesId !== visibleDraft.id &&
+              !entry.title.endsWith(" (Declined)") &&
+              entry.sourceLabel !== "Observances",
+          )
+          .flatMap((entry) =>
+            entry.allDay
+              ? [{ start: 0, end: 1440 }]
+              : entry.startMinute !== undefined && entry.endMinute !== undefined
+                ? [{ start: entry.startMinute, end: entry.endMinute }]
+                : [],
+          ),
+      }))
+    : [];
   const duration = visibleDraft ? minute(visibleDraft.end) - minute(visibleDraft.start) : 0;
   const suggestions = commonAvailability(participants, duration).slice(0, 8);
   function navigate(delta: number) {
@@ -494,7 +537,9 @@ export function ReferenceCalendar({
         : label(weekStart) + " – " + label(shift(weekStart, 6));
   return (
     <CalendarPage
-      context={personaNames[persona] + " · " + (scope ? scopeLabels[scope] : "Community learning and personal schedule")}
+      context={
+        personaNames[persona] + " · " + (scope ? scopeLabels[scope] : "Community learning and personal schedule")
+      }
       state={{ kind: "ready", rows }}
       period={period}
       timezone="Pacific time · Fictional pilot"
@@ -506,32 +551,59 @@ export function ReferenceCalendar({
       onViewChange={setView}
       preview={(item) => {
         const entry = scopedEvents.find((event) => event.id === item.id);
-        const invitation = visiblePersonalEvents(state.calendarEvents ?? [], persona).find((event) => event.id === entry?.seriesId);
-        return entry && (
-          <Stack gap="compact">
-            <Typography variant="caption" tone="muted">{entry.sourceLabel} · {label(entry.date)}</Typography>
-            <Typography>{entry.timeLabel}</Typography>
-            {entry.location && <Typography>{entry.location}</Typography>}
-            {entry.organizer && <Typography variant="caption" tone="muted">{entry.organizer}</Typography>}
-            {entry.description && <Typography as="p">{entry.description}</Typography>}
-            <Link href={calendarDestination(entry, scope).href}>{calendarDestination(entry, scope).label}</Link>
-            {calendarRelatedLinks(entry).map((link) => <Link key={link.href} href={link.href}>{link.label}</Link>)}
-            {invitation && !invitation.cancelled && invitation.invitees.includes(persona) && (
-              <Inline>
-                {(["accepted", "tentative", "declined"] as const).map((response) => (
-                  <Button key={response} variant={invitation.responses?.[persona] === response ? "outline-selected" : "outline"} size="sm"
-                    aria-pressed={invitation.responses?.[persona] === response}
-                    onClick={() => update({ ...state, calendarEvents: (state.calendarEvents ?? []).map((event) => event.id === invitation.id ? respondToCalendarEvent(event, persona, response) : event) })}>
-                    {response === "accepted" ? "Accept" : response === "tentative" ? "Maybe" : "Decline"}
-                  </Button>
-                ))}
-              </Inline>
-            )}
-            {invitation && !invitation.cancelled && invitation.owner === persona && (
-              <Button variant="outline" onClick={() => edit(invitation)}>Edit event</Button>
-            )}
-            <Link href={"#" + calendarPath(entry.date, entry.id, scope)}>View calendar details</Link>
-          </Stack>
+        const invitation = visiblePersonalEvents(state.calendarEvents ?? [], persona).find(
+          (event) => event.id === entry?.seriesId,
+        );
+        return (
+          entry && (
+            <Stack gap="compact">
+              <Typography variant="caption" tone="muted">
+                {entry.sourceLabel} · {label(entry.date)}
+              </Typography>
+              <Typography>{entry.timeLabel}</Typography>
+              {entry.location && <Typography>{entry.location}</Typography>}
+              {entry.organizer && (
+                <Typography variant="caption" tone="muted">
+                  {entry.organizer}
+                </Typography>
+              )}
+              {entry.description && <Typography as="p">{entry.description}</Typography>}
+              <Link href={calendarDestination(entry, scope).href}>{calendarDestination(entry, scope).label}</Link>
+              {calendarRelatedLinks(entry).map((link) => (
+                <Link key={link.href} href={link.href}>
+                  {link.label}
+                </Link>
+              ))}
+              {invitation && !invitation.cancelled && invitation.invitees.includes(persona) && (
+                <Inline>
+                  {(["accepted", "tentative", "declined"] as const).map((response) => (
+                    <Button
+                      key={response}
+                      variant={invitation.responses?.[persona] === response ? "outline-selected" : "outline"}
+                      size="sm"
+                      aria-pressed={invitation.responses?.[persona] === response}
+                      onClick={() =>
+                        update({
+                          ...state,
+                          calendarEvents: (state.calendarEvents ?? []).map((event) =>
+                            event.id === invitation.id ? respondToCalendarEvent(event, persona, response) : event,
+                          ),
+                        })
+                      }
+                    >
+                      {response === "accepted" ? "Accept" : response === "tentative" ? "Maybe" : "Decline"}
+                    </Button>
+                  ))}
+                </Inline>
+              )}
+              {invitation && !invitation.cancelled && invitation.owner === persona && (
+                <Button variant="outline" onClick={() => edit(invitation)}>
+                  Edit event
+                </Button>
+              )}
+              <Link href={"#" + calendarPath(entry.date, entry.id, scope)}>View calendar details</Link>
+            </Stack>
+          )
         );
       }}
       onDateChange={setDate}
@@ -554,9 +626,24 @@ export function ReferenceCalendar({
       filters={
         <Inline align="end">
           <Field label="Calendar scope">
-            <Select value={scope ?? ""} onChange={(event) => go(calendarPath(date, undefined, calendarScopes.find((item) => item === event.target.value)))}>
+            <Select
+              value={scope ?? ""}
+              onChange={(event) =>
+                go(
+                  calendarPath(
+                    date,
+                    undefined,
+                    calendarScopes.find((item) => item === event.target.value),
+                  ),
+                )
+              }
+            >
               <option value="">My calendars</option>
-              {availableScopes.map((item) => <option key={item} value={item}>{scopeLabels[item]}</option>)}
+              {availableScopes.map((item) => (
+                <option key={item} value={item}>
+                  {scopeLabels[item]}
+                </option>
+              ))}
             </Select>
           </Field>
           <Field label="Search events">
@@ -819,15 +906,34 @@ export function ReferenceCalendar({
                   </Stack>
                 </Panel>
                 {!draft.allDay && (
-                  <Panel title="Scheduling assistant" description="Check fictional participants' recorded availability from 8 AM–6 PM Pacific. No room reservation is made.">
+                  <Panel
+                    title="Scheduling assistant"
+                    description="Check fictional participants' recorded availability from 8 AM–6 PM Pacific. No room reservation is made."
+                  >
                     <Stack>
-                      <Button variant="outline" aria-expanded={showAvailability} onClick={() => setShowAvailability((value) => !value)}>{showAvailability ? "Hide availability" : "Find a time"}</Button>
+                      <Button
+                        variant="outline"
+                        aria-expanded={showAvailability}
+                        onClick={() => setShowAvailability((value) => !value)}
+                      >
+                        {showAvailability ? "Hide availability" : "Find a time"}
+                      </Button>
                       {showAvailability && (
-                        <SchedulingAssistant participants={participants}
-                          slots={Array.from({ length: 20 }, (_, index) => ({ minute: 480 + index * 30, label: clock(480 + index * 30) }))}
-                          suggestions={suggestions.map((start) => ({ minute: start, label: clock(start) + "–" + clock(start + duration) }))}
-                          selected={minute(draft.start)} timezone="Pacific time"
-                          onSelect={(start) => setDraft({ ...draft, start: clock(start), end: clock(start + duration) })}
+                        <SchedulingAssistant
+                          participants={participants}
+                          slots={Array.from({ length: 20 }, (_, index) => ({
+                            minute: 480 + index * 30,
+                            label: clock(480 + index * 30),
+                          }))}
+                          suggestions={suggestions.map((start) => ({
+                            minute: start,
+                            label: clock(start) + "–" + clock(start + duration),
+                          }))}
+                          selected={minute(draft.start)}
+                          timezone="Pacific time"
+                          onSelect={(start) =>
+                            setDraft({ ...draft, start: clock(start), end: clock(start + duration) })
+                          }
                         />
                       )}
                     </Stack>
@@ -895,9 +1001,21 @@ function calendarRelatedLinks(entry: Entry) {
 }
 
 /** Full record experience uses the same role-filtered projection as calendar previews. */
-export function CalendarRecordExperience({ id, persona, state, scope }: { id: string; persona: Persona; state: PilotState; scope?: CalendarScope }) {
+export function CalendarRecordExperience({
+  id,
+  persona,
+  state,
+  scope,
+}: {
+  id: string;
+  persona: Persona;
+  state: PilotState;
+  scope?: CalendarScope;
+}) {
   const [tab, setTab] = useState("overview");
-  const entry = projectCalendar(state, persona).find((item) => item.id === id && (!scope || item.scopes?.includes(scope)));
+  const entry = projectCalendar(state, persona).find(
+    (item) => item.id === id && (!scope || item.scopes?.includes(scope)),
+  );
   const personal = visiblePersonalEvents(state.calendarEvents ?? [], persona).find(
     (event) => event.id === entry?.seriesId,
   );
@@ -937,21 +1055,38 @@ export function CalendarRecordExperience({ id, persona, state, scope }: { id: st
                       ]
                     : []),
                 ],
-                status: { label: entry.cancelled ? "Cancelled" : "Scheduled", tone: entry.cancelled ? "neutral" as const : "info" as const },
+                status: {
+                  label: entry.cancelled ? "Cancelled" : "Scheduled",
+                  tone: entry.cancelled ? ("neutral" as const) : ("info" as const),
+                },
                 ...(entry.description ? { agenda: <Typography as="p">{entry.description}</Typography> } : {}),
-                ...(entry.organizer ? { hosts: { rows: [{ id: "organizer", name: entry.organizer, role: "Organizer" }] } } : {}),
+                ...(entry.organizer
+                  ? { hosts: { rows: [{ id: "organizer", name: entry.organizer, role: "Organizer" }] } }
+                  : {}),
               },
             }
           : { kind: "restricted", message: "This event is unavailable in your current workspace." }
       }
-      actions={entry && (
-        <Inline>
-          {calendarRelatedLinks(entry).map((link) => <Link key={link.href} href={link.href}>{link.label}</Link>)}
-          {entry.sourceLabel === "Professional services" && entry.destination && <Link href={"#" + entry.destination}>Open appointment</Link>}
-          {!entry.cancelled && <Button variant="outline" onClick={() => downloadCalendar([entry])}>Add to calendar (.ics)</Button>}
-          {personal && !personal.cancelled && <Link href={"#" + back}>Manage invitation or event</Link>}
-        </Inline>
-      )}
+      actions={
+        entry && (
+          <Inline>
+            {calendarRelatedLinks(entry).map((link) => (
+              <Link key={link.href} href={link.href}>
+                {link.label}
+              </Link>
+            ))}
+            {entry.sourceLabel === "Professional services" && entry.destination && (
+              <Link href={"#" + entry.destination}>Open appointment</Link>
+            )}
+            {!entry.cancelled && (
+              <Button variant="outline" onClick={() => downloadCalendar([entry])}>
+                Add to calendar (.ics)
+              </Button>
+            )}
+            {personal && !personal.cancelled && <Link href={"#" + back}>Manage invitation or event</Link>}
+          </Inline>
+        )
+      }
       overviewContent={
         entry && (
           <Panel title="Calendar context">
@@ -964,7 +1099,26 @@ export function CalendarRecordExperience({ id, persona, state, scope }: { id: st
 }
 
 /** Contextual schedule uses the same projection and authorization as the global workspace. */
-export function ContextCalendar({ state, persona, scope }: { state: PilotState; persona: Persona; scope?: CalendarScope }) {
-  const entries = projectCalendar(state, persona).filter((entry) => entry.date >= demoToday && !entry.cancelled && (!scope || entry.scopes?.includes(scope))).slice(0, 6);
-  return <UpcomingEvents title={scope ? scopeLabels[scope] : "Upcoming events"} entries={entries} calendarHref={"#" + calendarPath(undefined, undefined, scope)} onEntryOpen={(entry) => { window.location.hash = calendarPath(entry.date, entry.id, scope); }} />;
+export function ContextCalendar({
+  state,
+  persona,
+  scope,
+}: {
+  state: PilotState;
+  persona: Persona;
+  scope?: CalendarScope;
+}) {
+  const entries = projectCalendar(state, persona)
+    .filter((entry) => entry.date >= demoToday && !entry.cancelled && (!scope || entry.scopes?.includes(scope)))
+    .slice(0, 6);
+  return (
+    <UpcomingEvents
+      title={scope ? scopeLabels[scope] : "Upcoming events"}
+      entries={entries}
+      calendarHref={"#" + calendarPath(undefined, undefined, scope)}
+      onEntryOpen={(entry) => {
+        window.location.hash = calendarPath(entry.date, entry.id, scope);
+      }}
+    />
+  );
 }

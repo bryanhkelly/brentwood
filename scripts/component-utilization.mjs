@@ -53,12 +53,11 @@ for (const file of program.getSourceFiles()) {
 
 const consumerRoot = process.argv[2] ? path.resolve(process.argv[2]) : null;
 if (consumerRoot) {
-  const files = ts.sys.readDirectory(path.join(consumerRoot, "apps/web"), [".ts", ".tsx", ".js", ".jsx"], [
-    "**/node_modules/**",
-    "**/dist/**",
-    "**/vendor/**",
-    "**/.git/**",
-  ]);
+  const files = ts.sys.readDirectory(
+    path.join(consumerRoot, "apps/web"),
+    [".ts", ".tsx", ".js", ".jsx"],
+    ["**/node_modules/**", "**/dist/**", "**/vendor/**", "**/.git/**"],
+  );
   if (!files.length) throw new Error("No Becomuna application source found");
   for (const file of files) {
     const source = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true);
@@ -75,7 +74,8 @@ if (consumerRoot) {
       for (const item of named.elements) {
         if (item.isTypeOnly) continue;
         const name = aliases.get((item.propertyName ?? item.name).text);
-        if (entries.has(name)) usage.get(name).consumer.add(path.relative(consumerRoot, file).split(path.sep).join("/"));
+        if (entries.has(name))
+          usage.get(name).consumer.add(path.relative(consumerRoot, file).split(path.sep).join("/"));
       }
     }
   }

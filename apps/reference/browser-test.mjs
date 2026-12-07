@@ -693,7 +693,10 @@ try {
   await page.getByRole("combobox", { name: "Website logo" }).selectOption("mark");
   await page.getByRole("combobox", { name: "Homepage illustration" }).selectOption("site");
   await page.getByRole("textbox", { name: "Illustration alternative text" }).fill("Community center illustration");
-  await page.getByRole("region", { name: "Live design preview" }).locator('[data-website-design="modern"][data-website-palette="oxford"]').waitFor();
+  await page
+    .getByRole("region", { name: "Live design preview" })
+    .locator('[data-website-design="modern"][data-website-palette="oxford"]')
+    .waitFor();
   await websiteSteps.getByRole("button", { name: /^Review & Finish/ }).click();
   await page.getByRole("button", { name: "Save website revision" }).click();
   const websitePreview = page.getByRole("region", { name: "Private preview" });

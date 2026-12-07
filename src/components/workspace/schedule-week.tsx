@@ -51,10 +51,7 @@ export function CalendarEventPreview({
 }) {
   if (!preview) return <Button {...button} onClick={() => onOpen(entry)} />;
   return (
-    <Popover
-      label={entry.title}
-      trigger={(props) => <Button {...button} {...props} />}
-    >
+    <Popover label={entry.title} trigger={(props) => <Button {...button} {...props} />}>
       {preview(entry)}
     </Popover>
   );

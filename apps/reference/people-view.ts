@@ -32,7 +32,8 @@ function restoreView(raw: unknown, ids: readonly string[]): View {
     for (const candidate of value.sort) {
       const { column, direction } = object(candidate);
       if (
-        typeof column === "string" && ids.includes(column) &&
+        typeof column === "string" &&
+        ids.includes(column) &&
         (direction === "ascending" || direction === "descending") &&
         !sort.some((item) => item.column === column)
       ) {
@@ -50,7 +51,10 @@ function restoreView(raw: unknown, ids: readonly string[]): View {
     sort: sort.length ? sort : [{ column: "name", direction: "ascending" }],
   };
 }
-export function restorePeoplePreferences(raw: string | undefined, ids: readonly string[] = defaultIds): PeoplePreferences {
+export function restorePeoplePreferences(
+  raw: string | undefined,
+  ids: readonly string[] = defaultIds,
+): PeoplePreferences {
   let value: Record<string, unknown> = {};
   try {
     value = object(JSON.parse(raw ?? "{}"));

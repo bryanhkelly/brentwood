@@ -188,7 +188,9 @@ export function StaffClass({
       overviewContent={
         <Stack>
           <Panel title="Next session" description="Digital evidence">
-            <Button variant="outline" onClick={() => setTab("attendance")}>Open attendance</Button>
+            <Button variant="outline" onClick={() => setTab("attendance")}>
+              Open attendance
+            </Button>
           </Panel>
           <ContextCalendar state={state} persona={facilitator ? "facilitation" : "teaching"} scope="class" />
         </Stack>

@@ -92,7 +92,9 @@ export function notificationItems(
   if (values["Calendar & scheduling:In-app"] !== "off") {
     for (const event of state.calendarEvents ?? []) {
       if (!event.invitees.includes(persona) || event.cancelled || event.responses?.[persona]) continue;
-      rows.push(item("calendar-invite:" + event.id, "Calendar invitation", event.title, calendarPath(event.date, event.id)));
+      rows.push(
+        item("calendar-invite:" + event.id, "Calendar invitation", event.title, calendarPath(event.date, event.id)),
+      );
     }
   }
   for (const event of state.notificationEvents) {

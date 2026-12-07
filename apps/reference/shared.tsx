@@ -296,5 +296,13 @@ export function SharedExperience({
       />
     );
   }
-  return <CalendarRecordExperience key={eventId ?? "m3"} id={eventId ?? "m3"} persona={persona} state={state} scope={calendarScope} />;
+  return (
+    <CalendarRecordExperience
+      key={eventId ?? "m3"}
+      id={eventId ?? "m3"}
+      persona={persona}
+      state={state}
+      scope={calendarScope}
+    />
+  );
 }

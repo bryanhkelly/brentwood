@@ -142,7 +142,9 @@ export function MonthCalendar({
                       variant="outline"
                       size="sm"
                       className="h-auto w-full justify-start whitespace-normal text-start"
-                      entry={entry} preview={preview} onOpen={onEntryOpen}
+                      entry={entry}
+                      preview={preview}
+                      onOpen={onEntryOpen}
                     >
                       {entry.timeLabel} · {entry.title}
                     </CalendarEventPreview>
@@ -224,7 +226,9 @@ export function MonthCalendar({
                               )}
                               aria-label={item.title}
                               title={item.timeLabel + " · " + item.title}
-                              entry={item} preview={preview} onOpen={onEntryOpen}
+                              entry={item}
+                              preview={preview}
+                              onOpen={onEntryOpen}
                             >
                               <span className="min-w-0 truncate">
                                 {!item.allDay && item.startMinute !== undefined && (
@@ -354,7 +358,9 @@ function CalendarTimeGrid({
                   size="sm"
                   variant="outline"
                   className={cn("h-auto w-full justify-start whitespace-normal text-start", eventAppearance(entry))}
-                  entry={entry} preview={preview} onOpen={onEntryOpen}
+                  entry={entry}
+                  preview={preview}
+                  onOpen={onEntryOpen}
                 >
                   {entry.timeLabel !== "All day" ? entry.timeLabel + " · " : ""}
                   {entry.title}
@@ -402,7 +408,9 @@ function CalendarTimeGrid({
                     insetInlineStart: (lane / lanes) * 100 + "%",
                     width: 100 / lanes + "%",
                   }}
-                  entry={entry} preview={preview} onOpen={onEntryOpen}
+                  entry={entry}
+                  preview={preview}
+                  onOpen={onEntryOpen}
                 >
                   <span className="w-full truncate text-xs">{entry.title}</span>
                   <span className="w-full truncate text-xs font-normal">{entry.timeLabel}</span>
@@ -434,7 +442,9 @@ export function WeekCalendar({
 }) {
   const { strings } = useBrentwood();
   if (presentation === "time-grid" && days.length) {
-    return <CalendarTimeGrid {...{ label, days, entries, selectedDate, onDateChange, onEntryOpen, preview, onSlotSelect }} />;
+    return (
+      <CalendarTimeGrid {...{ label, days, entries, selectedDate, onDateChange, onEntryOpen, preview, onSlotSelect }} />
+    );
   }
   return (
     <section aria-label={label} className="min-w-0 grid grid-cols-1 border border-border bg-card xl:grid-cols-7">
@@ -474,7 +484,9 @@ export function WeekCalendar({
                           variant="ghost"
                           size="sm"
                           className="h-auto justify-start px-1 text-start [overflow-wrap:anywhere]"
-                          entry={entry} preview={preview} onOpen={onEntryOpen}
+                          entry={entry}
+                          preview={preview}
+                          onOpen={onEntryOpen}
                         >
                           {entry.title}
                         </CalendarEventPreview>

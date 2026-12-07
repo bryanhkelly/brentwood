@@ -1076,17 +1076,32 @@ test("people directory preferences restore only recognized columns, sorts and sa
 test("scoped calendar routes preserve return context and availability excludes overlap", async () => {
   const { assignmentPath, calendarPath, calendarRecordPath, resolveRoute } = await import("./routes.ts");
   const { commonAvailability } = await import("./calendar-state.ts");
-  assert.deepEqual(resolveRoute(calendarPath("2026-12-07", "m3", "class")), { kind: "calendar", date: "2026-12-07", eventId: "m3", scope: "class" });
+  assert.deepEqual(resolveRoute(calendarPath("2026-12-07", "m3", "class")), {
+    kind: "calendar",
+    date: "2026-12-07",
+    eventId: "m3",
+    scope: "class",
+  });
   assert.deepEqual(resolveRoute(calendarRecordPath("m3", "class")), { kind: "event", eventId: "m3", scope: "class" });
-  assert.deepEqual(resolveRoute(assignmentPath("a2", "program")), { kind: "assignments", assignmentId: "a2", scope: "program" });
-  assert.deepEqual(commonAvailability([{ busy: [{ start: 540, end: 600 }] }, { busy: [{ start: 630, end: 660 }] }], 30, 540, 690), [600, 660]);
+  assert.deepEqual(resolveRoute(assignmentPath("a2", "program")), {
+    kind: "assignments",
+    assignmentId: "a2",
+    scope: "program",
+  });
+  assert.deepEqual(
+    commonAvailability([{ busy: [{ start: 540, end: 600 }] }, { busy: [{ start: 630, end: 660 }] }], 30, 540, 690),
+    [600, 660],
+  );
   assert.deepEqual(commonAvailability([{ busy: [{ start: 0, end: 1440 }] }], 30), []);
   assert.deepEqual(commonAvailability([], 0), []);
 });
 
 test("directory configuration validates pinned columns and custom schemas", () => {
   const ids = ["name", "capacity", "status"];
-  const restored = restorePeoplePreferences('{"columns":["capacity","name"],"pinned":"capacity","sort":[{"column":"capacity","direction":"descending"}]}', ids);
+  const restored = restorePeoplePreferences(
+    '{"columns":["capacity","name"],"pinned":"capacity","sort":[{"column":"capacity","direction":"descending"}]}',
+    ids,
+  );
   assert.equal(restored.pinned, "capacity");
   assert.equal(restored.sort[0]?.column, "capacity");
   const saved = savePeopleView(restored, "view-capacity", "Capacity", ids);

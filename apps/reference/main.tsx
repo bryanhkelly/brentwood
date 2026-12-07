@@ -40,7 +40,15 @@ import { restoreClassroomLearner } from "../../src/reference/fixtures/classroom-
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
 import { activities } from "../../src/reference/fixtures/pilot-teaching";
 import { launchSchedule } from "../../src/reference/fixtures/site-launch-state";
-import { accountSectionPath, calendarPath, classPath, educatorClassPath, resolveRoute, routes, staffClassPath } from "./routes";
+import {
+  accountSectionPath,
+  calendarPath,
+  classPath,
+  educatorClassPath,
+  resolveRoute,
+  routes,
+  staffClassPath,
+} from "./routes";
 import { ContextCalendar, projectCalendar } from "./calendar";
 import {
   AccountExperience,
@@ -225,7 +233,11 @@ function ClassExperience({ state, update }: { state: PilotState; update: (next: 
         sessionTabId: "overview",
         selectedTab: tab,
         tabs: [
-          { id: "calendar", label: "Calendar", content: <ContextCalendar state={state} persona="dashboard" scope="class" /> },
+          {
+            id: "calendar",
+            label: "Calendar",
+            content: <ContextCalendar state={state} persona="dashboard" scope="class" />,
+          },
           {
             id: "overview",
             label: "Overview",
@@ -882,7 +894,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             progress: item.progress,
             currentLearning: pilotClass.title,
             attendance: attendance.attended + " of " + attendance.recorded,
-            upcoming: projectCalendar(state, "family").filter((entry) => entry.date >= "2026-12-06" && entry.scopes?.includes("family") && !entry.cancelled).slice(0, 4).map((entry) => ({ id: entry.id, time: entry.date + " · " + entry.timeLabel, title: entry.title })),
+            upcoming: projectCalendar(state, "family")
+              .filter((entry) => entry.date >= "2026-12-06" && entry.scopes?.includes("family") && !entry.cancelled)
+              .slice(0, 4)
+              .map((entry) => ({ id: entry.id, time: entry.date + " · " + entry.timeLabel, title: entry.title })),
           },
         }}
       />
@@ -1066,7 +1081,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         go={navigate}
         showGuidanceChecklist={accountValues.guidanceLevel === "Enhanced" && accountValues.guidanceChecklist !== "Hide"}
         onDismissGuidance={() => saveAccountValues({ ...accountValues, guidanceChecklist: "Hide" })}
-        peopleConfiguration={accountValues[route.kind === "people" ? "peopleConfiguration" : route.kind + "DirectoryConfiguration"]}
+        peopleConfiguration={
+          accountValues[route.kind === "people" ? "peopleConfiguration" : route.kind + "DirectoryConfiguration"]
+        }
         onPeopleConfigurationChange={(value) =>
           saveAccountValues({
             ...accountValues,
