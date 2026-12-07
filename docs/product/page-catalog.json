@@ -302,7 +302,9 @@
       "components": ["StudyGroupGuardianPage"],
       "legacySources": ["src/routes/guardian.study-group-consent.tsx", "src/routes/guardian.group-permissions.tsx"],
       "requirements": "Grant/revoke scoped consent.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
+      "productionExport": "StudyGroupGuardianPage",
+      "productionSource": "src/components/workspace/participation-pages.tsx",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
@@ -312,7 +314,7 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": [],
+      "referenceStories": ["src/reference/study-groups-page.stories.tsx"],
       "surface": {
         "kind": "contextual",
         "parentPageId": "guardian.dashboard",
@@ -1036,7 +1038,9 @@
         "src/routes/student.settings.tsx"
       ],
       "requirements": "Capability-gated policy and institutional settings.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
+      "productionExport": "InstitutionalSettingsPage",
+      "productionSource": "src/components/workspace/institutional-settings-page.tsx",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
@@ -1046,7 +1050,7 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": [],
+      "referenceStories": ["src/reference/settings-page.stories.tsx"],
       "surface": {
         "kind": "contextual",
         "parentPageId": "administration.organization",
@@ -1174,7 +1178,9 @@
         "src/routes/canonical.lab.survey-reviews.tsx"
       ],
       "requirements": "Authoring, publication, delivery and evidence; legacy lab itself excluded.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
+      "productionExport": "SurveyAdministrationPage",
+      "productionSource": "src/components/workspace/participation-pages.tsx",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
@@ -1184,7 +1190,7 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": [],
+      "referenceStories": ["src/reference/surveys-page.stories.tsx"],
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
@@ -1236,7 +1242,9 @@
       "components": ["StudentServicesPage"],
       "legacySources": ["src/routes/operations.health-review.tsx", "src/routes/staff.students.$personId.tsx"],
       "requirements": "Support intake and case queues.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
+      "productionExport": "StudentServicesPage",
+      "productionSource": "src/components/workspace/student-care-pages.tsx",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
@@ -1246,7 +1254,7 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": [],
+      "referenceStories": ["src/reference/student-services-page.stories.tsx"],
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
@@ -1262,7 +1270,9 @@
       "components": ["SafeguardingWorkspacePage"],
       "legacySources": ["src/routes/safeguarding.tsx"],
       "requirements": "Confidential case overview and record; no sensitive fixture data.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
+      "productionExport": "SafeguardingWorkspacePage",
+      "productionSource": "src/components/workspace/student-care-pages.tsx",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
@@ -1277,7 +1287,7 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": [],
+      "referenceStories": ["src/reference/safeguarding-page.stories.tsx"],
       "surface": {
         "kind": "page-family",
         "note": "Distinct route or view states; reuse shared compositions and record context."
@@ -1293,7 +1303,9 @@
       "components": ["PersonalStudentCarePage", "StaffStudentCarePage"],
       "legacySources": ["src/routes/student.support.tsx", "src/routes/guardian.health.tsx", "src/routes/support.tsx"],
       "requirements": "Personal/guardian and staff-authorized variants; do not expose private fields by visual role alone.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
+      "productionExport": "PersonalStudentCarePage",
+      "productionSource": "src/components/workspace/student-care-pages.tsx",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
@@ -1318,7 +1330,7 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": [],
+      "referenceStories": ["src/reference/student-care-page.stories.tsx"],
       "surface": {
         "kind": "contextual",
         "parentPageId": "learner.class",
@@ -1638,7 +1650,9 @@
       "components": ["SurveyInvitationPage"],
       "legacySources": [],
       "requirements": "Invitation and response lifecycle.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
+      "productionExport": "SurveyInvitationPage",
+      "productionSource": "src/components/workspace/participation-pages.tsx",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
@@ -1648,7 +1662,7 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": [],
+      "referenceStories": ["src/reference/survey-response-page.stories.tsx"],
       "surface": {
         "kind": "dedicated",
         "note": "Separate task or presentation experience; shell policy depends on entry context."
@@ -1965,11 +1979,13 @@
         "src/routes/student.field-trips.tsx"
       ],
       "requirements": "Legacy field-trip collection, creation and detail; learner/guardian participation and consent variants. Verify canonical contracts before building.",
-      "status": "legacy-gap-candidate",
+      "status": "implementation-candidate",
+      "productionExport": "FieldTripsPage",
+      "productionSource": "src/components/workspace/site-operations-pages.tsx",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [],
-      "referenceStories": [],
+      "referenceStories": ["src/reference/field-trips-page.stories.tsx"],
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
@@ -1989,11 +2005,13 @@
         "src/routes/operations.school-years_.new.tsx"
       ],
       "requirements": "Academic calendar configuration and school-year studio; determine retained scope.",
-      "status": "legacy-gap-candidate",
+      "status": "implementation-candidate",
+      "productionExport": "SchoolYearSetupPage",
+      "productionSource": "src/components/workspace/site-operations-pages.tsx",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [],
-      "referenceStories": [],
+      "referenceStories": ["src/reference/school-years-page.stories.tsx"],
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
@@ -2012,11 +2030,13 @@
         "src/routes/o.$organizationSlug.$siteSlug.go-links.tsx"
       ],
       "requirements": "One exact-site management experience, friendly alias; resolver is transport. Active Becomuna URL reconciliation.",
-      "status": "legacy-gap-candidate",
+      "status": "implementation-candidate",
+      "productionExport": "ManagedGoLinksPage",
+      "productionSource": "src/components/workspace/site-operations-pages.tsx",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [],
-      "referenceStories": [],
+      "referenceStories": ["src/reference/go-links-page.stories.tsx"],
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
@@ -2071,11 +2091,13 @@
         "src/routes/student.experiences.tsx"
       ],
       "requirements": "Program/camp discovery and enrollment may share Discover/Registration; retain distinct approval or operations capability only if proven necessary.",
-      "status": "legacy-gap-candidate",
+      "status": "implementation-candidate",
+      "productionExport": "EnrichmentProgramsPage",
+      "productionSource": "src/components/workspace/site-operations-pages.tsx",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [],
-      "referenceStories": [],
+      "referenceStories": ["src/reference/enrichment-page.stories.tsx"],
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
@@ -2091,11 +2113,13 @@
       "components": [],
       "legacySources": ["src/routes/operations.workflows.tsx", "src/routes/actions.$actionId.tsx"],
       "requirements": "Action detail links to owning workflow. Verify whether current dashboard/action surfaces suffice.",
-      "status": "legacy-gap-candidate",
+      "status": "implementation-candidate",
+      "productionExport": "ConnectedWorkflowsPage",
+      "productionSource": "src/components/workspace/site-operations-pages.tsx",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [],
-      "referenceStories": [],
+      "referenceStories": ["src/reference/workflow-page.stories.tsx"],
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."

@@ -1,0 +1,3 @@
+# Operational page promotion
+
+Promoted twelve existing reference routes into controlled canonical page contracts, preserving the browser-local adapters and existing synthetic state and commands. Includes guardian permission, survey administration and response, student care and support queue, safeguarding checklist, settings, field trips, school years, Go Links, enrichment and connected workflows. The catalog records implementation candidates and real Storybook examples, not full acceptance. These pages retain the previous single-record scope; richer legacy queues, forms, correction paths, authorization and end-to-end scenarios still require comparison and expansion. No live backend or new parallel operational state was introduced.
