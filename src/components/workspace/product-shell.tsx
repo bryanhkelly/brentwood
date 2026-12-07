@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useCallback,
   useId,
   useRef,
   useState,
@@ -29,6 +30,7 @@ import { Notice } from "./notice";
 import { SystemAnnouncementChannel } from "./system-announcement-channel";
 import { useBrentwood } from "../ui/provider";
 import { HomePresentationContext, type HomePresentation } from "./home-presentation-context";
+import { SupplementalPanelContext } from "./supplemental-panel-context";
 
 /** Fixed product wordmark. The compact letter is a typographic shorthand, not a new brand logo. */
 function ProductWordmark({ compact = false }: { compact?: boolean }) {
@@ -351,6 +353,8 @@ export function ProductShell({
   supportPanelRef,
   supportPanelSize = "standard",
   supportPanelExpanded = false,
+  supportPanelOccupied = false,
+  onSupportPanelRequest,
   collapsedGroupIds,
   onGroupToggle,
   collapsed,
@@ -373,6 +377,10 @@ export function ProductShell({
   supportPanelSize?: "compact" | "standard" | "wide";
   /** Expand the supplemental dock without unmounting the originating workspace. */
   supportPanelExpanded?: boolean;
+  /** A caller-owned tool (such as Ask) currently occupies the shared dock. */
+  supportPanelOccupied?: boolean;
+  /** Release the current tool when a contextual workspace requests the dock. */
+  onSupportPanelRequest?: () => void;
   collapsedGroupIds?: readonly string[];
   onGroupToggle?: (id: string) => void;
   collapsed?: boolean;
@@ -395,6 +403,12 @@ export function ProductShell({
   const navId = useId(),
     mobileId = useId(),
     contentId = useId();
+  const [dockTarget, setDockTarget] = useState<HTMLDivElement | null>(null);
+  const dockRef = useCallback((node: HTMLDivElement | null) => {
+    setDockTarget(node);
+    if (typeof supportPanelRef === "function") supportPanelRef(node);
+    else if (supportPanelRef) supportPanelRef.current = node;
+  }, [supportPanelRef]);
   const contentRef = useRef<HTMLDivElement>(null);
   const shellRef = useRef<HTMLDivElement>(null);
   const topbarRef = useRef<HTMLElement>(null);
@@ -538,9 +552,8 @@ export function ProductShell({
         </header>
         {systemAnnouncements && <SystemAnnouncementChannel {...systemAnnouncements} />}
         <div className="flex min-w-0 flex-col xl:flex-row">
-          {supportPanelRef && (
-            <div
-              ref={supportPanelRef}
+          <div
+              ref={dockRef}
               data-support-panel-size={supportPanelSize}
               className={cn(
                 "empty:hidden min-w-0",
@@ -549,7 +562,6 @@ export function ProductShell({
                   : "border-b border-border bg-card xl:order-2 xl:sticky xl:top-[var(--product-header-height)] xl:max-h-[calc(100dvh-var(--product-header-height))] xl:w-80 xl:shrink-0 xl:self-start xl:overflow-y-auto xl:border-b-0 xl:border-s",
               )}
             />
-          )}
           <div
             ref={contentRef}
             id={contentId}
@@ -558,7 +570,9 @@ export function ProductShell({
             hidden={supportPanelExpanded}
             className="min-w-0 flex-1 focus:outline-none"
           >
-            <HomePresentationContext.Provider value={homePresentation}>{children}</HomePresentationContext.Provider>
+            <SupplementalPanelContext.Provider value={{target:dockTarget,occupied:supportPanelOccupied||supportPanelExpanded,request:()=>onSupportPanelRequest?.()}}>
+              <HomePresentationContext.Provider value={homePresentation}>{children}</HomePresentationContext.Provider>
+            </SupplementalPanelContext.Provider>
           </div>
         </div>
       </div>

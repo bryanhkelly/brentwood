@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { Grid, PageFrame, PageHeader, ReportChart } from "../index";
+import { Grid, PageFrame, PageHeader, ReportChart, ProductShell } from "../index";
 import { ReportExample } from "./fixtures/analytical-report-example";
 
 const meta={title:"06 Page archetypes/Analytical report",parameters:{layout:"fullscreen"}} satisfies Meta;
@@ -73,7 +73,7 @@ function ConnectedWorkspaceExample(){
   visuals={[{id:"programs",spec:{kind:"comparison",title:"Registrations by program",description:"Select a program.",valueLabel:"Registrations",points:rows},context,interaction:{selectedId:selected,onSelectionChange:setSelected}}]}
   matrix={<ReportMatrix title="Program performance" columns={[{id:"count",label:"Registrations",format:"count"}]} rows={rows.map(row=>({id:row.id,label:row.label,values:{count:row.value}}))} selectedId={selected} onSelectionChange={setSelected}/>}/>;
 }
-export const ConnectedWorkspace:Story={render:()=> <ConnectedWorkspaceExample/>,play:async({canvasElement})=>{
+export const ConnectedWorkspace:Story={render:()=> <ProductShell groups={[]} navigationMode="none"><ConnectedWorkspaceExample/></ProductShell>,play:async({canvasElement})=>{
  const canvas=within(canvasElement);
  const matrix=within(canvas.getByRole("table",{name:"Program performance"}));
  await userEvent.click(matrix.getByRole("button",{name:"Registrations",exact:true}));
@@ -87,7 +87,7 @@ export const ConnectedWorkspace:Story={render:()=> <ConnectedWorkspaceExample/>,
  await expect(explorer.getByText("Fictional registration records.",{exact:true})).toBeVisible();
  await expect(canvas.queryByRole("dialog")).not.toBeInTheDocument();
  await userEvent.click(explorer.getByRole("button",{name:"Collapse analytical explorer"}));
- await expect(canvas.getByRole("button",{name:"Show explore pane"})).toBeVisible();
+ await expect(canvas.getByRole("button",{name:"Explore"})).toBeVisible();
  const menu=canvas.getByRole("button",{name:"Actions for Registrations by program"});
  await userEvent.click(menu);
  await userEvent.click(canvas.getByRole("menuitem",{name:"Show as table"}));
@@ -98,7 +98,9 @@ export const ConnectedWorkspace:Story={render:()=> <ConnectedWorkspaceExample/>,
  await userEvent.click(canvas.getByRole("button",{name:"Return to report"}));
  await expect(canvas.getByRole("button",{name:"Actions for Registrations by program"})).toHaveFocus();
  await expect(canvas.getByRole("table",{name:"Registrations by program exact values"})).toBeVisible();
- await userEvent.click(canvas.getByRole("button",{name:"Reset filters"}));
+ await userEvent.click(canvas.getByRole("button",{name:"Explore"}));
+ await userEvent.click(explorer.getByRole("button",{name:"Filters",exact:true}));
+ await userEvent.click(explorer.getByRole("button",{name:"Reset filters"}));
  await expect(canvas.getByRole("button",{name:"Digital skills",exact:true})).toHaveAttribute("aria-pressed","false");
 }};
 

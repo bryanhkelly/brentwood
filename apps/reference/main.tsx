@@ -2753,14 +2753,12 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     route.kind === "reports" ||
     route.kind === "analysis"
   ) {
-    const Example = extendedPages[route.kind];
     page = (
       <CurrentIntelligence
         key={"intelligence:" + activeRole + ":" + epoch}
         kind={route.kind}
         state={state}
         asOf={notificationClock}
-        historicalExample={<Example />}
         go={navigate}
       />
     );
@@ -3015,6 +3013,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         navigationMode={inAccount || focusMode ? "none" : "workspace"}
         supportPanelRef={focusMode && !askOpen ? undefined : setGuidancePanelTarget}
         supportPanelExpanded={askOpen && askExpanded && route.kind !== "assistant"}
+        supportPanelOccupied={askOpen && route.kind !== "assistant"}
+        onSupportPanelRequest={() => closeAsk(false)}
         supportPanelSize={
           accountValues.supportPanelSize === "Wide"
             ? "wide"

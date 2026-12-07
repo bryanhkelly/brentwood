@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import {
   Button,
   Field,
@@ -8,7 +8,6 @@ import {
   PageFrame,
   PageHeader,
   ReportChart,
-  Inline,
   Notice,
   ReportMatrix,
   ReportWorkspace,
@@ -51,16 +50,13 @@ export function CurrentIntelligence({
   kind,
   state,
   asOf,
-  historicalExample,
   go,
 }: {
   kind: IntelligenceKind;
   state: PilotState;
   asOf: string;
-  historicalExample?: ReactNode;
   go: (path: string) => void;
 }) {
-  const [exampleKind, setExampleKind] = useState<IntelligenceKind | null>(null);
   const [pilotAnalysis, setPilotAnalysis] = useState(false);
   const [site, setSite] = useState<"all" | "center" | "east-bay">("all");
   const [group, setGroup] = useState<string | null>(null);
@@ -197,7 +193,7 @@ export function CurrentIntelligence({
       });
     }
   }
-  if (kind === "intelligence" && exampleKind !== kind) {
+  if (kind === "intelligence") {
     const archive = historicalReport(6, []);
     const rate = archive.current.rate;
     const prior = archive.prior;
@@ -315,19 +311,8 @@ export function CurrentIntelligence({
             }))}
           />
           <DashboardPanel
-            title="Current pilot activity"
+            title="Current participation"
             description="Separate browser-local operational snapshot; not included in historical results."
-            action={
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setPilotAnalysis(true);
-                  go(routes.analysis.path);
-                }}
-              >
-                Open current pilot
-              </Button>
-            }
           >
             <Grid columns={3} gap="compact">
               <Typography as="p">
@@ -338,15 +323,12 @@ export function CurrentIntelligence({
               </Typography>
               <Typography as="p">National initiatives: {cohorts.length}</Typography>
             </Grid>
-            <Button variant="ghost" onClick={() => go(routes.scopedReporting.path)}>
-              View reporting
-            </Button>
           </DashboardPanel>
         </Stack>
       </PageFrame>
     );
   }
-  if (kind === "analysis" && !pilotAnalysis && exampleKind !== kind) {
+  if (kind === "analysis" && !pilotAnalysis) {
     return (
       <HistoricalIntelligence
         onReturn={() => setPilotAnalysis(true)}
@@ -357,30 +339,17 @@ export function CurrentIntelligence({
       />
     );
   }
-  if (exampleKind === kind && historicalExample)
-    return (
-      <Stack gap="relaxed">
-        <Notice>
-          Illustrative historical design example. Values below are authored fixtures, not current ecosystem evidence.
-        </Notice>
-        <Button variant="outline" onClick={() => setExampleKind(null)}>
-          Return to current ecosystem reporting
-        </Button>
-        {historicalExample}
-      </Stack>
-    );
   return (
     <>
       <ReportWorkspace
         key={kind}
-        title={kind === "analysis" ? "Current pilot activity" : titles[kind]}
+        title={kind === "analysis" ? "Current participation" : titles[kind]}
         scope={scope}
         period={period}
         asOf={asOf}
         sections={sections.map((section) => ({
           ...section,
           onOpen: () => {
-            setExampleKind(null);
             setPilotAnalysis(false);
             setInvestigation(null);
             go(section.path);
@@ -497,26 +466,6 @@ export function CurrentIntelligence({
               onSelectionChange={focusOffering}
             />
           ) : undefined
-        }
-        actions={
-          <Inline>
-            {isLearning && (
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setPilotAnalysis(false);
-                  if (kind !== "analysis") go(routes.analysis.path);
-                }}
-              >
-                Historical cohort analysis
-              </Button>
-            )}
-            {historicalExample && (
-              <Button variant="ghost" onClick={() => setExampleKind(kind)}>
-                Design reference
-              </Button>
-            )}
-          </Inline>
         }
         dataLabel="Fictional current snapshot"
         notice={

@@ -48,11 +48,11 @@ export async function verifyIntelligence(page, origin, verifySurface) {
   await table("SHCU class participation").waitFor();
   assert.equal(await report.getByText("National Leadership Initiative", { exact: true }).count(), 0);
   await verifySurface("intelligence-shcu-overview");
-  await report.getByRole("button", { name: "Reports", exact: true }).click();
-  await report.getByRole("button", { name: "Outcomes", exact: true }).click();
+  await page.getByRole("button", { name: "Reports", exact: true }).click();
+  await page.getByRole("button", { name: "Outcomes", exact: true }).click();
   await report.getByRole("button", { name: /Reviewed completions.*Unavailable/ }).waitFor();
   await verifySurface("intelligence-shcu-outcomes");
-  await report.getByRole("button", { name: "Participant evidence", exact: true }).click();
+  await page.getByRole("button", { name: "Participant evidence", exact: true }).click();
   await report.getByRole("button", { name: /Participants providing feedback.*Unavailable/ }).waitFor();
   await verifySurface("intelligence-shcu-participant-evidence");
   await page.reload();
@@ -65,19 +65,19 @@ export async function verifyIntelligence(page, origin, verifySurface) {
   await go("/intelligence");
   await heading("National executive overview").waitFor();
   await heading("Participation and reviewed outcomes").waitFor();
-  await heading("Current pilot activity").waitFor();
+  await heading("Current participation").waitFor();
   assert.equal(await report.getByRole("navigation", { name: "Intelligence reports" }).count(), 0);
   await verifySurface("intelligence-national-overview");
   // National archive: view mode and expansion are local; filters survive.
   await go("/reports/participation");
   await heading("Participation trends").waitFor();
-  const explorer = report.getByRole("complementary", { name: "Analytical explorer" });
+  const explorer = page.getByRole("complementary", { name: "Analytical explorer" });
   await explorer.waitFor();
   await explorer.getByRole("button", { name: "Filters", exact: true }).click();
-  await report.getByRole("combobox", { name: "Reporting period" }).selectOption("3");
+  await page.getByRole("combobox", { name: "Reporting period" }).selectOption("3");
   await table("Monthly cohort performance").waitFor();
   assert.ok(
-    await report
+    await page
       .getByRole("combobox", { name: "Reporting period" })
       .evaluate((node) => node.getBoundingClientRect().width <= 320),
     "Report filter should not span the canvas",
@@ -95,13 +95,13 @@ export async function verifyIntelligence(page, origin, verifySurface) {
   await page.getByRole("menuitem", { name: "Expand visual", exact: true }).click();
   await report.getByRole("button", { name: "Return to report", exact: true }).click();
   await explorer.getByRole("button", { name: "Filters", exact: true }).click();
-  assert.equal(await report.getByRole("combobox", { name: "Reporting period" }).inputValue(), "3");
+  assert.equal(await page.getByRole("combobox", { name: "Reporting period" }).inputValue(), "3");
   assert.equal(
     await exact.getByRole("button", { name: "Focus 2026-11", exact: true }).getAttribute("aria-pressed"),
     "true",
   );
   await explorer.getByRole("button", { name: "Reports", exact: true }).click();
-  await report.getByRole("button", { name: "Program comparison", exact: true }).click();
+  await page.getByRole("button", { name: "Program comparison", exact: true }).click();
   const decomposition = table("Program and month decomposition");
   await decomposition.getByRole("button", { name: "Expand Digital skills initiative", exact: true }).click();
   await decomposition.getByRole("button", { name: "Investigate 2026-11", exact: true }).click();
@@ -115,13 +115,13 @@ export async function verifyIntelligence(page, origin, verifySurface) {
   await drawer.getByRole("button", { name: "Close 2026-11", exact: true }).click();
   await verifySurface("intelligence-history-programs");
   await explorer.getByRole("button", { name: "Reports", exact: true }).click();
-  await report.getByRole("button", { name: "Repeat participation", exact: true }).click();
+  await page.getByRole("button", { name: "Repeat participation", exact: true }).click();
   await table("Repeat registration by first observed cohort exact values").waitFor();
   await verifySurface("intelligence-history-cohorts");
   await page.setViewportSize({ width: 390, height: 844 });
-  await report.getByRole("button", { name: "Hide explore pane", exact: true }).click();
+  await report.getByRole("button", { name: "Explore", exact: true }).click();
   await verifySurface("intelligence-history-mobile");
-  await report.getByRole("button", { name: "Show explore pane", exact: true }).click();
+  await report.getByRole("button", { name: "Explore", exact: true }).click();
   await explorer.getByRole("button", { name: "Filters", exact: true }).click();
   await verifySurface("intelligence-history-mobile-filters");
   await page.setViewportSize({ width: 1440, height: 900 });

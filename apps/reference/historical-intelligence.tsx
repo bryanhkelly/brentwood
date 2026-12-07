@@ -268,6 +268,7 @@ export function HistoricalIntelligence({
               setRecordsOpen(false);
             },
           })),
+          { id: "current", label: "Current participation", onOpen: onReturn },
           { id: "operations", label: "Operational performance", onOpen: () => onNavigate(routes.reports.path) },
           { id: "outcomes", label: "Learning outcomes", onOpen: () => onNavigate(routes.impact.path) },
           { id: "geography", label: "Geographic reach", onOpen: () => onNavigate(routes.geography.path) },
@@ -280,11 +281,6 @@ export function HistoricalIntelligence({
             : section === "programs"
               ? [...programVisuals, ...(bridge ? [{ ...bridge, span: "full" as const }] : [])]
               : []
-        }
-        actions={
-          <Button variant="outline" onClick={onReturn}>
-            Current pilot
-          </Button>
         }
         highlights={[
           {
