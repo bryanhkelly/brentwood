@@ -12,6 +12,7 @@ export function DashboardProgress({
   description,
   className,
   appearance = "primary",
+  showLabel = true,
 }: {
   label: string;
   value: number;
@@ -19,14 +20,16 @@ export function DashboardProgress({
   description?: string;
   className?: string;
   appearance?: "primary" | "analytical";
+  /** Keep the accessible name while suppressing a redundant visible label. */
+  showLabel?: boolean;
 }) {
   const { strings } = useBrentwood();
   const valid = Number.isFinite(value) && Number.isFinite(max) && max > 0 && value >= 0 && value <= max;
   const progress = valid ? Math.min(100, Math.max(0, (value / max) * 100)) : 0;
   return (
     <div className={cn("min-w-0 space-y-2", className)}>
-      <div className="flex items-center justify-between gap-3 text-xs">
-        <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">{label}</span>
+      <div className={cn("flex items-center gap-3 text-xs", showLabel ? "justify-between" : "justify-end")}>
+        {showLabel && <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">{label}</span>}
         <span data-progress-value="" className="shrink-0 whitespace-nowrap tabular-nums text-muted-foreground">
           {valid ? `${Math.round(progress)}%` : strings.common.unavailable}
         </span>
