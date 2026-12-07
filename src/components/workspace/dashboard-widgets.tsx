@@ -89,7 +89,7 @@ export function DashboardTimeline({
               {entry.href ? (
                 <a
                   href={entry.href}
-                  className="min-w-0 text-sm font-semibold text-foreground [overflow-wrap:anywhere] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+                  className="min-w-0 text-sm font-semibold text-foreground [overflow-wrap:anywhere] underline-offset-4 hover:underline v7-focus-unbordered"
                 >
                   {entry.title}
                 </a>

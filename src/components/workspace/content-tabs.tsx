@@ -58,7 +58,7 @@ export function ContentTabs({
             onClick={() => onChange(tab.id)}
             onKeyDown={(event) => handleKey(event, index)}
             className={cn(
-              "min-h-11 shrink-0 border-b-2 px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-[-3px]",
+              "min-h-11 shrink-0 border-b-2 px-3 py-2 text-sm font-medium v7-focus-boundary",
               index === active
                 ? "border-primary text-primary"
                 : "border-transparent text-muted-foreground hover:text-foreground",
@@ -76,7 +76,7 @@ export function ContentTabs({
           aria-labelledby={prefix + "-tab-" + index}
           tabIndex={index === active ? 0 : -1}
           hidden={index !== active}
-          className="min-w-0 pt-4 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
+          className="min-w-0 pt-4 v7-focus-unbordered"
         >
           {tab.content}
         </div>

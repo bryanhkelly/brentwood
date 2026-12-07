@@ -13,7 +13,7 @@ export const FormErrorSummary = forwardRef<HTMLDivElement, { title?: string; err
         ref={ref}
         tabIndex={-1}
         role="alert"
-        className="border border-status-danger-border bg-status-danger-background p-4 text-sm text-status-danger-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+        className="border border-status-danger-border bg-status-danger-background p-4 text-sm text-status-danger-foreground v7-focus-boundary"
       >
         <p className="font-semibold">{title ?? strings.correctErrors}</p>
         <ul className="mt-2 list-disc space-y-1 ps-5">

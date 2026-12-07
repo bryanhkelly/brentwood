@@ -122,7 +122,7 @@ export function LearnerClassPage({
               ref={sessionHeading}
               tabIndex={-1}
               data-type="section"
-              className="v7-type text-balance focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
+              className="v7-type text-balance v7-focus-unbordered"
             >
               {state.session.title}
             </h2>

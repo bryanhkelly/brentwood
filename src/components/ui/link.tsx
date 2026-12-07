@@ -4,7 +4,7 @@ import { ExternalLink } from "lucide-react";
 import { cn } from "../../lib/utils";
 
 const focus =
-  "rounded-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+  "rounded-none v7-focus-unbordered";
 const variants = {
   /** Within running text: always underlined so it is not identified by color alone (WCAG 1.4.1). */
   inline: "font-medium text-primary underline underline-offset-4 hover:text-primary-hover",
