@@ -12,14 +12,19 @@ import {
   WebsiteBrandPage,
 } from "../../index";
 import {
+  applySiteStorySuggestion,
   approveWebsiteRevision,
+  enabledWebsitePages,
   initialWebsiteDraft,
   palettes,
   publishWebsiteRevision,
   saveWebsiteRevision,
+  siteStorySuggestion,
+  websitePages,
   typography,
   validWebsiteDraft,
   type WebsiteSnapshot,
+  type LaunchSnapshot,
 } from "./site-launch-state";
 import {
   siteDesigns,
@@ -36,6 +41,8 @@ export function WebsiteBrandExample({
   update,
   siteName,
   faculty,
+  siteStory,
+  programs,
   onReturn,
   onPublicPreview,
 }: {
@@ -43,6 +50,8 @@ export function WebsiteBrandExample({
   update: (next: WebsiteSnapshot) => void;
   siteName: string;
   faculty: string;
+  siteStory?: LaunchSnapshot["planning"]["site"];
+  programs?: readonly { title: string; faculty: string; detail: string }[];
   onReturn?: () => void;
   onPublicPreview?: () => void;
 }) {
@@ -69,13 +78,16 @@ export function WebsiteBrandExample({
       typographyOptions={typography}
       fontChoices={websiteFonts}
       mediaChoices={websiteMediaChoices}
+      pageChoices={websitePages}
+      siteStorySuggestion={siteStory && siteStorySuggestion(siteStory)}
+      onApplySiteStory={siteStory ? () => setDraft((value) => applySiteStorySuggestion(value, siteStory)) : undefined}
       faculty={faculty}
       revisions={state.revisions}
       selected={selected}
       onSelectedIdChange={setSelectedId}
       approved={approved}
       publishedId={state.published}
-      preview={selected && <WebsitePreviewContent content={selected.content} />}
+      preview={selected && <WebsitePreviewContent content={selected.content} programs={programs} />}
       canSave={changed && validWebsiteDraft(draft)}
       onSave={save}
       onApprove={(id) => update(approveWebsiteRevision(state, id))}
@@ -110,19 +122,27 @@ function TemplateWireframe({ design }: { design: string }) {
   );
 }
 
-function WebsitePreviewContent({ content }: { content: ReturnType<typeof initialWebsiteDraft> }) {
-  const [page, setPage] = useState("home");
+function WebsitePreviewContent({
+  content,
+  programs,
+}: {
+  content: ReturnType<typeof initialWebsiteDraft>;
+  programs?: readonly { title: string; faculty: string; detail: string }[];
+}) {
+  const [selectedPage, setPage] = useState("home");
+  const order = enabledWebsitePages(content);
+  const page = order.includes(selectedPage) ? selectedPage : "home";
   const [viewport, setViewport] = useState("desktop");
   return (
     <Stack gap="standard">
       <Grid columns={2}>
         <Field label="Preview page">
           <Select value={page} onChange={(event) => setPage(event.target.value)}>
-            <option value="home">Home</option>
-            <option value="about">About us</option>
-            <option value="leadership">Leadership</option>
-            <option value="programs">Programs</option>
-            <option value="contact">Contact</option>
+            {order.map((id) => (
+              <option key={id} value={id}>
+                {websitePages.find((item) => item.id === id)?.label ?? id}
+              </option>
+            ))}
           </Select>
         </Field>
         <Field label="Preview viewport">
@@ -135,7 +155,13 @@ function WebsitePreviewContent({ content }: { content: ReturnType<typeof initial
       <Typography as="p" variant="caption" tone="muted">
         {siteDesigns.find((item) => item.id === content.designId)?.name}
       </Typography>
-      <ReferenceWebsiteRenderer content={content} page={page} viewport={viewport} onPageChange={setPage} />
+      <ReferenceWebsiteRenderer
+        content={content}
+        page={page}
+        viewport={viewport}
+        onPageChange={setPage}
+        programs={programs}
+      />
     </Stack>
   );
 }
@@ -145,11 +171,13 @@ export function PublishedWebsiteExample({
   onReturn,
   onRegistration,
   enrollmentOpen,
+  programs,
 }: {
   state: WebsiteSnapshot;
   onReturn: () => void;
   onRegistration: () => void;
   enrollmentOpen: boolean;
+  programs?: readonly { title: string; faculty: string; detail: string }[];
 }) {
   const revision = state.revisions.find((item) => item.id === state.published);
   return (
@@ -173,7 +201,7 @@ export function PublishedWebsiteExample({
               : { kind: "unavailable", detail: "No revision is currently published." }
           }
         >
-          {revision && <WebsitePreviewContent content={revision.content} />}
+          {revision && <WebsitePreviewContent content={revision.content} programs={programs} />}
         </ArtifactPreview>
         {revision && (
           <Button disabled={!enrollmentOpen} onClick={onRegistration}>
