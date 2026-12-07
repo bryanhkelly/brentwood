@@ -37,6 +37,7 @@ import {
   staffClassPath,
   personRecordPath,
   learnerRecordPath,
+  messageThreadPath,
   type CalendarScope,
 } from "./routes";
 import {
@@ -481,6 +482,7 @@ export function SharedExperience({
       setSelected(id);
       setModerationReason("");
       save(markThreadRead(workspace, sender, id, welcome.length));
+      go(messageThreadPath(id));
     };
     return (
       <>
@@ -591,6 +593,7 @@ export function SharedExperience({
           onSelect={open}
           onBack={() => {
             setSelected("");
+            go(routes.messages.path);
           }}
           query={query}
           onQueryChange={setQuery}
@@ -627,6 +630,7 @@ export function SharedExperience({
             if (newState === workspace) return;
             update({ ...state, messageWorkspace: newState, workDrafts: clearWorkDraft(state.workDrafts, composeKey) });
             setSelected(newState.threads.at(-1)!.id);
+            go(messageThreadPath(newState.threads.at(-1)!.id));
             setNewThread(false);
           }}
         >

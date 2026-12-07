@@ -52,7 +52,6 @@ import { launchSchedule } from "../../src/reference/fixtures/site-launch-state";
 import {
   accountSectionPath,
   assignmentPath,
-  messageThreadPath,
   calendarPath,
   classPath,
   educatorClassPath,
@@ -80,6 +79,7 @@ import {
 import { StaffClass, StaffHome } from "./staff";
 import { SecondaryTeachingClass, TeachingWorkspace } from "./teaching";
 import { teachingSearch } from "./teaching-state";
+import { additionalWorkspaceRecords, conversationRecords, learnerResourceRecords } from "./workspace-record-index";
 import { ActiveRoomContext, LearnerRoomHelp, LiveRoom } from "./live-room";
 import {
   homeEditorial,
@@ -622,7 +622,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                     : [routes[activeRole], routes.calendar];
   const destinations = [navEntries[0]!, routes.scopedReporting, ...navEntries.slice(1)];
   const demoOfferings = ecosystemOfferings(state.networkDistribution, state.curriculum.versions);
-  const recordGroups =
+  const roleRecordGroups =
     activeRole === "dashboard"
       ? [
           {
@@ -660,23 +660,13 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 path: assignmentPath(record.id),
                 label: record.title,
                 detail: pilotClass.title + " · " + record.max + " points",
+                keywords: record.instructions,
               })),
           },
           {
             id: "resource-records",
             label: "Resources and notes",
-            items: pilotLessons.flatMap((lesson) => [
-              {
-                path: classPath(pilotClass.id, { lesson: lesson.id, tab: "resources" }),
-                label: lesson.title + " resources",
-                detail: "Session worksheet and practice guide",
-              },
-              {
-                path: classPath(pilotClass.id, { lesson: lesson.id, tab: "notes" }),
-                label: lesson.title + " notes",
-                detail: "Personal session notes",
-              },
-            ]),
+            items: learnerResourceRecords(state),
           },
           {
             id: "people-records",
@@ -686,19 +676,13 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           {
             id: "message-records",
             label: "Messages",
-            items: [
-              {
-                path: messageThreadPath(),
-                label: "Welcome to AI & Digital Skills",
-                detail: instructorFor(state).name,
-                keywords: state.replies.map((reply) => reply.body).join(" "),
-              },
-            ],
+            items: conversationRecords(state, activeRole),
           },
         ]
       : activeRole === "teaching" || activeRole === "practice"
         ? teachingSearch(state, activeRole)
         : [];
+  const recordGroups = [...roleRecordGroups, ...additionalWorkspaceRecords(state, activeRole)];
   const recordDestinations = recordGroups.flatMap((group) => group.items);
   const searchable = [
     ...destinations.map((entry) => ({ path: entry.path, label: entry.label, detail: "Workspace page" })),
@@ -2290,10 +2274,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               return;
             }
             if (!destinationIds.has(result.id)) return;
-            guardAccountAction(() => {
-              setFocusMode(false);
-              navigate(result.id);
-            });
+            guardAccountAction(() => navigate(result.id));
           }}
         />
         <UnsavedChangesDialog

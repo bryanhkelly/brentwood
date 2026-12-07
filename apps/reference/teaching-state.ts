@@ -2,7 +2,8 @@ import { academicAssessments, academicReady, validAcademicScore } from "./academ
 import { assessmentTitle } from "./assessment-state.ts";
 import { demoOfferings } from "./ecosystem-state.ts";
 import { practiceSiteName } from "./educator-state.ts";
-import { educatorClassPath, messageThreadPath, routes, staffClassPath, teacherAssignmentPath } from "./routes.ts";
+import { educatorClassPath, messageThreadPath, personRecordPath, routes, staffClassPath, teacherAssignmentPath } from "./routes.ts";
+import { conversationRecords } from "./workspace-record-index.ts";
 import { enrolledPeople, siteProjection, type PilotState } from "./state.ts";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning.ts";
 
@@ -195,7 +196,7 @@ export function teachingSearch(state: PilotState, role: TeachingRole) {
             id: "teaching-people-records",
             label: "Assigned learners",
             items: enrolledPeople(state).map((item) => ({
-              path: "/people/" + encodeURIComponent(item.id),
+              path: personRecordPath(item.id),
               label: item.label,
               detail: item.detail,
             })),
@@ -220,11 +221,7 @@ export function teachingSearch(state: PilotState, role: TeachingRole) {
           {
             id: "teaching-message-records",
             label: "Messages and discussions",
-            items: state.messageWorkspace.threads.map((thread) => ({
-              path: messageThreadPath(thread.id),
-              label: thread.subject,
-              detail: thread.kind === "private" ? "Private conversation" : "Class discussion",
-            })),
+            items: conversationRecords(state, role),
           },
         ]
       : []),

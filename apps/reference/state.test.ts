@@ -1,3 +1,4 @@
+import { additionalWorkspaceRecords, conversationRecords, learnerResourceRecords } from "./workspace-record-index.ts";
 import { clearWorkDraft, restoreWorkDrafts, writeWorkDraft } from "./work-drafts.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -87,6 +88,40 @@ test("working copies survive reload and remain separate by actor, record and rev
   });
   assert.deepEqual(restoreWorkDrafts({ "unknown:assignment-response:a3": { response: "invalid" } }), {});
   assert.deepEqual(initialState().workDrafts, {});
+});
+
+test("workspace search indexes visible resources and conversations, not hidden posts or unauthorized drafts", () => {
+  const seed = initialState();
+  const state = {
+    ...seed,
+    messageWorkspace: {
+      ...seed.messageWorkspace,
+      threads: [{
+        id: "thread-1",
+        kind: "class_discussion" as const,
+        subject: "Study discussion",
+        creator: "instructor" as const,
+        locked: false,
+        read: { learner: 0, instructor: 0 },
+        posts: [
+          { id: "thread-1-1", sender: "instructor" as const, body: "Visible explanation" },
+          { id: "thread-1-2", sender: "learner" as const, body: "Hidden text", hiddenReason: "Moderated" },
+        ],
+      }],
+    },
+  };
+  assert.deepEqual(conversationRecords(state, "family"), []);
+  for (const persona of ["dashboard", "teaching"] as const) {
+    const thread = conversationRecords(state, persona).find((item) => item.path === messageThreadPath("thread-1"));
+    assert.ok(thread?.keywords?.includes("Visible explanation"));
+    assert.equal(thread?.keywords?.includes("Hidden text"), false);
+    assert.deepEqual(resolveRoute(thread!.path), { kind: "messages", threadId: "thread-1" });
+  }
+  const resources = learnerResourceRecords(state);
+  assert.ok(resources.some((item) => item.detail.includes("Source evaluation checklist")));
+  assert.ok(additionalWorkspaceRecords(state, "dashboard").some((group) => group.id === "event-records"));
+  assert.ok(additionalWorkspaceRecords(state, "siteHome").some((group) => group.id === "institution-records"));
+  assert.equal(additionalWorkspaceRecords(state, "dashboard").some((group) => group.id === "authorized-people"), false);
 });
 
 test("catalog destinations resolve; malformed and unknown routes do not", () => {

@@ -1,0 +1,137 @@
+import { academicGradeRows, academicRecordRows } from "./academic-state.ts";
+import { canViewEvent } from "./event-state.ts";
+import { demoOrganizations } from "./ecosystem-state.ts";
+import type { Persona } from "./persona.ts";
+import { lessonResources } from "./resource-state.ts";
+import {
+  classPath,
+  communityEventPath,
+  learnerRecordPath,
+  messageThreadPath,
+  personRecordPath,
+  routes,
+} from "./routes.ts";
+import { credentialProjection, enrolledPeople, instructorFor, launchTeamProjection, siteProjection, type PilotState } from "./state.ts";
+import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning.ts";
+
+export type WorkspaceRecord = { path: string; label: string; detail: string; keywords?: string };
+export type WorkspaceRecordGroup = { id: string; label: string; items: WorkspaceRecord[] };
+
+/** Reuse the same fictional visibility boundaries as the destination pages. */
+export function conversationRecords(state: PilotState, persona: Persona): WorkspaceRecord[] {
+  if (persona !== "dashboard" && persona !== "teaching") return [];
+  const counterpart = persona === "dashboard" ? instructorFor(state).name : "Alex Morgan";
+  return [
+    {
+      path: messageThreadPath(),
+      label: "Welcome to AI & Digital Skills",
+      detail: counterpart,
+      keywords: ["Bring your questions to our next session.", ...state.replies.map((reply) => reply.body)].join(" "),
+    },
+    ...state.messageWorkspace.threads.map((thread) => ({
+      path: messageThreadPath(thread.id),
+      label: thread.subject,
+      detail: thread.kind === "private" ? counterpart : pilotClass.title + " · Class discussion",
+      keywords: thread.posts.filter((post) => !post.hiddenReason).map((post) => post.body).join(" "),
+    })),
+  ];
+}
+
+export function learnerResourceRecords(state: PilotState): WorkspaceRecord[] {
+  return pilotLessons.flatMap((lesson) => {
+    const resources = lessonResources(state.resources, lesson.id);
+    return [
+      {
+        path: classPath(pilotClass.id, { lesson: lesson.id, tab: "resources" }),
+        label: lesson.title + " resources",
+        detail: resources.map((resource) => resource.title).join(" · ") || "No published resources",
+        keywords: resources.map((resource) => resource.body).join(" "),
+      },
+      {
+        path: classPath(pilotClass.id, { lesson: lesson.id, tab: "notes" }),
+        label: lesson.title + " notes",
+        detail: "Personal session notes",
+        keywords: state.notes[lesson.id],
+      },
+    ];
+  });
+}
+
+export function additionalWorkspaceRecords(state: PilotState, persona: Persona): WorkspaceRecordGroup[] {
+  const groups: WorkspaceRecordGroup[] = [
+    {
+      id: "event-records",
+      label: "Events",
+      items: state.communityEvents.filter((event) => canViewEvent(event, persona)).map((event) => ({
+        path: communityEventPath(event.id),
+        label: event.title,
+        detail: event.date + " · " + event.location,
+        keywords: event.description,
+      })),
+    },
+  ];
+  if (persona === "dashboard" || persona === "family") {
+    const family = persona === "family";
+    groups.push({
+      id: "academic-records",
+      label: "Academic records",
+      items: [
+        ...(["records", "reportCards"] as const).flatMap((kind) =>
+          academicRecordRows(state.academicRecord, kind).map((record) => ({
+            path: learnerRecordPath(kind, record.id, family),
+            label: record.title,
+            detail: record.detail,
+          })),
+        ),
+        ...academicGradeRows(state.academicRecord).map((record) => ({
+          path: learnerRecordPath("grades", record.id, family),
+          label: record.title,
+          detail: record.className + " · Released grade",
+        })),
+        ...(family ? [] : credentialProjection(state).map((record) => ({
+          path: learnerRecordPath("credentials", record.id),
+          label: record.title,
+          detail: record.detail,
+        }))),
+      ],
+    });
+  }
+  if (persona === "siteHome") {
+    const site = siteProjection(state);
+    groups.push({
+      id: "institution-records",
+      label: "Organizations, programs and sites",
+      items: [
+        { path: routes.organization.path, label: site.organization, detail: "Organization" },
+        { path: routes.site.path, label: site.site, detail: "Site" },
+        { path: routes.program.path, label: pilotClass.title, detail: "Program" },
+        { path: routes.classRecord.path, label: pilotClass.title, detail: "Class" },
+        { path: routes.deployment.path, label: pilotClass.title, detail: "Deployment" },
+        ...demoOrganizations.map((item) => ({
+          path: "/organizations/" + item.id,
+          label: item.name,
+          detail: item.kind,
+        })),
+      ],
+    });
+  }
+  if (persona === "siteHome" || persona === "facilitation") {
+    groups.push({
+      id: "authorized-people",
+      label: "People",
+      items: [
+        ...enrolledPeople(state).map((person) => ({
+          path: personRecordPath(person.id),
+          label: person.label,
+          detail: person.detail,
+        })),
+        ...(persona === "siteHome" ? launchTeamProjection(state).map((person) => ({
+          path: personRecordPath(person.id),
+          label: person.name,
+          detail: person.role,
+        })) : []),
+      ],
+    });
+  }
+  return groups.filter((group) => group.items.length > 0);
+}
