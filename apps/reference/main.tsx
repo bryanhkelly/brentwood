@@ -1,3 +1,5 @@
+import { ParticipantLearningProfile } from "./participant-learning-profile";
+import { saveParticipantProfile } from "./participant-intelligence";
 import { clearWorkDraft, writeWorkDraft } from "./work-drafts";
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -1430,6 +1432,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           </Panel>
         }
         sections={[
+          ...(["adult", "olderAdult", "teaching"].includes(activeRole) ? [{
+            id: "goals",
+            label: "Goals & feedback",
+            content: <ParticipantLearningProfile key={activeRole} profile={state.participantIntelligence[activeRole]} placements={personalPlacements} onSave={(profile) => update({ ...state, participantIntelligence: saveParticipantProfile(state.participantIntelligence, state.personalLearning, activeRole, profile) })} />,
+          }] : []),
           {
             id: "programs",
             label: "Programs",
