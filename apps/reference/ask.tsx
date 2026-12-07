@@ -203,7 +203,10 @@ function response(question: string, id: string, props: AskProps, previous: reado
       unread.length
         ? unread.map((item) => item.title + " — " + item.body).join("\n")
         : "There are no unread items in the current workspace's notification projection.",
-      [{ id: "notifications", label: "Notification inbox", href: "#" + routes.notifications.path }],
+      [
+        ...unread.flatMap((item) => (item.href ? [{ id: item.id, label: item.title, href: item.href }] : [])),
+        { id: "notifications", label: "Notification inbox", href: "#" + routes.notifications.path },
+      ],
     );
   }
   if (/summari[sz]e|progress|report|metric|how many|status|overview|more detail|explain/.test(query)) {
