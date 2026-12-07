@@ -4,6 +4,7 @@ import { ParticipantLearningProfile } from "./participant-learning-profile";
 import { saveParticipantProfile, type ParticipantProfile } from "./participant-intelligence";
 import { LearningPreferenceRegistration } from "./learning-preference-fields";
 import { AdultLearningRail } from "./adult-learning-rail";
+import { participationStreak } from "./participation-streak";
 import { clearWorkDraft, writeWorkDraft } from "./work-drafts";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -238,18 +239,7 @@ function LearnerMomentum({
   const badges = credentials.filter(
     (record) => record.kind === "digital_badge" && record.status.label === "Confirmed",
   );
-  // Count consecutive recorded participation opportunities, not consecutive calendar days.
-  // Unrecorded trailing sessions do not count as missed; an internal gap cannot prove continuity.
-  const lastRecorded =
-    attendance?.reduce((last, status, index) => (["present", "late", "absent"].includes(status ?? "") ? index : last), -1) ??
-    -1;
-  let streak = 0;
-  if (attendance) {
-    for (let index = lastRecorded; index >= 0; index -= 1) {
-      if (attendance[index] !== "present" && attendance[index] !== "late") break;
-      streak += 1;
-    }
-  }
+  const streak = participationStreak(attendance);
   const milestones = classes
     .filter(({ progress }) => progress.max > 0 && progress.value > 0 && progress.value < progress.max)
     .sort((a, b) => b.progress.value / b.progress.max - a.progress.value / a.progress.max)
@@ -261,10 +251,10 @@ function LearnerMomentum({
           <Stack>
             <Typography as="h3" variant="caption" tone="muted">Participation streak</Typography>
             <Typography as="p" variant="section">
-              {lastRecorded < 0 ? "Not available yet" : streak + (streak === 1 ? " session" : " sessions")}
+              {streak === null ? "Not available yet" : streak + (streak === 1 ? " session" : " sessions")}
             </Typography>
             <Typography as="p" variant="caption" tone="muted">
-              {lastRecorded < 0 ? "Recorded participation history is needed." : "Consecutive recorded pilot sessions attended"}
+              {streak === null ? "Recorded participation history is needed." : "Consecutive recorded pilot sessions attended"}
             </Typography>
           </Stack>
           <Stack>
