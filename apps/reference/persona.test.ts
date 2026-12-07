@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { homeFor, personas, readPersona, routePersona } from "./persona.ts";
-import { resolveRoute } from "./routes.ts";
+import { personRecordPath, resolveRoute } from "./routes.ts";
 
 test("each persona has a home and shared routes do not force a learner switch", () => {
   for (const persona of personas) assert.equal(routePersona(resolveRoute(homeFor(persona))), persona);
@@ -65,4 +65,13 @@ test("scoped reporting selects the workspace for the organization level", () => 
     assert.equal(routePersona(resolveRoute(`/workspace/reporting/${organizationId}`)), "siteHome");
   }
   assert.equal(routePersona(resolveRoute("/workspace/reporting")), undefined);
+});
+
+test("person record links preserve the active persona and resolve stable IDs", () => {
+  assert.equal(personRecordPath("teacher"), "/people/teacher");
+  assert.equal(personRecordPath("independent-educator"), "/people/independent-educator");
+  const route = resolveRoute(personRecordPath("alex"));
+  assert.deepEqual(route, { kind: "personRecord", personId: "alex" });
+  assert.equal(routePersona(route), undefined);
+  assert.equal(resolveRoute(personRecordPath("../unknown")).kind, "missing");
 });
