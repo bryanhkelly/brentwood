@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
 import { Inline, Stack } from "../ui/layout";
@@ -45,93 +46,139 @@ export function NotificationFeed({
   onNavigate?: () => void;
 }) {
   const { strings } = useBrentwood();
+  const filterButton = useRef<HTMLButtonElement>(null);
   const unread = items.filter((item) => item.status === "unread").length;
   const visible = items
-    .filter((item) => (includeDismissed || item.status !== "dismissed") && (filter === "all" || item.status === "unread"))
+    .filter(
+      (item) => (includeDismissed || item.status !== "dismissed") && (filter === "all" || item.status === "unread"),
+    )
     .sort((a, b) => b.occurredAt.localeCompare(a.occurredAt))
     .slice(0, limit);
   const readAll = onReadAll && (
-    <Button variant={compact ? "ghost" : "outline"} size="sm" disabled={busy || unread === 0} onClick={onReadAll}>
+    <Button
+      variant="ghost"
+      size="sm"
+      disabled={busy || unread === 0}
+      onClick={() => {
+        filterButton.current?.focus();
+        onReadAll();
+      }}
+    >
       {strings.feed.markAllRead}
     </Button>
   );
   const content = (
-      <Stack>
-        {compact && <Inline justify="between"><Typography as="p" variant="caption" tone="muted">{strings.feed.unreadCount(unread)}</Typography>{readAll}</Inline>}
-        <Inline role="group" aria-label={strings.feed.filter}>
-          <Button
-            size={compact ? "sm" : "default"}
-            variant={filter === "all" ? "outline-selected" : "outline"}
-            aria-pressed={filter === "all"}
-            onClick={() => onFilterChange("all")}
-          >
-            {strings.feed.all}
-          </Button>
-          <Button
-            size={compact ? "sm" : "default"}
-            variant={filter === "unread" ? "outline-selected" : "outline"}
-            aria-pressed={filter === "unread"}
-            onClick={() => onFilterChange("unread")}
-          >
-            {strings.feed.unread}
-          </Button>
+    <Stack>
+      {compact && (
+        <Inline justify="between">
+          <Typography as="p" variant="caption" tone="muted">
+            {strings.feed.unreadCount(unread)}
+          </Typography>
+          {readAll}
         </Inline>
-        {visible.length ? (
-          <ul className="divide-y divide-border border border-border bg-card">
-            {visible.map((item) => (
-              <li key={item.id} className={cn("min-w-0 border-s-2 p-3", item.status === "unread" ? "border-s-primary bg-accent/20" : "border-s-transparent", !compact && "p-4")}>
-                <Stack gap="compact">
-                  <Inline justify="between" align="start">
-                    <Typography as="h3" variant="subheading" className="min-w-0 [overflow-wrap:anywhere]">
-                      {item.href ? <Link href={item.href} onClick={onNavigate}>{item.title}</Link> : item.title}
-                    </Typography>
-                    <StatusBadge tone={item.status === "unread" ? "info" : "neutral"}>
-                      {item.status === "unread" ? strings.feed.unread : item.status === "dismissed" ? "Dismissed" : strings.feed.read}
-                    </StatusBadge>
-                  </Inline>
-                  <Typography as="p" variant="body" className="whitespace-pre-wrap [overflow-wrap:anywhere]">
-                    {item.body}
+      )}
+      <Inline role="group" aria-label={strings.feed.filter}>
+        <Button
+          ref={filterButton}
+          size="sm"
+          variant={filter === "all" ? "outline-selected" : "outline"}
+          aria-pressed={filter === "all"}
+          onClick={() => onFilterChange("all")}
+        >
+          {strings.feed.all}
+        </Button>
+        <Button
+          size="sm"
+          variant={filter === "unread" ? "outline-selected" : "outline"}
+          aria-pressed={filter === "unread"}
+          onClick={() => onFilterChange("unread")}
+        >
+          {strings.feed.unread}
+        </Button>
+      </Inline>
+      {visible.length ? (
+        <ul className="divide-y divide-border border border-border bg-card">
+          {visible.map((item) => (
+            <li
+              key={item.id}
+              className={cn(
+                "min-w-0 border-s-2 p-3",
+                item.status === "unread" ? "border-s-primary bg-accent/20" : "border-s-transparent",
+                !compact && "p-4",
+              )}
+            >
+              <Stack gap="compact">
+                <Inline justify="between" align="start">
+                  <Typography as="h3" variant="subheading" className="min-w-0 [overflow-wrap:anywhere]">
+                    {item.href ? (
+                      <Link href={item.href} onClick={onNavigate}>
+                        {item.title}
+                      </Link>
+                    ) : (
+                      item.title
+                    )}
                   </Typography>
-                  <Timestamp value={item.occurredAt} timeZone={timeZone} className="text-xs text-muted-foreground" />
-                  <Inline>
-                    {(!canChangeStatus || canChangeStatus(item, item.status === "unread" ? "read" : "unread")) && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        disabled={busy}
-                        onClick={() => onStatusChange(item.id, item.status === "unread" ? "read" : "unread")}
-                        aria-label={
-                          (item.status === "unread" ? strings.feed.markRead : strings.feed.markUnread) +
-                          ": " +
-                          item.title
-                        }
-                      >
-                        {item.status === "unread" ? strings.feed.markRead : strings.feed.markUnread}
-                      </Button>
-                    )}
-                    {item.status !== "dismissed" && (!canChangeStatus || canChangeStatus(item, "dismissed")) && (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        disabled={busy}
-                        onClick={() => onStatusChange(item.id, "dismissed")}
-                        aria-label={strings.dismiss(item.title)}
-                      >
-                        {strings.common.dismiss}
-                      </Button>
-                    )}
-                  </Inline>
-                </Stack>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <EmptyState
-            title={filter === "unread" ? strings.feed.noUnread : strings.feed.none}
-            description={strings.feed.noneHint}
-          />
-        )}
-      </Stack>
+                  <StatusBadge tone={item.status === "unread" ? "info" : "neutral"}>
+                    {item.status === "unread"
+                      ? strings.feed.unread
+                      : item.status === "dismissed"
+                        ? "Dismissed"
+                        : strings.feed.read}
+                  </StatusBadge>
+                </Inline>
+                <Typography as="p" variant="body" className="whitespace-pre-wrap [overflow-wrap:anywhere]">
+                  {item.body}
+                </Typography>
+                <Timestamp value={item.occurredAt} timeZone={timeZone} className="text-xs text-muted-foreground" />
+                <Inline>
+                  {(!canChangeStatus || canChangeStatus(item, item.status === "unread" ? "read" : "unread")) && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={busy}
+                      onClick={() => {
+                        if (filter === "unread") filterButton.current?.focus();
+                        onStatusChange(item.id, item.status === "unread" ? "read" : "unread");
+                      }}
+                      aria-label={
+                        (item.status === "unread" ? strings.feed.markRead : strings.feed.markUnread) + ": " + item.title
+                      }
+                    >
+                      {item.status === "unread" ? strings.feed.markRead : strings.feed.markUnread}
+                    </Button>
+                  )}
+                  {item.status !== "dismissed" && (!canChangeStatus || canChangeStatus(item, "dismissed")) && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      disabled={busy}
+                      onClick={() => {
+                        filterButton.current?.focus();
+                        onStatusChange(item.id, "dismissed");
+                      }}
+                      aria-label={strings.dismiss(item.title)}
+                    >
+                      {strings.common.dismiss}
+                    </Button>
+                  )}
+                </Inline>
+              </Stack>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <EmptyState
+          title={filter === "unread" ? strings.feed.noUnread : strings.feed.none}
+          description={strings.feed.noneHint}
+        />
+      )}
+    </Stack>
   );
-  return compact ? content : <Panel title={strings.feed.feed} description={strings.feed.unreadCount(unread)} actions={readAll}>{content}</Panel>;
+  return compact ? (
+    content
+  ) : (
+    <Panel title={strings.feed.feed} description={strings.feed.unreadCount(unread)} actions={readAll}>
+      {content}
+    </Panel>
+  );
 }

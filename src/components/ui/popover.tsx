@@ -37,7 +37,14 @@ type LayerOptions = {
  * and HelpPopover. Native popover="auto" provides top-layer rendering and Escape; this adds
  * positioning, outside dismissal, focus entry and focus return.
  */
-export function usePopoverLayer({ placement, avoid, open: controlled, onOpenChange, initialFocus, wide }: LayerOptions) {
+export function usePopoverLayer({
+  placement,
+  avoid,
+  open: controlled,
+  onOpenChange,
+  initialFocus,
+  wide,
+}: LayerOptions) {
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const popup = useRef<HTMLDivElement>(null);

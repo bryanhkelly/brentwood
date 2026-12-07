@@ -10,13 +10,15 @@ import {
   Link,
   Panel,
   Typography,
+  Stack,
+  RecordFacts,
   type CalendarPageProps,
   type ConversationMessage,
 } from "@becomuna/brentwood";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning";
 import { activities, meetings } from "../../src/reference/fixtures/pilot-teaching";
 import { routes, accountSectionPath } from "./routes";
-import { notificationItems, changeNotificationStatus, markNotificationsRead } from "./notification-state";
+import { notificationItems, changeNotificationStatus, markNotificationsRead, notificationDeliveryHistory } from "./notification-state";
 import type { Persona } from "./persona";
 import { instructorFor, progress, credentialProjection, sendPilotMessage, type PilotState } from "./state";
 
@@ -183,7 +185,19 @@ export function SharedExperience({
           onReadAll: () => update(markNotificationsRead(state, persona)),
         }}
         preferences={<Link href={"#" + accountSectionPath("notifications")}>Notification preferences</Link>}
-        deliveryHistory={<Panel title="Delivery history" description="Delivery attempts are separate from notification read status."><Typography as="p" tone="muted">No external messages are sent by this browser-only demonstration.</Typography></Panel>}
+        deliveryHistory={
+          <Panel title="Delivery history" description="Delivery preferences are recorded when new demonstration events occur. No external messages are sent.">
+            <Stack>
+              {notificationDeliveryHistory(persona, state).length ? notificationDeliveryHistory(persona, state).map((event) => (
+                <RecordFacts key={event.id} items={[
+                  { label: event.title, value: event.detail },
+                  { label: "Recorded", value: event.occurredAt },
+                  { label: "Preferences at creation", value: event.policy },
+                ]} />
+              )) : <Typography as="p" tone="muted">No new delivery events in this scenario yet.</Typography>}
+            </Stack>
+          </Panel>
+        }
       />
     );
   }

@@ -46,7 +46,12 @@ import {
   type AccountValues,
 } from "./personal-account";
 import { practiceSiteName } from "./educator-state";
-import { notificationItems, changeNotificationStatus, markNotificationsRead } from "./notification-state";
+import {
+  notificationItems,
+  changeNotificationStatus,
+  markNotificationsRead,
+  reconcileNotificationEvents,
+} from "./notification-state";
 import { StaffClass, StaffHome } from "./staff";
 import { extendedPages } from "./extended";
 import { PlatformAdministration, ProfessionalServices } from "../../src/reference/fixtures/operational-examples";
@@ -303,8 +308,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     else action();
   }
 
-  function update(candidate: PilotState) {
-    const next = reconcileLaunchReadiness(candidate);
+  function update(candidate: PilotState, reset = false) {
+    const reconciled = reconcileLaunchReadiness(candidate);
+    const next = reset
+      ? reconciled
+      : reconcileNotificationEvents(state, reconciled, accountPreferences, new Date().toISOString());
     setState(next);
     try {
       localStorage.setItem(storageKey, JSON.stringify(next));
@@ -1230,7 +1238,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               onSelect={() =>
                 guardAccountAction(() => {
                   setPersona("dashboard");
-                  update(initialState());
+                  update(initialState(), true);
                   setAccountPreferences({});
                   setReturnPaths({});
                   try {

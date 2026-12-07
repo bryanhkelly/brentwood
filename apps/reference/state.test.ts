@@ -1,5 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import {
+  notificationItems,
+  changeNotificationStatus,
+  markNotificationsRead,
+  reconcileNotificationEvents,
+  notificationDeliveryHistory,
+} from "./notification-state.ts";
 import { classPath, resolveRoute, staffClassPath } from "./routes.ts";
 import { acceptFaculty, approveOffering, inviteFaculty, publishOffering, submitOffering } from "./educator-state.ts";
 import { publishCurriculum } from "../../src/reference/fixtures/curriculum-state.ts";
@@ -11,6 +18,7 @@ import {
   progress,
   restoreState,
   saveNote,
+  sendPilotMessage,
   instructorFor,
   publishProfile,
   saveProfile,
@@ -726,4 +734,26 @@ test("engagement and scoped grant history survive refresh with guarded transitio
   assert.equal(changeGrant(seed.grantRegistry, "unknown", "Registrar", "North site"), seed.grantRegistry);
   const state = { ...seed, engagement, grantRegistry };
   assert.deepEqual(restoreState(JSON.stringify(state)), state);
+});
+
+test("notification events follow recipient scope, delivery preferences and persistence", () => {
+  const seed = initialState();
+  const time = "2026-12-07T04:00:00.000Z";
+  const sent = sendPilotMessage(seed, "instructor", "Review your assignment.");
+  const next = reconcileNotificationEvents(seed, sent, { dashboard: { "Direct messages:Email": "on" } }, time);
+  const event = notificationItems("dashboard", next).find((row) => row.id === "event:reply:0");
+  assert.equal(event?.title, "New instructor message");
+  assert.equal(event?.status, "unread");
+  assert.equal(notificationItems("teaching", next).some((row) => row.id === event?.id), false);
+  assert.equal(changeNotificationStatus(next, "teaching", event!.id, "read"), next);
+  const dismissed = changeNotificationStatus(next, "dashboard", event!.id, "dismissed");
+  const restored = restoreState(JSON.stringify(dismissed));
+  assert.deepEqual(restored.notificationEvents, next.notificationEvents);
+  assert.equal(notificationItems("dashboard", restored).find((row) => row.id === event!.id)?.status, "dismissed");
+  assert.equal(notificationDeliveryHistory("dashboard", restored)[0]?.detail, "In-app: available · Email: simulation only");
+  assert.equal(notificationItems("dashboard", markNotificationsRead(restored, "dashboard")).some((row) => row.status === "unread"), false);
+  assert.deepEqual(reconcileNotificationEvents(seed, next, {}, time).notificationEvents, next.notificationEvents);
+  const optedOut = reconcileNotificationEvents(seed, sent, { dashboard: { "Direct messages:In-app": "off", "Direct messages:Email": "on" } }, time);
+  assert.equal(notificationItems("dashboard", optedOut).some((row) => row.id === "event:reply:0"), false);
+  assert.equal(notificationDeliveryHistory("dashboard", optedOut)[0]?.detail, "Email: simulation only");
 });
