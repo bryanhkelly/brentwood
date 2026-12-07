@@ -1,4 +1,4 @@
-import { publicInstitution, publicInstitutions, publicLearningSite, publicLearningOffering, type InstitutionFollow } from "./ecosystem-state.ts";
+import { publicInstitution, publicInstitutions, publicLearningSite, publicLearningSiteHref, publicLearningOffering, type InstitutionFollow } from "./ecosystem-state.ts";
 import { type CommunityEvent } from "./event-state.ts";
 
 /** Explicitly fictional, public editorial records. No staff or participant directory is consulted. */
@@ -104,6 +104,7 @@ export function publicCommunitySearch() {
     const sites = [...new Set(institution.offerings.map((item) => item.site))];
     return [
       { path: "/community/institutions/" + institution.id, label: institution.name, detail: "Institution · " + institution.kind, keywords: institution.id + " " + sites.join(" ") },
+      ...[...new Map(institution.offerings.flatMap((item) => { const href = publicLearningSiteHref(item); return href ? [[href, item.site] as const] : []; }))].map(([href, label]) => ({ path: href.slice(1), label, detail: "Site · " + institution.name, keywords: institution.name })),
       ...institution.offerings.map((item) => ({ path: "/community/classes/" + item.id, label: item.title, detail: "Class · " + institution.name, keywords: item.description + " " + item.site })),
       ...(profile?.faculty ?? []).map((item) => ({ path: "/community/faculty/" + item.id, label: item.name, detail: "Faculty · " + institution.name, keywords: item.role })),
       ...(profile?.programs ?? []).map((item) => ({ path: "/community/programs/" + item.id, label: item.name, detail: "Program · " + institution.name, keywords: item.description })),
