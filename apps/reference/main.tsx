@@ -1140,8 +1140,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     askScroll.current = null;
     if (position !== null) requestAnimationFrame(() => window.scrollTo({ top: position, behavior: "instant" }));
   }
-  function closeAsk() {
-    if (route.kind === "assistant") {
+  function closeAsk(returnToWorkspace = true) {
+    if (returnToWorkspace && route.kind === "assistant") {
       navigate(returnPaths[activeRole] ?? homeFor(activeRole));
     }
     setAskOpen(false);
@@ -1202,7 +1202,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     ),
     onOpenPreferences: () =>
       guardAccountAction(() => {
-        closeAsk();
+        closeAsk(false);
         navigate(accountSectionPath("ai"));
       }),
     destinations: searchable.filter((entry) => {
@@ -1239,7 +1239,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     });
   let page: ReactNode;
   if (route.kind === "assistant") {
-    page = <ReferenceAsk key={activeRole + ":workspace:" + epoch} {...askProps} mode="workspace" onClose={closeAsk} />;
+    page = <ReferenceAsk key={activeRole + ":workspace:" + epoch} {...askProps} mode="workspace" onClose={() => closeAsk()} />;
   } else if (route.kind === "shcuExecutive") {
     page = <ShcuExecutiveHome state={state} />;
   } else if (route.kind === "scopedReporting") {
@@ -2707,6 +2707,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 id === "platform"
               ) {
                 guardAccountAction(() => {
+                  setAskOpen(false);
+                  setAskExpanded(false);
+                  askScroll.current = null;
                   setPersona(id);
                   navigate(homeFor(id));
                 });
@@ -2810,7 +2813,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               key={activeRole + ":panel:" + epoch}
               {...askProps}
               mode={askExpanded ? "workspace" : "panel"}
-              onClose={closeAsk}
+              onClose={() => closeAsk()}
               onExpand={expandAsk}
               onCollapse={collapseAsk}
             />,
@@ -2831,7 +2834,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             }
             if (!destinationIds.has(result.id)) return;
             guardAccountAction(() => {
-              closeAsk();
+              closeAsk(false);
               navigate(result.id);
             });
           }}
