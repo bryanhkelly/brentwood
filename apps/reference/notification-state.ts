@@ -83,7 +83,9 @@ export function notificationItems(
             : [];
   if (values.homeEditorialNotifications === "on") {
     for (const editorial of homeEditorial(persona, state, values, now)) {
-      rows.push(item("editorial:" + editorial.id, editorial.title, editorial.subtitle ?? "", routes[persona].path, now));
+      rows.push(
+        item("editorial:" + editorial.id, editorial.title, editorial.subtitle ?? "", routes[persona].path, now),
+      );
     }
   }
   for (const event of state.notificationEvents) {
@@ -107,7 +109,8 @@ export function changeNotificationStatus(
   id: string,
   status: NotificationItem["status"],
 ): PilotState {
-  if (!notificationItems(persona, state, { homeEditorialNotifications: "on" }).some((row) => row.id === id)) return state;
+  if (!notificationItems(persona, state, { homeEditorialNotifications: "on" }).some((row) => row.id === id))
+    return state;
   return {
     ...state,
     noticeRead: persona === "dashboard" && id === "welcome" ? status !== "unread" : state.noticeRead,

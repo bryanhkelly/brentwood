@@ -313,16 +313,16 @@ export function RotatingDashboardBanner({
           aria-label={strings.dashboard.bannerControls(label)}
         >
           {autoAdvance && !reducedMotion && (
-          <Button
-            type="button"
-            variant="outline"
-            className="min-h-11"
-            aria-pressed={userPaused}
-            aria-describedby={reducedMotion ? motionNoteId : undefined}
-            onClick={() => setUserPaused((current) => !current)}
-          >
-            {userPaused ? strings.dashboard.playHighlights : strings.dashboard.pauseHighlights}
-          </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11"
+              aria-pressed={userPaused}
+              aria-describedby={reducedMotion ? motionNoteId : undefined}
+              onClick={() => setUserPaused((current) => !current)}
+            >
+              {userPaused ? strings.dashboard.playHighlights : strings.dashboard.pauseHighlights}
+            </Button>
           )}
           <Button type="button" variant="outline" className="min-h-11" onClick={() => step(-1)}>
             {strings.dashboard.previousHighlight}

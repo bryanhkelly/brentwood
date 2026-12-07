@@ -165,9 +165,15 @@ export function CampaignDetailPage({
             </Field>
             <Field label="Authorized audience">
               <Select value={audience} disabled={locked} onChange={(event) => onAudienceChange(event.target.value)}>
-                {audiences.filter((value) => dashboard ? value === "Active learners" || value === "All site members" : value !== "All site members").map((value) => (
-                  <option key={value}>{value}</option>
-                ))}
+                {audiences
+                  .filter((value) =>
+                    dashboard
+                      ? value === "Active learners" || value === "All site members"
+                      : value !== "All site members",
+                  )
+                  .map((value) => (
+                    <option key={value}>{value}</option>
+                  ))}
               </Select>
             </Field>
             <Field label="Send date">
@@ -221,43 +227,47 @@ export function CampaignDetailPage({
         <Panel title={snapshot ? "Frozen campaign" : "Eligibility projection"}>
           <Stack>
             {dashboard ? (
-              <RecordFacts items={[
-                { label: "Placement", value: "Dashboard hero" },
-                { label: "Audience", value: shown.audience },
-                { label: "Publisher", value: shown.sender },
-                { label: "Display begins", value: `${shown.date} ${shown.time} ${zoneLabel}` },
-                { label: "Display ends", value: shown.endDate ?? "Not set" },
-                { label: "Delivery", value: "Scheduled in-app placement; no email or impression count is inferred." },
-              ]} />
-            ) : <>
-            <RecordFacts
-              items={[
-                { label: "Audience", value: shown.audience },
-                { label: "Sender", value: shown.sender },
-                { label: "Schedule", value: `${shown.date} ${shown.time} ${zoneLabel}` },
-                { label: "Consented recipients", value: String(shown.consented.length) },
-                { label: "Suppressed", value: String(shown.suppressed.length) },
-                { label: "Sent", value: state === "sent" ? String(sentCount) : "Not sent" },
-                { label: "Delivered", value: state === "sent" ? String(deliveredCount) : "Not reconciled" },
-                { label: "Failed", value: state === "sent" ? String(failedCount) : "Not reconciled" },
-              ]}
-            />
-            <Typography as="h3" variant="subheading">
-              Eligible recipients
-            </Typography>
-            <ul>
-              {shown.consented.map((person) => (
-                <li key={person.name}>
-                  {person.name} · {state === "sent" ? person.outcome : "Consented"}
-                </li>
-              ))}
-              {shown.suppressed.map((person) => (
-                <li key={person.name}>
-                  {person.name} · Suppressed · {person.reason}
-                </li>
-              ))}
-            </ul>
-            </>}
+              <RecordFacts
+                items={[
+                  { label: "Placement", value: "Dashboard hero" },
+                  { label: "Audience", value: shown.audience },
+                  { label: "Publisher", value: shown.sender },
+                  { label: "Display begins", value: `${shown.date} ${shown.time} ${zoneLabel}` },
+                  { label: "Display ends", value: shown.endDate ?? "Not set" },
+                  { label: "Delivery", value: "Scheduled in-app placement; no email or impression count is inferred." },
+                ]}
+              />
+            ) : (
+              <>
+                <RecordFacts
+                  items={[
+                    { label: "Audience", value: shown.audience },
+                    { label: "Sender", value: shown.sender },
+                    { label: "Schedule", value: `${shown.date} ${shown.time} ${zoneLabel}` },
+                    { label: "Consented recipients", value: String(shown.consented.length) },
+                    { label: "Suppressed", value: String(shown.suppressed.length) },
+                    { label: "Sent", value: state === "sent" ? String(sentCount) : "Not sent" },
+                    { label: "Delivered", value: state === "sent" ? String(deliveredCount) : "Not reconciled" },
+                    { label: "Failed", value: state === "sent" ? String(failedCount) : "Not reconciled" },
+                  ]}
+                />
+                <Typography as="h3" variant="subheading">
+                  Eligible recipients
+                </Typography>
+                <ul>
+                  {shown.consented.map((person) => (
+                    <li key={person.name}>
+                      {person.name} · {state === "sent" ? person.outcome : "Consented"}
+                    </li>
+                  ))}
+                  {shown.suppressed.map((person) => (
+                    <li key={person.name}>
+                      {person.name} · Suppressed · {person.reason}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
             {snapshot && (
               <Typography as="p" variant="body">
                 Scheduled content: {snapshot.content}

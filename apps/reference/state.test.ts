@@ -957,3 +957,36 @@ test("calendar recurrence, all-day spans, exceptions, RSVP and ICS export", () =
   assert.match(ics, /SUMMARY:Community\\, learning/);
   assert.match(ics, /END:VCALENDAR\r\n$/);
 });
+
+
+test("editorial campaigns respect schedule, audience, cancellation, and preferences", async () => {
+  const { homeEditorial } = await import("./home-editorial.ts");
+  const { newCampaign, changeCampaign, restoreCampaigns } = await import("../../src/reference/fixtures/campaign-state.ts");
+  const record = newCampaign(1, null, "Community recognition", "Join our celebration.");
+  const draft = {
+    ...record,
+    draft: {
+      ...record.draft,
+      placement: "dashboard" as const,
+      audience: "Active learners",
+      date: "2027-02-01",
+      time: "09:00",
+      zone: "UTC",
+      endDate: "2027-02-28",
+    },
+  };
+  const scheduled = changeCampaign(draft, "schedule");
+  assert.equal(scheduled.status, "scheduled");
+  assert.equal(changeCampaign(scheduled, "reconcile"), scheduled);
+  assert.deepEqual(restoreCampaigns([scheduled]), [scheduled]);
+  const state = { ...initialState(), campaigns: [scheduled] };
+  const active = "2027-02-01T09:00:00Z";
+  assert.equal(homeEditorial("dashboard", state, {}, active).some((item) => item.id === "campaign-1"), true);
+  assert.equal(homeEditorial("family", state, {}, active).some((item) => item.id === "campaign-1"), false);
+  assert.equal(homeEditorial("dashboard", state, {}, "2027-02-01T08:59:00Z").some((item) => item.id === "campaign-1"), false);
+  assert.equal(homeEditorial("dashboard", state, {}, "2027-03-01T00:00:00Z").some((item) => item.id === "campaign-1"), false);
+  assert.deepEqual(homeEditorial("dashboard", state, { homeEditorial: "Hide" }, active), []);
+  assert.equal(homeEditorial("platform", state, {}, active).some((item) => item.id === "black-history-month"), true);
+  const cancelled = { ...state, campaigns: [changeCampaign(scheduled, "cancel")] };
+  assert.equal(homeEditorial("dashboard", cancelled, {}, active).some((item) => item.id === "campaign-1"), false);
+});

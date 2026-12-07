@@ -815,7 +815,8 @@ body {
   border: 1px solid var(--border);
 }
 .can-home-hero[data-wallpaper="true"] {
-  background-image: linear-gradient(
+  background-image:
+    linear-gradient(
       to right,
       var(--card) 0%,
       color-mix(in srgb, var(--card) 96%, transparent) 40%,
@@ -840,7 +841,8 @@ body {
 }
 @media (max-width: 900px) {
   .can-home-hero[data-wallpaper="true"] {
-    background-image: linear-gradient(
+    background-image:
+      linear-gradient(
         color-mix(in srgb, var(--card) 94%, transparent),
         color-mix(in srgb, var(--card) 86%, transparent)
       ),

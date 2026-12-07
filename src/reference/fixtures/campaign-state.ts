@@ -67,7 +67,10 @@ export function campaignProjection(draft: CampaignDraft): CampaignProjection {
     : { consented: [], suppressed: [] };
   return {
     ...draft,
-    consented: draft.placement === "dashboard" ? [] : audience.consented.map((person) => ({ name: person.name, outcome: "Pending" })),
+    consented:
+      draft.placement === "dashboard"
+        ? []
+        : audience.consented.map((person) => ({ name: person.name, outcome: "Pending" })),
     suppressed: draft.placement === "dashboard" ? [] : audience.suppressed.map((person) => ({ ...person })),
   };
 }
@@ -91,7 +94,10 @@ export function canScheduleCampaign(record: CampaignRecord) {
     (d.placement === "dashboard"
       ? (d.audience === "Active learners" || d.audience === "All site members") &&
         d.sender === campaignSenders[0] &&
-        !!d.endDate && validDate(d.date) && validDate(d.endDate) && d.endDate >= d.date
+        !!d.endDate &&
+        validDate(d.date) &&
+        validDate(d.endDate) &&
+        d.endDate >= d.date
       : campaignProjection(d).consented.length > 0)
   );
 }
@@ -140,7 +146,11 @@ function normalizeDraft(raw: unknown): CampaignDraft {
   return {
     name: clean(d.name, 160),
     content: clean(d.content, 4000),
-    audience: Object.hasOwn(audienceCatalog, d.audience ?? "") || (d.placement === "dashboard" && d.audience === "All site members") ? d.audience! : "",
+    audience:
+      Object.hasOwn(audienceCatalog, d.audience ?? "") ||
+      (d.placement === "dashboard" && d.audience === "All site members")
+        ? d.audience!
+        : "",
     ...(d.placement === "dashboard" ? { placement: "dashboard" as const, endDate: clean(d.endDate, 10) } : {}),
     sender: (campaignSenders as readonly string[]).includes(d.sender ?? "") ? d.sender! : "",
     date: clean(d.date, 10),

@@ -24,10 +24,14 @@ export function homeGreeting(name: string, values: Record<string, string>, now: 
     ? values.timezone
     : "America/Los_Angeles";
   const date = new Date(now);
-  const hour = Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: zone }).format(date));
+  const hour = Number(
+    new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: zone }).format(date),
+  );
   return {
     greeting: "Good " + (hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening") + ", " + name.split(" ")[0] + ".",
-    date: new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: zone }).format(date),
+    date: new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: zone }).format(
+      date,
+    ),
   };
 }
 
@@ -39,51 +43,203 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
   const roster = enrolledPeople(state);
   const site = siteProjection(state);
   const recorded = roster.filter((row) => Boolean(state.attendance[row.id + ":m3"])).length;
-  const m = (id: string, label: string, value: number | null, definition: string, path?: string): Measure => ({ id, label, value, definition, path });
+  const m = (id: string, label: string, value: number | null, definition: string, path?: string): Measure => ({
+    id,
+    label,
+    value,
+    definition,
+    path,
+  });
   const personal = [
-    m("completed", "Learning activities completed", p.value, "Completed activities in the four-session pilot.", persona === "dashboard" ? routes.learning.path : routes.family.path),
-    m("attended", "Sessions attended", a.attended, "Recorded present or late sessions.", persona === "dashboard" ? routes.attendance.path : routes.familyRecords.path),
+    m(
+      "completed",
+      "Learning activities completed",
+      p.value,
+      "Completed activities in the four-session pilot.",
+      persona === "dashboard" ? routes.learning.path : routes.family.path,
+    ),
+    m(
+      "attended",
+      "Sessions attended",
+      a.attended,
+      "Recorded present or late sessions.",
+      persona === "dashboard" ? routes.attendance.path : routes.familyRecords.path,
+    ),
     m("recorded", "Sessions with attendance recorded", a.recorded, "Sessions with a recorded attendance outcome."),
-    m("score", "Released assessment points", state.scores["alex:a1"]?.trim() ? Number(state.scores["alex:a1"]) : null, "Released Source evaluation result, out of " + activities[0]!.max + " points.", persona === "dashboard" ? routes.grades.path : undefined),
+    m(
+      "score",
+      "Released assessment points",
+      state.scores["alex:a1"]?.trim() ? Number(state.scores["alex:a1"]) : null,
+      "Released Source evaluation result, out of " + activities[0]!.max + " points.",
+      persona === "dashboard" ? routes.grades.path : undefined,
+    ),
   ];
   switch (persona) {
-    case "dashboard": return { title: "My learning intelligence", scope: "Alex Morgan · own pilot learning", measures: personal };
-    case "family": return { title: "Family intelligence", scope: "Alex Morgan · represented learner", measures: personal };
-    case "teaching": return { title: "Teaching intelligence", scope: "Assigned AI & Digital Skills class", measures: [
-      m("enrolled", "Enrolled learners", roster.length, "Learners in the assigned pilot roster."),
-      m("attendance", "Attendance records submitted", recorded, "Learners with attendance recorded for session m3.", routes.staffAttendance.path),
-      m("scores", "Assessment scores recorded", roster.reduce((total, row) => total + activities.filter((activity) => Boolean(state.scores[row.id + ":" + activity.id]?.trim())).length, 0), "Recorded score cells across the assigned class, including unreleased scores.", routes.scoring.path),
-    ] };
-    case "facilitation": return { title: "Session intelligence", scope: "Assigned pilot room and session m3", measures: [
-      m("roster", "Assigned learners", roster.length, "Assigned pilot session roster."),
-      m("recorded", "Attendance records submitted", recorded, "Learners with a recorded attendance outcome for m3.", routes.session.path),
-      m("missing", "Attendance still unrecorded", roster.length - recorded, "Assigned learners without an attendance outcome for m3."),
-    ] };
-    case "practice": return { title: "Practice intelligence", scope: "Independent educator · own offerings", measures: [
-      m("offerings", "Published offerings", state.practice.offerings.filter((row) => row.status === "published").length, "Own offerings currently published.", routes.offerings.path),
-      m("registrations", "Confirmed registrations", state.practice.offerings.filter((row) => row.registered).length, "Own offerings with confirmed fictional registrations."),
-      m("settlements", "Settled payments", state.practice.offerings.filter((row) => row.payment === "settled").length, "Count of recorded simulated settlements, not revenue.", routes.educatorEarnings.path),
-    ] };
-    case "registrar": return { title: "Enrollment intelligence", scope: site.site + " · pilot enrollment", measures: [
-      m("pending", "Applications awaiting review", state.applicantEnrolled ? 0 : 1, "Unresolved fictional pilot application.", routes.enrollment.path),
-      m("enrolled", "Enrolled learners", site.enrolled, "Confirmed pilot roster."),
-      m("capacity", "Available places", site.available, "Unoccupied pilot seats."),
-    ] };
-    case "siteHome": return { title: "Site intelligence", scope: site.site + " · local pilot", measures: [
-      m("enrolled", "Enrolled learners", site.enrolled, "Confirmed local pilot roster.", routes.classes.path),
-      m("available", "Available places", site.available, "Unoccupied pilot seats."),
-      m("attendance", "Attendance records submitted", recorded, "Recorded attendance outcomes for the local pilot session m3.", routes.classes.path),
-    ] };
-    case "intelligence": return { title: "Network intelligence", scope: "Reference network · shared pilot evidence only", measures: [
-      m("enrolled", "Pilot learners", site.enrolled, "Confirmed learners at the one connected fictional pilot site.", routes.intelligence.path),
-      m("available", "Pilot places available", site.available, "Remaining capacity in the connected pilot.", routes.geography.path),
-      m("attendance", "Pilot attendance records", recorded, "Attendance records submitted for the connected pilot session m3.", routes.impact.path),
-    ] };
-    case "platform": return { title: "Platform intelligence", scope: "Reference role-grant registry", measures: [
-      m("grants", "Role grant records", state.grantRegistry.grants.length, "Number of fictional role grant records.", routes.platform.path),
-      m("revoked", "Revoked grants", state.grantRegistry.grants.filter((row) => row.state === "Revoked").length, "Grant records in revoked state."),
-      m("history", "Governance history entries", state.grantRegistry.history.length, "Recorded fictional grant history entries."),
-    ] };
+    case "dashboard":
+      return { title: "My learning intelligence", scope: "Alex Morgan · own pilot learning", measures: personal };
+    case "family":
+      return { title: "Family intelligence", scope: "Alex Morgan · represented learner", measures: personal };
+    case "teaching":
+      return {
+        title: "Teaching intelligence",
+        scope: "Assigned AI & Digital Skills class",
+        measures: [
+          m("enrolled", "Enrolled learners", roster.length, "Learners in the assigned pilot roster."),
+          m(
+            "attendance",
+            "Attendance records submitted",
+            recorded,
+            "Learners with attendance recorded for session m3.",
+            routes.staffAttendance.path,
+          ),
+          m(
+            "scores",
+            "Assessment scores recorded",
+            roster.reduce(
+              (total, row) =>
+                total +
+                activities.filter((activity) => Boolean(state.scores[row.id + ":" + activity.id]?.trim())).length,
+              0,
+            ),
+            "Recorded score cells across the assigned class, including unreleased scores.",
+            routes.scoring.path,
+          ),
+        ],
+      };
+    case "facilitation":
+      return {
+        title: "Session intelligence",
+        scope: "Assigned pilot room and session m3",
+        measures: [
+          m("roster", "Assigned learners", roster.length, "Assigned pilot session roster."),
+          m(
+            "recorded",
+            "Attendance records submitted",
+            recorded,
+            "Learners with a recorded attendance outcome for m3.",
+            routes.session.path,
+          ),
+          m(
+            "missing",
+            "Attendance still unrecorded",
+            roster.length - recorded,
+            "Assigned learners without an attendance outcome for m3.",
+          ),
+        ],
+      };
+    case "practice":
+      return {
+        title: "Practice intelligence",
+        scope: "Independent educator · own offerings",
+        measures: [
+          m(
+            "offerings",
+            "Published offerings",
+            state.practice.offerings.filter((row) => row.status === "published").length,
+            "Own offerings currently published.",
+            routes.offerings.path,
+          ),
+          m(
+            "registrations",
+            "Confirmed registrations",
+            state.practice.offerings.filter((row) => row.registered).length,
+            "Own offerings with confirmed fictional registrations.",
+          ),
+          m(
+            "settlements",
+            "Settled payments",
+            state.practice.offerings.filter((row) => row.payment === "settled").length,
+            "Count of recorded simulated settlements, not revenue.",
+            routes.educatorEarnings.path,
+          ),
+        ],
+      };
+    case "registrar":
+      return {
+        title: "Enrollment intelligence",
+        scope: site.site + " · pilot enrollment",
+        measures: [
+          m(
+            "pending",
+            "Applications awaiting review",
+            state.applicantEnrolled ? 0 : 1,
+            "Unresolved fictional pilot application.",
+            routes.enrollment.path,
+          ),
+          m("enrolled", "Enrolled learners", site.enrolled, "Confirmed pilot roster."),
+          m("capacity", "Available places", site.available, "Unoccupied pilot seats."),
+        ],
+      };
+    case "siteHome":
+      return {
+        title: "Site intelligence",
+        scope: site.site + " · local pilot",
+        measures: [
+          m("enrolled", "Enrolled learners", site.enrolled, "Confirmed local pilot roster.", routes.classes.path),
+          m("available", "Available places", site.available, "Unoccupied pilot seats."),
+          m(
+            "attendance",
+            "Attendance records submitted",
+            recorded,
+            "Recorded attendance outcomes for the local pilot session m3.",
+            routes.classes.path,
+          ),
+        ],
+      };
+    case "intelligence":
+      return {
+        title: "Network intelligence",
+        scope: "Reference network · shared pilot evidence only",
+        measures: [
+          m(
+            "enrolled",
+            "Pilot learners",
+            site.enrolled,
+            "Confirmed learners at the one connected fictional pilot site.",
+            routes.intelligence.path,
+          ),
+          m(
+            "available",
+            "Pilot places available",
+            site.available,
+            "Remaining capacity in the connected pilot.",
+            routes.geography.path,
+          ),
+          m(
+            "attendance",
+            "Pilot attendance records",
+            recorded,
+            "Attendance records submitted for the connected pilot session m3.",
+            routes.impact.path,
+          ),
+        ],
+      };
+    case "platform":
+      return {
+        title: "Platform intelligence",
+        scope: "Reference role-grant registry",
+        measures: [
+          m(
+            "grants",
+            "Role grant records",
+            state.grantRegistry.grants.length,
+            "Number of fictional role grant records.",
+            routes.platform.path,
+          ),
+          m(
+            "revoked",
+            "Revoked grants",
+            state.grantRegistry.grants.filter((row) => row.state === "Revoked").length,
+            "Grant records in revoked state.",
+          ),
+          m(
+            "history",
+            "Governance history entries",
+            state.grantRegistry.history.length,
+            "Recorded fictional grant history entries.",
+          ),
+        ],
+      };
   }
 }
 
@@ -92,7 +248,9 @@ export function WorkspaceIntelligenceSummary({ scope }: { scope: Scope }) {
     <DashboardPanel title={scope.title} action={<Link href={"#" + routes.scopedReporting.path}>View reporting</Link>}>
       <Grid columns={3}>
         {scope.measures.slice(0, 3).map((item) => (
-          <MetricCard key={item.id} label={item.label} value={item.value ?? "Unavailable"} surface="plain" />
+          <Typography key={item.id} as="p">
+            {item.label + ": " + (item.value ?? "Unavailable")}
+          </Typography>
         ))}
       </Grid>
     </DashboardPanel>
@@ -106,7 +264,9 @@ export function ScopedReporting({ persona, state, asOf }: { persona: Persona; st
     <PageFrame width="dashboard">
       <PageHeader title="Reporting & Intelligence" eyebrow={scope.title} subtitle={scope.scope + " · " + period} />
       <Stack gap="relaxed">
-        <Typography as="p" tone="muted">Illustrative, browser-local evidence. Captured for this view at {asOf}.</Typography>
+        <Typography as="p" tone="muted">
+          Illustrative, browser-local evidence. Captured for this view at {asOf}.
+        </Typography>
         <Grid columns={3}>
           {scope.measures.map((item) => (
             <MetricCard key={item.id} label={item.label} value={item.value ?? "Unavailable"} hint={item.definition} />
@@ -128,14 +288,26 @@ export function ScopedReporting({ persona, state, asOf }: { persona: Persona; st
             missingValues: "Unavailable is not zero",
           };
           return (
-            <ReportChart key={item.id} headingLevel="h2" measureContext={context}
-              spec={{ kind: "comparison", title: item.label, description: item.definition, valueLabel: item.label,
-                points: [{ id: item.id, label: "Current snapshot", value: item.value }] }}
+            <ReportChart
+              key={item.id}
+              headingLevel="h2"
+              measureContext={context}
+              spec={{
+                kind: "comparison",
+                title: item.label,
+                description: item.definition,
+                valueLabel: item.label,
+                points: [{ id: item.id, label: "Current snapshot", value: item.value }],
+              }}
             />
           );
         })}
         <DashboardPanel title="Related workspaces">
-          <DashboardPreviewList items={scope.measures.flatMap((item) => item.path ? [{ id: item.id, title: item.label, href: "#" + item.path }] : [])} />
+          <DashboardPreviewList
+            items={scope.measures.flatMap((item) =>
+              item.path ? [{ id: item.id, title: item.label, href: "#" + item.path }] : [],
+            )}
+          />
         </DashboardPanel>
       </Stack>
     </PageFrame>

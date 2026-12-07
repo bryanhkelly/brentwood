@@ -756,6 +756,24 @@ try {
   await page.goto(origin + "/#/people/teacher");
   await page.getByRole("heading", { name: "Jordan M. Williams", exact: true }).waitFor();
   assert.equal(await page.getByText("AI for Small Business", { exact: true }).count(), 0);
+  // A shared report route must preserve the home persona rather than redirecting to an executive scope.
+  for (const [home, scope] of [
+    ["/", "My learning intelligence"],
+    ["/family", "Family intelligence"],
+    ["/teaching", "Teaching intelligence"],
+    ["/teaching/practice", "Practice intelligence"],
+    ["/facilitation", "Session intelligence"],
+    ["/registrar", "Enrollment intelligence"],
+    ["/site-overview", "Site intelligence"],
+    ["/intelligence", "Network intelligence"],
+    ["/platform/accounts", "Platform intelligence"],
+  ]) {
+    await page.goto(origin + "/#" + home);
+    await page.locator(".can-home-hero").waitFor();
+    await page.getByRole("link", { name: "Reporting & Intelligence", exact: true }).click();
+    await page.getByRole("heading", { name: "Reporting & Intelligence", exact: true }).waitFor();
+    await page.getByText(scope, { exact: true }).waitFor();
+  }
   assert.deepEqual(external, [], "Reference app attempted external network access");
   assert.deepEqual(errors, [], "Reference app raised browser errors");
   console.log("Reference learner journey passed");

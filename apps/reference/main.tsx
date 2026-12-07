@@ -56,7 +56,13 @@ import {
   manageNotification,
 } from "./notification-state";
 import { StaffClass, StaffHome } from "./staff";
-import { homeEditorial, homeGreeting, scopeMeasures, ScopedReporting, WorkspaceIntelligenceSummary } from "./home-intelligence";
+import {
+  homeEditorial,
+  homeGreeting,
+  scopeMeasures,
+  ScopedReporting,
+  WorkspaceIntelligenceSummary,
+} from "./home-intelligence";
 import { extendedPages } from "./extended";
 import { PlatformAdministration, ProfessionalServices } from "../../src/reference/fixtures/operational-examples";
 import { Billing } from "../../src/reference/fixtures/billing-example";
@@ -133,7 +139,9 @@ function DemoCalendar({ state }: { state: PilotState }) {
   const [date, setDate] = useState(session.date);
   const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   const month = new Date(session.date.slice(0, 7) + "-01T00:00:00Z");
-  const monthLabel = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" }).format(month);
+  const monthLabel = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" }).format(
+    month,
+  );
   const count = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + 1, 0)).getUTCDate();
   const cells = [
     ...Array.from({ length: (month.getUTCDay() + 6) % 7 }, () => null),
@@ -1109,17 +1117,21 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         stageContent={{
           Overview: (
             <Stack gap="relaxed">
-            <LaunchDestinations
-              items={[
-                { label: "Family onboarding", path: "/launch/family", detail: "Application and document preparation." },
-                { label: "Student onboarding", path: "/launch/student", detail: "Profile and learning choices." },
-                { label: "Staff onboarding", path: "/launch/staff", detail: "Responsibilities and qualifications." },
-              ]}
-            />
-            <LaunchAudienceReview
-              drafts={state.launch.audienceDrafts ?? {}}
-              update={(audienceDrafts) => update({ ...state, launch: { ...state.launch, audienceDrafts } })}
-            />
+              <LaunchDestinations
+                items={[
+                  {
+                    label: "Family onboarding",
+                    path: "/launch/family",
+                    detail: "Application and document preparation.",
+                  },
+                  { label: "Student onboarding", path: "/launch/student", detail: "Profile and learning choices." },
+                  { label: "Staff onboarding", path: "/launch/staff", detail: "Responsibilities and qualifications." },
+                ]}
+              />
+              <LaunchAudienceReview
+                drafts={state.launch.audienceDrafts ?? {}}
+                update={(audienceDrafts) => update({ ...state, launch: { ...state.launch, audienceDrafts } })}
+              />
             </Stack>
           ),
           Establish: (

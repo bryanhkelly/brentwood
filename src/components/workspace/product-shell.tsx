@@ -631,17 +631,19 @@ export function ProductNotificationLink({
           </Button>
         )}
       >
-        {(close) => trayOpen && (
-          <NotificationFeed
-            {...feed}
-            filter={filter}
-            onFilterChange={setFilter}
-            compact
-            limit={6}
-            includeDismissed={false}
-            onNavigate={close}
-          />
-        )}
+        {(close) =>
+          trayOpen && (
+            <NotificationFeed
+              {...feed}
+              filter={filter}
+              onFilterChange={setFilter}
+              compact
+              limit={6}
+              includeDismissed={false}
+              onNavigate={close}
+            />
+          )
+        }
       </Popover>
     );
   }
