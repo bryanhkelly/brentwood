@@ -15,7 +15,13 @@ export type DailyRecord = {
   priorId?: string;
   evidence: string;
 };
-type Excuse = { id: string; attendanceId: string; reason: string; decision: "pending" | "approved" | "denied"; reviewReason?: string };
+type Excuse = {
+  id: string;
+  attendanceId: string;
+  reason: string;
+  decision: "pending" | "approved" | "denied";
+  reviewReason?: string;
+};
 type Absence = { date: string; reason: string; state: "submitted" | "acknowledged" | "withdrawn" };
 export type DailyAttendanceState = { records: DailyRecord[]; excuses: Excuse[]; notices: Absence[] };
 
@@ -86,7 +92,12 @@ export function requestExcuse(state: DailyAttendanceState, attendanceId: string,
     ...state,
     excuses: [
       ...state.excuses,
-      { id: "excuse-" + (state.excuses.length + 1), attendanceId, reason: reason.trim().slice(0, 2000), decision: "pending" },
+      {
+        id: "excuse-" + (state.excuses.length + 1),
+        attendanceId,
+        reason: reason.trim().slice(0, 2000),
+        decision: "pending",
+      },
     ],
   };
 }
@@ -130,8 +141,12 @@ export function resolveAbsenceNotice(
   resolution: "acknowledged" | "withdrawn",
 ): DailyAttendanceState {
   const item = state.notices[index];
-  if (!item || item.state === "withdrawn" || (resolution === "acknowledged" && item.state !== "submitted")) return state;
-  return { ...state, notices: state.notices.map((notice, i) => (i === index ? { ...notice, state: resolution } : notice)) };
+  if (!item || item.state === "withdrawn" || (resolution === "acknowledged" && item.state !== "submitted"))
+    return state;
+  return {
+    ...state,
+    notices: state.notices.map((notice, i) => (i === index ? { ...notice, state: resolution } : notice)),
+  };
 }
 
 export function restoreDailyAttendance(raw: unknown): DailyAttendanceState {
@@ -164,7 +179,11 @@ export function restoreDailyAttendance(raw: unknown): DailyAttendanceState {
     }
   }
   for (const item of value.notices) {
-    if (item?.date === "2026-12-07" && typeof item.reason === "string" && ["submitted", "acknowledged", "withdrawn"].includes(item.state))
+    if (
+      item?.date === "2026-12-07" &&
+      typeof item.reason === "string" &&
+      ["submitted", "acknowledged", "withdrawn"].includes(item.state)
+    )
       state.notices.push({ date: item.date, reason: item.reason.slice(0, 2000), state: item.state });
   }
   return state;

@@ -195,7 +195,14 @@ export function SharedExperience({
         family={persona === "family"}
         state={state.dailyAttendance}
         update={(dailyAttendance) => update({ ...state, dailyAttendance })}
-        navigation={<Button variant="outline" onClick={() => go(persona === "family" ? routes.family.path : routes.learning.path)}>Back to overview</Button>}
+        navigation={
+          <Button
+            variant="outline"
+            onClick={() => go(persona === "family" ? routes.family.path : routes.learning.path)}
+          >
+            Back to overview
+          </Button>
+        }
       />
     );
   }

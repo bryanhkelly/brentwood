@@ -1553,7 +1553,10 @@ test("daily attendance corrections, notices and excuse approvals preserve indepe
   const approved = reviewExcuse(requested, requested.excuses[0]!.id, "approved", "Verified appointment");
   assert.equal(approved.records.at(-1)?.priorId, row.id);
   assert.equal(approved.records.at(-1)?.state, "excused");
-  assert.equal(currentDailyRecords(approved).some((item) => item.id === row.id), false);
+  assert.equal(
+    currentDailyRecords(approved).some((item) => item.id === row.id),
+    false,
+  );
   assert.deepEqual(restoreState(JSON.stringify({ ...seed, dailyAttendance: approved })).dailyAttendance, approved);
   assert.deepEqual(seed.attendance, initialState().attendance);
 });
