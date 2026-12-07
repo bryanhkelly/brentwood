@@ -207,6 +207,11 @@ export function DemoOfferingClass({ id, state, update, go, lessonId }: Props & {
                     ) : null}
                   </>
                 )}
+                {id === "demo-secondary" && (
+                  <Button variant="outline" onClick={() => go(routes.reportCards.path)}>
+                    View report cards
+                  </Button>
+                )}
                 {["demo-leadership", "demo-ministry", "network-local"].includes(id) &&
                   completed.length === offering.lessons.length && (
                     <Button variant="outline" onClick={() => go(routes.credentials.path)}>

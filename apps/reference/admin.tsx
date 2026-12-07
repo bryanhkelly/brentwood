@@ -505,6 +505,16 @@ export function AdminExperience({
                     </Button>
                   </>
                 )}
+                {selectedOrganization.id === "secondary-academy" && (
+                  <>
+                    <Button variant="outline" onClick={() => go("/assessment-scoring/demo-secondary")}>
+                      Academic gradebook
+                    </Button>
+                    <Button variant="outline" onClick={() => go("/academic-records/demo-secondary")}>
+                      Academic records
+                    </Button>
+                  </>
+                )}
                 {selectedOrganization.id === "theological-institute" && (
                   <Button variant="outline" onClick={() => go("/completion/demo-ministry")}>
                     Ministry completion review

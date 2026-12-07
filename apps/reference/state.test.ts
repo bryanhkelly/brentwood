@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { academicRecordRows, changeAcademicRecord, initialAcademicRecord, restoreAcademicRecord } from "./academic-state.ts";
 import { restorePeoplePreferences, choosePeopleView, savePeopleView } from "./people-view.ts";
 import {
   calendarOccurrences,
@@ -1308,4 +1309,22 @@ test("ministry credentials require reviewed completion and separate issuance", (
   assert.equal(offeringCompletion(restored, id).confirmed, true);
   const withoutAdmission = restoreState(JSON.stringify({ ...restored, academicAdmissions: {} }));
   assert.equal(credentialProjection(withoutAdmission).length, 0);
+});
+
+test("academic records require approved enrollment, saved scores, release and separate issuance", () => {
+  const lessons = ["Orientation", "Academic planning"];
+  const seed = initialAcademicRecord;
+  assert.equal(changeAcademicRecord(seed, undefined, "save", { orientation: "80", planning: "90" }), seed);
+  const scored = changeAcademicRecord(seed, lessons, "save", { orientation: "80", planning: "90" });
+  assert.equal(changeAcademicRecord(scored, ["Orientation"], "release"), scored);
+  assert.equal(changeAcademicRecord(scored, lessons, "transcript"), scored);
+  const released = changeAcademicRecord(scored, lessons, "release");
+  assert.equal(academicRecordRows(released, "reportCards").length, 0);
+  const report = changeAcademicRecord(released, lessons, "report");
+  assert.equal(academicRecordRows(report, "records").length, 0);
+  const issued = changeAcademicRecord(report, lessons, "transcript");
+  assert.equal(academicRecordRows(issued, "records")[0]?.result, "85% · 0.5 example credits earned");
+  assert.deepEqual(restoreAcademicRecord(issued, lessons), issued);
+  assert.deepEqual(restoreAcademicRecord(issued), seed);
+  assert.equal(changeAcademicRecord(issued, lessons, "save", { orientation: "0" }), issued);
 });

@@ -26,6 +26,7 @@ import {
 import type { Persona } from "./persona";
 import { CalendarRecordExperience, ReferenceCalendar } from "./calendar";
 import { instructorFor, credentialProjection, sendPilotMessage, type PilotState } from "./state";
+import { academicRecordRows, academicGradeRows } from "./academic-state";
 
 export type SharedKind =
   | "assignments"
@@ -99,6 +100,17 @@ export function SharedExperience({
         status: { label: a.id === "a1" ? "Released" : "Assigned", tone: "info" as const },
         releasedResult: a.id === "a1" ? state.scores["alex:a1"] + " / " + a.max : undefined,
       }));
+    if (kind === "grades" && (persona === "dashboard" || persona === "family"))
+      rows.push(
+        ...academicGradeRows(state.academicRecord)
+          .filter((row) => row.title.toLowerCase().includes(query.toLowerCase()))
+          .map((row) => ({
+            ...row,
+            due: undefined,
+            openAllowed: false,
+            status: { label: "Released", tone: "info" as const },
+          })),
+      );
     return (
       <LearnerWorkPage
         view={kind}
@@ -154,12 +166,24 @@ export function SharedExperience({
     return (
       <LearnerRecordsPage
         view={view}
-        family={kind === "familyRecords"}
-        state={{ kind: "ready", rows: kind === "credentials" ? credentialProjection(state) : [] }}
+        family={kind === "familyRecords" || persona === "family"}
+        state={
+          persona === "dashboard" || persona === "family"
+            ? {
+                kind: "ready",
+                rows:
+                  kind === "credentials"
+                    ? credentialProjection(state)
+                    : kind === "records" || kind === "reportCards"
+                      ? academicRecordRows(state.academicRecord, kind)
+                      : [],
+              }
+            : { kind: "restricted", message: "Open a learner or family workspace to view these personal records." }
+        }
         navigation={
           <Button
             variant="outline"
-            onClick={() => go(kind === "familyRecords" ? routes.family.path : routes.learning.path)}
+            onClick={() => go(persona === "family" ? routes.family.path : routes.learning.path)}
           >
             Back to overview
           </Button>
