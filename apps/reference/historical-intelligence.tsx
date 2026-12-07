@@ -7,6 +7,14 @@ import {
   MultiSelect,
   Notice,
   ReportMatrix,
+  ReportHeatmap,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  TableRowHead,
   ReportWorkspace,
   Select,
   Stack,
@@ -15,7 +23,7 @@ import {
   type ReportWorkspaceMeasure,
   type ReportWorkspaceVisual,
 } from "@becomuna/brentwood";
-import { historicalReport, historyPrograms, type HistoryTotals } from "./intelligence-history";
+import { historicalReport, historyPrograms, historyCohorts, historyMonthEvidence, type HistoryTotals } from "./intelligence-history";
 
 const metrics = [
   { id: "registrations", label: "Registrations", unit: "count", definition: "Archived registration records." },
@@ -34,9 +42,18 @@ export function HistoricalIntelligence({ onReturn }: { onReturn: () => void }) {
   const [programs, setPrograms] = useState<string[]>([]);
   const [month, setMonth] = useState<string | null>(null);
   const [investigate, setInvestigate] = useState<string | null>(null);
+  const [cohortCell, setCohortCell] = useState<{ rowId: string; columnId: string } | null>(null);
+  const [recordPage, setRecordPage] = useState(0);
   const report = historicalReport(window, programs);
+  const cohorts = historyCohorts(window, programs);
+  const cohort = cohorts.find((row) => row.id === cohortCell?.rowId);
+  const cell = cohort?.cells[Number(cohortCell?.columnId)];
   const selected = report.monthly.find((row) => row.id === month);
   const inspected = report.monthly.find((row) => row.id === investigate);
+  const sourceRecords = inspected ? historyMonthEvidence(inspected.id, programs) : [];
+  const pageSize = 15;
+  const currentPage = Math.min(recordPage, Math.max(0, Math.ceil(sourceRecords.length / pageSize) - 1));
+  const inspectMonth = (id: string) => { setRecordPage(0); setInvestigate(id); };
   const scope = programs.length
     ? historyPrograms.filter((program) => programs.includes(program.id)).map((program) => program.label).join(" · ")
     : "Archived national initiative cohorts";
@@ -87,8 +104,46 @@ export function HistoricalIntelligence({ onReturn }: { onReturn: () => void }) {
       points: report.monthly.map((row) => ({ id: row.id, label: row.label, value: row[metric.id] })),
     },
     context: context(metric),
-    interaction: { selectedId: selected?.id ?? null, onSelectionChange: setMonth, onInvestigate: setInvestigate },
+    interaction: { selectedId: selected?.id ?? null, onSelectionChange: setMonth, onInvestigate: inspectMonth },
   }));
+  visuals.push({
+    id: "volume-rate",
+    spec: {
+      kind: "scatter",
+      title: "Registration volume and completion rate",
+      description: "Each point is one closed month; association does not establish cause.",
+      xLabel: "Registrations",
+      xFormat: "count",
+      xMax: 124,
+      valueLabel: "Reviewed completion rate",
+      format: "percent",
+      axisMax: 100,
+      points: report.monthly.map((row) => ({ id: row.id, label: row.label, x: row.registrations, value: row.rate })),
+    },
+    context: context(metrics[4]),
+    interaction: { selectedId: selected?.id ?? null, onSelectionChange: setMonth, onInvestigate: inspectMonth },
+  });
+  if (report.prior) {
+    visuals.push({
+      id: "registration-bridge",
+      spec: {
+        kind: "waterfall",
+        title: "Registration change by program",
+        description: "Prior registrations plus each program's change reconcile to current registrations.",
+        valueLabel: "Registration records",
+        points: [
+          { id: "prior", label: "Prior period", value: report.prior.registrations },
+          ...report.programs.map((program) => ({
+            id: program.id,
+            label: program.label,
+            value: program.current.registrations - (program.prior?.registrations ?? 0),
+          })),
+          { id: "current", label: "Current period", value: report.current.registrations },
+        ],
+      },
+      context: context(metrics[0]),
+    });
+  }
   const columns = [
     { id: "registrations", label: "Registrations", format: "count" as const, barMaximum: 120 },
     { id: "participants", label: "Participants", format: "count" as const },
@@ -126,6 +181,7 @@ export function HistoricalIntelligence({ onReturn }: { onReturn: () => void }) {
                   setWindow(event.target.value === "3" ? 3 : event.target.value === "12" ? 12 : 6);
                   setMonth(null);
                   setInvestigate(null);
+                  setCohortCell(null);
                 }}
               >
                 <option value="3">Last 3 closed months</option>
@@ -137,7 +193,7 @@ export function HistoricalIntelligence({ onReturn }: { onReturn: () => void }) {
               <MultiSelect
                 options={historyPrograms.map((program) => ({ value: program.id, label: program.label }))}
                 value={programs}
-                onValueChange={setPrograms}
+                onValueChange={(ids) => { setPrograms(ids); setCohortCell(null); setRecordPage(0); }}
                 placeholder="All archived programs"
               />
             </Field>
@@ -149,6 +205,8 @@ export function HistoricalIntelligence({ onReturn }: { onReturn: () => void }) {
           setPrograms([]);
           setMonth(null);
           setInvestigate(null);
+          setCohortCell(null);
+          setRecordPage(0);
         }}
         matrix={
           <Stack>
@@ -159,7 +217,7 @@ export function HistoricalIntelligence({ onReturn }: { onReturn: () => void }) {
                 id: row.id,
                 label: row.label,
                 values: values(row),
-                onOpen: () => setInvestigate(row.id),
+                onOpen: () => inspectMonth(row.id),
               }))}
               total={{ id: "total", label: "Selected period", values: values(report.current) }}
               selectedId={selected?.id ?? null}
@@ -188,6 +246,45 @@ export function HistoricalIntelligence({ onReturn }: { onReturn: () => void }) {
                 },
               }))}
             />
+            <ReportHeatmap
+              headingLevel="h2"
+              spec={{
+                title: "Repeat registration by first observed cohort",
+                description: "Share of distinct people in each first-observed cohort registering in the exact elapsed month. Blank cells are unavailable or not yet observed.",
+                rowLabel: "First observed month",
+                columnLabel: "Months since first registration",
+                columns: Array.from({ length: window }, (_, i) => ({ id: String(i), label: "M" + i })),
+                rows: cohorts.map((row) => ({ id: row.id, label: row.label, values: row.cells.map((entry) => entry.rate) })),
+                colorScale: { kind: "sequential", format: "percent", breaks: [25, 50, 75, 100], basis: "Fixed percentage of first-observed distinct cohort" },
+              }}
+              interaction={{ selected: cohortCell, onSelectionChange: setCohortCell }}
+              measureContext={{
+                ...context(metrics[4]),
+                id: "archive.repeat-registration-rate",
+                definition: "Distinct cohort people registering again in the exact elapsed month divided by distinct cohort people.",
+                population: "First observed archive cohort in selected program families",
+                aggregation: "Distinct person IDs; cohort membership defined across full archive before date-window selection",
+                timeBasis: "First observed month and elapsed registration month",
+                missingValues: "Future unobserved months and cohorts with fewer than five people are unavailable.",
+              }}
+            />
+            {cohort && cell && (
+              <Stack gap="compact">
+                <Typography as="p">
+                  {cohort.label + " · " + (cell.observedMonth ?? "Unobserved month")}
+                </Typography>
+                <ReportMatrix
+                  title="Focused cohort evidence"
+                  columns={[
+                    { id: "size", label: "Cohort people", format: "count" },
+                    { id: "returning", label: "Registered in month", format: "count" },
+                    { id: "rate", label: "Share", format: "percent" },
+                  ]}
+                  rows={[{ id: cohort.id, label: cohort.label, values: { size: cohort.size, returning: cell.returning, rate: cell.rate } }]}
+                />
+                <Typography as="p" tone="muted">First observed is not lifetime acquisition. Repeat registration is not continuous retention or learning completion.</Typography>
+              </Stack>
+            )}
             <Typography as="p" tone="muted">
               Distinct people are recomputed across the selected period, not summed from monthly rows.
             </Typography>
@@ -206,6 +303,26 @@ export function HistoricalIntelligence({ onReturn }: { onReturn: () => void }) {
             <Typography as="p" tone="muted">
               Counts are computed from archived registrations, recorded activities and reviewed completion decisions.
             </Typography>
+            <Typography as="h3" variant="subheading">Underlying fictional registration records</Typography>
+            <Table aria-label="Archived registration evidence" scrollLabel="Archived registration evidence" density="compact">
+              <TableHeader><TableRow><TableHead>Registration ID</TableHead><TableHead>Program</TableHead><TableHead>Registered</TableHead><TableHead>Activities</TableHead><TableHead>Reviewed</TableHead></TableRow></TableHeader>
+              <TableBody>{sourceRecords.slice(currentPage * pageSize, (currentPage + 1) * pageSize).map((record) => (
+                <TableRow key={record.id}>
+                  <TableRowHead>{record.id}</TableRowHead>
+                  <TableCell>{historyPrograms.find((program) => program.id === record.programId)?.label}</TableCell>
+                  <TableCell>{record.registeredAt}</TableCell>
+                  <TableCell>{record.activities.length}</TableCell>
+                  <TableCell>{record.reviewedAt ?? "Not reviewed"}</TableCell>
+                </TableRow>
+              ))}</TableBody>
+            </Table>
+            <Inline justify="between">
+              <Typography as="p" tone="muted">{sourceRecords.length ? (currentPage * pageSize + 1) + "–" + Math.min(sourceRecords.length, (currentPage + 1) * pageSize) + " of " + sourceRecords.length : "No source records"}</Typography>
+              <Inline>
+                <Button variant="outline" size="sm" disabled={currentPage === 0} onClick={() => setRecordPage(currentPage - 1)}>Previous records</Button>
+                <Button variant="outline" size="sm" disabled={(currentPage + 1) * pageSize >= sourceRecords.length} onClick={() => setRecordPage(currentPage + 1)}>Next records</Button>
+              </Inline>
+            </Inline>
           </Stack>
         )}
       </Drawer>

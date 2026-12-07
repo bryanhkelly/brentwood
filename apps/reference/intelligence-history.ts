@@ -83,7 +83,7 @@ export function historicalReport(monthCount: 3 | 6 | 12, programIds: readonly st
   const included = validIds.length ? validIds : historyPrograms.map((program) => program.id);
   const months = historyMonths.slice(-monthCount);
   const previous = historyMonths.slice(-monthCount * 2, -monthCount);
-  const records = historyRegistrations.filter((row) => included.includes(row.programId));
+  const records = scopedHistoryRecords(programIds);
   const inMonths = (keys: readonly string[]) => records.filter((row) => keys.includes(row.registeredAt.slice(0, 7)));
   const current = historyTotals(inMonths(months));
   const prior = previous.length === monthCount ? historyTotals(inMonths(previous)) : null;
@@ -102,4 +102,40 @@ export function historicalReport(monthCount: 3 | 6 | 12, programIds: readonly st
         prior: prior ? historyTotals(inMonths(previous).filter((row) => row.programId === program.id)) : null,
       })),
   };
+}
+
+/** Shared archive scope. Empty selection means all program families. */
+export function scopedHistoryRecords(programIds: readonly string[]) {
+  const valid = historyPrograms.filter((program) => programIds.includes(program.id)).map((program) => program.id);
+  return historyRegistrations.filter((record) => valid.length === 0 || valid.includes(record.programId));
+}
+export function historyMonthEvidence(month: string, programIds: readonly string[]) {
+  if (!historyMonths.some((key) => key === month)) return [];
+  return scopedHistoryRecords(programIds).filter((record) => record.registeredAt.startsWith(month + "-"));
+}
+/** First observed registration cohort, not lifetime acquisition or continuous retention.
+ * A return is at least one registration in the exact elapsed archive month. */
+export function historyCohorts(monthCount: 3 | 6 | 12, programIds: readonly string[]) {
+  const records = scopedHistoryRecords(programIds);
+  const monthsByPerson = new Map<string, Set<string>>();
+  for (const row of records) {
+    const months = monthsByPerson.get(row.personId) ?? new Set<string>();
+    months.add(row.registeredAt.slice(0, 7));
+    monthsByPerson.set(row.personId, months);
+  }
+  return historyMonths.slice(-monthCount).map((month) => {
+    const cohort = [...monthsByPerson.values()].filter((months) => [...months].sort()[0] === month);
+    const index = historyMonths.indexOf(month);
+    return {
+      id: month,
+      label: month,
+      size: cohort.length >= 5 ? cohort.length : null,
+      cells: Array.from({ length: monthCount }, (_, offset) => {
+        const observedMonth = historyMonths[index + offset];
+        if (!observedMonth || cohort.length < 5) return { rate: null, returning: null, observedMonth };
+        const returning = cohort.filter((months) => months.has(observedMonth)).length;
+        return { rate: (100 * returning) / cohort.length, returning, observedMonth };
+      }),
+    };
+  });
 }

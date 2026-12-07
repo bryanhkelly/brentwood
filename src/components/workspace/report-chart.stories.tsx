@@ -258,3 +258,21 @@ export const LocalizedCurrency:Story={
     await waitFor(()=>{const svg=canvasElement.querySelector("[data-report-chart-plot] .recharts-surface");if(!svg||svg.getBoundingClientRect().width<=0)throw Error("Plot not rendered");},{timeout:15000});
   }
 };
+
+export const ScatterComparison:Story={args:{spec:{kind:"scatter",title:"Cohort volume and completion",description:"Synthetic paired observations.",xLabel:"Registrations",xFormat:"count",xMax:100,valueLabel:"Completion rate",format:"percent",axisMax:100,points:[{id:"a",label:"April",x:35,value:72},{id:"b",label:"May",x:60,value:80},{id:"c",label:"June",x:45,value:null}]}},play:async({canvasElement})=>{
+  const canvas=within(canvasElement);
+  const table=within(canvas.getByRole("table",{name:"Cohort volume and completion exact values"}));
+  await expect(table.getByRole("columnheader",{name:"Registrations"})).toBeVisible();
+  await expect(table.getByText("Unavailable",{exact:true})).toBeVisible();
+  await waitFor(()=>{if(!canvasElement.querySelector('[data-report-chart-plot="scatter"] .recharts-surface'))throw Error("Scatter unavailable");},{timeout:15000});
+}};
+const waterfall:ReportChartSpec={kind:"waterfall",title:"Registration variance bridge",description:"Reconciled fictional counts.",valueLabel:"Registrations",points:[{id:"prior",label:"Prior",value:50},{id:"digital",label:"Digital skills",value:12},{id:"leadership",label:"Leadership",value:-5},{id:"current",label:"Current",value:57}]};
+export const WaterfallComparison:Story={args:{spec:waterfall},play:async({canvasElement})=>{
+  const table=within(within(canvasElement).getByRole("table",{name:"Registration variance bridge exact values"}));
+  await expect(table.getByRole("columnheader",{name:"Running total"})).toBeVisible();
+  await expect(table.getByText("−5",{exact:true})).toBeVisible();
+  await waitFor(()=>{if(!canvasElement.querySelector('[data-report-chart-plot="waterfall"] .recharts-surface'))throw Error("Bridge unavailable");},{timeout:15000});
+}};
+export const InvalidWaterfall:Story={args:{spec:{...waterfall,points:[{id:"prior",label:"Prior",value:50},{id:"step",label:"Change",value:5},{id:"current",label:"Current",value:60}]}},play:async({canvasElement})=>{
+  await expect(within(canvasElement).getByText(/Invalid or unbounded chart data/)).toBeVisible();
+}};

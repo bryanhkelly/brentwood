@@ -1,4 +1,4 @@
-import {hasNonzeroReportChartValues,formatReportAxisValue,formatReportChartValue,reportChartDomain,reportChartReferences,reportPartitionShare,reportSeriesSlot,type ChartFormat} from "./report-chart-data";
+import {hasNonzeroReportChartValues,formatReportAxisValue,formatReportChartValue,reportChartDomain,reportChartReferences,reportPartitionShare,reportSeriesSlot,reportWaterfallRows,type ChartFormat} from "./report-chart-data";
 import {isIntegerReportFormat,isSignedReportFormat,type ReportFormatOptions} from "./report-value-format";
 import {reportMilestoneStyle,reportReferenceStyle,reportSeriesColors,reportPlotStyle} from "./report-chart-palette";
 import {ReportPatternDefinition,reportSeriesPaint} from "./report-chart-marks";
@@ -8,7 +8,7 @@ import {ReportPatternDefinition,reportSeriesPaint} from "./report-chart-marks";
  * separate shared chunk. This also keeps the visual and exact-value output aligned. */
 export function reportPlotServices(formatting:ReportFormatOptions){
   return {
-    hasNonzeroReportChartValues,reportChartDomain,reportChartReferences,reportPartitionShare,reportSeriesSlot,
+    hasNonzeroReportChartValues,reportChartDomain,reportChartReferences,reportPartitionShare,reportSeriesSlot,reportWaterfallRows,
     isIntegerReportFormat,isSignedReportFormat,reportMilestoneStyle,reportReferenceStyle,reportSeriesColors,reportPlotStyle,
     ReportPatternDefinition,reportSeriesPaint,
     formatAxis:(n:number,format?:ChartFormat)=>formatReportAxisValue(n,format,formatting),

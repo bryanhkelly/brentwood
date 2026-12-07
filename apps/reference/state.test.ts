@@ -17,7 +17,7 @@ import { advanceSurvey, submitSurvey } from "./survey-state.ts";
 import { bookConference, cancelConference, completeConference, prepareConference } from "./conference-state.ts";
 import { organizationReport, organizationReportLinks } from "./organization-reporting.ts";
 import { scopedBreakdown } from "./scoped-analytics.ts";
-import { historicalReport, historyDeliveries, historyRegistrations, historyTotals } from "./intelligence-history.ts";
+import { historicalReport, historyDeliveries, historyRegistrations, historyTotals, historyCohorts, historyMonthEvidence } from "./intelligence-history.ts";
 import {
   academicRecordRows,
   changeAcademicRecord,
@@ -168,8 +168,8 @@ test("personal learning search and export are isolated from other learner portfo
   for (const row of group("adult")!.items) assert.equal(resolveRoute(row.path).kind, "personalLearningClass");
   const adult = personalLearnerDataExport(state, "adult");
   const older = personalLearnerDataExport(state, "olderAdult");
-  assert.equal(adult.classes.length, 2);
-  assert.equal(older.classes.length, 2);
+  assert.deepEqual(adult.classes.map((row) => row.id).sort(), ["demo-community", "demo-finance", "demo-shcu-digital"]);
+  assert.deepEqual(older.classes.map((row) => row.id).sort(), ["demo-finance", "demo-shcu-digital", "demo-technology"]);
   assert.equal(adult.credentials.length, 2);
   assert.equal(older.credentials.length, 0);
   assert.equal(JSON.stringify(adult).includes("I compared independent sources"), false);
@@ -2412,4 +2412,25 @@ test("participant evidence requires eligible completed placements, consent and g
   assert.equal(saved.adult?.reflections["demo-finance"]?.satisfaction, 4);
   assert.deepEqual(aggregateParticipantEvidence(saved, state.personalLearning, ["demo-shcu-digital"]), { goals: null, feedback: null, confidence: null });
   assert.deepEqual(restoreState(JSON.stringify({ ...state, participantIntelligence: saved })).participantIntelligence, saved);
+});
+
+
+test("cohort repeat registrations preserve first-observed identity and unobserved months", () => {
+  const full = historyCohorts(12, []);
+  const recent = historyCohorts(3, []);
+  assert.equal(full.length, 12);
+  assert.deepEqual(recent.map((row) => row.id), full.slice(-3).map((row) => row.id));
+  for (const row of full) {
+    if (row.size !== null) assert.equal(row.cells[0]?.rate, 100);
+    for (const cell of row.cells) {
+      if (!cell.observedMonth || row.size === null) assert.equal(cell.rate, null);
+      if (cell.rate !== null) assert.ok(cell.rate >= 0 && cell.rate <= 100);
+    }
+  }
+  assert.equal(full.at(-1)?.cells[1]?.rate, null);
+  assert.equal(recent[0]?.size, full.at(-3)?.size);
+  const evidence = historyMonthEvidence("2026-11", ["pilot"]);
+  assert.ok(evidence.every((row) => row.programId === "pilot" && row.registeredAt.startsWith("2026-11")));
+  assert.equal(evidence.length, historicalReport(3, ["pilot"]).monthly.at(-1)?.registrations);
+  assert.deepEqual(historyMonthEvidence("invalid", []), []);
 });

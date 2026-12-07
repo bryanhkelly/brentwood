@@ -18,6 +18,9 @@ export type ReportSingleChartSpec = ChartBase & (
       references?:readonly {id:string;label:string;value:number;kind:"target"|"benchmark"}[];
       /** Same periods and units as the primary series. Supply in stable family order. */
       comparisonSeries?: AlignedSeries}
+  | {kind: "scatter"; xLabel: string; xFormat?: "count"|"decimal"|"percent"; xMax?:number;
+      points: readonly (ReportChartPoint & {x:number|null})[]}
+  | {kind: "waterfall"; points: readonly (ReportChartPoint & {value:number})[]}
   | {kind: "distribution"; points: readonly ReportChartPoint[]; total: number; population: string}
   | {kind: "funnel"; points: readonly ReportChartPoint[]; population: string; nestedCohort: true}
 );
@@ -41,6 +44,15 @@ function reconciles(values: readonly number[], total:number, format:ChartFormat=
 export function validateReportChart(spec: ReportChartSpec): boolean {
   if (!spec.title.trim() || !spec.description.trim() || !spec.valueLabel.trim()) return false;
   if(!validReportCurrency(spec.format,spec.currency))return false;
+  if(spec.kind==="scatter"){
+    return !!spec.xLabel.trim()&&!spec.seriesOrder&&!spec.axisDomain&&
+      uniqueLabels(spec.points,60)&&!isSignedReportFormat(spec.format)&&
+      (spec.xMax===undefined||(validValue(spec.xMax,spec.xFormat)&&spec.xMax>0))&&
+      (spec.axisMax===undefined||(validValue(spec.axisMax,spec.format)&&spec.axisMax>0&&(spec.format!=="percent"||spec.axisMax===100)))&&
+      spec.points.every(p=>(p.x===null||validValue(p.x,spec.xFormat)&&(spec.xMax===undefined||p.x<=spec.xMax))&&
+        (p.value===null||validValue(p.value,spec.format)&&(spec.axisMax===undefined||p.value<=spec.axisMax)));
+  }
+  if(spec.kind==="waterfall")return !!reportWaterfallRows(spec);
   if(isSignedReportFormat(spec.format)&&spec.kind!=="comparison"&&spec.kind!=="trend")return false;
   if(!validReportChartPresentation(spec))return false;
   if(spec.kind==="stacked"){
@@ -96,6 +108,7 @@ export function reportComparisonRank(points:readonly ReportChartPoint[],index:nu
   return points.findIndex(p=>p.value===value)+1;
 }
 export function hasReportChartValues(spec:ReportChartSpec):boolean {
+  if(spec.kind==="scatter")return spec.points.some(p=>p.x!==null&&p.value!==null);
   return spec.kind==="stacked"?spec.rows.length>0:reportChartObservations(spec).some(p=>p.value!==null);
 }
 export const formatReportChartValue=formatReportValue;
@@ -143,6 +156,7 @@ export function reportPartitionShare(value:number,total:number):number|null{
   return total>0?Math.min(100,Math.max(0,value/total*100)):null;
 }
 export function reportChartDomain(spec:ReportChartSpec):[number,number|"auto"]{
+  if(spec.kind==="waterfall")return [0,Math.max(1,...(reportWaterfallRows(spec)??[]).map(r=>Math.max(...r.range)))];
   if(spec.axisDomain)return [...spec.axisDomain];
   if(spec.kind==="stacked"&&spec.normalization==="share")return [0,100];
   const references=reportChartReferences(spec).map(r=>r.value);
@@ -152,4 +166,23 @@ export function reportChartDomain(spec:ReportChartSpec):[number,number|"auto"]{
     return min===max?[0,1]:[min,max];
   }
   return [0,spec.format==="percent"?100:spec.axisMax??(hasNonzeroReportChartValues(spec)||references.some(v=>v!==0)?"auto":1)];
+}
+
+/** Opening and closing totals must be independently supplied and reconcile to all signed steps.
+ * The first implementation is a nonnegative count bridge; missing or negative balances are rejected. */
+export function reportWaterfallRows(spec:Extract<ReportChartSpec,{kind:"waterfall"}>){
+  if((spec.format??"count")!=="count"||spec.currency||spec.axisDomain||spec.axisMax!==undefined||spec.seriesOrder||
+    spec.points.length<3||!uniqueLabels(spec.points,24))return null;
+  let balance=0;
+  const rows:{id:string;label:string;value:number;balance:number;range:[number,number];total:boolean}[]=[];
+  for(const [i,p] of spec.points.entries()){
+    const total=i===0||i===spec.points.length-1;
+    if(!validValue(p.value,total?"count":"signed-count"))return null;
+    if(i===spec.points.length-1&&balance!==p.value)return null;
+    const from=total?0:balance;
+    balance=total?p.value:balance+p.value;
+    if(!validValue(balance,"count"))return null;
+    rows.push({...p,balance,range:[Math.min(from,balance),Math.max(from,balance)],total});
+  }
+  return rows;
 }

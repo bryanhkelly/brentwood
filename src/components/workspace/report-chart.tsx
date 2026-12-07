@@ -2,7 +2,7 @@ import {useReportFormatting} from "./report-format-context";
 import { Component, lazy, Suspense, type ReactNode } from "react";
 import {Button} from "../ui/button";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow, TableRowHead } from "../ui/table";
-import { formatReportChartValue, hasReportChartValues, hasNonzeroReportChartValues, validateReportChart, reportChartDomain, reportChartReferences, reportPartitionShare, reportSeriesSlot, rankReportComparison, reportComparisonRank, type ReportChartSpec } from "./report-chart-data";
+import { formatReportChartValue, hasReportChartValues, hasNonzeroReportChartValues, validateReportChart, reportChartDomain, reportChartReferences, reportPartitionShare, reportSeriesSlot, rankReportComparison, reportComparisonRank, reportWaterfallRows, type ReportChartSpec } from "./report-chart-data";
 import {DashboardPanel} from "./dashboard-layout";
 import {EmptyState} from "./empty-state";
 import {Notice} from "./notice";
@@ -80,6 +80,14 @@ function ReportExactValues({spec,interaction}:{spec:ReportChartSpec;interaction?
     </Table>;
   }
   if(!spec.points.length)return null;
+  if(spec.kind==="scatter"||spec.kind==="waterfall"){
+    const bridge=spec.kind==="waterfall"?reportWaterfallRows(spec):null;
+    return <Table scrollLabel={label} aria-label={label} className="print:text-xs">
+      <TableCaption className="sr-only">{label}</TableCaption>
+      <TableHeader><TableRow><TableHead>Observation</TableHead><TableHead className="text-right">{spec.kind==="scatter"?spec.xLabel:"Amount or change"}</TableHead><TableHead className="text-right">{spec.kind==="scatter"?spec.valueLabel:"Running total"}</TableHead>{interaction&&<TableHead className="print:hidden">Actions</TableHead>}</TableRow></TableHeader>
+      <TableBody>{spec.kind==="scatter"?spec.points.map(p=><TableRow key={p.id}><TableRowHead>{p.label}</TableRowHead><TableCell className="text-right tabular-nums">{formatReportChartValue(p.x,spec.xFormat,formatting)}</TableCell><TableCell className="text-right tabular-nums">{formatReportChartValue(p.value,spec.format,formatting)}</TableCell>{interaction&&<ReportRowActions id={p.id} label={p.label} interaction={interaction}/>}</TableRow>):bridge?.map(p=><TableRow key={p.id}><TableRowHead>{p.label}</TableRowHead><TableCell className="text-right tabular-nums">{p.total?formatReportChartValue(p.value,"count",formatting):formatReportChange(p.value,"count",formatting)}</TableCell><TableCell className="text-right tabular-nums">{formatReportChartValue(p.balance,"count",formatting)}</TableCell>{interaction&&<ReportRowActions id={p.id} label={p.label} interaction={interaction}/>}</TableRow>)}</TableBody>
+    </Table>;
+  }
   const comparisons=spec.kind==="trend"||spec.kind==="comparison"?spec.comparisonSeries??[]:[];
   const ranked=spec.kind==="comparison"&&!!spec.ranking;
   const detail=spec.kind==="comparison"?spec.tableDetail:undefined;
@@ -135,6 +143,8 @@ export function ReportChart({spec:inputSpec,presentation="interactive",headingLe
             <p role="status" className="text-xs text-muted-foreground">{focused?"Focused category: "+focused.label:controls.selectedId?"Focused category is unavailable in this view.":"No category focused. Select a category in the exact values to explore it."}</p>
             {controls.selectedId!==null&&<Button type="button" variant="outline" size="sm" onClick={()=>controls.onSelectionChange(null)}>Clear focus</Button>}
           </div>}
+          {spec.kind==="scatter"&&<p className="text-xs text-muted-foreground">Horizontal axis: {spec.xLabel}. Vertical axis: {spec.valueLabel}. Only complete pairs are plotted; exact values retain incomplete observations. Association is not causation.</p>}
+          {spec.kind==="waterfall"&&<p className="text-xs text-muted-foreground">Opening and closing bars are totals. Intermediate bars show signed changes, not favorable or unfavorable performance.</p>}
           {spec.kind==="comparison"&&spec.ranking&&<p className="text-xs text-muted-foreground">Ranked by {spec.valueLabel} ({spec.ranking==="ascending"?"lowest first":"highest first"}) among supplied categories. Equal values share a rank; unavailable values are unranked.</p>}
           {observation?.trim()&&<p className="border-l-2 border-primary pl-3 text-sm leading-relaxed text-foreground">{observation}</p>}
           {asOf&&<p className="text-xs text-muted-foreground">Evidence as of {asOf}</p>}

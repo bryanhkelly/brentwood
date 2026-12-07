@@ -1,0 +1,3 @@
+# Advanced cohort intelligence
+
+Added scatter and reconciled count waterfall variants to the canonical ReportChart, reused existing ReportHeatmap for repeat-registration cohorts, connected historical month selection and paginated source-registration evidence, and corrected stale SHCU portfolio isolation expectations to assert exact authorized class IDs. Added chart stories and cohort scope tests. No new dependencies or demo styling overrides. Prior completed CI had the stale portfolio count test failure and unrelated Account Settings accessibility, formatting and size gates. New changes require fresh CI and visual acceptance. Ask unchanged.
