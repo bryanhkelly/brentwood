@@ -1,3 +1,4 @@
+import { Link } from "../ui/link";
 import type { ReactNode, KeyboardEvent } from "react";
 import { logicalArrowKey } from "../../lib/direction";
 import {
@@ -13,7 +14,7 @@ import {
 } from "../ui/table";
 import { useBrentwood } from "../ui/provider";
 
-export type MatrixAxisItem = { id: string; label: string; detail?: string };
+export type MatrixAxisItem = { id: string; label: string; detail?: string; href?: string };
 
 /**
  * Semantic row/column matrix. The owning feature supplies values, editing controls,
@@ -106,7 +107,15 @@ export function RecordMatrix({
             <TableHead className="w-36 min-w-36 max-w-40 px-4">{rowLabel}</TableHead>
             {columns.map((column) => (
               <TableHead key={column.id} className="min-w-32 px-4">
-                <span className="block font-semibold text-foreground">{column.label}</span>
+                <span className="block font-semibold text-foreground">
+                  {column.href ? (
+                    <Link variant="entity" href={column.href}>
+                      {column.label}
+                    </Link>
+                  ) : (
+                    column.label
+                  )}
+                </span>
                 {column.detail && <span className="block text-xs">{column.detail}</span>}
               </TableHead>
             ))}
@@ -116,7 +125,15 @@ export function RecordMatrix({
           {rows.map((row, r) => (
             <TableRow key={row.id}>
               <TableRowHead className="max-w-40 break-words px-4">
-                <span className="block">{row.label}</span>
+                <span className="block">
+                  {row.href ? (
+                    <Link variant="entity" href={row.href}>
+                      {row.label}
+                    </Link>
+                  ) : (
+                    row.label
+                  )}
+                </span>
                 {row.detail && <span className="block text-xs font-normal text-muted-foreground">{row.detail}</span>}
               </TableRowHead>
               {columns.map((column, c) => (
