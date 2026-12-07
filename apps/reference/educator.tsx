@@ -188,9 +188,7 @@ export function EducatorExperience({
           }
         />
         <DashboardLayout
-          primary={
-            <Stack gap="relaxed">
-              <DashboardPanel title="Next steps">
+          tasks={<DashboardPanel title="Next steps">
                 <DashboardPreviewList
                   items={[
                     ...practiceSites
@@ -220,7 +218,9 @@ export function EducatorExperience({
                   ]}
                   emptyMessage="No outstanding preparation tasks. Manage your offerings or explore new opportunities."
                 />
-              </DashboardPanel>
+              </DashboardPanel>}
+          primary={
+            <Stack gap="relaxed">
               <DashboardPanel
                 title="My class portfolio"
                 action={<Link href={"#" + routes.offerings.path}>Manage offerings</Link>}
@@ -268,6 +268,10 @@ export function EducatorExperience({
                   emptyMessage="Client requests and appointments appear here."
                 />
               </DashboardPanel>
+            </Stack>
+          }
+          rail={
+            <Stack>
               <DashboardPanel title="Upcoming classes">
                 <DashboardTimeline
                   entries={published.flatMap((item) =>
@@ -282,10 +286,6 @@ export function EducatorExperience({
                   emptyMessage="Sessions appear when a class is published."
                 />
               </DashboardPanel>
-            </Stack>
-          }
-          rail={
-            <Stack>
               <DashboardPanel title="Practice readiness">
                 <Stack>
                   <RecordFacts
