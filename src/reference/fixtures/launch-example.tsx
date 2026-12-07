@@ -250,7 +250,9 @@ export function LaunchExample({
                     key={role.id}
                     kind="checkbox"
                     title={role.label}
-                    detail={(role.id === "instructor" && !instructorHref ? instructorName + " · " : "") + role.responsibility}
+                    detail={
+                      (role.id === "instructor" && !instructorHref ? instructorName + " · " : "") + role.responsibility
+                    }
                     checked={operations.team.includes(role.id)}
                     onChange={(checked) =>
                       setOperations((previous) => ({
