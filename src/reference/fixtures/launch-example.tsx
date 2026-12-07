@@ -28,6 +28,8 @@ import {
   Field,
   Grid,
   Input,
+  Link,
+  Inline,
   Panel,
   Select,
   SelectionCard,
@@ -52,6 +54,8 @@ export function LaunchExample({
   outreachMaterialsReady = true,
   scheduleSummary,
   instructorName = "Jordan Williams",
+  instructorHref,
+  classHref,
 }: {
   initialStage?: LaunchStage;
   snapshot?: LaunchSnapshot;
@@ -64,6 +68,8 @@ export function LaunchExample({
   outreachMaterialsReady?: boolean;
   scheduleSummary?: string;
   instructorName?: string;
+  instructorHref?: string;
+  classHref?: string;
 }) {
   const [stage, setStage] = useState<LaunchStage>(initialStage);
   const [local, setLocal] = useState(initialLaunch);
@@ -232,12 +238,19 @@ export function LaunchExample({
               description="Assign existing reference roles to the opening team. These are local responsibility confirmations."
             >
               <Stack>
+                {instructorHref && (
+                  <Inline>
+                    <Link variant="entity" href={instructorHref}>
+                      {instructorName}
+                    </Link>
+                  </Inline>
+                )}
                 {launchTeamRoles.map((role) => (
                   <SelectionCard
                     key={role.id}
                     kind="checkbox"
                     title={role.label}
-                    detail={(role.id === "instructor" ? instructorName + " · " : "") + role.responsibility}
+                    detail={(role.id === "instructor" && !instructorHref ? instructorName + " · " : "") + role.responsibility}
                     checked={operations.team.includes(role.id)}
                     onChange={(checked) =>
                       setOperations((previous) => ({
@@ -253,6 +266,11 @@ export function LaunchExample({
               title="Schedules & Capacity"
               description={scheduleSummary ?? "Review the existing class schedule and available seats."}
             >
+              {classHref && (
+                <Link variant="entity" href={classHref}>
+                  AI &amp; Digital Skills
+                </Link>
+              )}
               <Stack>
                 {meetings.map((meeting) => {
                   const time = launchSessionTime(operations, meeting.id);
