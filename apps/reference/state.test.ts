@@ -2308,3 +2308,18 @@ test("teacher-authored Class participation requires enrollment and uses only pin
   assert.deepEqual(restorePractice(completed, later), completed);
   assert.deepEqual(completed.offerings[0]!.attendance, {});
 });
+
+
+test("opening history persists separately from current enrollment and policy draft", async () => {
+  const { restoreLaunch, initialLaunch } = await import("../../src/reference/fixtures/site-launch-state.ts");
+  const { reconcileLaunchReadiness } = await import("./state.ts");
+  const seed = initialState();
+  const prior = { ...seed, launch: { ...seed.launch, opened: true, enrollment: false } };
+  assert.equal(restoreState(JSON.stringify(prior)).launch.opened, true);
+  assert.equal(reconcileLaunchReadiness(prior).launch.opened, true);
+  assert.equal(restoreLaunch(initialLaunch, false).opened, undefined);
+  assert.equal(reconcileLaunchReadiness({ ...seed, launch: { ...seed.launch, enrollment: true } }).launch.opened, undefined);
+  const drafts = writeWorkDraft({}, "registrar:enrollment-policy:community", { funding: "free", requirements: "Consent", step: "1" });
+  assert.deepEqual(restoreWorkDrafts(drafts), drafts);
+  assert.deepEqual(clearWorkDraft(drafts, "registrar:enrollment-policy:community"), {});
+});

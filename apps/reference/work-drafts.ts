@@ -3,7 +3,7 @@ export type WorkDraft = Record<string, string>;
 export type WorkDrafts = Record<string, WorkDraft>;
 
 const keyPattern =
-  /^(dashboard|teaching):(?:assignment-author|assignment-response|assignment-grade|assignment-revision|assessment-response|message-reply|message-compose):[a-zA-Z0-9:-]{1,120}$/;
+  /^(?:registrar:enrollment-policy:community|(?:dashboard|teaching):(?:assignment-author|assignment-response|assignment-grade|assignment-revision|assessment-response|message-reply|message-compose):[a-zA-Z0-9:-]{1,120})$/;
 const fieldsAllowed = new Set([
   "title",
   "instructions",
@@ -18,6 +18,10 @@ const fieldsAllowed = new Set([
   "reasoning",
   "subject",
   "body",
+  "funding",
+  "sponsor",
+  "requirements",
+  "step",
 ]);
 
 export function restoreWorkDrafts(raw: unknown): WorkDrafts {

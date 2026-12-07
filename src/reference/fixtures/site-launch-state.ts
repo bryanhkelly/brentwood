@@ -559,6 +559,8 @@ export type OperatingAuthorization = {
 };
 
 export type LaunchSnapshot = {
+  /** Historical opening milestone, independent of current registration availability. */
+  opened?: boolean;
   authorizations?: OperatingAuthorization[];
   facilityPlan?: LaunchFacilityPlan;
   additionalRooms?: LaunchRoom[];
@@ -950,5 +952,6 @@ export function restoreLaunch(raw: unknown, websitePublished: boolean): LaunchSn
     generation,
     review,
     enrollment: websitePublished && review && v.enrollment === true,
+    ...(v.opened === true ? { opened: true } : {}),
   };
 }

@@ -1038,9 +1038,19 @@ export function reconcileLaunchReadiness(state: PilotState): PilotState {
   );
   const authorizationChanged = JSON.stringify(authorizations) !== JSON.stringify(candidate.authorizations);
   const enrollment = review && !!currentAuthorization && state.website.published !== null && state.launch.enrollment;
-  if (!changed && !authorizationChanged && review === state.launch.review && enrollment === state.launch.enrollment)
+  const opened = candidate.opened === true || enrollment;
+  if (
+    !changed &&
+    !authorizationChanged &&
+    review === state.launch.review &&
+    enrollment === state.launch.enrollment &&
+    (!opened || candidate.opened === true)
+  )
     return state;
-  return { ...state, launch: { ...candidate, ...(authorizations ? { authorizations } : {}), enrollment } };
+  return {
+    ...state,
+    launch: { ...candidate, ...(authorizations ? { authorizations } : {}), enrollment, ...(opened ? { opened: true } : {}) },
+  };
 }
 
 export function saveLocalDeploymentPlan(state: PilotState, draft: LocalDeploymentPlan): PilotState {

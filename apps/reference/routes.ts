@@ -814,6 +814,8 @@ export function resolveRoute(path: string) {
   if (demoClassRecord) return { kind: "classRecord", recordId: demoClassRecord[1]! } as const;
   const academicEnrollment = /^\/enrollments\/(demo-ministry|demo-secondary)$/.exec(path);
   if (academicEnrollment) return { kind: "enrollment", recordId: academicEnrollment[1]! } as const;
+  if (path === "/enrollments/setup" || path === "/enrollments/settings")
+    return { kind: "enrollmentPolicy", setup: path.endsWith("/setup") } as const;
   if (path === routes.enrollment.path) return { kind: "enrollment" } as const;
   if (path === routes.registration.path) return { kind: "registration" } as const;
   if (path === routes.assignments.path) return { kind: "assignments" } as const;

@@ -139,6 +139,7 @@ import { SiteOperations } from "./site-operations";
 import { homeFor, personas, readPersona, routePersona, type Persona } from "./persona";
 import { LaunchAudienceReview, LaunchOnboarding } from "./launch-onboarding";
 import { LaunchQualification } from "./launch-qualification";
+import { EnrollmentPolicy } from "./enrollment-policy";
 import { ProfessionalExample } from "../../src/reference/fixtures/professional-profile-page-example";
 import { AdminExperience, type AdminKind } from "./admin";
 import { SharedExperience, type SharedKind } from "./shared";
@@ -675,7 +676,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   routes.deployments,
                   routes.classes,
                   routes.enrollment,
-                  routes.launch,
+                  ...(state.launch.opened ? [] : [routes.launch]),
                   routes.curriculum,
                   routes.campaigns,
                   routes.surveys,
@@ -2300,6 +2301,19 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   } else if (isExtended) {
     const Experience = extendedPages[route.kind as keyof typeof extendedPages];
     page = <Experience key={route.kind + epoch} />;
+  } else if (route.kind === "enrollmentPolicy") {
+    page = activeRole === "registrar" || activeRole === "siteHome" ? (
+      <EnrollmentPolicy
+        key={activeRole + path}
+        state={state}
+        setup={route.setup}
+        update={update}
+        go={navigate}
+        returnPath={activeRole === "siteHome" ? routes.site.path : routes.enrollment.path}
+      />
+    ) : (
+      <NotFoundPage message="Enrollment configuration is unavailable in this workspace." onReturn={() => navigate(homeFor(activeRole))} />
+    );
   } else if (route.kind === "launchOnboarding") {
     page = (
       <LaunchOnboarding

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { meetings } from "./pilot-teaching";
+import { EnrollmentPolicyFields } from "./enrollment-policy-fields";
 import {
   initialLaunch,
   currentOperatingAuthorization,
@@ -437,43 +438,7 @@ export function LaunchExample({
               description="Plan participation in the existing free noncredit pilot. Paid independent offerings use their own simulated tuition workflow."
             >
               <Stack>
-                <Grid columns={2}>
-                  <Field label="Pilot funding model" required>
-                    <Select
-                      value={operations.funding}
-                      onChange={(event) =>
-                        setOperations({
-                          ...operations,
-                          funding:
-                            event.target.value === "free" || event.target.value === "sponsored"
-                              ? event.target.value
-                              : "",
-                        })
-                      }
-                    >
-                      <option value="">Select funding model</option>
-                      <option value="free">Free community program</option>
-                      <option value="sponsored">Sponsor-funded participation</option>
-                    </Select>
-                  </Field>
-                  {operations.funding === "sponsored" && (
-                    <Field label="Sponsor name" required>
-                      <Input
-                        value={operations.sponsor}
-                        maxLength={1000}
-                        onChange={(event) => setOperations({ ...operations, sponsor: event.target.value })}
-                      />
-                    </Field>
-                  )}
-                </Grid>
-                <Field label="Registration requirements" required>
-                  <Textarea
-                    value={operations.registrationRequirements}
-                    maxLength={1000}
-                    rows={3}
-                    onChange={(event) => setOperations({ ...operations, registrationRequirements: event.target.value })}
-                  />
-                </Field>
+                <EnrollmentPolicyFields plan={operations} onChange={setOperations} />
                 <StatusBadge
                   tone={
                     current.operationsPlan &&

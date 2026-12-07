@@ -25,13 +25,16 @@ import {
   SiteLeaderDashboardPage,
   OnboardingChecklist,
   Stack,
+  Panel,
+  RecordFacts,
+  Notice,
   SiteProfilePage,
   type DirectorySort,
   type EnrollmentQueueRow,
   type EnrollmentQueueView,
 } from "@becomuna/brentwood";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
-import { launchRooms, launchSchedule } from "../../src/reference/fixtures/site-launch-state";
+import { initialOperationsPlan, launchRooms, launchSchedule, validLaunchFunding } from "../../src/reference/fixtures/site-launch-state";
 import {
   exampleClassArtwork,
   exampleOrganizationMark,
@@ -372,6 +375,8 @@ export function AdminExperience({
     if (next !== state) update(next);
   };
   const to = (key: keyof typeof routes) => () => go(routes[key].path);
+  const opened = state.launch.opened === true;
+  const policyPath = validLaunchFunding(state.launch.operationsPlan ?? initialOperationsPlan) ? "/enrollments/settings" : "/enrollments/setup";
   const tabProps = { selectedTab: tab, onTabChange: setTab };
   switch (kind) {
     case "siteHome":
@@ -389,17 +394,20 @@ export function AdminExperience({
           }}
           related={
             <Stack>
-              {showGuidanceChecklist && (
+              {showGuidanceChecklist && !opened && (
                 <OnboardingChecklist
                   guide={guideFor("siteHome", state)}
                   onOpen={(href) => go(href.slice(1))}
                   onHide={onDismissGuidance}
                 />
               )}
-              <Button onClick={to("site")}>Open site profile</Button>
-              <Button variant="outline" onClick={to("discovery")}>
-                Explore community programs
+              {!opened && <Button onClick={to("launch")}>Continue launch</Button>}
+              <Button variant={opened ? undefined : "outline"} onClick={to("site")}>
+                {opened ? "Open site operations" : "Open site profile"}
               </Button>
+              {opened && !projection.registrationOpen && (
+                <Notice tone="attention">The site has opened previously. Registration is currently closed; review operational readiness.</Notice>
+              )}
             </Stack>
           }
         />
@@ -624,6 +632,7 @@ export function AdminExperience({
         <PeopleDirectoryPage
           title="People"
           eyebrow={organization}
+          actions={<Button onClick={to("faculty")}>Manage faculty</Button>}
           query={people.query}
           onQueryChange={(query) => patchPeople({ query })}
           table={{
@@ -690,6 +699,37 @@ export function AdminExperience({
               label: "Calendar",
               content: <ContextCalendar state={state} persona="siteHome" scope="site" />,
             },
+            {
+              id: "operations",
+              label: "Operations",
+              content: (
+                <Stack gap="relaxed">
+                  <Panel title="Site management">
+                    <Stack>
+                      <Link href={"#" + routes.websiteBrand.path}>Website and brand</Link>
+                      <Link href={"#" + routes.programs.path}>Programs</Link>
+                      <Link href={"#" + routes.faculty.path}>Faculty</Link>
+                      <Link href={"#" + policyPath}>Enrollment settings</Link>
+                      <Link href={"#" + routes.campaigns.path}>Communications</Link>
+                      <Link href={"#" + routes.safeguarding.path}>Safety and readiness</Link>
+                      <Link href={"#" + routes.settings.path}>Organization settings</Link>
+                    </Stack>
+                  </Panel>
+                  {opened && (
+                    <Panel title="Launch history">
+                      <RecordFacts items={[
+                        { label: "Opening milestone", value: "Completed" },
+                        { label: "Registration", value: projection.registrationOpen ? "Open" : "Closed" },
+                        { label: "Website", value: state.website.published !== null ? "Published" : "Not published" },
+                      ]} />
+                      {!projection.registrationOpen && (
+                        <Notice tone="attention">Current operating readiness requires attention. The opening milestone is retained.</Notice>
+                      )}
+                    </Panel>
+                  )}
+                </Stack>
+              ),
+            },
           ]}
           state={{
             kind: "ready",
@@ -755,7 +795,11 @@ export function AdminExperience({
               <Button variant="outline" onClick={to("faculty")}>
                 Manage faculty
               </Button>
-              <Button onClick={to("launch")}>Launch Studio</Button>
+              {opened ? (
+                <Button onClick={to("websiteBrand")}>Manage website</Button>
+              ) : (
+                <Button onClick={to("launch")}>Continue launch</Button>
+              )}
             </Inline>
           }
         />
@@ -1381,6 +1425,9 @@ export function AdminExperience({
           context={site}
           actions={
             <Inline>
+              <Button variant="outline" onClick={() => go(policyPath)}>
+                {policyPath.endsWith("/setup") ? "Set up enrollment" : "Enrollment settings"}
+              </Button>
               {demoOfferings
                 .filter((offering) => offering.admission === "application")
                 .map((offering) => (

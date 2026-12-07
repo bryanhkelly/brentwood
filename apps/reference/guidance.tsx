@@ -63,7 +63,7 @@ const destinations: Record<Persona, string> = {
 };
 
 export function guideFor(persona: Persona, pilot: PilotState): GuideDefinition {
-  if (persona === "siteHome") {
+  if (persona === "siteHome" && !pilot.launch.opened) {
     return {
       id: "site-launch-workflow",
       version: 1,
@@ -93,7 +93,8 @@ export function guideFor(persona: Persona, pilot: PilotState): GuideDefinition {
       ],
     };
   }
-  const [title, description] = roleSteps[persona];
+  const [title, description] = persona === "siteHome" ? ["Manage your site", "Open Operations to manage the established site."] : roleSteps[persona];
+  const destination = persona === "siteHome" ? routes.site.path : destinations[persona];
   return {
     id: persona + "-welcome",
     version: 1,
@@ -106,8 +107,8 @@ export function guideFor(persona: Persona, pilot: PilotState): GuideDefinition {
       {
         title,
         description,
-        anchorId: "navigation:" + destinations[persona],
-        href: "#" + destinations[persona],
+        anchorId: "navigation:" + destination,
+        href: "#" + destination,
       },
       {
         title: "Make it yours",
@@ -120,8 +121,8 @@ export function guideFor(persona: Persona, pilot: PilotState): GuideDefinition {
 
 function guideLibrary(persona: Persona, pilot: PilotState): GuideDefinition[] {
   const main = guideFor(persona, pilot);
-  const [title, description] = roleSteps[persona];
-  const destination = destinations[persona];
+  const [title, description] = persona === "siteHome" && pilot.launch.opened ? ["Manage your site", "Open Operations to manage the established site."] : roleSteps[persona];
+  const destination = persona === "siteHome" && pilot.launch.opened ? routes.site.path : destinations[persona];
   return [
     main,
     {

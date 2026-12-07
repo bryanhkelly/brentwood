@@ -224,7 +224,7 @@ function response(question: string, id: string, props: AskProps, previous: reado
   if (persona === "siteHome" && /launch|readiness|requirements|safeguarding/.test(query)) {
     const rows = launchPreparationEvidence(state);
     return reply(rows.map((row) => row.title + ": " + row.status + " — " + row.evidence).join("\n"), [
-      { id: "launch", label: "Launch Studio readiness records", href: "#" + routes.launch.path },
+      { id: "launch", label: state.launch.opened ? "Site operations" : "Launch Studio readiness records", href: "#" + (state.launch.opened ? routes.site.path : routes.launch.path) },
     ]);
   }
   if (/weekly|every friday|every week/.test(query) && /report|summary|progress/.test(query)) {
