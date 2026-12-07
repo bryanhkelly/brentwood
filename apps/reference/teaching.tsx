@@ -173,7 +173,7 @@ export function TeachingWorkspace({
                 emptyMessage="No Class proposals or published classes. Manage offerings to get started."
               />
             </Panel>
-            <InstructionalIntelligencePanel state={state} role={role} />
+            <InstructionalIntelligencePanel state={state} teachingRole={role} />
             <TeachingQueuePreview state={state} teachingRole={role} />
           </>
         )}
@@ -225,7 +225,7 @@ export function SecondaryTeachingClass({ state, go }: { state: PilotState; go: (
       actions={<TeachingClassSwitcher state={state} teachingRole="teaching" classId={offering.id} go={go} />}
       overviewContent={
         <Stack>
-          <InstructionalIntelligencePanel state={state} role="teaching" classId={offering.id} expanded />
+          <InstructionalIntelligencePanel state={state} teachingRole="teaching" classId={offering.id} expanded />
           <Panel title="Academic work">
             <Stack>
               <Typography as="p">{offering.description}</Typography>

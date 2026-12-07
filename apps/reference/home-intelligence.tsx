@@ -709,7 +709,7 @@ export function ScopedReporting({
         }
         footer={
           <Stack gap="standard">
-            {!effectiveOrganization && (persona === "teaching" || persona === "practice") && <InstructionalIntelligencePanel state={state} role={persona} expanded />}
+            {!effectiveOrganization && (persona === "teaching" || persona === "practice") && <InstructionalIntelligencePanel state={state} teachingRole={persona} expanded />}
             {drilldowns.length > 0 && (
               <DashboardPanel title="Organization drill-down">
                 <DashboardPreviewList items={drilldowns} />

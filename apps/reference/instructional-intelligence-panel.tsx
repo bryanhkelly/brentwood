@@ -4,11 +4,11 @@ import { routes } from "./routes";
 import type { PilotState } from "./state";
 import { teachingPortfolio, type TeachingRole } from "./teaching-state";
 
-export function InstructionalIntelligencePanel({ state, role, classId, expanded = false }: {
-  state: PilotState; role: TeachingRole; classId?: string; expanded?: boolean;
+export function InstructionalIntelligencePanel({ state, teachingRole, classId, expanded = false }: {
+  state: PilotState; teachingRole: TeachingRole; classId?: string; expanded?: boolean;
 }) {
-  const rows = teachingPortfolio(state, role).filter(item => !classId || item.id === classId)
-    .flatMap(item => { const evidence = instructionalEvidence(state, role, item.id); return evidence ? [evidence] : []; });
+  const rows = teachingPortfolio(state, teachingRole).filter(item => !classId || item.id === classId)
+    .flatMap(item => { const evidence = instructionalEvidence(state, teachingRole, item.id); return evidence ? [evidence] : []; });
   return <DashboardPanel title={classId ? "Class intelligence" : "Instructional intelligence"}
     description="Current evidence for your assigned classes.">
     <Stack gap="standard">
@@ -26,7 +26,7 @@ export function InstructionalIntelligencePanel({ state, role, classId, expanded 
               { id: "absent", label: "Absent", format: "count" },
               { id: "excused", label: "Excused", format: "count" },
               { id: "unrecorded", label: "Unrecorded", format: "count" },
-            ]} rows={row.sessions.map(session => ({ id: session.id, label: session.label, values: session }))}/>}
+            ]} rows={row.sessions.map(session => ({ id: session.id, label: session.label, values: { present: session.present, absent: session.absent, excused: session.excused, unrecorded: session.unrecorded } }))}/>}
             <ReportMatrix title="Instructional evidence" columns={[{ id: "value", label: "Records", format: "count" }]}
               rows={row.measures.map(item => ({ id: item.id, label: item.label, values: { value: item.value } }))}/>
             <Typography as="p" tone="muted">Teacher feedback means released assignment feedback. Learner feedback means consented class reflections and is withheld for small populations. Recorded activity is not an official outcome. Unrecorded attendance is not absence.</Typography>

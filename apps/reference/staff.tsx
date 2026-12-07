@@ -92,7 +92,7 @@ export function StaffHome({
       onOpenAttendance={() => go(staffClassPath(pilotClass.id, mode, "attendance"))}
       related={
         <Stack>
-          <InstructionalIntelligencePanel state={state} role="teaching" />
+          <InstructionalIntelligencePanel state={state} teachingRole="teaching" />
           <TeachingQueuePreview state={state} teachingRole="teaching" />
           <Panel title="Staff onboarding">
             <Link href={"#" + onboardingPaths.staff}>Review orientation and qualifications</Link>
@@ -269,7 +269,7 @@ export function StaffClass({
       }}
       overviewContent={
         <Stack>
-          {!facilitator && <InstructionalIntelligencePanel state={state} role="teaching" classId={pilotClass.id} expanded />}
+          {!facilitator && <InstructionalIntelligencePanel state={state} teachingRole="teaching" classId={pilotClass.id} expanded />}
           <Panel title="Next session" description="Digital evidence">
             <Button variant="outline" onClick={() => setTab("attendance")}>
               Open attendance
