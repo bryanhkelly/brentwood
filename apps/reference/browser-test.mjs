@@ -257,7 +257,10 @@ try {
   assert.equal(await settingsNav.getByRole("link", { name: "Appearance", exact: true }).count(), 0);
   await page.getByRole("searchbox", { name: "Find a setting" }).fill("");
   await page.getByRole("link", { name: /^Personal information/ }).click();
-  await settingsNav.getByRole("link", { name: "Personal information" }).and(page.locator('[aria-current="page"]')).waitFor();
+  await settingsNav
+    .getByRole("link", { name: "Personal information" })
+    .and(page.locator('[aria-current="page"]'))
+    .waitFor();
   assert.equal(
     await settingsNav.getByRole("link", { name: "Personal information" }).getAttribute("aria-current"),
     "page",
