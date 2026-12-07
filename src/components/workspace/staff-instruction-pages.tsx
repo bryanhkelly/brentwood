@@ -397,19 +397,20 @@ export function AssessmentScoringPage({
                     </div>
                   }
                   detail={item ? (
-                    <Panel>
+                    <Panel title={item.label} description={item.learner + " · " + item.revision}>
                       <Button
                         variant="ghost"
                         className="mb-3 md:hidden"
                         onClick={() => {
                           setMobileMode("list");
-                          requestAnimationFrame(() => queueRef.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus());
+                          requestAnimationFrame(() =>
+                            queueRef.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus(),
+                          );
                         }}
                       >
                         Back to responses
                       </Button>
-                      <div ref={detailRef} tabIndex={-1}><Typography as="h3" variant="section">{item.label}</Typography></div>
-                      <Typography variant="caption" tone="muted">{item.learner} · {item.revision}</Typography>
+                      <div ref={detailRef} tabIndex={-1} aria-label={"Selected response: " + item.label} />
                       <Stack gap="relaxed">
                         <div>
                           <Typography as="h3" variant="subheading">

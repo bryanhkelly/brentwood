@@ -398,11 +398,11 @@ export function SchedulingAssistant({
       <Typography variant="caption" tone="muted">
         {timezone} · Free/busy only
       </Typography>
-      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
       <div
         className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring"
         role="region"
         aria-label="Participant availability"
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- keyboard access to the overflow region
         tabIndex={0}
       >
         <table className="w-full min-w-max border-collapse text-xs">

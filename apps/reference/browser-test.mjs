@@ -656,6 +656,7 @@ try {
   const websiteSteps = page.getByRole("list", { name: "Website & Brand steps" });
   const wireframeChoices = page.getByRole("region", { name: "Website wireframe choices" });
   const wireframeCanvas = page.getByRole("region", { name: "Selected full-size grayscale wireframe" });
+  await wireframeChoices.getByRole("radio").first().waitFor();
   assert.equal(await wireframeChoices.getByRole("radio").count(), 7);
   await wireframeCanvas.getByRole("img", { name: "community home desktop structural wireframe" }).waitFor();
   await wireframeCanvas.getByRole("combobox", { name: "Preview page structure" }).selectOption("about");
