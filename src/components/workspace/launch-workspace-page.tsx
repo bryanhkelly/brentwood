@@ -25,6 +25,7 @@ export type LaunchSiteInformation = {
   delivery: string;
   affiliation: string;
   purpose: string;
+  contentReuseConsent?: boolean;
 };
 
 export type LaunchProgramIntent = {
@@ -150,6 +151,13 @@ function Establishment({
               onChange={(e) => onSiteChange({ ...site, purpose: e.target.value })}
             />
           </Field>
+          <SelectionCard
+            kind="checkbox"
+            title="Allow website copy suggestions from this Site Story"
+            detail="Optional. Suggestions remain private until explicitly applied and published. Removing consent stops future suggestions; review previously published copy separately."
+            checked={site.contentReuseConsent === true}
+            onChange={(checked) => onSiteChange({ ...site, contentReuseConsent: checked })}
+          />
           <StatusBadge tone={siteSaved ? "success" : "neutral"}>
             {siteSaved ? "Site information saved" : "Unsaved site information"}
           </StatusBadge>
