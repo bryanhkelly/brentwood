@@ -175,7 +175,13 @@ export function LearnerClassPage({
                 {state.instructors.map((instructor) => (
                   <Inline key={instructor.id} justify="between">
                     <Inline wrap={false}>
-                      <Avatar name={instructor.name} photoSrc={instructor.photoSrc} />
+                      {instructor.profileAllowed && instructor.profileHref ? (
+                        <Link variant="entity" href={instructor.profileHref} aria-label={"View profile for " + instructor.name}>
+                          <Avatar name={instructor.name} photoSrc={instructor.photoSrc} />
+                        </Link>
+                      ) : (
+                        <Avatar name={instructor.name} photoSrc={instructor.photoSrc} />
+                      )}
                       <Stack gap="none">
                         {instructor.profileAllowed && instructor.profileHref ? (
                           <Link variant="entity" href={instructor.profileHref}>
