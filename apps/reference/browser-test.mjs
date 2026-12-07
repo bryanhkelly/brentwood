@@ -456,6 +456,10 @@ try {
   await page.getByText("Shared content preview placeholder. No screen is being captured.").waitFor();
   await page.getByRole("button", { name: "Stop sharing", exact: true }).click();
   assert.equal(await page.getByRole("button", { name: "End meeting", exact: true }).count(), 0);
+  await page.getByRole("button", { name: "Classroom Connect", exact: true }).click();
+  await page.getByRole("heading", { name: "Classroom Connect", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Classroom Connect", exact: true }).click();
+  await page.getByRole("button", { name: "Lower hand", exact: true }).waitFor();
   await verifySurface("virtual-meeting");
   await page.getByRole("button", { name: "Leave meeting", exact: true }).click();
   await page.getByRole("button", { name: "Back to workspace", exact: true }).click();
