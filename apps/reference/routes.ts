@@ -561,6 +561,7 @@ export function resolveRoute(path: string) {
   if (calendarRecord) {
     try {
       const eventId = decodeURIComponent(calendarRecord[1]!);
+      if (/^(site-1|event-[a-z0-9-]{1,80})$/.test(eventId)) return { kind: "communityEvent", id: eventId, ...(recordScope ? { scope: recordScope } : {}) } as const;
       if (eventId.length <= 250)
         return { kind: "event", eventId, ...(recordScope ? { scope: recordScope } : {}) } as const;
     } catch {

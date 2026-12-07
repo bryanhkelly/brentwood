@@ -52,7 +52,7 @@ import {
 } from "./routes";
 import { instructorFor, type PilotState } from "./state";
 import { activities } from "../../src/reference/fixtures/pilot-teaching";
-import { canViewEvent } from "./event-state";
+import { canViewEvent, canRegisterEvent, changeEvent, eventCounts } from "./event-state";
 import { communityEventPath } from "./routes";
 import { serviceSlots } from "./professional-state";
 
@@ -87,6 +87,7 @@ type Entry = ScheduleEntry & {
   scopes?: readonly CalendarScope[];
   location?: string;
   organizer?: string;
+  blocksTime?: boolean;
 };
 const sourceColors: Record<Source, ScheduleColor> = {
   Classes: "learning",
@@ -209,8 +210,9 @@ export function projectCalendar(state: PilotState, persona: Persona): Entry[] {
       },
     );
   }
-  rows.push(...state.communityEvents.filter((event) => event.status !== "draft" && canViewEvent(event, persona)).map((event): Entry => ({
-    id: event.id, date: event.date, title: event.title, description: event.description,
+  rows.push(...state.communityEvents.filter((event) => event.publishedOnce && canViewEvent(event, persona)).map((event): Entry => ({
+    id: event.id, date: event.date, title: event.title + (event.status === "cancelled" ? " (Cancelled)" : ""), description: event.description,
+    blocksTime: event.owner === persona || event.registrations.some((r) => r.person === persona && r.status === "confirmed"),
     location: event.location, organizer: event.owner === "siteHome" ? "Community Learning Center" : personaNames[event.owner],
     timeLabel: event.start + "–" + event.end, startMinute: minute(event.start), endMinute: minute(event.end),
     sourceLabel: "Site events", cancelled: event.status === "cancelled", destination: communityEventPath(event.id),
@@ -407,7 +409,7 @@ export function ReferenceCalendar({
     visibleDraft && !visibleDraft.allDay
       ? events.filter(
           (event) =>
-            !event.cancelled &&
+            !event.cancelled && event.blocksTime !== false &&
             event.seriesId !== visibleDraft.id &&
             event.date === visibleDraft.date &&
             event.startMinute !== undefined &&
@@ -424,7 +426,7 @@ export function ReferenceCalendar({
           .filter(
             (entry) =>
               entry.date === visibleDraft.date &&
-              !entry.cancelled &&
+              !entry.cancelled && entry.blocksTime !== false &&
               entry.seriesId !== visibleDraft.id &&
               !entry.title.endsWith(" (Declined)") &&
               entry.sourceLabel !== "Observances",
@@ -544,6 +546,8 @@ export function ReferenceCalendar({
       onViewChange={setView}
       preview={(item) => {
         const entry = scopedEvents.find((event) => event.id === item.id);
+        const community = state.communityEvents.find((event) => event.id === entry?.id && canViewEvent(event, persona));
+        const registration = community?.registrations.find((row) => row.person === persona && row.status !== "cancelled");
         const invitation = visiblePersonalEvents(state.calendarEvents ?? [], persona).find(
           (event) => event.id === entry?.seriesId,
         );
@@ -567,6 +571,15 @@ export function ReferenceCalendar({
                   {link.label}
                 </Link>
               ))}
+              {community && community.status === "published" && canRegisterEvent(community, persona) && (
+                <Stack gap="compact">
+                  {registration && <Typography variant="caption" tone="muted">{registration.status === "confirmed" ? "Registration confirmed" : "Waitlisted"}</Typography>}
+                  <Button variant="outline" onClick={() => {
+                    const result = changeEvent(state.communityEvents, persona, { kind: registration ? "withdraw" : "register", id: community.id });
+                    if (!result.error) update({ ...state, communityEvents: result.rows });
+                  }}>{registration ? "Withdraw registration" : eventCounts(community).available ? "Register" : "Join waitlist"}</Button>
+                </Stack>
+              )}
               {invitation && !invitation.cancelled && invitation.invitees.includes(persona) && (
                 <Inline>
                   {(["accepted", "tentative", "declined"] as const).map((response) => (
@@ -952,7 +965,7 @@ export function ReferenceCalendar({
   );
 }
 
-function downloadCalendar(entries: readonly Entry[]) {
+export function downloadCalendar(entries: Parameters<typeof exportCalendarIcs>[0]) {
   const blob = new Blob([exportCalendarIcs(entries)], { type: "text/calendar;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");

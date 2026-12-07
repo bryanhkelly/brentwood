@@ -5,6 +5,7 @@ import { blankEvent, canManageEvents, canRegisterEvent, canViewEvent, changeEven
 import { calendarPath, communityEventPath, routes, type CalendarScope } from "./routes";
 import type { Persona } from "./persona";
 import type { PilotState } from "./state";
+import { downloadCalendar } from "./calendar";
 
 const names: Record<Persona, string> = { dashboard: "Alex Morgan", family: "Morgan family", teaching: "Jordan Williams", practice: "Marcus Johnson", facilitation: "Room facilitator", registrar: "Registrar", siteHome: "Community Learning Center", intelligence: "Network leader", platform: "Platform administrator" };
 const statusLabels = { draft: "Draft", published: "Published", "in-progress": "In progress", completed: "Completed", cancelled: "Cancelled" } as const;
@@ -80,8 +81,9 @@ export function CommunityEventsExperience({ id, scope, state, persona, update, g
         updates: event.followup && (owner || own?.attendance === "present") ? <Typography as="p">{event.followup}</Typography> : undefined,
       } }}
       actions={<Inline>
-        {event.status !== "draft" && <Link href={"#" + back}>Show in calendar</Link>}
-        {owner && event.status === "draft" && <><Button variant="outline" onClick={() => setDraft(event)}>Edit draft</Button><Button onClick={() => apply({ kind: "publish", id: event.id })}>Publish event</Button></>}
+        {event.publishedOnce && <Link href={"#" + back}>Show in calendar</Link>}
+        {event.publishedOnce && event.status !== "cancelled" && <Button variant="outline" onClick={() => { const minutes = (value: string) => Number(value.slice(0,2)) * 60 + Number(value.slice(3)); downloadCalendar([{ id: event.id, date: event.date, title: event.title, description: event.description, timeLabel: event.start + "–" + event.end, startMinute: minutes(event.start), endMinute: minutes(event.end) }]); }}>Add to calendar (.ics)</Button>}
+        {owner && event.status === "draft" && <><Button variant="outline" onClick={() => setDraft(event)}>Edit draft</Button><Button onClick={() => { setTab("overview"); apply({ kind: "publish", id: event.id }); }}>Publish event</Button></>}
         {canRegisterEvent(event, persona) && event.status === "published" && (active ? <Button variant="outline" onClick={() => apply({ kind: "withdraw", id: event.id })}>Withdraw registration</Button> : <Button onClick={() => apply({ kind: "register", id: event.id })}>{counts.available ? "Register" : "Join waitlist"}</Button>)}
         {owner && event.status === "published" && <Button onClick={() => { if (apply({ kind: "start", id: event.id })) setTab("delivery"); }}>Start event</Button>}
         {owner && event.status === "in-progress" && <Button onClick={() => { if (apply({ kind: "complete", id: event.id })) setTab("followup"); else setTab("delivery"); }}>Complete event</Button>}

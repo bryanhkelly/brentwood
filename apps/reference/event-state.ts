@@ -6,22 +6,22 @@ export type EventType = (typeof eventTypes)[number];
 export type EventStatus = "draft" | "published" | "in-progress" | "completed" | "cancelled";
 export type Registration = { person: Persona; status: "confirmed" | "waitlisted" | "cancelled"; attendance: "pending" | "present" | "absent"; feedback?: string };
 export type EventDraft = { title: string; type: EventType; description: string; date: string; start: string; end: string; location: string; roomId: string; capacity: number; audience: "community" | "public" };
-export type CommunityEvent = EventDraft & { id: string; owner: Persona; status: EventStatus; registrations: Registration[]; followup: string };
+export type CommunityEvent = EventDraft & { id: string; owner: Persona; status: EventStatus; publishedOnce: boolean; registrations: Registration[]; followup: string };
 export type EventResources = { rooms: readonly { id: string; capacity: number }[]; bookings: readonly { roomId: string; date: string; start: string; end: string }[] };
 export const eventStatuses = ["draft", "published", "in-progress", "completed", "cancelled"] as const;
 export const canManageEvents = (actor: Persona) => ["siteHome", "teaching", "practice"].includes(actor);
-export const canViewEvent = (e: CommunityEvent, actor: Persona) => e.owner === actor || (e.status !== "draft" && (e.audience === "public" || ["dashboard","family","teaching","facilitation","registrar","siteHome"].includes(actor)));
+export const canViewEvent = (e: CommunityEvent, actor: Persona) => e.owner === actor || (e.status !== "draft" && e.publishedOnce !== false && (e.audience === "public" || ["dashboard","family","teaching","facilitation","registrar","siteHome"].includes(actor)));
 export const canRegisterEvent = (e: CommunityEvent, actor: Persona) => actor !== e.owner && canViewEvent(e,actor) && !["siteHome","intelligence","platform"].includes(actor);
 export function blankEvent(): EventDraft {
   return { title: "", type: "Workshop", description: "", date: "2026-12-12", start: "10:00", end: "11:00", location: "", roomId: "", capacity: 20, audience: "community" };
 }
 export function initialEvents(): CommunityEvent[] {
-  return [{ ...blankEvent(), id: "site-1", owner: "siteHome", title: "Community learning open house", type: "Open house", description: "Meet instructors and explore upcoming programs.", end: "12:00", location: "Main hall", capacity: 2, audience: "public", status: "published", registrations: [], followup: "" }];
+  return [{ ...blankEvent(), id: "site-1", owner: "siteHome", title: "Community learning open house", type: "Open house", description: "Meet instructors and explore upcoming programs.", end: "12:00", location: "Main hall", capacity: 2, audience: "public", status: "published", publishedOnce: true, registrations: [], followup: "" }];
 }
 function validDraft(d: EventDraft) {
   return typeof d.title === "string" && !!d.title.trim() && d.title.length <= 120 && eventTypes.includes(d.type) &&
     typeof d.description === "string" && d.description.length <= 2000 && typeof d.date === "string" && validCalendarDate(d.date) &&
-    /^([01]\d|2[0-3]):[0-5]\d$/.test(d.start) && /^([01]\d|2[0-3]):[0-5]\d$/.test(d.end) && d.end > d.start &&
+    typeof d.start === "string" && typeof d.end === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(d.start) && /^([01]\d|2[0-3]):[0-5]\d$/.test(d.end) && d.end > d.start &&
     typeof d.location === "string" && !!d.location.trim() && d.location.length <= 200 && typeof d.roomId === "string" &&
     /^(?:room(?:-[1-9]\d*)?)?$/.test(d.roomId) && Number.isInteger(d.capacity) && d.capacity >= 1 && d.capacity <= 10000 &&
     (d.audience === "community" || d.audience === "public");
@@ -44,7 +44,7 @@ export function restoreEvents(raw: unknown): CommunityEvent[] {
       const attendance = status === "confirmed" && ["in-progress","completed"].includes(e.status) && ["present","absent"].includes(r.attendance) ? r.attendance : "pending";
       registrations.push({ person: r.person, status, attendance, ...(e.status === "completed" && attendance === "present" && typeof r.feedback === "string" ? { feedback: r.feedback.slice(0,1000) } : {}) });
     }
-    rows.push({ ...draftFields(e), id:e.id, owner:e.owner, status:e.status, registrations:e.status === "draft" ? [] : registrations, followup:e.status === "completed" && typeof e.followup === "string" ? e.followup.slice(0,2000) : "" });
+    rows.push({ ...draftFields(e), id:e.id, owner:e.owner, status:e.status, publishedOnce: e.status !== "draft" && e.publishedOnce !== false, registrations:e.status === "draft" ? [] : registrations, followup:e.status === "completed" && typeof e.followup === "string" ? e.followup.slice(0,2000) : "" });
   }
   return rows;
 }
@@ -61,7 +61,7 @@ export function changeEvent(rows: readonly CommunityEvent[], actor: Persona, com
   const fail = (error: string) => ({ rows: [...rows], error });
   if (command.kind === "create") {
     if (!canManageEvents(actor) || !/^event-[a-z0-9-]{1,80}$/.test(command.id) || rows.some((r) => r.id === command.id) || !validDraft(command.draft)) return fail("Enter valid event details.");
-    return { rows: [...rows, { ...draftFields(command.draft), id:command.id, owner:actor, status:"draft", registrations:[], followup:"" }] };
+    return { rows: [...rows, { ...draftFields(command.draft), id:command.id, owner:actor, status:"draft", publishedOnce:false, registrations:[], followup:"" }] };
   }
   const event = rows.find((r) => r.id === command.id);
   if (!event || !canViewEvent(event,actor)) return fail("This event is unavailable.");
@@ -78,7 +78,7 @@ export function changeEvent(rows: readonly CommunityEvent[], actor: Persona, com
         if (!room || !Number.isFinite(room.capacity) || room.capacity < event.capacity) return fail("Choose a room with enough capacity.");
         if ([...resources.bookings,...rows.filter((r) => r.id !== event.id && ["published","in-progress"].includes(r.status))].some((b) => b.roomId === event.roomId && b.date === event.date && b.start < event.end && b.end > event.start)) return fail("The room is already reserved during this time.");
       }
-      return save({ ...event,status:"published" });
+      return save({ ...event,status:"published",publishedOnce:true });
     }
     case "register": {
       if (!canRegisterEvent(event,actor) || event.status !== "published" || (own && own.status !== "cancelled")) return fail("Registration is unavailable.");

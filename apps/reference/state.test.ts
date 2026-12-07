@@ -1145,3 +1145,17 @@ test("event room publishing rejects overlap and insufficient capacity", async ()
   assert.ok(changeEvent(rows, "siteHome", command, { rooms: [{ id: "room", capacity: 20 }], bookings: [{ roomId: "room", date: draft.date, start: "09:30", end: "10:30" }] }).error);
   assert.equal(changeEvent(rows, "siteHome", command, { rooms: [{ id: "room", capacity: 20 }], bookings: [{ roomId: "room", date: draft.date, start: "09:00", end: "10:00" }] }).rows[0]!.status, "published");
 });
+
+test("cancelled drafts stay private and event notification follows registration state", async () => {
+  const { changeEvent, blankEvent, canViewEvent } = await import("./event-state.ts");
+  let rows = changeEvent([], "siteHome", { kind: "create", id: "event-private", draft: { ...blankEvent(), title: "Private draft", location: "Online", audience: "public" } }).rows;
+  rows = changeEvent(rows, "siteHome", { kind: "cancel", id: "event-private" }).rows;
+  assert.equal(canViewEvent(rows[0]!, "dashboard"), false);
+  assert.equal(canViewEvent(restoreState(JSON.stringify({ ...initialState(), communityEvents: rows })).communityEvents[0]!, "dashboard"), false);
+  rows = changeEvent(initialState().communityEvents, "dashboard", { kind: "register", id: "site-1" }).rows;
+  const state = { ...initialState(), communityEvents: rows };
+  assert.ok(notificationItems("dashboard",state).some((row) => row.id === "community-event:site-1:confirmed"));
+  assert.ok(!notificationItems("family",state).some((row) => row.id.startsWith("community-event:")));
+  rows = changeEvent(rows, "siteHome", { kind: "cancel", id: "site-1" }).rows;
+  assert.ok(notificationItems("dashboard",{ ...state, communityEvents: rows }).some((row) => row.id === "community-event:site-1:cancelled"));
+});

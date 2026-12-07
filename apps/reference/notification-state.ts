@@ -1,7 +1,8 @@
 import type { NotificationItem } from "@becomuna/brentwood";
 import type { Persona } from "./persona.ts";
 import type { PilotState } from "./state.ts";
-import { calendarPath, routes } from "./routes.ts";
+import { calendarPath, communityEventPath, routes } from "./routes.ts";
+import { canViewEvent } from "./event-state.ts";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning.ts";
 import { homeEditorial } from "./home-editorial.ts";
 
@@ -90,6 +91,15 @@ export function notificationItems(
   }
   // In-app invitation projection; no external delivery is implied.
   if (values["Calendar & scheduling:In-app"] !== "off") {
+    for (const event of state.communityEvents) {
+      if (!canViewEvent(event, persona)) continue;
+      const registration = event.registrations.find((r) => r.person === persona);
+      if (!registration || registration.status === "cancelled") continue;
+      const status = event.status === "cancelled" ? "cancelled" : registration.status;
+      const title = status === "cancelled" ? "Event cancelled" : status === "confirmed" ? "Event registration confirmed" : "Event waitlist";
+      rows.push(item("community-event:" + event.id + ":" + status, title, event.title, communityEventPath(event.id)));
+      if (event.status === "completed" && registration.attendance === "present" && event.followup) rows.push(item("community-event:" + event.id + ":followup", "Event follow-up available", event.title, communityEventPath(event.id)));
+    }
     for (const event of state.calendarEvents ?? []) {
       if (!event.invitees.includes(persona) || event.cancelled || event.responses?.[persona]) continue;
       rows.push(
