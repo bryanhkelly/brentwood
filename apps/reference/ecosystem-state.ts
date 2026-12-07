@@ -111,16 +111,32 @@ export const demoOrganizations = [
 
 export type EcosystemState = Record<string, string[]>;
 
-export function restoreEcosystem(raw: unknown): EcosystemState {
+export function restoreEcosystem(raw: unknown, afterSchoolApproved = false): EcosystemState {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
   return Object.fromEntries(
     demoOfferings.flatMap((offering) => {
       const value = (raw as Record<string, unknown>)[offering.id];
-      return offering.admission === "direct" && Array.isArray(value)
+      return (offering.admission === "direct" || (offering.id === "demo-after-school" && afterSchoolApproved)) &&
+        Array.isArray(value)
         ? [[offering.id, offering.lessons.filter((lesson) => value.includes(lesson))]]
         : [];
     }),
   );
+}
+
+export type AfterSchoolAdmission = "not-started" | "consented" | "approved";
+
+export function restoreAfterSchoolAdmission(raw: unknown): AfterSchoolAdmission {
+  return raw === "consented" || raw === "approved" ? raw : "not-started";
+}
+
+export function consentAfterSchool(status: AfterSchoolAdmission): AfterSchoolAdmission {
+  return status === "not-started" ? "consented" : status;
+}
+
+export function approveAfterSchool(status: AfterSchoolAdmission, ecosystem: EcosystemState) {
+  if (status !== "consented") return { status, ecosystem };
+  return { status: "approved" as const, ecosystem: { ...ecosystem, "demo-after-school": [] } };
 }
 
 export function enrollDemo(state: EcosystemState, id: string): EcosystemState {
@@ -138,7 +154,10 @@ export function completeDemoLesson(state: EcosystemState, id: string, lesson: st
 
 // Stable URL-compatible keys for the fixed fictional lesson catalog.
 export function demoLessonId(lesson: string) {
-  return lesson.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return lesson
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 }
 
 export function demoRegistrationPath(id: string) {

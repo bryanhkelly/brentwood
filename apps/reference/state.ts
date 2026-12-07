@@ -1,4 +1,10 @@
-import { demoOfferings, restoreEcosystem, type EcosystemState } from "./ecosystem-state.ts";
+import {
+  demoOfferings,
+  restoreAfterSchoolAdmission,
+  restoreEcosystem,
+  type AfterSchoolAdmission,
+  type EcosystemState,
+} from "./ecosystem-state.ts";
 import { restoreCalendarEvents, type PersonalCalendarEvent } from "./calendar-state.ts";
 import { initialEvents, restoreEvents, type CommunityEvent } from "./event-state.ts";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning.ts";
@@ -134,6 +140,7 @@ export function restoreLocalDeploymentPlan(raw: unknown, enrolled: number): Loca
 
 export type PilotState = {
   ecosystem: EcosystemState;
+  afterSchoolAdmission: AfterSchoolAdmission;
   calendarEvents?: PersonalCalendarEvent[];
   communityEvents: CommunityEvent[];
   commerce: CommerceSnapshot;
@@ -189,6 +196,7 @@ export type PilotState = {
 export function initialState(): PilotState {
   return {
     ecosystem: {},
+    afterSchoolAdmission: "not-started",
     calendarEvents: [],
     communityEvents: initialEvents(),
     commerce: initialCommerce(),
@@ -297,8 +305,13 @@ export function restoreState(raw: string | null): PilotState {
       : structuredClone(independentCurriculumSeed);
     const educatorAuthoredCourses = restoreAuthoredCourses(value.educatorAuthoredCourses);
     const practice = restorePractice(value.practice, educatorCurriculum, educatorAuthoredCourses);
+    const afterSchoolAdmission = restoreAfterSchoolAdmission(value.afterSchoolAdmission);
+    const ecosystem = restoreEcosystem(value.ecosystem, afterSchoolAdmission === "approved");
+    if (afterSchoolAdmission === "approved" && !Object.hasOwn(ecosystem, "demo-after-school"))
+      ecosystem["demo-after-school"] = [];
     return reconcileLaunchReadiness({
-      ecosystem: restoreEcosystem(value.ecosystem),
+      ecosystem,
+      afterSchoolAdmission,
       calendarEvents: restoreCalendarEvents(value.calendarEvents),
       communityEvents: restoreEvents(value.communityEvents),
       commerce: restoreCommerce(value.commerce),

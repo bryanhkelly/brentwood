@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  approveAfterSchool,
   completeDemoLesson,
+  consentAfterSchool,
   demoCompletionCount,
   demoEnrollmentCount,
   demoOfferings,
@@ -27,4 +29,17 @@ test("free registration is replay safe and restores independent offering activit
   assert.deepEqual(restoreEcosystem({ "demo-after-school": [], "demo-leadership": ["invalid"] }), {
     "demo-leadership": [],
   });
+});
+
+test("after-school placement requires guardian consent and preserves approved learning on restore", () => {
+  const seed = {};
+  assert.equal(approveAfterSchool("not-started", seed).ecosystem, seed);
+  const status = consentAfterSchool("not-started");
+  assert.equal(status, "consented");
+  const approved = approveAfterSchool(status, seed);
+  assert.equal(approved.status, "approved");
+  const completed = completeDemoLesson(approved.ecosystem, "demo-after-school", "Orientation");
+  assert.deepEqual(restoreEcosystem(completed), {});
+  assert.deepEqual(restoreEcosystem(completed, true), completed);
+  assert.equal(approveAfterSchool("approved", completed).ecosystem, completed);
 });

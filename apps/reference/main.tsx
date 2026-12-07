@@ -1100,7 +1100,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       />
     );
   } else if (route.kind === "demoRegistration") {
-    page = <DemoOfferingRegistration id={route.offeringId} state={state} update={update} go={navigate} />;
+    page = (
+      <DemoOfferingRegistration
+        id={route.offeringId}
+        guardian={route.guardian}
+        state={state}
+        update={update}
+        go={navigate}
+      />
+    );
   } else if (route.kind === "family") {
     page = (
       <GuardianDashboardPage

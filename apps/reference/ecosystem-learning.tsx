@@ -1,6 +1,13 @@
 import { useState } from "react";
-import { Button, ClassRegistrationPage, LearnerClassPage, NotFoundPage, Typography } from "@becomuna/brentwood";
-import { completeDemoLesson, demoLessonId, demoOfferings, demoRegistrationPath, enrollDemo } from "./ecosystem-state";
+import { Button, ClassRegistrationPage, LearnerClassPage, NotFoundPage, Stack, Typography } from "@becomuna/brentwood";
+import {
+  completeDemoLesson,
+  consentAfterSchool,
+  demoLessonId,
+  demoOfferings,
+  demoRegistrationPath,
+  enrollDemo,
+} from "./ecosystem-state";
 import { classPath, routes } from "./routes";
 import type { PilotState } from "./state";
 
@@ -11,18 +18,19 @@ type Props = {
   go: (path: string) => void;
 };
 
-export function DemoOfferingRegistration({ id, state, update, go }: Props) {
+export function DemoOfferingRegistration({ id, state, update, go, guardian }: Props & { guardian?: boolean }) {
   const offering = demoOfferings.find((item) => item.id === id);
   if (!offering) return <NotFoundPage message="Offering not found." onReturn={() => go(routes.discovery.path)} />;
   const registered = Object.hasOwn(state.ecosystem, id);
-  const admission =
-    offering.admission === "guardian"
-      ? "Guardian registration and consent required"
+  const admission = registered
+    ? "Enrolled"
+    : offering.admission === "guardian"
+      ? state.afterSchoolAdmission === "consented"
+        ? "Awaiting registrar review"
+        : "Guardian registration and consent required"
       : offering.admission === "application"
         ? "Admission review required"
-        : registered
-          ? "Enrolled"
-          : "Open";
+        : "Open";
   return (
     <ClassRegistrationPage
       state={{
@@ -42,12 +50,29 @@ export function DemoOfferingRegistration({ id, state, update, go }: Props) {
           commands: registered ? (
             <Button onClick={() => go(classPath(id))}>Open my class</Button>
           ) : (
-            <Button
-              disabled={offering.admission !== "direct"}
-              onClick={() => update({ ...state, ecosystem: enrollDemo(state.ecosystem, id) })}
-            >
-              Confirm registration
-            </Button>
+            <Stack>
+              <Button
+                disabled={offering.admission !== "direct"}
+                onClick={() => update({ ...state, ecosystem: enrollDemo(state.ecosystem, id) })}
+              >
+                Confirm registration
+              </Button>
+              {offering.admission === "guardian" &&
+                state.afterSchoolAdmission === "not-started" &&
+                (guardian ? (
+                  <Button
+                    onClick={() =>
+                      update({ ...state, afterSchoolAdmission: consentAfterSchool(state.afterSchoolAdmission) })
+                    }
+                  >
+                    Give consent and submit application
+                  </Button>
+                ) : (
+                  <Button variant="outline" onClick={() => go("/family/registration/demo-after-school")}>
+                    Open guardian registration
+                  </Button>
+                ))}
+            </Stack>
           ),
         },
       }}
