@@ -1,12 +1,13 @@
 import { useState } from "react";
 import {
   Button,
+  ActionDialog,
+  Input,
   ColumnConfiguration,
   SavedViewPicker,
   Drawer,
   Field,
   Select,
-  type DirectorySort,
   Inline,
   ClassAdministrationPage,
   ClassDirectoryPage,
@@ -36,6 +37,7 @@ import {
 } from "../../src/reference/fixtures/example-record-images";
 import { educatorClassPath, routes } from "./routes";
 import { guideFor } from "./guidance";
+import { choosePeopleView, restorePeoplePreferences, savePeopleView, type PeoplePreferences } from "./people-view";
 import { practiceSiteName } from "./educator-state";
 import { licensedMaterials, licensingCourses } from "./licensing-state";
 import {
@@ -75,6 +77,8 @@ export function AdminExperience({
   go,
   showGuidanceChecklist = false,
   onDismissGuidance,
+  peopleConfiguration,
+  onPeopleConfigurationChange,
 }: {
   kind: AdminKind;
   state: PilotState;
@@ -82,16 +86,30 @@ export function AdminExperience({
   go: (path: string) => void;
   showGuidanceChecklist?: boolean;
   onDismissGuidance?: () => void;
+  peopleConfiguration?: string;
+  onPeopleConfigurationChange?: (value: string) => void;
 }) {
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState("overview");
   const [view, setView] = useState<EnrollmentQueueView["id"]>("applications");
   const [review, setReview] = useState(false);
   const [peopleConfigOpen, setPeopleConfigOpen] = useState(false);
-  const [peopleColumns, setPeopleColumns] = useState<readonly string[]>(["name", "role", "scope", "status"]);
-  const [peopleView, setPeopleView] = useState("");
-  const [peopleSort, setPeopleSort] = useState<readonly DirectorySort[]>([{ column: "name", direction: "ascending" }]);
-  const [peopleWidths, setPeopleWidths] = useState<Readonly<Record<string, "compact" | "standard" | "wide">>>({});
+  const [localPeopleConfig, setLocalPeopleConfig] = useState<string | undefined>(undefined);
+  const [nameViewOpen, setNameViewOpen] = useState(false);
+  const [viewName, setViewName] = useState("");
+  const people = restorePeoplePreferences(peopleConfiguration ?? localPeopleConfig);
+  const peopleColumns = people.columns;
+  const peopleView = people.filter;
+  const peopleSort = people.sort;
+  const peopleWidths = people.widths;
+  function setPeople(next: PeoplePreferences) {
+    const serialized = JSON.stringify(next);
+    if (onPeopleConfigurationChange) onPeopleConfigurationChange(serialized);
+    else setLocalPeopleConfig(serialized);
+  }
+  function patchPeople(patch: Partial<PeoplePreferences>) {
+    setPeople({ ...people, ...patch, selected: "" });
+  }
   const peopleFields = [
     { id: "name", label: "Person", required: true },
     { id: "role", label: "Role" },
@@ -274,15 +292,15 @@ export function AdminExperience({
         <PeopleDirectoryPage
           title="People"
           eyebrow={organization}
-          query={query}
-          onQueryChange={setQuery}
+          query={people.query}
+          onQueryChange={(query) => patchPeople({ query })}
           table={{
             label: "People",
             caption: "People in the reference organization",
             visibleColumns: peopleColumns,
             columnWidths: peopleWidths,
             sortOrder: peopleSort,
-            onSortOrderChange: setPeopleSort,
+            onSortOrderChange: (sort) => patchPeople({ sort }),
             configuration: (
               <Inline align="end">
                 <SavedViewPicker
@@ -290,9 +308,11 @@ export function AdminExperience({
                     { id: "all", label: "All people" },
                     { id: "learners", label: "Learners" },
                     { id: "staff", label: "Staff" },
+                    ...people.saved.map(({ id, label }) => ({ id, label })),
                   ]}
-                  value={peopleView}
-                  onChange={setPeopleView}
+                  value={people.selected}
+                  onChange={(id) => setPeople(choosePeopleView(people, id))}
+                  onSave={() => { setViewName(""); setNameViewOpen(true); }}
                 />
                 <Button variant="outline" onClick={() => setPeopleConfigOpen(true)}>
                   Configure columns
@@ -321,7 +341,7 @@ export function AdminExperience({
                 status: enrolled,
               })),
             ]
-              .filter((person) => matches(person.name) && (peopleView === "learners"
+              .filter((person) => person.name.toLowerCase().includes(people.query.toLowerCase()) && (peopleView === "learners"
                 ? person.role === "Learner"
                 : peopleView === "staff" ? person.role !== "Learner" : true))
               .sort((a, b) => {
@@ -342,9 +362,10 @@ export function AdminExperience({
             ],
           }}
           overlays={
+            <>
             <Drawer title="Configure people columns" open={peopleConfigOpen} onClose={() => setPeopleConfigOpen(false)}>
               <Stack>
-                <ColumnConfiguration columns={peopleFields} visible={peopleColumns} onChange={setPeopleColumns} />
+                <ColumnConfiguration columns={peopleFields} visible={peopleColumns} onChange={(columns) => patchPeople({ columns })} />
                 {peopleFields.filter((column) => peopleColumns.includes(column.id)).map((column) => (
                   <Field key={column.id} label={column.label + " column width"}>
                     <Select
@@ -352,7 +373,7 @@ export function AdminExperience({
                       onChange={(event) => {
                         const width = event.target.value;
                         if (width === "compact" || width === "standard" || width === "wide")
-                          setPeopleWidths((previous) => ({ ...previous, [column.id]: width }));
+                          patchPeople({ widths: { ...peopleWidths, [column.id]: width } });
                       }}
                     >
                       <option value="compact">Compact</option>
@@ -362,11 +383,27 @@ export function AdminExperience({
                   </Field>
                 ))}
                 <Button variant="outline" onClick={() => {
-                  setPeopleColumns(["name", "role", "scope", "status"]);
-                  setPeopleWidths({});
+                  patchPeople({ columns: ["name", "role", "scope", "status"], widths: {} });
                 }}>Restore columns</Button>
               </Stack>
             </Drawer>
+            <ActionDialog
+              open={nameViewOpen}
+              title="Save people view"
+              description="Save the current search, filter, sort and column settings for this fictional account."
+              confirmLabel="Save view"
+              confirmDisabled={!viewName.trim()}
+              onClose={() => setNameViewOpen(false)}
+              onConfirm={() => {
+                setPeople(savePeopleView(people, "view-" + crypto.randomUUID(), viewName));
+                setNameViewOpen(false);
+              }}
+            >
+              <Field label="View name">
+                <Input value={viewName} maxLength={60} onChange={(event) => setViewName(event.target.value)} />
+              </Field>
+            </ActionDialog>
+            </>
           }
         />
       );

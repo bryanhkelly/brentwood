@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { restorePeoplePreferences, choosePeopleView, savePeopleView } from "./people-view.ts";
 import { calendarOccurrences, exportCalendarIcs, respondToCalendarEvent, restoreCalendarEvents, visiblePersonalEvents } from "./calendar-state.ts";
 import {
   notificationItems,
@@ -1002,4 +1003,21 @@ test("calendar and assignment deep links resolve the selected record", async () 
   assert.deepEqual(assignment, { kind: "assignments", assignmentId: "a2" });
   assert.equal(routePersona(selected), undefined);
   assert.equal(routePersona(assignment), undefined);
+});
+
+test("people directory preferences restore only recognized columns, sorts and saved views", () => {
+  const initial = restorePeoplePreferences(undefined);
+  const changed = { ...initial, query: "Alex", columns: ["role", "name"], filter: "learners" as const };
+  const saved = savePeopleView(changed, "view-1", "My learners");
+  const restored = restorePeoplePreferences(JSON.stringify(saved));
+  assert.deepEqual(restored, saved);
+  const reset = choosePeopleView(restored, "all");
+  assert.equal(reset.query, "");
+  const chosen = choosePeopleView(reset, "view-1");
+  assert.equal(chosen.query, "Alex");
+  assert.deepEqual(chosen.columns, ["role", "name"]);
+  const corrupt = restorePeoplePreferences('{"columns":["unavailable","role"],"sort":[{"column":"unknown","direction":"ascending"}],"widths":{"role":"wide","unknown":"compact"}}');
+  assert.deepEqual(corrupt.columns, ["name", "role"]);
+  assert.deepEqual(corrupt.widths, { role: "wide" });
+  assert.equal(corrupt.sort[0]?.column, "name");
 });
