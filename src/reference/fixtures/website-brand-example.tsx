@@ -171,13 +171,11 @@ export function PublishedWebsiteExample({
   state,
   onReturn,
   onRegistration,
-  enrollmentOpen,
   programs,
 }: {
   state: WebsiteSnapshot;
   onReturn: () => void;
   onRegistration: (id: string) => void;
-  enrollmentOpen: boolean;
   programs?: readonly WebsiteProgram[];
 }) {
   const revision = state.revisions.find((item) => item.id === state.published);
@@ -215,12 +213,12 @@ export function PublishedWebsiteExample({
                 <Typography as="p" variant="caption" tone="muted">
                   {program.registered
                     ? "Already registered"
-                    : enrollmentOpen && program.registrationOpen
+                    : program.registrationOpen
                       ? "Registration available"
                       : "Registration not open"}
                 </Typography>
                 <Button
-                  disabled={!enrollmentOpen || !program.registrationOpen || program.registered}
+                  disabled={!program.registrationOpen || program.registered}
                   onClick={() => onRegistration(program.id)}
                 >
                   {program.registered ? "Registered for " : "Register for "}
