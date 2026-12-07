@@ -210,7 +210,20 @@ test("launch readiness consumes current site, planning, staffing and safety evid
   };
   let state: ReturnType<typeof initialState> = { ...seed, launch: { ...seed.launch, savedName: "Example", planning } };
   assert.equal(recordLaunchPreparation(state, "safety"), state);
-  state = { ...state, safeguardingReviewed: true };
+  assert.equal(recordLaunchPreparation(state, "facilities"), state);
+  const facilityPlan = {
+    room: "Room A",
+    occupancy: "24",
+    internet: "yes",
+    wifi: "yes",
+    downloadMbps: "100",
+    devices: "24",
+    stepFree: "yes",
+    accessibleRestroom: "yes",
+    equipment: "Display",
+    notes: "",
+  };
+  state = { ...state, safeguardingReviewed: true, launch: { ...state.launch, facilityPlan } };
   for (const item of launchPreparationEvidence(state)) {
     state = recordLaunchPreparation(state, item.id);
   }
@@ -241,6 +254,13 @@ test("launch readiness consumes current site, planning, staffing and safety evid
   assert.equal(launchPreparationEvidence(invalidated).find((item) => item.id === "schedule")?.status, "pending");
   const reverted = { ...invalidated, launch: { ...invalidated.launch, planning } };
   assert.equal(launchPreparationEvidence(reverted).find((item) => item.id === "schedule")?.status, "pending");
+  const reducedCapacity = reconcileLaunchReadiness({
+    ...state,
+    launch: { ...state.launch, facilityPlan: { ...facilityPlan, occupancy: "12" } },
+  });
+  assert.equal(reducedCapacity.launch.preparation.facilities, undefined);
+  assert.equal(reducedCapacity.launch.review, false);
+  assert.equal(launchPreparationEvidence(reducedCapacity).find((item) => item.id === "facilities")?.status, "blocked");
   const unavailable = reconcileLaunchReadiness({ ...state, safeguardingReviewed: false });
   assert.equal(unavailable.launch.preparation.safety, undefined);
   assert.equal(unavailable.launch.review, false);
