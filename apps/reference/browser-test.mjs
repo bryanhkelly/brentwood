@@ -202,6 +202,11 @@ try {
       await verifySurface("my-learning-achievements");
       await badge.click();
       await page.getByRole("heading", { name: "Budgeting and saving", exact: true, level: 1 }).waitFor();
+      await page.getByRole("region", { name: "About this achievement" }).getByText("Budget planning", { exact: true }).waitFor();
+      await page.getByRole("region", { name: "How this was earned" }).getByText("Budgeting", { exact: true }).waitFor();
+      await page.getByRole("region", { name: "How this was earned" }).getByText("Saving", { exact: true }).waitFor();
+      await page.getByRole("region", { name: "Related achievements" }).getByRole("link", { name: "Financial Wellness", exact: true }).waitFor();
+      await page.getByText("Not available for this reference credential", { exact: true }).waitFor();
       await verifySurface("digital-badge-profile");
       await page.getByRole("button", { name: "Back to My Learning", exact: true }).click();
       await badge.waitFor();
