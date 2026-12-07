@@ -120,6 +120,7 @@ const personaNames: Record<Persona, string> = {
   facilitation: "Room facilitator",
   registrar: "Registrar",
   siteHome: "Site leader",
+  shcuExecutive: "SHCU executive sponsor",
   intelligence: "Network leader",
   platform: "Platform administrator",
 };
