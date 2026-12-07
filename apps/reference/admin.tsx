@@ -37,7 +37,7 @@ import {
   exampleOrganizationMark,
   exampleSiteArtwork,
 } from "../../src/reference/fixtures/example-record-images";
-import { educatorClassPath, personRecordPath, routes } from "./routes";
+import { calendarRecordPath, educatorClassPath, personRecordPath, routes } from "./routes";
 import {
   approveAcademicAdmission,
   approveAfterSchool,
@@ -313,6 +313,7 @@ export function AdminExperience({
     deployment: program,
     status: active,
     openAllowed: true,
+    href: "#" + routes.classRecord.path,
   };
   const distribution = state.networkDistribution;
   const versionLabel = (id: number | null) => (id === null ? "Not yet assigned" : "Version " + id);
@@ -580,6 +581,7 @@ export function AdminExperience({
                   {
                     id: "center",
                     name: site,
+                    href: "#" + routes.site.path,
                     kind: "Learning center",
                     timezone: state.settings.timezone,
                     openAllowed: true,
@@ -693,6 +695,7 @@ export function AdminExperience({
                   {
                     id: "digital",
                     name: program,
+                    href: "#" + routes.program.path,
                     audience: "Community learners",
                     enrollment: capacity,
                     openAllowed: true,
@@ -710,20 +713,31 @@ export function AdminExperience({
               },
               staff: {
                 rows: [
-                  { id: "teacher", name: instructorFor(state).name, role: "Instructor", openAllowed: true },
-                  ...launchTeamProjection(state).map((person) => ({ ...person, openAllowed: false })),
+                  {
+                    id: "teacher",
+                    name: instructorFor(state).name,
+                    role: "Instructor",
+                    href: "#" + personRecordPath("teacher"),
+                    openAllowed: true,
+                  },
+                  ...launchTeamProjection(state).map((person) => ({
+                    ...person,
+                    href: "#" + personRecordPath(person.id),
+                    openAllowed: true,
+                  })),
                   ...(state.practice.affiliations.center === "active"
                     ? [
                         {
                           id: "independent-educator",
                           name: state.educatorPublicProfile.displayName,
                           role: "Independent faculty",
+                          href: "#" + personRecordPath("independent-educator"),
                           openAllowed: true,
                         },
                       ]
                     : []),
                 ],
-                onOpen: (id) => go(id === "independent-educator" ? routes.publicEducator.path : "/people/teacher"),
+                onOpen: (id) => go(personRecordPath(id)),
               },
             },
           }}
@@ -784,11 +798,28 @@ export function AdminExperience({
               imageSrc: exampleClassArtwork,
               description: pilotClass.description,
               faculty: {
-                rows: [{ id: "teacher", name: instructorFor(state).name, role: "Lead instructor", openAllowed: true }],
+                rows: [
+                  {
+                    id: "teacher",
+                    name: instructorFor(state).name,
+                    role: "Lead instructor",
+                    href: "#" + personRecordPath("teacher"),
+                    openAllowed: true,
+                  },
+                ],
                 onOpen: () => go("/people/teacher"),
               },
               deployments: {
-                rows: [{ id: "pilot", name: program, operation: site, version: adopted, openAllowed: true }],
+                rows: [
+                  {
+                    id: "pilot",
+                    name: program,
+                    operation: site,
+                    version: adopted,
+                    href: "#" + routes.deployment.path,
+                    openAllowed: true,
+                  },
+                ],
                 onOpen: to("deployment"),
               },
               offerings: { rows: [{ id: "digital", name: program, version: adopted, participation: "Noncredit" }] },
@@ -1078,7 +1109,14 @@ export function AdminExperience({
               ],
               curriculum: {
                 rows: [
-                  { id: "digital", name: program, version: pinned, adoption: "Pinned", openAllowed: true },
+                  {
+                    id: "digital",
+                    name: program,
+                    version: pinned,
+                    adoption: "Pinned",
+                    href: "#/curriculum/digital",
+                    openAllowed: true,
+                  },
                   ...licensedMaterials(
                     state.licensing,
                     licensingCourses(state.educatorCurriculum, state.educatorAuthoredCourses),
@@ -1099,6 +1137,8 @@ export function AdminExperience({
                 rows: roster.map((person) => ({
                   id: person.id,
                   name: person.label,
+                  href: "#" + personRecordPath(person.id),
+                  openAllowed: true,
                   mode: "Noncredit",
                   status: enrolled,
                 })),
@@ -1107,6 +1147,8 @@ export function AdminExperience({
                 rows: sessions.map((meeting) => ({
                   id: meeting.id,
                   name: meeting.detail,
+                  href: "#" + calendarRecordPath(meeting.id, "class"),
+                  openAllowed: true,
                   planned:
                     meeting.label +
                     " · " +
@@ -1123,6 +1165,7 @@ export function AdminExperience({
                     name: instructorFor(state).name,
                     role: "Instructor",
                     interval: scheduleRange,
+                    href: "#" + personRecordPath("teacher"),
                     openAllowed: true,
                   },
                 ],
