@@ -1,4 +1,5 @@
 import { meetings } from "./pilot-teaching.ts";
+import { restoreQualification, type QualificationDraft } from "./launch-qualification-state.ts";
 import type { LaunchPlanning } from "../../components/workspace/launch-workspace-page";
 import {
   siteDesigns,
@@ -488,6 +489,7 @@ export type LaunchSnapshot = {
   additionalRooms?: LaunchRoom[];
   operationsPlan?: LaunchOperationsPlan;
   audienceDrafts?: LaunchAudienceDrafts;
+  qualification?: QualificationDraft;
   planning: LaunchPlanning;
   preparation: LaunchPreparationReviews;
   savedName: string;
@@ -681,6 +683,7 @@ export function restoreWebsite(raw: unknown): WebsiteSnapshot {
 export function restoreLaunch(raw: unknown, websitePublished: boolean): LaunchSnapshot {
   if (!raw || typeof raw !== "object") return { ...initialLaunch };
   const v = raw as Partial<LaunchSnapshot>;
+  const qualification = restoreQualification(v.qualification);
   const savedName = typeof v.savedName === "string" ? v.savedName.trim().slice(0, 200) : "";
   const outreach = !!savedName && v.outreach === true;
   const generation =
@@ -699,6 +702,7 @@ export function restoreLaunch(raw: unknown, websitePublished: boolean): LaunchSn
       : {}),
     ...(v.operationsPlan ? { operationsPlan: restoreOperationsPlan(v.operationsPlan) } : {}),
     ...(v.audienceDrafts ? { audienceDrafts: restoreAudienceDrafts(v.audienceDrafts) } : {}),
+    ...(qualification ? { qualification } : {}),
     planning: restorePlanning(v.planning),
     preparation: restorePreparation(v.preparation),
     savedName,
