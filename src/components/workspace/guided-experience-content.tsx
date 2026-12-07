@@ -31,11 +31,23 @@ export default function GuidedExperienceContent({
   const step = Math.min(Math.max(0, state.step), Math.max(0, guide.steps.length - 1));
   const current = guide.steps[step];
   const tourSuggested =
-    suggest && level !== "Off" && level !== "Minimal" && suggestion !== "announcement" &&
-    suggestion !== "none" && state.showTours && !state.completed && !state.dismissed && !!current;
+    suggest &&
+    level !== "Off" &&
+    level !== "Minimal" &&
+    suggestion !== "announcement" &&
+    suggestion !== "none" &&
+    state.showTours &&
+    !state.completed &&
+    !state.dismissed &&
+    !!current;
   const updateSuggested =
-    suggest && level !== "Off" && suggestion !== "tour" && suggestion !== "none" &&
-    state.showAnnouncements && !state.announcementRead && !!announcement;
+    suggest &&
+    level !== "Off" &&
+    suggestion !== "tour" &&
+    suggestion !== "none" &&
+    state.showAnnouncements &&
+    !state.announcementRead &&
+    !!announcement;
 
   function startTour() {
     if (!current) return;
@@ -88,7 +100,13 @@ export default function GuidedExperienceContent({
                       {guide.title}
                     </Typography>
                     <Typography as="p" tone="muted" variant="caption">
-                      {state.completed ? "Completed" : state.dismissed ? "Dismissed" : step > 0 ? "In progress" : "Not started"}
+                      {state.completed
+                      ? "Completed"
+                      : state.dismissed
+                        ? "Dismissed"
+                        : step > 0
+                          ? "In progress"
+                          : "Not started"}
                       {" · "}
                       {guide.steps.length} steps
                     </Typography>
@@ -115,7 +133,11 @@ export default function GuidedExperienceContent({
                 <Typography as="h3" variant="subheading">
                   Guidance preferences
                 </Typography>
-                {settingsHref && <Link href={settingsHref} onClick={close}>Manage guidance level in account settings</Link>}
+                {settingsHref && (
+                  <Link href={settingsHref} onClick={close}>
+                    Manage guidance level in account settings
+                  </Link>
+                )}
                 <SettingsList>
                   <Inline justify="between">
                     <Stack gap="compact">
@@ -173,7 +195,11 @@ export default function GuidedExperienceContent({
                     </Typography>
                   )}
                 </Stack>
-                {current.href && <Link href={current.href} onClick={close}>Open workspace</Link>}
+                {current.href && (
+                  <Link href={current.href} onClick={close}>
+                    Open workspace
+                  </Link>
+                )}
                 <Inline justify="between">
                   <Button variant="outline" disabled={step === 0} onClick={() => onChange({ ...state, step: step - 1 })}>
                     Back
