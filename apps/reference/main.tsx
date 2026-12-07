@@ -26,8 +26,6 @@ import {
   NotFoundPage,
   PersonProfilePage,
   Panel,
-  PageFrame,
-  PageHeader,
   ProductContextSwitcher,
   ProductIcon,
   ProductShell,
@@ -110,7 +108,7 @@ import { StudentCare } from "./student-care";
 import { LearningOperations } from "./learning-operations";
 import { AcademicRecordExperience } from "./academic-records";
 import { DemoOfferingClass, DemoOfferingRegistration } from "./ecosystem-learning";
-import { demoLessonId, ecosystemOfferings, demoRegistrationPath, personalLearningOfferings, personalLearningPath, completeDemoLesson } from "./ecosystem-state";
+import { demoLessonId, ecosystemOfferings, demoRegistrationPath, personalLearningOfferings, personalLearningPath } from "./ecosystem-state";
 import { SiteOperations } from "./site-operations";
 import { homeFor, personas, readPersona, routePersona, type Persona } from "./persona";
 import { LaunchAudienceReview, LaunchOnboarding } from "./launch-onboarding";
@@ -1117,24 +1115,22 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   } else if (route.kind === "personalLearningClass") {
     const offering = personalLearningOfferings.find((entry) => entry.id === route.classId);
     page = offering && Object.hasOwn(personalPlacements, offering.id) ? (
-      <PageFrame width="wide">
-        <PageHeader title={offering.title} subtitle={offering.organization} actions={<Link href={"#" + routes.learning.path}>My Learning</Link>} />
-        <Stack gap="relaxed">
-          <Panel title="Learning activities">
-            <Stack>
-              {offering.lessons.map((lesson) => (
-                <Inline key={lesson} justify="between">
-                  <Typography>{lesson}</Typography>
-                  <Button disabled={personalPlacements[offering.id]?.includes(lesson)} onClick={() => update({ ...state, personalLearning: { ...state.personalLearning, [activeRole]: completeDemoLesson(personalPlacements, offering.id, lesson, personalLearningOfferings) } })}>
-                    {personalPlacements[offering.id]?.includes(lesson) ? "Completed" : "Mark complete"}
-                  </Button>
-                </Inline>
-              ))}
-            </Stack>
-          </Panel>
-        </Stack>
-      </PageFrame>
-    ) : <NotFoundPage message="No personal enrollment in this class." onReturn={() => navigate(routes.learning.path)} />;
+      <DemoOfferingClass
+        key={activeRole + route.classId + epoch}
+        id={route.classId}
+        lessonId={route.lesson}
+        state={{ ...state, ecosystem: personalPlacements }}
+        update={(candidate) => update({
+          ...state,
+          personalLearning: { ...state.personalLearning, [activeRole]: candidate.ecosystem },
+        })}
+        go={(destination) => navigate(destination.startsWith("/learning/classes/")
+          ? destination.replace("/learning/classes/", "/personal-learning/classes/")
+          : routes.learning.path)}
+      />
+    ) : (
+      <NotFoundPage message="No personal enrollment in this class." onReturn={() => navigate(routes.learning.path)} />
+    );
   } else if (route.kind === "adult" || route.kind === "olderAdult" || (route.kind === "learning" && activeRole !== "dashboard")) {
     page = <MyLearningPage key={activeRole} learnerName={identity.name} classes={personalClasses} onOpen={(id) => navigate(personalLearningPath(id))} achievements={<Panel title="Learning achievements"><Stack><Typography as="p">{personalClasses.filter((entry) => entry.status.label === "Completed").length} completed classes</Typography><Typography as="p" tone="muted">No issued credentials are supplied for this personal record yet.</Typography></Stack></Panel>} />;
   } else if (route.kind === "learning") {
@@ -1908,7 +1904,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                     entry.path === path ||
                     (entry === routes.calendar && (route.kind === "calendar" || route.kind === "event")) ||
                     (entry === routes.assignments && route.kind === "assignments") ||
-                    (entry === routes.learning && (route.kind === "class" || route.kind === "teacher")) ||
+                    (entry === routes.learning && (route.kind === "class" || route.kind === "personalLearningClass" || route.kind === "teacher")) ||
                     (route.kind === "staffClass" && entry === routes[activeRole]),
                 })),
               }))
