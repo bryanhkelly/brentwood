@@ -35,6 +35,7 @@ import {
 import { accountSectionPath, accountSections, routes, type AccountSection } from "./routes";
 import { type Persona, homeFor } from "./persona";
 import type { PilotState } from "./state";
+import { learnerDataExport } from "./learner-data-export";
 
 export type AccountValues = Record<string, string>;
 
@@ -1110,6 +1111,31 @@ export function AccountExperience({
                 Export demo preferences
               </Button>
             </Inline>
+            {persona === "dashboard" && (
+              <Panel
+                title="My learning data"
+                description="Export your fictional learning history, notes, submitted work, released results and issued records."
+              >
+                <Stack>
+                  <Notice>For personal reference only. This export is not an official transcript or verified credential.</Notice>
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      const url = URL.createObjectURL(
+                        new Blob([JSON.stringify(learnerDataExport(state), null, 2)], { type: "application/json" }),
+                      );
+                      const link = document.createElement("a");
+                      link.href = url;
+                      link.download = "demo-learning-records.json";
+                      link.click();
+                      setTimeout(() => URL.revokeObjectURL(url), 1000);
+                    }}
+                  >
+                    Export my learning data
+                  </Button>
+                </Stack>
+              </Panel>
+            )}
             <Panel
               title="Account closure"
               description="Simulate a closure request. No real account or data is deleted."

@@ -32,6 +32,7 @@ import {
   routes,
   accountSectionPath,
   assignmentPath,
+  teacherAssignmentPath,
   calendarPath,
   classPath,
   staffClassPath,
@@ -198,6 +199,7 @@ export function SharedExperience({
       staff || persona === "dashboard" || persona === "family" || persona === "registrar" || persona === "siteHome";
     const visible = permitted ? state.assignments.filter((record) => staff || record.state === "published") : [];
     const assignment = visible.find((record) => record.id === assignmentId);
+    const workPath = (id: string) => staff ? teacherAssignmentPath(id) : assignmentPath(id, calendarScope);
     const dueDate = assignment?.dueDate;
     const pilotHref =
       persona === "dashboard"
@@ -269,7 +271,7 @@ export function SharedExperience({
         onQueryChange={setQuery}
         assignmentHref={(id) =>
           permitted && visible.some((item) => item.id === id)
-            ? "#" + assignmentPath(id, calendarScope)
+            ? "#" + workPath(id)
             : state.academicRecord.released &&
                 (persona === "dashboard" || persona === "family") &&
                 id.startsWith("secondary-")
@@ -283,7 +285,7 @@ export function SharedExperience({
               ? "#" + classPath("demo-secondary")
               : undefined
         }
-        onOpen={(id) => go(assignmentPath(id, calendarScope))}
+        onOpen={(id) => go(workPath(id))}
         navigation={
           assignmentId ? (
             <Link href={"#" + calendarPath(dueDate, dueDate ? "due-" + assignmentId : undefined, calendarScope)}>
@@ -317,7 +319,7 @@ export function SharedExperience({
               onSave={(assignments, clearDraft) => {
                 update({ ...state, assignments, workDrafts: clearWorkDraft(state.workDrafts, clearDraft) });
                 setCreatingAssignment(false);
-                go(assignmentPath(assignments.at(-1)!.id));
+                go(workPath(assignments.at(-1)!.id));
               }}
             />
           ) : undefined

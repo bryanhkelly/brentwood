@@ -1381,8 +1381,7 @@ try {
   await page.getByText("Reviewed progress together", { exact: true }).waitFor();
 
   // Author, publish, submit, finalize and release the same assignment across workspaces.
-  await page.goto(origin + "/#/teaching");
-  await page.goto(origin + "/#/learning/assignments");
+  await page.goto(origin + "/#/teaching/assignments");
   await page.getByRole("button", { name: "Create assignment", exact: true }).click();
   await page.getByLabel("Assignment title").fill("Evidence practice journey");
   await page.getByLabel("Instructions").fill("Compare two independent sources.");
@@ -1393,12 +1392,11 @@ try {
   assert.equal(await page.getByLabel("Instructions").inputValue(), "Compare two independent sources.");
   assert.equal(await page.getByLabel("Maximum points").inputValue(), "10");
   await page.getByRole("button", { name: "Save assignment draft" }).click();
-  await page.waitForURL("**/#/learning/assignments/a4");
+  await page.waitForURL("**/#/teaching/assignments/a4");
   await page.goto(origin + "/#/");
   await page.goto(origin + "/#/learning/assignments/a4");
   await page.getByText("This assignment is unavailable in your workspace.").waitFor();
-  await page.goto(origin + "/#/teaching");
-  await page.goto(origin + "/#/learning/assignments/a4");
+  await page.goto(origin + "/#/teaching/assignments/a4");
   await page.getByRole("button", { name: "Publish assignment" }).click();
   await page.goto(origin + "/#/");
   await page.goto(origin + "/#/learning/assignments/a4");
@@ -1406,8 +1404,7 @@ try {
   await page.reload();
   assert.equal(await page.getByLabel("Your response").inputValue(), "I verified both sources.");
   await page.getByRole("button", { name: "Submit assignment" }).click();
-  await page.goto(origin + "/#/teaching");
-  await page.goto(origin + "/#/learning/assignments/a4");
+  await page.goto(origin + "/#/teaching/assignments/a4");
   await page.getByLabel("Points awarded").fill("8");
   await page.getByLabel("Feedback", { exact: true }).fill("Good independent comparison.");
   await page.reload();
@@ -1417,8 +1414,7 @@ try {
   await page.goto(origin + "/#/family");
   await page.goto(origin + "/#/learning/assignments/a4");
   assert.equal(await page.getByText("Good independent comparison.", { exact: true }).count(), 0);
-  await page.goto(origin + "/#/teaching");
-  await page.goto(origin + "/#/learning/assignments/a4");
+  await page.goto(origin + "/#/teaching/assignments/a4");
   await page.getByRole("button", { name: "Release grade" }).click();
   await page.goto(origin + "/#/");
   await page.goto(origin + "/#/learning/grades");

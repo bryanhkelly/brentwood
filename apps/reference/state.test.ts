@@ -1,3 +1,4 @@
+import { learnerDataExport } from "./learner-data-export.ts";
 import { additionalWorkspaceRecords, conversationRecords, learnerResourceRecords } from "./workspace-record-index.ts";
 import { clearWorkDraft, restoreWorkDrafts, writeWorkDraft } from "./work-drafts.ts";
 import assert from "node:assert/strict";
@@ -122,6 +123,17 @@ test("workspace search indexes visible resources and conversations, not hidden p
   assert.ok(additionalWorkspaceRecords(state, "dashboard").some((group) => group.id === "event-records"));
   assert.ok(additionalWorkspaceRecords(state, "siteHome").some((group) => group.id === "institution-records"));
   assert.equal(additionalWorkspaceRecords(state, "dashboard").some((group) => group.id === "authorized-people"), false);
+});
+
+test("personal learning export includes own notes and released evidence only", () => {
+  const seed = saveNote(initialState(), "practice", "Personal evidence");
+  const data = learnerDataExport(seed);
+  assert.equal(data.notes[0]?.body, "Personal evidence");
+  assert.equal(data.submissions.find((record) => record.id === "a1")?.releasedResult?.points, "18");
+  assert.equal(data.submissions.find((record) => record.id === "a2")?.releasedResult, undefined);
+  assert.equal(JSON.stringify(data).includes("scoringKey"), false);
+  assert.equal(JSON.stringify(data).includes("workDrafts"), false);
+  assert.equal(data.learnerId, "alex");
 });
 
 test("catalog destinations resolve; malformed and unknown routes do not", () => {
