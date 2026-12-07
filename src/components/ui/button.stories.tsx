@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ArrowRight } from "lucide-react";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "./button";
 import { Typography } from "./typography";
 import { tokenColor } from "../../testing/token-color";
@@ -65,7 +65,7 @@ export const KeyboardFocus: Story = {
     await expect(style.outlineStyle).toBe("solid");
     await expect(style.outlineWidth).toBe("2px");
     await expect(style.outlineOffset).toBe("-2px");
-    await expect(style.outlineColor).toBe(tokenColor(canvasElement, "--ring"));
+    await waitFor(() => expect(style.outlineColor).toBe(tokenColor(canvasElement, "--ring")));
     await expect(style.boxShadow).toBe("none");
   },
 };

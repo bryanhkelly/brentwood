@@ -681,11 +681,23 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     items: group.items.map((entry) => ({ id: entry.path, label: entry.label, detail: group.label })),
   }));
   const workspaceCommands = [
-    { id: "action:appearance", label: "Open appearance settings", run: () => navigate(accountSectionPath("appearance")) },
-    { id: "action:notifications", label: "Open notification preferences", run: () => navigate(accountSectionPath("notifications")) },
+    {
+      id: "action:appearance",
+      label: "Open appearance settings",
+      run: () => navigate(accountSectionPath("appearance")),
+    },
+    {
+      id: "action:notifications",
+      label: "Open notification preferences",
+      run: () => navigate(accountSectionPath("notifications")),
+    },
     ...(!inAccount
       ? [
-          { id: "action:focus", label: focusMode ? "Exit focus mode" : "Enter focus mode", run: () => setFocusMode(!focusMode) },
+          {
+            id: "action:focus",
+            label: focusMode ? "Exit focus mode" : "Enter focus mode",
+            run: () => setFocusMode(!focusMode),
+          },
           ...(currentDestination
             ? [{ id: "action:favorite", label: isFavorite ? "Remove favorite" : "Add favorite", run: toggleFavorite }]
             : []),

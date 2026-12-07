@@ -19,10 +19,7 @@ export function Breadcrumbs({ items }: { items: readonly BreadcrumbItem[] }) {
               {item.label}
             </span>
           ) : (
-            <a
-              href={item.href}
-              className="underline-offset-4 hover:underline v7-focus-unbordered"
-            >
+            <a href={item.href} className="underline-offset-4 hover:underline v7-focus-unbordered">
               {item.label}
             </a>
           )}

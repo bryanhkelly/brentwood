@@ -396,64 +396,66 @@ export function AssessmentScoringPage({
                       ))}
                     </div>
                   }
-                  detail={item ? (
-                    <Panel title={item.label} description={item.learner + " · " + item.revision}>
-                      <Button
-                        variant="ghost"
-                        className="mb-3 md:hidden"
-                        onClick={() => {
-                          setMobileMode("list");
-                          requestAnimationFrame(() =>
-                            queueRef.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus(),
-                          );
-                        }}
-                      >
-                        Back to responses
-                      </Button>
-                      <div ref={detailRef} tabIndex={-1} aria-label={"Selected response: " + item.label} />
-                      <Stack gap="relaxed">
-                        <div>
-                          <Typography as="h3" variant="subheading">
-                            Prompt
-                          </Typography>
-                          {item.prompt}
-                        </div>
-                        <div>
-                          <Typography as="h3" variant="subheading">
-                            Learner response
-                          </Typography>
-                          {item.response}
-                        </div>
-                        {item.scoringKey !== undefined && (
-                          <Panel title="Authorized scoring key">{item.scoringKey}</Panel>
-                        )}
-                        <Field label={"Awarded points (maximum " + item.maxPoints + ")"} error={item.error}>
-                          <Input
-                            type="number"
-                            min={0}
-                            max={item.maxPoints}
-                            step="any"
-                            value={item.points}
-                            readOnly={!item.scoreAllowed || !onPointsChange}
-                            disabled={item.pending}
-                            onChange={(event) => onPointsChange?.(item.id, event.target.value)}
-                          />
-                        </Field>
-                        {item.scoreAllowed && onRecordScore && (
-                          <Button
-                            loading={item.pending}
-                            disabled={!item.points.trim() || !!item.error}
-                            onClick={() => onRecordScore(item.id)}
-                          >
-                            Record score
-                          </Button>
-                        )}
-                        {item.receipt && <Notice tone="success">{item.receipt}</Notice>}
-                      </Stack>
-                    </Panel>
-                  ) : (
-                    <EmptyState title="Select a response" />
-                  )}
+                  detail={
+                    item ? (
+                      <Panel title={item.label} description={item.learner + " · " + item.revision}>
+                        <Button
+                          variant="ghost"
+                          className="mb-3 md:hidden"
+                          onClick={() => {
+                            setMobileMode("list");
+                            requestAnimationFrame(() =>
+                              queueRef.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus(),
+                            );
+                          }}
+                        >
+                          Back to responses
+                        </Button>
+                        <div ref={detailRef} tabIndex={-1} role="group" aria-label={"Selected response: " + item.label} />
+                        <Stack gap="relaxed">
+                          <div>
+                            <Typography as="h3" variant="subheading">
+                              Prompt
+                            </Typography>
+                            {item.prompt}
+                          </div>
+                          <div>
+                            <Typography as="h3" variant="subheading">
+                              Learner response
+                            </Typography>
+                            {item.response}
+                          </div>
+                          {item.scoringKey !== undefined && (
+                            <Panel title="Authorized scoring key">{item.scoringKey}</Panel>
+                          )}
+                          <Field label={"Awarded points (maximum " + item.maxPoints + ")"} error={item.error}>
+                            <Input
+                              type="number"
+                              min={0}
+                              max={item.maxPoints}
+                              step="any"
+                              value={item.points}
+                              readOnly={!item.scoreAllowed || !onPointsChange}
+                              disabled={item.pending}
+                              onChange={(event) => onPointsChange?.(item.id, event.target.value)}
+                            />
+                          </Field>
+                          {item.scoreAllowed && onRecordScore && (
+                            <Button
+                              loading={item.pending}
+                              disabled={!item.points.trim() || !!item.error}
+                              onClick={() => onRecordScore(item.id)}
+                            >
+                              Record score
+                            </Button>
+                          )}
+                          {item.receipt && <Notice tone="success">{item.receipt}</Notice>}
+                        </Stack>
+                      </Panel>
+                    ) : (
+                      <EmptyState title="Select a response" />
+                    )
+                  }
                 />
                 {attempts && (
                   <Panel

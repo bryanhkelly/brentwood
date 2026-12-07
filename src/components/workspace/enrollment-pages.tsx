@@ -49,7 +49,10 @@ export type EnrollmentQueueView = {
   actions?: ReactNode;
   rowActions?: readonly DirectoryRowAction<EnrollmentQueueRow>[];
   onReview?: (id: string) => void;
-  table?: Pick<ComponentProps<typeof DirectoryTable<EnrollmentQueueRow>>, "sortOrder" | "onSortOrderChange" | "pinnedColumn">;
+  table?: Pick<
+    ComponentProps<typeof DirectoryTable<EnrollmentQueueRow>>,
+    "sortOrder" | "onSortOrderChange" | "pinnedColumn"
+  >;
 };
 export type EnrollmentOperationsPageProps = {
   context: string;
@@ -149,20 +152,31 @@ function Queue({ view }: { view: EnrollmentQueueView }) {
           },
           ...(capacity
             ? [
-                { id: "occupied", title: "Occupied",
-            sortable: true, render: (row: EnrollmentQueueRow) => row.occupied ?? "—" },
-                { id: "held", title: "Held",
-            sortable: true, render: (row: EnrollmentQueueRow) => row.held ?? "—" },
-                { id: "available", title: "Available",
-            sortable: true, render: (row: EnrollmentQueueRow) => row.availability ?? "—" },
-                { id: "waiting", title: "Waitlisted",
-            sortable: true, render: (row: EnrollmentQueueRow) => row.waiting ?? "—" },
+                {
+                  id: "occupied",
+                  title: "Occupied",
+                  sortable: true,
+                  render: (row: EnrollmentQueueRow) => row.occupied ?? "—",
+                },
+                { id: "held", title: "Held", sortable: true, render: (row: EnrollmentQueueRow) => row.held ?? "—" },
+                {
+                  id: "available",
+                  title: "Available",
+                  sortable: true,
+                  render: (row: EnrollmentQueueRow) => row.availability ?? "—",
+                },
+                {
+                  id: "waiting",
+                  title: "Waitlisted",
+                  sortable: true,
+                  render: (row: EnrollmentQueueRow) => row.waiting ?? "—",
+                },
               ]
             : [
                 {
                   id: "participation",
                   title: "Participation",
-            sortable: true,
+                  sortable: true,
                   render: (row: EnrollmentQueueRow) => row.participation ?? "—",
                 },
               ]),
