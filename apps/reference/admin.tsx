@@ -15,6 +15,8 @@ import {
   ProgramProfilePage,
   RegistrarDashboardPage,
   SiteLeaderDashboardPage,
+  DashboardTaskQueue,
+  Stack,
   SiteProfilePage,
   type EnrollmentQueueRow,
   type EnrollmentQueueView,
@@ -26,6 +28,7 @@ import {
   exampleSiteArtwork,
 } from "../../src/reference/fixtures/example-record-images";
 import { educatorClassPath, routes } from "./routes";
+import { guideFor } from "./guidance";
 import { practiceSiteName } from "./educator-state";
 import { licensedMaterials, licensingCourses } from "./licensing-state";
 import { applicant, enrolledPeople, instructorFor, siteProjection, type PilotState } from "./state";
@@ -56,11 +59,15 @@ export function AdminExperience({
   state,
   update,
   go,
+  showGuidanceChecklist = false,
+  onDismissGuidance,
 }: {
   kind: AdminKind;
   state: PilotState;
   update: (next: PilotState) => void;
   go: (path: string) => void;
+  showGuidanceChecklist?: boolean;
+  onDismissGuidance?: () => void;
 }) {
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState("overview");
@@ -123,7 +130,30 @@ export function AdminExperience({
               : { label: "Enrollment closed", tone: "attention" },
             schedule: [{ id: "m3", title: program, time: "Dec 7" }],
           }}
-          related={<Button onClick={to("site")}>Open site profile</Button>}
+          related={
+            <Stack>
+              {showGuidanceChecklist && (
+                <DashboardTaskQueue
+                  title="Getting started"
+                  items={guideFor("siteHome", state).steps.map((step, index) => ({
+                    id: String(index),
+                    title: step.title,
+                    description: step.description,
+                    status: step.completed ? "Completed" : "To do",
+                    tone: step.completed ? "success" : "neutral",
+                    actionAllowed: !step.completed && Boolean(step.href),
+                    actionLabel: "Open workspace",
+                  }))}
+                  onOpen={(id) => {
+                    const href = guideFor("siteHome", state).steps[Number(id)]?.href;
+                    if (href) go(href.slice(1));
+                  }}
+                  action={<Button variant="ghost" size="sm" onClick={onDismissGuidance}>Hide checklist</Button>}
+                />
+              )}
+              <Button onClick={to("site")}>Open site profile</Button>
+            </Stack>
+          }
         />
       );
     case "registrar":
