@@ -45,6 +45,9 @@ export function routePersona(route: ReturnType<typeof resolveRoute>): Persona | 
     return "practice";
   if (route.kind === "educatorDelivery" || route.kind === "educatorCurriculumDetail" || route.kind === "publisherLicensing") return "practice";
   if (route.kind === "curriculumMarketplace" || route.kind === "curriculumListing" || route.kind === "siteLicensing" || route.kind === "curriculumPurchase") return "siteHome";
+  if (route.kind === "educatorOpportunities" || route.kind === "opportunityDetail") return "practice";
+  if (route.kind === "siteOpportunities") return "siteHome";
+  if (route.kind === "networkOpportunities") return "intelligence";
   if (route.kind === "educatorRegistration") return "dashboard";
   if (["faculty", "facultyReview", "entrepreneurClass", "siteAgreements"].includes(route.kind)) return "siteHome";
   const executive = ["intelligence", "geography", "funding", "impact", "reports", "analysis"].includes(route.kind);

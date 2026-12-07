@@ -95,6 +95,24 @@ export const routes = {
     label: "Licensed curriculum",
     icon: "class",
   },
+  networkOpportunities: {
+    path: "/intelligence/opportunities",
+    catalogId: "commerce.funding",
+    label: "Sponsored opportunities",
+    icon: "program",
+  },
+  siteOpportunities: {
+    path: "/operations/opportunities",
+    catalogId: "administration.workflow",
+    label: "Opportunity recruitment",
+    icon: "people",
+  },
+  educatorOpportunities: {
+    path: "/teaching/practice/opportunities",
+    catalogId: "shared.discovery",
+    label: "My opportunities",
+    icon: "program",
+  },
   educatorEarnings: {
     path: "/teaching/earnings",
     catalogId: "commerce.billing",
@@ -468,6 +486,11 @@ export function resolveRoute(path: string) {
   if (path === routes.siteLicensing.path) return { kind: "siteLicensing" } as const;
   const listing = /^\/marketplace\/curriculum\/(listing-[1-9]\d*)$/.exec(path);
   if (listing) return { kind: "curriculumListing", listingId: listing[1]! } as const;
+  if (path === routes.networkOpportunities.path) return { kind: "networkOpportunities" } as const;
+  if (path === routes.siteOpportunities.path) return { kind: "siteOpportunities" } as const;
+  if (path === routes.educatorOpportunities.path) return { kind: "educatorOpportunities" } as const;
+  const opportunity = /^\/teaching\/practice\/opportunities\/(openworks|community-skills|opportunity-[1-9]\d*)\/(center|east-bay)$/.exec(path);
+  if (opportunity) return { kind: "opportunityDetail", opportunityId: opportunity[1]!, siteId: opportunity[2] === "east-bay" ? "east-bay" as const : "center" as const } as const;
   if (path === routes.educatorEarnings.path) return { kind: "educatorEarnings" } as const;
   const educatorDelivery = /^\/teaching\/practice\/classes\/(ai-business|offering-[1-9]\d*)$/.exec(path);
   if (educatorDelivery) return { kind: "educatorDelivery", offeringId: educatorDelivery[1]! } as const;
@@ -611,4 +634,8 @@ export function curriculumListingPath(id: string) {
 
 export function curriculumPurchasePath(id: string, site: "center" | "east-bay") {
   return routes.procurement.path + "/" + encodeURIComponent(id) + "/" + site;
+}
+
+export function opportunityPath(id: string, site: "center" | "east-bay") {
+  return routes.educatorOpportunities.path + "/" + encodeURIComponent(id) + "/" + site;
 }

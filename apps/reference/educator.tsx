@@ -239,7 +239,14 @@ export function EducatorExperience({
                 </Stack>
               </DashboardPanel>
               <DashboardPanel title="Sponsored opportunities">
-                <Typography as="p">OpenWorks is an example of external sponsorship. No funding or sponsor approval is confirmed in this demo.</Typography>
+                <Stack>
+                  <Typography as="p">Discover sponsored opportunities and track your applications. No external funding or sponsor approval is confirmed in this demo.</Typography>
+                  <RecordFacts columns={1} items={[
+                    { label: "Available opportunities", value: String(state.opportunities.opportunities.filter((item) => item.status === "published" && item.sites.length > 0).length) },
+                    { label: "My applications", value: String(state.opportunities.candidates.length) },
+                  ]} />
+                  <Button variant="outline" onClick={open("educatorOpportunities")}>Explore opportunities</Button>
+                </Stack>
               </DashboardPanel>
             </Stack>
           }

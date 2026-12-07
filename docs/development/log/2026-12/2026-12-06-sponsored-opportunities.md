@@ -1,0 +1,3 @@
+# Sponsored opportunity reference journey
+
+Added network opportunity curation and distribution, site recruitment and candidate review, educator applications, explicit external handoff and fictional selection/deployment. Existing DirectoryPage, DirectoryTable, PageFrame, Panel, RecordFacts, ActionDialog and form controls are reused without visual overrides or package exports. Deployment references an already published native Class and requires a site affiliation. OpenWorks is illustrative; the official sponsor owns the real application. No live services, payment or sponsor verification. The new routes reuse existing catalog archetypes and are private reference routes, not production page acceptance. Existing verification remains required; no additional test suite.
