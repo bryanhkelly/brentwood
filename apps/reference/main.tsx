@@ -77,7 +77,7 @@ import {
 import { extendedPages } from "./extended";
 import { CommunityEventsExperience } from "./events";
 import { eventCounts, publicEvents } from "./event-state";
-import { communityEventPath } from "./routes";
+import { publicEventPath } from "./routes";
 import { PlatformAdministration, ProfessionalServices } from "../../src/reference/fixtures/operational-examples";
 import { Billing } from "../../src/reference/fixtures/billing-example";
 import { Purchase } from "../../src/reference/fixtures/purchase-example";
@@ -1291,8 +1291,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         onChange={(grantRegistry) => update({ ...state, grantRegistry })}
       />
     );
-  } else if (route.kind === "events" || route.kind === "communityEvents" || route.kind === "communityEvent") {
-    page = <CommunityEventsExperience key={path + epoch} id={route.kind === "communityEvent" ? route.id : undefined} scope={route.kind === "communityEvent" && "scope" in route ? route.scope : undefined} state={state} persona={activeRole} update={update} go={navigate} />;
+  } else if (route.kind === "events" || route.kind === "communityEvents" || route.kind === "communityEvent" || route.kind === "publicEvent") {
+    page = <CommunityEventsExperience key={path + epoch} id={route.kind === "communityEvent" || route.kind === "publicEvent" ? route.id : undefined} publicOnly={route.kind === "publicEvent"} scope={route.kind === "communityEvent" && "scope" in route ? route.scope : undefined} state={state} persona={activeRole} update={update} go={navigate} />;
   } else if (isExtended) {
     const Experience = extendedPages[route.kind as keyof typeof extendedPages];
     page = <Experience key={route.kind + epoch} />;
@@ -1423,7 +1423,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         faculty={state.publicProfile.displayName}
         siteStory={state.launch.planning.site}
         programs={websiteProgramProjection(state)}
-        events={publicEvents(state.communityEvents).map((event) => ({ id: event.id, title: event.title, detail: event.description, schedule: event.date + " · " + event.start + "–" + event.end + " Pacific", location: event.location, registrationLabel: eventCounts(event).available ? "View event and register" : "View event and waitlist", href: "#" + communityEventPath(event.id) }))}
+        events={publicEvents(state.communityEvents).map((event) => ({ id: event.id, title: event.title, detail: event.description, schedule: event.date + " · " + event.start + "–" + event.end + " Pacific", location: event.location, registrationLabel: eventCounts(event).available ? "Registration available" : "Waitlist available" }))}
         onReturn={() => navigate(routes.launch.path)}
         onPublicPreview={() => navigate(routes.websitePreview.path)}
       />
@@ -1433,7 +1433,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       <PublishedWebsiteExample
         state={state.website}
         programs={websiteProgramProjection(state)}
-        events={publicEvents(state.communityEvents).map((event) => ({ id: event.id, title: event.title, detail: event.description, schedule: event.date + " · " + event.start + "–" + event.end + " Pacific", location: event.location, registrationLabel: eventCounts(event).available ? "View event and register" : "View event and waitlist", href: "#" + communityEventPath(event.id) }))}
+        events={publicEvents(state.communityEvents).map((event) => ({ id: event.id, title: event.title, detail: event.description, schedule: event.date + " · " + event.start + "–" + event.end + " Pacific", location: event.location, registrationLabel: eventCounts(event).available ? "Preview registration as learner" : "Preview waitlist as learner", href: "#" + publicEventPath(event.id) }))}
         onReturn={() => navigate(routes.websiteBrand.path)}
         onRegistration={(id) =>
           navigate(id === "digital" ? routes.registration.path : educatorClassPath(id, "registration"))

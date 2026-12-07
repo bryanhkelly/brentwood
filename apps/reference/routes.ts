@@ -527,6 +527,10 @@ export function calendarPath(date?: string, eventId?: string, scope?: CalendarSc
   return routes.calendar.path + (params.size ? "?" + params.toString() : "");
 }
 
+export function publicEventPath(id: string) {
+  return "/community/events/" + encodeURIComponent(id);
+}
+
 export function communityEventPath(id: string, scope?: CalendarScope) {
   return "/events/" + encodeURIComponent(id) + (scope ? "?scope=" + scope : "");
 }
@@ -557,6 +561,8 @@ export function resolveRoute(path: string) {
   const communityEvent = /^\/events\/(site-1|event-[a-z0-9-]{1,80})$/.exec(recordPath!);
   if (communityEvent) return { kind: "communityEvent", id: communityEvent[1]!, ...(recordScope ? { scope: recordScope } : {}) } as const;
   if (path === routes.communityEvents.path) return { kind: "communityEvents" } as const;
+  const publicEvent = /^\/community\/events\/(site-1|event-[a-z0-9-]{1,80})$/.exec(recordPath!);
+  if (publicEvent) return { kind: "publicEvent", id: publicEvent[1]! } as const;
   const calendarRecord = /^\/calendar\/(?:events|session)\/([^/?]+)$/.exec(recordPath!);
   if (calendarRecord) {
     try {

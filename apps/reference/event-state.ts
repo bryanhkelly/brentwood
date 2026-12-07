@@ -6,7 +6,7 @@ export type EventType = (typeof eventTypes)[number];
 export type EventStatus = "draft" | "published" | "in-progress" | "completed" | "cancelled";
 export type Registration = { person: Persona; status: "confirmed" | "waitlisted" | "cancelled"; attendance: "pending" | "present" | "absent"; feedback?: string };
 export type EventDraft = { title: string; type: EventType; description: string; date: string; start: string; end: string; location: string; roomId: string; capacity: number; audience: "community" | "public" };
-export type CommunityEvent = EventDraft & { id: string; owner: Persona; status: EventStatus; publishedOnce: boolean; registrations: Registration[]; followup: string };
+export type CommunityEvent = EventDraft & { id: string; owner: Persona; status: EventStatus; publishedOnce: boolean; scheduleRevision: number; registrations: Registration[]; followup: string };
 export type EventResources = { rooms: readonly { id: string; capacity: number }[]; bookings: readonly { roomId: string; date: string; start: string; end: string }[] };
 export const eventStatuses = ["draft", "published", "in-progress", "completed", "cancelled"] as const;
 export const canManageEvents = (actor: Persona) => ["siteHome", "teaching", "practice"].includes(actor);
@@ -16,7 +16,7 @@ export function blankEvent(): EventDraft {
   return { title: "", type: "Workshop", description: "", date: "2026-12-12", start: "10:00", end: "11:00", location: "", roomId: "", capacity: 20, audience: "community" };
 }
 export function initialEvents(): CommunityEvent[] {
-  return [{ ...blankEvent(), id: "site-1", owner: "siteHome", title: "Community learning open house", type: "Open house", description: "Meet instructors and explore upcoming programs.", end: "12:00", location: "Main hall", capacity: 2, audience: "public", status: "published", publishedOnce: true, registrations: [], followup: "" }];
+  return [{ ...blankEvent(), id: "site-1", owner: "siteHome", title: "Community learning open house", type: "Open house", description: "Meet instructors and explore upcoming programs.", end: "12:00", location: "Main hall", capacity: 2, audience: "public", status: "published", publishedOnce: true, scheduleRevision: 0, registrations: [], followup: "" }];
 }
 function validDraft(d: EventDraft) {
   return typeof d.title === "string" && !!d.title.trim() && d.title.length <= 120 && eventTypes.includes(d.type) &&
@@ -44,7 +44,7 @@ export function restoreEvents(raw: unknown): CommunityEvent[] {
       const attendance = status === "confirmed" && ["in-progress","completed"].includes(e.status) && ["present","absent"].includes(r.attendance) ? r.attendance : "pending";
       registrations.push({ person: r.person, status, attendance, ...(e.status === "completed" && attendance === "present" && typeof r.feedback === "string" ? { feedback: r.feedback.slice(0,1000) } : {}) });
     }
-    rows.push({ ...draftFields(e), id:e.id, owner:e.owner, status:e.status, publishedOnce: e.status !== "draft" && e.publishedOnce !== false, registrations:e.status === "draft" ? [] : registrations, followup:e.status === "completed" && typeof e.followup === "string" ? e.followup.slice(0,2000) : "" });
+    rows.push({ ...draftFields(e), id:e.id, owner:e.owner, status:e.status, publishedOnce: e.status === "cancelled" ? e.publishedOnce !== false : e.status !== "draft", scheduleRevision: Number.isSafeInteger(e.scheduleRevision) && e.scheduleRevision >= 0 ? e.scheduleRevision : 0, registrations:e.status === "draft" ? [] : registrations, followup:e.status === "completed" && typeof e.followup === "string" ? e.followup.slice(0,2000) : "" });
   }
   return rows;
 }
@@ -53,7 +53,7 @@ export function eventCounts(e: CommunityEvent) {
   return { confirmed, available: Math.max(0,e.capacity-confirmed), waitlisted:e.registrations.filter((r) => r.status === "waitlisted").length, present:e.registrations.filter((r) => r.attendance === "present").length, feedback:e.registrations.filter((r) => !!r.feedback).length };
 }
 export type EventCommand =
-  | { kind: "create" | "edit"; id: string; draft: EventDraft }
+  | { kind: "create" | "edit" | "reschedule"; id: string; draft: EventDraft }
   | { kind: "publish" | "register" | "withdraw" | "start" | "complete" | "cancel"; id: string }
   | { kind: "attendance"; id: string; person: Persona; attendance: "present" | "absent" }
   | { kind: "feedback" | "followup"; id: string; text: string };
@@ -61,23 +61,35 @@ export function changeEvent(rows: readonly CommunityEvent[], actor: Persona, com
   const fail = (error: string) => ({ rows: [...rows], error });
   if (command.kind === "create") {
     if (!canManageEvents(actor) || !/^event-[a-z0-9-]{1,80}$/.test(command.id) || rows.some((r) => r.id === command.id) || !validDraft(command.draft)) return fail("Enter valid event details.");
-    return { rows: [...rows, { ...draftFields(command.draft), id:command.id, owner:actor, status:"draft", publishedOnce:false, registrations:[], followup:"" }] };
+    return { rows: [...rows, { ...draftFields(command.draft), id:command.id, owner:actor, status:"draft", publishedOnce:false, scheduleRevision:0, registrations:[], followup:"" }] };
   }
   const event = rows.find((r) => r.id === command.id);
   if (!event || !canViewEvent(event,actor)) return fail("This event is unavailable.");
   const owner = actor === event.owner;
   const own = event.registrations.find((r) => r.person === actor);
   const save = (next: CommunityEvent) => ({ rows: rows.map((r) => r.id === event.id ? next : r) });
+  function roomConflict(candidate: EventDraft) {
+    if (!candidate.roomId) return "";
+    const room = resources.rooms.find((r) => r.id === candidate.roomId);
+    if (!room || !Number.isFinite(room.capacity) || room.capacity < candidate.capacity) return "Choose a room with enough capacity.";
+    return [...resources.bookings,...rows.filter((r) => r.id !== event!.id && ["published","in-progress"].includes(r.status))].some((b) => b.roomId === candidate.roomId && b.date === candidate.date && b.start < candidate.end && b.end > candidate.start) ? "The room is already reserved during this time." : "";
+  }
   switch (command.kind) {
+    case "reschedule": {
+      if (!owner || event.status !== "published") return fail("Only a published event can be rescheduled by its organizer.");
+      const next = { ...event, date: command.draft.date, start: command.draft.start, end: command.draft.end, roomId: command.draft.roomId, location: command.draft.location };
+      if (!validDraft(next)) return fail("Enter a valid schedule.");
+      const conflict = roomConflict(next);
+      if (conflict) return fail(conflict);
+      if (["date","start","end","roomId","location"].every((key) => next[key as keyof EventDraft] === event[key as keyof EventDraft])) return save(event);
+      return save({ ...next, scheduleRevision: event.scheduleRevision + 1 });
+    }
     case "edit":
       return owner && event.status === "draft" && validDraft(command.draft) ? save({ ...event, ...draftFields(command.draft) }) : fail("Only valid draft events can be edited.");
     case "publish": {
       if (!owner || event.status !== "draft") return fail("Only the organizer can publish a draft.");
-      if (event.roomId) {
-        const room = resources.rooms.find((r) => r.id === event.roomId);
-        if (!room || !Number.isFinite(room.capacity) || room.capacity < event.capacity) return fail("Choose a room with enough capacity.");
-        if ([...resources.bookings,...rows.filter((r) => r.id !== event.id && ["published","in-progress"].includes(r.status))].some((b) => b.roomId === event.roomId && b.date === event.date && b.start < event.end && b.end > event.start)) return fail("The room is already reserved during this time.");
-      }
+      const conflict = roomConflict(event);
+      if (conflict) return fail(conflict);
       return save({ ...event,status:"published",publishedOnce:true });
     }
     case "register": {

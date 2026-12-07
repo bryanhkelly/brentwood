@@ -12,8 +12,8 @@ const statusLabels = { draft: "Draft", published: "Published", "in-progress": "I
 function status(event: CommunityEvent) { return { label: statusLabels[event.status], tone: event.status === "completed" ? "success" as const : event.status === "published" || event.status === "in-progress" ? "info" as const : "neutral" as const }; }
 function schedule(event: CommunityEvent) { return event.date + " · " + event.start + "–" + event.end + " Pacific"; }
 
-export function CommunityEventsExperience({ id, scope, state, persona, update, go }: {
-  id?: string; scope?: CalendarScope; state: PilotState; persona: Persona; update: (next: PilotState) => void; go: (path: string) => void;
+export function CommunityEventsExperience({ id, scope, publicOnly = false, state, persona, update, go }: {
+  id?: string; scope?: CalendarScope; publicOnly?: boolean; state: PilotState; persona: Persona; update: (next: PilotState) => void; go: (path: string) => void;
 }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
@@ -23,8 +23,9 @@ export function CommunityEventsExperience({ id, scope, state, persona, update, g
   const [feedback, setFeedback] = useState<string>();
   const [followup, setFollowup] = useState<string>();
   const [confirmCancel, setConfirmCancel] = useState(false);
-  const event = state.communityEvents.find((row) => row.id === id && canViewEvent(row, persona));
-  const owner = event?.owner === persona;
+  const event = state.communityEvents.find((row) => row.id === id && canViewEvent(row, persona) && (!publicOnly || (row.owner === "siteHome" && row.audience === "public" && row.publishedOnce)));
+  const owner = event?.owner === persona && !publicOnly;
+  const scheduling = event?.status === "published";
   const visible = state.communityEvents.filter((row) => canViewEvent(row, persona));
   const rooms = launchRooms(state.launch);
   const resources = { rooms: rooms.map((r) => ({ id: r.id, capacity: Number(r.occupancy) })), bookings: launchSchedule(state.launch).flatMap((s) => {
@@ -38,20 +39,20 @@ export function CommunityEventsExperience({ id, scope, state, persona, update, g
     update({ ...state, communityEvents: result.rows });
     return true;
   }
-  const editor = <Drawer open={!!draft} title={event ? "Edit event draft" : "Create event"} onClose={() => { setDraft(undefined); setError(""); }}>
+  const editor = <Drawer open={!!draft} title={scheduling ? "Reschedule event" : event ? "Edit event draft" : "Create event"} onClose={() => { setDraft(undefined); setError(""); }}>
     {draft && <Stack>
-      <Field label="Event title" required><Input maxLength={120} value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} /></Field>
-      <Field label="Event type"><Select value={draft.type} onChange={(e) => setDraft({ ...draft, type: eventTypes.find((type) => type === e.target.value) ?? "Workshop" })}>{eventTypes.map((type) => <option key={type}>{type}</option>)}</Select></Field>
-      <Field label="Description"><Textarea maxLength={2000} value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} /></Field>
+      <Field label="Event title" required><Input readOnly={scheduling} maxLength={120} value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} /></Field>
+      <Field label="Event type"><Select disabled={scheduling} value={draft.type} onChange={(e) => setDraft({ ...draft, type: eventTypes.find((type) => type === e.target.value) ?? "Workshop" })}>{eventTypes.map((type) => <option key={type}>{type}</option>)}</Select></Field>
+      <Field label="Description"><Textarea readOnly={scheduling} maxLength={2000} value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} /></Field>
       <Field label="Date" required><Input type="date" value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} /></Field>
       <Inline><Field label="Start time" required><Input type="time" value={draft.start} onChange={(e) => setDraft({ ...draft, start: e.target.value })} /></Field>
       <Field label="End time" required><Input type="time" value={draft.end} onChange={(e) => setDraft({ ...draft, end: e.target.value })} /></Field></Inline>
       <Field label="Reserved room" description="Optional. Site rooms are checked against class sessions and published events."><Select value={draft.roomId} onChange={(e) => { const room = rooms.find((r) => r.id === e.target.value); setDraft({ ...draft, roomId: room?.id ?? "", location: room?.room ?? "" }); }}><option value="">No managed room / online</option>{rooms.map((room) => <option key={room.id} value={room.id}>{room.room} · {room.occupancy} seats</option>)}</Select></Field>
       <Field label="Location or online meeting" required><Input maxLength={200} value={draft.location} readOnly={!!draft.roomId} onChange={(e) => setDraft({ ...draft, location: e.target.value })} /></Field>
-      <Field label="Capacity" required><Input type="number" min={1} max={10000} value={draft.capacity} onChange={(e) => setDraft({ ...draft, capacity: Number(e.target.value) })} /></Field>
-      <Field label="Audience"><Select value={draft.audience} onChange={(e) => setDraft({ ...draft, audience: e.target.value === "public" ? "public" : "community" })}><option value="community">Community</option><option value="public">Public discovery (reference)</option></Select></Field>
+      <Field label="Capacity" required><Input readOnly={scheduling} type="number" min={1} max={10000} value={draft.capacity} onChange={(e) => setDraft({ ...draft, capacity: Number(e.target.value) })} /></Field>
+      <Field label="Audience"><Select disabled={scheduling} value={draft.audience} onChange={(e) => setDraft({ ...draft, audience: e.target.value === "public" ? "public" : "community" })}><option value="community">Community</option><option value="public">Public discovery (reference)</option></Select></Field>
       {error && <Notice tone="attention">{error}</Notice>}
-      <Inline><Button onClick={() => { const nextId = event?.id ?? "event-" + crypto.randomUUID(); if (apply({ kind: event ? "edit" : "create", id: nextId, draft })) { setDraft(undefined); go(communityEventPath(nextId)); } }}>Save draft</Button><Button variant="outline" onClick={() => setDraft(undefined)}>Discard</Button></Inline>
+      <Inline><Button onClick={() => { const nextId = event?.id ?? "event-" + crypto.randomUUID(); if (apply({ kind: scheduling ? "reschedule" : event ? "edit" : "create", id: nextId, draft })) { setDraft(undefined); if (!event) go(communityEventPath(nextId)); } }}>{scheduling ? "Save schedule" : "Save draft"}</Button><Button variant="outline" onClick={() => setDraft(undefined)}>Discard</Button></Inline>
     </Stack>}
   </Drawer>;
   if (!id) return <>
@@ -85,6 +86,7 @@ export function CommunityEventsExperience({ id, scope, state, persona, update, g
         {event.publishedOnce && event.status !== "cancelled" && <Button variant="outline" onClick={() => { const minutes = (value: string) => Number(value.slice(0,2)) * 60 + Number(value.slice(3)); downloadCalendar([{ id: event.id, date: event.date, title: event.title, description: event.description, timeLabel: event.start + "–" + event.end, startMinute: minutes(event.start), endMinute: minutes(event.end) }]); }}>Add to calendar (.ics)</Button>}
         {owner && event.status === "draft" && <><Button variant="outline" onClick={() => setDraft(event)}>Edit draft</Button><Button onClick={() => { setTab("overview"); apply({ kind: "publish", id: event.id }); }}>Publish event</Button></>}
         {canRegisterEvent(event, persona) && event.status === "published" && (active ? <Button variant="outline" onClick={() => apply({ kind: "withdraw", id: event.id })}>Withdraw registration</Button> : <Button onClick={() => apply({ kind: "register", id: event.id })}>{counts.available ? "Register" : "Join waitlist"}</Button>)}
+        {owner && event.status === "published" && <Button variant="outline" onClick={() => { setError(""); setDraft(event); }}>Reschedule</Button>}
         {owner && event.status === "published" && <Button onClick={() => { if (apply({ kind: "start", id: event.id })) setTab("delivery"); }}>Start event</Button>}
         {owner && event.status === "in-progress" && <Button onClick={() => { if (apply({ kind: "complete", id: event.id })) setTab("followup"); else setTab("delivery"); }}>Complete event</Button>}
         {owner && ["draft", "published"].includes(event.status) && <Button variant="outline" onClick={() => { setTab("overview"); setConfirmCancel(true); }}>Cancel event</Button>}

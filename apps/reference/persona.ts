@@ -32,6 +32,7 @@ export function routePersona(route: ReturnType<typeof resolveRoute>): Persona | 
     return route.audience === "family" ? "family" : route.audience === "staff" ? "teaching" : "dashboard";
   if (
     route.kind === "dashboard" ||
+    route.kind === "publicEvent" ||
     route.kind === "learning" ||
     route.kind === "class" ||
     route.kind === "activity" ||

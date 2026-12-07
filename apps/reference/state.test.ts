@@ -1168,3 +1168,16 @@ test("public site event projection excludes private, cancelled, completed and ot
   assert.equal(publicEvents(next).length,1);
   assert.equal(publicEvents(changeEvent(next,"siteHome",{kind:"cancel",id:"site-1"}).rows).length,0);
 });
+
+test("published event rescheduling retains registrations and updates the schedule notification", async () => {
+  const { initialEvents, changeEvent } = await import("./event-state.ts");
+  let rows = changeEvent(initialEvents(),"dashboard",{kind:"register",id:"site-1"}).rows;
+  const draft = { ...rows[0]!, date:"2026-12-13", start:"13:00", end:"14:00" };
+  assert.ok(changeEvent(rows,"dashboard",{kind:"reschedule",id:"site-1",draft}).error);
+  rows = changeEvent(rows,"siteHome",{kind:"reschedule",id:"site-1",draft}).rows;
+  assert.equal(rows[0]!.scheduleRevision,1);
+  assert.equal(rows[0]!.registrations[0]!.status,"confirmed");
+  assert.ok(notificationItems("dashboard",{...initialState(),communityEvents:rows}).some((row) => row.id === "community-event:site-1:schedule:1"));
+  const { publicEventPath } = await import("./routes.ts");
+  assert.deepEqual(resolveRoute(publicEventPath("site-1")),{kind:"publicEvent",id:"site-1"});
+});
