@@ -116,7 +116,72 @@ function restorePreparation(raw: unknown): LaunchPreparationReviews {
   return result;
 }
 
+// Self-reported planning evidence, not a qualification or operating authorization.
+export type LaunchFacilityPlan = {
+  room: string;
+  occupancy: string;
+  internet: string;
+  wifi: string;
+  downloadMbps: string;
+  devices: string;
+  stepFree: string;
+  accessibleRestroom: string;
+  equipment: string;
+  notes: string;
+};
+
+export const initialFacilityPlan: LaunchFacilityPlan = {
+  room: "",
+  occupancy: "",
+  internet: "",
+  wifi: "",
+  downloadMbps: "",
+  devices: "",
+  stepFree: "",
+  accessibleRestroom: "",
+  equipment: "",
+  notes: "",
+};
+
+export function restoreFacilityPlan(raw: unknown): LaunchFacilityPlan {
+  const value = raw && typeof raw === "object" ? (raw as Partial<LaunchFacilityPlan>) : {};
+  const text = (input: unknown, max: number) => (typeof input === "string" ? input.trim().slice(0, max) : "");
+  const choice = (input: unknown) =>
+    typeof input === "string" && ["yes", "no", "unknown"].includes(input) ? input : "";
+  const number = (input: unknown, max: number, integer: boolean) => {
+    if (typeof input !== "string" || !input.trim()) return "";
+    const n = Number(input);
+    return Number.isFinite(n) && n >= 0 && n <= max && (!integer || Number.isInteger(n)) ? String(n) : "";
+  };
+  return {
+    room: text(value.room, 120),
+    occupancy: number(value.occupancy, 1000, true),
+    internet: choice(value.internet),
+    wifi: choice(value.wifi),
+    downloadMbps: number(value.downloadMbps, 100000, false),
+    devices: number(value.devices, 10000, true),
+    stepFree: choice(value.stepFree),
+    accessibleRestroom: choice(value.accessibleRestroom),
+    equipment: text(value.equipment, 1000),
+    notes: text(value.notes, 2000),
+  };
+}
+
+export function validFacilityPlan(value: LaunchFacilityPlan) {
+  return (
+    !!value.room &&
+    !!value.occupancy &&
+    Number(value.occupancy) > 0 &&
+    !!value.internet &&
+    !!value.wifi &&
+    !!value.devices &&
+    !!value.stepFree &&
+    !!value.accessibleRestroom
+  );
+}
+
 export type LaunchSnapshot = {
+  facilityPlan?: LaunchFacilityPlan;
   planning: LaunchPlanning;
   preparation: LaunchPreparationReviews;
   savedName: string;
@@ -247,6 +312,9 @@ export function restoreLaunch(raw: unknown, websitePublished: boolean): LaunchSn
     outreach && ["queued", "running", "partial", "succeeded"].includes(v.generation ?? "") ? v.generation! : "idle";
   const review = generation === "succeeded" && v.review === true;
   return {
+    ...(v.facilityPlan && validFacilityPlan(restoreFacilityPlan(v.facilityPlan))
+      ? { facilityPlan: restoreFacilityPlan(v.facilityPlan) }
+      : {}),
     planning: restorePlanning(v.planning),
     preparation: restorePreparation(v.preparation),
     savedName,
