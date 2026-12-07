@@ -8,6 +8,7 @@ import {
   Grid,
   Inline,
   Input,
+  InstitutionalPurchasingPage,
   Notice,
   PageFrame,
   PageHeader,
@@ -30,7 +31,7 @@ import {
   settleLicense,
   withdrawListing,
 } from "./licensing-state";
-import { curriculumListingPath, routes, staffClassPath } from "./routes";
+import { curriculumListingPath, curriculumPurchasePath, routes, staffClassPath } from "./routes";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning";
 import { siteProjection, type PilotState } from "./state";
 
@@ -53,7 +54,7 @@ export function LicensingExperience({
   const [version, setVersion] = useState("");
   const [price, setPrice] = useState("250");
   const [description, setDescription] = useState("Practical, reusable instruction for adult learners and small business owners.");
-  const [confirm, setConfirm] = useState<{ kind: "acquire" | "withdraw" | "settle" | "pin"; id: string } | null>(null);
+  const [confirm, setConfirm] = useState<{ kind: "withdraw" | "settle" | "pin"; id: string } | null>(null);
   const licensing = state.licensing;
   const courses = licensingCourses(state.educatorCurriculum, state.educatorAuthoredCourses);
   const course = courses.find((item) => item.id === courseId);
@@ -80,7 +81,6 @@ export function LicensingExperience({
     !!description.trim() && !!price.trim() && Number.isSafeInteger(Number(price)) &&
     Number(price) >= 0 && Number(price) <= 10000 &&
     !licensing.listings.some((item) => item.courseId === courseId && item.version === chosenVersion && item.status === "listed");
-  const selectedListing = confirm && lookup(confirm.id);
   const selectedLicense = confirm && licensing.licenses.find((item) => item.id === confirm.id);
   const notice = <Notice>Fictional marketplace. License fees, permissions and settlements are browser-local demonstrations; no real payment or legal license is created.</Notice>;
   const ledger = (
@@ -108,18 +108,15 @@ export function LicensingExperience({
   const dialog = (
     <ActionDialog
       open={confirm !== null}
-      title={confirm?.kind === "acquire" ? "Acquire curriculum license" : confirm?.kind === "withdraw" ? "Withdraw listing" : confirm?.kind === "pin" ? "Pin licensed curriculum" : "Simulate license settlement"}
-      description={confirm?.kind === "acquire" && selectedListing
-        ? "Grant " + siteLabel(site) + " a fictional site license for version " + selectedListing.version + " at " + money(selectedListing.price * 100) + ". No real funds will be charged."
-        : confirm?.kind === "withdraw" ? "Remove this listing from discovery. Existing licenses and class pins remain intact."
+      title={confirm?.kind === "withdraw" ? "Withdraw listing" : confirm?.kind === "pin" ? "Pin licensed curriculum" : "Simulate license settlement"}
+      description={confirm?.kind === "withdraw" ? "Remove this listing from discovery. Existing licenses and class pins remain intact."
         : confirm?.kind === "pin" ? "Add this licensed version as supplemental material to Jordan's existing institutional class. Its original curriculum stays unchanged."
         : selectedLicense ? "Record a fictional publisher settlement of " + money(selectedLicense.price * 100) + ". No funds will be transferred." : "Review the selected action."}
-      confirmLabel={confirm?.kind === "acquire" ? "Confirm simulated acquisition" : confirm?.kind === "withdraw" ? "Withdraw listing" : confirm?.kind === "pin" ? "Pin curriculum" : "Record simulated settlement"}
+      confirmLabel={confirm?.kind === "withdraw" ? "Withdraw listing" : confirm?.kind === "pin" ? "Pin curriculum" : "Record simulated settlement"}
       onClose={() => setConfirm(null)}
       onConfirm={() => {
         if (!confirm) return;
-        const next = confirm.kind === "acquire" ? acquireLicense(licensing, confirm.id, site)
-          : confirm.kind === "withdraw" ? withdrawListing(licensing, confirm.id)
+        const next = confirm.kind === "withdraw" ? withdrawListing(licensing, confirm.id)
           : confirm.kind === "pin" ? pinLicensedCurriculum(licensing, confirm.id)
           : settleLicense(licensing, confirm.id);
         update({ ...state, licensing: next });
@@ -153,7 +150,7 @@ export function LicensingExperience({
               <Stack>
                 <Typography variant="metric">{money(detail.price * 100)}</Typography>
                 {licensed ? <Notice tone="success">This site already holds a license for this version.</Notice> : (
-                  <Button disabled={detail.status !== "listed"} onClick={() => setConfirm({ kind: "acquire", id: detail.id })}>Acquire site license</Button>
+                  <Button disabled={detail.status !== "listed"} onClick={() => go(curriculumPurchasePath(detail.id, site))}>Acquire site license</Button>
                 )}
                 <Button variant="outline" onClick={() => go(routes.siteLicensing.path)}>Licensed curriculum</Button>
               </Stack>
@@ -267,5 +264,54 @@ export function LicensingExperience({
       </Stack>
       {dialog}
     </DirectoryPage>
+  );
+}
+
+/** Reuse the existing institutional procurement page for actual reference license acquisition. */
+export function CurriculumPurchase({
+  id, site, state, update, go,
+}: {
+  id: string;
+  site: PracticeSite;
+  state: PilotState;
+  update: (next: PilotState) => void;
+  go: (path: string) => void;
+}) {
+  const listing = state.licensing.listings.find((item) => item.id === id);
+  const license = listing && licenseForListing(state.licensing, listing, site);
+  if (!listing || (listing.status !== "listed" && !license)) {
+    return (
+      <PageFrame>
+        <PageHeader title="Curriculum unavailable" />
+        <Notice>This version is not available for new acquisition.</Notice>
+        <Button onClick={() => go(routes.curriculumMarketplace.path)}>Browse marketplace</Button>
+      </PageFrame>
+    );
+  }
+  const name = practiceSiteName(site, siteProjection(state).site);
+  return (
+    <Stack gap="none">
+      <InstitutionalPurchasingPage
+        organization
+        payer={name}
+        recipient={name}
+        amount={money(listing.price * 100)}
+        offering={listing.title}
+        release={"Version " + listing.version}
+        delivery="Site-specific instructional use; no redistribution"
+        subtitle="Fictional purchase — no real payment or legal license. Acquisition and entitlement are simulated together."
+        beneficiary={site}
+        beneficiaries={[{ id: site, label: name }]}
+        state={license ? "fulfilled" : "review"}
+        onBeneficiaryChange={() => {}}
+        onSubmitPayment={() => update({ ...state, licensing: acquireLicense(state.licensing, id, site) })}
+        onRefreshPayment={() => {}}
+        onRefreshAccess={() => {}}
+      />
+      <Inline>
+        <Button variant="outline" onClick={() => go(curriculumListingPath(id))}>Return to listing</Button>
+        <Button variant="outline" onClick={() => go(routes.siteLicensing.path)}>Licensed curriculum</Button>
+      </Inline>
+    </Stack>
   );
 }

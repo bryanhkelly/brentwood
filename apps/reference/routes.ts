@@ -461,6 +461,8 @@ export function resolveRoute(path: string) {
   if (entrepreneurClass) return { kind: "entrepreneurClass", offeringId: entrepreneurClass[1]! } as const;
   if (path === routes.educatorAgreements.path) return { kind: "educatorAgreements" } as const;
   if (path === routes.siteAgreements.path) return { kind: "siteAgreements" } as const;
+  const curriculumPurchase = /^\/marketplace\/procurement\/(listing-[1-9]\d*)\/(center|east-bay)$/.exec(path);
+  if (curriculumPurchase) return { kind: "curriculumPurchase", listingId: curriculumPurchase[1]!, siteId: curriculumPurchase[2] === "east-bay" ? "east-bay" as const : "center" as const } as const;
   if (path === routes.curriculumMarketplace.path) return { kind: "curriculumMarketplace" } as const;
   if (path === routes.publisherLicensing.path) return { kind: "publisherLicensing" } as const;
   if (path === routes.siteLicensing.path) return { kind: "siteLicensing" } as const;
@@ -605,4 +607,8 @@ export function educatorClassPath(id: string, view: "record" | "delivery" | "reg
 
 export function curriculumListingPath(id: string) {
   return routes.curriculumMarketplace.path + "/" + encodeURIComponent(id);
+}
+
+export function curriculumPurchasePath(id: string, site: "center" | "east-bay") {
+  return routes.procurement.path + "/" + encodeURIComponent(id) + "/" + site;
 }

@@ -37,19 +37,6 @@ export function StaffHome({ state, mode, open }: { state: PilotState; mode: Staf
         { label: "Sessions", value: pilotLessons.length },
         { label: "Attendance recorded", value: recorded },
       ]}
-      resources={!facilitator && materials.length > 0 ? (
-        <Stack gap="relaxed">
-          {materials.map(({ license, listing, items }) => (
-            <Panel key={license.id} title={listing.title} description={"Licensed supplemental curriculum · Version " + listing.version + " · " + state.educatorPublicProfile.displayName}>
-              <Stack>
-                {items.map((item) => (
-                  <Panel key={item.id} title={item.title}><Typography as="p">{item.body}</Typography></Panel>
-                ))}
-              </Stack>
-            </Panel>
-          ))}
-        </Stack>
-      ) : undefined}
       attendance={{
         value: recorded,
         max: learners.length,
@@ -153,6 +140,19 @@ export function StaffClass({
           </Button>
         </Panel>
       }
+      resources={!facilitator && materials.length > 0 ? (
+        <Stack gap="relaxed">
+          {materials.map(({ license, listing, items }) => (
+            <Panel key={license.id} title={listing.title} description={"Licensed supplemental curriculum · Version " + listing.version + " · " + state.educatorPublicProfile.displayName}>
+              <Stack>
+                {items.map((item) => (
+                  <Panel key={item.id} title={item.title}><Typography as="p">{item.body}</Typography></Panel>
+                ))}
+              </Stack>
+            </Panel>
+          ))}
+        </Stack>
+      ) : undefined}
       attendance={{
         matrix: {
           learners,

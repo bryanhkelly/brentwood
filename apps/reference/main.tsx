@@ -36,7 +36,7 @@ import { CurriculumExperience } from "./curriculum";
 import { ClassroomConnectExperience } from "./classroom-connect";
 import { EducatorExperience } from "./educator";
 import { EducatorCommerce } from "./educator-commerce";
-import { LicensingExperience } from "./licensing";
+import { LicensingExperience, CurriculumPurchase } from "./licensing";
 import { EducatorDelivery, EducatorRegistration } from "./educator-delivery";
 import { CatalogExperience } from "./catalog";
 import { OutreachExperience } from "./outreach";
@@ -443,6 +443,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         go={navigate}
       />
     );
+  } else if (route.kind === "curriculumPurchase") {
+    page = <CurriculumPurchase key={path + epoch} id={route.listingId} site={route.siteId} state={state} update={update} go={navigate} />;
   } else if (route.kind === "curriculumMarketplace" || route.kind === "curriculumListing" || route.kind === "publisherLicensing" || route.kind === "siteLicensing") {
     page = <LicensingExperience key={path + epoch} kind={route.kind} id={route.kind === "curriculumListing" ? route.listingId : undefined} state={state} update={update} go={navigate} />;
   } else if (route.kind === "educatorAgreements" || route.kind === "siteAgreements" || route.kind === "educatorEarnings") {
