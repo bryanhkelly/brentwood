@@ -434,21 +434,31 @@ export function instructorFor(state: PilotState) {
 // The website consumes only public profile fields and published center offerings.
 // The institutional pilot is an existing Class; registration remains a separate gate.
 export function websiteProgramProjection(state: PilotState) {
+  const site = siteProjection(state);
   const pilot = {
+    id: "digital",
     title: pilotClass.title,
     faculty: state.publicProfile.displayName,
     detail: state.deploymentPlan
-      ? pilotClass.description + " · " +
-        ({ physical: "In person", digital: "Online", both: "Hybrid" }[state.deploymentPlan.delivery]) +
-        " · " + state.deploymentPlan.capacity + " places"
+      ? pilotClass.description +
+        " · " +
+        { physical: "In person", digital: "Online", both: "Hybrid" }[state.deploymentPlan.delivery] +
+        " · " +
+        state.deploymentPlan.capacity +
+        " places"
       : pilotClass.description,
+    registrationOpen: site.registrationOpen && site.available > 0 && !state.applicantEnrolled,
+    registered: state.applicantEnrolled,
   };
   const independent = state.practice.offerings
     .filter((offering) => offering.site === "center" && offering.status === "published")
     .map((offering) => ({
+      id: offering.id,
       title: offering.title,
       faculty: state.educatorPublicProfile.displayName,
       detail: "Starts " + offering.start + " · " + offering.capacity + " places",
+      registrationOpen: site.registrationOpen && !offering.registered,
+      registered: offering.registered,
     }));
   return [pilot, ...independent];
 }
