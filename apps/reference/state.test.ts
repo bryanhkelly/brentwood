@@ -112,6 +112,33 @@ test("website design and site-type contracts are separately pinned in immutable 
   assert.equal(restored.website.revisions[1]!.content.designId, "classic");
 });
 
+test("website page copy is pinned to its saved revision and survives reload", async () => {
+  const { initialWebsiteDraft, saveWebsiteRevision, approveWebsiteRevision, publishWebsiteRevision } =
+    await import("../../src/reference/fixtures/site-launch-state.ts");
+  const seed = initialState();
+  const first = saveWebsiteRevision(seed.website, {
+    ...initialWebsiteDraft(),
+    heroHeadline: "Learn together",
+    vision: "Accessible education",
+  });
+  const published = publishWebsiteRevision(approveWebsiteRevision(first, 1), 1);
+  const second = saveWebsiteRevision(published, {
+    ...first.revisions[0]!.content,
+    heroHeadline: "New private headline",
+    leadershipWelcome: "Welcome from our team",
+  });
+  assert.equal(second.published, 1);
+  assert.equal(second.revisions[0]!.content.heroHeadline, "Learn together");
+  assert.equal(second.revisions[1]!.content.heroHeadline, "New private headline");
+  assert.equal(
+    saveWebsiteRevision(second, { ...second.revisions[1]!.content, vision: "x".repeat(2001) }),
+    second,
+  );
+  const restored = restoreState(JSON.stringify({ ...seed, website: second }));
+  assert.deepEqual(restored.website, second);
+  assert.equal(restored.launch.enrollment, false);
+});
+
 test("survey and guardian decisions persist in the shared reference state", () => {
   const next = { ...initialState(), groupPermission: true, surveyOpen: true, surveyResponse: "Useful practice." };
   assert.deepEqual(restoreState(JSON.stringify(next)), next);
