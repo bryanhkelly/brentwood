@@ -149,6 +149,9 @@ export const OutreachMaterials: Story = {
     const canvas = within(canvasElement);
     await userEvent.type(canvas.getByLabelText(/Outreach plan name/), "Workshop invitation");
     await userEvent.type(canvas.getByLabelText(/People to reach/), "Adult learners");
+    for (let step = 0; step < 5; step++) {
+      await userEvent.click(canvas.getByRole("button", { name: "Next", exact: true }));
+    }
     await userEvent.click(canvas.getByRole("button", { name: "Generate example message" }));
     await userEvent.click(canvas.getByRole("button", { name: "Save outreach materials" }));
     await userEvent.click(canvas.getByRole("button", { name: "Review outreach materials" }));

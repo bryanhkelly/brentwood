@@ -275,3 +275,21 @@ test("outreach snapshots survive reload and only reviewed active email materials
     null,
   );
 });
+
+test("outreach restores structured planning and rejects incomplete recipient selection", async () => {
+  const { initialOutreachDraft, normalizeOutreachDraft, validOutreachDraft } =
+    await import("../../src/reference/fixtures/outreach-state.ts");
+  const draft = normalizeOutreachDraft({
+    ...initialOutreachDraft,
+    title: "Plan",
+    audience: "Adults",
+    headline: "Hello",
+    message: "Explore learning",
+    recipients: ["Adult learners", "Unknown"],
+    supportingHighlights: "One\nTwo\nThree",
+  });
+  assert.deepEqual(draft.recipients, ["Adult learners"]);
+  assert.equal(draft.supportingHighlights, "One\nTwo");
+  assert.equal(validOutreachDraft(draft), true);
+  assert.equal(validOutreachDraft({ ...draft, recipients: [] }), false);
+});

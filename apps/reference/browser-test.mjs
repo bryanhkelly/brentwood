@@ -229,6 +229,9 @@ try {
   assert.equal(await page.getByRole("button", { name: "Record outreach preparation" }).isDisabled(), true);
   await page.getByLabel(/Outreach plan name/).fill("Digital skills invitation");
   await page.getByLabel(/People to reach/).fill("Adult learners");
+  for (let step = 0; step < 5; step++) {
+    await page.getByRole("button", { name: "Next", exact: true }).click();
+  }
   await page.getByRole("button", { name: "Generate example message" }).click();
   await page.getByRole("button", { name: "Save outreach materials" }).click();
   await page.getByRole("button", { name: "Review outreach materials" }).click();
