@@ -42,7 +42,7 @@ export function categoryOf(modulePath, name) {
     )
   )
     return "Navigation";
-  if (/^(Modal|Drawer|Popover|HelpPopover|ActionDialog|UnsavedChangesDialog)$/.test(canonical)) return "Overlays";
+  if (/^(Modal|Drawer|Popover|HelpPopover|ActionDialog|GuidedExperience|UnsavedChangesDialog)$/.test(canonical)) return "Overlays";
   if (
     /^(Notice|StatusBadge|EmptyState|QueryState|ProgressBar|Spinner|ToastRegion|SaveStatus|SaveButton)$/.test(canonical)
   )
