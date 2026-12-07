@@ -1,3 +1,4 @@
+import { saveParticipantProfile, aggregateParticipantEvidence } from "./participant-intelligence.ts";
 import { learnerDataExport, personalLearnerDataExport } from "./learner-data-export.ts";
 import { additionalWorkspaceRecords, conversationRecords, learnerResourceRecords } from "./workspace-record-index.ts";
 import { clearWorkDraft, restoreWorkDrafts, writeWorkDraft } from "./work-drafts.ts";
@@ -2343,4 +2344,21 @@ test("SHCU executive evidence excludes unrelated institutions and follows partic
   assert.equal(resolveRoute("/executive/shcu").kind, "shcuExecutive");
   assert.equal(resolveRoute("/personal-learning/classes/demo-shcu-digital").kind, "personalLearningClass");
   assert.deepEqual(organizationReportLinks("shcu", true), []);
+});
+
+test("participant goals and feedback are optional, scoped, persisted and suppressed for small cohorts", () => {
+  const state = initialState();
+  const profile = { goals: ["Digital confidence" as const], shareAggregate: true, reflections: {
+    "demo-finance": { satisfaction: 5, confidenceBefore: 2, confidenceAfter: 4 },
+    "demo-shcu-digital": { satisfaction: 4 },
+  } };
+  const participantIntelligence = saveParticipantProfile(state.participantIntelligence, state.personalLearning, "adult", profile);
+  assert.equal(participantIntelligence.adult?.goals[0], "Digital confidence");
+  assert.equal(participantIntelligence.adult?.reflections["demo-finance"]?.satisfaction, 5);
+  assert.equal(participantIntelligence.adult?.reflections["demo-shcu-digital"], undefined);
+  assert.equal(participantIntelligence.olderAdult, undefined);
+  const restored = restoreState(JSON.stringify({ ...state, participantIntelligence }));
+  assert.deepEqual(restored.participantIntelligence, participantIntelligence);
+  assert.deepEqual(aggregateParticipantEvidence(participantIntelligence, state.personalLearning, ["demo-shcu-digital"]), { goals: null, feedback: null, confidence: null });
+  assert.equal(saveParticipantProfile(participantIntelligence, state.personalLearning, "shcuExecutive", profile), participantIntelligence);
 });
