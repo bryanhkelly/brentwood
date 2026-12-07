@@ -203,6 +203,11 @@ export const initialLaunch: LaunchSnapshot = {
 
 export type WebsiteDraft = {
   identity: string;
+  heroHeadline?: string;
+  welcomeMessage?: string;
+  vision?: string;
+  communityStory?: string;
+  leadershipWelcome?: string;
   about: string;
   contact: string;
   palette: string;
@@ -246,6 +251,9 @@ export function validWebsiteDraft(draft: WebsiteDraft) {
     draft.about.length <= 4000 &&
     !!draft.contact.trim() &&
     draft.contact.length <= 200 &&
+    (["heroHeadline", "welcomeMessage", "vision", "communityStory", "leadershipWelcome"] as const).every(
+      (key) => draft[key] === undefined || (typeof draft[key] === "string" && draft[key].length <= 2000),
+    ) &&
     (palettes as readonly string[]).includes(draft.palette) &&
     (typography as readonly string[]).includes(draft.typography) &&
     typeof draft.faculty === "string" &&
