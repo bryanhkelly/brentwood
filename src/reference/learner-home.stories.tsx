@@ -69,6 +69,36 @@ function LearnerHome() {
     >
       <LearnerDashboardPage
         welcome={{ title: "Good morning, Alex.", context: "Your learning day · December 7" }}
+        momentum={{
+          learningHref: "#classes",
+          streak: { current: 4, best: 6, context: "Scheduled sessions" },
+          completedActivities: 3,
+          completedClasses: 1,
+          earnedBadges: [
+            {
+              id: "digital-fluency",
+              title: "Digital Fluency",
+              kind: "digital_badge",
+              motif: "technology",
+              issuer: "Community Learning Network",
+              period: "December 2026",
+              status: { label: "Confirmed", tone: "success" },
+              openAllowed: true,
+              href: "#classes",
+            },
+          ],
+          upcoming: [
+            {
+              id: "applied-ai",
+              title: "Applied AI",
+              context: "One required activity remaining. Review and issuance required.",
+              value: 3,
+              max: 4,
+              href: "#classes",
+              kind: "badge",
+            },
+          ],
+        }}
         tasks={[{ id: "reflection", title: "Reflection activity", description: "Digital information skills" }]}
         classes={classes.map((item) => ({
           ...item,
@@ -147,6 +177,10 @@ export const Interactive: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("main")).toHaveAccessibleName("Good morning, Alex.");
     await expect(canvas.getByRole("heading", { name: "Your next steps" })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "Learning momentum" })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Digital Fluency" })).toHaveAttribute("href", "#classes");
+    await expect(canvas.getByRole("progressbar", { name: "Applied AI progress" })).toHaveAttribute("aria-valuenow", "3");
+    await expect(canvas.getByText("Badge · not issued")).toBeVisible();
     const next = canvas.getByRole("button", { name: "Continue learning" });
     await expect(canvas.getByRole("progressbar", { name: "Digital information skills progress" })).toHaveAttribute(
       "aria-valuenow",
