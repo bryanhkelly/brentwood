@@ -65,7 +65,8 @@ export function ProfessionalPractice({
         earnings={money(service.fee * 100) + " simulated settlement"}
         subtitle={service.title + " · " + clientName(record.clientId) + " · " + owner}
         strictRoles
-        notice={<Stack>{notice}{record.status === "none" && service.status === "withdrawn" && <Notice tone="attention">This service is withdrawn; no new request can be submitted.</Notice>}{record.status === "accepted" && !slots.length && <Notice tone="attention">No appointment slots remain available.</Notice>}</Stack>}
+        requestAllowed={record.status === "none" && service.status === "published"}
+        notice={<Stack>{notice}{record.status === "none" && service.status === "withdrawn" && <Notice tone="attention">This service is withdrawn; no new request can be submitted.</Notice>}{record.status === "accepted" && !slots.length && <Notice tone="attention">No appointment slots remain available.</Notice>}{record.status === "cancelled" && <Notice>Cancelled engagements remain in history. Start a new request from the marketplace.</Notice>}</Stack>}
         actions={<Button variant="outline" onClick={() => go(provider ? routes.educatorServices.path : routes.serviceDiscovery.path)}>Back to services</Button>}
         onViewChange={setView}
         onViewpointChange={(value) => go(serviceEngagementPath(record.id, value === "provider"))}

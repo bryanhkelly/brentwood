@@ -48,6 +48,7 @@ export type ProfessionalServicesPageProps = {
   actions?: ReactNode;
   notice?: ReactNode;
   strictRoles?: boolean;
+  requestAllowed?: boolean;
   onViewChange: (view: EngagementView) => void;
   onViewpointChange: (viewpoint: "organization" | "provider") => void;
   onProviderChange: (id: string) => void;
@@ -66,7 +67,7 @@ export function ProfessionalServicesPage({
   scope = "Scope: two facilitated staff sessions. Terms remain the application-owned contract.",
   deliverable = "Implementation plan", feeBasis = "Application-owned contract",
   subtitle = "Discovery, acceptance, scheduling, delivery, review and settlement stay independent. Opening a stage does not change the engagement.",
-  actions, notice, strictRoles = false, onViewChange, onViewpointChange, onProviderChange, onServiceChange,
+  actions, notice, strictRoles = false, requestAllowed = true, onViewChange, onViewpointChange, onProviderChange, onServiceChange,
   onSlotChange, onRequest, onAgreeSchedule, onAdvance,
 }: ProfessionalServicesPageProps) {
   const titleId = useId();
@@ -128,7 +129,7 @@ export function ProfessionalServicesPage({
                   {providerDescription}
                 </Typography>
                 <StatusBadge tone="success">Available</StatusBadge>
-                <Button disabled={strictRoles && viewpoint === "provider"} className="self-start" onClick={() => onViewChange("request")}>
+                <Button disabled={!requestAllowed || (strictRoles && viewpoint === "provider")} className="self-start" onClick={() => onViewChange("request")}>
                   Request engagement
                 </Button>
               </Stack>
@@ -166,7 +167,7 @@ export function ProfessionalServicesPage({
               </Typography>
               <Button
                 className="self-start"
-                disabled={(status !== "none" && status !== "cancelled") || (strictRoles && viewpoint === "provider")}
+                disabled={!requestAllowed || (status !== "none" && status !== "cancelled") || (strictRoles && viewpoint === "provider")}
                 onClick={() => setConfirm(true)}
               >
                 Submit request
@@ -212,6 +213,7 @@ export function ProfessionalServicesPage({
                       onChange={(event) => onSlotChange(event.target.value)}
                       disabled={status !== "accepted" || (strictRoles && viewpoint === "provider")}
                     >
+                      {strictRoles && !slots.includes(slot) && <option value={slot} disabled>Select an available appointment</option>}
                       {slots.map((value) => <option key={value}>{value}</option>)}
                     </Select>
                   </Field>
