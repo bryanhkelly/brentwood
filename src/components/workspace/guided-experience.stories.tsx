@@ -1,143 +1,115 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, userEvent, within } from "storybook/test";
 import { Button } from "../ui/button";
 import { Stack } from "../ui/layout";
 import { GuidedExperience, initialGuidedExperienceState } from "./guided-experience";
+import { OnboardingChecklist } from "./guidance-patterns";
+import { ProductShell } from "./product-shell";
 
 const meta = {
   id: "workspace-guided-experience",
-  title: "05 Interaction patterns/Guided experience",
+  title: "05 Interaction patterns/Guidance & learning",
 } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-function Example() {
+function Example({ off = false }: { off?: boolean }) {
   const [state, setState] = useState(initialGuidedExperienceState);
-  const [work, setWork] = useState(0);
+  const [target, setTarget] = useState<HTMLDivElement | null>(null);
+  const [published, setPublished] = useState(false);
   return (
-    <Stack>
-      <Button onClick={() => setWork((value) => value + 1)}>Continue working</Button>
-      <p>Workspace actions: {work}</p>
-      <GuidedExperience
-        guide={{
-          id: "welcome",
-          version: 1,
-          title: "Explore your workspace",
-          steps: [
-            { title: "Welcome", description: "Discover the workspace." },
-            { title: "Learning", description: "Find your classes." },
-          ],
-        }}
-        announcement={{ id: "new", title: "New learning tools", description: "Try the updated learning experience." }}
-        state={state}
-        onChange={setState}
-        suggest
-      />
-    </Stack>
+    <ProductShell
+      groups={[]}
+      navigationMode="none"
+      supportPanelRef={setTarget}
+      actions={
+        <GuidedExperience
+          guide={{
+            id: "publish",
+            version: 1,
+            title: "Publish an example",
+            steps: [
+              { title: "Welcome", description: "Discover your workspace." },
+              {
+                title: "Publish",
+                description: "Publish the example in the workspace.",
+                anchorId: "demo.publish",
+                completed: published,
+              },
+            ],
+          }}
+          announcement={{ id: "new", title: "New learning tools", description: "Try the updated learning experience." }}
+          state={state}
+          onChange={setState}
+          level={off ? "Off" : "Standard"}
+          panelTarget={target}
+          suggest
+        />
+      }
+    >
+      <Stack gap="relaxed">
+        <Button guidanceId="demo.publish" onClick={() => setPublished(true)}>Publish example</Button>
+        <p>{published ? "Example published" : "Example not published"}</p>
+      </Stack>
+    </ProductShell>
   );
 }
 
-export const DismissReplayAndPreferences: Story = {
+export const DockedGuidance: Story = {
   render: () => <Example />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const help = await canvas.findByRole("button", { name: "Help & learning" });
-    await userEvent.click(await canvas.findByRole("button", { name: "Take a tour" }));
-    let dialog = within(await canvas.findByRole("dialog"));
-    await expect(dialog.getByText("Step 1 of 2")).toBeVisible();
-    await userEvent.click(dialog.getByRole("button", { name: "Next" }));
-    await expect(dialog.getByText("Step 2 of 2")).toBeVisible();
+    await userEvent.click(help);
+    const panel = within(await canvas.findByRole("complementary", { name: "Help & learning" }));
+    await userEvent.type(panel.getByRole("searchbox", { name: "Search help" }), "publish");
+    await expect(panel.getByRole("heading", { name: "Search results" })).toBeVisible();
+    await userEvent.clear(panel.getByRole("searchbox", { name: "Search help" }));
+    await userEvent.click(panel.getByRole("button", { name: "Start tour" }));
+    await expect(panel.getByText("Step 1 of 2")).toBeVisible();
+    await userEvent.click(panel.getByRole("button", { name: "Next" }));
+    await expect(panel.getByText("Step 2 of 2")).toBeVisible();
+    await expect(panel.getByRole("button", { name: "Finish" })).toBeDisabled();
+    await userEvent.click(panel.getByRole("button", { name: "Show me" }));
+    await expect(await canvas.findByRole("dialog", { name: "Find this feature" })).toBeVisible();
     await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
-    await userEvent.click(canvas.getByRole("button", { name: "Resume tour" }));
-    dialog = within(await canvas.findByRole("dialog"));
-    await expect(dialog.getByText("Step 2 of 2")).toBeVisible();
-    await userEvent.click(dialog.getByRole("button", { name: "Dismiss tour" }));
-    await expect(canvas.queryByRole("button", { name: "Take a tour" })).not.toBeInTheDocument();
-    await waitFor(() => expect(help).toHaveAttribute("aria-expanded", "false"));
-    await userEvent.click(help);
-    dialog = within(await canvas.findByRole("dialog"));
-    await userEvent.click(dialog.getByRole("button", { name: "Turn off all suggestions" }));
-    await expect(dialog.getByRole("switch", { name: "Suggest training tours" })).not.toBeChecked();
-    await expect(dialog.getByRole("switch", { name: "Suggest new feature updates" })).not.toBeChecked();
-    await userEvent.click(dialog.getByRole("button", { name: "Replay tour" }));
-    await expect(dialog.getByText("Step 1 of 2")).toBeVisible();
-    await userEvent.click(dialog.getByRole("button", { name: "Next" }));
-    await userEvent.click(dialog.getByRole("button", { name: "Finish" }));
-    await waitFor(() => expect(help).toHaveFocus());
-    await waitFor(() => expect(help).toHaveAttribute("aria-expanded", "false"));
-    await expect(canvas.queryByRole("button", { name: "What's new" })).not.toBeInTheDocument();
-    await userEvent.click(help);
-    dialog = within(await canvas.findByRole("dialog"));
-    await expect(dialog.getByText("Completed · 2 steps")).toBeVisible();
-    await userEvent.click(dialog.getByRole("button", { name: "Read update" }));
-    await expect(dialog.getByText("New learning tools")).toBeVisible();
-    await userEvent.click(dialog.getByRole("button", { name: "Mark as read" }));
-    await waitFor(() => expect(help).toHaveFocus());
-  },
-};
-
-export const NonmodalWorkspace: Story = {
-  render: () => <Example />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const help = await canvas.findByRole("button", { name: "Help & learning" });
-    await userEvent.click(help);
-    const panel = await canvas.findByRole("dialog", { name: "Help & learning" });
-    await expect(panel).not.toHaveAttribute("aria-modal", "true");
-    await expect(panel).toHaveAttribute("popover", "auto");
-    await expect(canvasElement.ownerDocument.querySelector("dialog:modal")).toBeNull();
-    await userEvent.click(canvas.getByRole("button", { name: "Continue working" }));
-    await expect(canvas.getByText("Workspace actions: 1")).toBeVisible();
-    await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
-  },
-};
-
-function EvidenceExample() {
-  const [state, setState] = useState(initialGuidedExperienceState);
-  const [completed, setCompleted] = useState(false);
-  return (
-    <Stack>
-      <Button guidanceId="demo.publish" onClick={() => setCompleted(true)}>
-        Publish example
-      </Button>
-      <GuidedExperience
-        guide={{
-          id: "publish",
-          version: 1,
-          title: "Publish an example",
-          steps: [
-            {
-              title: "Publish",
-              description: "Publish the example in the workspace.",
-              anchorId: "demo.publish",
-              completed,
-            },
-          ],
-        }}
-        state={state}
-        onChange={setState}
-        level="Off"
-        suggest
-      />
-    </Stack>
-  );
-}
-
-export const EvidenceAndManualHelp: Story = {
-  render: () => <EvidenceExample />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const help = await canvas.findByRole("button", { name: "Help & learning" });
-    await expect(canvas.queryByRole("button", { name: "Take a tour" })).not.toBeInTheDocument();
-    await userEvent.click(help);
-    await userEvent.click(within(await canvas.findByRole("dialog")).getByRole("button", { name: "Start tour" }));
-    await expect(within(await canvas.findByRole("dialog")).getByRole("button", { name: "Finish" })).toBeDisabled();
     await userEvent.click(canvas.getByRole("button", { name: "Publish example" }));
-    await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
-    await userEvent.click(help);
-    await userEvent.click(within(await canvas.findByRole("dialog")).getByRole("button", { name: "Start tour" }));
-    await expect(within(await canvas.findByRole("dialog")).getByRole("button", { name: "Finish" })).toBeEnabled();
+    await expect(canvas.getByText("Example published")).toBeVisible();
+    await expect(panel.getByRole("button", { name: "Finish" })).toBeEnabled();
+    await userEvent.click(panel.getByRole("button", { name: "Finish" }));
+    await expect(panel.getByText("Completed · 2 steps")).toBeVisible();
+    await userEvent.click(panel.getByRole("button", { name: "Close help" }));
+    await expect(help).toHaveFocus();
   },
+};
+
+export const ManualHelpWhenOff: Story = {
+  render: () => <Example off />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole("button", { name: "Help & learning" }));
+    const panel = within(await canvas.findByRole("complementary", { name: "Help & learning" }));
+    await userEvent.click(panel.getByRole("button", { name: "Guidance preferences" }));
+    await expect(panel.getByRole("switch", { name: "Suggest training tours" })).not.toBeChecked();
+    await userEvent.click(panel.getByRole("button", { name: "All help" }));
+    await userEvent.click(panel.getByRole("button", { name: "Start tour" }));
+    await expect(panel.getByText("Step 1 of 2")).toBeVisible();
+  },
+};
+
+export const Checklist: Story = {
+  render: () => (
+    <OnboardingChecklist
+      guide={{
+        id: "launch", version: 1, title: "Launch your learning center",
+        steps: [
+          { title: "Establish your site", description: "Save the site.", completed: true },
+          { title: "Publish your website", description: "Approve and publish the website.", completed: false },
+          { title: "Open registration", description: "Open enrollment.", completed: false },
+        ],
+      }}
+      onOpen={() => {}}
+    />
+  ),
 };

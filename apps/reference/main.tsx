@@ -282,6 +282,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   });
   const [pendingAccountAction, setPendingAccountAction] = useState<(() => void) | null>(null);
   const [epoch, setEpoch] = useState(0);
+  const [guidancePanelTarget, setGuidancePanelTarget] = useState<HTMLDivElement | null>(null);
   const [storageFailed, setStorageFailed] = useState(false);
 
   useEffect(() => {
@@ -1158,6 +1159,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     >
       <ProductShell
         navigationMode={inAccount ? "none" : "workspace"}
+        supportPanelRef={setGuidancePanelTarget}
         groups={
           inAccount
             ? []
@@ -1234,6 +1236,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 persona={activeRole}
                 suggest={path === homeFor(activeRole)}
                 path={path}
+                panelTarget={guidancePanelTarget}
                 pilot={state}
                 level={accountValues.guidanceLevel}
                 onLevelChange={(level) => saveAccountValues({ ...accountValues, guidanceLevel: level })}

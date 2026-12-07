@@ -1,15 +1,22 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Button } from "../ui/button";
-import { Switch } from "../ui/choice";
-import { Inline, SettingsList, Stack } from "../ui/layout";
+import { Field } from "../ui/field";
+import { Input } from "../ui/input";
+import { Inline, Stack, Surface } from "../ui/layout";
 import { Link } from "../ui/link";
 import { Popover } from "../ui/popover";
-import { ProductIcon } from "../ui/product-icon";
 import { Typography } from "../ui/typography";
-
+import {
+  FeatureAnnouncement,
+  GuidancePanel,
+  GuidancePreferences,
+  HelpLauncher,
+  TeachingCallout,
+} from "./guidance-patterns";
 import type { GuidedExperienceProps } from "./guided-experience";
 
-/** Controlled experience; the consumer owns persistence and persona/version isolation. */
+/** One controlled experience, with a persistent dock and optional contextual callouts. */
 export default function GuidedExperienceContent({
   guide,
   announcement,
@@ -20,14 +27,15 @@ export default function GuidedExperienceContent({
   onLevelChange,
   suggestion,
   settingsHref,
+  panelTarget,
+  path,
 }: GuidedExperienceProps) {
-  const [view, setView] = useState<"help" | "tour" | "announcement" | null>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (view === "tour" || view === "announcement") contentRef.current?.focus();
-  }, [view]);
-  const toursId = useId();
-  const announcementsId = useId();
+  const [open, setOpen] = useState(false);
+  const [view, setView] = useState<"library" | "tour" | "preferences">("library");
+  const [query, setQuery] = useState("");
+  const [tipOpen, setTipOpen] = useState(false);
+  const launcher = useRef<HTMLButtonElement>(null);
+  const panelId = useId();
   const step = Math.min(Math.max(0, state.step), Math.max(0, guide.steps.length - 1));
   const current = guide.steps[step];
   const tourSuggested =
@@ -49,215 +57,143 @@ export default function GuidedExperienceContent({
     !state.announcementRead &&
     !!announcement;
 
+  useEffect(() => {
+    setTipOpen(false);
+  }, [path, step]);
+
+  function close() {
+    setTipOpen(false);
+    setOpen(false);
+    launcher.current?.focus();
+  }
+
   function startTour() {
     if (!current) return;
     if (state.completed || state.dismissed) {
       onChange({ ...state, step: 0, completed: false, dismissed: false });
     }
     setView("tour");
+    setOpen(true);
   }
 
-  function finishTour(close: () => void) {
-    onChange({ ...state, completed: true, dismissed: false, step: 0 });
-    close();
+  function advance() {
+    if (!current || current.completed === false) return;
+    if (step + 1 === guide.steps.length) {
+      onChange({ ...state, completed: true, dismissed: false, step: 0 });
+      setView("library");
+    } else {
+      onChange({ ...state, step: step + 1 });
+    }
   }
 
-  const title = view === "tour" ? guide.title : view === "announcement" ? "What's new" : "Help & learning";
-
-  return (
-    <Inline>
-      {tourSuggested ? (
-        <Button variant="ghost" size="sm" onClick={startTour}>
-          {state.step > 0 ? "Resume tour" : "Take a tour"}
-        </Button>
-      ) : updateSuggested ? (
-        <Button variant="ghost" size="sm" onClick={() => setView("announcement")}>
-          What's new
-        </Button>
-      ) : null}
-      <Popover
-        label={title}
-        anchorId={view === "tour" ? current?.anchorId : undefined}
-        open={view !== null}
-        onOpenChange={(open) => setView((previous) => (open ? (previous ?? "help") : null))}
-        trigger={(props) => (
-          <Button {...props} variant="ghost" size="sm">
-            <ProductIcon name="class" />
-            Help &amp; learning
+  const term = query.trim().toLocaleLowerCase();
+  const results = guide.steps.filter((item) => (item.title + " " + item.description).toLocaleLowerCase().includes(term));
+  const panel = open ? (
+    <GuidancePanel id={panelId} onClose={close}>
+      {view !== "library" && (
+        <Inline>
+          <Button variant="ghost" size="sm" onClick={() => { setTipOpen(false); setView("library"); }}>
+            All help
           </Button>
-        )}
-      >
-        {(close) => (
-          <Stack gap="standard" ref={contentRef} tabIndex={-1}>
-            {view === "help" && (
-              <Stack gap="relaxed">
-                <Typography as="p" tone="muted">
-                  Explore your workspace at your own pace. Turning off suggestions does not remove help.
-                </Typography>
-                {current && (
-                  <Stack gap="compact">
-                    <Typography as="h3" variant="subheading">
-                      {guide.title}
-                    </Typography>
-                    <Typography as="p" tone="muted" variant="caption">
-                      {state.completed
-                        ? "Completed"
-                        : state.dismissed
-                          ? "Dismissed"
-                          : step > 0
-                            ? "In progress"
-                            : "Not started"}
-                      {" · "}
-                      {guide.steps.length} steps
+        </Inline>
+      )}
+      {view === "library" && (
+        <Stack gap="relaxed">
+          <Field label="Search help" visuallyHiddenLabel>
+            <Input type="search" placeholder="Search help" value={query} onChange={(event) => setQuery(event.target.value)} />
+          </Field>
+          {term ? (
+            <Stack gap="standard">
+              <Typography as="h3" variant="subheading">Search results</Typography>
+              {results.length === 0 && <Typography as="p" tone="muted">No matching help in this workspace.</Typography>}
+              {results.map((item, index) => (
+                <Stack key={index} gap="compact">
+                  <Typography as="h3" variant="subheading">{item.title}</Typography>
+                  <Typography as="p" variant="caption" tone="muted">{item.description}</Typography>
+                  {item.href && <Link href={item.href}>Open workspace</Link>}
+                </Stack>
+              ))}
+              {announcement && (announcement.title + " " + announcement.description).toLocaleLowerCase().includes(term) && (
+                <FeatureAnnouncement announcement={announcement} read={state.announcementRead} onRead={() => onChange({ ...state, announcementRead: true })} />
+              )}
+            </Stack>
+          ) : (
+            <>
+              {current && (
+                <Surface tone="subtle" padding="standard">
+                  <Stack gap="standard">
+                    <Typography as="p" variant="caption" tone="muted">Guided walkthrough</Typography>
+                    <Typography as="h3" variant="subheading">{guide.title}</Typography>
+                    <Typography as="p" variant="caption" tone="muted">
+                      {state.completed ? "Completed" : state.dismissed ? "Dismissed" : step > 0 ? "In progress" : "Not started"}
+                      {" · "}{guide.steps.length} steps
                     </Typography>
                     <Inline>
-                      <Button variant="outline" onClick={startTour}>
+                      <Button onClick={startTour}>
                         {state.completed || state.dismissed ? "Replay tour" : step > 0 ? "Resume tour" : "Start tour"}
                       </Button>
                     </Inline>
                   </Stack>
-                )}
-                {announcement && (
-                  <Stack gap="compact">
-                    <Typography as="h3" variant="subheading">
-                      What's new
-                    </Typography>
-                    <Typography as="p">{announcement.title}</Typography>
-                    <Inline>
-                      <Button variant="outline" onClick={() => setView("announcement")}>
-                        Read update
-                      </Button>
-                    </Inline>
-                  </Stack>
-                )}
-                <Typography as="h3" variant="subheading">
-                  Guidance preferences
-                </Typography>
-                {settingsHref && (
-                  <Link href={settingsHref} onClick={close}>
-                    Manage guidance level in account settings
-                  </Link>
-                )}
-                <SettingsList>
-                  <Inline justify="between">
-                    <Stack gap="compact">
-                      <label htmlFor={toursId}>Suggest training tours</label>
-                      <Typography as="p" variant="caption" tone="muted">
-                        Show optional walkthroughs in your workspace.
-                      </Typography>
-                    </Stack>
-                    <Switch
-                      id={toursId}
-                      checked={level !== "Off" && state.showTours}
-                      disabled={level === "Off"}
-                      onChange={(event) => onChange({ ...state, showTours: event.target.checked })}
-                    />
-                  </Inline>
-                  <Inline justify="between">
-                    <Stack gap="compact">
-                      <label htmlFor={announcementsId}>Suggest new feature updates</label>
-                      <Typography as="p" variant="caption" tone="muted">
-                        Show optional announcements about product improvements.
-                      </Typography>
-                    </Stack>
-                    <Switch
-                      id={announcementsId}
-                      checked={level !== "Off" && state.showAnnouncements}
-                      disabled={level === "Off"}
-                      onChange={(event) => onChange({ ...state, showAnnouncements: event.target.checked })}
-                    />
-                  </Inline>
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      if (onLevelChange) onLevelChange("Off");
-                      else onChange({ ...state, showTours: false, showAnnouncements: false });
-                    }}
-                  >
-                    Turn off all suggestions
-                  </Button>
-                </SettingsList>
-              </Stack>
-            )}
-            {view === "tour" && current && (
-              <Stack gap="relaxed">
-                <Stack gap="compact" role="status">
-                  <Typography as="p" variant="caption" tone="muted">
-                    Step {step + 1} of {guide.steps.length}
-                  </Typography>
-                  <Typography as="h3" variant="subheading">
-                    {current.title}
-                  </Typography>
-                  <Typography as="p">{current.description}</Typography>
-                  {current.completed !== undefined && (
-                    <Typography as="p" variant="caption" tone="muted">
-                      {current.completed ? "Task completed" : "Complete this task in the workspace to continue."}
-                    </Typography>
-                  )}
+                </Surface>
+              )}
+              {announcement && (
+                <Stack gap="standard">
+                  <Typography as="h3" variant="subheading">What's new</Typography>
+                  <FeatureAnnouncement announcement={announcement} read={state.announcementRead} onRead={() => onChange({ ...state, announcementRead: true })} />
                 </Stack>
-                {current.href && (
-                  <Link href={current.href} onClick={close}>
-                    Open workspace
-                  </Link>
-                )}
-                <Inline justify="between">
-                  <Button
-                    variant="outline"
-                    disabled={step === 0}
-                    onClick={() => onChange({ ...state, step: step - 1 })}
-                  >
-                    Back
-                  </Button>
-                  <Button
-                    disabled={current.completed === false}
-                    onClick={() => {
-                      if (step + 1 === guide.steps.length) finishTour(close);
-                      else onChange({ ...state, step: step + 1 });
-                    }}
-                  >
-                    {step + 1 === guide.steps.length ? "Finish" : "Next"}
-                  </Button>
-                </Inline>
-                <Inline>
-                  <Button variant="ghost" onClick={close}>
-                    Continue later
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    onClick={() => {
-                      onChange({ ...state, dismissed: true, step: 0 });
-                      close();
-                    }}
-                  >
-                    Dismiss tour
-                  </Button>
-                </Inline>
-              </Stack>
+              )}
+            </>
+          )}
+          <Inline>
+            <Button variant="ghost" onClick={() => setView("preferences")}>Guidance preferences</Button>
+          </Inline>
+        </Stack>
+      )}
+      {view === "preferences" && (
+        <GuidancePreferences state={state} level={level} onChange={onChange} onLevelChange={onLevelChange} settingsHref={settingsHref} />
+      )}
+      {view === "tour" && current && (
+        <Stack gap="relaxed">
+          <Typography as="p" variant="caption" tone="muted">{guide.title}</Typography>
+          <TeachingCallout title={current.title} description={current.description} step={step} total={guide.steps.length} completed={current.completed}>
+            {current.href && <Link href={current.href}>Open workspace</Link>}
+            {current.anchorId && (
+              <Inline>
+                <Popover
+                  label="Find this feature"
+                  anchorId={current.anchorId}
+                  highlightAnchor
+                  open={tipOpen}
+                  onOpenChange={setTipOpen}
+                  trigger={(props) => <Button {...props} variant="outline" size="sm">Show me</Button>}
+                >
+                  <TeachingCallout title={current.title} description={current.description}>
+                    {current.href && <Link href={current.href}>Open workspace</Link>}
+                  </TeachingCallout>
+                </Popover>
+              </Inline>
             )}
-            {view === "announcement" && announcement && (
-              <Stack gap="relaxed">
-                <Typography as="h3" variant="subheading">
-                  {announcement.title}
-                </Typography>
-                <Typography as="p">{announcement.description}</Typography>
-                <Inline>
-                  <Button
-                    onClick={() => {
-                      onChange({ ...state, announcementRead: true });
-                      close();
-                    }}
-                  >
-                    Mark as read
-                  </Button>
-                  <Button variant="ghost" onClick={close}>
-                    Read later
-                  </Button>
-                </Inline>
-              </Stack>
-            )}
-          </Stack>
-        )}
-      </Popover>
-    </Inline>
+            <Inline justify="between">
+              <Button variant="ghost" disabled={step === 0} onClick={() => onChange({ ...state, step: step - 1 })}>Back</Button>
+              <Button disabled={current.completed === false} onClick={advance}>{step + 1 === guide.steps.length ? "Finish" : "Next"}</Button>
+            </Inline>
+          </TeachingCallout>
+          <Inline>
+            <Button variant="ghost" size="sm" onClick={close}>Continue later</Button>
+            <Button variant="ghost" size="sm" onClick={() => {
+              onChange({ ...state, dismissed: true, step: 0 });
+              setView("library");
+            }}>Dismiss tour</Button>
+          </Inline>
+        </Stack>
+      )}
+    </GuidancePanel>
+  ) : null;
+
+  return (
+    <>
+      <HelpLauncher open={open} onClick={() => open ? close() : setOpen(true)} buttonRef={launcher} controls={panelId} suggested={tourSuggested || updateSuggested} />
+      {panelTarget ? createPortal(panel, panelTarget) : panel}
+    </>
   );
 }

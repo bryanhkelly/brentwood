@@ -184,6 +184,7 @@ export function ReferenceGuidance({
   level: savedLevel,
   onLevelChange,
   settingsHref,
+  panelTarget,
 }: {
   persona: Persona;
   suggest: boolean;
@@ -192,6 +193,7 @@ export function ReferenceGuidance({
   level?: string;
   onLevelChange: (level: GuidanceLevel) => void;
   settingsHref: string;
+  panelTarget: HTMLElement | null;
 }) {
   const guide = guideFor(persona, pilot);
   const key = prefix + guide.id + ":" + guide.version;
@@ -202,7 +204,8 @@ export function ReferenceGuidance({
   const [suggestion] = useState(() => claimSuggestion(persona, state, level));
   return (
     <GuidedExperience
-      key={path}
+      path={path}
+      panelTarget={panelTarget}
       guide={guide}
       announcement={announcement}
       state={state}

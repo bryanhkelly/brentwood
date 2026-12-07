@@ -34,6 +34,10 @@ Use `GuidedExperience` for optional product tours and feature introductions. It 
 - Steps may link to a destination and accept caller-observed completion evidence. A required incomplete step cannot advance. Navigation dismisses the optional layer; explicit reopening resumes saved progress. Never treat a walkthrough click as business success. The reference site launch checklist and walkthrough share the same evidence projection.
 - Retain native keyboard access and a named close action. Verify focus, contrast, narrow and RTL placement, target visibility and reduced motion. User-controlled guidance preferences are separate from mandatory operational notices and access policy.
 
+### Guidance & learning component family
+
+Use the icon-only HelpLauncher as the global entry point. A static FeatureBeacon may identify a relevant suggestion; it must not create another header command. GuidancePanel occupies the shell's supplemental dock, stays open during ordinary work and across same-persona routes, and uses normal document flow at narrower widths. The host owns the portal target, lifecycle, persistence and task evidence. TeachingCallout and TourProgress present the current instruction and progress; the canonical Popover provides optional semantic target emphasis. No scrim or automatic open, and no local page styling. A missing, duplicate, hidden or off-screen target falls back to the launcher. OnboardingChecklist shows confirmed milestones, not inferred completion. GuidancePreferences and FeatureAnnouncement reuse the same controlled state. Keep account settings the durable preference home.
+
 ## Language
 
 Use sentence case, plain language and consistent terminology. Prefer “Save changes”, “Remove participant”, “No matching records” and “Retry loading records” over vague labels. Give users enough information to recover. Do not claim success until the operation is actually confirmed. Do not infer authorization from hidden or disabled controls.

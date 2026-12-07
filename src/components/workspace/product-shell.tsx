@@ -4,6 +4,7 @@ import {
   useRef,
   useState,
   type ReactNode,
+  type Ref,
   type ComponentProps,
   type FocusEvent,
   type MouseEvent,
@@ -306,6 +307,7 @@ export function ProductShell({
   account,
   footer,
   children,
+  supportPanelRef,
   collapsed,
   onCollapsedChange,
   navigationMode = "workspace",
@@ -318,6 +320,8 @@ export function ProductShell({
   account?: ReactNode;
   footer?: ReactNode;
   children: ReactNode;
+  /** Optional supplemental dock; a portaled panel participates in layout, not an overlay. */
+  supportPanelRef?: Ref<HTMLDivElement>;
   collapsed?: boolean;
   onCollapsedChange?: (value: boolean) => void;
   navigationMode?: "workspace" | "account" | "none";
@@ -460,14 +464,22 @@ export function ProductShell({
             </div>
           )}
         </header>
-        <div
+        <div className="flex min-w-0 flex-col xl:flex-row">
+          {supportPanelRef && (
+            <div
+              ref={supportPanelRef}
+              className="empty:hidden min-w-0 border-b border-border bg-card xl:order-2 xl:sticky xl:top-[var(--product-header-height)] xl:max-h-[calc(100dvh-var(--product-header-height))] xl:w-80 xl:shrink-0 xl:self-start xl:overflow-y-auto xl:border-b-0 xl:border-s"
+            />
+          )}
+          <div
           ref={contentRef}
           id={contentId}
           onFocusCapture={revealContentFocus}
           tabIndex={-1}
-          className="min-w-0 focus:outline-none"
+          className="min-w-0 flex-1 focus:outline-none"
         >
           {children}
+          </div>
         </div>
       </div>
       {hasNavigation && (
