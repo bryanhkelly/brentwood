@@ -12,6 +12,8 @@ export type ScheduleDay = {
   shortLabel: string;
   today?: boolean;
 };
+export type ScheduleColor = "learning" | "assessment" | "community" | "conference" | "personal" | "observance";
+
 export type ScheduleEntry = {
   id: string;
   date: string;
@@ -19,6 +21,10 @@ export type ScheduleEntry = {
   timeLabel: string;
   description?: string;
   sourceLabel?: string;
+  color?: ScheduleColor;
+  startMinute?: number;
+  endMinute?: number;
+  allDay?: boolean;
   status?: ReactNode;
 };
 

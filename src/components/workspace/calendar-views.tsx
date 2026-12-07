@@ -1,12 +1,49 @@
 import { useId } from "react";
 import { Button } from "../ui/button";
+import { Checkbox } from "../ui/choice";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { cn } from "../../lib/utils";
-import type { ScheduleDay, ScheduleEntry } from "./schedule-week";
+import type { ScheduleColor, ScheduleDay, ScheduleEntry } from "./schedule-week";
 import { useBrentwood } from "../ui/provider";
+
+// Calendar categories use the existing semantic surface and accent tokens, never consumer colors.
+const calendarAppearance: Record<ScheduleColor, string> = {
+  learning: "border-status-info-border bg-status-info-background text-status-info-foreground",
+  assessment: "border-status-warning-border bg-status-warning-background text-status-warning-foreground",
+  community: "border-status-success-border bg-status-success-background text-status-success-foreground",
+  conference: "border-primary bg-accent text-foreground",
+  personal: "border-status-neutral-border bg-status-neutral-background text-status-neutral-foreground",
+  observance: "border-border bg-muted text-foreground",
+};
+
+function eventAppearance(entry: ScheduleEntry) {
+  return entry.color ? calendarAppearance[entry.color] : undefined;
+}
+
+/** Controlled calendar visibility. Category text is always present alongside the swatch. */
+export function CalendarSourceFilter({
+  sources,
+  onChange,
+}: {
+  sources: readonly { id: string; label: string; color: ScheduleColor; checked: boolean }[];
+  onChange: (id: string, checked: boolean) => void;
+}) {
+  return (
+    <fieldset className="min-w-0 space-y-1">
+      <legend className="sr-only">Visible calendars</legend>
+      {sources.map((source) => (
+        <label key={source.id} className="flex min-h-10 items-center gap-2 text-sm">
+          <Checkbox checked={source.checked} onChange={(event) => onChange(source.id, event.target.checked)} />
+          <span aria-hidden="true" className={cn("size-3 shrink-0 rounded-sm border", calendarAppearance[source.color])} />
+          <span className="min-w-0 break-words">{source.label}</span>
+        </label>
+      ))}
+    </fieldset>
+  );
+}
 
 type CalendarProps = {
   label: string;
@@ -174,14 +211,17 @@ export function MonthCalendar({
                               key={item.id}
                               variant="outline"
                               size="sm"
-                              className="h-auto w-full justify-start text-start [overflow-wrap:anywhere]"
+                              className={cn(
+                                "h-auto w-full justify-start text-start [overflow-wrap:anywhere]",
+                                eventAppearance(item),
+                              )}
                               aria-label={item.title}
                               title={item.timeLabel + " · " + item.title}
                               onClick={() => onEntryOpen(item)}
                             >
                               <span className="min-w-0 truncate">
-                                {item.sourceLabel && (
-                                  <span className="me-1 font-normal text-muted-foreground">{item.sourceLabel} ·</span>
+                                {!item.allDay && item.startMinute !== undefined && (
+                                  <span className="me-1 font-normal">{item.timeLabel.split("–")[0]} ·</span>
                                 )}
                                 {item.title}
                               </span>
@@ -206,7 +246,171 @@ export function MonthCalendar({
   );
 }
 
-/** Seven-day overview. Small screens stack dates in reading order. */
+type TimedEntry = ScheduleEntry & { startMinute: number; endMinute: number };
+function isTimed(entry: ScheduleEntry): entry is TimedEntry {
+  return (
+    !entry.allDay &&
+    typeof entry.startMinute === "number" &&
+    typeof entry.endMinute === "number" &&
+    Number.isFinite(entry.startMinute) &&
+    Number.isFinite(entry.endMinute) &&
+    entry.startMinute >= 0 &&
+    entry.endMinute <= 1440 &&
+    entry.endMinute > entry.startMinute
+  );
+}
+
+function timeText(minute: number) {
+  const hour = Math.floor(minute / 60);
+  return String(hour).padStart(2, "0") + ":" + String(minute % 60).padStart(2, "0");
+}
+
+/** Interval partitioning: independent overlap clusters use the minimum number of lanes. */
+function layoutTimed(entries: readonly TimedEntry[]) {
+  const ordered = [...entries].sort((a, b) => a.startMinute - b.startMinute || b.endMinute - a.endMinute);
+  const result: { entry: TimedEntry; lane: number; lanes: number }[] = [];
+  let cluster: { entry: TimedEntry; lane: number }[] = [];
+  let ends: number[] = [];
+  let clusterEnd = -1;
+  function flush() {
+    const lanes = ends.length;
+    result.push(...cluster.map((item) => ({ ...item, lanes })));
+    cluster = [];
+    ends = [];
+    clusterEnd = -1;
+  }
+  for (const entry of ordered) {
+    if (entry.startMinute >= clusterEnd) flush();
+    let lane = ends.findIndex((end) => end <= entry.startMinute);
+    if (lane < 0) lane = ends.length;
+    ends[lane] = entry.endMinute;
+    clusterEnd = Math.max(clusterEnd, entry.endMinute);
+    cluster.push({ entry, lane });
+  }
+  flush();
+  return result;
+}
+
+/** Time grid uses caller-supplied local minute offsets; no timezone conversion or booking authority. */
+function CalendarTimeGrid({
+  label,
+  days,
+  entries,
+  selectedDate,
+  onDateChange,
+  onEntryOpen,
+  onSlotSelect,
+}: CalendarProps & {
+  days: readonly ScheduleDay[];
+  onSlotSelect?: (date: string, startMinute: number) => void;
+}) {
+  const dayEntries = days.map((day) => entries.filter((entry) => entry.date === day.date));
+  const timed = dayEntries.flat().filter(isTimed);
+  const start = Math.min(7 * 60, ...timed.map((entry) => Math.floor(entry.startMinute / 60) * 60));
+  const end = Math.max(20 * 60, ...timed.map((entry) => Math.ceil(entry.endMinute / 60) * 60));
+  const hours = Array.from({ length: (end - start) / 60 }, (_, index) => start + index * 60);
+  const height = hours.length * 64;
+  return (
+    <section aria-label={label} className="min-w-0">
+      <div
+        role="region"
+        aria-label={label + " scroll area"}
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        tabIndex={0}
+        className="max-h-[72vh] overflow-auto border border-border bg-card focus-visible:outline-2 focus-visible:outline-ring"
+      >
+        <div
+          className="grid"
+          style={{ gridTemplateColumns: "4rem repeat(" + days.length + ", minmax(8rem, 1fr))" }}
+        >
+          <div className="sticky top-0 z-20 border-b border-e border-border bg-card p-2 text-xs text-muted-foreground">
+            Time
+          </div>
+          {days.map((day) => (
+            <div key={day.date} className="sticky top-0 z-20 border-b border-e border-border bg-card p-1">
+              <Button
+                variant={day.date === selectedDate ? "outline-selected" : "ghost"}
+                aria-label={day.shortLabel + " — " + day.label}
+                aria-pressed={day.date === selectedDate}
+                aria-current={day.today ? "date" : undefined}
+                className="w-full"
+                onClick={() => onDateChange(day.date)}
+              >
+                {day.shortLabel}
+              </Button>
+            </div>
+          ))}
+          <div className="border-b border-e border-border p-2 text-xs text-muted-foreground">All day / untimed</div>
+          {days.map((day, index) => (
+            <div key={day.date} className="min-w-0 space-y-1 border-b border-e border-border p-1">
+              {dayEntries[index]!.filter((entry) => !isTimed(entry)).map((entry) => (
+                <Button
+                  key={entry.id}
+                  size="sm"
+                  variant="outline"
+                  className={cn("h-auto w-full justify-start whitespace-normal text-start", eventAppearance(entry))}
+                  onClick={() => onEntryOpen(entry)}
+                >
+                  {entry.title}
+                </Button>
+              ))}
+            </div>
+          ))}
+          <div className="border-e border-border">
+            {hours.map((hour) => (
+              <div key={hour} className="h-16 border-b border-border p-1 text-end text-xs text-muted-foreground">
+                {timeText(hour)}
+              </div>
+            ))}
+          </div>
+          {days.map((day, index) => (
+            <div key={day.date} className="relative min-w-0 border-e border-border" style={{ height }}>
+              {hours.map((hour) => (
+                <div key={hour} className="h-16 border-b border-border/60">
+                  {onSlotSelect && days.length === 1 && (
+                    <Button
+                      variant="ghost"
+                      className="h-full w-full justify-start opacity-0 hover:opacity-100 focus-visible:opacity-100"
+                      aria-label={"Create event at " + timeText(hour) + " on " + day.label}
+                      onClick={() => onSlotSelect(day.date, hour)}
+                    >
+                      + Create event
+                    </Button>
+                  )}
+                </div>
+              ))}
+              {layoutTimed(dayEntries[index]!.filter(isTimed)).map(({ entry, lane, lanes }) => (
+                <Button
+                  key={entry.id}
+                  variant="outline"
+                  size="sm"
+                  aria-label={entry.title + ", " + entry.timeLabel + ", " + (entry.sourceLabel ?? day.label)}
+                  title={entry.title + " · " + entry.timeLabel}
+                  className={cn(
+                    "absolute z-10 flex min-h-0 flex-col items-start justify-start gap-0 overflow-hidden rounded-sm border-s-4 p-1 text-start",
+                    eventAppearance(entry),
+                  )}
+                  style={{
+                    top: ((entry.startMinute - start) / 60) * 64,
+                    height: Math.max(18, ((entry.endMinute - entry.startMinute) / 60) * 64 - 2),
+                    insetInlineStart: (lane / lanes) * 100 + "%",
+                    width: 100 / lanes + "%",
+                  }}
+                  onClick={() => onEntryOpen(entry)}
+                >
+                  <span className="w-full truncate text-xs">{entry.title}</span>
+                  <span className="w-full truncate text-xs font-normal">{entry.timeLabel}</span>
+                </Button>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Seven-day overview. The optional time grid preserves the existing overview contract. */
 export function WeekCalendar({
   label,
   days,
@@ -214,8 +418,17 @@ export function WeekCalendar({
   selectedDate,
   onDateChange,
   onEntryOpen,
-}: CalendarProps & { days: readonly ScheduleDay[] }) {
+  presentation = "overview",
+  onSlotSelect,
+}: CalendarProps & {
+  days: readonly ScheduleDay[];
+  presentation?: "overview" | "time-grid";
+  onSlotSelect?: (date: string, startMinute: number) => void;
+}) {
   const { strings } = useBrentwood();
+  if (presentation === "time-grid" && days.length) {
+    return <CalendarTimeGrid {...{ label, days, entries, selectedDate, onDateChange, onEntryOpen, onSlotSelect }} />;
+  }
   return (
     <section aria-label={label} className="min-w-0 grid grid-cols-1 border border-border bg-card xl:grid-cols-7">
       {days.map((day) => (

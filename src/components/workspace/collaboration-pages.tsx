@@ -192,6 +192,8 @@ export type CalendarPageProps = Omit<MonthProps, "label" | "entries"> & {
   onRetry?: () => void;
   filters?: ReactNode;
   sidebar?: ReactNode;
+  timeGrid?: boolean;
+  onSlotSelect?: (date: string, startMinute: number) => void;
   actions?: ReactNode;
   detail?: ReactNode;
 };
@@ -280,16 +282,25 @@ export function CalendarPage(props: CalendarPageProps) {
                         {
                           id: "week",
                           label: "Week",
-                          content: <WeekCalendar {...shared} label="Week calendar" days={props.weekDays} />,
+                          content: (
+                            <WeekCalendar
+                              {...shared}
+                              label="Week calendar"
+                              days={props.weekDays}
+                              presentation={props.timeGrid ? "time-grid" : "overview"}
+                            />
+                          ),
                         },
                         {
                           id: "day",
                           label: "Day",
                           content: (
-                            <WeeklyAgenda
+                            <WeekCalendar
                               {...shared}
                               label="Day calendar"
                               days={props.weekDays.filter((day) => day.date === props.selectedDate)}
+                              presentation={props.timeGrid ? "time-grid" : "overview"}
+                              onSlotSelect={props.onSlotSelect}
                             />
                           ),
                         },

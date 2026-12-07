@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   Button,
   CalendarPage,
+  CalendarSourceFilter,
   Drawer,
   Field,
   Input,
@@ -14,6 +15,7 @@ import {
   Typography,
   type CalendarPageProps,
   type ScheduleEntry,
+  type ScheduleColor,
 } from "@becomuna/brentwood";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning";
 import { launchSchedule } from "../../src/reference/fixtures/site-launch-state";
@@ -34,6 +36,22 @@ const sources = [
 ] as const;
 type Source = (typeof sources)[number];
 type Entry = ScheduleEntry & { sourceLabel: Source; destination?: string };
+const sourceColors: Record<Source, ScheduleColor> = {
+  Classes: "learning",
+  Assignments: "assessment",
+  "Site events": "community",
+  "Study groups": "community",
+  Conferences: "conference",
+  Observances: "observance",
+  Personal: "personal",
+};
+function minute(value: string) {
+  const [hour, minutes] = value.split(":").map(Number);
+  return hour! * 60 + minutes!;
+}
+function clock(value: number) {
+  return String(Math.floor(value / 60)).padStart(2, "0") + ":" + String(value % 60).padStart(2, "0");
+}
 const personaNames: Record<Persona, string> = {
   dashboard: "Learner",
   family: "Guardian",
@@ -92,6 +110,8 @@ function projection(state: PilotState, persona: Persona): Entry[] {
         date: session.date,
         title: pilotClass.title,
         timeLabel: session.timeLabel,
+        startMinute: minute(session.start),
+        endMinute: minute(session.end),
         description: session.detail + (session.room ? " · " + session.room : ""),
         sourceLabel: "Classes",
         destination: "/learning/classes/digital",
@@ -119,6 +139,8 @@ function projection(state: PilotState, persona: Persona): Entry[] {
         date: "2026-12-10",
         title: "Learning progress conference",
         timeLabel: "3:00–3:30 PM",
+        startMinute: 900,
+        endMinute: 930,
         sourceLabel: "Conferences",
       },
     );
@@ -129,6 +151,8 @@ function projection(state: PilotState, persona: Persona): Entry[] {
       date: "2026-12-12",
       title: "Community open house",
       timeLabel: "10:00 AM–noon",
+      startMinute: 600,
+      endMinute: 720,
       sourceLabel: "Site events",
     });
   }
@@ -138,6 +162,8 @@ function projection(state: PilotState, persona: Persona): Entry[] {
       date: "2026-12-08",
       title: "Digital skills study group",
       timeLabel: "4:00–5:00 PM",
+      startMinute: 960,
+      endMinute: 1020,
       sourceLabel: "Study groups",
     });
   }
@@ -152,10 +178,14 @@ function projection(state: PilotState, persona: Persona): Entry[] {
       title: event.title + (event.cancelled ? " (Cancelled)" : ""),
       description: event.description,
       timeLabel: event.start + "–" + event.end,
+      startMinute: minute(event.start),
+      endMinute: minute(event.end),
       sourceLabel: "Personal",
     })),
   );
-  return rows.sort((a, b) => a.date.localeCompare(b.date) || a.timeLabel.localeCompare(b.timeLabel));
+  return rows
+    .map((entry) => ({ ...entry, color: sourceColors[entry.sourceLabel] }))
+    .sort((a, b) => a.date.localeCompare(b.date) || (a.startMinute ?? -1) - (b.startMinute ?? -1));
 }
 
 export function ReferenceCalendar({
@@ -261,6 +291,10 @@ export function ReferenceCalendar({
       onPrevious={() => navigate(-1)}
       onNext={() => navigate(1)}
       onToday={() => setDate(demoToday)}
+      timeGrid
+      onSlotSelect={(day, start) =>
+        edit({ ...newDraft(persona, day), start: clock(start), end: clock(Math.min(start + 60, 1439)) })
+      }
       actions={<Button onClick={() => edit(newDraft(persona, date))}>Create event</Button>}
       filters={
         <Field label="Search events">
@@ -284,20 +318,18 @@ export function ReferenceCalendar({
           </Panel>
           <Panel title="My calendars">
             <Stack gap="compact">
-              {sources.map((source) => (
-                <Button
-                  key={source}
-                  variant={activeSources.includes(source) ? "outline-selected" : "outline"}
-                  aria-pressed={activeSources.includes(source)}
-                  onClick={() =>
-                    setActiveSources((current) =>
-                      current.includes(source) ? current.filter((item) => item !== source) : [...current, source],
-                    )
-                  }
-                >
-                  {source}
-                </Button>
-              ))}
+              <CalendarSourceFilter
+                sources={sources.map((source) => ({
+                  id: source,
+                  label: source,
+                  color: sourceColors[source],
+                  checked: activeSources.includes(source),
+                }))}
+                onChange={(id, checked) => {
+                  const source = sources.find((item) => item === id);
+                  if (source) setActiveSources((current) => checked ? [...current, source] : current.filter((item) => item !== source));
+                }}
+              />
               <Button variant="ghost" onClick={() => setActiveSources([...sources])}>
                 Show all
               </Button>
