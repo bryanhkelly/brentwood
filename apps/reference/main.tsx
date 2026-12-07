@@ -929,6 +929,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         }
         key={route.kind + activeRole + epoch}
         kind={route.kind as SharedKind}
+        calendarDate={route.kind === "calendar" && "date" in route ? route.date : undefined}
+        eventId={(route.kind === "calendar" || route.kind === "event") && "eventId" in route ? route.eventId : undefined}
+        assignmentId={route.kind === "assignments" && "assignmentId" in route ? route.assignmentId : undefined}
         persona={activeRole}
         state={state}
         update={update}
@@ -1275,6 +1278,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                     guidanceId: "navigation:" + entry.path,
                     current:
                       entry.path === path ||
+                      (entry === routes.calendar && (route.kind === "calendar" || route.kind === "event")) ||
+                      (entry === routes.assignments && route.kind === "assignments") ||
                       (entry === routes.learning && (route.kind === "class" || route.kind === "teacher")) ||
                       (route.kind === "staffClass" && entry === routes[activeRole]),
                   })),

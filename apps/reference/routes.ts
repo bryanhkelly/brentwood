@@ -510,7 +510,44 @@ export function accountSectionPath(section: AccountSection) {
   return section === "overview" ? routes.account.path : routes.account.path + "/" + section;
 }
 
+export function calendarPath(date?: string, eventId?: string) {
+  const params = new URLSearchParams();
+  if (date) params.set("date", date);
+  if (eventId) params.set("event", eventId);
+  return routes.calendar.path + (params.size ? "?" + params.toString() : "");
+}
+
+export function calendarRecordPath(id: string) {
+  return "/calendar/events/" + encodeURIComponent(id);
+}
+
+export function assignmentPath(id: string) {
+  return routes.assignments.path + "/" + encodeURIComponent(id);
+}
+
 export function resolveRoute(path: string) {
+  if (path.startsWith(routes.calendar.path + "?")) {
+    const params = new URLSearchParams(path.slice(path.indexOf("?") + 1));
+    const date = params.get("date") ?? undefined;
+    const eventId = params.get("event") ?? undefined;
+    return {
+      kind: "calendar",
+      date: date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined,
+      eventId: eventId && eventId.length <= 250 ? eventId : undefined,
+    } as const;
+  }
+  const calendarRecord = /^\/calendar\/(?:events|session)\/([^/?]+)$/.exec(path);
+  if (calendarRecord) {
+    try {
+      const eventId = decodeURIComponent(calendarRecord[1]!);
+      if (eventId.length <= 250) return { kind: "event", eventId } as const;
+    } catch {
+      // Invalid record identifiers are not valid destinations.
+    }
+    return { kind: "missing" } as const;
+  }
+  const assignment = /^\/learning\/assignments\/(a[1-3])$/.exec(path);
+  if (assignment) return { kind: "assignments", assignmentId: assignment[1]! } as const;
   if (path === routes.scopedReporting.path) return { kind: "scopedReporting" } as const;
   const accountSection = accountSections.find((section) => accountSectionPath(section.id) === path);
   if (accountSection) return { kind: "personalAccount", section: accountSection.id } as const;

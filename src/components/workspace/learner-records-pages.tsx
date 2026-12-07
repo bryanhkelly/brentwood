@@ -56,6 +56,7 @@ export type LearnerWorkPageProps = CommonProps & {
   query: string;
   onQueryChange: (query: string) => void;
   context?: string;
+  detail?: ReactNode;
 };
 
 export type LearnerRecordsPageProps = CommonProps & {
@@ -123,6 +124,7 @@ export function LearnerWorkPage({
   query,
   onQueryChange,
   context,
+  detail,
   summary,
   navigation,
   filters,
@@ -145,6 +147,7 @@ export function LearnerWorkPage({
       />
       <Stack gap="relaxed" className="mt-6">
         {navigation}
+        {state.kind === "ready" && detail}
         {state.kind === "ready" && (
           <>
             <Summary items={summary} />

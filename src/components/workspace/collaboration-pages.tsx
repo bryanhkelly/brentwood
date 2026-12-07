@@ -2,6 +2,7 @@ import { useId, type ComponentProps, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
+import { Link } from "../ui/link";
 import { Inline, Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { MonthCalendar, WeekCalendar } from "./calendar-views";
@@ -176,6 +177,46 @@ export function CollaborationDirectoryPage(props: CollaborationDirectoryPageProp
     </PageFrame>
   );
 }
+/** Calendar previews use the owner-supplied, authorized canonical destinations. */
+export function CalendarEventDetails({
+  facts,
+  primaryLink,
+  relatedLinks = [],
+  children,
+}: {
+  facts: readonly RecordFact[];
+  primaryLink?: { href: string; label: string };
+  relatedLinks?: readonly { href: string; label: string }[];
+  children?: ReactNode;
+}) {
+  return (
+    <Stack gap="relaxed">
+      {primaryLink && (
+        <SurfaceLink href={primaryLink.href} label={primaryLink.label} />
+      )}
+      <RecordFacts items={facts} />
+      {relatedLinks.length > 0 && (
+        <Panel title="Related records">
+          <Stack gap="compact">
+            {relatedLinks.map((link) => (
+              <Link key={link.href} href={link.href}>{link.label}</Link>
+            ))}
+          </Stack>
+        </Panel>
+      )}
+      {children}
+    </Stack>
+  );
+}
+
+function SurfaceLink({ href, label }: { href: string; label: string }) {
+  return (
+    <div className="border border-border bg-muted/30 p-3">
+      <Link href={href}>{label}</Link>
+    </div>
+  );
+}
+
 type CalendarView = "month" | "week" | "day" | "agenda";
 type MonthProps = ComponentProps<typeof MonthCalendar>;
 export type CalendarPageProps = Omit<MonthProps, "label" | "entries"> & {

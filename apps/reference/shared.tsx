@@ -2,7 +2,6 @@ import { useState } from "react";
 import {
   Button,
   CommunicationsPage,
-  EventProfilePage,
   LearnerRecordsPage,
   LearnerWorkPage,
   NotificationsPage,
@@ -16,8 +15,7 @@ import {
 } from "@becomuna/brentwood";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning";
 import { activities } from "../../src/reference/fixtures/pilot-teaching";
-import { launchSchedule } from "../../src/reference/fixtures/site-launch-state";
-import { routes, accountSectionPath } from "./routes";
+import { routes, accountSectionPath, assignmentPath, calendarPath } from "./routes";
 import {
   notificationItems,
   changeNotificationStatus,
@@ -26,8 +24,8 @@ import {
   changeNotificationStatuses,
 } from "./notification-state";
 import type { Persona } from "./persona";
-import { ReferenceCalendar } from "./calendar";
-import { instructorFor, progress, credentialProjection, sendPilotMessage, type PilotState } from "./state";
+import { CalendarRecordExperience, ReferenceCalendar } from "./calendar";
+import { instructorFor, credentialProjection, sendPilotMessage, type PilotState } from "./state";
 
 export type SharedKind =
   | "assignments"
@@ -48,6 +46,9 @@ export function SharedExperience({
   state,
   update,
   go,
+  calendarDate,
+  eventId,
+  assignmentId,
   notificationValues = {},
   notificationClock,
   onManageNotification,
@@ -57,6 +58,9 @@ export function SharedExperience({
   state: PilotState;
   update: (next: PilotState) => void;
   go: (path: string) => void;
+  calendarDate?: string;
+  eventId?: string;
+  assignmentId?: string;
   notificationValues?: Record<string, string>;
   notificationClock?: string;
   onManageNotification?: (item: NotificationItem, action: "snooze" | "resume" | "mute" | "follow" | "unfollow") => void;
@@ -65,20 +69,43 @@ export function SharedExperience({
   const [selected, setSelected] = useState(false);
   const [draft, setDraft] = useState({ subject: "", body: "" });
   const [filter, setFilter] = useState<"all" | "unread">("all");
-  const session = launchSchedule(state.launch).find((item) => item.id === "m3")!;
-  const [tab, setTab] = useState("overview");
+
   if (kind === "assignments" || kind === "grades") {
+    const permitted = ["dashboard", "family", "teaching", "registrar", "siteHome"].includes(persona);
+    const assignment = assignmentId && permitted ? activities.find((item) => item.id === assignmentId) : undefined;
+    const dueDate = assignmentId === "a2" ? "2026-12-09" : assignmentId === "a3" ? "2026-12-14" : undefined;
     const rows = activities
-      .filter((a) => (kind === "assignments" || a.id === "a1") && a.label.toLowerCase().includes(query.toLowerCase()))
+      .filter((a) => (!assignmentId || (permitted && a.id === assignmentId)) && (kind === "assignments" || a.id === "a1") && a.label.toLowerCase().includes(query.toLowerCase()))
       .map((a) => ({
         id: a.id,
         title: a.label,
         className: pilotClass.title,
         detail: a.detail,
+        due: a.id === "a2" ? "Dec 9 · 5:00 PM Pacific" : a.id === "a3" ? "Dec 14 · 5:00 PM Pacific" : undefined,
+        openAllowed: permitted && kind === "assignments" && !assignmentId,
         status: { label: a.id === "a1" ? "Released" : "Assigned", tone: "info" as const },
         releasedResult: a.id === "a1" ? state.scores["alex:a1"] + " / " + a.max : undefined,
       }));
-    return <LearnerWorkPage view={kind} state={{ kind: "ready", rows }} query={query} onQueryChange={setQuery} />;
+    return (
+      <LearnerWorkPage
+        view={kind}
+        state={assignmentId && !assignment ? { kind: "restricted", message: "This assignment is unavailable in your workspace." } : { kind: "ready", rows }}
+        query={query}
+        onQueryChange={setQuery}
+        onOpen={(id) => go(assignmentPath(id))}
+        navigation={assignmentId ? <Link href={"#" + calendarPath(dueDate, dueDate ? "due-" + assignmentId : undefined)}>Back to calendar</Link> : undefined}
+        detail={assignment && (
+          <Panel title={assignment.label} description={pilotClass.title}>
+            <RecordFacts items={[
+              { label: "Assignment", value: assignment.label },
+              { label: "Class", value: pilotClass.title },
+              { label: "Points", value: String(assignment.max) },
+              { label: "Deadline", value: dueDate ? dueDate + " · 5:00 PM Pacific" : "No deadline recorded" },
+            ]} />
+          </Panel>
+        )}
+      />
+    );
   }
   if (
     kind === "attendance" ||
@@ -229,26 +256,7 @@ export function SharedExperience({
     );
   }
   if (kind === "calendar") {
-    return <ReferenceCalendar key={persona} persona={persona} state={state} update={update} go={go} />;
+    return <ReferenceCalendar key={persona} persona={persona} state={state} update={update} go={go} initialDate={calendarDate} eventId={eventId} />;
   }
-  const result = progress(state);
-  return (
-    <EventProfilePage
-      state={{
-        kind: "ready",
-        record: {
-          name: pilotClass.title + " · Digital evidence",
-          subtitle: session.label + " · " + session.timeLabel + " · " + (session.room ?? "Community learning center"),
-          facts: [
-            { label: "Host", value: instructorFor(state).name },
-            { label: "Class progress", value: result.value + " / " + result.max },
-          ],
-          agenda: "Compare independent sources and evaluate claims.",
-        },
-      }}
-      selectedTab={tab}
-      onTabChange={setTab}
-      actions={<Button onClick={() => go("/learning/classes/digital")}>Open class</Button>}
-    />
-  );
+  return <CalendarRecordExperience key={eventId ?? "m3"} id={eventId ?? "m3"} persona={persona} state={state} />;
 }

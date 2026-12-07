@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import {
   Button,
   CalendarPage,
+  CalendarEventDetails,
+  EventProfilePage,
+  Link,
   CalendarSourceFilter,
   Checkbox,
   Select,
@@ -12,7 +15,6 @@ import {
   Inline,
   MonthCalendar,
   Panel,
-  RecordFacts,
   Stack,
   Textarea,
   Typography,
@@ -23,7 +25,8 @@ import {
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning";
 import { launchSchedule } from "../../src/reference/fixtures/site-launch-state";
 import { personas, type Persona } from "./persona";
-import { calendarOccurrences, exportCalendarIcs, respondToCalendarEvent, restoreCalendarEvents, visiblePersonalEvents, type CalendarResponse, type PersonalCalendarEvent } from "./calendar-state";
+import { calendarOccurrences, exportCalendarIcs, respondToCalendarEvent, restoreCalendarEvents, validCalendarDate, visiblePersonalEvents, type CalendarResponse, type PersonalCalendarEvent } from "./calendar-state";
+import { assignmentPath, calendarPath, calendarRecordPath, classPath, routes, serviceEngagementPath, staffClassPath } from "./routes";
 import type { PilotState } from "./state";
 import { serviceSlots } from "./professional-state";
 
@@ -40,7 +43,7 @@ const sources = [
   "Professional services",
 ] as const;
 type Source = (typeof sources)[number];
-type Entry = ScheduleEntry & { sourceLabel: Source; destination?: string; seriesId?: string; occurrenceStart?: string; cancelled?: boolean };
+type Entry = ScheduleEntry & { sourceLabel: Source; destination?: string; assignmentId?: string; seriesId?: string; occurrenceStart?: string; cancelled?: boolean };
 const sourceColors: Record<Source, ScheduleColor> = {
   Classes: "learning",
   Assignments: "assessment",
@@ -120,7 +123,7 @@ function projection(state: PilotState, persona: Persona): Entry[] {
         endMinute: minute(session.end),
         description: session.detail + (session.room ? " · " + session.room : ""),
         sourceLabel: "Classes",
-        destination: "/learning/classes/digital",
+        destination: persona === "dashboard" ? classPath(pilotClass.id) : persona === "teaching" ? staffClassPath(pilotClass.id, "instructor") : persona === "facilitation" ? staffClassPath(pilotClass.id, "facilitator") : persona === "siteHome" ? routes.classRecord.path : undefined,
       })),
     );
   }
@@ -129,7 +132,8 @@ function projection(state: PilotState, persona: Persona): Entry[] {
       {
         id: "due-a2",
         date: "2026-12-09",
-        title: "Fact checking exercise",
+        title: "Fact checking",
+        assignmentId: "a2",
         timeLabel: "Due 5:00 PM",
         startMinute: 1020,
         sourceLabel: "Assignments",
@@ -138,6 +142,7 @@ function projection(state: PilotState, persona: Persona): Entry[] {
         id: "due-a3",
         date: "2026-12-14",
         title: "Evidence reflection",
+        assignmentId: "a3",
         timeLabel: "Due 5:00 PM",
         startMinute: 1020,
         sourceLabel: "Assignments",
@@ -157,7 +162,8 @@ function projection(state: PilotState, persona: Persona): Entry[] {
     rows.push({
       id: "site-1",
       date: "2026-12-12",
-      title: "Community open house",
+      title: "Community learning open house",
+      description: "Main hall",
       timeLabel: "10:00 AM–noon",
       startMinute: 600,
       endMinute: 720,
@@ -167,8 +173,10 @@ function projection(state: PilotState, persona: Persona): Entry[] {
   if ((persona === "dashboard" || persona === "family" || persona === "teaching") && state.groupPermission) {
     rows.push({
       id: "group-1",
-      date: "2026-12-08",
-      title: "Digital skills study group",
+      date: "2026-12-09",
+      title: "Digital skills study circle",
+      description: "Weekly practice · Room 2",
+      destination: persona === "family" ? routes.guardianGroups.path : routes.studyGroup.path,
       timeLabel: "4:00–5:00 PM",
       startMinute: 960,
       endMinute: 1020,
@@ -194,6 +202,7 @@ function projection(state: PilotState, persona: Persona): Entry[] {
         description: "Professional services · " + engagement.status,
         timeLabel: clock(slot.startMinute) + "–" + clock(slot.endMinute),
         sourceLabel: "Professional services",
+        destination: serviceEngagementPath(engagement.id, persona === "practice"),
       });
     }
   }
@@ -229,13 +238,18 @@ export function ReferenceCalendar({
   state,
   update,
   go,
+  initialDate,
+  eventId,
 }: {
   persona: Persona;
   state: PilotState;
   update: (next: PilotState) => void;
   go: (path: string) => void;
+  initialDate?: string;
+  eventId?: string;
 }) {
-  const [date, setDate] = useState(demoToday);
+  const date = initialDate && validCalendarDate(initialDate) ? initialDate : demoToday;
+  const setDate = (value: string) => go(calendarPath(value));
   const preferenceKey = "brentwood-reference:calendar:" + persona;
   const [preferences] = useState(() => {
     try {
@@ -257,7 +271,8 @@ export function ReferenceCalendar({
       // The calendar remains usable if storage is unavailable.
     }
   }, [preferenceKey, view, activeSources]);
-  const [opened, setOpened] = useState<string>();
+  const opened = eventId;
+  const setOpened = (id?: string) => go(calendarPath(date, id));
   const [draft, setDraft] = useState<PersonalCalendarEvent>();
   const [error, setError] = useState("");
   const events = projection(state, persona);
@@ -281,6 +296,8 @@ export function ReferenceCalendar({
     return { ...cell, shortLabel: weekdays[i] + " " + cell.shortLabel };
   });
   const selected = events.find((event) => event.id === opened);
+  const primaryLink = selected ? calendarDestination(selected) : undefined;
+  const relatedLinks = selected ? calendarRelatedLinks(selected) : [];
   const visibleDraft = draft?.owner === persona ? draft : undefined;
   const related = visiblePersonalEvents(state.calendarEvents ?? [], persona).find((event) => event.id === selected?.seriesId);
   const personal = related?.owner === persona ? related : undefined;
@@ -322,9 +339,8 @@ export function ReferenceCalendar({
       ...state,
       calendarEvents: [...(state.calendarEvents ?? []).filter((item) => item.id !== event.id), event],
     });
-    setDate(event.date);
     setDraft(undefined);
-    setOpened(calendarOccurrences(event)[0]?.id);
+    go(calendarPath(event.date, calendarOccurrences(event)[0]?.id));
   }
   function respond(response: CalendarResponse) {
     if (!related) return;
@@ -375,7 +391,7 @@ export function ReferenceCalendar({
       view={view}
       onViewChange={setView}
       onDateChange={setDate}
-      onEntryOpen={(entry) => setOpened(entry.id)}
+      onEntryOpen={(entry) => go(calendarPath(entry.date, entry.id))}
       onPrevious={() => navigate(-1)}
       onNext={() => navigate(1)}
       onToday={() => setDate(demoToday)}
@@ -406,7 +422,7 @@ export function ReferenceCalendar({
               entries={rows}
               selectedDate={date}
               onDateChange={setDate}
-              onEntryOpen={(entry) => setOpened(entry.id)}
+              onEntryOpen={(entry) => go(calendarPath(entry.date, entry.id))}
             />
           </Panel>
           <Panel title="My calendars">
@@ -449,11 +465,13 @@ export function ReferenceCalendar({
       }
       detail={
         <>
-          <Drawer open={!!selected} title={selected?.title ?? "Event details"} onClose={() => setOpened(undefined)}>
+          <Drawer open={!!opened} title={selected?.title ?? "Event details"} onClose={() => setOpened(undefined)}>
+            {opened && !selected && <Typography as="p" tone="muted">This event is unavailable in your current workspace.</Typography>}
             {selected && (
-              <Stack>
-                <RecordFacts
-                  items={[
+              <CalendarEventDetails
+                primaryLink={primaryLink}
+                relatedLinks={relatedLinks}
+                facts={[
                     { label: "Date", value: label(selected.date) },
                     { label: "Time", value: selected.timeLabel },
                     { label: "Calendar", value: selected.sourceLabel },
@@ -462,10 +480,7 @@ export function ReferenceCalendar({
                       { label: "Invited", value: related.invitees.map((invitee) => personaNames[invitee] + " (" + (related.responses?.[invitee] ?? "Awaiting response") + ")").join(", ") || "None" },
                       { label: "Repeat", value: related.repeat ? related.repeat + " · " + related.count + " occurrences" : "Does not repeat" }] : []),
                   ]}
-                />
-                {selected.destination && persona === "dashboard" && (
-                  <Button onClick={() => go(selected.destination!)}>Open class</Button>
-                )}
+              >
                 {related && !related.cancelled && related.invitees.includes(persona) && (
                   <Panel title="Your invitation">
                     <Inline>
@@ -491,7 +506,7 @@ export function ReferenceCalendar({
                     </Button>
                   </Inline>
                 )}
-              </Stack>
+              </CalendarEventDetails>
             )}
           </Drawer>
           <Drawer open={!!visibleDraft} title={visibleDraft?.id ? "Edit event" : "Create event"} onClose={() => setDraft(undefined)}>
@@ -585,6 +600,60 @@ export function ReferenceCalendar({
           </Drawer>
         </>
       }
+    />
+  );
+}
+
+function calendarDestination(entry: Entry) {
+  if (entry.assignmentId) return { label: "Open assignment", href: "#" + assignmentPath(entry.assignmentId) };
+  if (entry.sourceLabel === "Professional services" && entry.destination) {
+    return { label: "Open appointment", href: "#" + entry.destination };
+  }
+  if (entry.sourceLabel === "Study groups" && entry.destination === routes.studyGroup.path) {
+    return { label: "Open study group", href: "#" + entry.destination };
+  }
+  return {
+    label: entry.sourceLabel === "Classes" ? "Open session details" : entry.sourceLabel === "Conferences" ? "Open conference details" : "Open event details",
+    href: "#" + calendarRecordPath(entry.id),
+  };
+}
+
+function calendarRelatedLinks(entry: Entry) {
+  if (!entry.destination || entry.sourceLabel === "Professional services" || (entry.sourceLabel === "Study groups" && entry.destination === routes.studyGroup.path)) return [];
+  return [{
+    href: "#" + entry.destination,
+    label: entry.sourceLabel === "Classes" ? "Open class" : "Study group permissions",
+  }];
+}
+
+/** Full record experience uses the same role-filtered projection as calendar previews. */
+export function CalendarRecordExperience({ id, persona, state }: { id: string; persona: Persona; state: PilotState }) {
+  const [tab, setTab] = useState("overview");
+  const entry = projection(state, persona).find((item) => item.id === id);
+  const personal = visiblePersonalEvents(state.calendarEvents ?? [], persona).find((event) => event.id === entry?.seriesId);
+  const back = calendarPath(entry?.date, entry?.id);
+  return (
+    <EventProfilePage
+      selectedTab={tab}
+      onTabChange={setTab}
+      breadcrumbs={<Link href={"#" + back}>Calendar</Link>}
+      state={entry ? {
+        kind: "ready",
+        record: {
+          name: entry.sourceLabel === "Classes" && entry.description ? entry.title + " · " + entry.description.split(" · ")[0] : entry.title,
+          subtitle: label(entry.date) + " · " + entry.timeLabel,
+          description: entry.description,
+          facts: [
+            { label: "Date", value: label(entry.date) },
+            { label: "Time", value: entry.timeLabel + " · Pacific time" },
+            { label: "Calendar", value: entry.sourceLabel },
+            ...(personal ? [{ label: "Organizer", value: personaNames[personal.owner] }, { label: "Your response", value: personal.owner === persona ? "Organizer" : personal.responses?.[persona] ?? "Awaiting response" }] : []),
+          ],
+          ...(entry.cancelled ? { status: { label: "Cancelled", tone: "neutral" as const } } : {}),
+        },
+      } : { kind: "restricted", message: "This event is unavailable in your current workspace." }}
+      actions={entry?.destination ? <Link href={"#" + entry.destination}>{entry.sourceLabel === "Classes" ? "Open class" : entry.sourceLabel === "Study groups" ? "Study group permissions" : "Open appointment"}</Link> : undefined}
+      overviewContent={entry && <Panel title="Calendar context"><Link href={"#" + back}>Return to selected event in calendar</Link></Panel>}
     />
   );
 }

@@ -990,3 +990,16 @@ test("editorial campaigns respect schedule, audience, cancellation, and preferen
   const cancelled = { ...state, campaigns: [changeCampaign(scheduled, "cancel")] };
   assert.equal(homeEditorial("dashboard", cancelled, {}, active).some((item) => item.id === "campaign-1"), false);
 });
+
+test("calendar and assignment deep links resolve the selected record", async () => {
+  const { assignmentPath, calendarPath, calendarRecordPath, resolveRoute } = await import("./routes.ts");
+  const { routePersona } = await import("./persona.ts");
+  const selected = resolveRoute(calendarPath("2026-12-03", "m2"));
+  assert.deepEqual(selected, { kind: "calendar", date: "2026-12-03", eventId: "m2" });
+  assert.deepEqual(resolveRoute(calendarRecordPath("personal-1:2026-12-03:1")), { kind: "event", eventId: "personal-1:2026-12-03:1" });
+  assert.deepEqual(resolveRoute("/calendar/session/m3"), { kind: "event", eventId: "m3" });
+  const assignment = resolveRoute(assignmentPath("a2"));
+  assert.deepEqual(assignment, { kind: "assignments", assignmentId: "a2" });
+  assert.equal(routePersona(selected), undefined);
+  assert.equal(routePersona(assignment), undefined);
+});
