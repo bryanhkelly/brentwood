@@ -131,10 +131,21 @@ export function CompletionPage({
                     title: "Validity",
                     render: (row) => {
                       const replaced = awards.some((award) => award.priorIssuanceId === row.id);
-                      const valid = !replaced && !row.revocationReason && complete && current?.id === row.decisionId && current.outcome === "completed";
+                      const valid =
+                        !replaced &&
+                        !row.revocationReason &&
+                        complete &&
+                        current?.id === row.decisionId &&
+                        current.outcome === "completed";
                       return (
                         <StatusBadge tone={valid ? "success" : "attention"}>
-                          {replaced ? "Superseded" : row.revocationReason ? "Revoked" : valid ? "Currently valid" : "Superseded"}
+                          {replaced
+                            ? "Superseded"
+                            : row.revocationReason
+                              ? "Revoked"
+                              : valid
+                                ? "Currently valid"
+                                : "Superseded"}
                         </StatusBadge>
                       );
                     },

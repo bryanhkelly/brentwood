@@ -863,7 +863,8 @@ test("pilot messages retain sender identity and migrate legacy snapshots", async
 });
 
 test("engagement and scoped grant history survive refresh with guarded transitions", async () => {
-  const { advanceEngagement, changeGrant, acceptAssignment } = await import("../../src/reference/fixtures/engagement-state.ts");
+  const { advanceEngagement, changeGrant, acceptAssignment } =
+    await import("../../src/reference/fixtures/engagement-state.ts");
   const seed = initialState();
   assert.equal(advanceEngagement(seed.engagement, "settled"), seed.engagement);
   const engagement = (["requested", "accepted", "scheduled", "delivered", "reviewed", "settled"] as const).reduce(
@@ -1606,11 +1607,17 @@ test("classroom response receipts survive activity closure and device disconnect
   assert.deepEqual(restored.dailyAttendance, seed.dailyAttendance);
 });
 
-
 test("credential version governance, issuance, replacement and revocation preserve evidence", async () => {
   const {
-    initialCompletion, createCredentialDraft, credentialVersions, transitionCredential,
-    confirmCompletion, issueCompletion, revokeCredential, credentialAwardStatus, restoreCompletion,
+    initialCompletion,
+    createCredentialDraft,
+    credentialVersions,
+    transitionCredential,
+    confirmCompletion,
+    issueCompletion,
+    revokeCredential,
+    credentialAwardStatus,
+    restoreCompletion,
   } = await import("../../src/reference/fixtures/completion-state.ts");
   const required = ["intro"];
   const draft = createCredentialDraft(initialCompletion, "Digital skills badge", "digital_badge", "author");
@@ -1626,7 +1633,13 @@ test("credential version governance, issuance, replacement and revocation preser
   const retired = transitionCredential(issued, first.id, "retired", "approver");
   assert.equal(credentialAwardStatus(retired, retired.awards[0]!, true), "Confirmed");
   assert.equal(issueCompletion(retired, required, required, first.id, 1), retired);
-  const revision = createCredentialDraft(retired, "Digital skills badge v2", "digital_badge", "author", first.definitionId);
+  const revision = createCredentialDraft(
+    retired,
+    "Digital skills badge v2",
+    "digital_badge",
+    "author",
+    first.definitionId,
+  );
   const second = credentialVersions(revision).at(-1)!;
   const ready = transitionCredential(revision, second.id, "published", "approver");
   const replaced = issueCompletion(ready, required, required, second.id, 1);

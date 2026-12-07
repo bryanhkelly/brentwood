@@ -137,9 +137,16 @@ export function PlatformAdministration({
   const { grants, history } = current;
   const person = people.find((item) => item.value === personId);
   const covered = grants.filter((grant) => scopeOrganizations[grant.scope] === organization);
-  const directory = actor === "platform" ? grants : actor === "person" ? grants.filter((grant) => grant.personId === personId) : covered;
+  const directory =
+    actor === "platform"
+      ? grants
+      : actor === "person"
+        ? grants.filter((grant) => grant.personId === personId)
+        : covered;
   const assignments = directory.filter((grant) => grant.personId === personId);
-  const selected = assignments.find((grant) => grant.role === role && grant.scope === scope && grant.state !== "Revoked");
+  const selected = assignments.find(
+    (grant) => grant.role === role && grant.scope === scope && grant.state !== "Revoked",
+  );
   const pageSize = 3;
   const pageCount = Math.max(1, Math.ceil(directory.length / pageSize));
   const visible = directory.slice((Math.min(page, pageCount) - 1) * pageSize, Math.min(page, pageCount) * pageSize);
@@ -150,7 +157,9 @@ export function PlatformAdministration({
   function save() {
     if (!person || actor !== "organization" || invitation === current) return;
     persist(invitation);
-    setToasts([{ id: "saved", title: "Role invitation created", description: person.label + " · " + role, tone: "success" }]);
+    setToasts([
+      { id: "saved", title: "Role invitation created", description: person.label + " · " + role, tone: "success" },
+    ]);
     setInspect(true);
   }
   function revoke() {
@@ -193,7 +202,9 @@ export function PlatformAdministration({
       authorityControls={
         <Panel title="Identity and scoped authority">
           <Stack>
-            <Notice>Choose a fictional acting responsibility. No real identity provider or authentication request is used.</Notice>
+            <Notice>
+              Choose a fictional acting responsibility. No real identity provider or authentication request is used.
+            </Notice>
             <Field label="Acting responsibility">
               <Select
                 value={actor}
@@ -226,10 +237,11 @@ export function PlatformAdministration({
                 { label: "Global account status", value: status },
                 {
                   label: "Effective workspaces",
-                  value: effectiveGrants(current, personId)
-                    .filter((grant) => actor !== "organization" || scopeOrganizations[grant.scope] === organization)
-                    .map((grant) => grant.role + " · " + grant.scope)
-                    .join(", ") || "None",
+                  value:
+                    effectiveGrants(current, personId)
+                      .filter((grant) => actor !== "organization" || scopeOrganizations[grant.scope] === organization)
+                      .map((grant) => grant.role + " · " + grant.scope)
+                      .join(", ") || "None",
                 },
               ]}
             />
@@ -244,7 +256,10 @@ export function PlatformAdministration({
                 <Button variant="outline" disabled={suspension === current} onClick={() => persist(suspension)}>
                   Suspend organization access
                 </Button>
-                <Notice>Suspension revokes covered assignments, not the global account. New assignments are required to regain access.</Notice>
+                <Notice>
+                  Suspension revokes covered assignments, not the global account. New assignments are required to regain
+                  access.
+                </Notice>
               </>
             )}
             {actor === "platform" && (

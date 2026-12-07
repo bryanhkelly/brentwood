@@ -128,7 +128,8 @@ export function issueCompletion(
   const version = credentialVersions(state).find((item) => item.id === versionId);
   if (!current || state.correction || !version || version.state !== "published") return state;
   if (!completionConfirmed(state, required, completed)) return state;
-  const sameDefinition = (award: CompletionAward) => (award.definitionId ?? legacyVersion.definitionId) === version.definitionId;
+  const sameDefinition = (award: CompletionAward) =>
+    (award.definitionId ?? legacyVersion.definitionId) === version.definitionId;
   const heads = state.awards.filter(
     (award) => sameDefinition(award) && !state.awards.some((item) => item.priorIssuanceId === award.id),
   );
@@ -211,7 +212,8 @@ export function restoreCompletion(raw: unknown, required: readonly string[]): Co
       !["completion_certificate", "digital_badge"].includes(item.kind) ||
       !["draft", "published", "retired"].includes(item.state) ||
       versions.some((version) => version.id === item.id)
-    ) continue;
+    )
+      continue;
     const prior = versions.filter((version) => version.definitionId === item.definitionId).at(-1);
     if (item.revision !== (prior?.revision ?? 0) + 1 || (prior && prior.kind !== item.kind)) continue;
     versions.push({ ...item, title: item.title.slice(0, 150) });
@@ -223,7 +225,8 @@ export function restoreCompletion(raw: unknown, required: readonly string[]): Co
       !item ||
       item.id !== (awards.at(-1)?.id ?? 0) + 1 ||
       !decisions.some((decision) => decision.id === item.decisionId && decision.outcome === "completed")
-    ) break;
+    )
+      break;
     const version = available.find((entry) => entry.id === (item.versionId ?? legacyVersion.id));
     if (!version || version.state === "draft") break;
     const heads = awards.filter(
@@ -237,12 +240,14 @@ export function restoreCompletion(raw: unknown, required: readonly string[]): Co
     awards.push({
       id: item.id,
       decisionId: item.decisionId,
-      ...(item.versionId ? {
-        versionId: version.id,
-        definitionId: version.definitionId,
-        title: version.title,
-        kind: version.kind,
-      } : {}),
+      ...(item.versionId
+        ? {
+            versionId: version.id,
+            definitionId: version.definitionId,
+            title: version.title,
+            kind: version.kind,
+          }
+        : {}),
       ...(prior ? { priorIssuanceId: prior.id } : {}),
       ...(typeof item.revocationReason === "string" && item.revocationReason.trim()
         ? { revocationReason: item.revocationReason.trim().slice(0, 1000) }

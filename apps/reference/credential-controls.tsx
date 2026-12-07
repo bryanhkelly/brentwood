@@ -35,7 +35,8 @@ export function CredentialControls({
   const versions = credentialVersions(state);
   const selected = versions.find((version) => version.id === versionId);
   const latest = versions.filter(
-    (version) => !versions.some((item) => item.definitionId === version.definitionId && item.revision > version.revision),
+    (version) =>
+      !versions.some((item) => item.definitionId === version.definitionId && item.revision > version.revision),
   );
   const heads = state.awards.filter((award) => !state.awards.some((item) => item.priorIssuanceId === award.id));
   const replacementOptions = heads.filter((award) => (award.definitionId ?? "completion") === selected?.definitionId);
@@ -43,7 +44,10 @@ export function CredentialControls({
   return (
     <Panel title="Credential definitions and issuance" description="Versioned noncredit recognition for this offering">
       <Stack>
-        <Notice>Fictional authority simulation. Authors and approvers are distinct; neither attendance nor academic credit is inferred.</Notice>
+        <Notice>
+          Fictional authority simulation. Authors and approvers are distinct; neither attendance nor academic credit is
+          inferred.
+        </Notice>
         <Field label="Simulated credential responsibility">
           <Select value={actor} onChange={(event) => setActor(event.target.value)}>
             <option value="reference-author">Definition author</option>
@@ -53,14 +57,22 @@ export function CredentialControls({
           </Select>
         </Field>
         <Field label="Definition to revise">
-          <Select value={definition} onChange={(event) => {
-            setDefinition(event.target.value);
-            const item = latest.find((version) => version.definitionId === event.target.value);
-            if (item) { setKind(item.kind); setTitle(item.title); }
-          }}>
+          <Select
+            value={definition}
+            onChange={(event) => {
+              setDefinition(event.target.value);
+              const item = latest.find((version) => version.definitionId === event.target.value);
+              if (item) {
+                setKind(item.kind);
+                setTitle(item.title);
+              }
+            }}
+          >
             <option value="">New definition</option>
             {latest.map((version) => (
-              <option key={version.definitionId} value={version.definitionId}>{version.title}</option>
+              <option key={version.definitionId} value={version.definitionId}>
+                {version.title}
+              </option>
             ))}
           </Select>
         </Field>
@@ -68,38 +80,62 @@ export function CredentialControls({
           <Input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={150} />
         </Field>
         <Field label="Credential type">
-          <Select value={kind} disabled={!!definition} onChange={(event) => setKind(event.target.value as CredentialKind)}>
+          <Select
+            value={kind}
+            disabled={!!definition}
+            onChange={(event) => setKind(event.target.value as CredentialKind)}
+          >
             <option value="completion_certificate">Certificate of completion</option>
             <option value="digital_badge">Digital badge</option>
           </Select>
         </Field>
-        <Button disabled={actor !== "reference-author" || draft === state} onClick={() => { save(draft); setTitle(""); }}>
+        <Button
+          disabled={actor !== "reference-author" || draft === state}
+          onClick={() => {
+            save(draft);
+            setTitle("");
+          }}
+        >
           Create credential draft
         </Button>
         {versions.map((version) => (
           <Stack key={version.id}>
-            <RecordFacts items={[
-              { label: "Definition", value: version.title },
-              { label: "Revision", value: String(version.revision) },
-              { label: "Type", value: version.kind === "digital_badge" ? "Digital badge" : "Certificate" },
-              { label: "State", value: version.state },
-            ]} />
+            <RecordFacts
+              items={[
+                { label: "Definition", value: version.title },
+                { label: "Revision", value: String(version.revision) },
+                { label: "Type", value: version.kind === "digital_badge" ? "Digital badge" : "Certificate" },
+                { label: "State", value: version.state },
+              ]}
+            />
             {version.state === "draft" && (
-              <Button variant="outline" disabled={actor !== "reference-approver" || version.authorId === actor}
-                onClick={() => save(transitionCredential(state, version.id, "published", actor))}>
+              <Button
+                variant="outline"
+                disabled={actor !== "reference-approver" || version.authorId === actor}
+                onClick={() => save(transitionCredential(state, version.id, "published", actor))}
+              >
                 Approve and publish {version.title}
               </Button>
             )}
             {version.state === "published" && (
-              <Button variant="outline" disabled={actor !== "reference-approver" || version.authorId === actor}
-                onClick={() => save(transitionCredential(state, version.id, "retired", actor))}>
+              <Button
+                variant="outline"
+                disabled={actor !== "reference-approver" || version.authorId === actor}
+                onClick={() => save(transitionCredential(state, version.id, "retired", actor))}
+              >
                 Retire {version.title}
               </Button>
             )}
           </Stack>
         ))}
         <Field label="Credential version to issue">
-          <Select value={versionId} onChange={(event) => { selectVersion(event.target.value); selectPrior(undefined); }}>
+          <Select
+            value={versionId}
+            onChange={(event) => {
+              selectVersion(event.target.value);
+              selectPrior(undefined);
+            }}
+          >
             {versions.map((version) => (
               <option key={version.id} value={version.id} disabled={version.state !== "published"}>
                 {version.title} · revision {version.revision}
@@ -108,26 +144,43 @@ export function CredentialControls({
           </Select>
         </Field>
         <Field label="Prior issuance to replace">
-          <Select value={prior ?? ""} onChange={(event) => selectPrior(event.target.value ? Number(event.target.value) : undefined)}>
+          <Select
+            value={prior ?? ""}
+            onChange={(event) => selectPrior(event.target.value ? Number(event.target.value) : undefined)}
+          >
             <option value="">New issuance</option>
             {replacementOptions.map((award) => (
-              <option key={award.id} value={award.id}>Award {award.id} · {award.title ?? "Completion achievement"}</option>
+              <option key={award.id} value={award.id}>
+                Award {award.id} · {award.title ?? "Completion achievement"}
+              </option>
             ))}
           </Select>
         </Field>
-        <Notice>Issuance requires verified completion and a published definition. Retiring a definition does not revoke issued awards.</Notice>
+        <Notice>
+          Issuance requires verified completion and a published definition. Retiring a definition does not revoke issued
+          awards.
+        </Notice>
         {heads.length > 0 && (
           <>
             <Field label="Revocation reason">
               <Input value={reason} onChange={(event) => setReason(event.target.value)} />
             </Field>
             <Inline>
-              {heads.filter((award) => !award.revocationReason).map((award) => (
-                <Button key={award.id} variant="outline" disabled={actor !== "reference-revoker" || !reason.trim()}
-                  onClick={() => { save(revokeCredential(state, award.id, reason)); setReason(""); }}>
-                  Revoke award {award.id}
-                </Button>
-              ))}
+              {heads
+                .filter((award) => !award.revocationReason)
+                .map((award) => (
+                  <Button
+                    key={award.id}
+                    variant="outline"
+                    disabled={actor !== "reference-revoker" || !reason.trim()}
+                    onClick={() => {
+                      save(revokeCredential(state, award.id, reason));
+                      setReason("");
+                    }}
+                  >
+                    Revoke award {award.id}
+                  </Button>
+                ))}
             </Inline>
           </>
         )}

@@ -49,7 +49,8 @@ export function LearningOperations({ state, update, go, kind, leadership = false
             : updateCompletion(state, next),
       );
     const confirm = confirmCompletion(current, required, completed);
-    const issue = actor === "reference-issuer" ? issueCompletion(current, required, completed, versionId, prior) : current;
+    const issue =
+      actor === "reference-issuer" ? issueCompletion(current, required, completed, versionId, prior) : current;
     return (
       <CompletionPage
         learner="Alex Morgan"
@@ -81,8 +82,22 @@ export function LearningOperations({ state, update, go, kind, leadership = false
         canConfirm={confirm !== current}
         canIssue={issue !== current}
         onConfirm={() => save(confirm)}
-        onIssue={() => { save(issue); selectPrior(undefined); }}
-        credentialControls={<CredentialControls state={current} save={save} versionId={versionId} selectVersion={selectVersion} prior={prior} selectPrior={selectPrior} actor={actor} setActor={setActor} />}
+        onIssue={() => {
+          save(issue);
+          selectPrior(undefined);
+        }}
+        credentialControls={
+          <CredentialControls
+            state={current}
+            save={save}
+            versionId={versionId}
+            selectVersion={selectVersion}
+            prior={prior}
+            selectPrior={selectPrior}
+            actor={actor}
+            setActor={setActor}
+          />
+        }
         onRequestCorrection={(reason) => save(requestCompletionCorrection(current, reason))}
         onApproveCorrection={() => save(approveCompletionCorrection(current))}
         onApplyCorrection={() => save(applyCompletionCorrection(current, completed))}

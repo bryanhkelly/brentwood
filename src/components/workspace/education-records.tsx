@@ -368,18 +368,29 @@ export function ClassAttendanceMatrix({
               </Typography>
             )}
             {!record.value && (
-              <Typography as="p" variant="caption" tone="muted">{strings.education.notRecorded}</Typography>
+              <Typography as="p" variant="caption" tone="muted">
+                {strings.education.notRecorded}
+              </Typography>
             )}
             {record.value && (
               <Inline>
-                <Button type="button" variant="ghost" size="sm" disabled={disabled}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={disabled}
                   aria-label={strings.education.notRecorded + " — " + learner.label + " — " + meeting.label}
-                  onClick={() => onChange(learner.id, meeting.id, "")}>
+                  onClick={() => onChange(learner.id, meeting.id, "")}
+                >
                   {strings.education.notRecorded}
                 </Button>
               </Inline>
             )}
-            {record.error && <p role="alert" className="text-sm text-destructive">{record.error}</p>}
+            {record.error && (
+              <p role="alert" className="text-sm text-destructive">
+                {record.error}
+              </p>
+            )}
           </Stack>
         ) : (
           <Typography as="p">

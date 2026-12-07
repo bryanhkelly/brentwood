@@ -24,8 +24,10 @@ export const scopeOrganizations: Record<string, string> = {
 };
 
 export function accountStatus(registry: GrantRegistry, personId: string): AccountStatus {
-  return registry.accounts?.[personId] ??
-    (initialGrants.some((row) => row.personId === personId && row.state === "Active") ? "active" : "pending");
+  return (
+    registry.accounts?.[personId] ??
+    (initialGrants.some((row) => row.personId === personId && row.state === "Active") ? "active" : "pending")
+  );
 }
 
 export function effectiveGrants(registry: GrantRegistry, personId: string) {
@@ -38,8 +40,22 @@ function recordEvent(registry: GrantRegistry, patch: Partial<GrantRegistry>, eve
   return { ...registry, ...patch, history: [event, ...registry.history].slice(0, 100) };
 }
 export const serviceSlots = ["December 12, 2026 · 10:00 AM Pacific", "December 15, 2026 · 1:00 PM Pacific"] as const;
-export const grantRoles = ["Teacher", "Registrar", "Room facilitator", "Site leader", "Learner", "Guardian", "Partner administrator", "Organization administrator"] as const;
-export const grantScopes = ["North site", "Central learning center", "Community Learning Network", "Partner Learning Network"] as const;
+export const grantRoles = [
+  "Teacher",
+  "Registrar",
+  "Room facilitator",
+  "Site leader",
+  "Learner",
+  "Guardian",
+  "Partner administrator",
+  "Organization administrator",
+] as const;
+export const grantScopes = [
+  "North site",
+  "Central learning center",
+  "Community Learning Network",
+  "Partner Learning Network",
+] as const;
 const initialGrants: PlatformGrant[] = [
   {
     id: "jordan",
@@ -187,10 +203,18 @@ export function bindDemoIdentity(registry: GrantRegistry, personId: string, emai
     email.trim().toLowerCase() !== person.email.toLowerCase() ||
     registry.bindings?.includes(personId) ||
     !registry.grants.some(
-      (grant) => grant.personId === personId && grant.state === "Pending" && scopeOrganizations[grant.scope] === actorOrganization,
+      (grant) =>
+        grant.personId === personId &&
+        grant.state === "Pending" &&
+        scopeOrganizations[grant.scope] === actorOrganization,
     )
-  ) return registry;
-  return recordEvent(registry, { bindings: [...(registry.bindings ?? []), personId] }, "Simulated verified identity bound for " + person.name + ".");
+  )
+    return registry;
+  return recordEvent(
+    registry,
+    { bindings: [...(registry.bindings ?? []), personId] },
+    "Simulated verified identity bound for " + person.name + ".",
+  );
 }
 
 export function acceptAssignment(registry: GrantRegistry, assignmentId: string, actingPersonId: string) {
@@ -201,7 +225,7 @@ export function acceptAssignment(registry: GrantRegistry, assignmentId: string, 
   return recordEvent(
     registry,
     {
-      grants: registry.grants.map((row) => row.id === grant.id ? { ...row, state: "Active" } : row),
+      grants: registry.grants.map((row) => (row.id === grant.id ? { ...row, state: "Active" } : row)),
       accounts: { ...registry.accounts, [actingPersonId]: "active" },
     },
     grant.name + " accepted " + grant.role + " · " + grant.scope + ".",
@@ -213,19 +237,24 @@ export function revokeAssignment(registry: GrantRegistry, assignmentId: string, 
   if (!grant || grant.state === "Revoked" || scopeOrganizations[grant.scope] !== actorOrganization) return registry;
   return recordEvent(
     registry,
-    { grants: registry.grants.map((row) => row.id === grant.id ? { ...row, state: "Revoked" } : row) },
+    { grants: registry.grants.map((row) => (row.id === grant.id ? { ...row, state: "Revoked" } : row)) },
     "Assignment revoked: " + grant.name + " · " + grant.role + " · " + grant.scope + ".",
   );
 }
 
 export function suspendOrganizationAccess(registry: GrantRegistry, personId: string, actorOrganization: string) {
   const covered = registry.grants.filter(
-    (row) => row.personId === personId && row.state !== "Revoked" && scopeOrganizations[row.scope] === actorOrganization,
+    (row) =>
+      row.personId === personId && row.state !== "Revoked" && scopeOrganizations[row.scope] === actorOrganization,
   );
   if (!covered.length) return registry;
   return recordEvent(
     registry,
-    { grants: registry.grants.map((row) => covered.some((grant) => grant.id === row.id) ? { ...row, state: "Revoked" } : row) },
+    {
+      grants: registry.grants.map((row) =>
+        covered.some((grant) => grant.id === row.id) ? { ...row, state: "Revoked" } : row,
+      ),
+    },
     "Organization access suspended for " + personId + " · " + actorOrganization + ". New assignments are required.",
   );
 }
@@ -241,7 +270,8 @@ export function setDemoGlobalAccountStatus(
     !initialGrants.some((row) => row.personId === personId) ||
     accountStatus(registry, personId) === "pending" ||
     accountStatus(registry, personId) === status
-  ) return registry;
+  )
+    return registry;
   return recordEvent(
     registry,
     { accounts: { ...registry.accounts, [personId]: status } },
@@ -256,29 +286,54 @@ export function restoreRegistry(raw: unknown): GrantRegistry {
   const stored = Array.isArray(value.grants) ? value.grants : [];
   baseline.grants = baseline.grants.map((seed) => {
     const row = stored.find((grant) => grant?.id === seed.id && grant.personId === seed.personId);
-    return row && ["Active", "Pending", "Revoked"].includes(row.state) &&
-      (row.role === seed.role || validScope(row.role, row.scope) || ["Site coordinator", "Curriculum provider"].includes(row.role)) &&
+    return row &&
+      ["Active", "Pending", "Revoked"].includes(row.state) &&
+      (row.role === seed.role ||
+        validScope(row.role, row.scope) ||
+        ["Site coordinator", "Curriculum provider"].includes(row.role)) &&
       (row.scope === seed.scope || grantScopes.some((scope) => scope === row.scope))
       ? { ...seed, role: row.role, scope: row.scope, state: row.state }
       : seed;
   });
   for (const row of stored) {
     const person = initialGrants.find((grant) => grant.personId === row?.personId);
-    if (!person || !/^assignment-\d+$/.test(row.id) || baseline.grants.some((grant) => grant.id === row.id) ||
-      !validScope(row.role, row.scope) || !["Active", "Pending", "Revoked"].includes(row.state)) continue;
-    if (row.state !== "Revoked" && baseline.grants.some((grant) => grant.personId === row.personId && grant.role === row.role && grant.scope === row.scope && grant.state !== "Revoked")) continue;
+    if (
+      !person ||
+      !/^assignment-\d+$/.test(row.id) ||
+      baseline.grants.some((grant) => grant.id === row.id) ||
+      !validScope(row.role, row.scope) ||
+      !["Active", "Pending", "Revoked"].includes(row.state)
+    )
+      continue;
+    if (
+      row.state !== "Revoked" &&
+      baseline.grants.some(
+        (grant) =>
+          grant.personId === row.personId &&
+          grant.role === row.role &&
+          grant.scope === row.scope &&
+          grant.state !== "Revoked",
+      )
+    )
+      continue;
     baseline.grants.push({ ...person, id: row.id, role: row.role, scope: row.scope, state: row.state });
   }
   if (Array.isArray(value.history)) {
-    baseline.history = value.history.filter((entry) => typeof entry === "string").slice(0, 100).map((entry) => entry.slice(0, 300));
+    baseline.history = value.history
+      .filter((entry) => typeof entry === "string")
+      .slice(0, 100)
+      .map((entry) => entry.slice(0, 300));
   }
   if (Array.isArray(value.bindings)) {
     baseline.bindings = [...new Set(value.bindings.filter((id) => initialGrants.some((row) => row.personId === id)))];
   }
   if (value.accounts && typeof value.accounts === "object") {
-    baseline.accounts = Object.fromEntries(Object.entries(value.accounts).filter(([id, status]) =>
-      initialGrants.some((row) => row.personId === id) && ["pending", "active", "disabled"].includes(status)
-    ));
+    baseline.accounts = Object.fromEntries(
+      Object.entries(value.accounts).filter(
+        ([id, status]) =>
+          initialGrants.some((row) => row.personId === id) && ["pending", "active", "disabled"].includes(status),
+      ),
+    );
   }
   return baseline;
 }
