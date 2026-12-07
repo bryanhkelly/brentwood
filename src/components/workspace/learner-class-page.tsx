@@ -48,6 +48,8 @@ export type LearnerClassPageProps = {
         session: { title: string; detail?: string; description?: string };
         delivery: LearnerClassDelivery;
         activities: readonly LearningActivityItem[];
+        /** Owner-resolved presentation only; never grants or revokes business permissions. */
+        experiencePresentation?: "participation" | "instructional";
         selectedActivityId?: string;
         progress?: { label: string; value: number; max: number; description?: string };
         tabs: readonly ContentTab[];
@@ -120,6 +122,8 @@ export function LearnerClassPage({
       sessionHeading.current?.focus();
     }
   }, [selectedActivityId]);
+  const participation = state.kind === "ready" && state.experiencePresentation === "participation";
+  const activityOutline = !participation || (state.kind === "ready" && state.activities.length > 0);
   const activities = state.kind === "ready" ? state.activities : [];
   const selectedIndex = activities.findIndex((item) => item.id === selectedActivityId);
   const previousActivity = selectedIndex > 0 ? activities[selectedIndex - 1] : undefined;
@@ -230,7 +234,7 @@ export function LearnerClassPage({
               </Stack>
             </Surface>
           )}
-          {focused && (
+          {focused && activityOutline && (
             <Stack gap="compact">
               {state.progress && <DashboardProgress {...state.progress} />}
               <Inline justify="between">
@@ -269,7 +273,7 @@ export function LearnerClassPage({
           )}
           <div
             className={
-              focused
+              focused || !activityOutline
                 ? "grid min-w-0 gap-6"
                 : "grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(14rem,18rem)]"
             }
@@ -297,7 +301,7 @@ export function LearnerClassPage({
                 />
               )}
             </Stack>
-            <div id={outlineId} hidden={focused && !outlineOpen}>
+            {activityOutline && <div id={outlineId} hidden={focused && !outlineOpen}>
               <Stack gap="relaxed">
                 {!focused && state.progress && <DashboardProgress {...state.progress} />}
                 <LearningActivityList
@@ -307,7 +311,7 @@ export function LearnerClassPage({
                   onOpen={onSelectActivity ? openActivity : undefined}
                 />
               </Stack>
-            </div>
+            </div>}
           </div>
         </Stack>
       )}
