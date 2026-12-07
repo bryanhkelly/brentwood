@@ -340,6 +340,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --no-audit --no-fund
+      - run: npm run reference:design
       - run: npm run reference:test
       - run: npm run reference:build
       - run: npx playwright install --with-deps chromium
