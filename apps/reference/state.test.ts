@@ -2802,7 +2802,7 @@ test("calendar conflicts use commitment status, all-day blocks and recurrence co
 });
 
 test("credential list, direct detail and search share the owner-scoped projection", async () => {
-  const { visibleCredentialRecords, pilotMessageActor } = await import("./record-access.ts");
+  const { visibleCredentialRecords, visibleCredentialDetail, pilotMessageActor } = await import("./record-access.ts");
   const { personalLearningOfferings } = await import("./ecosystem-state.ts");
   const { additionalWorkspaceRecords } = await import("./workspace-record-index.ts");
   const seed = initialState();
@@ -2813,6 +2813,15 @@ test("credential list, direct detail and search share the owner-scoped projectio
   };
   const rows = visibleCredentialRecords(state, "adult");
   assert.ok(rows.length > 0);
+  const badge = visibleCredentialDetail(state, "adult", "danielle-budgeting-badge");
+  assert.ok(badge);
+  assert.equal(badge.sourceTitle, "Financial Wellness");
+  assert.deepEqual(badge.evidence, finance.lessons);
+  assert.deepEqual(badge.skills, ["Budget planning"]);
+  assert.deepEqual(badge.related.map((row) => row.id), ["danielle-finance-certificate"]);
+  assert.ok(badge.criteria[0]?.includes("all 4 activities"));
+  assert.equal(visibleCredentialDetail(state, "olderAdult", "danielle-budgeting-badge"), undefined);
+  assert.equal(visibleCredentialDetail(state, "family", "danielle-budgeting-badge"), undefined);
   const records = additionalWorkspaceRecords(state, "adult").find((group) => group.id === "credential-records");
   assert.deepEqual(
     records?.items.map((item) => item.label),
