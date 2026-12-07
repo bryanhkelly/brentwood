@@ -2318,6 +2318,13 @@ test("SHCU executive evidence excludes unrelated institutions and follows partic
   assert.equal(measures(state).registrations, 2);
   assert.equal(measures(state).activities, 3);
   assert.equal(measures(state)["activity-completions"], 0);
+  assert.equal(measures(state).started, 2);
+  assert.equal(measures(state)["in-progress"], 2);
+  assert.equal(measures(state)["not-started"], 0);
+  assert.equal(measures(state).capacity, 24);
+  assert.equal(measures(state).available, 22);
+  assert.equal(measures(state).attendance, null);
+  assert.equal(measures(state).credentials, null);
   const next = {
     ...state,
     personalLearning: {
@@ -2330,6 +2337,8 @@ test("SHCU executive evidence excludes unrelated institutions and follows partic
   };
   assert.equal(measures(next).activities, 5);
   assert.equal(measures(next)["activity-completions"], 1);
+  assert.equal(measures(next)["in-progress"], 1);
+  assert.equal(measures(next).reach, 2);
   assert.deepEqual(organizationReport(state, "national-denomination"), organizationReport(next, "national-denomination"));
   assert.equal(resolveRoute("/executive/shcu").kind, "shcuExecutive");
   assert.equal(resolveRoute("/personal-learning/classes/demo-shcu-digital").kind, "personalLearningClass");
