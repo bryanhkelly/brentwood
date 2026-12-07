@@ -124,10 +124,34 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
             "All activities completed.",
             routes.learning.path,
           ),
-          m("credentials", "Credentials earned", personalCredentialProjection(persona, placements).length, "Issued fictional credentials, distinct from activity completion.", routes.learning.path),
-          m("goals", "Personal learning goals", state.participantIntelligence[persona]?.goals.length ?? 0, "Voluntarily selected personal learning goals.", routes.learning.path),
-          m("feedback", "Class reflections submitted", Object.keys(state.participantIntelligence[persona]?.reflections ?? {}).length, "Personal completed-class reflections.", routes.learning.path),
-          m("skill-evidence", "Skills with activity evidence", personalSkillEvidence(placements).length, "Skills supported by completed activities; not verified competencies.", routes.learning.path),
+          m(
+            "credentials",
+            "Credentials earned",
+            personalCredentialProjection(persona, placements).length,
+            "Issued fictional credentials, distinct from activity completion.",
+            routes.learning.path,
+          ),
+          m(
+            "goals",
+            "Personal learning goals",
+            state.participantIntelligence[persona]?.goals.length ?? 0,
+            "Voluntarily selected personal learning goals.",
+            routes.learning.path,
+          ),
+          m(
+            "feedback",
+            "Class reflections submitted",
+            Object.keys(state.participantIntelligence[persona]?.reflections ?? {}).length,
+            "Personal completed-class reflections.",
+            routes.learning.path,
+          ),
+          m(
+            "skill-evidence",
+            "Skills with activity evidence",
+            personalSkillEvidence(placements).length,
+            "Skills supported by completed activities; not verified competencies.",
+            routes.learning.path,
+          ),
         ],
       };
     }
@@ -278,7 +302,12 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
             routes.enrollment.path,
           ),
           m("enrolled", "Enrolled learners", site.enrolled, "Confirmed pilot roster.", routes.enrollment.path),
-          m("attendance-coverage", "Learners with recorded attendance", roster.filter((row) => attendanceFor(state, row.id).recorded > 0).length, "Distinct pilot learners with at least one recorded attendance outcome."),
+          m(
+            "attendance-coverage",
+            "Learners with recorded attendance",
+            roster.filter((row) => attendanceFor(state, row.id).recorded > 0).length,
+            "Distinct pilot learners with at least one recorded attendance outcome.",
+          ),
           m("capacity", "Available places", site.available, "Unoccupied pilot seats."),
         ],
       };
@@ -312,7 +341,13 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
         ],
       };
     case "shcuExecutive":
-      return organizationReport(state, "shcu") ?? { title: "SHCU executive intelligence", scope: "SHCU reference", measures: [] };
+      return (
+        organizationReport(state, "shcu") ?? {
+          title: "SHCU executive intelligence",
+          scope: "SHCU reference",
+          measures: [],
+        }
+      );
     case "intelligence":
       return {
         title: "Network intelligence",
@@ -413,7 +448,9 @@ export function ScopedReporting({
         eyebrow={scope.title}
         subtitle={scope.scope + " · " + period}
         actions={
-          effectiveOrganization && persona !== "shcuExecutive" ? <Link href={"#/organizations/" + effectiveOrganization}>Organization profile</Link> : undefined
+          effectiveOrganization && persona !== "shcuExecutive" ? (
+            <Link href={"#/organizations/" + effectiveOrganization}>Organization profile</Link>
+          ) : undefined
         }
       />
       <Stack gap="relaxed">
@@ -425,36 +462,38 @@ export function ScopedReporting({
             <MetricCard key={item.id} label={item.label} value={item.value ?? "Unavailable"} hint={item.definition} />
           ))}
         </Grid>
-        {scope.measures.filter((item) => item.value !== null && persona !== "shcuExecutive").map((item) => {
-          const context: ReportMeasureContext = {
-            id: (effectiveOrganization ?? persona) + "." + item.id,
-            definition: item.definition,
-            unit: "count",
-            population: scope.scope,
-            aggregation: "Count of supplied records or recorded points as defined above",
-            scope: scope.scope,
-            period,
-            timeBasis: "Current browser-local state",
-            asOf,
-            source: "Shared fictional ecosystem state",
-            verification: "Illustrative; not production evidence",
-            missingValues: "Unavailable is not zero",
-          };
-          return (
-            <ReportChart
-              key={item.id}
-              headingLevel="h2"
-              measureContext={context}
-              spec={{
-                kind: "comparison",
-                title: item.label,
-                description: item.definition,
-                valueLabel: item.label,
-                points: [{ id: item.id, label: "Current snapshot", value: item.value }],
-              }}
-            />
-          );
-        })}
+        {scope.measures
+          .filter((item) => item.value !== null && persona !== "shcuExecutive")
+          .map((item) => {
+            const context: ReportMeasureContext = {
+              id: (effectiveOrganization ?? persona) + "." + item.id,
+              definition: item.definition,
+              unit: "count",
+              population: scope.scope,
+              aggregation: "Count of supplied records or recorded points as defined above",
+              scope: scope.scope,
+              period,
+              timeBasis: "Current browser-local state",
+              asOf,
+              source: "Shared fictional ecosystem state",
+              verification: "Illustrative; not production evidence",
+              missingValues: "Unavailable is not zero",
+            };
+            return (
+              <ReportChart
+                key={item.id}
+                headingLevel="h2"
+                measureContext={context}
+                spec={{
+                  kind: "comparison",
+                  title: item.label,
+                  description: item.definition,
+                  valueLabel: item.label,
+                  points: [{ id: item.id, label: "Current snapshot", value: item.value }],
+                }}
+              />
+            );
+          })}
         {persona === "shcuExecutive" && (
           <ReportChart
             headingLevel="h2"
@@ -478,9 +517,13 @@ export function ScopedReporting({
               description: "Each placement is counted once. Activity completion is not an official outcome.",
               valueLabel: "Class placements",
               points: ["not-started", "in-progress", "activity-completions"].flatMap((id) =>
-                scope.measures.filter((item) => item.id === id).map((item) => ({
-                  id: item.id, label: item.label, value: item.value,
-                })),
+                scope.measures
+                  .filter((item) => item.id === id)
+                  .map((item) => ({
+                    id: item.id,
+                    label: item.label,
+                    value: item.value,
+                  })),
               ),
             }}
           />
@@ -506,8 +549,14 @@ export function ShcuExecutiveHome({ state }: { state: PilotState }) {
   const scope = scopeMeasures("shcuExecutive", state);
   const groups = [
     { title: "Community reach", ids: ["reach", "registrations", "classes", "capacity", "available"] },
-    { title: "Learning participation", ids: ["started", "not-started", "in-progress", "activities", "activity-completions"] },
-    { title: "Participant outcomes", ids: ["attendance", "official-completion", "credentials", "feedback", "goals", "confidence", "retention"] },
+    {
+      title: "Learning participation",
+      ids: ["started", "not-started", "in-progress", "activities", "activity-completions"],
+    },
+    {
+      title: "Participant outcomes",
+      ids: ["attendance", "official-completion", "credentials", "feedback", "goals", "confidence", "retention"],
+    },
   ];
   return (
     <PageFrame width="dashboard">
@@ -520,9 +569,16 @@ export function ShcuExecutiveHome({ state }: { state: PilotState }) {
         {groups.map((group) => (
           <DashboardPanel key={group.title} title={group.title}>
             <Grid columns={3}>
-              {scope.measures.filter((item) => group.ids.includes(item.id)).map((item) => (
-                <MetricCard key={item.id} label={item.label} value={item.value ?? "Unavailable"} hint={item.definition} />
-              ))}
+              {scope.measures
+                .filter((item) => group.ids.includes(item.id))
+                .map((item) => (
+                  <MetricCard
+                    key={item.id}
+                    label={item.label}
+                    value={item.value ?? "Unavailable"}
+                    hint={item.definition}
+                  />
+                ))}
             </Grid>
           </DashboardPanel>
         ))}
