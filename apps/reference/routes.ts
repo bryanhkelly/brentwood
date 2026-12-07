@@ -77,6 +77,24 @@ export const routes = {
     label: "Faculty agreements",
     icon: "evidence",
   },
+  curriculumMarketplace: {
+    path: "/marketplace/curriculum",
+    catalogId: "administration.catalog",
+    label: "Curriculum marketplace",
+    icon: "program",
+  },
+  publisherLicensing: {
+    path: "/teaching/practice/licensing",
+    catalogId: "administration.curriculum",
+    label: "My licenses",
+    icon: "class",
+  },
+  siteLicensing: {
+    path: "/operations/curriculum/licenses",
+    catalogId: "administration.catalog",
+    label: "Licensed curriculum",
+    icon: "class",
+  },
   educatorEarnings: {
     path: "/teaching/earnings",
     catalogId: "commerce.billing",
@@ -443,6 +461,11 @@ export function resolveRoute(path: string) {
   if (entrepreneurClass) return { kind: "entrepreneurClass", offeringId: entrepreneurClass[1]! } as const;
   if (path === routes.educatorAgreements.path) return { kind: "educatorAgreements" } as const;
   if (path === routes.siteAgreements.path) return { kind: "siteAgreements" } as const;
+  if (path === routes.curriculumMarketplace.path) return { kind: "curriculumMarketplace" } as const;
+  if (path === routes.publisherLicensing.path) return { kind: "publisherLicensing" } as const;
+  if (path === routes.siteLicensing.path) return { kind: "siteLicensing" } as const;
+  const listing = /^\/marketplace\/curriculum\/(listing-[1-9]\d*)$/.exec(path);
+  if (listing) return { kind: "curriculumListing", listingId: listing[1]! } as const;
   if (path === routes.educatorEarnings.path) return { kind: "educatorEarnings" } as const;
   const educatorDelivery = /^\/teaching\/practice\/classes\/(ai-business|offering-[1-9]\d*)$/.exec(path);
   if (educatorDelivery) return { kind: "educatorDelivery", offeringId: educatorDelivery[1]! } as const;
@@ -578,4 +601,8 @@ export function educatorCoursePath(id: string) {
 export function educatorClassPath(id: string, view: "record" | "delivery" | "registration") {
   const prefix = view === "record" ? "/classes/" : view === "delivery" ? "/teaching/practice/classes/" : "/register/";
   return prefix + encodeURIComponent(id);
+}
+
+export function curriculumListingPath(id: string) {
+  return routes.curriculumMarketplace.path + "/" + encodeURIComponent(id);
 }

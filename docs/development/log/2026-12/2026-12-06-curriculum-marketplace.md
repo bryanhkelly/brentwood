@@ -1,0 +1,3 @@
+# Curriculum marketplace reference
+
+Added publisher listing, version-specific site licensing, marketplace discovery, licensed curriculum adoption, read-only instructor resources, and simulated license revenue. Existing Brentwood DirectoryPage, DirectoryTable, PageFrame, Panel, form controls and StaffClassWorkspacePage are reused. No package exports, custom CSS or production services. Acquired licenses survive withdrawal. Site adoption supplements the existing class rather than replacing its original curriculum. The prior commercial revision reference CI passed; broader formatting verification failed. Current build and visual acceptance remain outstanding.

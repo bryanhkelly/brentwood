@@ -36,6 +36,7 @@ import {
   type PracticeSite,
 } from "./educator-state";
 import { educatorClassPath, routes } from "./routes";
+import { licensingTotals } from "./licensing-state";
 import { siteProjection, type PilotState } from "./state";
 
 export function EducatorCommerce({
@@ -173,6 +174,18 @@ export function EducatorCommerce({
               </Panel>
             )}
           </>
+        )}
+        {earnings && (
+          <Panel title="Curriculum licensing" description="Separate from teaching tuition; all transactions are simulated.">
+            <Stack>
+              <RecordFacts items={[
+                { label: "Licenses acquired", value: String(licensingTotals(state.licensing).acquired) },
+                { label: "Simulated license fees collected", value: money(licensingTotals(state.licensing).collected) },
+                { label: "Simulated license fees settled", value: money(licensingTotals(state.licensing).settled) },
+              ]} />
+              <Button variant="outline" onClick={() => go(routes.publisherLicensing.path)}>View license history</Button>
+            </Stack>
+          </Panel>
         )}
         {(earnings || operator) && (
           <>

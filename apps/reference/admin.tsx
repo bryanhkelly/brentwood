@@ -27,6 +27,7 @@ import {
 } from "../../src/reference/fixtures/example-record-images";
 import { educatorClassPath, routes } from "./routes";
 import { practiceSiteName } from "./educator-state";
+import { licensedMaterials, licensingCourses } from "./licensing-state";
 import { applicant, enrolledPeople, instructorFor, siteProjection, type PilotState } from "./state";
 
 const program = pilotClass.title;
@@ -432,8 +433,13 @@ export function AdminExperience({
               name: pilotClass.title,
               facts: [...record.facts, { label: "Pinned curriculum", value: pinned }],
               curriculum: {
-                rows: [{ id: "digital", name: program, version: pinned, adoption: "Pinned", openAllowed: true }],
-                onOpen: () => go("/curriculum/digital"),
+                rows: [
+                  { id: "digital", name: program, version: pinned, adoption: "Pinned", openAllowed: true },
+                  ...licensedMaterials(state.licensing, licensingCourses(state.educatorCurriculum, state.educatorAuthoredCourses)).map(({ license, listing }) => ({
+                    id: license.id, name: listing.title, version: String(listing.version), adoption: "Licensed supplemental", openAllowed: true,
+                  })),
+                ],
+                onOpen: (id) => go(id === "digital" ? "/curriculum/digital" : routes.siteLicensing.path),
               },
               imageSrc: exampleClassArtwork,
               status: active,

@@ -36,6 +36,7 @@ import { CurriculumExperience } from "./curriculum";
 import { ClassroomConnectExperience } from "./classroom-connect";
 import { EducatorExperience } from "./educator";
 import { EducatorCommerce } from "./educator-commerce";
+import { LicensingExperience } from "./licensing";
 import { EducatorDelivery, EducatorRegistration } from "./educator-delivery";
 import { CatalogExperience } from "./catalog";
 import { OutreachExperience } from "./outreach";
@@ -324,6 +325,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 routes.surveys,
                 routes.studentServices,
                 routes.catalog,
+                routes.curriculumMarketplace,
+                routes.siteLicensing,
                 routes.completion,
                 routes.fieldTrips,
                 routes.schoolYears,
@@ -352,6 +355,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                       routes.practice,
                       routes.affiliations,
                       routes.educatorCurriculum,
+                      routes.publisherLicensing,
                       routes.offerings,
 
                       routes.educatorAgreements,
@@ -439,6 +443,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         go={navigate}
       />
     );
+  } else if (route.kind === "curriculumMarketplace" || route.kind === "curriculumListing" || route.kind === "publisherLicensing" || route.kind === "siteLicensing") {
+    page = <LicensingExperience key={path + epoch} kind={route.kind} id={route.kind === "curriculumListing" ? route.listingId : undefined} state={state} update={update} go={navigate} />;
   } else if (route.kind === "educatorAgreements" || route.kind === "siteAgreements" || route.kind === "educatorEarnings") {
     page = (
       <EducatorCommerce key={route.kind + epoch} kind={route.kind} state={state} update={update} go={navigate} />

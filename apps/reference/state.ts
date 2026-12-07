@@ -37,6 +37,7 @@ import {
 } from "../../src/reference/fixtures/curriculum-state.ts";
 
 import { initialPractice, restorePractice, type PracticeState } from "./educator-state.ts";
+import { initialLicensing, licensingCourses, restoreLicensing, type LicensingState } from "./licensing-state.ts";
 
 import {
   completionConfirmed,
@@ -86,6 +87,7 @@ export const storageKey = "brentwood-reference:pilot:v1";
 export type PilotState = {
   commerce: CommerceSnapshot;
   practice: PracticeState;
+  licensing: LicensingState;
   educatorCurriculum: CurriculumSnapshot;
   educatorAuthoredCourses: AuthoredCourse[];
   educatorPrivateProfile: ProfileVersion;
@@ -130,6 +132,7 @@ export function initialState(): PilotState {
   return {
     commerce: initialCommerce(),
     practice: initialPractice(),
+    licensing: initialLicensing(),
     educatorCurriculum: structuredClone(independentCurriculumSeed),
     educatorAuthoredCourses: [],
     educatorPrivateProfile: { ...independentProfile },
@@ -228,6 +231,7 @@ export function restoreState(raw: string | null): PilotState {
     return reconcileLaunchReadiness({
       commerce: restoreCommerce(value.commerce),
       practice: restorePractice(value.practice, educatorCurriculum, educatorAuthoredCourses),
+      licensing: restoreLicensing(value.licensing, licensingCourses(educatorCurriculum, educatorAuthoredCourses)),
       educatorCurriculum,
       educatorAuthoredCourses,
       educatorPrivateProfile: restoreProfile(value.educatorPrivateProfile, independentProfile),
