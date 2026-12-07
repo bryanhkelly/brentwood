@@ -173,6 +173,13 @@ const fields: Partial<Record<AccountSection, readonly Setting[]>> = {
     { id: "signature", label: "Message signature" },
   ],
   learning: [
+    {
+      id: "guidanceLevel",
+      label: "Product guidance",
+      description: "Enhanced offers more tips; Standard offers occasional guidance; Minimal offers feature updates only; Off disables proactive guidance. Manual help is always available.",
+      options: ["Enhanced", "Standard", "Minimal", "Off"],
+      initial: "Standard",
+    },
     { id: "goals", label: "Learning goals" },
     { id: "interests", label: "Learning interests" },
     { id: "reminders", label: "Study reminders", options: ["Daily", "Weekly", "Off"], initial: "Weekly" },
