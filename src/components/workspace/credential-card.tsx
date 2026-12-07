@@ -2,9 +2,10 @@ import { type ReactNode } from "react";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
 import { Grid, Stack } from "../ui/layout";
+import { Link } from "../ui/link";
 import { Typography } from "../ui/typography";
 import { EmptyState } from "./empty-state";
-import { EntityCard, RecordAttribution } from "./record-layout";
+import { RecordAttribution } from "./record-layout";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
 
 export type AchievementKind = "digital_badge" | "completion_certificate";
@@ -42,10 +43,11 @@ export function CredentialArtwork({
   kind?: AchievementKind;
   motif?: AchievementMotif;
   imageSrc?: string;
-  size?: "card" | "record" | "hero";
+  size?: "compact" | "card" | "record" | "hero";
 }) {
   const palette = palettes[motif] ?? palettes.learning;
-  const sizing = size === "hero" ? "h-48 w-full max-w-72" : size === "record" ? "size-28" : "h-32 w-full max-w-48";
+  const sizing =
+    size === "compact" ? "size-16" : size === "hero" ? "h-48 w-full max-w-72" : size === "record" ? "size-28" : "h-32 w-full max-w-48";
   if (imageSrc) return <img src={imageSrc} alt="" className={cn("object-contain", sizing)} />;
   const symbol = motif === "finance" ? (
     <g fill="none" stroke={palette.ink} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
@@ -99,21 +101,37 @@ export function CredentialCard({ record, href, onOpen }: {
 }) {
   const kind = record.kind ?? "completion_certificate";
   const kindLabel = kind === "digital_badge" ? "Digital badge" : "Certificate";
+  const credentialHref = record.openAllowed ? href : undefined;
+  const canOpen = record.openAllowed && !href && onOpen;
   return (
-    <EntityCard
-      presentation="rich"
-      title={record.title}
-      href={record.openAllowed ? href : undefined}
-      eyebrow={kindLabel}
-      visual={<CredentialArtwork kind={kind} motif={record.motif} imageSrc={record.artworkSrc} />}
-      subtitle={record.issuer && <RecordAttribution name={record.issuer} href={record.issuerHref} imageSrc={record.issuerImageSrc} />}
-      status={record.status && <StatusBadge tone={record.status.tone}>{record.status.label}</StatusBadge>}
-      meta={record.period}
-      actions={record.openAllowed && !href && onOpen ? <Button size="sm" variant="outline" onClick={onOpen}>View credential</Button> : undefined}
+    <article
+      data-credential-card="compact"
+      className="flex w-full min-w-0 max-w-88 items-start gap-3 border border-border/70 bg-card p-3 transition-colors hover:border-border"
     >
-      {record.detail}
-      {record.result && <Typography as="p" variant="caption">{record.result}</Typography>}
-    </EntityCard>
+      <div className="shrink-0">
+        <CredentialArtwork kind={kind} motif={record.motif} imageSrc={record.artworkSrc} size="compact" />
+      </div>
+      <div className="min-w-0 flex-1">
+        <Stack gap="compact">
+          <div className="min-w-0">
+            <Typography as="h3" variant="body" className="font-semibold">
+              {credentialHref ? <Link variant="entity" href={credentialHref}>{record.title}</Link> : record.title}
+            </Typography>
+            {record.issuer && (
+              <Typography as="p" variant="caption" tone="muted">
+                <RecordAttribution name={record.issuer} href={record.issuerHref} imageSrc={record.issuerImageSrc} />
+              </Typography>
+            )}
+          </div>
+          <Typography as="p" variant="caption" tone="muted">
+            {record.detail || kindLabel} · {record.period}
+          </Typography>
+          {record.result && <Typography as="p" variant="caption">{record.result}</Typography>}
+          {record.status && <div><StatusBadge tone={record.status.tone}>{record.status.label}</StatusBadge></div>}
+          {canOpen && <Button size="sm" variant="outline" onClick={onOpen}>View credential</Button>}
+        </Stack>
+      </div>
+    </article>
   );
 }
 
@@ -132,7 +150,7 @@ export function CredentialCollection({ records, recordHref, onOpen, empty }: {
   );
   return (
     <Stack gap="standard">
-      <Grid columns={3} aria-label="Badges and certificates">
+      <Grid columns={4} gap="compact" align="start" aria-label="Badges and certificates">
         {ordered.map((record) => <CredentialCard key={record.id} record={record} href={recordHref?.(record.id)} onOpen={onOpen ? () => onOpen(record.id) : undefined} />)}
       </Grid>
     </Stack>
