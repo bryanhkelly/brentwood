@@ -914,12 +914,10 @@ body {
    It follows primary content in reading order until both panes have room. */
 @container workspace-dashboard (min-width: 56rem) {
   .can-dashboard-grid[data-rail="true"] {
-    grid-template-columns: minmax(0, 1fr) minmax(var(--workspace-rail-min), 26%);
+    grid-template-columns: minmax(0, 3fr) minmax(var(--workspace-rail-min), 1fr);
   }
-}
-@container workspace-dashboard (min-width: 80rem) {
-  .can-dashboard-grid[data-rail="true"] {
-    grid-template-columns: minmax(0, 1fr) minmax(var(--workspace-rail-min), var(--workspace-rail-max));
+  .can-dashboard-grid[data-rail="true"][data-composition="contextual"] {
+    grid-template-columns: minmax(0, 2fr) minmax(var(--workspace-rail-min), 1fr);
   }
 }
 @container workspace-record (min-width: 56rem) {
