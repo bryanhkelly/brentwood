@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { restoreCalendarEvents, visiblePersonalEvents } from "./calendar-state.ts";
 import {
   notificationItems,
   changeNotificationStatus,
@@ -461,7 +462,10 @@ test("launch readiness consumes current site, planning, staffing and safety evid
     sessionTimes: { m3: { date: "2026-12-09", start: "14:30", end: "15:30" } },
   };
   assert.equal(validLaunchSchedule(movedPlan), true);
-  assert.equal(validLaunchSchedule({ ...movedPlan, sessionTimes: { m3: { date: "2026-12-03", start: "09:30", end: "10:30" } } }), false);
+  assert.equal(
+    validLaunchSchedule({ ...movedPlan, sessionTimes: { m3: { date: "2026-12-03", start: "09:30", end: "10:30" } } }),
+    false,
+  );
   const moved = reconcileLaunchReadiness({ ...state, launch: { ...state.launch, operationsPlan: movedPlan } });
   assert.equal(moved.launch.preparation.schedule, undefined);
   assert.equal(moved.launch.review, false);
@@ -505,7 +509,9 @@ test("versioned qualification assesses applicable questions and separates draft,
   const draft = saveQualification(undefined, "both", { room: "yes" }, "")!;
   assert.equal(submitQualification(draft), draft);
   const answers = Object.fromEntries(applicableQuestions("both").map((question) => [question.id, "yes" as const]));
-  const incomplete = submitQualification(saveQualification(draft, "both", { ...answers, devices: "no" }, "Device gap")!);
+  const incomplete = submitQualification(
+    saveQualification(draft, "both", { ...answers, devices: "no" }, "Device gap")!,
+  );
   assert.equal(reviewQualification(incomplete, "ready", "Not ready"), incomplete);
   const followup = reviewQualification(incomplete, "follow-up", "Supply devices");
   assert.deepEqual(restoreQualification(JSON.parse(JSON.stringify(followup))), followup);
@@ -544,8 +550,13 @@ test("audience evidence requires a complete submission and pins operator review 
   assert.deepEqual(incomplete.family?.evidence, ["guardian"]);
   assert.equal(submitAudienceDraft(incomplete, "family"), incomplete);
   assert.equal(reviewAudienceDraft(incomplete, "family", "accepted", "Reviewed"), incomplete);
-  const ready = saveAudienceDraft(incomplete, "family", "Application notes", true,
-    launchAudienceEvidence.family.map((item) => item.id));
+  const ready = saveAudienceDraft(
+    incomplete,
+    "family",
+    "Application notes",
+    true,
+    launchAudienceEvidence.family.map((item) => item.id),
+  );
   const submitted = submitAudienceDraft(ready, "family");
   assert.equal(reviewAudienceDraft(submitted, "family", "accepted", ""), submitted);
   const reviewed = reviewAudienceDraft(submitted, "family", "returned", "Clarify application");
@@ -905,4 +916,26 @@ test("notification topic rules and snooze persist independently from read status
     ),
     true,
   );
+});
+
+test("personal calendar events persist and are visible only to owner and invitees", () => {
+  const event = {
+    id: "personal-test",
+    owner: "teaching" as const,
+    title: "Planning conference",
+    description: "Fictional appointment",
+    date: "2026-12-10",
+    start: "09:00",
+    end: "10:00",
+    invitees: ["family" as const],
+    cancelled: false,
+  };
+  const saved = restoreState(JSON.stringify({ ...initialState(), calendarEvents: [event] }));
+  assert.deepEqual(saved.calendarEvents, [event]);
+  assert.deepEqual(visiblePersonalEvents(saved.calendarEvents ?? [], "teaching"), [event]);
+  assert.deepEqual(visiblePersonalEvents(saved.calendarEvents ?? [], "family"), [event]);
+  assert.deepEqual(visiblePersonalEvents(saved.calendarEvents ?? [], "dashboard"), []);
+  assert.deepEqual(restoreCalendarEvents([{ ...event, date: "2026-02-30" }, { ...event, end: "08:00" }]), []);
+  const cancelled = { ...event, cancelled: true };
+  assert.deepEqual(restoreCalendarEvents([cancelled]), [cancelled]);
 });

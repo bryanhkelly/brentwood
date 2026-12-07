@@ -664,7 +664,8 @@ export function launchPreparationEvidence(state: PilotState) {
       title: "Safety & Readiness",
       evidence: !state.safeguardingReviewed
         ? "Safeguarding review required."
-        : qualificationReviewed ? "Safeguarding checklist and simulated qualification assessment reviewed."
+        : qualificationReviewed
+          ? "Safeguarding checklist and simulated qualification assessment reviewed."
           : "Complete the applicable qualification questionnaire and record its readiness recommendation.",
       fingerprint: JSON.stringify([state.safeguardingReviewed, qualification]),
       available: state.safeguardingReviewed && qualificationReviewed,

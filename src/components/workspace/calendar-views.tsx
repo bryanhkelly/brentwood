@@ -14,6 +14,7 @@ type CalendarProps = {
   selectedDate: string;
   onDateChange: (date: string) => void;
   onEntryOpen: (entry: ScheduleEntry) => void;
+  onDayOverflow?: (date: string) => void;
 };
 
 /** Month cells are supplied in calendar order, including leading/trailing blanks.
@@ -26,6 +27,7 @@ export function MonthCalendar({
   selectedDate,
   onDateChange,
   onEntryOpen,
+  onDayOverflow,
   density = "standard",
   showSelectedAgenda = true,
 }: CalendarProps & {
@@ -167,7 +169,7 @@ export function MonthCalendar({
                           >
                             {day.shortLabel}
                           </Button>
-                          {items.slice(0, 3).map((item) => (
+                          {(onDayOverflow ? items.slice(0, 3) : items).map((item) => (
                             <Button
                               key={item.id}
                               variant="outline"
@@ -185,8 +187,8 @@ export function MonthCalendar({
                               </span>
                             </Button>
                           ))}
-                          {items.length > 3 && (
-                            <Button size="sm" variant="ghost" onClick={() => onDateChange(day.date)}>
+                          {onDayOverflow && items.length > 3 && (
+                            <Button size="sm" variant="ghost" onClick={() => onDayOverflow(day.date)}>
                               +{items.length - 3} more
                             </Button>
                           )}
@@ -245,7 +247,8 @@ export function WeekCalendar({
                     <li key={entry.id} className="min-w-0 border border-border bg-muted/30 p-2">
                       <Stack gap="compact">
                         <Typography variant="caption" tone="muted">
-                          {entry.timeLabel}{entry.sourceLabel ? " · " + entry.sourceLabel : ""}
+                          {entry.timeLabel}
+                          {entry.sourceLabel ? " · " + entry.sourceLabel : ""}
                         </Typography>
                         <Button
                           variant="ghost"

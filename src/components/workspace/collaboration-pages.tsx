@@ -250,9 +250,7 @@ export function CalendarPage(props: CalendarPageProps) {
                     {props.filters}
                   </Inline>
                 </Inline>
-                <div
-                  className={props.sidebar ? "grid min-w-0 gap-4 lg:grid-cols-[15rem_minmax(0,1fr)]" : "min-w-0"}
-                >
+                <div className={props.sidebar ? "grid min-w-0 gap-4 lg:grid-cols-[15rem_minmax(0,1fr)]" : "min-w-0"}>
                   {props.sidebar && <aside aria-label="Calendar sources">{props.sidebar}</aside>}
                   <div className="min-w-0">
                     <ContentTabs
@@ -272,6 +270,10 @@ export function CalendarPage(props: CalendarPageProps) {
                               label="Month calendar"
                               weekdays={props.weekdays}
                               cells={props.cells}
+                              onDayOverflow={(date) => {
+                                props.onDateChange(date);
+                                props.onViewChange("day");
+                              }}
                             />
                           ),
                         },

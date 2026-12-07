@@ -36,7 +36,8 @@ export function restoreCalendarEvents(raw: unknown): PersonalCalendarEvent[] {
       !/^([01]\d|2[0-3]):[0-5]\d$/.test(item.start) ||
       !/^([01]\d|2[0-3]):[0-5]\d$/.test(item.end) ||
       item.end <= item.start
-    ) continue;
+    )
+      continue;
     result.push({
       id: item.id,
       owner: item.owner,
@@ -45,7 +46,9 @@ export function restoreCalendarEvents(raw: unknown): PersonalCalendarEvent[] {
       date: item.date,
       start: item.start,
       end: item.end,
-      invitees: personas.filter((persona) => Array.isArray(item.invitees) && item.invitees.includes(persona) && persona !== item.owner),
+      invitees: personas.filter(
+        (persona) => Array.isArray(item.invitees) && item.invitees.includes(persona) && persona !== item.owner,
+      ),
       cancelled: item.cancelled === true,
     });
   }
