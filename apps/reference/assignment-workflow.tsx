@@ -35,16 +35,34 @@ export function AssignmentAuthor({
     <Panel title={record ? "Edit draft assignment" : "Create assignment"}>
       <Stack>
         <Field label="Assignment title" required>
-          <Input maxLength={200} value={title} onChange={(event) => drafts.write(draftKey, { title: event.target.value })} />
+          <Input
+            maxLength={200}
+            value={title}
+            onChange={(event) => drafts.write(draftKey, { title: event.target.value })}
+          />
         </Field>
         <Field label="Instructions" required>
-          <Textarea maxLength={12000} value={instructions} onChange={(event) => drafts.write(draftKey, { instructions: event.target.value })} />
+          <Textarea
+            maxLength={12000}
+            value={instructions}
+            onChange={(event) => drafts.write(draftKey, { instructions: event.target.value })}
+          />
         </Field>
         <Field label="Due date">
-          <Input type="date" value={dueDate} onChange={(event) => drafts.write(draftKey, { dueDate: event.target.value })} />
+          <Input
+            type="date"
+            value={dueDate}
+            onChange={(event) => drafts.write(draftKey, { dueDate: event.target.value })}
+          />
         </Field>
         <Field label="Maximum points" required>
-          <Input type="number" min={0} max={10000} value={max} onChange={(event) => drafts.write(draftKey, { max: event.target.value })} />
+          <Input
+            type="number"
+            min={0}
+            max={10000}
+            value={max}
+            onChange={(event) => drafts.write(draftKey, { max: event.target.value })}
+          />
         </Field>
         <DraftFeedback drafts={drafts} draftKey={draftKey} />
         <Button
@@ -165,11 +183,19 @@ export function AssignmentDetail({
               />
             </Field>
             <Field label="Feedback">
-              <Textarea maxLength={4000} value={feedback} onChange={(event) => drafts.write(gradeKey, { feedback: event.target.value })} />
+              <Textarea
+                maxLength={4000}
+                value={feedback}
+                onChange={(event) => drafts.write(gradeKey, { feedback: event.target.value })}
+              />
             </Field>
             {head && (
               <Field label="Revision reason" required>
-                <Input maxLength={1000} value={reason} onChange={(event) => drafts.write(gradeKey, { reason: event.target.value })} />
+                <Input
+                  maxLength={1000}
+                  value={reason}
+                  onChange={(event) => drafts.write(gradeKey, { reason: event.target.value })}
+                />
               </Field>
             )}
             <DraftFeedback drafts={drafts} draftKey={gradeKey} />

@@ -12,11 +12,21 @@ export function DraftFeedback({ drafts, draftKey }: { drafts: DraftAccess; draft
   if (!drafts.values[draftKey]) return null;
   return (
     <Stack gap="compact">
-      <Typography variant="caption" tone="muted">Private working copy · Not submitted or published</Typography>
-      <SaveStatus state={drafts.storageFailed
-        ? { kind: "failed", detail: "The draft is held in memory only. Retry before leaving or refreshing." }
-        : { kind: "saved" }} />
-      {drafts.storageFailed && <Button variant="outline" onClick={drafts.retry}>Retry draft save</Button>}
+      <Typography variant="caption" tone="muted">
+        Private working copy · Not submitted or published
+      </Typography>
+      <SaveStatus
+        state={
+          drafts.storageFailed
+            ? { kind: "failed", detail: "The draft is held in memory only. Retry before leaving or refreshing." }
+            : { kind: "saved" }
+        }
+      />
+      {drafts.storageFailed && (
+        <Button variant="outline" onClick={drafts.retry}>
+          Retry draft save
+        </Button>
+      )}
     </Stack>
   );
 }

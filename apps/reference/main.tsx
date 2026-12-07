@@ -1800,9 +1800,25 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         update={(dailyAttendance) => update({ ...state, dailyAttendance })}
       />
     );
-  } else if (route.kind === "intelligence" || route.kind === "geography" || route.kind === "funding" || route.kind === "impact" || route.kind === "reports" || route.kind === "analysis") {
+  } else if (
+    route.kind === "intelligence" ||
+    route.kind === "geography" ||
+    route.kind === "funding" ||
+    route.kind === "impact" ||
+    route.kind === "reports" ||
+    route.kind === "analysis"
+  ) {
     const Example = extendedPages[route.kind];
-    page = <CurrentIntelligence key={route.kind + epoch} kind={route.kind} state={state} asOf={notificationClock} historicalExample={<Example />} go={navigate} />;
+    page = (
+      <CurrentIntelligence
+        key={route.kind + epoch}
+        kind={route.kind}
+        state={state}
+        asOf={notificationClock}
+        historicalExample={<Example />}
+        go={navigate}
+      />
+    );
   } else if (isExtended) {
     const Experience = extendedPages[route.kind as keyof typeof extendedPages];
     page = <Experience key={route.kind + epoch} />;
@@ -2231,7 +2247,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           <Notice tone="attention">
             <Stack>
               <Typography>Browser storage unavailable. Changes last only until reload.</Typography>
-              <Button variant="outline" onClick={() => update(state)}>Retry local save</Button>
+              <Button variant="outline" onClick={() => update(state)}>
+                Retry local save
+              </Button>
             </Stack>
           </Notice>
         )}

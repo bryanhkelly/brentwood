@@ -277,13 +277,25 @@ export function awardFunding(
   const opportunity = state.opportunities.find((row) => row.id === candidate?.opportunityId);
   const awards = state.fundingAwards ?? [];
   if (
-    actor !== "sponsor" || !candidate || candidate.stage !== "deployed" || !candidate.classId ||
-    opportunity?.method !== "native" || !validFundingAmount(amountCents) || !evidence.trim() ||
+    actor !== "sponsor" ||
+    !candidate ||
+    candidate.stage !== "deployed" ||
+    !candidate.classId ||
+    opportunity?.method !== "native" ||
+    !validFundingAmount(amountCents) ||
+    !evidence.trim() ||
     awards.some((row) => row.candidateId === candidateId)
-  ) return state;
+  )
+    return state;
   const award: FundingAward = {
-    id: nextId("award-", awards), candidateId, opportunityId: opportunity.id,
-    site: candidate.site, classId: candidate.classId, amountCents, currency: "USD", evidence: evidence.trim().slice(0, 1000),
+    id: nextId("award-", awards),
+    candidateId,
+    opportunityId: opportunity.id,
+    site: candidate.site,
+    classId: candidate.classId,
+    amountCents,
+    currency: "USD",
+    evidence: evidence.trim().slice(0, 1000),
   };
   return { ...state, fundingAwards: [...awards, award] };
 }
@@ -305,9 +317,22 @@ export function submitFundingClaim(
 ): OpportunityState {
   const award = state.fundingAwards?.find((row) => row.id === awardId);
   const claims = state.fundingClaims ?? [];
-  if (!award || award.site !== site || !validFundingAmount(amountCents) || amountCents > fundingBalance(state, awardId).available ||
-    !evidence.trim() || claims.some((row) => row.awardId === awardId && row.evidence === evidence.trim().slice(0, 1000))) return state;
-  return { ...state, fundingClaims: [...claims, { id: nextId("claim-", claims), awardId, amountCents, evidence: evidence.trim().slice(0, 1000) }] };
+  if (
+    !award ||
+    award.site !== site ||
+    !validFundingAmount(amountCents) ||
+    amountCents > fundingBalance(state, awardId).available ||
+    !evidence.trim() ||
+    claims.some((row) => row.awardId === awardId && row.evidence === evidence.trim().slice(0, 1000))
+  )
+    return state;
+  return {
+    ...state,
+    fundingClaims: [
+      ...claims,
+      { id: nextId("claim-", claims), awardId, amountCents, evidence: evidence.trim().slice(0, 1000) },
+    ],
+  };
 }
 
 export function reconcileFundingClaim(
@@ -319,9 +344,21 @@ export function reconcileFundingClaim(
   const claims = state.fundingClaims ?? [];
   const claim = claims.find((row) => row.id === claimId);
   reference = reference.trim();
-  if (actor !== "sponsor" || !claim || claim.disbursement || !reference || reference.length > 100 ||
-    claims.some((row) => row.disbursement?.reference === reference)) return state;
-  return { ...state, fundingClaims: claims.map((row) => row.id === claimId ? { ...row, disbursement: { reference, amountCents: row.amountCents } } : row) };
+  if (
+    actor !== "sponsor" ||
+    !claim ||
+    claim.disbursement ||
+    !reference ||
+    reference.length > 100 ||
+    claims.some((row) => row.disbursement?.reference === reference)
+  )
+    return state;
+  return {
+    ...state,
+    fundingClaims: claims.map((row) =>
+      row.id === claimId ? { ...row, disbursement: { reference, amountCents: row.amountCents } } : row,
+    ),
+  };
 }
 
 export function restoreOpportunities(raw: unknown, practice: PracticeState): OpportunityState {
@@ -396,7 +433,14 @@ export function restoreOpportunities(raw: unknown, practice: PracticeState): Opp
     for (const row of value.fundingAwards) {
       if (!row || row.id !== nextId("award-", restored.fundingAwards!) || typeof row.evidence !== "string") break;
       const candidate = candidates.find((item) => item.id === row.candidateId);
-      if (!candidate || candidate.site !== row.site || candidate.classId !== row.classId || candidate.opportunityId !== row.opportunityId || row.currency !== "USD") break;
+      if (
+        !candidate ||
+        candidate.site !== row.site ||
+        candidate.classId !== row.classId ||
+        candidate.opportunityId !== row.opportunityId ||
+        row.currency !== "USD"
+      )
+        break;
       const next = awardFunding(restored, row.candidateId, row.amountCents, row.evidence, "sponsor");
       if (next === restored) break;
       restored = next;
@@ -406,11 +450,16 @@ export function restoreOpportunities(raw: unknown, practice: PracticeState): Opp
     restored.fundingClaims = [];
     for (const row of value.fundingClaims) {
       const award = restored.fundingAwards?.find((item) => item.id === row?.awardId);
-      if (!row || !award || row.id !== nextId("claim-", restored.fundingClaims!) || typeof row.evidence !== "string") break;
+      if (!row || !award || row.id !== nextId("claim-", restored.fundingClaims!) || typeof row.evidence !== "string")
+        break;
       const next = submitFundingClaim(restored, row.awardId, award.site, row.amountCents, row.evidence);
       if (next === restored) break;
       restored = next;
-      if (row.disbursement && row.disbursement.amountCents === row.amountCents && typeof row.disbursement.reference === "string") {
+      if (
+        row.disbursement &&
+        row.disbursement.amountCents === row.amountCents &&
+        typeof row.disbursement.reference === "string"
+      ) {
         restored = reconcileFundingClaim(restored, row.id, "sponsor", row.disbursement.reference);
       }
     }

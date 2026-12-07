@@ -430,7 +430,12 @@ export function SharedExperience({
         : (thread?.posts ?? []).map((post) => ({
             id: post.id,
             author: name(post.sender),
-            authorHref: post.sender === "instructor" ? "#/people/teacher" : persona === "teaching" ? "#" + personRecordPath("alex") : undefined,
+            authorHref:
+              post.sender === "instructor"
+                ? "#/people/teacher"
+                : persona === "teaching"
+                  ? "#" + personRecordPath("alex")
+                  : undefined,
             body: post.hiddenReason ? "Message hidden by a moderator." : post.body,
             timeLabel: "Demo session",
             own: post.sender === sender,
@@ -501,9 +506,17 @@ export function SharedExperience({
                     id: selected,
                     title: thread?.kind === "class_discussion" ? "Class discussion" : counterpart,
                     subject: thread?.subject ?? subject,
-                    participant: thread?.kind === "class_discussion" ? undefined : { name: counterpart, href: "#" + personRecordPath(sender === "instructor" ? "alex" : "teacher") },
+                    participant:
+                      thread?.kind === "class_discussion"
+                        ? undefined
+                        : {
+                            name: counterpart,
+                            href: "#" + personRecordPath(sender === "instructor" ? "alex" : "teacher"),
+                          },
                     context: pilotClass.title,
-                    contextHref: "#" + (persona === "teaching" ? staffClassPath(pilotClass.id, "instructor") : classPath(pilotClass.id)),
+                    contextHref:
+                      "#" +
+                      (persona === "teaching" ? staffClassPath(pilotClass.id, "instructor") : classPath(pilotClass.id)),
                     messages,
                     status: thread?.locked ? { label: "Locked", tone: "attention" } : undefined,
                     actions: (
@@ -561,9 +574,10 @@ export function SharedExperience({
                           state: { kind: "editing" },
                           onSend: () => {
                             if (!draft.body.trim() || storageFailed) return;
-                            const next = selected === "welcome"
-                              ? sendPilotMessage(state, sender, draft.body)
-                              : { ...state, messageWorkspace: postThread(workspace, sender, selected, draft.body) };
+                            const next =
+                              selected === "welcome"
+                                ? sendPilotMessage(state, sender, draft.body)
+                                : { ...state, messageWorkspace: postThread(workspace, sender, selected, draft.body) };
                             if (selected === "welcome" ? next === state : next.messageWorkspace === workspace) return;
                             update({ ...next, workDrafts: clearWorkDraft(state.workDrafts, replyKey) });
                           },

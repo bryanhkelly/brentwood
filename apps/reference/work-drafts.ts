@@ -2,20 +2,35 @@
 export type WorkDraft = Record<string, string>;
 export type WorkDrafts = Record<string, WorkDraft>;
 
-const keyPattern = /^(dashboard|teaching):(?:assignment-author|assignment-response|assignment-grade|assessment-response|message-reply|message-compose):[a-zA-Z0-9:-]{1,120}$/;
-const fieldsAllowed = new Set(["title", "instructions", "dueDate", "max", "response", "points", "feedback", "reason", "subject", "body"]);
+const keyPattern =
+  /^(dashboard|teaching):(?:assignment-author|assignment-response|assignment-grade|assessment-response|message-reply|message-compose):[a-zA-Z0-9:-]{1,120}$/;
+const fieldsAllowed = new Set([
+  "title",
+  "instructions",
+  "dueDate",
+  "max",
+  "response",
+  "points",
+  "feedback",
+  "reason",
+  "subject",
+  "body",
+]);
 
 export function restoreWorkDrafts(raw: unknown): WorkDrafts {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
   return Object.fromEntries(
-    Object.entries(raw).filter(([key]) => keyPattern.test(key)).slice(0, 200).flatMap(([key, value]) => {
-      if (!value || typeof value !== "object" || Array.isArray(value)) return [];
-      const fields = Object.fromEntries(
-        Object.entries(value).filter(([field, text]) => fieldsAllowed.has(field) && typeof text === "string")
-          .map(([field, text]) => [field, (text as string).slice(0, 12000)]),
-      );
-      return Object.keys(fields).length ? [[key, fields]] : [];
-    }),
+    Object.entries(raw)
+      .filter(([key]) => keyPattern.test(key))
+      .flatMap(([key, value]) => {
+        if (!value || typeof value !== "object" || Array.isArray(value)) return [];
+        const fields = Object.fromEntries(
+          Object.entries(value)
+            .filter(([field, text]) => fieldsAllowed.has(field) && typeof text === "string")
+            .map(([field, text]) => [field, (text as string).slice(0, 12000)]),
+        );
+        return Object.keys(fields).length ? [[key, fields]] : [];
+      }),
   );
 }
 
