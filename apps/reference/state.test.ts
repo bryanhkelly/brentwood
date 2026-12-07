@@ -1686,3 +1686,24 @@ test("identity binding, scoped assignment acceptance and suspension are distinct
   assert.equal(effectiveGrants(enabled, "sam").length, 1);
   assert.deepEqual(restoreRegistry(enabled), enabled);
 });
+
+test("guardian authority is purpose-bound, scoped, and independently revocable", async () => {
+  const {
+    initialRegistry, bindDemoIdentity, acceptAssignment, establishGuardianAuthority,
+    guardianCanRead, revokeGuardianAuthority, restoreRegistry,
+  } = await import("../../src/reference/fixtures/engagement-state.ts");
+  const organization = "Community Learning Network";
+  const seed = initialRegistry();
+  const bound = bindDemoIdentity(seed, "sam", "sam@example.com", organization);
+  const active = acceptAssignment(bound, "sam", "sam");
+  assert.equal(guardianCanRead(active, "sam", "alex", "learning"), false);
+  assert.equal(establishGuardianAuthority(active, "sam", "learning", "Partner Learning Network", "partner-admin"), active);
+  const granted = establishGuardianAuthority(active, "sam", "learning", organization, "community-admin");
+  assert.equal(guardianCanRead(granted, "sam", "alex", "learning"), true);
+  assert.equal(guardianCanRead(granted, "sam", "alex", "attendance"), false);
+  assert.equal(guardianCanRead(granted, "sam", "another-learner", "learning"), false);
+  assert.equal(revokeGuardianAuthority(granted, "authority-1", "partner-admin"), granted);
+  const revoked = revokeGuardianAuthority(granted, "authority-1", "community-admin");
+  assert.equal(guardianCanRead(revoked, "sam", "alex", "learning"), false);
+  assert.deepEqual(restoreRegistry(revoked), revoked);
+});

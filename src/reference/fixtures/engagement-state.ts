@@ -8,11 +8,15 @@ export type EngagementRecord = {
   status: EngagementStatus;
 };
 export type AccountStatus = "pending" | "active" | "disabled";
+export type GuardianPurpose = "academic_records" | "credentials" | "attendance" | "conference" | "learning";
+export type GuardianAuthority = { id: string; guardianId: string; dependentId: string; purpose: GuardianPurpose; verifiedBy: string; revoked: boolean };
+export const guardianPurposes: readonly GuardianPurpose[] = ["academic_records", "credentials", "attendance", "conference", "learning"];
 export type GrantRegistry = {
   grants: PlatformGrant[];
   history: string[];
   accounts?: Record<string, AccountStatus>;
   bindings?: string[];
+  guardianAuthorities?: GuardianAuthority[];
 };
 
 export const scopeOrganizations: Record<string, string> = {
@@ -279,6 +283,41 @@ export function setDemoGlobalAccountStatus(
   );
 }
 
+export function establishGuardianAuthority(
+  registry: GrantRegistry,
+  guardianId: string,
+  purpose: GuardianPurpose,
+  organization: string,
+  verifier: string,
+): GrantRegistry {
+  if (
+    organization !== "Community Learning Network" ||
+    verifier !== "community-admin" ||
+    guardianId === "alex" ||
+    !guardianPurposes.includes(purpose) ||
+    !effectiveGrants(registry, guardianId).some((grant) => grant.role === "Guardian" && scopeOrganizations[grant.scope] === organization)
+  ) return registry;
+  const rows = registry.guardianAuthorities ?? [];
+  if (rows.some((row) => row.guardianId === guardianId && row.dependentId === "alex" && row.purpose === purpose && !row.revoked)) return registry;
+  return recordEvent(registry, {
+    guardianAuthorities: [...rows, { id: "authority-" + (rows.length + 1), guardianId, dependentId: "alex", purpose, verifiedBy: verifier, revoked: false }],
+  }, "Verified guardian authority: " + guardianId + " · " + purpose + ".");
+}
+
+export function revokeGuardianAuthority(registry: GrantRegistry, id: string, verifier: string): GrantRegistry {
+  const rows = registry.guardianAuthorities ?? [];
+  const row = rows.find((item) => item.id === id);
+  if (!row || row.revoked || row.verifiedBy !== verifier) return registry;
+  return recordEvent(registry, {
+    guardianAuthorities: rows.map((item) => item.id === id ? { ...item, revoked: true } : item),
+  }, "Guardian authority revoked: " + id + ".");
+}
+
+export function guardianCanRead(registry: GrantRegistry, guardianId: string, dependentId: string, purpose: GuardianPurpose) {
+  return effectiveGrants(registry, guardianId).some((grant) => grant.role === "Guardian" && scopeOrganizations[grant.scope] === "Community Learning Network") &&
+    (registry.guardianAuthorities ?? []).some((row) => row.guardianId === guardianId && row.dependentId === dependentId && row.purpose === purpose && !row.revoked);
+}
+
 export function restoreRegistry(raw: unknown): GrantRegistry {
   const baseline = initialRegistry();
   if (!raw || typeof raw !== "object") return baseline;
@@ -333,6 +372,14 @@ export function restoreRegistry(raw: unknown): GrantRegistry {
         ([id, status]) =>
           initialGrants.some((row) => row.personId === id) && ["pending", "active", "disabled"].includes(status),
       ),
+    );
+  }
+  if (Array.isArray(value.guardianAuthorities)) {
+    baseline.guardianAuthorities = value.guardianAuthorities.filter((row, index, rows) =>
+      row && typeof row.id === "string" && row.dependentId === "alex" && row.guardianId !== "alex" &&
+      initialGrants.some((grant) => grant.personId === row.guardianId) && guardianPurposes.includes(row.purpose) &&
+      row.verifiedBy === "community-admin" && typeof row.revoked === "boolean" &&
+      rows.findIndex((item) => item?.id === row.id) === index
     );
   }
   return baseline;

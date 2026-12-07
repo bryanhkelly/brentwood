@@ -10,6 +10,11 @@ import {
   suspendOrganizationAccess,
   setDemoGlobalAccountStatus,
   scopeOrganizations,
+  guardianPurposes,
+  establishGuardianAuthority,
+  revokeGuardianAuthority,
+  guardianCanRead,
+  type GuardianPurpose,
   grantRoles,
   grantScopes,
   initialEngagement,
@@ -128,6 +133,7 @@ export function PlatformAdministration({
   const [organization, setOrganization] = useState("Community Learning Network");
   const [actor, setActor] = useState("organization");
   const [email, setEmail] = useState("");
+  const [purpose, setPurpose] = useState<GuardianPurpose>("learning");
   const [page, setPage] = useState(1);
   const [inspect, setInspect] = useState(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -154,6 +160,8 @@ export function PlatformAdministration({
   const binding = bindDemoIdentity(current, personId, email, organization);
   const suspension = suspendOrganizationAccess(current, personId, organization);
   const status = accountStatus(current, personId);
+  const verifier = organization === "Community Learning Network" ? "community-admin" : "partner-admin";
+  const authority = establishGuardianAuthority(current, personId, purpose, organization, verifier);
   function save() {
     if (!person || actor !== "organization" || invitation === current) return;
     persist(invitation);
@@ -279,6 +287,40 @@ export function PlatformAdministration({
                   Enable global account
                 </Button>
               </Inline>
+            )}
+            {(actor === "organization" && organization === "Community Learning Network" || actor === "person") && (
+              <Panel title="Guardian authority" description="Separate verified permission for a named dependent and purpose.">
+                <Stack>
+                  {actor === "organization" && (
+                    <>
+                      <Field label="Guardian authority purpose">
+                        <Select value={purpose} onChange={(event) => setPurpose(event.target.value as GuardianPurpose)}>
+                          {guardianPurposes.map((value) => <option key={value} value={value}>{value.replaceAll("_", " ")}</option>)}
+                        </Select>
+                      </Field>
+                      <Button disabled={authority === current} onClick={() => persist(authority)}>
+                        Establish guardian authority for Alex Morgan
+                      </Button>
+                    </>
+                  )}
+                  <Notice>Guardian role assignment alone does not authorize dependent records.</Notice>
+                  {(current.guardianAuthorities ?? []).filter((row) => row.guardianId === personId).map((row) => (
+                    <Stack key={row.id}>
+                      <RecordFacts items={[
+                        { label: "Dependent", value: "Alex Morgan" },
+                        { label: "Purpose", value: row.purpose.replaceAll("_", " ") },
+                        { label: "Authority status", value: row.revoked ? "Revoked" : "Verified" },
+                        { label: "Effective access", value: guardianCanRead(current, personId, row.dependentId, row.purpose) ? "Allowed" : "Unavailable" },
+                      ]} />
+                      {actor === "organization" && (
+                        <Button variant="outline" disabled={row.revoked || row.verifiedBy !== verifier} onClick={() => persist(revokeGuardianAuthority(current, row.id, verifier))}>
+                          Revoke {row.purpose.replaceAll("_", " ")} authority
+                        </Button>
+                      )}
+                    </Stack>
+                  ))}
+                </Stack>
+              </Panel>
             )}
             {assignments.map((grant) => (
               <Stack key={grant.id}>
