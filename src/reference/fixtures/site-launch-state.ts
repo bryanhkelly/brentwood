@@ -189,6 +189,42 @@ export function validFacilityPlan(value: LaunchFacilityPlan) {
   );
 }
 
+export type LaunchRoom = LaunchFacilityPlan & { id: string };
+
+export function launchRooms(snapshot: LaunchSnapshot): LaunchRoom[] {
+  return [
+    ...(snapshot.facilityPlan ? [{ ...snapshot.facilityPlan, id: "room" }] : []),
+    ...(snapshot.additionalRooms ?? []),
+  ];
+}
+
+export function restoreAdditionalRooms(raw: unknown): LaunchRoom[] {
+  if (!Array.isArray(raw)) return [];
+  const rooms: LaunchRoom[] = [];
+  for (const input of raw.slice(0, 20)) {
+    if (!input || typeof input !== "object" || typeof input.id !== "string" || !/^room-[1-9]\\d*$/.test(input.id)) continue;
+    const plan = restoreFacilityPlan(input);
+    if (!validFacilityPlan(plan) || rooms.some((room) => room.id === input.id || room.room.toLowerCase() === plan.room.toLowerCase())) continue;
+    rooms.push({ ...plan, id: input.id });
+  }
+  return rooms;
+}
+
+export function saveAdditionalRoom(snapshot: LaunchSnapshot, draft: LaunchFacilityPlan, id?: string): LaunchSnapshot {
+  const plan = restoreFacilityPlan(draft);
+  const rooms = snapshot.additionalRooms ?? [];
+  if (!validFacilityPlan(plan) || (id && !rooms.some((room) => room.id === id)) ||
+    launchRooms(snapshot).some((room) => room.id !== id && room.room.toLowerCase() === plan.room.toLowerCase()) ||
+    (!id && rooms.length >= 20)) return snapshot;
+  const nextId = id ?? "room-" + (Math.max(0, ...rooms.map((room) => Number(room.id.slice(5)))) + 1);
+  return { ...snapshot, additionalRooms: [...rooms.filter((room) => room.id !== nextId), { ...plan, id: nextId }] };
+}
+
+export function removeAdditionalRoom(snapshot: LaunchSnapshot, id: string): LaunchSnapshot {
+  if (!snapshot.additionalRooms?.some((room) => room.id === id)) return snapshot;
+  return { ...snapshot, additionalRooms: snapshot.additionalRooms.filter((room) => room.id !== id) };
+}
+
 export const launchTeamRoles = [
   { id: "leader", label: "Site leader", personId: "siteHome", responsibility: "Site oversight and opening decision" },
   { id: "instructor", label: "Lead instructor", personId: "teacher", responsibility: "Instruction and curriculum" },
@@ -294,6 +330,7 @@ export function submitAudienceDraft(drafts: LaunchAudienceDrafts, audience: Laun
 
 export type LaunchSnapshot = {
   facilityPlan?: LaunchFacilityPlan;
+  additionalRooms?: LaunchRoom[];
   operationsPlan?: LaunchOperationsPlan;
   audienceDrafts?: LaunchAudienceDrafts;
   planning: LaunchPlanning;
@@ -498,6 +535,8 @@ export function restoreLaunch(raw: unknown, websitePublished: boolean): LaunchSn
     ...(v.facilityPlan && validFacilityPlan(restoreFacilityPlan(v.facilityPlan))
       ? { facilityPlan: restoreFacilityPlan(v.facilityPlan) }
       : {}),
+    ...(v.additionalRooms ? { additionalRooms: restoreAdditionalRooms(v.additionalRooms).filter((room) =>
+      room.room.toLowerCase() !== restoreFacilityPlan(v.facilityPlan).room.toLowerCase()) } : {}),
     ...(v.operationsPlan ? { operationsPlan: restoreOperationsPlan(v.operationsPlan) } : {}),
     ...(v.audienceDrafts ? { audienceDrafts: restoreAudienceDrafts(v.audienceDrafts) } : {}),
     planning: restorePlanning(v.planning),
