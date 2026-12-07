@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { offeringProfileBrand } from "./profile-brand";
 import {
   Button,
   ClassRegistrationPage,
@@ -191,6 +192,7 @@ export function DemoOfferingClass({
       />
     );
   }
+  const brand = offeringProfileBrand(offering, state.website);
   const workshop = offering.experienceProfile === "community-workshop";
   if (workshop) {
     return (
@@ -199,12 +201,13 @@ export function DemoOfferingClass({
           kind: "ready",
           title: offering.title,
           description: offering.description,
+          imageSrc: brand.imageSrc,
           instructors: [],
           experiencePresentation: "participation",
           headerMetadata: [
             {
               label: "Provided by",
-              value: <RecordAttribution name={offering.organization} href={publicInstitutionHref(offering.organization)} />,
+              value: <RecordAttribution name={offering.organization} href={publicInstitutionHref(offering.organization)} imageSrc={brand.institutionImageSrc} />,
             },
             { label: "Learning experience", value: "Community workshop" },
             { label: "Delivery", value: offering.delivery },
@@ -271,11 +274,12 @@ export function DemoOfferingClass({
         kind: "ready",
         title: offering.title,
         description: offering.description,
+        imageSrc: brand.imageSrc,
         instructors: [],
         headerMetadata: [
           {
             label: "Provided by",
-            value: <RecordAttribution name={offering.organization} href={publicInstitutionHref(offering.organization)} />,
+            value: <RecordAttribution name={offering.organization} href={publicInstitutionHref(offering.organization)} imageSrc={brand.institutionImageSrc} />,
           },
           { label: "Delivery", value: offering.delivery },
           { label: "Location", value: <RecordAttribution name={offering.site} href={publicLearningSiteHref(offering)} /> },

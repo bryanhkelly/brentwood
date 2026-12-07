@@ -58,7 +58,7 @@ export function currentPrimaryPath(role: Persona, path: string): string | undefi
   else if (owns("messages")) target = routes.messages.path;
   else if (role === "dashboard" || role === "adult" || role === "olderAdult") {
     if (role === "dashboard" && owns("assignments", "assessmentAttempt")) target = routes.assignments.path;
-    else if (owns("virtualMeeting", "launchOnboarding", "class", "personalLearningClass", "publicLearning", "publicInstitution", "grades", "records", "reportCards", "credentials", "attendance", "teacher", "assignments", "assessmentAttempt")) target = routes.learning.path;
+    else if (owns("virtualMeeting", "launchOnboarding", "class", "personalLearningClass", "publicLearning", "publicInstitution", "publicLearningSite", "grades", "records", "reportCards", "credentials", "attendance", "teacher", "assignments", "assessmentAttempt")) target = routes.learning.path;
     else if (owns("registration", "demoRegistration", "educatorRegistration", "serviceDiscovery")) target = routes.discovery.path;
   } else if (role === "family" && owns("launchOnboarding", "familyRecords", "records", "reportCards", "guardianGroups", "demoRegistration")) {
     target = routes.familyRecords.path;

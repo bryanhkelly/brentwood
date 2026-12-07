@@ -2563,3 +2563,23 @@ test("program planning records validate, retain profile defaults and restore wit
   assert.deepEqual(restored.programPlans, [plan]);
   assert.deepEqual(restored.ecosystem, seed.ecosystem);
 });
+
+test("profile branding reads only the published revision for the explicitly scoped site", async () => {
+  const { siteProfileBrand, institutionProfileBrand, offeringProfileBrand } = await import("./profile-brand.ts");
+  const { initialWebsiteDraft, saveWebsiteRevision, approveWebsiteRevision, publishWebsiteRevision, withdrawWebsiteRevision } =
+    await import("../../src/reference/fixtures/site-launch-state.ts");
+  const draft = { ...initialWebsiteDraft(), logoId: "mark", heroMediaId: "site", heroMediaAlt: "Reference site", about: "Published introduction" };
+  const saved = saveWebsiteRevision(initialState().website, draft);
+  assert.deepEqual(siteProfileBrand("community-learning-center", saved), {});
+  const published = publishWebsiteRevision(approveWebsiteRevision(saved, 1), 1);
+  const brand = siteProfileBrand("community-learning-center", published);
+  assert.ok(brand.imageSrc && brand.coverImageSrc);
+  assert.equal(brand.about, "Published introduction");
+  const privateEdit = saveWebsiteRevision(published, { ...draft, about: "Private revision", logoId: "" });
+  assert.deepEqual(siteProfileBrand("community-learning-center", privateEdit), brand);
+  assert.deepEqual(siteProfileBrand("community-learning-center", withdrawWebsiteRevision(privateEdit)), {});
+  assert.deepEqual(siteProfileBrand("unknown", published), {});
+  assert.equal(siteProfileBrand("shcu-reference-site", published).about, undefined);
+  assert.notEqual(institutionProfileBrand("shcu").imageSrc, brand.imageSrc);
+  assert.equal(offeringProfileBrand({ organization: "South Hayward Community University", site: "SHCU reference site" }, published).siteImageSrc, undefined);
+});

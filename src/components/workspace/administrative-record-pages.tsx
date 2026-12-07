@@ -17,6 +17,7 @@ type RecordIdentity = {
   subtitle?: string;
   imageSrc?: string;
   coverImageSrc?: string;
+  coverImageFit?: "cover" | "contain";
   headerMetadata?: readonly RecordFact[];
   summary?: readonly { id: string; label: string; value: string; detail?: string }[];
   status?: { label: string; tone: StatusTone };
@@ -167,6 +168,7 @@ function AdministrativeRecord<T extends RecordIdentity>({
               identity={{ kind: identityKind, imageSrc: state.record.imageSrc }}
               presentation={identityKind === "deployment" || identityKind === "class" ? "compact" : "profile"}
               coverImageSrc={state.record.coverImageSrc}
+              coverImageFit={state.record.coverImageFit}
               metadata={state.record.headerMetadata}
               summary={state.record.summary}
               status={

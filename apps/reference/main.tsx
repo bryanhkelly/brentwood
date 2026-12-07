@@ -1,3 +1,4 @@
+import { offeringProfileBrand } from "./profile-brand";
 import { ParticipantLearningProfile } from "./participant-learning-profile";
 import { saveParticipantProfile, type ParticipantProfile } from "./participant-intelligence";
 import { LearningPreferenceRegistration } from "./learning-preference-fields";
@@ -1118,6 +1119,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         description: offering.description,
         organization: offering.organization,
         organizationHref: publicInstitutionHref(offering.organization),
+        organizationImageSrc: offeringProfileBrand(offering).institutionImageSrc,
+        imageSrc: offeringProfileBrand(offering).imageSrc,
         participation: offering.id === "demo-secondary" ? "Academic learning" : "Noncredit learning",
         next: offering.lessons.find((lesson) => !completed.includes(lesson)),
         openAllowed: true,
@@ -1279,8 +1282,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       return {
         id: offering.id,
         title: offering.title,
+        href: "#" + personalLearningPath(offering.id),
         organization: offering.organization,
         organizationHref: publicInstitutionHref(offering.organization),
+        organizationImageSrc: offeringProfileBrand(offering).institutionImageSrc,
+        imageSrc: offeringProfileBrand(offering).imageSrc,
         participation: "Noncredit learning",
         description: offering.description,
         next: offering.lessons.find((lesson) => !completed.includes(lesson)),
@@ -1497,7 +1503,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       />
     );
   } else if (route.kind === "publicInstitution" || route.kind === "publicLearningSite") {
-    page = <PublicInstitutionProfile id={route.id} kind={route.kind === "publicLearningSite" ? "site" : "institution"} onReturn={() => navigate(homeFor(activeRole))} />;
+    page = <PublicInstitutionProfile id={route.id} website={state.website} kind={route.kind === "publicLearningSite" ? "site" : "institution"} onReturn={() => navigate(homeFor(activeRole))} />;
   } else if (route.kind === "publicLearning") {
     const offering = publicLearningOffering(route.offeringId);
     const personal = ["adult", "olderAdult", "teaching"].includes(activeRole);
@@ -1522,6 +1528,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     page = offering ? (
       <PublicLearningDetails
         offering={offering}
+        website={state.website}
         actionLabel={registered ? "Open my class" : personal ? "Confirm free registration" : "View registration"}
         onContinue={() => {
           if (personal) registerPersonal();
@@ -3141,13 +3148,14 @@ function ReferenceGate() {
   if (signedIn) return <ReferenceApp onSignOut={signOut} />;
   const publicRoute = resolveRoute(publicPath);
   if ((publicRoute.kind === "publicInstitution" || publicRoute.kind === "publicLearningSite") && !showSignIn) {
-    return <PublicInstitutionProfile id={publicRoute.id} kind={publicRoute.kind === "publicLearningSite" ? "site" : "institution"} onReturn={() => navigate("/")} />;
+    return <PublicInstitutionProfile id={publicRoute.id} website={readState().website} kind={publicRoute.kind === "publicLearningSite" ? "site" : "institution"} onReturn={() => navigate("/")} />;
   }
   if (publicRoute.kind === "publicLearning" && !showSignIn) {
     const offering = publicLearningOffering(publicRoute.offeringId);
     return offering ? (
       <PublicLearningDetails
         offering={offering}
+        website={readState().website}
         actionLabel="Sign in to register"
         onContinue={() => {
           updateEmail(demoEmail("adult"));

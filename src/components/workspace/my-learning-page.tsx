@@ -10,7 +10,7 @@ import { EmptyState } from "./empty-state";
 import { Notice } from "./notice";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
-import { StatusBadge, type StatusTone } from "./workspace-panel";
+import { Avatar, StatusBadge, type StatusTone } from "./workspace-panel";
 import { RecordAttribution } from "./record-layout";
 
 export type MyLearningClass = {
@@ -19,6 +19,8 @@ export type MyLearningClass = {
   description?: string;
   organization?: string;
   organizationHref?: string;
+  organizationImageSrc?: string;
+  imageSrc?: string;
   participation?: string;
   dates: string;
   delivery: string;
@@ -94,7 +96,7 @@ export function MyLearningPage({
             <Surface key={item.id} tone="panel" padding="relaxed">
               <Stack>
                 <Inline justify="between" align="start">
-                  <ProductIcon name="class" size="prominent" />
+                  {item.imageSrc ? <Avatar name={item.title} photoSrc={item.imageSrc} shape="square" fallbackIcon="class" /> : <ProductIcon name="class" size="prominent" />}
                   <StatusBadge tone={item.status.tone}>{item.status.label}</StatusBadge>
                 </Inline>
                 <Typography as="h2" variant="subheading">
@@ -108,7 +110,7 @@ export function MyLearningPage({
                 </Typography>
                 {item.organization && (
                   <Typography as="p" tone="muted">
-                    <RecordAttribution name={item.organization} href={item.organizationHref} />
+                    <RecordAttribution name={item.organization} href={item.organizationHref} imageSrc={item.organizationImageSrc} />
                   </Typography>
                 )}
                 {item.participation && (

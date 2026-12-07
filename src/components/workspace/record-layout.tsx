@@ -8,13 +8,19 @@ import { Link } from "../ui/link";
 import { useBrentwood } from "../ui/provider";
 
 /** Attribution is an independent navigation target, never an institution switch. */
-export function RecordAttribution({ name, href }: { name: string; href?: string }) {
+export function RecordAttribution({ name, href, imageSrc }: { name: string; href?: string; imageSrc?: string }) {
+  const content = imageSrc ? (
+    <span className="inline-flex max-w-full items-center gap-2 align-middle">
+      <img src={imageSrc} alt="" className="size-6 shrink-0 border border-border bg-card object-contain" />
+      <span className="min-w-0 wrap-break-word">{name}</span>
+    </span>
+  ) : name;
   return href ? (
     <Link variant="entity" href={href}>
-      {name}
+      {content}
     </Link>
   ) : (
-    <>{name}</>
+    <>{content}</>
   );
 }
 
@@ -35,6 +41,7 @@ export function RecordHeader({
   focusOnMount = false,
   presentation = "compact",
   coverImageSrc,
+  coverImageFit = "cover",
 }: {
   eyebrow?: string;
   title: string;
@@ -55,6 +62,7 @@ export function RecordHeader({
   presentation?: "compact" | "profile";
   /** Decorative, authorized entity artwork. No image is fabricated when absent. */
   coverImageSrc?: string;
+  coverImageFit?: "cover" | "contain";
 }) {
   const { strings } = useBrentwood();
   const titleRef = React.useRef<HTMLHeadingElement>(null);
@@ -63,6 +71,7 @@ export function RecordHeader({
   }, [focusOnMount, title]);
   return (
     <header
+      data-record-presentation={presentation}
       className={cn(
         "min-w-0 border-b border-border pb-5",
         presentation === "profile" && "border bg-card p-4 sm:p-6",
@@ -75,9 +84,15 @@ export function RecordHeader({
         </nav>
       )}
       {presentation === "profile" && coverImageSrc && (
-        <img src={coverImageSrc} alt="" className="mb-5 h-28 w-full object-cover sm:h-40" />
+        <div className="mb-6 overflow-hidden border border-border bg-muted">
+          <img
+            src={coverImageSrc}
+            alt=""
+            className={cn("block h-28 w-full sm:h-44 lg:h-52", coverImageFit === "contain" ? "object-contain" : "object-cover")}
+          />
+        </div>
       )}
-      <div className="flex min-w-0 flex-wrap items-start gap-4 sm:flex-nowrap sm:gap-6">
+      <div className={cn("flex min-w-0 flex-wrap items-start gap-4 sm:gap-6", presentation === "compact" && "sm:flex-nowrap")}>
         {(identity || leading) && (
           <div className="shrink-0" data-record-identity="">
             {identity ? (
@@ -134,7 +149,7 @@ export function RecordHeader({
           <div
             role="group"
             aria-label={strings.records.actions}
-            className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto sm:max-w-[40%] sm:justify-end"
+            className={cn("flex w-full min-w-0 flex-wrap items-center gap-2", presentation === "profile" ? "border-t border-border pt-4" : "sm:w-auto sm:max-w-[40%] sm:justify-end")}
           >
             {actions}
           </div>

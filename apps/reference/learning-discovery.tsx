@@ -33,6 +33,8 @@ import {
 import { publicLinkQrImage } from "./public-link-qr";
 import { collectionOfferings, collectionSuggestions, collectionProgress, discoverCommunityEvents } from "./community-discovery";
 import { communityEventPath } from "./routes";
+import { institutionProfileBrand, offeringProfileBrand, siteProfileBrand } from "./profile-brand";
+import type { WebsiteSnapshot } from "../../src/reference/fixtures/site-launch-state";
 import type { ParticipantProfile } from "./participant-intelligence";
 import type { CommunityEvent } from "./event-state";
 import type { Persona } from "./persona";
@@ -245,7 +247,7 @@ export function LearningDiscovery({
                 <Link href={"#" + publicLearningPath(offering.id)}>{offering.title}</Link>
               </Typography>
               <Typography as="p" tone="muted">
-                <RecordAttribution name={offering.organization} href={publicInstitutionHref(offering.organization)} /> · {offering.delivery} · {learningScheduleLabel(offering)}
+                <RecordAttribution name={offering.organization} href={publicInstitutionHref(offering.organization)} imageSrc={offeringProfileBrand(offering).institutionImageSrc} /> · {offering.delivery} · {learningScheduleLabel(offering)}
               </Typography>
               <Typography as="p">{offering.description}</Typography>
               <Typography as="p" tone="muted">
@@ -271,26 +273,31 @@ export function PublicLearningDetails({
   actionLabel,
   actions,
   registrationAction,
+  website,
 }: {
   offering: DemoOffering;
+  website?: WebsiteSnapshot;
   onContinue: () => void;
   actionLabel: string;
   actions?: ReactNode;
   registrationAction?: ReactNode;
 }) {
+  const brand = offeringProfileBrand(offering, website);
   return (
     <PageFrame width="reading">
       <Stack gap="relaxed">
       <RecordHeader
         title={offering.title}
         eyebrow="Community learning / Class"
-        identity={{ kind: "class" }}
+        identity={{ kind: "class", imageSrc: brand.imageSrc }}
         presentation="profile"
-        subtitle={<>By <RecordAttribution name={offering.organization} href={publicInstitutionHref(offering.organization)} /></>}
+        coverImageSrc={brand.coverImageSrc}
+        coverImageFit={brand.coverImageFit}
+        subtitle={<>By <RecordAttribution name={offering.organization} href={publicInstitutionHref(offering.organization)} imageSrc={brand.institutionImageSrc} /></>}
         metadata={[
           {
           label: "Location",
-          value: <RecordAttribution name={offering.site} href={publicLearningSiteHref(offering)} />,
+          value: <RecordAttribution name={offering.site} href={publicLearningSiteHref(offering)} imageSrc={brand.siteImageSrc} />,
         },
           { label: "Delivery", value: offering.delivery },
         ]}
@@ -384,15 +391,19 @@ export function PublicInstitutionProfile({
   id,
   onReturn,
   kind = "institution",
+  website,
 }: {
   id: string;
   onReturn: () => void;
   kind?: "institution" | "site";
+  website?: WebsiteSnapshot;
 }) {
   const site = kind === "site" ? publicLearningSite(id) : undefined;
   const institution = kind === "site" ? site?.institution : publicInstitution(id);
   if (!institution || (kind === "site" && !site))
     return <NotFoundPage message="Public community profile unavailable." onReturn={onReturn} />;
+  const brand = site ? siteProfileBrand(site.id, website) : institutionProfileBrand(institution.id);
+  const institutionBrand = institutionProfileBrand(institution.id);
   const offerings = site?.offerings ?? institution.offerings;
   const sites = [...new Map(
     institution.offerings.flatMap((offering) => {
@@ -408,16 +419,26 @@ export function PublicInstitutionProfile({
           title={site?.name ?? institution.name}
           subtitle={
             site ? (
-              <>Provided by <RecordAttribution name={institution.name} href={publicInstitutionHref(institution.name)} /></>
+              <>Provided by <RecordAttribution name={institution.name} href={publicInstitutionHref(institution.name)} imageSrc={institutionBrand.imageSrc} /></>
             ) : (
               institution.kind
             )
           }
-          identity={{ kind: site ? "site" : "organization" }}
+          identity={{ kind: site ? "site" : "organization", imageSrc: brand.imageSrc }}
+          coverImageSrc={brand.coverImageSrc}
+          coverImageFit={brand.coverImageFit}
           presentation="profile"
           actions={<Button variant="outline" onClick={onReturn}>Return</Button>}
         />
         <Notice>Fictional reference profile and offerings. No affiliation or enrollment is implied.</Notice>
+        {brand.about && (
+          <Panel title="About this site">
+            <Stack>
+              {brand.welcomeMessage && <Typography as="p" variant="reading">{brand.welcomeMessage}</Typography>}
+              <Typography as="p">{brand.about}</Typography>
+            </Stack>
+          </Panel>
+        )}
         <Panel title="Explore classes">
           <Stack gap="relaxed">
             {offerings.map((offering) => (

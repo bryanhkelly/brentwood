@@ -71,6 +71,7 @@ try {
   await page.goto(origin + "/#/community/classes/demo-shcu-digital");
   await page.getByRole("heading", { name: "Digital Skills & AI Foundations", exact: true }).waitFor();
   await verifySurface("public-shcu-class", false);
+  assert.equal(await page.locator("[data-record-presentation=profile] img").count(), 3);
   await page.getByRole("link", { name: "South Hayward Community University", exact: true }).click();
   await page.getByRole("heading", { name: "South Hayward Community University", exact: true }).waitFor();
   await verifySurface("public-shcu-institution", false);
@@ -378,11 +379,11 @@ try {
   assert.ok(Math.abs(mobileColumns[1].x - mobileColumns[0].x) < 1);
   assert.ok(mobileColumns[1].top >= mobileColumns[0].bottom);
   await page.setViewportSize({ width: 1440, height: 900 });
-  await settingsNav.getByRole("link", { name: "Appearance", exact: true }).waitFor();
-  await settingsNav.getByRole("link", { name: "Language & region", exact: true }).waitFor();
+  await settingsNav.getByRole("link", { name: /^Appearance/ }).waitFor();
+  await settingsNav.getByRole("link", { name: /^Language & region/ }).waitFor();
   await page.getByRole("searchbox", { name: "Find a setting" }).fill("time zone");
-  await settingsNav.getByRole("link", { name: "Language & region", exact: true }).waitFor();
-  assert.equal(await settingsNav.getByRole("link", { name: "Appearance", exact: true }).count(), 0);
+  await settingsNav.getByRole("link", { name: /^Language & region/ }).waitFor();
+  assert.equal(await settingsNav.getByRole("link", { name: /^Appearance/ }).count(), 0);
   await page.getByRole("searchbox", { name: "Find a setting" }).fill("");
   await page.getByRole("link", { name: /^Personal information/ }).click();
   await settingsNav

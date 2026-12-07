@@ -51,6 +51,7 @@ import {
   demoOrganizations,
   distributeCurriculum,
 } from "./ecosystem-state";
+import { siteProfileBrand } from "./profile-brand";
 import { aggregateLearningDemand } from "./participant-intelligence";
 import { ContextCalendar } from "./calendar";
 import { guideFor } from "./guidance";
@@ -812,7 +813,9 @@ export function AdminExperience({
             kind: "ready",
             record: {
               name: site,
-              imageSrc: exampleSiteArtwork,
+              imageSrc: siteProfileBrand("community-learning-center", state.website).imageSrc ?? exampleSiteArtwork,
+              coverImageSrc: siteProfileBrand("community-learning-center", state.website).coverImageSrc,
+              coverImageFit: siteProfileBrand("community-learning-center", state.website).coverImageFit,
               subtitle: organization,
               status: active,
               facts: [{ label: "Time zone", value: state.settings.timezone }],
