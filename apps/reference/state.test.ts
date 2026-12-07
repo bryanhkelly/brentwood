@@ -163,6 +163,67 @@ test("website media and typefaces use finite revision-pinned references", async 
   assert.deepEqual(restoreState(JSON.stringify({ ...seed, website: next })).website, next);
 });
 
+test("website navigation pins page ordering and Site Story reuse requires explicit saved consent", async () => {
+  const {
+    applySiteStorySuggestion,
+    initialPlanning,
+    initialWebsiteDraft,
+    saveWebsiteRevision,
+    enabledWebsitePages,
+    restorePlanning,
+  } = await import("../../src/reference/fixtures/site-launch-state.ts");
+  const seed = initialState();
+  const draft = initialWebsiteDraft();
+  const site = { ...initialPlanning.site, purpose: "Our learning community" };
+  assert.equal(applySiteStorySuggestion(draft, site), draft);
+  const consented = restorePlanning({ ...initialPlanning, site: { ...site, contentReuseConsent: true } }).site;
+  assert.equal(applySiteStorySuggestion(draft, consented).communityStory, site.purpose);
+  const authored = { ...draft, communityStory: "My own words" };
+  assert.equal(applySiteStorySuggestion(authored, consented), authored);
+  const order = ["home", "programs", "contact"];
+  const saved = saveWebsiteRevision(seed.website, { ...draft, pageOrder: order });
+  order.push("about");
+  assert.deepEqual(enabledWebsitePages(saved.revisions[0]!.content), ["home", "programs", "contact"]);
+  assert.equal(saveWebsiteRevision(saved, { ...draft, pageOrder: ["home"] }), saved);
+  assert.equal(saveWebsiteRevision(saved, { ...draft, pageOrder: ["home", "contact", "contact"] }), saved);
+  assert.deepEqual(restoreState(JSON.stringify({ ...seed, website: saved })).website, saved);
+});
+
+test("website program projection excludes unpublished and other-site offerings", async () => {
+  const { websiteProgramProjection } = await import("./state.ts");
+  const seed = initialState();
+  const base = {
+    id: "offering-1",
+    site: "center" as const,
+    course: "ai-business",
+    title: "AI business workshop",
+    version: 1,
+    status: "published" as const,
+    start: "2027-01-09",
+    capacity: 20,
+    tuition: 0,
+    registered: false,
+    agreementId: null,
+    payment: "none" as const,
+    attendance: {},
+  };
+  const state = {
+    ...seed,
+    practice: {
+      ...seed.practice,
+      offerings: [
+        base,
+        { ...base, id: "offering-2", title: "Private draft", status: "submitted" as const },
+        { ...base, id: "offering-3", title: "Other site", site: "east-bay" as const },
+      ],
+    },
+  };
+  const rows = websiteProgramProjection(state);
+  assert.equal(rows.length, 2);
+  assert.equal(rows[1]!.title, base.title);
+  assert.equal(rows[1]!.faculty, seed.educatorPublicProfile.displayName);
+});
+
 test("survey and guardian decisions persist in the shared reference state", () => {
   const next = { ...initialState(), groupPermission: true, surveyOpen: true, surveyResponse: "Useful practice." };
   assert.deepEqual(restoreState(JSON.stringify(next)), next);
