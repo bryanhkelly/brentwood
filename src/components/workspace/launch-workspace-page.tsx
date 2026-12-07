@@ -239,7 +239,9 @@ function LaunchReadiness({ items, opening }: { items: readonly LaunchReadinessIt
   return (
     <Panel
       title={opening ? "Opening checklist" : "Operational preparation"}
-      description={reviewed + " of " + items.length + " checks reviewed. These are planning checks, not legal approval."}
+      description={
+        reviewed + " of " + items.length + " checks reviewed. These are planning checks, not legal approval."
+      }
     >
       <Stack gap="relaxed">
         {items.map((item) => (

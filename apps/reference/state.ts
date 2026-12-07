@@ -20,9 +20,14 @@ import {
   type ClassroomProjection,
 } from "../../src/reference/fixtures/classroom-state.ts";
 
+import type { OutreachRecord } from "../../src/components/workspace/outreach-workspace";
+import { eligibleCampaign, restoreOutreach } from "../../src/reference/fixtures/outreach-state.ts";
+
 export const storageKey = "brentwood-reference:pilot:v1";
 
 export type PilotState = {
+  outreachPlans: OutreachRecord[];
+  outreachHandoff: number | null;
   classroom: ClassroomProjection;
   settings: { email: string; timezone: string };
   groupPermission: boolean;
@@ -51,6 +56,8 @@ export type PilotState = {
 
 export function initialState(): PilotState {
   return {
+    outreachPlans: [],
+    outreachHandoff: null,
     classroom: initialClassroom,
     settings: { email: "office@example.org", timezone: "America/Los_Angeles" },
     groupPermission: false,
@@ -114,7 +121,10 @@ export function restoreState(raw: string | null): PilotState {
       (v) => v === "" || (/^\d+(\.\d+)?$/.test(v) && Number(v) <= 20),
     );
     const website = restoreWebsite(value.website);
+    const outreachPlans = restoreOutreach(value.outreachPlans);
     return reconcileLaunchReadiness({
+      outreachPlans,
+      outreachHandoff: eligibleCampaign(outreachPlans, value.outreachHandoff)?.id ?? null,
       classroom: restoreClassroom(value.classroom),
       settings: {
         email: typeof value.settings?.email === "string" ? value.settings.email : baseline.settings.email,

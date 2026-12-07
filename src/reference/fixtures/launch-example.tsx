@@ -20,6 +20,7 @@ export function LaunchExample({
   stageContent,
   readiness,
   onReadinessReview,
+  outreachMaterialsReady = true,
 }: {
   initialStage?: LaunchStage;
   snapshot?: LaunchSnapshot;
@@ -29,6 +30,7 @@ export function LaunchExample({
   stageContent?: LaunchWorkspacePageProps["stageContent"];
   readiness?: LaunchWorkspacePageProps["readiness"];
   onReadinessReview?: () => void;
+  outreachMaterialsReady?: boolean;
 }) {
   const [stage, setStage] = useState<LaunchStage>(initialStage);
   const [local, setLocal] = useState(initialLaunch);
@@ -78,7 +80,7 @@ export function LaunchExample({
       canPublish={canPublish}
       canEnroll={published && prepared && !enrollment}
       canSaveProfile={!!name.trim() && name.trim() !== savedName}
-      canRecordOutreach={!!savedName && !outreach}
+      canRecordOutreach={!!savedName && !outreach && outreachMaterialsReady}
       canRequestGeneration={outreach}
       canRecordReview={generation.kind === "succeeded" && checksReady && !review}
       onSaveProfile={() => setSavedName(name.trim())}

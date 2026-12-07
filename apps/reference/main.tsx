@@ -29,6 +29,9 @@ import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-lea
 import { classPath, resolveRoute, routes, staffClassPath } from "./routes";
 import { StaffClass, StaffHome } from "./staff";
 import { extendedPages } from "./extended";
+import { OutreachExperience } from "./outreach";
+import { CampaignOperations } from "../../src/reference/fixtures/operational-examples";
+import { eligibleCampaign } from "../../src/reference/fixtures/outreach-state";
 import {
   ClassroomDisplayExample,
   FacilitatorSessionExample,
@@ -488,6 +491,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         onOpenDisplay={() => navigate(routes.display.path)}
       />
     );
+  } else if (route.kind === "campaigns") {
+    const handoff = eligibleCampaign(state.outreachPlans, state.outreachHandoff);
+    page = (
+      <CampaignOperations
+        key={epoch + ":" + (handoff?.id ?? "default")}
+        initialName={handoff?.content.title}
+        initialContent={handoff?.content.message}
+      />
+    );
   } else if (isExtended) {
     const Experience = extendedPages[route.kind as keyof typeof extendedPages];
     page = <Experience key={route.kind + epoch} />;
@@ -499,6 +511,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         onSnapshotChange={(launch) => update({ ...state, launch })}
         websitePublished={state.website.published !== null}
         onOpenWebsite={() => navigate(routes.websiteBrand.path)}
+        outreachMaterialsReady={state.outreachPlans.some((item) => item.reviewed && !item.archived)}
         readiness={launchPreparationEvidence(state).map((item) => ({
           ...item,
           href:
@@ -532,18 +545,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               ]}
             />
           ),
-          Introduce: (
-            <LaunchDestinations
-              items={[
-                { label: "Outreach campaigns", path: routes.campaigns.path, detail: "Manage outreach preparation." },
-                {
-                  label: "Interest events",
-                  path: routes.events.path,
-                  detail: "Review events for prospective learners.",
-                },
-              ]}
-            />
-          ),
+          Introduce: <OutreachExperience state={state} update={update} go={navigate} />,
           Open: (
             <LaunchDestinations
               items={[

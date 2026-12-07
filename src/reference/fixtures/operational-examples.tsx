@@ -566,10 +566,13 @@ const audienceCatalog = {
 } as const;
 type AudienceName = keyof typeof audienceCatalog;
 type RecipientOutcome = "Delivered" | "Failed" | "Pending";
-export function CampaignOperations() {
+export function CampaignOperations({
+  initialName,
+  initialContent,
+}: { initialName?: string; initialContent?: string } = {}) {
   const [state, setState] = useState<"draft" | "scheduled" | "sent" | "cancelled">("draft");
   const [audience, setAudience] = useState<AudienceName>("Interested families");
-  const [content, setContent] = useState("Join us for the December learning preview.");
+  const [content, setContent] = useState(initialContent ?? "Join us for the December learning preview.");
   const [sender, setSender] = useState("Cedar Learning <updates@example.com>");
   const [date, setDate] = useState("2026-12-15");
   const [time, setTime] = useState("09:00");
@@ -667,7 +670,7 @@ export function CampaignOperations() {
         <Panel title="Campaign draft">
           <Stack>
             <Field label="Campaign name">
-              <Input defaultValue="December learning preview" readOnly={locked} />
+              <Input defaultValue={initialName ?? "December learning preview"} readOnly={locked} />
             </Field>
             <Field label="Message">
               <Textarea value={content} disabled={locked} onChange={(event) => setContent(event.target.value)} />

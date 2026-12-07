@@ -232,3 +232,28 @@ test("launch readiness consumes current site, planning, staffing and safety evid
   assert.equal(unavailable.launch.preparation.safety, undefined);
   assert.equal(unavailable.launch.review, false);
 });
+
+test("outreach snapshots survive reload and only reviewed active email materials can seed campaigns", async () => {
+  const { initialOutreachDraft, composeOutreach, saveOutreach, eligibleCampaign } =
+    await import("../../src/reference/fixtures/outreach-state.ts");
+  const seed = initialState();
+  const draft = composeOutreach(
+    { ...initialOutreachDraft, title: "Invitation", audience: "Adults" },
+    "Example center",
+    "adult learning",
+  );
+  const saved = saveOutreach([], draft, "Unbranded example preview");
+  assert.equal(eligibleCampaign(saved, 1), undefined);
+  const reviewed = [{ ...saved[0]!, reviewed: true }];
+  const restored = restoreState(JSON.stringify({ ...seed, outreachPlans: reviewed, outreachHandoff: 1 }));
+  assert.deepEqual(restored.outreachPlans, reviewed);
+  assert.equal(restored.outreachHandoff, 1);
+  const duplicate = saveOutreach(reviewed, { ...draft, title: "New invitation" }, "Website revision 2");
+  assert.equal(duplicate[0]!.content.title, "Invitation");
+  assert.equal(duplicate[1]!.reviewed, false);
+  const archived = [{ ...reviewed[0]!, archived: true }];
+  assert.equal(
+    restoreState(JSON.stringify({ ...seed, outreachPlans: archived, outreachHandoff: 1 })).outreachHandoff,
+    null,
+  );
+});

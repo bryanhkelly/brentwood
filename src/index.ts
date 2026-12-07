@@ -89,6 +89,7 @@ export * from "./components/workspace/rubric-score-fields";
 export * from "./components/workspace/file-selection-field";
 export * from "./components/workspace/studio-layout";
 export * from "./components/workspace/launch-workspace-page";
+export * from "./components/workspace/outreach-workspace";
 export * from "./components/workspace/website-brand-page";
 export * from "./components/workspace/instructional-media";
 export * from "./components/workspace/learner-class-page";
