@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { primaryNavigation } from "./primary-navigation.ts";
 import { homeFor, personas, readPersona, routePersona } from "./persona.ts";
 import { learnerRecordPath, personRecordPath, resolveRoute } from "./routes.ts";
 
@@ -106,4 +107,20 @@ test("teaching portfolio, queue and assignment links select their intended works
     mode: "instructor",
     tab: "attendance",
   });
+});
+
+
+test("primary navigation is bounded, stable, and resolves for every demo persona", () => {
+  for (const persona of personas) {
+    const entries = primaryNavigation(persona);
+    assert.ok(entries.length >= 3 && entries.length <= 6, persona);
+    assert.equal(entries[0]?.label, "Home");
+    assert.equal(entries[0]?.path, homeFor(persona));
+    assert.equal(new Set(entries.map((entry) => entry.path)).size, entries.length);
+    for (const entry of entries) {
+      assert.notEqual(resolveRoute(entry.path).kind, "missing", entry.path);
+      assert.notEqual(entry.path, "/organizations/community/sites/center/launch");
+      assert.notEqual(entry.path, "/learning/assessments/pilot");
+    }
+  }
 });

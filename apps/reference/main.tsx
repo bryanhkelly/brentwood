@@ -3,11 +3,11 @@ import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { ReferenceAsk } from "./ask";
+import { primaryNavigation } from "./primary-navigation";
 import { useDemoSystemAnnouncements, SystemAnnouncementManager } from "./system-announcements";
 import {
   AccountAccessPage,
   ProductAccountMenu,
-  DropdownMenu,
   Inline,
   ProductNotificationLink,
   BrentwoodProvider,
@@ -117,7 +117,7 @@ import {
   FacilitatorSessionExample,
 } from "../../src/reference/fixtures/facilitated-learning-example";
 import { InstitutionalSettings } from "./settings";
-import { ReferenceGuidance, resetReferenceGuidance } from "./guidance";
+import { ReferenceGuidance } from "./guidance";
 import { Participation } from "./participation";
 import { StudentCare } from "./student-care";
 import { LearningOperations } from "./learning-operations";
@@ -451,7 +451,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       : {};
   });
   const [pendingAccountAction, setPendingAccountAction] = useState<(() => void) | null>(null);
-  const [epoch, setEpoch] = useState(0);
+  const [epoch] = useState(0);
   const [guidancePanelTarget, setGuidancePanelTarget] = useState<HTMLDivElement | null>(null);
   const [storageFailed, setStorageFailed] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -838,7 +838,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     }
   }
   const recent = storedPaths(accountValues.recentDestinations).filter((id) => destinationIds.has(id));
-  const favorites = storedPaths(accountValues.favoriteDestinations).filter((id) => destinationIds.has(id));
   const currentDestination = searchable.find((entry) => entry.path === path);
   const recentEligible = destinationIds.has(path) && path !== homeFor(activeRole);
   useEffect(() => {
@@ -871,12 +870,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     }, 0);
     return () => window.clearTimeout(timer);
   }, [path, activeRole, recentEligible, accountPreferences]);
-  const isFavorite = favorites.includes(path);
-  const toggleFavorite = () => {
-    if (!currentDestination) return;
-    const next = isFavorite ? favorites.filter((id) => id !== path) : [path, ...favorites].slice(0, 12);
-    saveAccountValues({ ...accountValues, favoriteDestinations: JSON.stringify(next) });
-  };
   const showSearch = () => {
     setSearchQuery("");
     setSearchOpen(true);
@@ -971,11 +964,12 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     entry === destinations[0] || entry === routes.scopedReporting
       ? "Overview"
       : (categories.find((category) => category.paths.includes(entry.path))?.label ?? "Workspace tools");
-  const navigationGroups = Array.from(new Set(destinations.map(navCategory))).map((label) => ({
+  const searchNavigationGroups = Array.from(new Set(destinations.map(navCategory))).map((label) => ({
     id: label,
     label,
     items: destinations.filter((entry) => navCategory(entry) === label),
   }));
+  const navigationGroups = [{ id: "primary", label: "", items: primaryNavigation(activeRole) }];
   const matchesSearch = (entry: { path?: string; label: string; detail?: string; keywords?: string }) => {
     const aliases = entry.path === routes.learning.path ? "my classes courses learning portfolio" : "";
     const haystack = [entry.label, entry.detail, entry.keywords, aliases].filter(Boolean).join(" ").toLocaleLowerCase();
@@ -987,16 +981,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   };
   const searchGroups = [
     {
-      id: "favorites",
-      label: "Favorites",
-      items: searchable.filter((entry) => favorites.includes(entry.path) && matchesSearch(entry)),
-    },
-    {
       id: "recent",
       label: "Recent destinations",
       items: recent.flatMap((id) => searchable.filter((entry) => entry.path === id && matchesSearch(entry))),
     },
-    ...navigationGroups.map((group) => ({ ...group, items: group.items.filter(matchesSearch) })),
+    ...searchNavigationGroups.map((group) => ({ ...group, items: group.items.filter(matchesSearch) })),
   ].map((group) => ({
     id: group.id,
     label: group.label,
@@ -1052,9 +1041,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             label: focusMode ? "Exit focus mode" : "Enter focus mode",
             run: () => setFocusMode(!focusMode),
           },
-          ...(currentDestination
-            ? [{ id: "action:favorite", label: isFavorite ? "Remove favorite" : "Add favorite", run: toggleFavorite }]
-            : []),
         ]
       : []),
   ];
@@ -2537,13 +2523,16 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   href: "#" + entry.path,
                   guidanceId: "navigation:" + entry.path,
                   current:
-                    entry.path === path ||
-                    (entry === routes.calendar && (route.kind === "calendar" || route.kind === "event")) ||
-                    ((entry === routes.assignments || entry === routes.teacherAssignments) &&
+                    entry.path === path.split("?")[0] ||
+                    (entry.path === routes.learning.path && ["class", "personalLearningClass", "grades", "records", "reportCards", "credentials", "attendance"].includes(route.kind)) ||
+                    (entry.path === routes.myTeaching.path && route.kind === "staffClass") ||
+                    (entry.path === routes.site.path && ["websiteBrand", "goLinks", "launch", "fieldTrips", "schoolYears", "safeguarding", "settings"].includes(route.kind)) ||
+                    (entry.path === routes.calendar.path && (route.kind === "calendar" || route.kind === "event")) ||
+                    ((entry.path === routes.assignments.path || entry.path === routes.teacherAssignments.path) &&
                       route.kind === "assignments") ||
-                    (entry === routes.learning &&
+                    (entry.path === routes.learning.path &&
                       (route.kind === "class" || route.kind === "personalLearningClass" || route.kind === "teacher")) ||
-                    (route.kind === "staffClass" && entry === routes[activeRole]),
+                    (route.kind === "staffClass" && entry.path === routes[activeRole].path && activeRole === "facilitation"),
                 })),
               }))
         }
@@ -2620,19 +2609,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 <ProductIcon name="search" size="emphasis" />
               </Button>
             </Tooltip>
-            {!inAccount && currentDestination && (
-              <Tooltip content={isFavorite ? "Remove favorite" : "Add favorite"} describe={false}>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={isFavorite ? "Remove favorite" : "Add favorite"}
-                  aria-pressed={isFavorite}
-                  onClick={toggleFavorite}
-                >
-                  <ProductIcon name={isFavorite ? "favorited" : "favorite"} size="emphasis" />
-                </Button>
-              </Tooltip>
-            )}
             {!inAccount && (
               <Tooltip content={focusMode ? "Exit focus mode" : "Focus mode"} describe={false}>
                 <Button
@@ -2674,31 +2650,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 onReadAll: () => update(markNotificationsRead(state, activeRole, accountValues, notificationClock)),
               }}
             />
-            <DropdownMenu
-              label="Demo controls"
-              iconOnly
-              appearance="ghost"
-              items={[{ id: "reset", label: "Reset scenario", icon: <ProductIcon name="reset" /> }]}
-              onSelect={() =>
-                guardAccountAction(() => {
-                  setPersona("dashboard");
-                  update(initialState(), true);
-                  setAccountPreferences({});
-                  resetReferenceGuidance();
-                  systemAnnouncements.reset();
-                  setAskOpen(false);
-                  setReturnPaths({});
-                  try {
-                    localStorage.removeItem(accountStorageKey);
-                    setAccountStorageFailed(false);
-                  } catch {
-                    setAccountStorageFailed(true);
-                  }
-                  setEpoch((value) => value + 1);
-                  navigate(routes.dashboard.path);
-                })
-              }
-            />
           </Inline>
         }
         account={
@@ -2712,12 +2663,14 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               { id: "profile", label: "My profile", icon: <ProductIcon name="user" /> },
               { id: "settings", label: "Settings", icon: <ProductIcon name="settings" /> },
               { id: "organizations", label: "My organizations", icon: <ProductIcon name="organization" /> },
+              { id: "learning", label: "My Learning", icon: <ProductIcon name="class" /> },
               { id: "signout", label: "Sign out", icon: <ProductIcon name="signOut" />, separatorBefore: true },
             ]}
             onSelect={(id) =>
               guardAccountAction(() => {
                 if (id === "signout") onSignOut();
                 else if (id === "settings") navigate(routes.account.path);
+                else if (id === "learning") navigate(routes.learning.path);
                 else if (id === "profile" || id === "organizations") navigate(accountSectionPath(id));
               })
             }

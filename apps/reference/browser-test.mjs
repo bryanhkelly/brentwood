@@ -57,6 +57,16 @@ try {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
     await page.screenshot({ path: "artifacts/reference-application/" + name + ".png", fullPage: true });
   }
+  async function resetFixture() {
+    await page.evaluate(() => {
+      localStorage.clear();
+      sessionStorage.removeItem("brentwood-reference:guidance:session");
+      sessionStorage.setItem("brentwood-reference:persona", "dashboard");
+    });
+    await page.goto(origin + "/#/");
+    await page.reload();
+    await page.getByRole("heading", { name: /^Welcome,/, level: 1 }).waitFor();
+  }
   await page.goto(origin);
   await page.getByRole("heading", { name: "Sign in to Becomuna", exact: true }).waitFor();
   assert.equal(await page.locator("[data-product-shell]").count(), 0);
@@ -167,8 +177,7 @@ try {
   await page.getByText("Getting comfortable with AI", { exact: true }).first().waitFor();
   await page.getByRole("button", { name: "Close Ask", exact: true }).click();
   console.log("Ask integration journey passed");
-  await page.getByRole("button", { name: "Demo controls", exact: true }).click();
-  await page.getByRole("menuitem", { name: "Reset scenario" }).click();
+  await resetFixture();
   await page.getByRole("heading", { name: /^Welcome,/, level: 1 }).waitFor();
   await page.getByRole("heading", { name: "Your next steps" }).waitFor();
   await page.getByRole("button", { name: "December 8", exact: true }).click();
@@ -179,9 +188,11 @@ try {
   );
   await page.getByRole("button", { name: "December 7, 1 scheduled", exact: true }).click();
   await verifySurface("dashboard");
-  await page.getByRole("button", { name: "Add favorite", exact: true }).click();
+  assert.equal(await page.getByRole("button", { name: "Add favorite", exact: true }).count(), 0);
+  assert.equal(await page.getByRole("button", { name: "Demo controls", exact: true }).count(), 0);
   await page.getByRole("button", { name: "Search workspace", exact: true }).click();
-  await page.getByRole("listbox").getByRole("group", { name: "Favorites" }).waitFor();
+  await page.getByRole("listbox").waitFor();
+  assert.equal(await page.getByRole("listbox").getByRole("group", { name: "Favorites" }).count(), 0);
   await page.keyboard.press("Escape");
   await page.keyboard.press("Control+k");
   await page.getByRole("combobox", { name: /search/i }).fill("My classes");
@@ -195,7 +206,7 @@ try {
   assert.equal(await page.locator("[data-product-shell] > aside").count(), 0);
   await page.getByRole("button", { name: "Exit focus mode", exact: true }).click();
   await page.getByRole("link", { name: "Home", exact: true }).click();
-  await page.getByRole("button", { name: "Remove favorite", exact: true }).click();
+  assert.equal(await page.getByRole("button", { name: "Remove favorite", exact: true }).count(), 0);
   // Real viewport and allocated-content checks for the shared workspace primitives.
   for (const width of [390, 768, 1366, 1920, 2560, 3440, 3840]) {
     await page.setViewportSize({ width, height: 1080 });
@@ -409,8 +420,7 @@ try {
     await page.getByRole("progressbar", { name: "Overall lesson progress" }).getAttribute("aria-valuenow"),
     "2",
   );
-  await page.getByRole("button", { name: "Demo controls" }).click();
-  await page.getByRole("menuitem", { name: "Reset scenario" }).click();
+  await resetFixture();
   assert.equal(
     await page.getByRole("progressbar", { name: "Overall lesson progress" }).getAttribute("aria-valuenow"),
     "1",
@@ -507,8 +517,7 @@ try {
       .getAttribute("aria-pressed"),
     "true",
   );
-  await page.getByRole("button", { name: "Demo controls" }).click();
-  await page.getByRole("menuitem", { name: "Reset scenario" }).click();
+  await resetFixture();
   for (const [path, name] of [
     ["/registrar", "registrar"],
     ["/site-overview", "site-overview"],
@@ -598,7 +607,7 @@ try {
   await page.getByRole("button", { name: "Register", exact: true }).click();
   await page.getByText("Your place is confirmed.", { exact: true }).waitFor();
   await page.goto(origin + "/#/family");
-  await page.getByRole("link", { name: "Family overview", exact: true }).waitFor();
+  await page.getByRole("link", { name: "My Family", exact: true }).waitFor();
   await page.goto(lifecycleEventUrl);
   await page.getByRole("button", { name: "Join waitlist" }).click();
   await page.getByText("You are on the waitlist. Vacancies are promoted in queue order.").waitFor();
@@ -608,7 +617,7 @@ try {
   await page.goto(lifecycleEventUrl);
   await page.getByRole("button", { name: "Withdraw registration" }).click();
   await page.goto(origin + "/#/family");
-  await page.getByRole("link", { name: "Family overview", exact: true }).waitFor();
+  await page.getByRole("link", { name: "My Family", exact: true }).waitFor();
   await page.goto(lifecycleEventUrl);
   await page.getByText("Your place is confirmed.", { exact: true }).waitFor();
   await page.goto(origin + "/#/events");
@@ -619,7 +628,7 @@ try {
   await page.getByLabel("Follow-up message").fill("Thank you for attending.");
   await page.getByRole("button", { name: "Save follow-up" }).click();
   await page.goto(origin + "/#/family");
-  await page.getByRole("link", { name: "Family overview", exact: true }).waitFor();
+  await page.getByRole("link", { name: "My Family", exact: true }).waitFor();
   await page.goto(lifecycleEventUrl);
   await page.getByRole("tab", { name: "Follow-up" }).click();
   await page.getByRole("textbox", { name: "Feedback", exact: true }).fill("Excellent workshop.");
@@ -1047,9 +1056,9 @@ try {
   await page.goto(origin + "/#/teaching");
   await page.getByRole("heading", { name: /^Welcome,/, level: 1 }).waitFor();
   await page.getByRole("link", { name: "Messages", exact: true }).click();
-  await page.getByRole("link", { name: "Attendance", exact: true }).waitFor();
+  await page.getByRole("link", { name: "My Teaching", exact: true }).waitFor();
   await page.reload();
-  await page.getByRole("link", { name: "Attendance", exact: true }).waitFor();
+  await page.getByRole("link", { name: "My Teaching", exact: true }).waitFor();
   await page.goto(origin + "/#/unknown-reference-route");
   await page.getByRole("button", { name: "Return to workspace home" }).click();
   await page.getByRole("heading", { name: /^Welcome,/, level: 1 }).waitFor();
@@ -1195,7 +1204,7 @@ try {
   ]) {
     await page.goto(origin + "/#" + home);
     await page.locator(".can-home-hero").waitFor();
-    await page.getByRole("link", { name: "Reporting & Intelligence", exact: true }).click();
+    await page.getByRole("link", { name: "View reporting", exact: true }).click();
     await page.getByRole("heading", { name: "Reporting & Intelligence", exact: true }).waitFor();
     await page.getByText(scope, { exact: true }).waitFor();
   }
