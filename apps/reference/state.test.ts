@@ -245,24 +245,27 @@ test("website program projection excludes unpublished and other-site offerings",
     },
   };
   const rows = websiteProgramProjection(state);
-  assert.equal(rows.length, 2);
-  assert.equal(rows[1]!.title, base.title);
-  assert.equal(rows[1]!.faculty, seed.educatorPublicProfile.displayName);
-  assert.equal(rows[0]!.id, "digital");
-  assert.equal(rows[0]!.registrationOpen, false);
-  assert.equal(rows[1]!.id, base.id);
-  assert.equal(rows[1]!.registrationOpen, true);
+  assert.deepEqual(
+    rows.map((row) => row.id),
+    ["digital", "demo-finance", "demo-technology", "demo-after-school", base.id],
+  );
+  const independent = rows.find((row) => row.id === base.id)!;
+  assert.equal(independent.title, base.title);
+  assert.equal(independent.faculty, seed.educatorPublicProfile.displayName);
+  assert.equal(rows.find((row) => row.id === "digital")!.registrationOpen, false);
+  assert.equal(rows.find((row) => row.id === "demo-after-school")!.registrationOpen, false);
+  assert.equal(independent.registrationOpen, true);
   const enrolled = websiteProgramProjection({
     ...state,
     practice: { ...state.practice, offerings: [{ ...base, registered: true }] },
   });
-  assert.equal(enrolled[1]!.registered, true);
-  assert.equal(enrolled[1]!.registrationOpen, false);
+  assert.equal(enrolled.find((row) => row.id === base.id)!.registered, true);
+  assert.equal(enrolled.find((row) => row.id === base.id)!.registrationOpen, false);
   const paid = websiteProgramProjection({
     ...state,
     practice: { ...state.practice, offerings: [{ ...base, tuition: 100 }] },
   });
-  assert.equal(paid[1]!.registrationOpen, false);
+  assert.equal(paid.find((row) => row.id === base.id)!.registrationOpen, false);
 });
 
 test("survey and guardian decisions persist in the shared reference state", () => {
