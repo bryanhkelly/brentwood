@@ -73,13 +73,17 @@ export function WebsiteBrandExample({
       draft={draft}
       onDraftChange={setDraft}
       templates={siteTemplateContracts.map((item) => ({ ...item, name: item.name + " · v1" }))}
-      designs={siteDesigns.map((item) => ({ ...item, media: <TemplateWireframe design={item.id} /> }))}
+      designs={siteDesigns}
+      renderWireframe={(design, page, viewport, thumbnail) => (
+        <TemplateWireframe design={design} page={page} viewport={viewport} thumbnail={thumbnail} />
+      )}
       palettes={palettes}
       paletteChoices={sitePaletteChoices}
       typographyOptions={typography}
       fontChoices={websiteFonts}
       mediaChoices={websiteMediaChoices}
       pageChoices={websitePages}
+      siteStoryConsent={siteStory?.contentReuseConsent === true}
       siteStorySuggestion={siteStory && siteStorySuggestion(siteStory)}
       onApplySiteStory={siteStory ? () => setDraft((value) => applySiteStorySuggestion(value, siteStory)) : undefined}
       faculty={faculty}
@@ -101,24 +105,42 @@ export function WebsiteBrandExample({
   );
 }
 
-function TemplateWireframe({ design }: { design: string }) {
+function TemplateWireframe({
+  design,
+  page,
+  viewport,
+  thumbnail = false,
+}: {
+  design: string;
+  page: string;
+  viewport: "desktop" | "mobile";
+  thumbnail?: boolean;
+}) {
   const shades = ["#d1d5db", "#9ca3af", "#52525b", "#f3f4f6"];
+  const base = structuralLayouts[design] ?? [];
+  const mobile = viewport === "mobile";
+  const shapes: readonly (readonly [number, number, number, number, number?])[] = mobile
+    ? [[0, 0, 200, 17, 1], [10, 27, 180, 12, 2], [10, 48, 180, 83, 0], [10, 143, 170, 5, 1],
+      [10, 158, 150, 5], [10, 175, 180, 38, 0], [10, 222, 180, 33, 0]]
+    : page === "home" ? base : [
+      ...base.slice(0, design === "modern" ? 2 : 1),
+      [13, 29, 108, 10, 2], [13, 48, 164, 5, 1], [13, 60, 145, 5],
+      [13, 82, 54, 54, 0], [73, 82, 54, 54, 0], [133, 82, 54, 54, 0],
+    ];
+  const height = mobile ? 270 : 155;
+  // The outer mobile canvas preserves a narrow phone proportion without
+  // overriding application layout styles.
+  const canvasWidth = mobile && !thumbnail ? 600 : 200;
   return (
-    <svg viewBox="0 0 200 155" width="100%" role="img" aria-label={design + " home page structural wireframe"}>
-      <rect width="200" height="155" fill="#fafafa" />
-      {(structuralLayouts[design] ?? []).map(([x, y, width, height, tone], index) => (
-        <rect
-          key={index}
-          x={x}
-          y={y}
-          width={width}
-          height={height}
-          rx={tone === 0 ? 0 : 1}
-          fill={shades[tone ?? 3]}
-          stroke="#d4d4d8"
-          strokeWidth="0.6"
-        />
-      ))}
+    <svg viewBox={`0 0 ${canvasWidth} ${height}`} width={thumbnail ? 72 : "100%"} role="img"
+      aria-label={design + " " + page + " " + viewport + " structural wireframe"}>
+      <g transform={`translate(${(canvasWidth - 200) / 2}, 0)`}>
+        <rect width="200" height={height} fill="#fafafa" stroke="#d4d4d8" />
+        {shapes.map(([x, y, width, height, tone], index) => (
+          <rect key={index} x={x} y={y} width={width} height={height} rx={tone === 0 ? 0 : 1}
+            fill={shades[tone ?? 3]} stroke="#d4d4d8" strokeWidth="0.6" />
+        ))}
+      </g>
     </svg>
   );
 }
