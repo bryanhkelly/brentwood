@@ -8,7 +8,6 @@ import {
   ImagePreview,
   Select,
   Link,
-  Notice,
   Panel,
   PageFrame,
   RecordHeader,
@@ -403,119 +402,121 @@ export function PublicLearningDetails({
   const isWorkshop = offering.experienceProfile === "community-workshop";
   return (
     <PageFrame width="wide" id="main-content">
-      <RecordLayout
-        header={
-          <RecordHeader
-            title={offering.title}
-            eyebrow="Community learning / Class"
-            identity={{ kind: "class", imageSrc: brand.imageSrc }}
-            presentation="profile"
-            breadcrumbs={onReturn && <BackNavigation onBack={onReturn} />}
-            coverImageSrc={brand.coverImageSrc}
-            coverImageFit={brand.coverImageFit}
-            subtitle={<>By <RecordAttribution {...attribution.provider} /></>}
-            metadata={[
-              { label: "Location", value: <RecordAttribution {...attribution.site} /> },
-              { label: "Delivery", value: offering.delivery },
-            ]}
-          />
-        }
-        main={
-          <Stack gap="relaxed">
-            <Panel title="About this class">
-              <Stack gap="relaxed">
-                <Typography as="p" variant="reading">{offering.description}</Typography>
-                <Stack gap="compact">
-                  <Typography as="h3" variant="subheading">What you'll learn</Typography>
-                  <Stack gap="compact" role="list">
-                    {offering.lessons.map((lesson) => (
-                      <Inline key={lesson} align="start" role="listitem">
-                        <ProductIcon name="class" size="compact" />
-                        <Typography as="span">{lesson}</Typography>
+      <Stack gap="relaxed">
+        <RecordLayout
+          header={
+            <RecordHeader
+              title={offering.title}
+              eyebrow="Community learning / Class"
+              identity={{ kind: "class", imageSrc: brand.imageSrc }}
+              presentation="profile"
+              breadcrumbs={onReturn && <BackNavigation onBack={onReturn} />}
+              coverImageSrc={brand.coverImageSrc}
+              coverImageFit={brand.coverImageFit}
+              subtitle={<>By <RecordAttribution {...attribution.provider} /></>}
+              metadata={[
+                { label: "Location", value: <RecordAttribution {...attribution.site} /> },
+                { label: "Delivery", value: offering.delivery },
+              ]}
+            />
+          }
+          main={
+            <Stack gap="relaxed">
+              <Panel title="About this class">
+                <Stack gap="relaxed">
+                  <Typography as="p" variant="reading">{offering.description}</Typography>
+                  <Stack gap="compact">
+                    <Typography as="h3" variant="subheading">What you'll learn</Typography>
+                    <Stack gap="compact" role="list">
+                      {offering.lessons.map((lesson) => (
+                        <Inline key={lesson} align="start" role="listitem">
+                          <ProductIcon name="class" size="compact" />
+                          <Typography as="span">{lesson}</Typography>
+                        </Inline>
+                      ))}
+                    </Stack>
+                  </Stack>
+                  <Typography as="p" tone="muted" variant="caption">
+                    {isWorkshop ? "Community workshop" : "Community learning class"} · {offering.lessons.length} {offering.lessons.length === 1 ? "topic" : "topics"}
+                  </Typography>
+                </Stack>
+              </Panel>
+              {relationships.faculty.length > 0 && (
+                <Panel title="Meet your instructor">
+                  <Stack>
+                    {relationships.faculty.map((person) => (
+                      <Inline key={person.id} align="start">
+                        <Avatar name={person.name} />
+                        <Stack gap="none">
+                          <Typography as="p" variant="subheading"><RecordAttribution name={person.name} href={publicFacultyHref(person.id)} /></Typography>
+                          <Typography as="p" tone="muted">{person.role}</Typography>
+                          <Typography as="p">{person.biography}</Typography>
+                        </Stack>
                       </Inline>
                     ))}
                   </Stack>
+                </Panel>
+              )}
+              {relationships.programs.length > 0 && (
+                <Panel title="Part of a program">
+                  <Stack>
+                    {relationships.programs.map((program) => (
+                      <Stack key={program.id} gap="compact">
+                        <Typography as="h3" variant="subheading"><RecordAttribution name={program.name} href={publicProgramHref(program.id)} /></Typography>
+                        <Typography as="p">{program.description}</Typography>
+                      </Stack>
+                    ))}
+                  </Stack>
+                </Panel>
+              )}
+            </Stack>
+          }
+          rail={
+            <Panel title="Class registration">
+              <Stack gap="relaxed">
+                <Stack gap="compact">
+                  <Typography as="p" variant="metric">Free</Typography>
+                  <Typography as="p" variant="caption" tone="muted">No registration fee</Typography>
                 </Stack>
-                <Typography as="p" tone="muted" variant="caption">
-                  {isWorkshop ? "Community workshop" : "Community learning class"} · {offering.lessons.length} {offering.lessons.length === 1 ? "topic" : "topics"}
+                <RecordFacts
+                  columns={1}
+                  items={[
+                    { label: "When", value: date ?? "Schedule not published" },
+                    ...(timeLabel ? [{ label: "Time", value: timeLabel }] : []),
+                    { label: "Where", value: <RecordAttribution {...attribution.site} /> },
+                    { label: "Format", value: offering.delivery },
+                  ]}
+                />
+                <Inline>{registrationAction ?? <Button onClick={onContinue}>{actionLabel}</Button>}</Inline>
+                <Inline>{actions ?? <ShareLearning id={offering.id} />}</Inline>
+                <Typography as="p" variant="caption" tone="muted">
+                  Demo offering only. This class is not an actual announced event.
                 </Typography>
               </Stack>
             </Panel>
-            {relationships.faculty.length > 0 && (
-              <Panel title="Meet your instructor">
-                <Stack>
-                  {relationships.faculty.map((person) => (
-                    <Inline key={person.id} align="start">
-                      <Avatar name={person.name} />
-                      <Stack gap="none">
-                        <Typography as="p" variant="subheading"><RecordAttribution name={person.name} href={publicFacultyHref(person.id)} /></Typography>
-                        <Typography as="p" tone="muted">{person.role}</Typography>
-                        <Typography as="p">{person.biography}</Typography>
-                      </Stack>
-                    </Inline>
-                  ))}
-                </Stack>
-              </Panel>
-            )}
-            {relationships.programs.length > 0 && (
-              <Panel title="Part of a program">
-                <Stack>
-                  {relationships.programs.map((program) => (
-                    <Stack key={program.id} gap="compact">
-                      <Typography as="h3" variant="subheading"><RecordAttribution name={program.name} href={publicProgramHref(program.id)} /></Typography>
-                      <Typography as="p">{program.description}</Typography>
-                    </Stack>
-                  ))}
-                </Stack>
-              </Panel>
-            )}
-            {related.length > 0 && (
-              <Panel title="You might also like">
-                <Grid columns={2}>
-                  {related.map((item) => (
-                    <EntityCard
-                      key={item.id}
-                      title={item.title}
-                      subtitle={item.organization}
-                      meta={item.delivery + " · Free"}
-                      href={"#" + publicLearningPath(item.id)}
-                      leading={<Avatar name={item.title} shape="square" fallbackIcon="class" />}
-                      openLabel="Explore class"
-                    >
-                      {item.description}
-                    </EntityCard>
-                  ))}
-                </Grid>
-              </Panel>
-            )}
-          </Stack>
-        }
-        rail={
-          <Panel title="Class registration">
-            <Stack gap="relaxed">
-              <Stack gap="compact">
-                <Typography as="p" variant="metric">Free</Typography>
-                <Typography as="p" variant="caption" tone="muted">No registration fee</Typography>
-              </Stack>
-              <RecordFacts
-                columns={1}
-                items={[
-                  { label: "When", value: date ?? "Schedule not published" },
-                  ...(timeLabel ? [{ label: "Time", value: timeLabel }] : []),
-                  { label: "Where", value: <RecordAttribution {...attribution.site} /> },
-                  { label: "Format", value: offering.delivery },
-                ]}
-              />
-              <Inline>{registrationAction ?? <Button onClick={onContinue}>{actionLabel}</Button>}</Inline>
-              <Inline>{actions ?? <ShareLearning id={offering.id} />}</Inline>
-              <Typography as="p" variant="caption" tone="muted">
-                Demo offering only. This class is not an actual announced event.
-              </Typography>
-            </Stack>
+          }
+          railLabel="Registration and schedule"
+        />
+        {related.length > 0 && (
+          <Panel title="You might also like">
+            <Grid columns={2}>
+              {related.map((item) => (
+                <EntityCard
+                  key={item.id}
+                  title={item.title}
+                  subtitle={item.organization}
+                  meta={item.delivery + " · Free"}
+                  href={"#" + publicLearningPath(item.id)}
+                  leading={<Avatar name={item.title} shape="square" fallbackIcon="class" />}
+                  openLabel="Explore class"
+                >
+                  {item.description}
+                </EntityCard>
+              ))}
+            </Grid>
           </Panel>
-        }
-        railLabel="Registration and schedule"
-      />
+        )}
+      </Stack>
     </PageFrame>
   );
 }

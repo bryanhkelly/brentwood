@@ -8,6 +8,7 @@ import {
   Modal,
   Surface,
   BackNavigation,
+  ActionFooter,
   SelectionCard,
   Stack,
   Typography,
@@ -133,25 +134,27 @@ export function LearningPreferenceRegistration({
             <Inline>
               <BackNavigation onBack={() => setEditing(false)} />
             </Inline>
-            <Typography as="h2" variant="section">Make learning personal</Typography>
-        <GuidedSetupProgress
-          steps={[
-            { id: "class", title: "Class details", status: "complete" },
-            { id: "preferences", title: "Your interests (optional)", status: "current" },
-          ]}
-        />
-        <LearningPreferenceFields value={draft} onChange={setDraft} />
-        <Inline>
-          <Button
-            variant="outline"
-            onClick={() => onRegister({ ...learningPreferenceDraft(profile, legacy), preferenceSetup: "skipped" })}
-          >
-            Skip and register
-          </Button>
-          <Button onClick={() => onRegister({ ...draft, preferenceSetup: "completed" })}>
-            Save preferences and register
-          </Button>
-        </Inline>
+            <Typography as="h2" variant="section">
+              Make learning personal
+            </Typography>
+            <GuidedSetupProgress
+              steps={[
+                { id: "class", title: "Class details", status: "complete" },
+                { id: "preferences", title: "Your interests (optional)", status: "current" },
+              ]}
+            />
+            <LearningPreferenceFields value={draft} onChange={setDraft} />
+            <ActionFooter layout="dialog">
+              <Button
+                variant="outline"
+                onClick={() => onRegister({ ...learningPreferenceDraft(profile, legacy), preferenceSetup: "skipped" })}
+              >
+                Skip and register
+              </Button>
+              <Button onClick={() => onRegister({ ...draft, preferenceSetup: "completed" })}>
+                Save preferences and register
+              </Button>
+            </ActionFooter>
           </Stack>
         </Surface>
       </Modal>
