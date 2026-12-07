@@ -72,6 +72,7 @@ const identities: Record<Persona, { name: string; role: string }> = {
   facilitation: { name: "Room facilitator", role: "Facilitator" },
   registrar: { name: "Registrar", role: "Enrollment operations" },
   siteHome: { name: "Site leader", role: "Site administration" },
+  shcuExecutive: { name: "Bishop Macklin (demo)", role: "SHCU executive sponsor" },
   intelligence: { name: "National executive", role: "Intelligence and reporting" },
   platform: { name: "Platform administrator", role: "Platform operations" },
 };
