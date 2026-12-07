@@ -111,17 +111,50 @@ export const demoOrganizations = [
 
 export type EcosystemState = Record<string, string[]>;
 
-export function restoreEcosystem(raw: unknown, afterSchoolApproved = false): EcosystemState {
+export function restoreEcosystem(
+  raw: unknown,
+  afterSchoolApproved = false,
+  admissions: AcademicAdmissions = {},
+): EcosystemState {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
   return Object.fromEntries(
     demoOfferings.flatMap((offering) => {
       const value = (raw as Record<string, unknown>)[offering.id];
-      return (offering.admission === "direct" || (offering.id === "demo-after-school" && afterSchoolApproved)) &&
+      return (offering.admission === "direct" ||
+        (offering.id === "demo-after-school" && afterSchoolApproved) ||
+        (offering.admission === "application" && admissions[offering.id] === "approved")) &&
         Array.isArray(value)
         ? [[offering.id, offering.lessons.filter((lesson) => value.includes(lesson))]]
         : [];
     }),
   );
+}
+
+export type AcademicAdmissions = Record<string, "submitted" | "approved">;
+
+export function restoreAcademicAdmissions(raw: unknown): AcademicAdmissions {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const entries = raw as Record<string, unknown>;
+  return Object.fromEntries(
+    demoOfferings.flatMap((offering) => {
+      const status = entries[offering.id];
+      return offering.admission === "application" && (status === "submitted" || status === "approved")
+        ? [[offering.id, status]]
+        : [];
+    }),
+  );
+}
+
+export function submitAcademicAdmission(admissions: AcademicAdmissions, id: string): AcademicAdmissions {
+  if (!demoOfferings.some((offering) => offering.id === id && offering.admission === "application") || admissions[id])
+    return admissions;
+  return { ...admissions, [id]: "submitted" };
+}
+
+export function approveAcademicAdmission(admissions: AcademicAdmissions, ecosystem: EcosystemState, id: string) {
+  if (admissions[id] !== "submitted" || !demoOfferings.some((o) => o.id === id && o.admission === "application"))
+    return { admissions, ecosystem };
+  return { admissions: { ...admissions, [id]: "approved" as const }, ecosystem: { ...ecosystem, [id]: [] } };
 }
 
 export type AfterSchoolAdmission = "not-started" | "consented" | "approved";

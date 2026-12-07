@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  approveAcademicAdmission,
   approveAfterSchool,
   completeDemoLesson,
   consentAfterSchool,
@@ -8,7 +9,9 @@ import {
   demoEnrollmentCount,
   demoOfferings,
   enrollDemo,
+  restoreAcademicAdmissions,
   restoreEcosystem,
+  submitAcademicAdmission,
 } from "./ecosystem-state.ts";
 
 test("free registration is replay safe and restores independent offering activity", () => {
@@ -42,4 +45,20 @@ test("after-school placement requires guardian consent and preserves approved le
   assert.deepEqual(restoreEcosystem(completed), {});
   assert.deepEqual(restoreEcosystem(completed, true), completed);
   assert.equal(approveAfterSchool("approved", completed).ecosystem, completed);
+});
+
+test("institutional admission requires submission and approval scoped to its offering", () => {
+  const seed = {};
+  assert.equal(approveAcademicAdmission(seed, seed, "demo-secondary").ecosystem, seed);
+  const submitted = submitAcademicAdmission(seed, "demo-ministry");
+  assert.equal(submitAcademicAdmission(submitted, "demo-ministry"), submitted);
+  const approved = approveAcademicAdmission(submitted, seed, "demo-ministry");
+  assert.equal(approved.admissions["demo-ministry"], "approved");
+  assert.deepEqual(restoreEcosystem(approved.ecosystem, false, submitted), {});
+  assert.deepEqual(restoreEcosystem(approved.ecosystem, false, approved.admissions), approved.ecosystem);
+  assert.deepEqual(restoreAcademicAdmissions({ ...approved.admissions, "demo-finance": "approved" }), approved.admissions);
+  assert.equal(
+    approveAcademicAdmission(approved.admissions, approved.ecosystem, "demo-secondary").ecosystem,
+    approved.ecosystem,
+  );
 });

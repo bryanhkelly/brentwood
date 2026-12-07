@@ -1,7 +1,9 @@
 import {
   demoOfferings,
+  restoreAcademicAdmissions,
   restoreAfterSchoolAdmission,
   restoreEcosystem,
+  type AcademicAdmissions,
   type AfterSchoolAdmission,
   type EcosystemState,
 } from "./ecosystem-state.ts";
@@ -141,6 +143,7 @@ export function restoreLocalDeploymentPlan(raw: unknown, enrolled: number): Loca
 export type PilotState = {
   ecosystem: EcosystemState;
   afterSchoolAdmission: AfterSchoolAdmission;
+  academicAdmissions: AcademicAdmissions;
   calendarEvents?: PersonalCalendarEvent[];
   communityEvents: CommunityEvent[];
   commerce: CommerceSnapshot;
@@ -197,6 +200,7 @@ export function initialState(): PilotState {
   return {
     ecosystem: {},
     afterSchoolAdmission: "not-started",
+    academicAdmissions: {},
     calendarEvents: [],
     communityEvents: initialEvents(),
     commerce: initialCommerce(),
@@ -306,12 +310,17 @@ export function restoreState(raw: string | null): PilotState {
     const educatorAuthoredCourses = restoreAuthoredCourses(value.educatorAuthoredCourses);
     const practice = restorePractice(value.practice, educatorCurriculum, educatorAuthoredCourses);
     const afterSchoolAdmission = restoreAfterSchoolAdmission(value.afterSchoolAdmission);
-    const ecosystem = restoreEcosystem(value.ecosystem, afterSchoolAdmission === "approved");
+    const academicAdmissions = restoreAcademicAdmissions(value.academicAdmissions);
+    const ecosystem = restoreEcosystem(value.ecosystem, afterSchoolAdmission === "approved", academicAdmissions);
+    for (const [id, status] of Object.entries(academicAdmissions)) {
+      if (status === "approved" && !Object.hasOwn(ecosystem, id)) ecosystem[id] = [];
+    }
     if (afterSchoolAdmission === "approved" && !Object.hasOwn(ecosystem, "demo-after-school"))
       ecosystem["demo-after-school"] = [];
     return reconcileLaunchReadiness({
       ecosystem,
       afterSchoolAdmission,
+      academicAdmissions,
       calendarEvents: restoreCalendarEvents(value.calendarEvents),
       communityEvents: restoreEvents(value.communityEvents),
       commerce: restoreCommerce(value.commerce),
@@ -384,7 +393,7 @@ export function restoreState(raw: string | null): PilotState {
   }
 }
 
-/** Shared fictional enrollment transition, used by the registrar and Ask. */
+/** Shared fictional transition, used by the registrar and Ask. */
 export function approvePilotApplicant(state: PilotState): PilotState {
   if (state.applicantEnrolled || siteProjection(state).available <= 0) return state;
   return { ...state, applicantEnrolled: true };

@@ -38,7 +38,7 @@ import {
   exampleSiteArtwork,
 } from "../../src/reference/fixtures/example-record-images";
 import { educatorClassPath, routes } from "./routes";
-import { approveAfterSchool, demoOfferings, demoOrganizations } from "./ecosystem-state";
+import { approveAcademicAdmission, approveAfterSchool, demoOfferings, demoOrganizations } from "./ecosystem-state";
 import { ContextCalendar } from "./calendar";
 import { guideFor } from "./guidance";
 import { choosePeopleView, restorePeoplePreferences, savePeopleView, type PeoplePreferences } from "./people-view";
@@ -435,7 +435,21 @@ export function AdminExperience({
                 sites: { rows: [] },
               },
             }}
-            actions={<Button onClick={to("organizations")}>All organizations</Button>}
+            actions={
+              <Inline>
+                <Button onClick={to("organizations")}>All organizations</Button>
+                {demoOfferings
+                  .filter(
+                    (offering) =>
+                      offering.organization === selectedOrganization.name && offering.admission === "application",
+                  )
+                  .map((offering) => (
+                    <Button key={offering.id} variant="outline" onClick={() => go("/enrollments/" + offering.id)}>
+                      Admissions
+                    </Button>
+                  ))}
+              </Inline>
+            }
           />
         );
       }
@@ -885,6 +899,98 @@ export function AdminExperience({
       );
     }
     case "enrollment": {
+      const institutional = demoOfferings.find((o) => o.id === recordId && o.admission === "application");
+      if (institutional) {
+        const status = state.academicAdmissions[institutional.id];
+        const approved = status === "approved";
+        const row: EnrollmentQueueRow = {
+          id: institutional.id + "-alex",
+          name: "Alex Morgan",
+          program: institutional.title,
+          className: institutional.title,
+          participation: "Institutional admission",
+          status: approved ? enrolled : pending,
+          updated: "Current scenario",
+          reviewAllowed: status === "submitted",
+        };
+        const scopedViews: EnrollmentQueueView[] = [
+          {
+            id: "applications",
+            label: "Applications",
+            state: { kind: "ready", data: status === "submitted" && matches(row.name) ? [row] : [] },
+            query,
+            onQueryChange: setQuery,
+            onReview: setReview,
+          },
+          {
+            id: "placements",
+            label: "Placements",
+            state: { kind: "ready", data: approved && matches(row.name) ? [row] : [] },
+            query,
+            onQueryChange: setQuery,
+          },
+          { id: "waitlist", label: "Waitlist", state: { kind: "ready", data: [] }, query, onQueryChange: setQuery },
+          {
+            id: "history",
+            label: "History",
+            state: { kind: "ready", data: approved ? [row] : [] },
+            query,
+            onQueryChange: setQuery,
+          },
+        ];
+        return (
+          <EnrollmentOperationsPage
+            context={institutional.organization}
+            selectedView={view}
+            onViewChange={(next) => {
+              setView(next);
+              setQuery("");
+            }}
+            actions={
+              <Button variant="outline" onClick={to("enrollment")}>
+                Community enrollment
+              </Button>
+            }
+            state={{
+              kind: "ready",
+              data: {
+                metrics: [
+                  { label: "Pending applications", value: Number(status === "submitted") },
+                  { label: "Confirmed placements", value: Number(approved) },
+                  { label: "Available places", value: institutional.capacity - Number(approved) },
+                ],
+                views: scopedViews,
+              },
+            }}
+            review={
+              review === row.id && status === "submitted"
+                ? {
+                    title: row.name,
+                    subtitle: institutional.title,
+                    status: row.status,
+                    facts: [{ label: "Institution", value: institutional.organization }],
+                    actions: (
+                      <Button
+                        onClick={() => {
+                          const next = approveAcademicAdmission(
+                            state.academicAdmissions,
+                            state.ecosystem,
+                            institutional.id,
+                          );
+                          update({ ...state, academicAdmissions: next.admissions, ecosystem: next.ecosystem });
+                          setReview(null);
+                        }}
+                      >
+                        Approve institutional admission
+                      </Button>
+                    ),
+                    onClose: () => setReview(null),
+                  }
+                : undefined
+            }
+          />
+        );
+      }
       const views: EnrollmentQueueView[] = [
         {
           id: "applications",
@@ -893,7 +999,9 @@ export function AdminExperience({
             kind: "ready",
             data: [
               ...(matches(queue.name) ? [queue] : []),
-              ...(state.afterSchoolAdmission === "consented" && matches(afterSchoolQueue.name) ? [afterSchoolQueue] : []),
+              ...(state.afterSchoolAdmission === "consented" && matches(afterSchoolQueue.name)
+                ? [afterSchoolQueue]
+                : []),
             ],
           },
           query,
@@ -976,6 +1084,17 @@ export function AdminExperience({
       return (
         <EnrollmentOperationsPage
           context={site}
+          actions={
+            <Inline>
+              {demoOfferings
+                .filter((offering) => offering.admission === "application")
+                .map((offering) => (
+                  <Button key={offering.id} variant="outline" onClick={() => go("/enrollments/" + offering.id)}>
+                    {offering.organization} admissions
+                  </Button>
+                ))}
+            </Inline>
+          }
           selectedView={view}
           onViewChange={(id) => {
             setView(id);
@@ -987,7 +1106,8 @@ export function AdminExperience({
               metrics: [
                 {
                   label: "Enrolled",
-                  value: roster.length + centerOfferings.filter((item) => Object.hasOwn(state.ecosystem, item.id)).length,
+                  value:
+                    roster.length + centerOfferings.filter((item) => Object.hasOwn(state.ecosystem, item.id)).length,
                 },
                 {
                   label: "Pending applications",

@@ -995,6 +995,23 @@ try {
   await page.goto(origin + "/#/learning");
   await page.getByRole("button", { name: "Open class After-School Learning" }).click();
   await page.getByRole("heading", { name: "After-School Learning", exact: true, level: 1 }).waitFor();
+  // Institutional applications stay separated from local and other institutional queues.
+  for (const [id, title] of [
+    ["demo-ministry", "Ministry & Theology Certificate"],
+    ["demo-secondary", "Secondary Academy"],
+  ]) {
+    await page.goto(origin + "/#/register/" + id);
+    await page.getByRole("heading", { name: title, exact: true, level: 1 }).waitFor();
+    await page.getByRole("button", { name: "Submit admission application" }).click();
+    await page.getByRole("button", { name: "Open institutional admissions" }).click();
+    await page.getByRole("button", { name: "Alex Morgan", exact: true }).click();
+    await page.getByRole("button", { name: "Approve institutional admission" }).click();
+    await page.getByRole("tab", { name: "Placements", exact: true }).click();
+    await page.getByText(title, { exact: true }).first().waitFor();
+    await page.reload();
+    await page.goto(origin + "/#/learning");
+    await page.getByRole("button", { name: "Open class " + title }).waitFor();
+  }
   // Ask uses the same fictional state in the panel, full workspace, and registrar.
   await page.getByRole("button", { name: "Demo controls", exact: true }).click();
   await page.getByRole("menuitem", { name: "Reset scenario" }).click();

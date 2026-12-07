@@ -7,6 +7,7 @@ import {
   demoOfferings,
   demoRegistrationPath,
   enrollDemo,
+  submitAcademicAdmission,
 } from "./ecosystem-state";
 import { classPath, routes } from "./routes";
 import type { PilotState } from "./state";
@@ -29,7 +30,9 @@ export function DemoOfferingRegistration({ id, state, update, go, guardian }: Pr
         ? "Awaiting registrar review"
         : "Guardian registration and consent required"
       : offering.admission === "application"
-        ? "Admission review required"
+        ? state.academicAdmissions[id] === "submitted"
+          ? "Awaiting institutional review"
+          : "Admission review required"
         : "Open";
   return (
     <ClassRegistrationPage
@@ -57,6 +60,20 @@ export function DemoOfferingRegistration({ id, state, update, go, guardian }: Pr
               >
                 Confirm registration
               </Button>
+              {offering.admission === "application" && !state.academicAdmissions[id] && (
+                <Button
+                  onClick={() =>
+                    update({ ...state, academicAdmissions: submitAcademicAdmission(state.academicAdmissions, id) })
+                  }
+                >
+                  Submit admission application
+                </Button>
+              )}
+              {offering.admission === "application" && state.academicAdmissions[id] === "submitted" && (
+                <Button variant="outline" onClick={() => go("/enrollments/" + id)}>
+                  Open institutional admissions
+                </Button>
+              )}
               {offering.admission === "guardian" &&
                 state.afterSchoolAdmission === "not-started" &&
                 (guardian ? (
