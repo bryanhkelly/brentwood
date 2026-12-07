@@ -607,7 +607,7 @@ try {
   await page.getByRole("heading", { name: "Jordan M. Williams" }).waitFor();
   await verifySurface("published-profile");
   await page.goto(origin + "/#/learning/classes/digital");
-  await page.getByRole("button", { name: /Jordan M. Williams/ }).waitFor();
+  await page.getByRole("link", { name: "Jordan M. Williams", exact: true }).waitFor();
   await verifySurface("class-after-profile-publication");
   await page.goto(origin + "/#/organizations/community/sites/center/launch");
   const stages = page.getByRole("navigation", { name: "Launch stages" });
@@ -1021,6 +1021,10 @@ try {
   await page.goto(origin + "/#/organizations/community/people");
   const learnerLink = page.getByRole("main").getByRole("link", { name: "Alex Morgan", exact: true });
   assert.equal(await learnerLink.getAttribute("href"), "#/people/record/alex");
+  assert.equal(
+    await page.getByRole("main").getByRole("link", { name: "View profile for Alex Morgan" }).getAttribute("href"),
+    "#/people/record/alex",
+  );
   assert.equal(await learnerLink.evaluate((element) => getComputedStyle(element).textDecorationLine), "underline");
   await learnerLink.click();
   await page.getByRole("heading", { name: "Alex Morgan", exact: true, level: 1 }).waitFor();
