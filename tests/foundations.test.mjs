@@ -90,6 +90,12 @@ const pairs = [
     ["status-" + t + "-foreground", "status-" + t + "-background", 4.5],
     ["status-" + t + "-accent", "status-" + t + "-background", 3],
   ]),
+  ...["learning", "assessment", "community", "study", "conference", "personal", "observance", "service"].flatMap(
+    (category) => [
+      ["calendar-" + category + "-foreground", "calendar-" + category + "-background", 4.5],
+      ["calendar-" + category + "-accent", "calendar-" + category + "-background", 3],
+    ],
+  ),
   ...Array.from({ length: 4 }, (_, i) => ["report-series-" + (i + 1), "card", 3]),
 ];
 function luminance(hex) {

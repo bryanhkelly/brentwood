@@ -12,7 +12,15 @@ export type ScheduleDay = {
   shortLabel: string;
   today?: boolean;
 };
-export type ScheduleColor = "learning" | "assessment" | "community" | "conference" | "personal" | "observance";
+export type ScheduleColor =
+  | "learning"
+  | "assessment"
+  | "community"
+  | "study"
+  | "conference"
+  | "personal"
+  | "observance"
+  | "service";
 
 export type ScheduleEntry = {
   id: string;

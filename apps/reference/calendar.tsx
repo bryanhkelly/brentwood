@@ -45,11 +45,11 @@ const sourceColors: Record<Source, ScheduleColor> = {
   Classes: "learning",
   Assignments: "assessment",
   "Site events": "community",
-  "Study groups": "community",
+  "Study groups": "study",
   Conferences: "conference",
   Observances: "observance",
   Personal: "personal",
-  "Professional services": "conference",
+  "Professional services": "service",
 };
 function minute(value: string) {
   const [hour, minutes] = value.split(":").map(Number);

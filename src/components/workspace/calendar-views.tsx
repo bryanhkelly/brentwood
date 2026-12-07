@@ -9,14 +9,16 @@ import { cn } from "../../lib/utils";
 import type { ScheduleColor, ScheduleDay, ScheduleEntry } from "./schedule-week";
 import { useBrentwood } from "../ui/provider";
 
-// Calendar categories use the existing semantic surface and accent tokens, never consumer colors.
+// Calendar source colors are independent of action and status semantics.
 const calendarAppearance: Record<ScheduleColor, string> = {
-  learning: "border-status-info-border bg-status-info-background text-status-info-foreground",
-  assessment: "border-status-warning-border bg-status-warning-background text-status-warning-foreground",
-  community: "border-status-success-border bg-status-success-background text-status-success-foreground",
-  conference: "border-primary bg-accent text-foreground",
-  personal: "border-status-neutral-border bg-status-neutral-background text-status-neutral-foreground",
-  observance: "border-border bg-muted text-foreground",
+  learning: "border-calendar-learning-accent bg-calendar-learning-background text-calendar-learning-foreground",
+  assessment: "border-calendar-assessment-accent bg-calendar-assessment-background text-calendar-assessment-foreground",
+  community: "border-calendar-community-accent bg-calendar-community-background text-calendar-community-foreground",
+  study: "border-calendar-study-accent bg-calendar-study-background text-calendar-study-foreground",
+  conference: "border-calendar-conference-accent bg-calendar-conference-background text-calendar-conference-foreground",
+  personal: "border-calendar-personal-accent bg-calendar-personal-background text-calendar-personal-foreground",
+  observance: "border-calendar-observance-accent bg-calendar-observance-background text-calendar-observance-foreground",
+  service: "border-calendar-service-accent bg-calendar-service-background text-calendar-service-foreground",
 };
 
 function eventAppearance(entry: ScheduleEntry) {
