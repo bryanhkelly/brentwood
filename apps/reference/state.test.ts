@@ -465,3 +465,17 @@ test("purchase, organization procurement and invoice status survive reload indep
   const invalid = restoreState(JSON.stringify({ ...seed, commerce: { billing: "invalid", procurement: { beneficiary: "dependent", status: "unknown" } } }));
   assert.deepEqual(invalid.commerce, seed.commerce);
 });
+
+test("pilot messages retain sender identity and migrate legacy snapshots", async () => {
+  const { sendPilotMessage } = await import("./state.ts");
+  const seed = initialState();
+  const learner = sendPilotMessage(seed, "learner", "Can you clarify the exercise?");
+  const teacher = sendPilotMessage(learner, "instructor", "Review the second source.");
+  assert.deepEqual(restoreState(JSON.stringify(teacher)).replies, [
+    { sender: "learner", body: "Can you clarify the exercise?" },
+    { sender: "instructor", body: "Review the second source." },
+  ]);
+  assert.equal(sendPilotMessage(teacher, "instructor", " "), teacher);
+  const legacy = { ...seed, replies: ["Old reply", { sender: "unknown", body: "Discard" }] };
+  assert.deepEqual(restoreState(JSON.stringify(legacy)).replies, [{ sender: "learner", body: "Old reply" }]);
+});

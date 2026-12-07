@@ -173,7 +173,7 @@ function ClassExperience({ state, update }: { state: PilotState; update: (next: 
                   Save notes
                 </Button>
                 {state.notes[lesson.id] !== undefined && draft === state.notes[lesson.id] && (
-                  <p role="status">Notes saved.</p>
+                  <Typography as="p" role="status">Notes saved.</Typography>
                 )}
               </Stack>
             ),
@@ -516,8 +516,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   } else if (isShared) {
     page = (
       <SharedExperience
-        key={route.kind + epoch}
+        key={route.kind + activeRole + epoch}
         kind={route.kind as SharedKind}
+        persona={activeRole}
         state={state}
         update={update}
         go={navigate}
