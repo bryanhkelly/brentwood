@@ -1,5 +1,7 @@
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
+import type { LaunchReadinessItem } from "../index";
 import { LaunchExample } from "./fixtures/launch-example";
 
 const meta = {
@@ -62,3 +64,37 @@ export const Establish: Story = {
   },
 };
 export const Prepare: Story = { render: () => <LaunchExample initialStage="Prepare" /> };
+
+function OperationalPreparationExample() {
+  const [checked, setChecked] = useState(false);
+  const readiness: LaunchReadinessItem[] = [
+    {
+      id: "facilities",
+      title: "Facilities & Resources",
+      evidence: "Room A · 24 seats",
+      status: checked ? "reviewed" : "pending",
+      onReview: () => setChecked(true),
+    },
+    {
+      id: "safety",
+      title: "Safety & Readiness",
+      evidence: "Safeguarding review required in the owning workspace.",
+      status: "blocked",
+    },
+  ];
+  return <LaunchExample initialStage="Prepare" readiness={readiness} />;
+}
+
+export const OperationalPreparation: Story = {
+  render: () => <OperationalPreparationExample />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Review Facilities & Resources" }));
+    await expect(canvas.getByRole("button", { name: "Review Facilities & Resources" })).toBeDisabled();
+    await expect(canvas.getByText("Blocked", { exact: true })).toBeVisible();
+    const navigation = within(canvas.getByRole("navigation", { name: "Launch stages" }));
+    await userEvent.click(navigation.getByRole("button", { name: "Open" }));
+    await expect(canvas.getByRole("heading", { name: "Opening checklist" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Enable enrollment" })).toBeDisabled();
+  },
+};

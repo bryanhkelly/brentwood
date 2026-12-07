@@ -222,6 +222,13 @@ test("launch readiness consumes current site, planning, staffing and safety evid
       planning: { ...planning, program: { ...planning.program, timing: ["weekends"] } },
     },
   };
-  assert.equal(reconcileLaunchReadiness(changed).launch.review, false);
-  assert.equal(launchPreparationEvidence(changed).find((item) => item.id === "schedule")?.status, "pending");
+  const invalidated = reconcileLaunchReadiness(changed);
+  assert.equal(invalidated.launch.review, false);
+  assert.equal(invalidated.launch.preparation.schedule, undefined);
+  assert.equal(launchPreparationEvidence(invalidated).find((item) => item.id === "schedule")?.status, "pending");
+  const reverted = { ...invalidated, launch: { ...invalidated.launch, planning } };
+  assert.equal(launchPreparationEvidence(reverted).find((item) => item.id === "schedule")?.status, "pending");
+  const unavailable = reconcileLaunchReadiness({ ...state, safeguardingReviewed: false });
+  assert.equal(unavailable.launch.preparation.safety, undefined);
+  assert.equal(unavailable.launch.review, false);
 });

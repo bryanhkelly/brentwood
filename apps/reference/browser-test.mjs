@@ -250,6 +250,8 @@ try {
   await page.getByRole("button", { name: "Record example review" }).click();
   await verifySurface("launch-operational-preparation");
   await stages.getByRole("button", { name: "Open", exact: true }).click();
+  await page.getByRole("heading", { name: "Opening checklist", exact: true }).waitFor();
+  await verifySurface("launch-opening-checklist");
   await page.getByRole("button", { name: "Open Website & Brand" }).click();
   await page.getByRole("radio", { name: "Modern Learning", exact: true }).check();
   await page.getByRole("combobox", { name: "Website template" }).selectOption("learning-program");

@@ -331,7 +331,23 @@ export function recordLaunchPreparation(state: PilotState, id: LaunchPreparation
 }
 
 export function reconcileLaunchReadiness(state: PilotState): PilotState {
-  const ready = launchPreparationEvidence(state).every((item) => item.status === "reviewed");
-  if (ready || (!state.launch.review && !state.launch.enrollment)) return state;
-  return { ...state, launch: { ...state.launch, review: false, enrollment: false } };
+  const rows = launchPreparationEvidence(state);
+  const preparation = { ...state.launch.preparation };
+  let changed = false;
+  for (const item of rows) {
+    if (item.status !== "reviewed" && preparation[item.id] !== undefined) {
+      delete preparation[item.id];
+      changed = true;
+    }
+  }
+  const ready = rows.every((item) => item.status === "reviewed");
+  const review =
+    ready &&
+    !!state.launch.savedName &&
+    state.launch.outreach &&
+    state.launch.generation === "succeeded" &&
+    state.launch.review;
+  const enrollment = review && state.website.published !== null && state.launch.enrollment;
+  if (!changed && review === state.launch.review && enrollment === state.launch.enrollment) return state;
+  return { ...state, launch: { ...state.launch, preparation, review, enrollment } };
 }
