@@ -931,6 +931,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     scope: measures,
     context: currentDestination?.label ?? route.kind,
     contextPath: path,
+    onOpenPreferences: () =>
+      guardAccountAction(() => {
+        setAskOpen(false);
+        navigate(accountSectionPath("ai"));
+      }),
     destinations: searchable.filter((entry) => {
       const targetRole = routePersona(resolveRoute(entry.path));
       return targetRole === undefined || targetRole === activeRole;
@@ -1204,7 +1209,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     );
   } else if (route.kind === "teaching" || route.kind === "facilitation") {
     const mode = route.kind === "teaching" ? "instructor" : "facilitator";
-    page = <StaffHome state={state} mode={mode} open={() => navigate(staffClassPath(pilotClass.id, mode))} openRoom={() => navigate(routes.session.path)} update={update} />;
+    page = (
+      <StaffHome
+        state={state}
+        mode={mode}
+        open={() => navigate(staffClassPath(pilotClass.id, mode))}
+        openRoom={() => navigate(routes.session.path)}
+        update={update}
+      />
+    );
   } else if (route.kind === "staffClass" && route.classId === pilotClass.id) {
     page = <StaffClass key={route.mode + epoch} mode={route.mode} state={state} update={update} />;
   } else if (
@@ -1884,7 +1897,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             {activeRole === "platform" && <SystemAnnouncementManager model={systemAnnouncements} />}
             <Tooltip content="Ask" describe={false}>
               <Button
-                variant="ghost"
+                variant="secondary"
                 size="icon"
                 aria-label="Ask"
                 aria-pressed={askOpen || route.kind === "assistant"}

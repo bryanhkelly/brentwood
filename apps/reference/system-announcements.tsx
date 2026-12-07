@@ -168,8 +168,7 @@ export function SystemAnnouncementManager({ model }: { model: ReturnType<typeof 
   const currentItems = model.items.filter((item) => {
     const status = model.lifecycle(item);
     return (
-      filter === "All" ||
-      (filter === "Current" ? status === "Active" || status === "Scheduled" : status === filter)
+      filter === "All" || (filter === "Current" ? status === "Active" || status === "Scheduled" : status === filter)
     );
   });
   return (
@@ -302,7 +301,9 @@ export function SystemAnnouncementManager({ model }: { model: ReturnType<typeof 
                     </Typography>
                     {item.description && <Typography as="p">{item.description}</Typography>}
                     {item.startsAt && <Typography as="p">Starts: {new Date(item.startsAt).toISOString()}</Typography>}
-                    {item.expiresAt && <Typography as="p">Expires: {new Date(item.expiresAt).toISOString()}</Typography>}
+                    {item.expiresAt && (
+                      <Typography as="p">Expires: {new Date(item.expiresAt).toISOString()}</Typography>
+                    )}
                     <Typography as="p" variant="caption" tone="muted">
                       Demo personas acknowledged: {model.receiptCount(item, "acknowledged")} · Dismissed:{" "}
                       {model.receiptCount(item, "hidden")}

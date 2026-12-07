@@ -245,6 +245,12 @@ const fields: Partial<Record<AccountSection, readonly Setting[]>> = {
       options: ["Ask before using", "Off"],
       initial: "Ask before using",
     },
+    {
+      id: "askMemory",
+      label: "Saved personal preference",
+      description:
+        "Optional browser-local context for Ask. Clear the field and save to remove it. Do not enter private information.",
+    },
   ],
 };
 
@@ -264,7 +270,7 @@ const sectionDescriptions: Record<AccountSection, string> = {
   calendar: "Set your working hours and calendar preferences.",
   communication: "Manage your availability and messaging preferences.",
   learning: "Personalize your learning goals, interests and reminders.",
-  ai: "Choose how AI assistance is requested.",
+  ai: "Choose how AI assistance is requested and manage saved Ask preferences.",
   billing: "Review personal payments and subscriptions.",
   data: "Manage your personal information and privacy preferences.",
 };
@@ -292,7 +298,11 @@ const settingDescriptions: Record<string, string> = {
 };
 
 const accountGroups: readonly { title: string; description: string; sections: readonly AccountSection[] }[] = [
-  { title: "Account", description: "Your identity, profile and account security", sections: ["profile", "personal", "security"] },
+  {
+    title: "Account",
+    description: "Your identity, profile and account security",
+    sections: ["profile", "personal", "security"],
+  },
   {
     title: "Preferences",
     description: "Personalize your experience",
@@ -532,6 +542,7 @@ export function AccountExperience({
   const save = () => {
     if (photoPending) return;
     onSave(draft);
+    onDirtyChange(false);
     setSaved(true);
   };
 
@@ -544,7 +555,10 @@ export function AccountExperience({
         group.description,
         item.label,
         sectionDescriptions[id],
-        ...(fields[id] ?? []).flatMap((field) => [field.label, field.description ?? settingDescriptions[field.id] ?? ""]),
+        ...(fields[id] ?? []).flatMap((field) => [
+          field.label,
+          field.description ?? settingDescriptions[field.id] ?? "",
+        ]),
       ]
         .join(" ")
         .toLowerCase();
@@ -795,7 +809,7 @@ export function AccountExperience({
                           <Input
                             type={setting.type ?? "text"}
                             value={draft[setting.id] ?? setting.initial ?? ""}
-                            maxLength={160}
+                            maxLength={setting.id === "askMemory" ? 240 : 160}
                             onChange={(event) => set(setting.id, event.target.value)}
                           />
                         )}
@@ -1109,8 +1123,7 @@ export function AccountExperience({
                     variant={values.closure === "requested" ? "outline" : "destructive"}
                     onClick={() =>
                       setConfirmation({
-                        title:
-                          values.closure === "requested" ? "Cancel closure request?" : "Request account closure?",
+                        title: values.closure === "requested" ? "Cancel closure request?" : "Request account closure?",
                         description: "This affects the demonstration state only.",
                         action: () =>
                           updateExample("closure", values.closure === "requested" ? "cancelled" : "requested"),
