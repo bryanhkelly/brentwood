@@ -108,7 +108,7 @@ import { StudentCare } from "./student-care";
 import { LearningOperations } from "./learning-operations";
 import { AcademicRecordExperience } from "./academic-records";
 import { DemoOfferingClass, DemoOfferingRegistration } from "./ecosystem-learning";
-import { demoLessonId, ecosystemOfferings, demoRegistrationPath, personalLearningOfferings, personalLearningPath } from "./ecosystem-state";
+import { demoLessonId, ecosystemOfferings, demoRegistrationPath, personalLearningOfferings, personalLearningPath, personalCredentialProjection } from "./ecosystem-state";
 import { SiteOperations } from "./site-operations";
 import { homeFor, personas, readPersona, routePersona, type Persona } from "./persona";
 import { LaunchAudienceReview, LaunchOnboarding } from "./launch-onboarding";
@@ -947,6 +947,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     notifications,
   };
   const personalPlacements = state.personalLearning[activeRole] ?? {};
+  const personalCredentials = personalCredentialProjection(activeRole, personalPlacements);
   const personalClasses = personalLearningOfferings.filter((offering) => Object.hasOwn(personalPlacements, offering.id)).map((offering) => {
     const completed = personalPlacements[offering.id] ?? [];
     return {
@@ -1152,7 +1153,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       />
     );
   } else if (route.kind === "learning" && activeRole !== "dashboard") {
-    page = <MyLearningPage key={activeRole} learnerName={identity.name} classes={personalClasses} onOpen={(id) => navigate(personalLearningPath(id))} achievements={<Panel title="Learning achievements"><Stack><Typography as="p">{personalClasses.filter((entry) => entry.status.label === "Completed").length} completed classes</Typography><Typography as="p" tone="muted">No issued credentials are supplied for this personal record yet.</Typography></Stack></Panel>} />;
+    page = <MyLearningPage key={activeRole} learnerName={identity.name} classes={personalClasses} onOpen={(id) => navigate(personalLearningPath(id))} achievements={<Panel title="Learning achievements"><Stack><Typography as="p">{personalClasses.filter((entry) => entry.status.label === "Completed").length} completed classes</Typography><Typography as="p">{personalCredentials.length} issued credentials</Typography><Link href={"#" + routes.credentials.path}>Open credential wallet</Link>{personalCredentials.map((credential) => <Typography key={credential.id} as="p">{credential.title} · {credential.detail}</Typography>)}</Stack></Panel>} />;
   } else if (route.kind === "learning") {
     page = (
       <MyLearningPage
