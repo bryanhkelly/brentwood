@@ -10,6 +10,8 @@ import {
   validLaunchTeam,
   validLaunchFunding,
   launchTeamRoles,
+  launchRooms,
+  launchSessionRoom,
   type LaunchPreparationId,
   initialWebsite,
   restoreLaunch,
@@ -540,6 +542,8 @@ export function launchPreparationEvidence(state: PilotState) {
   const delivery = plan.site.delivery || "Not selected";
   const localDelivery = state.deploymentPlan?.delivery ?? delivery;
   const operations = state.launch.operationsPlan;
+  const physicalRooms = meetings.map((meeting) => launchSessionRoom(state.launch, meeting.id));
+  const spacesFit = localDelivery === "digital" || physicalRooms.every((room) => !!room && Number(room.occupancy) >= site.capacity);
   const rows: {
     id: LaunchPreparationId;
     title: string;
@@ -578,25 +582,12 @@ export function launchPreparationEvidence(state: PilotState) {
       evidence:
         localDelivery === "digital"
           ? "Online delivery selected; physical room planning is not applicable."
-          : state.launch.facilityPlan
-            ? state.launch.facilityPlan.room +
-              " · " +
-              state.launch.facilityPlan.occupancy +
-              " maximum occupancy · " +
-              state.launch.facilityPlan.devices +
-              " learner devices. Self-reported planning evidence."
-            : "Save the facility plan before reviewing physical delivery readiness.",
-      fingerprint: JSON.stringify([
-        site.site,
-        plan.site,
-        localDelivery,
-        site.capacity,
-        state.launch.facilityPlan ?? null,
-      ]),
-      available:
-        validLaunchSite(plan.site) &&
-        (localDelivery === "digital" ||
-          (!!state.launch.facilityPlan && Number(state.launch.facilityPlan.occupancy) >= site.capacity)),
+          : launchRooms(state.launch).length
+            ? launchRooms(state.launch).length + " saved spaces · " +
+              (spacesFit ? "Assigned rooms meet class capacity." : "A session has no suitable room.")
+            : "Save a facility plan before reviewing physical delivery readiness.",
+      fingerprint: JSON.stringify([site.site, plan.site, localDelivery, site.capacity, physicalRooms]),
+      available: validLaunchSite(plan.site) && spacesFit,
     },
     {
       id: "team",
@@ -614,8 +605,8 @@ export function launchPreparationEvidence(state: PilotState) {
       title: "Schedules & Capacity",
       evidence: meetings.length + " recorded meetings · " + site.capacity + " seats · " + site.available + " available" +
         (operations?.scheduleConfirmed ? " · schedule confirmed" : " · confirmation required"),
-      fingerprint: JSON.stringify([meetings, site.capacity, localDelivery, plan.program.timing, operations?.scheduleConfirmed, operations?.scheduleNotes, state.launch.facilityPlan?.room]),
-      available: !!state.deploymentPlan && meetings.length > 0 && site.capacity > 0 && operations?.scheduleConfirmed === true,
+      fingerprint: JSON.stringify([meetings, site.capacity, localDelivery, plan.program.timing, operations?.scheduleConfirmed, operations?.scheduleNotes, operations?.sessionRooms, physicalRooms.map((room) => room?.id)]),
+      available: !!state.deploymentPlan && meetings.length > 0 && site.capacity > 0 && operations?.scheduleConfirmed === true && spacesFit,
     },
     {
       id: "funding",
