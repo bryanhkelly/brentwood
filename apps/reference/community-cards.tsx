@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Avatar, EntityCard, RecordAttribution, Inline, StatusBadge } from "@becomuna/brentwood";
+import { Avatar, EntityCard, RecordAttribution, Inline, Stack, Surface, Typography, ProductIcon, StatusBadge } from "@becomuna/brentwood";
 import { publicInstitution, publicInstitutionHref, publicLearningSite, publicLearningPath, type DemoOffering } from "./ecosystem-state";
 import { publicFaculty, publicFacultyHref, publicProgram, publicProgramHref, publicOfferingRelationships, publicInstitutionEditorial } from "./public-community";
 import { institutionAttribution, institutionProfileBrand, offeringAttribution, offeringProfileBrand, siteAttribution, siteProfileBrand } from "./profile-brand";
@@ -16,16 +16,25 @@ export function learningScheduleLabel(offering: DemoOffering) {
 }
 
 
-export function LearningOfferingCard({ offering, status, actions, reason, href }: {
+export function LearningOfferingCard({ offering, status, actions, headerActions, reason, href }: {
   offering: DemoOffering;
   href?: string;
   status?: ReactNode;
   actions?: ReactNode;
+  headerActions?: ReactNode;
   reason?: string;
 }) {
   const faculty = publicOfferingRelationships(offering.id).faculty;
   const attribution = offeringAttribution(offering);
   const brand = offeringProfileBrand(offering);
+  const schedule = offering.schedule;
+  const date = schedule && new Intl.DateTimeFormat("en-US", {
+    weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
+  }).format(new Date(schedule.date + "T12:00:00Z"));
+  const time = (value: string) => {
+    const [hour, minute] = value.split(":").map(Number);
+    return (hour! % 12 || 12) + ":" + String(minute).padStart(2, "0") + (hour! < 12 ? " AM" : " PM");
+  };
   return (
     <EntityCard
       presentation="rich"
@@ -35,16 +44,48 @@ export function LearningOfferingCard({ offering, status, actions, reason, href }
       subtitle={<RecordAttribution {...institutionAttribution(offering.organization)} />}
       leading={<Avatar name={offering.title} photoSrc={brand.imageSrc} shape="square" fallbackIcon="class" />}
       status={status}
-      facts={[
-        { label: "When", value: learningScheduleLabel(offering) },
-        { label: "Format", value: offering.delivery + " · Free" },
-        { label: "Location", value: <RecordAttribution {...attribution.site} /> },
-        ...(faculty.length ? [{ label: "Instructor", value: <Inline>{faculty.map((person) => <RecordAttribution key={person.id} name={person.name} href={publicFacultyHref(person.id)} />)}</Inline> }] : []),
-      ]}
+      headerActions={headerActions}
       meta={reason}
       actions={actions}
     >
-      {offering.description}
+      <Stack gap="standard">
+        <Typography as="p">{offering.description}</Typography>
+        <Surface tone="subtle" padding="compact">
+          <Inline align="start" wrap={false}>
+            <ProductIcon name="calendar" size="emphasis" />
+            <Stack gap="none">
+              <Typography as="p" variant="subheading">{date ?? "Schedule not published"}</Typography>
+              {schedule && (
+                <Typography as="p" variant="caption" tone="muted">
+                  {time(schedule.start)} – {time(schedule.end)} Pacific
+                </Typography>
+              )}
+            </Stack>
+          </Inline>
+        </Surface>
+        <Stack gap="compact">
+          <Inline align="start" wrap={false}>
+            <ProductIcon name="class" />
+            <Typography as="p" variant="body">{offering.delivery} · <strong>Free</strong></Typography>
+          </Inline>
+          <Inline align="start" wrap={false}>
+            <ProductIcon name="site" />
+            <Typography as="p" variant="body"><RecordAttribution {...attribution.site} /></Typography>
+          </Inline>
+          {faculty.length > 0 && (
+            <Inline align="start" wrap={false}>
+              <ProductIcon name="user" />
+              <Stack gap="none">
+                {faculty.map((person) => (
+                  <Typography as="p" variant="body" key={person.id}>
+                    <RecordAttribution name={person.name} href={publicFacultyHref(person.id)} />
+                  </Typography>
+                ))}
+              </Stack>
+            </Inline>
+          )}
+        </Stack>
+      </Stack>
     </EntityCard>
   );
 }
