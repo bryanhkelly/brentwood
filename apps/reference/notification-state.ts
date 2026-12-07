@@ -1,6 +1,6 @@
 import type { NotificationItem } from "@becomuna/brentwood";
 import type { Persona } from "./persona.ts";
-import type { PilotState } from "./state.ts";
+import { instructorFor, type PilotState } from "./state.ts";
 import { calendarPath, communityEventPath, personRecordPath, routes } from "./routes.ts";
 import { canViewEvent } from "./event-state.ts";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning.ts";
@@ -137,7 +137,7 @@ export function notificationItems(
   }
   return rows.map((row) => ({
     ...row,
-    ...notificationMetadata(row, persona, values, now),
+    ...notificationMetadata(row, persona, values, now, instructorFor(state).name),
     status:
       state.notificationStatuses[persona + ":" + row.id] ??
       (row.id === "welcome" && state.noticeRead ? "read" : row.status),
@@ -322,6 +322,7 @@ function notificationMetadata(
   persona: Persona,
   values: Record<string, string>,
   now: string,
+  instructorName: string,
 ): Partial<NotificationItem> {
   const kind = row.id;
   const message = kind.includes("message") || kind.startsWith("event:reply:");
@@ -349,7 +350,7 @@ function notificationMetadata(
     snoozedUntil: until && Date.parse(until) > Date.parse(now) ? until : undefined,
     sender: message
       ? {
-          name: persona === "teaching" ? "Alex Morgan" : "Jordan Williams",
+          name: persona === "teaching" ? "Alex Morgan" : instructorName,
           href: "#" + personRecordPath(persona === "teaching" ? "alex" : "teacher"),
         }
       : undefined,
