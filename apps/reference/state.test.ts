@@ -398,7 +398,16 @@ test("website program projection excludes unpublished and other-site offerings",
   const rows = websiteProgramProjection(state);
   assert.deepEqual(
     rows.map((row) => row.id),
-    ["digital", "demo-finance", "demo-technology", "demo-after-school", base.id],
+    [
+      "digital",
+      "demo-finance",
+      "demo-technology",
+      "demo-after-school",
+      "demo-ira-rollovers",
+      "demo-social-security",
+      "demo-online-safety",
+      base.id,
+    ],
   );
   const independent = rows.find((row) => row.id === base.id)!;
   assert.equal(independent.title, base.title);
@@ -2218,7 +2227,11 @@ test("personal pathways, skills, credentials and recommendations derive from sep
   assert.ok(personalSkillEvidence(adult).some((item) => item.skill === "Budget planning"));
   assert.ok(!personalSkillEvidence(adult).some((item) => item.skill === "Digital safety"));
   const next = enrollDemo(adult, "demo-technology", personalLearningOfferings);
-  assert.equal(personalLearningRecommendations(next).length, 0);
+  assert.deepEqual(
+    personalLearningRecommendations(next).map((offering) => offering.id).sort(),
+    ["demo-ira-rollovers", "demo-online-safety", "demo-social-security"],
+  );
+  assert.ok(personalLearningRecommendations(next).every((offering) => !Object.hasOwn(next, offering.id)));
   assert.ok(!Object.hasOwn(adult, "demo-technology"));
   assert.equal(personalProgramProjection("adult", next)[0]?.completed, 1);
 });
