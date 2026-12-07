@@ -56,7 +56,13 @@ export function AssistantMessage({
                 <ul className="space-y-1 text-sm">
                   {evidence.map((ref) => (
                     <li key={ref.id} className="[overflow-wrap:anywhere]">
-                      {ref.href ? <Link href={ref.href}>{ref.label}</Link> : ref.label}
+                      {ref.href ? (
+                        <Link variant="entity" href={ref.href}>
+                          {ref.label}
+                        </Link>
+                      ) : (
+                        ref.label
+                      )}
                     </li>
                   ))}
                 </ul>
