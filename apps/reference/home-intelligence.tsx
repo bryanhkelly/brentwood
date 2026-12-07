@@ -423,7 +423,7 @@ export function ScopedReporting({
             <MetricCard key={item.id} label={item.label} value={item.value ?? "Unavailable"} hint={item.definition} />
           ))}
         </Grid>
-        {scope.measures.filter((item) => item.value !== null).map((item) => {
+        {scope.measures.filter((item) => item.value !== null && persona !== "shcuExecutive").map((item) => {
           const context: ReportMeasureContext = {
             id: (effectiveOrganization ?? persona) + "." + item.id,
             definition: item.definition,
@@ -453,6 +453,36 @@ export function ScopedReporting({
             />
           );
         })}
+        {persona === "shcuExecutive" && (
+          <ReportChart
+            headingLevel="h2"
+            measureContext={{
+              id: "shcu.participation-status",
+              definition: "Mutually exclusive current class placement activity states.",
+              unit: "count",
+              population: scope.scope,
+              aggregation: "Count of placements, not distinct learners",
+              scope: scope.scope,
+              period,
+              timeBasis: "Current browser-local state",
+              asOf,
+              source: "Shared fictional ecosystem state",
+              verification: "Illustrative; not production evidence",
+              missingValues: "Unavailable is not zero",
+            }}
+            spec={{
+              kind: "comparison",
+              title: "Class participation status",
+              description: "Each placement is counted once. Activity completion is not an official outcome.",
+              valueLabel: "Class placements",
+              points: ["not-started", "in-progress", "activity-completions"].flatMap((id) =>
+                scope.measures.filter((item) => item.id === id).map((item) => ({
+                  id: item.id, label: item.label, value: item.value,
+                })),
+              ),
+            }}
+          />
+        )}
         {drilldowns.length > 0 && (
           <DashboardPanel title="Organization drill-down">
             <DashboardPreviewList items={drilldowns} />
@@ -472,24 +502,33 @@ export function ScopedReporting({
 
 export function ShcuExecutiveHome({ state }: { state: PilotState }) {
   const scope = scopeMeasures("shcuExecutive", state);
+  const groups = [
+    { title: "Community reach", ids: ["reach", "registrations", "classes", "capacity", "available"] },
+    { title: "Learning participation", ids: ["started", "not-started", "in-progress", "activities", "activity-completions"] },
+    { title: "Participant outcomes", ids: ["attendance", "official-completion", "credentials", "feedback", "retention"] },
+  ];
   return (
     <PageFrame width="dashboard">
-      <PageHeader title="South Hayward Community University" subtitle="Executive sponsor · synthetic demonstration" />
+      <PageHeader
+        title="South Hayward Community University"
+        subtitle="Executive sponsor · synthetic demonstration"
+        actions={<Link href={"#" + routes.scopedReporting.path}>Explore intelligence</Link>}
+      />
       <Stack gap="relaxed">
-        <DashboardPanel title="Community participation" action={<Link href={"#" + routes.scopedReporting.path}>Explore intelligence</Link>}>
-          <Grid columns={3}>
-            {scope.measures.map((item) => (
-              <MetricCard key={item.id} label={item.label} value={item.value ?? "Unavailable"} hint={item.definition} />
-            ))}
-          </Grid>
-        </DashboardPanel>
-        <DashboardPanel title="Participant outcomes">
-          <Typography as="p" tone="muted">
-            Attendance, assessment improvement, official completion, credentials and participant feedback require SHCU-specific evidence. Unavailable is not zero.
-          </Typography>
-        </DashboardPanel>
+        {groups.map((group) => (
+          <DashboardPanel key={group.title} title={group.title}>
+            <Grid columns={3}>
+              {scope.measures.filter((item) => group.ids.includes(item.id)).map((item) => (
+                <MetricCard key={item.id} label={item.label} value={item.value ?? "Unavailable"} hint={item.definition} />
+              ))}
+            </Grid>
+          </DashboardPanel>
+        ))}
         <DashboardPanel title="Reporting scope">
-          <Typography as="p">Only fictional SHCU class activity is included. National, jurisdictional and unrelated institutional records are excluded. Funding and budgets are deferred.</Typography>
+          <Typography as="p">
+            Only fictional SHCU class activity is included. National, jurisdictional and unrelated institutional records
+            are excluded. Funding and budgets are deferred.
+          </Typography>
           <Link href={"#" + routes.scopedReporting.path}>Open Reporting &amp; Intelligence</Link>
         </DashboardPanel>
       </Stack>
