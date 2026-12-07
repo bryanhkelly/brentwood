@@ -1194,16 +1194,18 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         }
         actions={
           <Inline>
-            {!inAccount && <ReferenceGuidance
-              key={activeRole + ":" + epoch}
-              persona={activeRole}
-              suggest={!inAccount && path === homeFor(activeRole)}
-              path={path}
-              pilot={state}
-              level={accountValues.guidanceLevel}
-              onLevelChange={(level) => saveAccountValues({ ...accountValues, guidanceLevel: level })}
-              settingsHref={"#" + accountSectionPath("learning")}
-            />}
+            {!inAccount && (
+              <ReferenceGuidance
+                key={activeRole + ":" + epoch}
+                persona={activeRole}
+                suggest={path === homeFor(activeRole)}
+                path={path}
+                pilot={state}
+                level={accountValues.guidanceLevel}
+                onLevelChange={(level) => saveAccountValues({ ...accountValues, guidanceLevel: level })}
+                settingsHref={"#" + accountSectionPath("learning")}
+              />
+            )}
             <ProductNotificationLink
               href={"#" + routes.notifications.path}
               label="Notification inbox"
