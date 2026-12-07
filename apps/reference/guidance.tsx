@@ -20,6 +20,8 @@ const announcement = {
 };
 
 const roleSteps: Record<Persona, readonly [string, string]> = {
+  adult: ["Continue learning", "Open My Learning to see your personal learning history."],
+  olderAdult: ["Continue learning", "Open My Learning to see your personal learning history."],
   dashboard: ["Find your classes", "Open My learning to resume a class, review sessions and track your progress."],
   family: [
     "Review family progress",
@@ -47,6 +49,8 @@ const roleSteps: Record<Persona, readonly [string, string]> = {
 };
 
 const destinations: Record<Persona, string> = {
+  adult: routes.learning.path,
+  olderAdult: routes.learning.path,
   dashboard: routes.learning.path,
   family: routes.familyRecords.path,
   teaching: routes.staffAttendance.path,
