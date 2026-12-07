@@ -88,6 +88,7 @@ import {
   homeGreeting,
   scopeMeasures,
   ScopedReporting,
+  ShcuExecutiveHome,
   WorkspaceIntelligenceSummary,
 } from "./home-intelligence";
 import { extendedPages } from "./extended";
@@ -695,7 +696,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   routes.procurement,
                   routes.billing,
                 ]
-              : activeRole === "intelligence"
+              : activeRole === "shcuExecutive"
+                ? [routes.shcuExecutive]
+                : activeRole === "intelligence"
                 ? [
                     routes.intelligence,
                     routes.geography,
@@ -1179,6 +1182,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   let page: ReactNode;
   if (route.kind === "assistant") {
     page = <ReferenceAsk key={activeRole + ":workspace:" + epoch} {...askProps} mode="workspace" />;
+  } else if (route.kind === "shcuExecutive") {
+    page = <ShcuExecutiveHome state={state} />;
   } else if (route.kind === "scopedReporting") {
     page = (
       <ScopedReporting
@@ -2573,6 +2578,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               { id: "facilitation", label: "Room facilitator", detail: "Facilitator" },
               { id: "registrar", label: "Registrar", detail: "Enrollment operations" },
               { id: "siteHome", label: "Site leader", detail: "Site administration" },
+              { id: "shcuExecutive", label: "Bishop Macklin (demo)", detail: "SHCU executive sponsor" },
               { id: "intelligence", label: "National executive", detail: "Intelligence and reporting" },
               { id: "platform", label: "Platform administrator", detail: "Platform operations" },
             ]}
@@ -2587,6 +2593,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 id === "facilitation" ||
                 id === "registrar" ||
                 id === "siteHome" ||
+                id === "shcuExecutive" ||
                 id === "intelligence" ||
                 id === "platform"
               ) {
@@ -2800,6 +2807,7 @@ const demoLabels: Record<Persona, string> = {
   facilitation: "Room facilitator",
   registrar: "Registrar",
   siteHome: "Site leader",
+  shcuExecutive: "Bishop Macklin (demo) · SHCU executive sponsor",
   intelligence: "National executive",
   platform: "Platform administrator",
 };
