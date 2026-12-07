@@ -3,13 +3,12 @@ import { Button } from "../ui/button";
 import { Grid, Inline, Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { ContentTabs, type ContentTab } from "./content-tabs";
-import { DashboardProgress } from "./dashboard-widgets";
 import { EmptyState } from "./empty-state";
 import { Notice } from "./notice";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
-import { Avatar, StatusBadge, type StatusTone } from "./workspace-panel";
-import { EntityCard, RecordAttribution } from "./record-layout";
+import type { StatusTone } from "./workspace-panel";
+import { EnrolledClassCard } from "./enrolled-class-card";
 import { LearnerResumeHero } from "./learner-resume-hero";
 import type { LearnerDashboardClass } from "./learner-dashboard-page";
 
@@ -97,29 +96,7 @@ export function MyLearningPage({
         )}
         <Grid columns={3}>
           {visible.map((item) => (
-            <EntityCard
-              key={item.id}
-              presentation="rich"
-              headingLevel="h2"
-              title={item.title}
-              href={item.openAllowed ? item.href : undefined}
-              leading={<Avatar name={item.title} photoSrc={item.imageSrc} shape="square" fallbackIcon="class" />}
-              subtitle={item.organization && <RecordAttribution name={item.organization} href={item.organizationHref} imageSrc={item.organizationImageSrc} />}
-              status={<StatusBadge tone={item.status.tone}>{item.status.label}</StatusBadge>}
-              meta={item.delivery + " · " + item.dates}
-              actions={item.openAllowed || item.relatedActions ? (
-                <>
-                  {item.openAllowed && <Button onClick={() => onOpen(item.id)}>Open class<span className="sr-only"> {item.title}</span></Button>}
-                  {item.relatedActions}
-                </>
-              ) : undefined}
-            >
-              <Stack gap="compact">
-                {item.participation && <Typography as="p" variant="caption">{item.participation}</Typography>}
-                {item.description && <Typography as="p">{item.description}</Typography>}
-                {item.progress && <DashboardProgress label={item.title + " progress"} {...item.progress} />}
-              </Stack>
-            </EntityCard>
+            <EnrolledClassCard key={item.id} item={item} onOpen={onOpen} presentation="history" headingLevel="h2" />
           ))}
         </Grid>
       </QueryState>
@@ -133,27 +110,7 @@ export function MyLearningPage({
           <Typography as="h2" variant="section">Other classes in progress</Typography>
           <Grid columns={3}>
             {otherActive.map((item) => (
-              <EntityCard
-                key={item.id}
-                presentation="rich"
-                navigation={item.resumeHref || item.href ? "card" : undefined}
-                title={item.title}
-                href={item.resumeHref ?? item.href}
-                openLabel="Continue"
-                leading={<Avatar name={item.title} photoSrc={item.imageSrc} shape="square" fallbackIcon="class" />}
-                subtitle={item.organization}
-                meta={[item.delivery, item.scheduledDate].filter(Boolean).join(" · ")}
-                actions={!item.resumeHref && !item.href ? <Button onClick={() => onOpen(item.id)}>Continue learning</Button> : undefined}
-              >
-                <Stack gap="standard">
-                  {!!item.instructors?.length && <Typography as="p" variant="caption" tone="muted">{item.instructors.join(", ")}</Typography>}
-                  <Stack gap="compact">
-                    <Typography as="p" variant="caption" tone="muted">Next activity</Typography>
-                    <Typography as="p" variant="subheading">{item.next}</Typography>
-                  </Stack>
-                  {item.progress && <DashboardProgress label={item.title + " progress"} {...item.progress} showLabel={false} />}
-                </Stack>
-              </EntityCard>
+              <EnrolledClassCard key={item.id} item={item} onOpen={onOpen} />
             ))}
           </Grid>
         </Stack>
