@@ -9,11 +9,12 @@ export type PageWidth = "reading" | "standard" | "wide" | "dashboard";
 
 /**
  * The only element that may render a workspace `<main>`. It applies the shell
- * gutter and left-aligns content so every page title starts at the same x.
+ * gutter. Wide workspaces expand before centering at their maximum;
+ * reading pages center by default and standard pages retain their start alignment.
  */
 export function PageFrame({
   width = "standard",
-  alignment = "start",
+  alignment = width === "standard" ? "start" : "center",
   className,
   frameClassName,
   children,
@@ -22,7 +23,7 @@ export function PageFrame({
 }: React.ComponentProps<"main"> & { width?: PageWidth; alignment?: "start" | "center"; frameClassName?: string }) {
   return (
     <main {...props} tabIndex={tabIndex} className={cn("can-page", className)}>
-      <div data-width={width} className={cn("can-page-frame", alignment === "center" && "mx-auto", frameClassName)}>
+      <div data-width={width} data-alignment={alignment} className={cn("can-page-frame", frameClassName)}>
         {children}
       </div>
     </main>

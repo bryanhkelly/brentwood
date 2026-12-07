@@ -162,14 +162,14 @@ export function RecordLayout({
   const activityLabel = activityLabelProp ?? strings.records.activity;
   const railLabel = railLabelProp ?? strings.records.relatedContext;
   return (
-    <div className={cn("min-w-0 space-y-5", className)}>
+    <div className={cn("can-record-layout min-w-0 space-y-5", className)}>
       {header}
       {navigation && (
         <DetailNavigation label={strings.records.sections} variant="record">
           {navigation}
         </DetailNavigation>
       )}
-      <div className={cn("grid min-w-0 items-start gap-5", rail && "xl:grid-cols-[minmax(0,1fr)_18rem]")}>
+      <div className="can-record-grid grid min-w-0 items-start gap-5" data-rail={!!rail}>
         <div className="min-w-0 space-y-5">{main}</div>
         {rail && (
           <aside aria-label={railLabel} className="min-w-0 space-y-4">

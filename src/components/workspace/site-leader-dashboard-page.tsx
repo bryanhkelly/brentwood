@@ -49,7 +49,7 @@ export function SiteLeaderDashboardPage({
 }: SiteLeaderDashboardPageProps) {
   const titleId = useId();
   return (
-    <PageFrame id="site-overview" width="wide" aria-labelledby={titleId}>
+    <PageFrame id="site-overview" width="dashboard" aria-labelledby={titleId}>
       <PageHeader
         titleId={titleId}
         title="Site leader command center"

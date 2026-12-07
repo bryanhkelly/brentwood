@@ -73,7 +73,7 @@ export function LearnerDashboardPage({
   const titleId = useId();
   const classesId = useId();
   return (
-    <PageFrame width="wide" aria-labelledby={titleId} id="home">
+    <PageFrame width="dashboard" aria-labelledby={titleId} id="home">
       {announcement && <div className="mb-6">{announcement}</div>}
       <PageHeader
         titleId={titleId}
@@ -85,37 +85,35 @@ export function LearnerDashboardPage({
       <QueryState loading={loading && "Loading your learning…"} error={error} onRetry={onRetry}>
         <DashboardLayout
           quickActions={quickActions}
-          wallpaper={
-            resume?.openAllowed && (
-              <Surface tone="editorial" padding="relaxed">
-                <Stack gap="standard">
-                  <Typography as="p" variant="caption" tone="muted">
-                    CONTINUE YOUR CLASS
-                  </Typography>
-                  <Typography as="h2" variant="section">
-                    {resume.title}
-                  </Typography>
-                  {resume.next && (
-                    <Typography as="p" variant="reading">
-                      Next lesson: {resume.next}
-                    </Typography>
-                  )}
-                  {resume.progress && (
-                    <div className="max-w-md">
-                      <DashboardProgress label={resume.title + " progress"} {...resume.progress} />
-                    </div>
-                  )}
-                  <Inline>
-                    <Button size="lg" onClick={() => onOpen(resume.id)}>
-                      Continue learning <ProductIcon name="class" />
-                    </Button>
-                  </Inline>
-                </Stack>
-              </Surface>
-            )
-          }
           primary={
             <Stack gap="relaxed">
+              {resume?.openAllowed && (
+                <Surface tone="editorial" padding="relaxed">
+                  <Stack gap="standard">
+                    <Typography as="p" variant="caption" tone="muted">
+                      CONTINUE YOUR CLASS
+                    </Typography>
+                    <Typography as="h2" variant="section">
+                      {resume.title}
+                    </Typography>
+                    {resume.next && (
+                      <Typography as="p" variant="reading">
+                        Next lesson: {resume.next}
+                      </Typography>
+                    )}
+                    {resume.progress && (
+                      <div className="max-w-xl">
+                        <DashboardProgress label={resume.title + " progress"} {...resume.progress} />
+                      </div>
+                    )}
+                    <Inline>
+                      <Button size="lg" onClick={() => onOpen(resume.id)}>
+                        Continue learning <ProductIcon name="class" />
+                      </Button>
+                    </Inline>
+                  </Stack>
+                </Surface>
+              )}
               {tasks && <DashboardTaskQueue title="Your next steps" items={tasks} onOpen={onTaskOpen} />}
               {(releasedGrades || community) && (
                 <Grid columns={2}>
