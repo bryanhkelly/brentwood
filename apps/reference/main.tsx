@@ -1,5 +1,5 @@
 import { institutionAttribution, offeringProfileBrand, siteAttribution } from "./profile-brand";
-import { publicCommunitySearch, publicOfferingRelationships } from "./public-community";
+import { publicCommunitySearch, publicFacultyHref, publicOfferingRelationships } from "./public-community";
 import { ParticipantLearningProfile } from "./participant-learning-profile";
 import { saveParticipantProfile, type ParticipantProfile } from "./participant-intelligence";
 import { LearningPreferenceRegistration } from "./learning-preference-fields";
@@ -1229,7 +1229,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     description: pilotClass.description,
     next: pilotLessons.find((lesson) => !state.completed.includes(lesson.id))?.title,
     resumeHref: "#" + classPath(pilotClass.id, { lesson: pilotLessons.find((lesson) => !state.completed.includes(lesson.id))?.id }),
-    instructors: [pilotClass.instructor.name],
+    instructors: [instructorFor(state).name],
+    instructorProfiles: [{ name: instructorFor(state).name, photoSrc: examplePortrait, href: "#/people/teacher" }],
     delivery: pilotClass.delivery,
     openAllowed: true,
     progress: { ...result, description: result.value + " of " + result.max + " sessions completed" },
@@ -1252,6 +1253,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         next,
         resumeHref: next ? "#" + classPath(offering.id, { lesson: demoLessonId(next) }) : undefined,
         instructors: publicOfferingRelationships(offering.id).faculty.map((person) => person.name),
+        instructorProfiles: publicOfferingRelationships(offering.id).faculty.map((person) => ({ name: person.name, href: publicFacultyHref(person.id) })),
         scheduledDate: offering.schedule ? learningScheduleLabel(offering) : undefined,
         openAllowed: true,
         progress: {
@@ -1460,6 +1462,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         delivery: offering.delivery,
         scheduledDate: offering.schedule ? learningScheduleLabel(offering) : undefined,
         instructors: publicOfferingRelationships(offering.id).faculty.map((person) => person.name),
+        instructorProfiles: publicOfferingRelationships(offering.id).faculty.map((person) => ({ name: person.name, href: publicFacultyHref(person.id) })),
         progress: { value: completed.length, max: offering.lessons.length, description: completed.length + " of " + offering.lessons.length + " activities completed" },
         status:
           completed.length === offering.lessons.length
