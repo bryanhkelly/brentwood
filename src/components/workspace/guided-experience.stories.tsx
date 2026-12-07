@@ -42,8 +42,8 @@ export const DismissReplayAndPreferences: Story = {
   render: () => <Example />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const help = canvas.getByRole("button", { name: "Help & learning" });
-    await userEvent.click(canvas.getByRole("button", { name: "Take a tour" }));
+    const help = await canvas.findByRole("button", { name: "Help & learning" });
+    await userEvent.click(await canvas.findByRole("button", { name: "Take a tour" }));
     let dialog = within(await canvas.findByRole("dialog"));
     await expect(dialog.getByText("Step 1 of 2")).toBeVisible();
     await userEvent.click(dialog.getByRole("button", { name: "Next" }));
@@ -82,7 +82,7 @@ export const NonmodalWorkspace: Story = {
   render: () => <Example />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const help = canvas.getByRole("button", { name: "Help & learning" });
+    const help = await canvas.findByRole("button", { name: "Help & learning" });
     await userEvent.click(help);
     const panel = await canvas.findByRole("dialog", { name: "Help & learning" });
     await expect(panel).not.toHaveAttribute("aria-modal", "true");
@@ -91,5 +91,44 @@ export const NonmodalWorkspace: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Continue working" }));
     await expect(canvas.getByText("Workspace actions: 1")).toBeVisible();
     await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
+  },
+};
+
+function EvidenceExample() {
+  const [state, setState] = useState(initialGuidedExperienceState);
+  const [completed, setCompleted] = useState(false);
+  return (
+    <Stack>
+      <Button guidanceId="demo.publish" onClick={() => setCompleted(true)}>Publish example</Button>
+      <GuidedExperience
+        guide={{
+          id: "publish",
+          version: 1,
+          title: "Publish an example",
+          steps: [{ title: "Publish", description: "Publish the example in the workspace.", anchorId: "demo.publish", completed }],
+        }}
+        state={state}
+        onChange={setState}
+        level="Off"
+        suggest
+      />
+    </Stack>
+  );
+}
+
+export const EvidenceAndManualHelp: Story = {
+  render: () => <EvidenceExample />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const help = await canvas.findByRole("button", { name: "Help & learning" });
+    await expect(canvas.queryByRole("button", { name: "Take a tour" })).not.toBeInTheDocument();
+    await userEvent.click(help);
+    await userEvent.click(within(await canvas.findByRole("dialog")).getByRole("button", { name: "Start tour" }));
+    await expect(within(await canvas.findByRole("dialog")).getByRole("button", { name: "Finish" })).toBeDisabled();
+    await userEvent.click(canvas.getByRole("button", { name: "Publish example" }));
+    await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
+    await userEvent.click(help);
+    await userEvent.click(within(await canvas.findByRole("dialog")).getByRole("button", { name: "Start tour" }));
+    await expect(within(await canvas.findByRole("dialog")).getByRole("button", { name: "Finish" })).toBeEnabled();
   },
 };
