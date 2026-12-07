@@ -522,10 +522,30 @@ const offeringGoals: Readonly<Record<string, readonly string[]>> = {
   "demo-community": ["Community involvement", "Personal enrichment"],
 };
 
-export function personalLearningRecommendations(placements: EcosystemState, goals: readonly string[] = []) {
+export type LearningPreferenceSignals = {
+  interests?: readonly string[];
+  hobbies?: readonly string[];
+};
+const offeringInterests: Readonly<Record<string, readonly string[]>> = {
+  "demo-finance": ["Personal finance"],
+  "demo-ira-rollovers": ["Personal finance"],
+  "demo-social-security": ["Personal finance"],
+  "demo-technology": ["Technology & AI"],
+  "demo-shcu-digital": ["Technology & AI", "Business & entrepreneurship"],
+  "demo-online-safety": ["Technology & AI"],
+  "demo-community": ["Health & wellness", "Community service"],
+};
+const offeringHobbies: Readonly<Record<string, readonly string[]>> = {
+  "demo-technology": ["Computers & technology"],
+  "demo-shcu-digital": ["Computers & technology"],
+  "demo-online-safety": ["Computers & technology"],
+  "demo-community": ["Volunteering"],
+};
+
+export function personalLearningRecommendations(placements: EcosystemState, goals: readonly string[] = [], preferences: LearningPreferenceSignals = {}) {
   const rank = (offering: DemoOffering) => {
-    const reason = learningRecommendationReason(offering, placements, goals);
-    return reason?.startsWith("Because you completed") ? 3 : reason?.startsWith("Related to") ? 2 : reason ? 1 : 0;
+    const reason = learningRecommendationReason(offering, placements, goals, preferences);
+    return reason?.startsWith("Because you completed") ? 4 : reason?.startsWith("Related to") ? 3 : reason?.startsWith("Matches your goal") ? 2 : reason ? 1 : 0;
   };
   return personalLearningOfferings
     .filter((offering) => !Object.hasOwn(placements, offering.id))
@@ -536,6 +556,7 @@ export function learningRecommendationReason(
   offering: DemoOffering,
   placements: EcosystemState,
   goals: readonly string[] = [],
+  preferences: LearningPreferenceSignals = {},
 ) {
   const related = personalLearningOfferings.filter(
     (entry) => offering.relatedTo?.includes(entry.id) && Object.hasOwn(placements, entry.id),
@@ -544,11 +565,15 @@ export function learningRecommendationReason(
   if (completed) return "Because you completed " + completed.title;
   if (related[0]) return "Related to " + related[0].title;
   const goal = offeringGoals[offering.id]?.find((item) => goals.includes(item));
-  return goal ? "Matches your goal: " + goal : undefined;
+  if (goal) return "Matches your goal: " + goal;
+  const interest = offeringInterests[offering.id]?.find((item) => preferences.interests?.includes(item));
+  if (interest) return "Matches your interest: " + interest;
+  const hobby = offeringHobbies[offering.id]?.find((item) => preferences.hobbies?.includes(item));
+  return hobby ? "Related to your hobby: " + hobby : undefined;
 }
 
-export function nextLearningAfterClass(id: string, placements: EcosystemState, goals: readonly string[] = []) {
-  return personalLearningRecommendations(placements, goals).filter((offering) => offering.relatedTo?.includes(id));
+export function nextLearningAfterClass(id: string, placements: EcosystemState, goals: readonly string[] = [], preferences: LearningPreferenceSignals = {}) {
+  return personalLearningRecommendations(placements, goals, preferences).filter((offering) => offering.relatedTo?.includes(id));
 }
 
 export function publicLearningPath(id: string) {

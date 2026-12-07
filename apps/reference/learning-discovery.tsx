@@ -21,6 +21,7 @@ import {
   publicLearningPath,
   type DemoOffering,
   type EcosystemState,
+  type LearningPreferenceSignals,
 } from "./ecosystem-state";
 
 export function learningScheduleLabel(offering: DemoOffering) {
@@ -168,6 +169,7 @@ export function LearningDiscovery({
   internal,
   searchable = false,
   goals = [],
+  preferences = {},
   title = "Discover your next class",
   empty = "No matching learning opportunities.",
 }: {
@@ -178,6 +180,7 @@ export function LearningDiscovery({
   internal?: InternalLearningShare;
   searchable?: boolean;
   goals?: readonly string[];
+  preferences?: LearningPreferenceSignals;
   title?: string;
   empty?: string;
 }) {
@@ -207,7 +210,7 @@ export function LearningDiscovery({
         {visible.length === 0 && <Typography as="p" tone="muted">{empty}</Typography>}
         {visible.map((offering) => {
           const registered = Object.hasOwn(placements, offering.id);
-          const reason = learningRecommendationReason(offering, placements, goals);
+          const reason = learningRecommendationReason(offering, placements, goals, preferences);
           return (
             <Stack key={offering.id} gap="compact">
               <Typography as="h3" variant="subheading">
@@ -239,11 +242,13 @@ export function PublicLearningDetails({
   onContinue,
   actionLabel,
   actions,
+  registrationAction,
 }: {
   offering: DemoOffering;
   onContinue: () => void;
   actionLabel: string;
   actions?: ReactNode;
+  registrationAction?: ReactNode;
 }) {
   return (
     <PageFrame width="reading">
@@ -255,7 +260,7 @@ export function PublicLearningDetails({
           <Typography as="p">{offering.description}</Typography>
           <Typography as="p" tone="muted">{offering.organization} · {offering.site}</Typography>
           <Typography as="p">{learningScheduleLabel(offering)} · {offering.delivery} · Free</Typography>
-          <Button onClick={onContinue}>{actionLabel}</Button>
+          {registrationAction ?? <Button onClick={onContinue}>{actionLabel}</Button>}
           {actions ?? <ShareLearning id={offering.id} />}
         </Stack>
       </Panel>

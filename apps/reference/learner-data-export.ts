@@ -80,6 +80,7 @@ export function personalLearnerDataExport(state: PilotState, persona: Persona) {
     schemaVersion: 1,
     environment: "Fictional demonstration — not an official academic record",
     learnerId: persona,
+    learningPreferences: state.participantIntelligence[persona] ?? null,
     classes: personalLearningOfferings
       .filter((offering) => Object.hasOwn(placements, offering.id))
       .map((offering) => ({

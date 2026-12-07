@@ -1,4 +1,4 @@
-import { aggregateParticipantEvidence, saveParticipantProfile, emptyParticipantProfile } from "./participant-intelligence.ts";
+import { aggregateParticipantEvidence, saveParticipantProfile, emptyParticipantProfile, learningPreferenceDraft } from "./participant-intelligence.ts";
 import { shcuParticipation } from "./organization-reporting.ts";
 import { learnerDataExport, personalLearnerDataExport } from "./learner-data-export.ts";
 import { additionalWorkspaceRecords, conversationRecords, learnerResourceRecords } from "./workspace-record-index.ts";
@@ -2474,4 +2474,31 @@ test("program-month decomposition reconciles registrations without adding distin
     }
   }
   assert.equal(report.current.registrations,report.programs.reduce((sum,program)=>sum+program.current.registrations,0));
+});
+
+test("learner preferences are optional, editable and persist independently of enrollment and aggregate consent", () => {
+  const seed = initialState();
+  const legacy = learningPreferenceDraft(undefined, { goals: "Learn to paint", interests: "Local history" });
+  assert.equal(legacy.otherGoals, "Learn to paint");
+  assert.equal(legacy.otherInterests, "Local history");
+  const profile = {
+    ...legacy,
+    interests: ["Personal finance" as const],
+    hobbies: ["Gardening" as const],
+    preferenceSetup: "completed" as const,
+    shareAggregate: false,
+  };
+  const participantIntelligence = saveParticipantProfile(seed.participantIntelligence, seed.personalLearning, "olderAdult", profile);
+  const restored = restoreState(JSON.stringify({ ...seed, participantIntelligence }));
+  assert.deepEqual(restored.participantIntelligence.olderAdult?.interests, ["Personal finance"]);
+  assert.deepEqual(restored.participantIntelligence.olderAdult?.hobbies, ["Gardening"]);
+  assert.equal(restored.participantIntelligence.adult, undefined);
+  assert.equal(restored.participantIntelligence.olderAdult?.shareAggregate, false);
+  assert.deepEqual(restored.personalLearning, seed.personalLearning);
+  const cleared = saveParticipantProfile(restored.participantIntelligence, restored.personalLearning, "olderAdult", {
+    ...emptyParticipantProfile(), preferenceSetup: "completed",
+  });
+  assert.deepEqual(cleared.olderAdult?.hobbies, []);
+  assert.deepEqual(cleared.olderAdult?.interests, []);
+  assert.equal(learningPreferenceDraft(cleared.olderAdult, { interests: "Old text" }).otherInterests, "");
 });

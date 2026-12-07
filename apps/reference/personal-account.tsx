@@ -34,6 +34,8 @@ import {
 import { accountSectionPath, accountSections, routes, type AccountSection } from "./routes";
 import { type Persona, homeFor } from "./persona";
 import type { PilotState } from "./state";
+import { LearningPreferenceFields } from "./learning-preference-fields";
+import { learningPreferenceDraft, type ParticipantProfile } from "./participant-intelligence";
 import { learnerDataExport, personalLearnerDataExport } from "./learner-data-export";
 
 export type AccountValues = Record<string, string>;
@@ -345,6 +347,7 @@ export function AccountExperience({
   state,
   values,
   onSave,
+  onSaveLearningProfile,
   go,
   onSignOut,
   onDirtyChange,
@@ -355,6 +358,7 @@ export function AccountExperience({
   state: PilotState;
   values: AccountValues;
   onSave: (values: AccountValues) => void;
+  onSaveLearningProfile?: (profile: ParticipantProfile) => void;
   go: (path: string) => void;
   onSignOut: () => void;
   onDirtyChange: (dirty: boolean) => void;
@@ -374,7 +378,11 @@ export function AccountExperience({
     action: () => void;
     destructive?: boolean;
   } | null>(null);
-  const dirty = JSON.stringify(draft) !== JSON.stringify(values) || photoPending;
+  const structuredLearning = section === "learning" && ["adult", "olderAdult", "teaching"].includes(persona) && !!onSaveLearningProfile;
+  const learningBaseline = learningPreferenceDraft(state.participantIntelligence[persona], values);
+  const [learningDraft, setLearningDraft] = useState(learningBaseline);
+  const learningDirty = structuredLearning && JSON.stringify(learningDraft) !== JSON.stringify(learningBaseline);
+  const dirty = JSON.stringify(draft) !== JSON.stringify(values) || photoPending || learningDirty;
   useEffect(() => {
     onDirtyChange(dirty);
     return () => onDirtyChange(false);
@@ -536,18 +544,24 @@ export function AccountExperience({
     );
   }
 
-  const settings = fields[section];
+  const settings = structuredLearning ? fields[section]?.filter((setting) => !["goals", "interests"].includes(setting.id)) : fields[section];
   const discard = () => {
     ++photoRequest.current;
     setPhotoFile(null);
     setPhotoError("");
     setPhotoPending(false);
     setDraft(values);
+    setLearningDraft(learningBaseline);
     setSaved(false);
   };
   const save = () => {
     if (photoPending) return;
     onSave(draft);
+    if (structuredLearning && (learningDirty || !learningBaseline.preferenceSetup)) {
+      const profile = { ...learningDraft, preferenceSetup: "completed" as const };
+      onSaveLearningProfile?.(profile);
+      setLearningDraft(profile);
+    }
     onDirtyChange(false);
     setSaved(true);
   };
@@ -696,6 +710,11 @@ export function AccountExperience({
                     { label: "Account role", value: identity.role },
                   ]}
                 />
+              </Panel>
+            )}
+            {structuredLearning && (
+              <Panel title="Goals, interests and hobbies">
+                <LearningPreferenceFields value={learningDraft} onChange={(profile) => { setLearningDraft(profile); setSaved(false); }} />
               </Panel>
             )}
             {(section === "accessibility"

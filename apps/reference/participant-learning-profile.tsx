@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Button, Field, Panel, Select, Stack, Typography } from "@becomuna/brentwood";
 import { personalLearningOfferings, type EcosystemState } from "./ecosystem-state";
-import { emptyParticipantProfile, participantGoals, type ParticipantProfile } from "./participant-intelligence";
+import { LearningPreferenceFields } from "./learning-preference-fields";
+import { emptyParticipantProfile, type ParticipantProfile } from "./participant-intelligence";
 
 export function ParticipantLearningProfile({
   profile,
@@ -23,31 +24,13 @@ export function ParticipantLearningProfile({
     setSaved(false);
   }
   return (
-    <Panel title="My learning goals and feedback">
+    <Panel title="My learning preferences and feedback">
       <Stack>
         <Typography as="p">
           Optional: choose your goals to personalize class recommendations and reflect on completed classes. Your personal
           answers are private. You may opt in to aggregate reporting; small groups are not reported.
         </Typography>
-        {participantGoals.map((goal) => (
-          <Field key={goal} label={goal}>
-            <Select
-              value={draft.goals.includes(goal) ? "yes" : "no"}
-              onChange={(event) =>
-                change({
-                  ...draft,
-                  goals:
-                    event.target.value === "yes"
-                      ? [...draft.goals.filter((item) => item !== goal), goal]
-                      : draft.goals.filter((item) => item !== goal),
-                })
-              }
-            >
-              <option value="no">Not selected</option>
-              <option value="yes">My goal</option>
-            </Select>
-          </Field>
-        ))}
+        <LearningPreferenceFields value={draft} onChange={change} />
         {completed.map((item) => (
           <Stack key={item.id}>
             <Typography as="h3" variant="subheading">
@@ -114,7 +97,7 @@ export function ParticipantLearningProfile({
         </Field>
         <Button
           onClick={() => {
-            onSave(draft);
+            onSave({ ...draft, preferenceSetup: "completed" });
             setSaved(true);
           }}
         >

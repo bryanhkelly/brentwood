@@ -157,3 +157,13 @@ test("learner goals personalize discovery without replacing completion-based evi
   const enrolled = enrollDemo(completed, "demo-ira-rollovers");
   assert.deepEqual(nextLearningAfterClass("demo-finance", enrolled).map((offering) => offering.id), ["demo-social-security"]);
 });
+
+test("interests and hobbies recommend only matching available classes", () => {
+  const finance = personalLearningRecommendations({}, [], { interests: ["Personal finance"] });
+  assert.equal(finance[0]?.id, "demo-ira-rollovers");
+  assert.equal(learningRecommendationReason(finance[0]!, {}, [], { interests: ["Personal finance"] }), "Matches your interest: Personal finance");
+  const volunteering = personalLearningRecommendations({}, [], { hobbies: ["Volunteering"] });
+  assert.equal(volunteering[0]?.id, "demo-community");
+  assert.equal(learningRecommendationReason(volunteering[0]!, {}, [], { hobbies: ["Volunteering"] }), "Related to your hobby: Volunteering");
+  assert.equal(learningRecommendationReason(finance[0]!, {}, [], { hobbies: ["Gardening"] }), undefined);
+});

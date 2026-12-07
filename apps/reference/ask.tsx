@@ -201,11 +201,11 @@ function response(question: string, id: string, props: AskProps, previous: reado
   ) {
     const placements = state.personalLearning[persona] ?? {};
     const goals = state.participantIntelligence[persona]?.goals ?? [];
-    const offerings = personalLearningRecommendations(placements, goals).slice(0, 4);
+    const offerings = personalLearningRecommendations(placements, goals, state.participantIntelligence[persona]).slice(0, 4);
     return reply(
       offerings.length
         ? offerings.map((offering) => offering.title + " — " +
-            (learningRecommendationReason(offering, placements, goals) ?? "Available to explore") +
+            (learningRecommendationReason(offering, placements, goals, state.participantIntelligence[persona]) ?? "Available to explore") +
             (offering.schedule ? " · " + offering.schedule.date : "")).join("\n")
         : "No additional public classes are available in this reference catalog.",
       offerings.map((offering) => ({

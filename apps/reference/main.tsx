@@ -1,5 +1,6 @@
 import { ParticipantLearningProfile } from "./participant-learning-profile";
-import { saveParticipantProfile } from "./participant-intelligence";
+import { saveParticipantProfile, type ParticipantProfile } from "./participant-intelligence";
+import { LearningPreferenceRegistration } from "./learning-preference-fields";
 import { clearWorkDraft, writeWorkDraft } from "./work-drafts";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -1226,10 +1227,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const personalCredentials = personalCredentialProjection(activeRole, personalPlacements);
   const personalPrograms = personalProgramProjection(activeRole, personalPlacements);
   const personalSkills = personalSkillEvidence(personalPlacements);
-  const learningGoals = state.participantIntelligence[activeRole]?.goals ?? [];
-  const recommendations = personalLearningRecommendations(personalPlacements, learningGoals);
+  const learningPreferences = state.participantIntelligence[activeRole];
+  const learningGoals = learningPreferences?.goals ?? [];
+  const recommendations = personalLearningRecommendations(personalPlacements, learningGoals, learningPreferences);
   const personalizedRecommendations = recommendations.filter((offering) =>
-    learningRecommendationReason(offering, personalPlacements, learningGoals),
+    learningRecommendationReason(offering, personalPlacements, learningGoals, learningPreferences),
   );
   const savedLearning = state.savedLearning?.[activeRole] ?? [];
   const toggleSaved = (id: string) =>
@@ -1252,6 +1254,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     onToggle: toggleSaved,
     internal: internalShare,
     goals: learningGoals,
+    preferences: learningPreferences,
   };
   const upcomingLearning = personalLearningOfferings
     .filter((offering) => offering.schedule && offering.schedule.date >= "2026-12-06")
@@ -1304,6 +1307,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         state={state}
         values={accountValues}
         onSave={saveAccountValues}
+        onSaveLearningProfile={(profile) => update({
+          ...state,
+          participantIntelligence: saveParticipantProfile(state.participantIntelligence, state.personalLearning, activeRole, profile),
+        })}
         go={navigate}
         onSignOut={() => guardAccountAction(onSignOut)}
         onDirtyChange={setAccountDirty}
@@ -1438,26 +1445,39 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     const offering = publicLearningOffering(route.offeringId);
     const personal = ["adult", "olderAdult", "teaching"].includes(activeRole);
     const registered = personal && Object.hasOwn(personalPlacements, route.offeringId);
+    function registerPersonal(profile?: ParticipantProfile) {
+      if (!offering) return;
+      if (!registered) {
+        const personalLearning = {
+          ...state.personalLearning,
+          [activeRole]: enrollDemo(personalPlacements, offering.id, personalLearningOfferings),
+        };
+        update({
+          ...state,
+          personalLearning,
+          participantIntelligence: profile
+            ? saveParticipantProfile(state.participantIntelligence, personalLearning, activeRole, profile)
+            : state.participantIntelligence,
+        });
+      }
+      navigate(personalLearningPath(offering.id));
+    }
     page = offering ? (
       <PublicLearningDetails
         offering={offering}
         actionLabel={registered ? "Open my class" : personal ? "Confirm free registration" : "View registration"}
         onContinue={() => {
-          if (personal) {
-            if (!registered) {
-              update({
-                ...state,
-                personalLearning: {
-                  ...state.personalLearning,
-                  [activeRole]: enrollDemo(personalPlacements, offering.id, personalLearningOfferings),
-                },
-              });
-            }
-            navigate(personalLearningPath(offering.id));
-          } else {
-            navigate(demoRegistrationPath(offering.id));
-          }
+          if (personal) registerPersonal();
+          else navigate(demoRegistrationPath(offering.id));
         }}
+        registrationAction={personal && !registered ? (
+          <LearningPreferenceRegistration
+            key={activeRole + offering.id}
+            profile={learningPreferences}
+            legacy={accountValues}
+            onRegister={registerPersonal}
+          />
+        ) : undefined}
         actions={
           personal || activeRole === "dashboard" ? (
             <LearningActions id={offering.id} saved={savedLearning.includes(offering.id)} onToggle={toggleSaved} internal={internalShare} />
@@ -1483,7 +1503,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               title={offering.lessons.every((lesson) => personalPlacements[offering.id]?.includes(lesson))
                 ? "Continue your learning journey"
                 : "Related classes"}
-              offerings={nextLearningAfterClass(offering.id, personalPlacements, learningGoals)}
+              offerings={nextLearningAfterClass(offering.id, personalPlacements, learningGoals, learningPreferences)}
               empty="No additional related classes are available yet."
             />
           }
@@ -1518,6 +1538,14 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         upcoming={[]}
         contextRail={
           <Stack>
+          {!learningPreferences?.preferenceSetup && (
+            <DashboardPanel title="Make learning personal">
+              <Stack>
+                <Typography as="p">Tell us about your goals, interests and hobbies to discover relevant classes.</Typography>
+                <Link href={"#" + accountSectionPath("learning")}>Set up my learning preferences</Link>
+              </Stack>
+            </DashboardPanel>
+          )}
           <LearningDiscovery {...discoveryProps} title="Upcoming learning" offerings={upcomingLearning.slice(0, 3)} />
           <DashboardPanel title="Learning history" action={<Link href={"#" + routes.learning.path}>My Learning</Link>}>
             <DashboardPreviewList
@@ -1570,6 +1598,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           </Panel>
           <LearningDiscovery {...discoveryProps} title="Upcoming classes" offerings={upcomingLearning} />
           <Link href={"#" + routes.calendar.path}>View learning opportunities on your calendar</Link>
+          <Link href={"#" + accountSectionPath("learning")}>Edit my goals, interests and hobbies</Link>
           <LearningDiscovery
             {...discoveryProps}
             title="Recommended for you"
