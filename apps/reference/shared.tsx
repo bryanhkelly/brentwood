@@ -75,7 +75,7 @@ export function SharedExperience({
     const assignment = assignmentId && permitted ? activities.find((item) => item.id === assignmentId) : undefined;
     const dueDate = assignmentId === "a2" ? "2026-12-09" : assignmentId === "a3" ? "2026-12-14" : undefined;
     const rows = activities
-      .filter((a) => (!assignmentId || (permitted && a.id === assignmentId)) && (kind === "assignments" || a.id === "a1") && a.label.toLowerCase().includes(query.toLowerCase()))
+      .filter((a) => (!assignmentId || (permitted && a.id === assignmentId)) && (kind === "assignments" || a.id === "a1") && (assignmentId || a.label.toLowerCase().includes(query.toLowerCase())))
       .map((a) => ({
         id: a.id,
         title: a.label,

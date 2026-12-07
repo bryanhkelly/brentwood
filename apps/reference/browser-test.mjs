@@ -306,6 +306,28 @@ try {
     if (path === "/notifications") await page.getByRole("main").getByRole("region", { name: "Activity feed" }).waitFor();
     await verifySurface(name);
   }
+  // Calendar deep links must open the selected record, not a generic calendar or default session.
+  await page.goto(origin + "/#/teaching");
+  await page.goto(origin + "/#/calendar?date=2026-12-03&event=m2");
+  const sessionPreview = page.getByRole("dialog");
+  await sessionPreview.getByRole("link", { name: "Open session details" }).click();
+  await page.waitForURL("**/#/calendar/events/m2");
+  await page.getByRole("link", { name: "Open class", exact: true }).waitFor();
+  await page.getByRole("link", { name: "Return to selected event in calendar" }).click();
+  await page.waitForURL("**/#/calendar?date=2026-12-03&event=m2");
+  await page.getByRole("dialog").getByRole("link", { name: "Open class" }).waitFor();
+  await page.goto(origin + "/#/calendar?date=2026-12-09&event=due-a2");
+  await page.getByRole("dialog").getByRole("link", { name: "Open assignment" }).click();
+  await page.waitForURL("**/#/learning/assignments/a2");
+  await page.getByRole("heading", { name: "Fact checking", exact: true }).waitFor();
+  await page.getByRole("link", { name: "Back to calendar" }).click();
+  await page.waitForURL("**/#/calendar?date=2026-12-09&event=due-a2");
+  await page.reload();
+  await page.getByRole("dialog").getByRole("link", { name: "Open assignment" }).waitFor();
+  await page.goto(origin + "/#/platform/accounts");
+  await page.goto(origin + "/#/calendar?date=2026-12-09&event=due-a2");
+  await page.getByRole("dialog").getByText("This event is unavailable in your current workspace.").waitFor();
+  assert.equal(await page.getByRole("dialog").getByRole("link", { name: "Open assignment" }).count(), 0);
   await page.goto(origin + "/#/register/digital");
   await page.getByRole("button", { name: "Confirm registration" }).click();
   await page.goto(origin + "/#/registrar");

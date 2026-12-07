@@ -609,9 +609,6 @@ function calendarDestination(entry: Entry) {
   if (entry.sourceLabel === "Professional services" && entry.destination) {
     return { label: "Open appointment", href: "#" + entry.destination };
   }
-  if (entry.sourceLabel === "Study groups" && entry.destination === routes.studyGroup.path) {
-    return { label: "Open study group", href: "#" + entry.destination };
-  }
   return {
     label: entry.sourceLabel === "Classes" ? "Open session details" : entry.sourceLabel === "Conferences" ? "Open conference details" : "Open event details",
     href: "#" + calendarRecordPath(entry.id),
@@ -619,10 +616,10 @@ function calendarDestination(entry: Entry) {
 }
 
 function calendarRelatedLinks(entry: Entry) {
-  if (!entry.destination || entry.sourceLabel === "Professional services" || (entry.sourceLabel === "Study groups" && entry.destination === routes.studyGroup.path)) return [];
+  if (!entry.destination || entry.sourceLabel === "Professional services") return [];
   return [{
     href: "#" + entry.destination,
-    label: entry.sourceLabel === "Classes" ? "Open class" : "Study group permissions",
+    label: entry.sourceLabel === "Classes" ? "Open class" : entry.destination === routes.studyGroup.path ? "Open study group" : "Study group permissions",
   }];
 }
 
@@ -652,7 +649,7 @@ export function CalendarRecordExperience({ id, persona, state }: { id: string; p
           ...(entry.cancelled ? { status: { label: "Cancelled", tone: "neutral" as const } } : {}),
         },
       } : { kind: "restricted", message: "This event is unavailable in your current workspace." }}
-      actions={entry?.destination ? <Link href={"#" + entry.destination}>{entry.sourceLabel === "Classes" ? "Open class" : entry.sourceLabel === "Study groups" ? "Study group permissions" : "Open appointment"}</Link> : undefined}
+      actions={entry?.destination ? <Link href={"#" + entry.destination}>{entry.sourceLabel === "Classes" ? "Open class" : entry.sourceLabel === "Study groups" ? (entry.destination === routes.studyGroup.path ? "Open study group" : "Study group permissions") : "Open appointment"}</Link> : undefined}
       overviewContent={entry && <Panel title="Calendar context"><Link href={"#" + back}>Return to selected event in calendar</Link></Panel>}
     />
   );
