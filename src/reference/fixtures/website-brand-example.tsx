@@ -6,7 +6,6 @@ import {
   Grid,
   PageFrame,
   PageHeader,
-  RecordFacts,
   Select,
   Stack,
   Typography,
@@ -22,7 +21,15 @@ import {
   validWebsiteDraft,
   type WebsiteSnapshot,
 } from "./site-launch-state";
-import { siteDesigns, sitePaletteChoices, siteTemplateContracts, structuralLayouts } from "./website-template-catalog";
+import {
+  siteDesigns,
+  sitePaletteChoices,
+  siteTemplateContracts,
+  structuralLayouts,
+  websiteFonts,
+  websiteMediaChoices,
+} from "./website-template-catalog";
+import { ReferenceWebsiteRenderer } from "../public-site/website-renderer";
 
 export function WebsiteBrandExample({
   state,
@@ -60,6 +67,8 @@ export function WebsiteBrandExample({
       palettes={palettes}
       paletteChoices={sitePaletteChoices}
       typographyOptions={typography}
+      fontChoices={websiteFonts}
+      mediaChoices={websiteMediaChoices}
       faculty={faculty}
       revisions={state.revisions}
       selected={selected}
@@ -74,7 +83,7 @@ export function WebsiteBrandExample({
       onWithdraw={() => update({ ...state, published: null })}
       onReturn={onReturn}
       onPublicPreview={onPublicPreview}
-      footnote="Fictional saved content with page and viewport previews. Template and palette labels are not a hosted branded renderer."
+      footnote="Saved fictional content rendered with the selected public-site design, palette, fonts and media. Not hosted or publicly accessible."
     />
   );
 }
@@ -123,64 +132,10 @@ function WebsitePreviewContent({ content }: { content: ReturnType<typeof initial
           </Select>
         </Field>
       </Grid>
-      <div className={viewport === "mobile" ? "mx-auto w-full max-w-80" : "w-full"}>
-        <Stack gap="standard">
-          <Typography as="h3" variant="section">
-            {content.identity}
-          </Typography>
-          <Stack gap="compact">
-            <Typography as="span" tone="muted" variant="caption">
-              {siteDesigns.find((item) => item.id === content.designId)?.name}
-            </Typography>
-            <Typography as="span" tone="muted" variant="caption">
-              {content.palette} · {content.typography}
-            </Typography>
-          </Stack>
-          {page === "home" && (
-            <Stack>
-              <Typography as="h4" variant="subheading">
-                {content.heroHeadline || "Welcome"}
-              </Typography>
-              <Typography as="p">{content.welcomeMessage || content.about}</Typography>
-              {content.vision && <Typography as="p">{content.vision}</Typography>}
-              <RecordFacts
-                items={[
-                  { label: "Program", value: "AI & Digital Skills" },
-                  { label: "Featured faculty", value: content.faculty },
-                  { label: "Contact", value: content.contact },
-                  {
-                    label: "Template contract",
-                    value: siteTemplateContracts.find((item) => item.code === content.templateCode)?.name,
-                  },
-                ]}
-              />
-            </Stack>
-          )}
-          {page === "about" && (
-            <Stack>
-              <Typography as="h4" variant="subheading">
-                About us
-              </Typography>
-              <Typography as="p">{content.about}</Typography>
-              {content.communityStory && <Typography as="p">{content.communityStory}</Typography>}
-              {content.vision && <Typography as="p">{content.vision}</Typography>}
-            </Stack>
-          )}
-          {page === "leadership" && (
-            <Stack>
-              <Typography as="h4" variant="subheading">
-                Leadership
-              </Typography>
-              <RecordFacts items={[{ label: "Featured faculty", value: content.faculty }]} />
-              {content.leadershipWelcome && <Typography as="p">{content.leadershipWelcome}</Typography>}
-            </Stack>
-          )}
-          {page === "programs" && (
-            <RecordFacts items={[{ label: "Reference program", value: "AI & Digital Skills" }]} />
-          )}
-          {page === "contact" && <RecordFacts items={[{ label: "Public contact", value: content.contact }]} />}
-        </Stack>
-      </div>
+      <Typography as="p" variant="caption" tone="muted">
+        {siteDesigns.find((item) => item.id === content.designId)?.name}
+      </Typography>
+      <ReferenceWebsiteRenderer content={content} page={page} viewport={viewport} onPageChange={setPage} />
     </Stack>
   );
 }
