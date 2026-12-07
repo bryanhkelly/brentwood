@@ -655,7 +655,7 @@ export function resolveRoute(path: string) {
   if (educatorDelivery) return { kind: "educatorDelivery", offeringId: educatorDelivery[1]! } as const;
   if (path === "/family/registration/demo-after-school")
     return { kind: "demoRegistration", offeringId: "demo-after-school", guardian: true } as const;
-  const demoRegistration = /^\/register\/(demo-[a-z-]+)$/.exec(path);
+  const demoRegistration = /^\/register\/(demo-[a-z-]+|network-local)$/.exec(path);
   if (demoRegistration) return { kind: "demoRegistration", offeringId: demoRegistration[1]!, guardian: false } as const;
   const educatorRegistration = /^\/register\/(ai-business|offering-[1-9]\d*)$/.exec(path);
   if (educatorRegistration) return { kind: "educatorRegistration", offeringId: educatorRegistration[1]! } as const;

@@ -104,7 +104,7 @@ import { Participation } from "./participation";
 import { StudentCare } from "./student-care";
 import { LearningOperations } from "./learning-operations";
 import { DemoOfferingClass, DemoOfferingRegistration } from "./ecosystem-learning";
-import { demoLessonId, demoOfferings, demoRegistrationPath } from "./ecosystem-state";
+import { demoLessonId, ecosystemOfferings, demoRegistrationPath } from "./ecosystem-state";
 import { SiteOperations } from "./site-operations";
 import { homeFor, personas, readPersona, routePersona, type Persona } from "./persona";
 import { LaunchAudienceReview, LaunchOnboarding } from "./launch-onboarding";
@@ -590,6 +590,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                     ? [routes.facilitation, routes.session, routes.display, routes.calendar]
                     : [routes[activeRole], routes.calendar];
   const destinations = [navEntries[0]!, routes.scopedReporting, ...navEntries.slice(1)];
+  const demoOfferings = ecosystemOfferings(state.networkDistribution, state.curriculum.versions);
   const recordGroups =
     activeRole === "dashboard"
       ? [

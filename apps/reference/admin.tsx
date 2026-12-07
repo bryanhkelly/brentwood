@@ -317,7 +317,7 @@ export function AdminExperience({
     id: "network-local",
     name: "AI & Digital Skills · Local Congregation",
     deployment: "Local Congregation",
-    capacity: "0 / 24",
+    capacity: Number(Object.hasOwn(state.ecosystem, "network-local")) + " / 24",
   };
   const centerOfferings = demoOfferings.filter((offering) => offering.site === "Community Learning Center");
   const queue: EnrollmentQueueRow = {
@@ -815,8 +815,7 @@ export function AdminExperience({
               <Inline>
                 <Button
                   disabled={
-                    distribution.regionalVersion === null ||
-                    distribution.regionalVersion === distribution.localVersion
+                    distribution.regionalVersion === null || distribution.regionalVersion === distribution.localVersion
                   }
                   onClick={() => distribute("adopt")}
                 >
@@ -919,8 +918,14 @@ export function AdminExperience({
                   { label: "Pinned curriculum", value: versionLabel(distribution.classVersion) },
                   { label: "Capacity", value: "24" },
                 ],
-                summary: [{ id: "enrolled", label: "Enrolled", value: "0" }],
-                roster: { rows: [] },
+                summary: [
+                  { id: "enrolled", label: "Enrolled", value: String(Number(Object.hasOwn(state.ecosystem, "network-local"))) },
+                ],
+                roster: {
+                  rows: Object.hasOwn(state.ecosystem, "network-local")
+                    ? [{ id: "alex", name: "Alex Morgan", mode: "Noncredit", status: enrolled }]
+                    : [],
+                },
                 schedule: { rows: [] },
                 staff: { rows: [] },
                 curriculum: {
@@ -933,7 +938,16 @@ export function AdminExperience({
                 },
               },
             }}
-            actions={<Button onClick={() => go("/deployments/network-local")}>Open deployment</Button>}
+            actions={
+              <Inline>
+                <Button onClick={() => go("/deployments/network-local")}>Open deployment</Button>
+                {version && (
+                  <Button variant="outline" onClick={() => go("/register/network-local")}>
+                    Open registration
+                  </Button>
+                )}
+              </Inline>
+            }
           />
         );
       }

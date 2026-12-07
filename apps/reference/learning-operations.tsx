@@ -1,7 +1,7 @@
 import { CompletionPage, DiscoveryPage, PersonalActivityPage } from "@becomuna/brentwood";
 import { pilotLessons } from "../../src/reference/fixtures/pilot-learning";
 import { classPath, routes } from "./routes";
-import { demoOfferings, demoRegistrationPath } from "./ecosystem-state";
+import { ecosystemOfferings, demoRegistrationPath } from "./ecosystem-state";
 import { updateCompletion, type PilotState } from "./state";
 import {
   applyCompletionCorrection,
@@ -69,7 +69,7 @@ export function LearningOperations({ state, update, go, kind }: Props) {
       registrationOpen={state.launch.enrollment}
       onOpen={() => go(kind === "catalog" ? routes.course.path : routes.program.path)}
       onRegister={() => go(routes.registration.path)}
-      additionalOfferings={demoOfferings.map((offering) => {
+      additionalOfferings={ecosystemOfferings(state.networkDistribution, state.curriculum.versions).map((offering) => {
         const registered = Object.hasOwn(state.ecosystem, offering.id);
         return {
           id: offering.id,

@@ -15,7 +15,7 @@ import { activities } from "../../src/reference/fixtures/pilot-teaching";
 import { attendanceFor, enrolledPeople, progress, siteProjection, type PilotState } from "./state";
 import { routes } from "./routes";
 import type { Persona } from "./persona";
-import { demoOfferings, demoEnrollmentCount, demoCompletionCount } from "./ecosystem-state";
+import { demoOfferings, demoEnrollmentCount, demoCompletionCount, ecosystemOfferings } from "./ecosystem-state";
 
 type Measure = { id: string; label: string; value: number | null; definition: string; path?: string };
 type Scope = { title: string; scope: string; measures: Measure[] };
@@ -43,6 +43,7 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
   const a = attendanceFor(state, "alex");
   const roster = enrolledPeople(state);
   const site = siteProjection(state);
+  const availableOfferings = ecosystemOfferings(state.networkDistribution, state.curriculum.versions);
   const centerOfferings = demoOfferings.filter((offering) => offering.site === "Community Learning Center");
   const recorded = roster.filter((row) => Boolean(state.attendance[row.id + ":m3"])).length;
   const m = (id: string, label: string, value: number | null, definition: string, path?: string): Measure => ({
@@ -91,7 +92,7 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
           m(
             "additional-completions",
             "Additional classes completed",
-            demoCompletionCount(state.ecosystem, demoOfferings),
+            demoCompletionCount(state.ecosystem, availableOfferings),
             "Enrolled additional offerings with all required demonstration activities completed.",
             routes.learning.path,
           ),
@@ -230,9 +231,9 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
             site.enrolled +
               demoEnrollmentCount(
                 state.ecosystem,
-                demoOfferings.filter((offering) => offering.national),
+                availableOfferings.filter((offering) => offering.national),
               ),
-            "Existing local digital-skills pilot roster plus fictional leadership registrations; not unique people.",
+            "Digital-skills pilot roster and national initiative registrations across local deliveries; not unique people.",
             routes.intelligence.path,
           ),
           m(
@@ -241,9 +242,9 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
             Number(state.completionAwarded) +
               demoCompletionCount(
                 state.ecosystem,
-                demoOfferings.filter((offering) => offering.national),
+                availableOfferings.filter((offering) => offering.national),
               ),
-            "Recorded digital-skills award plus completed leadership demonstration activities.",
+            "Recorded digital-skills award plus completed national initiative offerings.",
             routes.geography.path,
           ),
           m(

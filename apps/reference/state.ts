@@ -1,5 +1,6 @@
 import {
   demoOfferings,
+  ecosystemOfferings,
   initialNetworkDistribution,
   restoreAcademicAdmissions,
   restoreAfterSchoolAdmission,
@@ -316,7 +317,16 @@ export function restoreState(raw: string | null): PilotState {
     const practice = restorePractice(value.practice, educatorCurriculum, educatorAuthoredCourses);
     const afterSchoolAdmission = restoreAfterSchoolAdmission(value.afterSchoolAdmission);
     const academicAdmissions = restoreAcademicAdmissions(value.academicAdmissions);
-    const ecosystem = restoreEcosystem(value.ecosystem, afterSchoolAdmission === "approved", academicAdmissions);
+    const networkDistribution = restoreNetworkDistribution(
+      value.networkDistribution,
+      curriculum.versions.map((v) => v.id),
+    );
+    const ecosystem = restoreEcosystem(
+      value.ecosystem,
+      afterSchoolAdmission === "approved",
+      academicAdmissions,
+      ecosystemOfferings(networkDistribution, curriculum.versions),
+    );
     for (const [id, status] of Object.entries(academicAdmissions)) {
       if (status === "approved" && !Object.hasOwn(ecosystem, id)) ecosystem[id] = [];
     }
@@ -326,7 +336,7 @@ export function restoreState(raw: string | null): PilotState {
       ecosystem,
       afterSchoolAdmission,
       academicAdmissions,
-      networkDistribution: restoreNetworkDistribution(value.networkDistribution, curriculum.versions.map((v) => v.id)),
+      networkDistribution,
       calendarEvents: restoreCalendarEvents(value.calendarEvents),
       communityEvents: restoreEvents(value.communityEvents),
       commerce: restoreCommerce(value.commerce),

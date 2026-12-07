@@ -10,6 +10,8 @@ export type DemoOffering = {
   description: string;
   lessons: readonly string[];
   national?: boolean;
+  curriculumVersion?: number;
+  lessonBodies?: Readonly<Record<string, string>>;
 };
 
 export const demoOfferings: readonly DemoOffering[] = [
@@ -115,10 +117,11 @@ export function restoreEcosystem(
   raw: unknown,
   afterSchoolApproved = false,
   admissions: AcademicAdmissions = {},
+  offerings: readonly DemoOffering[] = demoOfferings,
 ): EcosystemState {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
   return Object.fromEntries(
-    demoOfferings.flatMap((offering) => {
+    offerings.flatMap((offering) => {
       const value = (raw as Record<string, unknown>)[offering.id];
       return (offering.admission === "direct" ||
         (offering.id === "demo-after-school" && afterSchoolApproved) ||
@@ -172,14 +175,23 @@ export function approveAfterSchool(status: AfterSchoolAdmission, ecosystem: Ecos
   return { status: "approved" as const, ecosystem: { ...ecosystem, "demo-after-school": [] } };
 }
 
-export function enrollDemo(state: EcosystemState, id: string): EcosystemState {
-  const offering = demoOfferings.find((item) => item.id === id);
+export function enrollDemo(
+  state: EcosystemState,
+  id: string,
+  offerings: readonly DemoOffering[] = demoOfferings,
+): EcosystemState {
+  const offering = offerings.find((item) => item.id === id);
   if (!offering || offering.admission !== "direct" || Object.hasOwn(state, id)) return state;
   return { ...state, [id]: [] };
 }
 
-export function completeDemoLesson(state: EcosystemState, id: string, lesson: string): EcosystemState {
-  const offering = demoOfferings.find((item) => item.id === id);
+export function completeDemoLesson(
+  state: EcosystemState,
+  id: string,
+  lesson: string,
+  offerings: readonly DemoOffering[] = demoOfferings,
+): EcosystemState {
+  const offering = offerings.find((item) => item.id === id);
   const completed = state[id];
   if (!offering?.lessons.includes(lesson) || !completed || completed.includes(lesson)) return state;
   return { ...state, [id]: [...completed, lesson] };
@@ -227,7 +239,9 @@ export function restoreNetworkDistribution(raw: unknown, versions: readonly numb
       ? value.localVersion
       : null;
   const classVersion =
-    localVersion !== null && valid(value.classVersion) && value.classVersion <= localVersion ? value.classVersion : null;
+    localVersion !== null && valid(value.classVersion) && value.classVersion <= localVersion
+      ? value.classVersion
+      : null;
   return { regionalVersion, localVersion, classVersion };
 }
 
@@ -249,4 +263,41 @@ export function distributeCurriculum(
   if (action === "pin" && state.localVersion !== null && state.classVersion === null)
     return { ...state, classVersion: state.localVersion };
   return state;
+}
+
+export function networkOffering(
+  distribution: NetworkDistribution,
+  versions: readonly { id: number; items: readonly { id: string; title: string; body: string }[] }[],
+): DemoOffering | undefined {
+  const version = versions.find((item) => item.id === distribution.classVersion);
+  if (!version?.items.length) return undefined;
+  const used = new Set<string>();
+  const entries = version.items.map((item, index) => {
+    let title = item.title;
+    while (!demoLessonId(title) || used.has(demoLessonId(title))) title += " " + (index + 1);
+    used.add(demoLessonId(title));
+    return { title, body: item.body };
+  });
+  return {
+    id: "network-local",
+    title: "AI & Digital Skills · Local Congregation",
+    organization: "Local Congregation",
+    site: "Local Congregation",
+    delivery: "Facilitated",
+    capacity: 24,
+    admission: "direct",
+    description: "Local delivery of the national curriculum pinned to version " + version.id + ".",
+    lessons: entries.map((item) => item.title),
+    lessonBodies: Object.fromEntries(entries.map((item) => [item.title, item.body])),
+    curriculumVersion: version.id,
+    national: true,
+  };
+}
+
+export function ecosystemOfferings(
+  distribution: NetworkDistribution,
+  versions: Parameters<typeof networkOffering>[1],
+): readonly DemoOffering[] {
+  const local = networkOffering(distribution, versions);
+  return local ? [...demoOfferings, local] : demoOfferings;
 }

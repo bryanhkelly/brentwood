@@ -4,7 +4,7 @@ import {
   completeDemoLesson,
   consentAfterSchool,
   demoLessonId,
-  demoOfferings,
+  ecosystemOfferings,
   demoRegistrationPath,
   enrollDemo,
   submitAcademicAdmission,
@@ -20,7 +20,8 @@ type Props = {
 };
 
 export function DemoOfferingRegistration({ id, state, update, go, guardian }: Props & { guardian?: boolean }) {
-  const offering = demoOfferings.find((item) => item.id === id);
+  const offerings = ecosystemOfferings(state.networkDistribution, state.curriculum.versions);
+  const offering = offerings.find((item) => item.id === id);
   if (!offering) return <NotFoundPage message="Offering not found." onReturn={() => go(routes.discovery.path)} />;
   const registered = Object.hasOwn(state.ecosystem, id);
   const admission = registered
@@ -56,7 +57,7 @@ export function DemoOfferingRegistration({ id, state, update, go, guardian }: Pr
             <Stack>
               <Button
                 disabled={offering.admission !== "direct"}
-                onClick={() => update({ ...state, ecosystem: enrollDemo(state.ecosystem, id) })}
+                onClick={() => update({ ...state, ecosystem: enrollDemo(state.ecosystem, id, offerings) })}
               >
                 Confirm registration
               </Button>
@@ -103,7 +104,8 @@ export function DemoOfferingRegistration({ id, state, update, go, guardian }: Pr
 }
 
 export function DemoOfferingClass({ id, state, update, go, lessonId }: Props & { lessonId?: string }) {
-  const offering = demoOfferings.find((item) => item.id === id);
+  const offerings = ecosystemOfferings(state.networkDistribution, state.curriculum.versions);
+  const offering = offerings.find((item) => item.id === id);
   const completed = state.ecosystem[id];
   const [initialLesson] = useState(
     () => offering?.lessons.find((lesson) => !completed?.includes(lesson)) ?? offering?.lessons[0] ?? "",
@@ -125,8 +127,13 @@ export function DemoOfferingClass({ id, state, update, go, lessonId }: Props & {
         title: offering.title,
         description: offering.description,
         instructors: [],
-        headerMetadata: [{ label: "Delivery", value: offering.delivery }],
-        session: { title: selected, detail: offering.organization },
+        headerMetadata: [
+          { label: "Delivery", value: offering.delivery },
+          ...(offering.curriculumVersion === undefined
+            ? []
+            : [{ label: "Pinned curriculum", value: "Version " + offering.curriculumVersion }]),
+        ],
+        session: { title: selected, detail: offering.organization, description: offering.lessonBodies?.[selected] },
         delivery: {
           kind: "independent",
           title: "Demonstration learning activity",
@@ -134,7 +141,9 @@ export function DemoOfferingClass({ id, state, update, go, lessonId }: Props & {
           actions: (
             <Button
               disabled={completed.includes(selected)}
-              onClick={() => update({ ...state, ecosystem: completeDemoLesson(state.ecosystem, id, selected) })}
+              onClick={() =>
+                update({ ...state, ecosystem: completeDemoLesson(state.ecosystem, id, selected, offerings) })
+              }
             >
               {completed.includes(selected) ? "Activity completed" : "Mark activity complete"}
             </Button>
