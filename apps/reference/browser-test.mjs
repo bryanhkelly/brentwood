@@ -756,7 +756,14 @@ try {
   await page.getByRole("button", { name: "Save program intent" }).click();
   await page.getByRole("link", { name: "Site profile and spaces", exact: true }).click();
   await page.waitForURL("**/#/organizations/community/sites/center");
-  await page.goBack();
+  await page.getByRole("link", { name: "Operations", exact: true }).click();
+  await page.waitForURL("**/#/organizations/community/sites/center?tab=operations");
+  await page.getByRole("heading", { name: "Public presence", exact: true }).waitFor();
+  await page.reload();
+  await page.getByRole("heading", { name: "Site administration", exact: true }).waitFor();
+  await page.getByRole("tab", { name: "Overview", exact: true }).click();
+  await page.waitForURL("**/#/organizations/community/sites/center");
+  await page.goto(origin + "/#/organizations/community/sites/center/launch");
   await page.getByRole("heading", { name: "Launch Studio", exact: true }).waitFor();
   await stages.getByRole("button", { name: "Establish", exact: true }).click();
   assert.equal(await page.getByRole("button", { name: "Save site profile" }).isDisabled(), true);

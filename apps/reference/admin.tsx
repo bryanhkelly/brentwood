@@ -40,7 +40,7 @@ import {
   exampleOrganizationMark,
   exampleSiteArtwork,
 } from "../../src/reference/fixtures/example-record-images";
-import { calendarRecordPath, educatorClassPath, personRecordPath, routes } from "./routes";
+import { calendarRecordPath, educatorClassPath, personRecordPath, routes, siteTabPath, siteTabs } from "./routes";
 import {
   approveAcademicAdmission,
   approveAfterSchool,
@@ -89,6 +89,7 @@ export type AdminKind =
 export function AdminExperience({
   kind,
   recordId,
+  siteTab,
   state,
   update,
   go,
@@ -99,6 +100,7 @@ export function AdminExperience({
 }: {
   kind: AdminKind;
   recordId?: string;
+  siteTab?: string;
   state: PilotState;
   update: (next: PilotState) => void;
   go: (path: string) => void;
@@ -108,7 +110,7 @@ export function AdminExperience({
   onPeopleConfigurationChange?: (value: string) => void;
 }) {
   const [query, setQuery] = useState("");
-  const [tab, setTab] = useState("overview");
+  const [tab, setTab] = useState(siteTab ?? "overview");
   const [view, setView] = useState<EnrollmentQueueView["id"]>("applications");
   const [review, setReview] = useState<string | null>(null);
   const [enrollmentSort, setEnrollmentSort] = useState<
@@ -377,7 +379,16 @@ export function AdminExperience({
   const to = (key: keyof typeof routes) => () => go(routes[key].path);
   const opened = state.launch.opened === true;
   const policyPath = validLaunchFunding(state.launch.operationsPlan ?? initialOperationsPlan) ? "/enrollments/settings" : "/enrollments/setup";
-  const tabProps = { selectedTab: tab, onTabChange: setTab };
+  const tabProps = {
+    selectedTab: tab,
+    onTabChange: (next: string) => {
+      if (kind === "site") {
+        const selected = siteTabs.find((item) => item === next);
+        if (selected) go(siteTabPath(selected));
+      }
+      setTab(next);
+    },
+  };
   switch (kind) {
     case "siteHome":
       return (
@@ -402,7 +413,7 @@ export function AdminExperience({
                 />
               )}
               {!opened && <Button onClick={to("launch")}>Continue launch</Button>}
-              <Button variant={opened ? undefined : "outline"} onClick={to("site")}>
+              <Button variant={opened ? undefined : "outline"} onClick={() => go(opened ? siteTabPath() : routes.site.path)}>
                 {opened ? "Open site operations" : "Open site profile"}
               </Button>
               {opened && !projection.registrationOpen && (
@@ -704,13 +715,24 @@ export function AdminExperience({
               label: "Operations",
               content: (
                 <Stack gap="relaxed">
-                  <Panel title="Site management">
+                  <Panel title="Learning and participants" description="Manage the learning offered at this site and the people who participate.">
+                    <Stack>
+                      <Link href={"#" + routes.programs.path}>Programs and classes</Link>
+                      <Link href={"#" + routes.enrollment.path}>Enrollment operations</Link>
+                      <Link href={"#" + policyPath}>{policyPath.endsWith("/setup") ? "Set up enrollment" : "Enrollment settings"}</Link>
+                      <Link href={"#" + routes.faculty.path}>Faculty and onboarding</Link>
+                    </Stack>
+                  </Panel>
+                  <Panel title="Public presence" description="Manage how people discover and hear from the site.">
                     <Stack>
                       <Link href={"#" + routes.websiteBrand.path}>Website and brand</Link>
-                      <Link href={"#" + routes.programs.path}>Programs</Link>
-                      <Link href={"#" + routes.faculty.path}>Faculty</Link>
-                      <Link href={"#" + policyPath}>Enrollment settings</Link>
+                      <Link href={"#" + routes.goLinks.path}>Managed links</Link>
                       <Link href={"#" + routes.campaigns.path}>Communications</Link>
+                    </Stack>
+                  </Panel>
+                  <Panel title="Site administration" description="Maintain the organization, facility readiness and operating policies.">
+                    <Stack>
+                      <Link href={"#" + siteTabPath("spaces")}>Learning spaces</Link>
                       <Link href={"#" + routes.safeguarding.path}>Safety and readiness</Link>
                       <Link href={"#" + routes.settings.path}>Organization settings</Link>
                     </Stack>
@@ -723,7 +745,10 @@ export function AdminExperience({
                         { label: "Website", value: state.website.published !== null ? "Published" : "Not published" },
                       ]} />
                       {!projection.registrationOpen && (
-                        <Notice tone="attention">Current operating readiness requires attention. The opening milestone is retained.</Notice>
+                        <Stack>
+                          <Notice tone="attention">Current operating readiness requires attention. The opening milestone is retained.</Notice>
+                          <Link href={"#" + routes.launch.path}>Review operating readiness</Link>
+                        </Stack>
                       )}
                     </Panel>
                   )}

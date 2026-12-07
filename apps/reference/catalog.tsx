@@ -74,7 +74,7 @@ export function CatalogExperience({
       onAdopt={() => update(adoptCurriculum(state))}
       onPinClass={() => update(pinClassCurriculum(state))}
       onOpenLicensing={() => go(routes.siteLicensing.path)}
-      onReturnToLaunch={() => go(routes.launch.path)}
+      onReturnToLaunch={state.launch.opened ? undefined : () => go(routes.launch.path)}
       localConfiguration={{
         delivery,
         capacity,

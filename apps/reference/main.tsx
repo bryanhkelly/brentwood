@@ -3,7 +3,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { ReferenceAsk } from "./ask";
-import { primaryNavigation } from "./primary-navigation";
+import { currentPrimaryPath, primaryNavigation } from "./primary-navigation";
+import { siteTabPath } from "./routes";
 import { useDemoSystemAnnouncements, SystemAnnouncementManager } from "./system-announcements";
 import {
   AccountAccessPage,
@@ -627,7 +628,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           routes.dashboard,
           routes.learning,
           routes.assignments,
-          routes.assessmentAttempt,
           routes.grades,
           routes.attendance,
           routes.records,
@@ -688,7 +688,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   routes.fieldTrips,
                   routes.schoolYears,
                   routes.enrichment,
-                  routes.workflows,
                   routes.safeguarding,
                   routes.events,
                   routes.calendar,
@@ -740,11 +739,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                     : activeRole === "facilitation"
                       ? [routes.facilitation, routes.liveRoom, routes.calendar, routes.messages]
                       : [routes[activeRole], routes.calendar];
+  const primary = primaryNavigation(activeRole);
   const destinations = [
     navEntries[0]!,
     routes.scopedReporting,
     ...navEntries.slice(1),
     ...(navEntries.some((entry) => entry.path === routes.learning.path) ? [] : [routes.learning]),
+    ...primary
+      .filter((entry) => !navEntries.some((candidate) => candidate.path === entry.path) && entry.path !== routes.scopedReporting.path && entry.path !== routes.learning.path)
+      .map((entry) => ({ ...routes[activeRole], ...entry })),
   ];
   const demoOfferings = ecosystemOfferings(state.networkDistribution, state.curriculum.versions);
   const enrolledPracticeClasses = state.practice.offerings.flatMap((offering) => {
@@ -885,8 +888,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         event.shiftKey ||
         !(event.ctrlKey || event.metaKey) ||
         event.key.toLowerCase() !== "k" ||
-        document.querySelector("dialog[open]") ||
-        (event.target instanceof HTMLElement && !!event.target.closest("input, textarea, [contenteditable=true]"))
+        document.querySelector("dialog[open]")
       )
         return;
       event.preventDefault();
@@ -970,7 +972,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     label,
     items: destinations.filter((entry) => navCategory(entry) === label),
   }));
-  const navigationGroups = [{ id: "primary", label: "", items: primaryNavigation(activeRole) }];
+  const navigationGroups = [{ id: "primary", label: "", items: primary }];
+  const selectedPrimary = currentPrimaryPath(activeRole, path);
   const matchesSearch = (entry: { path?: string; label: string; detail?: string; keywords?: string }) => {
     const aliases = entry.path === routes.learning.path ? "my classes courses learning portfolio" : "";
     const haystack = [entry.label, entry.detail, entry.keywords, aliases].filter(Boolean).join(" ").toLocaleLowerCase();
@@ -2012,6 +2015,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         key={path + epoch}
         kind={route.kind as AdminKind}
         recordId={"recordId" in route ? route.recordId : undefined}
+        siteTab={route.kind === "site" && "tab" in route ? route.tab : undefined}
         state={state}
         update={update}
         go={navigate}
@@ -2309,7 +2313,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         setup={route.setup}
         update={update}
         go={navigate}
-        returnPath={activeRole === "siteHome" ? routes.site.path : routes.enrollment.path}
+        returnPath={activeRole === "siteHome" ? siteTabPath() : routes.enrollment.path}
       />
     ) : (
       <NotFoundPage message="Enrollment configuration is unavailable in this workspace." onReturn={() => navigate(homeFor(activeRole))} />
@@ -2451,7 +2455,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           location: event.location,
           registrationLabel: eventCounts(event).available ? "Registration available" : "Waitlist available",
         }))}
-        onReturn={() => navigate(routes.launch.path)}
+        onReturn={() => navigate(state.launch.opened ? siteTabPath() : routes.launch.path)}
         onPublicPreview={() => navigate(routes.websitePreview.path)}
       />
     );
@@ -2553,17 +2557,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   icon: <ProductIcon name={entry.icon} />,
                   href: "#" + entry.path,
                   guidanceId: "navigation:" + entry.path,
-                  current:
-                    entry.path === path.split("?")[0] ||
-                    (entry.path === routes.learning.path && ["class", "personalLearningClass", "grades", "records", "reportCards", "credentials", "attendance"].includes(route.kind)) ||
-                    (entry.path === routes.myTeaching.path && route.kind === "staffClass") ||
-                    (entry.path === routes.site.path && ["websiteBrand", "goLinks", "launch", "fieldTrips", "schoolYears", "safeguarding", "settings"].includes(route.kind)) ||
-                    (entry.path === routes.calendar.path && (route.kind === "calendar" || route.kind === "event")) ||
-                    ((entry.path === routes.assignments.path || entry.path === routes.teacherAssignments.path) &&
-                      route.kind === "assignments") ||
-                    (entry.path === routes.learning.path &&
-                      (route.kind === "class" || route.kind === "personalLearningClass" || route.kind === "teacher")) ||
-                    (route.kind === "staffClass" && entry.path === routes[activeRole].path && activeRole === "facilitation"),
+                  current: entry.path === selectedPrimary,
                 })),
               }))
         }

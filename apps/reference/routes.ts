@@ -520,6 +520,12 @@ export const routes = {
   class: { path: "/learning/classes/:classId", catalogId: "learner.class", label: "Class", icon: "class" },
 } as const;
 
+/** Site profile and operations share the same retained record page. */
+export const siteTabs = ["overview", "programs", "spaces", "staff", "calendar", "operations"] as const;
+export function siteTabPath(tab: (typeof siteTabs)[number] = "operations") {
+  return tab === "overview" ? routes.site.path : routes.site.path + "?tab=" + tab;
+}
+
 export function classPath(id: string, context: { lesson?: string; tab?: string } = {}) {
   const params = new URLSearchParams();
   if (context.lesson) params.set("lesson", context.lesson);
@@ -801,7 +807,12 @@ export function resolveRoute(path: string) {
     );
   if (demoOrganization) return { kind: "organization", recordId: demoOrganization[1]! } as const;
   if (path === routes.people.path) return { kind: "people" } as const;
-  if (path === routes.site.path) return { kind: "site" } as const;
+  if (recordPath === routes.site.path) {
+    const tab = new URLSearchParams(recordQuery).get("tab");
+    if (tab === null) return { kind: "site" } as const;
+    if (siteTabs.some((item) => item === tab)) return { kind: "site", tab } as const;
+    return { kind: "missing" } as const;
+  }
   if (path === routes.programs.path) return { kind: "programs" } as const;
   if (path === routes.program.path) return { kind: "program" } as const;
   if (path === routes.deployments.path) return { kind: "deployments" } as const;

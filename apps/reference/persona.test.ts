@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { primaryNavigation } from "./primary-navigation.ts";
+import { currentPrimaryPath, primaryNavigation } from "./primary-navigation.ts";
 import { homeFor, personas, readPersona, routePersona } from "./persona.ts";
-import { learnerRecordPath, personRecordPath, resolveRoute } from "./routes.ts";
+import { learnerRecordPath, personRecordPath, resolveRoute, routes, siteTabPath } from "./routes.ts";
 
 test("each persona has a home and shared routes do not force a learner switch", () => {
   for (const persona of personas) assert.equal(routePersona(resolveRoute(homeFor(persona))), persona);
@@ -123,4 +123,20 @@ test("primary navigation is bounded, stable, and resolves for every demo persona
       assert.notEqual(entry.path, "/learning/assessments/pilot");
     }
   }
+});
+
+test("primary navigation resolves to one owning destination for contextual routes", () => {
+  assert.equal(currentPrimaryPath("dashboard", "/learning/assignments/a2"), routes.assignments.path);
+  assert.equal(currentPrimaryPath("dashboard", "/learning/classes/digital?lesson=practice&tab=notes"), routes.learning.path);
+  assert.equal(currentPrimaryPath("teaching", "/teaching/assignments/a2"), routes.teachingQueue.path);
+  assert.equal(currentPrimaryPath("family", "/family/report-cards"), routes.familyRecords.path);
+  assert.equal(currentPrimaryPath("siteHome", routes.site.path), siteTabPath());
+  assert.equal(currentPrimaryPath("siteHome", routes.faculty.path), routes.people.path);
+  assert.equal(currentPrimaryPath("siteHome", routes.program.path), routes.programs.path);
+  assert.equal(currentPrimaryPath("registrar", "/enrollments/settings"), routes.enrollment.path);
+  assert.equal(currentPrimaryPath("siteHome", "/enrollments/settings"), siteTabPath());
+  assert.equal(currentPrimaryPath("facilitation", "/facilitation/room?assignment=morning-lab"), routes.liveRoom.path);
+  assert.deepEqual(resolveRoute(siteTabPath()), { kind: "site", tab: "operations" });
+  assert.equal(routePersona(resolveRoute(siteTabPath())), "siteHome");
+  assert.equal(resolveRoute(routes.site.path + "?tab=unknown").kind, "missing");
 });
