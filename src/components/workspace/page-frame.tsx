@@ -4,6 +4,7 @@ import { cn } from "../../lib/utils";
 import { Inline } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { useBrentwood } from "../ui/provider";
+import { HomePresentationContext } from "./home-presentation-context";
 
 export type PageWidth = "reading" | "standard" | "wide" | "dashboard";
 
@@ -65,6 +66,31 @@ export function PageHeader({
   children?: React.ReactNode;
 }) {
   const { strings } = useBrentwood();
+  const home = React.useContext(HomePresentationContext);
+  if (home) {
+    return (
+      <>
+        <header className="can-home-hero" data-wallpaper={home.wallpaper} data-guidance-id={guidanceId}>
+          <div className="can-home-hero-copy">
+            <PageEyebrow>{home.date}</PageEyebrow>
+            <p className="can-home-greeting">{home.greeting}</p>
+            <PageTitle id={titleId} className="sr-only">
+              {title}
+            </PageTitle>
+            {subtitle && (
+              <Typography as="div" variant="body" tone="inherit">
+                {subtitle}
+              </Typography>
+            )}
+            {home.editorial}
+            {actions && <Inline>{actions}</Inline>}
+            {children}
+          </div>
+        </header>
+        {home.intelligence}
+      </>
+    );
+  }
   return (
     <>
       {breadcrumbs && (

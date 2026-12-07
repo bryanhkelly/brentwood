@@ -803,6 +803,55 @@ body {
 .can-workspace-header[data-appearance="dashboard"] :is(.can-eyebrow, .can-page-title) {
   color: var(--primary-foreground);
 }
+/* The authenticated Home image is bundled, not hotlinked. */
+.can-home-hero {
+  position: relative;
+  isolation: isolate;
+  min-height: 15rem;
+  margin-bottom: 1.25rem;
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  background-color: var(--card);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+}
+.can-home-hero[data-wallpaper="true"] {
+  background-image: linear-gradient(
+      to right,
+      var(--card) 0%,
+      color-mix(in srgb, var(--card) 96%, transparent) 40%,
+      color-mix(in srgb, var(--card) 80%, transparent) 60%,
+      color-mix(in srgb, var(--card) 12%, transparent) 100%
+    ),
+    url("./assets/student-dashboard-wallpaper.jpg");
+  background-position: center;
+  background-size: cover;
+}
+.can-home-hero-copy {
+  max-width: min(100%, 45rem);
+  display: grid;
+  gap: 0.65rem;
+}
+.can-home-greeting {
+  font-family: var(--font-serif);
+  font-size: clamp(2.35rem, 4vw, 3.8rem);
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+  .can-home-hero[data-wallpaper="true"] {
+    background-image: linear-gradient(
+        color-mix(in srgb, var(--card) 94%, transparent),
+        color-mix(in srgb, var(--card) 86%, transparent)
+      ),
+      url("./assets/student-dashboard-wallpaper.jpg");
+  }
+}
+@media (forced-colors: active) {
+  .can-home-hero[data-wallpaper="true"] {
+    background-image: none;
+  }
+}
 .can-page-title[data-variant="record"] {
   font-size: var(--type-record-size);
   line-height: var(--type-record-line);

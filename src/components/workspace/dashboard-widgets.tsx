@@ -204,6 +204,7 @@ export interface DashboardBannerItem {
   subtitle?: string;
   href: string;
   label?: string;
+  publisher?: string;
 }
 
 /** One highlight at a time. Auto-advance pauses for reduced motion, hover, focus, and an explicit pause control. */
@@ -211,10 +212,14 @@ export function RotatingDashboardBanner({
   items,
   label: labelProp,
   intervalMs = 8000,
+  presentation = "tile",
+  autoAdvance = true,
 }: {
   items: readonly DashboardBannerItem[];
   label?: string;
   intervalMs?: number;
+  presentation?: "tile" | "hero";
+  autoAdvance?: boolean;
 }) {
   const { strings } = useBrentwood();
   const label = labelProp ?? strings.dashboard.highlights;
@@ -244,7 +249,7 @@ export function RotatingDashboardBanner({
     media.addEventListener("change", sync);
     return () => media.removeEventListener("change", sync);
   }, []);
-  const rotationStopped = userPaused || pointerPaused || focusPaused || count < 2;
+  const rotationStopped = !autoAdvance || reducedMotion || userPaused || pointerPaused || focusPaused || count < 2;
   useEffect(() => {
     if (rotationStopped || typeof window === "undefined") return;
     const timer = window.setInterval(
@@ -280,13 +285,26 @@ export function RotatingDashboardBanner({
       }}
     >
       <div role="group" aria-roledescription={strings.dashboard.slide} aria-label={position}>
-        <DashboardMediaTile
-          title={item.title}
-          subtitle={item.subtitle}
-          imageSrc={item.imageSrc}
-          href={item.href}
-          label={item.label}
-        />
+        {presentation === "hero" ? (
+          <div className="space-y-1 text-foreground">
+            <p className="text-base font-semibold [overflow-wrap:anywhere]">{item.title}</p>
+            {item.subtitle && <p className="text-sm [overflow-wrap:anywhere]">{item.subtitle}</p>}
+            {item.publisher && <p className="text-xs text-muted-foreground">{item.publisher}</p>}
+            {item.href && (
+              <a href={item.href} className="text-sm font-medium text-primary underline underline-offset-4">
+                {item.label ?? item.title}
+              </a>
+            )}
+          </div>
+        ) : (
+          <DashboardMediaTile
+            title={item.title}
+            subtitle={item.subtitle}
+            imageSrc={item.imageSrc}
+            href={item.href}
+            label={item.label}
+          />
+        )}
       </div>
       {count > 1 && (
         <div
@@ -294,6 +312,7 @@ export function RotatingDashboardBanner({
           role="group"
           aria-label={strings.dashboard.bannerControls(label)}
         >
+          {autoAdvance && !reducedMotion && (
           <Button
             type="button"
             variant="outline"
@@ -304,6 +323,7 @@ export function RotatingDashboardBanner({
           >
             {userPaused ? strings.dashboard.playHighlights : strings.dashboard.pauseHighlights}
           </Button>
+          )}
           <Button type="button" variant="outline" className="min-h-11" onClick={() => step(-1)}>
             {strings.dashboard.previousHighlight}
           </Button>

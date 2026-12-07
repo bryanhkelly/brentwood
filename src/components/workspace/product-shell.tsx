@@ -27,6 +27,7 @@ import { ProductIcon } from "../ui/product-icon";
 import { Typography } from "../ui/typography";
 import { Notice } from "./notice";
 import { useBrentwood } from "../ui/provider";
+import { HomePresentationContext, type HomePresentation } from "./home-presentation-context";
 
 /** Fixed product wordmark. The compact letter is a typographic shorthand, not a new brand logo. */
 function ProductWordmark({ compact = false }: { compact?: boolean }) {
@@ -323,6 +324,7 @@ export function ProductShell({
   automaticCollapse = false,
   onCollapsedChange,
   navigationMode = "workspace",
+  homePresentation,
   onNavigate,
 }: {
   groups: readonly ProductNavigationGroup[];
@@ -339,6 +341,7 @@ export function ProductShell({
   automaticCollapse?: boolean;
   onCollapsedChange?: (value: boolean) => void;
   navigationMode?: "workspace" | "account" | "none";
+  homePresentation?: HomePresentation;
   onNavigate?: (item: ProductNavigationItem, event: MouseEvent<HTMLAnchorElement>) => void;
 }) {
   const { strings } = useBrentwood();
@@ -494,7 +497,7 @@ export function ProductShell({
             tabIndex={-1}
             className="min-w-0 flex-1 focus:outline-none"
           >
-            {children}
+            <HomePresentationContext.Provider value={homePresentation}>{children}</HomePresentationContext.Provider>
           </div>
         </div>
       </div>
