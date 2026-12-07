@@ -73,6 +73,28 @@ try {
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.getByRole("heading", { name: "Your learning", exact: true }).waitFor();
   await verifySurface("dashboard");
+  await page.getByRole("button", { name: "Account menu" }).click();
+  await page.getByRole("menuitem", { name: "Account settings" }).click();
+  await page.getByRole("heading", { name: "Account overview", exact: true }).waitFor();
+  await verifySurface("account-overview");
+  await page.getByRole("link", { name: "Personal information", exact: true }).click();
+  await page.getByLabel("Preferred name").fill("Alex");
+  await page.getByRole("button", { name: "Save preferences" }).click();
+  await page.getByText("Preferences saved.", { exact: true }).waitFor();
+  await page.reload();
+  assert.equal(await page.getByLabel("Preferred name").inputValue(), "Alex");
+  await verifySurface("account-personal-information");
+  await page.getByRole("link", { name: "Notifications", exact: true }).click();
+  await page.getByRole("heading", { name: "Notifications", exact: true }).waitFor();
+  await page.getByRole("checkbox", { name: "Announcements — Email" }).check();
+  await page.getByRole("button", { name: "Save preferences" }).click();
+  await page.reload();
+  assert.equal(await page.getByRole("checkbox", { name: "Announcements — Email" }).isChecked(), true);
+  await verifySurface("account-notification-preferences");
+  await page.getByRole("link", { name: "My profile", exact: true }).click();
+  await page.getByRole("heading", { name: "Alex", exact: true }).waitFor();
+  await verifySurface("account-profile");
+  await page.getByRole("link", { name: "Return to workspace", exact: true }).click();
   await page.getByRole("link", { name: "My classes", exact: true }).click();
   await page.getByRole("heading", { name: "My learning", exact: true }).waitFor();
   await verifySurface("my-learning");
@@ -96,7 +118,8 @@ try {
     await page.getByRole("progressbar", { name: "Overall lesson progress" }).getAttribute("aria-valuenow"),
     "2",
   );
-  await page.getByRole("button", { name: "Reset scenario" }).click();
+  await page.getByRole("button", { name: "Account menu" }).click();
+  await page.getByRole("menuitem", { name: "Reset scenario" }).click();
   assert.equal(
     await page.getByRole("progressbar", { name: "Overall lesson progress" }).getAttribute("aria-valuenow"),
     "1",
@@ -121,7 +144,8 @@ try {
   await page.getByRole("button", { name: "Open class" }).click();
   assert.equal(await page.getByRole("tab", { name: "Gradebook" }).count(), 0);
   await verifySurface("facilitator-class");
-  await page.getByRole("button", { name: "Reset scenario" }).click();
+  await page.getByRole("button", { name: "Account menu" }).click();
+  await page.getByRole("menuitem", { name: "Reset scenario" }).click();
   for (const [path, name] of [
     ["/registrar", "registrar"],
     ["/site-overview", "site-overview"],
@@ -179,7 +203,7 @@ try {
     ["/assessment-scoring/pilot", "scoring"],
     ["/courses/digital", "course"],
     ["/learning/study-groups/digital", "studyGroup"],
-    ["/me/professional-profile", "professional"],
+    ["/account/profile/professional", "professional"],
     ["/conferences", "conferences"],
     ["/study-groups", "groups"],
     ["/events", "events"],
@@ -222,7 +246,7 @@ try {
   await page.getByRole("heading", { name: "Workplace communication", exact: true }).waitFor();
   await page.getByRole("button", { name: "Curriculum library", exact: true }).click();
   await verifySurface("curriculum-library");
-  await page.goto(origin + "/#/me/professional-profile");
+  await page.goto(origin + "/#/account/profile/professional");
   await page.getByRole("button", { name: "Edit profile" }).click();
   await page.getByRole("textbox", { name: /Professional name/ }).fill("Jordan M. Williams");
   await page.getByRole("button", { name: "Save profile version" }).click();
@@ -370,7 +394,7 @@ try {
   await page.getByRole("menuitem", { name: "Correct attendance" }).click();
   await page.getByRole("dialog", { name: "Correct daily attendance" }).waitFor();
   await verifySurface("daily-attendance-correction");
-  await page.goto(origin + "/#/account");
+  await page.goto(origin + "/#/account/security/access");
   await page.getByRole("button", { name: "Forgot password" }).click();
   await page.getByRole("textbox", { name: "Account email" }).fill("alex@example.com");
   await page.getByRole("button", { name: "Send recovery link" }).click();
@@ -431,7 +455,8 @@ try {
   await page.goto(origin + "/#/learning/credentials");
   await page.getByText("Noncredit workshop completion", { exact: true }).waitFor();
   await verifySurface("confirmed-completion");
-  await page.getByRole("button", { name: "Sign out", exact: true }).click();
+  await page.getByRole("button", { name: "Account menu" }).click();
+  await page.getByRole("menuitem", { name: "Sign out", exact: true }).click();
   await page.getByRole("heading", { name: "Sign in to Becomuna" }).waitFor();
   await page.reload();
   await page.getByRole("heading", { name: "Sign in to Becomuna" }).waitFor();

@@ -26,7 +26,7 @@ export const extendedPages = {
   classification: () => <ClassificationExample />,
   display: () => <ClassroomDisplayExample />,
   staffAttendance: () => <AttendanceExample />,
-  account: () => <AccountLifecycle />,
+  accountAccess: () => <AccountLifecycle />,
   intelligence: () => <ExecutiveDashboard embedded />,
   geography: () => <GeographicExample />,
   funding: () => <InstitutionalReport kind="funding" embedded />,

@@ -1493,7 +1493,7 @@
       "acceptance": "not-verified",
       "routes": [
         {
-          "path": "/me/professional-profile",
+          "path": "/account/profile/professional",
           "component": "ProfessionalProfilePage",
           "source": "consolidation"
         }
@@ -1545,7 +1545,7 @@
       "acceptance": "not-verified",
       "routes": [
         {
-          "path": "/me/activity",
+          "path": "/account/activity",
           "component": "PersonalActivityPage",
           "source": "consolidation"
         }
@@ -2283,13 +2283,13 @@
       "pageId": "intelligence.reports"
     },
     {
-      "path": "/me/professional-profile",
+      "path": "/account/profile/professional",
       "component": "ProfessionalProfilePage",
       "source": "consolidation",
       "pageId": "shared.profile"
     },
     {
-      "path": "/me/activity",
+      "path": "/account/activity",
       "component": "PersonalActivityPage",
       "source": "consolidation",
       "pageId": "shared.activity"
