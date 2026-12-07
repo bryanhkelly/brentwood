@@ -1,6 +1,7 @@
 import { clearWorkDraft, writeWorkDraft } from "./work-drafts";
 import { DraftFeedback, type DraftAccess } from "./work-draft-feedback";
 import { useState } from "react";
+import { CredentialProfile } from "./credential-profile";
 import {
   Button,
   Field,
@@ -21,9 +22,6 @@ import {
   Stack,
   RecordFacts,
   RecordAttribution,
-  RecordHeader,
-  CredentialArtwork,
-  BackNavigation,
   type ConversationMessage,
   type NotificationItem,
 } from "@becomuna/brentwood";
@@ -57,7 +55,7 @@ import type { Persona } from "./persona";
 import { CalendarRecordExperience, ReferenceCalendar } from "./calendar";
 import { enrolledPeople, instructorFor, sendPilotMessage, type PilotState } from "./state";
 import { academicRecordRows, academicGradeRows, academicAssessments } from "./academic-state";
-import { demoLessonId, personalLearningOfferings, personalLearningPath } from "./ecosystem-state";
+import { demoLessonId } from "./ecosystem-state";
 import {
   createThread,
   postThread,
@@ -145,83 +143,44 @@ export function SharedExperience({
     body: drafts.values[composeKey]?.body ?? "",
   };
 
-  if (
-    learnerRecordId &&
-    (kind === "grades" || kind === "records" || kind === "reportCards" || kind === "credentials")
-  ) {
+  if (kind === "credentials" && learnerRecordId) {
+    return <CredentialProfile state={state} persona={persona} id={learnerRecordId} go={go} />;
+  }
+  if (learnerRecordId && (kind === "grades" || kind === "records" || kind === "reportCards")) {
     const family = persona === "family";
     const allowed = persona === "dashboard" || family;
-    const record =
-      kind === "credentials"
-        ? visibleCredentialRecords(state, persona)
-            .map((row) => ({ ...row, result: undefined }))
-            .find((row) => row.id === learnerRecordId)
-        : allowed
-          ? (kind === "grades"
-              ? academicGradeRows(state.academicRecord).map((row) => ({
-                  ...row,
-                  period: "December 2026",
-                  result: row.releasedResult,
-                  status: { label: "Released" },
-                }))
-              : academicRecordRows(state.academicRecord, kind)
-            ).find((row) => row.id === learnerRecordId)
-          : undefined;
-    const assessment = academicAssessments.find((item) => "secondary-" + item.id === learnerRecordId);
-    const sourceOffering = record && "offeringId" in record && typeof record.offeringId === "string"
-      ? personalLearningOfferings.find((offering) => offering.id === record.offeringId && Object.hasOwn(state.personalLearning[persona] ?? {}, offering.id))
+    const record = allowed
+      ? (kind === "grades"
+          ? academicGradeRows(state.academicRecord).map((row) => ({
+              ...row,
+              period: "December 2026",
+              result: row.releasedResult,
+              status: { label: "Released" },
+            }))
+          : academicRecordRows(state.academicRecord, kind)
+        ).find((row) => row.id === learnerRecordId)
       : undefined;
+    const assessment = academicAssessments.find((item) => "secondary-" + item.id === learnerRecordId);
     const back = learnerRecordPath(kind, undefined, family);
     return (
       <PageFrame width="wide" id="main-content">
-        {record && kind === "credentials" ? (
-          <RecordHeader
-            title={record.title}
-            eyebrow="My learning / Credential"
-            presentation="profile"
-            leading={<CredentialArtwork kind={"kind" in record ? record.kind : undefined} motif={"motif" in record ? record.motif : undefined} size="record" />}
-            breadcrumbs={<BackNavigation onBack={() => go(family ? back : routes.learning.path)} label={family ? "Back to records" : "Back to My Learning"} />}
-            subtitle={"issuer" in record && typeof record.issuer === "string" ? <RecordAttribution {...institutionAttribution(record.issuer)} /> : undefined}
-          />
-        ) : (
-          <PageHeader title={record?.title ?? "Record unavailable"} eyebrow={family ? "Family" : "My learning"} />
-        )}
+        <PageHeader title={record?.title ?? "Record unavailable"} eyebrow={family ? "Family" : "My learning"} />
         <Stack gap="relaxed">
-          {!(record && kind === "credentials") && <Link href={"#" + back}>Back to records</Link>}
+          <Link href={"#" + back}>Back to records</Link>
           {record ? (
             <Panel title="Record details">
-              <RecordFacts
-                items={[
-                  { label: "Period", value: record.period },
-                  { label: "Description", value: record.detail ?? "Fictional reference record" },
-                  { label: "Status", value: record.status.label },
-                  ...(kind === "credentials" && "kind" in record ? [{ label: "Credential type", value: record.kind === "digital_badge" ? "Digital badge" : "Certificate" }] : []),
-                  ...(sourceOffering ? [{ label: "Supporting class", value: <Link variant="entity" href={"#" + personalLearningPath(sourceOffering.id)}>{sourceOffering.title}</Link> }] : []),
-                  ...("issuer" in record && typeof record.issuer === "string"
-                    ? [{ label: "Issued by", value: <RecordAttribution {...institutionAttribution(record.issuer)} /> }]
-                    : []),
-                  ...(record.result ? [{ label: "Result", value: record.result }] : []),
-                  ...(assessment && persona === "dashboard"
-                    ? [
-                        {
-                          label: "Learning activity",
-                          value: (
-                            <Link
-                              variant="entity"
-                              href={"#" + classPath("demo-secondary", { lesson: demoLessonId(assessment.lesson) })}
-                            >
-                              {assessment.lesson}
-                            </Link>
-                          ),
-                        },
-                      ]
-                    : []),
-                ]}
-              />
+              <RecordFacts items={[
+                { label: "Period", value: record.period },
+                { label: "Description", value: record.detail ?? "Fictional reference record" },
+                { label: "Status", value: record.status.label },
+                ...(record.result ? [{ label: "Result", value: record.result }] : []),
+                ...(assessment && persona === "dashboard" ? [{
+                  label: "Learning activity",
+                  value: <Link variant="entity" href={"#" + classPath("demo-secondary", { lesson: demoLessonId(assessment.lesson) })}>{assessment.lesson}</Link>,
+                }] : []),
+              ]} />
             </Panel>
-          ) : (
-            <Notice tone="attention">This record is not available in your workspace.</Notice>
-          )}
+          ) : <Notice tone="attention">This record is not available in your workspace.</Notice>}
         </Stack>
       </PageFrame>
     );
