@@ -71,6 +71,14 @@ export const Interactive: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "In progress" }));
     await expect(canvas.queryByRole("button", { name: "Open class Introduction to AI" })).not.toBeInTheDocument();
     await expect(canvas.getByRole("link", { name: "Budgeting and saving", exact: true })).toBeVisible();
+    const credentialCards = canvasElement.querySelectorAll('[data-credential-card="compact"]');
+    await expect(credentialCards).toHaveLength(3);
+    for (const card of credentialCards) {
+      const artwork = card.querySelector("svg");
+      await expect(artwork).not.toBeNull();
+      await expect(artwork?.getBoundingClientRect().width).toBeLessThanOrEqual(64);
+      await expect(within(card as HTMLElement).getByText("Confirmed", { exact: true })).toBeVisible();
+    }
     await userEvent.click(canvas.getByRole("button", { name: "Open class AI & Digital Skills" }));
     await expect(canvas.getByRole("dialog", { name: "AI & Digital Skills" })).toBeVisible();
   },
