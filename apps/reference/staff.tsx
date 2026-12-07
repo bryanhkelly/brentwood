@@ -98,10 +98,10 @@ export function StaffHome({
       ]}
       onOpenSession={open}
       onOpenAttendance={() => go(staffClassPath(pilotClass.id, mode, "attendance"))}
+      tasks={<TeachingQueuePreview state={state} teachingRole="teaching" />}
       related={
         <Stack>
           <InstructionalIntelligencePanel state={state} teachingRole="teaching" />
-          <TeachingQueuePreview state={state} teachingRole="teaching" />
           <Panel title="Staff onboarding">
             <Link href={"#" + onboardingPaths.staff}>Review orientation and qualifications</Link>
           </Panel>
