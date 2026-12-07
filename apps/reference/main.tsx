@@ -124,6 +124,8 @@ import {
   completeActivity,
   initialState,
   instructorFor,
+  enrolledPeople,
+  launchTeamProjection,
   launchPreparationEvidence,
   recordLaunchPreparation,
   reconcileLaunchReadiness,
@@ -233,7 +235,7 @@ function ClassExperience({
         title: pilotClass.title,
         description: pilotClass.description,
         imageSrc: exampleClassArtwork,
-        instructors: [{ ...instructorFor(state), photoSrc: examplePortrait, profileAllowed: true }],
+        instructors: [{ ...instructorFor(state), photoSrc: examplePortrait, profileAllowed: true, profileHref: "#/people/teacher" }],
         headerMetadata: [{ label: "Sessions", value: String(pilotLessons.length) }],
         session: { title: lesson.title, detail: lesson.detail },
         delivery: {
@@ -892,6 +894,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const attendance = attendanceFor(state, "alex");
   const item = {
     id: pilotClass.id,
+    href: "#" + classPath(pilotClass.id),
     title: pilotClass.title,
     description: pilotClass.description,
     next: pilotLessons.find((lesson) => !state.completed.includes(lesson.id))?.title,
@@ -904,6 +907,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       const completed = state.ecosystem[offering.id] ?? [];
       return {
         id: offering.id,
+        href: "#" + classPath(offering.id),
         title: offering.title,
         description: offering.description,
         next: offering.lessons.find((lesson) => !completed.includes(lesson)),
@@ -1315,6 +1319,27 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         go={navigate}
       />
     );
+  } else if (route.kind === "personRecord") {
+    const learner = enrolledPeople(state).find((person) => person.id === route.personId);
+    const staff = launchTeamProjection(state).find((person) => person.id === route.personId);
+    const permitted = activeRole === "siteHome" || activeRole === "registrar";
+    page = (
+      <PersonProfilePage
+        breadcrumbs={<Link href={"#" + routes.people.path}>People</Link>}
+        state={permitted && (learner || staff) ? {
+          kind: "ready",
+          profile: {
+            name: learner?.label ?? staff?.name ?? "",
+            subtitle: learner ? "Learner" : staff?.role ?? "",
+            facts: [
+              { label: "Site", value: <Link variant="entity" href={"#" + routes.site.path}>{siteProjection(state).site}</Link> },
+              ...(learner ? [{ label: "Class", value: <Link variant="entity" href={"#" + routes.classRecord.path}>{pilotClass.title}</Link> }] : []),
+              ...(staff ? [{ label: "Responsibility", value: staff.responsibility }] : []),
+            ],
+          },
+        } : { kind: "restricted", message: "This person profile is unavailable in your workspace." }}
+      />
+    );
   } else if (route.kind === "teacher") {
     page = (
       <PersonProfilePage
@@ -1326,8 +1351,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             photoSrc: examplePortrait,
             biography: state.publicProfile.biography,
             expertise: state.publicProfile.expertise.split("\n").filter(Boolean),
-            facts: [{ label: "Current class", value: pilotClass.title }],
-            portfolio: [{ id: pilotClass.id, title: pilotClass.title, openAllowed: true }],
+            facts: [{ label: "Current class", value: <Link variant="entity" href={"#" + classPath(pilotClass.id)}>{pilotClass.title}</Link> }],
+            portfolio: [{ id: pilotClass.id, title: pilotClass.title, openAllowed: true, href: "#" + classPath(pilotClass.id) }],
           },
         }}
         actions={<Link href={"#" + calendarPath(undefined, undefined, "faculty")}>View faculty schedule</Link>}
