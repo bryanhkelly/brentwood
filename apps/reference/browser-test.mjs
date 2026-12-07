@@ -387,17 +387,21 @@ try {
   await page.getByRole("button", { name: "Publish event" }).click();
   await page.getByRole("link", { name: "Show in calendar" }).waitFor();
   await page.goto(origin + "/#/learning");
+  await page.getByRole("link", { name: "My classes", exact: true }).waitFor();
   await page.goto(lifecycleEventUrl);
   await page.getByRole("button", { name: "Register", exact: true }).click();
   await page.getByText("Your place is confirmed.", { exact: true }).waitFor();
   await page.goto(origin + "/#/family");
+  await page.getByRole("link", { name: "Family overview", exact: true }).waitFor();
   await page.goto(lifecycleEventUrl);
   await page.getByRole("button", { name: "Join waitlist" }).click();
   await page.getByText("You are on the waitlist. Vacancies are promoted in queue order.").waitFor();
   await page.goto(origin + "/#/learning");
+  await page.getByRole("link", { name: "My classes", exact: true }).waitFor();
   await page.goto(lifecycleEventUrl);
   await page.getByRole("button", { name: "Withdraw registration" }).click();
   await page.goto(origin + "/#/family");
+  await page.getByRole("link", { name: "Family overview", exact: true }).waitFor();
   await page.goto(lifecycleEventUrl);
   await page.getByText("Your place is confirmed.", { exact: true }).waitFor();
   await page.goto(origin + "/#/events");
@@ -408,6 +412,7 @@ try {
   await page.getByLabel("Follow-up message").fill("Thank you for attending.");
   await page.getByRole("button", { name: "Save follow-up" }).click();
   await page.goto(origin + "/#/family");
+  await page.getByRole("link", { name: "Family overview", exact: true }).waitFor();
   await page.goto(lifecycleEventUrl);
   await page.getByRole("tab", { name: "Follow-up" }).click();
   await page.getByRole("textbox", { name: "Feedback", exact: true }).fill("Excellent workshop.");
@@ -975,6 +980,52 @@ try {
     await page.goto(origin + "/#/register/" + id);
     assert.equal(await page.getByRole("button", { name: "Confirm registration", exact: true }).isDisabled(), true);
   }
+  // Guardian consent is a prerequisite, not an enrollment.
+  await page.goto(origin + "/#/register/demo-after-school");
+  await page.getByRole("button", { name: "Open guardian registration" }).click();
+  await page.getByRole("button", { name: "Give consent and submit application" }).click();
+  await page.getByText("Awaiting registrar review", { exact: true }).first().waitFor();
+  await page.reload();
+  await page.getByText("Awaiting registrar review", { exact: true }).first().waitFor();
+  await page.goto(origin + "/#/enrollments");
+  await page.getByRole("button", { name: "Alex Morgan", exact: true }).click();
+  await page.getByRole("button", { name: "Approve after-school placement" }).click();
+  await page.getByRole("tab", { name: "Placements", exact: true }).click();
+  await page.getByText("After-School Learning", { exact: true }).first().waitFor();
+  await page.goto(origin + "/#/learning");
+  await page.getByRole("button", { name: "Open class After-School Learning" }).click();
+  await page.getByRole("heading", { name: "After-School Learning", exact: true, level: 1 }).waitFor();
+  // Ask uses the same fictional state in the panel, full workspace, and registrar.
+  await page.getByRole("button", { name: "Demo controls", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Reset scenario" }).click();
+  await page.goto(origin + "/#/registrar");
+  await page.getByRole("button", { name: "Ask", exact: true }).click();
+  await page.getByRole("textbox", { name: "Message Ask" }).fill("Summarize my workspace.");
+  await page.getByRole("button", { name: "Send message", exact: true }).click();
+  await page.getByRole("link", { name: "Current workspace reporting", exact: true }).waitFor();
+  await page.getByRole("textbox", { name: "Message Ask" }).fill("Approve the pending application for Morgan Chen.");
+  await page.getByRole("button", { name: "Send message", exact: true }).click();
+  await page.getByRole("button", { name: "Review action", exact: true }).click();
+  await page.getByRole("dialog", { name: "Confirm proposed action" }).getByRole("button", { name: "Cancel" }).click();
+  await page.getByRole("button", { name: "Review action", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Confirm proposed action" })
+    .getByRole("button", { name: "Confirm action" })
+    .click();
+  await page.getByText(/Morgan Chen was enrolled in the fictional pilot/).waitFor();
+  await verifySurface("ask-panel");
+  await page.getByRole("button", { name: "Open full Ask workspace", exact: true }).click();
+  await page.getByRole("heading", { name: "Ask", exact: true, level: 1 }).waitFor();
+  await page.reload();
+  await page.getByText(/Morgan Chen was enrolled in the fictional pilot/).waitFor();
+  await verifySurface("ask-workspace");
+  await page.goto(origin + "/#/teaching/classes/digital?mode=instructor");
+  await page.getByRole("tab", { name: "Roster" }).click();
+  await page.getByRole("table", { name: "Roster" }).getByText("Morgan Chen", { exact: true }).waitFor();
+  await page.getByRole("button", { name: "Ask", exact: true }).click();
+  await page.getByRole("heading", { name: "What can I help you with?", exact: true }).waitFor();
+  assert.equal(await page.getByText(/Morgan Chen was enrolled in the fictional pilot/).count(), 0);
+  await page.getByRole("button", { name: "Close Ask", exact: true }).click();
   assert.deepEqual(external, [], "Reference app attempted external network access");
   assert.deepEqual(errors, [], "Reference app raised browser errors");
   console.log("Reference learner journey passed");

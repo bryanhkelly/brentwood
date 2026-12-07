@@ -38,7 +38,7 @@ import {
   exampleSiteArtwork,
 } from "../../src/reference/fixtures/example-record-images";
 import { educatorClassPath, routes } from "./routes";
-import { demoOfferings, demoOrganizations } from "./ecosystem-state";
+import { approveAfterSchool, demoOfferings, demoOrganizations } from "./ecosystem-state";
 import { ContextCalendar } from "./calendar";
 import { guideFor } from "./guidance";
 import { choosePeopleView, restorePeoplePreferences, savePeopleView, type PeoplePreferences } from "./people-view";
@@ -98,7 +98,7 @@ export function AdminExperience({
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState("overview");
   const [view, setView] = useState<EnrollmentQueueView["id"]>("applications");
-  const [review, setReview] = useState(false);
+  const [review, setReview] = useState<string | null>(null);
   const [enrollmentSort, setEnrollmentSort] = useState<
     Partial<Record<EnrollmentQueueView["id"], readonly DirectorySort[]>>
   >({});
@@ -306,6 +306,16 @@ export function AdminExperience({
     status: state.applicantEnrolled ? enrolled : pending,
     updated: "Dec 6",
     reviewAllowed: true,
+  };
+  const afterSchoolQueue: EnrollmentQueueRow = {
+    ...queue,
+    id: "demo-after-school",
+    name: "Alex Morgan",
+    program: "After-School Learning",
+    className: "After-School Learning",
+    status: state.afterSchoolAdmission === "approved" ? enrolled : pending,
+    updated: "Current scenario",
+    reviewAllowed: state.afterSchoolAdmission === "consented",
   };
   const approve = () => {
     if (projection.available > 0) update(approvePilotApplicant(state));
@@ -879,10 +889,16 @@ export function AdminExperience({
         {
           id: "applications",
           label: "Applications",
-          state: { kind: "ready", data: matches(queue.name) ? [queue] : [] },
+          state: {
+            kind: "ready",
+            data: [
+              ...(matches(queue.name) ? [queue] : []),
+              ...(state.afterSchoolAdmission === "consented" && matches(afterSchoolQueue.name) ? [afterSchoolQueue] : []),
+            ],
+          },
           query,
           onQueryChange: setQuery,
-          onReview: () => setReview(true),
+          onReview: setReview,
         },
         {
           id: "placements",
@@ -946,7 +962,13 @@ export function AdminExperience({
         {
           id: "history",
           label: "History",
-          state: { kind: "ready", data: state.applicantEnrolled ? [queue] : [] },
+          state: {
+            kind: "ready",
+            data: [
+              ...(state.applicantEnrolled ? [queue] : []),
+              ...(state.afterSchoolAdmission === "approved" ? [afterSchoolQueue] : []),
+            ],
+          },
           query,
           onQueryChange: setQuery,
         },
@@ -963,8 +985,14 @@ export function AdminExperience({
             kind: "ready",
             data: {
               metrics: [
-                { label: "Enrolled", value: roster.length },
-                { label: "Pending applications", value: state.applicantEnrolled ? 0 : 1 },
+                {
+                  label: "Enrolled",
+                  value: roster.length + centerOfferings.filter((item) => Object.hasOwn(state.ecosystem, item.id)).length,
+                },
+                {
+                  label: "Pending applications",
+                  value: Number(!state.applicantEnrolled) + Number(state.afterSchoolAdmission === "consented"),
+                },
               ],
               views: views.map((queueView) => {
                 const sortOrder = enrollmentSort[queueView.id] ?? [];
@@ -1005,23 +1033,46 @@ export function AdminExperience({
             },
           }}
           review={
-            review
+            review === "demo-after-school"
               ? {
-                  title: applicant.label,
-                  subtitle: program,
-                  status: queue.status,
+                  title: afterSchoolQueue.name,
+                  subtitle: afterSchoolQueue.program,
+                  status: afterSchoolQueue.status,
                   facts: [
-                    { label: "Participation", value: "Noncredit" },
+                    { label: "Guardian consent", value: "Recorded in the fictional family workspace" },
                     { label: "Site", value: site },
                   ],
                   actions: (
-                    <Button disabled={state.applicantEnrolled || projection.available === 0} onClick={approve}>
-                      Confirm placement
+                    <Button
+                      disabled={state.afterSchoolAdmission !== "consented"}
+                      onClick={() => {
+                        const next = approveAfterSchool(state.afterSchoolAdmission, state.ecosystem);
+                        update({ ...state, afterSchoolAdmission: next.status, ecosystem: next.ecosystem });
+                        setReview(null);
+                      }}
+                    >
+                      Approve after-school placement
                     </Button>
                   ),
-                  onClose: () => setReview(false),
+                  onClose: () => setReview(null),
                 }
-              : undefined
+              : review
+                ? {
+                    title: applicant.label,
+                    subtitle: program,
+                    status: queue.status,
+                    facts: [
+                      { label: "Participation", value: "Noncredit" },
+                      { label: "Site", value: site },
+                    ],
+                    actions: (
+                      <Button disabled={state.applicantEnrolled || projection.available === 0} onClick={approve}>
+                        Confirm placement
+                      </Button>
+                    ),
+                    onClose: () => setReview(null),
+                  }
+                : undefined
           }
         />
       );

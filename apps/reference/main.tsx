@@ -1118,7 +1118,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       />
     );
   } else if (route.kind === "demoRegistration") {
-    page = <DemoOfferingRegistration id={route.offeringId} state={state} update={update} go={navigate} />;
+    page = (
+      <DemoOfferingRegistration
+        id={route.offeringId}
+        guardian={route.guardian}
+        state={state}
+        update={update}
+        go={navigate}
+      />
+    );
   } else if (route.kind === "family") {
     page = (
       <GuardianDashboardPage
@@ -1974,14 +1982,21 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           <Notice tone="attention">Account preferences cannot be stored. Changes last until reload.</Notice>
         )}
         {page}
-        {askOpen && route.kind !== "assistant" && guidancePanelTarget &&
+        {askOpen &&
+          route.kind !== "assistant" &&
+          guidancePanelTarget &&
           createPortal(
             <ReferenceAsk
               key={activeRole + ":panel:" + epoch}
               {...askProps}
               mode="panel"
               onClose={() => setAskOpen(false)}
-              onExpand={() => guardAccountAction(() => { setAskOpen(false); navigate(routes.assistant.path); })}
+              onExpand={() =>
+                guardAccountAction(() => {
+                  setAskOpen(false);
+                  navigate(routes.assistant.path);
+                })
+              }
             />,
             guidancePanelTarget,
           )}

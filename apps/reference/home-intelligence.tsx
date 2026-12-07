@@ -182,8 +182,8 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
           m(
             "pending",
             "Applications awaiting review",
-            state.applicantEnrolled ? 0 : 1,
-            "Unresolved fictional pilot application.",
+            Number(!state.applicantEnrolled) + Number(state.afterSchoolAdmission === "consented"),
+            "Unresolved pilot and after-school applications.",
             routes.enrollment.path,
           ),
           m("enrolled", "Enrolled learners", site.enrolled, "Confirmed pilot roster."),
@@ -205,7 +205,8 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
           m(
             "available",
             "Available places",
-            site.available + centerOfferings.reduce((total, offering) => total + offering.capacity, 0) -
+            site.available +
+              centerOfferings.reduce((total, offering) => total + offering.capacity, 0) -
               demoEnrollmentCount(state.ecosystem, centerOfferings),
             "Unoccupied pilot and additional local offering seats.",
           ),

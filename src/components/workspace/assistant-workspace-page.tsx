@@ -151,7 +151,6 @@ function AssistantExamplePage({
   );
 }
 
-
 type ConversationProps = {
   title: string;
   mode: "panel" | "workspace";
@@ -225,7 +224,9 @@ function AssistantConversation({
         <Field label="Conversation history">
           <Select value={activeId} onChange={(event) => onChoose(event.target.value)}>
             {threads.map((thread) => (
-              <option key={thread.id} value={thread.id}>{thread.title}</option>
+              <option key={thread.id} value={thread.id}>
+                {thread.title}
+              </option>
             ))}
           </Select>
         </Field>
@@ -236,7 +237,9 @@ function AssistantConversation({
         <>
           {messages.length === 0 && (
             <Stack>
-              <Typography as="h2" variant="section">What can I help you with?</Typography>
+              <Typography as="h2" variant="section">
+                What can I help you with?
+              </Typography>
               {suggestions.map((suggestion) => (
                 <Button key={suggestion} variant="outline" onClick={() => onDraftChange(suggestion)}>
                   {suggestion}
@@ -247,26 +250,30 @@ function AssistantConversation({
           <section aria-label="Conversation" aria-live="polite">
             <Stack>
               {messages.map(({ id, ...message }) => (
-                <AssistantMessage
-                  key={id}
-                  {...message}
-                  onReview={setConfirm}
-                  onDecline={onDecline}
-                />
+                <AssistantMessage key={id} {...message} onReview={setConfirm} onDecline={onDecline} />
               ))}
             </Stack>
           </section>
-          <form onSubmit={(event) => { event.preventDefault(); if (draft.trim()) onSubmit(); }}>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (draft.trim()) onSubmit();
+            }}
+          >
             <Field label="Message Ask">
               <Textarea value={draft} onChange={(event) => onDraftChange(event.target.value)} maxLength={4000} />
             </Field>
             <ActionFooter>
-              <Button type="submit" disabled={!draft.trim()}>Send message</Button>
+              <Button type="submit" disabled={!draft.trim()}>
+                Send message
+              </Button>
             </ActionFooter>
           </form>
         </>
       )}
-      <Typography as="p" variant="caption" tone="muted">{boundary}</Typography>
+      <Typography as="p" variant="caption" tone="muted">
+        {boundary}
+      </Typography>
       <ActionDialog
         title="Confirm proposed action"
         description={pending?.details}
@@ -278,7 +285,9 @@ function AssistantConversation({
           setConfirm(null);
         }}
       >
-        <Typography as="p" variant="body">{pending?.summary}</Typography>
+        <Typography as="p" variant="body">
+          {pending?.summary}
+        </Typography>
       </ActionDialog>
       <ActionDialog
         title="Delete conversation"
@@ -286,7 +295,10 @@ function AssistantConversation({
         open={deleteOpen}
         confirmLabel="Delete conversation"
         onClose={() => setDeleteOpen(false)}
-        onConfirm={() => { setDeleteOpen(false); onDelete(); }}
+        onConfirm={() => {
+          setDeleteOpen(false);
+          onDelete();
+        }}
       />
     </Stack>
   );
@@ -296,7 +308,9 @@ function AssistantConversation({
         <Surface padding="standard">
           <Stack>
             <Inline justify="between">
-              <Typography as="h2" id={titleId} variant="section">{title}</Typography>
+              <Typography as="h2" id={titleId} variant="section">
+                {title}
+              </Typography>
               <Inline>
                 <Button variant="ghost" size="icon" aria-label="Open full Ask workspace" onClick={onExpand}>
                   <ProductIcon name="focus" />
