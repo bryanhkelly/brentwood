@@ -7,6 +7,7 @@ import { FilterBar } from "./filter-bar";
 import { EmptyState } from "./empty-state";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
+import { DashboardLayout, DashboardPanel } from "./dashboard-layout";
 import { OperationalMetricCard } from "./metric-card-layout";
 import { Avatar, StatusBadge, type StatusTone } from "./workspace-panel";
 
@@ -71,7 +72,10 @@ export function RegistrarDashboardPage({
         subtitle="Enrollment records, document review and operational exceptions."
       />
       <QueryState loading={loading && "Loading registrar workspace…"} error={error} onRetry={onRetry}>
-        <Stack gap="relaxed">
+        <DashboardLayout
+          tasks={queueActions && <DashboardPanel title="Enrollment tasks"><Stack gap="standard">{queueActions}</Stack></DashboardPanel>}
+          primary={
+            <Stack gap="relaxed">
           {notice}
           {!!metrics.length && (
             <Grid columns={3}>
@@ -86,7 +90,6 @@ export function RegistrarDashboardPage({
                 <Typography as="h2" id={queueId} variant="section">
                   Enrollment work queue
                 </Typography>
-                {queueActions}
               </Inline>
               <FilterBar
                 label="Applications"
@@ -158,8 +161,10 @@ export function RegistrarDashboardPage({
             </Stack>
           </section>
           {related}
-          {overlays}
-        </Stack>
+            </Stack>
+          }
+        />
+        {overlays}
       </QueryState>
     </PageFrame>
   );
