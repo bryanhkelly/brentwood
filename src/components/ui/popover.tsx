@@ -37,7 +37,14 @@ type LayerOptions = {
  * and HelpPopover. Native popover="auto" provides top-layer rendering and Escape; this adds
  * positioning, outside dismissal, focus entry and focus return.
  */
-export function usePopoverLayer({ placement, avoid, open: controlled, onOpenChange, initialFocus, anchorId }: LayerOptions) {
+export function usePopoverLayer({
+  placement,
+  avoid,
+  open: controlled,
+  onOpenChange,
+  initialFocus,
+  anchorId,
+}: LayerOptions) {
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const popup = useRef<HTMLDivElement>(null);
@@ -65,11 +72,16 @@ export function usePopoverLayer({ placement, avoid, open: controlled, onOpenChan
       stop = undefined;
       if (!visible) return;
       const place = () => {
-        const candidates = Array.from(a.ownerDocument.querySelectorAll<HTMLElement>("[data-guidance-id]")).filter(
-          (element) => element.dataset.guidanceId === anchorRef.current && element.getClientRects().length > 0 &&
-            !element.closest("[inert], [hidden], [aria-hidden=true]") && getComputedStyle(element).visibility === "visible",
-        );
-        const target = anchorRef.current && candidates.length === 1 ? candidates[0] : undefined;
+        const candidates = anchorRef.current
+          ? Array.from(a.ownerDocument.querySelectorAll<HTMLElement>("[data-guidance-id]")).filter(
+              (element) =>
+                element.dataset.guidanceId === anchorRef.current &&
+                element.getClientRects().length > 0 &&
+                !element.closest("[inert], [hidden], [aria-hidden=true]") &&
+                getComputedStyle(element).visibility === "visible",
+            )
+          : [];
+        const target = candidates.length === 1 ? candidates[0] : undefined;
         if (target) placeAvoiding(target, p, target);
         else if (avoid) placeAvoiding(a, p, avoid.current ?? null);
         else if (placement === "right") placeBeside(a, p);
