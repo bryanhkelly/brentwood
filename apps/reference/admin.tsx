@@ -37,7 +37,7 @@ import {
   exampleOrganizationMark,
   exampleSiteArtwork,
 } from "../../src/reference/fixtures/example-record-images";
-import { educatorClassPath, routes } from "./routes";
+import { educatorClassPath, personRecordPath, routes } from "./routes";
 import {
   approveAcademicAdmission,
   approveAfterSchool,
@@ -289,7 +289,16 @@ export function AdminExperience({
           ? "Hybrid"
           : pilotClass.delivery;
   const record = {
-    facts: [{ label: "Site", value: <Link variant="entity" href={"#" + routes.site.path}>{site}</Link> }],
+    facts: [
+      {
+        label: "Site",
+        value: (
+          <Link variant="entity" href={"#" + routes.site.path}>
+            {site}
+          </Link>
+        ),
+      },
+    ],
   };
   const adopted =
     state.deploymentCurriculumVersion === null ? "Original pilot" : "Version " + state.deploymentCurriculumVersion;
@@ -632,27 +641,28 @@ export function AdminExperience({
                   scope: site,
                   status: enrolled,
                 })),
-              ].map((person) => ({
-                ...person,
-                profileHref: person.id === "teacher" ? "#/people/teacher" : person.id === "independent-educator" ? "#" + routes.publicEducator.path : "#/people/record/" + encodeURIComponent(person.id),
-                scopeHref: "#" + routes.site.path,
-              })).filter(
-                (person) =>
-                  person.name.toLowerCase().includes(people.query.toLowerCase()) &&
-                  (peopleView === "learners"
-                    ? person.role === "Learner"
-                    : peopleView === "staff"
-                      ? person.role !== "Learner"
-                      : true),
-              ),
+              ]
+                .map((person) => ({
+                  ...person,
+                  profileHref: "#" + personRecordPath(person.id),
+                  scopeHref: "#" + routes.site.path,
+                }))
+                .filter(
+                  (person) =>
+                    person.name.toLowerCase().includes(people.query.toLowerCase()) &&
+                    (peopleView === "learners"
+                      ? person.role === "Learner"
+                      : peopleView === "staff"
+                        ? person.role !== "Learner"
+                        : true),
+                ),
             ),
             rowActions: [
               {
                 id: "profile",
                 label: "View profile",
-                allowed: (row) => row.id === "teacher" || row.id === "independent-educator",
-                onClick: (row) =>
-                  go(row.id === "independent-educator" ? routes.publicEducator.path : "/people/teacher"),
+                allowed: (row) => Boolean(row.profileHref),
+                onClick: (row) => go(personRecordPath(row.id)),
               },
             ],
           }}
@@ -882,7 +892,14 @@ export function AdminExperience({
                 { label: "Class curriculum pin", value: pinned },
                 { label: "Local delivery", value: delivery },
                 { label: "Capacity", value: String(projection.capacity) },
-                { label: "Lead instructor", value: <Link variant="entity" href="#/people/teacher">{instructorFor(state).name}</Link> },
+                {
+                  label: "Lead instructor",
+                  value: (
+                    <Link variant="entity" href="#/people/teacher">
+                      {instructorFor(state).name}
+                    </Link>
+                  ),
+                },
                 { label: "Planning notes", value: state.deploymentPlan?.notes || "None recorded" },
               ],
               status: active,
@@ -928,7 +945,12 @@ export function AdminExperience({
             ]),
           }}
           recordHref={(id) =>
-            "#" + (id === pilotClass.id ? routes.classRecord.path : id.startsWith("demo-") || id === "network-local" ? "/classes/" + id : educatorClassPath(id, "record"))
+            "#" +
+            (id === pilotClass.id
+              ? routes.classRecord.path
+              : id.startsWith("demo-") || id === "network-local"
+                ? "/classes/" + id
+                : educatorClassPath(id, "record"))
           }
           onOpen={(id) =>
             go(
