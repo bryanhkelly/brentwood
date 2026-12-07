@@ -110,6 +110,7 @@ export function LaunchExample({
       onRecordReview={onReadinessReview ?? (() => setReview(true))}
       onPublish={() => setPublished(true)}
       onEnroll={() => setEnrollment(true)}
+      onPauseEnrollment={() => setEnrollment(false)}
       onOpenWebsite={onOpenWebsite}
       establishment={{
         draft: planning,
@@ -221,7 +222,7 @@ export function LaunchExample({
           </Stack>
         ),
       }}
-      footnote="Illustrative local state only. No site, website, approval or enrollment record is created."
+      footnote="Reference demo only. All site, website, preparation and enrollment records are fictional and browser-local."
     />
   );
 }
