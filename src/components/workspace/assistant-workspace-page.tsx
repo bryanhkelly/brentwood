@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode
 import { ArrowUp, History } from "lucide-react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
-import { Inline, Stack, Surface } from "../ui/layout";
+import { Inline, Stack } from "../ui/layout";
 import { DropdownMenu } from "../ui/menu";
 import { Tooltip } from "../ui/tooltip";
 import { Input } from "../ui/input";
@@ -409,6 +409,7 @@ function AssistantConversation({
                   if (draft.trim()) {
                     onSubmit();
                     setShowAttachments(false);
+                    composer.current?.focus();
                   }
                 }}
               >

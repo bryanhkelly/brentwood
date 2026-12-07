@@ -94,7 +94,11 @@ try {
   await page.getByText(/Morgan Chen was enrolled in the fictional pilot/).waitFor();
   await verifySurface("ask-panel");
   await page.getByRole("button", { name: "Add attachments", exact: true }).click();
-  await page.getByLabel("Attach files", { exact: true }).setInputFiles({ name: "example.txt", mimeType: "text/plain", buffer: Buffer.from("Demo") });
+  await page.getByLabel("Attach files", { exact: true }).setInputFiles({
+    name: "example.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("Demo"),
+  });
   await page.getByText("1 selected", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Remove example.txt", exact: true }).click();
   await page.getByRole("button", { name: "Add attachments", exact: true }).click();
@@ -114,7 +118,8 @@ try {
   await page.getByRole("button", { name: "Ask options", exact: true }).click();
   await page.getByRole("menuitem", { name: "Ask preferences", exact: true }).click();
   await page.getByRole("textbox", { name: "Saved personal preference" }).fill("Use concise explanations.");
-  await page.getByRole("button", { name: "Save changes", exact: true }).click();
+  await page.getByRole("button", { name: "Save preferences", exact: true }).click();
+  await page.getByText("Preferences saved.", { exact: true }).waitFor();
   await page.goto(origin + "/#/registrar");
   await page.getByRole("button", { name: "Ask", exact: true }).click();
   await page.getByRole("textbox", { name: "Message Ask" }).fill("What is my saved preference?");
