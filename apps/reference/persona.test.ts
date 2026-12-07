@@ -34,3 +34,10 @@ test("independent practice routes select their own persona", () => {
   assert.equal(routePersona(resolveRoute("/teaching")), "teaching");
   assert.equal(routePersona(resolveRoute("/people/independent-educator")), undefined);
 });
+
+test("launch onboarding entry routes select their respective personas", () => {
+  assert.equal(routePersona(resolveRoute("/launch/hub/school")), "siteHome");
+  assert.equal(routePersona(resolveRoute("/launch/family")), "family");
+  assert.equal(routePersona(resolveRoute("/launch/student")), "dashboard");
+  assert.equal(routePersona(resolveRoute("/launch/staff")), "teaching");
+});
