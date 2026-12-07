@@ -980,7 +980,9 @@
       "components": ["InstitutionalRelationshipsPage"],
       "legacySources": ["src/routes/guardian.students.tsx"],
       "requirements": "Typed roles and relationship lifecycle.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
+      "productionExport": "InstitutionalRelationshipsPage",
+      "productionSource": "src/components/workspace/institutional-relationships-pages.tsx",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
@@ -990,7 +992,7 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": [],
+      "referenceStories": ["src/reference/relationships-page.stories.tsx"],
       "surface": {
         "kind": "contextual",
         "parentPageId": "administration.organization",
@@ -1007,7 +1009,9 @@
       "components": ["InstitutionalTagsPage"],
       "legacySources": ["src/routes/settings.tsx"],
       "requirements": "Tagging and classifications.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
+      "productionExport": "InstitutionalTagsPage",
+      "productionSource": "src/components/workspace/institutional-relationships-pages.tsx",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
@@ -1017,7 +1021,7 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": [],
+      "referenceStories": ["src/reference/classification-page.stories.tsx"],
       "surface": {
         "kind": "contextual",
         "parentPageId": "administration.organization",
@@ -1532,7 +1536,9 @@
       "components": ["PersonalActivityPage"],
       "legacySources": ["src/routes/learn.activity.tsx", "src/routes/learn.my-activity.tsx"],
       "requirements": "Activity/evidence view, no false completion.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
+      "productionExport": "PersonalActivityPage",
+      "productionSource": "src/components/workspace/shared-reference-pages.tsx",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
@@ -1542,7 +1548,7 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": [],
+      "referenceStories": ["src/reference/personal-activity-page.stories.tsx"],
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
@@ -1593,7 +1599,9 @@
         "src/routes/enrichment_.$seasonId.tsx"
       ],
       "requirements": "Catalog and offering detail; read-only public source where appropriate.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
+      "productionExport": "DiscoveryPage",
+      "productionSource": "src/components/workspace/shared-reference-pages.tsx",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
@@ -1608,7 +1616,7 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": [],
+      "referenceStories": ["src/reference/discovery-page.stories.tsx"],
       "surface": {
         "kind": "page-family",
         "note": "Distinct route or view states; reuse shared compositions and record context."
@@ -1680,7 +1688,9 @@
       "components": [],
       "legacySources": ["src/routes/ask.tsx"],
       "requirements": "Reference experience; validate current authorization and integration capability.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
+      "productionExport": "AssistantWorkspacePage",
+      "productionSource": "src/components/workspace/assistant-workspace-page.tsx",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [],
@@ -1737,7 +1747,9 @@
       "components": ["NotFoundPage"],
       "legacySources": [],
       "requirements": "Accessible error recovery.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
+      "productionExport": "NotFoundPage",
+      "productionSource": "src/components/workspace/shared-reference-pages.tsx",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
@@ -1747,7 +1759,7 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": [],
+      "referenceStories": ["src/reference/not-found-page.stories.tsx"],
       "surface": {
         "kind": "dedicated",
         "note": "Separate task or presentation experience; shell policy depends on entry context."

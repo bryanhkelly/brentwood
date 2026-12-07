@@ -6,8 +6,8 @@ import {
   TagCollection,
   RelationshipPicker,
   Stack,
-  PageFrame,
-  PageHeader,
+  InstitutionalRelationshipsPage,
+  InstitutionalTagsPage,
   type SelectedEntity,
 } from "../../index";
 
@@ -83,19 +83,69 @@ export function Relationship() {
   );
 }
 export function RelationshipsExample() {
+  const [type, setType] = useState("");
+  const [selected, setSelected] = useState<readonly string[]>([]);
+  const [query, setQuery] = useState("");
   return (
-    <PageFrame>
-      <PageHeader title="Relationships" subtitle="Community Learning Network" />
-      <Relationship />
-    </PageFrame>
+    <InstitutionalRelationshipsPage
+      organization="Community Learning Network"
+      picker={{
+        types: [
+          { id: "mentor", label: "Mentor" },
+          { id: "reviewer", label: "Reviewer", disabled: true },
+        ],
+        typeId: type,
+        onTypeChange: (id) => {
+          setType(id);
+          setSelected([]);
+        },
+        target: {
+          label: "Target person",
+          options: people
+            .filter((person) => person.label.toLowerCase().includes(query.toLowerCase()))
+            .map((person) => ({ ...person, disabled: person.id === "3" })),
+          query,
+          onQueryChange: setQuery,
+          selected,
+          onChange: setSelected,
+        },
+      }}
+    />
   );
 }
 
 export function ClassificationExample() {
+  const [query, setQuery] = useState("");
+  const [tagQuery, setTagQuery] = useState("");
+  const [selected, setSelected] = useState<readonly string[]>(["1"]);
+  const [selectedTags, setSelectedTags] = useState<readonly string[]>(["a"]);
   return (
-    <PageFrame>
-      <PageHeader title="Classification" subtitle="Community Learning Network" />
-      <PeopleAndTags />
-    </PageFrame>
+    <InstitutionalTagsPage
+      organization="Community Learning Network"
+      people={{
+        label: "People",
+        options: people
+          .filter((person) => person.label.toLowerCase().includes(query.toLowerCase()))
+          .map((person) => ({ ...person, disabled: person.id === "3" })),
+        query,
+        onQueryChange: setQuery,
+        selected,
+        onChange: setSelected,
+        multiple: true,
+      }}
+      selectedPeople={{
+        label: "Selected people",
+        items: people.filter((person) => selected.includes(person.id)),
+        onRemove: (id) => setSelected((previous) => previous.filter((item) => item !== id)),
+      }}
+      tags={{
+        options: tags.filter((tag) => tag.label.toLowerCase().includes(tagQuery.toLowerCase())),
+        query: tagQuery,
+        onQueryChange: setTagQuery,
+        selected: selectedTags,
+        onChange: setSelectedTags,
+      }}
+      assignedTags={{ label: "Assigned tags", tags: tags.filter((tag) => selectedTags.includes(tag.id)) }}
+    />
   );
 }

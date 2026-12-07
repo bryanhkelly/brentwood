@@ -1,0 +1,3 @@
+# Shared and relationship page recovery
+
+Promoted the existing activity, discovery, missing-route recovery, assistant, relationships and classification compositions into canonical controlled page contracts. Their existing reference routes and stories consume these presentations. Assistant actions remain synthetic; relationships and classification are controlled selection experiences, not persistent assignment administration yet. Discovery detail continues to use the existing program profile; public exploration and additional offerings remain incomplete. Full legacy functional parity remains unverified.

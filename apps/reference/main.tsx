@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import {
   AccountAccessPage,
@@ -11,8 +11,7 @@ import {
   Link,
   MyLearningPage,
   Notice,
-  PageFrame,
-  PageHeader,
+  NotFoundPage,
   PersonProfilePage,
   Panel,
   ProductContextSwitcher,
@@ -189,7 +188,6 @@ function ClassExperience({ state, update }: { state: PilotState; update: (next: 
 }
 
 function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
-  const missingTitleId = useId();
   const [path, setPath] = useState(currentPath);
   const [persona, setPersona] = useState<Persona>(() => {
     try {
@@ -698,11 +696,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     );
   } else {
     page = (
-      <PageFrame aria-labelledby={missingTitleId}>
-        <PageHeader titleId={missingTitleId} title="Experience unavailable" />
-        <Notice tone="attention">This destination is not included in the current reference scenario.</Notice>
-        <Button onClick={() => navigate(homeFor(activeRole))}>Return to workspace home</Button>
-      </PageFrame>
+      <NotFoundPage
+        message="This destination is not included in the current reference scenario."
+        onReturn={() => navigate(homeFor(activeRole))}
+      />
     );
   }
 

@@ -29,7 +29,7 @@ const groups = [
     "Use named destinations and expose current state; preserve native link behavior and keyboard navigation.",
   ],
   [
-    "ui/layout ui/typography workspace/account-access-page workspace/page-frame workspace/workspace-panel workspace/dashboard-layout workspace/record-layout workspace/administrative-record-pages workspace/profile-pages workspace/studio-layout workspace/curriculum-page workspace/catalog-page workspace/launch-workspace-page workspace/outreach-workspace workspace/website-brand-page workspace/master-detail-workspace",
+    "ui/layout ui/typography workspace/account-access-page workspace/shared-reference-pages workspace/page-frame workspace/workspace-panel workspace/dashboard-layout workspace/record-layout workspace/administrative-record-pages workspace/profile-pages workspace/studio-layout workspace/curriculum-page workspace/catalog-page workspace/launch-workspace-page workspace/outreach-workspace workspace/website-brand-page workspace/master-detail-workspace",
     "Composition",
     "Compose semantic content regions with Brentwood geometry and typography.",
     "Applying local visual overrides or embedding routing and business logic.",
@@ -43,7 +43,7 @@ const groups = [
     "Communicate status in text, announce meaningful changes without repeated alerts, and provide labeled recovery when applicable.",
   ],
   [
-    "ui/table workspace/directory-table workspace/people-directory-page workspace/product-directories workspace/directory-bulk-actions workspace/filter-bar workspace/record-matrix workspace/record-workflow workspace/collection-operations workspace/import-review workspace/operational-records workspace/entity-picker workspace/entity-relationships workspace/selection-chip workspace/selection-card",
+    "ui/table workspace/directory-table workspace/people-directory-page workspace/product-directories workspace/directory-bulk-actions workspace/filter-bar workspace/record-matrix workspace/record-workflow workspace/collection-operations workspace/import-review workspace/operational-records workspace/entity-picker workspace/entity-relationships workspace/institutional-relationships-pages workspace/selection-chip workspace/selection-card",
     "Records",
     "Display, filter, select or edit caller-owned structured records.",
     "Fetching unauthorized data, implementing an alternate record lifecycle, or hiding significant state.",
@@ -85,7 +85,7 @@ const groups = [
     "Expose readable learning state, row/control labels, keyboard access and alternatives to visual-only evidence.",
   ],
   [
-    "workspace/communication-fields workspace/communications-pages workspace/campaign-detail-page workspace/recipient-selection workspace/notification-feed workspace/notifications-page workspace/assistant-message workspace/link-sharing workspace/external-integration",
+    "workspace/communication-fields workspace/communications-pages workspace/campaign-detail-page workspace/recipient-selection workspace/notification-feed workspace/notifications-page workspace/assistant-message workspace/assistant-workspace-page workspace/link-sharing workspace/external-integration",
     "Communication",
     "Compose caller-authorized messaging, recipient and integration experiences.",
     "Sending messages, inferring consent, or granting integration access within the view.",

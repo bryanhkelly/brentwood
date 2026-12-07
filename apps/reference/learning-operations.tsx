@@ -1,13 +1,4 @@
-import {
-  Button,
-  CompletionPage,
-  Notice,
-  PageFrame,
-  PageHeader,
-  RecordFacts,
-  Stack,
-  Surface,
-} from "@becomuna/brentwood";
+import { CompletionPage, DiscoveryPage, PersonalActivityPage } from "@becomuna/brentwood";
 import { pilotLessons } from "../../src/reference/fixtures/pilot-learning";
 import { routes } from "./routes";
 import { updateCompletion, type PilotState } from "./state";
@@ -56,54 +47,27 @@ export function LearningOperations({ state, update, go, kind }: Props) {
       />
     );
   }
-  const title = { catalog: "Catalog", completion: "Completion review", activity: "My activity", discovery: "Discover" }[
-    kind
-  ];
+  if (kind === "activity") {
+    return (
+      <PersonalActivityPage
+        offering="AI & Digital Skills"
+        items={pilotLessons.map((lesson) => ({
+          id: lesson.id,
+          title: lesson.title,
+          complete: state.completed.includes(lesson.id),
+        }))}
+        completionConfirmed={state.completionAwarded}
+        onReturn={() => go(routes.learning.path)}
+      />
+    );
+  }
   return (
-    <PageFrame>
-      <PageHeader title={title} subtitle="AI & Digital Skills · reference scenario" />
-      <Stack gap="relaxed">
-        <Surface tone="panel" padding="standard">
-          <Stack>
-            {kind === "catalog" || kind === "discovery" ? (
-              <>
-                <RecordFacts
-                  label="Learning offering"
-                  items={[
-                    { label: "Program", value: "AI & Digital Skills" },
-                    { label: "Format", value: "Four-session noncredit workshop" },
-                    { label: "Registration", value: state.launch.enrollment ? "Open" : "Closed" },
-                  ]}
-                />
-                <Button onClick={() => go(kind === "catalog" ? routes.course.path : routes.program.path)}>
-                  View offering
-                </Button>
-                {kind === "discovery" && (
-                  <Button disabled={!state.launch.enrollment} onClick={() => go(routes.registration.path)}>
-                    Register
-                  </Button>
-                )}
-              </>
-            ) : (
-              <>
-                <RecordFacts
-                  label="Recorded activity evidence"
-                  items={pilotLessons.map((lesson) => ({
-                    label: lesson.id,
-                    value: state.completed.includes(lesson.id) ? "Completed" : "Not completed",
-                  }))}
-                />
-                <Notice>
-                  {state.completionAwarded
-                    ? "Staff confirmed workshop completion."
-                    : "No confirmed completion decision."}
-                </Notice>
-                <Button onClick={() => go(routes.learning.path)}>Return to my classes</Button>
-              </>
-            )}
-          </Stack>
-        </Surface>
-      </Stack>
-    </PageFrame>
+    <DiscoveryPage
+      offering="AI & Digital Skills"
+      description="Four-session noncredit workshop"
+      registrationOpen={state.launch.enrollment}
+      onOpen={() => go(kind === "catalog" ? routes.course.path : routes.program.path)}
+      onRegister={() => go(routes.registration.path)}
+    />
   );
 }
