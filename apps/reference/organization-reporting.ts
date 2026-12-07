@@ -43,32 +43,102 @@ export function organizationReport(state: PilotState, id: string) {
     const placements = [state.ecosystem, ...Object.values(state.personalLearning)];
     const participants = placements.filter((placement) => owned.some((item) => Object.hasOwn(placement, item.id)));
     const registrations = participants.flatMap((placement) =>
-      owned.filter((item) => Object.hasOwn(placement, item.id)).map((item) => ({ item, lessons: placement[item.id] ?? [] })),
+      owned
+        .filter((item) => Object.hasOwn(placement, item.id))
+        .map((item) => ({ item, lessons: placement[item.id] ?? [] })),
     );
-    const started = registrations.filter(({ item, lessons }) => item.lessons.some((lesson) => lessons.includes(lesson)));
-    const finished = registrations.filter(({ item, lessons }) => item.lessons.every((lesson) => lessons.includes(lesson)));
+    const started = registrations.filter(({ item, lessons }) =>
+      item.lessons.some((lesson) => lessons.includes(lesson)),
+    );
+    const finished = registrations.filter(({ item, lessons }) =>
+      item.lessons.every((lesson) => lessons.includes(lesson)),
+    );
     const capacity = owned.reduce((sum, item) => sum + item.capacity, 0);
-    const evidence = aggregateParticipantEvidence(state.participantIntelligence, state.personalLearning, owned.map((item) => item.id));
+    const evidence = aggregateParticipantEvidence(
+      state.participantIntelligence,
+      state.personalLearning,
+      owned.map((item) => item.id),
+    );
     return {
       title: "SHCU executive intelligence",
       scope: organization.name + " · synthetic demonstration only",
       measures: [
-        m("reach", "Distinct learners enrolled", participants.length, "Distinct represented fictional learner identities with an SHCU placement."),
-        m("registrations", "Class registrations", registrations.length, "Confirmed synthetic placements in SHCU offerings only."),
-        m("activities", "Learning activities completed", registrations.reduce((sum, row) => sum + row.lessons.length, 0), "Completed activities in SHCU classes; not official outcomes."),
+        m(
+          "reach",
+          "Distinct learners enrolled",
+          participants.length,
+          "Distinct represented fictional learner identities with an SHCU placement.",
+        ),
+        m(
+          "registrations",
+          "Class registrations",
+          registrations.length,
+          "Confirmed synthetic placements in SHCU offerings only.",
+        ),
+        m(
+          "activities",
+          "Learning activities completed",
+          registrations.reduce((sum, row) => sum + row.lessons.length, 0),
+          "Completed activities in SHCU classes; not official outcomes.",
+        ),
         m("classes", "Classes offered", owned.length, "SHCU offerings in the reference catalog."),
-        m("activity-completions", "Classes with all activities completed", finished.length, "Activity completion only; not an official completion decision or credential."),
-        m("started", "Registrations with learning activity", started.length, "Class placements with at least one completed activity."),
-        m("not-started", "Registrations not yet started", registrations.length - started.length, "Class placements without completed activities; not a measure of disengagement."),
-        m("in-progress", "Registrations in progress", started.length - finished.length, "Started placements with required activities remaining."),
+        m(
+          "activity-completions",
+          "Classes with all activities completed",
+          finished.length,
+          "Activity completion only; not an official completion decision or credential.",
+        ),
+        m(
+          "started",
+          "Registrations with learning activity",
+          started.length,
+          "Class placements with at least one completed activity.",
+        ),
+        m(
+          "not-started",
+          "Registrations not yet started",
+          registrations.length - started.length,
+          "Class placements without completed activities; not a measure of disengagement.",
+        ),
+        m(
+          "in-progress",
+          "Registrations in progress",
+          started.length - finished.length,
+          "Started placements with required activities remaining.",
+        ),
         m("capacity", "Published class capacity", capacity, "Total seats in SHCU reference offerings."),
-        m("available", "Available class places", Math.max(0, capacity - registrations.length), "Published capacity less confirmed placements in the synthetic snapshot."),
+        m(
+          "available",
+          "Available class places",
+          Math.max(0, capacity - registrations.length),
+          "Published capacity less confirmed placements in the synthetic snapshot.",
+        ),
         m("attendance", "Recorded attendance", null, "No SHCU-specific attendance records are available."),
-        m("official-completion", "Reviewed completions", null, "No SHCU-specific official completion decisions are available."),
+        m(
+          "official-completion",
+          "Reviewed completions",
+          null,
+          "No SHCU-specific official completion decisions are available.",
+        ),
         m("credentials", "Issued credentials", null, "No SHCU-specific credential issuance evidence is available."),
-        m("feedback", "Participants providing feedback", evidence.feedback, "Consenting participants with class feedback; unavailable below five contributors."),
-        m("goals", "Participants sharing learning goals", evidence.goals, "Consenting enrolled participants with goals; unavailable below five contributors."),
-        m("confidence", "Participants reporting confidence change", evidence.confidence, "Consenting participants with paired self-reported confidence ratings; not assessed proficiency."),
+        m(
+          "feedback",
+          "Participants providing feedback",
+          evidence.feedback,
+          "Consenting participants with class feedback; unavailable below five contributors.",
+        ),
+        m(
+          "goals",
+          "Participants sharing learning goals",
+          evidence.goals,
+          "Consenting enrolled participants with goals; unavailable below five contributors.",
+        ),
+        m(
+          "confidence",
+          "Participants reporting confidence change",
+          evidence.confidence,
+          "Consenting participants with paired self-reported confidence ratings; not assessed proficiency.",
+        ),
         m("retention", "Returning learners", null, "Longitudinal participation history is not available."),
       ],
     };
