@@ -20,6 +20,7 @@ import {
 } from "./ecosystem-state";
 import { classPath, routes } from "./routes";
 import type { PilotState } from "./state";
+import { GuidedDecision } from "./guided-decision";
 
 type Props = {
   id: string;
@@ -64,20 +65,30 @@ export function DemoOfferingRegistration({ id, state, update, go, guardian }: Pr
             <Button onClick={() => go(classPath(id))}>Open my class</Button>
           ) : (
             <Stack>
-              <Button
-                disabled={offering.admission !== "direct"}
-                onClick={() => update({ ...state, ecosystem: enrollDemo(state.ecosystem, id, offerings) })}
-              >
-                Confirm registration
-              </Button>
-              {offering.admission === "application" && !state.academicAdmissions[id] && (
-                <Button
-                  onClick={() =>
-                    update({ ...state, academicAdmissions: submitAcademicAdmission(state.academicAdmissions, id) })
-                  }
-                >
-                  Submit admission application
+              {offering.admission === "direct" && (
+                <Button onClick={() => update({ ...state, ecosystem: enrollDemo(state.ecosystem, id, offerings) })}>
+                  Confirm registration
                 </Button>
+              )}
+              {offering.admission === "application" && !state.academicAdmissions[id] && (
+                <GuidedDecision
+                  state={state}
+                  update={update}
+                  draftKey={"dashboard:registration:" + id}
+                  title="Admission application"
+                  startLabel="Start admission application"
+                  confirmLabel="Submit admission application"
+                  facts={[
+                    { label: "Applicant", value: "Alex Morgan" },
+                    { label: "Program", value: offering.title },
+                    { label: "Institution", value: offering.organization },
+                  ]}
+                  consequence="Submit the application to this institution for review. Submission does not enroll you."
+                  apply={(current) => ({
+                    ...current,
+                    academicAdmissions: submitAcademicAdmission(current.academicAdmissions, id),
+                  })}
+                />
               )}
               {offering.admission === "application" && state.academicAdmissions[id] === "submitted" && (
                 <Button variant="outline" onClick={() => go("/enrollments/" + id)}>
@@ -87,13 +98,24 @@ export function DemoOfferingRegistration({ id, state, update, go, guardian }: Pr
               {offering.admission === "guardian" &&
                 state.afterSchoolAdmission === "not-started" &&
                 (guardian ? (
-                  <Button
-                    onClick={() =>
-                      update({ ...state, afterSchoolAdmission: consentAfterSchool(state.afterSchoolAdmission) })
-                    }
-                  >
-                    Give consent and submit application
-                  </Button>
+                  <GuidedDecision
+                    state={state}
+                    update={update}
+                    draftKey={"family:registration:" + id}
+                    title="Guardian registration"
+                    startLabel="Review guardian consent"
+                    confirmLabel="Give consent and submit application"
+                    facts={[
+                      { label: "Learner", value: "Alex Morgan" },
+                      { label: "Program", value: offering.title },
+                      { label: "Provider", value: offering.organization },
+                    ]}
+                    consequence="Confirm guardian consent and submit this application for registrar review. Consent does not guarantee placement."
+                    apply={(current) => ({
+                      ...current,
+                      afterSchoolAdmission: consentAfterSchool(current.afterSchoolAdmission),
+                    })}
+                  />
                 ) : (
                   <Button variant="outline" onClick={() => go("/family/registration/demo-after-school")}>
                     Open guardian registration

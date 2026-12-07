@@ -215,6 +215,8 @@ try {
   await page.getByRole("button", { name: "Exit focus mode", exact: true }).click();
   await page.getByRole("link", { name: "Home", exact: true }).click();
   assert.equal(await page.getByRole("button", { name: "Remove favorite", exact: true }).count(), 0);
+  await page.getByRole("heading", { name: /^Welcome,/, level: 1 }).waitFor();
+  await page.locator(".can-dashboard-grid").waitFor();
   // Real viewport and allocated-content checks for the shared workspace primitives.
   for (const width of [390, 768, 1366, 1920, 2560, 3440, 3840]) {
     await page.setViewportSize({ width, height: 1080 });
@@ -1131,7 +1133,11 @@ try {
   assert.equal(await page.getByRole("link", { name: "My practice", exact: true }).count(), 0);
   await page.goto(origin + "/#/organizations/community/sites/center/faculty");
   await page.getByRole("button", { name: "Invite independent faculty" }).click();
+  await page.getByRole("dialog", { name: "Faculty invitation" }).getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Send faculty invitation" }).click();
   await page.getByRole("button", { name: "Open educator view" }).click();
+  await page.getByRole("button", { name: "Review faculty invitation" }).click();
+  await page.getByRole("dialog", { name: "Faculty onboarding" }).getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "Accept faculty invitation" }).click();
   await verifySurface("independent-educator-affiliations");
   await page.goto(origin + "/#/teaching/practice");
@@ -1277,11 +1283,13 @@ try {
   await page.getByText("Technology for Older Adults", { exact: true }).first().waitFor();
   for (const id of ["demo-after-school", "demo-secondary", "demo-ministry"]) {
     await page.goto(origin + "/#/register/" + id);
-    assert.equal(await page.getByRole("button", { name: "Confirm registration", exact: true }).isDisabled(), true);
+    assert.equal(await page.getByRole("button", { name: "Confirm registration", exact: true }).count(), 0);
   }
   // Guardian consent is a prerequisite, not an enrollment.
   await page.goto(origin + "/#/register/demo-after-school");
   await page.getByRole("button", { name: "Open guardian registration" }).click();
+  await page.getByRole("button", { name: "Review guardian consent" }).click();
+  await page.getByRole("dialog", { name: "Guardian registration" }).getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "Give consent and submit application" }).click();
   await page.getByText("Awaiting registrar review", { exact: true }).first().waitFor();
   await page.reload();
@@ -1301,6 +1309,10 @@ try {
   ]) {
     await page.goto(origin + "/#/register/" + id);
     await page.getByRole("heading", { name: title, exact: true, level: 1 }).waitFor();
+    await page.getByRole("button", { name: "Start admission application" }).click();
+    await page.getByRole("dialog", { name: "Admission application" }).getByRole("button", { name: "Continue" }).click();
+    await page.reload();
+    await page.getByRole("button", { name: "Start admission application" }).click();
     await page.getByRole("button", { name: "Submit admission application" }).click();
     await page.getByRole("button", { name: "Open institutional admissions" }).click();
     await page.getByRole("button", { name: "Alex Morgan", exact: true }).click();

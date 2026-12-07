@@ -3,7 +3,7 @@ export type WorkDraft = Record<string, string>;
 export type WorkDrafts = Record<string, WorkDraft>;
 
 const keyPattern =
-  /^(?:registrar:enrollment-policy:community|(?:dashboard|teaching):(?:assignment-author|assignment-response|assignment-grade|assignment-revision|assessment-response|message-reply|message-compose):[a-zA-Z0-9:-]{1,120})$/;
+  /^(?:registrar:enrollment-policy:community|(?:dashboard|family):registration:demo-(?:after-school|secondary|ministry)|siteHome:faculty-invite:(?:center|east-bay)|practice:faculty-onboarding:(?:center|east-bay)|(?:dashboard|teaching):(?:assignment-author|assignment-response|assignment-grade|assignment-revision|assessment-response|message-reply|message-compose):[a-zA-Z0-9:-]{1,120})$/;
 const fieldsAllowed = new Set([
   "title",
   "instructions",

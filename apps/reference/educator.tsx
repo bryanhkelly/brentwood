@@ -51,6 +51,7 @@ import { licensingTotals } from "./licensing-state";
 import { engagementLabels, professionalTotals } from "./professional-state";
 import { serviceEngagementPath } from "./routes";
 import { instructorFor, siteProjection, type PilotState } from "./state";
+import { GuidedDecision } from "./guided-decision";
 
 type Kind = "practice" | "affiliations" | "offerings" | "faculty" | "facultyReview" | "entrepreneurClass";
 
@@ -384,12 +385,23 @@ export function EducatorExperience({
         filters={siteSelect}
         actions={
           <Inline>
-            <Button
+            <GuidedDecision
+              key={siteId}
+              state={state}
+              update={update}
+              draftKey={"siteHome:faculty-invite:" + siteId}
+              title="Faculty invitation"
+              startLabel="Invite independent faculty"
+              confirmLabel="Send faculty invitation"
               disabled={practice.affiliations[siteId] !== "none"}
-              onClick={() => set(inviteFaculty(practice, siteId))}
-            >
-              Invite independent faculty
-            </Button>
+              facts={[
+                { label: "Educator", value: instructor },
+                { label: "Host site", value: siteLabel(siteId) },
+                { label: "Relationship", value: "Independent faculty" },
+              ]}
+              consequence="Invite this educator to establish a faculty relationship. They must accept before it becomes active; commercial agreements remain separate."
+              apply={(current) => ({ ...current, practice: inviteFaculty(current.practice, siteId) })}
+            />
             <Button variant="outline" onClick={open("affiliations")}>
               Open educator view
             </Button>
@@ -467,7 +479,21 @@ export function EducatorExperience({
                     ]}
                   />
                   {practice.affiliations[key] === "invited" && (
-                    <Button onClick={() => set(acceptFaculty(practice, key))}>Accept faculty invitation</Button>
+                    <GuidedDecision
+                      state={state}
+                      update={update}
+                      draftKey={"practice:faculty-onboarding:" + key}
+                      title="Faculty onboarding"
+                      startLabel="Review faculty invitation"
+                      confirmLabel="Accept faculty invitation"
+                      facts={[
+                        { label: "Educator", value: instructor },
+                        { label: "Host site", value: siteLabel(key) },
+                        { label: "Relationship", value: "Independent faculty" },
+                      ]}
+                      consequence="Accept the faculty relationship. Manage your affiliations, offerings and commercial agreements in their existing workspaces."
+                      apply={(current) => ({ ...current, practice: acceptFaculty(current.practice, key) })}
+                    />
                   )}
                   {practice.affiliations[key] === "active" && (
                     <Button variant="outline" onClick={open("offerings")}>
