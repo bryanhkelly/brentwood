@@ -20,6 +20,7 @@ export type LinkProps = React.ComponentProps<"a"> & {
   externalHint?: string;
   /** Render the child element (for example a router link) with link styling. */
   asChild?: boolean;
+  guidanceId?: string;
 };
 
 /**
@@ -33,6 +34,7 @@ export const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(
       external = false,
       externalHint = "(opens in a new tab)",
       asChild = false,
+      guidanceId,
       className,
       children,
       target,
@@ -45,6 +47,7 @@ export const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(
     return (
       <Component
         ref={ref}
+        data-guidance-id={guidanceId}
         className={cn(variants[variant], focus, "[overflow-wrap:anywhere]", className)}
         target={external ? "_blank" : target}
         rel={external ? [rel, "noopener noreferrer"].filter(Boolean).join(" ") : rel}
