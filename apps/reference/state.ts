@@ -16,6 +16,9 @@ import {
 
 import {
   initialClassroom,
+  initialClassroomLearner,
+  restoreClassroomLearner,
+  type ClassroomLearnerState,
   restoreClassroom,
   type ClassroomProjection,
 } from "../../src/reference/fixtures/classroom-state.ts";
@@ -88,6 +91,7 @@ export type PilotState = {
   outreachPlans: OutreachRecord[];
   outreachHandoff: number | null;
   classroom: ClassroomProjection;
+  classroomLearner: ClassroomLearnerState;
   settings: { email: string; timezone: string };
   groupPermission: boolean;
   surveyOpen: boolean;
@@ -129,6 +133,7 @@ export function initialState(): PilotState {
     outreachPlans: [],
     outreachHandoff: null,
     classroom: initialClassroom,
+    classroomLearner: initialClassroomLearner,
     settings: { email: "office@example.org", timezone: "America/Los_Angeles" },
     groupPermission: false,
     surveyOpen: false,
@@ -226,6 +231,7 @@ export function restoreState(raw: string | null): PilotState {
       outreachPlans,
       outreachHandoff: eligibleCampaign(outreachPlans, value.outreachHandoff)?.id ?? null,
       classroom: restoreClassroom(value.classroom),
+      classroomLearner: restoreClassroomLearner(value.classroomLearner, restoreClassroom(value.classroom)),
       settings: {
         email: typeof value.settings?.email === "string" ? value.settings.email : baseline.settings.email,
         timezone: ["America/Los_Angeles", "America/Chicago", "America/New_York"].includes(value.settings?.timezone)

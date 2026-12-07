@@ -653,3 +653,38 @@ export function ClassroomDisplayPage({
     </PageFrame>
   );
 }
+
+export type ClassroomConnectPageProps = {
+  title: string;
+  connection: ComponentProps<typeof DevicePairingPanel>;
+  response: ComponentProps<typeof ClassroomPromptResponse>;
+  onOpenClass?: () => void;
+};
+
+export function ClassroomConnectPage({ title, connection, response, onOpenClass }: ClassroomConnectPageProps) {
+  const titleId = useId();
+  return (
+    <PageFrame width="wide" aria-labelledby={titleId}>
+      <PageHeader
+        titleId={titleId}
+        eyebrow="Classroom Connect"
+        title="Classroom Connect"
+        subtitle={title}
+        actions={
+          onOpenClass && (
+            <Button variant="outline" onClick={onOpenClass}>
+              Return to class
+            </Button>
+          )
+        }
+      />
+      <Grid columns={2} gap="relaxed">
+        <DevicePairingPanel {...connection} />
+        <ClassroomPromptResponse {...response} />
+      </Grid>
+      <Typography as="p" variant="caption" tone="muted">
+        Device pairing and submitted responses are not attendance or official assessment results.
+      </Typography>
+    </PageFrame>
+  );
+}

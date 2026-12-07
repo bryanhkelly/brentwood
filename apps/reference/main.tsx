@@ -25,11 +25,13 @@ import {
 } from "@becomuna/brentwood";
 import "../../src/library.css";
 import "../../src/fonts.css";
+import { restoreClassroomLearner } from "../../src/reference/fixtures/classroom-state";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
 import { classPath, resolveRoute, routes, staffClassPath } from "./routes";
 import { StaffClass, StaffHome } from "./staff";
 import { extendedPages } from "./extended";
 import { CurriculumExperience } from "./curriculum";
+import { ClassroomConnectExperience } from "./classroom-connect";
 import { EducatorExperience } from "./educator";
 import { EducatorDelivery, EducatorRegistration } from "./educator-delivery";
 import { Editor } from "../../src/reference/fixtures/editor-studio-example";
@@ -574,12 +576,16 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     page = <Participation key={route.kind + epoch} kind={route.kind} state={state} update={update} go={navigate} />;
   } else if (route.kind === "settings") {
     page = <InstitutionalSettings key={epoch} state={state} update={update} />;
+  } else if (route.kind === "connect") {
+    page = <ClassroomConnectExperience key={epoch} state={state} update={update} go={navigate} />;
   } else if (route.kind === "session") {
     page = (
       <FacilitatorSessionExample
         key={epoch}
         projection={state.classroom}
-        onProjectionChange={(classroom) => update({ ...state, classroom })}
+        onProjectionChange={(classroom) =>
+          update({ ...state, classroom, classroomLearner: restoreClassroomLearner(state.classroomLearner, classroom) })
+        }
         onOpenDisplay={() => navigate(routes.display.path)}
       />
     );

@@ -428,3 +428,21 @@ test("independent educator identity and curriculum are separate from classroom t
   assert.equal(next.educatorPublicProfile.displayName, "Marcus J. Johnson");
   assert.deepEqual(restoreState(JSON.stringify(next)), next);
 });
+
+test("private classroom response is bound to the released prompt and current pairing", async () => {
+  const { classroomPromptKey, restoreClassroomLearner } =
+    await import("../../src/reference/fixtures/classroom-state.ts");
+  const seed = initialState();
+  const classroom = { ...seed.classroom, prompt: { text: "Example question", choices: ["Yes", "No"], releaseId: "r1" } };
+  const classroomLearner = {
+    pairedCode: classroom.join!.code,
+    response: { promptKey: classroomPromptKey(classroom.prompt), value: "0" },
+  };
+  const restored = restoreState(JSON.stringify({ ...seed, classroom, classroomLearner }));
+  assert.deepEqual(restored.classroomLearner, classroomLearner);
+  assert.equal(restoreClassroomLearner(classroomLearner, { ...classroom, join: null }).response, null);
+  assert.equal(
+    restoreClassroomLearner(classroomLearner, { ...classroom, prompt: { ...classroom.prompt, releaseId: "r2" } }).response,
+    null,
+  );
+});

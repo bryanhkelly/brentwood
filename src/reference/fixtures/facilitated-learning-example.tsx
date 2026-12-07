@@ -253,6 +253,7 @@ export function FacilitatorSessionExample({
           change({
             prompt: {
               text: draft.prompt.trim(),
+              releaseId: crypto.randomUUID(),
               ...(draft.kind === "single"
                 ? {
                     choices: draft.choices
