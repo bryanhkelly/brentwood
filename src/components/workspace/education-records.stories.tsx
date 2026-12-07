@@ -84,11 +84,15 @@ export const AttendancePermissions: Story = {
   render: () => <Attendance />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const field = canvas.getByRole("combobox", { name: "Alex Morgan — December 4" });
-    await userEvent.selectOptions(field, "present");
-    await expect(field).toHaveValue("present");
-    await expect(canvas.getByRole("option", { name: "Excused" })).toBeDisabled();
-    await expect(canvas.queryByRole("combobox", { name: "Jordan Lee — December 4" })).not.toBeInTheDocument();
+    const group = canvas.getByRole("group", { name: "Alex Morgan — December 4" });
+    const present = within(group).getByRole("button", { name: "Present" });
+    await userEvent.click(present);
+    await expect(present).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(within(group).getByRole("button", { name: "Absent" }));
+    await expect(present).toHaveAttribute("aria-pressed", "false");
+    await expect(within(group).getByRole("button", { name: "Absent" })).toHaveAttribute("aria-pressed", "true");
+    await expect(within(group).getByRole("button", { name: "Excused" })).toBeDisabled();
+    await expect(canvas.queryByRole("group", { name: "Jordan Lee — December 4" })).not.toBeInTheDocument();
     await expect(canvas.getByText("legacy-code")).toBeVisible();
   },
 };

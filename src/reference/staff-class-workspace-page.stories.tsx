@@ -217,7 +217,7 @@ export const Facilitator: Story = {
     const c = within(canvasElement);
     await expect(c.queryByRole("tab", { name: "Gradebook" })).not.toBeInTheDocument();
     await userEvent.click(c.getByRole("tab", { name: "Attendance" }));
-    await userEvent.selectOptions(c.getByRole("combobox", { name: "Alex Morgan — Dec 7" }), "present");
+    await userEvent.click(within(c.getByRole("group", { name: "Alex Morgan — Dec 7" })).getByRole("button", { name: "Present" }));
     await userEvent.click(c.getByRole("button", { name: "Save attendance" }));
     await expect(c.getByText("Example attendance saved.")).toBeVisible();
   },

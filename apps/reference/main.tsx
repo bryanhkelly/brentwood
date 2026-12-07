@@ -71,7 +71,7 @@ import {
   reconcileNotificationEvents,
   manageNotification,
 } from "./notification-state";
-import { StaffClass, StaffHome } from "./staff";
+import { RoomOperationsPanel, StaffClass, StaffHome } from "./staff";
 import {
   homeEditorial,
   homeGreeting,
@@ -1209,7 +1209,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     );
   } else if (route.kind === "teaching" || route.kind === "facilitation") {
     const mode = route.kind === "teaching" ? "instructor" : "facilitator";
-    page = <StaffHome state={state} mode={mode} open={() => navigate(staffClassPath(pilotClass.id, mode))} />;
+    page = (
+      <StaffHome
+        state={state}
+        mode={mode}
+        open={() => navigate(staffClassPath(pilotClass.id, mode))}
+        openRoom={() => navigate(routes.session.path)}
+        update={update}
+      />
+    );
   } else if (route.kind === "staffClass" && route.classId === pilotClass.id) {
     page = <StaffClass key={route.mode + epoch} mode={route.mode} state={state} update={update} />;
   } else if (
@@ -1509,6 +1517,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       <FacilitatorSessionExample
         key={epoch}
         projection={state.classroom}
+        operations={<RoomOperationsPanel state={state} update={update} />}
         onProjectionChange={(classroom) =>
           update({ ...state, classroom, classroomLearner: restoreClassroomLearner(state.classroomLearner, classroom) })
         }

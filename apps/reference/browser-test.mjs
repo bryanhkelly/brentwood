@@ -398,7 +398,7 @@ try {
   await verifySurface("instructor-dashboard");
   await page.getByRole("button", { name: "Open class" }).click();
   await page.getByRole("tab", { name: "Attendance" }).click();
-  await page.getByRole("combobox", { name: "Alex Morgan — Dec 7" }).selectOption("present");
+  await page.getByRole("group", { name: "Alex Morgan — Dec 7" }).getByRole("button", { name: "Present" }).click();
   await page.getByRole("button", { name: "Save attendance" }).click();
   await page.getByRole("tabpanel", { name: "Attendance" }).getByText("Attendance saved.").waitFor();
   await verifySurface("instructor-attendance");
@@ -410,6 +410,19 @@ try {
   await verifySurface("guardian-dashboard");
   await page.goto(origin + "/#/facilitation");
   await page.getByRole("heading", { name: "Your facilitation day" }).waitFor();
+  await page.getByRole("button", { name: "Open room", exact: true }).click();
+  await page.getByRole("button", { name: "Open room", exact: true }).click();
+  for (const label of ["Room and safety checked", "Equipment and connectivity ready", "Learning materials available"]) {
+    await page.getByRole("button", { name: label }).click();
+  }
+  await page.getByRole("button", { name: "Start session" }).click();
+  const attendanceGroup = page.getByRole("group", { name: "Alex Morgan — Dec 7" });
+  await attendanceGroup.getByRole("button", { name: "Late" }).click();
+  assert.equal(await attendanceGroup.getByRole("button", { name: "Late" }).getAttribute("aria-pressed"), "true");
+  await page.getByRole("button", { name: "Mark remaining present" }).click();
+  await page.getByRole("button", { name: "Complete session", exact: true }).click();
+  await page.getByRole("button", { name: "Close room" }).click();
+  await page.getByRole("link", { name: "Return to your day" }).click();
   await page.getByRole("button", { name: "Open class" }).click();
   assert.equal(await page.getByRole("tab", { name: "Gradebook" }).count(), 0);
   await verifySurface("facilitator-class");
