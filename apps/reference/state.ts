@@ -36,7 +36,7 @@ import {
   type CurriculumSnapshot,
 } from "../../src/reference/fixtures/curriculum-state.ts";
 
-import { initialPractice, restorePractice, type PracticeState } from "./educator-state.ts";
+import { canSimulatePayment, initialPractice, restorePractice, type PracticeState } from "./educator-state.ts";
 import { initialProfessional, restoreProfessional, type ProfessionalState } from "./professional-state.ts";
 import { initialOpportunities, restoreOpportunities, type OpportunityState } from "./opportunity-state.ts";
 import { initialLicensing, licensingCourses, restoreLicensing, type LicensingState } from "./licensing-state.ts";
@@ -457,7 +457,7 @@ export function websiteProgramProjection(state: PilotState) {
       title: offering.title,
       faculty: state.educatorPublicProfile.displayName,
       detail: "Starts " + offering.start + " · " + offering.capacity + " places",
-      registrationOpen: site.registrationOpen && !offering.registered,
+      registrationOpen: !offering.registered && (offering.tuition === 0 || canSimulatePayment(state.practice, offering)),
       registered: offering.registered,
     }));
   return [pilot, ...independent];
