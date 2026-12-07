@@ -196,7 +196,9 @@ export function EducatorDelivery({ id, state, update, go }: Props) {
                 <Stack gap="compact">
                   {pinned?.items.map((item) => (
                     <Typography key={item.id} as="p">
-                      {item.title + " · " + (practice.completedActivityIds?.includes(item.id) ? "Completed" : "Not completed")}
+                      {item.title +
+                        " · " +
+                        (practice.completedActivityIds?.includes(item.id) ? "Completed" : "Not completed")}
                     </Typography>
                   ))}
                 </Stack>
@@ -251,12 +253,18 @@ export function EducatorLearnerClass({
   focused = false,
 }: Props & { lessonId?: string; focused?: boolean }) {
   const offering = state.practice.offerings.find((item) => item.id === id);
-  const pinned = offering && practiceCurriculumVersion(offering, state.educatorCurriculum, state.educatorAuthoredCourses);
+  const pinned =
+    offering && practiceCurriculumVersion(offering, state.educatorCurriculum, state.educatorAuthoredCourses);
   const items = pinned?.items ?? [];
   const completed = offering?.completedActivityIds ?? [];
   // Position is stable within an immutable pinned version, even for legacy content IDs.
   const activityPath = (index: number) => "activity-" + (index + 1);
-  const [initialIndex] = useState(() => Math.max(0, items.findIndex((item) => !completed.includes(item.id))));
+  const [initialIndex] = useState(() =>
+    Math.max(
+      0,
+      items.findIndex((item) => !completed.includes(item.id)),
+    ),
+  );
   const selectedIndex = lessonId ? items.findIndex((_, index) => activityPath(index) === lessonId) : initialIndex;
   const selected = items[selectedIndex];
   if (!offering || offering.status !== "published" || !offering.registered || !pinned || !selected) {
