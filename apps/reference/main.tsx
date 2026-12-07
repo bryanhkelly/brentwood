@@ -30,6 +30,7 @@ import { classPath, educatorClassPath, resolveRoute, routes, staffClassPath } fr
 import { practiceSiteName } from "./educator-state";
 import { StaffClass, StaffHome } from "./staff";
 import { extendedPages } from "./extended";
+import { PlatformAdministration, ProfessionalServices } from "../../src/reference/fixtures/operational-examples";
 import { Billing } from "../../src/reference/fixtures/billing-example";
 import { Purchase } from "../../src/reference/fixtures/purchase-example";
 import { CurriculumExperience } from "./curriculum";
@@ -642,6 +643,22 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         key={epoch}
         status={state.commerce.billing}
         onChange={(billing) => update({ ...state, commerce: { ...state.commerce, billing } })}
+      />
+    );
+  } else if (route.kind === "services") {
+    page = (
+      <ProfessionalServices
+        key={epoch}
+        record={state.engagement}
+        onChange={(engagement) => update({ ...state, engagement })}
+      />
+    );
+  } else if (route.kind === "platform") {
+    page = (
+      <PlatformAdministration
+        key={epoch}
+        registry={state.grantRegistry}
+        onChange={(grantRegistry) => update({ ...state, grantRegistry })}
       />
     );
   } else if (isExtended) {

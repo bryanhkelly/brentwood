@@ -3,9 +3,7 @@ import { GeographicExample } from "../../src/reference/fixtures/geographic-repor
 import { InstitutionalReport } from "../../src/reference/fixtures/institutional-reporting-example";
 import {
   OperationalReporting,
-  PlatformAdministration,
   CampaignOperations,
-  ProfessionalServices,
 } from "../../src/reference/fixtures/operational-examples";
 import { ReportExample } from "../../src/reference/fixtures/analytical-report-example";
 import { AssistantExample } from "../../src/reference/fixtures/assistant-workspace-example";
@@ -41,9 +39,7 @@ export const extendedPages = {
   impact: () => <InstitutionalReport kind="impact" embedded />,
   reports: () => <OperationalReporting />,
   analysis: () => <ReportExample />,
-  platform: () => <PlatformAdministration />,
   campaigns: () => <CampaignOperations />,
-  services: () => <ProfessionalServices />,
   assistant: () => <AssistantExample />,
   curriculum: () => <Editor />,
   connect: () => <LearningWorkspace />,

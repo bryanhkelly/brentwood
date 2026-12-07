@@ -132,7 +132,12 @@ export function ProfessionalServicesPage({
           <Panel title="Engagement request">
             <Stack>
               <Field label="Provider">
-                <Combobox options={providers} value={provider} onValueChange={onProviderChange} />
+                <Combobox
+                  options={providers}
+                  value={provider}
+                  disabled={status !== "none" && status !== "cancelled"}
+                  onValueChange={onProviderChange}
+                />
               </Field>
               <Field label="Requested service">
                 <Select value={service} disabled={status !== "none" && status !== "cancelled"} onChange={(event) => onServiceChange(event.target.value)}>

@@ -479,3 +479,22 @@ test("pilot messages retain sender identity and migrate legacy snapshots", async
   const legacy = { ...seed, replies: ["Old reply", { sender: "unknown", body: "Discard" }] };
   assert.deepEqual(restoreState(JSON.stringify(legacy)).replies, [{ sender: "learner", body: "Old reply" }]);
 });
+
+test("engagement and scoped grant history survive refresh with guarded transitions", async () => {
+  const { advanceEngagement, changeGrant } = await import("../../src/reference/fixtures/engagement-state.ts");
+  const seed = initialState();
+  assert.equal(advanceEngagement(seed.engagement, "settled"), seed.engagement);
+  const engagement = (["requested", "accepted", "scheduled", "delivered", "reviewed", "settled"] as const).reduce(
+    advanceEngagement,
+    seed.engagement,
+  );
+  assert.equal(engagement.status, "settled");
+  assert.equal(engagement.agreedSlot, seed.engagement.slot);
+  const granted = changeGrant(seed.grantRegistry, "alex", "Registrar", "North site");
+  const grantRegistry = changeGrant(granted, "alex", "Registrar", "North site", true);
+  assert.equal(grantRegistry.grants.find((grant) => grant.personId === "alex")?.state, "Revoked");
+  assert.equal(changeGrant(grantRegistry, "alex", "Registrar", "North site", true), grantRegistry);
+  assert.equal(changeGrant(seed.grantRegistry, "unknown", "Registrar", "North site"), seed.grantRegistry);
+  const state = { ...seed, engagement, grantRegistry };
+  assert.deepEqual(restoreState(JSON.stringify(state)), state);
+});

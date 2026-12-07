@@ -1,0 +1,3 @@
+# Engagement and grant persistence
+
+The existing professional-services scenario and scoped platform grant registry now receive controlled browser-local records. Provider and organization viewpoints share the same engagement. Settlement follows acceptance, agreed schedule, delivery and review. Grant updates and revocations persist with their history; duplicate commands are no-ops and stored identities are restored from the fictional seed. No actual permissions or financial transactions are affected. The independent educator commerce/licensing scenarios remain separate. Exact-revision CI pending.

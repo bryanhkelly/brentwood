@@ -54,6 +54,15 @@ import {
   type CommerceSnapshot,
 } from "../../src/reference/fixtures/commerce-state.ts";
 
+import {
+  initialEngagement,
+  initialRegistry,
+  restoreEngagement,
+  restoreRegistry,
+  type EngagementRecord,
+  type GrantRegistry,
+} from "../../src/reference/fixtures/engagement-state.ts";
+
 export const independentProfile: ProfileVersion = {
   displayName: "Marcus Johnson",
   title: "AI educator and small business consultant",
@@ -88,6 +97,8 @@ export type PilotMessage = { sender: "learner" | "instructor"; body: string };
 
 export type PilotState = {
   commerce: CommerceSnapshot;
+  engagement: EngagementRecord;
+  grantRegistry: GrantRegistry;
   practice: PracticeState;
   licensing: LicensingState;
   educatorCurriculum: CurriculumSnapshot;
@@ -133,6 +144,8 @@ export type PilotState = {
 export function initialState(): PilotState {
   return {
     commerce: initialCommerce(),
+    engagement: initialEngagement(),
+    grantRegistry: initialRegistry(),
     practice: initialPractice(),
     licensing: initialLicensing(),
     educatorCurriculum: structuredClone(independentCurriculumSeed),
@@ -232,6 +245,8 @@ export function restoreState(raw: string | null): PilotState {
     const educatorAuthoredCourses = restoreAuthoredCourses(value.educatorAuthoredCourses);
     return reconcileLaunchReadiness({
       commerce: restoreCommerce(value.commerce),
+      engagement: restoreEngagement(value.engagement),
+      grantRegistry: restoreRegistry(value.grantRegistry),
       practice: restorePractice(value.practice, educatorCurriculum, educatorAuthoredCourses),
       licensing: restoreLicensing(value.licensing, licensingCourses(educatorCurriculum, educatorAuthoredCourses)),
       educatorCurriculum,
