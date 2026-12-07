@@ -306,7 +306,15 @@ test("launch site information and program intent survive reload independently", 
 });
 
 test("launch readiness consumes current site, planning, staffing and safety evidence", async () => {
-  const { launchPreparationEvidence, recordLaunchPreparation, reconcileLaunchReadiness } = await import("./state.ts");
+  const {
+    adoptCurriculum,
+    pinClassCurriculum,
+    launchPreparationEvidence,
+    recordLaunchPreparation,
+    reconcileLaunchReadiness,
+    saveLocalDeploymentPlan,
+  } = await import("./state.ts");
+  const { publishCurriculum } = await import("../../src/reference/fixtures/curriculum-state.ts");
   const seed = initialState();
   const planning = {
     site: {
@@ -323,6 +331,13 @@ test("launch readiness consumes current site, planning, staffing and safety evid
   let state: ReturnType<typeof initialState> = { ...seed, launch: { ...seed.launch, savedName: "Example", planning } };
   assert.equal(recordLaunchPreparation(state, "safety"), state);
   assert.equal(recordLaunchPreparation(state, "facilities"), state);
+  assert.equal(recordLaunchPreparation(state, "catalog"), state);
+  const deployment = { delivery: "both" as const, capacity: 24, facultyId: "teacher" as const, notes: "Workshop" };
+  assert.equal(saveLocalDeploymentPlan(state, deployment), state);
+  state = pinClassCurriculum(adoptCurriculum({ ...state, curriculum: publishCurriculum(state.curriculum) }));
+  assert.equal(saveLocalDeploymentPlan(state, { ...deployment, capacity: 0 }), state);
+  state = saveLocalDeploymentPlan(state, deployment);
+  assert.equal(launchPreparationEvidence(state).find((item) => item.id === "catalog")?.status, "pending");
   const facilityPlan = {
     room: "Room A",
     occupancy: "24",
@@ -373,6 +388,11 @@ test("launch readiness consumes current site, planning, staffing and safety evid
   assert.equal(reducedCapacity.launch.preparation.facilities, undefined);
   assert.equal(reducedCapacity.launch.review, false);
   assert.equal(launchPreparationEvidence(reducedCapacity).find((item) => item.id === "facilities")?.status, "blocked");
+  const changedDeployment = reconcileLaunchReadiness(saveLocalDeploymentPlan(state, { ...deployment, capacity: 20 }));
+  assert.equal(changedDeployment.launch.preparation.catalog, undefined);
+  assert.equal(changedDeployment.launch.review, false);
+  assert.equal(changedDeployment.deploymentPlan?.capacity, 20);
+  assert.equal(restoreState(JSON.stringify(changedDeployment)).deploymentPlan?.capacity, 20);
   const unavailable = reconcileLaunchReadiness({ ...state, safeguardingReviewed: false });
   assert.equal(unavailable.launch.preparation.safety, undefined);
   assert.equal(unavailable.launch.review, false);
