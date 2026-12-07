@@ -81,7 +81,7 @@ import { StudentCare } from "./student-care";
 import { LearningOperations } from "./learning-operations";
 import { SiteOperations } from "./site-operations";
 import { homeFor, personas, readPersona, routePersona, type Persona } from "./persona";
-import { LaunchOnboarding } from "./launch-onboarding";
+import { LaunchAudienceReview, LaunchOnboarding } from "./launch-onboarding";
 import { ProfessionalExample } from "../../src/reference/fixtures/professional-profile-page-example";
 import { AdminExperience, type AdminKind } from "./admin";
 import { SharedExperience, type SharedKind } from "./shared";
@@ -1089,6 +1089,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         onReadinessReview={() => update({ ...state, launch: { ...state.launch, review: true } })}
         stageContent={{
           Overview: (
+            <Stack gap="relaxed">
             <LaunchDestinations
               items={[
                 { label: "Family onboarding", path: "/launch/family", detail: "Application and document preparation." },
@@ -1096,6 +1097,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 { label: "Staff onboarding", path: "/launch/staff", detail: "Responsibilities and qualifications." },
               ]}
             />
+            <LaunchAudienceReview
+              drafts={state.launch.audienceDrafts ?? {}}
+              update={(audienceDrafts) => update({ ...state, launch: { ...state.launch, audienceDrafts } })}
+            />
+            </Stack>
           ),
           Establish: (
             <LaunchDestinations
