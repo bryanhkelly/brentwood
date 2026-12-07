@@ -597,6 +597,10 @@ export function resolveRoute(path: string) {
   if (path === routes.notifications.path) return { kind: "notifications" } as const;
   if (path === routes.calendar.path) return { kind: "calendar" } as const;
   if (path === routes.event.path) return { kind: "event" } as const;
+  if (path === "/launch/family") return { kind: "launchOnboarding", audience: "family" } as const;
+  if (path === "/launch/student") return { kind: "launchOnboarding", audience: "student" } as const;
+  if (path === "/launch/staff") return { kind: "launchOnboarding", audience: "staff" } as const;
+  if (path === "/launch/hub/school") return { kind: "launch" } as const;
   if (path === routes.launch.path) return { kind: "launch" } as const;
   if (path === routes.intelligence.path) return { kind: "intelligence" } as const;
   if (path === routes.geography.path) return { kind: "geography" } as const;
