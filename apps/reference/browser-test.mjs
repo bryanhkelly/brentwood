@@ -362,9 +362,16 @@ try {
   await page.getByRole("textbox", { name: "Our vision" }).fill("Accessible education");
   await page.getByRole("combobox", { name: "Website content page" }).selectOption("leadership");
   await page.getByRole("textbox", { name: "Leadership welcome" }).fill("Welcome from our team");
+  await page.getByRole("radio", { name: "Oxford", exact: false }).check();
+  await page.getByRole("combobox", { name: "Heading font" }).selectOption("georgia");
+  await page.getByRole("combobox", { name: "Website logo" }).selectOption("mark");
+  await page.getByRole("combobox", { name: "Homepage illustration" }).selectOption("site");
+  await page.getByRole("textbox", { name: "Illustration alternative text" }).fill("Community center illustration");
   await page.getByRole("button", { name: "Save website revision" }).click();
   const websitePreview = page.getByRole("region", { name: "Private preview" });
   await websitePreview.getByText("Learn together", { exact: true }).waitFor();
+  const renderedSite = websitePreview.locator('[data-website-design="modern"][data-website-palette="oxford"]');
+  await renderedSite.getByRole("img", { name: "Community center illustration" }).waitFor();
   await websitePreview.getByRole("combobox", { name: "Preview page" }).selectOption("leadership");
   await websitePreview.getByRole("combobox", { name: "Preview viewport" }).selectOption("mobile");
   await websitePreview.getByText("Welcome from our team", { exact: true }).waitFor();
