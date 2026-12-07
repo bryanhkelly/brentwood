@@ -1092,7 +1092,7 @@
         "src/routes/readiness.tsx"
       ],
       "requirements": "Entry resolver is not separate design; launch lifecycle stages.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
@@ -1108,6 +1108,8 @@
         }
       ],
       "referenceStories": ["src/reference/launch-studio.stories.tsx"],
+      "productionExport": "LaunchWorkspacePage",
+      "productionSource": "src/components/workspace/launch-workspace-page.tsx",
       "surface": {
         "kind": "dedicated",
         "note": "Separate task or presentation experience; shell policy depends on entry context."

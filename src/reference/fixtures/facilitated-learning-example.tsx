@@ -254,7 +254,12 @@ export function FacilitatorSessionExample({
             prompt: {
               text: draft.prompt.trim(),
               ...(draft.kind === "single"
-                ? { choices: draft.choices.split("\n").map((choice) => choice.trim()).filter(Boolean) }
+                ? {
+                    choices: draft.choices
+                      .split("\n")
+                      .map((choice) => choice.trim())
+                      .filter(Boolean),
+                  }
                 : {}),
             },
           });
