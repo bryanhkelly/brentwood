@@ -1,4 +1,5 @@
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { OverflowMenu } from "../ui/menu";
 import { Button } from "../ui/button";
 import { Grid, Inline, Stack, Surface } from "../ui/layout";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow, TableRowHead } from "../ui/table";
@@ -27,6 +28,8 @@ export type ReportWorkspaceVisual = {
   spec: ReportChartSpec;
   context?: ReportMeasureContext;
   interaction?: ReportChartInteraction;
+  /** Owner-selected prominence, not a user-configurable dashboard layout. */
+  span?: "full" | "half";
 };
 export type ReportWorkspaceSection = { id: string; label: string; onOpen: () => void };
 export type ReportMatrixColumn = { id: string; label: string; format: ReportValueFormat; currency?: string; /** Explicit zero-based domain; omit for totals outside the domain. */ barMaximum?: number };
@@ -121,11 +124,38 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
 }) {
   const titleId = useId();
   const [focused, setFocused] = useState<string | null>(null);
+  const [tableViews, setTableViews] = useState<readonly string[]>([]);
+  const lastExpanded = useRef<string | null>(null);
+  const visualHosts = useRef(new Map<string, HTMLDivElement>());
+  const focusReturn = useRef<HTMLButtonElement>(null);
   const [evidence, setEvidence] = useState<string | null>(null);
   const [showEvidence, setShowEvidence] = useState(false);
   const formatting = useReportFormatting();
   const measure = measures.find(row => row.id === evidence);
   const visual = visuals.find(row => row.id === focused);
+  useEffect(() => {
+    if (visual) {
+      focusReturn.current?.focus();
+      return;
+    }
+    if (lastExpanded.current) {
+      visualHosts.current.get(lastExpanded.current)?.querySelector<HTMLButtonElement>('button[aria-haspopup="menu"]')?.focus();
+      lastExpanded.current = null;
+    }
+  }, [visual?.id]);
+  const expand = (id: string) => { lastExpanded.current = id; setFocused(id); };
+  const toggleTable = (id: string) => setTableViews(old => old.includes(id) ? old.filter(value => value !== id) : [...old, id]);
+  const visualMenu = (item: ReportWorkspaceVisual, expanded = false) => (
+    <OverflowMenu label={"Actions for " + item.spec.title} appearance="ghost" items={[
+      { id: "expand", label: expanded ? "Return to report" : "Expand visual" },
+      { id: "table", label: tableViews.includes(item.id) ? "Show chart" : "Show as table" },
+      ...(item.interaction?.selectedId ? [{ id: "clear", label: "Clear visual focus" }] : []),
+    ]} onSelect={id => {
+      if (id === "expand") { if (expanded) setFocused(null); else expand(item.id); }
+      if (id === "table") toggleTable(item.id);
+      if (id === "clear") item.interaction?.onSelectionChange(null);
+    }}/>
+  );
   const value = (row: ReportWorkspaceMeasure) => row.suppressed ? "Suppressed" : formatReportValue(row.value, row.context.unit, {...formatting,currency:row.context.currency});
   return <PageFrame width="dashboard" aria-labelledby={titleId}>
     <PageHeader titleId={titleId} eyebrow={eyebrow} title={title} subtitle={scope + " · " + period} actions={actions}/>
@@ -134,13 +164,19 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
         {sections.map(section => <Button key={section.id} size="tab" variant={activeSection === section.id ? "local-tab-selected" : "local-tab"} aria-current={activeSection === section.id ? "page" : undefined} onClick={section.onOpen}>{section.label}</Button>)}
       </Inline></nav>}
       <Surface tone="subtle" padding="compact">
-        <Inline justify="between">
-          <Inline>{filters}{filterSummary && <span role="status" className="text-sm text-muted-foreground">{filterSummary}</span>}</Inline>
-          <Inline>{onReset && <Button size="sm" variant="outline" onClick={onReset}>Reset filters</Button>}
-            <Button size="sm" variant="ghost" aria-expanded={showEvidence} onClick={() => setShowEvidence(!showEvidence)}>{showEvidence ? "Hide evidence" : "View evidence"}</Button>
+        <Stack gap="compact">
+          <Inline justify="between" align="start">
+            <div className="min-w-0">
+              <p className="text-sm font-medium">Report context</p>
+              <p className="text-xs text-muted-foreground">{scope} · {period} · Evidence as of {asOf}</p>
+            </div>
+            <Inline>{onReset && <Button size="sm" variant="outline" onClick={onReset}>Reset filters</Button>}
+              <Button size="sm" variant="ghost" aria-expanded={showEvidence} onClick={() => setShowEvidence(!showEvidence)}>{showEvidence ? "Hide evidence" : "View evidence"}</Button>
+            </Inline>
           </Inline>
-        </Inline>
-        <p className="mt-2 text-xs text-muted-foreground">Evidence as of {asOf} · {period}</p>
+          {filters && <div className="border-t border-border pt-3">{filters}</div>}
+          {filterSummary && <p role="status" className="text-sm text-muted-foreground">{filterSummary}</p>}
+        </Stack>
       </Surface>
       {notice}
       <Grid columns={4} gap="compact">
@@ -149,14 +185,13 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
         </MetricCard>)}
       </Grid>
       {visual ? <Stack gap="compact">
-        <Inline justify="between"><span className="text-sm font-medium">Visual focus</span><Button variant="outline" size="sm" onClick={() => setFocused(null)}>Return to report</Button></Inline>
-        <ReportChart headingLevel="h2" spec={visual.spec} measureContext={visual.context} interaction={visual.interaction} exactValues="disclosure"/>
+        <Inline justify="between"><span className="text-sm font-medium">Visual focus</span><Button ref={focusReturn} variant="outline" size="sm" onClick={() => setFocused(null)}>Return to report</Button></Inline>
+        <ReportChart headingLevel="h2" spec={visual.spec} measureContext={visual.context} interaction={visual.interaction} visualization={tableViews.includes(visual.id)?"table":"chart"} exactValues="visible" headerAction={visualMenu(visual,true)}/>
       </Stack> : <>
         {visuals.length > 0 && <Grid columns={2} gap="compact">
-          {visuals.map(item => <Stack key={item.id} gap="compact">
-            <Inline justify="end"><Button variant="ghost" size="sm" aria-label={"Expand " + item.spec.title} onClick={() => setFocused(item.id)}>Expand</Button></Inline>
-            <ReportChart headingLevel="h2" spec={item.spec} measureContext={item.context} interaction={item.interaction} exactValues="disclosure"/>
-          </Stack>)}
+          {visuals.map(item => <div key={item.id} ref={node => { if (node) visualHosts.current.set(item.id,node); else visualHosts.current.delete(item.id); }} className={item.span === "full" ? "min-w-0 col-span-full" : "min-w-0"}>
+            <ReportChart headingLevel="h2" spec={item.spec} measureContext={item.context} interaction={item.interaction} visualization={tableViews.includes(item.id)?"table":"chart"} exactValues="disclosure" compact headerAction={visualMenu(item)}/>
+          </div>)}
         </Grid>}
         {matrix}
       </>}

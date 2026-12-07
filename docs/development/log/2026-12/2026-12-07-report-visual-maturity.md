@@ -1,0 +1,3 @@
+# Report visual maturity
+
+Consolidated visual controls into the canonical report chart header; added transient chart/table switching, focus return and owner-authored full-width prominence. Compact workspace charts omit repeated inactive-selection and axis-label instructions while retaining units, evidence and exact values. Tooltip scope and period, source-aligned comparison values and distribution share now use the same report contract. Updated the connected workspace interaction story. Latest prior reference tests failed on concurrent learning discovery missing exports (receivedLearningShares and learningSharePeople); formatting and size gates remain open. Browser visual acceptance not established. No new dependency, demo overrides or Ask changes.

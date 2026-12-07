@@ -82,9 +82,16 @@ export const ConnectedWorkspace:Story={render:()=> <ConnectedWorkspaceExample/>,
  await expect(matrix.getAllByRole("rowheader").map(cell=>cell.textContent)).toEqual(["Digital skills","Financial wellness"]);
  await userEvent.click(canvas.getByRole("button",{name:"Digital skills",exact:true}));
  await expect(canvas.getByRole("button",{name:"Digital skills",exact:true})).toHaveAttribute("aria-pressed","true");
- await userEvent.click(canvas.getByRole("button",{name:"Expand Registrations by program"}));
+ const menu=canvas.getByRole("button",{name:"Actions for Registrations by program"});
+ await userEvent.click(menu);
+ await userEvent.click(canvas.getByRole("menuitem",{name:"Show as table"}));
+ await expect(canvas.getByRole("table",{name:"Registrations by program exact values"})).toBeVisible();
+ await userEvent.click(menu);
+ await userEvent.click(canvas.getByRole("menuitem",{name:"Expand visual"}));
  await expect(canvas.getByRole("button",{name:"Return to report"})).toBeVisible();
  await userEvent.click(canvas.getByRole("button",{name:"Return to report"}));
+ await expect(canvas.getByRole("button",{name:"Actions for Registrations by program"})).toHaveFocus();
+ await expect(canvas.getByRole("table",{name:"Registrations by program exact values"})).toBeVisible();
  await userEvent.click(canvas.getByRole("button",{name:"Reset filters"}));
  await expect(canvas.getByRole("button",{name:"Digital skills",exact:true})).toHaveAttribute("aria-pressed","false");
 }};

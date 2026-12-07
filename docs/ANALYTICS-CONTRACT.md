@@ -121,3 +121,7 @@ The reference executive sponsor is a distinct fictional workspace. Current SHCU 
 ### Advanced historical analysis
 
 Scatter observations require two valid source measurements with separate axis units; incomplete pairs are retained in exact values and never plotted as zero. A count waterfall is a reconciled bridge with explicit opening/closing totals and signed changes; invalid, missing or negative running balances are rejected. Both use the existing lazy ReportChart adapter. Cohort repeat registration uses first observed archived registration across the selected program families, not first lifetime enrollment. Elapsed months outside the archive and small groups are unavailable. The historical investigation drawer pages through the selected fictional registration records without exposing person identifiers. No archive data is used for SHCU actuals.
+
+### Report canvas presentation
+
+The canonical workspace uses compact chart panels with one contextual overflow menu in each visual header. The transient chart/table view and visual expansion preserve report-owned scope and selection; returning from expansion restores focus to the originating visual menu. Chart/table display is not dashboard personalization or a persistent report definition. Full-width visual prominence is owner-authored. Hover context includes scope and period, aligned trend/comparison values include unavailable observations, and distribution tooltips disclose share. Exact accessible tables remain available independently of hover.

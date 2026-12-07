@@ -10,7 +10,7 @@ const margin={top:8,right:12,bottom:8,left:0};
 /** The ONLY Recharts runtime adapter. Domain data is already authorized and validated.
  * Plot geometry is not a feature option; exact values live in ReportChart's table.
  */
-export default function ReportChartPlot({spec,focusedId,onSelect,prefix,services}: {spec: ReportChartSpec;focusedId?:string;onSelect?:(id:string)=>void;prefix:string;services:ReportPlotServices}){
+export default function ReportChartPlot({spec,focusedId,onSelect,prefix,services,tooltipContext}: {spec: ReportChartSpec;focusedId?:string;onSelect?:(id:string)=>void;prefix:string;services:ReportPlotServices;tooltipContext?:{scope:string;period:string}}){
   const {hasNonzeroReportChartValues,formatAxis,formatValue,reportChartDomain,reportChartReferences,reportPartitionShare,reportSeriesSlot,reportWaterfallRows,isIntegerReportFormat,isSignedReportFormat,reportMilestoneStyle,reportReferenceStyle,reportSeriesColors,reportPlotStyle,ReportPatternDefinition,reportSeriesPaint}=services;
   const axis={fill:reportPlotStyle.axisInk,fontSize:reportPlotStyle.axisFontSize,fontFamily:reportPlotStyle.axisFontFamily};
   const axisGeometry={tick:axis,axisLine:false,tickLine:false,tickMargin:8};
@@ -40,12 +40,24 @@ export default function ReportChartPlot({spec,focusedId,onSelect,prefix,services
     if(spec.kind==="stacked"&&normalized){
       const row=spec.rows.find(r=>r.id===String(label));
       if(!row)return null;
-      return <ReportChartTooltip title={row.label} format={spec.format} formatValue={formatValue} items={spec.series.map((s,i)=>({label:s.label,value:row.values[i]!,share:reportPartitionShare(row.values[i]!,row.total)}))}/>;
+      return <ReportChartTooltip title={row.label} format={spec.format} formatValue={formatValue} context={tooltipContext} items={spec.series.map((s,i)=>({label:s.label,value:row.values[i]!,share:reportPartitionShare(row.values[i]!,row.total)}))}/>;
+    }
+    if(spec.kind==="trend"||spec.kind==="comparison"){
+      const i=spec.points.findIndex(p=>p.id===String(label));
+      if(i<0)return null;
+      const point=spec.points[i]!;
+      return <ReportChartTooltip title={point.label} context={tooltipContext} format={spec.format} formatValue={formatValue} items={[{label:spec.valueLabel,value:point.value},...(spec.comparisonSeries??[]).map(series=>({label:series.label,value:series.points[i]!.value}))]}/>;
+    }
+    if(spec.kind==="distribution"){
+      const name=payload?.[0]?.name;
+      const point=spec.points.find(p=>p.label===name);
+      if(!point)return null;
+      return <ReportChartTooltip title={point.label} context={tooltipContext} format={spec.format} formatValue={formatValue} items={[{label:spec.valueLabel,value:point.value,share:point.value===null?null:reportPartitionShare(point.value,spec.total)}]}/>;
     }
     if(!payload?.length)return null;
     const items=payload.map(entry=>({label:typeof entry.name==="string"?entry.name:spec.valueLabel,
       value:typeof entry.value==="number"&&Number.isFinite(entry.value)?entry.value:null}));
-    return <ReportChartTooltip title={spec.kind==="distribution"?spec.title:labelFor(label)||spec.title} items={items} format={plotFormat} formatValue={formatValue}/>;
+    return <ReportChartTooltip title={labelFor(label)||spec.title} context={tooltipContext} items={items} format={plotFormat} formatValue={formatValue}/>;
   };
   const container={width:"100%" as const,minWidth:0,onResize:resize};
   if(spec.kind==="scatter"){
@@ -59,7 +71,7 @@ export default function ReportChartPlot({spec,focusedId,onSelect,prefix,services
           <Tooltip cursor={{stroke:reportPlotStyle.gridStroke}} isAnimationActive={false} content={({active,payload})=>{
             const observation=payload?.[0]?.payload as {id?:string}|undefined;
             const point=spec.points.find(p=>p.id===observation?.id);
-            return active&&point?<ReportChartTooltip title={point.label} format={spec.format} formatValue={formatValue} items={[{label:spec.xLabel,value:point.x,format:spec.xFormat},{label:spec.valueLabel,value:point.value,format:spec.format}]}/>:null;
+            return active&&point?<ReportChartTooltip title={point.label} format={spec.format} formatValue={formatValue} context={tooltipContext} items={[{label:spec.xLabel,value:point.x,format:spec.xFormat??"count"},{label:spec.valueLabel,value:point.value,format:spec.format}]}/>:null;
           }}/>
           <Scatter data={points} fill={reportSeriesColors[0]} isAnimationActive={false}>
             {points.map(p=><Cell key={p.id} fillOpacity={focusOpacity(p.id)} stroke={reportPlotStyle.separator} strokeWidth={1} onClick={()=>onSelect?.(p.id)}/>)}
@@ -78,7 +90,7 @@ export default function ReportChartPlot({spec,focusedId,onSelect,prefix,services
           <YAxis type="number" domain={domain} width={layout.numberWidth} {...numberAxis}/>
           <Tooltip isAnimationActive={false} cursor={{fill:reportPlotStyle.hover}} content={({active,label})=>{
             const row=rows.find(p=>p.id===String(label));
-            return active&&row?<ReportChartTooltip title={row.label} format="count" formatValue={formatValue} items={[{label:row.total?"Total":"Change",value:row.value,format:row.total?"count":"signed-count"},{label:"Running total",value:row.balance}]}/>:null;
+            return active&&row?<ReportChartTooltip title={row.label} format="count" formatValue={formatValue} context={tooltipContext} items={[{label:row.total?"Total":"Change",value:row.value,format:row.total?"count":"signed-count"},{label:"Running total",value:row.balance}]}/>:null;
           }}/>
           <Bar dataKey="range" name={spec.valueLabel} maxBarSize={40} isAnimationActive={false}>
             {rows.map(p=><Cell key={p.id} fill={reportSeriesColors[p.total?0:p.value<0?2:1]} fillOpacity={focusOpacity(p.id)} stroke={reportPlotStyle.separator} strokeWidth={1}/>)}
@@ -113,7 +125,7 @@ export default function ReportChartPlot({spec,focusedId,onSelect,prefix,services
         <PieChart accessibilityLayer={false}>
           <defs>{points.map((p,i)=><ReportPatternDefinition key={p.id} prefix={prefix} index={reportSeriesSlot(spec,p.id,i)}/>)}</defs>
           <Pie rootTabIndex={-1} data={points} dataKey="value" nameKey="label" innerRadius="54%" outerRadius="83%" isAnimationActive={false}>
-            {points.map((p,i)=><Cell key={p.id} fill={reportSeriesPaint(prefix,reportSeriesSlot(spec,p.id,i))} stroke={reportPlotStyle.separator} strokeWidth={2} fillOpacity={focusOpacity(p.id)}/>)}
+            {points.map((p,i)=><Cell key={p.id} fill={reportSeriesPaint(prefix,reportSeriesSlot(spec,p.id,i))} stroke={reportPlotStyle.separator} strokeWidth={2} fillOpacity={focusOpacity(p.id)} onClick={()=>onSelect?.(p.id)}/>)}
           </Pie>
           <Tooltip content={renderTooltip} cursor={false} isAnimationActive={false}/>
         </PieChart>
