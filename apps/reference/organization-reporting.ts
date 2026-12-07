@@ -1,3 +1,4 @@
+import { aggregateParticipantEvidence } from "./participant-intelligence.ts";
 import { academicInstitutionMeasures } from "./reporting-state.ts";
 import { demoOrganizations, ecosystemOfferings } from "./ecosystem-state.ts";
 import { leadershipConfirmed, offeringCompletion, siteProjection, type PilotState } from "./state.ts";
@@ -47,6 +48,7 @@ export function organizationReport(state: PilotState, id: string) {
     const started = registrations.filter(({ item, lessons }) => item.lessons.some((lesson) => lessons.includes(lesson)));
     const finished = registrations.filter(({ item, lessons }) => item.lessons.every((lesson) => lessons.includes(lesson)));
     const capacity = owned.reduce((sum, item) => sum + item.capacity, 0);
+    const evidence = aggregateParticipantEvidence(state.participantIntelligence, state.personalLearning, owned.map((item) => item.id));
     return {
       title: "SHCU executive intelligence",
       scope: organization.name + " · synthetic demonstration only",
@@ -64,7 +66,9 @@ export function organizationReport(state: PilotState, id: string) {
         m("attendance", "Recorded attendance", null, "No SHCU-specific attendance records are available."),
         m("official-completion", "Reviewed completions", null, "No SHCU-specific official completion decisions are available."),
         m("credentials", "Issued credentials", null, "No SHCU-specific credential issuance evidence is available."),
-        m("feedback", "Participant feedback", null, "No SHCU-specific participant survey evidence is available."),
+        m("feedback", "Participants providing feedback", evidence.feedback, "Consenting participants with class feedback; unavailable below five contributors."),
+        m("goals", "Participants sharing learning goals", evidence.goals, "Consenting enrolled participants with goals; unavailable below five contributors."),
+        m("confidence", "Participants reporting confidence change", evidence.confidence, "Consenting participants with paired self-reported confidence ratings; not assessed proficiency."),
         m("retention", "Returning learners", null, "Longitudinal participation history is not available."),
       ],
     };
