@@ -20,6 +20,7 @@ type Status = { label: string; tone: StatusTone };
 type Row = {
   id: string;
   title: string;
+  href?: string;
   detail?: string;
   person: string;
   photoSrc?: string;
@@ -132,7 +133,11 @@ export function CollaborationDirectoryPage(props: CollaborationDirectoryPageProp
                         <Inline wrap={false} gap="standard">
                           <Avatar name={row.title} photoSrc={row.photoSrc} shape="square" fallbackIcon={view.icon} />
                           <Stack gap="none">
-                            {row.openAllowed && props.onOpen ? (
+                            {row.openAllowed && row.href ? (
+                              <Link variant="entity" href={row.href}>
+                                {row.title}
+                              </Link>
+                            ) : row.openAllowed && props.onOpen ? (
                               <Button
                                 variant="ghost"
                                 className="justify-start px-0 text-primary"
