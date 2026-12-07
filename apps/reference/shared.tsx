@@ -35,6 +35,7 @@ import {
   teacherAssignmentPath,
   calendarPath,
   classPath,
+  classWorkPath,
   staffClassPath,
   personRecordPath,
   learnerRecordPath,
@@ -89,6 +90,7 @@ export function SharedExperience({
   assignmentLearnerId,
   learnerRecordId,
   threadId,
+  fromLesson,
   notificationValues = {},
   notificationClock,
   onManageNotification,
@@ -109,6 +111,7 @@ export function SharedExperience({
   assignmentLearnerId?: string;
   learnerRecordId?: string;
   threadId?: string;
+  fromLesson?: string;
   notificationValues?: Record<string, string>;
   notificationClock?: string;
   queueSize?: "compact" | "standard" | "wide";
@@ -202,7 +205,12 @@ export function SharedExperience({
       staff || persona === "dashboard" || persona === "family" || persona === "registrar" || persona === "siteHome";
     const visible = permitted ? state.assignments.filter((record) => staff || record.state === "published") : [];
     const assignment = visible.find((record) => record.id === assignmentId);
-    const workPath = (id: string) => (staff ? teacherAssignmentPath(id) : assignmentPath(id, calendarScope));
+    const workPath = (id: string) =>
+      staff
+        ? teacherAssignmentPath(id)
+        : fromLesson && persona === "dashboard"
+          ? classWorkPath(assignmentPath(id, calendarScope), fromLesson)
+          : assignmentPath(id, calendarScope);
     const dueDate = assignment?.dueDate;
     const pilotHref =
       persona === "dashboard"
@@ -291,9 +299,15 @@ export function SharedExperience({
         onOpen={(id) => go(workPath(id))}
         navigation={
           assignmentId ? (
-            <Link href={"#" + calendarPath(dueDate, dueDate ? "due-" + assignmentId : undefined, calendarScope)}>
-              Back to calendar
-            </Link>
+            fromLesson && persona === "dashboard" ? (
+              <Link href={"#" + classPath(pilotClass.id, { lesson: fromLesson, tab: "assignments" })}>
+                Back to Class assignments
+              </Link>
+            ) : (
+              <Link href={"#" + calendarPath(dueDate, dueDate ? "due-" + assignmentId : undefined, calendarScope)}>
+                Back to calendar
+              </Link>
+            )
           ) : undefined
         }
         actions={
@@ -491,7 +505,7 @@ export function SharedExperience({
       setSelected(id);
       setModerationReason("");
       save(markThreadRead(workspace, sender, id, welcome.length));
-      go(messageThreadPath(id));
+      go(fromLesson && persona === "dashboard" ? classWorkPath(messageThreadPath(id), fromLesson) : messageThreadPath(id));
     };
     return (
       <>
@@ -499,6 +513,13 @@ export function SharedExperience({
           queueSize={queueSize}
           onQueueSizeChange={onQueueSizeChange}
           context="Community learning"
+          actions={
+            fromLesson && persona === "dashboard" ? (
+              <Link href={"#" + classPath(pilotClass.id, { lesson: fromLesson, tab: "discussions" })}>
+                Back to Class discussions
+              </Link>
+            ) : undefined
+          }
           threads={{
             kind: "ready",
             value: authorized

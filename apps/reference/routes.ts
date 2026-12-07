@@ -528,6 +528,11 @@ export function classPath(id: string, context: { lesson?: string; tab?: string }
   return path + (params.size ? "?" + params.toString() : "");
 }
 
+/** Carry only a known pilot lesson, never an arbitrary redirect destination. */
+export function classWorkPath(path: string, lesson: string) {
+  return path + (path.includes("?") ? "&" : "?") + new URLSearchParams({ fromLesson: lesson });
+}
+
 export function personRecordPath(id: string) {
   if (id === "teacher") return "/people/teacher";
   if (id === "independent-educator") return routes.publicEducator.path;
@@ -653,9 +658,13 @@ export function resolveRoute(path: string) {
     } as const;
   }
   const [recordPath, recordQuery] = path.split("?", 2);
+  const fromLesson = new URLSearchParams(recordQuery).get("fromLesson");
+  const classContext = fromLesson && /^(intro|practice|apply|review)$/.test(fromLesson) ? { fromLesson } : {};
   const messageThread = new URLSearchParams(recordQuery).get("thread");
   if (recordPath === routes.messages.path && messageThread && /^(welcome|thread-\d+)$/.test(messageThread))
-    return { kind: "messages", threadId: messageThread } as const;
+    return { kind: "messages", threadId: messageThread, ...classContext } as const;
+  if (recordPath === routes.assessmentAttempt.path)
+    return { kind: "assessmentAttempt", ...classContext } as const;
   const selectedRecord = new URLSearchParams(recordQuery).get("record");
   if (selectedRecord && /^[a-zA-Z0-9_-]{1,180}$/.test(selectedRecord)) {
     if (recordPath === routes.grades.path) return { kind: "grades", learnerRecordId: selectedRecord } as const;
@@ -694,6 +703,7 @@ export function resolveRoute(path: string) {
     return {
       kind: "assignments",
       assignmentId: assignment[1]!,
+      ...classContext,
       ...(recordScope ? { scope: recordScope } : {}),
     } as const;
   const organizationReport =

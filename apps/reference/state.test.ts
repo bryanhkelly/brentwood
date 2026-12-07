@@ -36,7 +36,7 @@ import {
   notificationDeliveryHistory,
   manageNotification,
 } from "./notification-state.ts";
-import { classPath, messageThreadPath, resolveRoute, staffClassPath } from "./routes.ts";
+import { assignmentPath, classPath, classWorkPath, messageThreadPath, resolveRoute, routes, staffClassPath } from "./routes.ts";
 import { acceptFaculty, approveOffering, inviteFaculty, publishOffering, submitOffering } from "./educator-state.ts";
 import { confirmCompletion, issueCompletion } from "../../src/reference/fixtures/completion-state.ts";
 import { publishCurriculum } from "../../src/reference/fixtures/curriculum-state.ts";
@@ -169,6 +169,27 @@ test("personal learning search and export are isolated from other learner portfo
   assert.equal(adult.credentials.length, 2);
   assert.equal(older.credentials.length, 0);
   assert.equal(JSON.stringify(adult).includes("I compared independent sources"), false);
+});
+
+test("Class work links preserve a known lesson without permitting arbitrary return destinations", () => {
+  assert.deepEqual(resolveRoute(classWorkPath(assignmentPath("a2"), "practice")), {
+    kind: "assignments",
+    assignmentId: "a2",
+    fromLesson: "practice",
+  });
+  assert.deepEqual(resolveRoute(classWorkPath(messageThreadPath(), "practice")), {
+    kind: "messages",
+    threadId: "welcome",
+    fromLesson: "practice",
+  });
+  assert.deepEqual(resolveRoute(classWorkPath(routes.assessmentAttempt.path, "practice")), {
+    kind: "assessmentAttempt",
+    fromLesson: "practice",
+  });
+  assert.deepEqual(resolveRoute(classWorkPath(assignmentPath("a2"), "/account/security")), {
+    kind: "assignments",
+    assignmentId: "a2",
+  });
 });
 
 test("catalog destinations resolve; malformed and unknown routes do not", () => {

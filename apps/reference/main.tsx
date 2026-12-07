@@ -54,6 +54,7 @@ import {
   assignmentPath,
   calendarPath,
   classPath,
+  classWorkPath,
   messageThreadPath,
   educatorClassPath,
   resolveRoute,
@@ -304,20 +305,24 @@ function ClassExperience({
             content: (
               <Panel title="Class assignments">
                 <Stack>
-                  {state.assignments.filter((record) => record.state === "published").map((record) => (
-                    <Stack key={record.id} gap="compact">
-                      <Link href={"#" + assignmentPath(record.id)} variant="entity">
-                        {record.title}
-                      </Link>
-                      <Typography as="p" tone="muted" variant="caption">
-                        {assignmentStatus(record)} · {record.max} points
-                        {record.dueDate ? " · Due " + record.dueDate : ""}
-                      </Typography>
-                      {releasedGrade(record) && (
-                        <Typography as="p">Released result: {releasedGrade(record)?.points} / {record.max}</Typography>
-                      )}
-                    </Stack>
-                  ))}
+                  {state.assignments
+                    .filter((record) => record.state === "published")
+                    .map((record) => (
+                      <Stack key={record.id} gap="compact">
+                        <Link href={"#" + classWorkPath(assignmentPath(record.id), lesson.id)} variant="entity">
+                          {record.title}
+                        </Link>
+                        <Typography as="p" tone="muted" variant="caption">
+                          {assignmentStatus(record)} · {record.max} points
+                          {record.dueDate ? " · Due " + record.dueDate : ""}
+                        </Typography>
+                        {releasedGrade(record) && (
+                          <Typography as="p">
+                            Released result: {releasedGrade(record)?.points} / {record.max}
+                          </Typography>
+                        )}
+                      </Stack>
+                    ))}
                 </Stack>
               </Panel>
             ),
@@ -329,7 +334,7 @@ function ClassExperience({
               <Panel title="Class assessments">
                 {state.assessment.stage === "open" && state.assessment.access ? (
                   <Stack gap="compact">
-                    <Link href={"#" + routes.assessmentAttempt.path} variant="entity">
+                    <Link href={"#" + classWorkPath(routes.assessmentAttempt.path, lesson.id)} variant="entity">
                       {assessmentTitle}
                     </Link>
                     <Typography as="p" tone="muted">
@@ -354,21 +359,23 @@ function ClassExperience({
             content: (
               <Panel title="Class discussions">
                 <Stack>
-                  {state.messageWorkspace.threads.filter((thread) => thread.kind === "class_discussion").map((thread) => (
-                    <Stack key={thread.id} gap="compact">
-                      <Link href={"#" + messageThreadPath(thread.id)} variant="entity">
-                        {thread.subject}
-                      </Link>
-                      <Typography as="p" tone="muted" variant="caption">
-                        {thread.posts.filter((post) => !post.hiddenReason).length} visible posts
-                        {thread.locked ? " · Closed for replies" : ""}
-                      </Typography>
-                    </Stack>
-                  ))}
+                  {state.messageWorkspace.threads
+                    .filter((thread) => thread.kind === "class_discussion")
+                    .map((thread) => (
+                      <Stack key={thread.id} gap="compact">
+                        <Link href={"#" + classWorkPath(messageThreadPath(thread.id), lesson.id)} variant="entity">
+                          {thread.subject}
+                        </Link>
+                        <Typography as="p" tone="muted" variant="caption">
+                          {thread.posts.filter((post) => !post.hiddenReason).length} visible posts
+                          {thread.locked ? " · Closed for replies" : ""}
+                        </Typography>
+                      </Stack>
+                    ))}
                   {!state.messageWorkspace.threads.some((thread) => thread.kind === "class_discussion") && (
                     <Notice>No Class discussions have been published yet.</Notice>
                   )}
-                  <Link href={"#" + messageThreadPath()}>Message your instructor</Link>
+                  <Link href={"#" + classWorkPath(messageThreadPath(), lesson.id)}>Message your instructor</Link>
                 </Stack>
               </Panel>
             ),
@@ -445,6 +452,16 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [focusMode, setFocusMode] = useState(false);
   const [askOpen, setAskOpen] = useState(false);
+
+  useEffect(() => {
+    if (!storageFailed && !accountStorageFailed && !accountDirty) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [storageFailed, accountStorageFailed, accountDirty]);
 
   useEffect(() => {
     const sync = () => {
@@ -995,10 +1012,14 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         ].map(([tab, label]) => ({
           id: "action:class-" + tab,
           label: label!,
-          run: () => navigate(classPath(pilotClass.id, {
-            lesson: route.lesson ?? pilotLessons.find((lesson) => !state.completed.includes(lesson.id))?.id ?? "intro",
-            tab,
-          })),
+          run: () =>
+            navigate(
+              classPath(pilotClass.id, {
+                lesson:
+                  route.lesson ?? pilotLessons.find((lesson) => !state.completed.includes(lesson.id))?.id ?? "intro",
+                tab,
+              }),
+            ),
         }))
       : []),
     ...(!inAccount
@@ -1158,7 +1179,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           },
         ]}
         tasks={state.assignments
-          .filter((record) => record.state === "published" && !releasedGrade(record))
+          .filter((record) => record.state === "published" && assignmentStatus(record) !== "Released")
           .map((record) => ({
             id: record.id,
             title: record.title,
@@ -1964,6 +1985,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         assignmentLearnerId={route.kind === "assignments" && "learnerId" in route ? route.learnerId : undefined}
         learnerRecordId={"learnerRecordId" in route ? route.learnerRecordId : undefined}
         threadId={route.kind === "messages" && "threadId" in route ? route.threadId : undefined}
+        fromLesson={"fromLesson" in route ? route.fromLesson : undefined}
         storageFailed={storageFailed}
         persona={activeRole}
         state={state}
@@ -2167,6 +2189,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       <AssessmentExperience
         key={route.kind + epoch}
         learner={route.kind === "assessmentAttempt"}
+        returnHref={
+          route.kind === "assessmentAttempt" && "fromLesson" in route && route.fromLesson
+            ? "#" + classPath(pilotClass.id, { lesson: route.fromLesson, tab: "assessments" })
+            : undefined
+        }
         state={state.assessment}
         drafts={{
           values: state.workDrafts,

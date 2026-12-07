@@ -48,11 +48,13 @@ export function AssessmentExperience({
   learner,
   update,
   drafts,
+  returnHref,
 }: {
   state: AssessmentState;
   learner: boolean;
   update: (state: AssessmentState, clearDraft?: string) => void;
   drafts: DraftAccess;
+  returnHref?: string;
 }) {
   const [prompt, setPrompt] = useState(state.prompt);
   const [key, setKey] = useState(state.scoringKey);
@@ -64,7 +66,12 @@ export function AssessmentExperience({
   if (learner) {
     return (
       <PageFrame width="reading" id="main-content">
-        <PageHeader title={assessmentTitle} eyebrow="My learning" subtitle="AI & Digital Skills · Fixed assessment" />
+        <PageHeader
+          title={assessmentTitle}
+          eyebrow="My learning"
+          subtitle="AI & Digital Skills · Fixed assessment"
+          actions={returnHref ? <Link href={returnHref}>Back to Class assessments</Link> : undefined}
+        />
         <Stack gap="relaxed">
           {state.attempt === "none" ? (
             <Panel title="Assessment access">
