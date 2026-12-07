@@ -1,3 +1,4 @@
+import { Link } from "../ui/link";
 import type { ComponentProps, ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
@@ -136,6 +137,7 @@ export function MessageComposer({
 export type ConversationMessage = {
   id: string;
   author: string;
+  authorHref?: string;
   body: string;
   timeLabel: string;
   own?: boolean;
@@ -183,7 +185,13 @@ export function ConversationThread({
                     <Avatar name={message.author} />
                     <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                       <Typography as="p" variant="subheading">
-                        {message.author}
+                        {message.authorHref ? (
+                          <Link variant="entity" href={message.authorHref}>
+                            {message.author}
+                          </Link>
+                        ) : (
+                          message.author
+                        )}
                       </Typography>
                       <Typography as="p" variant="caption" tone="muted">
                         {message.timeLabel}
