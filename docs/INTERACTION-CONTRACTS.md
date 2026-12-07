@@ -19,9 +19,9 @@ These conventions apply to the fixed Becomuna product interface, not partner web
 
 Use `GuidedExperience` for optional product tours and feature introductions. It is a controlled presentation pattern, not a workflow engine or business authorization boundary. The owning application supplies a stable guide ID, revision, ordered steps, announcement ID and user-specific state.
 
-- Never open a guidance modal automatically or interrupt active work. Suggest tours only at appropriate safe destinations. Offer manual help even when all proactive guidance is disabled.
+- Use a lightweight, anchored, nonmodal Popover for optional guidance. Keep the workspace visible and operable without a scrim, focus trap or blocking modal. Never open guidance automatically. Suggest tours only at appropriate safe destinations. Offer manual help even when all proactive guidance is disabled.
 - Allow separate tour and announcement preferences, a single off action, explicit dismissal, pause/resume and replay. Persist preferences independently of guide revisions and announcement IDs.
-- Reuse the canonical modal, controls, layout and typography. Preserve accessible names, keyboard dismissal, focus entry and restoration, readable progress and responsive reflow. Do not rely on animation or color alone.
+- Reuse the canonical Popover, controls, layout and typography. Preserve accessible names, Escape and outside dismissal, focus entry and restoration on explicit close, readable progress and responsive reflow. Outside interaction must not consume the user’s intended workspace action. Do not rely on animation or color alone.
 - Keep required safety notices, authorization prompts and transactional confirmations outside optional guidance preferences.
 - The reference application uses fictional persona-specific guides and browser-local state only; production storage, targeting, authoring and analytics belong to Becomuna. Anchored spotlights and task-driven walkthroughs require separate interaction and accessibility verification.
 
