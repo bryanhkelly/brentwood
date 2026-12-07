@@ -6,7 +6,7 @@ export const routes = {
     icon: "home",
   },
   educatorProfile: {
-    path: "/teaching/practice/profile",
+    path: "/account/profile/practice",
     catalogId: "shared.profile",
     label: "Professional profile",
     icon: "people",
@@ -18,7 +18,7 @@ export const routes = {
     icon: "people",
   },
   affiliations: {
-    path: "/teaching/affiliations",
+    path: "/account/organizations/affiliations",
     catalogId: "shared.profile",
     label: "My affiliations",
     icon: "site",
@@ -127,7 +127,7 @@ export const routes = {
     icon: "program",
   },
   activity: {
-    path: "/me/activity",
+    path: "/account/activity",
     catalogId: "shared.activity",
     label: "My activity",
     icon: "program",
@@ -226,7 +226,8 @@ export const routes = {
     label: "Attendance",
     icon: "calendar",
   },
-  account: { path: "/account", catalogId: "shared.account", label: "Account access", icon: "settings" },
+  account: { path: "/account", catalogId: "shared.account", label: "My account", icon: "settings" },
+  accountAccess: { path: "/account/security/access", catalogId: "shared.account", label: "Account access", icon: "settings" },
   websiteBrand: {
     path: "/organizations/community/sites/center/website",
     catalogId: "administration.website-editor",
@@ -320,7 +321,7 @@ export const routes = {
     icon: "people",
   },
   professional: {
-    path: "/me/professional-profile",
+    path: "/account/profile/professional",
     catalogId: "shared.profile",
     label: "Professional profile",
     icon: "people",
@@ -428,7 +429,36 @@ export function classPath(id: string) {
   return routes.class.path.replace(":classId", encodeURIComponent(id));
 }
 
+export const accountSections = [
+  { id: "overview", label: "Account overview", icon: "home" },
+  { id: "profile", label: "My profile", icon: "people" },
+  { id: "personal", label: "Personal information", icon: "people" },
+  { id: "security", label: "Sign-in & security", icon: "settings" },
+  { id: "privacy", label: "Privacy & visibility", icon: "settings" },
+  { id: "notifications", label: "Notifications", icon: "notifications" },
+  { id: "appearance", label: "Appearance", icon: "settings" },
+  { id: "language", label: "Language & region", icon: "settings" },
+  { id: "accessibility", label: "Accessibility", icon: "settings" },
+  { id: "organizations", label: "My organizations", icon: "organization" },
+  { id: "family", label: "Family & dependents", icon: "people" },
+  { id: "integrations", label: "Connected apps", icon: "settings" },
+  { id: "calendar", label: "Calendar & scheduling", icon: "calendar" },
+  { id: "communication", label: "Communication", icon: "people" },
+  { id: "learning", label: "Learning preferences", icon: "class" },
+  { id: "ai", label: "AI preferences", icon: "settings" },
+  { id: "billing", label: "Billing & payments", icon: "evidence" },
+  { id: "data", label: "Data & privacy", icon: "settings" },
+] as const;
+
+export type AccountSection = (typeof accountSections)[number]["id"];
+
+export function accountSectionPath(section: AccountSection) {
+  return section === "overview" ? routes.account.path : routes.account.path + "/" + section;
+}
+
 export function resolveRoute(path: string) {
+  const accountSection = accountSections.find((section) => accountSectionPath(section.id) === path);
+  if (accountSection) return { kind: "personalAccount", section: accountSection.id } as const;
   if (path === routes.practice.path) return { kind: "practice" } as const;
   if (path === routes.educatorProfile.path) return { kind: "educatorProfile" } as const;
   if (path === routes.publicEducator.path) return { kind: "publicEducator" } as const;
@@ -506,7 +536,7 @@ export function resolveRoute(path: string) {
   if (path === routes.websiteBrand.path) return { kind: "websiteBrand" } as const;
   if (path === routes.websitePreview.path) return { kind: "websitePreview" } as const;
   if (path === routes.staffAttendance.path) return { kind: "staffAttendance" } as const;
-  if (path === routes.account.path) return { kind: "account" } as const;
+  if (path === routes.accountAccess.path) return { kind: "accountAccess" } as const;
   if (path === routes.purchase.path) return { kind: "purchase" } as const;
   if (path === routes.procurement.path) return { kind: "procurement" } as const;
   if (path === routes.billing.path) return { kind: "billing" } as const;

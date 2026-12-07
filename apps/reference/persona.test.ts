@@ -5,7 +5,7 @@ import { resolveRoute } from "./routes.ts";
 
 test("each persona has a home and shared routes do not force a learner switch", () => {
   for (const persona of personas) assert.equal(routePersona(resolveRoute(homeFor(persona))), persona);
-  for (const path of ["/messages", "/calendar", "/notifications", "/missing"]) {
+  for (const path of ["/messages", "/calendar", "/notifications", "/account", "/account/profile", "/account/privacy", "/account/security/access", "/missing"]) {
     assert.equal(routePersona(resolveRoute(path)), undefined);
   }
   assert.equal(readPersona("invalid"), "dashboard");
@@ -14,11 +14,11 @@ test("each persona has a home and shared routes do not force a learner switch", 
 test("independent practice routes select their own persona", () => {
   for (const path of [
     "/teaching/practice",
-    "/teaching/affiliations",
+    "/account/organizations/affiliations",
     "/teaching/curriculum",
     "/teaching/offerings",
     "/teaching/earnings",
-    "/teaching/practice/profile",
+    "/account/profile/practice",
   ]) {
     assert.equal(routePersona(resolveRoute(path)), "practice");
   }

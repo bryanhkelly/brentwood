@@ -2,6 +2,9 @@ import { useEffect, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import {
   AccountAccessPage,
+  Avatar,
+  DropdownMenu,
+  Inline,
   BrentwoodProvider,
   Button,
   Field,
@@ -26,7 +29,8 @@ import "../../src/library.css";
 import "../../src/fonts.css";
 import { restoreClassroomLearner } from "../../src/reference/fixtures/classroom-state";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
-import { classPath, educatorClassPath, resolveRoute, routes, staffClassPath } from "./routes";
+import { accountSectionPath, accountSections, classPath, educatorClassPath, resolveRoute, routes, staffClassPath } from "./routes";
+import { AccountExperience, accountIdentity, accountStorageKey, readAccountPreferences, type AccountValues } from "./personal-account";
 import { practiceSiteName } from "./educator-state";
 import { StaffClass, StaffHome } from "./staff";
 import { extendedPages } from "./extended";
@@ -202,6 +206,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     }
   });
   const [state, setState] = useState(readState);
+  const [accountPreferences, setAccountPreferences] = useState(readAccountPreferences);
+  const [accountStorageFailed, setAccountStorageFailed] = useState(false);
   const [epoch, setEpoch] = useState(0);
   const [storageFailed, setStorageFailed] = useState(false);
 
@@ -269,6 +275,33 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const isShared = sharedKinds.some((kind) => kind === route.kind);
   const isExtended = Object.hasOwn(extendedPages, route.kind);
   const activeRole = routePersona(route) ?? persona;
+  const accountValues = accountPreferences[activeRole] ?? {};
+  const identity = accountIdentity(activeRole, state, accountValues);
+  function saveAccountValues(values: AccountValues) {
+    const next = { ...accountPreferences, [activeRole]: values };
+    setAccountPreferences(next);
+    try {
+      localStorage.setItem(accountStorageKey, JSON.stringify(next));
+      setAccountStorageFailed(false);
+    } catch {
+      setAccountStorageFailed(true);
+    }
+  }
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => {
+      document.documentElement.dataset.theme = accountValues.theme === "Dark" || ((accountValues.theme ?? "System") === "System" && media.matches) ? "dark" : "light";
+      document.documentElement.dataset.density = accountValues.density === "Compact" ? "compact" : "comfortable";
+    };
+    apply();
+    media.addEventListener("change", apply);
+    return () => {
+      media.removeEventListener("change", apply);
+      delete document.documentElement.dataset.theme;
+      delete document.documentElement.dataset.density;
+    };
+  }, [accountValues.theme, accountValues.density]);
+  const inAccount = path === routes.account.path || path.startsWith(routes.account.path + "/");
   const navEntries =
     activeRole === "dashboard"
       ? [
@@ -282,16 +315,12 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           routes.credentials,
           routes.messages,
           routes.calendar,
-          routes.notifications,
           routes.connect,
           routes.groups,
           routes.conferences,
           routes.assistant,
-          routes.account,
-          routes.purchase,
           routes.surveyResponse,
           routes.studentCare,
-          routes.activity,
           routes.discovery,
           ...state.practice.offerings.filter((item) => item.status === "published").map((item) => ({
             ...routes.educatorRegistration,
@@ -308,18 +337,13 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 routes.siteHome,
                 routes.organizations,
                 routes.people,
-                routes.site,
-                routes.faculty,
-                routes.facultyReview,
                 routes.siteAgreements,
                 routes.programs,
                 routes.deployments,
                 routes.classes,
                 routes.enrollment,
                 routes.launch,
-                routes.websiteBrand,
                 routes.curriculum,
-                routes.course,
                 routes.campaigns,
                 routes.surveys,
                 routes.studentServices,
@@ -327,7 +351,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 routes.completion,
                 routes.fieldTrips,
                 routes.schoolYears,
-                routes.goLinks,
                 routes.enrichment,
                 routes.workflows,
                 routes.safeguarding,
@@ -343,20 +366,17 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                     routes.teaching,
                     routes.staffAttendance,
                     routes.scoring,
-                    routes.professional,
                     routes.calendar,
                     routes.messages,
                   ]
                 : activeRole === "practice"
                   ? [
                       routes.practice,
-                      routes.affiliations,
                       routes.educatorCurriculum,
                       routes.offerings,
 
                       routes.educatorAgreements,
                       routes.educatorEarnings,
-                      routes.educatorProfile,
                       routes.calendar,
                       routes.messages,
                     ]
@@ -374,7 +394,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   };
   const open = (id: string) => navigate(classPath(id));
   let page: ReactNode;
-  if (route.kind === "dashboard") {
+  if (route.kind === "personalAccount") {
+    page = <AccountExperience key={activeRole + route.section + epoch} section={route.section} persona={activeRole} state={state} values={accountValues} onSave={saveAccountValues} go={navigate} onSignOut={onSignOut} />;
+  } else if (route.kind === "dashboard") {
     page = (
       <LearnerDashboardPage
         classes={[item]}
@@ -737,8 +759,27 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     return <ClassroomDisplayExample projection={state.classroom} onExit={() => navigate(routes.session.path)} />;
 
   return (
+    <BrentwoodProvider locale={accountValues.locale ?? "en-US"} timeZone={accountValues.timezone ?? "America/Los_Angeles"}>
     <ProductShell
-      groups={[
+      groups={inAccount ? [
+        { id: "back", items: [{ id: "workspace", label: "Return to workspace", icon: <ProductIcon name="back" />, href: "#" + homeFor(activeRole) }] },
+        ...[
+          { id: "identity", label: "My account", sections: ["overview", "profile", "personal", "security", "privacy"] },
+          { id: "preferences", label: "Preferences", sections: ["notifications", "appearance", "language", "accessibility", "calendar", "communication", "learning", "ai"] },
+          { id: "relationships", label: "Relationships", sections: ["organizations", "family", "integrations"] },
+          { id: "information", label: "Account information", sections: ["billing", "data"] },
+        ].map((group) => ({
+          id: group.id,
+          label: group.label,
+          items: accountSections.filter((section) => group.sections.includes(section.id)).map((section) => ({
+            id: section.id,
+            label: section.label,
+            icon: <ProductIcon name={section.icon} />,
+            href: "#" + accountSectionPath(section.id),
+            current: path === accountSectionPath(section.id) || (section.id !== "overview" && path.startsWith(accountSectionPath(section.id) + "/")),
+          })),
+        })),
+      ] : [
         {
           id: "learning",
           label: activeRole === "dashboard" ? "Learning" : "Workspace",
@@ -787,28 +828,45 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           }}
         />
       }
-      actions={
-        <>
-          <Button
-            variant="outline"
-            onClick={() => {
-              setPersona("dashboard");
-              update(initialState());
-              setEpoch((value) => value + 1);
-              navigate(routes.dashboard.path);
+      actions={activeRole === "dashboard" ? <Link href={"#" + routes.notifications.path}>Notifications</Link> : undefined}
+      account={
+        <Inline wrap={false}>
+          <Avatar name={identity.name} />
+          <DropdownMenu
+            label="Account menu"
+            appearance="ghost"
+            items={[
+              { id: "profile", label: "My profile" },
+              { id: "settings", label: "Account settings" },
+              { id: "organizations", label: "My organizations" },
+              { id: "appearance", label: "Appearance" },
+              { id: "language", label: "Language & region" },
+              ...(activeRole === "dashboard" ? [{ id: "activity", label: "My activity" }] : []),
+              { id: "reset", label: "Reset scenario" },
+              { id: "signout", label: "Sign out" },
+            ]}
+            onSelect={(id) => {
+              if (id === "signout") onSignOut();
+              else if (id === "reset") {
+                setPersona("dashboard");
+                update(initialState());
+                setAccountPreferences({});
+                try { localStorage.removeItem(accountStorageKey); setAccountStorageFailed(false); } catch { setAccountStorageFailed(true); }
+                setEpoch((value) => value + 1);
+                navigate(routes.dashboard.path);
+              } else if (id === "activity") navigate(routes.activity.path);
+              else if (id === "settings") navigate(routes.account.path);
+              else if (id === "profile" || id === "organizations" || id === "appearance" || id === "language") navigate(accountSectionPath(id));
             }}
-          >
-            Reset scenario
-          </Button>
-          <Button variant="outline" onClick={onSignOut}>
-            Sign out
-          </Button>
-        </>
+          />
+        </Inline>
       }
     >
       {storageFailed && <Notice tone="attention">Browser storage unavailable. Changes last only until reload.</Notice>}
+      {accountStorageFailed && <Notice tone="attention">Account preferences cannot be stored. Changes last until reload.</Notice>}
       {page}
     </ProductShell>
+    </BrentwoodProvider>
   );
 }
 
