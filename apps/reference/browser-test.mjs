@@ -400,6 +400,14 @@ try {
   await page.getByRole("combobox", { name: /^Step-free access/ }).selectOption("yes");
   await page.getByRole("combobox", { name: /^Accessible restroom/ }).selectOption("yes");
   await page.getByRole("button", { name: "Save facility plan" }).click();
+  for (const role of ["Site leader", "Lead instructor", "Registrar", "Room facilitator"]) {
+    await page.getByRole("checkbox", { name: role, exact: true }).check();
+  }
+  await page.getByRole("checkbox", { name: "Confirm existing class dates, time, room and capacity" }).check();
+  await page.getByRole("textbox", { name: "Schedule and capacity notes" }).fill("Reviewed existing sessions");
+  await page.getByRole("combobox", { name: /^Pilot funding model/ }).selectOption("free");
+  await page.getByRole("textbox", { name: /^Registration requirements/ }).fill("Complete learner registration");
+  await page.getByRole("button", { name: "Save operational plan" }).click();
   await page.reload();
   await stages.getByRole("button", { name: "Prepare", exact: true }).click();
   assert.equal(await page.getByRole("textbox", { name: "Room or learning space" }).inputValue(), "Room A");
