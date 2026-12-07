@@ -6,6 +6,9 @@ import { initialProfessionalProfile, type ProfileVersion } from "../../src/refer
 import {
   initialLaunch,
   validLaunchSite,
+  validLaunchTeam,
+  validLaunchFunding,
+  launchTeamRoles,
   type LaunchPreparationId,
   initialWebsite,
   restoreLaunch,
@@ -472,6 +475,16 @@ export function websiteProgramProjection(state: PilotState) {
   return [pilot, ...independent];
 }
 
+export function launchTeamProjection(state: PilotState) {
+  const team = state.launch.operationsPlan?.team ?? [];
+  return launchTeamRoles.filter((role) => role.id !== "instructor" && team.includes(role.id)).map((role) => ({
+    id: role.personId,
+    name: role.label,
+    role: role.label,
+    responsibility: role.responsibility,
+  }));
+}
+
 export function siteProjection(state: PilotState) {
   const enrolled = enrolledPeople(state).length;
   const capacity = state.deploymentPlan?.capacity ?? 24;
@@ -522,6 +535,7 @@ export function launchPreparationEvidence(state: PilotState) {
   const faculty = instructorFor(state);
   const delivery = plan.site.delivery || "Not selected";
   const localDelivery = state.deploymentPlan?.delivery ?? delivery;
+  const operations = state.launch.operationsPlan;
   const rows: {
     id: LaunchPreparationId;
     title: string;
@@ -583,23 +597,30 @@ export function launchPreparationEvidence(state: PilotState) {
     {
       id: "team",
       title: "Team & Responsibilities",
-      evidence: "Lead instructor: " + faculty.name + ". Review the organization roster.",
-      fingerprint: JSON.stringify([faculty.name, state.profileRevision]),
-      available: !!faculty.name,
+      evidence: operations
+        ? launchTeamRoles.filter((role) => operations.team.includes(role.id)).map((role) =>
+            role.id === "instructor" ? faculty.name + " (instructor)" : role.label
+          ).join(" · ") || "Assign the opening team."
+        : "Assign the opening team and confirm responsibilities.",
+      fingerprint: JSON.stringify([operations?.team, faculty.name, state.profileRevision, localDelivery]),
+      available: !!operations && !!faculty.name && validLaunchTeam(operations, localDelivery),
     },
     {
       id: "schedule",
       title: "Schedules & Capacity",
-      evidence: meetings.length + " recorded meetings · " + site.capacity + " seats · " + site.available + " available",
-      fingerprint: JSON.stringify([meetings, site.capacity, localDelivery, plan.program.timing]),
-      available: meetings.length > 0 && site.capacity > 0,
+      evidence: meetings.length + " recorded meetings · " + site.capacity + " seats · " + site.available + " available" +
+        (operations?.scheduleConfirmed ? " · schedule confirmed" : " · confirmation required"),
+      fingerprint: JSON.stringify([meetings, site.capacity, localDelivery, plan.program.timing, operations?.scheduleConfirmed, operations?.scheduleNotes, state.launch.facilityPlan?.room]),
+      available: !!state.deploymentPlan && meetings.length > 0 && site.capacity > 0 && operations?.scheduleConfirmed === true,
     },
     {
       id: "funding",
       title: "Funding & Registration",
-      evidence: "Example noncredit offering · no payment collected. Review enrollment operations.",
-      fingerprint: JSON.stringify([plan.program.interests, "noncredit-no-payment"]),
-      available: plan.program.interests.length > 0,
+      evidence: operations?.funding === "sponsored"
+        ? "Sponsored participation · " + operations.sponsor + " · no learner payment"
+        : operations?.funding === "free" ? "Free community program · no learner payment" : "Select the funding model and registration requirements.",
+      fingerprint: JSON.stringify([plan.program.interests, operations?.funding, operations?.sponsor, operations?.registrationRequirements]),
+      available: !!operations && plan.program.interests.length > 0 && validLaunchFunding(operations),
     },
     {
       id: "safety",

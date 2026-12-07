@@ -362,7 +362,18 @@ test("launch readiness consumes current site, planning, staffing and safety evid
     equipment: "Display",
     notes: "",
   };
-  state = { ...state, safeguardingReviewed: true, launch: { ...state.launch, facilityPlan } };
+  assert.equal(recordLaunchPreparation(state, "team"), state);
+  assert.equal(recordLaunchPreparation(state, "schedule"), state);
+  assert.equal(recordLaunchPreparation(state, "funding"), state);
+  const operationsPlan = {
+    team: ["leader", "instructor", "registrar", "facilitator"],
+    scheduleConfirmed: true,
+    scheduleNotes: "Reviewed existing sessions",
+    funding: "free" as const,
+    sponsor: "",
+    registrationRequirements: "Complete learner registration",
+  };
+  state = { ...state, safeguardingReviewed: true, launch: { ...state.launch, facilityPlan, operationsPlan } };
   for (const item of launchPreparationEvidence(state)) {
     state = recordLaunchPreparation(state, item.id);
   }
@@ -400,6 +411,18 @@ test("launch readiness consumes current site, planning, staffing and safety evid
   assert.equal(reducedCapacity.launch.preparation.facilities, undefined);
   assert.equal(reducedCapacity.launch.review, false);
   assert.equal(launchPreparationEvidence(reducedCapacity).find((item) => item.id === "facilities")?.status, "blocked");
+  const incompleteTeam = reconcileLaunchReadiness({
+    ...state,
+    launch: { ...state.launch, operationsPlan: { ...operationsPlan, team: ["leader", "instructor"] } },
+  });
+  assert.equal(incompleteTeam.launch.preparation.team, undefined);
+  assert.equal(incompleteTeam.launch.review, false);
+  const missingSponsor = reconcileLaunchReadiness({
+    ...state,
+    launch: { ...state.launch, operationsPlan: { ...operationsPlan, funding: "sponsored" } },
+  });
+  assert.equal(missingSponsor.launch.preparation.funding, undefined);
+  assert.equal(missingSponsor.launch.review, false);
   const changedDeployment = reconcileLaunchReadiness(saveLocalDeploymentPlan(state, { ...deployment, capacity: 20 }));
   assert.equal(changedDeployment.launch.preparation.catalog, undefined);
   assert.equal(changedDeployment.launch.review, false);
@@ -415,6 +438,26 @@ test("launch readiness consumes current site, planning, staffing and safety evid
   assert.equal(archived.launch.outreach, false);
   assert.equal(archived.launch.generation, "idle");
   assert.equal(archived.launch.review, false);
+});
+
+test("audience preparation is revisioned and independent of placement and staff authority", async () => {
+  const { saveAudienceDraft, submitAudienceDraft } =
+    await import("../../src/reference/fixtures/site-launch-state.ts");
+  const seed = initialState();
+  const family = saveAudienceDraft({}, "family", "Application notes", false);
+  assert.equal(submitAudienceDraft(family, "family"), family);
+  const ready = saveAudienceDraft(family, "family", "Application notes", true);
+  const submitted = submitAudienceDraft(ready, "family");
+  assert.equal(submitted.family?.submittedRevision, 2);
+  const student = saveAudienceDraft(submitted, "student", "Learning goals", true);
+  const staff = saveAudienceDraft(student, "staff", "Qualification notes", true);
+  assert.equal(staff.family?.submittedRevision, 2);
+  assert.equal(staff.staff?.submittedRevision, null);
+  const state = restoreState(JSON.stringify({ ...seed, launch: { ...seed.launch, audienceDrafts: staff } }));
+  assert.deepEqual(state.launch.audienceDrafts, staff);
+  assert.equal(state.applicantEnrolled, false);
+  assert.equal(state.launch.enrollment, false);
+  assert.equal(saveAudienceDraft(staff, "family", "New application notes", true).family?.submittedRevision, null);
 });
 
 test("outreach snapshots survive reload and only reviewed active email materials can seed campaigns", async () => {
