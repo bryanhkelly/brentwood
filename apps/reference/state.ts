@@ -12,6 +12,8 @@ import {
   launchTeamRoles,
   launchRooms,
   launchSessionRoom,
+  launchSchedule,
+  validLaunchSchedule,
   type LaunchPreparationId,
   initialWebsite,
   restoreLaunch,
@@ -624,13 +626,14 @@ export function launchPreparationEvidence(state: PilotState) {
         operations?.scheduleConfirmed,
         operations?.scheduleNotes,
         operations?.sessionRooms,
+        launchSchedule(state.launch),
         physicalRooms.map((room) => room?.id),
       ]),
       available:
         !!state.deploymentPlan &&
         meetings.length > 0 &&
         site.capacity > 0 &&
-        operations?.scheduleConfirmed === true &&
+        validLaunchSchedule(operations) &&
         spacesFit,
     },
     {
