@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
-import { EntityCard, RecordHeader, RecordLayout, RecordFacts } from "./record-layout";
+import { EntityCard, RecordAttribution, RecordHeader, RecordLayout, RecordFacts } from "./record-layout";
 import { DashboardPanel } from "./dashboard-layout";
 import { StatusBadge } from "./workspace-panel";
 import { Button } from "../ui/button";
@@ -290,5 +290,33 @@ export const IdentityHeaderFamily: Story = {
         ).toBe(true);
       }
     }
+  },
+};
+
+export const BrandedClassProfile: Story = {
+  render: () => (
+    <div className="bg-background p-5 sm:p-8">
+      <RecordHeader
+        eyebrow="Community learning / Class"
+        title="Wellness 101"
+        presentation="profile"
+        coverImageSrc={exampleSiteArtwork}
+        identity={{ kind: "class", imageSrc: exampleClassArtwork }}
+        subtitle={
+          <>
+            By <RecordAttribution name="South Hayward Community University" href="#shcu" />
+          </>
+        }
+        actions={<Button>Register</Button>}
+      />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { name: "Wellness 101" })).toBeVisible();
+    const institution = canvas.getByRole("link", { name: "South Hayward Community University" });
+    await expect(institution).toHaveAttribute("href", "#shcu");
+    await institution.focus();
+    await expect(institution).toHaveFocus();
+    await expect(canvas.getByRole("button", { name: "Register" })).toBeVisible();
   },
 };

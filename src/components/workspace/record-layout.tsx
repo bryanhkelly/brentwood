@@ -9,7 +9,13 @@ import { useBrentwood } from "../ui/provider";
 
 /** Attribution is an independent navigation target, never an institution switch. */
 export function RecordAttribution({ name, href }: { name: string; href?: string }) {
-  return href ? <Link variant="entity" href={href}>{name}</Link> : <>{name}</>;
+  return href ? (
+    <Link variant="entity" href={href}>
+      {name}
+    </Link>
+  ) : (
+    <>{name}</>
+  );
 }
 
 /** Route-stable, entity-first record view. The route owns the data and permissions. */
@@ -56,7 +62,13 @@ export function RecordHeader({
     if (focusOnMount) titleRef.current?.focus({ preventScroll: true });
   }, [focusOnMount, title]);
   return (
-    <header className={cn("min-w-0 border-b border-border pb-5", presentation === "profile" && "border bg-card p-4 sm:p-6", className)}>
+    <header
+      className={cn(
+        "min-w-0 border-b border-border pb-5",
+        presentation === "profile" && "border bg-card p-4 sm:p-6",
+        className,
+      )}
+    >
       {breadcrumbs && (
         <nav aria-label={strings.shell.breadcrumb} className="mb-4 text-xs text-muted-foreground">
           {breadcrumbs}

@@ -224,3 +224,11 @@ test("program creation and planned record selection belong to Programs", () => {
   assert.equal(currentPrimaryPath("siteHome", "/programs/create"), routes.programs.path);
   assert.deepEqual(resolveRoute("/programs?program=program-1"), { kind: "programs", create: false, recordId: "program-1" });
 });
+
+test("public institution and offering routes do not switch the active persona", () => {
+  const institution = resolveRoute("/community/institutions/shcu");
+  assert.deepEqual(institution, { kind: "publicInstitution", id: "shcu" });
+  assert.equal(routePersona(institution), undefined);
+  assert.equal(routePersona(resolveRoute("/community/classes/demo-shcu-digital")), undefined);
+  assert.equal(resolveRoute("/community/institutions/../shcu").kind, "missing");
+});

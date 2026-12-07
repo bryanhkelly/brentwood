@@ -68,6 +68,19 @@ try {
     await page.reload();
     await page.getByRole("heading", { name: /^Welcome,/, level: 1 }).waitFor();
   }
+  await page.goto(origin + "/#/community/classes/demo-shcu-digital");
+  await page.getByRole("heading", { name: "Digital Skills & AI Foundations", exact: true }).waitFor();
+  await verifySurface("public-shcu-class", false);
+  await page.getByRole("link", { name: "South Hayward Community University", exact: true }).click();
+  await page.getByRole("heading", { name: "South Hayward Community University", exact: true }).waitFor();
+  await verifySurface("public-shcu-institution", false);
+  await page.setViewportSize({ width: 320, height: 900 });
+  await verifySurface("public-shcu-institution-mobile", false);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.reload();
+  await page.getByRole("heading", { name: "South Hayward Community University", exact: true }).waitFor();
+  await page.getByRole("link", { name: "Digital Skills & AI Foundations", exact: true }).click();
+  await page.getByRole("heading", { name: "Digital Skills & AI Foundations", exact: true }).waitFor();
   await page.goto(origin);
   await page.getByRole("heading", { name: "Sign in to Becomuna", exact: true }).waitFor();
   assert.equal(await page.locator("[data-product-shell]").count(), 0);

@@ -201,7 +201,10 @@ export function DemoOfferingClass({
           instructors: [],
           experiencePresentation: "participation",
           headerMetadata: [
-            { label: "Provided by", value: <RecordAttribution name={offering.organization} href={publicInstitutionHref(offering.organization)} /> },
+            {
+              label: "Provided by",
+              value: <RecordAttribution name={offering.organization} href={publicInstitutionHref(offering.organization)} />,
+            },
             { label: "Learning experience", value: "Community workshop" },
             { label: "Delivery", value: offering.delivery },
             { label: "Location", value: offering.site },
@@ -266,6 +269,10 @@ export function DemoOfferingClass({
         description: offering.description,
         instructors: [],
         headerMetadata: [
+          {
+            label: "Provided by",
+            value: <RecordAttribution name={offering.organization} href={publicInstitutionHref(offering.organization)} />,
+          },
           { label: "Delivery", value: offering.delivery },
           ...(offering.curriculumVersion === undefined
             ? []
