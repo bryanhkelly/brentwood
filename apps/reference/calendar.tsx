@@ -3,6 +3,9 @@ import {
   Button,
   CalendarPage,
   CalendarSourceFilter,
+  Checkbox,
+  Select,
+  ScheduleConflictList,
   Drawer,
   Field,
   Input,
@@ -20,7 +23,7 @@ import {
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning";
 import { launchSchedule } from "../../src/reference/fixtures/site-launch-state";
 import { personas, type Persona } from "./persona";
-import { restoreCalendarEvents, visiblePersonalEvents, type PersonalCalendarEvent } from "./calendar-state";
+import { calendarOccurrences, exportCalendarIcs, respondToCalendarEvent, restoreCalendarEvents, visiblePersonalEvents, type CalendarResponse, type PersonalCalendarEvent } from "./calendar-state";
 import type { PilotState } from "./state";
 
 const demoToday = "2026-12-06";
@@ -35,7 +38,7 @@ const sources = [
   "Personal",
 ] as const;
 type Source = (typeof sources)[number];
-type Entry = ScheduleEntry & { sourceLabel: Source; destination?: string };
+type Entry = ScheduleEntry & { sourceLabel: Source; destination?: string; seriesId?: string; occurrenceStart?: string; cancelled?: boolean };
 const sourceColors: Record<Source, ScheduleColor> = {
   Classes: "learning",
   Assignments: "assessment",
@@ -172,16 +175,22 @@ function projection(state: PilotState, persona: Persona): Entry[] {
     { id: "holiday-2", date: "2027-01-01", title: "New Year's Day", timeLabel: "All day", sourceLabel: "Observances" },
   );
   rows.push(
-    ...visiblePersonalEvents(state.calendarEvents ?? [], persona).map((event): Entry => ({
-      id: event.id,
-      date: event.date,
-      title: event.title + (event.cancelled ? " (Cancelled)" : ""),
-      description: event.description,
-      timeLabel: event.start + "–" + event.end,
-      startMinute: minute(event.start),
-      endMinute: minute(event.end),
-      sourceLabel: "Personal",
-    })),
+    ...visiblePersonalEvents(state.calendarEvents ?? [], persona).flatMap((event) =>
+      calendarOccurrences(event).map((occurrence): Entry => ({
+        id: occurrence.id,
+        date: occurrence.date,
+        seriesId: event.id,
+        occurrenceStart: occurrence.starts,
+        title: event.title + (event.cancelled ? " (Cancelled)" : event.responses?.[persona] === "declined" ? " (Declined)" : ""),
+        description: event.description,
+        timeLabel: event.allDay ? "All day" : event.start + "–" + event.end,
+        startMinute: event.allDay ? undefined : minute(event.start),
+        endMinute: event.allDay ? undefined : minute(event.end),
+        allDay: event.allDay,
+        cancelled: event.cancelled,
+        sourceLabel: "Personal",
+      })),
+    ),
   );
   return rows
     .map((entry) => ({ ...entry, color: sourceColors[entry.sourceLabel] }))
@@ -228,7 +237,13 @@ export function ReferenceCalendar({
   });
   const selected = events.find((event) => event.id === opened);
   const visibleDraft = draft?.owner === persona ? draft : undefined;
-  const personal = (state.calendarEvents ?? []).find((event) => event.id === opened && event.owner === persona);
+  const related = visiblePersonalEvents(state.calendarEvents ?? [], persona).find((event) => event.id === selected?.seriesId);
+  const personal = related?.owner === persona ? related : undefined;
+  const conflicts = visibleDraft && !visibleDraft.allDay
+    ? events.filter((event) => !event.cancelled && event.seriesId !== visibleDraft.id &&
+      event.date === visibleDraft.date && event.startMinute !== undefined && event.endMinute !== undefined &&
+      minute(visibleDraft.start) < event.endMinute && minute(visibleDraft.end) > event.startMinute)
+    : [];
   function navigate(delta: number) {
     if (view === "month") {
       const next = day(first);
@@ -245,6 +260,14 @@ export function ReferenceCalendar({
   }
   function save() {
     if (!draft || draft.owner !== persona) return;
+    if (draft.repeat && (!Number.isInteger(draft.count ?? 2) || (draft.count ?? 2) < 2 || (draft.count ?? 2) > 52)) {
+      setError("Choose between 2 and 52 occurrences.");
+      return;
+    }
+    if (draft.allDay && draft.through && (draft.through < draft.date || Date.parse(draft.through) - Date.parse(draft.date) > 30 * 86400000)) {
+      setError("Choose a through date within 30 days of the start.");
+      return;
+    }
     const event = restoreCalendarEvents([{ ...draft, id: draft.id || "personal-" + crypto.randomUUID() }])[0];
     if (!event) {
       setError("Enter a title, valid date and an end time after the start.");
@@ -256,7 +279,27 @@ export function ReferenceCalendar({
     });
     setDate(event.date);
     setDraft(undefined);
-    setOpened(event.id);
+    setOpened(calendarOccurrences(event)[0]?.id);
+  }
+  function respond(response: CalendarResponse) {
+    if (!related) return;
+    update({ ...state, calendarEvents: (state.calendarEvents ?? []).map((event) => event.id === related.id ? respondToCalendarEvent(event, persona, response) : event) });
+  }
+  function cancelOccurrence() {
+    if (!personal || !selected?.occurrenceStart) return;
+    const date = selected.occurrenceStart;
+    update({ ...state, calendarEvents: (state.calendarEvents ?? []).map((event) => event.id === personal.id ? { ...event, excludedDates: [...new Set([...(event.excludedDates ?? []), date])] } : event) });
+    setOpened(undefined);
+  }
+  function exportVisible() {
+    const dates = view === "month" ? cells.flatMap((cell) => cell ? [cell.date] : []) : view === "day" ? [date] : week.map((day) => day.date);
+    const blob = new Blob([exportCalendarIcs(rows.filter((entry) => dates.includes(entry.date)))], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "brentwood-calendar.ics";
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   function cancelEvent() {
     if (!personal) return;
@@ -295,7 +338,12 @@ export function ReferenceCalendar({
       onSlotSelect={(day, start) =>
         edit({ ...newDraft(persona, day), start: clock(start), end: clock(Math.min(start + 60, 1439)) })
       }
-      actions={<Button onClick={() => edit(newDraft(persona, date))}>Create event</Button>}
+      actions={
+        <Inline>
+          <Button variant="outline" onClick={exportVisible}>Export calendar</Button>
+          <Button onClick={() => edit(newDraft(persona, date))}>Create event</Button>
+        </Inline>
+      }
       filters={
         <Field label="Search events">
           <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search calendar" />
@@ -365,16 +413,36 @@ export function ReferenceCalendar({
                     { label: "Time", value: selected.timeLabel },
                     { label: "Calendar", value: selected.sourceLabel },
                     { label: "Details", value: selected.description || "No additional details" },
+                    ...(related ? [{ label: "Organizer", value: personaNames[related.owner] },
+                      { label: "Invited", value: related.invitees.map((invitee) => personaNames[invitee] + " (" + (related.responses?.[invitee] ?? "Awaiting response") + ")").join(", ") || "None" },
+                      { label: "Repeat", value: related.repeat ? related.repeat + " · " + related.count + " occurrences" : "Does not repeat" }] : []),
                   ]}
                 />
                 {selected.destination && persona === "dashboard" && (
                   <Button onClick={() => go(selected.destination!)}>Open class</Button>
                 )}
+                {related && !related.cancelled && related.invitees.includes(persona) && (
+                  <Panel title="Your invitation">
+                    <Inline>
+                      {(["accepted", "tentative", "declined"] as const).map((response) => (
+                        <Button
+                          key={response}
+                          variant={related.responses?.[persona] === response ? "outline-selected" : "outline"}
+                          aria-pressed={related.responses?.[persona] === response}
+                          onClick={() => respond(response)}
+                        >
+                          {response === "accepted" ? "Accept" : response === "tentative" ? "Maybe" : "Decline"}
+                        </Button>
+                      ))}
+                    </Inline>
+                  </Panel>
+                )}
                 {personal && !personal.cancelled && (
                   <Inline>
-                    <Button onClick={() => edit(personal)}>Edit or reschedule</Button>
+                    <Button onClick={() => edit(personal)}>{personal.repeat ? "Edit series" : "Edit or reschedule"}</Button>
+                    {personal.repeat && <Button variant="outline" onClick={cancelOccurrence}>Cancel occurrence</Button>}
                     <Button variant="outline" onClick={cancelEvent}>
-                      Cancel event
+                      {personal.repeat ? "Cancel series" : "Cancel event"}
                     </Button>
                   </Inline>
                 )}
@@ -400,20 +468,36 @@ export function ReferenceCalendar({
                     onChange={(event) => setDraft({ ...draft, date: event.target.value })}
                   />
                 </Field>
-                <Field label="Starts" required>
-                  <Input
-                    type="time"
-                    value={draft.start}
-                    onChange={(event) => setDraft({ ...draft, start: event.target.value })}
-                  />
+                <Field label="All-day event">
+                  <Checkbox checked={draft.allDay === true} onChange={(event) => setDraft({ ...draft, allDay: event.target.checked, through: undefined })} />
                 </Field>
-                <Field label="Ends" required>
-                  <Input
-                    type="time"
-                    value={draft.end}
-                    onChange={(event) => setDraft({ ...draft, end: event.target.value })}
-                  />
+                {draft.allDay ? (
+                  <Field label="Through date" description="Inclusive; leave blank for one day.">
+                    <Input type="date" min={draft.date} value={draft.through ?? ""} onChange={(event) => setDraft({ ...draft, through: event.target.value })} />
+                  </Field>
+                ) : (
+                  <>
+                    <Field label="Starts" required>
+                      <Input type="time" value={draft.start} onChange={(event) => setDraft({ ...draft, start: event.target.value })} />
+                    </Field>
+                    <Field label="Ends" required>
+                      <Input type="time" value={draft.end} onChange={(event) => setDraft({ ...draft, end: event.target.value })} />
+                    </Field>
+                  </>
+                )}
+                <Field label="Repeat">
+                  <Select value={draft.repeat ?? "none"} onChange={(event) => setDraft({ ...draft, repeat: event.target.value === "daily" || event.target.value === "weekly" ? event.target.value : undefined })}>
+                    <option value="none">Does not repeat</option>
+                    <option value="daily">Daily</option>
+                    <option value="weekly">Weekly</option>
+                  </Select>
                 </Field>
+                {draft.repeat && (
+                  <Field label="Occurrences" description="2–52 occurrences in the fictional calendar.">
+                    <Input type="number" min={2} max={52} value={draft.count ?? 2} onChange={(event) => setDraft({ ...draft, count: Number(event.target.value) })} />
+                  </Field>
+                )}
+                <ScheduleConflictList items={conflicts.map((entry) => ({ id: entry.id, title: entry.title, detail: entry.timeLabel + " · Overlaps the requested time", severity: "warning" }))} />
                 <Panel
                   title="Invite demo participants"
                   description="Shared fictional calendar visibility only; no external invitations are sent."

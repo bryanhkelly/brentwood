@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { restoreCalendarEvents, visiblePersonalEvents } from "./calendar-state.ts";
+import { calendarOccurrences, exportCalendarIcs, respondToCalendarEvent, restoreCalendarEvents, visiblePersonalEvents } from "./calendar-state.ts";
 import {
   notificationItems,
   changeNotificationStatus,
@@ -938,4 +938,22 @@ test("personal calendar events persist and are visible only to owner and invitee
   assert.deepEqual(restoreCalendarEvents([{ ...event, date: "2026-02-30" }, { ...event, end: "08:00" }]), []);
   const cancelled = { ...event, cancelled: true };
   assert.deepEqual(restoreCalendarEvents([cancelled]), [cancelled]);
+});
+
+test("calendar recurrence, all-day spans, exceptions, RSVP and ICS export", () => {
+  const event = restoreCalendarEvents([{
+    id: "series", owner: "teaching", title: "Community, learning", description: "Line one\nLine two",
+    date: "2026-12-07", start: "09:00", end: "10:00", invitees: ["family"], cancelled: false,
+    repeat: "weekly", count: 3, allDay: true, through: "2026-12-08", excludedDates: ["2026-12-14"],
+  }])[0]!;
+  assert.deepEqual(calendarOccurrences(event).map((occurrence) => occurrence.date), [
+    "2026-12-07", "2026-12-08", "2026-12-21", "2026-12-22",
+  ]);
+  assert.equal(respondToCalendarEvent(event, "dashboard", "accepted"), event);
+  const accepted = respondToCalendarEvent(event, "family", "accepted");
+  assert.equal(restoreCalendarEvents([accepted])[0]?.responses?.family, "accepted");
+  const ics = exportCalendarIcs([{ id: event.id, date: event.date, title: event.title, timeLabel: "All day", allDay: true }]);
+  assert.match(ics, /DTSTART;VALUE=DATE:20261207/);
+  assert.match(ics, /SUMMARY:Community\\, learning/);
+  assert.match(ics, /END:VCALENDAR\r\n$/);
 });

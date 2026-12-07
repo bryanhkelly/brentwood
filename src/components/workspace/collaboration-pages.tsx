@@ -307,7 +307,7 @@ export function CalendarPage(props: CalendarPageProps) {
                         {
                           id: "agenda",
                           label: "Agenda",
-                          content: <WeeklyAgenda {...shared} label="Daily agenda" days={props.weekDays} />,
+                          content: <WeeklyAgenda {...shared} label="Weekly agenda" days={props.weekDays} range={props.timeGrid} />,
                         },
                       ]}
                     />

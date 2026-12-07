@@ -36,6 +36,7 @@ export function WeeklyAgenda({
   entries,
   onEntryOpen,
   label: labelProp,
+  range = false,
 }: {
   days: readonly ScheduleDay[];
   selectedDate: string;
@@ -43,12 +44,13 @@ export function WeeklyAgenda({
   entries: readonly ScheduleEntry[];
   onEntryOpen: (entry: ScheduleEntry) => void;
   label?: string;
+  range?: boolean;
 }) {
   const { strings } = useBrentwood();
   const label = labelProp ?? strings.schedule.schedule;
   const headingId = useId();
   const selected = days.find((day) => day.date === selectedDate);
-  const visible = entries.filter((entry) => entry.date === selectedDate);
+  const visible = entries.filter((entry) => range ? days.some((day) => day.date === entry.date) : entry.date === selectedDate);
   return (
     <Stack gap="relaxed">
       <div role="group" aria-label={label + " dates"} className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
@@ -73,7 +75,7 @@ export function WeeklyAgenda({
       <section aria-labelledby={headingId} className="min-w-0">
         <Stack gap="standard">
           <Typography as="h2" id={headingId} variant="section">
-            {selected?.label ?? strings.schedule.selectedDate}
+            {range ? label : selected?.label ?? strings.schedule.selectedDate}
           </Typography>
           {visible.length ? (
             <ul className="divide-y divide-border border border-border bg-card">
@@ -82,6 +84,7 @@ export function WeeklyAgenda({
                   <Inline align="start" justify="between" gap="standard">
                     <Stack gap="compact" className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                       <Typography variant="caption" tone="muted">
+                        {range ? (days.find((day) => day.date === entry.date)?.label ?? entry.date) + " · " : ""}
                         {entry.timeLabel}
                         {entry.sourceLabel ? " · " + entry.sourceLabel : ""}
                       </Typography>
