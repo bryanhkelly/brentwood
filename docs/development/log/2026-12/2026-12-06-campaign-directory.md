@@ -1,0 +1,3 @@
+# Campaign directory and persisted reference lifecycle
+
+Recovered the campaign collection and detail routes with a single shared synthetic lifecycle. Outreach handoff creates or reopens a record linked to the saved plan. Drafts, frozen recipient projections, cancellation, reconciliation and retry persist in browser storage. The canonical directory uses existing Brentwood table and field components. The Storybook campaign fixture reuses the same reference state commands. No real send, backend or permission enforcement is introduced. Removed the two unused imports reported by CI. Added persisted readback and connected browser assertions; exact revision verification pending.

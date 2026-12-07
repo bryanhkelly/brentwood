@@ -9,7 +9,9 @@ import {
 } from "../../src/reference/fixtures/outreach-state";
 import { launchInterests } from "../../src/reference/fixtures/site-launch-state";
 import type { PilotState } from "./state";
-import { routes } from "./routes";
+import { campaignPath, routes } from "./routes";
+import { newCampaign } from "../../src/reference/fixtures/campaign-state";
+import { eligibleCampaign } from "../../src/reference/fixtures/outreach-state";
 
 export function OutreachExperience({
   state,
@@ -65,8 +67,12 @@ export function OutreachExperience({
       }}
       onArchive={(id) => changeRecord(id, { archived: true })}
       onPrepareCampaign={(id) => {
-        update({ ...state, outreachHandoff: id });
-        go(routes.campaigns.path);
+        const plan = eligibleCampaign(state.outreachPlans, id);
+        if (!plan) return;
+        const existing = state.campaigns.find((record) => record.sourcePlanId === id);
+        const record = existing ?? newCampaign((state.campaigns.at(-1)?.id ?? 0) + 1, id, plan.content.title, plan.content.message);
+        update({ ...state, outreachHandoff: id, campaigns: existing ? state.campaigns : [...state.campaigns, record] });
+        go(campaignPath(record.id));
       }}
       onOpenEvents={() => go(routes.events.path)}
     />

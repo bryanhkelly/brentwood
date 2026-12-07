@@ -23,9 +23,12 @@ import {
 import type { OutreachRecord } from "../../src/components/workspace/outreach-workspace";
 import { eligibleCampaign, restoreOutreach } from "../../src/reference/fixtures/outreach-state.ts";
 
+import { restoreCampaigns, type CampaignRecord } from "../../src/reference/fixtures/campaign-state.ts";
+
 export const storageKey = "brentwood-reference:pilot:v1";
 
 export type PilotState = {
+  campaigns: CampaignRecord[];
   outreachPlans: OutreachRecord[];
   outreachHandoff: number | null;
   classroom: ClassroomProjection;
@@ -56,6 +59,7 @@ export type PilotState = {
 
 export function initialState(): PilotState {
   return {
+    campaigns: [],
     outreachPlans: [],
     outreachHandoff: null,
     classroom: initialClassroom,
@@ -123,6 +127,7 @@ export function restoreState(raw: string | null): PilotState {
     const website = restoreWebsite(value.website);
     const outreachPlans = restoreOutreach(value.outreachPlans);
     return reconcileLaunchReadiness({
+      campaigns: restoreCampaigns(value.campaigns),
       outreachPlans,
       outreachHandoff: eligibleCampaign(outreachPlans, value.outreachHandoff)?.id ?? null,
       classroom: restoreClassroom(value.classroom),

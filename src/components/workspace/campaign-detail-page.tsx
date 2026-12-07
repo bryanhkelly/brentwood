@@ -42,6 +42,7 @@ export type CampaignDetailPageProps = {
   onRetry: () => void;
   toasts: ToastMessage[];
   onDismissToast: (id: string) => void;
+  onBack?: () => void;
 };
 
 /** Controlled campaign detail. Recipient eligibility, scheduling and delivery outcomes belong to the caller. */
@@ -61,9 +62,10 @@ export function CampaignDetailPage({
   onRetry,
   toasts,
   onDismissToast,
+  onBack,
 }: CampaignDetailPageProps) {
   const titleId = useId();
-  const locked = state === "scheduled" || state === "sent";
+  const locked = state !== "draft";
   const shown = snapshot ?? projection;
   const { name, audience, content, sender, date, time, zone } = locked ? shown : draft;
   const onNameChange = (name: string) => onDraftChange({ ...draft, name });
@@ -86,6 +88,8 @@ export function CampaignDetailPage({
         eyebrow="Communications"
         subtitle="Scheduling freezes the audience, content, sender and delivery window."
         actions={
+          <Inline>
+            {onBack && <Button variant="outline" onClick={onBack}>All campaigns</Button>}
           <StatusBadge
             tone={
               state === "sent"
@@ -99,6 +103,7 @@ export function CampaignDetailPage({
           >
             {state}
           </StatusBadge>
+          </Inline>
         }
       />
       <Grid columns={2}>
@@ -233,6 +238,64 @@ export function CampaignDetailPage({
         toasts={toasts}
         onDismiss={onDismissToast}
       />
+    </PageFrame>
+  );
+}
+
+export type CampaignDirectoryRow = {
+  id: string;
+  name: string;
+  audience: string;
+  status: CampaignStatus;
+  schedule: string;
+  source: string;
+};
+
+export type CampaignsPageProps = {
+  rows: readonly CampaignDirectoryRow[];
+  query: string;
+  onQueryChange: (query: string) => void;
+  onOpen: (id: string) => void;
+  onCreate: () => void;
+};
+
+export function CampaignsPage({ rows, query, onQueryChange, onOpen, onCreate }: CampaignsPageProps) {
+  const titleId = useId();
+  return (
+    <PageFrame width="wide" aria-labelledby={titleId}>
+      <PageHeader
+        titleId={titleId}
+        title="Campaigns"
+        eyebrow="Communications"
+        subtitle="Manage drafts, scheduled campaigns and recorded delivery results."
+        actions={<Button onClick={onCreate}>Create campaign</Button>}
+      />
+      <Stack>
+        <Field label="Search campaigns">
+          <Input value={query} onChange={(event) => onQueryChange(event.target.value)} />
+        </Field>
+        <DirectoryTable
+          label="Campaign directory"
+          caption="Saved campaign records"
+          rows={rows}
+          rowKey={(row) => row.id}
+          columns={[
+            {
+              id: "name",
+              title: "Campaign",
+              render: (row) => <Button variant="ghost" onClick={() => onOpen(row.id)}>{row.name}</Button>,
+            },
+            { id: "audience", title: "Audience", render: (row) => row.audience },
+            { id: "status", title: "Status", render: (row) => <StatusBadge tone={row.status === "sent" ? "success" : "neutral"}>{row.status}</StatusBadge> },
+            { id: "schedule", title: "Schedule", render: (row) => row.schedule },
+            { id: "source", title: "Source", render: (row) => row.source },
+          ]}
+          rowActions={[
+            { id: "open", label: "Open campaign", allowed: () => true, onClick: (row) => onOpen(row.id) },
+          ]}
+          rowActionsPresentation="menu"
+        />
+      </Stack>
     </PageFrame>
   );
 }

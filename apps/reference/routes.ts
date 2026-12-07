@@ -385,6 +385,8 @@ export function resolveRoute(path: string) {
   if (path === routes.analysis.path) return { kind: "analysis" } as const;
   if (path === routes.platform.path) return { kind: "platform" } as const;
   if (path === routes.campaigns.path) return { kind: "campaigns" } as const;
+  const campaign = /^\/organizations\/community\/campaigns\/([1-9]\d*)$/.exec(path);
+  if (campaign) return { kind: "campaignDetail", campaignId: Number(campaign[1]) } as const;
   if (path === routes.services.path) return { kind: "services" } as const;
   if (path === routes.assistant.path) return { kind: "assistant" } as const;
   if (path === routes.curriculum.path) return { kind: "curriculum" } as const;
@@ -455,3 +457,7 @@ export const contextualCatalog = {
   "shared.dashboard": "persona-selected workspace home",
   "shared.not-found": "missing-route recovery",
 } as const;
+
+export function campaignPath(id: number) {
+  return routes.campaigns.path + "/" + id;
+}

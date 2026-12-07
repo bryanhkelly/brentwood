@@ -293,3 +293,23 @@ test("outreach restores structured planning and rejects incomplete recipient sel
   assert.equal(validOutreachDraft(draft), true);
   assert.equal(validOutreachDraft({ ...draft, recipients: [] }), false);
 });
+
+test("campaign lifecycle preserves the frozen audience and delivery outcomes across reload", async () => {
+  const { newCampaign, changeCampaign, restoreCampaigns } =
+    await import("../../src/reference/fixtures/campaign-state.ts");
+  const seed = initialState();
+  const draft = newCampaign(1, 4, "Invitation", "Example copy");
+  draft.draft.audience = "Admitted applicants";
+  const scheduled = changeCampaign(draft, "schedule");
+  assert.equal(scheduled.status, "scheduled");
+  assert.ok(scheduled.snapshot?.consented.every((item) => item.outcome === "Pending"));
+  assert.equal(changeCampaign(scheduled, "schedule"), scheduled);
+  const sent = changeCampaign(scheduled, "reconcile");
+  assert.equal(sent.snapshot?.consented.find((item) => item.name === "Alex Morgan")?.outcome, "Failed");
+  const retried = changeCampaign(sent, "retry");
+  assert.ok(retried.snapshot?.consented.every((item) => item.outcome === "Delivered"));
+  assert.deepEqual(restoreState(JSON.stringify({ ...seed, campaigns: [retried] })).campaigns, [retried]);
+  assert.deepEqual(restoreCampaigns([changeCampaign(scheduled, "cancel")]), [changeCampaign(scheduled, "cancel")]);
+  assert.equal(changeCampaign(sent, "cancel"), sent);
+  assert.equal(changeCampaign(newCampaign(2), "schedule").status, "draft");
+});

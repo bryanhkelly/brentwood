@@ -30,8 +30,7 @@ import { classPath, resolveRoute, routes, staffClassPath } from "./routes";
 import { StaffClass, StaffHome } from "./staff";
 import { extendedPages } from "./extended";
 import { OutreachExperience } from "./outreach";
-import { CampaignOperations } from "../../src/reference/fixtures/operational-examples";
-import { eligibleCampaign } from "../../src/reference/fixtures/outreach-state";
+import { CampaignExperience } from "./campaigns";
 import {
   ClassroomDisplayExample,
   FacilitatorSessionExample,
@@ -491,15 +490,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         onOpenDisplay={() => navigate(routes.display.path)}
       />
     );
-  } else if (route.kind === "campaigns") {
-    const handoff = eligibleCampaign(state.outreachPlans, state.outreachHandoff);
-    page = (
-      <CampaignOperations
-        key={epoch + ":" + (handoff?.id ?? "default")}
-        initialName={handoff?.content.title}
-        initialContent={handoff?.content.message}
-      />
-    );
+  } else if (route.kind === "campaigns" || route.kind === "campaignDetail") {
+    page = <CampaignExperience state={state} update={update} go={navigate} id={route.kind === "campaignDetail" ? route.campaignId : undefined} />;
   } else if (isExtended) {
     const Experience = extendedPages[route.kind as keyof typeof extendedPages];
     page = <Experience key={route.kind + epoch} />;

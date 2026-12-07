@@ -63,6 +63,7 @@ export function routePersona(route: ReturnType<typeof resolveRoute>): Persona | 
               "websiteBrand",
               "websitePreview",
               "campaigns",
+              "campaignDetail",
               "services",
               "procurement",
               "billing",

@@ -1,5 +1,14 @@
 import { useState } from "react";
 import {
+  audienceCatalog,
+  campaignProjection,
+  campaignSenders,
+  canScheduleCampaign,
+  changeCampaign,
+  newCampaign,
+  type CampaignRecord,
+} from "./campaign-state";
+import {
   CampaignDetailPage,
   ActionDialog,
   Breadcrumbs,
@@ -10,7 +19,6 @@ import {
   Field,
   Grid,
   Inline,
-  Input,
   OverflowMenu,
   PageFrame,
   PageHeader,
@@ -20,7 +28,6 @@ import {
   Select,
   Stack,
   StatusBadge,
-  Textarea,
   ToastRegion,
   Typography,
   Notice,
@@ -538,137 +545,67 @@ export function PlatformAdministration() {
   );
 }
 
-const audienceCatalog = {
-  "Interested families": {
-    consented: [
-      { name: "Jordan Ellis", outcome: "Delivered" },
-      { name: "Alex Morgan", outcome: "Delivered" },
-      { name: "Riley Chen", outcome: "Delivered" },
-    ],
-    suppressed: [{ name: "Sam Rivera", reason: "No consent" }],
-  },
-  "Admitted applicants": {
-    consented: [
-      { name: "Riley Chen", outcome: "Delivered" },
-      { name: "Alex Morgan", outcome: "Failed" },
-    ],
-    suppressed: [
-      { name: "Sam Rivera", reason: "No consent" },
-      { name: "Jordan Ellis", reason: "Not admitted" },
-    ],
-  },
-  "Active learners": {
-    consented: [
-      { name: "Alex Morgan", outcome: "Delivered" },
-      { name: "Riley Chen", outcome: "Delivered" },
-    ],
-    suppressed: [],
-  },
-} as const;
-type AudienceName = keyof typeof audienceCatalog;
-type RecipientOutcome = "Delivered" | "Failed" | "Pending";
 export function CampaignOperations({
   initialName,
   initialContent,
-}: { initialName?: string; initialContent?: string } = {}) {
-  const [name, setName] = useState(initialName ?? "December learning preview");
-  const [state, setState] = useState<"draft" | "scheduled" | "sent" | "cancelled">("draft");
-  const [audience, setAudience] = useState<AudienceName>("Interested families");
-  const [content, setContent] = useState(initialContent ?? "Join us for the December learning preview.");
-  const [sender, setSender] = useState("Cedar Learning <updates@example.com>");
-  const [date, setDate] = useState("2026-12-15");
-  const [time, setTime] = useState("09:00");
-  const [zone, setZone] = useState("America/New_York");
-  const [snapshot, setSnapshot] = useState<null | {
-    name: string;
-    audience: AudienceName;
-    content: string;
-    sender: string;
-    date: string;
-    time: string;
-    zone: string;
-    consented: { name: string; outcome: RecipientOutcome }[];
-    suppressed: { name: string; reason: string }[];
-  }>(null);
+  record,
+  onRecordChange,
+  onBack,
+}: {
+  initialName?: string;
+  initialContent?: string;
+  record?: CampaignRecord;
+  onRecordChange?: (record: CampaignRecord) => void;
+  onBack?: () => void;
+} = {}) {
+  const [local, setLocal] = useState(() =>
+    newCampaign(
+      1,
+      null,
+      initialName ?? "December learning preview",
+      initialContent ?? "Join us for the December learning preview.",
+    ),
+  );
+  const current = record ?? local;
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
-  const projection = audienceCatalog[audience];
-  const projectionView = {
-    name,
-    audience,
-    content,
-    sender,
-    date,
-    time,
-    zone,
-    consented: projection.consented.map((person) => ({ name: person.name, outcome: "Pending" as RecipientOutcome })),
-    suppressed: [...projection.suppressed],
-  };
-  function schedule() {
-    const source = audienceCatalog[audience];
-    setSnapshot({
-      name,
-      audience,
-      content,
-      sender,
-      date,
-      time,
-      zone,
-      consented: source.consented.map((person) => ({ ...person })),
-      suppressed: source.suppressed.map((person) => ({ ...person })),
-    });
-    setState("scheduled");
-    setToasts([
-      {
-        id: "scheduled",
-        title: "Campaign scheduled",
-        description: `${audience} · ${date} ${time} ${zone}`,
-        tone: "info",
-      },
-    ]);
+  function update(next: CampaignRecord) {
+    if (onRecordChange) onRecordChange(next);
+    else setLocal(next);
   }
-  function reconcile() {
-    setState("sent");
-    setToasts([{ id: "sent", title: "Delivery reconciled", tone: "success" }]);
-  }
-  function retry() {
-    setSnapshot(
-      (current) =>
-        current && {
-          ...current,
-          consented: current.consented.map((person) =>
-            person.outcome === "Failed" ? { ...person, outcome: "Delivered" } : person,
-          ),
+  function command(action: Parameters<typeof changeCampaign>[1]) {
+    const next = changeCampaign(current, action);
+    if (next === current) return;
+    update(next);
+    if (action === "schedule" || action === "reconcile") {
+      setToasts([
+        {
+          id: action,
+          title: action === "schedule" ? "Campaign scheduled" : "Delivery reconciled",
+          tone: action === "schedule" ? "info" : "success",
         },
-    );
+      ]);
+    }
   }
   return (
     <CampaignDetailPage
-      draft={{ name, audience, content, sender, date, time, zone }}
-      state={state}
-      projection={projectionView}
-      snapshot={snapshot}
+      draft={current.draft}
+      state={current.status}
+      projection={campaignProjection(current.draft)}
+      snapshot={current.snapshot}
       audiences={Object.keys(audienceCatalog)}
-      senders={["Cedar Learning <updates@example.com>", "North site <north@example.com>"]}
-      canSchedule={!!name.trim() && !!content.trim() && !!date && !!time && projection.consented.length > 0}
+      senders={campaignSenders}
+      canSchedule={canScheduleCampaign(current)}
       onDraftChange={(draft) => {
-        setName(draft.name);
-        if (Object.hasOwn(audienceCatalog, draft.audience)) setAudience(draft.audience as AudienceName);
-        setContent(draft.content);
-        setSender(draft.sender);
-        setDate(draft.date);
-        setTime(draft.time);
-        setZone(draft.zone);
+        if (current.status === "draft") update({ ...current, draft });
       }}
-      onSchedule={schedule}
-      onReconcile={reconcile}
-      onCancel={() => {
-        setState("cancelled");
-        setSnapshot(null);
-      }}
-      onReturnToDraft={() => setState("draft")}
-      onRetry={retry}
+      onSchedule={() => command("schedule")}
+      onReconcile={() => command("reconcile")}
+      onCancel={() => command("cancel")}
+      onReturnToDraft={() => command("reopen")}
+      onRetry={() => command("retry")}
+      onBack={onBack}
       toasts={toasts}
-      onDismissToast={(id) => setToasts((current) => current.filter((toast) => toast.id !== id))}
+      onDismissToast={(id) => setToasts((items) => items.filter((toast) => toast.id !== id))}
     />
   );
 }
