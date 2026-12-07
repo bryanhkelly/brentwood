@@ -71,7 +71,12 @@ try {
   await page.getByText("Use the fictional access code 000000.", { exact: true }).waitFor();
   await page.getByLabel("Access code").fill("000000");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await page.getByRole("heading", { name: "Your learning", exact: true }).waitFor();
+  await page.getByRole("heading", { name: /^Welcome,/, level: 1 }).waitFor();
+  await page.getByRole("heading", { name: "Your next steps" }).waitFor();
+  await page.getByRole("button", { name: "December 8", exact: true }).click();
+  await page.getByRole("button", { name: "December 8", exact: true }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "December 8", exact: true }).getAttribute("aria-pressed"), "true");
+  await page.getByRole("button", { name: "December 7, 1 scheduled", exact: true }).click();
   await verifySurface("dashboard");
   await page.getByRole("button", { name: "Account menu" }).click();
   await page.getByRole("menuitem", { name: "Account settings" }).click();
@@ -127,7 +132,7 @@ try {
   assert.equal(await page.getByRole("textbox", { name: "Session notes" }).inputValue(), "Check the original source.");
   await verifySurface("class-notes");
   await page.getByRole("link", { name: "Home", exact: true }).click();
-  await page.getByRole("heading", { name: "Your learning", exact: true }).waitFor();
+  await page.getByRole("heading", { name: /^Welcome,/, level: 1 }).waitFor();
   assert.equal(
     await page.getByRole("progressbar", { name: "Overall lesson progress" }).getAttribute("aria-valuenow"),
     "2",
@@ -139,7 +144,7 @@ try {
     "1",
   );
   await page.goto(origin + "/#/teaching");
-  await page.getByRole("heading", { name: "Teaching command center" }).waitFor();
+  await page.getByRole("heading", { name: /^Welcome,/, level: 1 }).waitFor();
   await verifySurface("instructor-dashboard");
   await page.getByRole("button", { name: "Open class" }).click();
   await page.getByRole("tab", { name: "Attendance" }).click();
@@ -150,11 +155,11 @@ try {
   await page.getByRole("tab", { name: "Gradebook" }).click();
   await verifySurface("instructor-gradebook");
   await page.goto(origin + "/#/family");
-  await page.getByRole("heading", { name: "Family overview" }).waitFor();
+  await page.getByRole("heading", { name: /^Welcome,/, level: 1 }).waitFor();
   await page.getByText("3 of 3", { exact: true }).waitFor();
   await verifySurface("guardian-dashboard");
   await page.goto(origin + "/#/facilitation");
-  await page.getByRole("heading", { name: "Facilitator command center" }).waitFor();
+  await page.getByRole("heading", { name: "Your facilitation day" }).waitFor();
   await page.getByRole("button", { name: "Open class" }).click();
   assert.equal(await page.getByRole("tab", { name: "Gradebook" }).count(), 0);
   await verifySurface("facilitator-class");
@@ -468,14 +473,14 @@ try {
   await page.getByText("Waiting for your facilitator to release a question.").waitFor();
   assert.equal(await page.getByText("DEMO-ABCDE", { exact: true }).count(), 0);
   await page.goto(origin + "/#/teaching");
-  await page.getByRole("heading", { name: "Teaching command center" }).waitFor();
+  await page.getByRole("heading", { name: /^Welcome,/, level: 1 }).waitFor();
   await page.getByRole("link", { name: "Messages", exact: true }).click();
   await page.getByRole("link", { name: "Attendance", exact: true }).waitFor();
   await page.reload();
   await page.getByRole("link", { name: "Attendance", exact: true }).waitFor();
   await page.goto(origin + "/#/unknown-reference-route");
   await page.getByRole("button", { name: "Return to workspace home" }).click();
-  await page.getByRole("heading", { name: "Teaching command center" }).waitFor();
+  await page.getByRole("heading", { name: /^Welcome,/, level: 1 }).waitFor();
   await page.goto(origin + "/#/learning/student-care");
   await page.getByRole("button", { name: "Request learning support" }).click();
   await page.goto(origin + "/#/student-services");
@@ -510,7 +515,7 @@ try {
   await page.getByLabel("Demo identity").selectOption("teaching");
   await page.getByLabel("Access code").fill("000000");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await page.getByRole("heading", { name: "Teaching command center" }).waitFor();
+  await page.getByRole("heading", { name: /^Welcome,/, level: 1 }).waitFor();
   assert.equal(await page.getByRole("link", { name: "My practice", exact: true }).count(), 0);
   await page.goto(origin + "/#/organizations/community/sites/center/faculty");
   await page.getByRole("button", { name: "Invite independent faculty" }).click();

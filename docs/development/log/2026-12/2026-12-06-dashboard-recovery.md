@@ -6,7 +6,7 @@ Baseline `460b1c43119554feae0ee62e71bcacb3d36ac5d8`. Restored a token-owned welc
 
 ## Verification
 
-Source and historical reference inspected; existing learner story extended. Local dependency installation, formatting, compilation, browser and PNG verification not run in this environment. Canonical CI and visual review required.
+Source and historical reference inspected; existing learner story extended and compact-calendar interaction covered. First CI revision `10e1a8a35796d2de262e50df89035c2befeaaeee` passed reference design audit, reference state tests, reference build and performance build/size. Documentation link corrected and browser assertions updated to reflect welcome headings. Final revision requires complete CI and visual review.
 
 ## Remaining work
 
@@ -14,5 +14,5 @@ Full historic role and multi-program parity, richer shared synthetic scenarios, 
 
 ## References
 
-- [Dashboard standard](../../product/DASHBOARD-EXPERIENCE-STANDARD.md)
+- [Dashboard standard](../../../product/DASHBOARD-EXPERIENCE-STANDARD.md)
 - [Historical dashboard](https://github.com/bryanhkelly/can-os/blob/db9c2de072b98ddb6bbfaca253315a269e6c01f3/src/components/workspace/dashboard-home.tsx)

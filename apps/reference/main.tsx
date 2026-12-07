@@ -571,13 +571,13 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         welcome={{ title: "Welcome, " + identity.name.split(" ")[0] + ".", context: "Family workspace · December 2026" }}
         quickActions={
           <>
-            <DashboardShortcut title="Attendance" icon={<ProductIcon name="calendar" />}>
+            <DashboardShortcut title="Attendance" description="Review learner attendance" icon={<ProductIcon name="calendar" />}>
               <Link href={"#" + routes.familyRecords.path} />
             </DashboardShortcut>
-            <DashboardShortcut title="Study groups" icon={<ProductIcon name="people" />}>
+            <DashboardShortcut title="Study groups" description="Manage participation permissions" icon={<ProductIcon name="people" />}>
               <Link href={"#" + routes.guardianGroups.path} />
             </DashboardShortcut>
-            <DashboardShortcut title="Conferences" icon={<ProductIcon name="communication" />}>
+            <DashboardShortcut title="Conferences" description="Meet with educators" icon={<ProductIcon name="communication" />}>
               <Link href={"#" + routes.conferences.path} />
             </DashboardShortcut>
           </>

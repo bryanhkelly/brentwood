@@ -33,7 +33,9 @@ export function MonthCalendar({
   cells: readonly (ScheduleDay | null)[];
 }) {
   const heading = useId();
+  const { strings } = useBrentwood();
   if (density === "compact") {
+    const selectedEntries = entries.filter((entry) => entry.date === selectedDate);
     return (
       <section aria-labelledby={heading} className="min-w-0">
         <Typography as="h2" variant="subheading" id={heading} className="mb-3">
@@ -43,7 +45,7 @@ export function MonthCalendar({
           <thead>
             <tr>
               {weekdays.map((day, i) => (
-                <th key={i} scope="col" className="pb-2 text-center text-xs font-medium text-muted-foreground">
+                <th key={i} scope="col" aria-label={day} className="pb-2 text-center text-xs font-medium text-muted-foreground">
                   {day.slice(0, 1)}
                 </th>
               ))}
@@ -64,7 +66,10 @@ export function MonthCalendar({
                           aria-label={day.label + (count ? `, ${count} scheduled` : "")}
                           aria-pressed={day.date === selectedDate}
                           aria-current={day.today ? "date" : undefined}
-                          className={cn("min-h-8 w-full min-w-0 px-0 tabular-nums", count > 0 && "font-bold underline")}
+                          className={cn(
+                            "min-h-8 w-full min-w-0 px-0 tabular-nums",
+                            count > 0 && "font-bold underline",
+                          )}
                           onClick={() => onDateChange(day.date)}
                         >
                           {day.shortLabel}
@@ -77,15 +82,28 @@ export function MonthCalendar({
             ))}
           </tbody>
         </table>
-        <ul className="mt-3 space-y-2 border-t border-border pt-3">
-          {entries.filter((entry) => entry.date === selectedDate).map((entry) => (
-            <li key={entry.id}>
-              <Button variant="outline" size="sm" className="h-auto w-full justify-start" onClick={() => onEntryOpen(entry)}>
-                {entry.timeLabel} · {entry.title}
-              </Button>
-            </li>
-          ))}
-        </ul>
+        <div className="mt-3 border-t border-border pt-3">
+          {selectedEntries.length ? (
+            <ul className="space-y-2">
+              {selectedEntries.map((entry) => (
+                <li key={entry.id}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-auto w-full justify-start whitespace-normal text-start"
+                    onClick={() => onEntryOpen(entry)}
+                  >
+                    {entry.timeLabel} · {entry.title}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p role="status" className="text-xs text-muted-foreground">
+              {strings.schedule.nothingScheduled}
+            </p>
+          )}
+        </div>
       </section>
     );
   }

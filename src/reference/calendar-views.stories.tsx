@@ -195,3 +195,37 @@ export const Interactive: Story = {
 };
 export const MonthVisualReview: Story = { render: () => <CalendarExample /> };
 export const WeekVisualReview: Story = { render: () => <CalendarExample initialView="week" /> };
+
+function CompactCalendarExample() {
+  const [date, setDate] = useState("2026-12-07");
+  const [opened, setOpened] = useState<ScheduleEntry | null>(null);
+  return (
+    <Stack className="max-w-72">
+      <MonthCalendar
+        density="compact"
+        label="December 2026"
+        weekdays={weekdays}
+        cells={[null, ...monthDays(12)]}
+        entries={entries}
+        selectedDate={date}
+        onDateChange={setDate}
+        onEntryOpen={setOpened}
+      />
+      {opened && <Notice tone="info">{opened.title}</Notice>}
+    </Stack>
+  );
+}
+
+export const CompactInteractive: Story = {
+  render: () => <CompactCalendarExample />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: /December 8, 2026/ }));
+    await expect(canvas.getByText("No scheduled events")).toBeVisible();
+    const day = canvas.getByRole("button", { name: /December 9, 2026, 1 scheduled/ });
+    await userEvent.click(day);
+    await expect(day).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(canvas.getByRole("button", { name: /Family conference/ }));
+    await expect(canvas.getByText("Family conference", { exact: true })).toBeVisible();
+  },
+};

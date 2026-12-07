@@ -29,7 +29,10 @@ export function StaffHome({ state, mode, open }: { state: PilotState; mode: Staf
     <TeachingDashboardPage
       mode={mode}
       welcome={{
-        title: mode === "instructor" ? "Welcome, " + instructorFor(state).name.split(" ")[0] + "." : "Your facilitation day",
+        title:
+          mode === "instructor"
+            ? "Welcome, " + instructorFor(state).name.split(" ")[0] + "."
+            : "Your facilitation day",
         context: "Community learning · December 2026",
       }}
       quickActions={
@@ -46,7 +49,7 @@ export function StaffHome({ state, mode, open }: { state: PilotState; mode: Staf
             </DashboardShortcut>
           )}
           {mode === "instructor" && (
-            <DashboardShortcut title="Messages" icon={<ProductIcon name="communication" />}>
+            <DashboardShortcut title="Messages" description="Open instructor conversations" icon={<ProductIcon name="communication" />}>
               <Link href={"#" + routes.messages.path} />
             </DashboardShortcut>
           )}
