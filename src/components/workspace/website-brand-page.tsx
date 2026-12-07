@@ -12,6 +12,7 @@ import { Select } from "../ui/select";
 import { SelectionCard } from "./selection-card";
 import { Textarea } from "../ui/textarea";
 import { Typography } from "../ui/typography";
+import { PaletteChoiceField, type PaletteChoice } from "./visual-choice-fields";
 
 export type WebsiteBrandDraft = {
   identity: string;
@@ -35,6 +36,7 @@ export type WebsiteBrandPageProps = {
   templates: readonly { code: string; name: string }[];
   designs: readonly { id: string; name: string; description: string; media?: ReactNode }[];
   palettes: readonly string[];
+  paletteChoices?: readonly PaletteChoice[];
   typographyOptions: readonly string[];
   faculty: string;
   revisions: readonly { id: number }[];
@@ -60,6 +62,7 @@ export function WebsiteBrandPage({
   templates,
   designs,
   palettes,
+  paletteChoices,
   typographyOptions,
   faculty,
   revisions,
@@ -160,15 +163,24 @@ export function WebsiteBrandPage({
                   onChange={(e) => onDraftChange({ ...draft, contact: e.target.value })}
                 />
               </Field>
-              <Field label="Color palette">
-                <Select value={draft.palette} onChange={(e) => onDraftChange({ ...draft, palette: e.target.value })}>
-                  {palettes.map((item) => (
-                    <option key={item} value={item}>
-                      {item}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
+              {paletteChoices ? (
+                <PaletteChoiceField
+                  label="Website color palette"
+                  options={paletteChoices}
+                  value={draft.palette}
+                  onChange={(palette) => onDraftChange({ ...draft, palette })}
+                />
+              ) : (
+                <Field label="Color palette">
+                  <Select value={draft.palette} onChange={(e) => onDraftChange({ ...draft, palette: e.target.value })}>
+                    {palettes.map((item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+              )}
               <Field label="Typography">
                 <Select
                   value={draft.typography}
