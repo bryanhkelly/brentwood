@@ -61,7 +61,7 @@ export function SiteLeaderDashboardPage({
       <QueryState loading={loading && "Loading site overview…"} error={error} onRetry={onRetry}>
         {snapshot && (
           <DashboardLayout
-            wallpaper={
+            featured={
               snapshot.readiness && (
                 <Surface tone="panel" padding="relaxed">
                   <Stack>
@@ -101,28 +101,6 @@ export function SiteLeaderDashboardPage({
                     <OperationalMetricCard surface="plain" label="Today's sessions" value={snapshot.sessions} />
                   )}
                 </Grid>
-                {snapshot.review && (
-                  <DashboardPanel id="readiness" title="Attention and readiness">
-                    <Inline justify="between">
-                      <Stack gap="compact">
-                        <Typography as="h3" variant="subheading">
-                          {snapshot.review.title}
-                        </Typography>
-                        {snapshot.review.description && (
-                          <Typography as="p" tone="muted">
-                            {snapshot.review.description}
-                          </Typography>
-                        )}
-                      </Stack>
-                      <StatusBadge tone={snapshot.review.status.tone}>{snapshot.review.status.label}</StatusBadge>
-                      {onReview && (
-                        <Button variant="outline" onClick={onReview}>
-                          View readiness details
-                        </Button>
-                      )}
-                    </Inline>
-                  </DashboardPanel>
-                )}
                 <DashboardPanel id="delivery" title="Learning delivery">
                   <Stack>
                     {snapshot.attendanceCoverage ? (
@@ -164,6 +142,28 @@ export function SiteLeaderDashboardPage({
                 {related}
               </Stack>
             }
+            tasks={snapshot.review && (
+                  <DashboardPanel id="readiness" title="Attention and readiness">
+                    <Inline justify="between">
+                      <Stack gap="compact">
+                        <Typography as="h3" variant="subheading">
+                          {snapshot.review.title}
+                        </Typography>
+                        {snapshot.review.description && (
+                          <Typography as="p" tone="muted">
+                            {snapshot.review.description}
+                          </Typography>
+                        )}
+                      </Stack>
+                      <StatusBadge tone={snapshot.review.status.tone}>{snapshot.review.status.label}</StatusBadge>
+                      {onReview && (
+                        <Button variant="outline" onClick={onReview}>
+                          View readiness details
+                        </Button>
+                      )}
+                    </Inline>
+                  </DashboardPanel>
+                )}
             rail={
               <DashboardPanel title="Today's schedule">
                 <DashboardTimeline entries={snapshot.schedule} />
