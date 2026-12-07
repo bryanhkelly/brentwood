@@ -11,6 +11,7 @@ import {
   Notice,
   Panel,
   RecordFacts,
+  RecordAttribution,
   Select,
   Stack,
   Textarea,
@@ -106,6 +107,7 @@ export function CommunityEventsExperience({
   const visible = state.communityEvents.filter((row) => canViewEvent(row, persona));
   const rooms = launchRooms(state.launch);
   const resources = {
+    ...(persona === "siteHome" ? { publicSiteId: "community-learning-center" as const } : {}),
     rooms: rooms.map((r) => ({ id: r.id, capacity: Number(r.occupancy) })),
     bookings: launchSchedule(state.launch).flatMap((s) => {
       const room = launchSessionRoom(state.launch, s.id);
@@ -329,6 +331,7 @@ export function CommunityEventsExperience({
             status: status(event),
             headerMetadata: [
               { label: "Organizer", value: names[event.owner] },
+              ...(event.publicSiteId ? [{ label: "Hosting site", value: <RecordAttribution name="Community Learning Center" href="#/community/sites/community-learning-center" /> }] : []),
               { label: "Location", value: event.location },
             ],
             summary: owner

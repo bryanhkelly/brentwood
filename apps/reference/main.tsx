@@ -136,7 +136,7 @@ import { StudentCare } from "./student-care";
 import { LearningOperations } from "./learning-operations";
 import { AcademicRecordExperience } from "./academic-records";
 import { DemoOfferingClass, DemoOfferingRegistration } from "./ecosystem-learning";
-import { CommunityDiscovery, LearningCollections, LearningActions, LearningDiscovery, PublicLearningDetails, PublicInstitutionProfile, learningScheduleLabel } from "./learning-discovery";
+import { CommunityDiscovery, LearningCollections, LearningActions, LearningDiscovery, PublicLearningDetails, PublicInstitutionProfile, PublicCommunityRelatedProfile, PublicEventDetails, learningScheduleLabel } from "./learning-discovery";
 import {
   demoLessonId,
   ecosystemOfferings,
@@ -1503,7 +1503,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       />
     );
   } else if (route.kind === "publicInstitution" || route.kind === "publicLearningSite") {
-    page = <PublicInstitutionProfile id={route.id} website={state.website} kind={route.kind === "publicLearningSite" ? "site" : "institution"} onReturn={() => navigate(homeFor(activeRole))} />;
+    page = <PublicInstitutionProfile key={route.kind + route.id} id={route.id} events={state.communityEvents} website={state.website} kind={route.kind === "publicLearningSite" ? "site" : "institution"} onReturn={() => navigate(homeFor(activeRole))} />;
+  } else if (route.kind === "publicFaculty" || route.kind === "publicProgram") {
+    page = <PublicCommunityRelatedProfile key={route.kind + route.id} id={route.id} kind={route.kind === "publicFaculty" ? "faculty" : "program"} onReturn={() => navigate(homeFor(activeRole))} />;
   } else if (route.kind === "publicLearning") {
     const offering = publicLearningOffering(route.offeringId);
     const personal = ["adult", "olderAdult", "teaching"].includes(activeRole);
@@ -2786,7 +2788,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           registrationLabel: eventCounts(event).available
             ? "Preview registration as learner"
             : "Preview waitlist as learner",
-          href: "#" + publicEventPath(event.id),
+          href: "#" + publicEventPath(event.id) + "?preview=learner",
         }))}
         onReturn={() => navigate(routes.websiteBrand.path)}
         onRegistration={(id) =>
@@ -3148,7 +3150,13 @@ function ReferenceGate() {
   if (signedIn) return <ReferenceApp onSignOut={signOut} />;
   const publicRoute = resolveRoute(publicPath);
   if ((publicRoute.kind === "publicInstitution" || publicRoute.kind === "publicLearningSite") && !showSignIn) {
-    return <PublicInstitutionProfile id={publicRoute.id} website={readState().website} kind={publicRoute.kind === "publicLearningSite" ? "site" : "institution"} onReturn={() => navigate("/")} />;
+    return <PublicInstitutionProfile key={publicRoute.kind + publicRoute.id} id={publicRoute.id} events={readState().communityEvents} website={readState().website} kind={publicRoute.kind === "publicLearningSite" ? "site" : "institution"} onReturn={() => navigate("/")} />;
+  }
+  if ((publicRoute.kind === "publicFaculty" || publicRoute.kind === "publicProgram") && !showSignIn) {
+    return <PublicCommunityRelatedProfile key={publicRoute.kind + publicRoute.id} id={publicRoute.id} kind={publicRoute.kind === "publicFaculty" ? "faculty" : "program"} onReturn={() => navigate("/")} />;
+  }
+  if (publicRoute.kind === "publicEvent" && !showSignIn) {
+    return <PublicEventDetails id={publicRoute.id} events={readState().communityEvents} onReturn={() => navigate("/")} onContinue={() => { updateEmail(demoEmail("adult")); setShowSignIn(true); }} />;
   }
   if (publicRoute.kind === "publicLearning" && !showSignIn) {
     const offering = publicLearningOffering(publicRoute.offeringId);

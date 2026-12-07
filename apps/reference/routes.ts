@@ -725,7 +725,7 @@ export function resolveRoute(path: string) {
     return { kind: "communityEvent", id: communityEvent[1]!, ...(recordScope ? { scope: recordScope } : {}) } as const;
   if (path === routes.communityEvents.path) return { kind: "communityEvents" } as const;
   const publicEvent = /^\/community\/events\/(site-1|event-[a-z0-9-]{1,80})$/.exec(recordPath!);
-  if (publicEvent) return { kind: "publicEvent", id: publicEvent[1]! } as const;
+  if (publicEvent) return { kind: "publicEvent", id: publicEvent[1]!, ...(new URLSearchParams(path.split("?")[1]).get("preview") === "learner" ? { previewLearner: true as const } : {}) } as const;
   const calendarRecord = /^\/calendar\/(?:events|session)\/([^/?]+)$/.exec(recordPath!);
   if (calendarRecord) {
     try {
@@ -816,6 +816,10 @@ export function resolveRoute(path: string) {
   if (path === routes.dashboard.path) return { kind: "dashboard" } as const;
   if (path === routes.adult.path) return { kind: "adult" } as const;
   if (path === routes.olderAdult.path) return { kind: "olderAdult" } as const;
+  const publicFaculty = /^\/community\/faculty\/([a-z0-9-]+)$/.exec(path);
+  if (publicFaculty) return { kind: "publicFaculty", id: publicFaculty[1]! } as const;
+  const publicProgram = /^\/community\/programs\/([a-z0-9-]+)$/.exec(path);
+  if (publicProgram) return { kind: "publicProgram", id: publicProgram[1]! } as const;
   const publicSite = /^\/community\/sites\/([a-z0-9-]+)$/.exec(path);
   if (publicSite) return { kind: "publicLearningSite", id: publicSite[1]! } as const;
   const publicInstitution = /^\/community\/institutions\/([a-z0-9-]+)$/.exec(path);

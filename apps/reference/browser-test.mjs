@@ -75,6 +75,17 @@ try {
   await page.getByRole("link", { name: "South Hayward Community University", exact: true }).click();
   await page.getByRole("heading", { name: "South Hayward Community University", exact: true }).waitFor();
   await verifySurface("public-shcu-institution", false);
+  await page.getByRole("tab", { name: "Faculty", exact: true }).click();
+  await page.getByRole("link", { name: /Maya Thompson/ }).click();
+  await page.getByRole("heading", { name: "Maya Thompson", exact: true }).waitFor();
+  await verifySurface("public-shcu-faculty", false);
+  await page.getByRole("link", { name: "South Hayward Community University", exact: true }).click();
+  await page.getByRole("tab", { name: "Learning", exact: true }).click();
+  await page.getByRole("link", { name: /Digital Confidence/ }).click();
+  await page.getByRole("heading", { name: "Digital Confidence", exact: true }).waitFor();
+  await verifySurface("public-shcu-program", false);
+  await page.getByRole("link", { name: "South Hayward Community University", exact: true }).click();
+  await page.getByRole("tab", { name: "Overview", exact: true }).waitFor();
   await page.getByRole("link", { name: "SHCU reference site", exact: true }).first().click();
   await page.getByRole("heading", { name: "SHCU reference site", exact: true }).waitFor();
   await verifySurface("public-shcu-site", false);

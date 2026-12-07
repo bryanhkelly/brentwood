@@ -239,3 +239,10 @@ test("public learning site preserves the active identity and rejects path traver
   assert.equal(routePersona(route), undefined);
   assert.equal(resolveRoute("/community/sites/../shcu").kind, "missing");
 });
+
+test("public community profiles retain persona unless explicit administrative preview is requested", () => {
+  assert.equal(routePersona(resolveRoute("/community/faculty/shcu-maya-thompson")), undefined);
+  assert.equal(routePersona(resolveRoute("/community/programs/shcu-digital-confidence")), undefined);
+  assert.equal(routePersona(resolveRoute("/community/events/site-1")), undefined);
+  assert.equal(routePersona(resolveRoute("/community/events/site-1?preview=learner")), "dashboard");
+});

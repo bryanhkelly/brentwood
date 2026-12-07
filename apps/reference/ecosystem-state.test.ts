@@ -230,3 +230,22 @@ test("historical credential retains its explicit issuer and only the owner's aut
   assert.ok(credentials.every((item) => item.issuerHref === "#/community/institutions/community-learning-network"));
   assert.deepEqual(personalCredentialProjection("olderAdult", placements), []);
 });
+
+test("public institution relationships expose only explicitly published and scoped data", async () => {
+  const { publicCommunityProfile, publicFaculty, publicProgram, publicOfferingRelationships } = await import("./public-community.ts");
+  const { initialEvents } = await import("./event-state.ts");
+  const events = initialEvents();
+  const shcu = publicCommunityProfile("shcu", undefined, events)!;
+  assert.equal(shcu.faculty.length, 1);
+  assert.equal(shcu.programs.length, 1);
+  assert.equal(shcu.events.length, 0);
+  assert.equal(publicFaculty("shcu-maya-thompson")?.offerings[0]?.id, "demo-shcu-digital");
+  assert.equal(publicProgram("shcu-digital-confidence")?.institution.id, "shcu");
+  assert.equal(publicOfferingRelationships("demo-finance").faculty.length, 0);
+  assert.equal(publicCommunityProfile("shcu", "community-learning-center", events), undefined);
+  const center = publicCommunityProfile("community-learning-network", "community-learning-center", events)!;
+  assert.equal(center.events.length, 1);
+  assert.equal("registrations" in center.events[0]!, false);
+  assert.equal("followup" in center.events[0]!, false);
+  assert.equal(publicCommunityProfile("community-learning-network", undefined, events.map((event) => ({ ...event, status: "draft" as const })))?.events.length, 0);
+});

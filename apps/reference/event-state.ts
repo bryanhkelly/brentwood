@@ -34,6 +34,8 @@ export type EventDraft = {
 export type CommunityEvent = EventDraft & {
   id: string;
   owner: Persona;
+  /** Explicit publishing site, independent of the organizer persona. */
+  publicSiteId?: "community-learning-center";
   status: EventStatus;
   publishedOnce: boolean;
   scheduleRevision: number;
@@ -41,6 +43,7 @@ export type CommunityEvent = EventDraft & {
   followup: string;
 };
 export type EventResources = {
+  publicSiteId?: "community-learning-center";
   rooms: readonly { id: string; capacity: number }[];
   bookings: readonly { roomId: string; date: string; start: string; end: string }[];
 };
@@ -74,6 +77,7 @@ export function initialEvents(): CommunityEvent[] {
       ...blankEvent(),
       id: "site-1",
       owner: "siteHome",
+      publicSiteId: "community-learning-center",
       title: "Community learning open house",
       type: "Open house",
       description: "Meet instructors and explore upcoming programs.",
@@ -176,6 +180,8 @@ export function restoreEvents(raw: unknown): CommunityEvent[] {
       ...draftFields(e),
       id: e.id,
       owner: e.owner,
+      ...(e.owner === "siteHome" && (e.publicSiteId === "community-learning-center" || e.id === "site-1")
+        ? { publicSiteId: "community-learning-center" as const } : {}),
       status: e.status,
       publishedOnce: e.status === "cancelled" ? e.publishedOnce !== false : e.status !== "draft",
       scheduleRevision: Number.isSafeInteger(e.scheduleRevision) && e.scheduleRevision >= 0 ? e.scheduleRevision : 0,
@@ -222,6 +228,8 @@ export function changeEvent(
           ...draftFields(command.draft),
           id: command.id,
           owner: actor,
+          ...(actor === "siteHome" && resources.publicSiteId === "community-learning-center"
+            ? { publicSiteId: resources.publicSiteId } : {}),
           status: "draft",
           publishedOnce: false,
           scheduleRevision: 0,
