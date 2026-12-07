@@ -42,7 +42,7 @@ export function routePersona(route: ReturnType<typeof resolveRoute>): Persona | 
   if (route.kind === "adult") return "adult";
   if (route.kind === "olderAdult") return "olderAdult";
   if (route.kind === "personalLearningClass") return undefined;
-  if (route.kind === "credentials") return "dashboard";
+  if (route.kind === "credentials") return undefined;
   if (route.kind === "demoRegistration") return route.guardian ? "family" : "dashboard";
   if (
     route.kind === "dashboard" ||
