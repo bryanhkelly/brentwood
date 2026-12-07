@@ -1,5 +1,8 @@
 import { useId, useState, type ReactNode } from "react";
 import { ActionDialog } from "./action-dialog";
+import { ActionFooter } from "./action-footer";
+import { GuidedSetupProgress } from "../workflow/guided-setup-shell";
+import { StudioLayout } from "./studio-layout";
 import { ArtifactPreview } from "./artifact-preview";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
@@ -41,6 +44,7 @@ export type WebsiteBrandPageProps = {
   onDraftChange: (draft: WebsiteBrandDraft) => void;
   templates: readonly { code: string; name: string }[];
   designs: readonly { id: string; name: string; description: string; media?: ReactNode }[];
+  renderWireframe?: (designId: string, page: string, viewport: "desktop" | "mobile", thumbnail?: boolean) => ReactNode;
   palettes: readonly string[];
   paletteChoices?: readonly PaletteChoice[];
   typographyOptions: readonly string[];
@@ -48,6 +52,7 @@ export type WebsiteBrandPageProps = {
   mediaChoices?: readonly { id: string; label: string }[];
   pageChoices?: readonly { id: string; label: string }[];
   siteStorySuggestion?: string;
+  siteStoryConsent?: boolean;
   onApplySiteStory?: () => void;
   faculty: string;
   revisions: readonly { id: number }[];
@@ -72,6 +77,7 @@ export function WebsiteBrandPage({
   onDraftChange,
   templates,
   designs,
+  renderWireframe,
   palettes,
   paletteChoices,
   typographyOptions,
@@ -79,6 +85,7 @@ export function WebsiteBrandPage({
   mediaChoices,
   pageChoices,
   siteStorySuggestion,
+  siteStoryConsent,
   onApplySiteStory,
   faculty,
   revisions,
@@ -97,6 +104,20 @@ export function WebsiteBrandPage({
   footnote,
 }: WebsiteBrandPageProps) {
   const titleId = useId();
+  const steps = ["Brand Identity", "Choose Wireframe", "Visual Identity", "Content Consent", "Your Content", "Review & Finish"];
+  const [step, setStep] = useState(1);
+  const [visited, setVisited] = useState<number[]>([]);
+  function changeStep(next: number) {
+    setVisited((previous) => [...new Set([...previous, step])]);
+    setStep(next);
+  }
+  const [wireframePage, setWireframePage] = useState("home");
+  const [viewport, setViewport] = useState<"desktop" | "mobile">("desktop");
+  const selectedDesign = designs.find((item) => item.id === draft.designId);
+  const contentPages = pageChoices ?? [
+    { id: "home", label: "Home" }, { id: "about", label: "About us" },
+    { id: "leadership", label: "Leadership" }, { id: "programs", label: "Programs" }, { id: "contact", label: "Contact" },
+  ];
   const [editorPage, setEditorPage] = useState("home");
   const pageOrder = draft.pageOrder ?? pageChoices?.map((page) => page.id) ?? [];
   function movePage(id: string, direction: -1 | 1) {
@@ -124,11 +145,32 @@ export function WebsiteBrandPage({
         }
       />
       <Stack gap="relaxed">
-        <Panel
-          title="Website design"
-          description="Choose the structural design separately from the versioned site-type contract. These wireframes show geometry only."
-        >
+        <GuidedSetupProgress
+          label="Website & Brand steps"
+          steps={steps.map((title, index) => ({
+            id: String(index),
+            title,
+            status: index === step ? "current" : visited.includes(index) ? "complete" : "upcoming",
+          }))}
+          onStepChange={(id) => changeStep(Number(id))}
+        />
+        {step === 0 && (
+          <Panel title="Brand Identity" description="Establish the public identity for your site.">
+            <Stack>
+              <Field label="Site identity" required>
+                <Input
+                  value={draft.identity}
+                  maxLength={200}
+                  onChange={(e) => onDraftChange({ ...draft, identity: e.target.value })}
+                />
+              </Field>
+
+            </Stack>
+          </Panel>
+        )}
+        {step === 1 && (
           <Stack>
+            <Panel title="Choose a layout" description="Compare the seven structural designs before choosing colors, fonts or content.">
             <Field label="Website template">
               <Select
                 value={draft.templateCode}
@@ -141,53 +183,62 @@ export function WebsiteBrandPage({
                 ))}
               </Select>
             </Field>
-            <Grid columns={3} gap="standard">
-              {designs.map((item) => (
-                <SelectionCard
-                  key={item.id}
-                  kind="radio"
-                  name="site-design"
-                  value={item.id}
-                  title={item.name}
-                  detail={item.description}
-                  media={item.media}
-                  checked={draft.designId === item.id}
-                  onChange={(checked) => {
-                    if (checked) onDraftChange({ ...draft, designId: item.id });
-                  }}
-                />
-              ))}
-            </Grid>
+
+            </Panel>
+            <StudioLayout
+              navigationLabel="Website wireframe choices"
+              canvasLabel="Selected full-size grayscale wireframe"
+              navigation={
+                <Stack gap="compact">
+                  {designs.map((item) => (
+                    <SelectionCard
+                      key={item.id}
+                      kind="radio"
+                      name={titleId + "-site-design"}
+                      value={item.id}
+                      title={item.name}
+                      detail={item.description}
+                      icon={renderWireframe?.(item.id, "home", "desktop", true)}
+                      media={renderWireframe ? undefined : item.media}
+                      compact
+                      checked={draft.designId === item.id}
+                      onChange={(checked) => {
+                        if (checked) onDraftChange({ ...draft, designId: item.id });
+                      }}
+                    />
+                  ))}
+                </Stack>
+              }
+              canvas={
+                <Stack gap="relaxed">
+                  <Typography as="h2" variant="section">{selectedDesign?.name ?? "Choose a layout"}</Typography>
+                  <Grid columns={2}>
+                    <Field label="Preview page structure">
+                      <Select value={wireframePage} onChange={(event) => setWireframePage(event.target.value)}>
+                        {contentPages.map((page) => <option key={page.id} value={page.id}>{page.label}</option>)}
+                      </Select>
+                    </Field>
+                    <Stack gap="compact">
+                      <Typography as="p" variant="caption">Wireframe viewport</Typography>
+                      <Inline>
+                        {(["desktop", "mobile"] as const).map((size) => (
+                          <Button key={size} variant={viewport === size ? "secondary" : "outline"} aria-pressed={viewport === size} onClick={() => setViewport(size)}>
+                            {size === "desktop" ? "Desktop" : "Mobile"}
+                          </Button>
+                        ))}
+                      </Inline>
+                    </Stack>
+                  </Grid>
+                  {renderWireframe?.(draft.designId, wireframePage, viewport) ?? selectedDesign?.media}
+                  <Typography as="p" tone="muted" variant="caption">Structure only. Brand colors, copy and imagery are applied separately.</Typography>
+                </Stack>
+              }
+            />
           </Stack>
-        </Panel>
-        <Grid columns={2} gap="relaxed">
-          <Panel
-            title="Website identity and content"
-            description="Edit local content. Saving creates a new immutable example revision."
-          >
+        )}
+        {step === 2 && (
+          <Panel title="Visual Identity" description="Choose the website palette, typefaces and fictional media.">
             <Stack>
-              <Field label="Site identity" required>
-                <Input
-                  value={draft.identity}
-                  maxLength={200}
-                  onChange={(e) => onDraftChange({ ...draft, identity: e.target.value })}
-                />
-              </Field>
-              <Field label="About" required>
-                <Textarea
-                  value={draft.about}
-                  maxLength={4000}
-                  rows={4}
-                  onChange={(e) => onDraftChange({ ...draft, about: e.target.value })}
-                />
-              </Field>
-              <Field label="Public contact" required>
-                <Input
-                  value={draft.contact}
-                  maxLength={200}
-                  onChange={(e) => onDraftChange({ ...draft, contact: e.target.value })}
-                />
-              </Field>
               {paletteChoices ? (
                 <PaletteChoiceField
                   label="Website color palette"
@@ -288,6 +339,146 @@ export function WebsiteBrandPage({
                   </Stack>
                 </Panel>
               )}
+
+            </Stack>
+          </Panel>
+        )}
+        {step === 3 && (
+          <Panel title="Content Consent" description="Reuse Site Story only when permission has been recorded in Site Information.">
+            <Stack>
+              <StatusBadge tone={siteStoryConsent ? "success" : "neutral"}>{siteStoryConsent ? "Site Story reuse permitted" : "Site Story reuse not authorized"}</StatusBadge>
+              {siteStorySuggestion && onApplySiteStory && (
+                <Stack>
+                  <Typography as="p">{siteStorySuggestion}</Typography>
+                  <Button variant="outline" disabled={!!draft.communityStory?.trim()} onClick={onApplySiteStory}>Use Site Story suggestion</Button>
+                </Stack>
+              )}
+              <Typography as="p" tone="muted">You can always write your own content. Change the saved consent in Site Information; existing saved website revisions are not altered.</Typography>
+              {onReturn && <Button variant="outline" onClick={onReturn}>Return to Site Information in Launch Studio</Button>}
+            </Stack>
+          </Panel>
+        )}
+        {step === 4 && (
+          <Stack gap="relaxed">
+            <StudioLayout
+              navigationLabel="Website content pages"
+              canvasLabel="Website page content editor"
+              navigation={
+                <Stack gap="compact">
+                  {contentPages.map((page) => (
+                    <SelectionCard key={page.id} kind="radio" name={titleId + "-content-page"} value={page.id} title={page.label}
+                      icon={renderWireframe?.(draft.designId, page.id, "desktop", true)}
+                      compact checked={editorPage === page.id} onChange={(checked) => { if (checked) setEditorPage(page.id); }} />
+                  ))}
+                </Stack>
+              }
+              canvas={
+                <Stack>
+                  <Typography as="h2" variant="section">{contentPages.find((page) => page.id === editorPage)?.label}</Typography>
+              {editorPage === "home" && (
+                <>
+                  <Field label="Homepage headline">
+                    <Textarea
+                      rows={2}
+                      maxLength={2000}
+                      value={draft.heroHeadline ?? ""}
+                      onChange={(event) => onDraftChange({ ...draft, heroHeadline: event.target.value })}
+                    />
+                  </Field>
+                  <Field label="Welcome message">
+                    <Textarea
+                      rows={3}
+                      maxLength={2000}
+                      value={draft.welcomeMessage ?? ""}
+                      onChange={(event) => onDraftChange({ ...draft, welcomeMessage: event.target.value })}
+                    />
+                  </Field>
+                </>
+              )}
+              {editorPage === "about" && (
+                <>
+              <Field label="About" required>
+                <Textarea
+                  value={draft.about}
+                  maxLength={4000}
+                  rows={4}
+                  onChange={(e) => onDraftChange({ ...draft, about: e.target.value })}
+                />
+              </Field>
+
+                  <Field label="Our vision">
+                    <Textarea
+                      rows={3}
+                      maxLength={2000}
+                      value={draft.vision ?? ""}
+                      onChange={(event) => onDraftChange({ ...draft, vision: event.target.value })}
+                    />
+                  </Field>
+                  {siteStorySuggestion && onApplySiteStory && (
+                    <Stack gap="compact">
+                      <Typography as="p" tone="muted">
+                        Suggested from saved Site Story with consent. Applying does not publish the website.
+                      </Typography>
+                      <Typography as="p">{siteStorySuggestion}</Typography>
+                      <Button variant="outline" disabled={!!draft.communityStory?.trim()} onClick={onApplySiteStory}>
+                        Use Site Story suggestion
+                      </Button>
+                    </Stack>
+                  )}
+                  <Field label="Community story">
+                    <Textarea
+                      rows={4}
+                      maxLength={2000}
+                      value={draft.communityStory ?? ""}
+                      onChange={(event) => onDraftChange({ ...draft, communityStory: event.target.value })}
+                    />
+                  </Field>
+                </>
+              )}
+              {editorPage === "leadership" && (
+                <Field label="Leadership welcome" description="Use wording approved for public release.">
+                  <Textarea
+                    rows={4}
+                    maxLength={2000}
+                    value={draft.leadershipWelcome ?? ""}
+                    onChange={(event) => onDraftChange({ ...draft, leadershipWelcome: event.target.value })}
+                  />
+                </Field>
+              )}
+              {editorPage === "programs" && (
+                <Typography as="p" tone="muted">
+                  Program information comes from the existing catalog and published offerings, not a second website
+                  program editor.
+                </Typography>
+              )}
+              {editorPage === "contact" && (
+                <>
+              <Field label="Public contact" required>
+                <Input
+                  value={draft.contact}
+                  maxLength={200}
+                  onChange={(e) => onDraftChange({ ...draft, contact: e.target.value })}
+                />
+              </Field>
+                </>
+              )}
+
+                  {editorPage === "leadership" && (
+                    <Stack>
+              <RecordFacts items={[{ label: "Featured faculty snapshot", value: draft.faculty }]} />
+              <Button
+                variant="outline"
+                disabled={draft.faculty === faculty}
+                onClick={() => onDraftChange({ ...draft, faculty })}
+              >
+                Use current published faculty profile
+              </Button>
+
+                    </Stack>
+                  )}
+                </Stack>
+              }
+            />
               {pageChoices && (
                 <Panel
                   title="Website navigation"
@@ -347,105 +538,21 @@ export function WebsiteBrandPage({
                   </Stack>
                 </Panel>
               )}
-              <Field label="Website content page">
-                <Select value={editorPage} onChange={(event) => setEditorPage(event.target.value)}>
-                  <option value="home">Home</option>
-                  <option value="about">About us</option>
-                  <option value="leadership">Leadership</option>
-                  <option value="programs">Programs</option>
-                  <option value="contact">Contact</option>
-                </Select>
-              </Field>
-              {editorPage === "home" && (
-                <>
-                  <Field label="Homepage headline">
-                    <Textarea
-                      rows={2}
-                      maxLength={2000}
-                      value={draft.heroHeadline ?? ""}
-                      onChange={(event) => onDraftChange({ ...draft, heroHeadline: event.target.value })}
-                    />
-                  </Field>
-                  <Field label="Welcome message">
-                    <Textarea
-                      rows={3}
-                      maxLength={2000}
-                      value={draft.welcomeMessage ?? ""}
-                      onChange={(event) => onDraftChange({ ...draft, welcomeMessage: event.target.value })}
-                    />
-                  </Field>
-                </>
-              )}
-              {editorPage === "about" && (
-                <>
-                  <Field label="Our vision">
-                    <Textarea
-                      rows={3}
-                      maxLength={2000}
-                      value={draft.vision ?? ""}
-                      onChange={(event) => onDraftChange({ ...draft, vision: event.target.value })}
-                    />
-                  </Field>
-                  {siteStorySuggestion && onApplySiteStory && (
-                    <Stack gap="compact">
-                      <Typography as="p" tone="muted">
-                        Suggested from saved Site Story with consent. Applying does not publish the website.
-                      </Typography>
-                      <Typography as="p">{siteStorySuggestion}</Typography>
-                      <Button variant="outline" disabled={!!draft.communityStory?.trim()} onClick={onApplySiteStory}>
-                        Use Site Story suggestion
-                      </Button>
-                    </Stack>
-                  )}
-                  <Field label="Community story">
-                    <Textarea
-                      rows={4}
-                      maxLength={2000}
-                      value={draft.communityStory ?? ""}
-                      onChange={(event) => onDraftChange({ ...draft, communityStory: event.target.value })}
-                    />
-                  </Field>
-                </>
-              )}
-              {editorPage === "leadership" && (
-                <Field label="Leadership welcome" description="Use wording approved for public release.">
-                  <Textarea
-                    rows={4}
-                    maxLength={2000}
-                    value={draft.leadershipWelcome ?? ""}
-                    onChange={(event) => onDraftChange({ ...draft, leadershipWelcome: event.target.value })}
-                  />
-                </Field>
-              )}
-              {editorPage === "programs" && (
-                <Typography as="p" tone="muted">
-                  Program information comes from the existing catalog and published offerings, not a second website
-                  program editor.
-                </Typography>
-              )}
-              {editorPage === "contact" && (
-                <Typography as="p" tone="muted">
-                  The public contact field above supplies this page. Changes are saved with the website revision.
-                </Typography>
-              )}
-              <RecordFacts items={[{ label: "Featured faculty snapshot", value: draft.faculty }]} />
-              <Button
-                variant="outline"
-                disabled={draft.faculty === faculty}
-                onClick={() => onDraftChange({ ...draft, faculty })}
-              >
-                Use current published faculty profile
-              </Button>
-              <Button disabled={!canSave} onClick={onSave}>
-                Save website revision
-              </Button>
-            </Stack>
-          </Panel>
-          <Panel
-            title="Saved revision preview"
-            description="The preview represents saved content, never unsaved form changes."
-          >
-            <Stack>
+
+          </Stack>
+        )}
+        {step === 5 && (
+          <Stack gap="relaxed">
+            <Panel title="Review & Finish" description="Save your changes as an immutable revision before approving or publishing.">
+              <Stack>
+                <StatusBadge tone={canSave ? "attention" : "neutral"}>{canSave ? "Unsaved website changes" : "No valid changes to save"}</StatusBadge>
+                <Button disabled={!canSave} onClick={onSave}>Save website revision</Button>
+              </Stack>
+            </Panel>
+            <StudioLayout
+              navigationLabel="Website revision actions"
+              canvasLabel="Saved revision preview"
+              navigation={<Stack>
               {revisions.length > 0 && (
                 <Field label="Revision">
                   <Select
@@ -460,16 +567,6 @@ export function WebsiteBrandPage({
                   </Select>
                 </Field>
               )}
-              <ArtifactPreview
-                title="Private preview"
-                state={
-                  selected
-                    ? { kind: "ready", revisionLabel: String(selected.id) }
-                    : { kind: "unavailable", detail: "Save a website revision first." }
-                }
-              >
-                {selected && preview}
-              </ArtifactPreview>
               {selected && (
                 <>
                   <StatusBadge tone={publishedId === selected.id || approved ? "success" : "neutral"}>
@@ -499,13 +596,31 @@ export function WebsiteBrandPage({
                   </Button>
                 </>
               )}
-            </Stack>
-          </Panel>
-        </Grid>
+
+              </Stack>}
+              canvas={<Stack>
+              <ArtifactPreview
+                title="Private preview"
+                state={
+                  selected
+                    ? { kind: "ready", revisionLabel: String(selected.id) }
+                    : { kind: "unavailable", detail: "Save a website revision first." }
+                }
+              >
+                {selected && preview}
+              </ArtifactPreview>
+
+                <Typography as="p" tone="muted" variant="caption">Only the selected saved revision appears here. Unsaved edits do not change publication.</Typography>
+              </Stack>}
+            />
+          </Stack>
+        )}
+        <ActionFooter layout="step">
+          <Button variant="outline" disabled={step === 0} onClick={() => changeStep(step - 1)}>Back</Button>
+          {step < steps.length - 1 && <Button onClick={() => changeStep(step + 1)}>Continue</Button>}
+        </ActionFooter>
         {footnote && (
-          <Typography as="p" variant="caption" tone="muted">
-            {footnote}
-          </Typography>
+          <Typography as="p" variant="caption" tone="muted">{footnote}</Typography>
         )}
       </Stack>
       <ActionDialog
