@@ -57,7 +57,7 @@ import { serviceSlots } from "./professional-state";
 import { roomAssignments, roomName } from "./room-supervision";
 import { liveRoomPath } from "./routes";
 import { conferenceSlots } from "./conference-state";
-import { personalLearningOfferings, learningRecommendationReason, publicLearningPath, toggleSavedLearning } from "./ecosystem-state";
+import { personalLearningOfferings, learningRecommendationReason, publicLearningPath, toggleSavedLearning, sendLearningShare } from "./ecosystem-state";
 import { LearningActions } from "./learning-discovery";
 
 const demoToday = "2026-12-06";
@@ -665,6 +665,16 @@ export function ReferenceCalendar({
                   id={entry.learningOfferingId}
                   saved={(state.savedLearning?.[persona] ?? []).includes(entry.learningOfferingId)}
                   onToggle={(id) => update({ ...state, savedLearning: toggleSavedLearning(state.savedLearning ?? {}, persona, id) })}
+                  internal={{
+                    sender: persona,
+                    onSend: (id, recipient) => {
+                      const previous = state.learningShares ?? [];
+                      const next = sendLearningShare(previous, persona, recipient, id, "learning-share-" + crypto.randomUUID(), new Date().toISOString());
+                      if (next.length === previous.length) return false;
+                      update({ ...state, learningShares: next });
+                      return true;
+                    },
+                  }}
                 />
               )}
               {calendarRelatedLinks(entry).map((link) => (
@@ -905,6 +915,16 @@ export function ReferenceCalendar({
                     id={selected.learningOfferingId}
                     saved={(state.savedLearning?.[persona] ?? []).includes(selected.learningOfferingId)}
                     onToggle={(id) => update({ ...state, savedLearning: toggleSavedLearning(state.savedLearning ?? {}, persona, id) })}
+                  internal={{
+                    sender: persona,
+                    onSend: (id, recipient) => {
+                      const previous = state.learningShares ?? [];
+                      const next = sendLearningShare(previous, persona, recipient, id, "learning-share-" + crypto.randomUUID(), new Date().toISOString());
+                      if (next.length === previous.length) return false;
+                      update({ ...state, learningShares: next });
+                      return true;
+                    },
+                  }}
                   />
                 )}
                 {related && !related.cancelled && related.invitees.includes(persona) && (

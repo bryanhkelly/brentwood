@@ -16,6 +16,9 @@ import {
   personalLearningRecommendations,
   publicLearningOffering,
   restoreSavedLearning,
+  restoreLearningShares,
+  sendLearningShare,
+  receivedLearningShares,
   toggleSavedLearning,
   enrollDemo,
   restoreAcademicAdmissions,
@@ -123,4 +126,16 @@ test("saved learning is independent per learner and rejects restricted offerings
     olderAdult: ["demo-online-safety"],
   });
   assert.deepEqual(toggleSavedLearning(saved, "adult", "demo-ira-rollovers"), { adult: [] });
+});
+
+test("internal recommendations only contain public class metadata and are recipient-scoped", () => {
+  const date = "2026-12-07T18:00:00Z";
+  const shares = sendLearningShare([], "adult", "olderAdult", "demo-ira-rollovers", "learning-share-1", date);
+  assert.equal(shares.length, 1);
+  assert.deepEqual(receivedLearningShares(shares, "adult"), []);
+  assert.equal(receivedLearningShares(shares, "olderAdult")[0]?.offeringId, "demo-ira-rollovers");
+  assert.deepEqual(restoreLearningShares(shares), shares);
+  assert.deepEqual(sendLearningShare(shares, "adult", "adult", "demo-finance", "learning-share-2", date), shares);
+  assert.deepEqual(sendLearningShare(shares, "adult", "olderAdult", "demo-secondary", "learning-share-2", date), shares);
+  assert.deepEqual(sendLearningShare(shares, "adult", "olderAdult", "demo-finance", "learning-share-1", date), shares);
 });

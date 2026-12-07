@@ -141,6 +141,9 @@ import {
   publicLearningOffering,
   learningRecommendationReason,
   toggleSavedLearning,
+  sendLearningShare,
+  receivedLearningShares,
+  publicLearningPath,
   enrollDemo,
 } from "./ecosystem-state";
 import { SiteOperations } from "./site-operations";
@@ -1226,7 +1229,24 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const savedLearning = state.savedLearning?.[activeRole] ?? [];
   const toggleSaved = (id: string) =>
     update({ ...state, savedLearning: toggleSavedLearning(state.savedLearning ?? {}, activeRole, id) });
-  const discoveryProps = { placements: personalPlacements, saved: savedLearning, onToggle: toggleSaved };
+  const internalShare = {
+    sender: activeRole,
+    onSend: (id: string, recipient: string) => {
+      const previous = state.learningShares ?? [];
+      const next = sendLearningShare(
+        previous, activeRole, recipient, id, "learning-share-" + crypto.randomUUID(), new Date().toISOString(),
+      );
+      if (next.length === previous.length) return false;
+      update({ ...state, learningShares: next });
+      return true;
+    },
+  };
+  const discoveryProps = {
+    placements: personalPlacements,
+    saved: savedLearning,
+    onToggle: toggleSaved,
+    internal: internalShare,
+  };
   const upcomingLearning = personalLearningOfferings
     .filter((offering) => offering.schedule && offering.schedule.date >= "2026-12-06")
     .sort((a, b) => a.schedule!.date.localeCompare(b.schedule!.date));
@@ -1250,7 +1270,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             : { label: "In progress", tone: "info" as const },
         openAllowed: true,
         relatedActions: (
-          <LearningActions id={offering.id} saved={savedLearning.includes(offering.id)} onToggle={toggleSaved} />
+          <LearningActions id={offering.id} saved={savedLearning.includes(offering.id)} onToggle={toggleSaved} internal={internalShare} />
         ),
       };
     });
@@ -1434,7 +1454,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         }}
         actions={
           personal || activeRole === "dashboard" ? (
-            <LearningActions id={offering.id} saved={savedLearning.includes(offering.id)} onToggle={toggleSaved} />
+            <LearningActions id={offering.id} saved={savedLearning.includes(offering.id)} onToggle={toggleSaved} internal={internalShare} />
           ) : undefined
         }
       />
@@ -1449,7 +1469,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           id={route.classId}
           lessonId={route.lesson}
           learningActions={
-            <LearningActions id={offering.id} saved={savedLearning.includes(offering.id)} onToggle={toggleSaved} />
+            <LearningActions id={offering.id} saved={savedLearning.includes(offering.id)} onToggle={toggleSaved} internal={internalShare} />
           }
           state={{ ...state, ecosystem: personalPlacements }}
           update={(candidate) =>
@@ -1589,7 +1609,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                         {program.completed} of {program.classes.length} required classes completed
                       </Typography>
                       {program.classes.map((offering) => (
-                        <Link key={offering.id} href={"#" + personalLearningPath(offering.id)}>
+                        <Link key={offering.id} href={"#" + (Object.hasOwn(personalPlacements, offering.id) ? personalLearningPath(offering.id) : publicLearningPath(offering.id))}>
                           {offering.title}
                         </Link>
                       ))}
@@ -1690,7 +1710,21 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           {
             id: "discover",
             label: "Explore",
-            content: <LearningDiscovery {...discoveryProps} offerings={recommendations} />,
+            content: <LearningDiscovery {...discoveryProps} offerings={recommendations} searchable />,
+          },
+          {
+            id: "shared-with-me",
+            label: "Shared with me",
+            content: (
+              <LearningDiscovery
+                {...discoveryProps}
+                title="Classes recommended by other learners"
+                offerings={personalLearningOfferings.filter((offering) =>
+                  receivedLearningShares(state.learningShares ?? [], activeRole).some((share) => share.offeringId === offering.id),
+                )}
+                empty="Recommendations from other learners will appear here."
+              />
+            ),
           },
           {
             id: "saved",

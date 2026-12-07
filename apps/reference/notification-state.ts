@@ -5,6 +5,7 @@ import { calendarPath, communityEventPath, personRecordPath, routes } from "./ro
 import { canViewEvent } from "./event-state.ts";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning.ts";
 import { homeEditorial } from "./home-editorial.ts";
+import { learningSharePeople, publicLearningOffering, publicLearningPath, receivedLearningShares } from "./ecosystem-state.ts";
 
 const item = (
   id: string,
@@ -127,6 +128,15 @@ export function notificationItems(
       rows.push(
         item("calendar-invite:" + event.id, "Calendar invitation", event.title, calendarPath(event.date, event.id)),
       );
+    }
+  }
+  if (values["Direct messages:In-app"] !== "off") {
+    for (const share of receivedLearningShares(state.learningShares ?? [], persona)) {
+      const offering = publicLearningOffering(share.offeringId);
+      const sender = learningSharePeople.find((person) => person.id === share.sender);
+      if (offering && sender) {
+        rows.push(item(share.id, "Class recommended to you", sender.label + " · " + offering.title, publicLearningPath(offering.id), share.occurredAt));
+      }
     }
   }
   for (const event of state.notificationEvents) {
@@ -331,8 +341,9 @@ function notificationMetadata(
   instructorName: string,
 ): Partial<NotificationItem> {
   const kind = row.id;
+  const learningShare = kind.startsWith("learning-share-");
   const message = kind.includes("message") || kind.startsWith("event:reply:");
-  const category = message
+  const category = learningShare ? "Learning" : message
     ? "Communications"
     : kind.includes("attendance") || kind.includes("enrollment")
       ? "Operations"
@@ -350,7 +361,7 @@ function notificationMetadata(
   const topicState = values["notification:topic:" + topic];
   return {
     category,
-    context: "Community Learning Center · " + pilotClass.title,
+    context: learningShare ? "Community learning · Shared class" : "Community Learning Center · " + pilotClass.title,
     topic,
     topicState: topicState === "muted" || topicState === "followed" ? topicState : undefined,
     snoozedUntil: until && Date.parse(until) > Date.parse(now) ? until : undefined,
@@ -362,7 +373,7 @@ function notificationMetadata(
       : undefined,
     groupKey: kind.startsWith("event:reply:") ? topic : undefined,
     priority: kind === "attendance" || kind === "enrollment" ? "action-required" : "routine",
-    actionLabel: kind === "attendance" ? "Review attendance" : kind === "enrollment" ? "Review enrollment" : undefined,
+    actionLabel: learningShare ? "View class" : kind === "attendance" ? "Review attendance" : kind === "enrollment" ? "Review enrollment" : undefined,
   };
 }
 

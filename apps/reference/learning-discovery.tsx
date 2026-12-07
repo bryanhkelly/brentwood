@@ -4,6 +4,7 @@ import {
   Field,
   Inline,
   Input,
+  Select,
   Link,
   Notice,
   Panel,
@@ -14,6 +15,7 @@ import {
 } from "@becomuna/brentwood";
 import {
   learningRecommendationReason,
+  learningSharePeople,
   personalLearningOfferings,
   publicLearningOffering,
   publicLearningPath,
@@ -32,9 +34,18 @@ export function learningScheduleLabel(offering: DemoOffering) {
 }
 
 /** Shares only public offering information, never the learner's enrollment, activity or identity. */
-export function ShareLearning({ id }: { id: string }) {
+export type InternalLearningShare = {
+  sender: string;
+  onSend: (id: string, recipient: string) => boolean;
+};
+
+export function ShareLearning({ id, internal }: { id: string; internal?: InternalLearningShare }) {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState("");
+  const [recipient, setRecipient] = useState("");
+  const recipients = internal && learningSharePeople.some((person) => person.id === internal.sender)
+    ? learningSharePeople.filter((person) => person.id !== internal.sender)
+    : [];
   const offering = publicLearningOffering(id);
   if (!offering) return null;
   const title = offering.title;
@@ -87,6 +98,33 @@ export function ShareLearning({ id }: { id: string }) {
               </Link>
               <Link href={"sms:?body=" + encodeURIComponent(message)}>Text message</Link>
             </Inline>
+            {recipients.length > 0 && internal && (
+              <Stack gap="compact">
+                <Field label="Recommend to another learner">
+                  <Select value={recipient} onChange={(event) => setRecipient(event.target.value)}>
+                    <option value="">Select a demo recipient</option>
+                    {recipients.map((person) => (
+                      <option key={person.id} value={person.id}>{person.label}</option>
+                    ))}
+                  </Select>
+                </Field>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={!recipients.some((person) => person.id === recipient)}
+                  onClick={() => {
+                    const sent = internal.onSend(id, recipient);
+                    setStatus(sent ? "Recommendation added to the recipient’s demo notifications." : "Recommendation not sent.");
+                    if (sent) setRecipient("");
+                  }}
+                >
+                  Send recommendation
+                </Button>
+                <Typography as="p" tone="muted" variant="caption">
+                  In-app demonstration only. No external message is sent.
+                </Typography>
+              </Stack>
+            )}
             <Typography as="p" role="status">
               {status}
             </Typography>
@@ -101,10 +139,12 @@ export function LearningActions({
   id,
   saved,
   onToggle,
+  internal,
 }: {
   id: string;
   saved: boolean;
   onToggle: (id: string) => void;
+  internal?: InternalLearningShare;
 }) {
   if (!publicLearningOffering(id)) return null;
   return (
@@ -115,7 +155,7 @@ export function LearningActions({
         </Button>
         <Link href={"#" + publicLearningPath(id)}>View class details</Link>
       </Inline>
-      <ShareLearning id={id} />
+      <ShareLearning id={id} internal={internal} />
     </Stack>
   );
 }
@@ -125,6 +165,8 @@ export function LearningDiscovery({
   saved,
   onToggle,
   offerings,
+  internal,
+  searchable = false,
   title = "Discover your next class",
   empty = "No matching learning opportunities.",
 }: {
@@ -132,14 +174,36 @@ export function LearningDiscovery({
   saved: readonly string[];
   onToggle: (id: string) => void;
   offerings: readonly DemoOffering[];
+  internal?: InternalLearningShare;
+  searchable?: boolean;
   title?: string;
   empty?: string;
 }) {
+  const [query, setQuery] = useState("");
+  const [site, setSite] = useState("");
+  const sites = [...new Set(offerings.map((offering) => offering.site))].sort();
+  const visible = offerings.filter((offering) =>
+    (!site || offering.site === site) &&
+    [offering.title, offering.description, offering.organization, offering.site].join(" ").toLowerCase().includes(query.trim().toLowerCase()),
+  );
   return (
     <Panel title={title}>
       <Stack>
-        {offerings.length === 0 && <Typography as="p" tone="muted">{empty}</Typography>}
-        {offerings.map((offering) => {
+        {searchable && (
+          <Inline align="end">
+            <Field label="Find a class">
+              <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search classes" />
+            </Field>
+            <Field label="Learning site">
+              <Select value={site} onChange={(event) => setSite(event.target.value)}>
+                <option value="">All available sites</option>
+                {sites.map((name) => <option key={name} value={name}>{name}</option>)}
+              </Select>
+            </Field>
+          </Inline>
+        )}
+        {visible.length === 0 && <Typography as="p" tone="muted">{empty}</Typography>}
+        {visible.map((offering) => {
           const registered = Object.hasOwn(placements, offering.id);
           const reason = learningRecommendationReason(offering, placements);
           return (
@@ -154,7 +218,7 @@ export function LearningDiscovery({
               <Typography as="p" tone="muted">
                 {registered ? "Registered" : reason ?? "Available to explore"} · Free
               </Typography>
-              <LearningActions id={offering.id} saved={saved.includes(offering.id)} onToggle={onToggle} />
+              <LearningActions id={offering.id} saved={saved.includes(offering.id)} onToggle={onToggle} internal={internal} />
             </Stack>
           );
         })}
