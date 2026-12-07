@@ -1,3 +1,4 @@
+import { Link } from "../ui/link";
 import { useId, useState, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Grid, Inline, Stack, Surface } from "../ui/layout";
@@ -19,6 +20,7 @@ export type MyLearningClass = {
   status: { label: string; tone: StatusTone };
   progress?: { value: number; max: number; description?: string };
   openAllowed: boolean;
+  href?: string;
   relatedActions?: ReactNode;
 };
 
@@ -65,16 +67,32 @@ export function MyLearningPage({
         {overview}
         {!loading && !error && (
           <Grid columns={3}>
-            {[{ label: "Total classes", value: classes.length }, { label: "In progress", value: active.length }, { label: "Completed", value: completed.length }].map((metric) => (
+            {[
+              { label: "Total classes", value: classes.length },
+              { label: "In progress", value: active.length },
+              { label: "Completed", value: completed.length },
+            ].map((metric) => (
               <Surface key={metric.label} tone="panel" padding="relaxed">
-                <Stack><Typography as="h2" variant="subheading">{metric.value}</Typography><Typography as="p" tone="muted">{metric.label}</Typography></Stack>
+                <Stack>
+                  <Typography as="h2" variant="subheading">
+                    {metric.value}
+                  </Typography>
+                  <Typography as="p" tone="muted">
+                    {metric.label}
+                  </Typography>
+                </Stack>
               </Surface>
             ))}
           </Grid>
         )}
         <Inline>
           {(["all", "active", "completed"] as const).map((value) => (
-            <Button key={value} variant={filter === value ? undefined : "outline"} aria-pressed={filter === value} onClick={() => setFilter(value)}>
+            <Button
+              key={value}
+              variant={filter === value ? undefined : "outline"}
+              aria-pressed={filter === value}
+              onClick={() => setFilter(value)}
+            >
               {value === "all" ? "All classes" : value === "active" ? "In progress" : "Completed"}
             </Button>
           ))}
@@ -98,7 +116,13 @@ export function MyLearningPage({
                     <StatusBadge tone={item.status.tone}>{item.status.label}</StatusBadge>
                   </Inline>
                   <Typography as="h2" variant="subheading">
-                    {item.title}
+                    {item.openAllowed && item.href ? (
+                      <Link variant="entity" href={item.href}>
+                        {item.title}
+                      </Link>
+                    ) : (
+                      item.title
+                    )}
                   </Typography>
                   {item.description && <Typography as="p">{item.description}</Typography>}
                   <Typography as="p" variant="caption" tone="muted">

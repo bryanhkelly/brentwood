@@ -1,3 +1,4 @@
+import { Link } from "../ui/link";
 import { useId, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Inline, Stack } from "../ui/layout";
@@ -44,6 +45,7 @@ type RelatedRow = {
   photoSrc?: string;
   status?: { label: string; tone: StatusTone };
   openAllowed?: boolean;
+  href?: string;
 };
 
 type RelatedCollection<T extends RelatedRow> = {
@@ -88,9 +90,20 @@ function RelatedRecords<T extends RelatedRow>({
             title: identity,
             render: (row) => (
               <Inline wrap={false} gap="standard">
-                {people && <Avatar name={row.name} photoSrc={row.photoSrc} />}
+                {people &&
+                  (row.openAllowed && row.href ? (
+                    <Link variant="entity" href={row.href} aria-label={"View profile for " + row.name}>
+                      <Avatar name={row.name} photoSrc={row.photoSrc} />
+                    </Link>
+                  ) : (
+                    <Avatar name={row.name} photoSrc={row.photoSrc} />
+                  ))}
                 <Stack gap="none">
-                  {row.openAllowed && onOpen ? (
+                  {row.openAllowed && row.href ? (
+                    <Link variant="entity" href={row.href}>
+                      {row.name}
+                    </Link>
+                  ) : row.openAllowed && onOpen ? (
                     <Button variant="ghost" className="justify-start px-0 text-primary" onClick={() => onOpen(row.id)}>
                       {row.name}
                     </Button>

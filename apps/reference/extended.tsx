@@ -6,6 +6,7 @@ import { ReportExample } from "../../src/reference/fixtures/analytical-report-ex
 import { ScoringExample } from "../../src/reference/fixtures/assessment-scoring-page-example";
 import { CourseExample } from "../../src/reference/fixtures/course-profile-page-example";
 import { StudyGroupExample } from "../../src/reference/fixtures/study-group-profile-page-example";
+import { routes } from "./routes";
 import { CollaborationExample } from "../../src/reference/fixtures/collaboration-example";
 
 import { AttendanceExample } from "../../src/reference/fixtures/attendance-example";
@@ -29,7 +30,9 @@ export const extendedPages = {
   analysis: () => <ReportExample />,
   scoring: () => <ScoringExample />,
   course: () => <CourseExample />,
-  studyGroup: () => <StudyGroupExample />,
-  conferences: () => <CollaborationExample kind="conferences" />,
-  groups: () => <CollaborationExample kind="groups" />,
+  studyGroup: () => <StudyGroupExample instructorHref="#/people/teacher" />,
+  conferences: () => <CollaborationExample kind="conferences" instructorHref="#/people/teacher" />,
+  groups: () => (
+    <CollaborationExample kind="groups" groupHref={"#" + routes.studyGroup.path} instructorHref="#/people/teacher" />
+  ),
 } as const;

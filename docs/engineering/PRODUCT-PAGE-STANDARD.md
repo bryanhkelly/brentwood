@@ -99,3 +99,7 @@ The owner-authorized reference app in `apps/reference` assembles the existing pu
 ## Role home and intelligence
 
 Follow the [dashboard experience standard](../product/DASHBOARD-EXPERIENCE-STANDARD.md). Home prioritizes current action, schedule, continuation and relevant context; analytical reporting remains a separate archetype. No reference-only dashboard styling or invented access and completion.
+
+## Entity reference navigation
+
+Every authorized named record reference should link directly to its canonical detail or profile using `Link` with `variant="entity"`: neutral foreground text, persistent underline, visible focus and native anchor behavior. The caller supplies a stable record ID and authorized destination; do not derive routes from display names. Current-page headings and unavailable or unauthorized records remain plain text. Separate preview, edit, selection and other commands from navigation. Preserve role, workspace and Class context, related-record links and browser history. Verify direct navigation, refresh, keyboard access, new-tab behavior and restricted or missing records across roles. Missing destinations are capability gaps, not permission to invent routes or substitute a different record.

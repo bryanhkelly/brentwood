@@ -1,3 +1,4 @@
+import { Link } from "../ui/link";
 import { useId, type ComponentProps, type ReactNode } from "react";
 import { Inline, Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
@@ -11,6 +12,8 @@ export type PeopleDirectoryRow = {
   secondary?: string;
   role: string;
   scope: string;
+  profileHref?: string;
+  scopeHref?: string;
   status?: { label: string; tone: StatusTone };
 };
 
@@ -40,11 +43,23 @@ export function PeopleDirectoryPage({ table, overlays, ...page }: PeopleDirector
             sortable: true,
             render: (row) => (
               <Inline wrap={false} gap="standard">
-                <Avatar name={row.name} photoSrc={row.photoSrc} />
+                {row.profileHref ? (
+                  <Link variant="entity" href={row.profileHref} aria-label={"View profile for " + row.name}>
+                    <Avatar name={row.name} photoSrc={row.photoSrc} />
+                  </Link>
+                ) : (
+                  <Avatar name={row.name} photoSrc={row.photoSrc} />
+                )}
                 <Stack gap="none" className="min-w-0">
-                  <Typography as="span" className="font-semibold">
-                    {row.name}
-                  </Typography>
+                  {row.profileHref ? (
+                    <Link variant="entity" href={row.profileHref}>
+                      {row.name}
+                    </Link>
+                  ) : (
+                    <Typography as="span" className="font-semibold">
+                      {row.name}
+                    </Typography>
+                  )}
                   {row.secondary && (
                     <Typography as="span" variant="caption" tone="muted">
                       {row.secondary}
@@ -55,7 +70,19 @@ export function PeopleDirectoryPage({ table, overlays, ...page }: PeopleDirector
             ),
           },
           { id: "role", title: "Role", sortable: true, render: (row) => row.role },
-          { id: "scope", title: "Scope", sortable: true, render: (row) => row.scope },
+          {
+            id: "scope",
+            title: "Scope",
+            sortable: true,
+            render: (row) =>
+              row.scopeHref ? (
+                <Link variant="entity" href={row.scopeHref}>
+                  {row.scope}
+                </Link>
+              ) : (
+                row.scope
+              ),
+          },
           {
             id: "status",
             title: "Status",

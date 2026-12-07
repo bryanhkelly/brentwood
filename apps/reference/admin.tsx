@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   Button,
+  Link,
   ActionDialog,
   Input,
   ColumnConfiguration,
@@ -36,7 +37,7 @@ import {
   exampleOrganizationMark,
   exampleSiteArtwork,
 } from "../../src/reference/fixtures/example-record-images";
-import { educatorClassPath, routes } from "./routes";
+import { calendarRecordPath, educatorClassPath, personRecordPath, routes } from "./routes";
 import {
   approveAcademicAdmission,
   approveAfterSchool,
@@ -287,7 +288,18 @@ export function AdminExperience({
         : state.deploymentPlan?.delivery === "both"
           ? "Hybrid"
           : pilotClass.delivery;
-  const record = { facts: [{ label: "Site", value: site }] };
+  const record = {
+    facts: [
+      {
+        label: "Site",
+        value: (
+          <Link variant="entity" href={"#" + routes.site.path}>
+            {site}
+          </Link>
+        ),
+      },
+    ],
+  };
   const adopted =
     state.deploymentCurriculumVersion === null ? "Original pilot" : "Version " + state.deploymentCurriculumVersion;
   const pinned = state.classCurriculumVersion === null ? "Original pilot" : "Version " + state.classCurriculumVersion;
@@ -301,6 +313,7 @@ export function AdminExperience({
     deployment: program,
     status: active,
     openAllowed: true,
+    href: "#" + routes.classRecord.path,
   };
   const distribution = state.networkDistribution;
   const versionLabel = (id: number | null) => (id === null ? "Not yet assigned" : "Version " + id);
@@ -316,6 +329,7 @@ export function AdminExperience({
   const networkClass = {
     ...classRow,
     id: "network-local",
+    href: "#/classes/network-local",
     name: "AI & Digital Skills · Local Congregation",
     deployment: "Local Congregation",
     capacity: Number(Object.hasOwn(state.ecosystem, "network-local")) + " / 24",
@@ -443,6 +457,7 @@ export function AdminExperience({
               })),
             ]),
           }}
+          recordHref={(id) => "#" + (id === "community" ? routes.organization.path : "/organizations/" + id)}
           onOpen={(id) => go(id === "community" ? routes.organization.path : "/organizations/" + id)}
         />
       );
@@ -567,6 +582,7 @@ export function AdminExperience({
                   {
                     id: "center",
                     name: site,
+                    href: "#" + routes.site.path,
                     kind: "Learning center",
                     timezone: state.settings.timezone,
                     openAllowed: true,
@@ -628,23 +644,28 @@ export function AdminExperience({
                   scope: site,
                   status: enrolled,
                 })),
-              ].filter(
-                (person) =>
-                  person.name.toLowerCase().includes(people.query.toLowerCase()) &&
-                  (peopleView === "learners"
-                    ? person.role === "Learner"
-                    : peopleView === "staff"
-                      ? person.role !== "Learner"
-                      : true),
-              ),
+              ]
+                .map((person) => ({
+                  ...person,
+                  profileHref: "#" + personRecordPath(person.id),
+                  scopeHref: "#" + routes.site.path,
+                }))
+                .filter(
+                  (person) =>
+                    person.name.toLowerCase().includes(people.query.toLowerCase()) &&
+                    (peopleView === "learners"
+                      ? person.role === "Learner"
+                      : peopleView === "staff"
+                        ? person.role !== "Learner"
+                        : true),
+                ),
             ),
             rowActions: [
               {
                 id: "profile",
                 label: "View profile",
-                allowed: (row) => row.id === "teacher" || row.id === "independent-educator",
-                onClick: (row) =>
-                  go(row.id === "independent-educator" ? routes.publicEducator.path : "/people/teacher"),
+                allowed: (row) => Boolean(row.profileHref),
+                onClick: (row) => go(personRecordPath(row.id)),
               },
             ],
           }}
@@ -675,6 +696,7 @@ export function AdminExperience({
                   {
                     id: "digital",
                     name: program,
+                    href: "#" + routes.program.path,
                     audience: "Community learners",
                     enrollment: capacity,
                     openAllowed: true,
@@ -692,20 +714,31 @@ export function AdminExperience({
               },
               staff: {
                 rows: [
-                  { id: "teacher", name: instructorFor(state).name, role: "Instructor", openAllowed: true },
-                  ...launchTeamProjection(state).map((person) => ({ ...person, openAllowed: false })),
+                  {
+                    id: "teacher",
+                    name: instructorFor(state).name,
+                    role: "Instructor",
+                    href: "#" + personRecordPath("teacher"),
+                    openAllowed: true,
+                  },
+                  ...launchTeamProjection(state).map((person) => ({
+                    ...person,
+                    href: "#" + personRecordPath(person.id),
+                    openAllowed: true,
+                  })),
                   ...(state.practice.affiliations.center === "active"
                     ? [
                         {
                           id: "independent-educator",
                           name: state.educatorPublicProfile.displayName,
                           role: "Independent faculty",
+                          href: "#" + personRecordPath("independent-educator"),
                           openAllowed: true,
                         },
                       ]
                     : []),
                 ],
-                onOpen: (id) => go(id === "independent-educator" ? routes.publicEducator.path : "/people/teacher"),
+                onOpen: (id) => go(personRecordPath(id)),
               },
             },
           }}
@@ -766,11 +799,28 @@ export function AdminExperience({
               imageSrc: exampleClassArtwork,
               description: pilotClass.description,
               faculty: {
-                rows: [{ id: "teacher", name: instructorFor(state).name, role: "Lead instructor", openAllowed: true }],
+                rows: [
+                  {
+                    id: "teacher",
+                    name: instructorFor(state).name,
+                    role: "Lead instructor",
+                    href: "#" + personRecordPath("teacher"),
+                    openAllowed: true,
+                  },
+                ],
                 onOpen: () => go("/people/teacher"),
               },
               deployments: {
-                rows: [{ id: "pilot", name: program, operation: site, version: adopted, openAllowed: true }],
+                rows: [
+                  {
+                    id: "pilot",
+                    name: program,
+                    operation: site,
+                    version: adopted,
+                    href: "#" + routes.deployment.path,
+                    openAllowed: true,
+                  },
+                ],
                 onOpen: to("deployment"),
               },
               offerings: { rows: [{ id: "digital", name: program, version: adopted, participation: "Noncredit" }] },
@@ -814,6 +864,7 @@ export function AdminExperience({
               },
             ]),
           }}
+          recordHref={(id) => "#" + (id === "network-local" ? "/deployments/network-local" : routes.deployment.path)}
           onOpen={(id) => go(id === "network-local" ? "/deployments/network-local" : routes.deployment.path)}
         />
       );
@@ -873,7 +924,14 @@ export function AdminExperience({
                 { label: "Class curriculum pin", value: pinned },
                 { label: "Local delivery", value: delivery },
                 { label: "Capacity", value: String(projection.capacity) },
-                { label: "Lead instructor", value: instructorFor(state).name },
+                {
+                  label: "Lead instructor",
+                  value: (
+                    <Link variant="entity" href="#/people/teacher">
+                      {instructorFor(state).name}
+                    </Link>
+                  ),
+                },
                 { label: "Planning notes", value: state.deploymentPlan?.notes || "None recorded" },
               ],
               status: active,
@@ -918,6 +976,14 @@ export function AdminExperience({
                 })),
             ]),
           }}
+          recordHref={(id) =>
+            "#" +
+            (id === pilotClass.id
+              ? routes.classRecord.path
+              : id.startsWith("demo-") || id === "network-local"
+                ? "/classes/" + id
+                : educatorClassPath(id, "record"))
+          }
           onOpen={(id) =>
             go(
               id === pilotClass.id
@@ -1044,7 +1110,14 @@ export function AdminExperience({
               ],
               curriculum: {
                 rows: [
-                  { id: "digital", name: program, version: pinned, adoption: "Pinned", openAllowed: true },
+                  {
+                    id: "digital",
+                    name: program,
+                    version: pinned,
+                    adoption: "Pinned",
+                    href: "#/curriculum/digital",
+                    openAllowed: true,
+                  },
                   ...licensedMaterials(
                     state.licensing,
                     licensingCourses(state.educatorCurriculum, state.educatorAuthoredCourses),
@@ -1065,6 +1138,8 @@ export function AdminExperience({
                 rows: roster.map((person) => ({
                   id: person.id,
                   name: person.label,
+                  href: "#" + personRecordPath(person.id),
+                  openAllowed: true,
                   mode: "Noncredit",
                   status: enrolled,
                 })),
@@ -1073,6 +1148,8 @@ export function AdminExperience({
                 rows: sessions.map((meeting) => ({
                   id: meeting.id,
                   name: meeting.detail,
+                  href: "#" + calendarRecordPath(meeting.id, "class"),
+                  openAllowed: true,
                   planned:
                     meeting.label +
                     " · " +
@@ -1089,6 +1166,7 @@ export function AdminExperience({
                     name: instructorFor(state).name,
                     role: "Instructor",
                     interval: scheduleRange,
+                    href: "#" + personRecordPath("teacher"),
                     openAllowed: true,
                   },
                 ],

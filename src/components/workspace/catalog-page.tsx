@@ -1,3 +1,4 @@
+import { Link } from "../ui/link";
 import { useId } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
@@ -13,6 +14,7 @@ import { RecordFacts } from "./record-layout";
 export type CatalogRow = {
   id: string;
   name: string;
+  href?: string;
   subject: string;
   version: number | null;
   contentCount: number;
@@ -36,6 +38,7 @@ export type CatalogPageProps = {
     delivery: string;
     capacity: string;
     faculty: string;
+    facultyHref?: string;
     notes: string;
     minimumCapacity: number;
     canSave: boolean;
@@ -104,11 +107,16 @@ export function CatalogPage({
             {
               id: "name",
               title: "Course",
-              render: (row) => (
-                <Button variant="ghost" onClick={() => onOpenCourse(row.id)}>
-                  {row.name}
-                </Button>
-              ),
+              render: (row) =>
+                row.href ? (
+                  <Link variant="entity" href={row.href}>
+                    {row.name}
+                  </Link>
+                ) : (
+                  <Button variant="ghost" onClick={() => onOpenCourse(row.id)}>
+                    {row.name}
+                  </Button>
+                ),
             },
             { id: "subject", title: "Subject", render: (row) => row.subject },
             {
@@ -196,7 +204,20 @@ export function CatalogPage({
                   />
                 </Field>
               </Grid>
-              <RecordFacts items={[{ label: "Assigned lead instructor", value: localConfiguration.faculty }]} />
+              <RecordFacts
+                items={[
+                  {
+                    label: "Assigned lead instructor",
+                    value: localConfiguration.facultyHref ? (
+                      <Link variant="entity" href={localConfiguration.facultyHref}>
+                        {localConfiguration.faculty}
+                      </Link>
+                    ) : (
+                      localConfiguration.faculty
+                    ),
+                  },
+                ]}
+              />
               <Field label="Local delivery notes">
                 <Textarea
                   rows={3}

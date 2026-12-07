@@ -33,7 +33,7 @@ export const WebsiteAndBrand: Story = {
     await userEvent.click(choices.getByRole("radio", { name: "Modern Learning" }));
     await expect(preview.getByRole("img", { name: "modern home desktop structural wireframe" })).toBeVisible();
     await userEvent.selectOptions(preview.getByRole("combobox", { name: "Preview page structure" }), "about");
-    await userEvent.click(preview.getByRole("button", { name: "Mobile", exact: true }));
+    await userEvent.click(preview.getByRole("button", { name: /^Mobile$/ }));
     await expect(preview.getByRole("img", { name: "modern about mobile structural wireframe" })).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: /^Review & Finish/ }));
     await userEvent.click(canvas.getByRole("button", { name: "Save website revision" }));

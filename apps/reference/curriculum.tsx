@@ -95,6 +95,7 @@ export function CurriculumExperience({
           id: item.id,
           code: item.code,
           title: item.title,
+          href: "#" + detailPath(item.id),
           subject: item.subject,
           published: item.curriculum.published,
           items: item.curriculum.draft.length,

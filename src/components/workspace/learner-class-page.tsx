@@ -1,3 +1,4 @@
+import { Link } from "../ui/link";
 import { useId, useRef, useLayoutEffect, type ComponentProps, type ReactNode } from "react";
 import { Inline, Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
@@ -42,6 +43,7 @@ export type LearnerClassPageProps = {
           detail?: string;
           photoSrc?: string;
           profileAllowed?: boolean;
+          profileHref?: string;
         }[];
         session: { title: string; detail?: string; description?: string };
         delivery: LearnerClassDelivery;
@@ -173,11 +175,27 @@ export function LearnerClassPage({
                 {state.instructors.map((instructor) => (
                   <Inline key={instructor.id} justify="between">
                     <Inline wrap={false}>
-                      <Avatar name={instructor.name} photoSrc={instructor.photoSrc} />
+                      {instructor.profileAllowed && instructor.profileHref ? (
+                        <Link
+                          variant="entity"
+                          href={instructor.profileHref}
+                          aria-label={"View profile for " + instructor.name}
+                        >
+                          <Avatar name={instructor.name} photoSrc={instructor.photoSrc} />
+                        </Link>
+                      ) : (
+                        <Avatar name={instructor.name} photoSrc={instructor.photoSrc} />
+                      )}
                       <Stack gap="none">
-                        <Typography as="p" variant="body" className="font-semibold">
-                          {instructor.name}
-                        </Typography>
+                        {instructor.profileAllowed && instructor.profileHref ? (
+                          <Link variant="entity" href={instructor.profileHref}>
+                            {instructor.name}
+                          </Link>
+                        ) : (
+                          <Typography as="p" variant="body" className="font-semibold">
+                            {instructor.name}
+                          </Typography>
+                        )}
                         {instructor.detail && (
                           <Typography as="p" variant="caption" tone="muted">
                             {instructor.detail}
@@ -185,7 +203,7 @@ export function LearnerClassPage({
                         )}
                       </Stack>
                     </Inline>
-                    {instructor.profileAllowed && onOpenInstructor && (
+                    {instructor.profileAllowed && !instructor.profileHref && onOpenInstructor && (
                       <Button variant="ghost" size="sm" onClick={() => onOpenInstructor(instructor.id)}>
                         View profile<span className="sr-only"> {instructor.name}</span>
                       </Button>

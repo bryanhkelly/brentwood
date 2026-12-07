@@ -1,3 +1,4 @@
+import { Link } from "../ui/link";
 import { useId, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
@@ -20,6 +21,7 @@ export type LearningActivityItem = {
   detail?: string;
   state: "available" | "in-progress" | "complete" | "locked";
   openAllowed: boolean;
+  href?: string;
 };
 const activityLabels: Record<LearningActivityItem["state"], { tone: StatusTone }> = {
   available: { tone: "neutral" },
@@ -56,7 +58,13 @@ export function LearningActivityList({
                 <Stack gap="compact">
                   <Inline justify="between" align="start">
                     <Typography as="h3" variant="subheading">
-                      {item.title}
+                      {item.openAllowed && item.href && item.id !== selectedId ? (
+                        <Link variant="entity" href={item.href}>
+                          {item.title}
+                        </Link>
+                      ) : (
+                        item.title
+                      )}
                     </Typography>
                     <StatusBadge tone={activityLabels[item.state].tone}>
                       {strings.status.activity[item.state]}
@@ -368,18 +376,29 @@ export function ClassAttendanceMatrix({
               </Typography>
             )}
             {!record.value && (
-              <Typography as="p" variant="caption" tone="muted">{strings.education.notRecorded}</Typography>
+              <Typography as="p" variant="caption" tone="muted">
+                {strings.education.notRecorded}
+              </Typography>
             )}
             {record.value && (
               <Inline>
-                <Button type="button" variant="ghost" size="sm" disabled={disabled}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={disabled}
                   aria-label={strings.education.notRecorded + " — " + learner.label + " — " + meeting.label}
-                  onClick={() => onChange(learner.id, meeting.id, "")}>
+                  onClick={() => onChange(learner.id, meeting.id, "")}
+                >
                   {strings.education.notRecorded}
                 </Button>
               </Inline>
             )}
-            {record.error && <p role="alert" className="text-sm text-destructive">{record.error}</p>}
+            {record.error && (
+              <p role="alert" className="text-sm text-destructive">
+                {record.error}
+              </p>
+            )}
           </Stack>
         ) : (
           <Typography as="p">

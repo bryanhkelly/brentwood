@@ -63,7 +63,7 @@ export const Interactive: Story = {
     const canvas = within(canvasElement);
     await expect(await canvas.findByText("2 unread updates")).toBeVisible();
     await userEvent.click(await canvas.findByRole("button", { name: "Actions: Class materials available" }));
-    await userEvent.click(canvas.getByRole("menuitem", { name: "Mark as read", exact: true }));
+    await userEvent.click(canvas.getByRole("menuitem", { name: /^Mark as read$/ }));
     await expect(await canvas.findByText("1 unread update")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Unread" }));
     await expect(canvas.queryByRole("heading", { name: /Class materials available/ })).not.toBeInTheDocument();
@@ -71,10 +71,10 @@ export const Interactive: Story = {
     await expect(canvas.getByText("No unread updates")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "All updates" }));
     await userEvent.click(canvas.getByRole("button", { name: "Actions: Class materials available" }));
-    await userEvent.click(canvas.getByRole("menuitem", { name: "Mark unread", exact: true }));
+    await userEvent.click(canvas.getByRole("menuitem", { name: /^Mark unread$/ }));
     await expect(await canvas.findByText("1 unread update")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Actions: Conference reminder" }));
-    await userEvent.click(canvas.getByRole("menuitem", { name: "Dismiss", exact: true }));
+    await userEvent.click(canvas.getByRole("menuitem", { name: /^Dismiss$/ }));
     await expect(canvas.queryByRole("heading", { name: /Conference reminder/ })).not.toBeInTheDocument();
   },
 };

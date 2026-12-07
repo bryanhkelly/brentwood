@@ -1,3 +1,4 @@
+import { Link } from "../ui/link";
 import { useId, useRef, useEffect, type ReactNode, type ComponentProps } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
@@ -35,7 +36,8 @@ type ThreadDetail = {
   id: string;
   title: string;
   context: string;
-  participant?: { name: string; photoSrc?: string };
+  participant?: { name: string; photoSrc?: string; href?: string };
+  contextHref?: string;
   subject?: string;
   status?: Status;
   facts?: readonly RecordFact[];
@@ -255,10 +257,24 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                                       )}
                                       <Stack gap="compact">
                                         <h3 ref={heading} tabIndex={-1}>
-                                          <Typography variant="section">{detail.title}</Typography>
+                                          <Typography variant="section">
+                                            {detail.participant?.href ? (
+                                              <Link variant="entity" href={detail.participant.href}>
+                                                {detail.title}
+                                              </Link>
+                                            ) : (
+                                              detail.title
+                                            )}
+                                          </Typography>
                                         </h3>
                                         <Typography variant="caption" tone="muted">
-                                          {detail.context}
+                                          {detail.contextHref ? (
+                                            <Link variant="entity" href={detail.contextHref}>
+                                              {detail.context}
+                                            </Link>
+                                          ) : (
+                                            detail.context
+                                          )}
                                         </Typography>
                                         {detail.status && (
                                           <StatusBadge tone={detail.status.tone}>{detail.status.label}</StatusBadge>
