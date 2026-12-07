@@ -450,6 +450,7 @@ try {
   await page.getByRole("button", { name: "Close room" }).click();
   await page.getByText("Room closed", { exact: true }).waitFor();
   await page.getByRole("link", { name: "Return to your day" }).click();
+  await page.getByRole("link", { name: "Parallel learning support lab" }).waitFor();
   await page.goto(origin + "/#/teaching/classes/digital?mode=instructor");
   await page.getByRole("tab", { name: "Attendance" }).click();
   assert.equal(

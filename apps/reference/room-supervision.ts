@@ -201,7 +201,7 @@ export function roomLearningPlan(s: PilotState, a: RoomAssignment): Plan[] {
             time: "09:00–09:45",
             lesson: "Solving quadratic equations",
             mode: "Live online",
-            learnerIds: ["alex", "taylor"],
+            learnerIds: ["taylor"],
             materials: ["Quadratic equations: worked example", "Independent practice worksheet"],
             guidance:
               "Ask learners to identify coefficients and show their working. Refer content questions to the instructor.",
@@ -223,7 +223,7 @@ export function roomLearningPlan(s: PilotState, a: RoomAssignment): Plan[] {
             classId: "english-literature",
             className: "English Literature",
             instructor: "Ms. Renee Thompson",
-            time: "09:30–10:15",
+            time: "10:00–10:45",
             lesson: "Analyzing literary themes",
             mode: "Live online",
             learnerIds: ["maya"],
@@ -244,7 +244,7 @@ export function roomLearningPlan(s: PilotState, a: RoomAssignment): Plan[] {
           },
         ]
       : a.id === "support-lab" ? [
-          { id:"support-biology", classId:"biology", className:"Biology", instructor:"Mr. Daniel Davis", time:"09:00–10:00", lesson:"Cellular respiration", mode:"Self-paced", learnerIds:["jordan"], materials:["Virtual lab instructions"], guidance:"Support access to the lab." },
+          { id:"support-biology", classId:"biology", className:"Biology", instructor:"Mr. Daniel Davis", time:"10:00–11:00", lesson:"Cellular respiration", mode:"Self-paced", learnerIds:["jordan"], materials:["Virtual lab instructions"], guidance:"Support access to the lab." },
           { id:"support-practice", classId:"algebra-ii", className:"Algebra II", instructor:"Dr. Evelyn Reed", time:"11:00–12:00", lesson:"Quadratic equations review", mode:"Independent practice", learnerIds:["taylor"], materials:["Practice checklist"], guidance:"Taylor is scheduled to transfer from the morning lab for review." },
         ] : [
           {
@@ -284,7 +284,7 @@ export function roomLearningPlan(s: PilotState, a: RoomAssignment): Plan[] {
       time: session.start + "–" + session.end,
       lesson: session.detail,
       mode: "Shared instruction",
-      learnerIds: ["alex", "jordan", "sam", "maya"].filter((id) => (a.learnerIds as readonly string[]).includes(id)),
+      learnerIds: ["alex", "jordan", "maya"].filter((id) => (a.learnerIds as readonly string[]).includes(id)),
       materials: [
         "Digital evidence: compare sources and verify claims",
         "Evidence reflection: identify a claim, find evidence and explain reliability",
