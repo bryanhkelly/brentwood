@@ -104,9 +104,9 @@ export function changeNotificationStatus(
   };
 }
 
-export function markNotificationsRead(state: PilotState, persona: Persona): PilotState {
-  return notificationItems(persona, state).reduce(
-    (next, row) => (row.status === "unread" ? changeNotificationStatus(next, persona, row.id, "read") : next),
+export function markNotificationsRead(state: PilotState, persona: Persona, values: Record<string, string> = {}, now?: string): PilotState {
+  return notificationItems(persona, state, values, now).reduce(
+    (next, row) => (row.status === "unread" && !row.snoozedUntil ? changeNotificationStatus(next, persona, row.id, "read") : next),
     state,
   );
 }

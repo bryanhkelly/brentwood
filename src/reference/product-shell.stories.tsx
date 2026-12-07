@@ -438,6 +438,8 @@ function NotificationTrayExample() {
                 body: "Class starts tomorrow.",
                 occurredAt: "2026-12-07T17:00:00Z",
                 status,
+                category: "Schedule",
+                context: "AI & Digital Skills",
               },
             ],
             onStatusChange: (_id, next) => setStatus(next),

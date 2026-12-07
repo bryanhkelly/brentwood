@@ -6,6 +6,7 @@ import {
   markNotificationsRead,
   reconcileNotificationEvents,
   notificationDeliveryHistory,
+  manageNotification,
 } from "./notification-state.ts";
 import { classPath, resolveRoute, staffClassPath } from "./routes.ts";
 import { acceptFaculty, approveOffering, inviteFaculty, publishOffering, submitOffering } from "./educator-state.ts";
@@ -778,4 +779,21 @@ test("notification events follow recipient scope, delivery preferences and persi
   const optedOut = reconcileNotificationEvents(seed, sent, { dashboard: { "Direct messages:In-app": "off", "Direct messages:Email": "on" } }, time);
   assert.equal(notificationItems("dashboard", optedOut).some((row) => row.id === "event:reply:0"), false);
   assert.equal(notificationDeliveryHistory("dashboard", optedOut)[0]?.detail, "Email: simulation only");
+});
+
+test("notification topic rules and snooze persist independently from read status", () => {
+  const state = initialState();
+  const now = "2026-12-07T04:00:00.000Z";
+  const message = notificationItems("dashboard", state, {}, now).find((row) => row.id === "message")!;
+  const snoozed = manageNotification({}, message, "snooze", now);
+  assert.equal(notificationItems("dashboard", state, snoozed, now).find((row) => row.id === message.id)?.snoozedUntil, "2026-12-07T05:00:00.000Z");
+  assert.equal(notificationItems("dashboard", state, snoozed, "2026-12-07T05:01:00.000Z").find((row) => row.id === message.id)?.snoozedUntil, undefined);
+  assert.equal(notificationItems("dashboard", markNotificationsRead(state, "dashboard", snoozed, now)).find((row) => row.id === message.id)?.status, "unread");
+  const muted = manageNotification({}, message, "mute", now);
+  const sent = sendPilotMessage(state, "instructor", "A new message");
+  const next = reconcileNotificationEvents(state, sent, { dashboard: muted }, now);
+  assert.equal(notificationItems("dashboard", next).some((row) => row.id === "event:reply:0"), false);
+  const followed = manageNotification(muted, message, "follow", now);
+  assert.equal(notificationItems("dashboard", state, followed, now).find((row) => row.id === message.id)?.topicState, "followed");
+  assert.equal(notificationItems("dashboard", reconcileNotificationEvents(state, sent, { dashboard: followed }, now)).some((row) => row.id === "event:reply:0"), true);
 });

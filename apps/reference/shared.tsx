@@ -191,7 +191,7 @@ export function SharedExperience({
           onFilterChange: setFilter,
           includeDismissed: true,
           onStatusChange: (id, status) => update(changeNotificationStatus(state, persona, id, status)),
-          onReadAll: () => update(markNotificationsRead(state, persona)),
+          onReadAll: () => update(markNotificationsRead(state, persona, notificationValues, notificationClock)),
         }}
         preferences={<Link href={"#" + accountSectionPath("notifications")}>Notification preferences</Link>}
         deliveryHistory={

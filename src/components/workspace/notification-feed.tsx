@@ -97,13 +97,15 @@ function NotificationRow({
         {item.context && <p className="mb-0.5 text-xs text-muted-foreground [overflow-wrap:anywhere]">{item.context}</p>}
         <h3 className={cn("text-sm leading-5 [overflow-wrap:anywhere]", unread ? "font-semibold" : "font-medium")}>
           {item.href ? <Link href={item.href} variant="standalone" onClick={navigate}>{item.title}</Link> : item.title}
-          <span className="sr-only"> · {unread ? strings.feed.unread : item.status === "dismissed" ? "Dismissed" : strings.feed.read}</span>
+          {unread && <span className="sr-only"> · {strings.feed.unread}</span>}
         </h3>
         <p className="mt-0.5 whitespace-pre-wrap text-sm leading-5 text-muted-foreground [overflow-wrap:anywhere]">{item.body}</p>
         <Inline gap="compact" className="mt-1">
           <Timestamp value={item.occurredAt} relativeTo={now} timeZone={timeZone} className="text-xs text-muted-foreground" />
           {item.status === "dismissed" && <Typography as="span" variant="caption" tone="muted">Dismissed</Typography>}
           {item.snoozedUntil && <Typography as="span" variant="caption" tone="muted">Snoozed</Typography>}
+          {item.topicState === "followed" && <Typography as="span" variant="caption" tone="muted">Following</Typography>}
+          {item.topicState === "muted" && <Typography as="span" variant="caption" tone="muted">Muted</Typography>}
           {item.priority === "action-required" && <Typography as="span" variant="caption">Action required</Typography>}
         </Inline>
         {item.actionLabel && item.href && <Link href={item.href} onClick={navigate} className="mt-1 inline-block text-sm">{item.actionLabel}</Link>}
@@ -152,21 +154,27 @@ export function NotificationFeed({
 }) {
   const { strings, locale, timeZone: defaultZone } = useBrentwood();
   const firstFilter = useRef<HTMLButtonElement>(null);
-  const [archive, setArchive] = useState(false);
+  const [view, setView] = useState<"activity" | "archive" | "following">("activity");
+  const archive = view === "archive";
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [context, setContext] = useState("");
   const active = items.filter((item) => item.status !== "dismissed" && !item.snoozedUntil);
   const unread = active.filter((item) => item.status === "unread").length;
   const visible = (archive ? items.filter((item) => item.status === "dismissed" || item.snoozedUntil) : active)
-    .filter((item) => archive || filter === "all" || item.status === "unread")
+    .filter((item) => archive || (view === "following" ? item.topicState === "followed" : filter === "all" || item.status === "unread"))
     .filter((item) => compact || ((!category || item.category === category) && (!context || item.context === context) && [item.title, item.body, item.sender?.name, item.context].join(" ").toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())))
     .sort((a, b) => b.occurredAt.localeCompare(a.occurredAt))
     .slice(0, limit);
-  const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: timeZone ?? defaultZone });
+  let dateFormat: Intl.DateTimeFormat;
+  try {
+    dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: timeZone ?? defaultZone });
+  } catch {
+    dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
+  }
   const day = (value: string) => Number.isFinite(Date.parse(value)) ? dateFormat.format(new Date(value)) : "Earlier";
   const today = now ? day(now) : "";
-  const yesterday = now ? day(new Date(Date.parse(now) - 86400000).toISOString()) : "";
+  const yesterday = now && Number.isFinite(Date.parse(now)) ? day(new Date(Date.parse(now) - 86400000).toISOString()) : "";
   const days = new Map<string, NotificationItem[]>();
   for (const item of visible) {
     const key = day(item.occurredAt);
@@ -191,21 +199,22 @@ export function NotificationFeed({
     <section aria-label={strings.feed.feed} className="min-w-0 bg-card">
       <Inline justify="between" className="border-b border-border px-3 py-2">
         <Inline role="group" aria-label={strings.feed.filter} gap="none">
-          <Button ref={firstFilter} size="tab" variant={!archive && filter === "all" ? "local-tab-selected" : "local-tab"} aria-pressed={!archive && filter === "all"} onClick={() => { setArchive(false); onFilterChange("all"); }}>{strings.feed.all}</Button>
-          <Button size="tab" variant={!archive && filter === "unread" ? "local-tab-selected" : "local-tab"} aria-pressed={!archive && filter === "unread"} onClick={() => { setArchive(false); onFilterChange("unread"); }}>{strings.feed.unread}</Button>
-          {includeDismissed && !compact && <Button size="tab" variant={archive ? "local-tab-selected" : "local-tab"} aria-pressed={archive} onClick={() => setArchive(true)}>Archived & snoozed</Button>}
+          <Button ref={firstFilter} size="tab" variant={view === "activity" && filter === "all" ? "local-tab-selected" : "local-tab"} aria-pressed={view === "activity" && filter === "all"} onClick={() => { setView("activity"); onFilterChange("all"); }}>{strings.feed.all}</Button>
+          <Button size="tab" variant={view === "activity" && filter === "unread" ? "local-tab-selected" : "local-tab"} aria-pressed={view === "activity" && filter === "unread"} onClick={() => { setView("activity"); onFilterChange("unread"); }}>{strings.feed.unread}</Button>
+          {includeDismissed && !compact && <Button size="tab" variant={archive ? "local-tab-selected" : "local-tab"} aria-pressed={archive} onClick={() => setView("archive")}>Archived & snoozed</Button>}
+          {onManage && !compact && <Button size="tab" variant={view === "following" ? "local-tab-selected" : "local-tab"} aria-pressed={view === "following"} onClick={() => setView("following")}>Following</Button>}
         </Inline>
         {onReadAll && <Button variant="ghost" size="sm" disabled={busy || unread === 0} onClick={() => { firstFilter.current?.focus(); onReadAll(); }}>{strings.feed.markAllRead}</Button>}
       </Inline>
       <div className="px-3 py-2">
         <Typography as="p" variant="caption" tone="muted" role="status">{strings.feed.unreadCount(unread)}</Typography>
         {!compact && <Inline className="mt-2">
-          <Input aria-label="Search notifications" placeholder="Search notifications" value={query} onChange={(event) => setQuery(event.target.value)} />
-          <Select aria-label="Notification category" value={category} onChange={(event) => setCategory(event.target.value)}>
+          <Input className="flex-1 basis-48" type="search" aria-label="Search notifications" placeholder="Search notifications" value={query} onChange={(event) => setQuery(event.target.value)} />
+          <Select className="w-auto max-w-full" aria-label="Notification category" value={category} onChange={(event) => setCategory(event.target.value)}>
             <option value="">All categories</option>
             {Object.keys(categoryIcons).map((key) => <option key={key}>{key}</option>)}
           </Select>
-          {new Set(items.map((item) => item.context).filter(Boolean)).size > 1 && <Select aria-label="Notification context" value={context} onChange={(event) => setContext(event.target.value)}>
+          {new Set(items.map((item) => item.context).filter(Boolean)).size > 1 && <Select className="w-auto max-w-full" aria-label="Notification context" value={context} onChange={(event) => setContext(event.target.value)}>
             <option value="">All contexts</option>
             {[...new Set(items.map((item) => item.context).filter(Boolean))].map((key) => <option key={key}>{key}</option>)}
           </Select>}
@@ -227,7 +236,7 @@ export function NotificationFeed({
             })}
           </ul>
         </div>
-      )) : <div className="p-4"><EmptyState title={query || category || context ? "No matching notifications" : archive ? "Nothing archived or snoozed" : filter === "unread" ? strings.feed.noUnread : strings.feed.none} description={strings.feed.noneHint} /></div>}
+      )) : <div className="p-4"><EmptyState title={query || category || context ? "No matching notifications" : archive ? "Nothing archived or snoozed" : view === "following" ? "No followed-topic updates" : filter === "unread" ? strings.feed.noUnread : strings.feed.none} description={strings.feed.noneHint} /></div>}
     </section>
   );
 }

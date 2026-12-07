@@ -104,6 +104,16 @@ try {
   await verifySurface("notification-tray-mobile");
   await tray.getByRole("button", { name: "Close", exact: true }).click();
   await page.setViewportSize({ width: 1440, height: 900 });
+  await page.getByRole("main").getByRole("button", { name: "All updates", exact: true }).click();
+  await page.getByRole("main").getByRole("button", { name: "Actions: Reflection result available" }).click();
+  await page.getByRole("main").getByRole("menuitem", { name: "Remind me in 1 hour" }).click();
+  await page.getByRole("button", { name: "Notification inbox", exact: true }).waitFor();
+  await page.reload();
+  await page.getByRole("main").getByRole("button", { name: "Archived & snoozed" }).click();
+  await page.getByRole("main").getByText("Snoozed", { exact: true }).waitFor();
+  await page.getByRole("main").getByRole("button", { name: "Actions: Reflection result available" }).click();
+  await page.getByRole("main").getByRole("menuitem", { name: "Show now" }).click();
+  await page.getByRole("button", { name: "Notification inbox, 1 unread" }).waitFor();
   await page.getByRole("link", { name: "Home", exact: true }).click();
   await page.getByRole("button", { name: "Account menu" }).click();
   await page.getByRole("menuitem", { name: "Account settings" }).click();

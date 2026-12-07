@@ -14,6 +14,9 @@ const seed: NotificationItem[] = [
     body: "Record attendance for Digital information skills.",
     occurredAt: "2026-12-01T16:00:00Z",
     status: "unread",
+    category: "Operations",
+    context: "Community Learning Center",
+    priority: "action-required",
   },
   {
     id: "n2",
@@ -21,6 +24,8 @@ const seed: NotificationItem[] = [
     body: "December independent learning remains a draft.",
     occurredAt: "2026-11-30T12:00:00Z",
     status: "read",
+    category: "Learning",
+    context: "Independent educator practice",
   },
 ];
 

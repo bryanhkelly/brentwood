@@ -200,12 +200,12 @@ export function Popover({
         className={cn(
           "w-80 max-w-[calc(100vw-1rem)] overflow-auto border border-input bg-popover p-4 text-sm text-popover-foreground shadow-md focus-visible:outline-none",
           wide && "w-[28rem]",
-          footer && "p-0 overflow-hidden",
+          footer && "p-0 overflow-hidden [&:popover-open]:flex flex-col",
           className,
         )}
       >
-        <div className={cn("mb-3 flex items-start justify-between gap-2", footer && "mb-0 border-b border-border p-4")}>
-          <p id={headingId} className="min-w-0 break-words font-semibold">
+        <div className={cn("mb-3 flex items-start justify-between gap-2", footer && "mb-0 shrink-0 border-b border-border p-4")}>
+          <p id={headingId} className={cn("min-w-0 break-words font-semibold", footer && "text-lg")}>
             {label}
           </p>
           {showClose && (
@@ -221,10 +221,10 @@ export function Popover({
             </Button>
           )}
         </div>
-        <div className={cn("min-w-0 break-words [overflow-wrap:anywhere]", footer && "max-h-[min(60dvh,32rem)] overflow-y-auto")}>
+        <div className={cn("min-w-0 break-words [overflow-wrap:anywhere]", footer && "min-h-0 max-h-[min(60dvh,32rem)] flex-1 overflow-y-auto")}>
           {typeof children === "function" ? children(layer.close) : children}
         </div>
-        {footer && <div className="border-t border-border bg-popover p-3">{typeof footer === "function" ? footer(layer.close) : footer}</div>}
+        {footer && <div className="shrink-0 border-t border-border bg-popover p-3">{typeof footer === "function" ? footer(layer.close) : footer}</div>}
       </div>
     </>
   );

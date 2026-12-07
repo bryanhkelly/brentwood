@@ -609,7 +609,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             <DashboardPanel title="Announcements">
               <DashboardPreviewList
                 items={notifications
-                  .filter((item) => item.status !== "dismissed")
+                  .filter((item) => item.status !== "dismissed" && !item.snoozedUntil)
                   .map((item) => ({
                     id: item.id,
                     title: item.title,
@@ -1260,7 +1260,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 now: notificationClock,
                 onManage: (item, action) => saveAccountValues(manageNotification(accountValues, item, action, new Date().toISOString())),
                 onStatusChange: (id, status) => update(changeNotificationStatus(state, activeRole, id, status)),
-                onReadAll: () => update(markNotificationsRead(state, activeRole)),
+                onReadAll: () => update(markNotificationsRead(state, activeRole, accountValues, notificationClock)),
               }}
             />
             <DropdownMenu
