@@ -1,3 +1,4 @@
+import { Link } from "../ui/link";
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
@@ -252,6 +253,7 @@ export function CurriculumPage({
 
 export type CurriculumLibraryRow = {
   id: string;
+  href?: string;
   code: string;
   title: string;
   subject: string;
@@ -306,11 +308,16 @@ export function CurriculumLibraryPage({
             {
               id: "title",
               title: "Course",
-              render: (row) => (
-                <Button variant="ghost" onClick={() => onOpen(row.id)}>
-                  {row.title}
-                </Button>
-              ),
+              render: (row) =>
+                row.href ? (
+                  <Link variant="entity" href={row.href}>
+                    {row.title}
+                  </Link>
+                ) : (
+                  <Button variant="ghost" onClick={() => onOpen(row.id)}>
+                    {row.title}
+                  </Button>
+                ),
             },
             { id: "code", title: "Code", render: (row) => row.code },
             { id: "subject", title: "Subject", render: (row) => row.subject },
