@@ -215,7 +215,7 @@ export function restoreAdditionalRooms(raw: unknown): LaunchRoom[] {
   if (!Array.isArray(raw)) return [];
   const rooms: LaunchRoom[] = [];
   for (const input of raw.slice(0, 20)) {
-    if (!input || typeof input !== "object" || typeof input.id !== "string" || !/^room-[1-9]\\d*$/.test(input.id)) continue;
+    if (!input || typeof input !== "object" || typeof input.id !== "string" || !/^room-[1-9]\d*$/.test(input.id)) continue;
     const plan = restoreFacilityPlan(input);
     if (!validFacilityPlan(plan) || rooms.some((room) => room.id === input.id || room.room.toLowerCase() === plan.room.toLowerCase())) continue;
     rooms.push({ ...plan, id: input.id });
