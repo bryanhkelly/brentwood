@@ -34,7 +34,7 @@ export function NotificationsPage({
     </QueryState>
   );
   return (
-    <PageFrame width="wide" id="main-content" aria-labelledby={titleId}>
+    <PageFrame width="standard" id="main-content" aria-labelledby={titleId}>
       <PageHeader
         titleId={titleId}
         title="Notifications"

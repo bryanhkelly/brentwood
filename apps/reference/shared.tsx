@@ -19,7 +19,7 @@ import {
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning";
 import { activities, meetings } from "../../src/reference/fixtures/pilot-teaching";
 import { routes, accountSectionPath } from "./routes";
-import { notificationItems, changeNotificationStatus, markNotificationsRead, notificationDeliveryHistory } from "./notification-state";
+import { notificationItems, changeNotificationStatus, markNotificationsRead, notificationDeliveryHistory, changeNotificationStatuses } from "./notification-state";
 import type { Persona } from "./persona";
 import { instructorFor, progress, credentialProjection, sendPilotMessage, type PilotState } from "./state";
 
@@ -191,6 +191,7 @@ export function SharedExperience({
           onFilterChange: setFilter,
           includeDismissed: true,
           onStatusChange: (id, status) => update(changeNotificationStatus(state, persona, id, status)),
+          onBulkStatusChange: (ids, status) => update(changeNotificationStatuses(state, persona, ids, status)),
           onReadAll: () => update(markNotificationsRead(state, persona, notificationValues, notificationClock)),
         }}
         preferences={<Link href={"#" + accountSectionPath("notifications")}>Notification preferences</Link>}

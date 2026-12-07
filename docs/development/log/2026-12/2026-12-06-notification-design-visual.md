@@ -1,0 +1,3 @@
+# Notification rendered review
+
+CI reference application passed on 31925f1 and 01d5b34. Downloaded the 31925f1 PNG artifact and reviewed desktop tray, mobile tray and full center. Found purple active tabs and unread surface (selection tokens instead of primary), overly wide center/filter controls, and a severely compressed mobile shell context. Corrected canonical local-tab selection to primary, unread surface to primary, center width to standard, and mobile shell grid so context/account occupy the first row and actions the second. Added selection mode and atomic bulk management. Re-run reference captures and verify mobile header height. Initial whole-library performance remains over budget; do not increase the limit.

@@ -1,9 +1,10 @@
 import { useRef, useState } from "react";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
-import { Inline, Stack } from "../ui/layout";
+import { Inline } from "../ui/layout";
 import { Input } from "../ui/input";
 import { Select } from "../ui/select";
+import { Checkbox } from "../ui/choice";
 import { OverflowMenu, type MenuItem } from "../ui/menu";
 import { ProductIcon, type ProductIconName } from "../ui/product-icon";
 import { Typography } from "../ui/typography";
@@ -54,6 +55,8 @@ function NotificationRow({
   onManage,
   now,
   timeZone,
+  selected,
+  onSelect,
 }: {
   item: NotificationItem;
   busy: boolean;
@@ -63,6 +66,8 @@ function NotificationRow({
   onManage?: (item: NotificationItem, action: ManagementAction) => void;
   now?: string;
   timeZone?: string;
+  selected?: boolean;
+  onSelect?: (checked: boolean) => void;
 }) {
   const { strings } = useBrentwood();
   const unread = item.status === "unread";
@@ -85,7 +90,8 @@ function NotificationRow({
     onNavigate?.();
   };
   return (
-    <li className={cn("flex min-w-0 items-start gap-3 px-3 py-3", unread ? "bg-selection-surface/40" : "bg-card")}>
+    <li className={cn("flex min-w-0 items-start gap-3 px-3 py-3", unread ? "bg-primary/5" : "bg-card")}>
+      {onSelect && <Checkbox aria-label={"Select: " + item.title} checked={selected ?? false} onChange={(event) => onSelect(event.target.checked)} />}
       {item.sender ? (
         <Avatar name={item.sender.name} photoSrc={item.sender.photoSrc} />
       ) : (
@@ -134,6 +140,7 @@ export function NotificationFeed({
   includeDismissed = false,
   onNavigate,
   onManage,
+  onBulkStatusChange,
   now,
 }: {
   items: readonly NotificationItem[];
@@ -149,6 +156,7 @@ export function NotificationFeed({
   includeDismissed?: boolean;
   onNavigate?: () => void;
   onManage?: (item: NotificationItem, action: ManagementAction) => void;
+  onBulkStatusChange?: (ids: readonly string[], status: NotificationItem["status"]) => void;
   /** Owner-supplied clock keeps relative times and groups stable across rendering. */
   now?: string;
 }) {
@@ -159,6 +167,8 @@ export function NotificationFeed({
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [context, setContext] = useState("");
+  const [selecting, setSelecting] = useState(false);
+  const [selection, setSelection] = useState<string[]>([]);
   const active = items.filter((item) => item.status !== "dismissed" && !item.snoozedUntil);
   const unread = active.filter((item) => item.status === "unread").length;
   const visible = (archive ? items.filter((item) => item.status === "dismissed" || item.snoozedUntil) : active)
@@ -182,9 +192,18 @@ export function NotificationFeed({
     rows.push(item);
     days.set(key, rows);
   }
+  const selectedRows = visible.filter((item) => selection.includes(item.id));
+  const bulk = (status: NotificationItem["status"]) => {
+    const ids = selectedRows.filter((item) => (!canChangeStatus || canChangeStatus(item, status)) && item.status !== status).map((item) => item.id);
+    if (ids.length) onBulkStatusChange?.(ids, status);
+    setSelection([]);
+    firstFilter.current?.focus();
+  };
   const renderRow = (item: NotificationItem) => (
     <NotificationRow key={item.id} item={item} busy={busy} canChangeStatus={canChangeStatus} now={now} timeZone={timeZone}
       onNavigate={onNavigate}
+      selected={selection.includes(item.id)}
+      onSelect={selecting && !compact ? (checked) => setSelection((previous) => checked ? [...new Set([...previous, item.id])] : previous.filter((id) => id !== item.id)) : undefined}
       onStatus={(status) => {
         if (status === "dismissed" || archive || filter === "unread") firstFilter.current?.focus();
         onStatusChange(item.id, status);
@@ -204,6 +223,7 @@ export function NotificationFeed({
           {includeDismissed && !compact && <Button size="tab" variant={archive ? "local-tab-selected" : "local-tab"} aria-pressed={archive} onClick={() => setView("archive")}>Archived & snoozed</Button>}
           {onManage && !compact && <Button size="tab" variant={view === "following" ? "local-tab-selected" : "local-tab"} aria-pressed={view === "following"} onClick={() => setView("following")}>Following</Button>}
         </Inline>
+        {!compact && onBulkStatusChange && <Button variant="ghost" size="sm" aria-pressed={selecting} onClick={() => { setSelecting(!selecting); setSelection([]); }}>{selecting ? "Done selecting" : "Select notifications"}</Button>}
         {onReadAll && <Button variant="ghost" size="sm" disabled={busy || unread === 0} onClick={() => { firstFilter.current?.focus(); onReadAll(); }}>{strings.feed.markAllRead}</Button>}
       </Inline>
       <div className="px-3 py-2">
@@ -220,6 +240,12 @@ export function NotificationFeed({
           </Select>}
         </Inline>}
       </div>
+      {selecting && !compact && <Inline className="border-b border-border px-3 py-2">
+        <Button variant="ghost" size="sm" onClick={() => setSelection(visible.map((item) => item.id))}>Select all shown</Button>
+        <Typography as="span" variant="caption" role="status">{selectedRows.length} selected</Typography>
+        <Button variant="outline" size="sm" disabled={busy || !selectedRows.some((item) => item.status !== "read" && (!canChangeStatus || canChangeStatus(item, "read")))} onClick={() => bulk("read")}>Mark selected read</Button>
+        <Button variant="ghost" size="sm" disabled={busy || !selectedRows.some((item) => item.status !== "dismissed" && (!canChangeStatus || canChangeStatus(item, "dismissed")))} onClick={() => bulk("dismissed")}>Archive selected</Button>
+      </Inline>}
       {visible.length ? [...days].map(([key, rows]) => (
         <div key={key}>
           <p className="border-y border-border bg-muted/30 px-3 py-1.5 text-xs font-semibold text-muted-foreground">{key === today ? "Today" : key === yesterday ? "Yesterday" : key}</p>

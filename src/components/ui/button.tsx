@@ -30,7 +30,7 @@ const buttonVariants = cva(
           "border border-selection bg-selection-surface text-selection hover:bg-selection-surface",
         "selection-chip-recommended": "border border-selection bg-card text-selection hover:bg-selection-surface",
         "local-tab": "border-b-2 border-transparent text-muted-foreground hover:text-foreground",
-        "local-tab-selected": "border-b-2 border-selection text-selection",
+        "local-tab-selected": "border-b-2 border-primary text-primary",
       },
       size: {
         default: cn(standardControlHeight, "px-4 py-2"),

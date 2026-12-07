@@ -207,11 +207,11 @@ export function ProductContextSwitcher({
         </span>
         <span className="min-w-0 flex-1">
           <span className="sr-only">{label}: </span>
-          <span className="block break-words text-sm font-semibold">
+          <span className="block truncate text-sm font-semibold">
             {selected?.label ?? currentLabel ?? strings.shell.chooseContext}
           </span>
           {selected?.detail && (
-            <span className="block break-words text-xs font-normal text-muted-foreground">{selected.detail}</span>
+            <span className="block truncate text-xs font-normal text-muted-foreground">{selected.detail}</span>
           )}
         </span>
         <ProductIcon name="expand" size="compact" />
@@ -430,7 +430,7 @@ export function ProductShell({
           aria-label={strings.shell.topBar}
           className={cn(
             "lg:sticky lg:top-0 z-20 grid grid-cols-[auto_minmax(0,1fr)_auto] sm:flex sm:flex-wrap min-h-[var(--topbar-height)] min-w-0 items-center gap-2 border-b border-border bg-card px-[var(--page-gutter)] py-2",
-            !hasNavigation && "flex flex-wrap",
+            !hasNavigation && "sm:flex-wrap",
           )}
         >
           {!hasNavigation && <ProductWordmark />}
@@ -447,14 +447,14 @@ export function ProductShell({
               <Menu aria-hidden="true" />
             </Button>
           )}
-          <div data-product-context="" className="min-w-0 sm:flex-[1_1_12rem]">
+          <div data-product-context="" className="col-start-2 row-start-1 min-w-0 sm:flex-[1_1_12rem]">
             {context ?? (hasNavigation ? <ProductWordmark /> : null)}
           </div>
-          {actions && <div className="flex min-w-0 flex-wrap items-center gap-2 sm:shrink-0">{actions}</div>}
+          {actions && <div className="col-span-full row-start-2 flex min-w-0 flex-wrap items-center justify-end gap-2 sm:shrink-0">{actions}</div>}
           {account && (
             <div
               data-product-account=""
-              className="col-span-full min-w-0 max-w-full border-t border-border pt-2 sm:border-t-0 sm:border-s sm:pt-0 sm:ps-3"
+              className="col-start-3 row-start-1 min-w-0 max-w-full sm:border-s sm:ps-3"
             >
               {account}
             </div>

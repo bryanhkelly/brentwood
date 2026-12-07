@@ -102,6 +102,8 @@ try {
   assert.equal(await tray.getByText("Instructor message", { exact: true }).count(), 0);
   await page.setViewportSize({ width: 320, height: 900 });
   await verifySurface("notification-tray-mobile");
+  const headerHeight = await page.getByRole("banner", { name: "Product top bar" }).evaluate((element) => element.getBoundingClientRect().height);
+  assert.ok(headerHeight < 160, "Mobile product header must not wrap context into vertical text");
   await tray.getByRole("button", { name: "Close", exact: true }).click();
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.getByRole("main").getByRole("button", { name: "All updates", exact: true }).click();
