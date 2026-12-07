@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { ReferenceAsk } from "./ask";
+import { VirtualMeeting } from "./virtual-meeting";
 import { currentPrimaryPath, primaryNavigation } from "./primary-navigation";
 import { recordTabPath, siteTabPath } from "./routes";
 import { useDemoSystemAnnouncements, SystemAnnouncementManager } from "./system-announcements";
@@ -316,7 +317,7 @@ function ClassExperience({
           {
             id: "overview",
             label: "Overview",
-            content: <Typography as="p">Explore practical ways to use AI responsibly.</Typography>,
+            content: <Stack><Typography as="p">Explore practical ways to use AI responsibly.</Typography><Panel title="Virtual class session" description="Try the interactive meeting demonstration."><Button asChild><a href={"#" + routes.virtualMeeting.path}>Join virtual meeting</a></Button></Panel></Stack>,
           },
           {
             id: "assignments",
@@ -1285,7 +1286,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       };
     });
   let page: ReactNode;
-  if (route.kind === "assistant") {
+  if (route.kind === "virtualMeeting") {
+    const host = activeRole === "teaching" || activeRole === "practice";
+    page = <VirtualMeeting key={activeRole + ":" + epoch} title={pilotClass.title} host={host} name={identity.name} onReturn={() => navigate(activeRole === "teaching" ? staffClassPath(pilotClass.id, "instructor") : activeRole === "dashboard" ? classPath(pilotClass.id) : homeFor(activeRole))} />;
+  } else if (route.kind === "assistant") {
     page = <ReferenceAsk key={activeRole + ":workspace:" + epoch} {...askProps} mode="workspace" onClose={() => closeAsk()} />;
   } else if (route.kind === "shcuExecutive") {
     page = <ShcuExecutiveHome state={state} />;
