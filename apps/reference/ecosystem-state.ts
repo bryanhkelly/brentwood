@@ -584,6 +584,28 @@ export function publicLearningOffering(id: string) {
   return personalLearningOfferings.find((offering) => offering.id === id && offering.admission === "direct");
 }
 
+/** Public reference directory. The stable IDs are separate from display names.
+ * Only institutions with public direct-admission offerings resolve here. */
+export function publicInstitution(id: string) {
+  const organizations = [
+    ...demoOrganizations,
+    { id: "community-learning-network", name: "Community Learning Network", kind: "Community education" },
+  ];
+  const organization = organizations.find((item) => item.id === id);
+  if (!organization) return undefined;
+  const offerings = personalLearningOfferings.filter(
+    (offering) => offering.organization === organization.name && offering.admission === "direct",
+  );
+  return offerings.length ? { ...organization, offerings } : undefined;
+}
+
+export function publicInstitutionHref(organization: string) {
+  const id = organization === "Community Learning Network"
+    ? "community-learning-network"
+    : demoOrganizations.find((item) => item.name === organization)?.id;
+  return id && publicInstitution(id) ? "#/community/institutions/" + id : undefined;
+}
+
 export type SavedLearning = Record<string, string[]>;
 
 export function restoreSavedLearning(raw: unknown): SavedLearning {

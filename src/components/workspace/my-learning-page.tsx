@@ -11,12 +11,14 @@ import { Notice } from "./notice";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
+import { RecordAttribution } from "./record-layout";
 
 export type MyLearningClass = {
   id: string;
   title: string;
   description?: string;
   organization?: string;
+  organizationHref?: string;
   participation?: string;
   dates: string;
   delivery: string;
@@ -106,7 +108,7 @@ export function MyLearningPage({
                 </Typography>
                 {item.organization && (
                   <Typography as="p" tone="muted">
-                    {item.organization}
+                    <RecordAttribution name={item.organization} href={item.organizationHref} />
                   </Typography>
                 )}
                 {item.participation && (

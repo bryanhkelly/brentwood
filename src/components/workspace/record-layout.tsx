@@ -4,7 +4,13 @@ import { PageEyebrow, PageTitle } from "./page-frame";
 import { Avatar, DetailNavigation } from "./workspace-panel";
 import { Grid, Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
+import { Link } from "../ui/link";
 import { useBrentwood } from "../ui/provider";
+
+/** Attribution is an independent navigation target, never an institution switch. */
+export function RecordAttribution({ name, href }: { name: string; href?: string }) {
+  return href ? <Link variant="entity" href={href}>{name}</Link> : <>{name}</>;
+}
 
 /** Route-stable, entity-first record view. The route owns the data and permissions. */
 export function RecordHeader({
@@ -21,6 +27,8 @@ export function RecordHeader({
   breadcrumbs,
   className,
   focusOnMount = false,
+  presentation = "compact",
+  coverImageSrc,
 }: {
   eyebrow?: string;
   title: string;
@@ -38,6 +46,9 @@ export function RecordHeader({
   breadcrumbs?: React.ReactNode;
   className?: string;
   focusOnMount?: boolean;
+  presentation?: "compact" | "profile";
+  /** Decorative, authorized entity artwork. No image is fabricated when absent. */
+  coverImageSrc?: string;
 }) {
   const { strings } = useBrentwood();
   const titleRef = React.useRef<HTMLHeadingElement>(null);
@@ -45,11 +56,14 @@ export function RecordHeader({
     if (focusOnMount) titleRef.current?.focus({ preventScroll: true });
   }, [focusOnMount, title]);
   return (
-    <header className={cn("min-w-0 border-b border-border pb-5", className)}>
+    <header className={cn("min-w-0 border-b border-border pb-5", presentation === "profile" && "border bg-card p-4 sm:p-6", className)}>
       {breadcrumbs && (
         <nav aria-label={strings.shell.breadcrumb} className="mb-4 text-xs text-muted-foreground">
           {breadcrumbs}
         </nav>
+      )}
+      {presentation === "profile" && coverImageSrc && (
+        <img src={coverImageSrc} alt="" className="mb-5 h-28 w-full object-cover sm:h-40" />
       )}
       <div className="flex min-w-0 flex-wrap items-start gap-4 sm:flex-nowrap sm:gap-6">
         {(identity || leading) && (

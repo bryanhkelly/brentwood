@@ -134,7 +134,7 @@ import { StudentCare } from "./student-care";
 import { LearningOperations } from "./learning-operations";
 import { AcademicRecordExperience } from "./academic-records";
 import { DemoOfferingClass, DemoOfferingRegistration } from "./ecosystem-learning";
-import { CommunityDiscovery, LearningCollections, LearningActions, LearningDiscovery, PublicLearningDetails, learningScheduleLabel } from "./learning-discovery";
+import { CommunityDiscovery, LearningCollections, LearningActions, LearningDiscovery, PublicLearningDetails, PublicInstitutionProfile, learningScheduleLabel } from "./learning-discovery";
 import {
   demoLessonId,
   ecosystemOfferings,
@@ -152,6 +152,7 @@ import {
   sendLearningShare,
   receivedLearningShares,
   publicLearningPath,
+  publicInstitutionHref,
   enrollDemo,
 } from "./ecosystem-state";
 import { SiteOperations } from "./site-operations";
@@ -1115,6 +1116,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         title: offering.title,
         description: offering.description,
         organization: offering.organization,
+        organizationHref: publicInstitutionHref(offering.organization),
         participation: offering.id === "demo-secondary" ? "Academic learning" : "Noncredit learning",
         next: offering.lessons.find((lesson) => !completed.includes(lesson)),
         openAllowed: true,
@@ -1277,6 +1279,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         id: offering.id,
         title: offering.title,
         organization: offering.organization,
+        organizationHref: publicInstitutionHref(offering.organization),
         participation: "Noncredit learning",
         description: offering.description,
         next: offering.lessons.find((lesson) => !completed.includes(lesson)),
@@ -1492,6 +1495,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         onOpen={open}
       />
     );
+  } else if (route.kind === "publicInstitution") {
+    page = <PublicInstitutionProfile id={route.id} onReturn={() => navigate(homeFor(activeRole))} />;
   } else if (route.kind === "publicLearning") {
     const offering = publicLearningOffering(route.offeringId);
     const personal = ["adult", "olderAdult", "teaching"].includes(activeRole);
@@ -3133,6 +3138,9 @@ function ReferenceGate() {
   }
   if (signedIn) return <ReferenceApp onSignOut={signOut} />;
   const publicRoute = resolveRoute(publicPath);
+  if (publicRoute.kind === "publicInstitution" && !showSignIn) {
+    return <PublicInstitutionProfile id={publicRoute.id} onReturn={() => navigate("/")} />;
+  }
   if (publicRoute.kind === "publicLearning" && !showSignIn) {
     const offering = publicLearningOffering(publicRoute.offeringId);
     return offering ? (

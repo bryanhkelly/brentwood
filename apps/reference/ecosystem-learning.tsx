@@ -6,6 +6,7 @@ import {
   Link,
   Notice,
   LearnerClassPage,
+  RecordAttribution,
   NotFoundPage,
   Select,
   Stack,
@@ -16,6 +17,7 @@ import {
   consentAfterSchool,
   demoLessonId,
   ecosystemOfferings,
+  publicInstitutionHref,
   demoRegistrationPath,
   enrollDemo,
   submitAcademicAdmission,
@@ -199,6 +201,7 @@ export function DemoOfferingClass({
           instructors: [],
           experiencePresentation: "participation",
           headerMetadata: [
+            { label: "Provided by", value: <RecordAttribution name={offering.organization} href={publicInstitutionHref(offering.organization)} /> },
             { label: "Learning experience", value: "Community workshop" },
             { label: "Delivery", value: offering.delivery },
             { label: "Location", value: offering.site },

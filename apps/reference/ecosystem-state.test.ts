@@ -16,6 +16,8 @@ import {
   nextLearningAfterClass,
   personalLearningRecommendations,
   publicLearningOffering,
+  publicInstitution,
+  publicInstitutionHref,
   restoreSavedLearning,
   restoreLearningShares,
   sendLearningShare,
@@ -192,4 +194,16 @@ test("curated collections and event discovery preserve public visibility and enr
   assert.equal(found.length, 1);
   assert.equal(found[0]?.reason, "Matches your interest or hobby: Technology & AI");
   assert.equal(discoverCommunityEvents(events, "adult", "2027-01-01").length, 0);
+});
+
+test("public institution drill-through resolves only published demo offerings", () => {
+  const shcu = publicInstitution("shcu");
+  assert.ok(shcu);
+  assert.equal(shcu.name, "South Hayward Community University");
+  assert.ok(shcu.offerings.some((offering) => offering.id === "demo-shcu-digital"));
+  assert.ok(shcu.offerings.every((offering) => offering.admission === "direct" && offering.organization === shcu.name));
+  assert.equal(publicInstitutionHref(shcu.name), "#/community/institutions/shcu");
+  assert.equal(publicInstitution("unknown"), undefined);
+  assert.equal(publicInstitution("secondary-academy"), undefined);
+  assert.equal(publicInstitutionHref("Unknown"), undefined);
 });

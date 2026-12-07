@@ -10,7 +10,9 @@ import {
   Notice,
   Panel,
   PageFrame,
-  PageHeader,
+  RecordHeader,
+  RecordAttribution,
+  NotFoundPage,
   Stack,
   Typography,
 } from "@becomuna/brentwood";
@@ -20,6 +22,8 @@ import {
   personalLearningOfferings,
   publicLearningOffering,
   publicLearningPath,
+  publicInstitution,
+  publicInstitutionHref,
   type DemoOffering,
   type EcosystemState,
   type LearningPreferenceSignals,
@@ -239,7 +243,7 @@ export function LearningDiscovery({
                 <Link href={"#" + publicLearningPath(offering.id)}>{offering.title}</Link>
               </Typography>
               <Typography as="p" tone="muted">
-                {offering.organization} · {offering.delivery} · {learningScheduleLabel(offering)}
+                <RecordAttribution name={offering.organization} href={publicInstitutionHref(offering.organization)} /> · {offering.delivery} · {learningScheduleLabel(offering)}
               </Typography>
               <Typography as="p">{offering.description}</Typography>
               <Typography as="p" tone="muted">
@@ -275,12 +279,21 @@ export function PublicLearningDetails({
   return (
     <PageFrame width="reading">
       <Stack gap="relaxed">
-      <PageHeader title={offering.title} eyebrow="Community learning" subtitle={offering.organization} />
+      <RecordHeader
+        title={offering.title}
+        eyebrow="Community learning / Class"
+        identity={{ kind: "class" }}
+        presentation="profile"
+        subtitle={<>By <RecordAttribution name={offering.organization} href={publicInstitutionHref(offering.organization)} /></>}
+        metadata={[
+          { label: "Location", value: offering.site },
+          { label: "Delivery", value: offering.delivery },
+        ]}
+      />
       <Panel title="Class details">
         <Stack>
           <Notice>Fictional reference offering. This is not an actual announced class.</Notice>
           <Typography as="p">{offering.description}</Typography>
-          <Typography as="p" tone="muted">{offering.organization} · {offering.site}</Typography>
           <Typography as="p">{learningScheduleLabel(offering)} · {offering.delivery} · Free</Typography>
           {registrationAction ?? <Button onClick={onContinue}>{actionLabel}</Button>}
           {actions ?? <ShareLearning id={offering.id} />}
@@ -358,5 +371,39 @@ export function CommunityDiscovery({ events, persona, profile, date }: {
         ))}
       </Stack>
     </Panel>
+  );
+}
+
+/** Public read-only profile, deliberately separate from site administration. */
+export function PublicInstitutionProfile({ id, onReturn }: { id: string; onReturn: () => void }) {
+  const institution = publicInstitution(id);
+  if (!institution) return <NotFoundPage message="Public institution unavailable." onReturn={onReturn} />;
+  return (
+    <PageFrame width="wide">
+      <Stack gap="relaxed">
+        <RecordHeader
+          eyebrow="Community learning / Institution"
+          title={institution.name}
+          subtitle={institution.kind}
+          identity={{ kind: "organization" }}
+          presentation="profile"
+          actions={<Button variant="outline" onClick={onReturn}>Return</Button>}
+        />
+        <Notice>Fictional reference institution and offerings. No affiliation or enrollment is implied.</Notice>
+        <Panel title="Explore classes">
+          <Stack gap="relaxed">
+            {institution.offerings.map((offering) => (
+              <Stack key={offering.id} gap="compact">
+                <Typography as="h3" variant="subheading">
+                  <Link variant="entity" href={"#" + publicLearningPath(offering.id)}>{offering.title}</Link>
+                </Typography>
+                <Typography as="p">{offering.description}</Typography>
+                <Typography as="p" tone="muted">{offering.site} · {learningScheduleLabel(offering)} · {offering.delivery}</Typography>
+              </Stack>
+            ))}
+          </Stack>
+        </Panel>
+      </Stack>
+    </PageFrame>
   );
 }
