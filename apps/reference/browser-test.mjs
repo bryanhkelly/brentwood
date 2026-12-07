@@ -257,6 +257,7 @@ try {
   assert.equal(await settingsNav.getByRole("link", { name: "Appearance", exact: true }).count(), 0);
   await page.getByRole("searchbox", { name: "Find a setting" }).fill("");
   await page.getByRole("link", { name: /^Personal information/ }).click();
+  await settingsNav.getByRole("link", { name: "Personal information" }).and(page.locator('[aria-current="page"]')).waitFor();
   assert.equal(
     await settingsNav.getByRole("link", { name: "Personal information" }).getAttribute("aria-current"),
     "page",
@@ -561,7 +562,7 @@ try {
     await verifySurface("extended-" + name);
   }
   await page.goto(origin + "/#/curriculum");
-  await page.getByRole("button", { name: "AI & Digital Skills", exact: true }).click();
+  await page.getByRole("link", { name: "AI & Digital Skills", exact: true }).click();
   await page.getByRole("button", { name: "Publish saved curriculum" }).click();
   await page.getByText("Published version 1", { exact: true }).waitFor();
   await page.goto(origin + "/#/catalog");
@@ -986,7 +987,7 @@ try {
   await page.getByRole("heading", { name: "My practice", exact: true }).waitFor();
   await verifySurface("independent-educator-practice");
   await page.goto(origin + "/#/teaching/curriculum");
-  await page.getByRole("button", { name: "AI for Small Business", exact: true }).click();
+  await page.getByRole("link", { name: "AI for Small Business", exact: true }).click();
   await page.getByRole("button", { name: "Publish saved curriculum" }).click();
   await page.getByText("Published version 1", { exact: true }).waitFor();
   await verifySurface("independent-educator-curriculum");
