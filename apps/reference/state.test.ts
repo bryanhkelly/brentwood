@@ -139,6 +139,30 @@ test("website page copy is pinned to its saved revision and survives reload", as
   assert.equal(restored.launch.enrollment, false);
 });
 
+test("website media and typefaces use finite revision-pinned references", async () => {
+  const { initialWebsiteDraft, saveWebsiteRevision, approveWebsiteRevision, publishWebsiteRevision } =
+    await import("../../src/reference/fixtures/site-launch-state.ts");
+  const seed = initialState();
+  const draft = {
+    ...initialWebsiteDraft(),
+    palette: "oxford",
+    headingFont: "georgia",
+    bodyFont: "system",
+    logoId: "mark",
+    heroMediaId: "site",
+    heroMediaAlt: "Community center illustration",
+  };
+  assert.equal(saveWebsiteRevision(seed.website, { ...draft, heroMediaAlt: "" }), seed.website);
+  assert.equal(saveWebsiteRevision(seed.website, { ...draft, heroMediaId: "https://example.org/image" }), seed.website);
+  assert.equal(saveWebsiteRevision(seed.website, { ...draft, headingFont: "external font" }), seed.website);
+  const saved = saveWebsiteRevision(seed.website, draft);
+  const published = publishWebsiteRevision(approveWebsiteRevision(saved, 1), 1);
+  const next = saveWebsiteRevision(published, { ...draft, heroMediaId: "class", heroMediaAlt: "Digital learning" });
+  assert.equal(next.revisions[0]!.content.heroMediaId, "site");
+  assert.equal(next.published, 1);
+  assert.deepEqual(restoreState(JSON.stringify({ ...seed, website: next })).website, next);
+});
+
 test("survey and guardian decisions persist in the shared reference state", () => {
   const next = { ...initialState(), groupPermission: true, surveyOpen: true, surveyResponse: "Useful practice." };
   assert.deepEqual(restoreState(JSON.stringify(next)), next);
