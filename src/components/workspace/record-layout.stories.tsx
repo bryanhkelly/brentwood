@@ -391,3 +391,43 @@ export const CompactResumeCard: Story = {
     await expect(canvas.queryByRole("button")).not.toBeInTheDocument();
   },
 };
+
+export const EnrolledClassCard: Story = {
+  render: () => (
+    <EntityCard
+      presentation="rich"
+      navigation="card"
+      title="Community Health Education"
+      subtitle="Community University"
+      href="#/personal-learning/classes/demo-community?lesson=community-resources"
+      openLabel="Continue"
+      leading={<Avatar name="Community Health Education" shape="square" fallbackIcon="class" />}
+      meta="Hybrid"
+    >
+      <p>Instructor: Riley James</p>
+      <p>Next activity</p>
+      <p>Community resources</p>
+      <DashboardProgress
+        label="Community Health Education progress"
+        value={1}
+        max={3}
+        showLabel={false}
+        description="1 of 3 activities completed"
+      />
+    </EntityCard>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const link = canvas.getByRole("link", { name: "Continue Community Health Education", exact: true });
+    await expect(link).toHaveAttribute("href", "#/personal-learning/classes/demo-community?lesson=community-resources");
+    await expect(canvas.getByRole("heading", { name: "Community Health Education" })).toBeVisible();
+    await expect(canvas.getByText("Instructor: Riley James")).toBeVisible();
+    await expect(canvas.getByText("Community resources")).toBeVisible();
+    await expect(canvas.getByText("1 of 3 activities completed")).toBeVisible();
+    await expect(canvas.getByText("33%")).toBeVisible();
+    await expect(canvas.getByText("Hybrid")).toBeVisible();
+    await expect(canvas.queryByText("Community Health Education progress")).not.toBeInTheDocument();
+    await expect(canvas.getByRole("progressbar", { name: "Community Health Education progress" })).toHaveAttribute("aria-valuenow", "1");
+    await expect(canvas.queryByRole("button")).not.toBeInTheDocument();
+    await expect(canvasElement.querySelector("a a, a button")).toBeNull();
+  },
+};
