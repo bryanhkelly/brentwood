@@ -33,13 +33,14 @@ export type BelowOptions = {
   /** Caps the layer height to the viewport. Leave off when CSS sets a smaller max height. */
   fitHeight?: boolean;
   gap?: number;
+  align?: "start" | "end";
 };
 
 /** Below the anchor, start-aligned; flips above when there is not room below. */
 export function placeBelow(
   anchor: HTMLElement,
   popup: HTMLElement,
-  { width = "content", minWidth = 0, maxWidth = 320, fitHeight = false, gap = GAP }: BelowOptions = {},
+  { width = "content", minWidth = 0, maxWidth = 320, fitHeight = false, gap = GAP, align = "start" }: BelowOptions = {},
 ) {
   const win = anchor.ownerDocument.defaultView;
   if (!win) return;
@@ -54,7 +55,8 @@ export function placeBelow(
     above = a.top - gap - p.height;
   const fitsBelow = below + p.height <= view.top + view.height - MARGIN;
   const top = fitsBelow || above < view.top + MARGIN ? below : above;
-  const start = win.getComputedStyle(anchor).direction === "rtl" ? a.right - p.width : a.left;
+  const rtl = win.getComputedStyle(anchor).direction === "rtl";
+  const start = (align === "start" ? rtl : !rtl) ? a.right - p.width : a.left;
   popup.style.left = clamp(start, view.left + MARGIN, view.left + view.width - MARGIN - p.width) + "px";
   popup.style.top = clamp(top, view.top + MARGIN, view.top + view.height - MARGIN - p.height) + "px";
 }

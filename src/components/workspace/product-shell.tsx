@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState, type ReactNode, type FocusEvent, type MouseEvent } from "react";
 import { Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { Button } from "../ui/button";
+import { DropdownMenu, type MenuItem } from "../ui/menu";
+import { Avatar } from "./workspace-panel";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { Tooltip } from "../ui/tooltip";
@@ -38,15 +40,17 @@ export type ProductNavigationGroup = { id: string; label?: string; items: readon
 export function ProductNavigation({
   groups,
   collapsed = false,
+  mode = "workspace",
   onNavigate,
 }: {
   groups: readonly ProductNavigationGroup[];
   collapsed?: boolean;
+  mode?: "workspace" | "account";
   onNavigate?: (item: ProductNavigationItem, event: MouseEvent<HTMLAnchorElement>) => void;
 }) {
   const { strings } = useBrentwood();
   return (
-    <nav aria-label={strings.shell.primaryNavigation} className="min-h-0 flex-1 space-y-5 overflow-y-auto p-3">
+    <nav aria-label={strings.shell.primaryNavigation} className={cn("min-h-0 flex-1 overflow-y-auto p-3", mode === "account" ? "space-y-3" : "space-y-5")}>
       {groups.map((group) => (
         <div key={group.id}>
           {group.label && (
@@ -74,8 +78,9 @@ export function ProductNavigation({
                   }}
                   className={cn(
                     "flex min-h-11 items-center gap-3 border-s-2 border-transparent px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2",
+                    mode === "account" && "min-h-9 gap-2 py-1.5",
                     item.current
-                      ? "border-selection bg-selection-surface text-selection"
+                      ? "border-sidebar-primary bg-sidebar-accent font-semibold text-sidebar-primary"
                       : "text-muted-foreground hover:bg-muted hover:text-foreground",
                     collapsed && "justify-center px-1",
                   )}
@@ -285,6 +290,7 @@ export function ProductShell({
   children,
   collapsed,
   onCollapsedChange,
+  navigationMode = "workspace",
   onNavigate,
 }: {
   groups: readonly ProductNavigationGroup[];
@@ -296,6 +302,7 @@ export function ProductShell({
   children: ReactNode;
   collapsed?: boolean;
   onCollapsedChange?: (value: boolean) => void;
+  navigationMode?: "workspace" | "account";
   onNavigate?: (item: ProductNavigationItem, event: MouseEvent<HTMLAnchorElement>) => void;
 }) {
   const { strings } = useBrentwood();
@@ -389,7 +396,7 @@ export function ProductShell({
           </Button>
         </div>
         <div id={navId} className="flex min-h-0 flex-1 flex-col">
-          <ProductNavigation groups={groups} collapsed={isCollapsed} onNavigate={onNavigate} />
+          <ProductNavigation groups={groups} collapsed={isCollapsed} mode={navigationMode} onNavigate={onNavigate} />
         </div>
         {footer && !isCollapsed && <div className="border-t border-border p-3">{footer}</div>}
       </aside>
@@ -454,6 +461,7 @@ export function ProductShell({
           </div>
           <ProductNavigation
             groups={groups}
+            mode={navigationMode}
             onNavigate={(item, event) => {
               setMobileOpen(false);
               onNavigate?.(item, event);
@@ -463,5 +471,55 @@ export function ProductShell({
         </div>
       </Modal>
     </div>
+  );
+}
+
+/** Shared authenticated account flyout. Identity and destinations are supplied by the application. */
+export function ProductAccountMenu({
+  name,
+  detail,
+  email,
+  photoSrc,
+  label,
+  items,
+  onSelect,
+}: {
+  name: string;
+  detail?: string;
+  email?: string;
+  photoSrc?: string;
+  label: string;
+  items: readonly MenuItem[];
+  onSelect: (id: string) => void;
+}) {
+  return (
+    <DropdownMenu
+      label={label}
+      appearance="ghost"
+      triggerContent={<><Avatar name={name} photoSrc={photoSrc} /><ProductIcon name="expand" size="compact" /></>}
+      header={
+        <div aria-hidden="true" className="flex min-w-0 items-center gap-3">
+          <Avatar name={name} photoSrc={photoSrc} />
+          <div className="min-w-0">
+            <p className="break-words text-sm font-semibold">{name}</p>
+            {detail && <p className="break-words text-xs text-muted-foreground">{detail}</p>}
+            {email && <p className="break-all text-xs text-muted-foreground">{email}</p>}
+          </div>
+        </div>
+      }
+      items={items}
+      onSelect={onSelect}
+    />
+  );
+}
+
+/** Icon-only global navigation action with a visible tooltip and accessible link name. */
+export function ProductNotificationLink({ href, label }: { href: string; label: string }) {
+  return (
+    <Tooltip content={label} describe={false}>
+      <a href={href} aria-label={label} className="inline-flex size-[var(--control-height-standard)] items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2">
+        <ProductIcon name="notifications" size="emphasis" />
+      </a>
+    </Tooltip>
   );
 }

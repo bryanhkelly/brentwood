@@ -91,6 +91,12 @@ try {
   await page.reload();
   assert.equal(await page.getByRole("checkbox", { name: "Announcements — Email" }).isChecked(), true);
   await verifySurface("account-notification-preferences");
+  await page.getByRole("link", { name: "Accessibility", exact: true }).click();
+  await page.getByRole("combobox", { name: "Motion preference" }).selectOption("Prefer reduced motion");
+  await page.getByRole("button", { name: "Save preferences" }).click();
+  await page.reload();
+  assert.equal(await page.getByRole("combobox", { name: "Motion preference" }).inputValue(), "Prefer reduced motion");
+  await verifySurface("account-accessibility");
   await page.getByRole("link", { name: "My profile", exact: true }).click();
   await page.getByRole("heading", { name: "Alex", exact: true }).waitFor();
   await verifySurface("account-profile");

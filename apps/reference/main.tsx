@@ -2,9 +2,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import {
   AccountAccessPage,
-  Avatar,
-  DropdownMenu,
-  Inline,
+  ProductAccountMenu,
+  ProductNotificationLink,
   BrentwoodProvider,
   Button,
   Field,
@@ -869,6 +868,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       timeZone={accountValues.timezone ?? "America/Los_Angeles"}
     >
       <ProductShell
+        navigationMode={inAccount ? "account" : "workspace"}
         groups={
           inAccount
             ? [
@@ -976,23 +976,23 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           />
         }
         actions={
-          <Link href={"#" + routes.notifications.path}>Notification inbox</Link>
+          <ProductNotificationLink href={"#" + routes.notifications.path} label="Notification inbox" />
         }
         account={
-          <Inline wrap={false}>
-            <Avatar name={identity.name} />
-            <DropdownMenu
+          <ProductAccountMenu
               label="Account menu"
-              appearance="ghost"
+              name={identity.name}
+              detail={identity.role}
+              email={identity.email}
               items={[
-                { id: "profile", label: "My profile" },
-                { id: "settings", label: "Account settings" },
-                { id: "organizations", label: "My organizations" },
-                { id: "appearance", label: "Appearance" },
-                { id: "language", label: "Language & region" },
-                ...(activeRole === "dashboard" ? [{ id: "activity", label: "My activity" }] : []),
-                { id: "reset", label: "Reset scenario" },
-                { id: "signout", label: "Sign out" },
+                { id: "profile", label: "My profile", icon: <ProductIcon name="user" /> },
+                { id: "settings", label: "Account settings", icon: <ProductIcon name="settings" /> },
+                { id: "organizations", label: "My organizations", icon: <ProductIcon name="organization" /> },
+                { id: "appearance", label: "Appearance", icon: <ProductIcon name="appearance" />, separatorBefore: true },
+                { id: "language", label: "Language & region", icon: <ProductIcon name="language" /> },
+                ...(activeRole === "dashboard" ? [{ id: "activity", label: "My activity", icon: <ProductIcon name="calendar" /> }] : []),
+                { id: "reset", label: "Reset scenario", icon: <ProductIcon name="reset" />, separatorBefore: true },
+                { id: "signout", label: "Sign out", icon: <ProductIcon name="signOut" /> },
               ]}
               onSelect={(id) => {
                 if (id === "signout") onSignOut();
@@ -1014,7 +1014,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   navigate(accountSectionPath(id));
               }}
             />
-          </Inline>
         }
       >
         {storageFailed && (

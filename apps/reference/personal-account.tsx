@@ -14,6 +14,7 @@ import {
   PersonProfilePage,
   RecordFacts,
   Select,
+  SettingsList,
   Stack,
   Typography,
 } from "@becomuna/brentwood";
@@ -69,6 +70,7 @@ export function accountIdentity(persona: Persona, state: PilotState, values: Acc
 type Setting = {
   id: string;
   label: string;
+  description?: string;
   options?: readonly string[];
   initial?: string;
   type?: "text" | "tel" | "time";
@@ -109,10 +111,31 @@ const fields: Partial<Record<AccountSection, readonly Setting[]>> = {
     },
   ],
   accessibility: [
-    { id: "captions", label: "Caption preference", options: ["When available", "Always"], initial: "When available" },
+    {
+      id: "captions",
+      label: "Caption preference",
+      description: "Choose whether to request captions for video and live learning.",
+      options: ["When available", "Always", "Off"],
+      initial: "When available",
+    },
+    {
+      id: "transcripts",
+      label: "Transcripts",
+      description: "Prefer a written transcript alongside recorded learning content.",
+      options: ["When available", "No preference"],
+      initial: "When available",
+    },
+    {
+      id: "audioDescription",
+      label: "Audio descriptions",
+      description: "Prefer narration of important visual details in supported videos.",
+      options: ["When available", "No preference"],
+      initial: "No preference",
+    },
     {
       id: "motion",
       label: "Motion preference",
+      description: "Choose how animations and transitions should behave.",
       options: ["Use device settings", "Prefer reduced motion"],
       initial: "Use device settings",
     },
@@ -144,6 +167,49 @@ const fields: Partial<Record<AccountSection, readonly Setting[]>> = {
       initial: "Ask before using",
     },
   ],
+};
+
+const sectionDescriptions: Record<AccountSection, string> = {
+  overview: "Manage your personal information, security, preferences and relationships.",
+  profile: "Manage how your profile appears to others.",
+  personal: "Update the personal details associated with your account.",
+  security: "Review how you sign in and manage access to your account.",
+  privacy: "Choose how your profile and contact information may be shared.",
+  notifications: "Choose which updates you receive and how they reach you.",
+  appearance: "Personalize the way your workspace looks.",
+  language: "Set your regional formats and time zone.",
+  accessibility: "Personalize your learning experience and request accessible media when available.",
+  organizations: "Review your organization relationships and workspace access.",
+  family: "Review family and dependent relationships.",
+  integrations: "Review applications connected to your account.",
+  calendar: "Set your working hours and calendar preferences.",
+  communication: "Manage your availability and messaging preferences.",
+  learning: "Personalize your learning goals, interests and reminders.",
+  ai: "Choose how AI assistance is requested.",
+  billing: "Review personal payments and subscriptions.",
+  data: "Manage your personal information and privacy preferences.",
+};
+
+const settingDescriptions: Record<string, string> = {
+  preferredName: "The name shown in your personal workspace.",
+  phone: "Your preferred contact number.",
+  location: "The location you choose to share.",
+  pronouns: "Optional pronouns for your personal profile.",
+  discoverability: "Choose who may discover your profile, subject to access permissions.",
+  contactVisibility: "Choose your preferred audience for personal contact details.",
+  theme: "Choose a light or dark appearance, or follow your device.",
+  density: "Choose how closely information is arranged.",
+  locale: "Choose the format used for dates, numbers and other regional information.",
+  timezone: "Used when displaying scheduled activities.",
+  weekStart: "Choose the first day shown in your calendar.",
+  workStart: "The usual start of your availability.",
+  workEnd: "The usual end of your availability.",
+  presence: "Your preferred availability in communications.",
+  signature: "Text you prefer to include with messages.",
+  goals: "What you hope to achieve through learning.",
+  interests: "Topics you would like to explore.",
+  reminders: "How often you prefer a study reminder.",
+  aiAssistance: "Choose whether assistance should be offered with your permission.",
 };
 
 const notificationCategories = [
@@ -235,21 +301,24 @@ export function AccountExperience({
   }
 
   const settings = fields[section];
+  const dirty = JSON.stringify(draft) !== JSON.stringify(values);
   const save = () => {
     onSave(draft);
     setSaved(true);
   };
 
   return (
-    <PageFrame width="wide">
-      <PageHeader eyebrow="My account" title={label} subtitle={identity.name + " · " + identity.role} />
+    <PageFrame width="standard">
+      <PageHeader eyebrow="My account" title={label} subtitle={sectionDescriptions[section]} />
       <Stack gap="relaxed">
         {section === "overview" ? (
           <>
-            <Notice>
-              Fictional reference identity. Personal preferences are separate from institutional records and
-              permissions.
-            </Notice>
+            <Panel title={identity.name} description={identity.role}>
+              <Inline justify="between">
+                <Typography tone="muted">{identity.email}</Typography>
+                {destination("View your profile", accountSectionPath("profile"))}
+              </Inline>
+            </Panel>
             <Field label="Find a setting">
               <Input
                 type="search"
@@ -258,13 +327,13 @@ export function AccountExperience({
                 placeholder="Search account settings"
               />
             </Field>
-            <Grid columns={3}>
+            <Grid columns={2}>
               {accountSections
                 .filter(
                   (item) => item.id !== "overview" && item.label.toLowerCase().includes(query.trim().toLowerCase()),
                 )
                 .map((item) => (
-                  <Panel key={item.id} title={item.label}>
+                  <Panel key={item.id} title={item.label} description={sectionDescriptions[item.id]}>
                     {destination("Open " + item.label.toLowerCase(), accountSectionPath(item.id))}
                   </Panel>
                 ))}
@@ -331,61 +400,52 @@ export function AccountExperience({
                   </Field>
                 </Grid>
               )}
-              <Notice>Preferences are saved in this browser. No messages are sent by the reference application.</Notice>
-              <Button onClick={save}>Save preferences</Button>
+              <Inline justify="end">
+                <Button variant="ghost" disabled={!dirty} onClick={() => { setDraft(values); setSaved(false); }}>Discard changes</Button>
+                <Button onClick={save}>Save preferences</Button>
+              </Inline>
               {saved && <Notice tone="success">Preferences saved.</Notice>}
             </Stack>
           </Panel>
         ) : settings ? (
-          <Panel title={label}>
-            <form
-              onSubmit={(event) => {
-                event.preventDefault();
-                save();
-              }}
-            >
-              <Stack gap="relaxed">
-                {section === "personal" && (
-                  <RecordFacts
-                    items={[
-                      { label: "Demo sign-in email", value: identity.email },
-                      { label: "Account role", value: identity.role },
-                    ]}
-                  />
-                )}
-                {settings.map((setting) => (
-                  <Field key={setting.id} label={setting.label}>
-                    {setting.options ? (
-                      <Select
-                        value={draft[setting.id] ?? setting.initial ?? setting.options[0]}
-                        onChange={(event) => set(setting.id, event.target.value)}
-                      >
-                        {setting.options.map((option) => (
-                          <option key={option}>{option}</option>
-                        ))}
-                      </Select>
-                    ) : (
-                      <Input
-                        type={setting.type ?? "text"}
-                        value={draft[setting.id] ?? setting.initial ?? ""}
-                        maxLength={160}
-                        onChange={(event) => set(setting.id, event.target.value)}
-                      />
-                    )}
-                  </Field>
-                ))}
-                <Notice>
-                  {section === "personal"
-                    ? "Personal details do not change official identity, verified contact information or institutional records."
-                    : section === "privacy"
-                      ? "These preferences do not grant access or publish information. Existing faculty publication remains a separate action."
-                      : "Reference preferences are stored locally; production policy and downstream behavior require the owning service."}
-                </Notice>
+          <form onSubmit={(event) => { event.preventDefault(); save(); }}>
+            <Stack gap="relaxed">
+              {section === "personal" && (
+                <Panel title="Account identity" description="Official identity and verified contact information are managed separately.">
+                  <RecordFacts items={[{ label: "Sign-in email", value: identity.email }, { label: "Account role", value: identity.role }]} />
+                </Panel>
+              )}
+              {(section === "accessibility"
+                ? [
+                    { title: "Media & learning", description: "Request accessible alternatives for live and recorded content.", settings: settings.filter((setting) => setting.id !== "motion") },
+                    { title: "Display & motion", description: "Personalize movement in your learning experience.", settings: settings.filter((setting) => setting.id === "motion") },
+                  ]
+                : [{ title: section === "personal" ? "Personal details" : "Your preferences", description: section === "privacy" ? "These preferences do not change organization permissions or publish your faculty profile." : undefined, settings }]
+              ).map((group) => (
+                <Panel key={group.title} title={group.title} description={group.description}>
+                  <SettingsList>
+                    {group.settings.map((setting) => (
+                      <Field key={setting.id} label={setting.label} description={setting.description ?? settingDescriptions[setting.id]} layout="row">
+                        {setting.options ? (
+                          <Select value={draft[setting.id] ?? setting.initial ?? setting.options[0]} onChange={(event) => set(setting.id, event.target.value)}>
+                            {setting.options.map((option) => <option key={option}>{option}</option>)}
+                          </Select>
+                        ) : (
+                          <Input type={setting.type ?? "text"} value={draft[setting.id] ?? setting.initial ?? ""} maxLength={160} onChange={(event) => set(setting.id, event.target.value)} />
+                        )}
+                      </Field>
+                    ))}
+                  </SettingsList>
+                </Panel>
+              ))}
+              {section === "accessibility" && <Typography as="p" tone="muted" variant="caption">Preferences are saved on this device. Media features depend on content availability.</Typography>}
+              <Inline justify="end">
+                <Button variant="ghost" disabled={!dirty} onClick={() => { setDraft(values); setSaved(false); }}>Discard changes</Button>
                 <Button type="submit">Save preferences</Button>
-                {saved && <Notice tone="success">Preferences saved.</Notice>}
-              </Stack>
-            </form>
-          </Panel>
+              </Inline>
+              {saved && <Notice tone="success">Preferences saved.</Notice>}
+            </Stack>
+          </form>
         ) : section === "security" ? (
           <>
             <Panel title="Sign-in methods">

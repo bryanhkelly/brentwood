@@ -41,10 +41,13 @@ export function Field({
   className,
   help,
   visuallyHiddenLabel = false,
+  layout = "stack",
 }: {
   label: ReactNode;
   /** For matrix cells with visible row and column headers; retains the accessible label. */
   visuallyHiddenLabel?: boolean;
+  /** Settings rows place the explanation beside the control and stack on narrow screens. */
+  layout?: "stack" | "row";
   description?: ReactNode;
   /** Optional contextual explanation; never required instructions or validation. */
   help?: { title: string; content: ReactNode };
@@ -74,31 +77,38 @@ export function Field({
       {isRequired && <span className="ms-1 text-xs text-muted-foreground">{" " + strings.forms.required}</span>}
     </Label>
   );
+  const labelContent = help ? (
+    <div className="flex min-h-11 min-w-0 items-center gap-1">
+      {fieldLabel}
+      <HelpPopover title={help.title} avoid={controlRef}>{help.content}</HelpPopover>
+    </div>
+  ) : fieldLabel;
+  const descriptionContent = description && (
+    <div id={descriptionId} className="text-sm leading-5 text-muted-foreground [overflow-wrap:anywhere]">{description}</div>
+  );
+  const control = (
+    <div ref={controlRef} className="min-w-0">
+      {cloneElement(children, {
+        id,
+        required: isRequired,
+        "aria-invalid": error ? true : children.props["aria-invalid"],
+        "aria-describedby": describedBy,
+      })}
+    </div>
+  );
+  if (layout === "row") {
+    return (
+      <div className={cn("grid min-w-0 gap-3 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:items-start md:gap-6", className)}>
+        <Stack gap="compact">{labelContent}{descriptionContent}</Stack>
+        <Stack gap="compact">{control}<FieldError id={errorId}>{error}</FieldError></Stack>
+      </div>
+    );
+  }
   return (
     <Stack gap="compact" className={className}>
-      {help ? (
-        <div className="flex min-h-11 min-w-0 items-center gap-1">
-          {fieldLabel}
-          <HelpPopover title={help.title} avoid={controlRef}>
-            {help.content}
-          </HelpPopover>
-        </div>
-      ) : (
-        fieldLabel
-      )}
-      <div ref={controlRef} className="min-w-0">
-        {cloneElement(children, {
-          id,
-          required: isRequired,
-          "aria-invalid": error ? true : children.props["aria-invalid"],
-          "aria-describedby": describedBy,
-        })}
-      </div>
-      {description && (
-        <div id={descriptionId} className="text-sm leading-5 text-muted-foreground [overflow-wrap:anywhere]">
-          {description}
-        </div>
-      )}
+      {labelContent}
+      {control}
+      {descriptionContent}
       <FieldError id={errorId}>{error}</FieldError>
     </Stack>
   );

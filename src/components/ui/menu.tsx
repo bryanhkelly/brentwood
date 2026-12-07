@@ -1,11 +1,18 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { MoreHorizontal } from "lucide-react";
 import { Button } from "./button";
 import { floatingStyle, hideLayer, onOutsideInteraction, placeBelow, trackFloating } from "./floating";
 import { useCoreBrentwood } from "./core-context";
 import { cn } from "../../lib/utils";
 
-export type MenuItem = { id: string; label: string; disabled?: boolean; destructive?: boolean };
+export type MenuItem = {
+  id: string;
+  label: string;
+  disabled?: boolean;
+  destructive?: boolean;
+  icon?: ReactNode;
+  separatorBefore?: boolean;
+};
 
 /** Next enabled item after `from` whose label starts with the typed text (wraps around). */
 export function typeaheadMatch(items: readonly MenuItem[], from: number, text: string) {
@@ -30,6 +37,8 @@ export function DropdownMenu({
   disabled = false,
   iconOnly = false,
   appearance = "outline",
+  triggerContent,
+  header,
 }: {
   label: string;
   items: readonly MenuItem[];
@@ -37,6 +46,8 @@ export function DropdownMenu({
   disabled?: boolean;
   iconOnly?: boolean;
   appearance?: "outline" | "ghost";
+  triggerContent?: ReactNode;
+  header?: ReactNode;
 }) {
   const menuId = useId();
   const trigger = useRef<HTMLButtonElement>(null);
@@ -71,7 +82,9 @@ export function DropdownMenu({
       stop?.();
       stop = undefined;
       if (!visible) return;
-      const stopTracking = trackFloating(a, p, () => placeBelow(a, p, { maxWidth: 280 }));
+      const stopTracking = trackFloating(a, p, () =>
+        placeBelow(a, p, { maxWidth: 320, fitHeight: true, align: "end" }),
+      );
       const stopOutside = onOutsideInteraction(
         a.ownerDocument,
         () => [a, p],
@@ -149,13 +162,13 @@ export function DropdownMenu({
         variant={appearance}
         size={iconOnly ? "icon" : "default"}
         disabled={disabled}
-        aria-label={iconOnly ? label : undefined}
+        aria-label={iconOnly || triggerContent ? label : undefined}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={menuId}
         popoverTarget={menuId}
       >
-        {iconOnly ? <MoreHorizontal aria-hidden="true" /> : label}
+        {triggerContent ?? (iconOnly ? <MoreHorizontal aria-hidden="true" /> : label)}
       </Button>
       <div
         ref={popup}
@@ -166,9 +179,12 @@ export function DropdownMenu({
         tabIndex={-1}
         style={floatingStyle}
         onKeyDown={onMenuKey}
-        className="min-w-44 border border-input bg-popover p-1 text-popover-foreground shadow-md"
+        className={cn("min-w-44 overflow-y-auto border border-border bg-popover p-1 text-popover-foreground shadow-lg", header && "w-72 max-w-full")}
       >
+        {header && <div role="presentation" className="border-b border-border px-3 py-3">{header}</div>}
         {items.map((item, index) => (
+          <div key={item.id} role="presentation">
+          {item.separatorBefore && <div role="separator" className="my-1 border-t border-border" />}
           <button
             key={item.id}
             ref={(node) => {
@@ -179,7 +195,7 @@ export function DropdownMenu({
             disabled={item.disabled}
             tabIndex={-1}
             className={cn(
-              "flex min-h-11 w-full items-center px-3 text-start text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:text-muted-foreground",
+              "flex min-h-11 w-full items-center gap-3 px-3 text-start text-sm font-medium hover:bg-muted focus-visible:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:text-muted-foreground disabled:hover:bg-transparent",
               item.destructive ? "text-destructive" : "text-foreground",
             )}
             onClick={() => {
@@ -187,8 +203,10 @@ export function DropdownMenu({
               hide();
             }}
           >
-            {item.label}
+            {item.icon && <span aria-hidden="true" className="shrink-0 text-muted-foreground">{item.icon}</span>}
+            <span className="min-w-0 break-words">{item.label}</span>
           </button>
+          </div>
         ))}
       </div>
     </>
