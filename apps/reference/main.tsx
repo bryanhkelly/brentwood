@@ -75,6 +75,7 @@ import {
   WorkspaceIntelligenceSummary,
 } from "./home-intelligence";
 import { extendedPages } from "./extended";
+import { CommunityEventsExperience } from "./events";
 import { PlatformAdministration, ProfessionalServices } from "../../src/reference/fixtures/operational-examples";
 import { Billing } from "../../src/reference/fixtures/billing-example";
 import { Purchase } from "../../src/reference/fixtures/purchase-example";
@@ -473,6 +474,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           routes.connect,
           routes.groups,
           routes.conferences,
+          routes.communityEvents,
           routes.assistant,
           routes.surveyResponse,
           routes.studentCare,
@@ -487,7 +489,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             })),
         ]
       : activeRole === "family"
-        ? [routes.family, routes.familyRecords, routes.guardianGroups, routes.conferences, routes.calendar]
+        ? [routes.family, routes.familyRecords, routes.guardianGroups, routes.conferences, routes.calendar, routes.communityEvents]
         : activeRole === "registrar"
           ? [routes.registrar, routes.enrollment, routes.calendar]
           : activeRole === "siteHome"
@@ -532,7 +534,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   routes.calendar,
                 ]
               : activeRole === "teaching"
-                ? [routes.teaching, routes.staffAttendance, routes.scoring, routes.calendar, routes.messages]
+                ? [routes.teaching, routes.staffAttendance, routes.scoring, routes.calendar, routes.messages, routes.communityEvents]
                 : activeRole === "practice"
                   ? [
                       routes.practice,
@@ -543,6 +545,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                       routes.educatorAgreements,
                       routes.educatorOpportunities,
                       routes.educatorServices,
+                      routes.communityEvents,
                       routes.educatorEarnings,
                       routes.calendar,
                       routes.messages,
@@ -604,6 +607,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         routes.guardianGroups.path,
         routes.conferences.path,
         routes.events.path,
+        routes.communityEvents.path,
       ],
     },
     {
@@ -1285,6 +1289,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         onChange={(grantRegistry) => update({ ...state, grantRegistry })}
       />
     );
+  } else if (route.kind === "events" || route.kind === "communityEvents" || route.kind === "communityEvent") {
+    page = <CommunityEventsExperience key={path + epoch} id={route.kind === "communityEvent" ? route.id : undefined} scope={route.kind === "communityEvent" && "scope" in route ? route.scope : undefined} state={state} persona={activeRole} update={update} go={navigate} />;
   } else if (isExtended) {
     const Experience = extendedPages[route.kind as keyof typeof extendedPages];
     page = <Experience key={route.kind + epoch} />;

@@ -52,6 +52,8 @@ import {
 } from "./routes";
 import { instructorFor, type PilotState } from "./state";
 import { activities } from "../../src/reference/fixtures/pilot-teaching";
+import { canViewEvent } from "./event-state";
+import { communityEventPath } from "./routes";
 import { serviceSlots } from "./professional-state";
 
 const demoToday = "2026-12-06";
@@ -152,7 +154,6 @@ function newDraft(owner: Persona, date: string): PersonalCalendarEvent {
 export function projectCalendar(state: PilotState, persona: Persona): Entry[] {
   const learning = ["dashboard", "family", "teaching", "facilitation", "registrar", "siteHome"].includes(persona);
   const academic = ["dashboard", "family", "teaching", "registrar", "siteHome"].includes(persona);
-  const local = ["dashboard", "family", "teaching", "facilitation", "registrar", "siteHome"].includes(persona);
   const rows: Entry[] = [];
   if (learning) {
     rows.push(
@@ -208,20 +209,12 @@ export function projectCalendar(state: PilotState, persona: Persona): Entry[] {
       },
     );
   }
-  if (local) {
-    rows.push({
-      id: "site-1",
-      date: "2026-12-12",
-      title: "Community learning open house",
-      description: "Meet instructors and explore upcoming programs.",
-      location: "Main hall",
-      organizer: "Community Learning Center",
-      timeLabel: "10:00 AM–noon",
-      startMinute: 600,
-      endMinute: 720,
-      sourceLabel: "Site events",
-    });
-  }
+  rows.push(...state.communityEvents.filter((event) => event.status !== "draft" && canViewEvent(event, persona)).map((event): Entry => ({
+    id: event.id, date: event.date, title: event.title, description: event.description,
+    location: event.location, organizer: event.owner === "siteHome" ? "Community Learning Center" : personaNames[event.owner],
+    timeLabel: event.start + "–" + event.end, startMinute: minute(event.start), endMinute: minute(event.end),
+    sourceLabel: "Site events", cancelled: event.status === "cancelled", destination: communityEventPath(event.id),
+  })));
   if ((persona === "dashboard" || persona === "family" || persona === "teaching") && state.groupPermission) {
     rows.push({
       id: "group-1",
@@ -970,6 +963,7 @@ function downloadCalendar(entries: readonly Entry[]) {
 }
 
 function calendarDestination(entry: Entry, scope?: CalendarScope) {
+  if (entry.sourceLabel === "Site events" && entry.destination) return { label: "Open event details", href: "#" + communityEventPath(entry.id, scope) };
   if (entry.assignmentId) return { label: "Open assignment", href: "#" + assignmentPath(entry.assignmentId, scope) };
   if (entry.sourceLabel === "Professional services" && entry.destination) {
     return { label: "Open appointment", href: "#" + entry.destination };
@@ -986,7 +980,7 @@ function calendarDestination(entry: Entry, scope?: CalendarScope) {
 }
 
 function calendarRelatedLinks(entry: Entry) {
-  if (!entry.destination || entry.sourceLabel === "Professional services") return [];
+  if (!entry.destination || entry.sourceLabel === "Professional services" || entry.sourceLabel === "Site events") return [];
   return [
     {
       href: "#" + entry.destination,

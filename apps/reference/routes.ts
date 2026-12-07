@@ -387,7 +387,8 @@ export const routes = {
   },
   conferences: { path: "/conferences", catalogId: "shared.conferences", label: "Conferences", icon: "calendar" },
   groups: { path: "/study-groups", catalogId: "shared.study-groups", label: "Study groups", icon: "people" },
-  events: { path: "/events", catalogId: "administration.interest-events", label: "Interest events", icon: "calendar" },
+  events: { path: "/events", catalogId: "administration.interest-events", label: "Events", icon: "calendar" },
+  communityEvents: { path: "/community/events", catalogId: "administration.interest-events", label: "Community events", icon: "calendar" },
   registrar: { path: "/registrar", catalogId: "administration.registrar", label: "Registrar", icon: "home" },
   siteHome: {
     path: "/site-overview",
@@ -526,6 +527,10 @@ export function calendarPath(date?: string, eventId?: string, scope?: CalendarSc
   return routes.calendar.path + (params.size ? "?" + params.toString() : "");
 }
 
+export function communityEventPath(id: string, scope?: CalendarScope) {
+  return "/events/" + encodeURIComponent(id) + (scope ? "?scope=" + scope : "");
+}
+
 export function calendarRecordPath(id: string, scope?: CalendarScope) {
   return "/calendar/events/" + encodeURIComponent(id) + (scope ? "?scope=" + scope : "");
 }
@@ -549,6 +554,9 @@ export function resolveRoute(path: string) {
   }
   const [recordPath, recordQuery] = path.split("?", 2);
   const recordScope = calendarScopes.find((item) => item === new URLSearchParams(recordQuery).get("scope"));
+  const communityEvent = /^\/events\/(site-1|event-[a-z0-9-]{1,80})$/.exec(recordPath!);
+  if (communityEvent) return { kind: "communityEvent", id: communityEvent[1]!, ...(recordScope ? { scope: recordScope } : {}) } as const;
+  if (path === routes.communityEvents.path) return { kind: "communityEvents" } as const;
   const calendarRecord = /^\/calendar\/(?:events|session)\/([^/?]+)$/.exec(recordPath!);
   if (calendarRecord) {
     try {

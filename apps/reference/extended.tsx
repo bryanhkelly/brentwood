@@ -34,5 +34,4 @@ export const extendedPages = {
   studyGroup: () => <StudyGroupExample />,
   conferences: () => <CollaborationExample kind="conferences" />,
   groups: () => <CollaborationExample kind="groups" />,
-  events: () => <CollaborationExample kind="events" />,
 } as const;

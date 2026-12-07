@@ -1108,3 +1108,40 @@ test("directory configuration validates pinned columns and custom schemas", () =
   assert.equal(restorePeoplePreferences(JSON.stringify(saved), ids).saved[0]?.view.pinned, "capacity");
   assert.equal(restorePeoplePreferences('{"columns":["name"],"pinned":"capacity"}', ids).pinned, undefined);
 });
+
+test("community event lifecycle preserves identity, queue order, attendance and feedback", async () => {
+  const { changeEvent, eventCounts, blankEvent, canViewEvent } = await import("./event-state.ts");
+  const { communityEventPath } = await import("./routes.ts");
+  let rows = initialState().communityEvents;
+  const apply = (actor: Parameters<typeof changeEvent>[1], command: Parameters<typeof changeEvent>[2]) => {
+    const result = changeEvent(rows, actor, command);
+    assert.equal(result.error, undefined);
+    rows = result.rows;
+  };
+  apply("siteHome", { kind: "create", id: "event-test", draft: { ...blankEvent(), title: "Test workshop", location: "Online", capacity: 1 } });
+  assert.equal(canViewEvent(rows.find((r) => r.id === "event-test")!, "dashboard"), false);
+  apply("siteHome", { kind: "publish", id: "event-test" });
+  apply("dashboard", { kind: "register", id: "event-test" });
+  apply("family", { kind: "register", id: "event-test" });
+  assert.equal(eventCounts(rows.find((r) => r.id === "event-test")!).waitlisted, 1);
+  assert.ok(changeEvent(rows, "dashboard", { kind: "start", id: "event-test" }).error);
+  apply("dashboard", { kind: "withdraw", id: "event-test" });
+  assert.equal(rows.find((r) => r.id === "event-test")!.registrations.find((r) => r.person === "family")!.status, "confirmed");
+  apply("siteHome", { kind: "start", id: "event-test" });
+  assert.ok(changeEvent(rows, "siteHome", { kind: "complete", id: "event-test" }).error);
+  apply("siteHome", { kind: "attendance", id: "event-test", person: "family", attendance: "present" });
+  apply("siteHome", { kind: "complete", id: "event-test" });
+  apply("siteHome", { kind: "followup", id: "event-test", text: "Thanks for attending." });
+  apply("family", { kind: "feedback", id: "event-test", text: "Useful workshop." });
+  assert.deepEqual(restoreState(JSON.stringify({ ...initialState(), communityEvents: rows })).communityEvents, rows);
+  assert.deepEqual(resolveRoute(communityEventPath("event-test", "site")), { kind: "communityEvent", id: "event-test", scope: "site" });
+});
+test("event room publishing rejects overlap and insufficient capacity", async () => {
+  const { changeEvent, blankEvent } = await import("./event-state.ts");
+  const draft = { ...blankEvent(), title: "Room booking", location: "Room 1", roomId: "room", capacity: 10 };
+  const { rows } = changeEvent([], "siteHome", { kind: "create", id: "event-room", draft });
+  const command = { kind: "publish", id: "event-room" } as const;
+  assert.ok(changeEvent(rows, "siteHome", command, { rooms: [{ id: "room", capacity: 8 }], bookings: [] }).error);
+  assert.ok(changeEvent(rows, "siteHome", command, { rooms: [{ id: "room", capacity: 20 }], bookings: [{ roomId: "room", date: draft.date, start: "09:30", end: "10:30" }] }).error);
+  assert.equal(changeEvent(rows, "siteHome", command, { rooms: [{ id: "room", capacity: 20 }], bookings: [{ roomId: "room", date: draft.date, start: "09:00", end: "10:00" }] }).rows[0]!.status, "published");
+});
