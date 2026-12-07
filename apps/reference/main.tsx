@@ -1021,6 +1021,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         snapshot={state.launch}
         onSnapshotChange={(launch) => update({ ...state, launch })}
         websitePublished={state.website.published !== null}
+        instructorName={state.publicProfile.displayName}
+        scheduleSummary={siteProjection(state).capacity + " seats · " + siteProjection(state).available + " available. Review dates and sessions in the existing Class record."}
         onOpenWebsite={() => navigate(routes.websiteBrand.path)}
         outreachMaterialsReady={state.outreachPlans.some((item) => item.reviewed && !item.archived)}
         readiness={launchPreparationEvidence(state).map((item) => ({
