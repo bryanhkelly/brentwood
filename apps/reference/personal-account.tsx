@@ -143,6 +143,20 @@ const fields: Partial<Record<AccountSection, readonly Setting[]>> = {
       description: "Applies to dashboards and wide workspaces. Reading and routine forms retain their readable width.",
     },
     {
+      id: "contextualPanel",
+      label: "Contextual information",
+      options: ["Adaptive", "Stacked"],
+      initial: "Adaptive",
+      description: "Adaptive docks related information when space permits. Stacked keeps related information after the main content.",
+    },
+    {
+      id: "supportPanelSize",
+      label: "Help panel width",
+      options: ["Compact", "Standard", "Wide"],
+      initial: "Standard",
+      description: "Changes the width of docked help on large screens.",
+    },
+    {
       id: "navigationLayout",
       label: "Navigation",
       options: ["Expanded", "Icons only", "Automatic"],

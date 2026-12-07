@@ -30,6 +30,7 @@ import {
   Stack,
   Textarea,
   Typography,
+  Tooltip,
   UnsavedChangesDialog,
   WorkspaceSearchDialog,
 } from "@becomuna/brentwood";
@@ -320,6 +321,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         setReturnPaths((previous) => ({ ...previous, [nextPersona ?? persona]: nextPath }));
       }
       if (nextPersona) setPersona(nextPersona);
+      if (nextPath !== path) {
+        setSearchOpen(false);
+        setFocusMode(false);
+      }
       setPath(nextPath);
     };
     window.addEventListener("hashchange", sync);
@@ -410,6 +415,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           ? "dark"
           : "light";
       document.documentElement.dataset.density = displayDensity(accountValues.density);
+      document.documentElement.dataset.workspaceRail = accountValues.contextualPanel === "Stacked" ? "stacked" : "adaptive";
       document.documentElement.dataset.workspaceWidth =
         accountValues.workspaceWidth === "Full width"
           ? "full"
@@ -426,9 +432,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       delete document.documentElement.dataset.theme;
       delete document.documentElement.dataset.density;
       delete document.documentElement.dataset.workspaceWidth;
+      delete document.documentElement.dataset.workspaceRail;
       delete document.documentElement.dataset.motion;
     };
-  }, [accountValues.theme, accountValues.density, accountValues.workspaceWidth, accountValues.motion]);
+  }, [accountValues.theme, accountValues.density, accountValues.workspaceWidth, accountValues.contextualPanel, accountValues.motion]);
   const inAccount = path === routes.account.path || path.startsWith(routes.account.path + "/");
   const [notificationClock, setNotificationClock] = useState(() => new Date().toISOString());
   useEffect(() => {
@@ -562,7 +569,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         event.shiftKey ||
         !(event.ctrlKey || event.metaKey) ||
         event.key.toLowerCase() !== "k" ||
-        document.querySelector("dialog[open]")
+        document.querySelector("dialog[open]") ||
+        (event.target instanceof HTMLElement && !!event.target.closest("input, textarea, [contenteditable=true]"))
       ) return;
       event.preventDefault();
       showSearch();
@@ -570,10 +578,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     window.addEventListener("keydown", keyboard);
     return () => window.removeEventListener("keydown", keyboard);
   }, []);
-  useEffect(() => {
-    setSearchOpen(false);
-    setFocusMode(false);
-  }, [activeRole]);
   const categories: readonly { label: string; paths: readonly string[] }[] = [
     {
       label: "Community & schedule",
@@ -1350,6 +1354,26 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         }
         navigationMode={inAccount || focusMode ? "none" : "workspace"}
         supportPanelRef={focusMode ? undefined : setGuidancePanelTarget}
+        supportPanelSize={
+          accountValues.supportPanelSize === "Wide"
+            ? "wide"
+            : accountValues.supportPanelSize === "Compact"
+              ? "compact"
+              : "standard"
+        }
+        collapsedGroupIds={storedPaths(accountValues.collapsedNavigationGroups)}
+        onGroupToggle={(id) => {
+          const collapsed = storedPaths(accountValues.collapsedNavigationGroups);
+          const next = collapsed.includes(id) ? collapsed.filter((item) => item !== id) : [...collapsed, id];
+          saveAccountValues({ ...accountValues, collapsedNavigationGroups: JSON.stringify(next) });
+        }}
+        onNavigate={(item) => {
+          if (!destinationIds.has(item.id)) return;
+          saveAccountValues({
+            ...accountValues,
+            recentDestinations: JSON.stringify([item.id, ...recent.filter((id) => id !== item.id)].slice(0, 12)),
+          });
+        }}
         automaticCollapse={accountValues.navigationLayout === "Automatic"}
         collapsed={
           accountValues.navigationLayout === "Automatic" ? undefined : accountValues.navigationLayout === "Icons only"
@@ -1426,19 +1450,37 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           />
         }
         actions={
-          <Inline>
-            <Button variant="ghost" size="sm" onClick={showSearch}>
-              Search workspace
-            </Button>
-            {!inAccount && currentDestination && (
-              <Button variant="ghost" size="sm" aria-pressed={isFavorite} onClick={toggleFavorite}>
-                {isFavorite ? "Remove favorite" : "Add favorite"}
+          <Inline gap="compact">
+            <Tooltip content="Search workspace (Ctrl/Cmd+K)" describe={false}>
+              <Button variant="ghost" size="icon" aria-label="Search workspace" onClick={showSearch}>
+                <ProductIcon name="search" size="emphasis" />
               </Button>
+            </Tooltip>
+            {!inAccount && currentDestination && (
+              <Tooltip content={isFavorite ? "Remove favorite" : "Add favorite"} describe={false}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={isFavorite ? "Remove favorite" : "Add favorite"}
+                  aria-pressed={isFavorite}
+                  onClick={toggleFavorite}
+                >
+                  <ProductIcon name={isFavorite ? "favorited" : "favorite"} size="emphasis" />
+                </Button>
+              </Tooltip>
             )}
             {!inAccount && (
-              <Button variant="ghost" size="sm" aria-pressed={focusMode} onClick={() => setFocusMode(!focusMode)}>
-                {focusMode ? "Exit focus mode" : "Focus mode"}
-              </Button>
+              <Tooltip content={focusMode ? "Exit focus mode" : "Focus mode"} describe={false}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={focusMode ? "Exit focus mode" : "Focus mode"}
+                  aria-pressed={focusMode}
+                  onClick={() => setFocusMode(!focusMode)}
+                >
+                  <ProductIcon name={focusMode ? "unfocus" : "focus"} size="emphasis" />
+                </Button>
+              </Tooltip>
             )}
             {!inAccount && !focusMode && (
               <ReferenceGuidance

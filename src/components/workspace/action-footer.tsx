@@ -8,10 +8,13 @@ import { cn } from "../../lib/utils";
 export function ActionFooter({
   children,
   layout = "form",
+  sticky = false,
   className,
 }: {
   children: ReactNode;
   layout?: "form" | "dialog" | "inline" | "step";
+  /** Opt in for long forms; caller must verify focus is not obscured. */
+  sticky?: boolean;
   className?: string;
 }) {
   return (
@@ -28,6 +31,7 @@ export function ActionFooter({
             : layout === "step"
               ? "mt-3 justify-between border-t border-border/60 pt-5"
               : "mt-3",
+        sticky && layout === "form" && "sticky bottom-0 z-10 bg-background pb-3",
         className,
       )}
     >

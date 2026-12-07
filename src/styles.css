@@ -899,6 +899,14 @@ body {
     grid-template-columns: minmax(0, 1fr) minmax(var(--workspace-rail-min), var(--workspace-rail-max));
   }
 }
+/* A preference may move supporting content below, but never hide required content. */
+[data-workspace-rail="stacked"] :is(.can-dashboard-grid, .can-record-grid)[data-rail="true"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 1280px) {
+  [data-support-panel-size="compact"] { width: 17rem; }
+  [data-support-panel-size="wide"] { width: 24rem; }
+}
 .can-dashboard :is(h1, h2, h3) {
   text-wrap: balance;
 }

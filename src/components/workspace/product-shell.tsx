@@ -58,27 +58,50 @@ export function ProductNavigation({
   groups,
   collapsed = false,
   mode = "workspace",
+  collapsedGroupIds,
+  onGroupToggle,
   onNavigate,
 }: {
   groups: readonly ProductNavigationGroup[];
   collapsed?: boolean;
   mode?: "workspace" | "account";
+  collapsedGroupIds?: readonly string[];
+  onGroupToggle?: (id: string) => void;
   onNavigate?: (item: ProductNavigationItem, event: MouseEvent<HTMLAnchorElement>) => void;
 }) {
   const { strings } = useBrentwood();
+  const groupId = useId();
   return (
     <nav
       aria-label={strings.shell.primaryNavigation}
       className={cn("min-h-0 flex-1 overflow-y-auto p-3", mode === "account" ? "space-y-3" : "space-y-5")}
     >
-      {groups.map((group) => (
+      {groups.map((group, index) => {
+        const canToggle = !collapsed && !!group.label && !!onGroupToggle;
+        const active = group.items.some((item) => item.current);
+        const hidden = canToggle && !active && !!collapsedGroupIds?.includes(group.id);
+        const listId = groupId + "-" + index;
+        return (
         <div key={group.id}>
-          {group.label && (
+          {group.label && (canToggle ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="mb-1 w-full justify-between text-xs font-semibold text-muted-foreground"
+              aria-expanded={!hidden}
+              aria-controls={listId}
+              disabled={active}
+              onClick={() => onGroupToggle?.(group.id)}
+            >
+              {group.label}
+              <ProductIcon name="expand" className={hidden ? "-rotate-90 rtl:rotate-90" : undefined} />
+            </Button>
+          ) : (
             <p className={cn("mb-2 px-3 text-xs font-semibold text-muted-foreground", collapsed && "sr-only")}>
               {group.label}
             </p>
-          )}
-          <ul className="space-y-1">
+          ))}
+          <ul id={listId} hidden={hidden} className="space-y-1">
             {group.items.map((item) => {
               const link = (
                 <a
@@ -131,7 +154,8 @@ export function ProductNavigation({
             })}
           </ul>
         </div>
-      ))}
+        );
+      })}
     </nav>
   );
 }
@@ -320,6 +344,9 @@ export function ProductShell({
   footer,
   children,
   supportPanelRef,
+  supportPanelSize = "standard",
+  collapsedGroupIds,
+  onGroupToggle,
   collapsed,
   automaticCollapse = false,
   onCollapsedChange,
@@ -336,6 +363,9 @@ export function ProductShell({
   children: ReactNode;
   /** Optional supplemental dock; a portaled panel participates in layout, not an overlay. */
   supportPanelRef?: Ref<HTMLDivElement>;
+  supportPanelSize?: "compact" | "standard" | "wide";
+  collapsedGroupIds?: readonly string[];
+  onGroupToggle?: (id: string) => void;
   collapsed?: boolean;
   /** Responsive default when no explicit collapsed state has been supplied. */
   automaticCollapse?: boolean;
@@ -441,7 +471,14 @@ export function ProductShell({
             </Button>
           </div>
           <div id={navId} className="flex min-h-0 flex-1 flex-col">
-            <ProductNavigation groups={groups} collapsed={isCollapsed} mode={mode} onNavigate={onNavigate} />
+            <ProductNavigation
+              groups={groups}
+              collapsed={isCollapsed}
+              mode={mode}
+              collapsedGroupIds={collapsedGroupIds}
+              onGroupToggle={onGroupToggle}
+              onNavigate={onNavigate}
+            />
           </div>
           {footer && !isCollapsed && <div className="border-t border-border p-3">{footer}</div>}
         </aside>
@@ -487,6 +524,7 @@ export function ProductShell({
           {supportPanelRef && (
             <div
               ref={supportPanelRef}
+              data-support-panel-size={supportPanelSize}
               className="empty:hidden min-w-0 border-b border-border bg-card xl:order-2 xl:sticky xl:top-[var(--product-header-height)] xl:max-h-[calc(100dvh-var(--product-header-height))] xl:w-80 xl:shrink-0 xl:self-start xl:overflow-y-auto xl:border-b-0 xl:border-s"
             />
           )}
@@ -524,6 +562,8 @@ export function ProductShell({
             <ProductNavigation
               groups={groups}
               mode={mode}
+              collapsedGroupIds={collapsedGroupIds}
+              onGroupToggle={onGroupToggle}
               onNavigate={(item, event) => {
                 setMobileOpen(false);
                 onNavigate?.(item, event);
