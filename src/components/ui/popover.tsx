@@ -30,6 +30,7 @@ type LayerOptions = {
   onOpenChange?: (open: boolean) => void;
   initialFocus?: RefObject<HTMLElement | null>;
   anchorId?: string;
+  highlightAnchor?: boolean;
   wide?: boolean;
 };
 
@@ -45,6 +46,7 @@ export function usePopoverLayer({
   onOpenChange,
   initialFocus,
   anchorId,
+  highlightAnchor,
   wide,
 }: LayerOptions) {
   const id = useId();
@@ -54,6 +56,7 @@ export function usePopoverLayer({
   const changeRef = useRef(onOpenChange);
   const controlledRef = useRef(controlled);
   const anchorRef = useRef(anchorId);
+  const highlighted = useRef<HTMLElement | null>(null);
   const reposition = useRef<(() => void) | undefined>(undefined);
   useLayoutEffect(() => {
     changeRef.current = onOpenChange;
@@ -83,7 +86,21 @@ export function usePopoverLayer({
                 getComputedStyle(element).visibility === "visible",
             )
           : [];
-        const target = candidates.length === 1 ? candidates[0] : undefined;
+        const candidate = candidates.length === 1 ? candidates[0] : undefined;
+        const bounds = candidate?.getBoundingClientRect();
+        const target =
+          bounds &&
+          bounds.bottom > 0 &&
+          bounds.right > 0 &&
+          bounds.top < a.ownerDocument.documentElement.clientHeight &&
+          bounds.left < a.ownerDocument.documentElement.clientWidth
+            ? candidate
+            : undefined;
+        if (highlighted.current !== (highlightAnchor ? (target ?? null) : null)) {
+          highlighted.current?.removeAttribute("data-guidance-highlight");
+          highlighted.current = highlightAnchor ? (target ?? null) : null;
+          highlighted.current?.setAttribute("data-guidance-highlight", "");
+        }
         if (target) placeAvoiding(target, p, target);
         else if (avoid) placeAvoiding(a, p, avoid.current ?? null);
         else if (placement === "right") placeBeside(a, p);
@@ -98,6 +115,8 @@ export function usePopoverLayer({
       );
       stop = () => {
         reposition.current = undefined;
+        highlighted.current?.removeAttribute("data-guidance-highlight");
+        highlighted.current = null;
         stopTracking();
         stopOutside();
       };
@@ -115,7 +134,7 @@ export function usePopoverLayer({
       p.removeEventListener("toggle", toggle);
       hideLayer(p);
     };
-  }, [placement, avoid, initialFocus, wide]);
+  }, [placement, avoid, initialFocus, wide, highlightAnchor]);
   useEffect(() => {
     if (controlled === undefined) return;
     if (controlled) showLayer(popup.current);
@@ -166,6 +185,7 @@ export function Popover({
   onOpenChange,
   initialFocus,
   anchorId,
+  highlightAnchor = false,
   className,
   showClose = true,
   wide = false,
@@ -183,6 +203,8 @@ export function Popover({
   initialFocus?: RefObject<HTMLElement | null>;
   /** Optional semantic target; falls back to the opening control if missing or ambiguous. */
   anchorId?: string;
+  /** Recessive, nonblocking emphasis while a visible semantic target is being explained. */
+  highlightAnchor?: boolean;
   className?: string;
   showClose?: boolean;
   wide?: boolean;
@@ -190,7 +212,7 @@ export function Popover({
 }) {
   const { strings } = useCoreBrentwood();
   const headingId = useId();
-  const layer = usePopoverLayer({ placement, open, onOpenChange, initialFocus, anchorId, wide });
+  const layer = usePopoverLayer({ placement, open, onOpenChange, initialFocus, anchorId, wide, highlightAnchor });
   return (
     <>
       {trigger(layer.triggerProps)}

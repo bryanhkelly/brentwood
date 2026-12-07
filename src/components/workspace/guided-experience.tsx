@@ -49,6 +49,9 @@ export function selectGuidanceSuggestion(
 
 export type GuidedExperienceProps = {
   guide: GuideDefinition;
+  /** Available guides supplied by the host; selection preserves independent guide history. */
+  library?: readonly GuideDefinition[];
+  onGuideSelect?: (id: string) => void;
   announcement?: GuideAnnouncement;
   state: GuidedExperienceState;
   onChange: (next: GuidedExperienceState) => void;
@@ -57,6 +60,10 @@ export type GuidedExperienceProps = {
   onLevelChange?: (level: GuidanceLevel) => void;
   suggestion?: "tour" | "announcement" | "none";
   settingsHref?: string;
+  /** Optional shell-owned dock; the default renders inline. */
+  panelTarget?: HTMLElement | null;
+  /** Route identity changes close only the contextual callout, not the learning panel. */
+  path?: string;
 };
 
 const Content = lazy(() => import("./guided-experience-content"));

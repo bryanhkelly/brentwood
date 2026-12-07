@@ -15,7 +15,7 @@ import {
   ProgramProfilePage,
   RegistrarDashboardPage,
   SiteLeaderDashboardPage,
-  DashboardTaskQueue,
+  OnboardingChecklist,
   Stack,
   SiteProfilePage,
   type EnrollmentQueueRow,
@@ -144,26 +144,10 @@ export function AdminExperience({
           related={
             <Stack>
               {showGuidanceChecklist && (
-                <DashboardTaskQueue
-                  title="Getting started"
-                  items={guideFor("siteHome", state).steps.map((step, index) => ({
-                    id: String(index),
-                    title: step.title,
-                    description: step.description,
-                    status: step.completed ? "Completed" : "To do",
-                    tone: step.completed ? "success" : "neutral",
-                    actionAllowed: !step.completed && Boolean(step.href),
-                    actionLabel: "Open workspace",
-                  }))}
-                  onOpen={(id) => {
-                    const href = guideFor("siteHome", state).steps[Number(id)]?.href;
-                    if (href) go(href.slice(1));
-                  }}
-                  action={
-                    <Button variant="ghost" size="sm" onClick={onDismissGuidance}>
-                      Hide checklist
-                    </Button>
-                  }
+                <OnboardingChecklist
+                  guide={guideFor("siteHome", state)}
+                  onOpen={(href) => go(href.slice(1))}
+                  onHide={onDismissGuidance}
                 />
               )}
               <Button onClick={to("site")}>Open site profile</Button>

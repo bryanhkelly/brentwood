@@ -15,7 +15,7 @@ const groups = [
     "Associate labels, errors and hints; expose required, disabled and read-only states; preserve keyboard and touch access.",
   ],
   [
-    "ui/tooltip ui/popover ui/menu ui/modal workspace/context-tray workspace/action-dialog workspace/guided-experience ui/unsaved-changes",
+    "ui/tooltip ui/popover ui/menu ui/modal workspace/context-tray workspace/action-dialog workspace/guided-experience workspace/guidance-patterns ui/unsaved-changes",
     "Overlays",
     "Expose supplemental information or focused actions.",
     "Replacing the owning page, a business workflow, or an unrelated overlay pattern.",

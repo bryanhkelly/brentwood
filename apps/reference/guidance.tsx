@@ -114,6 +114,28 @@ export function guideFor(persona: Persona, pilot: PilotState): GuideDefinition {
   };
 }
 
+function guideLibrary(persona: Persona, pilot: PilotState): GuideDefinition[] {
+  const main = guideFor(persona, pilot);
+  const [title, description] = roleSteps[persona];
+  const destination = destinations[persona];
+  return [
+    main,
+    {
+      id: persona + "-workspace-task",
+      version: 1,
+      title,
+      steps: [
+        { title: "Find the workspace", description, anchorId: "navigation:" + destination, href: "#" + destination },
+        {
+          title: "Work at your own pace",
+          description:
+            "Use the workspace controls to review available information. Return to Help & learning for further guidance.",
+        },
+      ],
+    },
+  ];
+}
+
 function readState(key: string, preferenceKey: string, announcementKey: string, steps: number): GuidedExperienceState {
   try {
     const value: unknown = JSON.parse(localStorage.getItem(key) ?? "null");
@@ -184,6 +206,7 @@ export function ReferenceGuidance({
   level: savedLevel,
   onLevelChange,
   settingsHref,
+  panelTarget,
 }: {
   persona: Persona;
   suggest: boolean;
@@ -192,8 +215,11 @@ export function ReferenceGuidance({
   level?: string;
   onLevelChange: (level: GuidanceLevel) => void;
   settingsHref: string;
+  panelTarget: HTMLElement | null;
 }) {
-  const guide = guideFor(persona, pilot);
+  const library = guideLibrary(persona, pilot);
+  const [selected, setSelected] = useState(library[0]!.id);
+  const guide = library.find((item) => item.id === selected) ?? library[0]!;
   const key = prefix + guide.id + ":" + guide.version;
   const preferenceKey = prefix + persona + ":preferences";
   const announcementKey = prefix + persona + ":announcement:" + announcement.id;
@@ -202,8 +228,21 @@ export function ReferenceGuidance({
   const [suggestion] = useState(() => claimSuggestion(persona, state, level));
   return (
     <GuidedExperience
-      key={path}
+      path={path}
+      panelTarget={panelTarget}
       guide={guide}
+      library={library}
+      onGuideSelect={(id) => {
+        const next = library.find((item) => item.id === id);
+        if (!next || next.id === selected) return;
+        setSelected(id);
+        setState({
+          ...readState(prefix + next.id + ":" + next.version, preferenceKey, announcementKey, next.steps.length),
+          showTours: state.showTours,
+          showAnnouncements: state.showAnnouncements,
+          announcementRead: state.announcementRead,
+        });
+      }}
       announcement={announcement}
       state={state}
       suggest={suggest}

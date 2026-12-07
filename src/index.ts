@@ -58,6 +58,7 @@ export * from "./components/workflow/guided-setup-shell";
 export * from "./components/workspace/action-footer";
 export * from "./components/workspace/action-dialog";
 export * from "./components/workspace/guided-experience";
+export * from "./components/workspace/guidance-patterns";
 export * from "./components/workspace/master-detail-workspace";
 export * from "./components/workspace/disclosure-section";
 export * from "./components/workspace/selection-card";

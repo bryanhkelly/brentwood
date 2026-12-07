@@ -1093,3 +1093,17 @@ dialog[data-v7-modal-active] {
     appearance: auto;
   }
 }
+
+/* Temporary guidance emphasis never changes geometry or captures interaction. */
+[data-guidance-highlight] {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+[data-guidance-highlight]:focus-visible {
+  outline-color: var(--ring);
+}
+@media (forced-colors: active) {
+  [data-guidance-highlight] {
+    outline-color: Highlight;
+  }
+}
