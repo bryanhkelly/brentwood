@@ -1469,7 +1469,9 @@ export function AdminExperience({
               ],
               participant: applicant.label,
               registrationStatus:
-                state.applicantEnrolled || state.applicantSeat === "held" || state.applicantSeat === "waitlisted" ||
+                state.applicantEnrolled ||
+                state.applicantSeat === "held" ||
+                state.applicantSeat === "waitlisted" ||
                 projection.registrationOpen
                   ? queue.status.label
                   : "Registration closed",
@@ -1489,15 +1491,17 @@ export function AdminExperience({
                   >
                     Confirm registration
                   </Button>
-                  {!state.applicantEnrolled && state.applicantSeat !== "held" && state.applicantSeat !== "waitlisted" && (
-                    <Button
-                      variant="outline"
-                      disabled={!projection.registrationOpen}
-                      onClick={() => update(holdPilotSeat(state, "public"))}
-                    >
-                      {projection.available ? "Hold seat" : "Join waitlist"}
-                    </Button>
-                  )}
+                  {!state.applicantEnrolled &&
+                    state.applicantSeat !== "held" &&
+                    state.applicantSeat !== "waitlisted" && (
+                      <Button
+                        variant="outline"
+                        disabled={!projection.registrationOpen}
+                        onClick={() => update(holdPilotSeat(state, "public"))}
+                      >
+                        {projection.available ? "Hold seat" : "Join waitlist"}
+                      </Button>
+                    )}
                   {(state.applicantSeat === "held" || state.applicantSeat === "waitlisted") && (
                     <Button variant="outline" onClick={() => update(releasePilotSeat(state))}>
                       {state.applicantSeat === "held" ? "Release seat" : "Leave waitlist"}

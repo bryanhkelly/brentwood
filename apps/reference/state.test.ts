@@ -1460,7 +1460,10 @@ test("enrollment seat holds and waitlist are distinct from placement", async () 
   assert.equal(waiting.applicantSeat, "waitlisted");
   assert.equal(registerPilotApplicant(waiting, "registrar"), waiting);
   assert.equal(holdPilotSeat(waiting, "registrar"), waiting);
-  const reopened = { ...waiting, deploymentPlan: { ...full.deploymentPlan, capacity: full.deploymentPlan.capacity + 1 } };
+  const reopened = {
+    ...waiting,
+    deploymentPlan: { ...full.deploymentPlan, capacity: full.deploymentPlan.capacity + 1 },
+  };
   const promoted = holdPilotSeat(reopened, "registrar");
   assert.equal(promoted.applicantSeat, "held");
   assert.equal(registerPilotApplicant(promoted, "registrar").applicantEnrolled, true);

@@ -1240,6 +1240,42 @@ try {
   await page.getByRole("button", { name: "Learning progress conference", exact: true }).last().click();
   await page.getByText("Reviewed progress together", { exact: true }).waitFor();
 
+  // Author, publish, submit, finalize and release the same assignment across workspaces.
+  await page.goto(origin + "/#/teaching");
+  await page.goto(origin + "/#/learning/assignments");
+  await page.getByRole("button", { name: "Create assignment", exact: true }).click();
+  await page.getByLabel("Assignment title").fill("Evidence practice journey");
+  await page.getByLabel("Instructions").fill("Compare two independent sources.");
+  await page.getByLabel("Maximum points").fill("10");
+  await page.getByRole("button", { name: "Save assignment draft" }).click();
+  await page.waitForURL("**/#/learning/assignments/a4");
+  await page.goto(origin + "/#/");
+  await page.goto(origin + "/#/learning/assignments/a4");
+  await page.getByText("This assignment is unavailable in your workspace.").waitFor();
+  await page.goto(origin + "/#/teaching");
+  await page.goto(origin + "/#/learning/assignments/a4");
+  await page.getByRole("button", { name: "Publish assignment" }).click();
+  await page.goto(origin + "/#/");
+  await page.goto(origin + "/#/learning/assignments/a4");
+  await page.getByLabel("Your response").fill("I verified both sources.");
+  await page.getByRole("button", { name: "Submit assignment" }).click();
+  await page.goto(origin + "/#/teaching");
+  await page.goto(origin + "/#/learning/assignments/a4");
+  await page.getByLabel("Points awarded").fill("8");
+  await page.getByLabel("Feedback", { exact: true }).fill("Good independent comparison.");
+  await page.getByRole("button", { name: "Finalize grade" }).click();
+  await page.goto(origin + "/#/family");
+  await page.goto(origin + "/#/learning/assignments/a4");
+  assert.equal(await page.getByText("Good independent comparison.", { exact: true }).count(), 0);
+  await page.goto(origin + "/#/teaching");
+  await page.goto(origin + "/#/learning/assignments/a4");
+  await page.getByRole("button", { name: "Release grade" }).click();
+  await page.goto(origin + "/#/");
+  await page.goto(origin + "/#/learning/grades");
+  await page.getByRole("row", { name: /Evidence practice journey.*8 \/ 10/ }).waitFor();
+  await page.reload();
+  await page.getByRole("row", { name: /Evidence practice journey.*8 \/ 10/ }).waitFor();
+
   assert.deepEqual(external, [], "Reference app attempted external network access");
   assert.deepEqual(errors, [], "Reference app raised browser errors");
   console.log("Reference learner journey passed");

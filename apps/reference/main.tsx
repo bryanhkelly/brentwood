@@ -630,7 +630,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             id: "assignment-records",
             label: "Assignments",
             items: state.assignments
-              .filter((record) => record.state === "published" || activeRole === "teaching")
+              .filter((record) => record.state === "published")
               .map((record) => ({
                 path: assignmentPath(record.id),
                 label: record.title,

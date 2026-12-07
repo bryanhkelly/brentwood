@@ -115,6 +115,7 @@ export function SharedExperience({
           .map((row) => ({
             ...row,
             due: undefined,
+            feedback: undefined,
             openAllowed: false,
             status: { label: "Released", tone: "info" as const },
           })),
