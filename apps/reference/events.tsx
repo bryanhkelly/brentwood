@@ -44,6 +44,7 @@ const names: Record<Persona, string> = {
   facilitation: "Room facilitator",
   registrar: "Registrar",
   siteHome: "Community Learning Center",
+  shcuExecutive: "SHCU executive sponsor",
   intelligence: "Network leader",
   platform: "Platform administrator",
 };
