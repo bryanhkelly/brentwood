@@ -679,9 +679,11 @@ export function resolveRoute(path: string) {
   if (path === routes.programs.path) return { kind: "programs" } as const;
   if (path === routes.program.path) return { kind: "program" } as const;
   if (path === routes.deployments.path) return { kind: "deployments" } as const;
+  if (path === "/deployments/network-local") return { kind: "deployment", recordId: "network-local" } as const;
   if (path === routes.deployment.path) return { kind: "deployment" } as const;
   if (path === routes.classes.path) return { kind: "classes" } as const;
   if (path === routes.classRecord.path) return { kind: "classRecord" } as const;
+  if (path === "/classes/network-local") return { kind: "classRecord", recordId: "network-local" } as const;
   const demoClassRecord = /^\/classes\/(demo-finance|demo-technology|demo-after-school)$/.exec(path);
   if (demoClassRecord) return { kind: "classRecord", recordId: demoClassRecord[1]! } as const;
   const academicEnrollment = /^\/enrollments\/(demo-ministry|demo-secondary)$/.exec(path);

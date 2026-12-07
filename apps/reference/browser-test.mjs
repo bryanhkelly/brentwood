@@ -1012,6 +1012,18 @@ try {
     await page.goto(origin + "/#/learning");
     await page.getByRole("button", { name: "Open class " + title }).waitFor();
   }
+  await page.goto(origin + "/#/organizations/national-denomination");
+  await page.getByRole("button", { name: "Regional distribution" }).click();
+  await page.getByRole("button", { name: "Release published curriculum to region" }).click();
+  await page.getByRole("button", { name: "Local congregation" }).click();
+  await page.getByRole("button", { name: "Open local deployment" }).click();
+  await page.getByRole("button", { name: "Adopt regional curriculum" }).click();
+  await page.getByRole("button", { name: "Pin local version to class" }).click();
+  await page.reload();
+  assert.equal(await page.getByRole("button", { name: "Pin local version to class" }).isDisabled(), true);
+  await page.goto(origin + "/#/classes/network-local");
+  await page.getByRole("heading", { name: "AI & Digital Skills · Local Congregation", exact: true, level: 1 }).waitFor();
+  await page.getByText("Version 2", { exact: true }).first().waitFor();
   assert.deepEqual(external, [], "Reference app attempted external network access");
   assert.deepEqual(errors, [], "Reference app raised browser errors");
   console.log("Reference learner journey passed");

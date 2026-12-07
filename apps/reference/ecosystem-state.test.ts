@@ -2,6 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   approveAcademicAdmission,
+  distributeCurriculum,
+  initialNetworkDistribution,
+  restoreNetworkDistribution,
   approveAfterSchool,
   completeDemoLesson,
   consentAfterSchool,
@@ -56,9 +59,25 @@ test("institutional admission requires submission and approval scoped to its off
   assert.equal(approved.admissions["demo-ministry"], "approved");
   assert.deepEqual(restoreEcosystem(approved.ecosystem, false, submitted), {});
   assert.deepEqual(restoreEcosystem(approved.ecosystem, false, approved.admissions), approved.ecosystem);
-  assert.deepEqual(restoreAcademicAdmissions({ ...approved.admissions, "demo-finance": "approved" }), approved.admissions);
+  assert.deepEqual(
+    restoreAcademicAdmissions({ ...approved.admissions, "demo-finance": "approved" }),
+    approved.admissions,
+  );
   assert.equal(
     approveAcademicAdmission(approved.admissions, approved.ecosystem, "demo-secondary").ecosystem,
     approved.ecosystem,
   );
+});
+
+test("regional distribution preserves the local class curriculum pin after a later release", () => {
+  const seed = initialNetworkDistribution;
+  assert.equal(distributeCurriculum(seed, "adopt", 1, [1]), seed);
+  const regional = distributeCurriculum(seed, "release", 1, [1]);
+  const local = distributeCurriculum(regional, "adopt", 1, [1]);
+  const pinned = distributeCurriculum(local, "pin", 1, [1]);
+  const newer = distributeCurriculum(pinned, "release", 2, [1, 2]);
+  const adopted = distributeCurriculum(newer, "adopt", 2, [1, 2]);
+  assert.deepEqual(adopted, { regionalVersion: 2, localVersion: 2, classVersion: 1 });
+  assert.equal(distributeCurriculum(adopted, "pin", 2, [1, 2]), adopted);
+  assert.deepEqual(restoreNetworkDistribution(adopted, [1, 2]), adopted);
 });
