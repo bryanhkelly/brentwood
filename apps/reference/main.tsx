@@ -235,7 +235,9 @@ function ClassExperience({
         title: pilotClass.title,
         description: pilotClass.description,
         imageSrc: exampleClassArtwork,
-        instructors: [{ ...instructorFor(state), photoSrc: examplePortrait, profileAllowed: true, profileHref: "#/people/teacher" }],
+        instructors: [
+          { ...instructorFor(state), photoSrc: examplePortrait, profileAllowed: true, profileHref: "#/people/teacher" },
+        ],
         headerMetadata: [{ label: "Sessions", value: String(pilotLessons.length) }],
         session: { title: lesson.title, detail: lesson.detail },
         delivery: {
@@ -1326,21 +1328,51 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     page = (
       <PersonProfilePage
         breadcrumbs={<Link href={"#" + routes.people.path}>People</Link>}
-        state={permitted && (learner || staff) ? {
-          kind: "ready",
-          profile: {
-            name: learner?.label ?? staff?.name ?? "",
-            subtitle: learner ? "Learner" : staff?.role ?? "",
-            facts: [
-              { label: "Site", value: <Link variant="entity" href={"#" + routes.site.path}>{siteProjection(state).site}</Link> },
-              ...(learner ? [{ label: "Class", value: <Link variant="entity" href={"#" + routes.classRecord.path}>{pilotClass.title}</Link> }] : []),
-              ...(staff ? [{ label: "Responsibility", value: staff.responsibility }] : []),
-            ],
-          },
-        } : { kind: "restricted", message: "This person profile is unavailable in your workspace." }}
+        state={
+          permitted && (learner || staff)
+            ? {
+                kind: "ready",
+                profile: {
+                  name: learner?.label ?? staff?.name ?? "",
+                  subtitle: learner ? "Learner" : staff?.role ?? "",
+                  facts: [
+                    {
+                      label: "Site",
+                      value: (
+                        <Link variant="entity" href={"#" + routes.site.path}>
+                          {siteProjection(state).site}
+                        </Link>
+                      ),
+                    },
+                    ...(learner
+                      ? [
+                          {
+                            label: "Class",
+                            value: (
+                              <Link variant="entity" href={"#" + routes.classRecord.path}>
+                                {pilotClass.title}
+                              </Link>
+                            ),
+                          },
+                        ]
+                      : []),
+                    ...(staff ? [{ label: "Responsibility", value: staff.responsibility }] : []),
+                  ],
+                },
+              }
+            : { kind: "restricted", message: "This person profile is unavailable in your workspace." }
+        }
       />
     );
   } else if (route.kind === "teacher") {
+    const classHref =
+      activeRole === "teaching"
+        ? "#" + staffClassPath(pilotClass.id, "instructor")
+        : activeRole === "siteHome" || activeRole === "registrar"
+          ? "#" + routes.classRecord.path
+          : activeRole === "dashboard"
+            ? "#" + classPath(pilotClass.id)
+            : undefined;
     page = (
       <PersonProfilePage
         state={{
@@ -1351,8 +1383,19 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             photoSrc: examplePortrait,
             biography: state.publicProfile.biography,
             expertise: state.publicProfile.expertise.split("\n").filter(Boolean),
-            facts: [{ label: "Current class", value: <Link variant="entity" href={"#" + classPath(pilotClass.id)}>{pilotClass.title}</Link> }],
-            portfolio: [{ id: pilotClass.id, title: pilotClass.title, openAllowed: true, href: "#" + classPath(pilotClass.id) }],
+            facts: [
+              {
+                label: "Current class",
+                value: classHref ? (
+                  <Link variant="entity" href={classHref}>
+                    {pilotClass.title}
+                  </Link>
+                ) : (
+                  pilotClass.title
+                ),
+              },
+            ],
+            portfolio: [{ id: pilotClass.id, title: pilotClass.title, openAllowed: Boolean(classHref), href: classHref }],
           },
         }}
         actions={<Link href={"#" + calendarPath(undefined, undefined, "faculty")}>View faculty schedule</Link>}
