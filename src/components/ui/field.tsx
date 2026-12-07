@@ -42,12 +42,14 @@ export function Field({
   help,
   visuallyHiddenLabel = false,
   layout = "stack",
+  guidanceId,
 }: {
   label: ReactNode;
   /** For matrix cells with visible row and column headers; retains the accessible label. */
   visuallyHiddenLabel?: boolean;
   /** Settings rows place the explanation beside the control and stack on narrow screens. */
   layout?: "stack" | "row";
+  guidanceId?: string;
   description?: ReactNode;
   /** Optional contextual explanation; never required instructions or validation. */
   help?: { title: string; content: ReactNode };
@@ -93,7 +95,7 @@ export function Field({
     </div>
   );
   const control = (
-    <div ref={controlRef} className="min-w-0">
+    <div ref={controlRef} data-guidance-id={guidanceId} className="min-w-0">
       {cloneElement(children, {
         id,
         required: isRequired,
