@@ -306,6 +306,8 @@ type EntityCardBaseProps = {
   className?: string;
   /** Rich previews expose independently navigable relationships and commands. */
   presentation?: "summary" | "rich" | "compact";
+  /** Rich cards with a single destination may use a whole-card link; content must be noninteractive. */
+  navigation?: "card";
   eyebrow?: string;
   facts?: readonly RecordFact[];
   actions?: React.ReactNode;
@@ -355,14 +357,14 @@ export function EntityCard(props: EntityCardProps) {
   }
   if (props.presentation === "rich" && !props.renderLink) {
     const Heading = props.headingLevel ?? "h3";
-    return (
-      <article
-        data-entity-card="rich"
-        className={cn(
-          "flex min-w-0 flex-col overflow-hidden border border-border/70 bg-card transition-colors hover:border-border",
-          className,
-        )}
-      >
+    const cardNavigation = props.navigation === "card" && !!props.href;
+    const cardClassName = cn(
+      "flex min-w-0 flex-col overflow-hidden border border-border/70 bg-card transition-colors",
+      cardNavigation ? "group hover:border-primary v7-focus-boundary" : "hover:border-border",
+      className,
+    );
+    const body = (
+      <>
         {props.coverImageSrc && (
           <img src={props.coverImageSrc} alt="" className="aspect-[3/1] w-full border-b border-border object-cover" />
         )}
@@ -373,18 +375,28 @@ export function EntityCard(props: EntityCardProps) {
             <div className="min-w-0 flex-1 wrap-break-word">
               {props.eyebrow && <Typography as="p" variant="caption" tone="muted">{props.eyebrow}</Typography>}
               <Typography as={Heading} variant="subheading">
-                {props.href ? <Link variant="entity" href={props.href}>{title}</Link> : title}
+                {props.href && !cardNavigation ? <Link variant="entity" href={props.href}>{title}</Link> : title}
               </Typography>
               {subtitle && <div className="mt-1 text-sm leading-5 text-muted-foreground">{subtitle}</div>}
             </div>
+            {cardNavigation && (
+              <ChevronRight aria-hidden="true" className="size-5 shrink-0 self-center text-muted-foreground group-hover:text-primary" />
+            )}
           </div>
           {status && <div className="flex flex-wrap gap-2">{status}</div>}
           {children && <div className="min-w-0 wrap-break-word text-sm leading-6">{children}</div>}
           {props.facts && props.facts.length > 0 && <RecordFacts items={props.facts} columns={1} density="compact" />}
           {meta && <div className="mt-auto min-w-0 wrap-break-word text-xs text-muted-foreground">{meta}</div>}
-          {props.actions && <div className="flex min-w-0 flex-wrap items-center gap-2 border-t border-border/70 pt-3">{props.actions}</div>}
+          {!cardNavigation && props.actions && <div className="flex min-w-0 flex-wrap items-center gap-2 border-t border-border/70 pt-3">{props.actions}</div>}
         </div>
-      </article>
+      </>
+    );
+    return cardNavigation ? (
+      <a href={props.href} aria-label={openLabel + " " + title} data-entity-card="rich" data-card-navigation="" className={cardClassName}>
+        {body}
+      </a>
+    ) : (
+      <article data-entity-card="rich" className={cardClassName}>{body}</article>
     );
   }
   const body = (
