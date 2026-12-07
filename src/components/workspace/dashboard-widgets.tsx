@@ -89,7 +89,7 @@ export function DashboardTimeline({
               {entry.href ? (
                 <a
                   href={entry.href}
-                  className="min-w-0 text-sm font-semibold text-foreground [overflow-wrap:anywhere] underline-offset-4 hover:underline v7-focus-unbordered"
+                  className="min-w-0 text-sm font-semibold text-foreground [overflow-wrap:anywhere] underline underline-offset-4 v7-focus-unbordered"
                 >
                   {entry.title}
                 </a>
@@ -142,7 +142,7 @@ export function DashboardPreviewList({
             className="flex min-w-0 items-center justify-between gap-4 py-3 transition-colors hover:bg-muted/30 v7-focus-boundary"
           >
             <span className="min-w-0 flex-1">
-              <span className="block text-xs font-semibold">{item.title}</span>
+              <span className="block text-xs font-semibold underline underline-offset-4">{item.title}</span>
               {item.description && <span className="mt-1 block text-xs text-muted-foreground">{item.description}</span>}
               {item.meta && <span className="mt-1 block text-2xs text-muted-foreground">{item.meta}</span>}
             </span>
