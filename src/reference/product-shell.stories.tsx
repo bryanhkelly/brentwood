@@ -418,3 +418,22 @@ export const AccountSettings: Story = {
     await expect(canvas.getByRole("combobox", { name: "Motion preference" })).toHaveValue("reduced");
   },
 };
+
+function NotificationTrayExample() {
+    const [status, setStatus] = useState<"read" | "unread" | "dismissed">("unread");
+    return <ProductShell groups={[]} actions={<ProductNotificationLink label="Notification inbox" href="#notification-center" preferencesHref="#preferences" unread={status === "unread" ? 1 : 0} feed={{ items: [{ id: "next", title: "Next class", body: "Class starts tomorrow.", occurredAt: "2026-12-07T17:00:00Z", status }], onStatusChange: (_id, next) => setStatus(next), onReadAll: () => setStatus("read") }} />}><PageFrame><PageHeader title="Workspace" /></PageFrame></ProductShell>;
+}
+
+export const NotificationTray: Story = {
+  render: () => <NotificationTrayExample />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Notification inbox, 1 unread" }));
+    const tray = within(canvas.getByRole("dialog", { name: "Notifications" }));
+    await expect(tray.getByText("Next class")).toBeVisible();
+    await userEvent.click(tray.getByRole("button", { name: "Mark all as read" }));
+    await expect(tray.getByText("0 unread updates")).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.getByRole("button", { name: "Notification inbox" })).toHaveFocus();
+  },
+};

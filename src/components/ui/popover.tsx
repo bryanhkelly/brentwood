@@ -30,6 +30,7 @@ type LayerOptions = {
   onOpenChange?: (open: boolean) => void;
   initialFocus?: RefObject<HTMLElement | null>;
   anchorId?: string;
+  wide?: boolean;
 };
 
 /**
@@ -44,6 +45,7 @@ export function usePopoverLayer({
   onOpenChange,
   initialFocus,
   anchorId,
+  wide,
 }: LayerOptions) {
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
@@ -85,7 +87,7 @@ export function usePopoverLayer({
         if (target) placeAvoiding(target, p, target);
         else if (avoid) placeAvoiding(a, p, avoid.current ?? null);
         else if (placement === "right") placeBeside(a, p);
-        else placeBelow(a, p, { fitHeight: true });
+        else placeBelow(a, p, { fitHeight: true, ...(wide ? { maxWidth: 448, align: "end" as const } : {}) });
       };
       reposition.current = place;
       const stopTracking = trackFloating(a, p, place);
@@ -113,7 +115,7 @@ export function usePopoverLayer({
       p.removeEventListener("toggle", toggle);
       hideLayer(p);
     };
-  }, [placement, avoid, initialFocus]);
+  }, [placement, avoid, initialFocus, wide]);
   useEffect(() => {
     if (controlled === undefined) return;
     if (controlled) showLayer(popup.current);
@@ -166,6 +168,7 @@ export function Popover({
   anchorId,
   className,
   showClose = true,
+  wide = false,
 }: {
   /** Accessible name of the panel, also shown as its heading. */
   label: string;
@@ -181,10 +184,11 @@ export function Popover({
   anchorId?: string;
   className?: string;
   showClose?: boolean;
+  wide?: boolean;
 }) {
   const { strings } = useCoreBrentwood();
   const headingId = useId();
-  const layer = usePopoverLayer({ placement, open, onOpenChange, initialFocus, anchorId });
+  const layer = usePopoverLayer({ placement, open, onOpenChange, initialFocus, anchorId, wide });
   return (
     <>
       {trigger(layer.triggerProps)}
@@ -193,6 +197,7 @@ export function Popover({
         aria-labelledby={headingId}
         className={cn(
           "w-80 max-w-[calc(100vw-1rem)] overflow-auto border border-input bg-popover p-4 text-sm text-popover-foreground shadow-md focus-visible:outline-none",
+          wide && "w-[28rem]",
           className,
         )}
       >

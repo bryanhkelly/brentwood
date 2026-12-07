@@ -18,7 +18,7 @@ Dedicated feature beacons, a persistent nonblocking learning panel, a searchable
 
 ## References
 
-- [Interaction contracts](../../INTERACTION-CONTRACTS.md)
-- [Guided experience component](../../../src/components/workspace/guided-experience.tsx)
-- [Reference guidance](../../../apps/reference/guidance.tsx)
+- [Interaction contracts](../../../INTERACTION-CONTRACTS.md)
+- [Guided experience component](../../../../src/components/workspace/guided-experience.tsx)
+- [Reference guidance](../../../../apps/reference/guidance.tsx)
 - [WAI-ARIA modal dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)

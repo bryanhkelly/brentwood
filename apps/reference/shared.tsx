@@ -7,12 +7,16 @@ import {
   LearnerRecordsPage,
   LearnerWorkPage,
   NotificationsPage,
+  Link,
+  Panel,
+  Typography,
   type CalendarPageProps,
   type ConversationMessage,
 } from "@becomuna/brentwood";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning";
 import { activities, meetings } from "../../src/reference/fixtures/pilot-teaching";
-import { routes } from "./routes";
+import { routes, accountSectionPath } from "./routes";
+import { notificationItems, changeNotificationStatus, markNotificationsRead } from "./notification-state";
 import type { Persona } from "./persona";
 import { instructorFor, progress, credentialProjection, sendPilotMessage, type PilotState } from "./state";
 
@@ -171,36 +175,15 @@ export function SharedExperience({
     return (
       <NotificationsPage
         feed={{
-          items:
-            persona !== "dashboard"
-              ? []
-              : state.noticeRead
-                ? [
-                    {
-                      id: "welcome",
-                      title: "Next class session",
-                      body: pilotClass.title,
-                      occurredAt: "2026-12-06T17:00:00Z",
-                      status: "read",
-                      href: "#/calendar/session/m3",
-                    },
-                  ]
-                : [
-                    {
-                      id: "welcome",
-                      title: "Next class session",
-                      body: pilotClass.title,
-                      occurredAt: "2026-12-06T17:00:00Z",
-                      status: "unread",
-                      href: "#/calendar/session/m3",
-                    },
-                  ],
+          items: notificationItems(persona, state),
           filter,
           onFilterChange: setFilter,
-          onStatusChange: (_id, status) => update({ ...state, noticeRead: status !== "unread" }),
-          canChangeStatus: (_item, status) => status !== "dismissed",
-          onReadAll: persona === "dashboard" ? () => update({ ...state, noticeRead: true }) : undefined,
+          includeDismissed: true,
+          onStatusChange: (id, status) => update(changeNotificationStatus(state, persona, id, status)),
+          onReadAll: () => update(markNotificationsRead(state, persona)),
         }}
+        preferences={<Link href={"#" + accountSectionPath("notifications")}>Notification preferences</Link>}
+        deliveryHistory={<Panel title="Delivery history" description="Delivery attempts are separate from notification read status."><Typography as="p" tone="muted">No external messages are sent by this browser-only demonstration.</Typography></Panel>}
       />
     );
   }

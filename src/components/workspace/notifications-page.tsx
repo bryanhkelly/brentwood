@@ -10,10 +10,12 @@ export type NotificationsPageProps = {
   error?: string;
   onRetry?: () => void;
   pagination?: ReactNode;
+  preferences?: ReactNode;
+  deliveryHistory?: ReactNode;
 };
 
 /** Caller supplies the authorized notification window and permitted commands. */
-export function NotificationsPage({ feed, loading, error, onRetry, pagination }: NotificationsPageProps) {
+export function NotificationsPage({ feed, loading, error, onRetry, pagination, preferences, deliveryHistory }: NotificationsPageProps) {
   const titleId = useId();
   return (
     <PageFrame width="wide" id="main-content" aria-labelledby={titleId}>
@@ -22,12 +24,14 @@ export function NotificationsPage({ feed, loading, error, onRetry, pagination }:
         eyebrow="Workspace"
         title="Notifications"
         subtitle="Review updates and find your next action."
+        actions={preferences}
       />
       <Stack className="mt-6">
         <QueryState loading={loading && "Loading notifications…"} error={error} onRetry={onRetry}>
           <NotificationFeed {...feed} />
           {pagination}
         </QueryState>
+        {deliveryHistory}
       </Stack>
     </PageFrame>
   );

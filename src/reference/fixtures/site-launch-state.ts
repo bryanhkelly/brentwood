@@ -189,8 +189,55 @@ export function validFacilityPlan(value: LaunchFacilityPlan) {
   );
 }
 
+export const launchTeamRoles = [
+  { id: "leader", label: "Site leader", personId: "siteHome", responsibility: "Site oversight and opening decision" },
+  { id: "instructor", label: "Lead instructor", personId: "teacher", responsibility: "Instruction and curriculum" },
+  { id: "registrar", label: "Registrar", personId: "registrar", responsibility: "Registration and learner records" },
+  { id: "facilitator", label: "Room facilitator", personId: "facilitation", responsibility: "Session support and room readiness" },
+] as const;
+
+export type LaunchOperationsPlan = {
+  team: readonly string[];
+  scheduleConfirmed: boolean;
+  scheduleNotes: string;
+  funding: "" | "free" | "sponsored";
+  sponsor: string;
+  registrationRequirements: string;
+};
+
+export const initialOperationsPlan: LaunchOperationsPlan = {
+  team: [],
+  scheduleConfirmed: false,
+  scheduleNotes: "",
+  funding: "",
+  sponsor: "",
+  registrationRequirements: "",
+};
+
+export function restoreOperationsPlan(raw: unknown): LaunchOperationsPlan {
+  const value = raw && typeof raw === "object" ? (raw as Partial<LaunchOperationsPlan>) : {};
+  const text = (input: unknown) => typeof input === "string" ? input.trim().slice(0, 1000) : "";
+  return {
+    team: launchTeamRoles.filter((role) => Array.isArray(value.team) && value.team.includes(role.id)).map((role) => role.id),
+    scheduleConfirmed: value.scheduleConfirmed === true,
+    scheduleNotes: text(value.scheduleNotes),
+    funding: value.funding === "free" || value.funding === "sponsored" ? value.funding : "",
+    sponsor: text(value.sponsor),
+    registrationRequirements: text(value.registrationRequirements),
+  };
+}
+
+export function validLaunchTeam(plan: LaunchOperationsPlan, delivery: string) {
+  return launchTeamRoles.every((role) => (role.id === "facilitator" && delivery === "digital") || plan.team.includes(role.id));
+}
+
+export function validLaunchFunding(plan: LaunchOperationsPlan) {
+  return (plan.funding === "free" || (plan.funding === "sponsored" && !!plan.sponsor)) && !!plan.registrationRequirements;
+}
+
 export type LaunchSnapshot = {
   facilityPlan?: LaunchFacilityPlan;
+  operationsPlan?: LaunchOperationsPlan;
   planning: LaunchPlanning;
   preparation: LaunchPreparationReviews;
   savedName: string;
@@ -393,6 +440,7 @@ export function restoreLaunch(raw: unknown, websitePublished: boolean): LaunchSn
     ...(v.facilityPlan && validFacilityPlan(restoreFacilityPlan(v.facilityPlan))
       ? { facilityPlan: restoreFacilityPlan(v.facilityPlan) }
       : {}),
+    ...(v.operationsPlan ? { operationsPlan: restoreOperationsPlan(v.operationsPlan) } : {}),
     planning: restorePlanning(v.planning),
     preparation: restorePreparation(v.preparation),
     savedName,

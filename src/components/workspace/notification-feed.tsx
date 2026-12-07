@@ -1,3 +1,4 @@
+import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
 import { Inline, Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
@@ -25,6 +26,10 @@ export function NotificationFeed({
   onReadAll,
   canChangeStatus,
   timeZone = "UTC",
+  compact = false,
+  limit,
+  includeDismissed = false,
+  onNavigate,
 }: {
   items: readonly NotificationItem[];
   filter: "all" | "unread";
@@ -34,25 +39,28 @@ export function NotificationFeed({
   onReadAll?: () => void;
   canChangeStatus?: (item: NotificationItem, next: NotificationItem["status"]) => boolean;
   timeZone?: string;
+  compact?: boolean;
+  limit?: number;
+  includeDismissed?: boolean;
+  onNavigate?: () => void;
 }) {
   const { strings } = useBrentwood();
   const unread = items.filter((item) => item.status === "unread").length;
-  const visible = items.filter((item) => item.status !== "dismissed" && (filter === "all" || item.status === "unread"));
-  return (
-    <Panel
-      title={strings.feed.feed}
-      description={strings.feed.unreadCount(unread)}
-      actions={
-        onReadAll && (
-          <Button variant="outline" size="sm" disabled={busy || unread === 0} onClick={onReadAll}>
-            {strings.feed.markAllRead}
-          </Button>
-        )
-      }
-    >
+  const visible = items
+    .filter((item) => (includeDismissed || item.status !== "dismissed") && (filter === "all" || item.status === "unread"))
+    .sort((a, b) => b.occurredAt.localeCompare(a.occurredAt))
+    .slice(0, limit);
+  const readAll = onReadAll && (
+    <Button variant={compact ? "ghost" : "outline"} size="sm" disabled={busy || unread === 0} onClick={onReadAll}>
+      {strings.feed.markAllRead}
+    </Button>
+  );
+  const content = (
       <Stack>
+        {compact && <Inline justify="between"><Typography as="p" variant="caption" tone="muted">{strings.feed.unreadCount(unread)}</Typography>{readAll}</Inline>}
         <Inline role="group" aria-label={strings.feed.filter}>
           <Button
+            size={compact ? "sm" : "default"}
             variant={filter === "all" ? "outline-selected" : "outline"}
             aria-pressed={filter === "all"}
             onClick={() => onFilterChange("all")}
@@ -60,6 +68,7 @@ export function NotificationFeed({
             {strings.feed.all}
           </Button>
           <Button
+            size={compact ? "sm" : "default"}
             variant={filter === "unread" ? "outline-selected" : "outline"}
             aria-pressed={filter === "unread"}
             onClick={() => onFilterChange("unread")}
@@ -70,14 +79,14 @@ export function NotificationFeed({
         {visible.length ? (
           <ul className="divide-y divide-border border border-border bg-card">
             {visible.map((item) => (
-              <li key={item.id} className="min-w-0 p-4">
+              <li key={item.id} className={cn("min-w-0 border-s-2 p-3", item.status === "unread" ? "border-s-primary bg-accent/20" : "border-s-transparent", !compact && "p-4")}>
                 <Stack gap="compact">
                   <Inline justify="between" align="start">
                     <Typography as="h3" variant="subheading" className="min-w-0 [overflow-wrap:anywhere]">
-                      {item.href ? <Link href={item.href}>{item.title}</Link> : item.title}
+                      {item.href ? <Link href={item.href} onClick={onNavigate}>{item.title}</Link> : item.title}
                     </Typography>
                     <StatusBadge tone={item.status === "unread" ? "info" : "neutral"}>
-                      {item.status === "unread" ? strings.feed.unread : strings.feed.read}
+                      {item.status === "unread" ? strings.feed.unread : item.status === "dismissed" ? "Dismissed" : strings.feed.read}
                     </StatusBadge>
                   </Inline>
                   <Typography as="p" variant="body" className="whitespace-pre-wrap [overflow-wrap:anywhere]">
@@ -100,7 +109,7 @@ export function NotificationFeed({
                         {item.status === "unread" ? strings.feed.markRead : strings.feed.markUnread}
                       </Button>
                     )}
-                    {(!canChangeStatus || canChangeStatus(item, "dismissed")) && (
+                    {item.status !== "dismissed" && (!canChangeStatus || canChangeStatus(item, "dismissed")) && (
                       <Button
                         size="sm"
                         variant="ghost"
@@ -123,6 +132,6 @@ export function NotificationFeed({
           />
         )}
       </Stack>
-    </Panel>
   );
+  return compact ? content : <Panel title={strings.feed.feed} description={strings.feed.unreadCount(unread)} actions={readAll}>{content}</Panel>;
 }
