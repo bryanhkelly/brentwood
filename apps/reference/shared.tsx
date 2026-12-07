@@ -283,7 +283,8 @@ export function SharedExperience({
                   },
                   context: pilotClass.title,
                   contextHref:
-                    "#" + (persona === "teaching" ? staffClassPath(pilotClass.id, "instructor") : classPath(pilotClass.id)),
+                    "#" +
+                    (persona === "teaching" ? staffClassPath(pilotClass.id, "instructor") : classPath(pilotClass.id)),
                   subject,
                   messages,
                   composer: {
