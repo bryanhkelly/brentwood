@@ -34,6 +34,7 @@ export type SiteLeaderDashboardPageProps = {
   notice?: ReactNode;
   overlays?: ReactNode;
   related?: ReactNode;
+  tasks?: ReactNode;
 };
 
 /** Readiness evidence and operational approval remain separately supplied facts. */
@@ -46,6 +47,7 @@ export function SiteLeaderDashboardPage({
   notice,
   overlays,
   related,
+  tasks,
 }: SiteLeaderDashboardPageProps) {
   const titleId = useId();
   return (
@@ -142,7 +144,10 @@ export function SiteLeaderDashboardPage({
                 {related}
               </Stack>
             }
-            tasks={snapshot.review && (
+            tasks={(tasks || snapshot.review) ? (
+              <Stack gap="standard">
+                {tasks}
+                {snapshot.review && (
                   <DashboardPanel id="readiness" title="Attention and readiness">
                     <Inline justify="between">
                       <Stack gap="compact">
@@ -164,6 +169,8 @@ export function SiteLeaderDashboardPage({
                     </Inline>
                   </DashboardPanel>
                 )}
+              </Stack>
+            ) : undefined}
             rail={
               <DashboardPanel title="Today's schedule">
                 <DashboardTimeline entries={snapshot.schedule} />
