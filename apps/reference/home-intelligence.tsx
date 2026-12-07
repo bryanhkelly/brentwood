@@ -125,6 +125,8 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
             routes.learning.path,
           ),
           m("credentials", "Credentials earned", personalCredentialProjection(persona, placements).length, "Issued fictional credentials, distinct from activity completion.", routes.learning.path),
+          m("goals", "Personal learning goals", state.participantIntelligence[persona]?.goals.length ?? 0, "Voluntarily selected personal learning goals.", routes.learning.path),
+          m("feedback", "Class reflections submitted", Object.keys(state.participantIntelligence[persona]?.reflections ?? {}).length, "Personal completed-class reflections.", routes.learning.path),
           m("skill-evidence", "Skills with activity evidence", personalSkillEvidence(placements).length, "Skills supported by completed activities; not verified competencies.", routes.learning.path),
         ],
       };
@@ -505,7 +507,7 @@ export function ShcuExecutiveHome({ state }: { state: PilotState }) {
   const groups = [
     { title: "Community reach", ids: ["reach", "registrations", "classes", "capacity", "available"] },
     { title: "Learning participation", ids: ["started", "not-started", "in-progress", "activities", "activity-completions"] },
-    { title: "Participant outcomes", ids: ["attendance", "official-completion", "credentials", "feedback", "retention"] },
+    { title: "Participant outcomes", ids: ["attendance", "official-completion", "credentials", "feedback", "goals", "confidence", "retention"] },
   ];
   return (
     <PageFrame width="dashboard">
