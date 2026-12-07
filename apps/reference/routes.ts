@@ -670,6 +670,8 @@ export function resolveRoute(path: string) {
   if (path === routes.teaching.path) return { kind: "teaching" } as const;
   if (path === routes.facilitation.path) return { kind: "facilitation" } as const;
   if (path === "/people/teacher") return { kind: "teacher" } as const;
+  const personRecord = /^\/people\/record\/([a-zA-Z0-9_-]{1,100})$/.exec(path);
+  if (personRecord) return { kind: "personRecord", personId: personRecord[1]! } as const;
   if (path === routes.registrar.path) return { kind: "registrar" } as const;
   if (path === routes.siteHome.path) return { kind: "siteHome" } as const;
   if (path === routes.organizations.path) return { kind: "organizations" } as const;
