@@ -12,6 +12,7 @@ export type SystemAnnouncement = {
   action?: ReactNode;
   dismissible?: boolean;
   acknowledgmentRequired?: boolean;
+  acknowledged?: boolean;
 };
 
 const priority: Record<StatusTone, number> = { danger: 0, attention: 1, info: 2, success: 3, neutral: 4 };
@@ -36,7 +37,7 @@ export function SystemAnnouncementChannel({
   const [expanded, setExpanded] = useState(false);
   const region = useRef<HTMLElement>(null);
   const ordered = [...items].sort((a, b) => priority[a.tone] - priority[b.tone]);
-  const critical = ordered.filter((item) => item.tone === "danger" || item.acknowledgmentRequired);
+  const critical = ordered.filter((item) => item.tone === "danger" || (item.acknowledgmentRequired && !item.acknowledged));
   const ordinary = ordered.filter((item) => !critical.includes(item));
   const visible = expanded ? ordered : [...critical, ...ordinary.slice(0, critical.length ? 0 : 1)];
   const hiddenCount = ordered.length - visible.length;
@@ -68,10 +69,14 @@ export function SystemAnnouncementChannel({
               </div>
             </div>
             {item.action}
-            {item.acknowledgmentRequired && onAcknowledge && (
+            {item.acknowledgmentRequired && item.acknowledged && (
+              <span className="text-xs font-medium">Acknowledged</span>
+            )}
+            {item.acknowledgmentRequired && !item.acknowledged && onAcknowledge && (
               <Button
                 size="sm"
                 variant="outline"
+                aria-label={"Acknowledge " + item.title}
                 onClick={() => {
                   region.current?.focus();
                   onAcknowledge(item.id);
@@ -80,7 +85,7 @@ export function SystemAnnouncementChannel({
                 Acknowledge
               </Button>
             )}
-            {item.dismissible && !item.acknowledgmentRequired && onDismiss && (
+            {item.tone !== "danger" && item.dismissible && !item.acknowledgmentRequired && onDismiss && (
               <Button
                 variant="ghost"
                 size="icon"

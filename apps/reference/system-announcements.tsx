@@ -17,7 +17,11 @@ import {
 type Channel = NonNullable<ComponentProps<typeof ProductShell>["systemAnnouncements"]>;
 type Announcement = Omit<Channel["items"][number], "action"> & { audience: string; expiresAt?: string };
 type Tone = Announcement["tone"];
-type DemoState = { items: Announcement[]; hidden: Record<string, string[]> };
+type DemoState = {
+  items: Announcement[];
+  hidden: Record<string, string[]>;
+  acknowledged: Record<string, string[]>;
+};
 const key = "brentwood-reference:system-announcements:v1";
 const audiences = [
   ["all", "All demo users"],
@@ -52,12 +56,15 @@ function initial(): DemoState {
       },
     ],
     hidden: {},
+    acknowledged: {},
   };
 }
 function read(): DemoState {
   try {
     const value = JSON.parse(localStorage.getItem(key) ?? "null") as DemoState | null;
-    if (value && Array.isArray(value.items) && value.hidden && typeof value.hidden === "object") return value;
+    if (value && Array.isArray(value.items) && value.hidden && typeof value.hidden === "object") {
+      return { ...value, acknowledged: value.acknowledged ?? {} };
+    }
   } catch {
     // Browser storage may be unavailable.
   }
@@ -83,18 +90,28 @@ export function useDemoSystemAnnouncements(persona: string) {
   }
   function hide(id: string) {
     const item = state.items.find((entry) => entry.id === id);
-    if (!item || (!item.dismissible && !item.acknowledgmentRequired)) return;
+    if (!item || item.tone === "danger" || !item.dismissible || item.acknowledgmentRequired) return;
     save({ ...state, hidden: { ...state.hidden, [persona]: [...(state.hidden[persona] ?? []), id] } });
   }
+  function acknowledge(id: string) {
+    const item = state.items.find((entry) => entry.id === id);
+    if (!item?.acknowledgmentRequired) return;
+    save({
+      ...state,
+      acknowledged: { ...state.acknowledged, [persona]: [...(state.acknowledged[persona] ?? []), id] },
+    });
+  }
   const channel: Channel = {
-    items: state.items.filter(
-      (item) =>
-        (item.audience === "all" || item.audience === persona) &&
-        (!item.expiresAt || Date.parse(item.expiresAt) > clock) &&
-        !(state.hidden[persona] ?? []).includes(item.id),
-    ),
+    items: state.items
+      .filter(
+        (item) =>
+          (item.audience === "all" || item.audience === persona) &&
+          (!item.expiresAt || Date.parse(item.expiresAt) > clock) &&
+          !(state.hidden[persona] ?? []).includes(item.id),
+      )
+      .map((item) => ({ ...item, acknowledged: (state.acknowledged[persona] ?? []).includes(item.id) })),
     onDismiss: hide,
-    onAcknowledge: hide,
+    onAcknowledge: acknowledge,
   };
   return {
     channel,
@@ -138,7 +155,11 @@ export function SystemAnnouncementManager({ model }: { model: ReturnType<typeof 
                 <Input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={120} />
               </Field>
               <Field label="Message">
-                <Textarea value={description} onChange={(event) => setDescription(event.target.value)} maxLength={500} />
+                <Textarea
+                  value={description}
+                  onChange={(event) => setDescription(event.target.value)}
+                  maxLength={500}
+                />
               </Field>
               <Field label="Severity">
                 <Select value={tone} onChange={(event) => setTone(event.target.value as Tone)}>
@@ -162,7 +183,10 @@ export function SystemAnnouncementManager({ model }: { model: ReturnType<typeof 
                 <Input type="datetime-local" value={expires} onChange={(event) => setExpires(event.target.value)} />
               </Field>
               <Field label="Require acknowledgment">
-                <Checkbox checked={acknowledgmentRequired} onChange={(event) => setAcknowledgmentRequired(event.target.checked)} />
+                <Checkbox
+                  checked={acknowledgmentRequired}
+                  onChange={(event) => setAcknowledgmentRequired(event.target.checked)}
+                />
               </Field>
               <Field label="Allow dismissal">
                 <Checkbox
@@ -200,7 +224,9 @@ export function SystemAnnouncementManager({ model }: { model: ReturnType<typeof 
           </Panel>
           <Panel title="Published announcements">
             <Stack>
-              {model.storageFailed && <Typography as="p">Browser storage unavailable; changes last until reload.</Typography>}
+              {model.storageFailed && (
+                <Typography as="p">Browser storage unavailable; changes last until reload.</Typography>
+              )}
               {!model.items.length && <Typography as="p">No announcements published.</Typography>}
               {model.items.map((item) => (
                 <Inline key={item.id}>
