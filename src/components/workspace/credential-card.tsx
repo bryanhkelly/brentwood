@@ -103,6 +103,8 @@ export function CredentialCard({ record, href, onOpen }: {
   const kindLabel = kind === "digital_badge" ? "Digital badge" : "Certificate";
   const credentialHref = record.openAllowed ? href : undefined;
   const canOpen = record.openAllowed && !href && onOpen;
+  // Issuance is implicit in the earned collection; keep exceptional states explicit.
+  const visibleStatus = record.status && !["Confirmed", "Issued"].includes(record.status.label) ? record.status : undefined;
   return (
     <article
       data-credential-card="compact"
@@ -130,7 +132,7 @@ export function CredentialCard({ record, href, onOpen }: {
             <Typography as="p" variant="caption">{record.detail}</Typography>
           )}
           {record.result && <Typography as="p" variant="caption">{record.result}</Typography>}
-          {record.status && <div><StatusBadge tone={record.status.tone}>{record.status.label}</StatusBadge></div>}
+          {visibleStatus && <div><StatusBadge tone={visibleStatus.tone}>{visibleStatus.label}</StatusBadge></div>}
           {canOpen && <Button size="sm" variant="outline" onClick={onOpen}>View credential</Button>}
         </Stack>
       </div>
