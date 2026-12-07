@@ -20,6 +20,8 @@ import {
   Typography,
   Stack,
   RecordFacts,
+  RecordAttribution,
+  RecordHeader,
   type ConversationMessage,
   type NotificationItem,
 } from "@becomuna/brentwood";
@@ -51,7 +53,7 @@ import {
 } from "./notification-state";
 import type { Persona } from "./persona";
 import { CalendarRecordExperience, ReferenceCalendar } from "./calendar";
-import { enrolledPeople, instructorFor, credentialProjection, sendPilotMessage, type PilotState } from "./state";
+import { enrolledPeople, instructorFor, sendPilotMessage, type PilotState } from "./state";
 import { academicRecordRows, academicGradeRows, academicAssessments } from "./academic-state";
 import { demoLessonId } from "./ecosystem-state";
 import {
@@ -62,8 +64,8 @@ import {
   hideDiscussionPost,
   type ReferenceThread,
 } from "./message-state";
-import { personalCredentialProjection } from "./ecosystem-state";
-import { institutionAttribution } from "./profile-brand";
+import { pilotMessageActor, visibleCredentialRecords } from "./record-access";
+import { institutionAttribution, siteAttribution } from "./profile-brand";
 
 export type SharedKind =
   | "assignments"
@@ -147,7 +149,9 @@ export function SharedExperience({
   ) {
     const family = persona === "family";
     const allowed = persona === "dashboard" || family;
-    const record = allowed
+    const record = kind === "credentials"
+      ? visibleCredentialRecords(state, persona).map((row) => ({ ...row, result: undefined })).find((row) => row.id === learnerRecordId)
+      : allowed
       ? (kind === "grades"
           ? academicGradeRows(state.academicRecord).map((row) => ({
               ...row,
@@ -155,16 +159,18 @@ export function SharedExperience({
               result: row.releasedResult,
               status: { label: "Released" },
             }))
-          : kind === "credentials"
-            ? credentialProjection(state).map((row) => ({ ...row, result: undefined }))
-            : academicRecordRows(state.academicRecord, kind)
+          : academicRecordRows(state.academicRecord, kind)
         ).find((row) => row.id === learnerRecordId)
       : undefined;
     const assessment = academicAssessments.find((item) => "secondary-" + item.id === learnerRecordId);
     const back = learnerRecordPath(kind, undefined, family);
     return (
       <PageFrame width="wide" id="main-content">
-        <PageHeader title={record?.title ?? "Record unavailable"} eyebrow={family ? "Family" : "My learning"} />
+        {record && kind === "credentials" ? (
+          <RecordHeader title={record.title} eyebrow="My learning / Credential" presentation="profile" />
+        ) : (
+          <PageHeader title={record?.title ?? "Record unavailable"} eyebrow={family ? "Family" : "My learning"} />
+        )}
         <Stack gap="relaxed">
           <Link href={"#" + back}>Back to records</Link>
           {record ? (
@@ -174,6 +180,9 @@ export function SharedExperience({
                   { label: "Period", value: record.period },
                   { label: "Description", value: record.detail ?? "Fictional reference record" },
                   { label: "Status", value: record.status.label },
+                  ...("issuer" in record && typeof record.issuer === "string"
+                    ? [{ label: "Issued by", value: <RecordAttribution {...institutionAttribution(record.issuer)} /> }]
+                    : []),
                   ...(record.result ? [{ label: "Result", value: record.result }] : []),
                   ...(assessment && persona === "dashboard"
                     ? [
@@ -387,23 +396,19 @@ export function SharedExperience({
         view={view}
         family={kind === "familyRecords" || persona === "family"}
         state={
-          kind === "credentials" && persona !== "dashboard" && persona !== "family"
+          kind === "credentials"
             ? {
                 kind: "ready",
-                rows: personalCredentialProjection(persona, state.personalLearning[persona] ?? {}).map((row) => ({
+                rows: visibleCredentialRecords(state, persona).map((row) => ({
                   ...row,
-                  issuerImageSrc: institutionAttribution(row.issuer).imageSrc,
+                  issuerImageSrc: row.issuer ? institutionAttribution(row.issuer).imageSrc : undefined,
                 })),
               }
             : persona === "dashboard" || persona === "family"
               ? {
                   kind: "ready",
                   rows:
-                    kind === "credentials"
-                      ? credentialProjection(state)
-                      : kind === "records" || kind === "reportCards"
-                        ? academicRecordRows(state.academicRecord, kind)
-                        : [],
+                    kind === "records" || kind === "reportCards" ? academicRecordRows(state.academicRecord, kind) : [],
                 }
               : { kind: "restricted", message: "Open a learner or family workspace to view these personal records." }
         }
@@ -425,11 +430,13 @@ export function SharedExperience({
   }
   if (kind === "messages") {
     const subject = "Welcome to AI & Digital Skills";
-    const authorized = persona === "dashboard" || persona === "teaching";
-    const sender = persona === "teaching" ? "instructor" : "learner";
+    const actor = pilotMessageActor(persona);
+    const authorized = actor !== undefined;
+    const sender = actor ?? "learner";
     const counterpart = sender === "instructor" ? "Alex Morgan" : instructorFor(state).name;
     const name = (actor: "learner" | "instructor") => (actor === "learner" ? "Alex Morgan" : instructorFor(state).name);
     const workspace = state.messageWorkspace;
+    const learningSite = siteAttribution("community-learning-center", state.website);
     const welcome: ConversationMessage[] = [
       {
         id: "welcome",
@@ -531,16 +538,14 @@ export function SharedExperience({
               </Link>
             ) : undefined
           }
-          threads={{
+          threads={authorized ? {
             kind: "ready",
-            value: authorized
-              ? rows.filter(
+            value: rows.filter(
                   (row) =>
                     (view === "all" || view === row.kind || (view === "unread" && row.unread)) &&
                     (row.subject + row.title).toLowerCase().includes(query.toLowerCase()),
-                )
-              : [],
-          }}
+                ),
+          } : { kind: "restricted", message: "Class conversations are unavailable for this identity." }}
           detail={
             selected && authorized && active
               ? {
@@ -557,6 +562,7 @@ export function SharedExperience({
                             href: "#" + personRecordPath(sender === "instructor" ? "alex" : "teacher"),
                           },
                     context: pilotClass.title,
+                    facts: learningSite ? [{ label: "Learning site", value: <RecordAttribution {...learningSite} /> }] : undefined,
                     contextHref:
                       "#" +
                       (persona === "teaching" ? staffClassPath(pilotClass.id, "instructor") : classPath(pilotClass.id)),
@@ -627,7 +633,9 @@ export function SharedExperience({
                         },
                   },
                 }
-              : { kind: "none" }
+              : authorized && selected && !active
+                ? { kind: "restricted", message: "This conversation is unavailable in your workspace." }
+                : { kind: "none" }
           }
           selected={authorized && active ? selected : ""}
           mobileMode={authorized && active && selected ? "detail" : "list"}

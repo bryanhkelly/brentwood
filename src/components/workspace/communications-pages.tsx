@@ -13,7 +13,7 @@ import { MasterDetailListItem, MasterDetailWorkspace } from "./master-detail-wor
 import { Notice } from "./notice";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
-import { RecordFacts, type RecordFact } from "./record-layout";
+import { RecordAttribution, RecordFacts, type RecordFact } from "./record-layout";
 import { Avatar, StatusBadge, type StatusTone } from "./workspace-panel";
 
 type Status = { label: string; tone: StatusTone };
@@ -192,7 +192,7 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                               <MasterDetailListItem
                                 title={row.title}
                                 leading={<Avatar name={row.title} photoSrc={row.photoSrc} />}
-                                subject={row.subject ?? row.context}
+                                subject={row.subject ? row.subject + " · " + row.context : row.context}
                                 description={row.preview ?? row.context}
                                 timestamp={row.time}
                                 unread={!!row.unread}
@@ -268,13 +268,7 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                                           </Typography>
                                         </h3>
                                         <Typography variant="caption" tone="muted">
-                                          {detail.contextHref ? (
-                                            <Link variant="entity" href={detail.contextHref}>
-                                              {detail.context}
-                                            </Link>
-                                          ) : (
-                                            detail.context
-                                          )}
+                                          <RecordAttribution name={detail.context} href={detail.contextHref} />
                                         </Typography>
                                         {detail.status && (
                                           <StatusBadge tone={detail.status.tone}>{detail.status.label}</StatusBadge>

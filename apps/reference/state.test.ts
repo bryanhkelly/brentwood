@@ -2798,3 +2798,20 @@ test("calendar conflicts use commitment status, all-day blocks and recurrence co
   assert.equal(calendarBusyInterval(entries[1]!, day), undefined);
   assert.deepEqual(calendarBusyInterval(entries[5]!, "2026-12-14"), { start: 0, end: 1440 });
 });
+
+test("credential list, direct detail and search share the owner-scoped projection", async () => {
+  const { visibleCredentialRecords, pilotMessageActor } = await import("./record-access.ts");
+  const { personalLearningOfferings } = await import("./ecosystem-state.ts");
+  const { additionalWorkspaceRecords } = await import("./workspace-record-index.ts");
+  const seed = initialState();
+  const finance = personalLearningOfferings.find((offering) => offering.id === "demo-finance")!;
+  const state = { ...seed, personalLearning: { ...seed.personalLearning, adult: { [finance.id]: [...finance.lessons] } } };
+  const rows = visibleCredentialRecords(state, "adult");
+  assert.ok(rows.length > 0);
+  const records = additionalWorkspaceRecords(state, "adult").find((group) => group.id === "credential-records");
+  assert.deepEqual(records?.items.map((item) => item.label), rows.map((row) => row.title));
+  assert.ok(!visibleCredentialRecords(state, "olderAdult").some((row) => rows.some((award) => award.id === row.id)));
+  assert.equal(pilotMessageActor("adult"), undefined);
+  assert.equal(pilotMessageActor("dashboard"), "learner");
+  assert.equal(pilotMessageActor("teaching"), "instructor");
+});

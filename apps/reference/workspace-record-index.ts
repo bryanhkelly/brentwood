@@ -1,5 +1,6 @@
 import { academicGradeRows, academicRecordRows } from "./academic-state.ts";
 import { canViewEvent } from "./event-state.ts";
+import { pilotMessageActor, visibleCredentialRecords } from "./record-access.ts";
 import {
   demoLessonId,
   demoOrganizations,
@@ -18,7 +19,6 @@ import {
   routes,
 } from "./routes.ts";
 import {
-  credentialProjection,
   enrolledPeople,
   instructorFor,
   launchTeamProjection,
@@ -32,7 +32,7 @@ export type WorkspaceRecordGroup = { id: string; label: string; items: Workspace
 
 /** Reuse the same fictional visibility boundaries as the destination pages. */
 export function conversationRecords(state: PilotState, persona: Persona): WorkspaceRecord[] {
-  if (persona !== "dashboard" && persona !== "teaching") return [];
+  if (!pilotMessageActor(persona)) return [];
   const counterpart = persona === "dashboard" ? instructorFor(state).name : "Alex Morgan";
   return [
     {
@@ -140,16 +140,19 @@ export function additionalWorkspaceRecords(state: PilotState, persona: Persona):
           label: record.title,
           detail: record.className + " · Released grade",
         })),
-        ...(family
-          ? []
-          : credentialProjection(state).map((record) => ({
-              path: learnerRecordPath("credentials", record.id),
-              label: record.title,
-              detail: record.detail,
-            }))),
+
       ],
     });
   }
+  groups.push({
+    id: "credential-records",
+    label: "Credentials",
+    items: visibleCredentialRecords(state, persona).map((record) => ({
+      path: learnerRecordPath("credentials", record.id),
+      label: record.title,
+      detail: [record.detail, record.issuer].filter(Boolean).join(" · "),
+    })),
+  });
   if (persona === "siteHome") {
     const site = siteProjection(state);
     groups.push({

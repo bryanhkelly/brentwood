@@ -896,6 +896,16 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       items: publicCommunitySearch(state.communityEvents),
     },
   ];
+  const seenRecordDestinations = new Set<string>();
+  for (const group of recordGroups) {
+    group.items = group.items.filter((entry) => {
+      const route = resolveRoute(entry.path);
+      const target = routePersona(route);
+      if (route.kind === "missing" || (target && target !== activeRole) || seenRecordDestinations.has(entry.path)) return false;
+      seenRecordDestinations.add(entry.path);
+      return true;
+    });
+  }
   const recordDestinations = recordGroups.flatMap((group) => group.items);
   const searchable = [
     ...destinations.map((entry) => ({ path: entry.path, label: entry.label, detail: "Workspace page" })),
@@ -2352,7 +2362,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     const classHref =
       activeRole === "teaching"
         ? "#" + staffClassPath(pilotClass.id, "instructor")
-        : activeRole === "siteHome" || activeRole === "registrar"
+        : activeRole === "siteHome"
           ? "#" + routes.classRecord.path
           : activeRole === "dashboard"
             ? "#" + classPath(pilotClass.id)
