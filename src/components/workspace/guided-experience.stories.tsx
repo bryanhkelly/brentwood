@@ -99,13 +99,22 @@ function EvidenceExample() {
   const [completed, setCompleted] = useState(false);
   return (
     <Stack>
-      <Button guidanceId="demo.publish" onClick={() => setCompleted(true)}>Publish example</Button>
+      <Button guidanceId="demo.publish" onClick={() => setCompleted(true)}>
+        Publish example
+      </Button>
       <GuidedExperience
         guide={{
           id: "publish",
           version: 1,
           title: "Publish an example",
-          steps: [{ title: "Publish", description: "Publish the example in the workspace.", anchorId: "demo.publish", completed }],
+          steps: [
+            {
+              title: "Publish",
+              description: "Publish the example in the workspace.",
+              anchorId: "demo.publish",
+              completed,
+            },
+          ],
         }}
         state={state}
         onChange={setState}
