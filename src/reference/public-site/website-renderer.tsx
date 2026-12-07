@@ -1,27 +1,21 @@
 import type { CSSProperties, ReactNode } from "react";
 import { exampleClassArtwork, exampleOrganizationMark, exampleSiteArtwork } from "../fixtures/example-record-images";
-import type { WebsiteDraft } from "../fixtures/site-launch-state";
+import { enabledWebsitePages, websitePages, type WebsiteDraft } from "../fixtures/site-launch-state";
 import { websiteFonts, websitePalettes } from "../fixtures/website-template-catalog";
-
-const pages = [
-  { id: "home", label: "Home" },
-  { id: "about", label: "About us" },
-  { id: "leadership", label: "Leadership" },
-  { id: "programs", label: "Programs" },
-  { id: "contact", label: "Contact" },
-] as const;
 
 type Props = {
   content: WebsiteDraft;
   page: string;
   viewport: string;
   onPageChange: (page: string) => void;
+  programs?: readonly { title: string; faculty: string; detail: string }[];
 };
 
 // Partner website branding is intentionally separate from the authenticated
 // Brentwood interface. All styles here use finite public-site catalog values;
 // no runtime CSS, remote fonts, arbitrary HTML or external media is accepted.
-export function ReferenceWebsiteRenderer({ content, page, viewport, onPageChange }: Props) {
+export function ReferenceWebsiteRenderer({ content, page, viewport, onPageChange, programs = [] }: Props) {
+  const pages = enabledWebsitePages(content).map((id) => websitePages.find((entry) => entry.id === id)!);
   const palette = websitePalettes.find((item) => item.id === content.palette) ?? websitePalettes[0];
   const font = (id: string | undefined, fallback: string) =>
     websiteFonts.find((item) => item.id === id)?.family ?? fallback;
@@ -71,7 +65,7 @@ export function ReferenceWebsiteRenderer({ content, page, viewport, onPageChange
     <div style={columns}>
       <section style={panel}>
         {title("Learning opportunities")}
-        <p style={paragraph}>AI &amp; Digital Skills</p>
+        {programs.length ? programs.map((program, index) => <p key={index} style={paragraph}>{program.title}</p>) : <p style={paragraph}>No published learning opportunities yet.</p>}
       </section>
       <section style={panel}>
         {title("Our people")}
@@ -112,7 +106,22 @@ export function ReferenceWebsiteRenderer({ content, page, viewport, onPageChange
   const interior: Record<string, ReactNode> = {
     about: <section style={section}>{title("About us")}<p style={paragraph}>{content.about}</p>{content.communityStory && <p style={paragraph}>{content.communityStory}</p>}{content.vision && <p style={paragraph}>{content.vision}</p>}</section>,
     leadership: <section style={section}>{title("Leadership")}<div style={panel}><p style={paragraph}>{content.faculty}</p>{content.leadershipWelcome && <p style={paragraph}>{content.leadershipWelcome}</p>}</div></section>,
-    programs: <section style={section}>{title("Programs")}<div style={panel}><p style={paragraph}>AI &amp; Digital Skills</p><p style={paragraph}>Reference program · noncredit learning</p></div></section>,
+    programs: (
+      <section style={section}>
+        {title("Programs")}
+        {programs.length ? (
+          programs.map((program, index) => (
+            <div key={index} style={panel}>
+              {title(program.title)}
+              <p style={paragraph}>{program.detail}</p>
+              <p style={paragraph}>{program.faculty}</p>
+            </div>
+          ))
+        ) : (
+          <p style={paragraph}>No published learning opportunities yet.</p>
+        )}
+      </section>
+    ),
     contact: <section style={section}>{title("Contact")}<p style={paragraph}>{content.contact}</p></section>,
   };
   return (
