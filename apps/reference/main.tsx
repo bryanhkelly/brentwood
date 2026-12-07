@@ -317,7 +317,14 @@ function ClassExperience({
           {
             id: "overview",
             label: "Overview",
-            content: <Stack><Typography as="p">Explore practical ways to use AI responsibly.</Typography><Panel title="Virtual class session" description="Try the interactive meeting demonstration."><Button asChild><a href={"#" + routes.virtualMeeting.path}>Join virtual meeting</a></Button></Panel></Stack>,
+            content: (
+              <Stack>
+                <Typography as="p">Explore practical ways to use AI responsibly.</Typography>
+                <Panel title="Virtual class session" description="Try the interactive meeting demonstration.">
+                  <Link href={"#" + routes.virtualMeeting.path}>Join virtual meeting</Link>
+                </Panel>
+              </Stack>
+            ),
           },
           {
             id: "assignments",
@@ -1287,8 +1294,18 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     });
   let page: ReactNode;
   if (route.kind === "virtualMeeting") {
-    const host = activeRole === "teaching" || activeRole === "practice";
-    page = <VirtualMeeting key={activeRole + ":" + epoch} title={pilotClass.title} host={host} name={identity.name} onReturn={() => navigate(activeRole === "teaching" ? staffClassPath(pilotClass.id, "instructor") : activeRole === "dashboard" ? classPath(pilotClass.id) : homeFor(activeRole))} />;
+    const host = activeRole === "teaching";
+    page = host || activeRole === "dashboard" ? (
+      <VirtualMeeting
+        key={activeRole + ":" + epoch}
+        title={pilotClass.title}
+        host={host}
+        name={identity.name}
+        onReturn={() => navigate(host ? staffClassPath(pilotClass.id, "instructor") : classPath(pilotClass.id))}
+      />
+    ) : (
+      <NotFoundPage message="This fictional meeting is available to the pilot learner and instructor." onReturn={() => navigate(homeFor(activeRole))} />
+    );
   } else if (route.kind === "assistant") {
     page = <ReferenceAsk key={activeRole + ":workspace:" + epoch} {...askProps} mode="workspace" onClose={() => closeAsk()} />;
   } else if (route.kind === "shcuExecutive") {
