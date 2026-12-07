@@ -26,7 +26,17 @@ import { ContextCalendar } from "./calendar";
 
 export type StaffMode = "instructor" | "facilitator";
 
-export function StaffHome({ state, mode, open, go }: { state: PilotState; mode: StaffMode; open: () => void; go: (path: string) => void }) {
+export function StaffHome({
+  state,
+  mode,
+  open,
+  go,
+}: {
+  state: PilotState;
+  mode: StaffMode;
+  open: () => void;
+  go: (path: string) => void;
+}) {
   if (mode === "facilitator") return <FacilitatorHome state={state} go={go} />;
   const learners = enrolledPeople(state);
   const nextSession = launchSchedule(state.launch).find((meeting) => meeting.id === "m3")!;
@@ -35,8 +45,7 @@ export function StaffHome({ state, mode, open, go }: { state: PilotState; mode: 
     <TeachingDashboardPage
       mode={mode}
       welcome={{
-        title:
-          "Welcome, " + instructorFor(state).name.split(" ")[0] + ".",
+        title: "Welcome, " + instructorFor(state).name.split(" ")[0] + ".",
         context: "Community learning · December 2026",
       }}
       quickActions={
@@ -118,7 +127,10 @@ export function StaffClass({
       Object.fromEntries(
         meetings.map((meeting) => [
           meeting.id,
-          { value: attendance[row.id + ":" + meeting.id] ?? "", editable: mode === "instructor" && meeting.id === "m3" },
+          {
+            value: attendance[row.id + ":" + meeting.id] ?? "",
+            editable: mode === "instructor" && meeting.id === "m3",
+          },
         ]),
       ),
     ]),
@@ -195,8 +207,19 @@ export function StaffClass({
               Open attendance
             </Button>
           </Panel>
-          {!facilitator && associatedRoom(state) && <Panel title="Associated learning room" description="Room authority is assigned separately from instruction."><Link href={"#" + liveRoomPath(associatedRoom(state)!.id, "instructor")}>View associated room</Link></Panel>}
-          {!facilitator && <Panel title="Classroom Connect"><Link href={"#" + routes.session.path}>Open instructional controls</Link></Panel>}
+          {!facilitator && associatedRoom(state) && (
+            <Panel
+              title="Associated learning room"
+              description="Room authority is assigned separately from instruction."
+            >
+              <Link href={"#" + liveRoomPath(associatedRoom(state)!.id, "instructor")}>View associated room</Link>
+            </Panel>
+          )}
+          {!facilitator && (
+            <Panel title="Classroom Connect">
+              <Link href={"#" + routes.session.path}>Open instructional controls</Link>
+            </Panel>
+          )}
           <ContextCalendar state={state} persona={facilitator ? "facilitation" : "teaching"} scope="class" />
         </Stack>
       }

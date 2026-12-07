@@ -138,8 +138,35 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
         ],
       };
     case "facilitation": {
-      const a=nextRoom(state), p=state.roomSupervision[a.id], people=roomLearners(a);
-      return {title:"Room intelligence",scope:"Assigned physical room · "+a.label,measures:[m("roster","Expected learners",people.length,"Physical room roster.",routes.liveRoom.path),m("here","Learners here",people.filter(x=>p?.presence[x.id]?.status==="here").length,"Physical presence, not class attendance.",routes.liveRoom.path),m("classes","Scheduled classes",new Set(roomLearningPlan(state,a).map(x=>x.classId)).size,"Distinct classes represented in the room."),m("missing","Presence unrecorded",people.filter(x=>!p?.presence[x.id]).length,"Expected learners without a presence record.")]};
+      const a = nextRoom(state),
+        p = state.roomSupervision[a.id],
+        people = roomLearners(a);
+      return {
+        title: "Room intelligence",
+        scope: "Assigned physical room · " + a.label,
+        measures: [
+          m("roster", "Expected learners", people.length, "Physical room roster.", routes.liveRoom.path),
+          m(
+            "here",
+            "Learners here",
+            people.filter((x) => p?.presence[x.id]?.status === "here").length,
+            "Physical presence, not class attendance.",
+            routes.liveRoom.path,
+          ),
+          m(
+            "classes",
+            "Scheduled classes",
+            new Set(roomLearningPlan(state, a).map((x) => x.classId)).size,
+            "Distinct classes represented in the room.",
+          ),
+          m(
+            "missing",
+            "Presence unrecorded",
+            people.filter((x) => !p?.presence[x.id]).length,
+            "Expected learners without a presence record.",
+          ),
+        ],
+      };
     }
     case "practice":
       return {

@@ -190,7 +190,7 @@ try {
     .first()
     .waitFor();
   await page.keyboard.press("Enter");
-  await page.getByRole("heading", { name: "My learning", exact: true }).waitFor();
+  await page.getByRole("heading", { name: /^My learning$/i }).waitFor();
   await page.getByRole("button", { name: "Focus mode", exact: true }).click();
   assert.equal(await page.locator("[data-product-shell] > aside").count(), 0);
   await page.getByRole("button", { name: "Exit focus mode", exact: true }).click();
@@ -351,7 +351,7 @@ try {
   await verifySurface("account-profile");
   await page.getByRole("link", { name: "Return to workspace", exact: true }).click();
   await page.getByRole("link", { name: "My classes", exact: true }).click();
-  await page.getByRole("heading", { name: "My learning", exact: true }).waitFor();
+  await page.getByRole("heading", { name: /^My learning$/i }).waitFor();
   await verifySurface("my-learning");
   await page.getByRole("button", { name: "Open class AI & Digital Skills" }).click();
   await page.getByRole("heading", { name: "AI & Digital Skills", exact: true }).waitFor();
@@ -413,7 +413,8 @@ try {
   await page.getByRole("button", { name: "Open room", exact: true }).click();
   await page.getByRole("heading", { name: "Live Room", exact: true }).waitFor();
   await page.getByRole("button", { name: "Open room", exact: true }).click();
-  for (const label of ["Room and safety checked", "Equipment and connectivity ready", "Learning materials available"]) await page.getByRole("button", { name: label }).click();
+  for (const label of ["Room and safety checked", "Equipment and connectivity ready", "Learning materials available"])
+    await page.getByRole("button", { name: label }).click();
   const presenceGroup = page.getByRole("group", { name: "Alex Morgan — room presence" });
   await presenceGroup.getByRole("button", { name: "Here" }).click();
   assert.equal(await presenceGroup.getByRole("button", { name: "Here" }).getAttribute("aria-pressed"), "true");
@@ -427,13 +428,23 @@ try {
   assert.equal(await page.getByRole("button", { name: "Close room" }).isDisabled(), true);
   await verifySurface("facilitator-class");
   await presenceGroup.getByRole("button", { name: "Departed" }).click();
-  for (const person of ["Jordan Lee","Sam Rivera","Maya Chen","Taylor Brooks"]) await page.getByRole("group", { name: person+" — room presence" }).getByRole("button", { name: "Absent" }).click();
+  for (const person of ["Jordan Lee", "Sam Rivera", "Maya Chen", "Taylor Brooks"])
+    await page
+      .getByRole("group", { name: person + " — room presence" })
+      .getByRole("button", { name: "Absent" })
+      .click();
   await page.getByRole("button", { name: "Close room" }).click();
   await page.getByText("Room closed", { exact: true }).waitFor();
   await page.getByRole("link", { name: "Return to your day" }).click();
   await page.goto(origin + "/#/teaching/classes/digital?mode=instructor");
   await page.getByRole("tab", { name: "Attendance" }).click();
-  assert.equal(await page.getByRole("group", { name: "Alex Morgan — Dec 7" }).getByRole("button", { name: "Present" }).getAttribute("aria-pressed"), "true");
+  assert.equal(
+    await page
+      .getByRole("group", { name: "Alex Morgan — Dec 7" })
+      .getByRole("button", { name: "Present" })
+      .getAttribute("aria-pressed"),
+    "true",
+  );
   await page.getByRole("button", { name: "Demo controls" }).click();
   await page.getByRole("menuitem", { name: "Reset scenario" }).click();
   for (const [path, name] of [

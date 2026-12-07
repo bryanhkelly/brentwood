@@ -160,7 +160,24 @@ export function projectCalendar(state: PilotState, persona: Persona): Entry[] {
   const learning = ["dashboard", "family", "teaching", "registrar", "siteHome"].includes(persona);
   const academic = ["dashboard", "family", "teaching", "registrar", "siteHome"].includes(persona);
   const rows: Entry[] = [];
-  if (persona === "facilitation") rows.push(...roomAssignments.map((a): Entry => ({ id:a.id,date:a.date,title:a.label,timeLabel:a.start+"–"+a.end,startMinute:minute(a.start),endMinute:minute(a.end),description:"Physical supervision · "+a.learnerIds.length+" expected learners",location:roomName(state,a),organizer:"Room facilitator",sourceLabel:"Room assignments",destination:liveRoomPath(a.id),blocksTime:true,color:"community" })));
+  if (persona === "facilitation")
+    rows.push(
+      ...roomAssignments.map((a): Entry => ({
+        id: a.id,
+        date: a.date,
+        title: a.label,
+        timeLabel: a.start + "–" + a.end,
+        startMinute: minute(a.start),
+        endMinute: minute(a.end),
+        description: "Physical supervision · " + a.learnerIds.length + " expected learners",
+        location: roomName(state, a),
+        organizer: "Room facilitator",
+        sourceLabel: "Room assignments",
+        destination: liveRoomPath(a.id),
+        blocksTime: true,
+        color: "community",
+      })),
+    );
   if (learning) {
     rows.push(
       ...launchSchedule(state.launch).map((session): Entry => ({
@@ -1014,7 +1031,8 @@ export function downloadCalendar(entries: Parameters<typeof exportCalendarIcs>[0
 }
 
 function calendarDestination(entry: Entry, scope?: CalendarScope) {
-  if (entry.sourceLabel === "Room assignments" && entry.destination) return { label: "Open room assignment", href: "#" + entry.destination };
+  if (entry.sourceLabel === "Room assignments" && entry.destination)
+    return { label: "Open room assignment", href: "#" + entry.destination };
   if (entry.sourceLabel === "Site events" && entry.destination)
     return { label: "Open event details", href: "#" + communityEventPath(entry.id, scope) };
   if (entry.assignmentId) return { label: "Open assignment", href: "#" + assignmentPath(entry.assignmentId, scope) };
@@ -1033,7 +1051,12 @@ function calendarDestination(entry: Entry, scope?: CalendarScope) {
 }
 
 function calendarRelatedLinks(entry: Entry) {
-  if (!entry.destination || entry.sourceLabel === "Professional services" || entry.sourceLabel === "Site events" || entry.sourceLabel === "Room assignments")
+  if (
+    !entry.destination ||
+    entry.sourceLabel === "Professional services" ||
+    entry.sourceLabel === "Site events" ||
+    entry.sourceLabel === "Room assignments"
+  )
     return [];
   return [
     {

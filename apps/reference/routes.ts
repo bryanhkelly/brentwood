@@ -566,7 +566,11 @@ export function liveRoomPath(id?: string, mode: "facilitator" | "instructor" = "
 export function resolveRoute(path: string) {
   if (path === routes.liveRoom.path || path.startsWith(routes.liveRoom.path + "?")) {
     const params = new URLSearchParams(path.split("?")[1]);
-    return { kind: "liveRoom", id: params.get("assignment") ?? undefined, mode: params.get("mode") === "instructor" ? "instructor" as const : "facilitator" as const } as const;
+    return {
+      kind: "liveRoom",
+      id: params.get("assignment") ?? undefined,
+      mode: params.get("mode") === "instructor" ? ("instructor" as const) : ("facilitator" as const),
+    } as const;
   }
   if (path.startsWith(routes.calendar.path + "?")) {
     const params = new URLSearchParams(path.slice(path.indexOf("?") + 1));

@@ -214,17 +214,58 @@ export type RoomOperationsState = {
   rooms: Record<string, boolean>;
   sessions: Record<string, "active" | "complete">;
   readiness: Record<string, string[]>;
-  records: { id: string; sessionId: string; room: string; learnerId: string; kind: "observation" | "learner-support" | "facility" | "technology"; detail: string; recordedAt: string }[];
+  records: {
+    id: string;
+    sessionId: string;
+    room: string;
+    learnerId: string;
+    kind: "observation" | "learner-support" | "facility" | "technology";
+    detail: string;
+    recordedAt: string;
+  }[];
 };
 
 function restoreRoomOperations(raw: unknown): RoomOperationsState {
-  const value = raw && typeof raw === "object" ? raw as Partial<RoomOperationsState> : {};
+  const value = raw && typeof raw === "object" ? (raw as Partial<RoomOperationsState>) : {};
   const ids = new Set(meetings.map((meeting) => meeting.id));
-  const rooms = Object.fromEntries(Object.entries(value.rooms ?? {}).filter(([key, open]) => key.length <= 250 && typeof open === "boolean"));
-  const sessions = Object.fromEntries(Object.entries(value.sessions ?? {}).filter(([id, phase]) => ids.has(id) && (phase === "active" || phase === "complete")));
-  const readiness = Object.fromEntries(Object.entries(value.readiness ?? {}).filter(([key, checks]) => key.length <= 250 && Array.isArray(checks)).map(([key, checks]) => [key, [...new Set(checks.filter(check => ["safety", "equipment", "materials"].includes(check)))]]));
-  const records = Array.isArray(value.records) ? value.records.filter(record => record && typeof record.id === "string" && ids.has(record.sessionId) && typeof record.room === "string" && typeof record.learnerId === "string" && ["observation", "learner-support", "facility", "technology"].includes(record.kind) && typeof record.detail === "string" && typeof record.recordedAt === "string").slice(-200) : [];
-  return { selected: typeof value.selected === "string" && ids.has(value.selected) ? value.selected : null, rooms, sessions, readiness, records };
+  const rooms = Object.fromEntries(
+    Object.entries(value.rooms ?? {}).filter(([key, open]) => key.length <= 250 && typeof open === "boolean"),
+  );
+  const sessions = Object.fromEntries(
+    Object.entries(value.sessions ?? {}).filter(
+      ([id, phase]) => ids.has(id) && (phase === "active" || phase === "complete"),
+    ),
+  );
+  const readiness = Object.fromEntries(
+    Object.entries(value.readiness ?? {})
+      .filter(([key, checks]) => key.length <= 250 && Array.isArray(checks))
+      .map(([key, checks]) => [
+        key,
+        [...new Set(checks.filter((check) => ["safety", "equipment", "materials"].includes(check)))],
+      ]),
+  );
+  const records = Array.isArray(value.records)
+    ? value.records
+        .filter(
+          (record) =>
+            record &&
+            typeof record.id === "string" &&
+            ids.has(record.sessionId) &&
+            typeof record.room === "string" &&
+            typeof record.learnerId === "string" &&
+            ["observation", "learner-support", "facility", "technology"].includes(record.kind) &&
+            typeof record.detail === "string" &&
+            typeof record.recordedAt === "string",
+        )
+        .slice(-200)
+    : [];
+  return {
+    selected: typeof value.selected === "string" && ids.has(value.selected) ? value.selected : null,
+    rooms,
+    sessions,
+    readiness,
+    records,
+  };
 }
 
 export function initialState(): PilotState {
