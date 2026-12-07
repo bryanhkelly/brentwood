@@ -15,6 +15,16 @@ These conventions apply to the fixed Becomuna product interface, not partner web
 | Contextual editing                 | Drawer                                         | Owner provides draft, validation, save and unsaved-change handling.                                                                                                            |
 | Actions                            | Button + ActionFooter                          | Specific verb and object where needed; one clear primary action. Native button defaults to non-submit.                                                                         |
 
+## Guided experiences
+
+Use `GuidedExperience` for optional product tours and feature introductions. It is a controlled presentation pattern, not a workflow engine or business authorization boundary. The owning application supplies a stable guide ID, revision, ordered steps, announcement ID and user-specific state.
+
+- Never open a guidance modal automatically or interrupt active work. Suggest tours only at appropriate safe destinations. Offer manual help even when all proactive guidance is disabled.
+- Allow separate tour and announcement preferences, a single off action, explicit dismissal, pause/resume and replay. Persist preferences independently of guide revisions and announcement IDs.
+- Reuse the canonical modal, controls, layout and typography. Preserve accessible names, keyboard dismissal, focus entry and restoration, readable progress and responsive reflow. Do not rely on animation or color alone.
+- Keep required safety notices, authorization prompts and transactional confirmations outside optional guidance preferences.
+- The reference application uses fictional persona-specific guides and browser-local state only; production storage, targeting, authoring and analytics belong to Becomuna. Anchored spotlights and task-driven walkthroughs require separate interaction and accessibility verification.
+
 ## Language
 
 Use sentence case, plain language and consistent terminology. Prefer “Save changes”, “Remove participant”, “No matching records” and “Retry loading records” over vague labels. Give users enough information to recover. Do not claim success until the operation is actually confirmed. Do not infer authorization from hidden or disabled controls.
