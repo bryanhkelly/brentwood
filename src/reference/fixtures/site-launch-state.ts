@@ -1,8 +1,8 @@
 import type { LaunchPlanning } from "../../components/workspace/launch-workspace-page";
-import { siteDesigns, siteTemplateContracts } from "./website-template-catalog.ts";
+import { siteDesigns, siteTemplateContracts, websiteFonts, websiteMediaChoices, websitePalettes } from "./website-template-catalog.ts";
 
 // Synthetic reference projections of the existing CAN OS launch and Becomuna website revision workflows.
-export const palettes = ["signature", "heritage", "forest", "copper", "coastal", "harbor"] as const;
+export const palettes = websitePalettes.map((item) => item.id);
 export const typography = ["editorial", "traditional", "contemporary"] as const;
 
 export const launchSiteTypes = [
@@ -208,6 +208,11 @@ export type WebsiteDraft = {
   vision?: string;
   communityStory?: string;
   leadershipWelcome?: string;
+  headingFont?: string;
+  bodyFont?: string;
+  logoId?: string;
+  heroMediaId?: string;
+  heroMediaAlt?: string;
   about: string;
   contact: string;
   palette: string;
@@ -254,6 +259,17 @@ export function validWebsiteDraft(draft: WebsiteDraft) {
     (["heroHeadline", "welcomeMessage", "vision", "communityStory", "leadershipWelcome"] as const).every(
       (key) => draft[key] === undefined || (typeof draft[key] === "string" && draft[key].length <= 2000),
     ) &&
+    [draft.headingFont, draft.bodyFont].every(
+      (font) => font === undefined || font === "" || websiteFonts.some((item) => item.id === font),
+    ) &&
+    (draft.logoId === undefined || draft.logoId === "" || draft.logoId === "mark") &&
+    (draft.heroMediaAlt === undefined ||
+      (typeof draft.heroMediaAlt === "string" && draft.heroMediaAlt.length <= 250)) &&
+    (draft.heroMediaId === undefined ||
+      draft.heroMediaId === "" ||
+      (websiteMediaChoices.some((item) => item.id === draft.heroMediaId) &&
+        typeof draft.heroMediaAlt === "string" &&
+        !!draft.heroMediaAlt.trim())) &&
     (palettes as readonly string[]).includes(draft.palette) &&
     (typography as readonly string[]).includes(draft.typography) &&
     typeof draft.faculty === "string" &&
