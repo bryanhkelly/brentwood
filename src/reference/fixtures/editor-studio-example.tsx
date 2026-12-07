@@ -10,9 +10,13 @@ import {
 export function Editor({
   snapshot,
   onSnapshotChange,
+  courseTitle,
+  onBack,
 }: {
   snapshot?: CurriculumSnapshot;
   onSnapshotChange?: (next: CurriculumSnapshot) => void;
+  courseTitle?: string;
+  onBack?: () => void;
 } = {}) {
   const [local, setLocal] = useState(initialCurriculumSnapshot);
   const current = snapshot ?? local;
@@ -69,6 +73,8 @@ export function Editor({
   }
   return (
     <CurriculumPage
+      courseTitle={courseTitle}
+      onBack={onBack}
       items={items}
       selected={selected}
       dirty={dirty}

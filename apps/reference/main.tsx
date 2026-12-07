@@ -29,7 +29,7 @@ import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-lea
 import { classPath, resolveRoute, routes, staffClassPath } from "./routes";
 import { StaffClass, StaffHome } from "./staff";
 import { extendedPages } from "./extended";
-import { Editor } from "../../src/reference/fixtures/editor-studio-example";
+import { CurriculumExperience } from "./curriculum";
 import { OutreachExperience } from "./outreach";
 import { CampaignExperience } from "./campaigns";
 import {
@@ -492,9 +492,23 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       />
     );
   } else if (route.kind === "campaigns" || route.kind === "campaignDetail") {
-    page = <CampaignExperience state={state} update={update} go={navigate} id={route.kind === "campaignDetail" ? route.campaignId : undefined} />;
-  } else if (route.kind === "curriculum") {
-    page = <Editor key={epoch} snapshot={state.curriculum} onSnapshotChange={(curriculum) => update({ ...state, curriculum })} />;
+    page = (
+      <CampaignExperience
+        state={state}
+        update={update}
+        go={navigate}
+        id={route.kind === "campaignDetail" ? route.campaignId : undefined}
+      />
+    );
+  } else if (route.kind === "curriculum" || route.kind === "curriculumDetail") {
+    page = (
+      <CurriculumExperience
+        state={state}
+        update={update}
+        go={navigate}
+        id={route.kind === "curriculumDetail" ? route.courseId : undefined}
+      />
+    );
   } else if (isExtended) {
     const Experience = extendedPages[route.kind as keyof typeof extendedPages];
     page = <Experience key={route.kind + epoch} />;

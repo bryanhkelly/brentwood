@@ -68,6 +68,7 @@ export function routePersona(route: ReturnType<typeof resolveRoute>): Persona | 
               "procurement",
               "billing",
               "curriculum",
+              "curriculumDetail",
               "course",
               "events",
             ].includes(route.kind)

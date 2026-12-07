@@ -31,13 +31,19 @@ export const initialCurriculumSnapshot: CurriculumSnapshot = {
 };
 
 export function invalidCurriculumPoints(item: CurriculumContent) {
-  return item.kind === "assessment" && item.points !== "" &&
-    (!Number.isSafeInteger(Number(item.points)) || Number(item.points) <= 0);
+  return (
+    item.kind === "assessment" &&
+    item.points !== "" &&
+    (!Number.isSafeInteger(Number(item.points)) || Number(item.points) <= 0)
+  );
 }
 
 export function validCurriculum(items: readonly CurriculumContent[]) {
-  return items.length > 0 && items.every((item) =>
-    item.title.trim() && (item.kind !== "assessment" || item.body.trim()) && !invalidCurriculumPoints(item),
+  return (
+    items.length > 0 &&
+    items.every(
+      (item) => item.title.trim() && (item.kind !== "assessment" || item.body.trim()) && !invalidCurriculumPoints(item),
+    )
   );
 }
 
@@ -82,4 +88,54 @@ export function restoreCurriculum(raw: unknown): CurriculumSnapshot {
     versions,
     published: versions.some((version) => version.id === value.published) ? value.published! : null,
   };
+}
+
+export type AuthoredCourse = {
+  id: string;
+  code: string;
+  title: string;
+  subject: string;
+  curriculum: CurriculumSnapshot;
+};
+
+export function createAuthoredCourse(
+  courses: readonly AuthoredCourse[],
+  details: { code: string; title: string; subject: string },
+): AuthoredCourse | undefined {
+  const code = details.code.trim().slice(0, 32);
+  const title = details.title.trim().slice(0, 160);
+  const subject = details.subject.trim().slice(0, 80);
+  if (
+    !code ||
+    !title ||
+    !subject ||
+    code.toLowerCase() === "digital" ||
+    courses.some((course) => course.code.toLowerCase() === code.toLowerCase())
+  )
+    return undefined;
+  const id = "course-" + ((courses.at(-1) ? Number(courses.at(-1)!.id.slice(7)) : 0) + 1);
+  return {
+    id,
+    code,
+    title,
+    subject,
+    curriculum: {
+      draft: [{ id: "intro", kind: "content", title: "Introduction", body: "", points: "" }],
+      versions: [],
+      published: null,
+    },
+  };
+}
+
+export function restoreAuthoredCourses(raw: unknown): AuthoredCourse[] {
+  if (!Array.isArray(raw)) return [];
+  const result: AuthoredCourse[] = [];
+  for (const course of raw) {
+    if (!course || typeof course.id !== "string" || !/^course-[1-9]\d*$/.test(course.id)) continue;
+    if (result.some((item) => item.id === course.id)) continue;
+    if (typeof course.code !== "string" || typeof course.title !== "string" || typeof course.subject !== "string") continue;
+    const created = createAuthoredCourse(result, course);
+    if (created) result.push({ ...created, id: course.id, curriculum: restoreCurriculum(course.curriculum) });
+  }
+  return result.sort((a, b) => Number(a.id.slice(7)) - Number(b.id.slice(7)));
 }

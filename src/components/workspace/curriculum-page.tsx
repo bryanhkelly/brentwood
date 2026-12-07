@@ -2,7 +2,7 @@ import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
-import { Inline, Stack, Surface } from "../ui/layout";
+import { Grid, Inline, Stack, Surface } from "../ui/layout";
 import { Textarea } from "../ui/textarea";
 import { Typography } from "../ui/typography";
 import { ActionDialog } from "./action-dialog";
@@ -11,9 +11,16 @@ import { MasterDetailListItem } from "./master-detail-workspace";
 import { PageFrame, PageHeader } from "./page-frame";
 import { Notice } from "./notice";
 import { StudioLayout } from "./studio-layout";
-import { StatusBadge } from "./workspace-panel";
+import { Panel, StatusBadge } from "./workspace-panel";
+import { DirectoryTable } from "./directory-table";
 
-export type CurriculumContent = { id: string; kind: "content" | "assessment"; title: string; body: string; points: string };
+export type CurriculumContent = {
+  id: string;
+  kind: "content" | "assessment";
+  title: string;
+  body: string;
+  points: string;
+};
 export type CurriculumEditorField = "title" | "body" | "points";
 
 export type CurriculumPageProps = {
@@ -31,6 +38,8 @@ export type CurriculumPageProps = {
   onSave: () => void;
   onDiscard: () => void;
   publication?: ReactNode;
+  courseTitle?: string;
+  onBack?: () => void;
 };
 
 /** Controlled curriculum authoring presentation; content, validation and publication are caller-owned. */
@@ -49,6 +58,8 @@ export function CurriculumPage({
   onSave,
   onDiscard,
   publication,
+  courseTitle,
+  onBack,
 }: CurriculumPageProps) {
   const titleId = useId();
   const [discard, setDiscard] = useState(false);
@@ -68,11 +79,16 @@ export function CurriculumPage({
     <PageFrame width="wide" aria-labelledby={titleId}>
       <PageHeader
         titleId={titleId}
-        title="Learning content editor"
+        title={courseTitle ?? "Learning content editor"}
         eyebrow="Curriculum Studio"
         subtitle="Build and order class content and assessments. Saving a draft does not publish it."
         actions={
           <Inline>
+            {onBack && (
+              <Button variant="outline" onClick={onBack}>
+                Curriculum library
+              </Button>
+            )}
             <StatusBadge tone="neutral">Draft</StatusBadge>
             {publication}
           </Inline>
@@ -224,6 +240,117 @@ export function CurriculumPage({
           }}
         />
       </div>
+    </PageFrame>
+  );
+}
+
+export type CurriculumLibraryRow = {
+  id: string;
+  code: string;
+  title: string;
+  subject: string;
+  published: number | null;
+  items: number;
+};
+
+export type CurriculumLibraryPageProps = {
+  rows: readonly CurriculumLibraryRow[];
+  query: string;
+  onQueryChange: (query: string) => void;
+  onOpen: (id: string) => void;
+  onCreate: (course: { code: string; title: string; subject: string }) => void;
+  existingCodes: readonly string[];
+};
+
+/** Course collection and creation; authorship and persistence remain caller-owned. */
+export function CurriculumLibraryPage({
+  rows,
+  query,
+  onQueryChange,
+  onOpen,
+  onCreate,
+  existingCodes,
+}: CurriculumLibraryPageProps) {
+  const titleId = useId();
+  const [creating, setCreating] = useState(false);
+  const [code, setCode] = useState("");
+  const [title, setTitle] = useState("");
+  const [subject, setSubject] = useState("");
+  const duplicate = existingCodes.some((value) => value.toLowerCase() === code.trim().toLowerCase());
+  const canCreate = !!code.trim() && !!title.trim() && !!subject.trim() && !duplicate;
+  return (
+    <PageFrame width="wide" aria-labelledby={titleId}>
+      <PageHeader
+        titleId={titleId}
+        title="Curriculum library"
+        eyebrow="Academic operations"
+        subtitle="Create courses, edit saved drafts and review published versions."
+        actions={<Button onClick={() => setCreating(true)}>Create course</Button>}
+      />
+      <Stack gap="relaxed">
+        <Field label="Search curriculum">
+          <Input value={query} onChange={(event) => onQueryChange(event.target.value)} />
+        </Field>
+        <DirectoryTable
+          label="Curriculum library"
+          caption="Courses and their latest published versions"
+          rows={rows}
+          rowKey={(row) => row.id}
+          columns={[
+            {
+              id: "title",
+              title: "Course",
+              render: (row) => (
+                <Button variant="ghost" onClick={() => onOpen(row.id)}>
+                  {row.title}
+                </Button>
+              ),
+            },
+            { id: "code", title: "Code", render: (row) => row.code },
+            { id: "subject", title: "Subject", render: (row) => row.subject },
+            { id: "items", title: "Content items", render: (row) => String(row.items) },
+            {
+              id: "publication",
+              title: "Publication",
+              render: (row) => (
+                <StatusBadge tone={row.published === null ? "neutral" : "success"}>
+                  {row.published === null ? "Unpublished" : "Version " + row.published}
+                </StatusBadge>
+              ),
+            },
+          ]}
+          rowActionsPresentation="menu"
+          rowActions={[{ id: "open", label: "Edit course", allowed: () => true, onClick: (row) => onOpen(row.id) }]}
+        />
+      </Stack>
+      <ActionDialog
+        open={creating}
+        title="Create course"
+        description="Create an unpublished course in the current curriculum workspace."
+        confirmLabel="Create course"
+        confirmDisabled={!canCreate}
+        onClose={() => setCreating(false)}
+        onConfirm={() => {
+          if (!canCreate) return;
+          onCreate({ code: code.trim(), title: title.trim(), subject: subject.trim() });
+          setCreating(false);
+          setCode("");
+          setTitle("");
+          setSubject("");
+        }}
+      >
+        <Grid columns={2}>
+          <Field label="Course code" required error={duplicate ? "This course code already exists." : undefined}>
+            <Input value={code} maxLength={32} onChange={(event) => setCode(event.target.value)} />
+          </Field>
+          <Field label="Subject" required>
+            <Input value={subject} maxLength={80} onChange={(event) => setSubject(event.target.value)} />
+          </Field>
+        </Grid>
+        <Field label="Course title" required>
+          <Input value={title} maxLength={160} onChange={(event) => setTitle(event.target.value)} />
+        </Field>
+      </ActionDialog>
     </PageFrame>
   );
 }

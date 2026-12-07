@@ -190,6 +190,7 @@ try {
     await verifySurface("extended-" + name);
   }
   await page.goto(origin + "/#/curriculum");
+  await page.getByRole("button", { name: "AI & Digital Skills", exact: true }).click();
   await page.getByRole("button", { name: "Publish saved curriculum" }).click();
   await page.getByText("Published version 1", { exact: true }).waitFor();
   await page.reload();
@@ -199,6 +200,18 @@ try {
   await page.getByRole("button", { name: "Save draft" }).click();
   await page.getByRole("button", { name: "Publish saved curriculum" }).click();
   await page.getByText("Published version 2", { exact: true }).waitFor();
+  await page.getByRole("button", { name: "Curriculum library", exact: true }).click();
+  await page.getByRole("button", { name: "Create course", exact: true }).click();
+  const createCourse = page.getByRole("dialog", { name: "Create course" });
+  await createCourse.getByLabel(/Course code/).fill("WORK-101");
+  await createCourse.getByLabel(/Subject/).fill("Workforce");
+  await createCourse.getByLabel(/Course title/).fill("Workplace communication");
+  await createCourse.getByRole("button", { name: "Create course" }).click();
+  await page.getByRole("heading", { name: "Workplace communication", exact: true }).waitFor();
+  await page.reload();
+  await page.getByRole("heading", { name: "Workplace communication", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Curriculum library", exact: true }).click();
+  await verifySurface("curriculum-library");
   await page.goto(origin + "/#/me/professional-profile");
   await page.getByRole("button", { name: "Edit profile" }).click();
   await page.getByRole("textbox", { name: /Professional name/ }).fill("Jordan M. Williams");

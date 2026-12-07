@@ -25,12 +25,19 @@ import { eligibleCampaign, restoreOutreach } from "../../src/reference/fixtures/
 
 import { restoreCampaigns, type CampaignRecord } from "../../src/reference/fixtures/campaign-state.ts";
 
-import { initialCurriculumSnapshot, restoreCurriculum, type CurriculumSnapshot } from "../../src/reference/fixtures/curriculum-state.ts";
+import {
+  initialCurriculumSnapshot,
+  restoreAuthoredCourses,
+  type AuthoredCourse,
+  restoreCurriculum,
+  type CurriculumSnapshot,
+} from "../../src/reference/fixtures/curriculum-state.ts";
 
 export const storageKey = "brentwood-reference:pilot:v1";
 
 export type PilotState = {
   curriculum: CurriculumSnapshot;
+  authoredCourses: AuthoredCourse[];
   campaigns: CampaignRecord[];
   outreachPlans: OutreachRecord[];
   outreachHandoff: number | null;
@@ -63,6 +70,7 @@ export type PilotState = {
 export function initialState(): PilotState {
   return {
     curriculum: initialCurriculumSnapshot,
+    authoredCourses: [],
     campaigns: [],
     outreachPlans: [],
     outreachHandoff: null,
@@ -131,7 +139,9 @@ export function restoreState(raw: string | null): PilotState {
     const website = restoreWebsite(value.website);
     const outreachPlans = restoreOutreach(value.outreachPlans);
     return reconcileLaunchReadiness({
-      curriculum: restoreCurriculum(value.curriculum),      campaigns: restoreCampaigns(value.campaigns),
+      curriculum: restoreCurriculum(value.curriculum),
+      authoredCourses: restoreAuthoredCourses(value.authoredCourses),
+      campaigns: restoreCampaigns(value.campaigns),
       outreachPlans,
       outreachHandoff: eligibleCampaign(outreachPlans, value.outreachHandoff)?.id ?? null,
       classroom: restoreClassroom(value.classroom),

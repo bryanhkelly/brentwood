@@ -327,3 +327,13 @@ test("curriculum publishes immutable saved content versions independently of dra
   assert.deepEqual(restoreState(JSON.stringify({ ...seed, curriculum: second })).curriculum, second);
   assert.equal(publishCurriculum(second), second);
 });
+
+test("course creation isolates drafts and rejects duplicate course codes", async () => {
+  const { createAuthoredCourse } = await import("../../src/reference/fixtures/curriculum-state.ts");
+  const seed = initialState();
+  const course = createAuthoredCourse([], { code: "WORK-101", title: "Workplace communication", subject: "Workforce" })!;
+  assert.equal(course.curriculum.published, null);
+  assert.equal(createAuthoredCourse([course], { code: "work-101", title: "Duplicate", subject: "Workforce" }), undefined);
+  assert.deepEqual(restoreState(JSON.stringify({ ...seed, authoredCourses: [course] })).authoredCourses, [course]);
+  assert.equal(seed.curriculum.published, null);
+});
