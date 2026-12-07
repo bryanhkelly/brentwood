@@ -81,7 +81,9 @@ export function LearningOperations({ state, update, go, kind }: Props) {
             : offering.admission === "guardian"
               ? "Guardian consent required"
               : offering.admission === "application"
-                ? "Admission review required"
+                ? state.academicAdmissions[offering.id] === "submitted"
+                  ? "Awaiting institutional review"
+                  : "Admission review required"
                 : "Open",
           onOpen: () => go(registered ? classPath(offering.id) : demoRegistrationPath(offering.id)),
           onRegister: () => go(demoRegistrationPath(offering.id)),
