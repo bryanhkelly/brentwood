@@ -511,10 +511,11 @@ export function ScopedReporting({
       ids: ["activity-completions", "official-completion", "credentials", "attendance", "retention"],
     },
     { id: "evidence", label: "Participant evidence", ids: ["feedback", "goals", "confidence"] },
+    { id: "demand", label: "Learning demand", ids: [] },
   ];
   const visibleMeasures = isShcu
     ? scope.measures.filter((item) =>
-        shcuSections.find((section) => section.id === reportSection)?.ids.includes(item.id),
+        reportSection === "demand" ? item.id.startsWith("demand:") : shcuSections.find((section) => section.id === reportSection)?.ids.includes(item.id),
       )
     : scope.measures;
   if (isShcu && (reportSection === "overview" || reportSection === "participation")) {
@@ -592,7 +593,15 @@ export function ScopedReporting({
           ...item,
           context: context(item.id, item.definition, "Shared fictional ecosystem state"),
         }))}
-        visuals={isShcu && reportSection !== "overview" && reportSection !== "participation" ? [] : visuals}
+        visuals={isShcu && reportSection === "demand" && visibleMeasures.some(item => item.value !== null) ? [{
+          id: "learning-demand",
+          context: context("learning-demand", "Consenting SHCU learners selecting each interest; categories may overlap and small groups are withheld.", "Optional learner interest profiles"),
+          spec: {
+            kind: "comparison", title: "Reported learning interests", description: "Interest selections by consenting enrolled learners; not a forecast or a partition of learners.", valueLabel: "Participants",
+            points: visibleMeasures.map(item => ({ id: item.id, label: item.label.replace("Learning demand · ", ""), value: item.value })),
+          },
+          span: "full",
+        }] : isShcu && reportSection !== "overview" && reportSection !== "participation" ? [] : visuals}
         highlights={isShcu && reportSection === "overview" ? (() => {
           const { registrations, started, finished, capacity } = shcuParticipation(state);
           return [
@@ -641,7 +650,15 @@ export function ScopedReporting({
           ) : undefined
         }
         matrix={
-          breakdown &&
+          isShcu && reportSection === "demand" ? (
+            <DashboardPanel title="Learning demand evidence">
+              <Stack gap="compact">
+                <Typography as="p">Interests are volunteered by learners and aggregated only within the authorized institution.</Typography>
+                <Typography as="p" tone="muted">Interest categories with fewer than five consenting contributors are withheld. Reported interests indicate potential demand, not confirmed registrations or forecast enrollment.</Typography>
+                {!visibleMeasures.some(item => item.value !== null) && <Notice>There are not yet enough reportable interest selections to show a breakdown.</Notice>}
+              </Stack>
+            </DashboardPanel>
+          ) : breakdown &&
           (!isShcu || reportSection === "overview" || reportSection === "participation") && (
             <ReportMatrix
               title={breakdown.title}

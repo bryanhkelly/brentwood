@@ -1,7 +1,8 @@
 import { useState } from "react";
 import {
-  Button,
+  DashboardPanel,
   Field,
+  Link,
   Notice,
   ReportMatrix,
   ReportWorkspace,
@@ -153,6 +154,7 @@ export function CurrentIntelligence({
       });
     }
   }
+  if (kind === "impact") visuals.reverse();
   if (kind === "funding") {
     for (const id of ["funding_award_commitment", "funding_reconciled_receipts"]) {
       const row = allMeasures.find((item) => item.id === id);
@@ -223,8 +225,18 @@ export function CurrentIntelligence({
           },
         }))}
         activeSection={kind}
-        measures={measures.map((row) => ({ ...row, context: context(row) }))}
+        measures={(kind === "impact" ? [...measures].sort((a, b) => Number(b.id === "completion_decisions") - Number(a.id === "completion_decisions")) : measures).map((row) => ({ ...row, context: context(row) }))}
         visuals={visuals}
+        highlights={kind === "geography" ? [
+          { id: "distribution", label: "Delivery footprint", detail: "Local distributed classes and national online offerings are recorded separately." },
+          { id: "coverage", label: "Geographic evidence", detail: "Verified location assignments are not available. No coverage map or geographic reach total is inferred." },
+        ] : kind === "funding" ? [
+          { id: "commitments", label: "Award commitments", detail: "Committed funding, submitted claims and reconciled receipts represent distinct financial stages." },
+          { id: "curriculum", label: "Curriculum procurement", detail: "Order commitments, allocated payments and fulfilled licenses are tracked separately." },
+        ] : [
+          { id: "participation", label: kind === "impact" ? "Reviewed outcomes" : "Current participation", detail: kind === "impact" ? "Reviewed decisions require recorded completion evidence; activity alone is not an outcome." : "The offering table shows current registration and reviewed completion records, not historical trends." },
+          { id: "evidence", label: "Evidence coverage", detail: "Attendance and survey results remain restricted when the recorded population is too small." },
+        ]}
         detail={
           detail || active || fundingDetail
             ? {
@@ -332,7 +344,33 @@ export function CurrentIntelligence({
               selectedId={active?.id ?? null}
               onSelectionChange={focusOffering}
             />
-          ) : undefined
+          ) : kind === "funding" ? (
+            <ReportMatrix
+              title="Funding and procurement by site"
+              columns={[
+                { id: "funding_award_commitment", label: "Commitments", format: "usd" },
+                { id: "funding_claims", label: "Claims", format: "usd" },
+                { id: "funding_reconciled_receipts", label: "Reconciled receipts", format: "usd" },
+                { id: "curriculum_allocated_payments", label: "Curriculum payments", format: "usd" },
+              ]}
+              rows={sites.map(item => ({
+                id: item.id, label: item.label,
+                values: Object.fromEntries(currentIntelligence(state, "funding", item.id).map(row => [row.id, row.value])),
+                onOpen: () => inspect(item.id),
+              }))}
+              selectedId={site === "all" ? null : site}
+              onSelectionChange={id => {
+                setInvestigation(null);
+                setSite(id === "center" || id === "east-bay" ? id : "all");
+              }}
+            />
+          ) : (
+            <DashboardPanel title="Delivery and geographic attribution">
+              <Stack gap="compact">
+                {measures.map(row => <Typography key={row.id} as="p">{row.label}: {row.value === null ? "Unavailable" : row.value} · {row.definition}</Typography>)}
+              </Stack>
+            </DashboardPanel>
+          )
         }
         dataLabel="Fictional current snapshot"
         notice={
@@ -342,12 +380,11 @@ export function CurrentIntelligence({
           </Notice>
         }
         footer={
-          <Button
-            variant="outline"
-            onClick={() => go(kind === "funding" ? routes.networkOpportunities.path : routes.scopedReporting.path)}
-          >
-            {kind === "funding" ? "Review sponsored opportunities" : "Open scoped reporting"}
-          </Button>
+          <DashboardPanel title="Related workspace">
+            <Link href={"#" + (kind === "funding" ? routes.networkOpportunities.path : routes.scopedReporting.path)}>
+              {kind === "funding" ? "Sponsored opportunities" : "Organization reporting"}
+            </Link>
+          </DashboardPanel>
         }
       />
     </>
