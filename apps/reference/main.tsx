@@ -1479,6 +1479,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         ),
       };
     });
+  const personalResume = personalClasses.find((entry) => entry.openAllowed && entry.next);
+  const studentResume = [item, ...ecosystemClasses, ...practiceClasses].find((entry) => entry.openAllowed && entry.next);
   function updateClassroomProjection(classroom: PilotState["classroom"]) {
     const classroomLearner = restoreClassroomLearner(state.classroomLearner, classroom);
     update({
@@ -1578,7 +1580,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     page = (
       <LearnerDashboardPage
         classes={[item, ...ecosystemClasses, ...practiceClasses]}
-        resume={[item, ...ecosystemClasses, ...practiceClasses].find((entry) => entry.next)}
+        resume={studentResume}
         overallProgress={{
           value:
             result.value +
@@ -1846,7 +1848,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       <LearnerDashboardPage
         welcome={{ title: greeting.greeting, context: greeting.date }}
         classes={personalClasses.filter((entry) => entry.status.label !== "Completed")}
-        resume={personalClasses.find((entry) => entry.next)}
+        resume={personalResume}
         overallProgress={{
           value: personalClasses.reduce((sum, entry) => sum + entry.progress.value, 0),
           max: personalClasses.reduce((sum, entry) => sum + entry.progress.max, 0),
@@ -1862,49 +1864,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         key={activeRole}
         learnerName={identity.name}
         classes={personalClasses}
+        resume={personalResume}
         achievements={achievementCollection}
         onOpen={(id) => navigate(personalLearningPath(id))}
         overview={
           <Stack gap="relaxed">
-            <Panel title="Continue your learning">
-              {personalClasses.some((entry) => entry.next) ? (
-                <Grid columns={3}>
-                  {personalClasses.filter((entry) => entry.next).map((entry) => (
-                    <EntityCard
-                      key={entry.id}
-                      presentation="rich"
-                      navigation="card"
-                      title={entry.title}
-                      openLabel="Continue"
-                      href={entry.href + "?" + new URLSearchParams({ lesson: demoLessonId(entry.next!) })}
-                      leading={<Avatar name={entry.title} photoSrc={entry.imageSrc} shape="square" fallbackIcon="class" />}
-                      subtitle={entry.organization}
-                      meta={[entry.delivery, entry.scheduledDate].filter(Boolean).join(" · ")}
-                    >
-                      <Stack gap="standard">
-                        {entry.instructors.length > 0 && (
-                          <Typography as="p" variant="caption" tone="muted">
-                            {entry.instructors.length === 1 ? "Instructor" : "Instructors"}: {entry.instructors.join(", ")}
-                          </Typography>
-                        )}
-                        <Stack gap="compact">
-                          <Typography as="p" variant="caption" tone="muted">Next activity</Typography>
-                          <Typography as="p" variant="subheading">{entry.next}</Typography>
-                        </Stack>
-                        <DashboardProgress
-                          label={entry.title + " progress"}
-                          showLabel={false}
-                          {...entry.progress}
-                          description={entry.progress.value + " of " + entry.progress.max + " activities completed"}
-                        />
-                      </Stack>
-                    </EntityCard>
-                  ))}
-                </Grid>
-              ) : (
-                <Typography as="p" tone="muted">No unfinished classes.</Typography>
-              )}
-            </Panel>
             <LearningDiscovery {...discoveryProps} title="Upcoming classes" offerings={upcomingLearning} />
             <Link href={"#" + routes.calendar.path}>View learning opportunities on your calendar</Link>
             <Link href={"#" + accountSectionPath("learning")}>Edit my goals, interests and hobbies</Link>
@@ -2103,6 +2067,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     page = (
       <MyLearningPage
         learnerName={identity.name}
+        resume={studentResume}
         achievements={
           <Stack gap="relaxed">
             {achievementCollection}
