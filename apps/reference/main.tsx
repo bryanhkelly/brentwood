@@ -1,3 +1,4 @@
+import { clearWorkDraft, writeWorkDraft } from "./work-drafts";
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
@@ -1547,6 +1548,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         assignmentId={route.kind === "assignments" && "assignmentId" in route ? route.assignmentId : undefined}
         learnerRecordId={"learnerRecordId" in route ? route.learnerRecordId : undefined}
         threadId={route.kind === "messages" && "threadId" in route ? route.threadId : undefined}
+        storageFailed={storageFailed}
         persona={activeRole}
         state={state}
         update={update}
@@ -1750,7 +1752,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         key={route.kind + epoch}
         learner={route.kind === "assessmentAttempt"}
         state={state.assessment}
-        update={(assessment) => update({ ...state, assessment })}
+        drafts={{
+          values: state.workDrafts,
+          storageFailed,
+          write: (id, fields) => update({ ...state, workDrafts: writeWorkDraft(state.workDrafts, id, fields) }),
+          retry: () => update(state),
+        }}
+        update={(assessment, clearDraft) =>
+          update({ ...state, assessment, workDrafts: clearWorkDraft(state.workDrafts, clearDraft) })
+        }
       />
     );
   } else if (route.kind === "staffAttendance") {
@@ -2190,7 +2200,12 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         }
       >
         {storageFailed && (
-          <Notice tone="attention">Browser storage unavailable. Changes last only until reload.</Notice>
+          <Notice tone="attention">
+            <Stack>
+              <Typography>Browser storage unavailable. Changes last only until reload.</Typography>
+              <Button variant="outline" onClick={() => update(state)}>Retry local save</Button>
+            </Stack>
+          </Notice>
         )}
         {accountStorageFailed && (
           <Notice tone="attention">Account preferences cannot be stored. Changes last until reload.</Notice>

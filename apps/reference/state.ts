@@ -1,3 +1,4 @@
+import { restoreWorkDrafts, type WorkDrafts } from "./work-drafts.ts";
 import { initialResources, restoreResources, type ResourceState } from "./resource-state.ts";
 import { initialMessages, restoreMessageWorkspace, type MessageWorkspace } from "./message-state.ts";
 import {
@@ -209,6 +210,7 @@ export type PilotState = {
   enrichmentReviewed: boolean;
   completed: string[];
   notes: Record<string, string>;
+  workDrafts: WorkDrafts;
   attendance: Record<string, string>;
   roomOperations: RoomOperationsState; // Historical session-linked records.
   roomSupervision: RoomSupervision;
@@ -341,6 +343,7 @@ export function initialState(): PilotState {
     enrichmentReviewed: false,
     completed: ["intro"],
     notes: {},
+    workDrafts: {},
     applicantEnrolled: false,
     replies: [],
     messageWorkspace: initialMessages,
@@ -514,6 +517,7 @@ export function restoreState(raw: string | null): PilotState {
       website,
       launch: restoreLaunch(value.launch, website.published !== null),
       notes,
+      workDrafts: restoreWorkDrafts(value.workDrafts),
       attendance,
       roomOperations: restoreRoomOperations(value.roomOperations),
       roomSupervision: restoreRoomSupervision(value.roomSupervision),

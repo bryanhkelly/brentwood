@@ -1,3 +1,4 @@
+import { clearWorkDraft, restoreWorkDrafts, writeWorkDraft } from "./work-drafts.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { advanceSurvey, submitSurvey } from "./survey-state.ts";
@@ -64,6 +65,24 @@ test("notes survive reload, invalid data resets or is discarded", () => {
     completed: ["intro"],
     notes: { intro: "ok" },
   });
+});
+
+test("working copies survive reload and remain separate by actor, record and revision", () => {
+  const key = "dashboard:assignment-response:a3:1";
+  const staffKey = "teaching:assignment-author:a3:1";
+  const seed = initialState();
+  const workDrafts = writeWorkDraft(writeWorkDraft(seed.workDrafts, key, { response: "  unfinished answer  " }), staffKey, {
+    instructions: "Private instructor draft",
+  });
+  const restored = restoreState(JSON.stringify({ ...seed, workDrafts }));
+  assert.equal(restored.workDrafts[key]?.response, "  unfinished answer  ");
+  assert.equal(restored.workDrafts[staffKey]?.instructions, "Private instructor draft");
+  assert.equal(restored.assignments.find((record) => record.id === "a3")?.response, undefined);
+  assert.deepEqual(clearWorkDraft(restored.workDrafts, key), {
+    [staffKey]: { instructions: "Private instructor draft" },
+  });
+  assert.deepEqual(restoreWorkDrafts({ "unknown:assignment-response:a3": { response: "invalid" } }), {});
+  assert.deepEqual(initialState().workDrafts, {});
 });
 
 test("catalog destinations resolve; malformed and unknown routes do not", () => {

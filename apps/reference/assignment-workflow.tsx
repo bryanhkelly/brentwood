@@ -1,5 +1,5 @@
-import { useState } from "react";
 import { Button, Field, Input, Notice, Panel, RecordFacts, Stack, Textarea, Typography } from "@becomuna/brentwood";
+import { DraftFeedback, type DraftAccess } from "./work-draft-feedback";
 import {
   assignmentStatus,
   finalizeAssignmentGrade,
@@ -17,31 +17,36 @@ export function AssignmentAuthor({
   records,
   record,
   onSave,
+  drafts,
 }: {
   records: AssignmentRecord[];
   record?: AssignmentRecord;
-  onSave: (records: AssignmentRecord[]) => void;
+  onSave: (records: AssignmentRecord[], clearDraft?: string) => void;
+  drafts: DraftAccess;
 }) {
-  const [title, setTitle] = useState(record?.title ?? "");
-  const [instructions, setInstructions] = useState(record?.instructions ?? "");
-  const [dueDate, setDueDate] = useState(record?.dueDate ?? "");
-  const [max, setMax] = useState(String(record?.max ?? 20));
+  const draftKey = "teaching:assignment-author:" + (record ? record.id + ":" + record.revision : "new");
+  const fields = drafts.values[draftKey] ?? {};
+  const title = fields.title ?? record?.title ?? "";
+  const instructions = fields.instructions ?? record?.instructions ?? "";
+  const dueDate = fields.dueDate ?? record?.dueDate ?? "";
+  const max = fields.max ?? String(record?.max ?? 20);
   const valid = !!title.trim() && !!instructions.trim() && !!max.trim() && Number(max) >= 0 && Number(max) <= 10000;
   return (
     <Panel title={record ? "Edit draft assignment" : "Create assignment"}>
       <Stack>
         <Field label="Assignment title" required>
-          <Input maxLength={200} value={title} onChange={(event) => setTitle(event.target.value)} />
+          <Input maxLength={200} value={title} onChange={(event) => drafts.write(draftKey, { title: event.target.value })} />
         </Field>
         <Field label="Instructions" required>
-          <Textarea maxLength={12000} value={instructions} onChange={(event) => setInstructions(event.target.value)} />
+          <Textarea maxLength={12000} value={instructions} onChange={(event) => drafts.write(draftKey, { instructions: event.target.value })} />
         </Field>
         <Field label="Due date">
-          <Input type="date" value={dueDate} onChange={(event) => setDueDate(event.target.value)} />
+          <Input type="date" value={dueDate} onChange={(event) => drafts.write(draftKey, { dueDate: event.target.value })} />
         </Field>
         <Field label="Maximum points" required>
-          <Input type="number" min={0} max={10000} value={max} onChange={(event) => setMax(event.target.value)} />
+          <Input type="number" min={0} max={10000} value={max} onChange={(event) => drafts.write(draftKey, { max: event.target.value })} />
         </Field>
+        <DraftFeedback drafts={drafts} draftKey={draftKey} />
         <Button
           disabled={!valid}
           onClick={() => {
@@ -51,7 +56,7 @@ export function AssignmentAuthor({
               record?.id,
               record?.revision,
             );
-            if (next !== records) onSave(next);
+            if (next !== records) onSave(next, draftKey);
           }}
         >
           Save assignment draft
@@ -66,18 +71,23 @@ export function AssignmentDetail({
   records,
   persona,
   update,
+  drafts,
 }: {
   record: AssignmentRecord;
   records: AssignmentRecord[];
   persona: Persona;
-  update: (records: AssignmentRecord[]) => void;
+  update: (records: AssignmentRecord[], clearDraft?: string) => void;
+  drafts: DraftAccess;
 }) {
-  const [response, setResponse] = useState("");
+  const responseKey = "dashboard:assignment-response:" + record.id + ":" + record.revision;
+  const response = drafts.values[responseKey]?.response ?? "";
   const head = record.grades.at(-1);
   const result = releasedGrade(record);
-  const [points, setPoints] = useState(head?.points ?? "");
-  const [feedback, setFeedback] = useState(head?.feedback ?? "");
-  const [reason, setReason] = useState("");
+  const gradeKey = "teaching:assignment-grade:" + record.id + ":" + (head?.revision ?? 0);
+  const gradeFields = drafts.values[gradeKey] ?? {};
+  const points = gradeFields.points ?? head?.points ?? "";
+  const feedback = gradeFields.feedback ?? head?.feedback ?? "";
+  const reason = gradeFields.reason ?? "";
   const staff = persona === "teaching";
   return (
     <Stack gap="relaxed">
@@ -106,7 +116,7 @@ export function AssignmentDetail({
         </Stack>
       </Panel>
       {staff && record.state === "draft" && (
-        <AssignmentAuthor key={record.revision} record={record} records={records} onSave={update} />
+        <AssignmentAuthor key={record.revision} record={record} records={records} onSave={update} drafts={drafts} />
       )}
       {record.state === "published" && (
         <Panel title="Alex Morgan · Submission">
@@ -116,11 +126,19 @@ export function AssignmentDetail({
             ) : persona === "dashboard" ? (
               <>
                 <Field label="Your response" required>
-                  <Textarea maxLength={12000} value={response} onChange={(event) => setResponse(event.target.value)} />
+                  <Textarea
+                    maxLength={12000}
+                    value={response}
+                    onChange={(event) => drafts.write(responseKey, { response: event.target.value })}
+                  />
                 </Field>
+                <DraftFeedback drafts={drafts} draftKey={responseKey} />
                 <Button
-                  disabled={!response.trim()}
-                  onClick={() => update(submitAssignment(records, record.id, response))}
+                  disabled={!response.trim() || drafts.storageFailed}
+                  onClick={() => {
+                    const next = submitAssignment(records, record.id, response);
+                    if (next !== records) update(next, responseKey);
+                  }}
                 >
                   Submit assignment
                 </Button>
@@ -143,22 +161,23 @@ export function AssignmentDetail({
                 min={0}
                 max={record.max}
                 value={points}
-                onChange={(event) => setPoints(event.target.value)}
+                onChange={(event) => drafts.write(gradeKey, { points: event.target.value })}
               />
             </Field>
             <Field label="Feedback">
-              <Textarea maxLength={4000} value={feedback} onChange={(event) => setFeedback(event.target.value)} />
+              <Textarea maxLength={4000} value={feedback} onChange={(event) => drafts.write(gradeKey, { feedback: event.target.value })} />
             </Field>
             {head && (
               <Field label="Revision reason" required>
-                <Input maxLength={1000} value={reason} onChange={(event) => setReason(event.target.value)} />
+                <Input maxLength={1000} value={reason} onChange={(event) => drafts.write(gradeKey, { reason: event.target.value })} />
               </Field>
             )}
+            <DraftFeedback drafts={drafts} draftKey={gradeKey} />
             <Button
-              disabled={!validPoints(points, record.max) || (!!head && !reason.trim())}
+              disabled={!validPoints(points, record.max) || (!!head && !reason.trim()) || drafts.storageFailed}
               onClick={() => {
-                update(finalizeAssignmentGrade(records, record.id, head?.revision ?? 0, points, feedback, reason));
-                setReason("");
+                const next = finalizeAssignmentGrade(records, record.id, head?.revision ?? 0, points, feedback, reason);
+                if (next !== records) update(next, gradeKey);
               }}
             >
               Finalize grade

@@ -1376,6 +1376,11 @@ try {
   await page.getByLabel("Assignment title").fill("Evidence practice journey");
   await page.getByLabel("Instructions").fill("Compare two independent sources.");
   await page.getByLabel("Maximum points").fill("10");
+  await page.reload();
+  await page.getByRole("button", { name: "Create assignment", exact: true }).click();
+  assert.equal(await page.getByLabel("Assignment title").inputValue(), "Evidence practice journey");
+  assert.equal(await page.getByLabel("Instructions").inputValue(), "Compare two independent sources.");
+  assert.equal(await page.getByLabel("Maximum points").inputValue(), "10");
   await page.getByRole("button", { name: "Save assignment draft" }).click();
   await page.waitForURL("**/#/learning/assignments/a4");
   await page.goto(origin + "/#/");
@@ -1387,11 +1392,16 @@ try {
   await page.goto(origin + "/#/");
   await page.goto(origin + "/#/learning/assignments/a4");
   await page.getByLabel("Your response").fill("I verified both sources.");
+  await page.reload();
+  assert.equal(await page.getByLabel("Your response").inputValue(), "I verified both sources.");
   await page.getByRole("button", { name: "Submit assignment" }).click();
   await page.goto(origin + "/#/teaching");
   await page.goto(origin + "/#/learning/assignments/a4");
   await page.getByLabel("Points awarded").fill("8");
   await page.getByLabel("Feedback", { exact: true }).fill("Good independent comparison.");
+  await page.reload();
+  assert.equal(await page.getByLabel("Points awarded").inputValue(), "8");
+  assert.equal(await page.getByLabel("Feedback", { exact: true }).inputValue(), "Good independent comparison.");
   await page.getByRole("button", { name: "Finalize grade" }).click();
   await page.goto(origin + "/#/family");
   await page.goto(origin + "/#/learning/assignments/a4");
@@ -1424,6 +1434,11 @@ try {
   await page.goto(origin + "/#/learning/assessments/pilot");
   await page.getByRole("button", { name: "Start assessment" }).click();
   await page.getByLabel("Assessment response").fill("Compare independent evidence and verify the original source.");
+  await page.reload();
+  assert.equal(
+    await page.getByLabel("Assessment response").inputValue(),
+    "Compare independent evidence and verify the original source.",
+  );
   await page.getByRole("button", { name: "Save response" }).click();
   await page.reload();
   await page.getByRole("button", { name: "Review submission" }).click();
