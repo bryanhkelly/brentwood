@@ -37,6 +37,10 @@ import { type Persona, homeFor } from "./persona";
 import type { PilotState } from "./state";
 
 export type AccountValues = Record<string, string>;
+
+export function displayDensity(value: string | undefined) {
+  return value === "Compact" ? "compact" : value === "Comfortable" ? "comfortable" : "standard";
+}
 export type AccountPreferences = Partial<Record<Persona, AccountValues>>;
 export const accountStorageKey = "brentwood-reference:account:v1";
 
@@ -117,7 +121,26 @@ const fields: Partial<Record<AccountSection, readonly Setting[]>> = {
   ],
   appearance: [
     { id: "theme", label: "Theme", options: ["System", "Light", "Dark"], initial: "System" },
-    { id: "density", label: "Display density", options: ["Comfortable", "Compact"], initial: "Comfortable" },
+    {
+      id: "density",
+      label: "Display density",
+      options: ["Standard", "Comfortable", "Compact"],
+      initial: "Standard",
+    },
+    {
+      id: "workspaceWidth",
+      label: "Workspace width",
+      options: ["Adaptive", "Centered", "Full width"],
+      initial: "Adaptive",
+      description: "Applies to dashboards and wide workspaces. Reading and routine forms retain their readable width.",
+    },
+    {
+      id: "navigationLayout",
+      label: "Navigation",
+      options: ["Expanded", "Icons only", "Automatic"],
+      initial: "Expanded",
+      description: "Automatic uses an icon rail on smaller desktop windows. Mobile navigation is always available.",
+    },
   ],
   language: [
     { id: "locale", label: "Regional format", options: ["en-US", "en-GB", "es-US"], initial: "en-US" },
@@ -209,7 +232,7 @@ const sectionDescriptions: Record<AccountSection, string> = {
   security: "Review how you sign in and manage access to your account.",
   privacy: "Choose how your profile and contact information may be shared.",
   notifications: "Choose which updates you receive and how they reach you.",
-  appearance: "Personalize the way your workspace looks.",
+  appearance: "Personalize the way your workspace looks and uses available space.",
   language: "Set your regional formats and time zone.",
   accessibility: "Personalize your learning experience and request accessible media when available.",
   organizations: "Review your organization relationships and workspace access.",
@@ -688,7 +711,7 @@ export function AccountExperience({
                 <Panel key={group.title} title={group.title} description={group.description}>
                   <SettingsList>
                     {group.settings.map((setting) =>
-                      section === "appearance" && setting.options ? (
+                      section === "appearance" && (setting.id === "theme" || setting.id === "density") && setting.options ? (
                         <Stack key={setting.id} gap="compact">
                           <Typography as="h3" variant="subheading">
                             {setting.label}
@@ -696,7 +719,7 @@ export function AccountExperience({
                           <Typography as="p" tone="muted" variant="caption">
                             {settingDescriptions[setting.id]}
                           </Typography>
-                          <Grid columns={setting.id === "theme" ? 3 : 2}>
+                          <Grid columns={3}>
                             {setting.options.map((option) => (
                               <SelectionCard
                                 key={option}
@@ -718,7 +741,7 @@ export function AccountExperience({
                                             ? "light"
                                             : "system"
                                     }
-                                    density={setting.id === "density" && option === "Compact" ? "compact" : "standard"}
+                                    density={displayDensity(setting.id === "density" ? option : draft.density)}
                                   />
                                 }
                                 checked={(draft[setting.id] ?? setting.initial) === option}

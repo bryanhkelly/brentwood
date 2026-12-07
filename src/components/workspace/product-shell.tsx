@@ -3,6 +3,7 @@ import {
   useId,
   useRef,
   useState,
+  useSyncExternalStore,
   type ReactNode,
   type ComponentProps,
   type FocusEvent,
@@ -299,6 +300,16 @@ export function ProductContextSwitcher({
   );
 }
 
+const compactDesktopQuery = "(min-width: 1024px) and (max-width: 1279px)";
+function subscribeCompactDesktop(notify: () => void) {
+  const media = window.matchMedia(compactDesktopQuery);
+  media.addEventListener("change", notify);
+  return () => media.removeEventListener("change", notify);
+}
+function compactDesktopSnapshot() {
+  return window.matchMedia(compactDesktopQuery).matches;
+}
+
 export function ProductShell({
   groups,
   context,
@@ -307,6 +318,7 @@ export function ProductShell({
   footer,
   children,
   collapsed,
+  automaticCollapse = false,
   onCollapsedChange,
   navigationMode = "workspace",
   onNavigate,
@@ -319,14 +331,17 @@ export function ProductShell({
   footer?: ReactNode;
   children: ReactNode;
   collapsed?: boolean;
+  /** Responsive default when no explicit collapsed state has been supplied. */
+  automaticCollapse?: boolean;
   onCollapsedChange?: (value: boolean) => void;
   navigationMode?: "workspace" | "account" | "none";
   onNavigate?: (item: ProductNavigationItem, event: MouseEvent<HTMLAnchorElement>) => void;
 }) {
   const { strings } = useBrentwood();
-  const [localCollapsed, setLocalCollapsed] = useState(false);
+  const [localCollapsed, setLocalCollapsed] = useState<boolean | undefined>(undefined);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const isCollapsed = collapsed ?? localCollapsed;
+  const compactDesktop = useSyncExternalStore(subscribeCompactDesktop, compactDesktopSnapshot, () => false);
+  const isCollapsed = collapsed ?? localCollapsed ?? (automaticCollapse && compactDesktop);
   const hasNavigation = navigationMode !== "none";
   const mode = navigationMode === "account" ? "account" : "workspace";
   const navId = useId(),
@@ -358,7 +373,7 @@ export function ProductShell({
     });
   }
   function toggleCollapsed() {
-    if (collapsed === undefined) setLocalCollapsed(!isCollapsed);
+    if (collapsed === undefined && !(automaticCollapse && onCollapsedChange)) setLocalCollapsed(!isCollapsed);
     onCollapsedChange?.(!isCollapsed);
   }
   useEffect(() => {

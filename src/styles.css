@@ -166,6 +166,7 @@
   --page-pad-bottom: 3rem;
   --content-reading: 48rem;
   --content-standard: 64rem;
+  --content-centered: 80rem;
   --content-wide: 112rem;
   --content-dashboard: 128rem;
   --workspace-rail-min: 17rem;
@@ -556,7 +557,16 @@
   --space-relaxed: 1rem;
   --space-section: 1.5rem;
 }
-/* Standard density inside a compact page restores the :root values. */
+[data-density="comfortable"]:not(.v7-table) {
+  --control-height-standard: 2.75rem;
+  --control-height-comfortable: 3rem;
+  --table-cell-standard: 0.75rem;
+  --table-cell-comfortable: 1rem;
+  --space-standard: 1.25rem;
+  --space-relaxed: 1.75rem;
+  --space-section: 2.5rem;
+}
+/* Standard density inside another density scope restores the :root values. */
 [data-density="standard"]:not(.v7-table) {
   --control-height-standard: 2.5rem;
   --control-height-comfortable: 2.75rem;
@@ -635,6 +645,14 @@ body {
 }
 .can-page-frame[data-width="dashboard"] {
   --can-page-width: var(--content-dashboard);
+}
+/* Preferences change workspace geometry only; focused reading and forms retain their limits. */
+[data-workspace-width="centered"] .can-page-frame:is([data-width="wide"], [data-width="dashboard"]) {
+  --can-page-width: var(--content-centered);
+  margin-inline: auto;
+}
+[data-workspace-width="full"] .can-page-frame:is([data-width="wide"], [data-width="dashboard"]) {
+  --can-page-width: none;
 }
 /* A page inside the product shell fills the remaining viewport, not a second full viewport. */
 [data-product-shell] .can-page {

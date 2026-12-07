@@ -41,6 +41,7 @@ import { accountSectionPath, classPath, educatorClassPath, resolveRoute, routes,
 import {
   AccountExperience,
   accountIdentity,
+  displayDensity,
   accountStorageKey,
   readAccountPreferences,
   type AccountValues,
@@ -384,7 +385,13 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         accountValues.theme === "Dark" || ((accountValues.theme ?? "System") === "System" && media.matches)
           ? "dark"
           : "light";
-      document.documentElement.dataset.density = accountValues.density === "Compact" ? "compact" : "standard";
+      document.documentElement.dataset.density = displayDensity(accountValues.density);
+      document.documentElement.dataset.workspaceWidth =
+        accountValues.workspaceWidth === "Full width"
+          ? "full"
+          : accountValues.workspaceWidth === "Centered"
+            ? "centered"
+            : "adaptive";
       if (accountValues.motion === "Prefer reduced motion") document.documentElement.dataset.motion = "reduce";
       else delete document.documentElement.dataset.motion;
     };
@@ -394,9 +401,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       media.removeEventListener("change", apply);
       delete document.documentElement.dataset.theme;
       delete document.documentElement.dataset.density;
+      delete document.documentElement.dataset.workspaceWidth;
       delete document.documentElement.dataset.motion;
     };
-  }, [accountValues.theme, accountValues.density, accountValues.motion]);
+  }, [accountValues.theme, accountValues.density, accountValues.workspaceWidth, accountValues.motion]);
   const inAccount = path === routes.account.path || path.startsWith(routes.account.path + "/");
   const notifications = notificationItems(activeRole, state);
   const navEntries =
@@ -1158,6 +1166,13 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     >
       <ProductShell
         navigationMode={inAccount ? "none" : "workspace"}
+        automaticCollapse={accountValues.navigationLayout === "Automatic"}
+        collapsed={
+          accountValues.navigationLayout === "Automatic" ? undefined : accountValues.navigationLayout === "Icons only"
+        }
+        onCollapsedChange={(collapsed) =>
+          saveAccountValues({ ...accountValues, navigationLayout: collapsed ? "Icons only" : "Expanded" })
+        }
         groups={
           inAccount
             ? []
