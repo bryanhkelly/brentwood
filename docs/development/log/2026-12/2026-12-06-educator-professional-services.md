@@ -1,0 +1,3 @@
+# Independent educator professional services
+
+Reused and parameterized canonical ProfessionalServicesPage with backwards-compatible presentation props. Added synthetic service publication, client discovery, independent requests, explicit role-specific acceptance/delivery/review, appointment selection, withdrawal history and simulated settlement. Practice dashboard, public educator profile and earnings link to the same reference state. No custom styles or competing service lifecycle page. Existing institutional service fixture remains unchanged. No additional test suite; CI and visual acceptance pending. Virtual fixed-duration synthetic slots only, no production calendar, payment, CRM or authorization integration.

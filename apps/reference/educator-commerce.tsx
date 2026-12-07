@@ -37,6 +37,7 @@ import {
 } from "./educator-state";
 import { educatorClassPath, routes } from "./routes";
 import { licensingTotals } from "./licensing-state";
+import { professionalTotals } from "./professional-state";
 import { siteProjection, type PilotState } from "./state";
 
 export function EducatorCommerce({
@@ -174,6 +175,18 @@ export function EducatorCommerce({
               </Panel>
             )}
           </>
+        )}
+        {earnings && (
+          <Panel title="Professional services" description="Separate from class tuition and curriculum licenses.">
+            <Stack>
+              <RecordFacts items={[
+                { label: "Active engagement pipeline (not earned)", value: money(professionalTotals(state.professional).pipeline) },
+                { label: "Delivered engagements", value: String(professionalTotals(state.professional).delivered) },
+                { label: "Simulated settled service fees", value: money(professionalTotals(state.professional).settled) },
+              ]} />
+              <Button variant="outline" onClick={() => go(routes.educatorServices.path)}>Manage professional engagements</Button>
+            </Stack>
+          </Panel>
         )}
         {earnings && (
           <Panel title="Curriculum licensing" description="Separate from teaching tuition; all transactions are simulated.">

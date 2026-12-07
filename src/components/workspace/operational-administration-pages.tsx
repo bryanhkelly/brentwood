@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Combobox, type ComboboxOption } from "../ui/combobox";
 import { Field } from "../ui/field";
@@ -40,6 +40,14 @@ export type ProfessionalServicesPageProps = {
   slots: readonly string[];
   agreedSlot: string;
   earnings: string;
+  serviceOptions?: readonly { value: string; label: string }[];
+  scope?: string;
+  deliverable?: string;
+  feeBasis?: string;
+  subtitle?: string;
+  actions?: ReactNode;
+  notice?: ReactNode;
+  strictRoles?: boolean;
   onViewChange: (view: EngagementView) => void;
   onViewpointChange: (viewpoint: "organization" | "provider") => void;
   onProviderChange: (id: string) => void;
@@ -51,7 +59,14 @@ export type ProfessionalServicesPageProps = {
 };
 export function ProfessionalServicesPage({
   view, status, viewpoint, provider, providers, providerDescription, availability, service, slot, slots,
-  agreedSlot, earnings, onViewChange, onViewpointChange, onProviderChange, onServiceChange,
+  agreedSlot, earnings, serviceOptions = [
+    { value: "curriculum", label: "Curriculum implementation" },
+    { value: "training", label: "Staff training" },
+  ],
+  scope = "Scope: two facilitated staff sessions. Terms remain the application-owned contract.",
+  deliverable = "Implementation plan", feeBasis = "Application-owned contract",
+  subtitle = "Discovery, acceptance, scheduling, delivery, review and settlement stay independent. Opening a stage does not change the engagement.",
+  actions, notice, strictRoles = false, onViewChange, onViewpointChange, onProviderChange, onServiceChange,
   onSlotChange, onRequest, onAgreeSchedule, onAdvance,
 }: ProfessionalServicesPageProps) {
   const titleId = useId();
@@ -65,9 +80,11 @@ export function ProfessionalServicesPage({
         titleId={titleId}
         title="Professional services"
         eyebrow="Provider engagement"
-        subtitle="Discovery, acceptance, scheduling, delivery, review and settlement stay independent. Opening a stage does not change the engagement."
+        subtitle={subtitle}
+        actions={actions}
       />
       <Stack gap="relaxed">
+        {notice}
         <p role="status">Engagement status: {engagementLabel[status]}</p>
         <Inline>
           <Button
@@ -111,7 +128,7 @@ export function ProfessionalServicesPage({
                   {providerDescription}
                 </Typography>
                 <StatusBadge tone="success">Available</StatusBadge>
-                <Button className="self-start" onClick={() => onViewChange("request")}>
+                <Button disabled={strictRoles && viewpoint === "provider"} className="self-start" onClick={() => onViewChange("request")}>
                   Request engagement
                 </Button>
               </Stack>
@@ -121,7 +138,7 @@ export function ProfessionalServicesPage({
                 items={[
                   { label: "Engagement type", value: "Consulting" },
                   { label: "Availability", value: availability },
-                  { label: "Fee basis", value: "Application-owned contract" },
+                  { label: "Fee basis", value: feeBasis },
                   { label: "Cancellation", value: "Either party can cancel before delivery" },
                 ]}
               />
@@ -141,8 +158,7 @@ export function ProfessionalServicesPage({
               </Field>
               <Field label="Requested service">
                 <Select value={service} disabled={status !== "none" && status !== "cancelled"} onChange={(event) => onServiceChange(event.target.value)}>
-                  <option value="curriculum">Curriculum implementation</option>
-                  <option value="training">Staff training</option>
+                  {serviceOptions.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
                 </Select>
               </Field>
               <Typography as="p" variant="body">
@@ -150,7 +166,7 @@ export function ProfessionalServicesPage({
               </Typography>
               <Button
                 className="self-start"
-                disabled={status !== "none" && status !== "cancelled"}
+                disabled={(status !== "none" && status !== "cancelled") || (strictRoles && viewpoint === "provider")}
                 onClick={() => setConfirm(true)}
               >
                 Submit request
@@ -173,7 +189,7 @@ export function ProfessionalServicesPage({
                   Accept engagement
                 </Button>
               )}
-              {viewpoint === "organization" && status === "requested" && (
+              {viewpoint === "organization" && status === "requested" && !strictRoles && (
                 <Button className="self-start" onClick={() => onAdvance("accepted")}>
                   Record provider acceptance
                 </Button>
@@ -194,17 +210,18 @@ export function ProfessionalServicesPage({
                     <Select
                       value={slot}
                       onChange={(event) => onSlotChange(event.target.value)}
-                      disabled={status !== "accepted"}
+                      disabled={status !== "accepted" || (strictRoles && viewpoint === "provider")}
                     >
                       {slots.map((value) => <option key={value}>{value}</option>)}
                     </Select>
                   </Field>
                   <Typography as="p" variant="body">
-                    Scope: two facilitated staff sessions. Terms remain the application-owned contract.
+                    {scope}
                   </Typography>
-                  {status === "accepted" && (
+                  {status === "accepted" && (!strictRoles || viewpoint === "organization") && (
                     <Button
                       className="self-start"
+                      disabled={strictRoles && !slots.includes(slot)}
                       onClick={() => {
                         onAgreeSchedule();
                       }}
@@ -234,7 +251,7 @@ export function ProfessionalServicesPage({
                   <Typography as="p" variant="body">
                     Delivery is recorded separately from scheduling{agreedSlot ? ` for ${agreedSlot}` : ""}.
                   </Typography>
-                  {status === "scheduled" && (
+                  {status === "scheduled" && (!strictRoles || viewpoint === "provider") && (
                     <Button className="self-start" onClick={() => onAdvance("delivered")}>
                       Record delivery
                     </Button>
@@ -260,7 +277,7 @@ export function ProfessionalServicesPage({
                 rows={[
                   {
                     id: "d1",
-                    name: "Implementation plan",
+                    name: deliverable,
                     state:
                       status === "reviewed" || status === "settled"
                         ? "Accepted"
@@ -275,7 +292,7 @@ export function ProfessionalServicesPage({
                   { id: "state", title: "State", render: (row) => row.state },
                 ]}
               />
-              {status === "delivered" && (
+              {status === "delivered" && (!strictRoles || viewpoint === "organization") && (
                 <Button className="self-start" onClick={() => onAdvance("reviewed")}>
                   Accept deliverables
                 </Button>
@@ -288,7 +305,7 @@ export function ProfessionalServicesPage({
             <Stack>
               <RecordFacts
                 items={[
-                  { label: "Terms", value: "Illustrative fee basis, not a payout" },
+                  { label: "Terms", value: strictRoles ? feeBasis : "Illustrative fee basis, not a payout" },
                   {
                     label: "Earnings",
                     value:
@@ -299,7 +316,7 @@ export function ProfessionalServicesPage({
                   { label: "Settlement", value: engagementLabel[status] },
                 ]}
               />
-              {status === "reviewed" && (
+              {status === "reviewed" && (!strictRoles || viewpoint === "organization") && (
                 <Button className="self-start" onClick={() => onAdvance("settled")}>
                   Record settlement
                 </Button>

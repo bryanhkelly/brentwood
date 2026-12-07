@@ -48,6 +48,8 @@ import {
 import { educatorClassPath, educatorCoursePath, routes } from "./routes";
 import { educatorCourses, primaryEducatorCourse } from "./curriculum";
 import { licensingTotals } from "./licensing-state";
+import { engagementLabels, professionalTotals } from "./professional-state";
+import { serviceEngagementPath } from "./routes";
 import { instructorFor, siteProjection, type PilotState } from "./state";
 
 type Kind =
@@ -180,6 +182,7 @@ export function EducatorExperience({
                 ["My offerings", "Propose and publish classes", "program", routes.offerings.path],
                 ["Earnings", "Review practice finances", "evidence", routes.educatorEarnings.path],
                 ["Curriculum licensing", "Publish and license your content", "class", routes.publisherLicensing.path],
+                ["My services", "Manage consulting and private instruction", "program", routes.educatorServices.path],
               ] as const).map(([label, description, icon, path]) => (
                 <DashboardShortcut key={path} title={label} description={description} icon={<ProductIcon name={icon} />}>
                   <Link href={"#" + path}>{label}</Link>
@@ -211,6 +214,19 @@ export function EducatorExperience({
                   }))}
                   emptyMessage="No classes yet. Publish curriculum and submit your first class proposal."
                 />
+              </DashboardPanel>
+              <DashboardPanel title="Professional engagements" action={<Button onClick={open("educatorServices")}>Manage services</Button>}>
+                <RecordFacts items={[
+                  { label: "Active engagements", value: String(professionalTotals(state.professional).active) },
+                  { label: "Simulated service earnings", value: money(professionalTotals(state.professional).settled) },
+                ]} />
+                <DashboardPreviewList items={state.professional.engagements.filter((item) => item.status !== "none").map((item) => ({
+                  id: item.id,
+                  title: state.professional.services.find((row) => row.id === item.serviceId)?.title ?? "Service",
+                  description: item.agreedSlot || engagementLabels[item.status],
+                  href: "#" + serviceEngagementPath(item.id, true),
+                  status: <StatusBadge tone="neutral">{engagementLabels[item.status]}</StatusBadge>,
+                }))} emptyMessage="Client requests and appointments appear here." />
               </DashboardPanel>
               <DashboardPanel title="Upcoming classes">
                 <DashboardTimeline

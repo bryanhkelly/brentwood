@@ -37,6 +37,7 @@ import {
 } from "../../src/reference/fixtures/curriculum-state.ts";
 
 import { initialPractice, restorePractice, type PracticeState } from "./educator-state.ts";
+import { initialProfessional, restoreProfessional, type ProfessionalState } from "./professional-state.ts";
 import { initialOpportunities, restoreOpportunities, type OpportunityState } from "./opportunity-state.ts";
 import { initialLicensing, licensingCourses, restoreLicensing, type LicensingState } from "./licensing-state.ts";
 
@@ -101,6 +102,7 @@ export type PilotState = {
   engagement: EngagementRecord;
   grantRegistry: GrantRegistry;
   practice: PracticeState;
+  professional: ProfessionalState;
   opportunities: OpportunityState;
   licensing: LicensingState;
   educatorCurriculum: CurriculumSnapshot;
@@ -149,6 +151,7 @@ export function initialState(): PilotState {
     engagement: initialEngagement(),
     grantRegistry: initialRegistry(),
     practice: initialPractice(),
+    professional: initialProfessional(),
     opportunities: initialOpportunities(),
     licensing: initialLicensing(),
     educatorCurriculum: structuredClone(independentCurriculumSeed),
@@ -252,6 +255,7 @@ export function restoreState(raw: string | null): PilotState {
       engagement: restoreEngagement(value.engagement),
       grantRegistry: restoreRegistry(value.grantRegistry),
       practice,
+      professional: restoreProfessional(value.professional),
       opportunities: restoreOpportunities(value.opportunities, practice),
       licensing: restoreLicensing(value.licensing, licensingCourses(educatorCurriculum, educatorAuthoredCourses)),
       educatorCurriculum,

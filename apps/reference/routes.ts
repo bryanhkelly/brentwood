@@ -113,6 +113,18 @@ export const routes = {
     label: "My opportunities",
     icon: "program",
   },
+  educatorServices: {
+    path: "/teaching/practice/services",
+    catalogId: "commerce.services",
+    label: "My services",
+    icon: "program",
+  },
+  serviceDiscovery: {
+    path: "/marketplace/educators/services",
+    catalogId: "commerce.services",
+    label: "Educator services",
+    icon: "program",
+  },
   educatorEarnings: {
     path: "/teaching/earnings",
     catalogId: "commerce.billing",
@@ -491,6 +503,10 @@ export function resolveRoute(path: string) {
   if (path === routes.educatorOpportunities.path) return { kind: "educatorOpportunities" } as const;
   const opportunity = /^\/teaching\/practice\/opportunities\/(openworks|community-skills|opportunity-[1-9]\d*)\/(center|east-bay)$/.exec(path);
   if (opportunity) return { kind: "opportunityDetail", opportunityId: opportunity[1]!, siteId: opportunity[2] === "east-bay" ? "east-bay" as const : "center" as const } as const;
+  if (path === routes.educatorServices.path) return { kind: "educatorServices" } as const;
+  if (path === routes.serviceDiscovery.path) return { kind: "serviceDiscovery" } as const;
+  const serviceEngagement = /^\/(teaching\/practice\/services|marketplace\/educators\/services)\/(engagement-[1-9]\d*)$/.exec(path);
+  if (serviceEngagement) return { kind: "serviceEngagement", engagementId: serviceEngagement[2]!, provider: serviceEngagement[1] === "teaching/practice/services" } as const;
   if (path === routes.educatorEarnings.path) return { kind: "educatorEarnings" } as const;
   const educatorDelivery = /^\/teaching\/practice\/classes\/(ai-business|offering-[1-9]\d*)$/.exec(path);
   if (educatorDelivery) return { kind: "educatorDelivery", offeringId: educatorDelivery[1]! } as const;
@@ -638,4 +654,8 @@ export function curriculumPurchasePath(id: string, site: "center" | "east-bay") 
 
 export function opportunityPath(id: string, site: "center" | "east-bay") {
   return routes.educatorOpportunities.path + "/" + encodeURIComponent(id) + "/" + site;
+}
+
+export function serviceEngagementPath(id: string, provider: boolean) {
+  return (provider ? routes.educatorServices.path : routes.serviceDiscovery.path) + "/" + encodeURIComponent(id);
 }

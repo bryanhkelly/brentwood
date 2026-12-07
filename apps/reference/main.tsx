@@ -37,6 +37,7 @@ import { CurriculumExperience } from "./curriculum";
 import { ClassroomConnectExperience } from "./classroom-connect";
 import { EducatorExperience } from "./educator";
 import { EducatorCommerce } from "./educator-commerce";
+import { ProfessionalPractice } from "./professional-practice";
 import { OpportunityExperience } from "./opportunities";
 import { LicensingExperience, CurriculumPurchase } from "./licensing";
 import { EducatorDelivery, EducatorRegistration } from "./educator-delivery";
@@ -296,6 +297,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           routes.studentCare,
           routes.activity,
           routes.discovery,
+          routes.serviceDiscovery,
           ...state.practice.offerings.filter((item) => item.status === "published").map((item) => ({
             ...routes.educatorRegistration,
             path: educatorClassPath(item.id, "registration"),
@@ -363,6 +365,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
 
                       routes.educatorAgreements,
                       routes.educatorOpportunities,
+                      routes.educatorServices,
                       routes.educatorEarnings,
                       routes.educatorProfile,
                       routes.calendar,
@@ -432,6 +435,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     page = <StaffHome state={state} mode={mode} open={() => navigate(staffClassPath(pilotClass.id, mode))} />;
   } else if (route.kind === "staffClass" && route.classId === pilotClass.id) {
     page = <StaffClass key={route.mode + epoch} mode={route.mode} state={state} update={update} />;
+  } else if (route.kind === "educatorServices" || route.kind === "serviceDiscovery" || route.kind === "serviceEngagement") {
+    page = <ProfessionalPractice key={path + epoch}
+      provider={route.kind === "educatorServices" || (route.kind === "serviceEngagement" && route.provider)}
+      id={route.kind === "serviceEngagement" ? route.engagementId : undefined}
+      state={state} update={update} go={navigate} />;
   } else if (route.kind === "educatorDelivery") {
     page = <EducatorDelivery key={route.offeringId + epoch} id={route.offeringId} state={state} update={update} go={navigate} />;
   } else if (route.kind === "educatorRegistration") {
@@ -515,6 +523,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             })),
           },
         }}
+        actions={<Button onClick={() => navigate(routes.serviceDiscovery.path)}>Explore professional services</Button>}
         onOpenPortfolioItem={(id) => navigate(educatorClassPath(id, "registration"))}
       />
     );
