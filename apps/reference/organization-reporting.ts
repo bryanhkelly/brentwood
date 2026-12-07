@@ -29,7 +29,7 @@ export function organizationReport(state: PilotState, id: string) {
   const local = offerings.find((item) => item.id === "network-local");
   const localRegistrations = Number(!!local && Object.hasOwn(state.ecosystem, local.id));
   const localCompletion = Number(offeringCompletion(state, "network-local").confirmed);
-  const m = (id: string, label: string, value: number, definition: string, path?: string) => ({
+  const m = (id: string, label: string, value: number | null, definition: string, path?: string) => ({
     id,
     label,
     value,
@@ -44,6 +44,9 @@ export function organizationReport(state: PilotState, id: string) {
     const registrations = participants.flatMap((placement) =>
       owned.filter((item) => Object.hasOwn(placement, item.id)).map((item) => ({ item, lessons: placement[item.id] ?? [] })),
     );
+    const started = registrations.filter(({ item, lessons }) => item.lessons.some((lesson) => lessons.includes(lesson)));
+    const finished = registrations.filter(({ item, lessons }) => item.lessons.every((lesson) => lessons.includes(lesson)));
+    const capacity = owned.reduce((sum, item) => sum + item.capacity, 0);
     return {
       title: "SHCU executive intelligence",
       scope: organization.name + " · synthetic demonstration only",
@@ -52,7 +55,17 @@ export function organizationReport(state: PilotState, id: string) {
         m("registrations", "Class registrations", registrations.length, "Confirmed synthetic placements in SHCU offerings only."),
         m("activities", "Learning activities completed", registrations.reduce((sum, row) => sum + row.lessons.length, 0), "Completed activities in SHCU classes; not official outcomes."),
         m("classes", "Classes offered", owned.length, "SHCU offerings in the reference catalog."),
-        m("activity-completions", "Classes with all activities completed", registrations.filter(({ item, lessons }) => item.lessons.every((lesson) => lessons.includes(lesson))).length, "Activity completion only; not an official completion decision or credential."),
+        m("activity-completions", "Classes with all activities completed", finished.length, "Activity completion only; not an official completion decision or credential."),
+        m("started", "Registrations with learning activity", started.length, "Class placements with at least one completed activity."),
+        m("not-started", "Registrations not yet started", registrations.length - started.length, "Class placements without completed activities; not a measure of disengagement."),
+        m("in-progress", "Registrations in progress", started.length - finished.length, "Started placements with required activities remaining."),
+        m("capacity", "Published class capacity", capacity, "Total seats in SHCU reference offerings."),
+        m("available", "Available class places", Math.max(0, capacity - registrations.length), "Published capacity less confirmed placements in the synthetic snapshot."),
+        m("attendance", "Recorded attendance", null, "No SHCU-specific attendance records are available."),
+        m("official-completion", "Reviewed completions", null, "No SHCU-specific official completion decisions are available."),
+        m("credentials", "Issued credentials", null, "No SHCU-specific credential issuance evidence is available."),
+        m("feedback", "Participant feedback", null, "No SHCU-specific participant survey evidence is available."),
+        m("retention", "Returning learners", null, "Longitudinal participation history is not available."),
       ],
     };
   }
