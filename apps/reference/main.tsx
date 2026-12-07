@@ -396,6 +396,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const isExtended = Object.hasOwn(extendedPages, route.kind);
   const activeRole = routePersona(route) ?? persona;
   const accountValues = accountPreferences[activeRole] ?? {};
+  const paneSize = (value: string | undefined) => value === "compact" || value === "wide" ? value : "standard";
   const identity = accountIdentity(activeRole, state, accountValues);
   function saveAccountValues(values: AccountValues) {
     const next = { ...accountPreferences, [activeRole]: values };
@@ -874,6 +875,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   } else if (route.kind === "educatorCurriculum" || route.kind === "educatorCurriculumDetail") {
     page = (
       <CurriculumExperience
+        paneSize={paneSize(accountValues.editorPaneSize)}
+        onPaneSizeChange={(size) => saveAccountValues({ ...accountValues, editorPaneSize: size })}
         key={route.kind + epoch}
         educator
         id={route.kind === "educatorCurriculumDetail" ? route.courseId : undefined}
@@ -1022,6 +1025,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   } else if (isShared) {
     page = (
       <SharedExperience
+        queueSize={paneSize(accountValues.messageQueueSize)}
+        onQueueSizeChange={(size) => saveAccountValues({ ...accountValues, messageQueueSize: size })}
         notificationValues={accountValues}
         notificationClock={notificationClock}
         onManageNotification={(item, action) =>
@@ -1134,6 +1139,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   } else if (route.kind === "curriculum" || route.kind === "curriculumDetail") {
     page = (
       <CurriculumExperience
+        paneSize={paneSize(accountValues.editorPaneSize)}
+        onPaneSizeChange={(size) => saveAccountValues({ ...accountValues, editorPaneSize: size })}
         state={state}
         update={update}
         go={navigate}

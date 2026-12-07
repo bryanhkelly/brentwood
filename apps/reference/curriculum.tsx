@@ -26,12 +26,16 @@ export function CurriculumExperience({
   go,
   id,
   educator = false,
+  paneSize,
+  onPaneSizeChange,
 }: {
   state: PilotState;
   update: (next: PilotState) => void;
   go: (path: string) => void;
   id?: string;
   educator?: boolean;
+  paneSize?: "compact" | "standard" | "wide";
+  onPaneSizeChange?: (size: "compact" | "standard" | "wide") => void;
 }) {
   const [query, setQuery] = useState("");
   const libraryPath = educator ? routes.educatorCurriculum.path : routes.curriculum.path;
@@ -74,6 +78,8 @@ export function CurriculumExperience({
         key={course.id}
         snapshot={course.curriculum}
         courseTitle={course.title}
+        paneSize={paneSize}
+        onPaneSizeChange={onPaneSizeChange}
         onBack={() => go(libraryPath)}
         onSnapshotChange={save}
       />

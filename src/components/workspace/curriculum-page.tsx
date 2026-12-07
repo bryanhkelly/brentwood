@@ -40,6 +40,8 @@ export type CurriculumPageProps = {
   publication?: ReactNode;
   courseTitle?: string;
   onBack?: () => void;
+  paneSize?: import("react").ComponentProps<typeof StudioLayout>["paneSize"];
+  onPaneSizeChange?: import("react").ComponentProps<typeof StudioLayout>["onPaneSizeChange"];
 };
 
 /** Controlled curriculum authoring presentation; content, validation and publication are caller-owned. */
@@ -60,6 +62,8 @@ export function CurriculumPage({
   publication,
   courseTitle,
   onBack,
+  paneSize,
+  onPaneSizeChange,
 }: CurriculumPageProps) {
   const titleId = useId();
   const [discard, setDiscard] = useState(false);
@@ -96,6 +100,8 @@ export function CurriculumPage({
       />
       <div className="mt-6">
         <StudioLayout
+          paneSize={paneSize}
+          onPaneSizeChange={onPaneSizeChange}
           toolbar={
             <>
               <Button variant="outline" onClick={() => onAdd("content")}>

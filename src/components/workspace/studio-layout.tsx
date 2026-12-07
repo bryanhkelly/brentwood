@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useBrentwood } from "../ui/provider";
+import { PaneWidthControl, type WorkspacePaneSize } from "./pane-width-control";
 /** Shared editor geometry, not a builder engine. All slots are route-owned.
  * No nested main; narrow screens preserve reading and focus order. */
 export function StudioLayout({
@@ -8,6 +9,8 @@ export function StudioLayout({
   inspector,
   toolbar,
   footer,
+  paneSize = "standard",
+  onPaneSizeChange,
   navigationLabel: navigationLabelProp,
   canvasLabel: canvasLabelProp,
   inspectorLabel: inspectorLabelProp,
@@ -17,6 +20,8 @@ export function StudioLayout({
   inspector?: ReactNode;
   toolbar?: ReactNode;
   footer?: ReactNode;
+  paneSize?: WorkspacePaneSize;
+  onPaneSizeChange?: (size: WorkspacePaneSize) => void;
   navigationLabel?: string;
   canvasLabel?: string;
   inspectorLabel?: string;
@@ -27,16 +32,21 @@ export function StudioLayout({
   const navigationLabel = navigationLabelProp ?? strings.studio.sections;
   return (
     <div className="v7-studio min-w-0 space-y-4">
-      {toolbar && (
+      {(toolbar || onPaneSizeChange) && (
         <div
           role="group"
           aria-label={strings.studio.actions}
           className="flex min-w-0 flex-wrap items-center gap-3 border border-border bg-card p-4"
         >
           {toolbar}
+          {onPaneSizeChange && (
+            <div className="hidden xl:block">
+              <PaneWidthControl label="Editor pane width" value={paneSize} onChange={onPaneSizeChange} />
+            </div>
+          )}
         </div>
       )}
-      <div className="v7-studio-grid grid min-w-0 items-start gap-4" data-inspector={!!inspector}>
+      <div className="v7-studio-grid grid min-w-0 items-start gap-4" data-inspector={!!inspector} data-pane-size={paneSize}>
         <section aria-label={navigationLabel} className="min-w-0 border border-border bg-card p-4">
           {navigation}
         </section>

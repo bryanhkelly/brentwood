@@ -52,6 +52,8 @@ export function SharedExperience({
   notificationValues = {},
   notificationClock,
   onManageNotification,
+  queueSize,
+  onQueueSizeChange,
 }: {
   kind: SharedKind;
   persona: Persona;
@@ -63,6 +65,8 @@ export function SharedExperience({
   assignmentId?: string;
   notificationValues?: Record<string, string>;
   notificationClock?: string;
+  queueSize?: "compact" | "standard" | "wide";
+  onQueueSizeChange?: (size: "compact" | "standard" | "wide") => void;
   onManageNotification?: (item: NotificationItem, action: "snooze" | "resume" | "mute" | "follow" | "unfollow") => void;
 }) {
   const [query, setQuery] = useState("");
@@ -163,6 +167,8 @@ export function SharedExperience({
     ];
     return (
       <CommunicationsPage
+        queueSize={queueSize}
+        onQueueSizeChange={onQueueSizeChange}
         context={persona === "practice" ? "Independent educator practice" : "Community learning"}
         threads={{
           kind: "ready",

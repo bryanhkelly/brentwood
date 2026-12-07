@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { cn } from "../../lib/utils";
 import { Typography } from "../ui/typography";
 import { useBrentwood } from "../ui/provider";
+import { PaneWidthControl, type WorkspacePaneSize } from "./pane-width-control";
 
 /**
  * Master/detail explorer for triage-heavy queues (admissions, staff, actions).
@@ -17,6 +18,8 @@ export function MasterDetailWorkspace({
   detail,
   footer,
   mobileMode = "list",
+  queueSize = "standard",
+  onQueueSizeChange,
   className,
 }: {
   title: string;
@@ -27,6 +30,8 @@ export function MasterDetailWorkspace({
   detail: ReactNode;
   /** Keep mobile selected records in the initial viewport; the route controls this using URL state. */
   mobileMode?: "list" | "detail";
+  queueSize?: WorkspacePaneSize;
+  onQueueSizeChange?: (size: WorkspacePaneSize) => void;
   footer?: ReactNode;
   className?: string;
 }) {
@@ -41,8 +46,15 @@ export function MasterDetailWorkspace({
           {description && <p className="mt-1 text-xs text-muted-foreground">{description}</p>}
         </div>
         {toolbar}
+        {onQueueSizeChange && (
+          <div className="hidden xl:block">
+            <PaneWidthControl label="Queue width" value={queueSize} onChange={onQueueSizeChange} />
+          </div>
+        )}
       </header>
       <div
+        data-master-queue={queueSize}
+        data-master-navigation={!!navigation}
         className={cn(
           "grid min-w-0 md:grid-cols-[minmax(14rem,18rem)_minmax(0,1fr)]",
           navigation && "lg:grid-cols-[minmax(10rem,13rem)_minmax(17rem,22rem)_minmax(0,1fr)]",

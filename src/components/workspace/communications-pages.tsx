@@ -51,6 +51,8 @@ export type CommunicationsPageProps = {
   detail: WindowState<ThreadDetail> | { kind: "none" };
   selected: string;
   mobileMode: "list" | "detail";
+  queueSize?: ComponentProps<typeof MasterDetailWorkspace>["queueSize"];
+  onQueueSizeChange?: ComponentProps<typeof MasterDetailWorkspace>["onQueueSizeChange"];
   onSelect: (id: string) => void;
   onBack: () => void;
   query: string;
@@ -127,6 +129,8 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                 <MasterDetailWorkspace
                   title="Conversations"
                   mobileMode={props.mobileMode}
+                  queueSize={props.queueSize}
+                  onQueueSizeChange={props.onQueueSizeChange}
                   toolbar={
                     <Toolbar label="Conversation commands">
                       {props.onRefresh && (

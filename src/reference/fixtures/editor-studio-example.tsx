@@ -12,11 +12,15 @@ export function Editor({
   onSnapshotChange,
   courseTitle,
   onBack,
+  paneSize,
+  onPaneSizeChange,
 }: {
   snapshot?: CurriculumSnapshot;
   onSnapshotChange?: (next: CurriculumSnapshot) => void;
   courseTitle?: string;
   onBack?: () => void;
+  paneSize?: import("react").ComponentProps<typeof CurriculumPage>["paneSize"];
+  onPaneSizeChange?: import("react").ComponentProps<typeof CurriculumPage>["onPaneSizeChange"];
 } = {}) {
   const [local, setLocal] = useState(initialCurriculumSnapshot);
   const current = snapshot ?? local;
@@ -75,6 +79,8 @@ export function Editor({
     <CurriculumPage
       courseTitle={courseTitle}
       onBack={onBack}
+      paneSize={paneSize}
+      onPaneSizeChange={onPaneSizeChange}
       items={items}
       selected={selected}
       dirty={dirty}
