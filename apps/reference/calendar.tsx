@@ -55,6 +55,7 @@ import { activities } from "../../src/reference/fixtures/pilot-teaching";
 import { canViewEvent, canRegisterEvent, changeEvent, eventCounts } from "./event-state";
 import { communityEventPath } from "./routes";
 import { serviceSlots } from "./professional-state";
+import { conferenceSlots } from "./conference-state";
 
 const demoToday = "2026-12-06";
 const scopeLabels: Record<CalendarScope, string> = {
@@ -197,18 +198,26 @@ export function projectCalendar(state: PilotState, persona: Persona): Entry[] {
           description: pilotClass.title + " · " + activity.detail,
           organizer: instructorFor(state).name,
         })),
-      {
-        id: "conf-1",
-        date: "2026-12-10",
+    );
+  }
+  if (persona === "family" || persona === "teaching") {
+    for (const booking of state.conferences.bookings) {
+      const slot = conferenceSlots.find((item) => item.id === booking.slotId);
+      if (!slot || booking.state === "cancelled") continue;
+      rows.push({
+        id: booking.id,
+        date: slot.date,
         title: "Learning progress conference",
-        timeLabel: "3:00–3:30 PM",
-        startMinute: 900,
-        endMinute: 930,
+        timeLabel: clock(slot.start) + "–" + clock(slot.end),
+        startMinute: slot.start,
+        endMinute: slot.end,
         sourceLabel: "Conferences",
         organizer: instructorFor(state).name,
         location: "Online appointment",
-      },
-    );
+        destination: routes.conferences.path,
+        blocksTime: booking.state === "booked",
+      });
+    }
   }
   rows.push(
     ...state.communityEvents

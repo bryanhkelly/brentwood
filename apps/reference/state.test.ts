@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { advanceSurvey, submitSurvey } from "./survey-state.ts";
+import { bookConference, cancelConference, completeConference, prepareConference } from "./conference-state.ts";
 import { organizationReport, organizationReportLinks } from "./organization-reporting.ts";
 import {
   academicRecordRows,
@@ -1382,4 +1383,20 @@ test("survey lifecycle gates campaign opening, invitation and immutable response
   const restored = restoreState(JSON.stringify(submitted));
   assert.equal(restored.surveyStage, "invited");
   assert.equal(restored.surveyResponse, "Useful practice");
+});
+
+test("conference replacement, private preparation and actual outcome persist separately", () => {
+  const seed = initialState();
+  const first = seed.conferences;
+  assert.equal(bookConference(first, "conf-slot-2"), first);
+  const next = bookConference(first, "conf-slot-2", "conf-1");
+  assert.equal(next.bookings[0]?.state, "cancelled");
+  const current = next.bookings[1]!;
+  assert.equal(current.replacedBookingId, "conf-1");
+  const prepared = prepareConference(next, current.id, "Staff note", "staff_private");
+  assert.equal(prepared.bookings[1]?.state, "booked");
+  const completed = completeConference(prepared, current.id, "Held", "authorized_participants", "held");
+  assert.equal(completed.bookings[1]?.state, "completed");
+  assert.equal(cancelConference(completed, current.id), completed);
+  assert.deepEqual(restoreState(JSON.stringify({ ...seed, conferences: completed })).conferences, completed);
 });

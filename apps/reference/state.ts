@@ -13,6 +13,7 @@ import {
 } from "./ecosystem-state.ts";
 import { initialAcademicRecord, restoreAcademicRecord, type AcademicRecord } from "./academic-state.ts";
 import { restoreCalendarEvents, type PersonalCalendarEvent } from "./calendar-state.ts";
+import { initialConferences, restoreConferences, type ConferenceState } from "./conference-state.ts";
 import { defaultSurveyQuestion, restoreSurveyStage, surveyQuestionValue, type SurveyStage } from "./survey-state.ts";
 import { initialEvents, restoreEvents, type CommunityEvent } from "./event-state.ts";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning.ts";
@@ -153,6 +154,7 @@ export type PilotState = {
   academicRecord: AcademicRecord;
   networkDistribution: NetworkDistribution;
   calendarEvents?: PersonalCalendarEvent[];
+  conferences: ConferenceState;
   communityEvents: CommunityEvent[];
   commerce: CommerceSnapshot;
   engagement: EngagementRecord;
@@ -217,6 +219,7 @@ export function initialState(): PilotState {
     academicRecord: initialAcademicRecord,
     networkDistribution: initialNetworkDistribution,
     calendarEvents: [],
+    conferences: initialConferences(),
     communityEvents: initialEvents(),
     commerce: initialCommerce(),
     engagement: initialEngagement(),
@@ -361,6 +364,7 @@ export function restoreState(raw: string | null): PilotState {
       academicRecord: restoreAcademicRecord(value.academicRecord, ecosystem["demo-secondary"]),
       networkDistribution,
       calendarEvents: restoreCalendarEvents(value.calendarEvents),
+      conferences: restoreConferences(value.conferences),
       communityEvents: restoreEvents(value.communityEvents),
       commerce: restoreCommerce(value.commerce),
       engagement: restoreEngagement(value.engagement),

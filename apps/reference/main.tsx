@@ -79,6 +79,7 @@ import {
   WorkspaceIntelligenceSummary,
 } from "./home-intelligence";
 import { extendedPages } from "./extended";
+import { ConferenceExperience } from "./conferences";
 import { CommunityEventsExperience } from "./events";
 import { eventCounts, publicEvents } from "./event-state";
 import { publicEventPath } from "./routes";
@@ -1578,6 +1579,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         persona={activeRole}
         update={update}
         go={navigate}
+      />
+    );
+  } else if (route.kind === "conferences") {
+    page = (
+      <ConferenceExperience
+        key={epoch + activeRole}
+        state={state.conferences}
+        persona={activeRole}
+        update={(conferences) => update({ ...state, conferences })}
       />
     );
   } else if (isExtended) {
