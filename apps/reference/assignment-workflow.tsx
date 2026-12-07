@@ -1,7 +1,21 @@
-import { Button, Field, Input, Notice, Panel, RecordFacts, Stack, Textarea, Typography } from "@becomuna/brentwood";
+import { useState } from "react";
+import {
+  Button,
+  Field,
+  Inline,
+  Input,
+  Notice,
+  Panel,
+  RecordFacts,
+  Select,
+  Stack,
+  Textarea,
+  Typography,
+} from "@becomuna/brentwood";
 import { DraftFeedback, type DraftAccess } from "./work-draft-feedback";
 import {
   assignmentStatus,
+  assignmentSubmission,
   finalizeAssignmentGrade,
   publishAssignment,
   releaseAssignmentGrade,
@@ -90,30 +104,47 @@ export function AssignmentDetail({
   persona,
   update,
   drafts,
+  learners,
+  initialLearner,
 }: {
   record: AssignmentRecord;
   records: AssignmentRecord[];
   persona: Persona;
   update: (records: AssignmentRecord[], clearDraft?: string) => void;
   drafts: DraftAccess;
+  learners: readonly { id: string; label: string }[];
+  initialLearner?: string;
 }) {
+  const staff = persona === "teaching";
+  const [selectedLearner, setSelectedLearner] = useState(
+    initialLearner && learners.some((learner) => learner.id === initialLearner) ? initialLearner : "alex",
+  );
+  const learnerId = staff ? selectedLearner : "alex";
+  const learnerName = learners.find((learner) => learner.id === learnerId)?.label ?? "Alex Morgan";
+  const learnerIds = learners.map((learner) => learner.id);
+  const learnerIndex = learnerIds.indexOf(learnerId);
+  const submission = assignmentSubmission(record, learnerId);
   const responseKey = "dashboard:assignment-response:" + record.id + ":" + record.revision;
   const response = drafts.values[responseKey]?.response ?? "";
-  const head = record.grades.at(-1);
-  const result = releasedGrade(record);
-  const gradeKey = "teaching:assignment-grade:" + record.id + ":" + (head?.revision ?? 0);
+  const head = submission.grades.at(-1);
+  const result = releasedGrade(record, learnerId);
+  const gradeKey =
+    "teaching:assignment-grade:" +
+    record.id +
+    ":" +
+    (learnerId === "alex" ? "" : learnerId + ":") +
+    (head?.revision ?? 0);
   const gradeFields = drafts.values[gradeKey] ?? {};
   const points = gradeFields.points ?? head?.points ?? "";
   const feedback = gradeFields.feedback ?? head?.feedback ?? "";
   const reason = gradeFields.reason ?? "";
-  const staff = persona === "teaching";
   return (
     <Stack gap="relaxed">
       <Panel title={record.title} description="AI & Digital Skills">
         <Stack>
           <RecordFacts
             items={[
-              { label: "Status", value: assignmentStatus(record, staff) },
+              { label: "Status", value: assignmentStatus(record, staff, learnerId) },
               { label: "Maximum points", value: String(record.max) },
               {
                 label: "Due date",
@@ -125,7 +156,9 @@ export function AssignmentDetail({
           <Typography>{record.instructions}</Typography>
           {staff && record.state === "draft" && (
             <>
-              <Notice>Publication assigns the saved revision to Alex Morgan in this fictional workflow.</Notice>
+              <Notice>
+                Publication makes the saved revision available to enrolled learners in this fictional Class.
+              </Notice>
               <Button onClick={() => update(publishAssignment(records, record.id, record.revision))}>
                 Publish assignment
               </Button>
@@ -136,11 +169,58 @@ export function AssignmentDetail({
       {staff && record.state === "draft" && (
         <AssignmentAuthor key={record.revision} record={record} records={records} onSave={update} drafts={drafts} />
       )}
-      {record.state === "published" && (
-        <Panel title="Alex Morgan · Submission">
+      {staff && record.state === "published" && (
+        <Panel title="Review submissions">
           <Stack>
-            {record.response ? (
-              <Typography>{record.response}</Typography>
+            <RecordFacts
+              items={[
+                { label: "Enrolled learners", value: String(learners.length) },
+                {
+                  label: "Submitted",
+                  value: String(learners.filter((learner) => assignmentSubmission(record, learner.id).response).length),
+                },
+                {
+                  label: "Released results",
+                  value: String(learners.filter((learner) => releasedGrade(record, learner.id)).length),
+                },
+              ]}
+            />
+            <Field label="Review learner">
+              <Select value={learnerId} onChange={(event) => setSelectedLearner(event.target.value)}>
+                {learners.map((learner) => (
+                  <option key={learner.id} value={learner.id}>
+                    {learner.label + " · " + assignmentStatus(record, true, learner.id)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Inline justify="between">
+              <Button
+                variant="outline"
+                disabled={learnerIndex <= 0}
+                onClick={() => setSelectedLearner(learnerIds[learnerIndex - 1]!)}
+              >
+                Previous learner
+              </Button>
+              <Typography as="p" tone="muted">
+                {learnerIndex + 1} of {learners.length}
+              </Typography>
+              <Button
+                variant="outline"
+                disabled={learnerIndex >= learners.length - 1}
+                onClick={() => setSelectedLearner(learnerIds[learnerIndex + 1]!)}
+              >
+                Next learner
+              </Button>
+            </Inline>
+          </Stack>
+        </Panel>
+      )}
+      {record.state === "published" && (
+        <Panel title={learnerName + " · Submission"}>
+          <Stack>
+            {submission.response ? (
+              <Typography>{submission.response}</Typography>
             ) : persona === "dashboard" ? (
               <>
                 <Field label="Your response" required>
@@ -167,7 +247,7 @@ export function AssignmentDetail({
           </Stack>
         </Panel>
       )}
-      {staff && record.response && (
+      {staff && submission.response && (
         <Panel
           title="Grade submission"
           description="Finalizing a grade does not release it to the learner or guardian."
@@ -202,20 +282,31 @@ export function AssignmentDetail({
             <Button
               disabled={!validPoints(points, record.max) || (!!head && !reason.trim()) || drafts.storageFailed}
               onClick={() => {
-                const next = finalizeAssignmentGrade(records, record.id, head?.revision ?? 0, points, feedback, reason);
+                const next = finalizeAssignmentGrade(
+                  records,
+                  record.id,
+                  head?.revision ?? 0,
+                  points,
+                  feedback,
+                  reason,
+                  learnerId,
+                  learnerIds,
+                );
                 if (next !== records) update(next, gradeKey);
               }}
             >
               Finalize grade
             </Button>
             {head && !head.released && (
-              <Button onClick={() => update(releaseAssignmentGrade(records, record.id, head.revision))}>
+              <Button
+                onClick={() => update(releaseAssignmentGrade(records, record.id, head.revision, learnerId, learnerIds))}
+              >
                 Release grade
               </Button>
             )}
             {head && (
               <RecordFacts
-                items={record.grades.map((grade) => ({
+                items={submission.grades.map((grade) => ({
                   label: "Grade revision " + grade.revision,
                   value:
                     grade.points +

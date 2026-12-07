@@ -59,21 +59,13 @@ export function TeachingClassSwitcher({
   );
 }
 
-export function TeachingQueuePreview({
-  state,
-  teachingRole: role,
-}: {
-  state: PilotState;
-  teachingRole: TeachingRole;
-}) {
+export function TeachingQueuePreview({ state, teachingRole: role }: { state: PilotState; teachingRole: TeachingRole }) {
   const work = teachingWork(state, role);
   return (
     <DashboardPanel
       title="Teaching work queue"
       action={
-        <Link href={"#" + (role === "practice" ? routes.practiceQueue.path : routes.teachingQueue.path)}>
-          View all
-        </Link>
+        <Link href={"#" + (role === "practice" ? routes.practiceQueue.path : routes.teachingQueue.path)}>View all</Link>
       }
     >
       <DashboardPreviewList
@@ -104,7 +96,8 @@ export function TeachingWorkspace({
   const portfolio = teachingPortfolio(state, role);
   const work = teachingWork(state, role);
   const visible = work.filter(
-    (item) => (filter === "all" || item.category === filter) && (selectedClass === "all" || item.classId === selectedClass),
+    (item) =>
+      (filter === "all" || item.category === filter) && (selectedClass === "all" || item.classId === selectedClass),
   );
   const portfolioPath = role === "practice" ? routes.practiceTeaching.path : routes.myTeaching.path;
   const queuePath = role === "practice" ? routes.practiceQueue.path : routes.teachingQueue.path;
@@ -119,9 +112,7 @@ export function TeachingWorkspace({
             : "Your assigned Classes and instructional responsibilities."
         }
         actions={
-          <Link href={"#" + (queue ? portfolioPath : queuePath)}>
-            {queue ? "My Teaching" : "Open work queue"}
-          </Link>
+          <Link href={"#" + (queue ? portfolioPath : queuePath)}>{queue ? "My Teaching" : "Open work queue"}</Link>
         }
       />
       <Stack gap="relaxed">

@@ -1,7 +1,9 @@
-import { activities } from "../../src/reference/fixtures/pilot-teaching.ts";
+import { activities, learners } from "../../src/reference/fixtures/pilot-teaching.ts";
 
 export type GradeRevision = { revision: number; points: string; feedback: string; released: boolean; reason?: string };
+export type AssignmentSubmission = { response?: string; grades: GradeRevision[] };
 export type AssignmentRecord = {
+  otherSubmissions?: Record<string, AssignmentSubmission>;
   id: string;
   title: string;
   instructions: string;
@@ -23,6 +25,26 @@ export function initialAssignments(): AssignmentRecord[] {
     state: "published",
     max: item.max,
     ...(item.id !== "a3" ? { response: "I compared independent sources and checked their evidence." } : {}),
+    ...(item.id === "a3"
+      ? {}
+      : {
+          otherSubmissions: Object.fromEntries(
+            learners.slice(1).map((learner, index) => [
+              learner.id,
+              {
+                response: "I reviewed the publisher and compared the evidence with another source.",
+                grades: [
+                  {
+                    revision: 1,
+                    points: item.id === "a1" ? String(17 - index) : index === 1 ? "0" : String(8 - index),
+                    feedback: "Reviewed the evidence and reasoning.",
+                    released: item.id === "a1",
+                  },
+                ],
+              },
+            ]),
+          ),
+        }),
     grades:
       item.id === "a3"
         ? []
@@ -37,15 +59,22 @@ export function initialAssignments(): AssignmentRecord[] {
   }));
 }
 
-export function releasedGrade(record: AssignmentRecord) {
-  return record.grades.filter((grade) => grade.released).at(-1);
+export function assignmentSubmission(record: AssignmentRecord, learnerId = "alex"): AssignmentSubmission {
+  return learnerId === "alex" ? record : (record.otherSubmissions?.[learnerId] ?? { grades: [] });
 }
 
-export function assignmentStatus(record: AssignmentRecord, staff = false) {
+export function releasedGrade(record: AssignmentRecord, learnerId = "alex") {
+  return assignmentSubmission(record, learnerId)
+    .grades.filter((grade) => grade.released)
+    .at(-1);
+}
+
+export function assignmentStatus(record: AssignmentRecord, staff = false, learnerId = "alex") {
   if (record.state === "draft") return "Draft";
-  if (staff && record.grades.at(-1) && !record.grades.at(-1)?.released) return "Finalized · not released";
-  if (releasedGrade(record)) return "Released";
-  return record.response ? "Submitted" : "Assigned";
+  const submission = assignmentSubmission(record, learnerId);
+  if (staff && submission.grades.at(-1) && !submission.grades.at(-1)?.released) return "Finalized · not released";
+  if (releasedGrade(record, learnerId)) return "Released";
+  return submission.response ? "Submitted" : "Assigned";
 }
 
 export function validPoints(value: string, max: number) {
@@ -92,11 +121,35 @@ export function publishAssignment(records: AssignmentRecord[], id: string, expec
   );
 }
 
-export function submitAssignment(records: AssignmentRecord[], id: string, response: string) {
-  return changeAssignment(records, id, (record) =>
-    record.state === "published" && !record.response && response.trim()
-      ? { ...record, response: response.trim().slice(0, 12000) }
-      : record,
+// The owning reference workflow supplies the current enrolled learner IDs.
+function changeSubmission(
+  records: AssignmentRecord[],
+  id: string,
+  learnerId: string,
+  allowedLearners: readonly string[],
+  change: (submission: AssignmentSubmission, record: AssignmentRecord) => AssignmentSubmission,
+) {
+  if (!allowedLearners.includes(learnerId)) return records;
+  return changeAssignment(records, id, (record) => {
+    if (record.state !== "published") return record;
+    const prior = assignmentSubmission(record, learnerId);
+    const next = change(prior, record);
+    if (next === prior) return record;
+    return learnerId === "alex"
+      ? { ...record, response: next.response, grades: next.grades }
+      : { ...record, otherSubmissions: { ...record.otherSubmissions, [learnerId]: next } };
+  });
+}
+
+export function submitAssignment(
+  records: AssignmentRecord[],
+  id: string,
+  response: string,
+  learnerId = "alex",
+  allowedLearners: readonly string[] = ["alex"],
+) {
+  return changeSubmission(records, id, learnerId, allowedLearners, (submission) =>
+    !submission.response && response.trim() ? { ...submission, response: response.trim().slice(0, 12000) } : submission,
   );
 }
 
@@ -107,20 +160,21 @@ export function finalizeAssignmentGrade(
   points: string,
   feedback: string,
   reason = "",
+  learnerId = "alex",
+  allowedLearners: readonly string[] = ["alex"],
 ) {
-  return changeAssignment(records, id, (record) => {
+  return changeSubmission(records, id, learnerId, allowedLearners, (submission, record) => {
     if (
-      !record.response ||
-      record.state !== "published" ||
-      record.grades.length !== expectedHead ||
+      !submission.response ||
+      submission.grades.length !== expectedHead ||
       !validPoints(points, record.max) ||
       (expectedHead > 0 && !reason.trim())
     )
-      return record;
+      return submission;
     return {
-      ...record,
+      ...submission,
       grades: [
-        ...record.grades,
+        ...submission.grades,
         {
           revision: expectedHead + 1,
           points,
@@ -133,11 +187,20 @@ export function finalizeAssignmentGrade(
   });
 }
 
-export function releaseAssignmentGrade(records: AssignmentRecord[], id: string, revision: number) {
-  return changeAssignment(records, id, (record) => {
-    const head = record.grades.at(-1);
-    if (!head || head.revision !== revision || head.released) return record;
-    return { ...record, grades: record.grades.map((grade) => (grade === head ? { ...grade, released: true } : grade)) };
+export function releaseAssignmentGrade(
+  records: AssignmentRecord[],
+  id: string,
+  revision: number,
+  learnerId = "alex",
+  allowedLearners: readonly string[] = ["alex"],
+) {
+  return changeSubmission(records, id, learnerId, allowedLearners, (submission) => {
+    const head = submission.grades.at(-1);
+    if (!head || head.revision !== revision || head.released) return submission;
+    return {
+      ...submission,
+      grades: submission.grades.map((grade) => (grade === head ? { ...grade, released: true } : grade)),
+    };
   });
 }
 
@@ -152,9 +215,40 @@ function changeAssignment(
   return next === record ? records : records.map((item) => (item.id === id ? next : item));
 }
 
-export function restoreAssignments(raw: unknown): AssignmentRecord[] {
+function restoreSubmission(raw: unknown, max: number): AssignmentSubmission {
+  if (!raw || typeof raw !== "object") return { grades: [] };
+  const value = raw as Partial<AssignmentSubmission>;
+  const response = typeof value.response === "string" ? value.response.trim().slice(0, 12000) : "";
+  const grades: GradeRevision[] = [];
+  if (response && Array.isArray(value.grades)) {
+    for (const grade of value.grades) {
+      if (
+        !grade ||
+        grade.revision !== grades.length + 1 ||
+        typeof grade.points !== "string" ||
+        !validPoints(grade.points, max) ||
+        typeof grade.feedback !== "string"
+      )
+        break;
+      grades.push({
+        revision: grade.revision,
+        points: grade.points,
+        feedback: grade.feedback.slice(0, 4000),
+        released: grade.released === true,
+        ...(typeof grade.reason === "string" && grade.reason.trim() ? { reason: grade.reason.slice(0, 1000) } : {}),
+      });
+    }
+  }
+  return { ...(response ? { response } : {}), grades };
+}
+
+export function restoreAssignments(
+  raw: unknown,
+  allowedLearners: readonly string[] = learners.map((learner) => learner.id),
+): AssignmentRecord[] {
   if (!Array.isArray(raw)) return initialAssignments();
   const rows: AssignmentRecord[] = [];
+  const originalFixtures = initialAssignments();
   for (const item of raw) {
     if (
       !item ||
@@ -173,28 +267,19 @@ export function restoreAssignments(raw: unknown): AssignmentRecord[] {
       !["draft", "published"].includes(item.state)
     )
       continue;
-    const response =
-      item.state === "published" && typeof item.response === "string" && item.response.trim()
-        ? item.response.trim().slice(0, 12000)
-        : undefined;
-    const grades: GradeRevision[] = [];
-    if (response && Array.isArray(item.grades)) {
-      for (const grade of item.grades) {
-        if (
-          !grade ||
-          grade.revision !== grades.length + 1 ||
-          typeof grade.points !== "string" ||
-          !validPoints(grade.points, item.max) ||
-          typeof grade.feedback !== "string"
-        )
-          break;
-        grades.push({
-          revision: grade.revision,
-          points: grade.points,
-          feedback: grade.feedback.slice(0, 4000),
-          released: grade.released === true,
-          ...(typeof grade.reason === "string" && grade.reason.trim() ? { reason: grade.reason.slice(0, 1000) } : {}),
-        });
+    const submission = item.state === "published" ? restoreSubmission(item, item.max) : { grades: [] };
+    const otherSubmissions: Record<string, AssignmentSubmission> = {};
+    if (item.state === "published") {
+      // Legacy demo saves contained only Alex's submission. Recover the other original synthetic fixture
+      // submissions, not arbitrary scores or new assignments, when upgrading that snapshot.
+      const fixture = originalFixtures.find((record) => record.id === item.id && record.max === item.max);
+      const source =
+        item.otherSubmissions && typeof item.otherSubmissions === "object"
+          ? item.otherSubmissions
+          : fixture?.otherSubmissions;
+      for (const learnerId of allowedLearners.filter((id) => id !== "alex")) {
+        const restored = restoreSubmission(source?.[learnerId], item.max);
+        if (restored.response) otherSubmissions[learnerId] = restored;
       }
     }
     rows.push({
@@ -205,8 +290,8 @@ export function restoreAssignments(raw: unknown): AssignmentRecord[] {
       revision: item.revision,
       state: item.state,
       max: item.max,
-      ...(response ? { response } : {}),
-      grades,
+      ...submission,
+      ...(Object.keys(otherSubmissions).length ? { otherSubmissions } : {}),
     });
   }
   return rows.length ? rows : initialAssignments();

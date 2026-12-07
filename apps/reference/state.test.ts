@@ -1,3 +1,4 @@
+import { learnerDataExport } from "./learner-data-export.ts";
 import { additionalWorkspaceRecords, conversationRecords, learnerResourceRecords } from "./workspace-record-index.ts";
 import { clearWorkDraft, restoreWorkDrafts, writeWorkDraft } from "./work-drafts.ts";
 import { personalProgramProjection, personalSkillEvidence, personalCredentialProjection, personalLearningRecommendations, personalLearningOfferings, enrollDemo } from "./ecosystem-state.ts";
@@ -97,18 +98,20 @@ test("workspace search indexes visible resources and conversations, not hidden p
     ...seed,
     messageWorkspace: {
       ...seed.messageWorkspace,
-      threads: [{
-        id: "thread-1",
-        kind: "class_discussion" as const,
-        subject: "Study discussion",
-        creator: "instructor" as const,
-        locked: false,
-        read: { learner: 0, instructor: 0 },
-        posts: [
-          { id: "thread-1-1", sender: "instructor" as const, body: "Visible explanation" },
-          { id: "thread-1-2", sender: "learner" as const, body: "Hidden text", hiddenReason: "Moderated" },
-        ],
-      }],
+      threads: [
+        {
+          id: "thread-1",
+          kind: "class_discussion" as const,
+          subject: "Study discussion",
+          creator: "instructor" as const,
+          locked: false,
+          read: { learner: 0, instructor: 0 },
+          posts: [
+            { id: "thread-1-1", sender: "instructor" as const, body: "Visible explanation" },
+            { id: "thread-1-2", sender: "learner" as const, body: "Hidden text", hiddenReason: "Moderated" },
+          ],
+        },
+      ],
     },
   };
   assert.deepEqual(conversationRecords(state, "family"), []);
@@ -122,7 +125,21 @@ test("workspace search indexes visible resources and conversations, not hidden p
   assert.ok(resources.some((item) => item.detail.includes("Source evaluation checklist")));
   assert.ok(additionalWorkspaceRecords(state, "dashboard").some((group) => group.id === "event-records"));
   assert.ok(additionalWorkspaceRecords(state, "siteHome").some((group) => group.id === "institution-records"));
-  assert.equal(additionalWorkspaceRecords(state, "dashboard").some((group) => group.id === "authorized-people"), false);
+  assert.equal(
+    additionalWorkspaceRecords(state, "dashboard").some((group) => group.id === "authorized-people"),
+    false,
+  );
+});
+
+test("personal learning export includes own notes and released evidence only", () => {
+  const seed = saveNote(initialState(), "practice", "Personal evidence");
+  const data = learnerDataExport(seed);
+  assert.equal(data.notes[0]?.body, "Personal evidence");
+  assert.equal(data.submissions.find((record) => record.id === "a1")?.releasedResult?.points, "18");
+  assert.equal(data.submissions.find((record) => record.id === "a2")?.releasedResult, undefined);
+  assert.equal(JSON.stringify(data).includes("scoringKey"), false);
+  assert.equal(JSON.stringify(data).includes("workDrafts"), false);
+  assert.equal(data.learnerId, "alex");
 });
 
 test("catalog destinations resolve; malformed and unknown routes do not", () => {
@@ -2056,11 +2073,52 @@ test("teaching work queue reflects assignment release and keeps practice work se
   assert.equal(teachingWork(state, "practice").length, 0);
   assert.ok(teachingWork(state, "teaching").some((item) => item.id === "a2"));
   const assignments = state.assignments.map((record) =>
-    record.id === "a2"
-      ? { ...record, grades: record.grades.map((grade) => ({ ...grade, released: true })) }
-      : record,
+    record.id === "a2" ? { ...record, grades: record.grades.map((grade) => ({ ...grade, released: true })) } : record,
   );
   assert.ok(!teachingWork({ ...state, assignments }, "teaching").some((item) => item.id === "a2"));
+});
+
+test("assignment submissions and grade releases remain independent for each enrolled learner", async () => {
+  const { assignmentSubmission, submitAssignment, finalizeAssignmentGrade, releaseAssignmentGrade, releasedGrade } =
+    await import("./assignment-state.ts");
+  const seed = initialState();
+  const roster = enrolledPeople(seed).map((learner) => learner.id);
+  const submitted = submitAssignment(seed.assignments, "a3", "Independent evidence", "sam", roster);
+  assert.equal(submitAssignment(submitted, "a3", "Not enrolled", "applicant", roster), submitted);
+  assert.equal(
+    assignmentSubmission(
+      submitted.find((row) => row.id === "a3")!,
+      "alex",
+    ).response,
+    undefined,
+  );
+  const graded = finalizeAssignmentGrade(submitted, "a3", 0, "12", "Good work", "", "sam", roster);
+  assert.equal(
+    releasedGrade(
+      graded.find((row) => row.id === "a3")!,
+      "sam",
+    ),
+    undefined,
+  );
+  const released = releaseAssignmentGrade(graded, "a3", 1, "sam", roster);
+  const record = released.find((row) => row.id === "a3")!;
+  assert.equal(releasedGrade(record, "sam")?.points, "12");
+  assert.equal(releasedGrade(record, "alex"), undefined);
+  assert.deepEqual(restoreState(JSON.stringify({ ...seed, assignments: released })).assignments, released);
+  assert.equal(releaseAssignmentGrade(released, "a3", 1, "sam", roster), released);
+});
+
+test("legacy assignment snapshots recover only the original synthetic roster submissions", async () => {
+  const { assignmentSubmission, restoreAssignments } = await import("./assignment-state.ts");
+  const seed = initialState();
+  const legacy = seed.assignments.map((record) => {
+    const { otherSubmissions: _otherSubmissions, ...rest } = record;
+    return rest;
+  });
+  const restored = restoreAssignments(legacy);
+  assert.equal(assignmentSubmission(restored[0]!, "sam").grades[0]?.points, "16");
+  assert.equal(assignmentSubmission(restored[2]!, "sam").response, undefined);
+  assert.equal(assignmentSubmission(restored[0]!, "applicant").response, undefined);
 });
 
 test("personal learning records survive reload without changing another learner's record", () => {

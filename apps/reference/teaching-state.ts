@@ -1,8 +1,16 @@
 import { academicAssessments, academicReady, validAcademicScore } from "./academic-state.ts";
 import { assessmentTitle } from "./assessment-state.ts";
+import { assignmentSubmission } from "./assignment-state.ts";
 import { demoOfferings } from "./ecosystem-state.ts";
 import { practiceSiteName } from "./educator-state.ts";
-import { educatorClassPath, messageThreadPath, personRecordPath, routes, staffClassPath, teacherAssignmentPath } from "./routes.ts";
+import {
+  educatorClassPath,
+  messageThreadPath,
+  personRecordPath,
+  routes,
+  staffClassPath,
+  teacherAssignmentPath,
+} from "./routes.ts";
 import { conversationRecords } from "./workspace-record-index.ts";
 import { enrolledPeople, siteProjection, type PilotState } from "./state.ts";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning.ts";
@@ -76,17 +84,30 @@ export function teachingWork(state: PilotState, role: TeachingRole): TeachingWor
     return work;
   }
   for (const record of state.assignments) {
-    const grade = record.grades.at(-1);
-    const pending = record.state === "published" && record.response && !grade;
-    const unreleased = grade && !grade.released;
-    if (pending || unreleased || record.state === "draft") {
+    if (record.state === "draft") {
       work.push({
         id: record.id,
-        title: (pending ? "Grade " : unreleased ? "Release grade: " : "Prepare ") + record.title,
-        detail: pilotClass.title + (record.state === "draft" ? " · Assignment draft" : " · Alex Morgan"),
-        category: record.state === "draft" ? "Preparation" : "Grading",
+        title: "Prepare " + record.title,
+        detail: pilotClass.title + " · Assignment draft",
+        category: "Preparation",
         classId: pilotClass.id,
         path: teacherAssignmentPath(record.id),
+      });
+      continue;
+    }
+    for (const learner of enrolledPeople(state)) {
+      const submission = assignmentSubmission(record, learner.id);
+      const grade = submission.grades.at(-1);
+      const pending = submission.response && !grade;
+      const unreleased = grade && !grade.released;
+      if (!pending && !unreleased) continue;
+      work.push({
+        id: learner.id === "alex" ? record.id : record.id + ":" + learner.id,
+        title: (pending ? "Grade " : "Release grade: ") + record.title,
+        detail: pilotClass.title + " · " + learner.label,
+        category: "Grading",
+        classId: pilotClass.id,
+        path: teacherAssignmentPath(record.id, learner.id),
       });
     }
   }

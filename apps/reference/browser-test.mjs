@@ -402,7 +402,10 @@ try {
   await verifySurface("instructor-dashboard");
   await page.goto(origin + "/#/teaching/portfolio");
   await page.getByRole("heading", { name: "My Teaching", exact: true }).waitFor();
-  await page.getByRole("link", { name: /Secondary Academy/ }).first().click();
+  await page
+    .getByRole("link", { name: /Secondary Academy/ })
+    .first()
+    .click();
   await page.getByRole("link", { name: "Open Secondary Academy gradebook" }).waitFor();
   await page.getByLabel("Switch class").selectOption("digital");
   await page.getByRole("heading", { name: "AI & Digital Skills", exact: true }).waitFor();
@@ -419,6 +422,17 @@ try {
   await verifySurface("instructor-attendance");
   await page.getByRole("tab", { name: "Gradebook" }).click();
   await verifySurface("instructor-gradebook");
+  await page.getByRole("tab", { name: "Submission review", exact: true }).click();
+  await page.getByRole("table", { name: "Submissions", exact: true }).waitFor();
+  await page.goto(origin + "/#/teaching/assignments/a2?learner=sam");
+  assert.equal(await page.getByLabel("Review learner").inputValue(), "sam");
+  await page.getByRole("button", { name: "Release grade", exact: true }).click();
+  await page.getByRole("button", { name: "Previous learner", exact: true }).click();
+  assert.equal(await page.getByLabel("Review learner").inputValue(), "jordan");
+  await page.getByRole("button", { name: "Release grade", exact: true }).waitFor();
+  await page.goto(origin + "/#/teaching/classes/digital?mode=instructor&tab=submissions");
+  await page.getByRole("tab", { name: "Submission review", selected: true }).waitFor();
+  await verifySurface("instructor-submissions");
   await page.goto(origin + "/#/family");
   await page.getByRole("heading", { name: /^Welcome,/, level: 1 }).waitFor();
   await page.getByText("3 of 3", { exact: true }).waitFor();
@@ -1381,8 +1395,7 @@ try {
   await page.getByText("Reviewed progress together", { exact: true }).waitFor();
 
   // Author, publish, submit, finalize and release the same assignment across workspaces.
-  await page.goto(origin + "/#/teaching");
-  await page.goto(origin + "/#/learning/assignments");
+  await page.goto(origin + "/#/teaching/assignments");
   await page.getByRole("button", { name: "Create assignment", exact: true }).click();
   await page.getByLabel("Assignment title").fill("Evidence practice journey");
   await page.getByLabel("Instructions").fill("Compare two independent sources.");
@@ -1393,12 +1406,11 @@ try {
   assert.equal(await page.getByLabel("Instructions").inputValue(), "Compare two independent sources.");
   assert.equal(await page.getByLabel("Maximum points").inputValue(), "10");
   await page.getByRole("button", { name: "Save assignment draft" }).click();
-  await page.waitForURL("**/#/learning/assignments/a4");
+  await page.waitForURL("**/#/teaching/assignments/a4");
   await page.goto(origin + "/#/");
   await page.goto(origin + "/#/learning/assignments/a4");
   await page.getByText("This assignment is unavailable in your workspace.").waitFor();
-  await page.goto(origin + "/#/teaching");
-  await page.goto(origin + "/#/learning/assignments/a4");
+  await page.goto(origin + "/#/teaching/assignments/a4");
   await page.getByRole("button", { name: "Publish assignment" }).click();
   await page.goto(origin + "/#/");
   await page.goto(origin + "/#/learning/assignments/a4");
@@ -1406,8 +1418,7 @@ try {
   await page.reload();
   assert.equal(await page.getByLabel("Your response").inputValue(), "I verified both sources.");
   await page.getByRole("button", { name: "Submit assignment" }).click();
-  await page.goto(origin + "/#/teaching");
-  await page.goto(origin + "/#/learning/assignments/a4");
+  await page.goto(origin + "/#/teaching/assignments/a4");
   await page.getByLabel("Points awarded").fill("8");
   await page.getByLabel("Feedback", { exact: true }).fill("Good independent comparison.");
   await page.reload();
@@ -1417,8 +1428,7 @@ try {
   await page.goto(origin + "/#/family");
   await page.goto(origin + "/#/learning/assignments/a4");
   assert.equal(await page.getByText("Good independent comparison.", { exact: true }).count(), 0);
-  await page.goto(origin + "/#/teaching");
-  await page.goto(origin + "/#/learning/assignments/a4");
+  await page.goto(origin + "/#/teaching/assignments/a4");
   await page.getByRole("button", { name: "Release grade" }).click();
   await page.goto(origin + "/#/");
   await page.goto(origin + "/#/learning/grades");

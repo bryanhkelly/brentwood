@@ -1778,6 +1778,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           (route.kind === "calendar" || route.kind === "event") && "eventId" in route ? route.eventId : undefined
         }
         assignmentId={route.kind === "assignments" && "assignmentId" in route ? route.assignmentId : undefined}
+        assignmentLearnerId={route.kind === "assignments" && "learnerId" in route ? route.learnerId : undefined}
         learnerRecordId={"learnerRecordId" in route ? route.learnerRecordId : undefined}
         threadId={route.kind === "messages" && "threadId" in route ? route.threadId : undefined}
         storageFailed={storageFailed}
@@ -2268,7 +2269,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   current:
                     entry.path === path ||
                     (entry === routes.calendar && (route.kind === "calendar" || route.kind === "event")) ||
-                    ((entry === routes.assignments || entry === routes.teacherAssignments) && route.kind === "assignments") ||
+                    ((entry === routes.assignments || entry === routes.teacherAssignments) &&
+                      route.kind === "assignments") ||
                     (entry === routes.learning && (route.kind === "class" || route.kind === "personalLearningClass" || route.kind === "teacher")) ||
                     (route.kind === "staffClass" && entry === routes[activeRole]),
                 })),

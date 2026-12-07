@@ -22,11 +22,19 @@ import { launchSchedule } from "../../src/reference/fixtures/site-launch-state";
 import { exampleClassArtwork } from "../../src/reference/fixtures/example-record-images";
 import { enrolledPeople, instructorFor, type PilotState } from "./state";
 import { licensedMaterials, licensingCourses } from "./licensing-state";
-import { assignmentPath, calendarRecordPath, personRecordPath, routes, staffClassPath, liveRoomPath } from "./routes";
+import {
+  calendarRecordPath,
+  personRecordPath,
+  routes,
+  staffClassPath,
+  liveRoomPath,
+  teacherAssignmentPath,
+} from "./routes";
 import { FacilitatorHome, InstructorRoomAwareness } from "./live-room";
 import { associatedRoom } from "./room-supervision";
 import { ContextCalendar } from "./calendar";
 import { assessmentTitle } from "./assessment-state";
+import { assignmentSubmission } from "./assignment-state";
 
 export type StaffMode = "instructor" | "facilitator";
 
@@ -135,7 +143,6 @@ export function StaffClass({
   const scheduleRange = sessions[0]!.label + " – " + sessions.at(-1)!.label;
   const [tab, setTab] = useState(initialTab ?? "overview");
   const [attendance, setAttendance] = useState(state.attendance);
-  const [scores, setScores] = useState(state.scores);
   const [notice, setNotice] = useState("");
   const records: Record<string, Record<string, AttendanceRecord>> = Object.fromEntries(
     learners.map((row) => [
@@ -174,30 +181,42 @@ export function StaffClass({
                 editable: false,
               },
             ];
-          const record = row.id === "alex" ? state.assignments.find((item) => item.id === activity.id) : undefined;
-          const grade = record?.grades.at(-1);
+          const record = state.assignments.find((item) => item.id === activity.id);
+          const grade = record && assignmentSubmission(record, row.id).grades.at(-1);
           return [
             activity.id,
             {
-              value: record ? (grade?.points ?? "") : (scores[row.id + ":" + activity.id] ?? ""),
-              state: record
-                ? grade?.released
-                  ? "released"
-                  : grade
-                    ? "recorded"
-                    : "draft"
-                : activity.id === "a1"
-                  ? "released"
-                  : activity.id === "a2"
-                    ? "recorded"
-                    : "draft",
-              editable: !record && activity.id === "a3",
+              value: grade?.points ?? "",
+              state: grade?.released ? "released" : grade ? "recorded" : "draft",
+              editable: false,
             },
           ];
         }),
       ),
     ]),
   );
+  const submissionRows = state.assignments
+    .filter((record) => record.state === "published")
+    .flatMap((record) =>
+      learners.flatMap((learner) => {
+        const submission = assignmentSubmission(record, learner.id);
+        if (!submission.response) return [];
+        const grade = submission.grades.at(-1);
+        return [
+          {
+            id: record.id + ":" + learner.id,
+            learner: learner.label,
+            activity: record.title,
+            submitted: "Recorded",
+            status: {
+              label: grade?.released ? "Released" : grade ? "Awaiting release" : "Awaiting review",
+              tone: grade?.released ? ("success" as const) : ("attention" as const),
+            },
+            reviewAllowed: true,
+          },
+        ];
+      }),
+    );
   const facilitator = mode === "facilitator";
   const linkedLearners = learners.map((row) => ({ ...row, href: "#" + personRecordPath(row.id) }));
   const materials = licensedMaterials(
@@ -347,35 +366,40 @@ export function StaffClass({
         ),
         notice: notice === "Attendance saved." && <Notice tone="success">{notice}</Notice>,
       }}
+      submissions={
+        facilitator
+          ? undefined
+          : {
+              state: { kind: "ready", rows: submissionRows },
+              onReview: (id) => {
+                const [assignmentId, learnerId] = id.split(":");
+                if (assignmentId && learnerId) go(teacherAssignmentPath(assignmentId, learnerId));
+              },
+            }
+      }
       gradebook={
         facilitator
           ? undefined
           : {
               matrix: {
                 learners: linkedLearners,
-                activities: gradeActivities.map((activity) => ({ ...activity, href: "#" + assignmentPath(activity.id, "class") })),
+                activities: gradeActivities.map((activity) => ({
+                  ...activity,
+                  href:
+                    "#" +
+                    (activity.id === "assessment-pilot" ? routes.scoring.path : teacherAssignmentPath(activity.id)),
+                })),
                 records: scoreRecords,
                 keyboardNavigation: true,
-                onChange: (learner, activity, value) => {
-                  setScores((previous) => ({ ...previous, [learner + ":" + activity]: value }));
-                  setNotice("");
-                },
               },
               actions: (
-                <Button
-                  disabled={learners.some((row) => {
-                    const value = scores[row.id + ":a3"] ?? "";
-                    return value !== "" && (!/^\d+(\.\d+)?$/.test(value) || Number(value) > 15);
-                  })}
-                  onClick={() => {
-                    update({ ...state, scores });
-                    setNotice("Grading draft saved.");
-                  }}
-                >
-                  Save grading draft
+                <Button variant="outline" onClick={() => setTab("submissions")}>
+                  Review submissions
                 </Button>
               ),
-              notice: notice === "Grading draft saved." && <Notice tone="success">{notice}</Notice>,
+              notice: (
+                <Notice>Grade changes are recorded and released through the selected learner's submission.</Notice>
+              ),
             }
       }
     />
