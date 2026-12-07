@@ -993,8 +993,14 @@ try {
       "Submit staff preparation",
     ],
   ]) {
-    await page.goto(origin + "/#/launch/" + audience);
+    const onboardingPath = { family: "/family/onboarding", student: "/learning/onboarding", staff: "/teaching/onboarding" }[audience];
+    await page.goto(origin + "/#" + onboardingPath);
+    assert.equal(await page.getByRole("button", { name: "Continue", exact: true }).isDisabled(), true);
     await page.getByRole("textbox", { name: label }).fill("Fictional " + audience + " preparation");
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.reload();
+    await page.getByRole("checkbox", { name: check }).waitFor();
+    assert.equal(await page.getByRole("button", { name: "Continue", exact: true }).isDisabled(), true);
     const evidenceLabels = {
       family: ["Example guardian relationship record", "Example student application", "Example participation consent"],
       student: ["Review my fictional learner profile", "Request AI & Digital Skills"],
@@ -1006,22 +1012,20 @@ try {
     }[audience];
     for (const evidence of evidenceLabels) await page.getByRole("checkbox", { name: evidence }).check();
     await page.getByRole("checkbox", { name: check }).check();
-    await page.getByRole("button", { name: "Save private draft" }).click();
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
     await page.reload();
-    assert.equal(
-      await page.getByRole("textbox", { name: label }).inputValue(),
-      "Fictional " + audience + " preparation",
-    );
+    await page.getByText("Fictional " + audience + " preparation", { exact: true }).waitFor();
     await page.getByRole("button", { name: submit }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Confirm submission" }).click();
     await page.getByText("Preparation submitted", { exact: true }).waitFor();
     await verifySurface("launch-onboarding-" + audience);
   }
-  await page.goto(origin + "/#/organizations/community/sites/center/launch");
+  await page.goto(origin + "/#/operations/onboarding/enrollment");
   await page
     .getByRole("textbox", { name: /^Family onboarding review note/ })
     .fill("Reference application evidence reviewed.");
   await page.getByRole("button", { name: "Accept family preparation" }).click();
+  await page.goto(origin + "/#/operations/onboarding/staff");
   await page
     .getByRole("textbox", { name: /^Staff onboarding review note/ })
     .fill("Please clarify teaching experience.");

@@ -528,6 +528,14 @@ export const routes = {
 
 /** Site profile and operations share the same retained record page. */
 export const siteTabs = ["overview", "programs", "spaces", "staff", "calendar", "operations"] as const;
+export const onboardingPaths = {
+  family: "/family/onboarding",
+  student: "/learning/onboarding",
+  staff: "/teaching/onboarding",
+  enrollmentReview: "/operations/onboarding/enrollment",
+  staffReview: "/operations/onboarding/staff",
+} as const;
+
 export function siteTabPath(tab: (typeof siteTabs)[number] = "operations") {
   return tab === "overview" ? routes.site.path : routes.site.path + "?tab=" + tab;
 }
@@ -890,9 +898,14 @@ export function resolveRoute(path: string) {
   if (path === routes.notifications.path) return { kind: "notifications" } as const;
   if (path === routes.calendar.path) return { kind: "calendar" } as const;
   if (path === routes.event.path) return { kind: "event" } as const;
-  if (path === "/launch/family") return { kind: "launchOnboarding", audience: "family" } as const;
-  if (path === "/launch/student") return { kind: "launchOnboarding", audience: "student" } as const;
-  if (path === "/launch/staff") return { kind: "launchOnboarding", audience: "staff" } as const;
+  if (path === "/launch/family" || path === onboardingPaths.family)
+    return { kind: "launchOnboarding", audience: "family" } as const;
+  if (path === "/launch/student" || path === onboardingPaths.student)
+    return { kind: "launchOnboarding", audience: "student" } as const;
+  if (path === "/launch/staff" || path === onboardingPaths.staff)
+    return { kind: "launchOnboarding", audience: "staff" } as const;
+  if (path === onboardingPaths.enrollmentReview || path === onboardingPaths.staffReview)
+    return { kind: "onboardingReview", staff: path === onboardingPaths.staffReview } as const;
   if (path === "/launch/hub/school") return { kind: "launch" } as const;
   if (path === routes.launch.path) return { kind: "launch" } as const;
   if (path === routes.shcuExecutive.path) return { kind: "shcuExecutive" } as const;

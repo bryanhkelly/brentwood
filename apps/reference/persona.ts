@@ -37,6 +37,7 @@ export function routePersona(route: ReturnType<typeof resolveRoute>): Persona | 
   if (route.kind === "enrollment" && "workspace" in route && route.workspace === "siteHome") return "siteHome";
   if (route.kind === "teachingWorkspace") return route.role;
   if (route.kind === "assignments" && "teacher" in route) return "teaching";
+  if (route.kind === "onboardingReview") return route.staff ? "siteHome" : "registrar";
   if (route.kind === "launchOnboarding")
     return route.audience === "family" ? "family" : route.audience === "staff" ? "teaching" : "dashboard";
   if (route.kind === "scopedReporting" && typeof route.organizationId === "string")

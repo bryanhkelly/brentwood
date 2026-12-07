@@ -22,6 +22,7 @@ import { enrolledPeople, instructorFor, type PilotState } from "./state";
 import {
   calendarRecordPath,
   personRecordPath,
+  onboardingPaths,
   routes,
   staffClassPath,
   liveRoomPath,
@@ -88,7 +89,12 @@ export function StaffHome({
       onOpenSession={open}
       onOpenAttendance={() => go(staffClassPath(pilotClass.id, mode, "attendance"))}
       related={
-        <TeachingQueuePreview state={state} teachingRole="teaching" />
+        <Stack>
+          <TeachingQueuePreview state={state} teachingRole="teaching" />
+          <Panel title="Staff onboarding">
+            <Link href={"#" + onboardingPaths.staff}>Review orientation and qualifications</Link>
+          </Panel>
+        </Stack>
       }
     />
   );

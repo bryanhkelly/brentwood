@@ -25,6 +25,8 @@ import {
   LearnerDashboardPage,
   Link,
   MyLearningPage,
+  PageFrame,
+  PageHeader,
   Notice,
   NotFoundPage,
   PersonProfilePage,
@@ -60,6 +62,7 @@ import {
   messageThreadPath,
   educatorClassPath,
   enrollmentPath,
+  onboardingPaths,
   resolveRoute,
   routes,
   staffClassPath,
@@ -1776,6 +1779,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           <Inline>
             <Link href={"#" + routes.activity.path}>Learning activity</Link>
             <Link href={"#" + routes.discovery.path}>Discover learning</Link>
+            <Link href={"#" + onboardingPaths.student}>Student onboarding</Link>
           </Inline>
         }
         classes={[
@@ -1858,6 +1862,12 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           <DashboardPanel title="Supporting your learner">
             <DashboardPreviewList
               items={[
+                {
+                  id: "onboarding",
+                  title: "Family onboarding",
+                  description: "Prepare application and participation requirements",
+                  href: "#" + onboardingPaths.family,
+                },
                 {
                   id: "records",
                   title: "Report cards",
@@ -2506,6 +2516,21 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     ) : (
       <NotFoundPage message="Enrollment configuration is unavailable in this workspace." onReturn={() => navigate(homeFor(activeRole))} />
     );
+  } else if (route.kind === "onboardingReview") {
+    page = (
+      <PageFrame width="reading">
+        <PageHeader title={route.staff ? "Staff onboarding review" : "Enrollment onboarding review"} />
+        <Stack gap="relaxed">
+          <LaunchAudienceReview
+            key={path + epoch}
+            include={route.staff ? ["staff"] : ["family", "student"]}
+            drafts={state.launch.audienceDrafts ?? {}}
+            update={(audienceDrafts) => update({ ...state, launch: { ...state.launch, audienceDrafts } })}
+          />
+          <Link href={"#" + (route.staff ? routes.people.path : routes.enrollment.path)}>Return to operations</Link>
+        </Stack>
+      </PageFrame>
+    );
   } else if (route.kind === "launchOnboarding") {
     page = (
       <LaunchOnboarding
@@ -2555,11 +2580,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 items={[
                   {
                     label: "Family onboarding",
-                    path: "/launch/family",
+                    path: onboardingPaths.family,
                     detail: "Application and document preparation.",
                   },
-                  { label: "Student onboarding", path: "/launch/student", detail: "Profile and learning choices." },
-                  { label: "Staff onboarding", path: "/launch/staff", detail: "Responsibilities and qualifications." },
+                  { label: "Student onboarding", path: onboardingPaths.student, detail: "Profile and learning choices." },
+                  { label: "Staff onboarding", path: onboardingPaths.staff, detail: "Responsibilities and qualifications." },
                 ]}
               />
               <LaunchAudienceReview

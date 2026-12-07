@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { currentPrimaryPath, primaryNavigation } from "./primary-navigation.ts";
 import { homeFor, personas, readPersona, routePersona } from "./persona.ts";
-import { enrollmentPath, learnerRecordPath, personRecordPath, recordTabPath, resolveRoute, routes, siteTabPath } from "./routes.ts";
+import { enrollmentPath, onboardingPaths, learnerRecordPath, personRecordPath, recordTabPath, resolveRoute, routes, siteTabPath } from "./routes.ts";
 
 test("each persona has a home and shared routes do not force a learner switch", () => {
   for (const persona of personas) assert.equal(routePersona(resolveRoute(homeFor(persona))), persona);
@@ -42,6 +42,16 @@ test("launch onboarding entry routes select their respective personas", () => {
   assert.equal(routePersona(resolveRoute("/launch/family")), "family");
   assert.equal(routePersona(resolveRoute("/launch/student")), "dashboard");
   assert.equal(routePersona(resolveRoute("/launch/staff")), "teaching");
+  assert.equal(routePersona(resolveRoute(onboardingPaths.family)), "family");
+  assert.equal(routePersona(resolveRoute(onboardingPaths.student)), "dashboard");
+  assert.equal(routePersona(resolveRoute(onboardingPaths.staff)), "teaching");
+  assert.equal(routePersona(resolveRoute(onboardingPaths.enrollmentReview)), "registrar");
+  assert.equal(routePersona(resolveRoute(onboardingPaths.staffReview)), "siteHome");
+  assert.equal(currentPrimaryPath("family", onboardingPaths.family), routes.familyRecords.path);
+  assert.equal(currentPrimaryPath("dashboard", onboardingPaths.student), routes.learning.path);
+  assert.equal(currentPrimaryPath("teaching", onboardingPaths.staff), routes.myTeaching.path);
+  assert.equal(currentPrimaryPath("registrar", onboardingPaths.enrollmentReview), routes.enrollment.path);
+  assert.equal(currentPrimaryPath("siteHome", onboardingPaths.staffReview), routes.people.path);
 });
 
 test("academic records and scoring destinations preserve the intended reference workspace", () => {

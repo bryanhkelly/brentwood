@@ -1,7 +1,10 @@
 import { useState } from "react";
 import {
   ActionDialog,
+  ActionFooter,
   Button,
+  GuidedSetupShell,
+  RecordFacts,
   Field,
   Link,
   Notice,
@@ -27,6 +30,8 @@ import {
   type LaunchAudienceDrafts,
 } from "../../src/reference/fixtures/site-launch-state";
 import { accountSectionPath, routes } from "./routes";
+
+const steps = ["Details", "Requirements", "Review"] as const;
 
 const audiences = {
   family: {
@@ -79,18 +84,35 @@ export function LaunchOnboarding({
   const [detail, setDetail] = useState(saved?.detail ?? "");
   const [requirements, setRequirements] = useState(saved?.requirements ?? false);
   const [confirm, setConfirm] = useState(false);
+  const [step, setStep] = useState(() =>
+    saved?.review?.decision === "returned" || !saved?.detail.trim()
+      ? 0
+      : saved.requirements && audienceEvidenceComplete(audience, saved.evidence)
+        ? 2
+        : 1,
+  );
   const [evidence, setEvidence] = useState<string[]>(saved?.evidence ?? []);
   const dirty =
     detail.trim() !== (saved?.detail ?? "") ||
     requirements !== (saved?.requirements ?? false) ||
     JSON.stringify(normalizeAudienceEvidence(audience, evidence)) !== JSON.stringify(saved?.evidence ?? []);
   const submitted = !!saved && saved.submittedRevision === saved.revision;
+  const ready = !!detail.trim() && requirements && audienceEvidenceComplete(audience, evidence);
+  function saveDraft() {
+    if (dirty) update(saveAudienceDraft(drafts, audience, detail, requirements, evidence));
+  }
+  function advance() {
+    if (step === 0 && !detail.trim()) return;
+    if (step === 1 && !ready) return;
+    saveDraft();
+    setStep((current) => Math.min(2, current + 1));
+  }
   return (
-    <PageFrame width="wide" aria-labelledby="audience-launch-title">
+    <PageFrame width="reading" aria-labelledby="audience-launch-title">
       <PageHeader
         titleId="audience-launch-title"
         title={config.title}
-        eyebrow="Launch Studio"
+        eyebrow="Guided onboarding"
         subtitle={config.detail}
       />
       <Stack gap="relaxed">
@@ -98,8 +120,7 @@ export function LaunchOnboarding({
           Demo preparation only. A draft or submitted preparation record does not grant access, approve qualifications
           or enroll a learner.
         </Notice>
-        <Panel title="Welcome and preparation">
-          <Stack>
+        <Stack>
             <StatusBadge
               tone={saved?.review?.decision === "returned" ? "attention" : submitted ? "success" : "neutral"}
             >
@@ -114,51 +135,74 @@ export function LaunchOnboarding({
                       : "Not started"}
             </StatusBadge>
             {saved?.review && <Notice>{saved.review.note}</Notice>}
-            <Field label={config.detailLabel}>
-              <Textarea rows={5} maxLength={1000} value={detail} onChange={(event) => setDetail(event.target.value)} />
-            </Field>
-            <Panel
-              title={audience === "student" ? "Profile and course request" : "Fictional supporting evidence"}
-              description="Select the reference sample records only. No real documents or personal data are uploaded."
-            >
-              <Stack gap="compact">
-                {launchAudienceEvidence[audience].map((item) => (
-                  <SelectionCard
-                    key={item.id}
-                    kind="checkbox"
-                    title={item.label}
-                    checked={evidence.includes(item.id)}
-                    onChange={(checked) =>
-                      setEvidence((previous) =>
-                        checked ? [...previous, item.id] : previous.filter((id) => id !== item.id),
-                      )
-                    }
-                  />
-                ))}
+        </Stack>
+        <GuidedSetupShell
+          title={config.title}
+          showHeader={false}
+          steps={steps.map((title, index) => ({
+            id: String(index),
+            title,
+            status: index === step ? "current" : index < step ? "complete" : "upcoming",
+          }))}
+        >
+          <Stack gap="relaxed">
+            <Typography as="h2" variant="section">{steps[step]}</Typography>
+            {step === 0 && (
+              <Field label={config.detailLabel}>
+                <Textarea rows={5} maxLength={1000} value={detail} onChange={(event) => setDetail(event.target.value)} />
+              </Field>
+            )}
+            {step === 1 && (
+              <Stack>
+                <Panel
+                  title={audience === "student" ? "Profile and course request" : "Fictional supporting evidence"}
+                  description="Select the reference sample records only. No real documents or personal data are uploaded."
+                >
+                  <Stack gap="compact">
+                    {launchAudienceEvidence[audience].map((item) => (
+                      <SelectionCard
+                        key={item.id}
+                        kind="checkbox"
+                        title={item.label}
+                        checked={evidence.includes(item.id)}
+                        onChange={(checked) =>
+                          setEvidence((previous) =>
+                            checked ? [...previous, item.id] : previous.filter((id) => id !== item.id),
+                          )
+                        }
+                      />
+                    ))}
+                  </Stack>
+                </Panel>
+                <SelectionCard kind="checkbox" title={config.check} checked={requirements} onChange={setRequirements} />
               </Stack>
-            </Panel>
-            <SelectionCard kind="checkbox" title={config.check} checked={requirements} onChange={setRequirements} />
-            <Button
-              disabled={!dirty}
-              onClick={() => update(saveAudienceDraft(drafts, audience, detail, requirements, evidence))}
-            >
-              Save private draft
-            </Button>
-            <Button
-              variant="outline"
-              disabled={
-                dirty ||
-                !saved?.detail.trim() ||
-                !saved.requirements ||
-                !audienceEvidenceComplete(audience, saved.evidence) ||
-                submitted
-              }
-              onClick={() => setConfirm(true)}
-            >
-              {config.submit}
-            </Button>
+            )}
+            {step === 2 && (
+              <RecordFacts
+                items={[
+                  { label: config.detailLabel, value: detail },
+                  { label: "Requirements", value: requirements ? "Reviewed" : "Not reviewed" },
+                  {
+                    label: "Supporting evidence",
+                    value: launchAudienceEvidence[audience]
+                      .filter((item) => evidence.includes(item.id))
+                      .map((item) => item.label)
+                      .join(" · "),
+                  },
+                ]}
+              />
+            )}
+            <ActionFooter layout="step">
+              {step > 0 && <Button variant="outline" onClick={() => setStep((current) => current - 1)}>Back</Button>}
+              <Button variant="outline" disabled={!dirty} onClick={saveDraft}>Save private draft</Button>
+              {step < 2 ? (
+                <Button disabled={step === 0 ? !detail.trim() : !ready} onClick={advance}>Continue</Button>
+              ) : (
+                <Button disabled={dirty || !ready || submitted} onClick={() => setConfirm(true)}>{config.submit}</Button>
+              )}
+            </ActionFooter>
           </Stack>
-        </Panel>
+        </GuidedSetupShell>
         <Panel title="What's next" description="Continue in the existing role-specific workspace.">
           <Stack>
             {config.next.map((item) => (
@@ -166,7 +210,6 @@ export function LaunchOnboarding({
                 {item.label}
               </Link>
             ))}
-            <Link href={"#" + routes.launch.path}>Return to school operator Launch Studio</Link>
           </Stack>
         </Panel>
       </Stack>
@@ -188,12 +231,14 @@ export function LaunchOnboarding({
 export function LaunchAudienceReview({
   drafts,
   update,
+  include = launchAudiences,
 }: {
   drafts: LaunchAudienceDrafts;
   update: (next: LaunchAudienceDrafts) => void;
+  include?: readonly LaunchAudience[];
 }) {
   const [notes, setNotes] = useState<Partial<Record<LaunchAudience, string>>>({});
-  const submitted = launchAudiences.filter((audience) => {
+  const submitted = include.filter((audience) => {
     const record = drafts[audience];
     return (
       record && record.submittedRevision === record.revision && audienceEvidenceComplete(audience, record.evidence)

@@ -58,22 +58,22 @@ export function currentPrimaryPath(role: Persona, path: string): string | undefi
   else if (owns("messages")) target = routes.messages.path;
   else if (role === "dashboard" || role === "adult" || role === "olderAdult") {
     if (role === "dashboard" && owns("assignments", "assessmentAttempt")) target = routes.assignments.path;
-    else if (owns("class", "personalLearningClass", "publicLearning", "grades", "records", "reportCards", "credentials", "attendance", "teacher", "assignments", "assessmentAttempt")) target = routes.learning.path;
+    else if (owns("launchOnboarding", "class", "personalLearningClass", "publicLearning", "grades", "records", "reportCards", "credentials", "attendance", "teacher", "assignments", "assessmentAttempt")) target = routes.learning.path;
     else if (owns("registration", "demoRegistration", "educatorRegistration", "serviceDiscovery")) target = routes.discovery.path;
-  } else if (role === "family" && owns("familyRecords", "records", "reportCards", "guardianGroups", "demoRegistration")) {
+  } else if (role === "family" && owns("launchOnboarding", "familyRecords", "records", "reportCards", "guardianGroups", "demoRegistration")) {
     target = routes.familyRecords.path;
   } else if (role === "teaching") {
     if (owns("assignments", "scoring", "academicScoring", "staffAttendance")) target = routes.teachingQueue.path;
-    else if (owns("staffClass", "session", "liveRoom", "curriculumDetail")) target = routes.myTeaching.path;
+    else if (owns("launchOnboarding", "staffClass", "session", "liveRoom", "curriculumDetail")) target = routes.myTeaching.path;
   } else if (role === "practice") {
     if (owns("educatorDelivery", "teachingWorkspace")) target = routes.practiceTeaching.path;
     else if (owns("educatorCurriculum", "educatorCurriculumDetail", "publisherLicensing", "educatorAgreements", "educatorEarnings")) target = routes.offerings.path;
   } else if (role === "facilitation" && owns("staffClass", "liveRoom", "display")) {
     target = routes.liveRoom.path;
-  } else if (role === "registrar" && owns("enrollment", "enrollmentPolicy", "academicIssuance", "personRecord")) {
+  } else if (role === "registrar" && owns("onboardingReview", "enrollment", "enrollmentPolicy", "academicIssuance", "personRecord")) {
     target = routes.enrollment.path;
   } else if (role === "siteHome") {
-    if (owns("people", "personRecord", "faculty", "facultyReview", "siteAgreements")) target = routes.people.path;
+    if (owns("onboardingReview", "people", "personRecord", "faculty", "facultyReview", "siteAgreements")) target = routes.people.path;
     else if (owns("program", "programs", "classes", "classRecord", "deployment", "deployments", "catalog", "curriculum", "curriculumDetail", "course", "siteLicensing", "curriculumMarketplace", "curriculumListing", "curriculumPurchase")) target = routes.programs.path;
     else if (owns("campaignDetail", "campaigns", "surveys")) target = routes.campaigns.path;
     else if (owns("site", "organization", "organizations", "websiteBrand", "websitePreview", "goLinks", "launch", "fieldTrips", "schoolYears", "enrichment", "workflows", "safeguarding", "settings", "enrollment", "enrollmentPolicy", "studentServices", "completion", "services", "procurement", "billing", "siteOpportunities")) target = siteTabPath();

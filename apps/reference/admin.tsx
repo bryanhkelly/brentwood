@@ -40,7 +40,7 @@ import {
   exampleOrganizationMark,
   exampleSiteArtwork,
 } from "../../src/reference/fixtures/example-record-images";
-import { calendarRecordPath, educatorClassPath, enrollmentPath, personRecordPath, recordTabPath, routes, siteTabPath, siteTabs } from "./routes";
+import { calendarRecordPath, educatorClassPath, enrollmentPath, onboardingPaths, personRecordPath, recordTabPath, routes, siteTabPath, siteTabs } from "./routes";
 import {
   approveAcademicAdmission,
   approveAfterSchool,
@@ -491,7 +491,12 @@ export function AdminExperience({
             openAllowed: row.reviewAllowed === true,
           }))}
           onClear={() => setQuery("")}
-          queueActions={<Link href={"#" + routes.enrollment.path}>Open enrollment operations</Link>}
+          queueActions={
+            <Inline>
+              <Link href={"#" + routes.enrollment.path}>Open enrollment operations</Link>
+              <Link href={"#" + onboardingPaths.enrollmentReview}>Review onboarding</Link>
+            </Inline>
+          }
           onOpen={(id) => go(enrollmentPath("registrar", id === "demo-after-school" ? "demo-after-school" : "applicant"))}
         />
       );
@@ -663,7 +668,12 @@ export function AdminExperience({
         <PeopleDirectoryPage
           title="People"
           eyebrow={organization}
-          actions={<Button onClick={to("faculty")}>Manage faculty</Button>}
+          actions={
+            <Inline>
+              <Button variant="outline" onClick={() => go(onboardingPaths.staffReview)}>Review staff onboarding</Button>
+              <Button onClick={to("faculty")}>Manage faculty</Button>
+            </Inline>
+          }
           query={people.query}
           onQueryChange={(query) => patchPeople({ query })}
           table={{
