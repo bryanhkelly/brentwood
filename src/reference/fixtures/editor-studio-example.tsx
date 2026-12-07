@@ -1,5 +1,14 @@
 import { useState } from "react";
-import { ActionDialog, Button, CurriculumPage, Field, Inline, Input, StatusBadge, type CurriculumContent } from "../../index";
+import {
+  ActionDialog,
+  Button,
+  CurriculumPage,
+  Field,
+  Inline,
+  Input,
+  StatusBadge,
+  type CurriculumContent,
+} from "../../index";
 import {
   initialCurriculumSnapshot,
   invalidCurriculumPoints,

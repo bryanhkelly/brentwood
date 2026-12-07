@@ -8,6 +8,7 @@ import {
   pinClassCurriculum,
   restoreLocalDeploymentPlan,
   saveLocalDeploymentPlan,
+  siteProjection,
   type PilotState,
 } from "./state";
 import { curriculumPath, routes } from "./routes";
@@ -27,7 +28,7 @@ export function CatalogExperience({
   );
   const [capacity, setCapacity] = useState(String(state.deploymentPlan?.capacity ?? 24));
   const [notes, setNotes] = useState(state.deploymentPlan?.notes ?? "");
-  const minimumCapacity = enrolledPeople(state).length;
+  const minimumCapacity = enrolledPeople(state).length + siteProjection(state).held;
   const candidate = restoreLocalDeploymentPlan(
     { delivery, capacity: capacity.trim() ? Number(capacity) : NaN, facultyId: "teacher", notes },
     minimumCapacity,

@@ -321,7 +321,10 @@ export function restoreState(raw: string | null): PilotState {
     const classCurriculumVersion = validVersion(value.classCurriculumVersion)
       ? Number(value.classCurriculumVersion)
       : null;
-    const deploymentPlan = restoreLocalDeploymentPlan(value.deploymentPlan, people.length);
+    const deploymentPlan = restoreLocalDeploymentPlan(
+      value.deploymentPlan,
+      people.length + Number(!value.applicantEnrolled && value.applicantSeat === "held"),
+    );
     const required = pilotLessons.map((lesson) => lesson.id);
     const completion =
       value.completion === undefined && value.completionAwarded === true
@@ -922,7 +925,7 @@ export function reconcileLaunchReadiness(state: PilotState): PilotState {
 }
 
 export function saveLocalDeploymentPlan(state: PilotState, draft: LocalDeploymentPlan): PilotState {
-  const plan = restoreLocalDeploymentPlan(draft, enrolledPeople(state).length);
+  const plan = restoreLocalDeploymentPlan(draft, enrolledPeople(state).length + siteProjection(state).held);
   const preferred = state.launch.planning.site.delivery;
   if (
     !plan ||

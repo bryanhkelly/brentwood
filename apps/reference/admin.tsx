@@ -1457,6 +1457,7 @@ export function AdminExperience({
                   : { label: "Registration closed", tone: "attention" },
               availability: [
                 { label: "Available seats", value: String(projection.available) },
+                { label: "Reserved seats", value: String(projection.held) },
                 ...(state.launch.operationsPlan?.registrationRequirements
                   ? [
                       {
@@ -1468,7 +1469,10 @@ export function AdminExperience({
               ],
               participant: applicant.label,
               registrationStatus:
-                state.applicantEnrolled || projection.registrationOpen ? queue.status.label : "Registration closed",
+                state.applicantEnrolled || state.applicantSeat === "held" || state.applicantSeat === "waitlisted" ||
+                projection.registrationOpen
+                  ? queue.status.label
+                  : "Registration closed",
               participation:
                 state.launch.operationsPlan?.funding === "sponsored"
                   ? "Noncredit community learning · Sponsored by " + state.launch.operationsPlan.sponsor
