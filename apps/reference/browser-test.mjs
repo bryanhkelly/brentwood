@@ -270,6 +270,8 @@ try {
   await page.getByLabel(/Faith tradition/).selectOption("christian");
   await page.getByLabel(/Hosting organization/).fill("Example Church");
   await page.getByLabel("Delivery preference").selectOption("both");
+  await page.getByLabel(/Purpose and site story/).fill("Learning together in our neighborhood.");
+  await page.getByRole("checkbox", { name: /Allow website copy suggestions from this Site Story/ }).check();
   await page.getByRole("button", { name: "Save site information" }).click();
   await page.getByRole("checkbox", { name: "Adult Learning", exact: true }).check();
   await page.getByRole("checkbox", { name: "Evenings", exact: true }).check();
@@ -360,6 +362,11 @@ try {
   await page.getByRole("textbox", { name: "Homepage headline" }).fill("Learn together");
   await page.getByRole("combobox", { name: "Website content page" }).selectOption("about");
   await page.getByRole("textbox", { name: "Our vision" }).fill("Accessible education");
+  await page.getByRole("button", { name: "Use Site Story suggestion" }).click();
+  assert.equal(await page.getByRole("textbox", { name: "Community story" }).inputValue(), "Learning together in our neighborhood.");
+  await page.getByRole("button", { name: "Move Programs earlier" }).click();
+  await page.getByRole("button", { name: "Hide About us page" }).click();
+  await page.getByRole("button", { name: "Show About us page" }).click();
   await page.getByRole("combobox", { name: "Website content page" }).selectOption("leadership");
   await page.getByRole("textbox", { name: "Leadership welcome" }).fill("Welcome from our team");
   await page.getByRole("radio", { name: "Oxford", exact: false }).check();
@@ -372,6 +379,8 @@ try {
   await websitePreview.getByText("Learn together", { exact: true }).waitFor();
   const renderedSite = websitePreview.locator('[data-website-design="modern"][data-website-palette="oxford"]');
   await renderedSite.getByRole("img", { name: "Community center illustration" }).waitFor();
+  await websitePreview.getByRole("combobox", { name: "Preview page" }).selectOption("about");
+  await renderedSite.getByText("Learning together in our neighborhood.", { exact: true }).waitFor();
   await websitePreview.getByRole("combobox", { name: "Preview page" }).selectOption("leadership");
   await websitePreview.getByRole("combobox", { name: "Preview viewport" }).selectOption("mobile");
   await websitePreview.getByText("Welcome from our team", { exact: true }).waitFor();
