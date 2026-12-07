@@ -1,5 +1,8 @@
 import { useState } from "react";
 import {
+  AccountIdentityCard,
+  AccountSettingsDirectory,
+  AccountPageNavigation,
   Button,
   Checkbox,
   Field,
@@ -13,6 +16,10 @@ import {
   Panel,
   PersonProfilePage,
   RecordFacts,
+  RecordMatrix,
+  ProductIcon,
+  SelectionCard,
+  UnsavedChangesNotice,
   Select,
   SettingsList,
   Stack,
@@ -212,6 +219,16 @@ const settingDescriptions: Record<string, string> = {
   aiAssistance: "Choose whether assistance should be offered with your permission.",
 };
 
+const accountGroups: readonly { title: string; description: string; sections: readonly AccountSection[] }[] = [
+  { title: "My account", description: "Your identity and profile", sections: ["profile", "personal"] },
+  { title: "Security", description: "Protect access to your account", sections: ["security"] },
+  { title: "Privacy & data", description: "Manage visibility and personal information", sections: ["privacy", "data"] },
+  { title: "Preferences", description: "Personalize your experience", sections: ["appearance", "accessibility", "language", "learning", "ai"] },
+  { title: "Communications", description: "Manage updates and availability", sections: ["notifications", "communication", "calendar"] },
+  { title: "Relationships", description: "Your organizations and connections", sections: ["organizations", "family", "integrations"] },
+  { title: "Billing", description: "Your payments and subscriptions", sections: ["billing"] },
+];
+
 const notificationCategories = [
   "Announcements",
   "Direct messages",
@@ -246,6 +263,7 @@ export function AccountExperience({
   const [draft, setDraft] = useState(values);
   const [saved, setSaved] = useState(false);
   const [query, setQuery] = useState("");
+  const [profileTab, setProfileTab] = useState("overview");
   const identity = accountIdentity(persona, state, values);
   const label = accountSections.find((item) => item.id === section)!.label;
   const set = (id: string, value: string) => {
@@ -260,13 +278,25 @@ export function AccountExperience({
   if (section === "profile") {
     return (
       <PersonProfilePage
+        eyebrow="My account"
+        breadcrumbs={<AccountPageNavigation overviewHref={"#" + routes.account.path} workspaceHref={"#" + homeFor(persona)} />}
+        selectedTab={profileTab}
+        onTabChange={setProfileTab}
+        tabs={[
+          ...(persona === "dashboard" ? [
+            { id: "learning", label: "Learning", content: <Panel title="My learning">{destination("View my classes", routes.learning.path)}</Panel> },
+            { id: "credentials", label: "Credentials", content: <Panel title="Achievements">{destination("View certificates and badges", routes.credentials.path)}</Panel> },
+            { id: "activity", label: "Activity", content: <Panel title="Learning activity">{destination("View my activity", routes.activity.path)}</Panel> },
+          ] : []),
+          { id: "organizations", label: "Organizations", content: <Panel title="Organization relationships">{destination("My organizations", accountSectionPath("organizations"))}</Panel> },
+        ]}
         state={{
           kind: "ready",
           profile: {
             name: identity.name,
             subtitle: identity.professional?.title || identity.role,
-            biography: identity.professional?.biography,
-            expertise: identity.professional?.expertise.split("\n").filter(Boolean),
+            biography: identity.professional?.biography || values.goals || undefined,
+            expertise: identity.professional?.expertise.split("\n").filter(Boolean) ?? values.interests?.split(",").map((topic) => topic.trim()).filter(Boolean),
             facts: [
               { label: "Account context", value: identity.role },
               { label: "Profile view", value: "Private self view" },
@@ -313,16 +343,22 @@ export function AccountExperience({
 
   return (
     <PageFrame width="standard">
-      <PageHeader eyebrow="My account" title={label} subtitle={sectionDescriptions[section]} />
+      <PageHeader
+        eyebrow="My account"
+        title={label}
+        subtitle={sectionDescriptions[section]}
+        breadcrumbs={<AccountPageNavigation overviewHref={section === "overview" ? undefined : "#" + routes.account.path} workspaceHref={"#" + homeFor(persona)} />}
+      />
       <Stack gap="relaxed">
         {section === "overview" ? (
           <>
-            <Panel title={identity.name} description={identity.role}>
-              <Inline justify="between">
-                <Typography tone="muted">{identity.email}</Typography>
-                {destination("View your profile", accountSectionPath("profile"))}
-              </Inline>
-            </Panel>
+            <AccountIdentityCard
+              name={identity.name}
+              detail={identity.role}
+              email={identity.email}
+              profileHref={"#" + accountSectionPath("profile")}
+              profileLabel="View your profile"
+            />
             <Field label="Find a setting">
               <Input
                 type="search"
@@ -331,20 +367,19 @@ export function AccountExperience({
                 placeholder="Search account settings"
               />
             </Field>
-            <Grid columns={2}>
-              {accountSections
-                .filter(
-                  (item) => item.id !== "overview" && item.label.toLowerCase().includes(query.trim().toLowerCase()),
-                )
-                .map((item) => (
-                  <Panel key={item.id} title={item.label} description={sectionDescriptions[item.id]}>
-                    {destination("Open " + item.label.toLowerCase(), accountSectionPath(item.id))}
-                  </Panel>
-                ))}
-            </Grid>
-            <Button variant="outline" onClick={() => go(homeFor(persona))}>
-              Return to workspace
-            </Button>
+            <AccountSettingsDirectory
+              emptyMessage="No settings match your search."
+              groups={accountGroups.map((group) => ({
+                ...group,
+                items: group.sections.flatMap((id) => {
+                  const item = accountSections.find((entry) => entry.id === id)!;
+                  const match = [group.title, group.description, item.label, sectionDescriptions[id]].join(" ").toLowerCase();
+                  return match.includes(query.trim().toLowerCase())
+                    ? [{ id, label: item.label, description: sectionDescriptions[id], href: "#" + accountSectionPath(id), icon: <ProductIcon name={item.icon} /> }]
+                    : [];
+                }),
+              }))}
+            />
           </>
         ) : section === "notifications" ? (
           <Panel
@@ -352,27 +387,23 @@ export function AccountExperience({
             description="Choose channels for nonessential notifications. Security and safety notices cannot be disabled."
           >
             <Stack gap="relaxed">
-              {notificationCategories.map((category) => (
-                <Stack key={category} gap="compact">
-                  <Typography as="h3" variant="subheading">
-                    {category}
-                  </Typography>
-                  <Grid columns={4}>
-                    {notificationChannels.map((channel) => {
-                      const id = category + ":" + channel;
-                      return (
-                        <Field key={channel} label={channel}>
-                          <Checkbox
-                            aria-label={category + " — " + channel}
-                            checked={(draft[id] ?? (channel === "In-app" ? "on" : "off")) === "on"}
-                            onChange={(event) => set(id, event.target.checked ? "on" : "off")}
-                          />
-                        </Field>
-                      );
-                    })}
-                  </Grid>
-                </Stack>
-              ))}
+              <RecordMatrix
+                label="Notification delivery preferences"
+                caption="Choose how to receive each type of update."
+                rowLabel="Activity"
+                rows={notificationCategories.map((category) => ({ id: category, label: category }))}
+                columns={notificationChannels.map((channel) => ({ id: channel, label: channel }))}
+                renderCell={(row, column) => {
+                  const id = row.id + ":" + column.id;
+                  return (
+                    <Checkbox
+                      aria-label={row.label + " — " + column.label}
+                      checked={(draft[id] ?? (column.id === "In-app" ? "on" : "off")) === "on"}
+                      onChange={(event) => set(id, event.target.checked ? "on" : "off")}
+                    />
+                  );
+                }}
+              />
               <Field label="Email digest">
                 <Select value={draft.digest ?? "Daily"} onChange={(event) => set("digest", event.target.value)}>
                   {["Immediately", "Daily", "Weekly", "Never"].map((option) => (
@@ -404,6 +435,7 @@ export function AccountExperience({
                   </Field>
                 </Grid>
               )}
+              {dirty && <UnsavedChangesNotice />}
               <Inline justify="end">
                 <Button variant="ghost" disabled={!dirty} onClick={discard}>
                   Discard changes
@@ -460,7 +492,24 @@ export function AccountExperience({
               ).map((group) => (
                 <Panel key={group.title} title={group.title} description={group.description}>
                   <SettingsList>
-                    {group.settings.map((setting) => (
+                    {group.settings.map((setting) => section === "appearance" && setting.options ? (
+                      <Stack key={setting.id} gap="compact">
+                        <Typography as="h3" variant="subheading">{setting.label}</Typography>
+                        <Typography as="p" tone="muted" variant="caption">{settingDescriptions[setting.id]}</Typography>
+                        <Grid columns={setting.id === "theme" ? 3 : 2}>
+                          {setting.options.map((option) => (
+                            <SelectionCard
+                              key={option}
+                              kind="radio"
+                              name={setting.id}
+                              title={option}
+                              checked={(draft[setting.id] ?? setting.initial) === option}
+                              onChange={(checked) => { if (checked) set(setting.id, option); }}
+                            />
+                          ))}
+                        </Grid>
+                      </Stack>
+                    ) : (
                       <Field
                         key={setting.id}
                         label={setting.label}
@@ -494,6 +543,7 @@ export function AccountExperience({
                   Preferences are saved on this device. Media features depend on content availability.
                 </Typography>
               )}
+              {dirty && <UnsavedChangesNotice />}
               <Inline justify="end">
                 <Button variant="ghost" disabled={!dirty} onClick={discard}>
                   Discard changes

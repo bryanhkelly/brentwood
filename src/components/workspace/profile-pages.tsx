@@ -39,6 +39,7 @@ export type PersonProfilePageProps = {
   actions?: ReactNode;
   rail?: ReactNode;
   breadcrumbs?: ReactNode;
+  eyebrow?: string;
   onRetry?: () => void;
   onOpenPortfolioItem?: (id: string) => void;
 };
@@ -53,6 +54,7 @@ export function PersonProfilePage({
   actions,
   rail,
   breadcrumbs,
+  eyebrow = "People",
   onRetry,
   onOpenPortfolioItem,
 }: PersonProfilePageProps) {
@@ -153,7 +155,7 @@ export function PersonProfilePage({
       <RecordLayout
         header={
           <RecordHeader
-            eyebrow="People"
+            eyebrow={eyebrow}
             title={profile.name}
             titleId={titleId}
             subtitle={profile.subtitle}

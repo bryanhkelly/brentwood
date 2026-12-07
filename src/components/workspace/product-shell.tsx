@@ -305,13 +305,15 @@ export function ProductShell({
   children: ReactNode;
   collapsed?: boolean;
   onCollapsedChange?: (value: boolean) => void;
-  navigationMode?: "workspace" | "account";
+  navigationMode?: "workspace" | "account" | "none";
   onNavigate?: (item: ProductNavigationItem, event: MouseEvent<HTMLAnchorElement>) => void;
 }) {
   const { strings } = useBrentwood();
   const [localCollapsed, setLocalCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const isCollapsed = collapsed ?? localCollapsed;
+  const hasNavigation = navigationMode !== "none";
+  const mode = navigationMode === "account" ? "account" : "workspace";
   const navId = useId(),
     mobileId = useId(),
     contentId = useId();
@@ -358,8 +360,10 @@ export function ProductShell({
       data-product-shell=""
       className={cn(
         "min-h-dvh bg-background text-foreground lg:grid",
-        isCollapsed
-          ? "lg:grid-cols-[var(--sidebar-collapsed-width)_minmax(0,1fr)]"
+        !hasNavigation
+          ? "lg:grid-cols-1"
+          : isCollapsed
+            ? "lg:grid-cols-[var(--sidebar-collapsed-width)_minmax(0,1fr)]"
           : "lg:grid-cols-[var(--sidebar-width)_minmax(0,1fr)]",
       )}
     >
@@ -376,6 +380,7 @@ export function ProductShell({
       >
         {strings.shell.skipToContent}
       </a>
+      {hasNavigation && (
       <aside
         aria-label={strings.shell.sidebar}
         className="hidden border-e border-border bg-card lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col"
@@ -399,16 +404,22 @@ export function ProductShell({
           </Button>
         </div>
         <div id={navId} className="flex min-h-0 flex-1 flex-col">
-          <ProductNavigation groups={groups} collapsed={isCollapsed} mode={navigationMode} onNavigate={onNavigate} />
+          <ProductNavigation groups={groups} collapsed={isCollapsed} mode={mode} onNavigate={onNavigate} />
         </div>
         {footer && !isCollapsed && <div className="border-t border-border p-3">{footer}</div>}
       </aside>
+      )}
       <div className="min-w-0">
         <header
           ref={topbarRef}
           aria-label={strings.shell.topBar}
-          className="lg:sticky lg:top-0 z-20 grid grid-cols-[auto_minmax(0,1fr)_auto] sm:flex sm:flex-wrap min-h-[var(--topbar-height)] min-w-0 items-center gap-2 border-b border-border bg-card px-[var(--page-gutter)] py-2"
+          className={cn(
+            "lg:sticky lg:top-0 z-20 grid grid-cols-[auto_minmax(0,1fr)_auto] sm:flex sm:flex-wrap min-h-[var(--topbar-height)] min-w-0 items-center gap-2 border-b border-border bg-card px-[var(--page-gutter)] py-2",
+            !hasNavigation && "flex flex-wrap",
+          )}
         >
+          {!hasNavigation && <ProductWordmark />}
+          {hasNavigation && (
           <Button
             variant="ghost"
             size="icon"
@@ -420,8 +431,9 @@ export function ProductShell({
           >
             <Menu aria-hidden="true" />
           </Button>
+          )}
           <div data-product-context="" className="min-w-0 sm:flex-[1_1_12rem]">
-            {context ?? <ProductWordmark />}
+            {context ?? (hasNavigation ? <ProductWordmark /> : null)}
           </div>
           {actions && <div className="flex min-w-0 flex-wrap items-center gap-2 sm:shrink-0">{actions}</div>}
           {account && (
@@ -443,6 +455,7 @@ export function ProductShell({
           {children}
         </div>
       </div>
+      {hasNavigation && (
       <Modal
         id={mobileId}
         open={mobileOpen}
@@ -464,7 +477,7 @@ export function ProductShell({
           </div>
           <ProductNavigation
             groups={groups}
-            mode={navigationMode}
+            mode={mode}
             onNavigate={(item, event) => {
               setMobileOpen(false);
               onNavigate?.(item, event);
@@ -473,6 +486,7 @@ export function ProductShell({
           {footer && <div className="border-t border-border p-3">{footer}</div>}
         </div>
       </Modal>
+      )}
     </div>
   );
 }
@@ -497,7 +511,7 @@ export function ProductAccountMenu({
 }) {
   return (
     <DropdownMenu
-      label={label}
+      label={`${label} (${name.trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join("")})`}
       appearance="ghost"
       triggerContent={
         <>

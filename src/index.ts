@@ -158,3 +158,5 @@ export * from "./components/workspace/commerce-pages";
 export * from "./components/workspace/operational-administration-pages";
 export * from "./components/workspace/intelligence-pages";
 export * from "./components/workspace/report-center-page";
+
+export * from "./components/workspace/account-settings";

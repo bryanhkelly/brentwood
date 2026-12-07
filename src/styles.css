@@ -593,6 +593,17 @@ body {
   }
 }
 
+/* Explicit user preference complements the operating-system motion preference. */
+[data-motion="reduce"],
+[data-motion="reduce"] *,
+[data-motion="reduce"] *::before,
+[data-motion="reduce"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
 /* V6.1 product composition rules */
 .can-workspace-header {
   margin-bottom: 1.25rem;

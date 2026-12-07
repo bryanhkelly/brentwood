@@ -1,0 +1,96 @@
+import type { ReactNode } from "react";
+import { ChevronRight } from "lucide-react";
+import { Grid, Stack } from "../ui/layout";
+import { Link } from "../ui/link";
+import { ProductIcon } from "../ui/product-icon";
+import { Typography } from "../ui/typography";
+import { Avatar } from "./workspace-panel";
+
+/** Account navigation belongs inside the account experience, never in workspace navigation. */
+export function AccountPageNavigation({
+  overviewHref,
+  workspaceHref,
+}: {
+  overviewHref?: string;
+  workspaceHref: string;
+}) {
+  return (
+    <>
+      <Link href={workspaceHref} variant="standalone">
+        <ProductIcon name="back" size="compact" /> Return to workspace
+      </Link>
+      {overviewHref && <Link href={overviewHref}>Account overview</Link>}
+    </>
+  );
+}
+
+export function AccountIdentityCard({
+  name,
+  detail,
+  email,
+  photoSrc,
+  profileHref,
+  profileLabel,
+}: {
+  name: string;
+  detail: string;
+  email?: string;
+  photoSrc?: string;
+  profileHref: string;
+  profileLabel: string;
+}) {
+  return (
+    <section aria-label="Account identity" className="flex min-w-0 flex-wrap items-center gap-4 border border-border bg-card p-5 sm:p-6">
+      <Avatar name={name} photoSrc={photoSrc} size="profile" />
+      <div className="min-w-0 flex-1">
+        <Typography as="h2" variant="section">{name}</Typography>
+        <Typography as="p" tone="muted">{detail}</Typography>
+        {email && <Typography as="p" variant="caption" tone="muted">{email}</Typography>}
+      </div>
+      <Link href={profileHref} variant="standalone">{profileLabel}</Link>
+    </section>
+  );
+}
+
+export type AccountSettingsGroup = {
+  title: string;
+  description: string;
+  items: readonly { id: string; label: string; description: string; href: string; icon: ReactNode }[];
+};
+
+/** Search and authorization are owned by the caller. Every destination is a real link. */
+export function AccountSettingsDirectory({
+  groups,
+  emptyMessage,
+}: {
+  groups: readonly AccountSettingsGroup[];
+  emptyMessage: string;
+}) {
+  const visible = groups.filter((group) => group.items.length > 0);
+  if (!visible.length) return <Typography as="p" role="status" tone="muted">{emptyMessage}</Typography>;
+  return (
+    <Grid columns={2} align="start">
+      {visible.map((group) => (
+        <section key={group.title} className="min-w-0 border border-border bg-card">
+          <div className="border-b border-border px-5 py-4">
+            <Typography as="h2" variant="section">{group.title}</Typography>
+            <Typography as="p" tone="muted" variant="caption">{group.description}</Typography>
+          </div>
+          <Stack gap="none" className="divide-y divide-border">
+            {group.items.map((item) => (
+              <Link key={item.id} href={item.href} variant="standalone" aria-label={item.label}
+                className="flex min-h-14 min-w-0 items-center gap-3 px-5 py-3 hover:bg-muted hover:no-underline">
+                <span aria-hidden="true" className="shrink-0 text-primary">{item.icon}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold">{item.label}</span>
+                  <span className="block text-xs font-normal leading-5 text-muted-foreground">{item.description}</span>
+                </span>
+                <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground rtl:rotate-180" />
+              </Link>
+            ))}
+          </Stack>
+        </section>
+      ))}
+    </Grid>
+  );
+}

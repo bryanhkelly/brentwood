@@ -336,23 +336,8 @@ function AccountSettingsExample() {
   const [lastAction, setLastAction] = useState("None");
   return (
     <ProductShell
-      navigationMode="account"
-      groups={[
-        {
-          id: "preferences",
-          label: "Preferences",
-          items: [
-            { id: "appearance", label: "Appearance", href: "#appearance", icon: <ProductIcon name="appearance" /> },
-            {
-              id: "accessibility",
-              label: "Accessibility",
-              href: "#accessibility",
-              icon: <ProductIcon name="accessibility" />,
-              current: true,
-            },
-          ],
-        },
-      ]}
+      navigationMode="none"
+      groups={[]}
       account={
         <ProductAccountMenu
           name="Alex Morgan"
@@ -395,9 +380,9 @@ export const AccountSettings: Story = {
   render: () => <AccountSettingsExample />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const trigger = canvas.getByRole("button", { name: "Account menu" });
+    const trigger = canvas.getByRole("button", { name: "Account menu (AM)" });
     await userEvent.click(trigger);
-    const menu = within(canvas.getByRole("menu", { name: "Account menu" }));
+    const menu = within(canvas.getByRole("menu", { name: "Account menu (AM)" }));
     await expect(menu.getByRole("menuitem", { name: "My profile" })).toHaveFocus();
     await userEvent.keyboard("{ArrowDown}{Enter}");
     await expect(canvas.getByText("Selected action: settings")).toBeVisible();

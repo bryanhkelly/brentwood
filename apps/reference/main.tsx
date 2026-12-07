@@ -30,7 +30,6 @@ import { restoreClassroomLearner } from "../../src/reference/fixtures/classroom-
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
 import {
   accountSectionPath,
-  accountSections,
   classPath,
   educatorClassPath,
   resolveRoute,
@@ -313,6 +312,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           ? "dark"
           : "light";
       document.documentElement.dataset.density = accountValues.density === "Compact" ? "compact" : "standard";
+      if (accountValues.motion === "Prefer reduced motion") document.documentElement.dataset.motion = "reduce";
+      else delete document.documentElement.dataset.motion;
     };
     apply();
     media.addEventListener("change", apply);
@@ -320,8 +321,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       media.removeEventListener("change", apply);
       delete document.documentElement.dataset.theme;
       delete document.documentElement.dataset.density;
+      delete document.documentElement.dataset.motion;
     };
-  }, [accountValues.theme, accountValues.density]);
+  }, [accountValues.theme, accountValues.density, accountValues.motion]);
   const inAccount = path === routes.account.path || path.startsWith(routes.account.path + "/");
   const navEntries =
     activeRole === "dashboard"
@@ -868,63 +870,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       timeZone={accountValues.timezone ?? "America/Los_Angeles"}
     >
       <ProductShell
-        navigationMode={inAccount ? "account" : "workspace"}
+        navigationMode={inAccount ? "none" : "workspace"}
         groups={
           inAccount
-            ? [
-                {
-                  id: "back",
-                  items: [
-                    {
-                      id: "workspace",
-                      label: "Return to workspace",
-                      icon: <ProductIcon name="back" />,
-                      href: "#" + homeFor(activeRole),
-                    },
-                  ],
-                },
-                ...[
-                  {
-                    id: "identity",
-                    label: "My account",
-                    sections: ["overview", "profile", "personal", "security", "privacy"],
-                  },
-                  {
-                    id: "preferences",
-                    label: "Preferences",
-                    sections: [
-                      "notifications",
-                      "appearance",
-                      "language",
-                      "accessibility",
-                      "calendar",
-                      "communication",
-                      "learning",
-                      "ai",
-                    ],
-                  },
-                  {
-                    id: "relationships",
-                    label: "Relationships",
-                    sections: ["organizations", "family", "integrations"],
-                  },
-                  { id: "information", label: "Account information", sections: ["billing", "data"] },
-                ].map((group) => ({
-                  id: group.id,
-                  label: group.label,
-                  items: accountSections
-                    .filter((section) => group.sections.includes(section.id))
-                    .map((section) => ({
-                      id: section.id,
-                      label: section.label,
-                      icon: <ProductIcon name={section.icon} />,
-                      href: "#" + accountSectionPath(section.id),
-                      current:
-                        path === accountSectionPath(section.id) ||
-                        (section.id !== "overview" && path.startsWith(accountSectionPath(section.id) + "/")),
-                    })),
-                })),
-              ]
+            ? []
             : [
                 {
                   id: "learning",
@@ -947,10 +896,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             label="Switch reference persona"
             value={activeRole}
             options={[
-              { id: "dashboard", label: "Alex Morgan", detail: "Learner" },
-              { id: "family", label: "Family of Alex Morgan", detail: "Guardian" },
-              { id: "teaching", label: instructorFor(state).name, detail: "Classroom instructor" },
-              { id: "practice", label: state.educatorPublicProfile.displayName, detail: "Independent educator" },
+              { id: "dashboard", label: activeRole === "dashboard" ? identity.name : "Alex Morgan", detail: "Learner" },
+              { id: "family", label: activeRole === "family" ? identity.name : "Family of Alex Morgan", detail: "Guardian" },
+              { id: "teaching", label: activeRole === "teaching" ? identity.name : instructorFor(state).name, detail: "Classroom instructor" },
+              { id: "practice", label: activeRole === "practice" ? identity.name : state.educatorPublicProfile.displayName, detail: "Independent educator" },
               { id: "facilitation", label: "Room facilitator", detail: "Facilitator" },
               { id: "registrar", label: "Registrar", detail: "Enrollment operations" },
               { id: "siteHome", label: "Site leader", detail: "Site administration" },
