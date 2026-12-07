@@ -286,7 +286,10 @@ export function StaffClass({
           : {
               matrix: {
                 learners: linkedLearners,
-                activities: activities.map((activity) => ({ ...activity, href: "#" + assignmentPath(activity.id, "class") })),
+                activities: activities.map((activity) => ({
+                  ...activity,
+                  href: "#" + assignmentPath(activity.id, "class"),
+                })),
                 records: scoreRecords,
                 keyboardNavigation: true,
                 onChange: (learner, activity, value) => {
