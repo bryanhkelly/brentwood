@@ -164,8 +164,8 @@ test("personal learning search and export are isolated from other learner portfo
   for (const row of group("adult")!.items) assert.equal(resolveRoute(row.path).kind, "personalLearningClass");
   const adult = personalLearnerDataExport(state, "adult");
   const older = personalLearnerDataExport(state, "olderAdult");
-  assert.equal(adult.classes.length, 2);
-  assert.equal(older.classes.length, 2);
+  assert.equal(adult.classes.length, 3);
+  assert.equal(older.classes.length, 3);
   assert.equal(adult.credentials.length, 2);
   assert.equal(older.credentials.length, 0);
   assert.equal(JSON.stringify(adult).includes("I compared independent sources"), false);
@@ -2307,4 +2307,31 @@ test("teacher-authored Class participation requires enrollment and uses only pin
   assert.equal(completePracticeActivity(completed, id, "intro", later), completed);
   assert.deepEqual(restorePractice(completed, later), completed);
   assert.deepEqual(completed.offerings[0]!.attendance, {});
+});
+
+test("SHCU executive evidence excludes unrelated institutions and follows participant activity", () => {
+  const state = initialState();
+  const measures = (value: typeof state) => Object.fromEntries(
+    organizationReport(value, "shcu")!.measures.map((row) => [row.id, row.value]),
+  );
+  assert.equal(measures(state).reach, 2);
+  assert.equal(measures(state).registrations, 2);
+  assert.equal(measures(state).activities, 3);
+  assert.equal(measures(state)["activity-completions"], 0);
+  const next = {
+    ...state,
+    personalLearning: {
+      ...state.personalLearning,
+      adult: {
+        ...state.personalLearning.adult,
+        "demo-shcu-digital": ["Digital foundations", "AI basics", "Practical application", "Review"],
+      },
+    },
+  };
+  assert.equal(measures(next).activities, 5);
+  assert.equal(measures(next)["activity-completions"], 1);
+  assert.deepEqual(organizationReport(state, "national-denomination"), organizationReport(next, "national-denomination"));
+  assert.equal(resolveRoute("/executive/shcu").kind, "shcuExecutive");
+  assert.equal(resolveRoute("/personal-learning/classes/demo-shcu-digital").kind, "personalLearningClass");
+  assert.deepEqual(organizationReportLinks("shcu", true), []);
 });
