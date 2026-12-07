@@ -1693,6 +1693,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         onSnapshotChange={(launch) => update({ ...state, launch })}
         websitePublished={state.website.published !== null}
         instructorName={state.publicProfile.displayName}
+        instructorHref="#/people/teacher"
+        classHref={"#" + routes.classRecord.path}
         scheduleSummary={
           siteProjection(state).capacity +
           " seats · " +
