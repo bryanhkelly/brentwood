@@ -6,11 +6,23 @@ export const palettes = ["signature", "heritage", "forest", "copper", "coastal",
 export const typography = ["editorial", "traditional", "contemporary"] as const;
 
 export const launchSiteTypes = [
-  { id: "community-center", label: "Community center" },
-  { id: "faith-based", label: "Faith-based site" },
-  { id: "school", label: "School" },
-  { id: "virtual", label: "Virtual site" },
+  { id: "church_community", label: "Church or faith community" },
+  { id: "faith_based_org", label: "Faith-based organization or ministry" },
+  { id: "community_nonprofit", label: "Community or nonprofit organization" },
+  { id: "school_education", label: "School or education provider" },
+  { id: "training_workforce", label: "Training or workforce organization" },
+  { id: "independent_initiative", label: "Independent community initiative" },
   { id: "other", label: "Other" },
+] as const;
+export const launchFaithTraditions = [
+  { id: "christian", label: "Christian" },
+  { id: "muslim", label: "Muslim" },
+  { id: "jewish", label: "Jewish" },
+  { id: "hindu", label: "Hindu" },
+  { id: "buddhist", label: "Buddhist" },
+  { id: "sikh", label: "Sikh" },
+  { id: "interfaith", label: "Interfaith or multifaith" },
+  { id: "other", label: "Other tradition" },
 ] as const;
 export const launchInterests = [
   { id: "grades-6-8", label: "Grades 6–8" },
@@ -28,7 +40,15 @@ export const launchTiming = [
 ] as const;
 
 export const initialPlanning: LaunchPlanning = {
-  site: { siteType: "", host: "", delivery: "", affiliation: "", purpose: "" },
+  site: {
+    siteType: "",
+    faithOrientation: "undecided",
+    faithTradition: "",
+    host: "",
+    delivery: "",
+    affiliation: "",
+    purpose: "",
+  },
   program: { interests: [], audiences: "", timing: [], experiences: "" },
 };
 
@@ -42,6 +62,12 @@ export function restorePlanning(raw: unknown): LaunchPlanning {
   return {
     site: {
       siteType: option(value.site?.siteType, launchSiteTypes.map((item) => item.id)),
+      faithOrientation:
+        option(value.site?.faithOrientation, ["faith_based", "not_faith_based", "undecided"]) || "undecided",
+      faithTradition:
+        value.site?.faithOrientation === "faith_based"
+          ? option(value.site.faithTradition, launchFaithTraditions.map((item) => item.id))
+          : "",
       host: text(value.site?.host, 160),
       delivery: option(value.site?.delivery, ["physical", "digital", "both"]),
       affiliation: option(value.site?.affiliation, ["independent", "explore"]),
@@ -54,6 +80,15 @@ export function restorePlanning(raw: unknown): LaunchPlanning {
       experiences: text(value.program?.experiences, 1000),
     },
   };
+}
+
+export function validLaunchSite(site: LaunchPlanning["site"]) {
+  return (
+    !!site.siteType &&
+    !!site.host &&
+    !!site.delivery &&
+    (!["church_community", "faith_based_org"].includes(site.siteType) || site.faithOrientation === "faith_based")
+  );
 }
 
 export type LaunchSnapshot = {

@@ -18,6 +18,8 @@ export type LaunchStage = (typeof stages)[number];
 
 export type LaunchSiteInformation = {
   siteType: string;
+  faithOrientation: string;
+  faithTradition: string;
   host: string;
   delivery: string;
   affiliation: string;
@@ -43,6 +45,7 @@ type EstablishmentProps = {
   onSiteChange: (site: LaunchSiteInformation) => void;
   onProgramChange: (program: LaunchProgramIntent) => void;
   siteTypes: readonly PlanningOption[];
+  faithTraditions: readonly PlanningOption[];
   interests: readonly PlanningOption[];
   timing: readonly PlanningOption[];
   canSaveSite: boolean;
@@ -58,6 +61,7 @@ function Establishment({
   onSiteChange,
   onProgramChange,
   siteTypes,
+  faithTraditions,
   interests,
   timing,
   canSaveSite,
@@ -86,6 +90,31 @@ function Establishment({
                 ))}
               </Select>
             </Field>
+            <Field label="Faith orientation" required>
+              <Select
+                value={site.faithOrientation}
+                onChange={(e) => onSiteChange({ ...site, faithOrientation: e.target.value })}
+              >
+                <option value="undecided">Undecided</option>
+                <option value="faith_based">Faith-based</option>
+                <option value="not_faith_based">Not faith-based</option>
+              </Select>
+            </Field>
+            {site.faithOrientation === "faith_based" && (
+              <Field label="Faith tradition (optional)">
+                <Select
+                  value={site.faithTradition}
+                  onChange={(e) => onSiteChange({ ...site, faithTradition: e.target.value })}
+                >
+                  <option value="">Not specified</option>
+                  {faithTraditions.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.label}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            )}
             <Field label="Hosting organization" required>
               <Input
                 value={site.host}

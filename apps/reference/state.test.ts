@@ -163,7 +163,15 @@ test("public classroom projection survives reload without private data", () => {
 test("launch site information and program intent survive reload independently", () => {
   const seed = initialState();
   const planning = {
-    site: { siteType: "faith-based", host: "Example Church", delivery: "both", affiliation: "explore", purpose: "Skills" },
+    site: {
+      siteType: "church_community",
+      faithOrientation: "faith_based",
+      faithTradition: "christian",
+      host: "Example Church",
+      delivery: "both",
+      affiliation: "explore",
+      purpose: "Skills",
+    },
     program: { interests: ["adult", "senior"], audiences: "Adult learners", timing: ["evenings"], experiences: "Workshop" },
   };
   const restored = restoreState(JSON.stringify({ ...seed, launch: { ...seed.launch, planning } }));

@@ -1,10 +1,12 @@
 import { useState } from "react";
 import {
   initialLaunch,
+  launchFaithTraditions,
   launchInterests,
   launchSiteTypes,
   launchTiming,
   restorePlanning,
+  validLaunchSite,
   type LaunchSnapshot,
 } from "./site-launch-state";
 import { LaunchWorkspacePage, type LaunchStage, type LaunchWorkspacePageProps, type OperationState } from "../../index";
@@ -49,7 +51,7 @@ export function LaunchExample({
     change({ generation: next.kind });
   const normalized = restorePlanning(planning);
   const siteSaved =
-    !!current.planning.site.siteType && JSON.stringify(planning.site) === JSON.stringify(current.planning.site);
+    validLaunchSite(current.planning.site) && JSON.stringify(planning.site) === JSON.stringify(current.planning.site);
   const programSaved =
     current.planning.program.interests.length > 0 &&
     JSON.stringify(planning.program) === JSON.stringify(current.planning.program);
@@ -89,11 +91,12 @@ export function LaunchExample({
         onSiteChange: (site) => setPlanning((previous) => ({ ...previous, site })),
         onProgramChange: (program) => setPlanning((previous) => ({ ...previous, program })),
         siteTypes: launchSiteTypes,
+        faithTraditions: launchFaithTraditions,
         interests: launchInterests,
         timing: launchTiming,
         siteSaved,
         programSaved,
-        canSaveSite: !!normalized.site.siteType && !!normalized.site.host && !!normalized.site.delivery && !siteSaved,
+        canSaveSite: validLaunchSite(normalized.site) && !siteSaved,
         canSaveProgram: normalized.program.interests.length > 0 && !programSaved,
         onSaveSite: () => {
           change({ planning: { ...current.planning, site: normalized.site } });

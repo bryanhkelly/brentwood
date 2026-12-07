@@ -208,8 +208,10 @@ try {
   const stages = page.getByRole("navigation", { name: "Launch stages" });
   await stages.getByRole("button", { name: "Establish", exact: true }).click();
   await page.getByRole("button", { name: "Save site profile" }).click();
-  await page.getByLabel("Site type", { exact: true }).selectOption("faith-based");
-  await page.getByLabel("Hosting organization", { exact: true }).fill("Example Church");
+  await page.getByLabel(/Site type/).selectOption("church_community");
+  await page.getByLabel(/Faith orientation/).selectOption("faith_based");
+  await page.getByLabel(/Faith tradition/).selectOption("christian");
+  await page.getByLabel(/Hosting organization/).fill("Example Church");
   await page.getByLabel("Delivery preference").selectOption("both");
   await page.getByRole("button", { name: "Save site information" }).click();
   await page.getByRole("checkbox", { name: "Adult Learning", exact: true }).check();
@@ -221,7 +223,7 @@ try {
   await page.getByRole("heading", { name: "Launch Studio", exact: true }).waitFor();
   await stages.getByRole("button", { name: "Establish", exact: true }).click();
   assert.equal(await page.getByRole("button", { name: "Save site profile" }).isDisabled(), true);
-  assert.equal(await page.getByLabel("Hosting organization", { exact: true }).inputValue(), "Example Church");
+  assert.equal(await page.getByLabel(/Hosting organization/).inputValue(), "Example Church");
   assert.equal(await page.getByRole("checkbox", { name: "Adult Learning", exact: true }).isChecked(), true);
   await stages.getByRole("button", { name: "Introduce", exact: true }).click();
   await page.getByRole("button", { name: "Record outreach preparation" }).click();
