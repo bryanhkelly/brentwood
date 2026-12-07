@@ -265,7 +265,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const [accountPreferences, setAccountPreferences] = useState(readAccountPreferences);
   const [accountStorageFailed, setAccountStorageFailed] = useState(false);
   const [accountDirty, setAccountDirty] = useState(false);
-  const [returnPaths, setReturnPaths] = useState<Partial<Record<Persona, string>>>({});
+  const [returnPaths, setReturnPaths] = useState<Partial<Record<Persona, string>>>(() => {
+    const initial = currentPath();
+    const initialRoute = resolveRoute(initial);
+    return initialRoute.kind !== "missing" && !initial.startsWith("/account") ? { [routePersona(initialRoute) ?? persona]: initial } : {};
+  });
   const [pendingAccountAction, setPendingAccountAction] = useState<(() => void) | null>(null);
   const [epoch, setEpoch] = useState(0);
   const [storageFailed, setStorageFailed] = useState(false);
@@ -278,13 +282,17 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         setPendingAccountAction(() => () => navigate(nextPath));
         return;
       }
-      const nextPersona = routePersona(resolveRoute(nextPath));
+      const nextRoute = resolveRoute(nextPath);
+      const nextPersona = routePersona(nextRoute);
+      if (nextRoute.kind !== "missing" && !nextPath.startsWith("/account")) {
+        setReturnPaths((previous) => ({ ...previous, [nextPersona ?? persona]: nextPath }));
+      }
       if (nextPersona) setPersona(nextPersona);
       setPath(nextPath);
     };
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
-  }, [accountDirty, path]);
+  }, [accountDirty, path, persona]);
 
   function guardAccountAction(action: () => void) {
     if (accountDirty) setPendingAccountAction(() => action);
@@ -377,9 +385,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     };
   }, [accountValues.theme, accountValues.density, accountValues.motion]);
   const inAccount = path === routes.account.path || path.startsWith(routes.account.path + "/");
-  useEffect(() => {
-    if (!inAccount && route.kind !== "missing") setReturnPaths((previous) => previous[activeRole] === path ? previous : { ...previous, [activeRole]: path });
-  }, [inAccount, path, activeRole, route.kind]);
   const navEntries =
     activeRole === "dashboard"
       ? [

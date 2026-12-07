@@ -282,7 +282,7 @@ export function AccountExperience({
   const [photoPending, setPhotoPending] = useState(false);
   const photoRequest = useRef(0);
   const [confirmation, setConfirmation] = useState<{ title: string; description: string; action: () => void; destructive?: boolean } | null>(null);
-  const dirty = JSON.stringify(draft) !== JSON.stringify(values);
+  const dirty = JSON.stringify(draft) !== JSON.stringify(values) || photoPending;
   useEffect(() => {
     onDirtyChange(dirty);
     return () => onDirtyChange(false);
