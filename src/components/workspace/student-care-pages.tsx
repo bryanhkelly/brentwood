@@ -30,10 +30,16 @@ export function PersonalStudentCarePage({ status, onRequest, notice }: PersonalS
       <RecordFacts
         label="Learning support"
         items={[
-          { label: "Request status", value: status === "none" ? "Not requested" : status === "requested" ? "Awaiting review" : "Reviewed by staff" },
+          {
+            label: "Request status",
+            value:
+              status === "none" ? "Not requested" : status === "requested" ? "Awaiting review" : "Reviewed by staff",
+          },
         ]}
       />
-      <Button disabled={status !== "none"} onClick={onRequest}>Request learning support</Button>
+      <Button disabled={status !== "none"} onClick={onRequest}>
+        Request learning support
+      </Button>
     </CareFrame>
   );
 }
@@ -55,7 +61,9 @@ export function StudentServicesPage({ learner, status, onReview, notice }: Stude
           { label: "Reviewed requests", value: status === "reviewed" ? "1" : "0" },
         ]}
       />
-      <Button disabled={status !== "requested"} onClick={onReview}>Mark support request reviewed</Button>
+      <Button disabled={status !== "requested"} onClick={onReview}>
+        Mark support request reviewed
+      </Button>
     </CareFrame>
   );
 }
@@ -67,10 +75,18 @@ export type SafeguardingWorkspacePageProps = {
   onReview: () => void;
   notice?: ReactNode;
 };
-export function SafeguardingWorkspacePage({ checklist, reviewed, canReview, onReview, notice }: SafeguardingWorkspacePageProps) {
+export function SafeguardingWorkspacePage({
+  checklist,
+  reviewed,
+  canReview,
+  onReview,
+  notice,
+}: SafeguardingWorkspacePageProps) {
   return (
     <CareFrame title="Safeguarding" notice={notice}>
-      {!canReview ? <Notice>Restricted staff review is unavailable.</Notice> : (
+      {!canReview ? (
+        <Notice>Restricted staff review is unavailable.</Notice>
+      ) : (
         <>
           <RecordFacts
             label="Restricted staff review"
@@ -79,7 +95,9 @@ export function SafeguardingWorkspacePage({ checklist, reviewed, canReview, onRe
               { label: "Review status", value: reviewed ? "Reviewed" : "Pending" },
             ]}
           />
-          <Button disabled={reviewed} onClick={onReview}>Record checklist review</Button>
+          <Button disabled={reviewed} onClick={onReview}>
+            Record checklist review
+          </Button>
         </>
       )}
     </CareFrame>

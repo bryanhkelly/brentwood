@@ -17,89 +17,151 @@ function OperationsFrame({ title, subtitle, children }: { title: string; subtitl
 }
 
 export type FieldTripsPageProps = {
-  site: string; destination: string; approved: boolean; consent: string; onApprove: () => void;
+  site: string;
+  destination: string;
+  approved: boolean;
+  consent: string;
+  onApprove: () => void;
 };
 export function FieldTripsPage({ site, destination, approved, consent, onApprove }: FieldTripsPageProps) {
   return (
     <OperationsFrame title="Field trips" subtitle={site}>
-      <RecordFacts label="Proposed field trip" items={[
-        { label: "Destination", value: destination },
-        { label: "Approval", value: approved ? "Approved" : "Awaiting review" },
-        { label: "Guardian consent", value: consent },
-      ]} />
-      <Button disabled={approved} onClick={onApprove}>Approve proposed trip</Button>
+      <RecordFacts
+        label="Proposed field trip"
+        items={[
+          { label: "Destination", value: destination },
+          { label: "Approval", value: approved ? "Approved" : "Awaiting review" },
+          { label: "Guardian consent", value: consent },
+        ]}
+      />
+      <Button disabled={approved} onClick={onApprove}>
+        Approve proposed trip
+      </Button>
       <Notice>Trip approval does not establish individual permission to participate.</Notice>
     </OperationsFrame>
   );
 }
 
 export type SchoolYearSetupPageProps = {
-  site: string; year: string; firstDay: string; lastDay: string; confirmed: boolean; onConfirm: () => void;
+  site: string;
+  year: string;
+  firstDay: string;
+  lastDay: string;
+  confirmed: boolean;
+  onConfirm: () => void;
 };
 export function SchoolYearSetupPage({ site, year, firstDay, lastDay, confirmed, onConfirm }: SchoolYearSetupPageProps) {
   return (
     <OperationsFrame title="School-year setup" subtitle={site}>
-      <RecordFacts label="Academic calendar draft" items={[
-        { label: "School year", value: year },
-        { label: "First day", value: firstDay },
-        { label: "Last day", value: lastDay },
-        { label: "Status", value: confirmed ? "Confirmed" : "Draft" },
-      ]} />
-      <Button disabled={confirmed} onClick={onConfirm}>Confirm calendar draft</Button>
+      <RecordFacts
+        label="Academic calendar draft"
+        items={[
+          { label: "School year", value: year },
+          { label: "First day", value: firstDay },
+          { label: "Last day", value: lastDay },
+          { label: "Status", value: confirmed ? "Confirmed" : "Draft" },
+        ]}
+      />
+      <Button disabled={confirmed} onClick={onConfirm}>
+        Confirm calendar draft
+      </Button>
     </OperationsFrame>
   );
 }
 
 export type ManagedGoLinksPageProps = {
-  site: string; alias: string; published: boolean; active: boolean; onToggle: () => void; onOpen: () => void;
+  site: string;
+  alias: string;
+  published: boolean;
+  active: boolean;
+  onToggle: () => void;
+  onOpen: () => void;
 };
 export function ManagedGoLinksPage({ site, alias, published, active, onToggle, onOpen }: ManagedGoLinksPageProps) {
   return (
     <OperationsFrame title="Managed Go Links" subtitle={site}>
-      <RecordFacts label="Site website link" items={[
-        { label: "Alias", value: alias },
-        { label: "Destination", value: published ? "Published site website" : "Not published" },
-        { label: "Status", value: published && active ? "Active" : "Inactive" },
-      ]} />
-      <Button disabled={!published} onClick={onToggle}>{active ? "Deactivate link" : "Activate link"}</Button>
-      <Button variant="outline" disabled={!published || !active} onClick={onOpen}>Open local destination</Button>
+      <RecordFacts
+        label="Site website link"
+        items={[
+          { label: "Alias", value: alias },
+          { label: "Destination", value: published ? "Published site website" : "Not published" },
+          { label: "Status", value: published && active ? "Active" : "Inactive" },
+        ]}
+      />
+      <Button disabled={!published} onClick={onToggle}>
+        {active ? "Deactivate link" : "Activate link"}
+      </Button>
+      <Button variant="outline" disabled={!published || !active} onClick={onOpen}>
+        Open local destination
+      </Button>
     </OperationsFrame>
   );
 }
 
 export type EnrichmentProgramsPageProps = {
-  site: string; season: string; offering: string; reviewed: boolean; onReview: () => void;
+  site: string;
+  season: string;
+  offering: string;
+  reviewed: boolean;
+  onReview: () => void;
 };
 export function EnrichmentProgramsPage({ site, season, offering, reviewed, onReview }: EnrichmentProgramsPageProps) {
   return (
     <OperationsFrame title="Enrichment review" subtitle={site}>
-      <RecordFacts label="Extended learning evidence" items={[
-        { label: "Season", value: season },
-        { label: "Offering", value: offering },
-        { label: "Review", value: reviewed ? "Reviewed" : "Awaiting independent review" },
-      ]} />
-      <Button disabled={reviewed} onClick={onReview}>Record evidence review</Button>
+      <RecordFacts
+        label="Extended learning evidence"
+        items={[
+          { label: "Season", value: season },
+          { label: "Offering", value: offering },
+          { label: "Review", value: reviewed ? "Reviewed" : "Awaiting independent review" },
+        ]}
+      />
+      <Button disabled={reviewed} onClick={onReview}>
+        Record evidence review
+      </Button>
       <Notice>Review alone does not activate enrollment.</Notice>
     </OperationsFrame>
   );
 }
 
 export type ConnectedWorkflowsPageProps = {
-  site: string; published: boolean; enrollmentOpen: boolean; careStatus: string; completionConfirmed: boolean;
-  onLaunch: () => void; onSupport: () => void; onCompletion: () => void;
+  site: string;
+  published: boolean;
+  enrollmentOpen: boolean;
+  careStatus: string;
+  completionConfirmed: boolean;
+  onLaunch: () => void;
+  onSupport: () => void;
+  onCompletion: () => void;
 };
-export function ConnectedWorkflowsPage({ site, published, enrollmentOpen, careStatus, completionConfirmed, onLaunch, onSupport, onCompletion }: ConnectedWorkflowsPageProps) {
+export function ConnectedWorkflowsPage({
+  site,
+  published,
+  enrollmentOpen,
+  careStatus,
+  completionConfirmed,
+  onLaunch,
+  onSupport,
+  onCompletion,
+}: ConnectedWorkflowsPageProps) {
   return (
     <OperationsFrame title="Connected workflows" subtitle={site}>
-      <RecordFacts label="Connected operational evidence" items={[
-        { label: "Website", value: published ? "Published" : "Pending" },
-        { label: "Enrollment", value: enrollmentOpen ? "Open" : "Closed" },
-        { label: "Support request", value: careStatus },
-        { label: "Completion", value: completionConfirmed ? "Confirmed" : "Not confirmed" },
-      ]} />
+      <RecordFacts
+        label="Connected operational evidence"
+        items={[
+          { label: "Website", value: published ? "Published" : "Pending" },
+          { label: "Enrollment", value: enrollmentOpen ? "Open" : "Closed" },
+          { label: "Support request", value: careStatus },
+          { label: "Completion", value: completionConfirmed ? "Confirmed" : "Not confirmed" },
+        ]}
+      />
       <Button onClick={onLaunch}>Review launch workflow</Button>
-      <Button variant="outline" onClick={onSupport}>Review support workflow</Button>
-      <Button variant="outline" onClick={onCompletion}>Review completion workflow</Button>
+      <Button variant="outline" onClick={onSupport}>
+        Review support workflow
+      </Button>
+      <Button variant="outline" onClick={onCompletion}>
+        Review completion workflow
+      </Button>
     </OperationsFrame>
   );
 }

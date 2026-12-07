@@ -36,7 +36,9 @@ export function AssistantExample({ preview = false }: { preview?: boolean }) {
         setState("working");
       }}
       onObserveAnswer={() => setState("answered")}
-      onObserveResult={() => setResult({ kind: "partial", detail: "The draft may exist. Refresh the result before retrying." })}
+      onObserveResult={() =>
+        setResult({ kind: "partial", detail: "The draft may exist. Refresh the result before retrying." })
+      }
       onRefreshResult={() => setResult({ kind: "succeeded" })}
       onDecline={() => setProposal((previous) => ({ ...previous, state: "declined" }))}
       onConfirm={() => {

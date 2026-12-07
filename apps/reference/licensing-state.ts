@@ -53,9 +53,14 @@ export function listCurriculum(
   description: string,
 ): LicensingState {
   const course = courses.find((item) => item.id === courseId);
-  if (!course || !course.curriculum.versions.some((item) => item.id === version) ||
-      !validPrice(price) || !description.trim() ||
-      state.listings.some((item) => item.courseId === courseId && item.version === version && item.status === "listed")) return state;
+  if (
+    !course ||
+    !course.curriculum.versions.some((item) => item.id === version) ||
+    !validPrice(price) ||
+    !description.trim() ||
+    state.listings.some((item) => item.courseId === courseId && item.version === version && item.status === "listed")
+  )
+    return state;
   const listing: Listing = {
     id: nextId("listing-", state.listings),
     courseId,
@@ -70,32 +75,62 @@ export function listCurriculum(
 }
 
 export function withdrawListing(state: LicensingState, id: string): LicensingState {
-  return { ...state, listings: state.listings.map((item) => item.id === id ? { ...item, status: "withdrawn" } : item) };
+  return {
+    ...state,
+    listings: state.listings.map((item) => (item.id === id ? { ...item, status: "withdrawn" } : item)),
+  };
 }
 
 export function acquireLicense(state: LicensingState, id: string, site: PracticeSite): LicensingState {
   const listing = state.listings.find((item) => item.id === id && item.status === "listed");
-  if (!listing || (site !== "center" && site !== "east-bay") || state.licenses.some((item) =>
-    item.site === site && state.listings.some((entry) => entry.id === item.listingId && entry.courseId === listing.courseId && entry.version === listing.version))) return state;
-  return { ...state, licenses: [...state.licenses, {
-    id: nextId("license-", state.licenses), listingId: id, site, price: listing.price, status: "acquired",
-  }] };
+  if (
+    !listing ||
+    (site !== "center" && site !== "east-bay") ||
+    state.licenses.some(
+      (item) =>
+        item.site === site &&
+        state.listings.some(
+          (entry) =>
+            entry.id === item.listingId && entry.courseId === listing.courseId && entry.version === listing.version,
+        ),
+    )
+  )
+    return state;
+  return {
+    ...state,
+    licenses: [
+      ...state.licenses,
+      {
+        id: nextId("license-", state.licenses),
+        listingId: id,
+        site,
+        price: listing.price,
+        status: "acquired",
+      },
+    ],
+  };
 }
 
 export function settleLicense(state: LicensingState, id: string): LicensingState {
   const license = state.licenses.find((item) => item.id === id && item.status === "acquired" && item.price > 0);
   if (!license) return state;
-  return { ...state, licenses: state.licenses.map((item) => item.id === id ? { ...item, status: "settled" } : item) };
+  return { ...state, licenses: state.licenses.map((item) => (item.id === id ? { ...item, status: "settled" } : item)) };
 }
 
 export function licenseForListing(state: LicensingState, listing: Listing, site: PracticeSite) {
-  return state.licenses.find((item) => item.site === site && state.listings.some(
-    (entry) => entry.id === item.listingId && entry.courseId === listing.courseId && entry.version === listing.version,
-  ));
+  return state.licenses.find(
+    (item) =>
+      item.site === site &&
+      state.listings.some(
+        (entry) =>
+          entry.id === item.listingId && entry.courseId === listing.courseId && entry.version === listing.version,
+      ),
+  );
 }
 
 export function pinLicensedCurriculum(state: LicensingState, id: string): LicensingState {
-  if (state.classPins.includes(id) || !state.licenses.some((item) => item.id === id && item.site === "center")) return state;
+  if (state.classPins.includes(id) || !state.licenses.some((item) => item.id === id && item.site === "center"))
+    return state;
   return { ...state, classPins: [...state.classPins, id] };
 }
 
@@ -103,7 +138,9 @@ export function licensedMaterials(state: LicensingState, courses: Courses) {
   return state.classPins.flatMap((id) => {
     const license = state.licenses.find((item) => item.id === id && item.site === "center");
     const listing = state.listings.find((item) => item.id === license?.listingId);
-    const version = courses.find((item) => item.id === listing?.courseId)?.curriculum.versions.find((item) => item.id === listing?.version);
+    const version = courses
+      .find((item) => item.id === listing?.courseId)
+      ?.curriculum.versions.find((item) => item.id === listing?.version);
     return license && listing && version ? [{ license, listing, items: version.items }] : [];
   });
 }
@@ -122,25 +159,65 @@ export function restoreLicensing(raw: unknown, courses: Courses): LicensingState
   const value = raw as Partial<LicensingState>;
   const listings: Listing[] = [];
   for (const item of Array.isArray(value.listings) ? value.listings : []) {
-    if (!item || typeof item.id !== "string" || !/^listing-[1-9]\d*$/.test(item.id) ||
-        listings.some((entry) => entry.id === item.id) || typeof item.title !== "string" ||
-        typeof item.subject !== "string" || typeof item.description !== "string" || !item.description.trim() ||
-        !validPrice(item.price) || !["listed", "withdrawn"].includes(item.status) ||
-        !courses.find((entry) => entry.id === item.courseId)?.curriculum.versions.some((version) => version.id === item.version)) continue;
-    if (item.status === "listed" && listings.some((entry) => entry.courseId === item.courseId && entry.version === item.version && entry.status === "listed")) continue;
-    listings.push({ id: item.id, courseId: item.courseId, version: item.version, title: item.title.slice(0, 160), subject: item.subject.slice(0, 80), description: item.description.slice(0, 1000), price: item.price, status: item.status });
+    if (
+      !item ||
+      typeof item.id !== "string" ||
+      !/^listing-[1-9]\d*$/.test(item.id) ||
+      listings.some((entry) => entry.id === item.id) ||
+      typeof item.title !== "string" ||
+      typeof item.subject !== "string" ||
+      typeof item.description !== "string" ||
+      !item.description.trim() ||
+      !validPrice(item.price) ||
+      !["listed", "withdrawn"].includes(item.status) ||
+      !courses
+        .find((entry) => entry.id === item.courseId)
+        ?.curriculum.versions.some((version) => version.id === item.version)
+    )
+      continue;
+    if (
+      item.status === "listed" &&
+      listings.some(
+        (entry) => entry.courseId === item.courseId && entry.version === item.version && entry.status === "listed",
+      )
+    )
+      continue;
+    listings.push({
+      id: item.id,
+      courseId: item.courseId,
+      version: item.version,
+      title: item.title.slice(0, 160),
+      subject: item.subject.slice(0, 80),
+      description: item.description.slice(0, 1000),
+      price: item.price,
+      status: item.status,
+    });
   }
   const licenses: License[] = [];
   for (const item of Array.isArray(value.licenses) ? value.licenses : []) {
     const listing = listings.find((entry) => entry.id === item?.listingId);
-    if (!listing || !item || typeof item.id !== "string" || !/^license-[1-9]\d*$/.test(item.id) ||
-        licenses.some((entry) => entry.id === item.id) || (item.site !== "center" && item.site !== "east-bay") ||
-        item.price !== listing.price || !["acquired", "settled"].includes(item.status) ||
-        licenseForListing({ listings, licenses, classPins: [] }, listing, item.site)) continue;
-    licenses.push({ id: item.id, listingId: item.listingId, site: item.site, price: item.price, status: item.price > 0 ? item.status : "acquired" });
+    if (
+      !listing ||
+      !item ||
+      typeof item.id !== "string" ||
+      !/^license-[1-9]\d*$/.test(item.id) ||
+      licenses.some((entry) => entry.id === item.id) ||
+      (item.site !== "center" && item.site !== "east-bay") ||
+      item.price !== listing.price ||
+      !["acquired", "settled"].includes(item.status) ||
+      licenseForListing({ listings, licenses, classPins: [] }, listing, item.site)
+    )
+      continue;
+    licenses.push({
+      id: item.id,
+      listingId: item.listingId,
+      site: item.site,
+      price: item.price,
+      status: item.price > 0 ? item.status : "acquired",
+    });
   }
-  const classPins = Array.isArray(value.classPins) ? [...new Set(value.classPins.filter(
-    (id) => licenses.some((item) => item.id === id && item.site === "center"),
-  ))] : [];
+  const classPins = Array.isArray(value.classPins)
+    ? [...new Set(value.classPins.filter((id) => licenses.some((item) => item.id === id && item.site === "center")))]
+    : [];
   return { listings, licenses, classPins };
 }

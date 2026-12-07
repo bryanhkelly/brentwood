@@ -65,7 +65,11 @@ export function CompletionPage({
         title="Completion and credentials"
         eyebrow="Registrar"
         subtitle="Review original participation evidence, record decisions and issue separate achievements."
-        actions={<Button variant="outline" onClick={onOpenWallet}>Learner credentials</Button>}
+        actions={
+          <Button variant="outline" onClick={onOpenWallet}>
+            Learner credentials
+          </Button>
+        }
       />
       <Stack gap="relaxed">
         <Panel title="Registration">
@@ -115,7 +119,11 @@ export function CompletionPage({
                     title: "Validity",
                     render: (row) => {
                       const valid = complete && current?.id === row.decisionId && current.outcome === "completed";
-                      return <StatusBadge tone={valid ? "success" : "attention"}>{valid ? "Currently valid" : "Superseded"}</StatusBadge>;
+                      return (
+                        <StatusBadge tone={valid ? "success" : "attention"}>
+                          {valid ? "Currently valid" : "Superseded"}
+                        </StatusBadge>
+                      );
                     },
                   },
                 ]}
@@ -140,7 +148,10 @@ export function CompletionPage({
         <Panel title="Evidence-backed correction">
           <Stack>
             <Notice>Example independent review only. This does not grant production correction authority.</Notice>
-            <Field label="Correction reason" description="At least ten characters documenting why the decision must be voided.">
+            <Field
+              label="Correction reason"
+              description="At least ten characters documenting why the decision must be voided."
+            >
               <Textarea
                 value={correction?.reason ?? reason}
                 disabled={!!correction}
@@ -170,7 +181,9 @@ export function CompletionPage({
                 Record correction
               </Button>
             </Inline>
-            {correction && <Notice>{correction.approved ? "Example approval recorded." : "Awaiting example review."}</Notice>}
+            {correction && (
+              <Notice>{correction.approved ? "Example approval recorded." : "Awaiting example review."}</Notice>
+            )}
           </Stack>
         </Panel>
       </Stack>

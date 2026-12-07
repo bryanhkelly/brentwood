@@ -114,7 +114,10 @@ export function ExecutiveDashboard({ embedded = false }: { embedded?: boolean } 
       title="Community learning overview"
       subtitle="Illustrative performance indicators across participating locations."
       period={period}
-      periods={[{ id: "quarter", label: "Sep–Nov 2026" }, { id: "prior", label: "Jun–Aug 2026" }]}
+      periods={[
+        { id: "quarter", label: "Sep–Nov 2026" },
+        { id: "prior", label: "Jun–Aug 2026" },
+      ]}
       onPeriodChange={(id) => setPeriod(id === "prior" ? "prior" : "quarter")}
       metrics={[
         {
@@ -122,10 +125,15 @@ export function ExecutiveDashboard({ embedded = false }: { embedded?: boolean } 
           emphasis: "hero",
           label: "Active learners",
           value: d.learners.toLocaleString("en-US"),
-          trend: { label: "Monthly participation", points: d.months.map((label, i) => ({ label, value: d.trend[i]! })) },
+          trend: {
+            label: "Monthly participation",
+            points: d.months.map((label, i) => ({ label, value: d.trend[i]! })),
+          },
           hint: "Selected period",
           measureContext,
-          comparison: hasPrior ? { current: d.learners, prior: periods.prior.learners, basis: "prior quarter", tone: "success" } : undefined,
+          comparison: hasPrior
+            ? { current: d.learners, prior: periods.prior.learners, basis: "prior quarter", tone: "success" }
+            : undefined,
         },
         {
           surface: "plain",
@@ -139,13 +147,15 @@ export function ExecutiveDashboard({ embedded = false }: { embedded?: boolean } 
           value: d.completion + "%",
           target: { current: d.completion, value: 85, format: "percent", bullet: { maximum: 100 } },
           hint: "Selected cohort",
-          comparison: hasPrior ? {
-            current: d.completion,
-            prior: periods.prior.completion,
-            basis: "prior quarter",
-            format: "percent",
-            tone: "success",
-          } : undefined,
+          comparison: hasPrior
+            ? {
+                current: d.completion,
+                prior: periods.prior.completion,
+                basis: "prior quarter",
+                format: "percent",
+                tone: "success",
+              }
+            : undefined,
         },
       ]}
       trend={trend}
@@ -188,7 +198,9 @@ export function ExecutiveDashboard({ embedded = false }: { embedded?: boolean } 
       ]}
       context={
         <Stack gap="none">
-          <Typography as="p" variant="caption">National workspace</Typography>
+          <Typography as="p" variant="caption">
+            National workspace
+          </Typography>
           <Typography as="p" variant="caption" tone="muted">
             Executive reporting
           </Typography>

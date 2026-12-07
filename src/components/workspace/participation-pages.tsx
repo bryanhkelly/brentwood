@@ -43,7 +43,13 @@ export type SurveyAdministrationPageProps = {
   onPreview: () => void;
 };
 
-export function SurveyAdministrationPage({ title, open, responseCount, onOpenChange, onPreview }: SurveyAdministrationPageProps) {
+export function SurveyAdministrationPage({
+  title,
+  open,
+  responseCount,
+  onOpenChange,
+  onPreview,
+}: SurveyAdministrationPageProps) {
   return (
     <PageFrame width="reading">
       <PageHeader title="Survey administration" subtitle={title} />
@@ -57,7 +63,9 @@ export function SurveyAdministrationPage({ title, open, responseCount, onOpenCha
             ]}
           />
           <Button onClick={() => onOpenChange(!open)}>{open ? "Close survey" : "Open survey"}</Button>
-          <Button variant="outline" onClick={onPreview}>Preview respondent experience</Button>
+          <Button variant="outline" onClick={onPreview}>
+            Preview respondent experience
+          </Button>
         </Stack>
       </Surface>
     </PageFrame>
@@ -79,19 +87,32 @@ export function SurveyInvitationPage({ title, question, open, savedResponse, onS
       <PageHeader title={title} />
       <Surface tone="panel" padding="standard">
         {open ? (
-          <form onSubmit={(event) => {
-            event.preventDefault();
-            if (response.trim()) onSubmit(response.trim().slice(0, 1000));
-          }}>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (response.trim()) onSubmit(response.trim().slice(0, 1000));
+            }}
+          >
             <Stack>
               <Field label={question} required>
-                <Input required maxLength={1000} value={response} onChange={(event) => setResponse(event.target.value)} />
+                <Input
+                  required
+                  maxLength={1000}
+                  value={response}
+                  onChange={(event) => setResponse(event.target.value)}
+                />
               </Field>
-              <Button type="submit" disabled={!response.trim()}>Submit feedback</Button>
-              {savedResponse && response === savedResponse && <Notice tone="success">Feedback recorded locally.</Notice>}
+              <Button type="submit" disabled={!response.trim()}>
+                Submit feedback
+              </Button>
+              {savedResponse && response === savedResponse && (
+                <Notice tone="success">Feedback recorded locally.</Notice>
+              )}
             </Stack>
           </form>
-        ) : <Notice>Feedback is not currently open.</Notice>}
+        ) : (
+          <Notice>Feedback is not currently open.</Notice>
+        )}
       </Surface>
     </PageFrame>
   );

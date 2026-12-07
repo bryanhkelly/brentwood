@@ -29,7 +29,9 @@ export function PeopleAndTags() {
     [selectedTags, setSelectedTags] = useState<readonly string[]>(["a"]);
   return (
     <Stack>
-      <Typography as="h2" variant="section">Entity and tag selection</Typography>
+      <Typography as="h2" variant="section">
+        Entity and tag selection
+      </Typography>
       <EntityPicker
         label="People"
         options={people

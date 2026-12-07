@@ -78,7 +78,9 @@ export function accountIdentity(persona: Persona, state: PilotState, values: Acc
     role: identity.role,
     email: persona.toLowerCase() + "@example.test",
     professional,
-    photoSrc: /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(values.photo ?? "") ? values.photo : undefined,
+    photoSrc: /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(values.photo ?? "")
+      ? values.photo
+      : undefined,
   };
 }
 
@@ -232,9 +234,21 @@ const accountGroups: readonly { title: string; description: string; sections: re
   { title: "My account", description: "Your identity and profile", sections: ["profile", "personal"] },
   { title: "Security", description: "Protect access to your account", sections: ["security"] },
   { title: "Privacy & data", description: "Manage visibility and personal information", sections: ["privacy", "data"] },
-  { title: "Preferences", description: "Personalize your experience", sections: ["appearance", "accessibility", "language", "learning", "ai"] },
-  { title: "Communications", description: "Manage updates and availability", sections: ["notifications", "communication", "calendar"] },
-  { title: "Relationships", description: "Your organizations and connections", sections: ["organizations", "family", "integrations"] },
+  {
+    title: "Preferences",
+    description: "Personalize your experience",
+    sections: ["appearance", "accessibility", "language", "learning", "ai"],
+  },
+  {
+    title: "Communications",
+    description: "Manage updates and availability",
+    sections: ["notifications", "communication", "calendar"],
+  },
+  {
+    title: "Relationships",
+    description: "Your organizations and connections",
+    sections: ["organizations", "family", "integrations"],
+  },
   { title: "Billing", description: "Your payments and subscriptions", sections: ["billing"] },
 ];
 
@@ -281,7 +295,12 @@ export function AccountExperience({
   const [photoError, setPhotoError] = useState("");
   const [photoPending, setPhotoPending] = useState(false);
   const photoRequest = useRef(0);
-  const [confirmation, setConfirmation] = useState<{ title: string; description: string; action: () => void; destructive?: boolean } | null>(null);
+  const [confirmation, setConfirmation] = useState<{
+    title: string;
+    description: string;
+    action: () => void;
+    destructive?: boolean;
+  } | null>(null);
   const dirty = JSON.stringify(draft) !== JSON.stringify(values) || photoPending;
   useEffect(() => {
     onDirtyChange(dirty);
@@ -305,12 +324,27 @@ export function AccountExperience({
     }
     setPhotoPending(true);
     const reader = new FileReader();
-    reader.onerror = () => { if (photoRequest.current === request) { setPhotoPending(false); setPhotoError("Could not read the image."); } };
+    reader.onerror = () => {
+      if (photoRequest.current === request) {
+        setPhotoPending(false);
+        setPhotoError("Could not read the image.");
+      }
+    };
     reader.onload = () => {
       if (photoRequest.current !== request || typeof reader.result !== "string") return;
       const image = new Image();
-      image.onload = () => { if (photoRequest.current === request) { setPhotoPending(false); set("photo", String(reader.result)); } };
-      image.onerror = () => { if (photoRequest.current === request) { setPhotoPending(false); setPhotoError("This image could not be opened."); } };
+      image.onload = () => {
+        if (photoRequest.current === request) {
+          setPhotoPending(false);
+          set("photo", String(reader.result));
+        }
+      };
+      image.onerror = () => {
+        if (photoRequest.current === request) {
+          setPhotoPending(false);
+          setPhotoError("This image could not be opened.");
+        }
+      };
       image.src = reader.result;
     };
     reader.readAsDataURL(file);
@@ -330,16 +364,46 @@ export function AccountExperience({
       <PersonProfilePage
         eyebrow="My account"
         alignment="center"
-        breadcrumbs={<AccountPageNavigation overviewHref={"#" + routes.account.path} workspaceHref={"#" + returnPath} />}
+        breadcrumbs={
+          <AccountPageNavigation overviewHref={"#" + routes.account.path} workspaceHref={"#" + returnPath} />
+        }
         selectedTab={profileTab}
         onTabChange={setProfileTab}
         tabs={[
-          ...(persona === "dashboard" ? [
-            { id: "learning", label: "Learning", content: <Panel title="My learning">{destination("View my classes", routes.learning.path)}</Panel> },
-            { id: "credentials", label: "Credentials", content: <Panel title="Achievements">{destination("View certificates and badges", routes.credentials.path)}</Panel> },
-            { id: "activity", label: "Activity", content: <Panel title="Learning activity">{destination("View my activity", routes.activity.path)}</Panel> },
-          ] : []),
-          { id: "organizations", label: "Organizations", content: <Panel title="Organization relationships">{destination("My organizations", accountSectionPath("organizations"))}</Panel> },
+          ...(persona === "dashboard"
+            ? [
+                {
+                  id: "learning",
+                  label: "Learning",
+                  content: <Panel title="My learning">{destination("View my classes", routes.learning.path)}</Panel>,
+                },
+                {
+                  id: "credentials",
+                  label: "Credentials",
+                  content: (
+                    <Panel title="Achievements">
+                      {destination("View certificates and badges", routes.credentials.path)}
+                    </Panel>
+                  ),
+                },
+                {
+                  id: "activity",
+                  label: "Activity",
+                  content: (
+                    <Panel title="Learning activity">{destination("View my activity", routes.activity.path)}</Panel>
+                  ),
+                },
+              ]
+            : []),
+          {
+            id: "organizations",
+            label: "Organizations",
+            content: (
+              <Panel title="Organization relationships">
+                {destination("My organizations", accountSectionPath("organizations"))}
+              </Panel>
+            ),
+          },
         ]}
         state={{
           kind: "ready",
@@ -348,9 +412,17 @@ export function AccountExperience({
             subtitle: identity.professional?.title || identity.role,
             photoSrc: identity.photoSrc,
             biography: values.bio || identity.professional?.biography || undefined,
-            summary: persona === "dashboard" ? [{ id: "completed", label: "Activities completed", value: String(state.completed.length) }] : undefined,
+            summary:
+              persona === "dashboard"
+                ? [{ id: "completed", label: "Activities completed", value: String(state.completed.length) }]
+                : undefined,
             background: values.goals ? [{ label: "Learning goals", value: values.goals }] : undefined,
-            expertise: identity.professional?.expertise.split("\n").filter(Boolean) ?? values.interests?.split(",").map((topic) => topic.trim()).filter(Boolean),
+            expertise:
+              identity.professional?.expertise.split("\n").filter(Boolean) ??
+              values.interests
+                ?.split(",")
+                .map((topic) => topic.trim())
+                .filter(Boolean),
             facts: [
               { label: "Account context", value: identity.role },
               { label: "Profile view", value: "Private self view" },
@@ -362,7 +434,11 @@ export function AccountExperience({
         actions={
           <Inline>
             <Button onClick={() => go(accountSectionPath("personal"))}>Edit personal information</Button>
-            {professional && <Button variant="outline" onClick={() => go(professionalPath)}>Edit professional profile</Button>}
+            {professional && (
+              <Button variant="outline" onClick={() => go(professionalPath)}>
+                Edit professional profile
+              </Button>
+            )}
             {professional && (
               <Button variant="outline" onClick={() => go(publicPath)}>
                 View published profile
@@ -405,7 +481,12 @@ export function AccountExperience({
         eyebrow="My account"
         title={label}
         subtitle={sectionDescriptions[section]}
-        breadcrumbs={<AccountPageNavigation overviewHref={section === "overview" ? undefined : "#" + routes.account.path} workspaceHref={"#" + returnPath} />}
+        breadcrumbs={
+          <AccountPageNavigation
+            overviewHref={section === "overview" ? undefined : "#" + routes.account.path}
+            workspaceHref={"#" + returnPath}
+          />
+        }
       />
       <Stack gap="relaxed">
         {section === "overview" ? (
@@ -432,9 +513,19 @@ export function AccountExperience({
                 ...group,
                 items: group.sections.flatMap((id) => {
                   const item = accountSections.find((entry) => entry.id === id)!;
-                  const match = [group.title, group.description, item.label, sectionDescriptions[id]].join(" ").toLowerCase();
+                  const match = [group.title, group.description, item.label, sectionDescriptions[id]]
+                    .join(" ")
+                    .toLowerCase();
                   return match.includes(query.trim().toLowerCase())
-                    ? [{ id, label: item.label, description: sectionDescriptions[id], href: "#" + accountSectionPath(id), icon: <ProductIcon name={item.icon} /> }]
+                    ? [
+                        {
+                          id,
+                          label: item.label,
+                          description: sectionDescriptions[id],
+                          href: "#" + accountSectionPath(id),
+                          icon: <ProductIcon name={item.icon} />,
+                        },
+                      ]
                     : [];
                 }),
               }))}
@@ -516,8 +607,29 @@ export function AccountExperience({
                 <Panel title="Profile photo" description="This image stays in this demonstration browser.">
                   <Stack>
                     <Avatar name={identity.name} photoSrc={draft.photo || undefined} size="profile" />
-                    <FileSelectionField label="Choose profile photo" accept="image/png,image/jpeg,image/webp" file={photoFile} onChange={changePhoto} error={photoError || undefined} description="PNG, JPEG or WebP, up to 200 KiB." />
-                    <Inline><Button variant="outline" disabled={!draft.photo} onClick={() => { ++photoRequest.current; setPhotoFile(null); setPhotoError(""); setPhotoPending(false); set("photo", ""); }}>Remove photo</Button></Inline>
+                    <FileSelectionField
+                      label="Choose profile photo"
+                      accept="image/png,image/jpeg,image/webp"
+                      file={photoFile}
+                      onChange={changePhoto}
+                      error={photoError || undefined}
+                      description="PNG, JPEG or WebP, up to 200 KiB."
+                    />
+                    <Inline>
+                      <Button
+                        variant="outline"
+                        disabled={!draft.photo}
+                        onClick={() => {
+                          ++photoRequest.current;
+                          setPhotoFile(null);
+                          setPhotoError("");
+                          setPhotoPending(false);
+                          set("photo", "");
+                        }}
+                      >
+                        Remove photo
+                      </Button>
+                    </Inline>
                   </Stack>
                 </Panel>
               )}
@@ -560,57 +672,124 @@ export function AccountExperience({
               ).map((group) => (
                 <Panel key={group.title} title={group.title} description={group.description}>
                   <SettingsList>
-                    {group.settings.map((setting) => section === "appearance" && setting.options ? (
-                      <Stack key={setting.id} gap="compact">
-                        <Typography as="h3" variant="subheading">{setting.label}</Typography>
-                        <Typography as="p" tone="muted" variant="caption">{settingDescriptions[setting.id]}</Typography>
-                        <Grid columns={setting.id === "theme" ? 3 : 2}>
-                          {setting.options.map((option) => (
-                            <SelectionCard
-                              key={option}
-                              kind="radio"
-                              name={setting.id}
-                              title={option}
-                              media={<AccountAppearancePreview theme={setting.id === "theme" ? option === "Dark" ? "dark" : option === "Light" ? "light" : "system" : draft.theme === "Dark" ? "dark" : draft.theme === "Light" ? "light" : "system"} density={setting.id === "density" && option === "Compact" ? "compact" : "standard"} />}
-                              checked={(draft[setting.id] ?? setting.initial) === option}
-                              onChange={(checked) => { if (checked) set(setting.id, option); }}
-                            />
-                          ))}
-                        </Grid>
-                      </Stack>
-                    ) : (
-                      <Field
-                        key={setting.id}
-                        label={setting.label}
-                        description={setting.description ?? settingDescriptions[setting.id]}
-                        layout="row"
-                      >
-                        {setting.options ? (
-                          <Select
-                            value={draft[setting.id] ?? setting.initial ?? setting.options[0]}
-                            onChange={(event) => set(setting.id, event.target.value)}
-                          >
+                    {group.settings.map((setting) =>
+                      section === "appearance" && setting.options ? (
+                        <Stack key={setting.id} gap="compact">
+                          <Typography as="h3" variant="subheading">
+                            {setting.label}
+                          </Typography>
+                          <Typography as="p" tone="muted" variant="caption">
+                            {settingDescriptions[setting.id]}
+                          </Typography>
+                          <Grid columns={setting.id === "theme" ? 3 : 2}>
                             {setting.options.map((option) => (
-                              <option key={option}>{option}</option>
+                              <SelectionCard
+                                key={option}
+                                kind="radio"
+                                name={setting.id}
+                                title={option}
+                                media={
+                                  <AccountAppearancePreview
+                                    theme={
+                                      setting.id === "theme"
+                                        ? option === "Dark"
+                                          ? "dark"
+                                          : option === "Light"
+                                            ? "light"
+                                            : "system"
+                                        : draft.theme === "Dark"
+                                          ? "dark"
+                                          : draft.theme === "Light"
+                                            ? "light"
+                                            : "system"
+                                    }
+                                    density={setting.id === "density" && option === "Compact" ? "compact" : "standard"}
+                                  />
+                                }
+                                checked={(draft[setting.id] ?? setting.initial) === option}
+                                onChange={(checked) => {
+                                  if (checked) set(setting.id, option);
+                                }}
+                              />
                             ))}
-                          </Select>
-                        ) : setting.id === "bio" ? (
-                          <Textarea rows={4} maxLength={1000} value={draft.bio ?? ""} onChange={(event) => set("bio", event.target.value)} />
-                        ) : (
-                          <Input
-                            type={setting.type ?? "text"}
-                            value={draft[setting.id] ?? setting.initial ?? ""}
-                            maxLength={160}
-                            onChange={(event) => set(setting.id, event.target.value)}
-                          />
-                        )}
-                      </Field>
-                    ))}
+                          </Grid>
+                        </Stack>
+                      ) : (
+                        <Field
+                          key={setting.id}
+                          label={setting.label}
+                          description={setting.description ?? settingDescriptions[setting.id]}
+                          layout="row"
+                        >
+                          {setting.options ? (
+                            <Select
+                              value={draft[setting.id] ?? setting.initial ?? setting.options[0]}
+                              onChange={(event) => set(setting.id, event.target.value)}
+                            >
+                              {setting.options.map((option) => (
+                                <option key={option}>{option}</option>
+                              ))}
+                            </Select>
+                          ) : setting.id === "bio" ? (
+                            <Textarea
+                              rows={4}
+                              maxLength={1000}
+                              value={draft.bio ?? ""}
+                              onChange={(event) => set("bio", event.target.value)}
+                            />
+                          ) : (
+                            <Input
+                              type={setting.type ?? "text"}
+                              value={draft[setting.id] ?? setting.initial ?? ""}
+                              maxLength={160}
+                              onChange={(event) => set(setting.id, event.target.value)}
+                            />
+                          )}
+                        </Field>
+                      ),
+                    )}
                   </SettingsList>
                 </Panel>
               ))}
-              {section === "language" && <Panel title="Regional preview"><RecordFacts items={[{ label: "Date and time", value: new Intl.DateTimeFormat(["en-US", "en-GB", "es-US"].includes(draft.locale ?? "") ? draft.locale : "en-US", { dateStyle: "full", timeStyle: "short", timeZone: ["America/Los_Angeles", "America/Chicago", "America/New_York", "UTC"].includes(draft.timezone ?? "") ? draft.timezone : "America/Los_Angeles" }).format(new Date("2026-12-07T17:00:00Z")) }, { label: "Number", value: new Intl.NumberFormat(["en-US", "en-GB", "es-US"].includes(draft.locale ?? "") ? draft.locale : "en-US").format(1234.56) }]} /></Panel>}
-              {section === "privacy" && <Panel title="Visibility preview"><RecordFacts items={[{ label: "Profile audience", value: draft.discoverability ?? "Only me" }, { label: "Contact audience", value: draft.contactVisibility ?? "Only me" }]} /></Panel>}
+              {section === "language" && (
+                <Panel title="Regional preview">
+                  <RecordFacts
+                    items={[
+                      {
+                        label: "Date and time",
+                        value: new Intl.DateTimeFormat(
+                          ["en-US", "en-GB", "es-US"].includes(draft.locale ?? "") ? draft.locale : "en-US",
+                          {
+                            dateStyle: "full",
+                            timeStyle: "short",
+                            timeZone: ["America/Los_Angeles", "America/Chicago", "America/New_York", "UTC"].includes(
+                              draft.timezone ?? "",
+                            )
+                              ? draft.timezone
+                              : "America/Los_Angeles",
+                          },
+                        ).format(new Date("2026-12-07T17:00:00Z")),
+                      },
+                      {
+                        label: "Number",
+                        value: new Intl.NumberFormat(
+                          ["en-US", "en-GB", "es-US"].includes(draft.locale ?? "") ? draft.locale : "en-US",
+                        ).format(1234.56),
+                      },
+                    ]}
+                  />
+                </Panel>
+              )}
+              {section === "privacy" && (
+                <Panel title="Visibility preview">
+                  <RecordFacts
+                    items={[
+                      { label: "Profile audience", value: draft.discoverability ?? "Only me" },
+                      { label: "Contact audience", value: draft.contactVisibility ?? "Only me" },
+                    ]}
+                  />
+                </Panel>
+              )}
               {section === "accessibility" && (
                 <Typography as="p" tone="muted" variant="caption">
                   Preferences are saved on this device. Media features depend on content availability.
@@ -621,30 +800,120 @@ export function AccountExperience({
                 <Button variant="ghost" disabled={!dirty} onClick={discard}>
                   Discard changes
                 </Button>
-                {settings.some((setting) => setting.initial !== undefined) && <Button variant="outline" onClick={() => { setDraft((previous) => { const next = { ...previous }; for (const setting of settings) if (setting.initial !== undefined) next[setting.id] = setting.initial; return next; }); setSaved(false); }}>Restore defaults</Button>}
-                <Button type="submit" disabled={photoPending}>Save preferences</Button>
+                {settings.some((setting) => setting.initial !== undefined) && (
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setDraft((previous) => {
+                        const next = { ...previous };
+                        for (const setting of settings)
+                          if (setting.initial !== undefined) next[setting.id] = setting.initial;
+                        return next;
+                      });
+                      setSaved(false);
+                    }}
+                  >
+                    Restore defaults
+                  </Button>
+                )}
+                <Button type="submit" disabled={photoPending}>
+                  Save preferences
+                </Button>
               </Inline>
               {saved && <Notice tone="success">Preferences saved.</Notice>}
             </Stack>
           </form>
         ) : section === "security" ? (
           <>
-            <Notice>Security actions below are simulated. They do not register credentials, send codes or change real account access.</Notice>
+            <Notice>
+              Security actions below are simulated. They do not register credentials, send codes or change real account
+              access.
+            </Notice>
             <Panel title="Sign-in methods" description="Review and manage your demonstration sign-in methods.">
               <SettingsList>
-                <RecordFacts items={[{ label: "Account email", value: identity.email }, { label: "Sign-in method", value: "Demo access code" }]} />
+                <RecordFacts
+                  items={[
+                    { label: "Account email", value: identity.email },
+                    { label: "Sign-in method", value: "Demo access code" },
+                  ]}
+                />
                 {["Passkey", "Two-step verification", "Recovery codes"].map((method) => {
                   const key = "security:" + method;
                   const enabled = values[key] === "on";
-                  return <Inline key={method} justify="between"><Stack gap="compact"><Typography as="h3" variant="subheading">{method}</Typography><StatusBadge tone={enabled ? "success" : "neutral"}>{enabled ? "Configured in demo" : "Not configured"}</StatusBadge></Stack><Button variant="outline" onClick={() => setConfirmation({ title: (enabled ? "Remove " : "Set up ") + method, description: "This changes only the demonstration state.", action: () => updateExample(key, enabled ? "off" : "on"), destructive: enabled })}>{enabled ? "Remove" : "Set up"} {method}</Button></Inline>;
+                  return (
+                    <Inline key={method} justify="between">
+                      <Stack gap="compact">
+                        <Typography as="h3" variant="subheading">
+                          {method}
+                        </Typography>
+                        <StatusBadge tone={enabled ? "success" : "neutral"}>
+                          {enabled ? "Configured in demo" : "Not configured"}
+                        </StatusBadge>
+                      </Stack>
+                      <Button
+                        variant="outline"
+                        onClick={() =>
+                          setConfirmation({
+                            title: (enabled ? "Remove " : "Set up ") + method,
+                            description: "This changes only the demonstration state.",
+                            action: () => updateExample(key, enabled ? "off" : "on"),
+                            destructive: enabled,
+                          })
+                        }
+                      >
+                        {enabled ? "Remove" : "Set up"} {method}
+                      </Button>
+                    </Inline>
+                  );
                 })}
                 {destination("Explore account recovery", routes.accountAccess.path)}
               </SettingsList>
             </Panel>
             <Panel title="Devices and sessions">
               <SettingsList>
-                <Inline justify="between"><Stack gap="compact"><Typography as="h3" variant="subheading">This browser</Typography><StatusBadge tone="info">Current session</StatusBadge></Stack><Button variant="outline" onClick={() => setConfirmation({ title: "End current session?", description: "You will return to demo sign-in.", action: onSignOut })}>End current session</Button></Inline>
-                <Inline justify="between"><Stack gap="compact"><Typography as="h3" variant="subheading">Example mobile device</Typography><StatusBadge tone="neutral">{values["session:mobile"] === "revoked" ? "Signed out" : "Active demo session"}</StatusBadge></Stack><Button variant="outline" disabled={values["session:mobile"] === "revoked"} onClick={() => setConfirmation({ title: "Sign out mobile device?", description: "This revokes the example session only.", action: () => updateExample("session:mobile", "revoked") })}>Sign out device</Button></Inline>
+                <Inline justify="between">
+                  <Stack gap="compact">
+                    <Typography as="h3" variant="subheading">
+                      This browser
+                    </Typography>
+                    <StatusBadge tone="info">Current session</StatusBadge>
+                  </Stack>
+                  <Button
+                    variant="outline"
+                    onClick={() =>
+                      setConfirmation({
+                        title: "End current session?",
+                        description: "You will return to demo sign-in.",
+                        action: onSignOut,
+                      })
+                    }
+                  >
+                    End current session
+                  </Button>
+                </Inline>
+                <Inline justify="between">
+                  <Stack gap="compact">
+                    <Typography as="h3" variant="subheading">
+                      Example mobile device
+                    </Typography>
+                    <StatusBadge tone="neutral">
+                      {values["session:mobile"] === "revoked" ? "Signed out" : "Active demo session"}
+                    </StatusBadge>
+                  </Stack>
+                  <Button
+                    variant="outline"
+                    disabled={values["session:mobile"] === "revoked"}
+                    onClick={() =>
+                      setConfirmation({
+                        title: "Sign out mobile device?",
+                        description: "This revokes the example session only.",
+                        action: () => updateExample("session:mobile", "revoked"),
+                      })
+                    }
+                  >
+                    Sign out device
+                  </Button>
+                </Inline>
               </SettingsList>
             </Panel>
           </>
@@ -657,13 +926,37 @@ export function AccountExperience({
                   { label: "Membership", value: "Reference persona" },
                 ]}
               />
-              <Notice>
-                This demonstration workspace does not grant membership in a live organization.
-              </Notice>
+              <Notice>This demonstration workspace does not grant membership in a live organization.</Notice>
               <Button variant="outline" onClick={() => go(homeFor(persona))}>
                 Open current workspace
               </Button>
-              {persona === "practice" && <Panel title="Membership contexts" description="One demonstration identity can have different relationships with organizations. These context previews do not grant permissions or switch the operational workspace."><Stack><RecordFacts items={[{ label: "South Hayward University", value: "Faculty member" }, { label: "Independent practice", value: "Owner and educator" }]} /><Field label="Preview membership context"><Select value={values.membershipPreview ?? "Independent practice"} onChange={(event) => updateExample("membershipPreview", event.target.value)}><option>Independent practice</option><option>South Hayward University</option></Select></Field><Typography as="p" tone="muted">Account identity: {identity.name} · {identity.email}</Typography></Stack></Panel>}
+              {persona === "practice" && (
+                <Panel
+                  title="Membership contexts"
+                  description="One demonstration identity can have different relationships with organizations. These context previews do not grant permissions or switch the operational workspace."
+                >
+                  <Stack>
+                    <RecordFacts
+                      items={[
+                        { label: "South Hayward University", value: "Faculty member" },
+                        { label: "Independent practice", value: "Owner and educator" },
+                      ]}
+                    />
+                    <Field label="Preview membership context">
+                      <Select
+                        value={values.membershipPreview ?? "Independent practice"}
+                        onChange={(event) => updateExample("membershipPreview", event.target.value)}
+                      >
+                        <option>Independent practice</option>
+                        <option>South Hayward University</option>
+                      </Select>
+                    </Field>
+                    <Typography as="p" tone="muted">
+                      Account identity: {identity.name} · {identity.email}
+                    </Typography>
+                  </Stack>
+                </Panel>
+              )}
               {persona === "practice" &&
                 destination("Manage faculty affiliations and invitations", routes.affiliations.path)}
               {persona === "siteHome" && destination("Manage organization settings", routes.settings.path)}
@@ -683,21 +976,45 @@ export function AccountExperience({
             </Stack>
           </Panel>
         ) : section === "integrations" ? (
-          <Panel title="Connected applications" description="Explore simulated connections. No external accounts are contacted.">
+          <Panel
+            title="Connected applications"
+            description="Explore simulated connections. No external accounts are contacted."
+          >
             <Grid columns={2}>
               {["Google", "Microsoft", "Zoom", "Calendar"].map((name) => {
                 const key = "connection:" + name;
                 const connected = values[key] === "connected";
-                return <IntegrationConnectionCard key={name} provider={{ id: name, label: name }} state={{ kind: connected ? "connected" : "not-connected" }} accountLabel={connected ? identity.email : undefined} onConnect={() => setConfirmation({ title: "Connect " + name, description: "Simulate consent for basic profile and applicable calendar or meeting information. No credentials are requested.", action: () => updateExample(key, "connected") })} onDisconnect={() => setConfirmation({ title: "Disconnect " + name, description: "Remove this simulated connection and its consent.", action: () => updateExample(key, "disconnected"), destructive: true })} />;
+                return (
+                  <IntegrationConnectionCard
+                    key={name}
+                    provider={{ id: name, label: name }}
+                    state={{ kind: connected ? "connected" : "not-connected" }}
+                    accountLabel={connected ? identity.email : undefined}
+                    onConnect={() =>
+                      setConfirmation({
+                        title: "Connect " + name,
+                        description:
+                          "Simulate consent for basic profile and applicable calendar or meeting information. No credentials are requested.",
+                        action: () => updateExample(key, "connected"),
+                      })
+                    }
+                    onDisconnect={() =>
+                      setConfirmation({
+                        title: "Disconnect " + name,
+                        description: "Remove this simulated connection and its consent.",
+                        action: () => updateExample(key, "disconnected"),
+                        destructive: true,
+                      })
+                    }
+                  />
+                );
               })}
             </Grid>
           </Panel>
         ) : section === "billing" ? (
           <Panel title="Personal billing">
             <Stack>
-              <Notice>
-                You have no payment methods, subscriptions or personal invoices in this demo.
-              </Notice>
+              <Notice>You have no payment methods, subscriptions or personal invoices in this demo.</Notice>
               {persona === "practice" && destination("Practice earnings", routes.educatorEarnings.path)}
               {persona === "dashboard" && destination("Explore purchasing", routes.purchase.path)}
             </Stack>
@@ -705,10 +1022,52 @@ export function AccountExperience({
         ) : (
           <Panel title="Your information">
             <Stack>
-              <Typography as="p">Export the preferences stored for this demonstration account. This does not request data from a service.</Typography>
-              <Inline><Button variant="outline" onClick={() => { const url = URL.createObjectURL(new Blob([JSON.stringify(values, null, 2)], { type: "application/json" })); const link = document.createElement("a"); link.href = url; link.download = "demo-account-preferences.json"; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }}>Export demo preferences</Button></Inline>
-              <Panel title="Account closure" description="Simulate a closure request. No real account or data is deleted.">
-                <Stack><StatusBadge tone="neutral">{values.closure === "requested" ? "Request pending" : "No pending request"}</StatusBadge><Inline><Button variant={values.closure === "requested" ? "outline" : "destructive"} onClick={() => setConfirmation({ title: values.closure === "requested" ? "Cancel closure request?" : "Request account closure?", description: "This affects the demonstration state only.", action: () => updateExample("closure", values.closure === "requested" ? "cancelled" : "requested"), destructive: values.closure !== "requested" })}>{values.closure === "requested" ? "Cancel request" : "Request closure"}</Button></Inline></Stack>
+              <Typography as="p">
+                Export the preferences stored for this demonstration account. This does not request data from a service.
+              </Typography>
+              <Inline>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    const url = URL.createObjectURL(
+                      new Blob([JSON.stringify(values, null, 2)], { type: "application/json" }),
+                    );
+                    const link = document.createElement("a");
+                    link.href = url;
+                    link.download = "demo-account-preferences.json";
+                    link.click();
+                    setTimeout(() => URL.revokeObjectURL(url), 1000);
+                  }}
+                >
+                  Export demo preferences
+                </Button>
+              </Inline>
+              <Panel
+                title="Account closure"
+                description="Simulate a closure request. No real account or data is deleted."
+              >
+                <Stack>
+                  <StatusBadge tone="neutral">
+                    {values.closure === "requested" ? "Request pending" : "No pending request"}
+                  </StatusBadge>
+                  <Inline>
+                    <Button
+                      variant={values.closure === "requested" ? "outline" : "destructive"}
+                      onClick={() =>
+                        setConfirmation({
+                          title:
+                            values.closure === "requested" ? "Cancel closure request?" : "Request account closure?",
+                          description: "This affects the demonstration state only.",
+                          action: () =>
+                            updateExample("closure", values.closure === "requested" ? "cancelled" : "requested"),
+                          destructive: values.closure !== "requested",
+                        })
+                      }
+                    >
+                      {values.closure === "requested" ? "Cancel request" : "Request closure"}
+                    </Button>
+                  </Inline>
+                </Stack>
               </Panel>
               {persona === "dashboard" && destination("View learning activity", routes.activity.path)}
               {destination("Manage privacy preferences", accountSectionPath("privacy"))}
@@ -716,7 +1075,19 @@ export function AccountExperience({
           </Panel>
         )}
       </Stack>
-      <ActionDialog open={confirmation !== null} title={confirmation?.title ?? ""} description={confirmation?.description ?? ""} confirmLabel="Confirm" destructive={confirmation?.destructive} onClose={() => setConfirmation(null)} onConfirm={() => { const action = confirmation?.action; setConfirmation(null); action?.(); }} />
+      <ActionDialog
+        open={confirmation !== null}
+        title={confirmation?.title ?? ""}
+        description={confirmation?.description ?? ""}
+        confirmLabel="Confirm"
+        destructive={confirmation?.destructive}
+        onClose={() => setConfirmation(null)}
+        onConfirm={() => {
+          const action = confirmation?.action;
+          setConfirmation(null);
+          action?.();
+        }}
+      />
     </PageFrame>
   );
 }

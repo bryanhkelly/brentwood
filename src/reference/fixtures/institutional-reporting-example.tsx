@@ -434,7 +434,10 @@ export function InstitutionalReport({
       document={document}
       period={period}
       scope={scope}
-      periodOptions={[{ id: "current", label: periods.current.label }, { id: "prior", label: periods.prior.label }]}
+      periodOptions={[
+        { id: "current", label: periods.current.label },
+        { id: "prior", label: periods.prior.label },
+      ]}
       scopeOptions={[
         { id: "all", label: "All example regions" },
         { id: "West", label: "West" },
@@ -451,7 +454,9 @@ export function InstitutionalReport({
         if (id === "all" || id === "West" || id === "Central" || id === "unavailable") setScope(id);
       }}
       onSelect={(row) => setSelected(rows.find((item) => item.id === row?.id) ?? null)}
-      partnerContent={funding && <PartnerPerformance rows={rows} period={period} context={context} document={document} />}
+      partnerContent={
+        funding && <PartnerPerformance rows={rows} period={period} context={context} document={document} />
+      }
       additionalContent={
         scope !== "unavailable" && (
           <AdditionalMeasures

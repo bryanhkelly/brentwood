@@ -53,7 +53,9 @@ export function LicensingExperience({
   const [courseId, setCourseId] = useState("ai-business-curriculum");
   const [version, setVersion] = useState("");
   const [price, setPrice] = useState("250");
-  const [description, setDescription] = useState("Practical, reusable instruction for adult learners and small business owners.");
+  const [description, setDescription] = useState(
+    "Practical, reusable instruction for adult learners and small business owners.",
+  );
   const [confirm, setConfirm] = useState<{ kind: "withdraw" | "settle" | "pin"; id: string } | null>(null);
   const licensing = state.licensing;
   const courses = licensingCourses(state.educatorCurriculum, state.educatorAuthoredCourses);
@@ -66,23 +68,39 @@ export function LicensingExperience({
   const siteFilter = (
     <Field label="Host site">
       <Select value={site} onChange={(event) => setSite(event.target.value === "east-bay" ? "east-bay" : "center")}>
-        {practiceSites.map((key) => <option key={key} value={key}>{siteLabel(key)}</option>)}
+        {practiceSites.map((key) => (
+          <option key={key} value={key}>
+            {siteLabel(key)}
+          </option>
+        ))}
       </Select>
     </Field>
   );
   const totals = licensingTotals(licensing, publisher ? undefined : site);
-  const listingRows = licensing.listings.filter((item) =>
-    (publisher || item.status === "listed") &&
-    (item.title + " " + item.subject + " " + item.description).toLowerCase().includes(query.toLowerCase()),
+  const listingRows = licensing.listings.filter(
+    (item) =>
+      (publisher || item.status === "listed") &&
+      (item.title + " " + item.subject + " " + item.description).toLowerCase().includes(query.toLowerCase()),
   );
   const licenseRows = licensing.licenses.filter((item) => publisher || item.site === site);
   const lookup = (listingId: string) => licensing.listings.find((item) => item.id === listingId);
-  const canList = !!course?.curriculum.versions.some((item) => item.id === chosenVersion) &&
-    !!description.trim() && !!price.trim() && Number.isSafeInteger(Number(price)) &&
-    Number(price) >= 0 && Number(price) <= 10000 &&
-    !licensing.listings.some((item) => item.courseId === courseId && item.version === chosenVersion && item.status === "listed");
+  const canList =
+    !!course?.curriculum.versions.some((item) => item.id === chosenVersion) &&
+    !!description.trim() &&
+    !!price.trim() &&
+    Number.isSafeInteger(Number(price)) &&
+    Number(price) >= 0 &&
+    Number(price) <= 10000 &&
+    !licensing.listings.some(
+      (item) => item.courseId === courseId && item.version === chosenVersion && item.status === "listed",
+    );
   const selectedLicense = confirm && licensing.licenses.find((item) => item.id === confirm.id);
-  const notice = <Notice>Fictional marketplace. License fees, permissions and settlements are browser-local demonstrations; no real payment or legal license is created.</Notice>;
+  const notice = (
+    <Notice>
+      Fictional marketplace. License fees, permissions and settlements are browser-local demonstrations; no real payment
+      or legal license is created.
+    </Notice>
+  );
   const ledger = (
     <DirectoryTable
       label="Curriculum licenses"
@@ -94,72 +112,164 @@ export function LicensingExperience({
         { id: "site", title: "Licensed site", render: (row) => siteLabel(row.site) },
         { id: "version", title: "Version", render: (row) => String(lookup(row.listingId)?.version ?? "") },
         { id: "fee", title: "Fee", render: (row) => money(row.price * 100) },
-        { id: "status", title: "Status", render: (row) => <StatusBadge tone="success">{row.status === "settled" ? "Settled (simulated)" : "Licensed"}</StatusBadge> },
-        { id: "adoption", title: "Class adoption", render: (row) => licensing.classPins.includes(row.id) ? "Pinned to pilot class" : "Not pinned" },
+        {
+          id: "status",
+          title: "Status",
+          render: (row) => (
+            <StatusBadge tone="success">{row.status === "settled" ? "Settled (simulated)" : "Licensed"}</StatusBadge>
+          ),
+        },
+        {
+          id: "adoption",
+          title: "Class adoption",
+          render: (row) => (licensing.classPins.includes(row.id) ? "Pinned to pilot class" : "Not pinned"),
+        },
       ]}
       rowActionsPresentation="menu"
       rowActions={[
-        { id: "open", label: "View licensed version", allowed: () => true, onClick: (row) => go(curriculumListingPath(row.listingId)) },
-        { id: "pin", label: "Pin to institutional class", allowed: (row) => siteLibrary && row.site === "center" && !licensing.classPins.includes(row.id), onClick: (row) => setConfirm({ kind: "pin", id: row.id }) },
-        { id: "settle", label: "Simulate settlement", allowed: (row) => publisher && row.price > 0 && row.status === "acquired", onClick: (row) => setConfirm({ kind: "settle", id: row.id }) },
+        {
+          id: "open",
+          label: "View licensed version",
+          allowed: () => true,
+          onClick: (row) => go(curriculumListingPath(row.listingId)),
+        },
+        {
+          id: "pin",
+          label: "Pin to institutional class",
+          allowed: (row) => siteLibrary && row.site === "center" && !licensing.classPins.includes(row.id),
+          onClick: (row) => setConfirm({ kind: "pin", id: row.id }),
+        },
+        {
+          id: "settle",
+          label: "Simulate settlement",
+          allowed: (row) => publisher && row.price > 0 && row.status === "acquired",
+          onClick: (row) => setConfirm({ kind: "settle", id: row.id }),
+        },
       ]}
     />
   );
   const dialog = (
     <ActionDialog
       open={confirm !== null}
-      title={confirm?.kind === "withdraw" ? "Withdraw listing" : confirm?.kind === "pin" ? "Pin licensed curriculum" : "Simulate license settlement"}
-      description={confirm?.kind === "withdraw" ? "Remove this listing from discovery. Existing licenses and class pins remain intact."
-        : confirm?.kind === "pin" ? "Add this licensed version as supplemental material to Jordan's existing institutional class. Its original curriculum stays unchanged."
-        : selectedLicense ? "Record a fictional publisher settlement of " + money(selectedLicense.price * 100) + ". No funds will be transferred." : "Review the selected action."}
-      confirmLabel={confirm?.kind === "withdraw" ? "Withdraw listing" : confirm?.kind === "pin" ? "Pin curriculum" : "Record simulated settlement"}
+      title={
+        confirm?.kind === "withdraw"
+          ? "Withdraw listing"
+          : confirm?.kind === "pin"
+            ? "Pin licensed curriculum"
+            : "Simulate license settlement"
+      }
+      description={
+        confirm?.kind === "withdraw"
+          ? "Remove this listing from discovery. Existing licenses and class pins remain intact."
+          : confirm?.kind === "pin"
+            ? "Add this licensed version as supplemental material to Jordan's existing institutional class. Its original curriculum stays unchanged."
+            : selectedLicense
+              ? "Record a fictional publisher settlement of " +
+                money(selectedLicense.price * 100) +
+                ". No funds will be transferred."
+              : "Review the selected action."
+      }
+      confirmLabel={
+        confirm?.kind === "withdraw"
+          ? "Withdraw listing"
+          : confirm?.kind === "pin"
+            ? "Pin curriculum"
+            : "Record simulated settlement"
+      }
       onClose={() => setConfirm(null)}
       onConfirm={() => {
         if (!confirm) return;
-        const next = confirm.kind === "withdraw" ? withdrawListing(licensing, confirm.id)
-          : confirm.kind === "pin" ? pinLicensedCurriculum(licensing, confirm.id)
-          : settleLicense(licensing, confirm.id);
+        const next =
+          confirm.kind === "withdraw"
+            ? withdrawListing(licensing, confirm.id)
+            : confirm.kind === "pin"
+              ? pinLicensedCurriculum(licensing, confirm.id)
+              : settleLicense(licensing, confirm.id);
         update({ ...state, licensing: next });
         setConfirm(null);
       }}
     />
   );
   if (kind === "curriculumListing") {
-    if (!detail) return <PageFrame><PageHeader title="Curriculum unavailable" /><Notice>Listing not found.</Notice><Button onClick={() => go(routes.curriculumMarketplace.path)}>Marketplace</Button></PageFrame>;
+    if (!detail)
+      return (
+        <PageFrame>
+          <PageHeader title="Curriculum unavailable" />
+          <Notice>Listing not found.</Notice>
+          <Button onClick={() => go(routes.curriculumMarketplace.path)}>Marketplace</Button>
+        </PageFrame>
+      );
     const licensed = licenseForListing(licensing, detail, site);
-    const versionItems = courses.find((item) => item.id === detail.courseId)?.curriculum.versions.find((item) => item.id === detail.version)?.items ?? [];
+    const versionItems =
+      courses
+        .find((item) => item.id === detail.courseId)
+        ?.curriculum.versions.find((item) => item.id === detail.version)?.items ?? [];
     return (
       <PageFrame width="wide">
-        <PageHeader eyebrow="Curriculum marketplace" title={detail.title} subtitle={state.educatorPublicProfile.displayName + " · " + detail.subject}
-          actions={<Button variant="outline" onClick={() => go(routes.curriculumMarketplace.path)}>Back to marketplace</Button>} />
+        <PageHeader
+          eyebrow="Curriculum marketplace"
+          title={detail.title}
+          subtitle={state.educatorPublicProfile.displayName + " · " + detail.subject}
+          actions={
+            <Button variant="outline" onClick={() => go(routes.curriculumMarketplace.path)}>
+              Back to marketplace
+            </Button>
+          }
+        />
         <Stack gap="relaxed">
           {notice}
           {siteFilter}
           <Grid columns={2}>
             <Panel title="About this curriculum">
-              <Stack><Typography as="p">{detail.description}</Typography>
-                <RecordFacts items={[
-                  { label: "Published version", value: String(detail.version) },
-                  { label: "Content items", value: String(versionItems.length) },
-                  { label: "Publisher", value: state.educatorPublicProfile.displayName },
-                  { label: "Availability", value: detail.status === "listed" ? "Available" : "Withdrawn" },
-                ]} />
+              <Stack>
+                <Typography as="p">{detail.description}</Typography>
+                <RecordFacts
+                  items={[
+                    { label: "Published version", value: String(detail.version) },
+                    { label: "Content items", value: String(versionItems.length) },
+                    { label: "Publisher", value: state.educatorPublicProfile.displayName },
+                    { label: "Availability", value: detail.status === "listed" ? "Available" : "Withdrawn" },
+                  ]}
+                />
               </Stack>
             </Panel>
-            <Panel title="Site license" description="One-time fee for this published version, for instructional use at the selected site. No ownership transfer or redistribution rights.">
+            <Panel
+              title="Site license"
+              description="One-time fee for this published version, for instructional use at the selected site. No ownership transfer or redistribution rights."
+            >
               <Stack>
                 <Typography variant="metric">{money(detail.price * 100)}</Typography>
-                {licensed ? <Notice tone="success">This site already holds a license for this version.</Notice> : (
-                  <Button disabled={detail.status !== "listed"} onClick={() => go(curriculumPurchasePath(detail.id, site))}>Acquire site license</Button>
+                {licensed ? (
+                  <Notice tone="success">This site already holds a license for this version.</Notice>
+                ) : (
+                  <Button
+                    disabled={detail.status !== "listed"}
+                    onClick={() => go(curriculumPurchasePath(detail.id, site))}
+                  >
+                    Acquire site license
+                  </Button>
                 )}
-                <Button variant="outline" onClick={() => go(routes.siteLicensing.path)}>Licensed curriculum</Button>
+                <Button variant="outline" onClick={() => go(routes.siteLicensing.path)}>
+                  Licensed curriculum
+                </Button>
               </Stack>
             </Panel>
           </Grid>
-          <Panel title={licensed ? "Licensed content" : "Curriculum outline"} description={licensed ? "Read-only published material" : "Content titles only. Acquire a license to view instructional material."}>
+          <Panel
+            title={licensed ? "Licensed content" : "Curriculum outline"}
+            description={
+              licensed
+                ? "Read-only published material"
+                : "Content titles only. Acquire a license to view instructional material."
+            }
+          >
             <Stack>
               {versionItems.map((item) => (
-                <Panel key={item.id} title={item.title} description={item.kind === "assessment" ? "Assessment" : "Instruction"}>
+                <Panel
+                  key={item.id}
+                  title={item.title}
+                  description={item.kind === "assessment" ? "Assessment" : "Instruction"}
+                >
                   {licensed && <Typography as="p">{item.body}</Typography>}
                 </Panel>
               ))}
@@ -173,38 +283,73 @@ export function LicensingExperience({
   if (siteLibrary) {
     return (
       <PageFrame width="wide">
-        <PageHeader title="Licensed curriculum" subtitle="Review site rights, pinned versions and instructional adoption."
-          actions={<Button onClick={() => go(routes.curriculumMarketplace.path)}>Browse marketplace</Button>} />
+        <PageHeader
+          title="Licensed curriculum"
+          subtitle="Review site rights, pinned versions and instructional adoption."
+          actions={<Button onClick={() => go(routes.curriculumMarketplace.path)}>Browse marketplace</Button>}
+        />
         <Stack gap="relaxed">
-          {notice}{siteFilter}
-          <RecordFacts items={[
-            { label: "Site licenses", value: String(totals.acquired) },
-            { label: "Simulated license expenditure", value: money(totals.collected) },
-          ]} />
+          {notice}
+          {siteFilter}
+          <RecordFacts
+            items={[
+              { label: "Site licenses", value: String(totals.acquired) },
+              { label: "Simulated license expenditure", value: money(totals.collected) },
+            ]}
+          />
           {ledger}
           {site === "center" && licensing.classPins.length > 0 && (
-            <Panel title="Institutional class adoption" description="Licensed supplemental content is available in the existing instructor workspace.">
+            <Panel
+              title="Institutional class adoption"
+              description="Licensed supplemental content is available in the existing instructor workspace."
+            >
               <Inline>
                 <Button onClick={() => go(staffClassPath(pilotClass.id, "instructor"))}>Open Jordan's class</Button>
-                <Button variant="outline" onClick={() => go(routes.classRecord.path)}>Class administration</Button>
+                <Button variant="outline" onClick={() => go(routes.classRecord.path)}>
+                  Class administration
+                </Button>
               </Inline>
             </Panel>
           )}
-          {site === "east-bay" && <Notice>The second reference site supports acquisition but has no institutional class fixture to pin to yet.</Notice>}
+          {site === "east-bay" && (
+            <Notice>
+              The second reference site supports acquisition but has no institutional class fixture to pin to yet.
+            </Notice>
+          )}
         </Stack>
         {dialog}
       </PageFrame>
     );
   }
   return (
-    <DirectoryPage width="wide" title={publisher ? "Curriculum licensing" : "Curriculum marketplace"}
-      subtitle={publisher ? "Manage listings, versioned rights and licensing revenue." : "Discover published curriculum from independent educators."}
-      query={query} onQueryChange={setQuery}
+    <DirectoryPage
+      width="wide"
+      title={publisher ? "Curriculum licensing" : "Curriculum marketplace"}
+      subtitle={
+        publisher
+          ? "Manage listings, versioned rights and licensing revenue."
+          : "Discover published curriculum from independent educators."
+      }
+      query={query}
+      onQueryChange={setQuery}
       filters={publisher ? undefined : siteFilter}
-      actions={<Inline>
-        <Button variant="outline" onClick={() => go(publisher ? routes.educatorCurriculum.path : routes.siteLicensing.path)}>{publisher ? "My curriculum" : "Licensed curriculum"}</Button>
-        <Button variant="outline" onClick={() => go(publisher ? routes.curriculumMarketplace.path : routes.publisherLicensing.path)}>{publisher ? "View marketplace" : "Publisher workspace"}</Button>
-      </Inline>}>
+      actions={
+        <Inline>
+          <Button
+            variant="outline"
+            onClick={() => go(publisher ? routes.educatorCurriculum.path : routes.siteLicensing.path)}
+          >
+            {publisher ? "My curriculum" : "Licensed curriculum"}
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => go(publisher ? routes.curriculumMarketplace.path : routes.publisherLicensing.path)}
+          >
+            {publisher ? "View marketplace" : "Publisher workspace"}
+          </Button>
+        </Inline>
+      }
+    >
       <Stack gap="relaxed">
         {notice}
         {publisher && (
@@ -213,52 +358,137 @@ export function LicensingExperience({
               ["Active listings", String(licensing.listings.filter((item) => item.status === "listed").length)],
               ["Licenses acquired", String(totals.acquired)],
               ["Simulated settled licensing revenue", money(totals.settled)],
-            ].map(([label, value]) => <Panel key={label} title={label}><Typography variant="metric">{value}</Typography></Panel>)}
+            ].map(([label, value]) => (
+              <Panel key={label} title={label}>
+                <Typography variant="metric">{value}</Typography>
+              </Panel>
+            ))}
           </Grid>
         )}
-        <DirectoryTable label="Curriculum marketplace" caption="Published curriculum offered for site licensing" rows={listingRows} rowKey={(row) => row.id}
+        <DirectoryTable
+          label="Curriculum marketplace"
+          caption="Published curriculum offered for site licensing"
+          rows={listingRows}
+          rowKey={(row) => row.id}
           columns={[
-            { id: "title", title: "Curriculum", render: (row) => <Button variant="ghost" onClick={() => go(curriculumListingPath(row.id))}>{row.title}</Button> },
+            {
+              id: "title",
+              title: "Curriculum",
+              render: (row) => (
+                <Button variant="ghost" onClick={() => go(curriculumListingPath(row.id))}>
+                  {row.title}
+                </Button>
+              ),
+            },
             { id: "publisher", title: "Publisher", render: () => state.educatorPublicProfile.displayName },
             { id: "subject", title: "Subject", render: (row) => row.subject },
             { id: "version", title: "Version", render: (row) => String(row.version) },
             { id: "price", title: "Site license", render: (row) => money(row.price * 100) },
-            { id: "status", title: "Status", render: (row) => <StatusBadge tone={row.status === "listed" ? "success" : "neutral"}>{publisher ? row.status : licenseForListing(licensing, row, site) ? "Licensed" : "Available"}</StatusBadge> },
+            {
+              id: "status",
+              title: "Status",
+              render: (row) => (
+                <StatusBadge tone={row.status === "listed" ? "success" : "neutral"}>
+                  {publisher ? row.status : licenseForListing(licensing, row, site) ? "Licensed" : "Available"}
+                </StatusBadge>
+              ),
+            },
           ]}
           rowActionsPresentation="menu"
           rowActions={[
-            { id: "open", label: "View listing", allowed: () => true, onClick: (row) => go(curriculumListingPath(row.id)) },
-            { id: "withdraw", label: "Withdraw listing", allowed: (row) => publisher && row.status === "listed", onClick: (row) => setConfirm({ kind: "withdraw", id: row.id }) },
+            {
+              id: "open",
+              label: "View listing",
+              allowed: () => true,
+              onClick: (row) => go(curriculumListingPath(row.id)),
+            },
+            {
+              id: "withdraw",
+              label: "Withdraw listing",
+              allowed: (row) => publisher && row.status === "listed",
+              onClick: (row) => setConfirm({ kind: "withdraw", id: row.id }),
+            },
           ]}
         />
         {publisher && (
           <>
-            <Panel title="List published curriculum" description="Select an immutable published version and set a one-time site license fee.">
+            <Panel
+              title="List published curriculum"
+              description="Select an immutable published version and set a one-time site license fee."
+            >
               <Stack>
                 <Grid columns={2}>
                   <Field label="Curriculum">
-                    <Select value={courseId} onChange={(event) => { setCourseId(event.target.value); setVersion(""); }}>
-                      {courses.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+                    <Select
+                      value={courseId}
+                      onChange={(event) => {
+                        setCourseId(event.target.value);
+                        setVersion("");
+                      }}
+                    >
+                      {courses.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.title}
+                        </option>
+                      ))}
                     </Select>
                   </Field>
                   <Field label="Published version">
                     <Select value={String(chosenVersion)} onChange={(event) => setVersion(event.target.value)}>
                       {!course?.curriculum.versions.length && <option value="0">No published version</option>}
-                      {course?.curriculum.versions.map((item) => <option key={item.id} value={String(item.id)}>Version {item.id}</option>)}
+                      {course?.curriculum.versions.map((item) => (
+                        <option key={item.id} value={String(item.id)}>
+                          Version {item.id}
+                        </option>
+                      ))}
                     </Select>
                   </Field>
                   <Field label="Site license fee (USD)">
-                    <Input type="number" min={0} max={10000} step={1} value={price} onChange={(event) => setPrice(event.target.value)} />
+                    <Input
+                      type="number"
+                      min={0}
+                      max={10000}
+                      step={1}
+                      value={price}
+                      onChange={(event) => setPrice(event.target.value)}
+                    />
                   </Field>
                 </Grid>
-                <Field label="Listing description"><Textarea value={description} maxLength={1000} onChange={(event) => setDescription(event.target.value)} /></Field>
+                <Field label="Listing description">
+                  <Textarea
+                    value={description}
+                    maxLength={1000}
+                    onChange={(event) => setDescription(event.target.value)}
+                  />
+                </Field>
                 <Inline>
-                  <Button disabled={!canList} onClick={() => update({ ...state, licensing: listCurriculum(licensing, courses, courseId, chosenVersion, Number(price), description) })}>Publish marketplace listing</Button>
-                  <Button variant="outline" onClick={() => go(routes.educatorCurriculum.path)}>Manage curriculum</Button>
+                  <Button
+                    disabled={!canList}
+                    onClick={() =>
+                      update({
+                        ...state,
+                        licensing: listCurriculum(
+                          licensing,
+                          courses,
+                          courseId,
+                          chosenVersion,
+                          Number(price),
+                          description,
+                        ),
+                      })
+                    }
+                  >
+                    Publish marketplace listing
+                  </Button>
+                  <Button variant="outline" onClick={() => go(routes.educatorCurriculum.path)}>
+                    Manage curriculum
+                  </Button>
                 </Inline>
               </Stack>
             </Panel>
-            <Panel title="License activity" description="Track site acquisitions and fictional settlement history.">{ledger}</Panel>
+            <Panel title="License activity" description="Track site acquisitions and fictional settlement history.">
+              {ledger}
+            </Panel>
           </>
         )}
       </Stack>
@@ -269,7 +499,11 @@ export function LicensingExperience({
 
 /** Reuse the existing institutional procurement page for actual reference license acquisition. */
 export function CurriculumPurchase({
-  id, site, state, update, go,
+  id,
+  site,
+  state,
+  update,
+  go,
 }: {
   id: string;
   site: PracticeSite;
@@ -309,8 +543,12 @@ export function CurriculumPurchase({
         onRefreshAccess={() => {}}
       />
       <Inline>
-        <Button variant="outline" onClick={() => go(curriculumListingPath(id))}>Return to listing</Button>
-        <Button variant="outline" onClick={() => go(routes.siteLicensing.path)}>Licensed curriculum</Button>
+        <Button variant="outline" onClick={() => go(curriculumListingPath(id))}>
+          Return to listing
+        </Button>
+        <Button variant="outline" onClick={() => go(routes.siteLicensing.path)}>
+          Licensed curriculum
+        </Button>
       </Inline>
     </Stack>
   );

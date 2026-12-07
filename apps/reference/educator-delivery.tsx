@@ -13,7 +13,16 @@ import {
   type AttendanceRecord,
 } from "@becomuna/brentwood";
 import { exampleClassArtwork } from "../../src/reference/fixtures/example-record-images";
-import { canSimulatePayment, money, practiceMeetings, practiceSiteName, registerPracticeLearner, savePracticeAttendance, simulatePayment, tuitionLabel } from "./educator-state";
+import {
+  canSimulatePayment,
+  money,
+  practiceMeetings,
+  practiceSiteName,
+  registerPracticeLearner,
+  savePracticeAttendance,
+  simulatePayment,
+  tuitionLabel,
+} from "./educator-state";
 import { educatorCourses } from "./curriculum";
 import { educatorCoursePath, routes } from "./routes";
 import { siteProjection, type PilotState } from "./state";
@@ -37,38 +46,70 @@ export function EducatorRegistration({ id, state, update, go }: Props) {
   if (practice?.status !== "published") return <Unpublished go={go} />;
   return (
     <>
-    <ClassRegistrationPage
-      state={{
-        kind: "ready",
-        data: {
-          title: practice.title,
-          imageSrc: exampleClassArtwork,
-          subtitle: practiceSiteName(practice.site, siteProjection(state).site) + " · " + state.educatorPublicProfile.displayName,
-          status: practice.registered ? { label: "Enrolled", tone: "success" } : { label: "Open", tone: "info" },
-          availability: [
-            { label: "Available seats", value: String(practice.capacity - Number(practice.registered)) },
-            { label: "Schedule", value: "Four weekly sessions from " + practice.start },
-          ],
-          participant: learner.label,
-          registrationStatus: practice.registered ? "Enrolled" : "Not registered",
-          participation: "Noncredit · " + tuitionLabel(practice.tuition),
-          commands: (
-            <Button
-              disabled={practice.registered || (practice.tuition > 0 && !canSimulatePayment(state.practice, practice))}
-              onClick={() => practice.tuition > 0 ? setConfirm(true) : update({ ...state, practice: registerPracticeLearner(state.practice, id) })}
-            >
-              {practice.registered ? "Registration confirmed" : practice.tuition > 0 ? "Review simulated payment" : "Confirm registration"}
-            </Button>
-          ),
-        },
-      }}
-      actions={<Button variant="outline" onClick={() => go(routes.publicEducator.path)}>View instructor</Button>}
-      notice={practice.tuition > 0 ? <Notice>Reference demonstration only. No payment details are collected and no money moves.</Notice> : undefined}
-    />
-    <ActionDialog open={confirm} title="Confirm simulated tuition payment" description={"Record a fictional payment of " + money(practice.tuition * 100) + " and confirm enrollment. No money will be charged."} confirmLabel="Simulate payment" onClose={() => setConfirm(false)} onConfirm={() => {
-      update({ ...state, practice: simulatePayment(state.practice, id) });
-      setConfirm(false);
-    }} />
+      <ClassRegistrationPage
+        state={{
+          kind: "ready",
+          data: {
+            title: practice.title,
+            imageSrc: exampleClassArtwork,
+            subtitle:
+              practiceSiteName(practice.site, siteProjection(state).site) +
+              " · " +
+              state.educatorPublicProfile.displayName,
+            status: practice.registered ? { label: "Enrolled", tone: "success" } : { label: "Open", tone: "info" },
+            availability: [
+              { label: "Available seats", value: String(practice.capacity - Number(practice.registered)) },
+              { label: "Schedule", value: "Four weekly sessions from " + practice.start },
+            ],
+            participant: learner.label,
+            registrationStatus: practice.registered ? "Enrolled" : "Not registered",
+            participation: "Noncredit · " + tuitionLabel(practice.tuition),
+            commands: (
+              <Button
+                disabled={
+                  practice.registered || (practice.tuition > 0 && !canSimulatePayment(state.practice, practice))
+                }
+                onClick={() =>
+                  practice.tuition > 0
+                    ? setConfirm(true)
+                    : update({ ...state, practice: registerPracticeLearner(state.practice, id) })
+                }
+              >
+                {practice.registered
+                  ? "Registration confirmed"
+                  : practice.tuition > 0
+                    ? "Review simulated payment"
+                    : "Confirm registration"}
+              </Button>
+            ),
+          },
+        }}
+        actions={
+          <Button variant="outline" onClick={() => go(routes.publicEducator.path)}>
+            View instructor
+          </Button>
+        }
+        notice={
+          practice.tuition > 0 ? (
+            <Notice>Reference demonstration only. No payment details are collected and no money moves.</Notice>
+          ) : undefined
+        }
+      />
+      <ActionDialog
+        open={confirm}
+        title="Confirm simulated tuition payment"
+        description={
+          "Record a fictional payment of " +
+          money(practice.tuition * 100) +
+          " and confirm enrollment. No money will be charged."
+        }
+        confirmLabel="Simulate payment"
+        onClose={() => setConfirm(false)}
+        onConfirm={() => {
+          update({ ...state, practice: simulatePayment(state.practice, id) });
+          setConfirm(false);
+        }}
+      />
     </>
   );
 }
@@ -82,7 +123,9 @@ export function EducatorDelivery({ id, state, update, go }: Props) {
   if (practice?.status !== "published") return <Unpublished go={go} />;
   const learners = practice.registered ? [learner] : [];
   const meetings = practiceMeetings(practice.start);
-  const pinned = educatorCourses(state).find((item) => item.id === practice.course)?.curriculum.versions.find((item) => item.id === practice.version);
+  const pinned = educatorCourses(state)
+    .find((item) => item.id === practice.course)
+    ?.curriculum.versions.find((item) => item.id === practice.version);
   const records: Record<string, Record<string, AttendanceRecord>> = {
     [learner.id]: Object.fromEntries(
       meetings.map((meeting) => [meeting.id, { value: attendance[meeting.id] ?? "", editable: true }]),
@@ -107,13 +150,15 @@ export function EducatorDelivery({ id, state, update, go }: Props) {
             { id: "enrolled", label: "Enrolled", value: String(learners.length) },
             { id: "sessions", label: "Sessions", value: String(meetings.length) },
           ],
-          roster: { rows: learners.map((row) => ({
-            id: row.id,
-            name: row.label,
-            detail: row.detail,
-            mode: "Noncredit",
-            status: { label: "Enrolled", tone: "success" as const },
-          })) },
+          roster: {
+            rows: learners.map((row) => ({
+              id: row.id,
+              name: row.label,
+              detail: row.detail,
+              mode: "Noncredit",
+              status: { label: "Enrolled", tone: "success" as const },
+            })),
+          },
           schedule: {
             rows: meetings.map((meeting) => ({
               id: meeting.id,
@@ -130,9 +175,13 @@ export function EducatorDelivery({ id, state, update, go }: Props) {
         <Panel title="Class preparation" description="Review the pinned curriculum and roster before instruction.">
           <Stack>
             {(pinned?.items ?? []).map((item) => (
-              <Panel key={item.id} title={item.title}><Typography as="p">{item.body}</Typography></Panel>
+              <Panel key={item.id} title={item.title}>
+                <Typography as="p">{item.body}</Typography>
+              </Panel>
             ))}
-            <Button variant="outline" onClick={() => go(educatorCoursePath(practice.course))}>Open curriculum editor</Button>
+            <Button variant="outline" onClick={() => go(educatorCoursePath(practice.course))}>
+              Open curriculum editor
+            </Button>
           </Stack>
         </Panel>
       }
@@ -152,10 +201,13 @@ export function EducatorDelivery({ id, state, update, go }: Props) {
           },
         },
         actions: (
-          <Button disabled={!practice.registered} onClick={() => {
-            update({ ...state, practice: savePracticeAttendance(state.practice, id, attendance) });
-            setSaved(true);
-          }}>
+          <Button
+            disabled={!practice.registered}
+            onClick={() => {
+              update({ ...state, practice: savePracticeAttendance(state.practice, id, attendance) });
+              setSaved(true);
+            }}
+          >
             Save attendance
           </Button>
         ),

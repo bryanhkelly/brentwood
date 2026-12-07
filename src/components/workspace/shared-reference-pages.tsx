@@ -72,7 +72,9 @@ export function DiscoveryPage({ offering, description, registrationOpen, onOpen,
             ]}
           />
           <Button onClick={onOpen}>View offering</Button>
-          <Button disabled={!registrationOpen} onClick={onRegister}>Register</Button>
+          <Button disabled={!registrationOpen} onClick={onRegister}>
+            Register
+          </Button>
         </Stack>
       </Surface>
     </PageFrame>

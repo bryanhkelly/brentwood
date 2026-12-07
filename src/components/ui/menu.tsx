@@ -83,9 +83,7 @@ export function DropdownMenu({
       stop?.();
       stop = undefined;
       if (!visible) return;
-      const stopTracking = trackFloating(a, p, () =>
-        placeBelow(a, p, { maxWidth: 320, fitHeight: true, align }),
-      );
+      const stopTracking = trackFloating(a, p, () => placeBelow(a, p, { maxWidth: 320, fitHeight: true, align }));
       const stopOutside = onOutsideInteraction(
         a.ownerDocument,
         () => [a, p],

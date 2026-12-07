@@ -59,21 +59,51 @@ export type ProfessionalServicesPageProps = {
   onAdvance: (status: EngagementStatus) => void;
 };
 export function ProfessionalServicesPage({
-  view, status, viewpoint, provider, providers, providerDescription, availability, service, slot, slots,
-  agreedSlot, earnings, serviceOptions = [
+  view,
+  status,
+  viewpoint,
+  provider,
+  providers,
+  providerDescription,
+  availability,
+  service,
+  slot,
+  slots,
+  agreedSlot,
+  earnings,
+  serviceOptions = [
     { value: "curriculum", label: "Curriculum implementation" },
     { value: "training", label: "Staff training" },
   ],
   scope = "Scope: two facilitated staff sessions. Terms remain the application-owned contract.",
-  deliverable = "Implementation plan", feeBasis = "Application-owned contract",
+  deliverable = "Implementation plan",
+  feeBasis = "Application-owned contract",
   subtitle = "Discovery, acceptance, scheduling, delivery, review and settlement stay independent. Opening a stage does not change the engagement.",
-  actions, notice, strictRoles = false, requestAllowed = true, onViewChange, onViewpointChange, onProviderChange, onServiceChange,
-  onSlotChange, onRequest, onAgreeSchedule, onAdvance,
+  actions,
+  notice,
+  strictRoles = false,
+  requestAllowed = true,
+  onViewChange,
+  onViewpointChange,
+  onProviderChange,
+  onServiceChange,
+  onSlotChange,
+  onRequest,
+  onAgreeSchedule,
+  onAdvance,
 }: ProfessionalServicesPageProps) {
   const titleId = useId();
   const [confirm, setConfirm] = useState(false);
   const providerName = providers.find((item) => item.value === provider)?.label ?? "Provider unavailable";
-  const stages: EngagementView[] = ["discover", "request", "acceptance", "schedule", "delivery", "review", "settlement"];
+  const stages: EngagementView[] = [
+    "discover",
+    "request",
+    "acceptance",
+    "schedule",
+    "delivery",
+    "review",
+    "settlement",
+  ];
   const open = status !== "cancelled" && status !== "none";
   return (
     <PageFrame width="wide" aria-labelledby={titleId}>
@@ -129,7 +159,11 @@ export function ProfessionalServicesPage({
                   {providerDescription}
                 </Typography>
                 <StatusBadge tone="success">Available</StatusBadge>
-                <Button disabled={!requestAllowed || (strictRoles && viewpoint === "provider")} className="self-start" onClick={() => onViewChange("request")}>
+                <Button
+                  disabled={!requestAllowed || (strictRoles && viewpoint === "provider")}
+                  className="self-start"
+                  onClick={() => onViewChange("request")}
+                >
                   Request engagement
                 </Button>
               </Stack>
@@ -158,8 +192,16 @@ export function ProfessionalServicesPage({
                 />
               </Field>
               <Field label="Requested service">
-                <Select value={service} disabled={status !== "none" && status !== "cancelled"} onChange={(event) => onServiceChange(event.target.value)}>
-                  {serviceOptions.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+                <Select
+                  value={service}
+                  disabled={status !== "none" && status !== "cancelled"}
+                  onChange={(event) => onServiceChange(event.target.value)}
+                >
+                  {serviceOptions.map((item) => (
+                    <option key={item.value} value={item.value}>
+                      {item.label}
+                    </option>
+                  ))}
                 </Select>
               </Field>
               <Typography as="p" variant="body">
@@ -167,7 +209,11 @@ export function ProfessionalServicesPage({
               </Typography>
               <Button
                 className="self-start"
-                disabled={!requestAllowed || (status !== "none" && status !== "cancelled") || (strictRoles && viewpoint === "provider")}
+                disabled={
+                  !requestAllowed ||
+                  (status !== "none" && status !== "cancelled") ||
+                  (strictRoles && viewpoint === "provider")
+                }
                 onClick={() => setConfirm(true)}
               >
                 Submit request
@@ -213,8 +259,14 @@ export function ProfessionalServicesPage({
                       onChange={(event) => onSlotChange(event.target.value)}
                       disabled={status !== "accepted" || (strictRoles && viewpoint === "provider")}
                     >
-                      {strictRoles && !slots.includes(slot) && <option value={slot} disabled>Select an available appointment</option>}
-                      {slots.map((value) => <option key={value}>{value}</option>)}
+                      {strictRoles && !slots.includes(slot) && (
+                        <option value={slot} disabled>
+                          Select an available appointment
+                        </option>
+                      )}
+                      {slots.map((value) => (
+                        <option key={value}>{value}</option>
+                      ))}
                     </Select>
                   </Field>
                   <Typography as="p" variant="body">
@@ -310,10 +362,7 @@ export function ProfessionalServicesPage({
                   { label: "Terms", value: strictRoles ? feeBasis : "Illustrative fee basis, not a payout" },
                   {
                     label: "Earnings",
-                    value:
-                      status === "settled"
-                        ? earnings
-                        : "Earnings are not recorded until settlement",
+                    value: status === "settled" ? earnings : "Earnings are not recorded until settlement",
                   },
                   { label: "Settlement", value: engagementLabel[status] },
                 ]}
@@ -382,9 +431,28 @@ export type PlatformAccountsPageProps = {
   onDismissToast: (id: string) => void;
 };
 export function PlatformAccountsPage({
-  subtitle, people, personId, role, roles, scope, scopes, grants: visible, page, pageCount, selected,
-  inspect, history, toasts, onPersonChange, onRoleChange, onScopeChange, onPageChange, onSave, onRevoke,
-  onInspect, onDismissToast,
+  subtitle,
+  people,
+  personId,
+  role,
+  roles,
+  scope,
+  scopes,
+  grants: visible,
+  page,
+  pageCount,
+  selected,
+  inspect,
+  history,
+  toasts,
+  onPersonChange,
+  onRoleChange,
+  onScopeChange,
+  onPageChange,
+  onSave,
+  onRevoke,
+  onInspect,
+  onDismissToast,
 }: PlatformAccountsPageProps) {
   const titleId = useId();
   return (
@@ -396,10 +464,7 @@ export function PlatformAccountsPage({
         subtitle={subtitle}
       />
       <Stack gap="relaxed">
-        <Panel
-          title="User directory"
-          description="Review the scoped directory and effective grant state."
-        >
+        <Panel title="User directory" description="Review the scoped directory and effective grant state.">
           <DirectoryTable
             label="Organization users"
             caption="Scoped organization directory"
@@ -422,7 +487,9 @@ export function PlatformAccountsPage({
                 ),
               },
             ]}
-            pagination={<Pagination page={page} pageCount={pageCount} onPageChange={onPageChange} label="Directory pages" />}
+            pagination={
+              <Pagination page={page} pageCount={pageCount} onPageChange={onPageChange} label="Directory pages" />
+            }
           />
         </Panel>
         <Grid columns={2}>
@@ -433,16 +500,22 @@ export function PlatformAccountsPage({
               </Field>
               <Field label="Role">
                 <Select value={role} onChange={(event) => onRoleChange(event.target.value)}>
-                  {roles.map((value) => <option key={value}>{value}</option>)}
+                  {roles.map((value) => (
+                    <option key={value}>{value}</option>
+                  ))}
                 </Select>
               </Field>
               <Field label="Scoped organization or site">
                 <Select value={scope} onChange={(event) => onScopeChange(event.target.value)}>
-                  {scopes.map((value) => <option key={value}>{value}</option>)}
+                  {scopes.map((value) => (
+                    <option key={value}>{value}</option>
+                  ))}
                 </Select>
               </Field>
               <Inline>
-                <Button disabled={!selected} onClick={onSave}>Save role grant</Button>
+                <Button disabled={!selected} onClick={onSave}>
+                  Save role grant
+                </Button>
                 <OverflowMenu
                   label="Grant actions"
                   items={[
@@ -483,11 +556,7 @@ export function PlatformAccountsPage({
           </Panel>
         </Grid>
       </Stack>
-      <ToastRegion
-        toasts={toasts}
-        onDismiss={onDismissToast}
-      />
+      <ToastRegion toasts={toasts} onDismiss={onDismissToast} />
     </PageFrame>
   );
 }
-

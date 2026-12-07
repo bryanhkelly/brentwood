@@ -52,8 +52,7 @@ import { engagementLabels, professionalTotals } from "./professional-state";
 import { serviceEngagementPath } from "./routes";
 import { instructorFor, siteProjection, type PilotState } from "./state";
 
-type Kind =
-  "practice" | "affiliations" | "offerings" | "faculty" | "facultyReview" | "entrepreneurClass";
+type Kind = "practice" | "affiliations" | "offerings" | "faculty" | "facultyReview" | "entrepreneurClass";
 
 export function EducatorExperience({
   kind,
@@ -88,7 +87,11 @@ export function EducatorExperience({
   const siteSelect = (
     <Field label="Host site">
       <Select value={siteId} onChange={(event) => setSiteId(event.target.value === "east-bay" ? "east-bay" : "center")}>
-        {practiceSites.map((key) => <option key={key} value={key}>{siteLabel(key)}</option>)}
+        {practiceSites.map((key) => (
+          <option key={key} value={key}>
+            {siteLabel(key)}
+          </option>
+        ))}
       </Select>
     </Field>
   );
@@ -125,7 +128,14 @@ export function EducatorExperience({
             summary: [{ id: "enrolled", label: "Enrolled", value: proposal.registered ? "1" : "0" }],
             roster: {
               rows: proposal.registered
-                ? [{ id: "alex", name: "Alex Morgan", mode: "Noncredit", status: { label: "Enrolled", tone: "success" } }]
+                ? [
+                    {
+                      id: "alex",
+                      name: "Alex Morgan",
+                      mode: "Noncredit",
+                      status: { label: "Enrolled", tone: "success" },
+                    },
+                  ]
                 : [],
             },
             schedule: {
@@ -137,7 +147,15 @@ export function EducatorExperience({
               })),
             },
             staff: {
-              rows: [{ id: "independent-educator", name: instructor, role: "Independent faculty", interval: "January 2027", openAllowed: true }],
+              rows: [
+                {
+                  id: "independent-educator",
+                  name: instructor,
+                  role: "Independent faculty",
+                  interval: "January 2027",
+                  openAllowed: true,
+                },
+              ],
               onOpen: open("publicEducator"),
             },
             curriculum: {
@@ -156,7 +174,9 @@ export function EducatorExperience({
         }}
         actions={
           <Inline>
-            <Button variant="outline" onClick={() => go(educatorClassPath(proposal.id, "registration"))}>View registration</Button>
+            <Button variant="outline" onClick={() => go(educatorClassPath(proposal.id, "registration"))}>
+              View registration
+            </Button>
             <Button onClick={() => go(educatorClassPath(proposal.id, "delivery"))}>Open class workspace</Button>
           </Inline>
         }
@@ -164,27 +184,37 @@ export function EducatorExperience({
     );
   }
   if (kind === "practice") {
-
     return (
       <PageFrame width="wide">
         <PageHeader
           eyebrow="Independent educator"
           title="My practice"
           subtitle={instructor + " · " + state.educatorPublicProfile.title}
-          actions={<Button variant="outline" onClick={open("publicEducator")}>View public profile</Button>}
+          actions={
+            <Button variant="outline" onClick={open("publicEducator")}>
+              View public profile
+            </Button>
+          }
         />
         <DashboardLayout
           quickActions={
             <>
-              {([
-                ["My affiliations", "Manage site relationships", "site", routes.affiliations.path],
-                ["My curriculum", "Create and publish learning content", "class", routes.educatorCurriculum.path],
-                ["My offerings", "Propose and publish classes", "program", routes.offerings.path],
-                ["Earnings", "Review practice finances", "evidence", routes.educatorEarnings.path],
-                ["Curriculum licensing", "Publish and license your content", "class", routes.publisherLicensing.path],
-                ["My services", "Manage consulting and private instruction", "program", routes.educatorServices.path],
-              ] as const).map(([label, description, icon, path]) => (
-                <DashboardShortcut key={path} title={label} description={description} icon={<ProductIcon name={icon} />}>
+              {(
+                [
+                  ["My affiliations", "Manage site relationships", "site", routes.affiliations.path],
+                  ["My curriculum", "Create and publish learning content", "class", routes.educatorCurriculum.path],
+                  ["My offerings", "Propose and publish classes", "program", routes.offerings.path],
+                  ["Earnings", "Review practice finances", "evidence", routes.educatorEarnings.path],
+                  ["Curriculum licensing", "Publish and license your content", "class", routes.publisherLicensing.path],
+                  ["My services", "Manage consulting and private instruction", "program", routes.educatorServices.path],
+                ] as const
+              ).map(([label, description, icon, path]) => (
+                <DashboardShortcut
+                  key={path}
+                  title={label}
+                  description={description}
+                  icon={<ProductIcon name={icon} />}
+                >
                   <Link href={"#" + path}>{label}</Link>
                 </DashboardShortcut>
               ))}
@@ -194,46 +224,87 @@ export function EducatorExperience({
             <Stack gap="relaxed">
               <Grid columns={4}>
                 {[
-                  ["Active sites", String(practiceSites.filter((key) => practice.affiliations[key] === "active").length)],
+                  [
+                    "Active sites",
+                    String(practiceSites.filter((key) => practice.affiliations[key] === "active").length),
+                  ],
                   ["Published classes", String(published.length)],
                   ["Class enrollments", String(published.filter((item) => item.registered).length)],
-                  ["Simulated settled payout", money(published.filter((item) => item.payment === "settled").reduce((total, item) => total + allocation(pinnedAgreement(practice, item), item.tuition * 100).educator, 0))],
+                  [
+                    "Simulated settled payout",
+                    money(
+                      published
+                        .filter((item) => item.payment === "settled")
+                        .reduce(
+                          (total, item) =>
+                            total + allocation(pinnedAgreement(practice, item), item.tuition * 100).educator,
+                          0,
+                        ),
+                    ),
+                  ],
                 ].map(([label, value]) => (
                   <Panel key={label} title={label}>
                     <Typography variant="metric">{value}</Typography>
                   </Panel>
                 ))}
               </Grid>
-              <DashboardPanel title="My class portfolio" action={<Button onClick={open("offerings")}>Manage offerings</Button>}>
+              <DashboardPanel
+                title="My class portfolio"
+                action={<Button onClick={open("offerings")}>Manage offerings</Button>}
+              >
                 <DashboardPreviewList
                   items={practice.offerings.map((item) => ({
-                    id: item.id, title: item.title,
-                    description: siteLabel(item.site) + " · " + tuitionLabel(item.tuition) + " · Version " + item.version,
-                    href: "#" + (item.status === "published" ? educatorClassPath(item.id, "delivery") : routes.offerings.path),
-                    status: <StatusBadge tone={item.status === "published" ? "success" : "info"}>{item.status}</StatusBadge>,
+                    id: item.id,
+                    title: item.title,
+                    description:
+                      siteLabel(item.site) + " · " + tuitionLabel(item.tuition) + " · Version " + item.version,
+                    href:
+                      "#" +
+                      (item.status === "published" ? educatorClassPath(item.id, "delivery") : routes.offerings.path),
+                    status: (
+                      <StatusBadge tone={item.status === "published" ? "success" : "info"}>{item.status}</StatusBadge>
+                    ),
                   }))}
                   emptyMessage="No classes yet. Publish curriculum and submit your first class proposal."
                 />
               </DashboardPanel>
-              <DashboardPanel title="Professional engagements" action={<Button onClick={open("educatorServices")}>Manage services</Button>}>
-                <RecordFacts items={[
-                  { label: "Active engagements", value: String(professionalTotals(state.professional).active) },
-                  { label: "Simulated service earnings", value: money(professionalTotals(state.professional).settled) },
-                ]} />
-                <DashboardPreviewList items={state.professional.engagements.filter((item) => item.status !== "none").map((item) => ({
-                  id: item.id,
-                  title: state.professional.services.find((row) => row.id === item.serviceId)?.title ?? "Service",
-                  description: item.agreedSlot || engagementLabels[item.status],
-                  href: "#" + serviceEngagementPath(item.id, true),
-                  status: <StatusBadge tone="neutral">{engagementLabels[item.status]}</StatusBadge>,
-                }))} emptyMessage="Client requests and appointments appear here." />
+              <DashboardPanel
+                title="Professional engagements"
+                action={<Button onClick={open("educatorServices")}>Manage services</Button>}
+              >
+                <RecordFacts
+                  items={[
+                    { label: "Active engagements", value: String(professionalTotals(state.professional).active) },
+                    {
+                      label: "Simulated service earnings",
+                      value: money(professionalTotals(state.professional).settled),
+                    },
+                  ]}
+                />
+                <DashboardPreviewList
+                  items={state.professional.engagements
+                    .filter((item) => item.status !== "none")
+                    .map((item) => ({
+                      id: item.id,
+                      title: state.professional.services.find((row) => row.id === item.serviceId)?.title ?? "Service",
+                      description: item.agreedSlot || engagementLabels[item.status],
+                      href: "#" + serviceEngagementPath(item.id, true),
+                      status: <StatusBadge tone="neutral">{engagementLabels[item.status]}</StatusBadge>,
+                    }))}
+                  emptyMessage="Client requests and appointments appear here."
+                />
               </DashboardPanel>
               <DashboardPanel title="Upcoming classes">
                 <DashboardTimeline
-                  entries={published.flatMap((item) => practiceMeetings(item.start).map((meeting) => ({
-                    id: item.id + ":" + meeting.id, time: meeting.label, title: item.title + " · " + meeting.detail,
-                    description: siteLabel(item.site) + " · Room A", href: "#" + educatorClassPath(item.id, "delivery"),
-                  })))}
+                  entries={published.flatMap((item) =>
+                    practiceMeetings(item.start).map((meeting) => ({
+                      id: item.id + ":" + meeting.id,
+                      time: meeting.label,
+                      title: item.title + " · " + meeting.detail,
+                      description: siteLabel(item.site) + " · Room A",
+                      href: "#" + educatorClassPath(item.id, "delivery"),
+                    })),
+                  )}
                   emptyMessage="Sessions appear when a class is published."
                 />
               </DashboardPanel>
@@ -243,25 +314,55 @@ export function EducatorExperience({
             <Stack>
               <DashboardPanel title="Practice readiness">
                 <Stack>
-                  <RecordFacts columns={1} items={[
-                    { label: "Accepted commercial terms", value: String(practiceSites.filter((key) => !!activeAgreement(practice, key)).length) },
-                    { label: "Curriculum licenses", value: String(licensingTotals(state.licensing).acquired) },
-                    { label: "Curriculum", value: state.educatorCurriculum.published === null ? "Draft" : "Published" },
-                    { label: "Class", value: proposal?.status ?? "Not submitted" },
-                  ]} />
-                  <Button variant="outline" onClick={open("educatorProfile")}>Edit professional profile</Button>
-                  <Button variant="outline" onClick={open("educatorAgreements")}>Manage agreements</Button>
-                  <Button variant="outline" onClick={open("publisherLicensing")}>Manage curriculum licenses</Button>
+                  <RecordFacts
+                    columns={1}
+                    items={[
+                      {
+                        label: "Accepted commercial terms",
+                        value: String(practiceSites.filter((key) => !!activeAgreement(practice, key)).length),
+                      },
+                      { label: "Curriculum licenses", value: String(licensingTotals(state.licensing).acquired) },
+                      {
+                        label: "Curriculum",
+                        value: state.educatorCurriculum.published === null ? "Draft" : "Published",
+                      },
+                      { label: "Class", value: proposal?.status ?? "Not submitted" },
+                    ]}
+                  />
+                  <Button variant="outline" onClick={open("educatorProfile")}>
+                    Edit professional profile
+                  </Button>
+                  <Button variant="outline" onClick={open("educatorAgreements")}>
+                    Manage agreements
+                  </Button>
+                  <Button variant="outline" onClick={open("publisherLicensing")}>
+                    Manage curriculum licenses
+                  </Button>
                 </Stack>
               </DashboardPanel>
               <DashboardPanel title="Sponsored opportunities">
                 <Stack>
-                  <Typography as="p">Discover sponsored opportunities and track your applications. No external funding or sponsor approval is confirmed in this demo.</Typography>
-                  <RecordFacts columns={1} items={[
-                    { label: "Available opportunities", value: String(state.opportunities.opportunities.filter((item) => item.status === "published" && item.sites.length > 0).length) },
-                    { label: "My applications", value: String(state.opportunities.candidates.length) },
-                  ]} />
-                  <Button variant="outline" onClick={open("educatorOpportunities")}>Explore opportunities</Button>
+                  <Typography as="p">
+                    Discover sponsored opportunities and track your applications. No external funding or sponsor
+                    approval is confirmed in this demo.
+                  </Typography>
+                  <RecordFacts
+                    columns={1}
+                    items={[
+                      {
+                        label: "Available opportunities",
+                        value: String(
+                          state.opportunities.opportunities.filter(
+                            (item) => item.status === "published" && item.sites.length > 0,
+                          ).length,
+                        ),
+                      },
+                      { label: "My applications", value: String(state.opportunities.candidates.length) },
+                    ]}
+                  />
+                  <Button variant="outline" onClick={open("educatorOpportunities")}>
+                    Explore opportunities
+                  </Button>
                 </Stack>
               </DashboardPanel>
             </Stack>
@@ -281,30 +382,57 @@ export function EducatorExperience({
         filters={siteSelect}
         actions={
           <Inline>
-            <Button disabled={practice.affiliations[siteId] !== "none"} onClick={() => set(inviteFaculty(practice, siteId))}>
+            <Button
+              disabled={practice.affiliations[siteId] !== "none"}
+              onClick={() => set(inviteFaculty(practice, siteId))}
+            >
               Invite independent faculty
             </Button>
-            <Button variant="outline" onClick={open("affiliations")}>Open educator view</Button>
-            <Button variant="outline" onClick={open("facultyReview")}>Review class proposals</Button>
-            <Button variant="outline" onClick={open("siteAgreements")}>Faculty agreements</Button>
+            <Button variant="outline" onClick={open("affiliations")}>
+              Open educator view
+            </Button>
+            <Button variant="outline" onClick={open("facultyReview")}>
+              Review class proposals
+            </Button>
+            <Button variant="outline" onClick={open("siteAgreements")}>
+              Faculty agreements
+            </Button>
           </Inline>
         }
         table={{
           label: "Site faculty",
           caption: "Current and prospective faculty",
           rows: [
-            ...(siteId === "center" ? [{ id: "teacher", name: instructorFor(state).name, role: "Classroom instructor", scope: siteLabel(siteId), status: { label: "Active", tone: "success" as const } }] : []),
-            { id: "independent-educator", name: instructor, role: "Independent educator", scope: siteLabel(siteId), status: {
-              label: practice.affiliations[siteId] === "none" ? "Prospective" : practice.affiliations[siteId],
-              tone: practice.affiliations[siteId] === "active" ? "success" as const : "neutral" as const,
-            } },
+            ...(siteId === "center"
+              ? [
+                  {
+                    id: "teacher",
+                    name: instructorFor(state).name,
+                    role: "Classroom instructor",
+                    scope: siteLabel(siteId),
+                    status: { label: "Active", tone: "success" as const },
+                  },
+                ]
+              : []),
+            {
+              id: "independent-educator",
+              name: instructor,
+              role: "Independent educator",
+              scope: siteLabel(siteId),
+              status: {
+                label: practice.affiliations[siteId] === "none" ? "Prospective" : practice.affiliations[siteId],
+                tone: practice.affiliations[siteId] === "active" ? ("success" as const) : ("neutral" as const),
+              },
+            },
           ].filter((row) => row.name.toLowerCase().includes(query.toLowerCase())),
-          rowActions: [{
-            id: "profile",
-            label: "View profile",
-            allowed: () => true,
-            onClick: (row) => go(row.id === "teacher" ? "/people/teacher" : routes.publicEducator.path),
-          }],
+          rowActions: [
+            {
+              id: "profile",
+              label: "View profile",
+              allowed: () => true,
+              onClick: (row) => go(row.id === "teacher" ? "/people/teacher" : routes.publicEducator.path),
+            },
+          ],
         }}
       />
     );
@@ -318,16 +446,38 @@ export function EducatorExperience({
             {practiceSites.map((key) => (
               <Panel key={key} title={siteLabel(key)} description="Independent faculty relationship">
                 <Stack>
-                  <StatusBadge tone={practice.affiliations[key] === "active" ? "success" : "neutral"}>{practice.affiliations[key]}</StatusBadge>
-                  <RecordFacts items={[
-                    { label: "Facilities", value: "Room A · subject to scheduling" },
-                    { label: "Classes", value: String(practice.offerings.filter((item) => item.site === key).length) },
-                    { label: "Commercial terms", value: activeAgreement(practice, key) ? agreementLabel(activeAgreement(practice, key)!.model) : "No commercial agreement" },
-                  ]} />
-                  {practice.affiliations[key] === "invited" && <Button onClick={() => set(acceptFaculty(practice, key))}>Accept faculty invitation</Button>}
-                  {practice.affiliations[key] === "active" && <Button variant="outline" onClick={open("offerings")}>Manage offerings</Button>}
-                  <Button variant="outline" onClick={open("educatorAgreements")}>Review commercial agreements</Button>
-                  <Button variant="outline" onClick={open("faculty")}>Open site faculty view</Button>
+                  <StatusBadge tone={practice.affiliations[key] === "active" ? "success" : "neutral"}>
+                    {practice.affiliations[key]}
+                  </StatusBadge>
+                  <RecordFacts
+                    items={[
+                      { label: "Facilities", value: "Room A · subject to scheduling" },
+                      {
+                        label: "Classes",
+                        value: String(practice.offerings.filter((item) => item.site === key).length),
+                      },
+                      {
+                        label: "Commercial terms",
+                        value: activeAgreement(practice, key)
+                          ? agreementLabel(activeAgreement(practice, key)!.model)
+                          : "No commercial agreement",
+                      },
+                    ]}
+                  />
+                  {practice.affiliations[key] === "invited" && (
+                    <Button onClick={() => set(acceptFaculty(practice, key))}>Accept faculty invitation</Button>
+                  )}
+                  {practice.affiliations[key] === "active" && (
+                    <Button variant="outline" onClick={open("offerings")}>
+                      Manage offerings
+                    </Button>
+                  )}
+                  <Button variant="outline" onClick={open("educatorAgreements")}>
+                    Review commercial agreements
+                  </Button>
+                  <Button variant="outline" onClick={open("faculty")}>
+                    Open site faculty view
+                  </Button>
                 </Stack>
               </Panel>
             ))}
@@ -336,75 +486,192 @@ export function EducatorExperience({
           <Stack gap="relaxed">
             {kind === "facultyReview" && siteSelect}
             <DirectoryTable
-              label="Class portfolio" caption="Class proposals and published offerings"
-              rows={visible} rowKey={(row) => row.id}
+              label="Class portfolio"
+              caption="Class proposals and published offerings"
+              rows={visible}
+              rowKey={(row) => row.id}
               columns={[
-                { id: "title", title: "Class", render: (row) => <Button variant="ghost" onClick={() => setSelectedId(row.id)}>{row.title}</Button> },
+                {
+                  id: "title",
+                  title: "Class",
+                  render: (row) => (
+                    <Button variant="ghost" onClick={() => setSelectedId(row.id)}>
+                      {row.title}
+                    </Button>
+                  ),
+                },
                 { id: "site", title: "Site", render: (row) => siteLabel(row.site) },
                 { id: "start", title: "Starts", render: (row) => row.start },
                 { id: "tuition", title: "Tuition", render: (row) => tuitionLabel(row.tuition) },
                 { id: "capacity", title: "Capacity", render: (row) => Number(row.registered) + " / " + row.capacity },
-                { id: "status", title: "Status", render: (row) => <StatusBadge tone={row.status === "published" ? "success" : "info"}>{row.status}</StatusBadge> },
+                {
+                  id: "status",
+                  title: "Status",
+                  render: (row) => (
+                    <StatusBadge tone={row.status === "published" ? "success" : "info"}>{row.status}</StatusBadge>
+                  ),
+                },
               ]}
               rowActionsPresentation="menu"
-              rowActions={[{ id: "details", label: "View details", allowed: () => true, onClick: (row) => setSelectedId(row.id) }]}
+              rowActions={[
+                { id: "details", label: "View details", allowed: () => true, onClick: (row) => setSelectedId(row.id) },
+              ]}
             />
             {proposal && (
               <Panel title={proposal.title} description="Class publication and pinned curriculum">
                 <Stack>
-                  <RecordFacts items={[
-                    { label: "Site", value: siteLabel(proposal.site) },
-                    { label: "Curriculum", value: (courses.find((item) => item.id === proposal.course)?.title ?? proposal.title) + " · Version " + proposal.version },
-                    { label: "Schedule", value: "Four weekly sessions from " + proposal.start },
-                    { label: "Tuition", value: tuitionLabel(proposal.tuition) },
-                    { label: "Pinned commercial terms", value: pinnedAgreement(practice, proposal) ? agreementTerms(pinnedAgreement(practice, proposal)!) : "No commercial agreement" },
-                  ]} />
+                  <RecordFacts
+                    items={[
+                      { label: "Site", value: siteLabel(proposal.site) },
+                      {
+                        label: "Curriculum",
+                        value:
+                          (courses.find((item) => item.id === proposal.course)?.title ?? proposal.title) +
+                          " · Version " +
+                          proposal.version,
+                      },
+                      { label: "Schedule", value: "Four weekly sessions from " + proposal.start },
+                      { label: "Tuition", value: tuitionLabel(proposal.tuition) },
+                      {
+                        label: "Pinned commercial terms",
+                        value: pinnedAgreement(practice, proposal)
+                          ? agreementTerms(pinnedAgreement(practice, proposal)!)
+                          : "No commercial agreement",
+                      },
+                    ]}
+                  />
                   <Inline>
-                    {kind === "facultyReview" && proposal.status === "submitted" && <Button onClick={() => set(approveOffering(practice, proposal.id))}>Approve class proposal</Button>}
-                    {kind === "offerings" && proposal.status === "approved" && <Button onClick={() => set(publishOffering(practice, proposal.id))}>Publish class</Button>}
-                    {proposal.status === "published" && <Button onClick={() => go(educatorClassPath(proposal.id, "record"))}>Open published class</Button>}
-                    {proposal.status === "published" && <Button variant="outline" onClick={() => go(educatorClassPath(proposal.id, "delivery"))}>Open class workspace</Button>}
+                    {kind === "facultyReview" && proposal.status === "submitted" && (
+                      <Button onClick={() => set(approveOffering(practice, proposal.id))}>
+                        Approve class proposal
+                      </Button>
+                    )}
+                    {kind === "offerings" && proposal.status === "approved" && (
+                      <Button onClick={() => set(publishOffering(practice, proposal.id))}>Publish class</Button>
+                    )}
+                    {proposal.status === "published" && (
+                      <Button onClick={() => go(educatorClassPath(proposal.id, "record"))}>Open published class</Button>
+                    )}
+                    {proposal.status === "published" && (
+                      <Button variant="outline" onClick={() => go(educatorClassPath(proposal.id, "delivery"))}>
+                        Open class workspace
+                      </Button>
+                    )}
                   </Inline>
                 </Stack>
               </Panel>
             )}
             {kind === "offerings" && (
-              <Panel title="Propose a class" description="Choose the host site, published curriculum, schedule and tuition.">
+              <Panel
+                title="Propose a class"
+                description="Choose the host site, published curriculum, schedule and tuition."
+              >
                 <Stack>
                   <Grid columns={2}>
-                    <Field label="Class title"><Input value={title} onChange={(event) => setTitle(event.target.value)} /></Field>
+                    <Field label="Class title">
+                      <Input value={title} onChange={(event) => setTitle(event.target.value)} />
+                    </Field>
                     {siteSelect}
                     <Field label="Curriculum">
                       <Select value={courseId} onChange={(event) => setCourseId(event.target.value)}>
-                        {courses.map((item) => <option key={item.id} value={item.id}>{item.title} · {item.curriculum.published === null ? "Draft" : "Version " + item.curriculum.published}</option>)}
+                        {courses.map((item) => (
+                          <option key={item.id} value={item.id}>
+                            {item.title} ·{" "}
+                            {item.curriculum.published === null ? "Draft" : "Version " + item.curriculum.published}
+                          </option>
+                        ))}
                       </Select>
                     </Field>
-                    <Field label="First session"><Input type="date" value={start} onChange={(event) => setStart(event.target.value)} /></Field>
-                    <Field label="Capacity"><Input type="number" min={1} max={24} value={capacity} onChange={(event) => setCapacity(event.target.value)} /></Field>
-                    <Field label="Tuition (USD)"><Input type="number" min={0} max={10000} value={tuition} onChange={(event) => setTuition(event.target.value)} /></Field>
+                    <Field label="First session">
+                      <Input type="date" value={start} onChange={(event) => setStart(event.target.value)} />
+                    </Field>
+                    <Field label="Capacity">
+                      <Input
+                        type="number"
+                        min={1}
+                        max={24}
+                        value={capacity}
+                        onChange={(event) => setCapacity(event.target.value)}
+                      />
+                    </Field>
+                    <Field label="Tuition (USD)">
+                      <Input
+                        type="number"
+                        min={0}
+                        max={10000}
+                        value={tuition}
+                        onChange={(event) => setTuition(event.target.value)}
+                      />
+                    </Field>
                   </Grid>
-                  <RecordFacts items={[
-                    { label: "Accepted commercial terms", value: terms ? agreementTerms(terms) : "Free community classes only" },
-                    { label: "Estimated gross at capacity", value: money(Math.max(0, Number(capacity) * Number(tuition) * 100) || 0) },
-                  ]} />
+                  <RecordFacts
+                    items={[
+                      {
+                        label: "Accepted commercial terms",
+                        value: terms ? agreementTerms(terms) : "Free community classes only",
+                      },
+                      {
+                        label: "Estimated gross at capacity",
+                        value: money(Math.max(0, Number(capacity) * Number(tuition) * 100) || 0),
+                      },
+                    ]}
+                  />
                   {!permitsTuition(terms, Number(tuition)) && (
-                    <Notice>Tuition must match the accepted site agreement. Review commercial terms before submitting.</Notice>
+                    <Notice>
+                      Tuition must match the accepted site agreement. Review commercial terms before submitting.
+                    </Notice>
                   )}
                   <Inline>
-                    <Button disabled={!course || course.curriculum.published === null || practice.affiliations[siteId] !== "active" || !tuition.trim() || !permitsTuition(terms, Number(tuition)) || !validOffering({ site: siteId, course: courseId, title, start, capacity: Number(capacity), tuition: Number(tuition) })}
+                    <Button
+                      disabled={
+                        !course ||
+                        course.curriculum.published === null ||
+                        practice.affiliations[siteId] !== "active" ||
+                        !tuition.trim() ||
+                        !permitsTuition(terms, Number(tuition)) ||
+                        !validOffering({
+                          site: siteId,
+                          course: courseId,
+                          title,
+                          start,
+                          capacity: Number(capacity),
+                          tuition: Number(tuition),
+                        })
+                      }
                       onClick={() => {
                         if (!course) return;
-                        const next = submitOffering(practice, course.curriculum, { site: siteId, course: courseId, title, start, capacity: Number(capacity), tuition: Number(tuition) });
-                        if (next !== practice) { set(next); setSelectedId(next.offerings.at(-1)!.id); }
-                      }}>Submit class proposal</Button>
-                    <Button variant="outline" onClick={open("affiliations")}>Review faculty affiliation</Button>
-                    <Button variant="outline" onClick={open("educatorAgreements")}>Review agreements</Button>
-                    <Button variant="outline" onClick={open("educatorCurriculum")}>Publish curriculum first</Button>
+                        const next = submitOffering(practice, course.curriculum, {
+                          site: siteId,
+                          course: courseId,
+                          title,
+                          start,
+                          capacity: Number(capacity),
+                          tuition: Number(tuition),
+                        });
+                        if (next !== practice) {
+                          set(next);
+                          setSelectedId(next.offerings.at(-1)!.id);
+                        }
+                      }}
+                    >
+                      Submit class proposal
+                    </Button>
+                    <Button variant="outline" onClick={open("affiliations")}>
+                      Review faculty affiliation
+                    </Button>
+                    <Button variant="outline" onClick={open("educatorAgreements")}>
+                      Review agreements
+                    </Button>
+                    <Button variant="outline" onClick={open("educatorCurriculum")}>
+                      Publish curriculum first
+                    </Button>
                   </Inline>
                 </Stack>
               </Panel>
             )}
-            <Button variant="outline" onClick={open(kind === "offerings" ? "facultyReview" : "offerings")}>{kind === "offerings" ? "Open site review" : "Open educator offerings"}</Button>
+            <Button variant="outline" onClick={open(kind === "offerings" ? "facultyReview" : "offerings")}>
+              {kind === "offerings" ? "Open site review" : "Open educator offerings"}
+            </Button>
           </Stack>
         ) : (
           <Notice>No published class is available.</Notice>

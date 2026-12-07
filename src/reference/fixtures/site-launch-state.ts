@@ -311,7 +311,8 @@ export function validWebsiteDraft(draft: WebsiteDraft) {
       (font) => font === undefined || font === "" || websiteFonts.some((item) => item.id === font),
     ) &&
     (draft.logoId === undefined || draft.logoId === "" || draft.logoId === "mark") &&
-    (draft.heroMediaAlt === undefined || (typeof draft.heroMediaAlt === "string" && draft.heroMediaAlt.length <= 250)) &&
+    (draft.heroMediaAlt === undefined ||
+      (typeof draft.heroMediaAlt === "string" && draft.heroMediaAlt.length <= 250)) &&
     (draft.heroMediaId === undefined ||
       draft.heroMediaId === "" ||
       (websiteMediaChoices.some((item) => item.id === draft.heroMediaId) &&
@@ -332,7 +333,13 @@ export function saveWebsiteRevision(state: WebsiteSnapshot, content: WebsiteDraf
   if (latest && JSON.stringify(latest.content) === JSON.stringify(content)) return state;
   return {
     ...state,
-    revisions: [...state.revisions, { id: (latest?.id ?? 0) + 1, content: { ...content, ...(content.pageOrder ? { pageOrder: [...content.pageOrder] } : {}) } }],
+    revisions: [
+      ...state.revisions,
+      {
+        id: (latest?.id ?? 0) + 1,
+        content: { ...content, ...(content.pageOrder ? { pageOrder: [...content.pageOrder] } : {}) },
+      },
+    ],
   };
 }
 

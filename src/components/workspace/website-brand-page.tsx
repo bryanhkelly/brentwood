@@ -333,15 +333,17 @@ export function WebsiteBrandPage({
                         </Inline>
                       );
                     })}
-                    {pageChoices.filter((page) => !pageOrder.includes(page.id)).map((page) => (
-                      <Button
-                        key={page.id}
-                        variant="outline"
-                        onClick={() => onDraftChange({ ...draft, pageOrder: [...pageOrder, page.id] })}
-                      >
-                        Show {page.label} page
-                      </Button>
-                    ))}
+                    {pageChoices
+                      .filter((page) => !pageOrder.includes(page.id))
+                      .map((page) => (
+                        <Button
+                          key={page.id}
+                          variant="outline"
+                          onClick={() => onDraftChange({ ...draft, pageOrder: [...pageOrder, page.id] })}
+                        >
+                          Show {page.label} page
+                        </Button>
+                      ))}
                   </Stack>
                 </Panel>
               )}
@@ -390,11 +392,7 @@ export function WebsiteBrandPage({
                         Suggested from saved Site Story with consent. Applying does not publish the website.
                       </Typography>
                       <Typography as="p">{siteStorySuggestion}</Typography>
-                      <Button
-                        variant="outline"
-                        disabled={!!draft.communityStory?.trim()}
-                        onClick={onApplySiteStory}
-                      >
+                      <Button variant="outline" disabled={!!draft.communityStory?.trim()} onClick={onApplySiteStory}>
                         Use Site Story suggestion
                       </Button>
                     </Stack>

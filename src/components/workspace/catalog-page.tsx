@@ -78,8 +78,16 @@ export function CatalogPage({
         actions={
           <Inline>
             <Button onClick={onOpenLibrary}>Curriculum library</Button>
-            {onOpenLicensing && <Button variant="outline" onClick={onOpenLicensing}>Site curriculum licensing</Button>}
-            {onReturnToLaunch && <Button variant="outline" onClick={onReturnToLaunch}>Return to Launch Studio</Button>}
+            {onOpenLicensing && (
+              <Button variant="outline" onClick={onOpenLicensing}>
+                Site curriculum licensing
+              </Button>
+            )}
+            {onReturnToLaunch && (
+              <Button variant="outline" onClick={onReturnToLaunch}>
+                Return to Launch Studio
+              </Button>
+            )}
           </Inline>
         }
       />
@@ -142,7 +150,11 @@ export function CatalogPage({
               <Button disabled={availableVersion === null || availableVersion === adoptedVersion} onClick={onAdopt}>
                 Adopt published version
               </Button>
-              <Button variant="outline" disabled={adoptedVersion === null || classVersion !== null} onClick={onPinClass}>
+              <Button
+                variant="outline"
+                disabled={adoptedVersion === null || classVersion !== null}
+                onClick={onPinClass}
+              >
                 Pin adopted version to class
               </Button>
             </Inline>

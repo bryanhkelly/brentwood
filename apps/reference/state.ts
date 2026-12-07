@@ -457,7 +457,8 @@ export function websiteProgramProjection(state: PilotState) {
       title: offering.title,
       faculty: state.educatorPublicProfile.displayName,
       detail: "Starts " + offering.start + " · " + offering.capacity + " places",
-      registrationOpen: !offering.registered && (offering.tuition === 0 || canSimulatePayment(state.practice, offering)),
+      registrationOpen:
+        !offering.registered && (offering.tuition === 0 || canSimulatePayment(state.practice, offering)),
       registered: offering.registered,
     }));
   return [pilot, ...independent];
@@ -524,9 +525,13 @@ export function launchPreparationEvidence(state: PilotState) {
       id: "catalog",
       title: "Program Catalog",
       evidence: state.deploymentPlan
-        ? "AI & Digital Skills · deployment version " + state.deploymentCurriculumVersion +
-          " · class pin " + state.classCurriculumVersion +
-          " · " + state.deploymentPlan.capacity + " seats"
+        ? "AI & Digital Skills · deployment version " +
+          state.deploymentCurriculumVersion +
+          " · class pin " +
+          state.classCurriculumVersion +
+          " · " +
+          state.deploymentPlan.capacity +
+          " seats"
         : "Adopt published curriculum, pin the existing Class and save its local delivery plan.",
       fingerprint: JSON.stringify([
         plan.program.interests,
@@ -555,7 +560,13 @@ export function launchPreparationEvidence(state: PilotState) {
               state.launch.facilityPlan.devices +
               " learner devices. Self-reported planning evidence."
             : "Save the facility plan before reviewing physical delivery readiness.",
-      fingerprint: JSON.stringify([site.site, plan.site, localDelivery, site.capacity, state.launch.facilityPlan ?? null]),
+      fingerprint: JSON.stringify([
+        site.site,
+        plan.site,
+        localDelivery,
+        site.capacity,
+        state.launch.facilityPlan ?? null,
+      ]),
       available:
         validLaunchSite(plan.site) &&
         (localDelivery === "digital" ||

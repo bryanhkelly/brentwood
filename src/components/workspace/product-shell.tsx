@@ -364,7 +364,7 @@ export function ProductShell({
           ? "lg:grid-cols-1"
           : isCollapsed
             ? "lg:grid-cols-[var(--sidebar-collapsed-width)_minmax(0,1fr)]"
-          : "lg:grid-cols-[var(--sidebar-width)_minmax(0,1fr)]",
+            : "lg:grid-cols-[var(--sidebar-width)_minmax(0,1fr)]",
       )}
     >
       <a
@@ -381,33 +381,33 @@ export function ProductShell({
         {strings.shell.skipToContent}
       </a>
       {hasNavigation && (
-      <aside
-        aria-label={strings.shell.sidebar}
-        className="hidden border-e border-border bg-card lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col"
-      >
-        <div
-          className={cn(
-            "flex shrink-0 items-center justify-between gap-2 border-b border-border px-3",
-            isCollapsed ? "flex-col py-3" : "h-[var(--topbar-height)]",
-          )}
+        <aside
+          aria-label={strings.shell.sidebar}
+          className="hidden border-e border-border bg-card lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col"
         >
-          <ProductWordmark compact={isCollapsed} />
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={isCollapsed ? strings.shell.expandNavigation : strings.shell.collapseNavigation}
-            aria-controls={navId}
-            aria-expanded={!isCollapsed}
-            onClick={toggleCollapsed}
+          <div
+            className={cn(
+              "flex shrink-0 items-center justify-between gap-2 border-b border-border px-3",
+              isCollapsed ? "flex-col py-3" : "h-[var(--topbar-height)]",
+            )}
           >
-            {isCollapsed ? <PanelLeftOpen aria-hidden="true" /> : <PanelLeftClose aria-hidden="true" />}
-          </Button>
-        </div>
-        <div id={navId} className="flex min-h-0 flex-1 flex-col">
-          <ProductNavigation groups={groups} collapsed={isCollapsed} mode={mode} onNavigate={onNavigate} />
-        </div>
-        {footer && !isCollapsed && <div className="border-t border-border p-3">{footer}</div>}
-      </aside>
+            <ProductWordmark compact={isCollapsed} />
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={isCollapsed ? strings.shell.expandNavigation : strings.shell.collapseNavigation}
+              aria-controls={navId}
+              aria-expanded={!isCollapsed}
+              onClick={toggleCollapsed}
+            >
+              {isCollapsed ? <PanelLeftOpen aria-hidden="true" /> : <PanelLeftClose aria-hidden="true" />}
+            </Button>
+          </div>
+          <div id={navId} className="flex min-h-0 flex-1 flex-col">
+            <ProductNavigation groups={groups} collapsed={isCollapsed} mode={mode} onNavigate={onNavigate} />
+          </div>
+          {footer && !isCollapsed && <div className="border-t border-border p-3">{footer}</div>}
+        </aside>
       )}
       <div className="min-w-0">
         <header
@@ -420,17 +420,17 @@ export function ProductShell({
         >
           {!hasNavigation && <ProductWordmark />}
           {hasNavigation && (
-          <Button
-            variant="ghost"
-            size="icon"
-            className="lg:hidden"
-            aria-label={strings.shell.openNavigation}
-            aria-expanded={mobileOpen}
-            aria-controls={mobileOpen ? mobileId : undefined}
-            onClick={() => setMobileOpen(true)}
-          >
-            <Menu aria-hidden="true" />
-          </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="lg:hidden"
+              aria-label={strings.shell.openNavigation}
+              aria-expanded={mobileOpen}
+              aria-controls={mobileOpen ? mobileId : undefined}
+              onClick={() => setMobileOpen(true)}
+            >
+              <Menu aria-hidden="true" />
+            </Button>
           )}
           <div data-product-context="" className="min-w-0 sm:flex-[1_1_12rem]">
             {context ?? (hasNavigation ? <ProductWordmark /> : null)}
@@ -456,36 +456,36 @@ export function ProductShell({
         </div>
       </div>
       {hasNavigation && (
-      <Modal
-        id={mobileId}
-        open={mobileOpen}
-        onClose={() => setMobileOpen(false)}
-        label={strings.shell.productNavigation}
-        className="fixed inset-y-0 start-0 end-auto m-0 h-dvh max-h-dvh w-[min(20rem,90vw)] max-w-none p-0"
-      >
-        <div className="flex h-full flex-col">
-          <div className="flex items-center justify-between border-b border-border p-3">
-            <ProductWordmark />
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={strings.shell.closeNavigation}
-              onClick={() => setMobileOpen(false)}
-            >
-              <X aria-hidden="true" />
-            </Button>
+        <Modal
+          id={mobileId}
+          open={mobileOpen}
+          onClose={() => setMobileOpen(false)}
+          label={strings.shell.productNavigation}
+          className="fixed inset-y-0 start-0 end-auto m-0 h-dvh max-h-dvh w-[min(20rem,90vw)] max-w-none p-0"
+        >
+          <div className="flex h-full flex-col">
+            <div className="flex items-center justify-between border-b border-border p-3">
+              <ProductWordmark />
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={strings.shell.closeNavigation}
+                onClick={() => setMobileOpen(false)}
+              >
+                <X aria-hidden="true" />
+              </Button>
+            </div>
+            <ProductNavigation
+              groups={groups}
+              mode={mode}
+              onNavigate={(item, event) => {
+                setMobileOpen(false);
+                onNavigate?.(item, event);
+              }}
+            />
+            {footer && <div className="border-t border-border p-3">{footer}</div>}
           </div>
-          <ProductNavigation
-            groups={groups}
-            mode={mode}
-            onNavigate={(item, event) => {
-              setMobileOpen(false);
-              onNavigate?.(item, event);
-            }}
-          />
-          {footer && <div className="border-t border-border p-3">{footer}</div>}
-        </div>
-      </Modal>
+        </Modal>
       )}
     </div>
   );
@@ -546,7 +546,9 @@ export function ProductNotificationLink({ href, label, unread = 0 }: { href: str
         className="relative inline-flex size-[var(--control-height-standard)] items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
       >
         <ProductIcon name="notifications" size="emphasis" />
-        {unread > 0 && <span aria-hidden="true" className="absolute end-1 top-1 size-2 rounded-full bg-primary ring-2 ring-card" />}
+        {unread > 0 && (
+          <span aria-hidden="true" className="absolute end-1 top-1 size-2 rounded-full bg-primary ring-2 ring-card" />
+        )}
         {unread > 0 && <span className="sr-only">{unread} unread</span>}
       </a>
     </Tooltip>

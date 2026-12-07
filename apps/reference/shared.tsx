@@ -121,18 +121,19 @@ export function SharedExperience({
         context={persona === "practice" ? "Independent educator practice" : "Community learning"}
         threads={{
           kind: "ready",
-          value: authorized && (subject + counterpart).toLowerCase().includes(query.toLowerCase())
-            ? [
-                {
-                  id: "welcome",
-                  title: counterpart,
-                  subject,
-                  context: pilotClass.title,
-                  preview: messages.at(-1)?.body,
-                  time: "Dec 6",
-                },
-              ]
-            : [],
+          value:
+            authorized && (subject + counterpart).toLowerCase().includes(query.toLowerCase())
+              ? [
+                  {
+                    id: "welcome",
+                    title: counterpart,
+                    subject,
+                    context: pilotClass.title,
+                    preview: messages.at(-1)?.body,
+                    time: "Dec 6",
+                  },
+                ]
+              : [],
         }}
         detail={
           selected && authorized
@@ -170,27 +171,30 @@ export function SharedExperience({
     return (
       <NotificationsPage
         feed={{
-          items: persona !== "dashboard" ? [] : state.noticeRead
-            ? [
-                {
-                  id: "welcome",
-                  title: "Next class session",
-                  body: pilotClass.title,
-                  occurredAt: "2026-12-06T17:00:00Z",
-                  status: "read",
-                  href: "#/calendar/session/m3",
-                },
-              ]
-            : [
-                {
-                  id: "welcome",
-                  title: "Next class session",
-                  body: pilotClass.title,
-                  occurredAt: "2026-12-06T17:00:00Z",
-                  status: "unread",
-                  href: "#/calendar/session/m3",
-                },
-              ],
+          items:
+            persona !== "dashboard"
+              ? []
+              : state.noticeRead
+                ? [
+                    {
+                      id: "welcome",
+                      title: "Next class session",
+                      body: pilotClass.title,
+                      occurredAt: "2026-12-06T17:00:00Z",
+                      status: "read",
+                      href: "#/calendar/session/m3",
+                    },
+                  ]
+                : [
+                    {
+                      id: "welcome",
+                      title: "Next class session",
+                      body: pilotClass.title,
+                      occurredAt: "2026-12-06T17:00:00Z",
+                      status: "unread",
+                      href: "#/calendar/session/m3",
+                    },
+                  ],
           filter,
           onFilterChange: setFilter,
           onStatusChange: (_id, status) => update({ ...state, noticeRead: status !== "unread" }),

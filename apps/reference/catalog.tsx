@@ -75,11 +75,18 @@ export function CatalogExperience({
         faculty: instructorFor(state).name,
         minimumCapacity,
         saved,
-        canSave: !!candidate && compatible && !saved && state.deploymentCurriculumVersion !== null && state.classCurriculumVersion !== null,
+        canSave:
+          !!candidate &&
+          compatible &&
+          !saved &&
+          state.deploymentCurriculumVersion !== null &&
+          state.classCurriculumVersion !== null,
         onDeliveryChange: setDelivery,
         onCapacityChange: setCapacity,
         onNotesChange: setNotes,
-        onSave: () => { if (candidate && compatible) update(saveLocalDeploymentPlan(state, candidate)); },
+        onSave: () => {
+          if (candidate && compatible) update(saveLocalDeploymentPlan(state, candidate));
+        },
       }}
     />
   );

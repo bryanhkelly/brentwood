@@ -71,9 +71,14 @@ export function AdminExperience({
   const roster = enrolledPeople(state);
   const matches = (name: string) => name.toLowerCase().includes(query.toLowerCase());
   const capacity = projection.enrolled + " / " + projection.capacity;
-  const delivery = state.deploymentPlan?.delivery === "physical" ? "In person"
-    : state.deploymentPlan?.delivery === "digital" ? "Online"
-      : state.deploymentPlan?.delivery === "both" ? "Hybrid" : pilotClass.delivery;
+  const delivery =
+    state.deploymentPlan?.delivery === "physical"
+      ? "In person"
+      : state.deploymentPlan?.delivery === "digital"
+        ? "Online"
+        : state.deploymentPlan?.delivery === "both"
+          ? "Hybrid"
+          : pilotClass.delivery;
   const record = { facts: [{ label: "Site", value: site }] };
   const adopted =
     state.deploymentCurriculumVersion === null ? "Original pilot" : "Version " + state.deploymentCurriculumVersion;
@@ -99,7 +104,9 @@ export function AdminExperience({
     updated: "Dec 6",
     reviewAllowed: true,
   };
-  const approve = () => { if (projection.available > 0) update({ ...state, applicantEnrolled: true }); };
+  const approve = () => {
+    if (projection.available > 0) update({ ...state, applicantEnrolled: true });
+  };
   const to = (key: keyof typeof routes) => () => go(routes[key].path);
   const tabProps = { selectedTab: tab, onTabChange: setTab };
   switch (kind) {
@@ -425,10 +432,17 @@ export function AdminExperience({
             caption: "Native Classes",
             rows: [
               classRow,
-              ...state.practice.offerings.filter((item) => item.status === "published").map((item) => ({
-                ...classRow, id: item.id, name: item.title, delivery: "In person", sessions: "4",
-                capacity: Number(item.registered) + " / " + item.capacity, deployment: practiceSiteName(item.site, site),
-              })),
+              ...state.practice.offerings
+                .filter((item) => item.status === "published")
+                .map((item) => ({
+                  ...classRow,
+                  id: item.id,
+                  name: item.title,
+                  delivery: "In person",
+                  sessions: "4",
+                  capacity: Number(item.registered) + " / " + item.capacity,
+                  deployment: practiceSiteName(item.site, site),
+                })),
             ].filter((row) => matches(row.name)),
           }}
           onOpen={(id) => go(id === pilotClass.id ? routes.classRecord.path : educatorClassPath(id, "record"))}
@@ -452,8 +466,15 @@ export function AdminExperience({
               curriculum: {
                 rows: [
                   { id: "digital", name: program, version: pinned, adoption: "Pinned", openAllowed: true },
-                  ...licensedMaterials(state.licensing, licensingCourses(state.educatorCurriculum, state.educatorAuthoredCourses)).map(({ license, listing }) => ({
-                    id: license.id, name: listing.title, version: String(listing.version), adoption: "Licensed supplemental", openAllowed: true,
+                  ...licensedMaterials(
+                    state.licensing,
+                    licensingCourses(state.educatorCurriculum, state.educatorAuthoredCourses),
+                  ).map(({ license, listing }) => ({
+                    id: license.id,
+                    name: listing.title,
+                    version: String(listing.version),
+                    adoption: "Licensed supplemental",
+                    openAllowed: true,
                   })),
                 ],
                 onOpen: (id) => go(id === "digital" ? "/curriculum/digital" : routes.siteLicensing.path),

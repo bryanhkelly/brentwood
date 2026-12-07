@@ -39,14 +39,27 @@ export function AccountIdentityCard({
   profileLabel: string;
 }) {
   return (
-    <section aria-label="Account identity" className="flex min-w-0 flex-wrap items-center gap-4 border border-border bg-card p-5 sm:p-6">
+    <section
+      aria-label="Account identity"
+      className="flex min-w-0 flex-wrap items-center gap-4 border border-border bg-card p-5 sm:p-6"
+    >
       <Avatar name={name} photoSrc={photoSrc} size="profile" />
       <div className="min-w-0 flex-1">
-        <Typography as="h2" variant="section">{name}</Typography>
-        <Typography as="p" tone="muted">{detail}</Typography>
-        {email && <Typography as="p" variant="caption" tone="muted">{email}</Typography>}
+        <Typography as="h2" variant="section">
+          {name}
+        </Typography>
+        <Typography as="p" tone="muted">
+          {detail}
+        </Typography>
+        {email && (
+          <Typography as="p" variant="caption" tone="muted">
+            {email}
+          </Typography>
+        )}
       </div>
-      <Link href={profileHref} variant="standalone">{profileLabel}</Link>
+      <Link href={profileHref} variant="standalone">
+        {profileLabel}
+      </Link>
     </section>
   );
 }
@@ -66,20 +79,35 @@ export function AccountSettingsDirectory({
   emptyMessage: string;
 }) {
   const visible = groups.filter((group) => group.items.length > 0);
-  if (!visible.length) return <Typography as="p" role="status" tone="muted">{emptyMessage}</Typography>;
+  if (!visible.length)
+    return (
+      <Typography as="p" role="status" tone="muted">
+        {emptyMessage}
+      </Typography>
+    );
   return (
     <Grid columns={2} align="start">
       {visible.map((group) => (
         <section key={group.title} className="min-w-0 border border-border bg-card">
           <div className="border-b border-border px-5 py-4">
-            <Typography as="h2" variant="section">{group.title}</Typography>
-            <Typography as="p" tone="muted" variant="caption">{group.description}</Typography>
+            <Typography as="h2" variant="section">
+              {group.title}
+            </Typography>
+            <Typography as="p" tone="muted" variant="caption">
+              {group.description}
+            </Typography>
           </div>
           <Stack gap="none" className="divide-y divide-border">
             {group.items.map((item) => (
-              <Link key={item.id} href={item.href} variant="standalone"
-                className="flex min-h-14 min-w-0 items-center gap-3 px-5 py-3 hover:bg-muted hover:no-underline">
-                <span aria-hidden="true" className="shrink-0 text-primary">{item.icon}</span>
+              <Link
+                key={item.id}
+                href={item.href}
+                variant="standalone"
+                className="flex min-h-14 min-w-0 items-center gap-3 px-5 py-3 hover:bg-muted hover:no-underline"
+              >
+                <span aria-hidden="true" className="shrink-0 text-primary">
+                  {item.icon}
+                </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold">{item.label}</span>
                   <span className="block text-xs font-normal leading-5 text-muted-foreground">{item.description}</span>
@@ -104,7 +132,9 @@ export function AccountAppearancePreview({
 }) {
   return (
     <div aria-hidden="true" data-theme={theme} data-density={density} className="border bg-background text-foreground">
-      <div className="h-5 border-b bg-card p-1"><div className="h-2 w-8 bg-primary" /></div>
+      <div className="h-5 border-b bg-card p-1">
+        <div className="h-2 w-8 bg-primary" />
+      </div>
       <div className="flex">
         <div className="w-1/4 border-e bg-muted" />
         <Stack gap={density === "compact" ? "compact" : "standard"} className="flex-1 p-2">

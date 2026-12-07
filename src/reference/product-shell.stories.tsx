@@ -368,7 +368,21 @@ function AccountSettingsExample() {
         <AccountIdentityCard name="Alex Morgan" detail="Learner" profileHref="#profile" profileLabel="View profile" />
         <AccountSettingsDirectory
           emptyMessage="No matching settings."
-          groups={[{ title: "Preferences", description: "Personalize your experience", items: [{ id: "appearance", label: "Appearance", description: "Choose a theme", href: "#appearance", icon: <ProductIcon name="appearance" /> }] }]}
+          groups={[
+            {
+              title: "Preferences",
+              description: "Personalize your experience",
+              items: [
+                {
+                  id: "appearance",
+                  label: "Appearance",
+                  description: "Choose a theme",
+                  href: "#appearance",
+                  icon: <ProductIcon name="appearance" />,
+                },
+              ],
+            },
+          ]}
         />
         <AccountAppearancePreview theme="dark" />
         <Panel title="Display & motion" description="Choose your preferred movement in the workspace.">
@@ -381,7 +395,9 @@ function AccountSettingsExample() {
             </Field>
           </SettingsList>
         </Panel>
-        <Typography as="p" variant="caption">Selected action: {lastAction}</Typography>
+        <Typography as="p" variant="caption">
+          Selected action: {lastAction}
+        </Typography>
       </PageFrame>
     </ProductShell>
   );

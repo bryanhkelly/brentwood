@@ -133,7 +133,8 @@ export function restoreAuthoredCourses(raw: unknown): AuthoredCourse[] {
   for (const course of raw) {
     if (!course || typeof course.id !== "string" || !/^course-[1-9]\d*$/.test(course.id)) continue;
     if (result.some((item) => item.id === course.id)) continue;
-    if (typeof course.code !== "string" || typeof course.title !== "string" || typeof course.subject !== "string") continue;
+    if (typeof course.code !== "string" || typeof course.title !== "string" || typeof course.subject !== "string")
+      continue;
     const created = createAuthoredCourse(result, course);
     if (created) result.push({ ...created, id: course.id, curriculum: restoreCurriculum(course.curriculum) });
   }

@@ -13,7 +13,16 @@ function Example() {
   const [pinned, setPinned] = useState<number | null>(null);
   return (
     <CatalogPage
-      rows={[{ id: "digital", name: "AI & Digital Skills", subject: "Digital literacy", version: 2, contentCount: 4, adoption: adopted ? "Version " + adopted : "Not adopted" }].filter((item) => item.name.toLowerCase().includes(query.toLowerCase()))}
+      rows={[
+        {
+          id: "digital",
+          name: "AI & Digital Skills",
+          subject: "Digital literacy",
+          version: 2,
+          contentCount: 4,
+          adoption: adopted ? "Version " + adopted : "Not adopted",
+        },
+      ].filter((item) => item.name.toLowerCase().includes(query.toLowerCase()))}
       query={query}
       onQueryChange={setQuery}
       availableVersion={2}

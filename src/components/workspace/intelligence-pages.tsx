@@ -35,8 +35,20 @@ export type IntelligencePageProps = {
 };
 
 export function IntelligencePage({
-  title, subtitle, period, periods, onPeriodChange, metrics, trend, completionTrend, regions, outcomes,
-  measureContext, notice, onDismissNotice, boundary,
+  title,
+  subtitle,
+  period,
+  periods,
+  onPeriodChange,
+  metrics,
+  trend,
+  completionTrend,
+  regions,
+  outcomes,
+  measureContext,
+  notice,
+  onDismissNotice,
+  boundary,
 }: IntelligencePageProps) {
   const titleId = useId();
   return (
@@ -49,7 +61,11 @@ export function IntelligencePage({
         actions={
           <Field label="Reporting period">
             <Select value={period} onChange={(e) => onPeriodChange(e.target.value)}>
-              {periods.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+              {periods.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.label}
+                </option>
+              ))}
             </Select>
           </Field>
         }
@@ -58,7 +74,9 @@ export function IntelligencePage({
         {notice && <Notice onDismiss={onDismissNotice}>{notice}</Notice>}
 
         <Grid columns={3} gap="standard">
-          {metrics.map((metric, i) => <MetricCard key={i} {...metric} />)}
+          {metrics.map((metric, i) => (
+            <MetricCard key={i} {...metric} />
+          ))}
         </Grid>
         <ReportChart spec={trend} headingLevel="h2" exactValues="disclosure" measureContext={measureContext} />
         <ReportChart spec={completionTrend} headingLevel="h2" exactValues="disclosure" />
@@ -67,16 +85,21 @@ export function IntelligencePage({
           <ReportChart spec={outcomes} headingLevel="h2" exactValues="disclosure" />
         </Grid>
         <DashboardPanel title="About this report">
-          <p className="text-sm text-muted-foreground">
-            {boundary}
-          </p>
+          <p className="text-sm text-muted-foreground">{boundary}</p>
         </DashboardPanel>
       </Stack>
     </PageFrame>
   );
 }
 
-export type InstitutionalEvidenceRow = { id: string; name: string; region: string; value: number; source: string; status: string };
+export type InstitutionalEvidenceRow = {
+  id: string;
+  name: string;
+  region: string;
+  value: number;
+  source: string;
+  status: string;
+};
 export type FundingWorkspacePageProps = {
   title: string;
   funding: boolean;
@@ -99,8 +122,24 @@ export type FundingWorkspacePageProps = {
 };
 
 export function FundingWorkspacePage({
-  title, funding, document, period, scope, periodOptions, scopeOptions, rows, total, context, breakdown,
-  selected, onPeriodChange, onScopeChange, onSelect, partnerContent, additionalContent, boundary,
+  title,
+  funding,
+  document,
+  period,
+  scope,
+  periodOptions,
+  scopeOptions,
+  rows,
+  total,
+  context,
+  breakdown,
+  selected,
+  onPeriodChange,
+  onScopeChange,
+  onSelect,
+  partnerContent,
+  additionalContent,
+  boundary,
 }: FundingWorkspacePageProps) {
   return (
     <PageFrame
@@ -125,7 +164,11 @@ export function FundingWorkspacePage({
                   onSelect(null);
                 }}
               >
-                {periodOptions.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+                {periodOptions.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.label}
+                  </option>
+                ))}
               </Select>
             </Field>
             <Field label="Reporting scope">
@@ -136,7 +179,11 @@ export function FundingWorkspacePage({
                   onSelect(null);
                 }}
               >
-                {scopeOptions.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+                {scopeOptions.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.label}
+                  </option>
+                ))}
               </Select>
             </Field>
           </Inline>
@@ -302,4 +349,3 @@ export function FundingWorkspacePage({
     </PageFrame>
   );
 }
-

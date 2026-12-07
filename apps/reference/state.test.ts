@@ -130,10 +130,7 @@ test("website page copy is pinned to its saved revision and survives reload", as
   assert.equal(second.published, 1);
   assert.equal(second.revisions[0]!.content.heroHeadline, "Learn together");
   assert.equal(second.revisions[1]!.content.heroHeadline, "New private headline");
-  assert.equal(
-    saveWebsiteRevision(second, { ...second.revisions[1]!.content, vision: "x".repeat(2001) }),
-    second,
-  );
+  assert.equal(saveWebsiteRevision(second, { ...second.revisions[1]!.content, vision: "x".repeat(2001) }), second);
   const restored = restoreState(JSON.stringify({ ...seed, website: second }));
   assert.deepEqual(restored.website, second);
   assert.equal(restored.launch.enrollment, false);
@@ -535,7 +532,14 @@ test("deployment adoption does not overwrite the existing class curriculum pin",
 test("independent educator invitation, pinned curriculum and publication survive reload", () => {
   const seed = initialState();
   const curriculum = publishCurriculum(seed.educatorCurriculum);
-  const draft = { title: "AI workshop", site: "center" as const, course: "ai-business-curriculum", start: "2027-01-09", capacity: 20, tuition: 0 };
+  const draft = {
+    title: "AI workshop",
+    site: "center" as const,
+    course: "ai-business-curriculum",
+    start: "2027-01-09",
+    capacity: 20,
+    tuition: 0,
+  };
   assert.equal(submitOffering(seed.practice, curriculum, draft), seed.practice);
   const invited = inviteFaculty(seed.practice);
   assert.equal(inviteFaculty(invited), invited);
@@ -547,7 +551,10 @@ test("independent educator invitation, pinned curriculum and publication survive
   const published = publishOffering(approveOffering(submitted, id), id);
   assert.equal(published.offerings[0]?.status, "published");
   assert.equal(published.offerings[0]?.version, curriculum.published);
-  assert.deepEqual(restoreState(JSON.stringify({ ...seed, educatorCurriculum: curriculum, practice: published })).practice, published);
+  assert.deepEqual(
+    restoreState(JSON.stringify({ ...seed, educatorCurriculum: curriculum, practice: published })).practice,
+    published,
+  );
   assert.equal(restoreState(JSON.stringify({ ...seed, practice: published })).practice.offerings.length, 0);
 });
 
@@ -599,7 +606,10 @@ test("private classroom response is bound to the released prompt and current pai
   const { classroomPromptKey, restoreClassroomLearner } =
     await import("../../src/reference/fixtures/classroom-state.ts");
   const seed = initialState();
-  const classroom = { ...seed.classroom, prompt: { text: "Example question", choices: ["Yes", "No"], releaseId: "r1" } };
+  const classroom = {
+    ...seed.classroom,
+    prompt: { text: "Example question", choices: ["Yes", "No"], releaseId: "r1" },
+  };
   const classroomLearner = {
     pairedCode: classroom.join!.code,
     response: { promptKey: classroomPromptKey(classroom.prompt), value: "0" },
@@ -608,7 +618,8 @@ test("private classroom response is bound to the released prompt and current pai
   assert.deepEqual(restored.classroomLearner, classroomLearner);
   assert.equal(restoreClassroomLearner(classroomLearner, { ...classroom, join: null }).response, null);
   assert.equal(
-    restoreClassroomLearner(classroomLearner, { ...classroom, prompt: { ...classroom.prompt, releaseId: "r2" } }).response,
+    restoreClassroomLearner(classroomLearner, { ...classroom, prompt: { ...classroom.prompt, releaseId: "r2" } })
+      .response,
     null,
   );
 });
@@ -624,12 +635,20 @@ test("purchase, organization procurement and invoice status survive reload indep
   const fulfilled = changePurchase(settled, "access");
   assert.equal(fulfilled.status, "fulfilled");
   assert.equal(changePurchase(fulfilled, "submit"), fulfilled);
-  const billing = changeBilling(changeBilling(changeBilling(changeBilling("partial", "pay"), "payment"), "refund"), "refund-status");
+  const billing = changeBilling(
+    changeBilling(changeBilling(changeBilling("partial", "pay"), "payment"), "refund"),
+    "refund-status",
+  );
   assert.equal(billing, "refunded");
   const state = { ...seed, commerce: { ...seed.commerce, purchase: fulfilled, billing } };
   assert.deepEqual(restoreState(JSON.stringify(state)), state);
   assert.equal(state.commerce.procurement.status, "review");
-  const invalid = restoreState(JSON.stringify({ ...seed, commerce: { billing: "invalid", procurement: { beneficiary: "dependent", status: "unknown" } } }));
+  const invalid = restoreState(
+    JSON.stringify({
+      ...seed,
+      commerce: { billing: "invalid", procurement: { beneficiary: "dependent", status: "unknown" } },
+    }),
+  );
   assert.deepEqual(invalid.commerce, seed.commerce);
 });
 

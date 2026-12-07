@@ -268,7 +268,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const [returnPaths, setReturnPaths] = useState<Partial<Record<Persona, string>>>(() => {
     const initial = currentPath();
     const initialRoute = resolveRoute(initial);
-    return initialRoute.kind !== "missing" && !initial.startsWith("/account") ? { [routePersona(initialRoute) ?? persona]: initial } : {};
+    return initialRoute.kind !== "missing" && !initial.startsWith("/account")
+      ? { [routePersona(initialRoute) ?? persona]: initial }
+      : {};
   });
   const [pendingAccountAction, setPendingAccountAction] = useState<(() => void) | null>(null);
   const [epoch, setEpoch] = useState(0);
@@ -1190,21 +1192,32 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         }
         actions={
           <Inline>
-            <ProductNotificationLink href={"#" + routes.notifications.path} label="Notification inbox" unread={activeRole === "dashboard" && !state.noticeRead ? 1 : 0} />
-            <DropdownMenu label="Demo controls" appearance="ghost" items={[{ id: "reset", label: "Reset scenario", icon: <ProductIcon name="reset" /> }]} onSelect={() => guardAccountAction(() => {
-              setPersona("dashboard");
-              update(initialState());
-              setAccountPreferences({});
-              setReturnPaths({});
-              try {
-                localStorage.removeItem(accountStorageKey);
-                setAccountStorageFailed(false);
-              } catch {
-                setAccountStorageFailed(true);
+            <ProductNotificationLink
+              href={"#" + routes.notifications.path}
+              label="Notification inbox"
+              unread={activeRole === "dashboard" && !state.noticeRead ? 1 : 0}
+            />
+            <DropdownMenu
+              label="Demo controls"
+              appearance="ghost"
+              items={[{ id: "reset", label: "Reset scenario", icon: <ProductIcon name="reset" /> }]}
+              onSelect={() =>
+                guardAccountAction(() => {
+                  setPersona("dashboard");
+                  update(initialState());
+                  setAccountPreferences({});
+                  setReturnPaths({});
+                  try {
+                    localStorage.removeItem(accountStorageKey);
+                    setAccountStorageFailed(false);
+                  } catch {
+                    setAccountStorageFailed(true);
+                  }
+                  setEpoch((value) => value + 1);
+                  navigate(routes.dashboard.path);
+                })
               }
-              setEpoch((value) => value + 1);
-              navigate(routes.dashboard.path);
-            })} />
+            />
           </Inline>
         }
         account={

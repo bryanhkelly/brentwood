@@ -30,8 +30,21 @@ export type InstitutionalPurchasingPageProps = {
 };
 
 export function InstitutionalPurchasingPage({
-  organization, payer, recipient, amount, offering, release, delivery, subtitle, beneficiary, beneficiaries,
-  state, onBeneficiaryChange, onSubmitPayment, onRefreshPayment, onRefreshAccess,
+  organization,
+  payer,
+  recipient,
+  amount,
+  offering,
+  release,
+  delivery,
+  subtitle,
+  beneficiary,
+  beneficiaries,
+  state,
+  onBeneficiaryChange,
+  onSubmitPayment,
+  onRefreshPayment,
+  onRefreshAccess,
 }: InstitutionalPurchasingPageProps) {
   const [confirm, setConfirm] = useState(false);
   const locked = state === "pending" || state === "settled" || state === "fulfilled";
@@ -60,13 +73,11 @@ export function InstitutionalPurchasingPage({
               />
               {!organization && (
                 <Field label="Learner">
-                  <Select
-                    value={beneficiary}
-                    disabled={locked}
-                    onChange={(e) => onBeneficiaryChange(e.target.value)}
-                  >
+                  <Select value={beneficiary} disabled={locked} onChange={(e) => onBeneficiaryChange(e.target.value)}>
                     {beneficiaries.map((item) => (
-                      <option key={item.id} value={item.id}>{item.label}</option>
+                      <option key={item.id} value={item.id}>
+                        {item.label}
+                      </option>
                     ))}
                   </Select>
                 </Field>
@@ -167,18 +178,28 @@ export type OrganizationInvoicePageProps = {
 };
 
 export function OrganizationInvoicePage({
-  title, subtitle, payer, learner, offering, due, total, paid, balance, refundDescription, paymentDescription,
-  state, onPay, onRefund, onRefreshPayment, onRefreshRefund,
+  title,
+  subtitle,
+  payer,
+  learner,
+  offering,
+  due,
+  total,
+  paid,
+  balance,
+  refundDescription,
+  paymentDescription,
+  state,
+  onPay,
+  onRefund,
+  onRefreshPayment,
+  onRefreshRefund,
 }: OrganizationInvoicePageProps) {
   const [action, setAction] = useState<"pay" | "refund" | null>(null);
   const settled = state === "settled" || state === "refundPending";
   return (
     <PageFrame>
-      <PageHeader
-        eyebrow="Billing"
-        title={title}
-        subtitle={subtitle}
-      />
+      <PageHeader eyebrow="Billing" title={title} subtitle={subtitle} />
       <Grid>
         <Panel title="Invoice details">
           <RecordFacts
@@ -237,11 +258,7 @@ export function OrganizationInvoicePage({
       <ActionDialog
         open={action !== null}
         title={action === "refund" ? "Confirm refund" : "Confirm remaining payment"}
-        description={
-          action === "refund"
-            ? refundDescription
-            : paymentDescription
-        }
+        description={action === "refund" ? refundDescription : paymentDescription}
         confirmLabel={action === "refund" ? "Request refund" : "Submit payment"}
         onClose={() => setAction(null)}
         onConfirm={() => {

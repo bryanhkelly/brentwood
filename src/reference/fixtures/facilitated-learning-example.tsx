@@ -35,7 +35,9 @@ export function Pairing() {
     [command, setCommand] = useState<PairingCommandState>({ kind: "idle" });
   return (
     <Stack>
-      <Typography as="h2" variant="section">Facilitated learning example</Typography>
+      <Typography as="h2" variant="section">
+        Facilitated learning example
+      </Typography>
       <PairingCodePanel
         offer={offer}
         onGenerate={() =>
@@ -110,7 +112,9 @@ export function Display() {
   return (
     <Stack>
       <PresentationDisplay title="Classroom presentation" state={state} onActivate={() => setState({ kind: "ready" })}>
-        <Typography as="h3" variant="subheading">Public lesson prompt</Typography>
+        <Typography as="h3" variant="subheading">
+          Public lesson prompt
+        </Typography>
       </PresentationDisplay>
       <Button onClick={() => setState({ kind: "unavailable", detail: "Authorization could not be rechecked." })}>
         Observe permission loss

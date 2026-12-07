@@ -25,7 +25,13 @@ export type InstitutionalTagsPageProps = {
   tags: ComponentProps<typeof TagPicker>;
   assignedTags: ComponentProps<typeof TagCollection>;
 };
-export function InstitutionalTagsPage({ organization, people, selectedPeople, tags, assignedTags }: InstitutionalTagsPageProps) {
+export function InstitutionalTagsPage({
+  organization,
+  people,
+  selectedPeople,
+  tags,
+  assignedTags,
+}: InstitutionalTagsPageProps) {
   return (
     <PageFrame>
       <PageHeader title="Classification" subtitle={organization} />

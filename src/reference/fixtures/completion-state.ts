@@ -1,4 +1,8 @@
-import type { CompletionAward, CompletionCorrection, CompletionDecision } from "../../components/workspace/completion-page";
+import type {
+  CompletionAward,
+  CompletionCorrection,
+  CompletionDecision,
+} from "../../components/workspace/completion-page";
 
 export type CompletionSnapshot = {
   decisions: CompletionDecision[];
@@ -8,13 +12,30 @@ export type CompletionSnapshot = {
 
 export const initialCompletion: CompletionSnapshot = { decisions: [], awards: [], correction: null };
 
-export function completionConfirmed(state: CompletionSnapshot, required: readonly string[], completed: readonly string[]) {
-  return state.decisions.at(-1)?.outcome === "completed" && required.length > 0 && required.every((id) => completed.includes(id));
+export function completionConfirmed(
+  state: CompletionSnapshot,
+  required: readonly string[],
+  completed: readonly string[],
+) {
+  return (
+    state.decisions.at(-1)?.outcome === "completed" &&
+    required.length > 0 &&
+    required.every((id) => completed.includes(id))
+  );
 }
 
-export function confirmCompletion(state: CompletionSnapshot, required: readonly string[], completed: readonly string[]) {
-  if (state.correction || state.decisions.at(-1)?.outcome === "completed" || !required.length ||
-      !required.every((id) => completed.includes(id))) return state;
+export function confirmCompletion(
+  state: CompletionSnapshot,
+  required: readonly string[],
+  completed: readonly string[],
+) {
+  if (
+    state.correction ||
+    state.decisions.at(-1)?.outcome === "completed" ||
+    !required.length ||
+    !required.every((id) => completed.includes(id))
+  )
+    return state;
   const decision: CompletionDecision = {
     id: (state.decisions.at(-1)?.id ?? 0) + 1,
     outcome: "completed",
@@ -26,8 +47,13 @@ export function confirmCompletion(state: CompletionSnapshot, required: readonly 
 
 export function issueCompletion(state: CompletionSnapshot, required: readonly string[], completed: readonly string[]) {
   const current = state.decisions.at(-1);
-  if (!current || state.correction || !completionConfirmed(state, required, completed) ||
-      state.awards.some((award) => award.decisionId === current.id)) return state;
+  if (
+    !current ||
+    state.correction ||
+    !completionConfirmed(state, required, completed) ||
+    state.awards.some((award) => award.decisionId === current.id)
+  )
+    return state;
   return { ...state, awards: [...state.awards, { id: (state.awards.at(-1)?.id ?? 0) + 1, decisionId: current.id }] };
 }
 
@@ -61,7 +87,9 @@ export function restoreCompletion(raw: unknown, required: readonly string[]): Co
   const decisions: CompletionDecision[] = [];
   for (const item of Array.isArray(value.decisions) ? value.decisions : []) {
     if (!item || item.id !== (decisions.at(-1)?.id ?? 0) + 1 || !["completed", "voided"].includes(item.outcome)) break;
-    const evidence = Array.isArray(item.evidence) ? [...new Set(item.evidence.filter((id) => required.includes(id)))] : [];
+    const evidence = Array.isArray(item.evidence)
+      ? [...new Set(item.evidence.filter((id) => required.includes(id)))]
+      : [];
     if (item.outcome === "completed" && !required.every((id) => evidence.includes(id))) break;
     if (item.outcome === "voided" && decisions.at(-1)?.outcome !== "completed") break;
     if (typeof item.reason !== "string" || item.reason.trim().length < 10) break;
@@ -69,14 +97,21 @@ export function restoreCompletion(raw: unknown, required: readonly string[]): Co
   }
   const awards: CompletionAward[] = [];
   for (const item of Array.isArray(value.awards) ? value.awards : []) {
-    if (!item || item.id !== (awards.at(-1)?.id ?? 0) + 1 ||
-        !decisions.some((decision) => decision.id === item.decisionId && decision.outcome === "completed") ||
-        awards.some((award) => award.decisionId === item.decisionId)) break;
+    if (
+      !item ||
+      item.id !== (awards.at(-1)?.id ?? 0) + 1 ||
+      !decisions.some((decision) => decision.id === item.decisionId && decision.outcome === "completed") ||
+      awards.some((award) => award.decisionId === item.decisionId)
+    )
+      break;
     awards.push({ id: item.id, decisionId: item.decisionId });
   }
   let result: CompletionSnapshot = { decisions, awards, correction: null };
-  if (value.correction && value.correction.decisionId === decisions.at(-1)?.id &&
-      typeof value.correction.reason === "string") {
+  if (
+    value.correction &&
+    value.correction.decisionId === decisions.at(-1)?.id &&
+    typeof value.correction.reason === "string"
+  ) {
     result = requestCompletionCorrection(result, value.correction.reason);
     if (value.correction.approved === true) result = approveCompletionCorrection(result);
   }

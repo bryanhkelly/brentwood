@@ -1085,7 +1085,10 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": ["src/reference/platform-accounts-page.stories.tsx", "src/reference/brentwood-operational-experiences.stories.tsx"],
+      "referenceStories": [
+        "src/reference/platform-accounts-page.stories.tsx",
+        "src/reference/brentwood-operational-experiences.stories.tsx"
+      ],
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
@@ -1789,7 +1792,10 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": ["src/reference/professional-services-page.stories.tsx", "src/reference/brentwood-operational-experiences.stories.tsx"],
+      "referenceStories": [
+        "src/reference/professional-services-page.stories.tsx",
+        "src/reference/brentwood-operational-experiences.stories.tsx"
+      ],
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."

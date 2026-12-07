@@ -38,13 +38,30 @@ export function routePersona(route: ReturnType<typeof resolveRoute>): Persona | 
   )
     return "dashboard";
   if (
-    ["practice", "affiliations", "educatorCurriculum", "offerings", "educatorEarnings", "educatorProfile", "educatorAgreements"].includes(
-      route.kind,
-    )
+    [
+      "practice",
+      "affiliations",
+      "educatorCurriculum",
+      "offerings",
+      "educatorEarnings",
+      "educatorProfile",
+      "educatorAgreements",
+    ].includes(route.kind)
   )
     return "practice";
-  if (route.kind === "educatorDelivery" || route.kind === "educatorCurriculumDetail" || route.kind === "publisherLicensing") return "practice";
-  if (route.kind === "curriculumMarketplace" || route.kind === "curriculumListing" || route.kind === "siteLicensing" || route.kind === "curriculumPurchase") return "siteHome";
+  if (
+    route.kind === "educatorDelivery" ||
+    route.kind === "educatorCurriculumDetail" ||
+    route.kind === "publisherLicensing"
+  )
+    return "practice";
+  if (
+    route.kind === "curriculumMarketplace" ||
+    route.kind === "curriculumListing" ||
+    route.kind === "siteLicensing" ||
+    route.kind === "curriculumPurchase"
+  )
+    return "siteHome";
   if (route.kind === "educatorOpportunities" || route.kind === "opportunityDetail") return "practice";
   if (route.kind === "siteOpportunities") return "siteHome";
   if (route.kind === "networkOpportunities") return "intelligence";

@@ -8,7 +8,15 @@ type Story = StoryObj<typeof meta>;
 
 function Example() {
   const [response, setResponse] = useState("");
-  return <SurveyInvitationPage title="Workshop feedback" question="What helped you learn?" open savedResponse={response} onSubmit={setResponse} />;
+  return (
+    <SurveyInvitationPage
+      title="Workshop feedback"
+      question="What helped you learn?"
+      open
+      savedResponse={response}
+      onSubmit={setResponse}
+    />
+  );
 }
 
 export const Reference: Story = { render: () => <Example /> };

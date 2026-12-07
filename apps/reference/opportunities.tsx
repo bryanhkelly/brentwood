@@ -1,13 +1,41 @@
 import { useState } from "react";
 import {
-  ActionDialog, Button, DirectoryPage, DirectoryTable, Field, Grid, Inline, Input, Link,
-  Notice, PageFrame, PageHeader, Panel, RecordFacts, Select, Stack, StatusBadge, Textarea, Typography,
+  ActionDialog,
+  Button,
+  DirectoryPage,
+  DirectoryTable,
+  Field,
+  Grid,
+  Inline,
+  Input,
+  Link,
+  Notice,
+  PageFrame,
+  PageHeader,
+  Panel,
+  RecordFacts,
+  Select,
+  Stack,
+  StatusBadge,
+  Textarea,
+  Typography,
 } from "@becomuna/brentwood";
 import { practiceSiteName, practiceSites, type PracticeSite } from "./educator-state";
 import {
-  advanceCandidate, closeOpportunity, createOpportunity, deployCandidate, distributeOpportunity,
-  endorseCandidate, findCandidate, publishOpportunity, stageLabels, startCandidate, submitCandidate,
-  type CandidateStage, type Opportunity, type OpportunityState,
+  advanceCandidate,
+  closeOpportunity,
+  createOpportunity,
+  deployCandidate,
+  distributeOpportunity,
+  endorseCandidate,
+  findCandidate,
+  publishOpportunity,
+  stageLabels,
+  startCandidate,
+  submitCandidate,
+  type CandidateStage,
+  type Opportunity,
+  type OpportunityState,
 } from "./opportunity-state";
 import { educatorClassPath, opportunityPath, routes } from "./routes";
 import { siteProjection, type PilotState } from "./state";
@@ -16,7 +44,12 @@ type Kind = "networkOpportunities" | "siteOpportunities" | "educatorOpportunitie
 const emptyDraft = { title: "", sponsor: "", description: "", eligibility: "", benefit: "" };
 
 export function OpportunityExperience({
-  kind, id, initialSite, state, update, go,
+  kind,
+  id,
+  initialSite,
+  state,
+  update,
+  go,
 }: {
   kind: Kind;
   id?: string;
@@ -40,42 +73,76 @@ export function OpportunityExperience({
   const siteLabel = (key: PracticeSite) => practiceSiteName(key, siteProjection(state).site);
   const set = (next: OpportunityState) => update({ ...state, opportunities: next });
   const candidates = data.candidates.filter((row) => network || row.site === site);
-  const accessible = data.opportunities.filter((row) =>
-    network || (row.sites.includes(site) && (row.status === "published" || !!findCandidate(data, row.id, site))));
+  const accessible = data.opportunities.filter(
+    (row) =>
+      network || (row.sites.includes(site) && (row.status === "published" || !!findCandidate(data, row.id, site))),
+  );
   const opportunity = accessible.find((row) => row.id === (id ?? selected));
   const candidate = opportunity && findCandidate(data, opportunity.id, site);
   const publishedClasses = state.practice.offerings.filter((row) => row.site === site && row.status === "published");
   const selectedClass = publishedClasses.find((row) => row.id === classId);
-  const notice = <Notice>Fictional reference scenario. Local actions are simulated and do not submit an external application, establish a sponsor relationship, or confirm funding.</Notice>;
+  const notice = (
+    <Notice>
+      Fictional reference scenario. Local actions are simulated and do not submit an external application, establish a
+      sponsor relationship, or confirm funding.
+    </Notice>
+  );
   const siteFilter = (
     <Field label="Host site">
-      <Select value={site} onChange={(event) => {
-        setSite(event.target.value === "east-bay" ? "east-bay" : "center");
-        setStatement(""); setReview(""); setClassId("");
-      }}>
-        {practiceSites.map((key) => <option key={key} value={key}>{siteLabel(key)}</option>)}
+      <Select
+        value={site}
+        onChange={(event) => {
+          setSite(event.target.value === "east-bay" ? "east-bay" : "center");
+          setStatement("");
+          setReview("");
+          setClassId("");
+        }}
+      >
+        {practiceSites.map((key) => (
+          <option key={key} value={key}>
+            {siteLabel(key)}
+          </option>
+        ))}
       </Select>
     </Field>
   );
   const stage = (value: CandidateStage) => (
-    <StatusBadge tone={value === "deployed" || value === "selected" ? "success" : value === "not-selected" ? "neutral" : "info"}>{stageLabels[value]}</StatusBadge>
+    <StatusBadge
+      tone={value === "deployed" || value === "selected" ? "success" : value === "not-selected" ? "neutral" : "info"}
+    >
+      {stageLabels[value]}
+    </StatusBadge>
   );
   const open = (row: Opportunity) => {
-    setSelected(row.id); setStatement(""); setReview(""); setClassId("");
+    setSelected(row.id);
+    setStatement("");
+    setReview("");
+    setClassId("");
   };
   const record = (next: CandidateStage) => candidate && set(advanceCandidate(data, candidate.id, next));
   const dialog = (
     <ActionDialog
       open={confirm !== null}
-      title={confirm === "closed" ? "Close opportunity" : confirm === "deployed" ? "Record simulated deployment" : "Record fictional selection outcome"}
-      description={confirm === "closed" ? "Stop new applications. Existing applications remain available for review."
-        : confirm === "deployed" ? "Associate the selected candidate with the existing published Class. No external funding is confirmed."
-        : "This is a fictional sponsor decision for the reference demonstration only. It is not a real external approval or rejection."}
+      title={
+        confirm === "closed"
+          ? "Close opportunity"
+          : confirm === "deployed"
+            ? "Record simulated deployment"
+            : "Record fictional selection outcome"
+      }
+      description={
+        confirm === "closed"
+          ? "Stop new applications. Existing applications remain available for review."
+          : confirm === "deployed"
+            ? "Associate the selected candidate with the existing published Class. No external funding is confirmed."
+            : "This is a fictional sponsor decision for the reference demonstration only. It is not a real external approval or rejection."
+      }
       confirmLabel={confirm === "closed" ? "Close opportunity" : "Confirm simulation"}
       onClose={() => setConfirm(null)}
       onConfirm={() => {
         if (confirm === "closed" && opportunity) set(closeOpportunity(data, opportunity.id));
-        else if (confirm === "deployed" && candidate && selectedClass) set(deployCandidate(data, state.practice, candidate.id, selectedClass.id));
+        else if (confirm === "deployed" && candidate && selectedClass)
+          set(deployCandidate(data, state.practice, candidate.id, selectedClass.id));
         else if (confirm === "selected" || confirm === "not-selected") record(confirm);
         setConfirm(null);
       }}
@@ -86,18 +153,33 @@ export function OpportunityExperience({
       <Panel title="Opportunity overview">
         <Stack>
           <Typography as="p">{opportunity.description}</Typography>
-          <RecordFacts items={[
-            { label: "Sponsor", value: opportunity.sponsor },
-            { label: "Application method", value: opportunity.method === "external" ? "Local preparation + external application" : "Local application (fictional)" },
-            { label: "Potential benefit", value: opportunity.benefit },
-            { label: "Status", value: opportunity.status },
-          ]} />
-          <Panel title="Candidate readiness"><Typography as="p">{opportunity.eligibility}</Typography></Panel>
+          <RecordFacts
+            items={[
+              { label: "Sponsor", value: opportunity.sponsor },
+              {
+                label: "Application method",
+                value:
+                  opportunity.method === "external"
+                    ? "Local preparation + external application"
+                    : "Local application (fictional)",
+              },
+              { label: "Potential benefit", value: opportunity.benefit },
+              { label: "Status", value: opportunity.status },
+            ]}
+          />
+          <Panel title="Candidate readiness">
+            <Typography as="p">{opportunity.eligibility}</Typography>
+          </Panel>
           {opportunity.externalUrl && (
             <Panel title="External sponsor">
               <Stack>
-                <Typography as="p">The sponsor owns the official application and selection. This reference does not reproduce or submit that form.</Typography>
-                <Link href={opportunity.externalUrl} external>Visit official OpenWorks website</Link>
+                <Typography as="p">
+                  The sponsor owns the official application and selection. This reference does not reproduce or submit
+                  that form.
+                </Typography>
+                <Link href={opportunity.externalUrl} external>
+                  Visit official OpenWorks website
+                </Link>
               </Stack>
             </Panel>
           )}
@@ -106,54 +188,104 @@ export function OpportunityExperience({
     </Stack>
   );
   if (detail) {
-    if (!opportunity) return <PageFrame><PageHeader title="Opportunity unavailable" /><Notice>This opportunity is not available at the selected site.</Notice><Button onClick={() => go(routes.educatorOpportunities.path)}>My opportunities</Button></PageFrame>;
+    if (!opportunity)
+      return (
+        <PageFrame>
+          <PageHeader title="Opportunity unavailable" />
+          <Notice>This opportunity is not available at the selected site.</Notice>
+          <Button onClick={() => go(routes.educatorOpportunities.path)}>My opportunities</Button>
+        </PageFrame>
+      );
     return (
       <PageFrame width="wide">
-        <PageHeader eyebrow="Sponsored opportunity" title={opportunity.title} subtitle={opportunity.sponsor + " · " + siteLabel(site)}
-          actions={<Button variant="outline" onClick={() => go(routes.educatorOpportunities.path)}>My opportunities</Button>} />
+        <PageHeader
+          eyebrow="Sponsored opportunity"
+          title={opportunity.title}
+          subtitle={opportunity.sponsor + " · " + siteLabel(site)}
+          actions={
+            <Button variant="outline" onClick={() => go(routes.educatorOpportunities.path)}>
+              My opportunities
+            </Button>
+          }
+        />
         <Stack gap="relaxed">
           {notice}
           <Grid columns={2}>
             {facts}
-            <Panel title="My application" description={state.educatorPublicProfile.displayName + " · " + siteLabel(site)}>
+            <Panel
+              title="My application"
+              description={state.educatorPublicProfile.displayName + " · " + siteLabel(site)}
+            >
               <Stack>
                 {candidate ? stage(candidate.stage) : <Typography as="p">You have not expressed interest.</Typography>}
                 {(!candidate || candidate.stage === "nominated") && (
-                  <Button disabled={opportunity.status !== "published"} onClick={() => set(startCandidate(data, opportunity.id, site, "interested"))}>
+                  <Button
+                    disabled={opportunity.status !== "published"}
+                    onClick={() => set(startCandidate(data, opportunity.id, site, "interested"))}
+                  >
                     {candidate ? "Accept nomination" : "Express interest"}
                   </Button>
                 )}
                 {candidate?.stage === "interested" && (
                   <>
                     <Field label="Experience and proposed community impact">
-                      <Textarea value={statement} maxLength={1500} onChange={(event) => setStatement(event.target.value)} />
+                      <Textarea
+                        value={statement}
+                        maxLength={1500}
+                        onChange={(event) => setStatement(event.target.value)}
+                      />
                     </Field>
-                    <Button disabled={!statement.trim() || opportunity.status !== "published"} onClick={() => set(submitCandidate(data, candidate.id, statement))}>Submit local application</Button>
+                    <Button
+                      disabled={!statement.trim() || opportunity.status !== "published"}
+                      onClick={() => set(submitCandidate(data, candidate.id, statement))}
+                    >
+                      Submit local application
+                    </Button>
                   </>
                 )}
-                {candidate?.statement && <RecordFacts columns={1} items={[
-                  { label: "Application statement", value: candidate.statement },
-                  { label: "Local review", value: candidate.review || "Awaiting review" },
-                ]} />}
+                {candidate?.statement && (
+                  <RecordFacts
+                    columns={1}
+                    items={[
+                      { label: "Application statement", value: candidate.statement },
+                      { label: "Local review", value: candidate.review || "Awaiting review" },
+                    ]}
+                  />
+                )}
                 {candidate?.stage === "endorsed" && opportunity.method === "external" && (
                   <Notice>Local endorsement is complete. The site coordinator can record an external referral.</Notice>
                 )}
                 {candidate?.stage === "referred" && opportunity.externalUrl && (
                   <>
-                    <Link href={opportunity.externalUrl} external>Open sponsor website</Link>
+                    <Link href={opportunity.externalUrl} external>
+                      Open sponsor website
+                    </Link>
                     <Button onClick={() => record("external-submitted")}>Record simulated external submission</Button>
                     <Notice>This records a fictional self-reported submission, not a real application receipt.</Notice>
                   </>
                 )}
                 {candidate?.stage === "selected" && (
                   <>
-                    <Notice>Fictional selection recorded. Establish site affiliation and publish a Class before the coordinator records deployment.</Notice>
-                    <Button variant="outline" onClick={() => go(routes.affiliations.path)}>Manage affiliations</Button>
-                    <Button variant="outline" onClick={() => go(routes.offerings.path)}>Manage offerings</Button>
+                    <Notice>
+                      Fictional selection recorded. Establish site affiliation and publish a Class before the
+                      coordinator records deployment.
+                    </Notice>
+                    <Button variant="outline" onClick={() => go(routes.affiliations.path)}>
+                      Manage affiliations
+                    </Button>
+                    <Button variant="outline" onClick={() => go(routes.offerings.path)}>
+                      Manage offerings
+                    </Button>
                   </>
                 )}
-                {candidate?.classId && <Button onClick={() => go(educatorClassPath(candidate.classId!, "delivery"))}>Open deployed class</Button>}
-                <Button variant="outline" onClick={() => go(routes.siteOpportunities.path)}>Open coordinator workspace</Button>
+                {candidate?.classId && (
+                  <Button onClick={() => go(educatorClassPath(candidate.classId!, "delivery"))}>
+                    Open deployed class
+                  </Button>
+                )}
+                <Button variant="outline" onClick={() => go(routes.siteOpportunities.path)}>
+                  Open coordinator workspace
+                </Button>
               </Stack>
             </Panel>
           </Grid>
@@ -166,143 +298,343 @@ export function OpportunityExperience({
       width="wide"
       eyebrow={network ? "Network leadership" : operator ? "Site operations" : "Independent educator"}
       title={network ? "Sponsored opportunities" : operator ? "Opportunity recruitment" : "My opportunities"}
-      subtitle={network ? "Curate and distribute economic development opportunities across sites." : operator ? "Recruit candidates, review applications and coordinate deployment." : "Discover opportunities and track your application progress."}
-      query={query} onQueryChange={setQuery} filters={siteFilter}
-      actions={<Inline>
-        <Button variant="outline" onClick={() => go(network ? routes.siteOpportunities.path : operator ? routes.networkOpportunities.path : routes.practice.path)}>
-          {network ? "Site recruitment" : operator ? "Network opportunities" : "My practice"}
-        </Button>
-        {(network || operator) && <Button variant="outline" onClick={() => go(routes.educatorOpportunities.path)}>Educator view</Button>}
-      </Inline>}
+      subtitle={
+        network
+          ? "Curate and distribute economic development opportunities across sites."
+          : operator
+            ? "Recruit candidates, review applications and coordinate deployment."
+            : "Discover opportunities and track your application progress."
+      }
+      query={query}
+      onQueryChange={setQuery}
+      filters={siteFilter}
+      actions={
+        <Inline>
+          <Button
+            variant="outline"
+            onClick={() =>
+              go(
+                network
+                  ? routes.siteOpportunities.path
+                  : operator
+                    ? routes.networkOpportunities.path
+                    : routes.practice.path,
+              )
+            }
+          >
+            {network ? "Site recruitment" : operator ? "Network opportunities" : "My practice"}
+          </Button>
+          {(network || operator) && (
+            <Button variant="outline" onClick={() => go(routes.educatorOpportunities.path)}>
+              Educator view
+            </Button>
+          )}
+        </Inline>
+      }
     >
       <Stack gap="relaxed">
         {notice}
         <Grid columns={4}>
           {[
             ["Published opportunities", String(accessible.filter((row) => row.status === "published").length)],
-            [network ? "Site distributions" : "Local opportunities", String(network ? accessible.reduce((sum, row) => sum + row.sites.length, 0) : accessible.length)],
-            ["Local applications", String(candidates.filter((row) => !["nominated", "interested"].includes(row.stage)).length)],
+            [
+              network ? "Site distributions" : "Local opportunities",
+              String(network ? accessible.reduce((sum, row) => sum + row.sites.length, 0) : accessible.length),
+            ],
+            [
+              "Local applications",
+              String(candidates.filter((row) => !["nominated", "interested"].includes(row.stage)).length),
+            ],
             ["Simulated deployments", String(candidates.filter((row) => row.stage === "deployed").length)],
-          ].map(([label, value]) => <Panel key={label} title={label}><Typography variant="metric">{value}</Typography></Panel>)}
+          ].map(([label, value]) => (
+            <Panel key={label} title={label}>
+              <Typography variant="metric">{value}</Typography>
+            </Panel>
+          ))}
         </Grid>
         <DirectoryTable
-          label="Sponsored opportunities" caption="Opportunity distribution and local application status"
+          label="Sponsored opportunities"
+          caption="Opportunity distribution and local application status"
           rows={accessible.filter((row) => (row.title + " " + row.sponsor).toLowerCase().includes(query.toLowerCase()))}
           rowKey={(row) => row.id}
           columns={[
-            { id: "title", title: "Opportunity", render: (row) => <Button variant="ghost" onClick={() => network || operator ? open(row) : go(opportunityPath(row.id, site))}>{row.title}</Button> },
+            {
+              id: "title",
+              title: "Opportunity",
+              render: (row) => (
+                <Button
+                  variant="ghost"
+                  onClick={() => (network || operator ? open(row) : go(opportunityPath(row.id, site)))}
+                >
+                  {row.title}
+                </Button>
+              ),
+            },
             { id: "sponsor", title: "Sponsor", render: (row) => row.sponsor },
-            { id: "method", title: "Application", render: (row) => row.method === "external" ? "Hybrid / external" : "Local" },
-            { id: "status", title: "Status", render: (row) => network ? <StatusBadge tone={row.status === "published" ? "success" : "neutral"}>{row.status}</StatusBadge>
-              : findCandidate(data, row.id, site) ? stage(findCandidate(data, row.id, site)!.stage) : "Available" },
+            {
+              id: "method",
+              title: "Application",
+              render: (row) => (row.method === "external" ? "Hybrid / external" : "Local"),
+            },
+            {
+              id: "status",
+              title: "Status",
+              render: (row) =>
+                network ? (
+                  <StatusBadge tone={row.status === "published" ? "success" : "neutral"}>{row.status}</StatusBadge>
+                ) : findCandidate(data, row.id, site) ? (
+                  stage(findCandidate(data, row.id, site)!.stage)
+                ) : (
+                  "Available"
+                ),
+            },
             { id: "sites", title: "Sites", render: (row) => row.sites.map(siteLabel).join(", ") || "Not distributed" },
           ]}
           rowActionsPresentation="menu"
-          rowActions={[{ id: "open", label: "View opportunity", allowed: () => true, onClick: (row) => network || operator ? open(row) : go(opportunityPath(row.id, site)) }]}
+          rowActions={[
+            {
+              id: "open",
+              label: "View opportunity",
+              allowed: () => true,
+              onClick: (row) => (network || operator ? open(row) : go(opportunityPath(row.id, site))),
+            },
+          ]}
         />
         {network && (
-          <Panel title="Create opportunity" description="Add a fictional native application opportunity. External sponsor destinations use the curated reference fixture.">
+          <Panel
+            title="Create opportunity"
+            description="Add a fictional native application opportunity. External sponsor destinations use the curated reference fixture."
+          >
             <Stack>
               <Grid columns={2}>
-                <Field label="Opportunity title"><Input value={draft.title} maxLength={120} onChange={(event) => setDraft({ ...draft, title: event.target.value })} /></Field>
-                <Field label="Sponsor"><Input value={draft.sponsor} maxLength={120} onChange={(event) => setDraft({ ...draft, sponsor: event.target.value })} /></Field>
+                <Field label="Opportunity title">
+                  <Input
+                    value={draft.title}
+                    maxLength={120}
+                    onChange={(event) => setDraft({ ...draft, title: event.target.value })}
+                  />
+                </Field>
+                <Field label="Sponsor">
+                  <Input
+                    value={draft.sponsor}
+                    maxLength={120}
+                    onChange={(event) => setDraft({ ...draft, sponsor: event.target.value })}
+                  />
+                </Field>
               </Grid>
-              <Field label="Description"><Textarea value={draft.description} onChange={(event) => setDraft({ ...draft, description: event.target.value })} /></Field>
-              <Field label="Eligibility"><Textarea value={draft.eligibility} onChange={(event) => setDraft({ ...draft, eligibility: event.target.value })} /></Field>
-              <Field label="Potential benefit"><Input value={draft.benefit} onChange={(event) => setDraft({ ...draft, benefit: event.target.value })} /></Field>
-              <Button disabled={!Object.values(draft).every((value) => value.trim())} onClick={() => {
-                const next = createOpportunity(data, draft);
-                if (next !== data) { set(next); setSelected(next.opportunities.at(-1)!.id); setDraft(emptyDraft); }
-              }}>Create draft opportunity</Button>
+              <Field label="Description">
+                <Textarea
+                  value={draft.description}
+                  onChange={(event) => setDraft({ ...draft, description: event.target.value })}
+                />
+              </Field>
+              <Field label="Eligibility">
+                <Textarea
+                  value={draft.eligibility}
+                  onChange={(event) => setDraft({ ...draft, eligibility: event.target.value })}
+                />
+              </Field>
+              <Field label="Potential benefit">
+                <Input
+                  value={draft.benefit}
+                  onChange={(event) => setDraft({ ...draft, benefit: event.target.value })}
+                />
+              </Field>
+              <Button
+                disabled={!Object.values(draft).every((value) => value.trim())}
+                onClick={() => {
+                  const next = createOpportunity(data, draft);
+                  if (next !== data) {
+                    set(next);
+                    setSelected(next.opportunities.at(-1)!.id);
+                    setDraft(emptyDraft);
+                  }
+                }}
+              >
+                Create draft opportunity
+              </Button>
             </Stack>
           </Panel>
         )}
         {opportunity && (network || operator) && (
           <Grid columns={2}>
             {facts}
-            <Panel title={network ? "Publication and distribution" : "Candidate management"} description={opportunity.title}>
+            <Panel
+              title={network ? "Publication and distribution" : "Candidate management"}
+              description={opportunity.title}
+            >
               <Stack>
                 {network ? (
                   <>
-                    <RecordFacts items={[
-                      { label: "Status", value: opportunity.status },
-                      { label: "Distributed to", value: opportunity.sites.map(siteLabel).join(", ") || "None" },
-                    ]} />
-                    {opportunity.status === "draft" && <Button onClick={() => set(publishOpportunity(data, opportunity.id))}>Publish opportunity</Button>}
+                    <RecordFacts
+                      items={[
+                        { label: "Status", value: opportunity.status },
+                        { label: "Distributed to", value: opportunity.sites.map(siteLabel).join(", ") || "None" },
+                      ]}
+                    />
+                    {opportunity.status === "draft" && (
+                      <Button onClick={() => set(publishOpportunity(data, opportunity.id))}>Publish opportunity</Button>
+                    )}
                     {opportunity.status === "published" && (
                       <Inline>
-                        <Button disabled={opportunity.sites.includes(site)} onClick={() => set(distributeOpportunity(data, opportunity.id, site))}>Distribute to selected site</Button>
-                        <Button variant="outline" onClick={() => setConfirm("closed")}>Close opportunity</Button>
+                        <Button
+                          disabled={opportunity.sites.includes(site)}
+                          onClick={() => set(distributeOpportunity(data, opportunity.id, site))}
+                        >
+                          Distribute to selected site
+                        </Button>
+                        <Button variant="outline" onClick={() => setConfirm("closed")}>
+                          Close opportunity
+                        </Button>
                       </Inline>
                     )}
                   </>
                 ) : (
                   <>
-                    <RecordFacts items={[
-                      { label: "Candidate", value: state.educatorPublicProfile.displayName },
-                      { label: "Host site", value: siteLabel(site) },
-                      { label: "Faculty affiliation", value: state.practice.affiliations[site] },
-                    ]} />
-                    {candidate ? stage(candidate.stage) : (
-                      <Button disabled={opportunity.status !== "published"} onClick={() => set(startCandidate(data, opportunity.id, site, "nominated"))}>Nominate educator</Button>
+                    <RecordFacts
+                      items={[
+                        { label: "Candidate", value: state.educatorPublicProfile.displayName },
+                        { label: "Host site", value: siteLabel(site) },
+                        { label: "Faculty affiliation", value: state.practice.affiliations[site] },
+                      ]}
+                    />
+                    {candidate ? (
+                      stage(candidate.stage)
+                    ) : (
+                      <Button
+                        disabled={opportunity.status !== "published"}
+                        onClick={() => set(startCandidate(data, opportunity.id, site, "nominated"))}
+                      >
+                        Nominate educator
+                      </Button>
                     )}
-                    {candidate?.statement && <RecordFacts columns={1} items={[
-                      { label: "Application statement", value: candidate.statement },
-                      { label: "Local review", value: candidate.review || "Awaiting review" },
-                    ]} />}
+                    {candidate?.statement && (
+                      <RecordFacts
+                        columns={1}
+                        items={[
+                          { label: "Application statement", value: candidate.statement },
+                          { label: "Local review", value: candidate.review || "Awaiting review" },
+                        ]}
+                      />
+                    )}
                     {candidate?.stage === "submitted" && (
                       <>
-                        <Field label="Local assessment and endorsement"><Textarea value={review} maxLength={1000} onChange={(event) => setReview(event.target.value)} /></Field>
-                        <Button disabled={!review.trim()} onClick={() => set(endorseCandidate(data, candidate.id, review))}>Endorse candidate</Button>
+                        <Field label="Local assessment and endorsement">
+                          <Textarea
+                            value={review}
+                            maxLength={1000}
+                            onChange={(event) => setReview(event.target.value)}
+                          />
+                        </Field>
+                        <Button
+                          disabled={!review.trim()}
+                          onClick={() => set(endorseCandidate(data, candidate.id, review))}
+                        >
+                          Endorse candidate
+                        </Button>
                       </>
                     )}
-                    {candidate?.stage === "endorsed" && opportunity.method === "external" && <Button onClick={() => record("referred")}>Record external referral</Button>}
-                    {candidate && (candidate.stage === "external-submitted" || (candidate.stage === "endorsed" && opportunity.method === "native")) && (
-                      <Inline>
-                        <Button onClick={() => setConfirm("selected")}>Simulate selection</Button>
-                        <Button variant="outline" onClick={() => setConfirm("not-selected")}>Simulate not selected</Button>
-                      </Inline>
+                    {candidate?.stage === "endorsed" && opportunity.method === "external" && (
+                      <Button onClick={() => record("referred")}>Record external referral</Button>
                     )}
+                    {candidate &&
+                      (candidate.stage === "external-submitted" ||
+                        (candidate.stage === "endorsed" && opportunity.method === "native")) && (
+                        <Inline>
+                          <Button onClick={() => setConfirm("selected")}>Simulate selection</Button>
+                          <Button variant="outline" onClick={() => setConfirm("not-selected")}>
+                            Simulate not selected
+                          </Button>
+                        </Inline>
+                      )}
                     {candidate?.stage === "selected" && (
                       <>
                         <Field label="Published class for deployment">
                           <Select value={classId} onChange={(event) => setClassId(event.target.value)}>
                             <option value="">Select published class</option>
-                            {publishedClasses.map((row) => <option key={row.id} value={row.id}>{row.title}</option>)}
+                            {publishedClasses.map((row) => (
+                              <option key={row.id} value={row.id}>
+                                {row.title}
+                              </option>
+                            ))}
                           </Select>
                         </Field>
-                        <Button disabled={!selectedClass || state.practice.affiliations[site] !== "active"} onClick={() => setConfirm("deployed")}>Record deployment</Button>
-                        <Button variant="outline" onClick={() => go(routes.faculty.path)}>Manage faculty</Button>
-                        <Button variant="outline" onClick={() => go(routes.siteAgreements.path)}>Manage commercial terms</Button>
-                        <Button variant="outline" onClick={() => go(routes.facultyReview.path)}>Review class proposals</Button>
+                        <Button
+                          disabled={!selectedClass || state.practice.affiliations[site] !== "active"}
+                          onClick={() => setConfirm("deployed")}
+                        >
+                          Record deployment
+                        </Button>
+                        <Button variant="outline" onClick={() => go(routes.faculty.path)}>
+                          Manage faculty
+                        </Button>
+                        <Button variant="outline" onClick={() => go(routes.siteAgreements.path)}>
+                          Manage commercial terms
+                        </Button>
+                        <Button variant="outline" onClick={() => go(routes.facultyReview.path)}>
+                          Review class proposals
+                        </Button>
                       </>
                     )}
-                    {candidate?.classId && <Button onClick={() => go(educatorClassPath(candidate.classId!, "record"))}>View deployed class</Button>}
-                    <Button variant="outline" onClick={() => go(opportunityPath(opportunity.id, site))}>Open educator application</Button>
+                    {candidate?.classId && (
+                      <Button onClick={() => go(educatorClassPath(candidate.classId!, "record"))}>
+                        View deployed class
+                      </Button>
+                    )}
+                    <Button variant="outline" onClick={() => go(opportunityPath(opportunity.id, site))}>
+                      Open educator application
+                    </Button>
                   </>
                 )}
               </Stack>
             </Panel>
           </Grid>
         )}
-        <Panel title={network ? "Network application pipeline" : operator ? "Local candidate pipeline" : "My applications"}>
+        <Panel
+          title={network ? "Network application pipeline" : operator ? "Local candidate pipeline" : "My applications"}
+        >
           <DirectoryTable
-            label="Opportunity applications" caption="Local application, external referral and deployment progress"
+            label="Opportunity applications"
+            caption="Local application, external referral and deployment progress"
             rows={candidates}
             rowKey={(row) => row.id}
             columns={[
               { id: "candidate", title: "Candidate", render: () => state.educatorPublicProfile.displayName },
-              { id: "opportunity", title: "Opportunity", render: (row) => data.opportunities.find((item) => item.id === row.opportunityId)?.title ?? row.opportunityId },
+              {
+                id: "opportunity",
+                title: "Opportunity",
+                render: (row) =>
+                  data.opportunities.find((item) => item.id === row.opportunityId)?.title ?? row.opportunityId,
+              },
               { id: "site", title: "Host site", render: (row) => siteLabel(row.site) },
               { id: "status", title: "Stage", render: (row) => stage(row.stage) },
-              { id: "class", title: "Deployed class", render: (row) => state.practice.offerings.find((item) => item.id === row.classId)?.title ?? "Not deployed" },
+              {
+                id: "class",
+                title: "Deployed class",
+                render: (row) =>
+                  state.practice.offerings.find((item) => item.id === row.classId)?.title ?? "Not deployed",
+              },
             ]}
             rowActionsPresentation="menu"
-            rowActions={[{ id: "open", label: "View application", allowed: () => true, onClick: (row) => {
-              if (operator) { setSite(row.site); setSelected(row.opportunityId); setStatement(""); setReview(""); setClassId(""); }
-              else if (network) { setSite(row.site); setSelected(row.opportunityId); }
-              else go(opportunityPath(row.opportunityId, row.site));
-            } }]}
+            rowActions={[
+              {
+                id: "open",
+                label: "View application",
+                allowed: () => true,
+                onClick: (row) => {
+                  if (operator) {
+                    setSite(row.site);
+                    setSelected(row.opportunityId);
+                    setStatement("");
+                    setReview("");
+                    setClassId("");
+                  } else if (network) {
+                    setSite(row.site);
+                    setSelected(row.opportunityId);
+                  } else go(opportunityPath(row.opportunityId, row.site));
+                },
+              },
+            ]}
           />
         </Panel>
       </Stack>

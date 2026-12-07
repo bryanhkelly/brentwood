@@ -8,59 +8,56 @@ export type EngagementRecord = {
   status: EngagementStatus;
 };
 export type GrantRegistry = { grants: PlatformGrant[]; history: string[] };
-export const serviceSlots = [
-  "December 12, 2026 · 10:00 AM Pacific",
-  "December 15, 2026 · 1:00 PM Pacific",
-] as const;
+export const serviceSlots = ["December 12, 2026 · 10:00 AM Pacific", "December 15, 2026 · 1:00 PM Pacific"] as const;
 export const grantRoles = ["Site coordinator", "Registrar", "Curriculum provider"] as const;
 export const grantScopes = ["North site", "Central learning center"] as const;
 const initialGrants: PlatformGrant[] = [
-    {
-      id: "jordan",
-      personId: "jordan",
-      name: "Jordan Ellis",
-      email: "jordan@example.com",
-      role: "Site leader",
-      scope: "North site",
-      state: "Active",
-    },
-    {
-      id: "alex",
-      personId: "alex",
-      name: "Alex Morgan",
-      email: "alex@example.com",
-      role: "Instructor",
-      scope: "North site",
-      state: "Active",
-    },
-    {
-      id: "sam",
-      personId: "sam",
-      name: "Sam Rivera",
-      email: "sam@example.com",
-      role: "Guardian",
-      scope: "Family authority",
-      state: "Pending",
-    },
-    {
-      id: "riley",
-      personId: "riley",
-      name: "Riley Chen",
-      email: "riley@example.com",
-      role: "Registrar",
-      scope: "Central learning center",
-      state: "Active",
-    },
-    {
-      id: "avery",
-      personId: "avery",
-      name: "Avery Chen",
-      email: "avery@example.com",
-      role: "Instructor",
-      scope: "North site",
-      state: "Active",
-    },
-  ];
+  {
+    id: "jordan",
+    personId: "jordan",
+    name: "Jordan Ellis",
+    email: "jordan@example.com",
+    role: "Site leader",
+    scope: "North site",
+    state: "Active",
+  },
+  {
+    id: "alex",
+    personId: "alex",
+    name: "Alex Morgan",
+    email: "alex@example.com",
+    role: "Instructor",
+    scope: "North site",
+    state: "Active",
+  },
+  {
+    id: "sam",
+    personId: "sam",
+    name: "Sam Rivera",
+    email: "sam@example.com",
+    role: "Guardian",
+    scope: "Family authority",
+    state: "Pending",
+  },
+  {
+    id: "riley",
+    personId: "riley",
+    name: "Riley Chen",
+    email: "riley@example.com",
+    role: "Registrar",
+    scope: "Central learning center",
+    state: "Active",
+  },
+  {
+    id: "avery",
+    personId: "avery",
+    name: "Avery Chen",
+    email: "avery@example.com",
+    role: "Instructor",
+    scope: "North site",
+    state: "Active",
+  },
+];
 
 export function initialEngagement(): EngagementRecord {
   return { provider: "avery", service: "curriculum", slot: serviceSlots[0], agreedSlot: "", status: "none" };
@@ -103,7 +100,8 @@ export function restoreEngagement(raw: unknown): EngagementRecord {
     !["avery", "northbridge"].includes(value.provider ?? "") ||
     !["curriculum", "training"].includes(value.service ?? "") ||
     !serviceSlots.some((slot) => slot === value.slot)
-  ) return baseline;
+  )
+    return baseline;
   const agreed = serviceSlots.find((slot) => slot === value.agreedSlot) ?? "";
   if (["scheduled", "delivered", "reviewed", "settled"].includes(value.status) && !agreed) return baseline;
   return {
@@ -124,14 +122,21 @@ export function changeGrant(
 ): GrantRegistry {
   const existing = registry.grants.find((grant) => grant.personId === id);
   if (!existing) return registry;
-  if (revoke ? existing.state === "Revoked" : !grantRoles.some((value) => value === role) || !grantScopes.some((value) => value === scope)) return registry;
+  if (
+    revoke
+      ? existing.state === "Revoked"
+      : !grantRoles.some((value) => value === role) || !grantScopes.some((value) => value === scope)
+  )
+    return registry;
   if (!revoke && existing.state === "Active" && existing.role === role && existing.scope === scope) return registry;
-  const next: PlatformGrant = revoke ? { ...existing, state: "Revoked" } : { ...existing, role, scope, state: "Active" };
+  const next: PlatformGrant = revoke
+    ? { ...existing, state: "Revoked" }
+    : { ...existing, role, scope, state: "Active" };
   const event = revoke
     ? "Access revoked for " + existing.name + "."
     : role + " granted to " + existing.name + " for " + scope + ".";
   return {
-    grants: registry.grants.map((grant) => grant.personId === id ? next : grant),
+    grants: registry.grants.map((grant) => (grant.personId === id ? next : grant)),
     history: [event, ...registry.history],
   };
 }
@@ -149,12 +154,16 @@ export function restoreRegistry(raw: unknown): GrantRegistry {
         !["Active", "Pending", "Revoked"].includes(stored.state) ||
         !(stored.role === seed.role || grantRoles.some((role) => role === stored.role)) ||
         !(stored.scope === seed.scope || grantScopes.some((scope) => scope === stored.scope))
-      ) return seed;
+      )
+        return seed;
       return { ...seed, role: stored.role, scope: stored.scope, state: stored.state };
     });
   }
   if (Array.isArray(value.history)) {
-    baseline.history = value.history.filter((entry) => typeof entry === "string").slice(0, 100).map((entry) => entry.slice(0, 300));
+    baseline.history = value.history
+      .filter((entry) => typeof entry === "string")
+      .slice(0, 100)
+      .map((entry) => entry.slice(0, 300));
   }
   return baseline;
 }

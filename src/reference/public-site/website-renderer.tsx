@@ -28,7 +28,8 @@ export function ReferenceWebsiteRenderer({ content, page, viewport, onPageChange
         : "Georgia, Cambria, serif",
   );
   const body = font(content.bodyFont, "Arial, Helvetica, sans-serif");
-  const media = content.heroMediaId === "site" ? exampleSiteArtwork : content.heroMediaId === "class" ? exampleClassArtwork : null;
+  const media =
+    content.heroMediaId === "site" ? exampleSiteArtwork : content.heroMediaId === "class" ? exampleClassArtwork : null;
   const mobile = viewport === "mobile";
   const heading: CSSProperties = { fontFamily: display, fontWeight: 700, lineHeight: 1.15, margin: 0 };
   const paragraph: CSSProperties = { margin: 0, lineHeight: 1.6, overflowWrap: "anywhere" };
@@ -65,7 +66,15 @@ export function ReferenceWebsiteRenderer({ content, page, viewport, onPageChange
     <div style={columns}>
       <section style={panel}>
         {title("Learning opportunities")}
-        {programs.length ? programs.map((program, index) => <p key={index} style={paragraph}>{program.title}</p>) : <p style={paragraph}>No published learning opportunities yet.</p>}
+        {programs.length ? (
+          programs.map((program, index) => (
+            <p key={index} style={paragraph}>
+              {program.title}
+            </p>
+          ))
+        ) : (
+          <p style={paragraph}>No published learning opportunities yet.</p>
+        )}
       </section>
       <section style={panel}>
         {title("Our people")}
@@ -80,32 +89,115 @@ export function ReferenceWebsiteRenderer({ content, page, viewport, onPageChange
   let home: ReactNode;
   switch (content.designId) {
     case "heritage":
-      home = <><div style={columns}>{hero()}{image}</div>{highlights}</>;
+      home = (
+        <>
+          <div style={columns}>
+            {hero()}
+            {image}
+          </div>
+          {highlights}
+        </>
+      );
       break;
     case "community":
-      home = <><div style={columns}>{image}{hero()}</div>{highlights}</>;
+      home = (
+        <>
+          <div style={columns}>
+            {image}
+            {hero()}
+          </div>
+          {highlights}
+        </>
+      );
       break;
     case "modern":
-      home = <div style={columns}><div style={{ ...section, background: palette.ink, color: "#ffffff" }}>{title("Explore learning")}<p style={paragraph}>{content.faculty}</p></div><div style={{ display: "grid", gap: "0.75rem" }}>{hero()}{image}{highlights}</div></div>;
+      home = (
+        <div style={columns}>
+          <div style={{ ...section, background: palette.ink, color: "#ffffff" }}>
+            {title("Explore learning")}
+            <p style={paragraph}>{content.faculty}</p>
+          </div>
+          <div style={{ display: "grid", gap: "0.75rem" }}>
+            {hero()}
+            {image}
+            {highlights}
+          </div>
+        </div>
+      );
       break;
     case "bright-futures":
-      home = <>{hero(true, true)}{image}{highlights}</>;
+      home = (
+        <>
+          {hero(true, true)}
+          {image}
+          {highlights}
+        </>
+      );
       break;
     case "summit":
-      home = <><div style={{ background: palette.ink, color: "#ffffff" }}>{image}{hero(true)}</div>{highlights}</>;
+      home = (
+        <>
+          <div style={{ background: palette.ink, color: "#ffffff" }}>
+            {image}
+            {hero(true)}
+          </div>
+          {highlights}
+        </>
+      );
       break;
     case "classic":
-      home = <>{hero(false, true)}<div style={{ ...section, borderBlock: "0.2rem solid " + palette.accent }}>{image}<p style={{ ...paragraph, textAlign: "center" }}>{content.vision || content.about}</p></div>{highlights}</>;
+      home = (
+        <>
+          {hero(false, true)}
+          <div style={{ ...section, borderBlock: "0.2rem solid " + palette.accent }}>
+            {image}
+            <p style={{ ...paragraph, textAlign: "center" }}>{content.vision || content.about}</p>
+          </div>
+          {highlights}
+        </>
+      );
       break;
     case "campus":
-      home = <><div style={columns}><div>{hero()}<p style={{ ...paragraph, padding: "1rem" }}>{content.communityStory || content.about}</p></div>{image || highlights}</div>{image && highlights}</>;
+      home = (
+        <>
+          <div style={columns}>
+            <div>
+              {hero()}
+              <p style={{ ...paragraph, padding: "1rem" }}>{content.communityStory || content.about}</p>
+            </div>
+            {image || highlights}
+          </div>
+          {image && highlights}
+        </>
+      );
       break;
     default:
-      home = <>{hero()}{image}{highlights}</>;
+      home = (
+        <>
+          {hero()}
+          {image}
+          {highlights}
+        </>
+      );
   }
   const interior: Record<string, ReactNode> = {
-    about: <section style={section}>{title("About us")}<p style={paragraph}>{content.about}</p>{content.communityStory && <p style={paragraph}>{content.communityStory}</p>}{content.vision && <p style={paragraph}>{content.vision}</p>}</section>,
-    leadership: <section style={section}>{title("Leadership")}<div style={panel}><p style={paragraph}>{content.faculty}</p>{content.leadershipWelcome && <p style={paragraph}>{content.leadershipWelcome}</p>}</div></section>,
+    about: (
+      <section style={section}>
+        {title("About us")}
+        <p style={paragraph}>{content.about}</p>
+        {content.communityStory && <p style={paragraph}>{content.communityStory}</p>}
+        {content.vision && <p style={paragraph}>{content.vision}</p>}
+      </section>
+    ),
+    leadership: (
+      <section style={section}>
+        {title("Leadership")}
+        <div style={panel}>
+          <p style={paragraph}>{content.faculty}</p>
+          {content.leadershipWelcome && <p style={paragraph}>{content.leadershipWelcome}</p>}
+        </div>
+      </section>
+    ),
     programs: (
       <section style={section}>
         {title("Programs")}
@@ -122,7 +214,12 @@ export function ReferenceWebsiteRenderer({ content, page, viewport, onPageChange
         )}
       </section>
     ),
-    contact: <section style={section}>{title("Contact")}<p style={paragraph}>{content.contact}</p></section>,
+    contact: (
+      <section style={section}>
+        {title("Contact")}
+        <p style={paragraph}>{content.contact}</p>
+      </section>
+    ),
   };
   return (
     <article
@@ -168,7 +265,7 @@ export function ReferenceWebsiteRenderer({ content, page, viewport, onPageChange
           ))}
         </nav>
       </header>
-      <div style={{ ...section, gap: "1rem" }}>{page === "home" ? home : interior[page] ?? home}</div>
+      <div style={{ ...section, gap: "1rem" }}>{page === "home" ? home : (interior[page] ?? home)}</div>
       <footer style={{ ...section, background: palette.ink, color: "#ffffff" }}>
         <p style={paragraph}>{content.contact}</p>
       </footer>

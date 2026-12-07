@@ -31,8 +31,22 @@ export type AssistantWorkspacePageProps = {
 };
 
 export function AssistantWorkspacePage({
-  title, draft, question, state, answer, evidence, proposal, result, boundary,
-  onDraftChange, onSubmit, onObserveAnswer, onObserveResult, onRefreshResult, onDecline, onConfirm,
+  title,
+  draft,
+  question,
+  state,
+  answer,
+  evidence,
+  proposal,
+  result,
+  boundary,
+  onDraftChange,
+  onSubmit,
+  onObserveAnswer,
+  onObserveResult,
+  onRefreshResult,
+  onDecline,
+  onConfirm,
 }: AssistantWorkspacePageProps) {
   const titleId = useId();
   const [review, setReview] = useState(false);
@@ -84,10 +98,7 @@ export function AssistantWorkspacePage({
             state={result}
             recovery={
               result.kind === "running" ? (
-                <Button
-                  variant="outline"
-                  onClick={onObserveResult}
-                >
+                <Button variant="outline" onClick={onObserveResult}>
                   Observe example result
                 </Button>
               ) : result.kind === "partial" ? (
