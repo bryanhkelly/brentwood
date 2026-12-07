@@ -396,11 +396,11 @@ try {
   await page.goto(origin + "/#/family");
   await page.goto(lifecycleEventUrl);
   await page.getByRole("tab", { name: "Follow-up" }).click();
-  await page.getByLabel("Feedback").fill("Excellent workshop.");
+  await page.getByRole("textbox", { name: "Feedback", exact: true }).fill("Excellent workshop.");
   await page.getByRole("button", { name: "Save feedback" }).click();
   await page.reload();
   await page.getByRole("tab", { name: "Follow-up" }).click();
-  assert.equal(await page.getByLabel("Feedback").inputValue(), "Excellent workshop.");
+  assert.equal(await page.getByRole("textbox", { name: "Feedback", exact: true }).inputValue(), "Excellent workshop.");
   await page.goto(origin + "/#/events");
   await page.goto(lifecycleEventUrl);
   await page.getByRole("tab", { name: "Reporting" }).click();
