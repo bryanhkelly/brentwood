@@ -481,6 +481,8 @@ export const routes = {
     icon: "settings",
   },
   dashboard: { path: "/", catalogId: "learner.dashboard", label: "Home", icon: "home" },
+  adult: { path: "/adult", catalogId: "learner.dashboard", label: "Home", icon: "home" },
+  olderAdult: { path: "/older-adult", catalogId: "learner.dashboard", label: "Home", icon: "home" },
   learning: { path: "/learning", catalogId: "learner.my-learning", label: "My Learning", icon: "class" },
   family: { path: "/family", catalogId: "guardian.dashboard", label: "Family overview", icon: "people" },
   teaching: { path: "/teaching", catalogId: "instruction.dashboard", label: "Teaching", icon: "home" },
@@ -665,6 +667,10 @@ export function resolveRoute(path: string) {
   const educatorRegistration = /^\/register\/(ai-business|offering-[1-9]\d*)$/.exec(path);
   if (educatorRegistration) return { kind: "educatorRegistration", offeringId: educatorRegistration[1]! } as const;
   if (path === routes.dashboard.path) return { kind: "dashboard" } as const;
+  if (path === routes.adult.path) return { kind: "adult" } as const;
+  if (path === routes.olderAdult.path) return { kind: "olderAdult" } as const;
+  const personalClass = /^\/personal-learning\/classes\/(demo-finance|demo-technology|demo-community)$/.exec(path);
+  if (personalClass) return { kind: "personalLearningClass", classId: personalClass[1]! } as const;
   if (path === routes.learning.path) return { kind: "learning" } as const;
   if (path === routes.family.path) return { kind: "family" } as const;
   if (path === routes.teaching.path) return { kind: "teaching" } as const;
