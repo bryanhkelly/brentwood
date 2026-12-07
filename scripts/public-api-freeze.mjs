@@ -295,6 +295,7 @@ export const FROZEN_FOUNDATION_VALUES = [
   "formatRecordedTime",
   "formatTimestamp",
   "initialGuidedExperienceState",
+  "selectGuidanceSuggestion",
   "useBrentwood",
 ];
 
