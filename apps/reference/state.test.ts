@@ -2159,3 +2159,51 @@ test("personal pathways, skills, credentials and recommendations derive from sep
   assert.ok(!Object.hasOwn(adult, "demo-technology"));
   assert.equal(personalProgramProjection("adult", next)[0]?.completed, 1);
 });
+
+test("revision requests preserve released results and isolate subsequent attempts and rubric grades", async () => {
+  const {
+    assignmentSubmission,
+    finalizeAssignmentGrade,
+    publishAssignment,
+    releaseAssignmentGrade,
+    releasedGrade,
+    requestAssignmentRevision,
+    restoreAssignments,
+    saveAssignmentDraft,
+    submitAssignment,
+  } = await import("./assignment-state.ts");
+  const roster = ["alex", "sam"];
+  let records = saveAssignmentDraft([], {
+    title: "Evidence review",
+    instructions: "Compare evidence",
+    max: 10,
+    rubric: "evidence-v1",
+  });
+  records = publishAssignment(records, "a1", 1);
+  records = submitAssignment(records, "a1", "First response", "alex", roster);
+  assert.equal(finalizeAssignmentGrade(records, "a1", 0, "8", "", "", "alex", roster, 1), records);
+  assert.equal(finalizeAssignmentGrade(records, "a1", 0, "8", "", "", "alex", roster, 1, {
+    evidence: "7", reasoning: "1",
+  }), records);
+  records = finalizeAssignmentGrade(records, "a1", 0, "8", "First grade", "", "alex", roster, 1, {
+    evidence: "5", reasoning: "3",
+  });
+  assert.equal(requestAssignmentRevision(records, "a1", 1, 1, "Improve", "alex", roster), records);
+  records = releaseAssignmentGrade(records, "a1", 1, "alex", roster, 1);
+  records = requestAssignmentRevision(records, "a1", 1, 1, "Improve", "alex", roster);
+  records = submitAssignment(records, "a1", "Improved response", "alex", roster, 1);
+  assert.equal(releasedGrade(records[0]!)?.points, "8");
+  assert.equal(assignmentSubmission(records[0]!).priorAttempts?.[0]?.response, "First response");
+  assert.equal(assignmentSubmission(records[0]!, "sam").response, undefined);
+  assert.equal(finalizeAssignmentGrade(records, "a1", 0, "10", "", "", "alex", roster, 1, {
+    evidence: "6", reasoning: "4",
+  }), records);
+  records = finalizeAssignmentGrade(records, "a1", 0, "10", "Revised grade", "", "alex", roster, 2, {
+    evidence: "6", reasoning: "4",
+  });
+  assert.equal(releasedGrade(records[0]!)?.points, "8");
+  assert.equal(releaseAssignmentGrade(records, "a1", 1, "alex", roster, 1), records);
+  records = releaseAssignmentGrade(records, "a1", 1, "alex", roster, 2);
+  assert.equal(releasedGrade(records[0]!)?.points, "10");
+  assert.deepEqual(restoreAssignments(JSON.parse(JSON.stringify(records)), roster), records);
+});

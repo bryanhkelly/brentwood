@@ -1436,6 +1436,27 @@ try {
   await page.reload();
   await page.getByRole("row", { name: /Evidence practice journey.*8 \/ 10/ }).waitFor();
 
+  // A requested second attempt must preserve the released first result until another release.
+  await page.goto(origin + "/#/teaching/assignments/a4");
+  await page.getByLabel("Revision request instructions").fill("Add a specific supporting source.");
+  await page.getByRole("button", { name: "Request revision", exact: true }).click();
+  await page.goto(origin + "/#/");
+  await page.goto(origin + "/#/learning/assignments/a4");
+  await page.getByLabel("Your response").fill("I verified the claim with an independent source.");
+  await page.getByRole("button", { name: "Submit revised assignment", exact: true }).click();
+  await page.getByText("I verified both sources.", { exact: true }).waitFor();
+  await page.goto(origin + "/#/teaching/assignments/a4");
+  await page.getByLabel("Points awarded").fill("9");
+  await page.getByRole("button", { name: "Finalize grade", exact: true }).click();
+  await page.goto(origin + "/#/");
+  await page.goto(origin + "/#/learning/grades");
+  await page.getByRole("row", { name: /Evidence practice journey.*8 \/ 10/ }).waitFor();
+  await page.goto(origin + "/#/teaching/assignments/a4");
+  await page.getByRole("button", { name: "Release grade", exact: true }).click();
+  await page.goto(origin + "/#/");
+  await page.goto(origin + "/#/learning/grades");
+  await page.getByRole("row", { name: /Evidence practice journey.*9 \/ 10/ }).waitFor();
+
   // Assessment authoring, access, scoring and release all consume the same fictional record.
   await page.goto(origin + "/#/learning/assessments/pilot");
   assert.equal(await page.getByRole("button", { name: "Start assessment" }).isDisabled(), true);

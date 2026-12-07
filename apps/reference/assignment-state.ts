@@ -1,8 +1,22 @@
 import { activities, learners } from "../../src/reference/fixtures/pilot-teaching.ts";
 
-export type GradeRevision = { revision: number; points: string; feedback: string; released: boolean; reason?: string };
-export type AssignmentSubmission = { response?: string; grades: GradeRevision[] };
-export type AssignmentRecord = {
+export type GradeRevision = {
+  revision: number;
+  points: string;
+  feedback: string;
+  released: boolean;
+  reason?: string;
+  rubricScores?: Record<string, string>;
+};
+export type AssignmentAttempt = { response: string; grades: GradeRevision[]; revisionRequest: string };
+export type AssignmentSubmission = {
+  response?: string;
+  grades: GradeRevision[];
+  priorAttempts?: AssignmentAttempt[];
+  revisionRequest?: string;
+};
+export type AssignmentRecord = AssignmentSubmission & {
+  rubric?: "evidence-v1";
   otherSubmissions?: Record<string, AssignmentSubmission>;
   id: string;
   title: string;
@@ -11,8 +25,6 @@ export type AssignmentRecord = {
   revision: number;
   state: "draft" | "published";
   max: number;
-  response?: string;
-  grades: GradeRevision[];
 };
 
 export function initialAssignments(): AssignmentRecord[] {
@@ -60,25 +72,64 @@ export function initialAssignments(): AssignmentRecord[] {
 }
 
 export function assignmentSubmission(record: AssignmentRecord, learnerId = "alex"): AssignmentSubmission {
-  return learnerId === "alex" ? record : (record.otherSubmissions?.[learnerId] ?? { grades: [] });
+  if (learnerId !== "alex") return record.otherSubmissions?.[learnerId] ?? { grades: [] };
+  return {
+    ...(record.response ? { response: record.response } : {}),
+    grades: record.grades,
+    ...(record.priorAttempts?.length ? { priorAttempts: record.priorAttempts } : {}),
+    ...(record.revisionRequest ? { revisionRequest: record.revisionRequest } : {}),
+  };
 }
 
 export function releasedGrade(record: AssignmentRecord, learnerId = "alex") {
-  return assignmentSubmission(record, learnerId)
-    .grades.filter((grade) => grade.released)
+  const submission = assignmentSubmission(record, learnerId);
+  return [...(submission.priorAttempts ?? []).flatMap((attempt) => attempt.grades), ...submission.grades]
+    .filter((grade) => grade.released)
     .at(-1);
 }
 
 export function assignmentStatus(record: AssignmentRecord, staff = false, learnerId = "alex") {
   if (record.state === "draft") return "Draft";
   const submission = assignmentSubmission(record, learnerId);
+  if (submission.revisionRequest) return "Revision requested";
   if (staff && submission.grades.at(-1) && !submission.grades.at(-1)?.released) return "Finalized · not released";
-  if (releasedGrade(record, learnerId)) return "Released";
+  if (submission.grades.some((grade) => grade.released)) return "Released";
+  if (submission.priorAttempts?.length && submission.response) return "Resubmitted";
   return submission.response ? "Submitted" : "Assigned";
 }
 
 export function validPoints(value: string, max: number) {
   return /^(?:0|[1-9]\d{0,11})(?:\.\d{1,6})?$/.test(value) && Number(value) <= max;
+}
+
+export function submissionAttempt(submission: AssignmentSubmission) {
+  return (submission.priorAttempts?.length ?? 0) + 1;
+}
+
+// Versioned reusable template. The published assignment pins the template and its maximum.
+export function assignmentRubric(record: Pick<AssignmentRecord, "rubric" | "max">) {
+  if (record.rubric !== "evidence-v1") return [];
+  const evidence = Math.round(record.max * 0.6 * 1e6) / 1e6;
+  return [
+    { id: "evidence", label: "Evidence", maxPoints: evidence, description: "Uses relevant supporting information." },
+    {
+      id: "reasoning",
+      label: "Reasoning",
+      maxPoints: Math.round((record.max - evidence) * 1e6) / 1e6,
+      description: "Explains the conclusion clearly.",
+    },
+  ];
+}
+
+export function rubricTotal(record: Pick<AssignmentRecord, "rubric" | "max">, scores: Record<string, string>) {
+  const criteria = assignmentRubric(record);
+  if (
+    !criteria.length ||
+    Object.keys(scores).length !== criteria.length ||
+    criteria.some((criterion) => !validPoints(scores[criterion.id] ?? "", criterion.maxPoints))
+  )
+    return null;
+  return Math.round(criteria.reduce((sum, criterion) => sum + Number(scores[criterion.id]), 0) * 1e6) / 1e6;
 }
 
 function validDate(value: unknown): value is string {
@@ -87,7 +138,7 @@ function validDate(value: unknown): value is string {
 
 export function saveAssignmentDraft(
   records: AssignmentRecord[],
-  details: { title: string; instructions: string; dueDate?: string; max: number },
+  details: { title: string; instructions: string; dueDate?: string; max: number; rubric?: "evidence-v1" },
   id?: string,
   expectedRevision?: number,
 ): AssignmentRecord[] {
@@ -97,6 +148,8 @@ export function saveAssignmentDraft(
     !Number.isFinite(details.max) ||
     details.max < 0 ||
     details.max > 10000 ||
+    (details.rubric !== undefined &&
+      (details.rubric !== "evidence-v1" || !validPoints(String(details.max), 10000))) ||
     (details.dueDate && !validDate(details.dueDate))
   )
     return records;
@@ -108,6 +161,7 @@ export function saveAssignmentDraft(
     instructions: details.instructions.trim().slice(0, 12000),
     ...(details.dueDate ? { dueDate: details.dueDate } : {}),
     max: details.max,
+    ...(details.rubric ? { rubric: details.rubric } : {}),
     revision: (prior?.revision ?? 0) + 1,
     state: "draft",
     grades: [],
@@ -135,9 +189,12 @@ function changeSubmission(
     const prior = assignmentSubmission(record, learnerId);
     const next = change(prior, record);
     if (next === prior) return record;
-    return learnerId === "alex"
-      ? { ...record, response: next.response, grades: next.grades }
-      : { ...record, otherSubmissions: { ...record.otherSubmissions, [learnerId]: next } };
+    if (learnerId !== "alex") {
+      return { ...record, otherSubmissions: { ...record.otherSubmissions, [learnerId]: next } };
+    }
+    const updated = { ...record, ...next };
+    if (!next.revisionRequest) delete updated.revisionRequest;
+    return updated;
   });
 }
 
@@ -147,10 +204,47 @@ export function submitAssignment(
   response: string,
   learnerId = "alex",
   allowedLearners: readonly string[] = ["alex"],
+  expectedAttempt = 1,
 ) {
-  return changeSubmission(records, id, learnerId, allowedLearners, (submission) =>
-    !submission.response && response.trim() ? { ...submission, response: response.trim().slice(0, 12000) } : submission,
-  );
+  return changeSubmission(records, id, learnerId, allowedLearners, (submission) => {
+    if (submissionAttempt(submission) !== expectedAttempt || !response.trim()) return submission;
+    const text = response.trim().slice(0, 12000);
+    if (!submission.response) return { ...submission, response: text };
+    if (!submission.revisionRequest) return submission;
+    return {
+      response: text,
+      grades: [],
+      priorAttempts: [
+        ...(submission.priorAttempts ?? []),
+        { response: submission.response, grades: submission.grades, revisionRequest: submission.revisionRequest },
+      ],
+    };
+  });
+}
+
+export function requestAssignmentRevision(
+  records: AssignmentRecord[],
+  id: string,
+  expectedAttempt: number,
+  expectedGrade: number,
+  reason: string,
+  learnerId: string,
+  allowedLearners: readonly string[],
+) {
+  return changeSubmission(records, id, learnerId, allowedLearners, (submission) => {
+    const head = submission.grades.at(-1);
+    if (
+      submissionAttempt(submission) !== expectedAttempt ||
+      !submission.response ||
+      submission.revisionRequest ||
+      submissionAttempt(submission) >= 20 ||
+      !head?.released ||
+      head.revision !== expectedGrade ||
+      !reason.trim()
+    )
+      return submission;
+    return { ...submission, revisionRequest: reason.trim().slice(0, 1000) };
+  });
 }
 
 export function finalizeAssignmentGrade(
@@ -162,12 +256,19 @@ export function finalizeAssignmentGrade(
   reason = "",
   learnerId = "alex",
   allowedLearners: readonly string[] = ["alex"],
+  expectedAttempt = 1,
+  rubricScores?: Record<string, string>,
 ) {
   return changeSubmission(records, id, learnerId, allowedLearners, (submission, record) => {
     if (
+      submissionAttempt(submission) !== expectedAttempt ||
+      submission.revisionRequest ||
       !submission.response ||
       submission.grades.length !== expectedHead ||
       !validPoints(points, record.max) ||
+      (record.rubric
+        ? !rubricScores || rubricTotal(record, rubricScores) !== Number(points)
+        : rubricScores !== undefined) ||
       (expectedHead > 0 && !reason.trim())
     )
       return submission;
@@ -180,6 +281,7 @@ export function finalizeAssignmentGrade(
           points,
           feedback: feedback.trim().slice(0, 4000),
           released: false,
+          ...(rubricScores ? { rubricScores: { ...rubricScores } } : {}),
           ...(reason.trim() ? { reason: reason.trim().slice(0, 1000) } : {}),
         },
       ],
@@ -193,10 +295,12 @@ export function releaseAssignmentGrade(
   revision: number,
   learnerId = "alex",
   allowedLearners: readonly string[] = ["alex"],
+  expectedAttempt = 1,
 ) {
   return changeSubmission(records, id, learnerId, allowedLearners, (submission) => {
     const head = submission.grades.at(-1);
-    if (!head || head.revision !== revision || head.released) return submission;
+    if (submissionAttempt(submission) !== expectedAttempt || !head || head.revision !== revision || head.released)
+      return submission;
     return {
       ...submission,
       grades: submission.grades.map((grade) => (grade === head ? { ...grade, released: true } : grade)),
@@ -215,7 +319,7 @@ function changeAssignment(
   return next === record ? records : records.map((item) => (item.id === id ? next : item));
 }
 
-function restoreSubmission(raw: unknown, max: number): AssignmentSubmission {
+function restoreAttempt(raw: unknown, record: Pick<AssignmentRecord, "max" | "rubric">): AssignmentSubmission {
   if (!raw || typeof raw !== "object") return { grades: [] };
   const value = raw as Partial<AssignmentSubmission>;
   const response = typeof value.response === "string" ? value.response.trim().slice(0, 12000) : "";
@@ -226,8 +330,11 @@ function restoreSubmission(raw: unknown, max: number): AssignmentSubmission {
         !grade ||
         grade.revision !== grades.length + 1 ||
         typeof grade.points !== "string" ||
-        !validPoints(grade.points, max) ||
-        typeof grade.feedback !== "string"
+        !validPoints(grade.points, record.max) ||
+        typeof grade.feedback !== "string" ||
+        (record.rubric
+          ? !grade.rubricScores || rubricTotal(record, grade.rubricScores) !== Number(grade.points)
+          : grade.rubricScores !== undefined)
       )
         break;
       grades.push({
@@ -235,11 +342,30 @@ function restoreSubmission(raw: unknown, max: number): AssignmentSubmission {
         points: grade.points,
         feedback: grade.feedback.slice(0, 4000),
         released: grade.released === true,
+        ...(grade.rubricScores ? { rubricScores: { ...grade.rubricScores } } : {}),
         ...(typeof grade.reason === "string" && grade.reason.trim() ? { reason: grade.reason.slice(0, 1000) } : {}),
       });
     }
   }
-  return { ...(response ? { response } : {}), grades };
+  const revisionRequest =
+    grades.at(-1)?.released && typeof value.revisionRequest === "string"
+      ? value.revisionRequest.trim().slice(0, 1000)
+      : "";
+  return { ...(response ? { response } : {}), grades, ...(revisionRequest ? { revisionRequest } : {}) };
+}
+
+function restoreSubmission(raw: unknown, record: Pick<AssignmentRecord, "max" | "rubric">): AssignmentSubmission {
+  const current = restoreAttempt(raw, record);
+  const value = raw as Partial<AssignmentSubmission> | null;
+  const priorAttempts: AssignmentAttempt[] = [];
+  if (current.response && Array.isArray(value?.priorAttempts)) {
+    for (const rawAttempt of value.priorAttempts.slice(0, 19)) {
+      const attempt = restoreAttempt(rawAttempt, record);
+      if (!attempt.response || !attempt.revisionRequest || !attempt.grades.at(-1)?.released) break;
+      priorAttempts.push({ response: attempt.response, grades: attempt.grades, revisionRequest: attempt.revisionRequest });
+    }
+  }
+  return { ...current, ...(priorAttempts.length ? { priorAttempts } : {}) };
 }
 
 export function restoreAssignments(
@@ -267,7 +393,11 @@ export function restoreAssignments(
       !["draft", "published"].includes(item.state)
     )
       continue;
-    const submission = item.state === "published" ? restoreSubmission(item, item.max) : { grades: [] };
+    const rubric = item.rubric === "evidence-v1" && validPoints(String(item.max), 10000)
+      ? ("evidence-v1" as const)
+      : undefined;
+    const grading = { max: item.max as number, ...(rubric ? { rubric } : {}) };
+    const submission = item.state === "published" ? restoreSubmission(item, grading) : { grades: [] };
     const otherSubmissions: Record<string, AssignmentSubmission> = {};
     if (item.state === "published") {
       // Legacy demo saves contained only Alex's submission. Recover the other original synthetic fixture
@@ -278,7 +408,7 @@ export function restoreAssignments(
           ? item.otherSubmissions
           : fixture?.otherSubmissions;
       for (const learnerId of allowedLearners.filter((id) => id !== "alex")) {
-        const restored = restoreSubmission(source?.[learnerId], item.max);
+        const restored = restoreSubmission(source?.[learnerId], grading);
         if (restored.response) otherSubmissions[learnerId] = restored;
       }
     }
@@ -289,7 +419,7 @@ export function restoreAssignments(
       ...(validDate(item.dueDate) ? { dueDate: item.dueDate } : {}),
       revision: item.revision,
       state: item.state,
-      max: item.max,
+      ...grading,
       ...submission,
       ...(Object.keys(otherSubmissions).length ? { otherSubmissions } : {}),
     });

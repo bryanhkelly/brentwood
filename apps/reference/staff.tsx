@@ -34,7 +34,7 @@ import { FacilitatorHome, InstructorRoomAwareness } from "./live-room";
 import { associatedRoom } from "./room-supervision";
 import { ContextCalendar } from "./calendar";
 import { assessmentTitle } from "./assessment-state";
-import { assignmentSubmission } from "./assignment-state";
+import { assignmentSubmission, releasedGrade, submissionAttempt } from "./assignment-state";
 
 export type StaffMode = "instructor" | "facilitator";
 
@@ -182,7 +182,7 @@ export function StaffClass({
               },
             ];
           const record = state.assignments.find((item) => item.id === activity.id);
-          const grade = record && assignmentSubmission(record, row.id).grades.at(-1);
+          const grade = record && (assignmentSubmission(record, row.id).grades.at(-1) ?? releasedGrade(record, row.id));
           return [
             activity.id,
             {
@@ -207,9 +207,15 @@ export function StaffClass({
             id: record.id + ":" + learner.id,
             learner: learner.label,
             activity: record.title,
-            submitted: "Recorded",
+            submitted: "Attempt " + submissionAttempt(submission),
             status: {
-              label: grade?.released ? "Released" : grade ? "Awaiting release" : "Awaiting review",
+              label: submission.revisionRequest
+                ? "Revision requested"
+                : grade?.released
+                  ? "Released"
+                  : grade
+                    ? "Awaiting release"
+                    : "Awaiting review",
               tone: grade?.released ? ("success" as const) : ("attention" as const),
             },
             reviewAllowed: true,
