@@ -346,25 +346,41 @@ export function ClassAttendanceMatrix({
       renderCell={(learner, meeting) => {
         const record = records[learner.id]?.[meeting.id];
         return record?.editable && onChange ? (
-          <Field label={learner.label + " — " + meeting.label} visuallyHiddenLabel error={record.error}>
-            <Select
-              value={record.value}
-              disabled={disabled}
-              onChange={(event) => onChange(learner.id, meeting.id, event.target.value)}
-            >
-              <option value="">{strings.education.notRecorded}</option>
-              {record.value && !options.some((option) => option.id === record.value) && (
-                <option value={record.value} disabled>
-                  {strings.education.previouslyRecorded(record.displayLabel ?? record.value)}
-                </option>
-              )}
+          <Stack gap="compact">
+            <Inline role="group" aria-label={learner.label + " — " + meeting.label}>
               {options.map((option) => (
-                <option key={option.id} value={option.id} disabled={option.disabled}>
+                <Button
+                  key={option.id}
+                  type="button"
+                  variant={record.value === option.id ? "selection-chip-selected" : "selection-chip"}
+                  size="default"
+                  aria-pressed={record.value === option.id}
+                  disabled={disabled || option.disabled}
+                  onClick={() => onChange(learner.id, meeting.id, option.id)}
+                >
                   {option.label}
-                </option>
+                </Button>
               ))}
-            </Select>
-          </Field>
+            </Inline>
+            {record.value && !options.some((option) => option.id === record.value) && (
+              <Typography as="p" variant="caption" tone="muted">
+                {strings.education.previouslyRecorded(record.displayLabel ?? record.value)}
+              </Typography>
+            )}
+            {!record.value && (
+              <Typography as="p" variant="caption" tone="muted">{strings.education.notRecorded}</Typography>
+            )}
+            {record.value && (
+              <Inline>
+                <Button type="button" variant="ghost" size="sm" disabled={disabled}
+                  aria-label={strings.education.notRecorded + " — " + learner.label + " — " + meeting.label}
+                  onClick={() => onChange(learner.id, meeting.id, "")}>
+                  {strings.education.notRecorded}
+                </Button>
+              </Inline>
+            )}
+            {record.error && <p role="alert" className="text-sm text-destructive">{record.error}</p>}
+          </Stack>
         ) : (
           <Typography as="p">
             {record?.displayLabel ??

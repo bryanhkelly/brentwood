@@ -193,6 +193,7 @@ export type PilotState = {
   completed: string[];
   notes: Record<string, string>;
   attendance: Record<string, string>;
+  roomOperations: RoomOperationsState;
   scores: Record<string, string>;
   applicantEnrolled: boolean;
   replies: PilotMessage[];
@@ -205,6 +206,24 @@ export type PilotState = {
   launch: LaunchSnapshot;
   website: WebsiteSnapshot;
 };
+
+export type RoomOperationsState = {
+  selected: string | null;
+  rooms: Record<string, boolean>;
+  sessions: Record<string, "active" | "complete">;
+  readiness: Record<string, string[]>;
+  records: { id: string; sessionId: string; room: string; learnerId: string; kind: "observation" | "learner-support" | "facility" | "technology"; detail: string; recordedAt: string }[];
+};
+
+function restoreRoomOperations(raw: unknown): RoomOperationsState {
+  const value = raw && typeof raw === "object" ? raw as Partial<RoomOperationsState> : {};
+  const ids = new Set(meetings.map((meeting) => meeting.id));
+  const rooms = Object.fromEntries(Object.entries(value.rooms ?? {}).filter(([key, open]) => key.length <= 250 && typeof open === "boolean"));
+  const sessions = Object.fromEntries(Object.entries(value.sessions ?? {}).filter(([id, phase]) => ids.has(id) && (phase === "active" || phase === "complete")));
+  const readiness = Object.fromEntries(Object.entries(value.readiness ?? {}).filter(([key, checks]) => key.length <= 250 && Array.isArray(checks)).map(([key, checks]) => [key, [...new Set(checks.filter(check => ["safety", "equipment", "materials"].includes(check)))]]));
+  const records = Array.isArray(value.records) ? value.records.filter(record => record && typeof record.id === "string" && ids.has(record.sessionId) && typeof record.room === "string" && typeof record.learnerId === "string" && ["observation", "learner-support", "facility", "technology"].includes(record.kind) && typeof record.detail === "string" && typeof record.recordedAt === "string").slice(-200) : [];
+  return { selected: typeof value.selected === "string" && ids.has(value.selected) ? value.selected : null, rooms, sessions, readiness, records };
+}
 
 export function initialState(): PilotState {
   return {
@@ -263,6 +282,7 @@ export function initialState(): PilotState {
     profileRevision: 1,
     launch: { ...initialLaunch },
     website: { ...initialWebsite, revisions: [], approved: [] },
+    roomOperations: restoreRoomOperations(null),
     attendance: Object.fromEntries(
       learners.flatMap((row, index) => [
         [row.id + ":m1", index === 2 ? "late" : "present"],
@@ -294,7 +314,7 @@ export function restoreState(raw: string | null): PilotState {
     const baseline = initialState();
     const people = enrolledPeople({ applicantEnrolled: value.applicantEnrolled === true });
     const attendance = restoreCells(value.attendance, baseline.attendance, people, meetings, (v) =>
-      ["", "present", "late", "absent"].includes(v),
+      ["", "present", "late", "absent", "excused", "partial"].includes(v),
     );
     const scores = restoreCells(
       value.scores,
@@ -406,6 +426,7 @@ export function restoreState(raw: string | null): PilotState {
       launch: restoreLaunch(value.launch, website.published !== null),
       notes,
       attendance,
+      roomOperations: restoreRoomOperations(value.roomOperations),
       scores,
       applicantEnrolled: value.applicantEnrolled === true,
       replies: restorePilotMessages(value.replies),
