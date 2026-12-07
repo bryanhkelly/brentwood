@@ -1,3 +1,4 @@
+import { personalProgramProjection, personalSkillEvidence, personalCredentialProjection, personalLearningRecommendations, personalLearningOfferings, enrollDemo } from "./ecosystem-state.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { advanceSurvey, submitSurvey } from "./survey-state.ts";
@@ -1905,4 +1906,43 @@ test("resources require verification, pin immutable revisions and revoke purpose
   const revoked = revokeResourceGrant(granted, "community", "grant-1");
   assert.equal(resourceGrantActive(revoked.grants[0]!, 99), false);
   assert.deepEqual(restoreResources(revoked), revoked);
+});
+
+test("personal learning records survive reload without changing another learner's record", () => {
+  const seed = initialState();
+  assert.equal(seed.personalLearning.adult?.["demo-finance"]?.length, 4);
+  assert.equal(seed.personalLearning.olderAdult?.["demo-finance"]?.length, 1);
+  assert.deepEqual(seed.ecosystem, {});
+  const next = {
+    ...seed,
+    personalLearning: {
+      ...seed.personalLearning,
+      adult: { ...seed.personalLearning.adult, "demo-community": ["Healthy habits", "Community resources"] },
+    },
+  };
+  const restored = restoreState(JSON.stringify(next));
+  assert.deepEqual(restored.personalLearning, next.personalLearning);
+  assert.deepEqual(restored.ecosystem, seed.ecosystem);
+  assert.deepEqual(restored.personalLearning.olderAdult, seed.personalLearning.olderAdult);
+  assert.deepEqual(resolveRoute("/personal-learning/classes/demo-finance?lesson=budgeting"), {
+    kind: "personalLearningClass",
+    classId: "demo-finance",
+    lesson: "budgeting",
+  });
+});
+
+test("personal pathways, skills, credentials and recommendations derive from separate learning records", () => {
+  const seed = initialState();
+  const adult = seed.personalLearning.adult ?? {};
+  const older = seed.personalLearning.olderAdult ?? {};
+  assert.equal(personalProgramProjection("adult", adult)[0]?.completed, 1);
+  assert.equal(personalProgramProjection("olderAdult", older)[0]?.completed, 0);
+  assert.equal(personalCredentialProjection("adult", adult).length, 2);
+  assert.equal(personalCredentialProjection("olderAdult", adult).length, 0);
+  assert.ok(personalSkillEvidence(adult).some((item) => item.skill === "Budget planning"));
+  assert.ok(!personalSkillEvidence(adult).some((item) => item.skill === "Digital safety"));
+  const next = enrollDemo(adult, "demo-technology", personalLearningOfferings);
+  assert.equal(personalLearningRecommendations(next).length, 0);
+  assert.ok(!Object.hasOwn(adult, "demo-technology"));
+  assert.equal(personalProgramProjection("adult", next)[0]?.completed, 1);
 });
