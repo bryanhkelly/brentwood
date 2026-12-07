@@ -509,6 +509,30 @@ test("audience preparation is revisioned and independent of placement and staff 
   assert.equal(saveAudienceDraft(staff, "family", "New application notes", true).family?.submittedRevision, null);
 });
 
+test("audience evidence requires a complete submission and pins operator review to the submitted revision", async () => {
+  const { saveAudienceDraft, submitAudienceDraft, reviewAudienceDraft, launchAudienceEvidence } =
+    await import("../../src/reference/fixtures/site-launch-state.ts");
+  const seed = initialState();
+  const incomplete = saveAudienceDraft({}, "family", "Application notes", true, ["guardian", "unknown"]);
+  assert.deepEqual(incomplete.family?.evidence, ["guardian"]);
+  assert.equal(submitAudienceDraft(incomplete, "family"), incomplete);
+  assert.equal(reviewAudienceDraft(incomplete, "family", "accepted", "Reviewed"), incomplete);
+  const ready = saveAudienceDraft(incomplete, "family", "Application notes", true,
+    launchAudienceEvidence.family.map((item) => item.id));
+  const submitted = submitAudienceDraft(ready, "family");
+  assert.equal(reviewAudienceDraft(submitted, "family", "accepted", ""), submitted);
+  const reviewed = reviewAudienceDraft(submitted, "family", "returned", "Clarify application");
+  assert.equal(reviewed.family?.review?.decision, "returned");
+  assert.equal(reviewAudienceDraft(reviewed, "family", "accepted", "Reviewed"), reviewed);
+  const restored = restoreState(JSON.stringify({ ...seed, launch: { ...seed.launch, audienceDrafts: reviewed } }));
+  assert.deepEqual(restored.launch.audienceDrafts, reviewed);
+  assert.equal(restored.applicantEnrolled, false);
+  const revised = saveAudienceDraft(reviewed, "family", "Updated application notes", true);
+  assert.equal(revised.family?.review, undefined);
+  assert.equal(revised.family?.submittedRevision, null);
+  assert.equal(revised.family?.revision, 3);
+});
+
 test("outreach snapshots survive reload and only reviewed active email materials can seed campaigns", async () => {
   const { initialOutreachDraft, composeOutreach, saveOutreach, eligibleCampaign } =
     await import("../../src/reference/fixtures/outreach-state.ts");
