@@ -1,0 +1,70 @@
+import type { cn } from "../../lib/utils";
+import type { Button } from "../ui/button";
+import type { Inline } from "../ui/layout";
+import type { Input } from "../ui/input";
+import type { Select } from "../ui/select";
+import type { Checkbox } from "../ui/choice";
+import type { OverflowMenu } from "../ui/menu";
+import type { ProductIcon } from "../ui/product-icon";
+import type { Typography } from "../ui/typography";
+import type { Timestamp } from "../workflow/recorded-time";
+import type { EmptyState } from "./empty-state";
+import type { Avatar } from "./workspace-panel";
+import type { Link } from "../ui/link";
+import type { useBrentwood } from "../ui/provider";
+
+export type NotificationItem = {
+  id: string;
+  title: string;
+  body: string;
+  occurredAt: string;
+  status: "read" | "unread" | "dismissed";
+  href?: string;
+  category?: "Learning" | "Communications" | "Schedule" | "Community" | "Operations" | "Commercial" | "Account & security" | "Product updates";
+  context?: string;
+  sender?: { name: string; photoSrc?: string };
+  topic?: string;
+  groupKey?: string;
+  priority?: "routine" | "action-required";
+  actionLabel?: string;
+  snoozedUntil?: string;
+  topicState?: "muted" | "followed";
+};
+
+export type ManagementAction = "snooze" | "resume" | "mute" | "follow" | "unfollow";
+
+export type NotificationFeedProps = {
+  items: readonly NotificationItem[];
+  filter: "all" | "unread";
+  onFilterChange: (filter: "all" | "unread") => void;
+  busy?: boolean;
+  onStatusChange: (id: string, status: NotificationItem["status"]) => void;
+  onReadAll?: () => void;
+  canChangeStatus?: (item: NotificationItem, next: NotificationItem["status"]) => boolean;
+  timeZone?: string;
+  compact?: boolean;
+  limit?: number;
+  includeDismissed?: boolean;
+  onNavigate?: () => void;
+  onManage?: (item: NotificationItem, action: ManagementAction) => void;
+  onBulkStatusChange?: (ids: readonly string[], status: NotificationItem["status"]) => void;
+  /** Owner-supplied clock keeps relative times and groups stable across rendering. */
+  now?: string;
+};
+
+export type NotificationFeedControls = {
+  cn: typeof cn;
+  Button: typeof Button;
+  Inline: typeof Inline;
+  Input: typeof Input;
+  Select: typeof Select;
+  Checkbox: typeof Checkbox;
+  OverflowMenu: typeof OverflowMenu;
+  ProductIcon: typeof ProductIcon;
+  Typography: typeof Typography;
+  Timestamp: typeof Timestamp;
+  EmptyState: typeof EmptyState;
+  Avatar: typeof Avatar;
+  Link: typeof Link;
+  useBrentwood: typeof useBrentwood;
+};

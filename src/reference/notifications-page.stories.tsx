@@ -50,14 +50,20 @@ export const Interactive: Story = {
     await expect(canvas.getByRole("main")).toHaveAccessibleName("Notifications");
     await expect(canvas.queryByRole("button", { name: "Mark all as read" })).not.toBeInTheDocument();
     await expect(canvas.queryByRole("menuitem", { name: "Dismiss" })).not.toBeInTheDocument();
-    await userEvent.click(canvas.getByRole("button", { name: "Actions: Class materials available" }));
+    await userEvent.click(await canvas.findByRole("button", { name: "Actions: Class materials available" }));
     await userEvent.click(canvas.getByRole("menuitem", { name: "Mark as read", exact: true }));
     await expect(canvas.getByText("0 unread updates")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Unread" }));
     await expect(canvas.queryByRole("heading", { name: /Class materials available/ })).not.toBeInTheDocument();
   },
 };
-export const VisualReview: Story = { render: () => <Example /> };
-export const Empty: Story = { render: () => <Example empty /> };
+export const VisualReview: Story = {
+  render: () => <Example />,
+  play: async ({ canvasElement }) => { await within(canvasElement).findByRole("region", { name: "Activity feed" }); },
+};
+export const Empty: Story = {
+  render: () => <Example empty />,
+  play: async ({ canvasElement }) => { await within(canvasElement).findByText("No notifications"); },
+};
 export const Loading: Story = { render: () => <Example loading /> };
 export const Error: Story = { render: () => <Example error="Notifications could not be loaded." /> };

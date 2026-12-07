@@ -567,6 +567,7 @@ export function ProductNotificationLink({
   preferencesHref?: string;
 }) {
   const [filter, setFilter] = useState<"all" | "unread">("all");
+  const [trayOpen, setTrayOpen] = useState(false);
   const name = unread > 0 ? `${label}, ${unread} unread` : label;
   const bell = (
     <>
@@ -581,6 +582,7 @@ export function ProductNotificationLink({
       <Popover
         wide
         label="Notifications"
+        onOpenChange={setTrayOpen}
         footer={(close) => (
           <Inline justify="between">
             <Link href={href} onClick={close}>
@@ -599,7 +601,7 @@ export function ProductNotificationLink({
           </Button>
         )}
       >
-        {(close) => (
+        {(close) => trayOpen && (
           <NotificationFeed
             {...feed}
             filter={filter}

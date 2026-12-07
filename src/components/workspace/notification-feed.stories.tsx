@@ -56,7 +56,7 @@ export const ReadAndDismiss: Story = {
   render: () => <Example />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("1 unread update")).toBeVisible();
+    await expect(await canvas.findByText("1 unread update")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Actions: Attendance reminder" }));
     await userEvent.click(canvas.getByRole("menuitem", { name: "Mark as read", exact: true }));
     await expect(canvas.getByText("0 unread updates")).toBeVisible();

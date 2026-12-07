@@ -250,6 +250,7 @@ try {
     await page.goto(origin + "/#" + path);
     await page.getByRole("main").waitFor();
     assert.equal(await page.getByRole("heading", { name: "Experience unavailable" }).count(), 0, path);
+    if (path === "/notifications") await page.getByRole("main").getByRole("region", { name: "Activity feed" }).waitFor();
     await verifySurface(name);
   }
   await page.goto(origin + "/#/register/digital");

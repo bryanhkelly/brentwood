@@ -61,10 +61,10 @@ export const Interactive: Story = {
   render: () => <Example />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("2 unread updates")).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Actions: Class materials available" }));
+    await expect(await canvas.findByText("2 unread updates")).toBeVisible();
+    await userEvent.click(await canvas.findByRole("button", { name: "Actions: Class materials available" }));
     await userEvent.click(canvas.getByRole("menuitem", { name: "Mark as read", exact: true }));
-    await expect(canvas.getByText("1 unread update")).toBeVisible();
+    await expect(await canvas.findByText("1 unread update")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Unread" }));
     await expect(canvas.queryByRole("heading", { name: /Class materials available/ })).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Mark all as read" }));
@@ -72,10 +72,13 @@ export const Interactive: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "All updates" }));
     await userEvent.click(canvas.getByRole("button", { name: "Actions: Class materials available" }));
     await userEvent.click(canvas.getByRole("menuitem", { name: "Mark unread", exact: true }));
-    await expect(canvas.getByText("1 unread update")).toBeVisible();
+    await expect(await canvas.findByText("1 unread update")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Actions: Conference reminder" }));
     await userEvent.click(canvas.getByRole("menuitem", { name: "Dismiss", exact: true }));
     await expect(canvas.queryByRole("heading", { name: /Conference reminder/ })).not.toBeInTheDocument();
   },
 };
-export const VisualReview: Story = { render: () => <Example /> };
+export const VisualReview: Story = {
+  render: () => <Example />,
+  play: async ({ canvasElement }) => { await within(canvasElement).findByRole("region", { name: "Activity feed" }); },
+};
