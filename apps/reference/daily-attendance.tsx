@@ -1,0 +1,244 @@
+import { useState } from "react";
+import {
+  AttendancePage,
+  Button,
+  Drawer,
+  Field,
+  Inline,
+  LearnerRecordsPage,
+  Notice,
+  Panel,
+  RecordFacts,
+  Select,
+  Stack,
+  Textarea,
+} from "@becomuna/brentwood";
+import {
+  currentDailyRecords,
+  dailyDate,
+  dailyLabel,
+  dailyPeople,
+  dailyStates,
+  recordDaily,
+  requestExcuse,
+  resolveAbsenceNotice,
+  reviewExcuse,
+  submitAbsenceNotice,
+  type DailyAttendanceState,
+  type DailyStatus,
+} from "./daily-attendance-state";
+
+function status(value: DailyStatus) {
+  return { label: dailyLabel(value), tone: value === "present" ? ("success" as const) : ("attention" as const) };
+}
+
+export function DailyAttendanceExperience({
+  state,
+  update,
+  staff,
+  family = false,
+  navigation,
+}: {
+  state: DailyAttendanceState;
+  update: (next: DailyAttendanceState) => void;
+  staff: boolean;
+  family?: boolean;
+  navigation?: React.ReactNode;
+}) {
+  const [filter, setFilter] = useState("all");
+  const [selected, setSelected] = useState("");
+  const [person, setPerson] = useState("alex");
+  const [day, setDay] = useState("2026-12-07");
+  const [value, setValue] = useState<DailyStatus>("present");
+  const [evidence, setEvidence] = useState("");
+  const [reason, setReason] = useState("");
+  const [reviewReason, setReviewReason] = useState("");
+  const current = currentDailyRecords(state);
+  const record = current.find((item) => item.id === selected);
+  const records = staff ? current : current.filter((item) => item.person === "alex");
+  const save = () => {
+    const next = recordDaily(state, record?.person ?? person, record?.date ?? day, value, evidence, record?.id);
+    if (next !== state) {
+      update(next);
+      setSelected("");
+    }
+  };
+  const notes = (
+    <Panel title="Absence notices" description="A notice is not an official attendance record.">
+      <Stack>
+        {state.notices.map((notice, index) => (
+          <Panel key={index} title={dailyDate(notice.date)}>
+            <Stack>
+              <RecordFacts items={[{ label: "Reason", value: notice.reason }, { label: "Status", value: notice.state }]} />
+              {staff && notice.state === "submitted" && (
+                <Button onClick={() => update(resolveAbsenceNotice(state, index, "acknowledged"))}>
+                  Acknowledge absence notice
+                </Button>
+              )}
+              {!staff && notice.state !== "withdrawn" && (
+                <Button variant="outline" onClick={() => update(resolveAbsenceNotice(state, index, "withdrawn"))}>
+                  Withdraw absence notice
+                </Button>
+              )}
+            </Stack>
+          </Panel>
+        ))}
+        {!staff && !state.notices.some((notice) => notice.state !== "withdrawn") && (
+          <>
+            <Field label="Absence notice reason" required>
+              <Textarea value={reason} onChange={(event) => setReason(event.target.value)} />
+            </Field>
+            <Button disabled={!reason.trim()} onClick={() => update(submitAbsenceNotice(state, "2026-12-07", reason))}>
+              Report absence for Dec 7
+            </Button>
+          </>
+        )}
+      </Stack>
+    </Panel>
+  );
+  const excuses = (
+    <Panel title="Attendance excuse requests">
+      <Stack>
+        {state.excuses.length === 0 && <Notice>No excuse requests recorded.</Notice>}
+        {state.excuses.map((request) => (
+          <Panel key={request.id} title={"Alex Morgan · " + request.id}>
+            <Stack>
+              <RecordFacts items={[
+                { label: "Reason", value: request.reason },
+                { label: "Decision", value: request.decision },
+                ...(request.reviewReason ? [{ label: "Review reason", value: request.reviewReason }] : []),
+              ]} />
+              {staff && request.decision === "pending" && current.some((item) => item.id === request.attendanceId) && (
+                <>
+                  <Field label="Excuse review reason" required>
+                    <Textarea value={reviewReason} onChange={(event) => setReviewReason(event.target.value)} />
+                  </Field>
+                  <Inline>
+                    <Button disabled={!reviewReason.trim()} onClick={() => update(reviewExcuse(state, request.id, "approved", reviewReason))}>
+                      Approve excuse
+                    </Button>
+                    <Button variant="outline" disabled={!reviewReason.trim()} onClick={() => update(reviewExcuse(state, request.id, "denied", reviewReason))}>
+                      Deny excuse
+                    </Button>
+                  </Inline>
+                </>
+              )}
+            </Stack>
+          </Panel>
+        ))}
+      </Stack>
+    </Panel>
+  );
+  if (!staff) {
+    return (
+      <LearnerRecordsPage
+        view="attendance"
+        family={family}
+        navigation={navigation}
+        state={{
+          kind: "ready",
+          rows: records.map((item) => ({
+            id: item.id,
+            title: "Official daily attendance",
+            period: dailyDate(item.date),
+            detail: "Revision " + item.revision,
+            status: status(item.state),
+          })),
+        }}
+        filters={
+          <Stack>
+            {notes}
+            <Panel title="Request an attendance excuse">
+              <Stack>
+                {records.filter((item) => ["absent", "late", "partial"].includes(item.state) &&
+                  !state.excuses.some((request) => request.attendanceId === item.id)).map((item) => (
+                    <Button key={item.id} variant="outline" onClick={() => { setSelected(item.id); setEvidence(""); }}>
+                      Request excuse · {dailyDate(item.date)}
+                    </Button>
+                  ))}
+                {record && (
+                  <>
+                    <Field label="Excuse reason" required>
+                      <Textarea value={evidence} onChange={(event) => setEvidence(event.target.value)} />
+                    </Field>
+                    <Button disabled={!evidence.trim()} onClick={() => {
+                      update(requestExcuse(state, record.id, evidence));
+                      setSelected("");
+                    }}>Submit excuse request</Button>
+                  </>
+                )}
+              </Stack>
+            </Panel>
+            {excuses}
+          </Stack>
+        }
+      />
+    );
+  }
+  return (
+    <AttendancePage
+      context="Valor Academy · December 2026 · Pacific time"
+      state={{
+        kind: "ready",
+        rows: records.filter((item) => filter === "all" || dailyLabel(item.state) === filter).map((item) => ({
+          id: item.id,
+          learner: dailyPeople.find((person) => person.id === item.person)!.name,
+          context: "Grade 10",
+          date: dailyDate(item.date),
+          status: status(item.state),
+          revision: "Current · revision " + item.revision,
+          evidence: item.evidence,
+          correctionAllowed: true,
+        })),
+      }}
+      summary={[
+        { label: "Current records", value: String(records.length) },
+        { label: "Present", value: String(records.filter((item) => item.state === "present").length) },
+        { label: "Late / absent", value: String(records.filter((item) => ["late", "absent"].includes(item.state)).length) },
+        { label: "Excused", value: String(records.filter((item) => item.state === "excused").length) },
+      ]}
+      filters={<Field label="Attendance state"><Select value={filter} onChange={(event) => setFilter(event.target.value)}>
+        <option value="all">All states</option>
+        {dailyStates.map((item) => <option key={item}>{dailyLabel(item)}</option>)}
+      </Select></Field>}
+      actions={<Button onClick={() => { setSelected("new"); setEvidence(""); setValue("present"); }}>Record daily attendance</Button>}
+      onCorrect={(id) => { setSelected(id); setEvidence(""); setValue(current.find((item) => item.id === id)!.state); }}
+      editor={
+        <Stack>
+          {notes}
+          {excuses}
+          <Drawer open={!!selected} title={record ? "Correct daily attendance" : "Record daily attendance"} onClose={() => setSelected("")}>
+            <Stack>
+              {!record ? (
+                <>
+                  <Field label="Learner"><Select value={person} onChange={(event) => setPerson(event.target.value)}>
+                    {dailyPeople.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                  </Select></Field>
+                  <Field label="Attendance date"><Select value={day} onChange={(event) => setDay(event.target.value)}>
+                    <option value="2026-12-07">Dec 7, 2026</option>
+                    <option value="2026-12-04">Dec 4, 2026</option>
+                  </Select></Field>
+                </>
+              ) : (
+                <RecordFacts items={state.records.filter((item) => item.person === record.person && item.date === record.date).map((item) => ({
+                  label: "Revision " + item.revision,
+                  value: dailyLabel(item.state) + " · " + item.evidence,
+                }))} />
+              )}
+              <Field label="New attendance state"><Select value={value} onChange={(event) => setValue(event.target.value as DailyStatus)}>
+                {dailyStates.map((item) => <option key={item} value={item}>{dailyLabel(item)}</option>)}
+              </Select></Field>
+              <Field label="Attendance evidence" required>
+                <Textarea value={evidence} onChange={(event) => setEvidence(event.target.value)} />
+              </Field>
+              {!record && current.some((item) => item.person === person && item.date === day) && <Notice>Use correction for an existing record.</Notice>}
+              <Button disabled={!evidence.trim() || (!record && current.some((item) => item.person === person && item.date === day))} onClick={save}>
+                {record ? "Save correction" : "Save attendance record"}
+              </Button>
+            </Stack>
+          </Drawer>
+        </Stack>
+      }
+    />
+  );
+}

@@ -141,7 +141,11 @@ export function releaseAssignmentGrade(records: AssignmentRecord[], id: string, 
   });
 }
 
-function changeAssignment(records: AssignmentRecord[], id: string, change: (record: AssignmentRecord) => AssignmentRecord) {
+function changeAssignment(
+  records: AssignmentRecord[],
+  id: string,
+  change: (record: AssignmentRecord) => AssignmentRecord,
+) {
   const record = records.find((item) => item.id === id);
   if (!record) return records;
   const next = change(record);

@@ -16,6 +16,7 @@ import { restoreCalendarEvents, type PersonalCalendarEvent } from "./calendar-st
 import { initialConferences, restoreConferences, type ConferenceState } from "./conference-state.ts";
 import { initialAssignments, restoreAssignments, type AssignmentRecord } from "./assignment-state.ts";
 import { initialAssessment, restoreAssessment, type AssessmentState } from "./assessment-state.ts";
+import { initialDailyAttendance, restoreDailyAttendance, type DailyAttendanceState } from "./daily-attendance-state.ts";
 import { defaultSurveyQuestion, restoreSurveyStage, surveyQuestionValue, type SurveyStage } from "./survey-state.ts";
 import { initialEvents, restoreEvents, type CommunityEvent } from "./event-state.ts";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning.ts";
@@ -204,6 +205,7 @@ export type PilotState = {
   scores: Record<string, string>;
   assignments: AssignmentRecord[];
   assessment: AssessmentState;
+  dailyAttendance: DailyAttendanceState;
   applicantEnrolled: boolean;
   applicantSeat?: "held" | "waitlisted" | "released";
   replies: PilotMessage[];
@@ -285,6 +287,7 @@ export function initialState(): PilotState {
     ),
     assignments: initialAssignments(),
     assessment: initialAssessment(),
+    dailyAttendance: initialDailyAttendance(),
     scores: Object.fromEntries(
       learners.flatMap((row, index) => [
         [row.id + ":a1", String(18 - index)],
@@ -435,6 +438,7 @@ export function restoreState(raw: string | null): PilotState {
       scores,
       assignments: restoreAssignments(value.assignments),
       assessment: restoreAssessment(value.assessment),
+      dailyAttendance: restoreDailyAttendance(value.dailyAttendance),
       applicantEnrolled: value.applicantEnrolled === true,
       ...(!value.applicantEnrolled &&
       (value.applicantSeat === "held" || value.applicantSeat === "waitlisted" || value.applicantSeat === "released")

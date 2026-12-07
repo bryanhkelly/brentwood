@@ -1342,6 +1342,27 @@ try {
   await announcements.getByRole("button", { name: "Close", exact: true }).click();
   await page.goto(origin + "/#/learning");
   assert.equal(await broadcasts.getByText("Learner service bulletin").count(), 0);
+  // A family notice, daily record and approved excuse are separate persistent operations.
+  await page.goto(origin + "/#/family/attendance");
+  await page.getByLabel("Absence notice reason").fill("Medical appointment");
+  await page.getByRole("button", { name: "Report absence for Dec 7" }).click();
+  await page.goto(origin + "/#/teaching/attendance");
+  await page.getByRole("button", { name: "Acknowledge absence notice" }).click();
+  await page.getByRole("button", { name: "Record daily attendance", exact: true }).click();
+  await page.getByLabel("New attendance state").selectOption("absent");
+  await page.getByLabel("Attendance evidence").fill("Staff observation");
+  await page.getByRole("button", { name: "Save attendance record" }).click();
+  await page.goto(origin + "/#/family/attendance");
+  await page.getByRole("button", { name: "Request excuse · Dec 7, 2026" }).click();
+  await page.getByLabel("Excuse reason").fill("Medical appointment");
+  await page.getByRole("button", { name: "Submit excuse request" }).click();
+  await page.goto(origin + "/#/teaching/attendance");
+  await page.getByLabel("Excuse review reason").fill("Verified explanation");
+  await page.getByRole("button", { name: "Approve excuse" }).click();
+  await page.goto(origin + "/#/family/attendance");
+  await page.reload();
+  await page.getByRole("row", { name: /Dec 7, 2026.*Excused/ }).waitFor();
+
   assert.deepEqual(external, [], "Reference app attempted external network access");
   assert.deepEqual(errors, [], "Reference app raised browser errors");
   console.log("Reference learner journey passed");

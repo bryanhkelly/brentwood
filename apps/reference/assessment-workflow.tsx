@@ -65,7 +65,9 @@ export function AssessmentExperience({
           {state.attempt === "none" ? (
             <Panel title="Assessment access">
               <Stack>
-                <Notice>{state.access ? "Your access grant is active." : "Waiting for an authorized access grant."}</Notice>
+                <Notice>
+                  {state.access ? "Your access grant is active." : "Waiting for an authorized access grant."}
+                </Notice>
                 <Button disabled={!state.access} onClick={() => update(startAssessment(state))}>
                   Start assessment
                 </Button>
@@ -226,10 +228,18 @@ export function AssessmentExperience({
                 </Field>
                 <Inline>
                   <Button onClick={() => update(reviewAssessment(state, "accepted", reason))}>Accept result</Button>
-                  <Button disabled={!reason.trim()} variant="outline" onClick={() => update(reviewAssessment(state, "returned", reason))}>
+                  <Button
+                    disabled={!reason.trim()}
+                    variant="outline"
+                    onClick={() => update(reviewAssessment(state, "returned", reason))}
+                  >
                     Return for scoring
                   </Button>
-                  <Button disabled={!reason.trim()} variant="outline" onClick={() => update(reviewAssessment(state, "rejected", reason))}>
+                  <Button
+                    disabled={!reason.trim()}
+                    variant="outline"
+                    onClick={() => update(reviewAssessment(state, "rejected", reason))}
+                  >
                     Reject result
                   </Button>
                 </Inline>

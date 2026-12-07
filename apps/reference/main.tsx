@@ -43,6 +43,7 @@ import { restoreClassroomLearner } from "../../src/reference/fixtures/classroom-
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
 import { assignmentStatus, releasedGrade } from "./assignment-state";
 import { AssessmentExperience } from "./assessment-workflow";
+import { DailyAttendanceExperience } from "./daily-attendance";
 import { assessmentTitle } from "./assessment-state";
 import { launchSchedule } from "../../src/reference/fixtures/site-launch-state";
 import {
@@ -1622,6 +1623,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         learner={route.kind === "assessmentAttempt"}
         state={state.assessment}
         update={(assessment) => update({ ...state, assessment })}
+      />
+    );
+  } else if (route.kind === "staffAttendance") {
+    page = (
+      <DailyAttendanceExperience
+        key={epoch}
+        staff
+        state={state.dailyAttendance}
+        update={(dailyAttendance) => update({ ...state, dailyAttendance })}
       />
     );
   } else if (isExtended) {

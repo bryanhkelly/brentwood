@@ -1537,3 +1537,23 @@ test("assessment gates access, exact response, score, review, adoption and relea
   assert.equal(record.released, true);
   assert.deepEqual(restoreState(JSON.stringify({ ...initialState(), assessment: record })).assessment, record);
 });
+
+test("daily attendance corrections, notices and excuse approvals preserve independent records", async () => {
+  const { currentDailyRecords, recordDaily, requestExcuse, reviewExcuse, submitAbsenceNotice, resolveAbsenceNotice } =
+    await import("./daily-attendance-state.ts");
+  const seed = initialState();
+  const notice = submitAbsenceNotice(seed.dailyAttendance, "2026-12-07", "Appointment");
+  assert.deepEqual(notice.records, seed.dailyAttendance.records);
+  const acknowledged = resolveAbsenceNotice(notice, 0, "acknowledged");
+  const recorded = recordDaily(acknowledged, "alex", "2026-12-07", "absent", "Staff observation");
+  const row = currentDailyRecords(recorded).find((item) => item.person === "alex" && item.date === "2026-12-07")!;
+  assert.equal(recordDaily(recorded, "alex", row.date, "late", "No prior"), recorded);
+  const requested = requestExcuse(recorded, row.id, "Appointment");
+  assert.equal(currentDailyRecords(requested).find((item) => item.id === row.id)?.state, "absent");
+  const approved = reviewExcuse(requested, requested.excuses[0]!.id, "approved", "Verified appointment");
+  assert.equal(approved.records.at(-1)?.priorId, row.id);
+  assert.equal(approved.records.at(-1)?.state, "excused");
+  assert.equal(currentDailyRecords(approved).some((item) => item.id === row.id), false);
+  assert.deepEqual(restoreState(JSON.stringify({ ...seed, dailyAttendance: approved })).dailyAttendance, approved);
+  assert.deepEqual(seed.attendance, initialState().attendance);
+});

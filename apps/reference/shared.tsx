@@ -17,6 +17,7 @@ import { pilotClass } from "../../src/reference/fixtures/pilot-learning";
 import { AssignmentAuthor, AssignmentDetail } from "./assignment-workflow";
 import { assignmentStatus, releasedGrade } from "./assignment-state";
 import { assessmentTitle } from "./assessment-state";
+import { DailyAttendanceExperience } from "./daily-attendance";
 import { routes, accountSectionPath, assignmentPath, calendarPath, type CalendarScope } from "./routes";
 import {
   notificationItems,
@@ -84,7 +85,8 @@ export function SharedExperience({
 
   if (kind === "assignments" || kind === "grades") {
     const staff = persona === "teaching";
-    const permitted = staff || persona === "dashboard" || persona === "family" || persona === "registrar" || persona === "siteHome";
+    const permitted =
+      staff || persona === "dashboard" || persona === "family" || persona === "registrar" || persona === "siteHome";
     const visible = permitted ? state.assignments.filter((record) => staff || record.state === "published") : [];
     const assignment = visible.find((record) => record.id === assignmentId);
     const dueDate = assignment?.dueDate;
@@ -109,7 +111,12 @@ export function SharedExperience({
           feedback: result?.feedback,
         };
       });
-    if (kind === "grades" && permitted && state.assessment.released && assessmentTitle.toLowerCase().includes(query.toLowerCase()))
+    if (
+      kind === "grades" &&
+      permitted &&
+      state.assessment.released &&
+      assessmentTitle.toLowerCase().includes(query.toLowerCase())
+    )
       rows.push({
         id: "assessment-pilot",
         title: assessmentTitle,
@@ -178,6 +185,17 @@ export function SharedExperience({
             />
           ) : undefined
         }
+      />
+    );
+  }
+  if ((kind === "attendance" || kind === "familyRecords") && (persona === "dashboard" || persona === "family")) {
+    return (
+      <DailyAttendanceExperience
+        staff={false}
+        family={persona === "family"}
+        state={state.dailyAttendance}
+        update={(dailyAttendance) => update({ ...state, dailyAttendance })}
+        navigation={<Button variant="outline" onClick={() => go(persona === "family" ? routes.family.path : routes.learning.path)}>Back to overview</Button>}
       />
     );
   }

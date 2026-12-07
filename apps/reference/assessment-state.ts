@@ -1,7 +1,15 @@
 import { validPoints } from "./assignment-state.ts";
 
 export const assessmentTitle = "Digital information skills assessment";
-export const assessmentStages = ["none", "item", "itemPublished", "form", "formPublished", "administration", "open"] as const;
+export const assessmentStages = [
+  "none",
+  "item",
+  "itemPublished",
+  "form",
+  "formPublished",
+  "administration",
+  "open",
+] as const;
 type Stage = (typeof assessmentStages)[number];
 type Review = "accepted" | "returned" | "rejected";
 export type AssessmentState = {
@@ -119,7 +127,9 @@ export function restoreAssessment(raw: unknown): AssessmentState {
   const response =
     access && typeof value.response === "string" && value.response.trim() ? value.response.trim().slice(0, 12000) : "";
   const responseRevision =
-    response && Number.isSafeInteger(value.responseRevision) && value.responseRevision! > 0 ? value.responseRevision! : 0;
+    response && Number.isSafeInteger(value.responseRevision) && value.responseRevision! > 0
+      ? value.responseRevision!
+      : 0;
   const attempt =
     access && value.attempt === "submitted" && responseRevision
       ? "submitted"
@@ -127,7 +137,9 @@ export function restoreAssessment(raw: unknown): AssessmentState {
         ? "in_progress"
         : "none";
   const score =
-    attempt === "submitted" && scorer && typeof value.score === "string" && validPoints(value.score, 5) ? value.score : "";
+    attempt === "submitted" && scorer && typeof value.score === "string" && validPoints(value.score, 5)
+      ? value.score
+      : "";
   const scoreRevision =
     score && Number.isSafeInteger(value.scoreRevision) && value.scoreRevision! > 0 ? value.scoreRevision! : 0;
   const finalized = !!scoreRevision && value.finalized === true;
@@ -142,7 +154,9 @@ export function restoreAssessment(raw: unknown): AssessmentState {
     stage,
     prompt: typeof value.prompt === "string" && value.prompt.trim() ? value.prompt.trim().slice(0, 2000) : seed.prompt,
     scoringKey:
-      typeof value.scoringKey === "string" && value.scoringKey.trim() ? value.scoringKey.trim().slice(0, 2000) : seed.scoringKey,
+      typeof value.scoringKey === "string" && value.scoringKey.trim()
+        ? value.scoringKey.trim().slice(0, 2000)
+        : seed.scoringKey,
     access,
     scorer,
     attempt,
@@ -151,7 +165,9 @@ export function restoreAssessment(raw: unknown): AssessmentState {
     score: scoreRevision ? score : "",
     scoreRevision,
     finalized,
-    ...(review ? { review, reviewReason: typeof value.reviewReason === "string" ? value.reviewReason.slice(0, 1000) : "" } : {}),
+    ...(review
+      ? { review, reviewReason: typeof value.reviewReason === "string" ? value.reviewReason.slice(0, 1000) : "" }
+      : {}),
     adopted,
     released: adopted && value.released === true,
   };

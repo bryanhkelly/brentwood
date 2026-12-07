@@ -7,7 +7,6 @@ import { CourseExample } from "../../src/reference/fixtures/course-profile-page-
 import { StudyGroupExample } from "../../src/reference/fixtures/study-group-profile-page-example";
 import { CollaborationExample } from "../../src/reference/fixtures/collaboration-example";
 
-import { AttendanceExample } from "../../src/reference/fixtures/attendance-example";
 import { AccountLifecycle } from "../../src/reference/fixtures/account-example";
 
 import { ClassroomDisplayExample } from "../../src/reference/fixtures/facilitated-learning-example";
@@ -18,7 +17,6 @@ export const extendedPages = {
   relationships: () => <RelationshipsExample />,
   classification: () => <ClassificationExample />,
   display: () => <ClassroomDisplayExample />,
-  staffAttendance: () => <AttendanceExample />,
   accountAccess: () => <AccountLifecycle />,
   intelligence: () => <ExecutiveDashboard embedded />,
   geography: () => <GeographicExample />,

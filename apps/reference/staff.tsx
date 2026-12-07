@@ -123,7 +123,9 @@ export function StaffClass({
   );
   const gradeActivities = [
     ...activities,
-    ...(state.assessment.adopted ? [{ id: "assessment-pilot", label: assessmentTitle, max: 5, detail: "Reviewed assessment" }] : []),
+    ...(state.assessment.adopted
+      ? [{ id: "assessment-pilot", label: assessmentTitle, max: 5, detail: "Reviewed assessment" }]
+      : []),
     ...state.assignments
       .filter((record) => record.state === "published" && !activities.some((item) => item.id === record.id))
       .map((record) => ({ id: record.id, label: record.title, max: record.max, detail: record.instructions })),
@@ -147,10 +149,18 @@ export function StaffClass({
           return [
             activity.id,
             {
-              value: record ? grade?.points ?? "" : scores[row.id + ":" + activity.id] ?? "",
+              value: record ? (grade?.points ?? "") : (scores[row.id + ":" + activity.id] ?? ""),
               state: record
-                ? grade?.released ? "released" : grade ? "recorded" : "draft"
-                : activity.id === "a1" ? "released" : activity.id === "a2" ? "recorded" : "draft",
+                ? grade?.released
+                  ? "released"
+                  : grade
+                    ? "recorded"
+                    : "draft"
+                : activity.id === "a1"
+                  ? "released"
+                  : activity.id === "a2"
+                    ? "recorded"
+                    : "draft",
               editable: !record && activity.id === "a3",
             },
           ];

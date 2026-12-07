@@ -87,7 +87,10 @@ export function AssignmentDetail({
             items={[
               { label: "Status", value: assignmentStatus(record, staff) },
               { label: "Maximum points", value: String(record.max) },
-              { label: "Due date", value: record.dueDate ? record.dueDate + " · 5:00 PM Pacific" : "No deadline recorded" },
+              {
+                label: "Due date",
+                value: record.dueDate ? record.dueDate + " · 5:00 PM Pacific" : "No deadline recorded",
+              },
               ...(staff ? [{ label: "Revision", value: String(record.revision) }] : []),
             ]}
           />
@@ -129,7 +132,10 @@ export function AssignmentDetail({
         </Panel>
       )}
       {staff && record.response && (
-        <Panel title="Grade submission" description="Finalizing a grade does not release it to the learner or guardian.">
+        <Panel
+          title="Grade submission"
+          description="Finalizing a grade does not release it to the learner or guardian."
+        >
           <Stack>
             <Field label="Points awarded" required>
               <Input
@@ -167,7 +173,10 @@ export function AssignmentDetail({
                 items={record.grades.map((grade) => ({
                   label: "Grade revision " + grade.revision,
                   value:
-                    grade.points + " / " + record.max + (grade.released ? " · Released" : " · Finalized") +
+                    grade.points +
+                    " / " +
+                    record.max +
+                    (grade.released ? " · Released" : " · Finalized") +
                     (grade.reason ? " · " + grade.reason : ""),
                 }))}
               />
