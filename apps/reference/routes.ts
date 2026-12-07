@@ -526,6 +526,17 @@ export function siteTabPath(tab: (typeof siteTabs)[number] = "operations") {
   return tab === "overview" ? routes.site.path : routes.site.path + "?tab=" + tab;
 }
 
+/** Record tab selection is shareable and survives browser history. */
+export function recordTabPath(path: string, tab: string) {
+  const base = path.split("?")[0]!;
+  return tab === "overview" ? base : base + "?" + new URLSearchParams({ tab });
+}
+
+function recordTab(query: string | undefined, allowed: readonly string[]) {
+  const tab = new URLSearchParams(query).get("tab");
+  return tab && allowed.includes(tab) ? { tab } : {};
+}
+
 export function classPath(id: string, context: { lesson?: string; tab?: string } = {}) {
   const params = new URLSearchParams();
   if (context.lesson) params.set("lesson", context.lesson);
@@ -803,12 +814,18 @@ export function resolveRoute(path: string) {
   if (path === routes.teaching.path) return { kind: "teaching" } as const;
   if (path === routes.facilitation.path) return { kind: "facilitation" } as const;
   if (path === "/people/teacher") return { kind: "teacher" } as const;
-  const personRecord = /^\/people\/record\/([a-zA-Z0-9_-]{1,100})$/.exec(path);
-  if (personRecord) return { kind: "personRecord", personId: personRecord[1]! } as const;
+  const personRecord = /^\/people\/record\/([a-zA-Z0-9_-]{1,100})$/.exec(recordPath!);
+  if (personRecord)
+    return {
+      kind: "personRecord",
+      personId: personRecord[1]!,
+      ...(new URLSearchParams(recordQuery).get("from") === "class-roster" ? { from: "class-roster" as const } : {}),
+    } as const;
   if (path === routes.registrar.path) return { kind: "registrar" } as const;
   if (path === routes.siteHome.path) return { kind: "siteHome" } as const;
   if (path === routes.organizations.path) return { kind: "organizations" } as const;
-  if (path === routes.organization.path) return { kind: "organization" } as const;
+  if (recordPath === routes.organization.path)
+    return { kind: "organization", ...recordTab(recordQuery, ["overview", "operations", "sites", "calendar"]) } as const;
   const demoOrganization =
     /^\/organizations\/(national-denomination|regional-jurisdiction|local-congregation|community-university|theological-institute|secondary-academy)$/.exec(
       path,
@@ -822,15 +839,21 @@ export function resolveRoute(path: string) {
     return { kind: "missing" } as const;
   }
   if (path === routes.programs.path) return { kind: "programs" } as const;
-  if (path === routes.program.path) return { kind: "program" } as const;
+  if (recordPath === routes.program.path)
+    return { kind: "program", ...recordTab(recordQuery, ["overview", "offerings", "deployments", "faculty", "calendar"]) } as const;
   if (path === routes.deployments.path) return { kind: "deployments" } as const;
-  if (path === "/deployments/network-local") return { kind: "deployment", recordId: "network-local" } as const;
-  if (path === routes.deployment.path) return { kind: "deployment" } as const;
+  if (recordPath === "/deployments/network-local")
+    return { kind: "deployment", recordId: "network-local", ...recordTab(recordQuery, ["overview", "classes"]) } as const;
+  if (recordPath === routes.deployment.path)
+    return { kind: "deployment", ...recordTab(recordQuery, ["overview", "classes"]) } as const;
   if (path === routes.classes.path) return { kind: "classes" } as const;
-  if (path === routes.classRecord.path) return { kind: "classRecord" } as const;
-  if (path === "/classes/network-local") return { kind: "classRecord", recordId: "network-local" } as const;
-  const demoClassRecord = /^\/classes\/(demo-finance|demo-technology|demo-after-school)$/.exec(path);
-  if (demoClassRecord) return { kind: "classRecord", recordId: demoClassRecord[1]! } as const;
+  if (recordPath === routes.classRecord.path)
+    return { kind: "classRecord", ...recordTab(recordQuery, ["overview", "curriculum", "roster", "schedule", "staff", "calendar"]) } as const;
+  if (recordPath === "/classes/network-local")
+    return { kind: "classRecord", recordId: "network-local", ...recordTab(recordQuery, ["overview", "curriculum", "roster"]) } as const;
+  const demoClassRecord = /^\/classes\/(demo-finance|demo-technology|demo-after-school)$/.exec(recordPath!);
+  if (demoClassRecord)
+    return { kind: "classRecord", recordId: demoClassRecord[1]!, ...recordTab(recordQuery, ["overview", "roster"]) } as const;
   const academicEnrollment = /^\/enrollments\/(demo-ministry|demo-secondary)$/.exec(path);
   if (academicEnrollment) return { kind: "enrollment", recordId: academicEnrollment[1]! } as const;
   if (path === "/enrollments/setup" || path === "/enrollments/settings")
@@ -842,7 +865,7 @@ export function resolveRoute(path: string) {
     return {
       kind: "enrollment",
       ...(workspace ? { workspace } : {}),
-      ...(review === "applicant" || review === "demo-after-school" ? { review } : {}),
+      ...(review === "applicant" || review === "demo-after-school" ? { review: review as "applicant" | "demo-after-school" } : {}),
     } as const;
   }
   if (path === routes.registration.path) return { kind: "registration" } as const;

@@ -40,7 +40,7 @@ import {
   exampleOrganizationMark,
   exampleSiteArtwork,
 } from "../../src/reference/fixtures/example-record-images";
-import { calendarRecordPath, educatorClassPath, enrollmentPath, personRecordPath, routes, siteTabPath, siteTabs } from "./routes";
+import { calendarRecordPath, educatorClassPath, enrollmentPath, personRecordPath, recordTabPath, routes, siteTabPath, siteTabs } from "./routes";
 import {
   approveAcademicAdmission,
   approveAfterSchool,
@@ -91,6 +91,7 @@ export function AdminExperience({
   kind,
   recordId,
   siteTab,
+  recordPath,
   workspace = "registrar",
   initialReview,
   state,
@@ -104,6 +105,7 @@ export function AdminExperience({
   kind: AdminKind;
   recordId?: string;
   siteTab?: string;
+  recordPath?: string;
   workspace?: "registrar" | "siteHome";
   initialReview?: "applicant" | "demo-after-school";
   state: PilotState;
@@ -361,7 +363,7 @@ export function AdminExperience({
           ? { label: "Waitlisted", tone: "attention" }
           : pending,
     updated: "Dec 6",
-    reviewAllowed: true,
+    reviewAllowed: !state.applicantEnrolled,
   };
   const afterSchoolQueue: EnrollmentQueueRow = {
     ...queue,
@@ -396,6 +398,8 @@ export function AdminExperience({
       if (kind === "site") {
         const selected = siteTabs.find((item) => item === next);
         if (selected) go(siteTabPath(selected));
+      } else if (recordPath && ["organization", "program", "deployment", "classRecord"].includes(kind)) {
+        go(recordTabPath(recordPath, next));
       }
       setTab(next);
     },
@@ -1239,7 +1243,7 @@ export function AdminExperience({
                 rows: roster.map((person) => ({
                   id: person.id,
                   name: person.label,
-                  href: "#" + personRecordPath(person.id),
+                  href: "#" + personRecordPath(person.id) + "?from=class-roster",
                   openAllowed: true,
                   mode: "Noncredit",
                   status: enrolled,
@@ -1389,7 +1393,7 @@ export function AdminExperience({
           state: {
             kind: "ready",
             data: [
-              ...(matches(queue.name) ? [queue] : []),
+              ...(!state.applicantEnrolled && matches(queue.name) ? [queue] : []),
               ...(state.afterSchoolAdmission === "consented" && matches(afterSchoolQueue.name)
                 ? [afterSchoolQueue]
                 : []),

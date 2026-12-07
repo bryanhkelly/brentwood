@@ -1,10 +1,10 @@
 import { clearWorkDraft, writeWorkDraft } from "./work-drafts";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { ReferenceAsk } from "./ask";
 import { currentPrimaryPath, primaryNavigation } from "./primary-navigation";
-import { siteTabPath } from "./routes";
+import { recordTabPath, siteTabPath } from "./routes";
 import { useDemoSystemAnnouncements, SystemAnnouncementManager } from "./system-announcements";
 import {
   AccountAccessPage,
@@ -457,6 +457,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const [guidancePanelTarget, setGuidancePanelTarget] = useState<HTMLDivElement | null>(null);
   const [storageFailed, setStorageFailed] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const searchOrigin = useRef<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [focusMode, setFocusMode] = useState(false);
   const [askOpen, setAskOpen] = useState(false);
@@ -486,7 +487,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       }
       if (nextPersona) setPersona(nextPersona);
       if (nextPath !== path) {
-        setSearchOpen(false);
+        if (searchOrigin.current !== nextPath) setSearchOpen(false);
         const previousRoute = resolveRoute(path);
         const sameLearningClass =
           (previousRoute.kind === "class" || previousRoute.kind === "personalLearningClass") &&
@@ -875,6 +876,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     return () => window.clearTimeout(timer);
   }, [path, activeRole, recentEligible, accountPreferences]);
   const showSearch = () => {
+    searchOrigin.current = currentPath();
     setSearchQuery("");
     setSearchOpen(true);
   };
@@ -1879,8 +1881,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     const administrator = activeRole === "siteHome" || activeRole === "registrar";
     const permitted =
       administrator || (Boolean(learner) && (activeRole === "teaching" || activeRole === "facilitation"));
+    const fromRoster = activeRole === "siteHome" && "from" in route && route.from === "class-roster";
     const relatedClass = administrator
-      ? routes.classRecord.path
+      ? recordTabPath(routes.classRecord.path, "roster")
       : staffClassPath(pilotClass.id, activeRole === "facilitation" ? "facilitator" : "instructor");
     page = (
       <PersonProfilePage
@@ -1890,14 +1893,16 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               "#" +
               (activeRole === "registrar"
                 ? routes.enrollment.path
-                : administrator
+                : fromRoster
+                  ? relatedClass
+                  : administrator
                   ? routes.people.path
                   : permitted
                     ? relatedClass
                     : homeFor(activeRole))
             }
           >
-            {activeRole === "registrar" ? "Enrollment" : administrator ? "People" : permitted ? "Class" : "Workspace home"}
+            {activeRole === "registrar" ? "Enrollment" : fromRoster ? "Class roster" : administrator ? "People" : permitted ? "Class" : "Workspace home"}
           </Link>
         }
         state={
@@ -1910,7 +1915,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   facts: [
                     {
                       label: "Site",
-                      value: administrator ? (
+                      value: activeRole === "siteHome" ? (
                         <Link variant="entity" href={"#" + routes.site.path}>
                           {siteProjection(state).site}
                         </Link>
@@ -2025,9 +2030,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         key={path + epoch}
         kind={route.kind as AdminKind}
         recordId={"recordId" in route ? route.recordId : undefined}
-        siteTab={route.kind === "site" && "tab" in route ? route.tab : undefined}
+        siteTab={"tab" in route ? route.tab : undefined}
+        recordPath={path}
         workspace={activeRole === "siteHome" ? "siteHome" : "registrar"}
-        initialReview={route.kind === "enrollment" && "review" in route ? route.review : undefined}
+        initialReview={route.kind === "enrollment" && "review" in route && (route.review === "applicant" || route.review === "demo-after-school") ? route.review : undefined}
         state={state}
         update={update}
         go={navigate}

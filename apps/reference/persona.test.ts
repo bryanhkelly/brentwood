@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { currentPrimaryPath, primaryNavigation } from "./primary-navigation.ts";
 import { homeFor, personas, readPersona, routePersona } from "./persona.ts";
-import { enrollmentPath, learnerRecordPath, personRecordPath, resolveRoute, routes, siteTabPath } from "./routes.ts";
+import { enrollmentPath, learnerRecordPath, personRecordPath, recordTabPath, resolveRoute, routes, siteTabPath } from "./routes.ts";
 
 test("each persona has a home and shared routes do not force a learner switch", () => {
   for (const persona of personas) assert.equal(routePersona(resolveRoute(homeFor(persona))), persona);
@@ -152,4 +152,25 @@ test("community enrollment deep links retain workspace and only known review tar
   assert.equal(currentPrimaryPath("registrar", registrar), routes.enrollment.path);
   assert.deepEqual(resolveRoute("/enrollments?workspace=dashboard&review=unknown"), { kind: "enrollment" });
   assert.equal(routePersona(resolveRoute("/enrollments/demo-secondary")), "registrar");
+});
+
+test("administrative record sections can be bookmarked and reopened", () => {
+  for (const [path, tab, kind] of [
+    [routes.organization.path, "sites", "organization"],
+    [routes.program.path, "faculty", "program"],
+    [routes.deployment.path, "classes", "deployment"],
+    [routes.classRecord.path, "roster", "classRecord"],
+    ["/classes/network-local", "curriculum", "classRecord"],
+    ["/classes/demo-finance", "roster", "classRecord"],
+  ] as const) {
+    const route = resolveRoute(recordTabPath(path, tab));
+    assert.equal(route.kind, kind);
+    assert.equal("tab" in route && route.tab, tab);
+    assert.equal(routePersona(route), "siteHome");
+    assert.equal(recordTabPath(recordTabPath(path, tab), "overview"), path);
+    assert.equal("tab" in resolveRoute(recordTabPath(path, "invalid")), false);
+  }
+  const person = resolveRoute(personRecordPath("alex") + "?from=class-roster");
+  assert.deepEqual(person, { kind: "personRecord", personId: "alex", from: "class-roster" });
+  assert.equal(routePersona(person), undefined);
 });

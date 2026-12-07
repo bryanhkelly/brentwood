@@ -427,6 +427,7 @@ try {
     .first()
     .click();
   await page.waitForURL("**/#/learning/assignments/a2");
+  await page.getByRole("main").getByText("Fact checking", { exact: true }).first().waitFor();
   await page.keyboard.press("Control+k");
   await page.getByRole("combobox", { name: /search/i }).fill("Working with AI notes");
   await page
@@ -1242,6 +1243,7 @@ try {
   assert.equal(await page.getByText("AI for Small Business", { exact: true }).count(), 0);
   // Entity names are native, underlined links; their canonical records survive refresh.
   await page.goto(origin + "/#/organizations/community/people");
+  await page.getByRole("main").getByRole("textbox", { name: /search/i }).fill("Alex");
   const learnerLink = page.getByRole("main").getByRole("link", { name: "Alex Morgan", exact: true });
   assert.equal(await learnerLink.getAttribute("href"), "#/people/record/alex");
   assert.equal(
@@ -1253,6 +1255,15 @@ try {
   await page.getByRole("heading", { name: "Alex Morgan", exact: true, level: 1 }).waitFor();
   await page.reload();
   await page.getByRole("heading", { name: "Alex Morgan", exact: true, level: 1 }).waitFor();
+  await page.getByRole("main").getByRole("link", { name: "People", exact: true }).click();
+  assert.equal(await page.getByRole("main").getByRole("textbox", { name: /search/i }).inputValue(), "Alex");
+  await page.getByRole("main").getByRole("textbox", { name: /search/i }).fill("");
+  await page.goto(origin + "/#/classes/digital?tab=roster");
+  await page.getByRole("tab", { name: "Roster", exact: true }).waitFor();
+  await page.getByRole("tabpanel").getByRole("link", { name: "Alex Morgan", exact: true }).click();
+  await page.getByRole("main").getByRole("link", { name: "Class roster", exact: true }).click();
+  await page.getByRole("tab", { name: "Roster", exact: true }).waitFor();
+  assert.equal(await page.getByRole("tab", { name: "Roster", exact: true }).getAttribute("aria-selected"), "true");
   await page.goto(origin + "/#/");
   await page.goto(origin + "/#/people/record/alex");
   await page.getByText("This person profile is unavailable in your workspace.").waitFor();
