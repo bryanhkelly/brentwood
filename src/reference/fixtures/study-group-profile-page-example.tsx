@@ -1,14 +1,18 @@
 import { useState } from "react";
-import { Button, Panel, Stack, StudyGroupProfilePage } from "../../index";
+import { Button, Link, Panel, Stack, StudyGroupProfilePage } from "../../index";
 import { DiscussionExample } from "./discussion-example";
 import { exampleClassArtwork, examplePortrait } from "./example-record-images";
 
 export function StudyGroupExample({
   variant = "member",
   initialTab = "overview",
+  instructorHref,
+  sessionHref,
 }: {
   variant?: "member" | "visitor" | "facilitator";
   initialTab?: string;
+  instructorHref?: string;
+  sessionHref?: string;
 }) {
   const [tab, setTab] = useState(initialTab);
   const [requested, setRequested] = useState(false);
@@ -28,7 +32,16 @@ export function StudyGroupExample({
             tone: approved ? "success" : "neutral",
           },
           headerMetadata: [
-            { label: "Facilitator", value: "Jordan Williams" },
+            {
+              label: "Facilitator",
+              value: instructorHref ? (
+                <Link variant="entity" href={instructorHref}>
+                  Jordan Williams
+                </Link>
+              ) : (
+                "Jordan Williams"
+              ),
+            },
             { label: "Next meeting", value: "Dec 9 · 4:00 PM Pacific" },
           ],
           summary: [
@@ -44,7 +57,9 @@ export function StudyGroupExample({
             { label: "Group type", value: "Study circle" },
             { label: "Membership", value: "Approval required" },
           ],
-          discussion: approved ? <DiscussionExample group moderator={variant === "facilitator"} /> : undefined,
+          discussion: approved ? (
+            <DiscussionExample group moderator={variant === "facilitator"} instructorHref={instructorHref} />
+          ) : undefined,
           resources: approved ? (
             <Panel title="Study resources">
               <p>Session worksheet and practice guide</p>
@@ -60,6 +75,7 @@ export function StudyGroupExample({
                     location: "Room 2",
                     status: { label: "Scheduled", tone: "info" },
                     openAllowed: true,
+                    href: sessionHref,
                   },
                   {
                     id: "review",
@@ -81,6 +97,8 @@ export function StudyGroupExample({
                     photoSrc: examplePortrait,
                     role: "Facilitator",
                     membership: "Approved",
+                    openAllowed: !!instructorHref,
+                    href: instructorHref,
                   },
                   { id: "learner", name: "Alex Morgan", role: "Learner", membership: "Approved" },
                 ],

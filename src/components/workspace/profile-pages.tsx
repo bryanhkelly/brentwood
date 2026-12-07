@@ -1,3 +1,4 @@
+import { Link } from "../ui/link";
 import { useId, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
@@ -22,7 +23,7 @@ export type PersonProfileData = {
   facts?: readonly RecordFact[];
   summary?: readonly { id: string; label: string; value: string; detail?: string }[];
   background?: readonly RecordFact[];
-  portfolio?: readonly { id: string; title: string; detail?: string; openAllowed?: boolean }[];
+  portfolio?: readonly { id: string; title: string; detail?: string; openAllowed?: boolean; href?: string }[];
   biography?: string;
   expertise?: readonly string[];
   connections?: readonly { id: string; name: string; detail: string; photoSrc?: string }[];
@@ -110,7 +111,13 @@ export function PersonProfilePage({
               <Inline key={item.id} justify="between">
                 <Stack gap="compact" className="min-w-0">
                   <Typography as="h3" variant="subheading">
-                    {item.title}
+                    {item.openAllowed && item.href ? (
+                      <Link variant="entity" href={item.href}>
+                        {item.title}
+                      </Link>
+                    ) : (
+                      item.title
+                    )}
                   </Typography>
                   {item.detail && (
                     <Typography as="p" variant="caption" tone="muted">
@@ -118,7 +125,7 @@ export function PersonProfilePage({
                     </Typography>
                   )}
                 </Stack>
-                {item.openAllowed && onOpenPortfolioItem && (
+                {item.openAllowed && !item.href && onOpenPortfolioItem && (
                   <Button variant="outline" size="sm" onClick={() => onOpenPortfolioItem(item.id)}>
                     View details<span className="sr-only"> {item.title}</span>
                   </Button>

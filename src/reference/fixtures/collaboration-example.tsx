@@ -101,7 +101,15 @@ const conferences = [
     openAllowed: true,
   },
 ] as const;
-export function CollaborationExample({ kind }: { kind: CollaborationDirectoryPageProps["kind"] }) {
+export function CollaborationExample({
+  kind,
+  groupHref,
+  instructorHref,
+}: {
+  kind: CollaborationDirectoryPageProps["kind"];
+  groupHref?: string;
+  instructorHref?: string;
+}) {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState("");
   const rows = kind === "events" ? events : kind === "groups" ? groups : conferences;
@@ -113,7 +121,16 @@ export function CollaborationExample({ kind }: { kind: CollaborationDirectoryPag
         query={query}
         onQueryChange={setQuery}
         onOpen={setSelected}
-        state={{ kind: "ready", rows: rows.filter((row) => row.title.toLowerCase().includes(query.toLowerCase())) }}
+        state={{
+          kind: "ready",
+          rows: rows
+            .filter((row) => row.title.toLowerCase().includes(query.toLowerCase()))
+            .map((row) => ({
+              ...row,
+              href: kind === "groups" && row.id === "1" ? groupHref : undefined,
+              personHref: row.person === "Jordan Williams" ? instructorHref : undefined,
+            })),
+        }}
         context={
           kind === "events"
             ? "Central Community Learning · All authorized sites"

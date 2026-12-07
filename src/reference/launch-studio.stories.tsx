@@ -65,7 +65,7 @@ export const Establish: Story = {
     await userEvent.selectOptions(canvas.getByLabelText(/Delivery preference/), "physical");
     await userEvent.click(canvas.getByRole("button", { name: "Save site information" }));
     await expect(canvas.getByText("Site information saved", { exact: true })).toBeVisible();
-    await userEvent.click(canvas.getByRole("checkbox", { name: "Adult Learning", exact: true }));
+    await userEvent.click(canvas.getByRole("checkbox", { name: /^Adult Learning$/ }));
     await userEvent.click(canvas.getByRole("button", { name: "Save program intent" }));
     await expect(canvas.getByText("Program intent saved", { exact: true })).toBeVisible();
   },
@@ -150,7 +150,7 @@ export const OutreachMaterials: Story = {
     await userEvent.type(canvas.getByLabelText(/Outreach plan name/), "Workshop invitation");
     await userEvent.type(canvas.getByLabelText(/People to reach/), "Adult learners");
     for (let step = 0; step < 5; step++) {
-      await userEvent.click(canvas.getByRole("button", { name: "Next", exact: true }));
+      await userEvent.click(canvas.getByRole("button", { name: /^Next$/ }));
     }
     await userEvent.click(canvas.getByRole("button", { name: "Generate example message" }));
     await userEvent.click(canvas.getByRole("button", { name: "Save outreach materials" }));

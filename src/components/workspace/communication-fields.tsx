@@ -1,3 +1,4 @@
+import { Link } from "../ui/link";
 import type { ComponentProps, ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
@@ -136,6 +137,7 @@ export function MessageComposer({
 export type ConversationMessage = {
   id: string;
   author: string;
+  authorHref?: string;
   body: string;
   timeLabel: string;
   own?: boolean;
@@ -180,10 +182,26 @@ export function ConversationThread({
               >
                 <Stack gap="compact">
                   <div className="flex min-w-0 items-start gap-3">
-                    <Avatar name={message.author} />
+                    {message.authorHref ? (
+                      <Link
+                        variant="entity"
+                        href={message.authorHref}
+                        aria-label={"View profile for " + message.author}
+                      >
+                        <Avatar name={message.author} />
+                      </Link>
+                    ) : (
+                      <Avatar name={message.author} />
+                    )}
                     <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                       <Typography as="p" variant="subheading">
-                        {message.author}
+                        {message.authorHref ? (
+                          <Link variant="entity" href={message.authorHref}>
+                            {message.author}
+                          </Link>
+                        ) : (
+                          message.author
+                        )}
                       </Typography>
                       <Typography as="p" variant="caption" tone="muted">
                         {message.timeLabel}
@@ -359,6 +377,7 @@ export type DiscussionTopic = {
   title: string;
   prompt: string;
   author: string;
+  authorHref?: string;
   timeLabel: string;
   context?: string;
   replyCount?: number;
@@ -421,9 +440,16 @@ export function DiscussionPanel(props: DiscussionPanelProps) {
           </Button>
           <Panel
             title={selected.title}
-            description={[selected.context, selected.author, selected.timeLabel].filter(Boolean).join(" · ")}
+            description={[selected.context, selected.authorHref ? undefined : selected.author, selected.timeLabel]
+              .filter(Boolean)
+              .join(" · ")}
           >
             <Stack>
+              {selected.authorHref && (
+                <Link variant="entity" href={selected.authorHref}>
+                  {selected.author}
+                </Link>
+              )}
               {detail?.actions}
               <StatusBadge tone={selected.locked ? "attention" : "success"}>
                 {selected.locked ? "Locked" : "Open"}
@@ -462,7 +488,15 @@ export function DiscussionPanel(props: DiscussionPanelProps) {
                               {topic.title}
                             </Button>
                             <Typography variant="caption" tone="muted">
-                              {[topic.context, topic.author, topic.timeLabel].filter(Boolean).join(" · ")}
+                              {topic.context && topic.context + " · "}
+                              {topic.authorHref ? (
+                                <Link variant="entity" href={topic.authorHref}>
+                                  {topic.author}
+                                </Link>
+                              ) : (
+                                topic.author
+                              )}
+                              {" · " + topic.timeLabel}
                             </Typography>
                           </Stack>
                         </Inline>

@@ -30,7 +30,8 @@ export type NotificationItem = {
     | "Account & security"
     | "Product updates";
   context?: string;
-  sender?: { name: string; photoSrc?: string };
+  contextHref?: string;
+  sender?: { name: string; photoSrc?: string; href?: string };
   topic?: string;
   groupKey?: string;
   priority?: "routine" | "action-required";

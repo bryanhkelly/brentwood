@@ -345,6 +345,7 @@ export function projectCalendar(state: PilotState, persona: Persona): Entry[] {
       return {
         ...entry,
         color: sourceColors[entry.sourceLabel],
+        recordHref: calendarDestination(entry).href,
         record: {
           kind,
           id:
@@ -413,13 +414,15 @@ export function ReferenceCalendar({
   const availableScopes = calendarScopes.filter(
     (item) => item === scope || events.some((entry) => entry.scopes?.includes(item)),
   );
-  const rows = scopedEvents.filter(
-    (event) =>
-      activeSources.includes(event.sourceLabel) &&
-      (event.title + " " + (event.description ?? "") + " " + event.sourceLabel)
-        .toLowerCase()
-        .includes(query.trim().toLowerCase()),
-  );
+  const rows = scopedEvents
+    .filter(
+      (event) =>
+        activeSources.includes(event.sourceLabel) &&
+        (event.title + " " + (event.description ?? "") + " " + event.sourceLabel)
+          .toLowerCase()
+          .includes(query.trim().toLowerCase()),
+    )
+    .map((entry) => ({ ...entry, recordHref: calendarDestination(entry, scope).href }));
   const first = date.slice(0, 7) + "-01";
   const count = new Date(Date.UTC(day(first).getUTCFullYear(), day(first).getUTCMonth() + 1, 0)).getUTCDate();
   const offset = (day(first).getUTCDay() + 6) % 7;
@@ -604,6 +607,9 @@ export function ReferenceCalendar({
                 </Typography>
               )}
               {entry.description && <Typography as="p">{entry.description}</Typography>}
+              <Link variant="entity" href={calendarDestination(entry, scope).href}>
+                {entry.title}
+              </Link>
               <Link href={calendarDestination(entry, scope).href}>{calendarDestination(entry, scope).label}</Link>
               {calendarRelatedLinks(entry).map((link) => (
                 <Link key={link.href} href={link.href}>
@@ -755,9 +761,19 @@ export function ReferenceCalendar({
               {rows
                 .filter((entry) => entry.date === date)
                 .map((entry) => (
-                  <Button key={entry.id} variant="outline" onClick={() => setOpened(entry.id)}>
-                    {entry.title}
-                  </Button>
+                  <Inline key={entry.id} justify="between">
+                    <Link variant="entity" href={calendarDestination(entry, scope).href}>
+                      {entry.title}
+                    </Link>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      aria-label={"Preview " + entry.title}
+                      onClick={() => setOpened(entry.id)}
+                    >
+                      Preview
+                    </Button>
+                  </Inline>
                 ))}
               {!rows.some((entry) => entry.date === date) && (
                 <Typography variant="caption" tone="muted">
@@ -1181,7 +1197,8 @@ export function ContextCalendar({
 }) {
   const entries = projectCalendar(state, persona)
     .filter((entry) => entry.date >= demoToday && !entry.cancelled && (!scope || entry.scopes?.includes(scope)))
-    .slice(0, 6);
+    .slice(0, 6)
+    .map((entry) => ({ ...entry, recordHref: calendarDestination(entry, scope).href }));
   return (
     <UpcomingEvents
       title={scope ? scopeLabels[scope] : "Upcoming events"}
