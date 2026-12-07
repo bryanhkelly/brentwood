@@ -1,8 +1,6 @@
 import { Link } from "../ui/link";
 import { useId, type ReactNode } from "react";
-import { Button } from "../ui/button";
-import { Grid, Inline, SettingsList, Stack, Surface } from "../ui/layout";
-import { ProductIcon } from "../ui/product-icon";
+import { Grid, Inline, SettingsList, Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { DashboardLayout, DashboardPanel } from "./dashboard-layout";
 import {
@@ -14,7 +12,8 @@ import {
 } from "./dashboard-widgets";
 import { DashboardTaskQueue, type DashboardTask } from "./dashboard-actions";
 import { EmptyState } from "./empty-state";
-import { CredentialArtwork, type CredentialCardRecord } from "./credential-card";
+import { CredentialCollection, type CredentialCardRecord } from "./credential-card";
+import { EnrolledClassCard } from "./enrolled-class-card";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
@@ -74,7 +73,7 @@ function LearningMomentum({ momentum }: { momentum: LearnerMomentumProps }) {
           value: momentum.completedActivities,
           detail: "Completed activities",
         }]),
-    { label: "Badges earned", value: badges.length, detail: "Confirmed digital badges" },
+    { label: "Badges earned", value: badges.length, detail: "Issued digital badges" },
     { label: "Classes completed", value: momentum.completedClasses, detail: "All required activities finished" },
   ];
   return (
@@ -98,18 +97,7 @@ function LearningMomentum({ momentum }: { momentum: LearnerMomentumProps }) {
               <Typography as="h3" variant="subheading">Earned badges</Typography>
               <Link href={momentum.learningHref}>View all achievements</Link>
             </Inline>
-            <Grid columns={3}>
-              {badges.slice(0, 3).map((badge) => (
-                <Surface key={badge.id} tone="subtle" padding="standard">
-                  <Stack align="center" gap="compact">
-                    <CredentialArtwork kind="digital_badge" motif={badge.motif} imageSrc={badge.artworkSrc} size="record" />
-                    <Link variant="entity" href={badge.href}>{badge.title}</Link>
-                    {badge.issuer && <Typography as="p" variant="caption" tone="muted">{badge.issuer}</Typography>}
-                    <Typography as="p" variant="caption" tone="muted">{badge.period}</Typography>
-                  </Stack>
-                </Surface>
-              ))}
-            </Grid>
+            <CredentialCollection records={badges.slice(0, 3)} recordHref={(id) => badges.find((badge) => badge.id === id)?.href} />
           </Stack>
         )}
         <Stack>
@@ -238,33 +226,7 @@ export function LearnerDashboardPage({
                   {otherClasses.length ? (
                     <Grid columns={2}>
                       {otherClasses.map((item) => (
-                        <Surface key={item.id} tone="panel" padding="relaxed">
-                          <Stack>
-                            <ProductIcon name="class" size="prominent" />
-                            <Typography as="h3" variant="subheading">
-                              {item.openAllowed && item.href ? (
-                                <Link variant="entity" href={item.href}>
-                                  {item.title}
-                                </Link>
-                              ) : (
-                                item.title
-                              )}
-                            </Typography>
-                            <Typography as="p" variant="body" tone="muted">
-                              {item.description}
-                            </Typography>
-                            {item.progress && (
-                              <DashboardProgress label={item.title + " completion"} {...item.progress} />
-                            )}
-                            {item.openAllowed && (
-                              <Inline>
-                                <Button variant="outline" size="lg" onClick={() => onOpen(item.id)}>
-                                  View class<span className="sr-only"> {item.title}</span>
-                                </Button>
-                              </Inline>
-                            )}
-                          </Stack>
-                        </Surface>
+                        <EnrolledClassCard key={item.id} item={item} onOpen={onOpen} openLabel={item.next && item.resumeHref ? undefined : "View class"} />
                       ))}
                     </Grid>
                   ) : (
