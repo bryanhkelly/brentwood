@@ -1,3 +1,4 @@
+import { Link } from "../ui/link";
 import { useId, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Grid, Inline, Stack, Surface } from "../ui/layout";
@@ -19,6 +20,7 @@ export type MyLearningClass = {
   status: { label: string; tone: StatusTone };
   progress?: { value: number; max: number; description?: string };
   openAllowed: boolean;
+  href?: string;
   relatedActions?: ReactNode;
 };
 
@@ -75,7 +77,13 @@ export function MyLearningPage({
                     <StatusBadge tone={item.status.tone}>{item.status.label}</StatusBadge>
                   </Inline>
                   <Typography as="h2" variant="subheading">
-                    {item.title}
+                    {item.openAllowed && item.href ? (
+                      <Link variant="entity" href={item.href}>
+                        {item.title}
+                      </Link>
+                    ) : (
+                      item.title
+                    )}
                   </Typography>
                   {item.description && <Typography as="p">{item.description}</Typography>}
                   <Typography as="p" variant="caption" tone="muted">
