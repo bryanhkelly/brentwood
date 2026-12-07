@@ -1,11 +1,13 @@
-import type { ReactNode } from "react";
+import { useId, type ComponentProps, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Field } from "../ui/field";
 import { Select } from "../ui/select";
 import { Textarea } from "../ui/textarea";
 import { AssessmentResponseField, type AssessmentQuestion, type AssessmentResponse } from "./education-records";
-import { Stack, Inline, Surface } from "../ui/layout";
+import { Grid, Stack, Inline, Surface } from "../ui/layout";
+import { PageFrame, PageHeader } from "./page-frame";
+import { Panel } from "./workspace-panel";
 import { Typography } from "../ui/typography";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { Notice } from "./notice";
@@ -510,5 +512,146 @@ export function ClassroomPromptResponse({
         )}
       </Stack>
     </Surface>
+  );
+}
+
+
+export type FacilitatorSessionPageProps = {
+  title?: string;
+  subtitle: string;
+  pairing: ComponentProps<typeof PairingCodePanel>;
+  connection: ComponentProps<typeof DevicePairingPanel>;
+  playback: ComponentProps<typeof SharedPlaybackControls>;
+  prompt: ComponentProps<typeof ClassroomPromptComposer>;
+  actions?: ReactNode;
+  feedback?: ReactNode;
+  participation?: ReactNode;
+};
+
+/** The facilitator console uses the canonical classroom controls. Command outcomes, access and evidence are caller-owned. */
+export function FacilitatorSessionPage({
+  title = "Facilitator session",
+  subtitle,
+  pairing,
+  connection,
+  playback,
+  prompt,
+  actions,
+  feedback,
+  participation,
+}: FacilitatorSessionPageProps) {
+  const titleId = useId();
+  return (
+    <PageFrame width="wide" aria-labelledby={titleId}>
+      <PageHeader titleId={titleId} title={title} eyebrow="Classroom Connect" subtitle={subtitle} actions={actions} />
+      <Stack gap="section">
+        {feedback}
+        <Grid columns={2}>
+          <PairingCodePanel {...pairing} />
+          <DevicePairingPanel {...connection} />
+        </Grid>
+        <Grid columns={2}>
+          <SharedPlaybackControls {...playback} />
+          <ClassroomPromptComposer {...prompt} />
+        </Grid>
+        {participation}
+      </Stack>
+    </PageFrame>
+  );
+}
+
+export type ClassroomDisplayPageProps = {
+  state: PresentationDisplayState;
+  subtitle?: string;
+  prompt?: { text: string; choices?: readonly string[] };
+  join?: { code: string; expiresLabel: string };
+  media?: ReactNode;
+  onActivate?: () => void;
+  onRecheck?: () => void;
+  onFullscreen?: () => void;
+  onExit?: () => void;
+};
+
+/** Dedicated public-safe presentation. The ready projection contains no roster, answers or attendance. */
+export function ClassroomDisplayPage({
+  state,
+  subtitle = "Watch together. Answer on your own device.",
+  prompt,
+  join,
+  media,
+  onActivate,
+  onRecheck,
+  onFullscreen,
+  onExit,
+}: ClassroomDisplayPageProps) {
+  const titleId = useId();
+  return (
+    <PageFrame width="wide" aria-labelledby={titleId}>
+      <PageHeader
+        titleId={titleId}
+        title="Classroom display"
+        eyebrow="Classroom Connect"
+        subtitle={subtitle}
+        actions={
+          <Inline>
+            {onFullscreen && (
+              <Button variant="outline" onClick={onFullscreen}>
+                Full screen
+              </Button>
+            )}
+            {onExit && (
+              <Button variant="outline" onClick={onExit}>
+                Return to facilitator
+              </Button>
+            )}
+          </Inline>
+        }
+      />
+      <PresentationDisplay title="Classroom presentation" state={state} onActivate={onActivate} onRecheck={onRecheck}>
+        <Stack gap="relaxed">
+          {media}
+          <Grid columns={2}>
+            <Panel title="Join on your device">
+              {join ? (
+                <Stack>
+                  <Typography as="p" variant="section">
+                    {join.code}
+                  </Typography>
+                  <Typography as="p" tone="muted">
+                    Expires {join.expiresLabel}
+                  </Typography>
+                </Stack>
+              ) : (
+                <Typography as="p">Enter the current code from the facilitator console.</Typography>
+              )}
+            </Panel>
+            <Panel title="Current question">
+              {prompt ? (
+                <Stack>
+                  <Typography as="h3" variant="subheading">
+                    {prompt.text}
+                  </Typography>
+                  {!!prompt.choices?.length && (
+                    <ol className="list-decimal space-y-2 ps-5">
+                      {prompt.choices.map((choice, index) => (
+                        <li key={index}>{choice}</li>
+                      ))}
+                    </ol>
+                  )}
+                  <Typography as="p" tone="muted">
+                    Respond privately on your paired device.
+                  </Typography>
+                </Stack>
+              ) : (
+                <Typography as="p">Waiting for your facilitator to release a question.</Typography>
+              )}
+            </Panel>
+          </Grid>
+          <Typography as="p" variant="caption" tone="muted">
+            No learner names, raw answers or attendance records are projected.
+          </Typography>
+        </Stack>
+      </PresentationDisplay>
+    </PageFrame>
   );
 }

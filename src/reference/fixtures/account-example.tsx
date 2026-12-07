@@ -1,5 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { AccountAccessPage, Button, Field, FormErrorSummary, Inline, Input, PageFrame, PageHeader, Stack, Notice } from "../../index";
+import {
+  AccountAccessPage,
+  Button,
+  Field,
+  FormErrorSummary,
+  Inline,
+  Input,
+  PageFrame,
+  PageHeader,
+  Stack,
+  Notice,
+} from "../../index";
 
 export function AccountLifecycle() {
   const [view, setView] = useState<"sign-in" | "recovery" | "expired">("sign-in");

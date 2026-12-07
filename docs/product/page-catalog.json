@@ -411,7 +411,7 @@
       "components": ["FacilitatorSessionPage"],
       "legacySources": ["src/routes/class_.$classId.tsx"],
       "requirements": "Facilitator delivery controls, participation and evidence.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
@@ -421,7 +421,9 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": [],
+      "referenceStories": ["src/reference/facilitator-session-page.stories.tsx"],
+      "productionExport": "FacilitatorSessionPage",
+      "productionSource": "src/components/workspace/facilitated-learning.tsx",
       "surface": {
         "kind": "dedicated",
         "note": "Separate task or presentation experience; shell policy depends on entry context."
@@ -437,7 +439,7 @@
       "components": ["ClassroomDisplayPage"],
       "legacySources": ["src/routes/classroom.$sessionId.presentation.tsx"],
       "requirements": "Dedicated projector surface; no regular workspace chrome.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
@@ -447,7 +449,9 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": [],
+      "referenceStories": ["src/reference/classroom-display-page.stories.tsx"],
+      "productionExport": "ClassroomDisplayPage",
+      "productionSource": "src/components/workspace/facilitated-learning.tsx",
       "surface": {
         "kind": "dedicated",
         "note": "Separate task or presentation experience; shell policy depends on entry context."
@@ -1592,11 +1596,7 @@
       "generation": "assisted",
       "template": "Form",
       "components": ["RegistrationPage"],
-      "legacySources": [
-        "src/routes/learn.enroll.tsx",
-        "src/routes/join.tsx",
-        "src/routes/family.join.tsx"
-      ],
+      "legacySources": ["src/routes/learn.enroll.tsx", "src/routes/join.tsx", "src/routes/family.join.tsx"],
       "requirements": "Consent, capacity, entitlement and enrollment confirmation supplied by caller.",
       "status": "implementation-candidate",
       "integration": "not-cut-over",

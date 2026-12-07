@@ -1,8 +1,8 @@
 import { useState } from "react";
 import {
   Button,
-  PageFrame,
-  PageHeader,
+  FacilitatorSessionPage,
+  ClassroomDisplayPage,
   Stack,
   PairingCodePanel,
   DevicePairingPanel,
@@ -167,23 +167,98 @@ export function Prompt() {
   );
 }
 export function FacilitatorSessionExample() {
+  const [offer, setOffer] = useState<PairingOffer>({
+    kind: "active",
+    code: "DEMO-ABCDE",
+    expiresLabel: "10:30 AM",
+    qr: { kind: "failed", detail: "QR rendering unavailable. Enter the code manually." },
+  });
+  const [code, setCode] = useState("");
+  const [connection, setConnection] = useState<ClassroomConnectionState>({ kind: "not-connected" });
+  const [command, setCommand] = useState<PairingCommandState>({ kind: "idle" });
+  const [selectedId, setSelectedId] = useState("recording");
+  const [position, setPosition] = useState("0");
+  const [observation, setObservation] = useState<PlaybackObservation>({ kind: "paused" });
+  const [playbackCommand, setPlaybackCommand] = useState<PlaybackCommandState>({ kind: "idle" });
+  const [draft, setDraft] = useState<ClassroomPromptDraft>({ prompt: "", kind: "single", choices: "Yes\nNo" });
+  const [release, setRelease] = useState<PairingCommandState>({ kind: "idle" });
   return (
-    <PageFrame>
-      <PageHeader title="Facilitator session" subtitle="Digital skills workshop · local simulation" />
-      <Stack gap="section">
-        <Pairing />
-        <Playback />
-        <Prompt />
-      </Stack>
-    </PageFrame>
+    <FacilitatorSessionPage
+      subtitle="Digital skills workshop · local simulation"
+      pairing={{
+        offer,
+        onGenerate: () =>
+          setOffer({ kind: "active", code: "DEMO-FGHIJ", expiresLabel: "10:45 AM", qr: { kind: "idle" } }),
+      }}
+      connection={{
+        code,
+        onCodeChange: setCode,
+        connection,
+        command,
+        canPair: true,
+        canLeave: true,
+        onPair: () =>
+          setCommand(
+            offer.kind === "active" && code === offer.code
+              ? { kind: "accepted", detail: "Pairing request accepted; awaiting connection readback." }
+              : { kind: "failed", detail: "Use the current pairing code." },
+          ),
+        onLeave: () => {
+          setConnection({ kind: "not-connected" });
+          setCommand({ kind: "idle" });
+        },
+        onRecheck: () => {
+          if (command.kind === "accepted") setConnection({ kind: "connected", roomLabel: "Example classroom" });
+        },
+      }}
+      playback={{
+        media: [{ id: "recording", label: "Approved recording", commands: ["load", "play", "pause", "seek", "stop"] }],
+        selectedId,
+        onMediaChange: setSelectedId,
+        position,
+        onPositionChange: setPosition,
+        observation,
+        command: playbackCommand,
+        enabled: true,
+        onCommand: (kind, id) => {
+          setPlaybackCommand({ kind: "accepted", detail: "Accepted: " + kind + " " + id });
+          if (kind === "play") setObservation({ kind: "playing" });
+          if (kind === "pause" || kind === "stop") setObservation({ kind: "paused" });
+        },
+      }}
+      prompt={{
+        value: draft,
+        onChange: setDraft,
+        command: release,
+        canRelease: true,
+        valid: draft.prompt.trim().length >= 5,
+        onRelease: () => setRelease({ kind: "accepted", detail: "Prompt release accepted." }),
+      }}
+      actions={
+        <Button variant="outline" onClick={() => setOffer({ kind: "expired", detail: "Pairing code expired." })}>
+          Observe expiry
+        </Button>
+      }
+    />
   );
 }
 
-export function ClassroomDisplayExample() {
+export function ClassroomDisplayExample({ onExit }: { onExit?: () => void } = {}) {
+  const [state, setState] = useState<PresentationDisplayState>({
+    kind: "activation-required",
+    detail: "A local gesture is needed to open this display.",
+  });
   return (
-    <PageFrame>
-      <PageHeader title="Classroom display" subtitle="Public presentation · local simulation" />
-      <Display />
-    </PageFrame>
+    <ClassroomDisplayPage
+      state={state}
+      join={{ code: "DEMO-ABCDE", expiresLabel: "10:30 AM" }}
+      prompt={{ text: "Public lesson prompt", choices: ["Yes", "No"] }}
+      onActivate={() => setState({ kind: "ready" })}
+      onRecheck={() => setState({ kind: "activation-required", detail: "Reopen the display." })}
+      onExit={onExit}
+      onFullscreen={() => {
+        void document.documentElement.requestFullscreen?.().catch(() => {});
+      }}
+    />
   );
 }

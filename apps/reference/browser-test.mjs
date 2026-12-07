@@ -50,9 +50,9 @@ try {
   });
   page.on("pageerror", (error) => errors.push(error.message));
   await mkdir("artifacts/reference-application", { recursive: true });
-  async function verifySurface(name) {
+  async function verifySurface(name, shell = true) {
     await page.getByRole("main").waitFor();
-    assert.equal(await page.locator("[data-product-shell]").count(), 1);
+    assert.equal(await page.locator("[data-product-shell]").count(), shell ? 1 : 0);
     assert.equal(await page.getByRole("main").count(), 1);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
     await page.screenshot({ path: "artifacts/reference-application/" + name + ".png", fullPage: true });
@@ -261,7 +261,10 @@ try {
   await page.goto(origin + "/#/facilitation/display");
   await page.getByRole("button", { name: "Activate display" }).click();
   await page.getByText("Public lesson prompt", { exact: true }).waitFor();
-  await verifySurface("classroom-display");
+  await verifySurface("classroom-display", false);
+  assert.equal(await page.getByRole("button", { name: "Sign out", exact: true }).count(), 0);
+  await page.getByRole("button", { name: "Return to facilitator" }).click();
+  await page.getByRole("heading", { name: "Facilitator session", exact: true }).waitFor();
   await page.goto(origin + "/#/teaching");
   await page.getByRole("heading", { name: "Teaching command center" }).waitFor();
   await page.getByRole("link", { name: "Messages", exact: true }).click();

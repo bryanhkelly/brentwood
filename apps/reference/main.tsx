@@ -28,6 +28,7 @@ import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-lea
 import { classPath, resolveRoute, routes, staffClassPath } from "./routes";
 import { StaffClass, StaffHome } from "./staff";
 import { extendedPages } from "./extended";
+import { ClassroomDisplayExample } from "../../src/reference/fixtures/facilitated-learning-example";
 import { InstitutionalSettings } from "./settings";
 import { Participation } from "./participation";
 import { StudentCare } from "./student-care";
@@ -503,6 +504,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       </PageFrame>
     );
   }
+
+  if (route.kind === "display") return <ClassroomDisplayExample onExit={() => navigate(routes.session.path)} />;
 
   return (
     <ProductShell
