@@ -75,7 +75,10 @@ try {
   await page.getByRole("heading", { name: "Your next steps" }).waitFor();
   await page.getByRole("button", { name: "December 8", exact: true }).click();
   await page.getByRole("button", { name: "December 8", exact: true }).waitFor();
-  assert.equal(await page.getByRole("button", { name: "December 8", exact: true }).getAttribute("aria-pressed"), "true");
+  assert.equal(
+    await page.getByRole("button", { name: "December 8", exact: true }).getAttribute("aria-pressed"),
+    "true",
+  );
   await page.getByRole("button", { name: "December 7, 1 scheduled", exact: true }).click();
   await verifySurface("dashboard");
   await page.getByRole("button", { name: "Account menu" }).click();
@@ -395,7 +398,10 @@ try {
   await page.getByRole("combobox", { name: "Website content page" }).selectOption("about");
   await page.getByRole("textbox", { name: "Our vision" }).fill("Accessible education");
   await page.getByRole("button", { name: "Use Site Story suggestion" }).click();
-  assert.equal(await page.getByRole("textbox", { name: "Community story" }).inputValue(), "Learning together in our neighborhood.");
+  assert.equal(
+    await page.getByRole("textbox", { name: "Community story" }).inputValue(),
+    "Learning together in our neighborhood.",
+  );
   await page.getByRole("button", { name: "Move Programs earlier" }).click();
   await page.getByRole("button", { name: "Hide About us page" }).click();
   await page.getByRole("button", { name: "Show About us page" }).click();

@@ -30,9 +30,7 @@ export function StaffHome({ state, mode, open }: { state: PilotState; mode: Staf
       mode={mode}
       welcome={{
         title:
-          mode === "instructor"
-            ? "Welcome, " + instructorFor(state).name.split(" ")[0] + "."
-            : "Your facilitation day",
+          mode === "instructor" ? "Welcome, " + instructorFor(state).name.split(" ")[0] + "." : "Your facilitation day",
         context: "Community learning · December 2026",
       }}
       quickActions={
@@ -49,7 +47,11 @@ export function StaffHome({ state, mode, open }: { state: PilotState; mode: Staf
             </DashboardShortcut>
           )}
           {mode === "instructor" && (
-            <DashboardShortcut title="Messages" description="Open instructor conversations" icon={<ProductIcon name="communication" />}>
+            <DashboardShortcut
+              title="Messages"
+              description="Open instructor conversations"
+              icon={<ProductIcon name="communication" />}
+            >
               <Link href={"#" + routes.messages.path} />
             </DashboardShortcut>
           )}
@@ -121,7 +123,10 @@ export function StaffClass({
     ]),
   );
   const facilitator = mode === "facilitator";
-  const materials = licensedMaterials(state.licensing, licensingCourses(state.educatorCurriculum, state.educatorAuthoredCourses));
+  const materials = licensedMaterials(
+    state.licensing,
+    licensingCourses(state.educatorCurriculum, state.educatorAuthoredCourses),
+  );
   return (
     <StaffClassWorkspacePage
       state={{
@@ -171,19 +176,32 @@ export function StaffClass({
           </Button>
         </Panel>
       }
-      resources={!facilitator && materials.length > 0 ? (
-        <Stack gap="relaxed">
-          {materials.map(({ license, listing, items }) => (
-            <Panel key={license.id} title={listing.title} description={"Licensed supplemental curriculum · Version " + listing.version + " · " + state.educatorPublicProfile.displayName}>
-              <Stack>
-                {items.map((item) => (
-                  <Panel key={item.id} title={item.title}><Typography as="p">{item.body}</Typography></Panel>
-                ))}
-              </Stack>
-            </Panel>
-          ))}
-        </Stack>
-      ) : undefined}
+      resources={
+        !facilitator && materials.length > 0 ? (
+          <Stack gap="relaxed">
+            {materials.map(({ license, listing, items }) => (
+              <Panel
+                key={license.id}
+                title={listing.title}
+                description={
+                  "Licensed supplemental curriculum · Version " +
+                  listing.version +
+                  " · " +
+                  state.educatorPublicProfile.displayName
+                }
+              >
+                <Stack>
+                  {items.map((item) => (
+                    <Panel key={item.id} title={item.title}>
+                      <Typography as="p">{item.body}</Typography>
+                    </Panel>
+                  ))}
+                </Stack>
+              </Panel>
+            ))}
+          </Stack>
+        ) : undefined
+      }
       attendance={{
         matrix: {
           learners,

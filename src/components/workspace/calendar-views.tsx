@@ -45,7 +45,12 @@ export function MonthCalendar({
           <thead>
             <tr>
               {weekdays.map((day, i) => (
-                <th key={i} scope="col" aria-label={day} className="pb-2 text-center text-xs font-medium text-muted-foreground">
+                <th
+                  key={i}
+                  scope="col"
+                  aria-label={day}
+                  className="pb-2 text-center text-xs font-medium text-muted-foreground"
+                >
                   {day.slice(0, 1)}
                 </th>
               ))}
@@ -66,10 +71,7 @@ export function MonthCalendar({
                           aria-label={day.label + (count ? `, ${count} scheduled` : "")}
                           aria-pressed={day.date === selectedDate}
                           aria-current={day.today ? "date" : undefined}
-                          className={cn(
-                            "min-h-8 w-full min-w-0 px-0 tabular-nums",
-                            count > 0 && "font-bold underline",
-                          )}
+                          className={cn("min-h-8 w-full min-w-0 px-0 tabular-nums", count > 0 && "font-bold underline")}
                           onClick={() => onDateChange(day.date)}
                         >
                           {day.shortLabel}

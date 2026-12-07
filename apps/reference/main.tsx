@@ -35,14 +35,7 @@ import "../../src/fonts.css";
 import { restoreClassroomLearner } from "../../src/reference/fixtures/classroom-state";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
 import { activities, meetings } from "../../src/reference/fixtures/pilot-teaching";
-import {
-  accountSectionPath,
-  classPath,
-  educatorClassPath,
-  resolveRoute,
-  routes,
-  staffClassPath,
-} from "./routes";
+import { accountSectionPath, classPath, educatorClassPath, resolveRoute, routes, staffClassPath } from "./routes";
 import {
   AccountExperience,
   accountIdentity,
@@ -235,7 +228,9 @@ function ClassExperience({ state, update }: { state: PilotState; update: (next: 
                   Save notes
                 </Button>
                 {state.notes[lesson.id] !== undefined && draft === state.notes[lesson.id] && (
-                  <Typography as="p" role="status">Notes saved.</Typography>
+                  <Typography as="p" role="status">
+                    Notes saved.
+                  </Typography>
                 )}
               </Stack>
             ),
@@ -442,7 +437,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 routes.billing,
               ]
             : activeRole === "intelligence"
-              ? [routes.intelligence, routes.geography, routes.funding, routes.networkOpportunities, routes.impact, routes.reports, routes.analysis]
+              ? [
+                  routes.intelligence,
+                  routes.geography,
+                  routes.funding,
+                  routes.networkOpportunities,
+                  routes.impact,
+                  routes.reports,
+                  routes.analysis,
+                ]
               : activeRole === "teaching"
                 ? [routes.teaching, routes.staffAttendance, routes.scoring, routes.calendar, routes.messages]
                 : activeRole === "practice"
@@ -493,38 +496,77 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         classes={[item]}
         resume={item.next ? item : undefined}
         overallProgress={item.progress}
-        welcome={{ title: "Welcome, " + identity.name.split(" ")[0] + ".", context: "Your learning day · December 2026" }}
+        welcome={{
+          title: "Welcome, " + identity.name.split(" ")[0] + ".",
+          context: "Your learning day · December 2026",
+        }}
         upcoming={[
-          { id: "m3", time: "Dec 7 · 9 AM", title: pilotClass.title, description: meetings[2]?.detail, href: "#/calendar/session/m3" },
+          {
+            id: "m3",
+            time: "Dec 7 · 9 AM",
+            title: pilotClass.title,
+            description: meetings[2]?.detail,
+            href: "#/calendar/session/m3",
+          },
         ]}
-        tasks={activities.filter((activity) => activity.id !== "a1").map((activity) => ({
-          id: activity.id,
-          title: activity.label,
-          description: pilotClass.title,
-          status: "Assigned",
-          actionLabel: "View assignment",
-          actionAllowed: true,
-        }))}
+        tasks={activities
+          .filter((activity) => activity.id !== "a1")
+          .map((activity) => ({
+            id: activity.id,
+            title: activity.label,
+            description: pilotClass.title,
+            status: "Assigned",
+            actionLabel: "View assignment",
+            actionAllowed: true,
+          }))}
         onTaskOpen={() => navigate(routes.assignments.path)}
         releasedGrades={[
-          { id: "a1", title: activities[0]!.label, description: pilotClass.title, meta: state.scores["alex:a1"] + " / " + activities[0]!.max, href: "#" + routes.grades.path },
+          {
+            id: "a1",
+            title: activities[0]!.label,
+            description: pilotClass.title,
+            meta: state.scores["alex:a1"] + " / " + activities[0]!.max,
+            href: "#" + routes.grades.path,
+          },
         ]}
         community={[
-          { id: "groups", title: "Study groups", description: "Learn with your community", href: "#" + routes.groups.path },
-          { id: "discover", title: "Discover learning", description: "Explore more opportunities", href: "#" + routes.discovery.path },
+          {
+            id: "groups",
+            title: "Study groups",
+            description: "Learn with your community",
+            href: "#" + routes.groups.path,
+          },
+          {
+            id: "discover",
+            title: "Discover learning",
+            description: "Explore more opportunities",
+            href: "#" + routes.discovery.path,
+          },
         ]}
         quickActions={
           <>
             <DashboardShortcut title="My classes" description="Open your learning" icon={<ProductIcon name="class" />}>
               <Link href={"#" + routes.learning.path} />
             </DashboardShortcut>
-            <DashboardShortcut title="Assignments" description="Review assigned work" icon={<ProductIcon name="assessment" />}>
+            <DashboardShortcut
+              title="Assignments"
+              description="Review assigned work"
+              icon={<ProductIcon name="assessment" />}
+            >
               <Link href={"#" + routes.assignments.path} />
             </DashboardShortcut>
-            <DashboardShortcut title="Calendar" description="See your next session" icon={<ProductIcon name="calendar" />}>
+            <DashboardShortcut
+              title="Calendar"
+              description="See your next session"
+              icon={<ProductIcon name="calendar" />}
+            >
               <Link href={"#" + routes.calendar.path} />
             </DashboardShortcut>
-            <DashboardShortcut title="Messages" description="Connect with your instructor" icon={<ProductIcon name="communication" />}>
+            <DashboardShortcut
+              title="Messages"
+              description="Connect with your instructor"
+              icon={<ProductIcon name="communication" />}
+            >
               <Link href={"#" + routes.messages.path} />
             </DashboardShortcut>
           </>
@@ -533,16 +575,38 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           <>
             <DemoCalendar />
             <DashboardPanel title="Announcements">
-              <DashboardPreviewList items={[
-                { id: "welcome", title: "Next class session", description: pilotClass.title, meta: state.noticeRead ? "Read" : "New", href: "#" + routes.notifications.path },
-              ]} />
+              <DashboardPreviewList
+                items={[
+                  {
+                    id: "welcome",
+                    title: "Next class session",
+                    description: pilotClass.title,
+                    meta: state.noticeRead ? "Read" : "New",
+                    href: "#" + routes.notifications.path,
+                  },
+                ]}
+              />
             </DashboardPanel>
           </>
         }
-        highlights={<RotatingDashboardBanner items={[
-          { id: "study", title: "Learn together", subtitle: "Find your study group", href: "#" + routes.groups.path },
-          { id: "discover", title: "Keep growing", subtitle: "Explore learning opportunities", href: "#" + routes.discovery.path },
-        ]} />}
+        highlights={
+          <RotatingDashboardBanner
+            items={[
+              {
+                id: "study",
+                title: "Learn together",
+                subtitle: "Find your study group",
+                href: "#" + routes.groups.path,
+              },
+              {
+                id: "discover",
+                title: "Keep growing",
+                subtitle: "Explore learning opportunities",
+                href: "#" + routes.discovery.path,
+              },
+            ]}
+          />
+        }
         onOpen={open}
       />
     );
@@ -568,16 +632,31 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   } else if (route.kind === "family") {
     page = (
       <GuardianDashboardPage
-        welcome={{ title: "Welcome, " + identity.name.split(" ")[0] + ".", context: "Family workspace · December 2026" }}
+        welcome={{
+          title: "Welcome, " + identity.name.split(" ")[0] + ".",
+          context: "Family workspace · December 2026",
+        }}
         quickActions={
           <>
-            <DashboardShortcut title="Attendance" description="Review learner attendance" icon={<ProductIcon name="calendar" />}>
+            <DashboardShortcut
+              title="Attendance"
+              description="Review learner attendance"
+              icon={<ProductIcon name="calendar" />}
+            >
               <Link href={"#" + routes.familyRecords.path} />
             </DashboardShortcut>
-            <DashboardShortcut title="Study groups" description="Manage participation permissions" icon={<ProductIcon name="people" />}>
+            <DashboardShortcut
+              title="Study groups"
+              description="Manage participation permissions"
+              icon={<ProductIcon name="people" />}
+            >
               <Link href={"#" + routes.guardianGroups.path} />
             </DashboardShortcut>
-            <DashboardShortcut title="Conferences" description="Meet with educators" icon={<ProductIcon name="communication" />}>
+            <DashboardShortcut
+              title="Conferences"
+              description="Meet with educators"
+              icon={<ProductIcon name="communication" />}
+            >
               <Link href={"#" + routes.conferences.path} />
             </DashboardShortcut>
           </>
@@ -600,11 +679,21 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     page = <StaffHome state={state} mode={mode} open={() => navigate(staffClassPath(pilotClass.id, mode))} />;
   } else if (route.kind === "staffClass" && route.classId === pilotClass.id) {
     page = <StaffClass key={route.mode + epoch} mode={route.mode} state={state} update={update} />;
-  } else if (route.kind === "educatorServices" || route.kind === "serviceDiscovery" || route.kind === "serviceEngagement") {
-    page = <ProfessionalPractice key={path + epoch}
-      provider={route.kind === "educatorServices" || (route.kind === "serviceEngagement" && route.provider)}
-      id={route.kind === "serviceEngagement" ? route.engagementId : undefined}
-      state={state} update={update} go={navigate} />;
+  } else if (
+    route.kind === "educatorServices" ||
+    route.kind === "serviceDiscovery" ||
+    route.kind === "serviceEngagement"
+  ) {
+    page = (
+      <ProfessionalPractice
+        key={path + epoch}
+        provider={route.kind === "educatorServices" || (route.kind === "serviceEngagement" && route.provider)}
+        id={route.kind === "serviceEngagement" ? route.engagementId : undefined}
+        state={state}
+        update={update}
+        go={navigate}
+      />
+    );
   } else if (route.kind === "educatorDelivery") {
     page = (
       <EducatorDelivery
@@ -629,24 +718,55 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       />
     );
   } else if (
-    route.kind === "networkOpportunities" || route.kind === "siteOpportunities" ||
-    route.kind === "educatorOpportunities" || route.kind === "opportunityDetail"
+    route.kind === "networkOpportunities" ||
+    route.kind === "siteOpportunities" ||
+    route.kind === "educatorOpportunities" ||
+    route.kind === "opportunityDetail"
   ) {
     page = (
-      <OpportunityExperience key={path + epoch} kind={route.kind}
+      <OpportunityExperience
+        key={path + epoch}
+        kind={route.kind}
         id={route.kind === "opportunityDetail" ? route.opportunityId : undefined}
         initialSite={route.kind === "opportunityDetail" ? route.siteId : undefined}
-        state={state} update={update} go={navigate}
+        state={state}
+        update={update}
+        go={navigate}
       />
     );
   } else if (route.kind === "curriculumPurchase") {
-    page = <CurriculumPurchase key={path + epoch} id={route.listingId} site={route.siteId} state={state} update={update} go={navigate} />;
-  } else if (route.kind === "curriculumMarketplace" || route.kind === "curriculumListing" || route.kind === "publisherLicensing" || route.kind === "siteLicensing") {
-    page = <LicensingExperience key={path + epoch} kind={route.kind} id={route.kind === "curriculumListing" ? route.listingId : undefined} state={state} update={update} go={navigate} />;
-  } else if (route.kind === "educatorAgreements" || route.kind === "siteAgreements" || route.kind === "educatorEarnings") {
     page = (
-      <EducatorCommerce key={route.kind + epoch} kind={route.kind} state={state} update={update} go={navigate} />
+      <CurriculumPurchase
+        key={path + epoch}
+        id={route.listingId}
+        site={route.siteId}
+        state={state}
+        update={update}
+        go={navigate}
+      />
     );
+  } else if (
+    route.kind === "curriculumMarketplace" ||
+    route.kind === "curriculumListing" ||
+    route.kind === "publisherLicensing" ||
+    route.kind === "siteLicensing"
+  ) {
+    page = (
+      <LicensingExperience
+        key={path + epoch}
+        kind={route.kind}
+        id={route.kind === "curriculumListing" ? route.listingId : undefined}
+        state={state}
+        update={update}
+        go={navigate}
+      />
+    );
+  } else if (
+    route.kind === "educatorAgreements" ||
+    route.kind === "siteAgreements" ||
+    route.kind === "educatorEarnings"
+  ) {
+    page = <EducatorCommerce key={route.kind + epoch} kind={route.kind} state={state} update={update} go={navigate} />;
   } else if (
     route.kind === "practice" ||
     route.kind === "affiliations" ||
@@ -1015,9 +1135,21 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             value={activeRole}
             options={[
               { id: "dashboard", label: activeRole === "dashboard" ? identity.name : "Alex Morgan", detail: "Learner" },
-              { id: "family", label: activeRole === "family" ? identity.name : "Family of Alex Morgan", detail: "Guardian" },
-              { id: "teaching", label: activeRole === "teaching" ? identity.name : instructorFor(state).name, detail: "Classroom instructor" },
-              { id: "practice", label: activeRole === "practice" ? identity.name : state.educatorPublicProfile.displayName, detail: "Independent educator" },
+              {
+                id: "family",
+                label: activeRole === "family" ? identity.name : "Family of Alex Morgan",
+                detail: "Guardian",
+              },
+              {
+                id: "teaching",
+                label: activeRole === "teaching" ? identity.name : instructorFor(state).name,
+                detail: "Classroom instructor",
+              },
+              {
+                id: "practice",
+                label: activeRole === "practice" ? identity.name : state.educatorPublicProfile.displayName,
+                detail: "Independent educator",
+              },
               { id: "facilitation", label: "Room facilitator", detail: "Facilitator" },
               { id: "registrar", label: "Registrar", detail: "Enrollment operations" },
               { id: "siteHome", label: "Site leader", detail: "Site administration" },
@@ -1063,25 +1195,27 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               { id: "reset", label: "Reset scenario", icon: <ProductIcon name="reset" />, separatorBefore: true },
               { id: "signout", label: "Sign out", icon: <ProductIcon name="signOut" /> },
             ]}
-            onSelect={(id) => guardAccountAction(() => {
-              if (id === "signout") onSignOut();
-              else if (id === "reset") {
-                setPersona("dashboard");
-                update(initialState());
-                setAccountPreferences({});
-                try {
-                  localStorage.removeItem(accountStorageKey);
-                  setAccountStorageFailed(false);
-                } catch {
-                  setAccountStorageFailed(true);
-                }
-                setEpoch((value) => value + 1);
-                navigate(routes.dashboard.path);
-              } else if (id === "activity") navigate(routes.activity.path);
-              else if (id === "settings") navigate(routes.account.path);
-              else if (id === "profile" || id === "organizations" || id === "appearance" || id === "language")
-                navigate(accountSectionPath(id));
-            })}
+            onSelect={(id) =>
+              guardAccountAction(() => {
+                if (id === "signout") onSignOut();
+                else if (id === "reset") {
+                  setPersona("dashboard");
+                  update(initialState());
+                  setAccountPreferences({});
+                  try {
+                    localStorage.removeItem(accountStorageKey);
+                    setAccountStorageFailed(false);
+                  } catch {
+                    setAccountStorageFailed(true);
+                  }
+                  setEpoch((value) => value + 1);
+                  navigate(routes.dashboard.path);
+                } else if (id === "activity") navigate(routes.activity.path);
+                else if (id === "settings") navigate(routes.account.path);
+                else if (id === "profile" || id === "organizations" || id === "appearance" || id === "language")
+                  navigate(accountSectionPath(id));
+              })
+            }
           />
         }
       >

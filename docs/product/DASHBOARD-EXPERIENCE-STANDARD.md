@@ -6,11 +6,11 @@ CAN OS at `db9c2de072b98ddb6bbfaca253315a269e6c01f3` (November 20, 2026) is the 
 
 ## Three archetypes
 
-| Archetype | Primary job | Audience |
-| --- | --- | --- |
-| Personal workspace | Resume, act, plan, see progress and community | Learner, guardian, teacher |
+| Archetype                  | Primary job                                          | Audience                                                                   |
+| -------------------------- | ---------------------------------------------------- | -------------------------------------------------------------------------- |
+| Personal workspace         | Resume, act, plan, see progress and community        | Learner, guardian, teacher                                                 |
 | Operational command center | Prioritize work, exceptions, readiness and decisions | Registrar, facilitator, site and organization leaders, platform operations |
-| Executive intelligence | Explore outcomes, trends, geography and funding | Network and organization executives |
+| Executive intelligence     | Explore outcomes, trends, geography and funding      | Network and organization executives                                        |
 
 Home answers what requires attention, what is scheduled, where work was left, how progress is going and what is happening in the community. Reports answer comparative and historical questions. Reuse the analytics-owned executive components; do not duplicate them.
 
