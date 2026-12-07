@@ -383,7 +383,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   }
 
   const route = resolveRoute(path);
-  const demoOfferings = ecosystemOfferings(state.networkDistribution, state.curriculum.versions);
   const result = progress(state);
   const sessions = launchSchedule(state.launch);
   const nextSession = sessions.find((meeting) => meeting.id === "m3")!;
@@ -593,6 +592,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                     ? [routes.facilitation, routes.session, routes.display, routes.calendar]
                     : [routes[activeRole], routes.calendar];
   const destinations = [navEntries[0]!, routes.scopedReporting, ...navEntries.slice(1)];
+  const demoOfferings = ecosystemOfferings(state.networkDistribution, state.curriculum.versions);
   const recordGroups =
     activeRole === "dashboard"
       ? [
@@ -925,6 +925,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     onUpdate: update,
     scope: measures,
     context: currentDestination?.label ?? route.kind,
+    contextPath: path,
     destinations: searchable.filter((entry) => {
       const targetRole = routePersona(resolveRoute(entry.path));
       return targetRole === undefined || targetRole === activeRole;
@@ -1458,7 +1459,14 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     page = <CatalogExperience key={epoch} state={state} update={update} go={navigate} />;
   } else if (route.kind === "completion" || route.kind === "activity" || route.kind === "discovery") {
     page = (
-      <LearningOperations key={route.kind + epoch} kind={route.kind} state={state} update={update} go={navigate} />
+      <LearningOperations
+        key={path + epoch}
+        kind={route.kind}
+        leadership={"leadership" in route && route.leadership}
+        state={state}
+        update={update}
+        go={navigate}
+      />
     );
   } else if (route.kind === "studentServices" || route.kind === "safeguarding" || route.kind === "studentCare") {
     page = <StudentCare key={route.kind + epoch} kind={route.kind} state={state} update={update} />;

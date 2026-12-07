@@ -181,6 +181,8 @@ export type PilotState = {
   safeguardingReviewed: boolean;
   completionAwarded: boolean;
   completion: CompletionSnapshot;
+  leadershipCompletion: CompletionSnapshot;
+  leadershipAssessmentPassed: boolean;
   tripApproved: boolean;
   schoolYearConfirmed: boolean;
   goLinkActive: boolean;
@@ -238,6 +240,8 @@ export function initialState(): PilotState {
     safeguardingReviewed: false,
     completionAwarded: false,
     completion: initialCompletion,
+    leadershipCompletion: initialCompletion,
+    leadershipAssessmentPassed: false,
     tripApproved: false,
     schoolYearConfirmed: false,
     goLinkActive: false,
@@ -334,6 +338,8 @@ export function restoreState(raw: string | null): PilotState {
       ecosystem["demo-after-school"] = [];
     return reconcileLaunchReadiness({
       ecosystem,
+      leadershipAssessmentPassed: Object.hasOwn(ecosystem, "demo-leadership") && value.leadershipAssessmentPassed === true,
+      leadershipCompletion: restoreCompletion(value.leadershipCompletion, leadershipRequirements),
       afterSchoolAdmission,
       academicAdmissions,
       networkDistribution,
@@ -407,12 +413,6 @@ export function restoreState(raw: string | null): PilotState {
   } catch {
     return initialState();
   }
-}
-
-/** Shared fictional transition, used by the registrar and Ask. */
-export function approvePilotApplicant(state: PilotState): PilotState {
-  if (state.applicantEnrolled || siteProjection(state).available <= 0) return state;
-  return { ...state, applicantEnrolled: true };
 }
 
 export function completeActivity(state: PilotState, id: string): PilotState {
@@ -574,6 +574,28 @@ export function siteProjection(state: PilotState) {
   };
 }
 
+export const leadershipRequirements = [
+  ...(demoOfferings.find((offering) => offering.id === "demo-leadership")?.lessons ?? []),
+  "leadership-assessment",
+];
+
+export function leadershipEvidence(state: PilotState): string[] {
+  const activities = state.ecosystem["demo-leadership"];
+  if (!activities) return [];
+  return state.leadershipAssessmentPassed ? [...activities, "leadership-assessment"] : activities;
+}
+
+export function leadershipConfirmed(state: PilotState) {
+  return completionConfirmed(state.leadershipCompletion, leadershipRequirements, leadershipEvidence(state));
+}
+
+export function registerPilotApplicant(state: PilotState, source: "public" | "registrar"): PilotState {
+  const projection = siteProjection(state);
+  if (state.applicantEnrolled || projection.available === 0 || (source === "public" && !projection.registrationOpen))
+    return state;
+  return { ...state, applicantEnrolled: true };
+}
+
 export function credentialProjection(state: PilotState) {
   const current = state.completion.decisions.at(-1);
   const confirmed = completionConfirmed(
@@ -581,7 +603,7 @@ export function credentialProjection(state: PilotState) {
     pilotLessons.map((lesson) => lesson.id),
     state.completed,
   );
-  return state.completion.awards.map((award) => ({
+  const digital = state.completion.awards.map((award) => ({
     id: "digital-completion-" + award.id,
     title: "AI & Digital Skills",
     period: "December 2026",
@@ -591,6 +613,21 @@ export function credentialProjection(state: PilotState) {
         ? { label: "Confirmed", tone: "success" as const }
         : { label: "Superseded", tone: "attention" as const },
   }));
+  const leadership = state.leadershipCompletion;
+  const decision = leadership.decisions.at(-1);
+  return [
+    ...digital,
+    ...leadership.awards.map((award) => ({
+      id: "leadership-completion-" + award.id,
+      title: "National Leadership Initiative",
+      period: "December 2026",
+      detail: "National leadership training completion",
+      status:
+        decision?.id === award.decisionId && leadershipConfirmed(state)
+          ? { label: "Confirmed", tone: "success" as const }
+          : { label: "Superseded", tone: "attention" as const },
+    })),
+  ];
 }
 
 export function updateCompletion(state: PilotState, completion: CompletionSnapshot): PilotState {

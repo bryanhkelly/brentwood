@@ -749,6 +749,7 @@ export function resolveRoute(path: string) {
   if (path === routes.studentCare.path) return { kind: "studentCare" } as const;
   if (path === routes.catalog.path) return { kind: "catalog" } as const;
   if (path === routes.completion.path) return { kind: "completion" } as const;
+  if (path === "/completion/demo-leadership") return { kind: "completion", leadership: true } as const;
   if (path === routes.activity.path) return { kind: "activity" } as const;
   if (path === routes.discovery.path) return { kind: "discovery" } as const;
   if (path === routes.fieldTrips.path) return { kind: "fieldTrips" } as const;

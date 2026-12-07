@@ -113,6 +113,14 @@ function AssistantExamplePage({
           />
         )}
         {!question && state !== "working" && (
+          {attachments && (
+            <>
+              <Button variant="outline" aria-expanded={showAttachments} onClick={() => setShowAttachments(!showAttachments)}>
+                Add attachments
+              </Button>
+              {showAttachments && attachments}
+            </>
+          )}
           <form
             onSubmit={(event) => {
               event.preventDefault();
@@ -162,6 +170,8 @@ type ConversationProps = {
   activeId: string;
   messages: readonly (ComponentProps<typeof AssistantMessage> & { id: string; content?: ReactNode })[];
   activities?: ReactNode;
+  preferences?: ReactNode;
+  attachments?: ReactNode;
   draft: string;
   suggestions: readonly string[];
   onDraftChange: (value: string) => void;
@@ -192,6 +202,8 @@ function AssistantConversation({
   activeId,
   messages,
   activities,
+  preferences,
+  attachments,
   draft,
   suggestions,
   onDraftChange,
@@ -209,6 +221,8 @@ function AssistantConversation({
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [showActivities, setShowActivities] = useState(false);
+  const [showPreferences, setShowPreferences] = useState(false);
+  const [showAttachments, setShowAttachments] = useState(false);
   const visibleThreads = threads.filter(
     (thread) => thread.id === activeId || thread.title.toLowerCase().includes(query.trim().toLowerCase()),
   );
@@ -250,6 +264,14 @@ function AssistantConversation({
             My activities
           </Button>
           {showActivities && activities}
+        </>
+      )}
+      {preferences && (
+        <>
+          <Button variant="outline" aria-expanded={showPreferences} onClick={() => setShowPreferences(!showPreferences)}>
+            Ask preferences
+          </Button>
+          {showPreferences && preferences}
         </>
       )}
       {!enabled ? (

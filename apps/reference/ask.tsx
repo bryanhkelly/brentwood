@@ -4,17 +4,21 @@ import {
   Button,
   DashboardPanel,
   Grid,
+  Field,
+  FileUploader,
+  Input,
   Link,
   MetricCard,
   Stack,
   Typography,
   type NotificationItem,
+  type AttachmentItem,
 } from "@becomuna/brentwood";
 import { createAuthoredCourse } from "../../src/reference/fixtures/curriculum-state";
 import type { AccountValues } from "./personal-account";
 import type { Persona } from "./persona";
 import type { scopeMeasures } from "./home-intelligence";
-import { approvePilotApplicant, applicant, siteProjection, type PilotState } from "./state";
+import { applicant, launchPreparationEvidence, registerPilotApplicant, siteProjection, type PilotState } from "./state";
 import { curriculumPath, educatorCoursePath, routes } from "./routes";
 
 type Evidence = { id: string; label: string; href?: string };
@@ -23,7 +27,7 @@ type Proposal = {
   summary: string;
   details: string;
   state: "proposed" | "confirmed" | "declined";
-  kind?: "enrollment" | "curriculum" | "watch";
+  kind?: "enrollment" | "curriculum" | "watch" | "weekly";
 };
 type Snapshot = { id: string; label: string; value: number | null; definition: string };
 type Watch = { id: string; threshold: number };
@@ -43,7 +47,7 @@ type Message = {
   snapshot?: Snapshot[];
 };
 type Thread = { id: string; title: string; messages: Message[] };
-type History = { active: string; threads: Thread[]; watch?: Watch };
+type History = { active: string; threads: Thread[]; watch?: Watch; weekly?: { lastRun?: string } };
 type Destination = { path: string; label: string; detail?: string };
 type AskProps = {
   persona: Persona;
@@ -53,12 +57,15 @@ type AskProps = {
   onUpdate: (state: PilotState) => void;
   scope: ReturnType<typeof scopeMeasures>;
   context: string;
+  contextPath: string;
   destinations: readonly Destination[];
   notifications: readonly NotificationItem[];
   mode: "panel" | "workspace";
   onExpand?: () => void;
   onClose?: () => void;
 };
+
+const isInstitutional = (path: string) => /^\/enrollments\/(demo-ministry|demo-secondary)$/.test(path);
 
 const suggestions = ["What needs my attention?", "Summarize my workspace.", "Where can I find my calendar?"];
 
@@ -90,7 +97,7 @@ function readHistory(raw: string | undefined): History {
 
 function response(question: string, id: string, props: AskProps, previous: readonly Message[]): Message {
   const query = question.trim().toLowerCase();
-  const { scope, notifications, destinations, persona, state, context } = props;
+  const { scope, notifications, destinations, persona, state, context, contextPath } = props;
   const reply = (body: string, evidence?: Evidence[], proposal?: Proposal): Message => ({
     id,
     author: "assistant",
@@ -98,6 +105,38 @@ function response(question: string, id: string, props: AskProps, previous: reado
     evidence,
     proposal,
   });
+  if (/current page|context|where am i/.test(query))
+    return reply("Your current page is " + context + ". Your active scope is " + scope.scope + ".");
+  if (isInstitutional(contextPath)) {
+    return reply("This is a separate institutional admissions queue. Review applications in the current institutional workspace. Ask does not execute institutional admission commands in this demo.");
+  }
+  if (persona === "siteHome" && /launch|readiness|requirements|safeguarding/.test(query)) {
+    const rows = launchPreparationEvidence(state);
+    return reply(
+      rows.map((row) => row.title + ": " + row.status + " — " + row.evidence).join("\n"),
+      [{ id: "launch", label: "Launch Studio readiness records", href: "#" + routes.launch.path }],
+    );
+  }
+  if (/weekly|every friday|every week/.test(query) && /report|summary|progress/.test(query)) {
+    return reply(
+      "I can save a weekly reporting activity for this workspace. In the reference app, you run it manually to generate a current snapshot.",
+      undefined,
+      {
+        id,
+        kind: "weekly",
+        summary: "Save weekly workspace reporting activity",
+        details: "No scheduled job or automatic delivery. Run the report from My activities.",
+        state: "proposed",
+      },
+    );
+  }
+  if (/remember|memory|preference/.test(query)) {
+    return reply(
+      props.values.askMemory
+        ? "Your saved Ask preference is: " + props.values.askMemory + ". You can edit or clear it in Ask preferences."
+        : "No Ask preference is saved. Open Ask preferences to explicitly save one.",
+    );
+  }
   if (
     (persona === "siteHome" || persona === "practice") &&
     /create|draft|prepare/.test(query) &&
@@ -173,8 +212,6 @@ function response(question: string, id: string, props: AskProps, previous: reado
       snapshot: scope.measures.map(({ id, label, value, definition }) => ({ id, label, value, definition })),
     };
   }
-  if (/context|current page|where am i/.test(query))
-    return reply("Your current page is " + context + ". Your active scope is " + scope.scope + ".");
   const terms = query
     .replace(/[^a-z0-9 ]/g, " ")
     .split(/\s+/)
@@ -201,6 +238,8 @@ function response(question: string, id: string, props: AskProps, previous: reado
 
 export function ReferenceAsk(props: AskProps) {
   const [draft, setDraft] = useState("");
+  const [memoryDraft, setMemoryDraft] = useState(props.values.askMemory ?? "");
+  const [attachments, setAttachments] = useState<AttachmentItem[]>([]);
   const history = readHistory(props.values.askHistory);
   const active = history.threads.find((thread) => thread.id === history.active);
   const enabled = props.values.aiAssistance !== "Off";
@@ -209,23 +248,33 @@ export function ReferenceAsk(props: AskProps) {
     const id = crypto.randomUUID();
     persist({ ...history, active: id, threads: [{ id, title: "New conversation", messages: [] }, ...history.threads] });
     setDraft("");
+    setAttachments([]);
   };
   const submit = () => {
     const question = draft.trim();
     if (!enabled || !question) return;
     const thread = active ?? { id: crypto.randomUUID(), title: "New conversation", messages: [] };
     const id = crypto.randomUUID();
+    const selected = attachments.filter((item) => item.state.kind === "selected");
+    const answer = response(question, id, props, thread.messages);
     const next = {
       ...thread,
       title: thread.messages.length ? thread.title : question.slice(0, 72),
       messages: [
         ...thread.messages,
-        { id: id + ":question", author: "user" as const, body: question },
-        response(question, id, props, thread.messages),
+        {
+          id: id + ":question",
+          author: "user" as const,
+          body: question + (selected.length ? "\nSelected files: " + selected.map((item) => item.name).join(", ") : ""),
+        },
+        selected.length
+          ? { ...answer, body: answer.body + "\nFile contents were not processed or uploaded by this demo." }
+          : answer,
       ],
     };
     persist({ ...history, active: next.id, threads: [next, ...history.threads.filter((entry) => entry.id !== next.id)] });
     setDraft("");
+    setAttachments([]);
   };
   const decide = (id: string, confirm: boolean) => {
     if (!active || !enabled) return;
@@ -234,8 +283,15 @@ export function ReferenceAsk(props: AskProps) {
     let receipt = "Proposal declined. No change was made.";
     let outcome: Proposal["state"] = "declined";
     let watch = history.watch;
+    let weekly = history.weekly;
     let evidence: Evidence[] | undefined;
-    if (confirm && message.proposal.kind === "watch") {
+    if (confirm && isInstitutional(props.contextPath)) {
+      receipt = "No action was applied in this institutional admissions context.";
+    } else if (confirm && message.proposal.kind === "weekly") {
+      weekly = {};
+      outcome = "confirmed";
+      receipt = "Weekly report activity saved. Run it manually in My activities.";
+    } else if (confirm && message.proposal.kind === "watch") {
       if (props.persona === "registrar" || props.persona === "siteHome") {
         watch = { id, threshold: 90 };
         outcome = "confirmed";
@@ -283,7 +339,7 @@ export function ReferenceAsk(props: AskProps) {
         }
       }
     } else if (confirm && (message.proposal.kind === "enrollment" || message.proposal.kind === undefined)) {
-      const next = props.persona === "registrar" ? approvePilotApplicant(props.state) : props.state;
+      const next = props.persona === "registrar" ? registerPilotApplicant(props.state, "registrar") : props.state;
       if (next !== props.state) {
         props.onUpdate(next);
         outcome = "confirmed";
@@ -306,7 +362,31 @@ export function ReferenceAsk(props: AskProps) {
     persist({
       ...history,
       watch,
+      weekly,
       threads: history.threads.map((thread) => (thread.id === active.id ? { ...thread, messages } : thread)),
+    });
+  };
+  const runReport = () => {
+    const id = crypto.randomUUID();
+    const thread = active ?? { id, title: "Weekly workspace report", messages: [] };
+    const next: Thread = {
+      ...thread,
+      messages: [
+        ...thread.messages,
+        {
+          id: id + ":report",
+          author: "assistant",
+          body: "Manual weekly report · " + new Date().toLocaleDateString() + " · " + props.scope.scope,
+          snapshot: props.scope.measures.map(({ id, label, value, definition }) => ({ id, label, value, definition })),
+          evidence: [{ id: "report", label: "Current workspace reporting", href: "#" + routes.scopedReporting.path }],
+        },
+      ],
+    };
+    persist({
+      ...history,
+      weekly: { lastRun: new Date().toISOString() },
+      active: next.id,
+      threads: [next, ...history.threads.filter((item) => item.id !== next.id)],
     });
   };
   const site = siteProjection(props.state);
@@ -314,7 +394,11 @@ export function ReferenceAsk(props: AskProps) {
   const roleSuggestions = [
     ...suggestions,
     "Explain my current page.",
-    ...(props.persona === "registrar" ? ["Approve the pending application for Morgan Chen."] : []),
+    "Prepare a weekly workspace report.",
+    ...(props.persona === "siteHome" ? ["What is blocking launch readiness?"] : []),
+    ...(props.persona === "registrar" && !isInstitutional(props.contextPath)
+      ? ["Approve the pending application for Morgan Chen."]
+      : []),
     ...(props.persona === "registrar" || props.persona === "siteHome" ? ["Monitor enrollment capacity."] : []),
     ...(props.persona === "practice" || props.persona === "siteHome"
       ? ["Create an AI course for older adults."]
@@ -330,6 +414,54 @@ export function ReferenceAsk(props: AskProps) {
         boundary:
           "Fictional workspace assistant. Conversations stay in this browser and are scoped to this persona. No live AI or external services.",
         enabled,
+        preferences: (
+          <DashboardPanel title="Ask preferences">
+            <Stack>
+              <Field label="Saved personal preference">
+                <Input value={memoryDraft} onChange={(event) => setMemoryDraft(event.target.value)} maxLength={240} />
+              </Field>
+              <Typography as="p" variant="caption" tone="muted">
+                Explicitly saved browser-local context, scoped to this fictional persona. Do not enter private information.
+              </Typography>
+              <Button onClick={() => props.onSave({ ...props.values, askMemory: memoryDraft.trim() })}>
+                Save preference
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setMemoryDraft("");
+                  props.onSave({ ...props.values, askMemory: "" });
+                }}
+              >
+                Clear saved preference
+              </Button>
+              <Link href="#/account/ai">AI assistance settings</Link>
+            </Stack>
+          </DashboardPanel>
+        ),
+        attachments: (
+          <FileUploader
+            label="Attach files"
+            items={attachments}
+            multiple
+            constraints={{ maxFiles: 3, maxBytes: 5 * 1024 * 1024 }}
+            description="Local selection only. No file contents are uploaded or analyzed."
+            onSelectFiles={(results) =>
+              setAttachments((previous) => [
+                ...previous,
+                ...results.map(({ file, rejection }): AttachmentItem => ({
+                  id: crypto.randomUUID(),
+                  name: file.name,
+                  size: file.size,
+                  mimeType: file.type,
+                  state: rejection ? { kind: "rejected", detail: rejection } : { kind: "selected" },
+                  actions: { remove: true },
+                })),
+              ])
+            }
+            actions={{ onRemove: (id) => setAttachments((previous) => previous.filter((item) => item.id !== id)) }}
+          />
+        ),
         threads: history.threads,
         activeId: active?.id ?? "",
         messages: (active?.messages ?? []).map(({ snapshot, ...message }) => ({
@@ -350,7 +482,7 @@ export function ReferenceAsk(props: AskProps) {
         activities: (
           <DashboardPanel title="My activities">
             <Stack>
-              {history.watch && (props.persona === "registrar" || props.persona === "siteHome") ? (
+              {history.watch && (props.persona === "registrar" || props.persona === "siteHome") && !isInstitutional(props.contextPath) ? (
                 <>
                   <MetricCard
                     label="Pilot enrollment capacity"
@@ -358,7 +490,8 @@ export function ReferenceAsk(props: AskProps) {
                     hint={site.enrolled + " of " + site.capacity + " places"}
                   />
                   <Typography as="p">
-                    {site.enrolled * 100 >= history.watch.threshold * site.capacity ? "Threshold reached" : "Watching"} · 90% capacity
+                    {site.enrolled * 100 >= history.watch.threshold * site.capacity ? "Threshold reached" : "Watching"} ·
+                    90% capacity
                   </Typography>
                   <Link href={"#" + routes.scopedReporting.path}>View current reporting</Link>
                   <Button variant="outline" onClick={() => persist({ ...history, watch: undefined })}>
@@ -369,6 +502,18 @@ export function ReferenceAsk(props: AskProps) {
                 <Typography as="p" tone="muted">
                   No active watches. Ask to monitor a supported workspace measure.
                 </Typography>
+              )}
+              {history.weekly && !isInstitutional(props.contextPath) && (
+                <Stack>
+                  <Typography as="h3" variant="subheading">Weekly workspace report</Typography>
+                  <Typography as="p">
+                    {history.weekly.lastRun ? "Last run: " + new Date(history.weekly.lastRun).toLocaleString() : "Not yet run"}
+                  </Typography>
+                  <Button onClick={runReport}>Run report now</Button>
+                  <Button variant="outline" onClick={() => persist({ ...history, weekly: undefined })}>
+                    Remove weekly report
+                  </Button>
+                </Stack>
               )}
               <Typography as="p" variant="caption" tone="muted">
                 Local simulation only. Watches are evaluated when you open Ask; no background jobs or external alerts.
@@ -383,12 +528,14 @@ export function ReferenceAsk(props: AskProps) {
         onChoose: (id) => {
           persist({ ...history, active: id });
           setDraft("");
+          setAttachments([]);
         },
         onNew: newThread,
         onDelete: () => {
           const threads = history.threads.filter((thread) => thread.id !== active?.id);
           persist({ ...history, active: threads[0]?.id ?? "", threads });
           setDraft("");
+          setAttachments([]);
         },
         onReview: (id) => decide(id, true),
         onDecline: (id) => decide(id, false),

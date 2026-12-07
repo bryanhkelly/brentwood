@@ -1,4 +1,3 @@
-import { approvePilotApplicant } from "./state";
 import { useState } from "react";
 import {
   Button,
@@ -56,6 +55,7 @@ import {
   instructorFor,
   launchTeamProjection,
   siteProjection,
+  registerPilotApplicant,
   type PilotState,
 } from "./state";
 
@@ -342,7 +342,12 @@ export function AdminExperience({
     reviewAllowed: state.afterSchoolAdmission === "consented",
   };
   const approve = () => {
-    if (projection.available > 0) update(approvePilotApplicant(state));
+    const next = registerPilotApplicant(state, "registrar");
+    if (next !== state) update(next);
+  };
+  const register = () => {
+    const next = registerPilotApplicant(state, "public");
+    if (next !== state) update(next);
   };
   const to = (key: keyof typeof routes) => () => go(routes[key].path);
   const tabProps = { selectedTab: tab, onTabChange: setTab };
@@ -473,6 +478,9 @@ export function AdminExperience({
                 <Button onClick={to("organizations")}>All organizations</Button>
                 {selectedOrganization.id === "national-denomination" && (
                   <>
+                    <Button variant="outline" onClick={() => go("/completion/demo-leadership")}>
+                      Leadership completion review
+                    </Button>
                     <Button variant="outline" onClick={() => go("/curriculum/digital")}>
                       Open national curriculum
                     </Button>
@@ -1373,7 +1381,11 @@ export function AdminExperience({
               title: pilotClass.title,
               imageSrc: exampleClassArtwork,
               subtitle: site,
-              status: state.applicantEnrolled ? enrolled : { label: "Open", tone: "info" },
+              status: state.applicantEnrolled
+                ? enrolled
+                : projection.registrationOpen
+                  ? { label: "Open", tone: "info" }
+                  : { label: "Registration closed", tone: "attention" },
               availability: [
                 { label: "Available seats", value: String(projection.available) },
                 ...(state.launch.operationsPlan?.registrationRequirements
@@ -1386,13 +1398,18 @@ export function AdminExperience({
                   : []),
               ],
               participant: applicant.label,
-              registrationStatus: queue.status.label,
+              registrationStatus: state.applicantEnrolled || projection.registrationOpen
+                ? queue.status.label
+                : "Registration closed",
               participation:
                 state.launch.operationsPlan?.funding === "sponsored"
                   ? "Noncredit community learning · Sponsored by " + state.launch.operationsPlan.sponsor
                   : "Noncredit community learning · No fee",
               commands: (
-                <Button disabled={state.applicantEnrolled || projection.available === 0} onClick={approve}>
+                <Button
+                  disabled={state.applicantEnrolled || projection.available === 0 || !projection.registrationOpen}
+                  onClick={register}
+                >
                   Confirm registration
                 </Button>
               ),

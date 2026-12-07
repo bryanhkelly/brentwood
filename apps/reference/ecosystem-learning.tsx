@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, ClassRegistrationPage, LearnerClassPage, NotFoundPage, Stack, Typography } from "@becomuna/brentwood";
+import { Button, ClassRegistrationPage, Field, LearnerClassPage, NotFoundPage, Select, Stack, Typography } from "@becomuna/brentwood";
 import {
   completeDemoLesson,
   consentAfterSchool,
@@ -112,6 +112,8 @@ export function DemoOfferingClass({ id, state, update, go, lessonId }: Props & {
   );
   const selected = lessonId ? offering?.lessons.find((lesson) => demoLessonId(lesson) === lessonId) : initialLesson;
   const [tab, setTab] = useState("overview");
+  const [answer, setAnswer] = useState("");
+  const [attempted, setAttempted] = useState(false);
   if (!offering || !completed || !selected) {
     return (
       <NotFoundPage
@@ -160,7 +162,45 @@ export function DemoOfferingClass({ id, state, update, go, lessonId }: Props & {
         progress: { label: "Class progress", value: completed.length, max: offering.lessons.length },
         sessionTabId: "overview",
         selectedTab: tab,
-        tabs: [{ id: "overview", label: "Overview", content: <Typography as="p">{offering.description}</Typography> }],
+        tabs: [
+          {
+            id: "overview",
+            label: "Overview",
+            content: (
+              <Stack>
+                <Typography as="p">{offering.description}</Typography>
+                {id === "demo-leadership" && selected === "Knowledge review" && (
+                  <>
+                    <Field label="Knowledge assessment: How should leaders evaluate community learning needs?">
+                      <Select value={answer} onChange={(event) => setAnswer(event.target.value)}>
+                        <option value="">Choose an answer</option>
+                        <option value="assume">Assume every community has identical needs</option>
+                        <option value="listen">Listen to participants and evaluate evidence</option>
+                      </Select>
+                    </Field>
+                    <Button
+                      disabled={!answer || state.leadershipAssessmentPassed}
+                      onClick={() => {
+                        setAttempted(true);
+                        if (answer === "listen") update({ ...state, leadershipAssessmentPassed: true });
+                      }}
+                    >
+                      Submit knowledge assessment
+                    </Button>
+                    {state.leadershipAssessmentPassed ? (
+                      <Typography as="p" role="status">Knowledge assessment passed.</Typography>
+                    ) : attempted ? (
+                      <Typography as="p" role="status">Review the material and try again.</Typography>
+                    ) : null}
+                  </>
+                )}
+                {id === "demo-leadership" && completed.length === offering.lessons.length && (
+                  <Button variant="outline" onClick={() => go(routes.credentials.path)}>View my credentials</Button>
+                )}
+              </Stack>
+            ),
+          },
+        ],
       }}
       onSelectActivity={(lesson) => go(classPath(id, { lesson, tab: "overview" }))}
       onTabChange={setTab}

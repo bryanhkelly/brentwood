@@ -426,7 +426,10 @@ try {
   await page.getByText("Feedback responses", { exact: true }).waitFor();
   await verifySurface("event-lifecycle-reporting");
   await page.goto(origin + "/#/register/digital");
-  await page.getByRole("button", { name: "Confirm registration" }).click();
+  assert.equal(await page.getByRole("button", { name: "Confirm registration" }).isDisabled(), true);
+  await page.goto(origin + "/#/enrollments");
+  await page.getByRole("button", { name: "Morgan Chen", exact: true }).click();
+  await page.getByRole("button", { name: "Confirm placement" }).click();
   await page.goto(origin + "/#/registrar");
   await page.getByText("Available places", { exact: true }).waitFor();
   await verifySurface("registrar-after-registration");
@@ -950,6 +953,23 @@ try {
   assert.equal(await page.getByRole("progressbar", { name: "Class progress" }).getAttribute("aria-valuenow"), "3");
   await page.goto(origin + "/#/learning");
   await page.getByRole("button", { name: "Open class National Leadership Initiative" }).waitFor();
+  await page.goto(origin + "/#/completion/demo-leadership");
+  assert.equal(await page.getByRole("button", { name: "Confirm noncredit completion" }).isDisabled(), true);
+  await page.goto(origin + "/#/learning/classes/demo-leadership?lesson=knowledge-review&tab=overview");
+  const assessment = page.getByRole("combobox", { name: /^Knowledge assessment/ });
+  await assessment.selectOption("assume");
+  await page.getByRole("button", { name: "Submit knowledge assessment" }).click();
+  await page.getByText("Review the material and try again.", { exact: true }).waitFor();
+  await assessment.selectOption("listen");
+  await page.getByRole("button", { name: "Submit knowledge assessment" }).click();
+  await page.getByText("Knowledge assessment passed.", { exact: true }).waitFor();
+  await page.goto(origin + "/#/completion/demo-leadership");
+  await page.getByRole("button", { name: "Confirm noncredit completion" }).click();
+  await page.getByRole("button", { name: "Issue completion achievement" }).click();
+  await page.goto(origin + "/#/learning/credentials");
+  await page.getByText("National leadership training completion", { exact: true }).waitFor();
+  await page.reload();
+  await page.getByText("National leadership training completion", { exact: true }).waitFor();
   await page.goto(origin + "/#/intelligence");
   await page.getByText("National initiative completions: 2", { exact: true }).waitFor();
   // Adult learning: retain individual lesson context and reconcile learner and registrar projections.
