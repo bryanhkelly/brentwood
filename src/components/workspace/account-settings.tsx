@@ -88,7 +88,7 @@ export function AccountSettingsDirectory({
   const navigation = (
     <nav aria-label="Settings categories" className="min-w-0 border border-border bg-card">
       {search && <div className="border-b border-border p-3">{search}</div>}
-      <div className="divide-y divide-border">
+      <div className="max-h-80 divide-y divide-border overflow-y-auto lg:max-h-none lg:overflow-visible">
         {visible.map((group) => (
           <section key={group.title} className="min-w-0 px-3 py-3">
             <Typography as="h2" variant="caption" tone="muted" className="px-3 pb-2 font-semibold">

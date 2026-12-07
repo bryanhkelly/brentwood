@@ -535,6 +535,602 @@ export function AccountExperience({
     setSaved(true);
   };
 
+  const groups = accountGroups.map((group) => ({
+    ...group,
+    items: group.sections.flatMap((id) => {
+      const item = accountSections.find((entry) => entry.id === id)!;
+      const match = [
+        group.title,
+        group.description,
+        item.label,
+        sectionDescriptions[id],
+        ...(fields[id] ?? []).flatMap((field) => [field.label, field.description ?? settingDescriptions[field.id] ?? ""]),
+      ]
+        .join(" ")
+        .toLowerCase();
+      return match.includes(query.trim().toLowerCase())
+        ? [
+            {
+              id,
+              label: item.label,
+              description: sectionDescriptions[id],
+              href: "#" + accountSectionPath(id),
+              icon: <ProductIcon name={item.icon} />,
+            },
+          ]
+        : [];
+    }),
+  }));
+  const content = (
+    <Stack gap="relaxed">
+      {section === "overview" ? (
+        <>
+          <AccountIdentityCard
+            name={identity.name}
+            detail={identity.role}
+            email={identity.email}
+            photoSrc={identity.photoSrc}
+            profileHref={"#" + accountSectionPath("profile")}
+            profileLabel="View your profile"
+          />
+          <Panel title="Your preferences" description="Select a category to review or update your settings.">
+            <RecordFacts
+              items={[
+                { label: "Appearance", value: values.theme ?? "System" },
+                { label: "Regional format", value: values.locale ?? "en-US" },
+                { label: "Time zone", value: values.timezone ?? "America/Los_Angeles" },
+              ]}
+            />
+          </Panel>
+        </>
+      ) : section === "notifications" ? (
+        <Panel
+          title="Delivery preferences"
+          description="Choose channels for new nonessential notifications. Existing history is retained. External delivery, digest timing and quiet hours are demonstration preferences only."
+        >
+          <Stack gap="relaxed">
+            <RecordMatrix
+              label="Notification delivery preferences"
+              caption="Choose how to receive each type of update."
+              rowLabel="Activity"
+              rows={notificationCategories.map((category) => ({ id: category, label: category }))}
+              columns={notificationChannels.map((channel) => ({ id: channel, label: channel }))}
+              renderCell={(row, column) => {
+                const id = row.id + ":" + column.id;
+                return (
+                  <Checkbox
+                    aria-label={row.label + " — " + column.label}
+                    checked={(draft[id] ?? (column.id === "In-app" ? "on" : "off")) === "on"}
+                    onChange={(event) => set(id, event.target.checked ? "on" : "off")}
+                  />
+                );
+              }}
+            />
+            <Field label="Email digest">
+              <Select value={draft.digest ?? "Daily"} onChange={(event) => set("digest", event.target.value)}>
+                {["Immediately", "Daily", "Weekly", "Never"].map((option) => (
+                  <option key={option}>{option}</option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Quiet hours">
+              <Checkbox
+                checked={draft.quietHours === "on"}
+                onChange={(event) => set("quietHours", event.target.checked ? "on" : "off")}
+              />
+            </Field>
+            {draft.quietHours === "on" && (
+              <Grid columns={2}>
+                <Field label="From">
+                  <Input
+                    type="time"
+                    value={draft.quietFrom ?? "21:00"}
+                    onChange={(event) => set("quietFrom", event.target.value)}
+                  />
+                </Field>
+                <Field label="Until">
+                  <Input
+                    type="time"
+                    value={draft.quietUntil ?? "07:00"}
+                    onChange={(event) => set("quietUntil", event.target.value)}
+                  />
+                </Field>
+              </Grid>
+            )}
+            {dirty && <UnsavedChangesNotice />}
+            <Inline justify="end">
+              <Button variant="ghost" disabled={!dirty} onClick={discard}>
+                Discard changes
+              </Button>
+              <Button onClick={save}>Save preferences</Button>
+            </Inline>
+            {saved && <Notice tone="success">Preferences saved.</Notice>}
+          </Stack>
+        </Panel>
+      ) : settings ? (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            save();
+          }}
+        >
+          <Stack gap="relaxed">
+            {section === "personal" && (
+              <Panel title="Profile photo" description="This image stays in this demonstration browser.">
+                <Stack>
+                  <Avatar name={identity.name} photoSrc={draft.photo || undefined} size="profile" />
+                  <FileSelectionField
+                    label="Choose profile photo"
+                    accept="image/png,image/jpeg,image/webp"
+                    file={photoFile}
+                    onChange={changePhoto}
+                    error={photoError || undefined}
+                    description="PNG, JPEG or WebP, up to 200 KiB."
+                  />
+                  <Inline>
+                    <Button
+                      variant="outline"
+                      disabled={!draft.photo}
+                      onClick={() => {
+                        ++photoRequest.current;
+                        setPhotoFile(null);
+                        setPhotoError("");
+                        setPhotoPending(false);
+                        set("photo", "");
+                      }}
+                    >
+                      Remove photo
+                    </Button>
+                  </Inline>
+                </Stack>
+              </Panel>
+            )}
+            {section === "personal" && (
+              <Panel
+                title="Account identity"
+                description="Official identity and verified contact information are managed separately."
+              >
+                <RecordFacts
+                  items={[
+                    { label: "Sign-in email", value: identity.email },
+                    { label: "Account role", value: identity.role },
+                  ]}
+                />
+              </Panel>
+            )}
+            {(section === "accessibility"
+              ? [
+                  {
+                    title: "Media & learning",
+                    description: "Request accessible alternatives for live and recorded content.",
+                    settings: settings.filter((setting) => setting.id !== "motion"),
+                  },
+                  {
+                    title: "Display & motion",
+                    description: "Personalize movement in your learning experience.",
+                    settings: settings.filter((setting) => setting.id === "motion"),
+                  },
+                ]
+              : [
+                  {
+                    title: section === "personal" ? "Personal details" : "Your preferences",
+                    description:
+                      section === "privacy"
+                        ? "These preferences do not change organization permissions or publish your faculty profile."
+                        : undefined,
+                    settings,
+                  },
+                ]
+            ).map((group) => (
+              <Panel key={group.title} title={group.title} description={group.description}>
+                <SettingsList>
+                  {group.settings.map((setting) =>
+                    section === "appearance" &&
+                    (setting.id === "theme" || setting.id === "density") &&
+                    setting.options ? (
+                      <Stack key={setting.id} gap="compact">
+                        <Typography as="h3" variant="subheading">
+                          {setting.label}
+                        </Typography>
+                        <Typography as="p" tone="muted" variant="caption">
+                          {settingDescriptions[setting.id]}
+                        </Typography>
+                        <Grid columns={3}>
+                          {setting.options.map((option) => (
+                            <SelectionCard
+                              key={option}
+                              kind="radio"
+                              name={setting.id}
+                              title={option}
+                              media={
+                                <AccountAppearancePreview
+                                  theme={
+                                    setting.id === "theme"
+                                      ? option === "Dark"
+                                        ? "dark"
+                                        : option === "Light"
+                                          ? "light"
+                                          : "system"
+                                      : draft.theme === "Dark"
+                                        ? "dark"
+                                        : draft.theme === "Light"
+                                          ? "light"
+                                          : "system"
+                                  }
+                                  density={displayDensity(setting.id === "density" ? option : draft.density)}
+                                />
+                              }
+                              checked={(draft[setting.id] ?? setting.initial) === option}
+                              onChange={(checked) => {
+                                if (checked) set(setting.id, option);
+                              }}
+                            />
+                          ))}
+                        </Grid>
+                      </Stack>
+                    ) : (
+                      <Field
+                        key={setting.id}
+                        label={setting.label}
+                        description={setting.description ?? settingDescriptions[setting.id]}
+                        layout="row"
+                      >
+                        {setting.options ? (
+                          <Select
+                            value={draft[setting.id] ?? setting.initial ?? setting.options[0]}
+                            onChange={(event) => set(setting.id, event.target.value)}
+                          >
+                            {setting.options.map((option) => (
+                              <option key={option}>{option}</option>
+                            ))}
+                          </Select>
+                        ) : setting.id === "bio" ? (
+                          <Textarea
+                            rows={4}
+                            maxLength={1000}
+                            value={draft.bio ?? ""}
+                            onChange={(event) => set("bio", event.target.value)}
+                          />
+                        ) : (
+                          <Input
+                            type={setting.type ?? "text"}
+                            value={draft[setting.id] ?? setting.initial ?? ""}
+                            maxLength={160}
+                            onChange={(event) => set(setting.id, event.target.value)}
+                          />
+                        )}
+                      </Field>
+                    ),
+                  )}
+                </SettingsList>
+              </Panel>
+            ))}
+            {section === "language" && (
+              <Panel title="Regional preview">
+                <RecordFacts
+                  items={[
+                    {
+                      label: "Date and time",
+                      value: new Intl.DateTimeFormat(
+                        ["en-US", "en-GB", "es-US"].includes(draft.locale ?? "") ? draft.locale : "en-US",
+                        {
+                          dateStyle: "full",
+                          timeStyle: "short",
+                          timeZone: ["America/Los_Angeles", "America/Chicago", "America/New_York", "UTC"].includes(
+                            draft.timezone ?? "",
+                          )
+                            ? draft.timezone
+                            : "America/Los_Angeles",
+                        },
+                      ).format(new Date("2026-12-07T17:00:00Z")),
+                    },
+                    {
+                      label: "Number",
+                      value: new Intl.NumberFormat(
+                        ["en-US", "en-GB", "es-US"].includes(draft.locale ?? "") ? draft.locale : "en-US",
+                      ).format(1234.56),
+                    },
+                  ]}
+                />
+              </Panel>
+            )}
+            {section === "privacy" && (
+              <Panel title="Visibility preview">
+                <RecordFacts
+                  items={[
+                    { label: "Profile audience", value: draft.discoverability ?? "Only me" },
+                    { label: "Contact audience", value: draft.contactVisibility ?? "Only me" },
+                  ]}
+                />
+              </Panel>
+            )}
+            {section === "accessibility" && (
+              <Typography as="p" tone="muted" variant="caption">
+                Preferences are saved on this device. Media features depend on content availability.
+              </Typography>
+            )}
+            {dirty && <UnsavedChangesNotice />}
+            <Inline justify="end">
+              <Button variant="ghost" disabled={!dirty} onClick={discard}>
+                Discard changes
+              </Button>
+              {settings.some((setting) => setting.initial !== undefined) && (
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setDraft((previous) => {
+                      const next = { ...previous };
+                      for (const setting of settings)
+                        if (setting.initial !== undefined) next[setting.id] = setting.initial;
+                      return next;
+                    });
+                    setSaved(false);
+                  }}
+                >
+                  Restore defaults
+                </Button>
+              )}
+              <Button type="submit" disabled={photoPending}>
+                Save preferences
+              </Button>
+            </Inline>
+            {saved && <Notice tone="success">Preferences saved.</Notice>}
+          </Stack>
+        </form>
+      ) : section === "security" ? (
+        <>
+          <Notice>
+            Security actions below are simulated. They do not register credentials, send codes or change real account
+            access.
+          </Notice>
+          <Panel title="Sign-in methods" description="Review and manage your demonstration sign-in methods.">
+            <SettingsList>
+              <RecordFacts
+                items={[
+                  { label: "Account email", value: identity.email },
+                  { label: "Sign-in method", value: "Demo access code" },
+                ]}
+              />
+              {["Passkey", "Two-step verification", "Recovery codes"].map((method) => {
+                const key = "security:" + method;
+                const enabled = values[key] === "on";
+                return (
+                  <Inline key={method} justify="between">
+                    <Stack gap="compact">
+                      <Typography as="h3" variant="subheading">
+                        {method}
+                      </Typography>
+                      <StatusBadge tone={enabled ? "success" : "neutral"}>
+                        {enabled ? "Configured in demo" : "Not configured"}
+                      </StatusBadge>
+                    </Stack>
+                    <Button
+                      variant="outline"
+                      onClick={() =>
+                        setConfirmation({
+                          title: (enabled ? "Remove " : "Set up ") + method,
+                          description: "This changes only the demonstration state.",
+                          action: () => updateExample(key, enabled ? "off" : "on"),
+                          destructive: enabled,
+                        })
+                      }
+                    >
+                      {enabled ? "Remove" : "Set up"} {method}
+                    </Button>
+                  </Inline>
+                );
+              })}
+              {destination("Explore account recovery", routes.accountAccess.path)}
+            </SettingsList>
+          </Panel>
+          <Panel title="Devices and sessions">
+            <SettingsList>
+              <Inline justify="between">
+                <Stack gap="compact">
+                  <Typography as="h3" variant="subheading">
+                    This browser
+                  </Typography>
+                  <StatusBadge tone="info">Current session</StatusBadge>
+                </Stack>
+                <Button
+                  variant="outline"
+                  onClick={() =>
+                    setConfirmation({
+                      title: "End current session?",
+                      description: "You will return to demo sign-in.",
+                      action: onSignOut,
+                    })
+                  }
+                >
+                  End current session
+                </Button>
+              </Inline>
+              <Inline justify="between">
+                <Stack gap="compact">
+                  <Typography as="h3" variant="subheading">
+                    Example mobile device
+                  </Typography>
+                  <StatusBadge tone="neutral">
+                    {values["session:mobile"] === "revoked" ? "Signed out" : "Active demo session"}
+                  </StatusBadge>
+                </Stack>
+                <Button
+                  variant="outline"
+                  disabled={values["session:mobile"] === "revoked"}
+                  onClick={() =>
+                    setConfirmation({
+                      title: "Sign out mobile device?",
+                      description: "This revokes the example session only.",
+                      action: () => updateExample("session:mobile", "revoked"),
+                    })
+                  }
+                >
+                  Sign out device
+                </Button>
+              </Inline>
+            </SettingsList>
+          </Panel>
+        </>
+      ) : section === "organizations" ? (
+        <Panel title="Current workspace">
+          <Stack>
+            <RecordFacts
+              items={[
+                { label: "Context", value: identity.role },
+                { label: "Membership", value: "Reference persona" },
+              ]}
+            />
+            <Notice>This demonstration workspace does not grant membership in a live organization.</Notice>
+            <Button variant="outline" onClick={() => go(homeFor(persona))}>
+              Open current workspace
+            </Button>
+            {persona === "practice" && (
+              <Panel
+                title="Membership contexts"
+                description="One demonstration identity can have different relationships with organizations. These context previews do not grant permissions or switch the operational workspace."
+              >
+                <Stack>
+                  <RecordFacts
+                    items={[
+                      { label: "South Hayward University", value: "Faculty member" },
+                      { label: "Independent practice", value: "Owner and educator" },
+                    ]}
+                  />
+                  <Field label="Preview membership context">
+                    <Select
+                      value={values.membershipPreview ?? "Independent practice"}
+                      onChange={(event) => updateExample("membershipPreview", event.target.value)}
+                    >
+                      <option>Independent practice</option>
+                      <option>South Hayward University</option>
+                    </Select>
+                  </Field>
+                  <Typography as="p" tone="muted">
+                    Account identity: {identity.name} · {identity.email}
+                  </Typography>
+                </Stack>
+              </Panel>
+            )}
+            {persona === "practice" &&
+              destination("Manage faculty affiliations and invitations", routes.affiliations.path)}
+            {persona === "siteHome" && destination("Manage organization settings", routes.settings.path)}
+          </Stack>
+        </Panel>
+      ) : section === "family" ? (
+        <Panel title="Authorized family relationships">
+          <Stack>
+            {persona === "family" ? (
+              destination("Open family overview", routes.family.path)
+            ) : (
+              <Notice>No family relationships are supplied for this reference identity.</Notice>
+            )}
+            <Typography as="p" tone="muted">
+              Family relationships require verified authorization.
+            </Typography>
+          </Stack>
+        </Panel>
+      ) : section === "integrations" ? (
+        <Panel
+          title="Connected applications"
+          description="Explore simulated connections. No external accounts are contacted."
+        >
+          <Grid columns={2}>
+            {["Google", "Microsoft", "Zoom", "Calendar"].map((name) => {
+              const key = "connection:" + name;
+              const connected = values[key] === "connected";
+              return (
+                <IntegrationConnectionCard
+                  key={name}
+                  provider={{ id: name, label: name }}
+                  state={{ kind: connected ? "connected" : "not-connected" }}
+                  accountLabel={connected ? identity.email : undefined}
+                  onConnect={() =>
+                    setConfirmation({
+                      title: "Connect " + name,
+                      description:
+                        "Simulate consent for basic profile and applicable calendar or meeting information. No credentials are requested.",
+                      action: () => updateExample(key, "connected"),
+                    })
+                  }
+                  onDisconnect={() =>
+                    setConfirmation({
+                      title: "Disconnect " + name,
+                      description: "Remove this simulated connection and its consent.",
+                      action: () => updateExample(key, "disconnected"),
+                      destructive: true,
+                    })
+                  }
+                />
+              );
+            })}
+          </Grid>
+        </Panel>
+      ) : section === "billing" ? (
+        <Panel title="Personal billing">
+          <Stack>
+            <Notice>You have no payment methods, subscriptions or personal invoices in this demo.</Notice>
+            {persona === "practice" && destination("Practice earnings", routes.educatorEarnings.path)}
+            {persona === "dashboard" && destination("Explore purchasing", routes.purchase.path)}
+          </Stack>
+        </Panel>
+      ) : (
+        <Panel title="Your information">
+          <Stack>
+            <Typography as="p">
+              Export the preferences stored for this demonstration account. This does not request data from a service.
+            </Typography>
+            <Inline>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  const url = URL.createObjectURL(
+                    new Blob([JSON.stringify(values, null, 2)], { type: "application/json" }),
+                  );
+                  const link = document.createElement("a");
+                  link.href = url;
+                  link.download = "demo-account-preferences.json";
+                  link.click();
+                  setTimeout(() => URL.revokeObjectURL(url), 1000);
+                }}
+              >
+                Export demo preferences
+              </Button>
+            </Inline>
+            <Panel
+              title="Account closure"
+              description="Simulate a closure request. No real account or data is deleted."
+            >
+              <Stack>
+                <StatusBadge tone="neutral">
+                  {values.closure === "requested" ? "Request pending" : "No pending request"}
+                </StatusBadge>
+                <Inline>
+                  <Button
+                    variant={values.closure === "requested" ? "outline" : "destructive"}
+                    onClick={() =>
+                      setConfirmation({
+                        title:
+                          values.closure === "requested" ? "Cancel closure request?" : "Request account closure?",
+                        description: "This affects the demonstration state only.",
+                        action: () =>
+                          updateExample("closure", values.closure === "requested" ? "cancelled" : "requested"),
+                        destructive: values.closure !== "requested",
+                      })
+                    }
+                  >
+                    {values.closure === "requested" ? "Cancel request" : "Request closure"}
+                  </Button>
+                </Inline>
+              </Stack>
+            </Panel>
+            {persona === "dashboard" && destination("View learning activity", routes.activity.path)}
+            {destination("Manage privacy preferences", accountSectionPath("privacy"))}
+          </Stack>
+        </Panel>
+      )}
+    </Stack>
+  );
+
   return (
     <PageFrame width="standard" alignment="center">
       <PageHeader
@@ -550,6 +1146,7 @@ export function AccountExperience({
       <AccountSettingsDirectory
         currentId={section}
         emptyMessage="No settings match your search."
+        groups={groups}
         search={
           <Field label="Find a setting">
             <Input
@@ -560,600 +1157,8 @@ export function AccountExperience({
             />
           </Field>
         }
-        groups={accountGroups.map((group) => ({
-        ...group,
-        items: group.sections.flatMap((id) => {
-          const item = accountSections.find((entry) => entry.id === id)!;
-          const match = [
-            group.title,
-            group.description,
-            item.label,
-            sectionDescriptions[id],
-            ...(fields[id] ?? []).flatMap((field) => [field.label, field.description ?? settingDescriptions[field.id] ?? ""]),
-          ]
-            .join(" ")
-            .toLowerCase();
-          return match.includes(query.trim().toLowerCase())
-            ? [
-                {
-                  id,
-                  label: item.label,
-                  description: sectionDescriptions[id],
-                  href: "#" + accountSectionPath(id),
-                  icon: <ProductIcon name={item.icon} />,
-                },
-              ]
-            : [];
-        }),
-      }))}
       >
-        <Stack gap="relaxed">
-          {section === "overview" ? (
-            <>
-              <AccountIdentityCard
-                name={identity.name}
-                detail={identity.role}
-                email={identity.email}
-                photoSrc={identity.photoSrc}
-                profileHref={"#" + accountSectionPath("profile")}
-                profileLabel="View your profile"
-              />
-              <Panel title="Your preferences" description="Select a category to review or update your settings.">
-                <RecordFacts
-                  items={[
-                    { label: "Appearance", value: values.theme ?? "System" },
-                    { label: "Regional format", value: values.locale ?? "en-US" },
-                    { label: "Time zone", value: values.timezone ?? "America/Los_Angeles" },
-                  ]}
-                />
-              </Panel>
-            </>
-          ) : section === "notifications" ? (
-            <Panel
-              title="Delivery preferences"
-              description="Choose channels for new nonessential notifications. Existing history is retained. External delivery, digest timing and quiet hours are demonstration preferences only."
-            >
-              <Stack gap="relaxed">
-                <RecordMatrix
-                  label="Notification delivery preferences"
-                  caption="Choose how to receive each type of update."
-                  rowLabel="Activity"
-                  rows={notificationCategories.map((category) => ({ id: category, label: category }))}
-                  columns={notificationChannels.map((channel) => ({ id: channel, label: channel }))}
-                  renderCell={(row, column) => {
-                    const id = row.id + ":" + column.id;
-                    return (
-                      <Checkbox
-                        aria-label={row.label + " — " + column.label}
-                        checked={(draft[id] ?? (column.id === "In-app" ? "on" : "off")) === "on"}
-                        onChange={(event) => set(id, event.target.checked ? "on" : "off")}
-                      />
-                    );
-                  }}
-                />
-                <Field label="Email digest">
-                  <Select value={draft.digest ?? "Daily"} onChange={(event) => set("digest", event.target.value)}>
-                    {["Immediately", "Daily", "Weekly", "Never"].map((option) => (
-                      <option key={option}>{option}</option>
-                    ))}
-                  </Select>
-                </Field>
-                <Field label="Quiet hours">
-                  <Checkbox
-                    checked={draft.quietHours === "on"}
-                    onChange={(event) => set("quietHours", event.target.checked ? "on" : "off")}
-                  />
-                </Field>
-                {draft.quietHours === "on" && (
-                  <Grid columns={2}>
-                    <Field label="From">
-                      <Input
-                        type="time"
-                        value={draft.quietFrom ?? "21:00"}
-                        onChange={(event) => set("quietFrom", event.target.value)}
-                      />
-                    </Field>
-                    <Field label="Until">
-                      <Input
-                        type="time"
-                        value={draft.quietUntil ?? "07:00"}
-                        onChange={(event) => set("quietUntil", event.target.value)}
-                      />
-                    </Field>
-                  </Grid>
-                )}
-                {dirty && <UnsavedChangesNotice />}
-                <Inline justify="end">
-                  <Button variant="ghost" disabled={!dirty} onClick={discard}>
-                    Discard changes
-                  </Button>
-                  <Button onClick={save}>Save preferences</Button>
-                </Inline>
-                {saved && <Notice tone="success">Preferences saved.</Notice>}
-              </Stack>
-            </Panel>
-          ) : settings ? (
-            <form
-              onSubmit={(event) => {
-                event.preventDefault();
-                save();
-              }}
-            >
-              <Stack gap="relaxed">
-                {section === "personal" && (
-                  <Panel title="Profile photo" description="This image stays in this demonstration browser.">
-                    <Stack>
-                      <Avatar name={identity.name} photoSrc={draft.photo || undefined} size="profile" />
-                      <FileSelectionField
-                        label="Choose profile photo"
-                        accept="image/png,image/jpeg,image/webp"
-                        file={photoFile}
-                        onChange={changePhoto}
-                        error={photoError || undefined}
-                        description="PNG, JPEG or WebP, up to 200 KiB."
-                      />
-                      <Inline>
-                        <Button
-                          variant="outline"
-                          disabled={!draft.photo}
-                          onClick={() => {
-                            ++photoRequest.current;
-                            setPhotoFile(null);
-                            setPhotoError("");
-                            setPhotoPending(false);
-                            set("photo", "");
-                          }}
-                        >
-                          Remove photo
-                        </Button>
-                      </Inline>
-                    </Stack>
-                  </Panel>
-                )}
-                {section === "personal" && (
-                  <Panel
-                    title="Account identity"
-                    description="Official identity and verified contact information are managed separately."
-                  >
-                    <RecordFacts
-                      items={[
-                        { label: "Sign-in email", value: identity.email },
-                        { label: "Account role", value: identity.role },
-                      ]}
-                    />
-                  </Panel>
-                )}
-                {(section === "accessibility"
-                  ? [
-                      {
-                        title: "Media & learning",
-                        description: "Request accessible alternatives for live and recorded content.",
-                        settings: settings.filter((setting) => setting.id !== "motion"),
-                      },
-                      {
-                        title: "Display & motion",
-                        description: "Personalize movement in your learning experience.",
-                        settings: settings.filter((setting) => setting.id === "motion"),
-                      },
-                    ]
-                  : [
-                      {
-                        title: section === "personal" ? "Personal details" : "Your preferences",
-                        description:
-                          section === "privacy"
-                            ? "These preferences do not change organization permissions or publish your faculty profile."
-                            : undefined,
-                        settings,
-                      },
-                    ]
-                ).map((group) => (
-                  <Panel key={group.title} title={group.title} description={group.description}>
-                    <SettingsList>
-                      {group.settings.map((setting) =>
-                        section === "appearance" &&
-                        (setting.id === "theme" || setting.id === "density") &&
-                        setting.options ? (
-                          <Stack key={setting.id} gap="compact">
-                            <Typography as="h3" variant="subheading">
-                              {setting.label}
-                            </Typography>
-                            <Typography as="p" tone="muted" variant="caption">
-                              {settingDescriptions[setting.id]}
-                            </Typography>
-                            <Grid columns={3}>
-                              {setting.options.map((option) => (
-                                <SelectionCard
-                                  key={option}
-                                  kind="radio"
-                                  name={setting.id}
-                                  title={option}
-                                  media={
-                                    <AccountAppearancePreview
-                                      theme={
-                                        setting.id === "theme"
-                                          ? option === "Dark"
-                                            ? "dark"
-                                            : option === "Light"
-                                              ? "light"
-                                              : "system"
-                                          : draft.theme === "Dark"
-                                            ? "dark"
-                                            : draft.theme === "Light"
-                                              ? "light"
-                                              : "system"
-                                      }
-                                      density={displayDensity(setting.id === "density" ? option : draft.density)}
-                                    />
-                                  }
-                                  checked={(draft[setting.id] ?? setting.initial) === option}
-                                  onChange={(checked) => {
-                                    if (checked) set(setting.id, option);
-                                  }}
-                                />
-                              ))}
-                            </Grid>
-                          </Stack>
-                        ) : (
-                          <Field
-                            key={setting.id}
-                            label={setting.label}
-                            description={setting.description ?? settingDescriptions[setting.id]}
-                            layout="row"
-                          >
-                            {setting.options ? (
-                              <Select
-                                value={draft[setting.id] ?? setting.initial ?? setting.options[0]}
-                                onChange={(event) => set(setting.id, event.target.value)}
-                              >
-                                {setting.options.map((option) => (
-                                  <option key={option}>{option}</option>
-                                ))}
-                              </Select>
-                            ) : setting.id === "bio" ? (
-                              <Textarea
-                                rows={4}
-                                maxLength={1000}
-                                value={draft.bio ?? ""}
-                                onChange={(event) => set("bio", event.target.value)}
-                              />
-                            ) : (
-                              <Input
-                                type={setting.type ?? "text"}
-                                value={draft[setting.id] ?? setting.initial ?? ""}
-                                maxLength={160}
-                                onChange={(event) => set(setting.id, event.target.value)}
-                              />
-                            )}
-                          </Field>
-                        ),
-                      )}
-                    </SettingsList>
-                  </Panel>
-                ))}
-                {section === "language" && (
-                  <Panel title="Regional preview">
-                    <RecordFacts
-                      items={[
-                        {
-                          label: "Date and time",
-                          value: new Intl.DateTimeFormat(
-                            ["en-US", "en-GB", "es-US"].includes(draft.locale ?? "") ? draft.locale : "en-US",
-                            {
-                              dateStyle: "full",
-                              timeStyle: "short",
-                              timeZone: ["America/Los_Angeles", "America/Chicago", "America/New_York", "UTC"].includes(
-                                draft.timezone ?? "",
-                              )
-                                ? draft.timezone
-                                : "America/Los_Angeles",
-                            },
-                          ).format(new Date("2026-12-07T17:00:00Z")),
-                        },
-                        {
-                          label: "Number",
-                          value: new Intl.NumberFormat(
-                            ["en-US", "en-GB", "es-US"].includes(draft.locale ?? "") ? draft.locale : "en-US",
-                          ).format(1234.56),
-                        },
-                      ]}
-                    />
-                  </Panel>
-                )}
-                {section === "privacy" && (
-                  <Panel title="Visibility preview">
-                    <RecordFacts
-                      items={[
-                        { label: "Profile audience", value: draft.discoverability ?? "Only me" },
-                        { label: "Contact audience", value: draft.contactVisibility ?? "Only me" },
-                      ]}
-                    />
-                  </Panel>
-                )}
-                {section === "accessibility" && (
-                  <Typography as="p" tone="muted" variant="caption">
-                    Preferences are saved on this device. Media features depend on content availability.
-                  </Typography>
-                )}
-                {dirty && <UnsavedChangesNotice />}
-                <Inline justify="end">
-                  <Button variant="ghost" disabled={!dirty} onClick={discard}>
-                    Discard changes
-                  </Button>
-                  {settings.some((setting) => setting.initial !== undefined) && (
-                    <Button
-                      variant="outline"
-                      onClick={() => {
-                        setDraft((previous) => {
-                          const next = { ...previous };
-                          for (const setting of settings)
-                            if (setting.initial !== undefined) next[setting.id] = setting.initial;
-                          return next;
-                        });
-                        setSaved(false);
-                      }}
-                    >
-                      Restore defaults
-                    </Button>
-                  )}
-                  <Button type="submit" disabled={photoPending}>
-                    Save preferences
-                  </Button>
-                </Inline>
-                {saved && <Notice tone="success">Preferences saved.</Notice>}
-              </Stack>
-            </form>
-          ) : section === "security" ? (
-            <>
-              <Notice>
-                Security actions below are simulated. They do not register credentials, send codes or change real account
-                access.
-              </Notice>
-              <Panel title="Sign-in methods" description="Review and manage your demonstration sign-in methods.">
-                <SettingsList>
-                  <RecordFacts
-                    items={[
-                      { label: "Account email", value: identity.email },
-                      { label: "Sign-in method", value: "Demo access code" },
-                    ]}
-                  />
-                  {["Passkey", "Two-step verification", "Recovery codes"].map((method) => {
-                    const key = "security:" + method;
-                    const enabled = values[key] === "on";
-                    return (
-                      <Inline key={method} justify="between">
-                        <Stack gap="compact">
-                          <Typography as="h3" variant="subheading">
-                            {method}
-                          </Typography>
-                          <StatusBadge tone={enabled ? "success" : "neutral"}>
-                            {enabled ? "Configured in demo" : "Not configured"}
-                          </StatusBadge>
-                        </Stack>
-                        <Button
-                          variant="outline"
-                          onClick={() =>
-                            setConfirmation({
-                              title: (enabled ? "Remove " : "Set up ") + method,
-                              description: "This changes only the demonstration state.",
-                              action: () => updateExample(key, enabled ? "off" : "on"),
-                              destructive: enabled,
-                            })
-                          }
-                        >
-                          {enabled ? "Remove" : "Set up"} {method}
-                        </Button>
-                      </Inline>
-                    );
-                  })}
-                  {destination("Explore account recovery", routes.accountAccess.path)}
-                </SettingsList>
-              </Panel>
-              <Panel title="Devices and sessions">
-                <SettingsList>
-                  <Inline justify="between">
-                    <Stack gap="compact">
-                      <Typography as="h3" variant="subheading">
-                        This browser
-                      </Typography>
-                      <StatusBadge tone="info">Current session</StatusBadge>
-                    </Stack>
-                    <Button
-                      variant="outline"
-                      onClick={() =>
-                        setConfirmation({
-                          title: "End current session?",
-                          description: "You will return to demo sign-in.",
-                          action: onSignOut,
-                        })
-                      }
-                    >
-                      End current session
-                    </Button>
-                  </Inline>
-                  <Inline justify="between">
-                    <Stack gap="compact">
-                      <Typography as="h3" variant="subheading">
-                        Example mobile device
-                      </Typography>
-                      <StatusBadge tone="neutral">
-                        {values["session:mobile"] === "revoked" ? "Signed out" : "Active demo session"}
-                      </StatusBadge>
-                    </Stack>
-                    <Button
-                      variant="outline"
-                      disabled={values["session:mobile"] === "revoked"}
-                      onClick={() =>
-                        setConfirmation({
-                          title: "Sign out mobile device?",
-                          description: "This revokes the example session only.",
-                          action: () => updateExample("session:mobile", "revoked"),
-                        })
-                      }
-                    >
-                      Sign out device
-                    </Button>
-                  </Inline>
-                </SettingsList>
-              </Panel>
-            </>
-          ) : section === "organizations" ? (
-            <Panel title="Current workspace">
-              <Stack>
-                <RecordFacts
-                  items={[
-                    { label: "Context", value: identity.role },
-                    { label: "Membership", value: "Reference persona" },
-                  ]}
-                />
-                <Notice>This demonstration workspace does not grant membership in a live organization.</Notice>
-                <Button variant="outline" onClick={() => go(homeFor(persona))}>
-                  Open current workspace
-                </Button>
-                {persona === "practice" && (
-                  <Panel
-                    title="Membership contexts"
-                    description="One demonstration identity can have different relationships with organizations. These context previews do not grant permissions or switch the operational workspace."
-                  >
-                    <Stack>
-                      <RecordFacts
-                        items={[
-                          { label: "South Hayward University", value: "Faculty member" },
-                          { label: "Independent practice", value: "Owner and educator" },
-                        ]}
-                      />
-                      <Field label="Preview membership context">
-                        <Select
-                          value={values.membershipPreview ?? "Independent practice"}
-                          onChange={(event) => updateExample("membershipPreview", event.target.value)}
-                        >
-                          <option>Independent practice</option>
-                          <option>South Hayward University</option>
-                        </Select>
-                      </Field>
-                      <Typography as="p" tone="muted">
-                        Account identity: {identity.name} · {identity.email}
-                      </Typography>
-                    </Stack>
-                  </Panel>
-                )}
-                {persona === "practice" &&
-                  destination("Manage faculty affiliations and invitations", routes.affiliations.path)}
-                {persona === "siteHome" && destination("Manage organization settings", routes.settings.path)}
-              </Stack>
-            </Panel>
-          ) : section === "family" ? (
-            <Panel title="Authorized family relationships">
-              <Stack>
-                {persona === "family" ? (
-                  destination("Open family overview", routes.family.path)
-                ) : (
-                  <Notice>No family relationships are supplied for this reference identity.</Notice>
-                )}
-                <Typography as="p" tone="muted">
-                  Family relationships require verified authorization.
-                </Typography>
-              </Stack>
-            </Panel>
-          ) : section === "integrations" ? (
-            <Panel
-              title="Connected applications"
-              description="Explore simulated connections. No external accounts are contacted."
-            >
-              <Grid columns={2}>
-                {["Google", "Microsoft", "Zoom", "Calendar"].map((name) => {
-                  const key = "connection:" + name;
-                  const connected = values[key] === "connected";
-                  return (
-                    <IntegrationConnectionCard
-                      key={name}
-                      provider={{ id: name, label: name }}
-                      state={{ kind: connected ? "connected" : "not-connected" }}
-                      accountLabel={connected ? identity.email : undefined}
-                      onConnect={() =>
-                        setConfirmation({
-                          title: "Connect " + name,
-                          description:
-                            "Simulate consent for basic profile and applicable calendar or meeting information. No credentials are requested.",
-                          action: () => updateExample(key, "connected"),
-                        })
-                      }
-                      onDisconnect={() =>
-                        setConfirmation({
-                          title: "Disconnect " + name,
-                          description: "Remove this simulated connection and its consent.",
-                          action: () => updateExample(key, "disconnected"),
-                          destructive: true,
-                        })
-                      }
-                    />
-                  );
-                })}
-              </Grid>
-            </Panel>
-          ) : section === "billing" ? (
-            <Panel title="Personal billing">
-              <Stack>
-                <Notice>You have no payment methods, subscriptions or personal invoices in this demo.</Notice>
-                {persona === "practice" && destination("Practice earnings", routes.educatorEarnings.path)}
-                {persona === "dashboard" && destination("Explore purchasing", routes.purchase.path)}
-              </Stack>
-            </Panel>
-          ) : (
-            <Panel title="Your information">
-              <Stack>
-                <Typography as="p">
-                  Export the preferences stored for this demonstration account. This does not request data from a service.
-                </Typography>
-                <Inline>
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      const url = URL.createObjectURL(
-                        new Blob([JSON.stringify(values, null, 2)], { type: "application/json" }),
-                      );
-                      const link = document.createElement("a");
-                      link.href = url;
-                      link.download = "demo-account-preferences.json";
-                      link.click();
-                      setTimeout(() => URL.revokeObjectURL(url), 1000);
-                    }}
-                  >
-                    Export demo preferences
-                  </Button>
-                </Inline>
-                <Panel
-                  title="Account closure"
-                  description="Simulate a closure request. No real account or data is deleted."
-                >
-                  <Stack>
-                    <StatusBadge tone="neutral">
-                      {values.closure === "requested" ? "Request pending" : "No pending request"}
-                    </StatusBadge>
-                    <Inline>
-                      <Button
-                        variant={values.closure === "requested" ? "outline" : "destructive"}
-                        onClick={() =>
-                          setConfirmation({
-                            title:
-                              values.closure === "requested" ? "Cancel closure request?" : "Request account closure?",
-                            description: "This affects the demonstration state only.",
-                            action: () =>
-                              updateExample("closure", values.closure === "requested" ? "cancelled" : "requested"),
-                            destructive: values.closure !== "requested",
-                          })
-                        }
-                      >
-                        {values.closure === "requested" ? "Cancel request" : "Request closure"}
-                      </Button>
-                    </Inline>
-                  </Stack>
-                </Panel>
-                {persona === "dashboard" && destination("View learning activity", routes.activity.path)}
-                {destination("Manage privacy preferences", accountSectionPath("privacy"))}
-              </Stack>
-            </Panel>
-          )}
-        </Stack>
+        {content}
       </AccountSettingsDirectory>
       <ActionDialog
         open={confirmation !== null}

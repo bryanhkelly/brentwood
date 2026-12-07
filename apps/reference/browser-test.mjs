@@ -252,6 +252,10 @@ try {
   const settingsNav = page.getByRole("navigation", { name: "Settings categories" });
   await settingsNav.getByRole("link", { name: "Appearance", exact: true }).waitFor();
   await settingsNav.getByRole("link", { name: "Language & region", exact: true }).waitFor();
+  await page.getByRole("searchbox", { name: "Find a setting" }).fill("time zone");
+  await settingsNav.getByRole("link", { name: "Language & region", exact: true }).waitFor();
+  assert.equal(await settingsNav.getByRole("link", { name: "Appearance", exact: true }).count(), 0);
+  await page.getByRole("searchbox", { name: "Find a setting" }).fill("");
   await page.getByRole("link", { name: /^Personal information/ }).click();
   assert.equal(await settingsNav.getByRole("link", { name: "Personal information" }).getAttribute("aria-current"), "page");
   await page.getByLabel("Preferred name").fill("Alex");
