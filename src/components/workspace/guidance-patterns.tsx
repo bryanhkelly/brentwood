@@ -77,7 +77,11 @@ export function GuidancePanel({
     const element = panel.current;
     if (!element) return;
     const escape = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !event.defaultPrevented) {
+      if (
+        event.key === "Escape" &&
+        !event.defaultPrevented &&
+        !(event.target instanceof Element && event.target.closest("[popover]:popover-open"))
+      ) {
         event.preventDefault();
         onClose();
       }

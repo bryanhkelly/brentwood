@@ -19,6 +19,8 @@ import type { GuidedExperienceProps } from "./guided-experience";
 /** One controlled experience, with a persistent dock and optional contextual callouts. */
 export default function GuidedExperienceContent({
   guide,
+  library = [],
+  onGuideSelect,
   announcement,
   state,
   onChange,
@@ -81,7 +83,13 @@ export default function GuidedExperienceContent({
   }
 
   const term = query.trim().toLocaleLowerCase();
-  const results = guide.steps.filter((item) => (item.title + " " + item.description).toLocaleLowerCase().includes(term));
+  const available = [guide, ...library.filter((item) => item.id !== guide.id)];
+  const results = available.flatMap((entry) =>
+    entry.steps
+      .filter((item) => (entry.title + " " + item.title + " " + item.description).toLocaleLowerCase().includes(term))
+      .map((item) => ({ ...item, guideTitle: entry.title })),
+  );
+  const contextual = available.flatMap((entry) => entry.steps.filter((item) => item.href === "#" + path));
   const announcementMatches = announcement && (announcement.title + " " + announcement.description).toLocaleLowerCase().includes(term);
   const panel = open ? (
     <GuidancePanel id={panelId} onClose={close}>
@@ -104,7 +112,7 @@ export default function GuidedExperienceContent({
               {results.map((item, index) => (
                 <Stack key={index} gap="compact">
                   <Typography as="h3" variant="subheading">{item.title}</Typography>
-                  <Typography as="p" variant="caption" tone="muted">{item.description}</Typography>
+                  <Typography as="p" variant="caption" tone="muted">{item.guideTitle} · {item.description}</Typography>
                   {item.href && <Link href={item.href}>Open workspace</Link>}
                 </Stack>
               ))}
@@ -130,6 +138,27 @@ export default function GuidedExperienceContent({
                     </Inline>
                   </Stack>
                 </Surface>
+              )}
+              {contextual.length > 0 && (
+                <Stack gap="standard">
+                  <Typography as="h3" variant="subheading">On this page</Typography>
+                  {contextual.map((item, index) => (
+                    <Stack key={index} gap="compact">
+                      <Typography as="h3" variant="subheading">{item.title}</Typography>
+                      <Typography as="p" variant="caption" tone="muted">{item.description}</Typography>
+                    </Stack>
+                  ))}
+                </Stack>
+              )}
+              {available.length > 1 && onGuideSelect && (
+                <Stack gap="compact">
+                  <Typography as="h3" variant="subheading">More walkthroughs</Typography>
+                  {available.filter((item) => item.id !== guide.id).map((item) => (
+                    <Inline key={item.id}>
+                      <Button variant="ghost" onClick={() => onGuideSelect(item.id)}>{item.title}</Button>
+                    </Inline>
+                  ))}
+                </Stack>
               )}
               {announcement && (
                 <Stack gap="standard">

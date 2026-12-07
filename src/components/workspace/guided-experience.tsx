@@ -49,6 +49,9 @@ export function selectGuidanceSuggestion(
 
 export type GuidedExperienceProps = {
   guide: GuideDefinition;
+  /** Available guides supplied by the host; selection preserves independent guide history. */
+  library?: readonly GuideDefinition[];
+  onGuideSelect?: (id: string) => void;
   announcement?: GuideAnnouncement;
   state: GuidedExperienceState;
   onChange: (next: GuidedExperienceState) => void;
