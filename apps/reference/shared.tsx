@@ -50,7 +50,7 @@ import {
 } from "./notification-state";
 import type { Persona } from "./persona";
 import { CalendarRecordExperience, ReferenceCalendar } from "./calendar";
-import { instructorFor, credentialProjection, sendPilotMessage, type PilotState } from "./state";
+import { enrolledPeople, instructorFor, credentialProjection, sendPilotMessage, type PilotState } from "./state";
 import { academicRecordRows, academicGradeRows, academicAssessments } from "./academic-state";
 import { demoLessonId } from "./ecosystem-state";
 import {
@@ -85,6 +85,7 @@ export function SharedExperience({
   calendarScope,
   eventId,
   assignmentId,
+  assignmentLearnerId,
   learnerRecordId,
   threadId,
   notificationValues = {},
@@ -104,6 +105,7 @@ export function SharedExperience({
   calendarScope?: CalendarScope;
   eventId?: string;
   assignmentId?: string;
+  assignmentLearnerId?: string;
   learnerRecordId?: string;
   threadId?: string;
   notificationValues?: Record<string, string>;
@@ -308,6 +310,8 @@ export function SharedExperience({
               records={state.assignments}
               persona={persona}
               drafts={drafts}
+              learners={enrolledPeople(state)}
+              initialLearner={assignmentLearnerId}
               update={(assignments, clearDraft) =>
                 update({ ...state, assignments, workDrafts: clearWorkDraft(state.workDrafts, clearDraft) })
               }

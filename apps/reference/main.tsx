@@ -1558,6 +1558,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           (route.kind === "calendar" || route.kind === "event") && "eventId" in route ? route.eventId : undefined
         }
         assignmentId={route.kind === "assignments" && "assignmentId" in route ? route.assignmentId : undefined}
+        assignmentLearnerId={route.kind === "assignments" && "learnerId" in route ? route.learnerId : undefined}
         learnerRecordId={"learnerRecordId" in route ? route.learnerRecordId : undefined}
         threadId={route.kind === "messages" && "threadId" in route ? route.threadId : undefined}
         storageFailed={storageFailed}

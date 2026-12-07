@@ -2073,3 +2073,21 @@ test("teaching work queue reflects assignment release and keeps practice work se
   );
   assert.ok(!teachingWork({ ...state, assignments }, "teaching").some((item) => item.id === "a2"));
 });
+
+test("assignment submissions and grade releases remain independent for each enrolled learner", async () => {
+  const { assignmentSubmission, submitAssignment, finalizeAssignmentGrade, releaseAssignmentGrade, releasedGrade } =
+    await import("./assignment-state.ts");
+  const seed = initialState();
+  const roster = enrolledPeople(seed).map((learner) => learner.id);
+  const submitted = submitAssignment(seed.assignments, "a3", "Independent evidence", "sam", roster);
+  assert.equal(submitAssignment(submitted, "a3", "Not enrolled", "applicant", roster), submitted);
+  assert.equal(assignmentSubmission(submitted.find((row) => row.id === "a3")!, "alex").response, undefined);
+  const graded = finalizeAssignmentGrade(submitted, "a3", 0, "12", "Good work", "", "sam", roster);
+  assert.equal(releasedGrade(graded.find((row) => row.id === "a3")!, "sam"), undefined);
+  const released = releaseAssignmentGrade(graded, "a3", 1, "sam", roster);
+  const record = released.find((row) => row.id === "a3")!;
+  assert.equal(releasedGrade(record, "sam")?.points, "12");
+  assert.equal(releasedGrade(record, "alex"), undefined);
+  assert.deepEqual(restoreState(JSON.stringify({ ...seed, assignments: released })).assignments, released);
+  assert.equal(releaseAssignmentGrade(released, "a3", 1, "sam", roster), released);
+});

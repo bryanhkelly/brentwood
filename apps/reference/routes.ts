@@ -608,8 +608,9 @@ export function liveRoomPath(id?: string, mode: "facilitator" | "instructor" = "
   if (mode === "instructor") params.set("mode", mode);
   return routes.liveRoom.path + (params.size ? "?" + params.toString() : "");
 }
-export function teacherAssignmentPath(id: string) {
-  return routes.teacherAssignments.path + "/" + encodeURIComponent(id);
+export function teacherAssignmentPath(id: string, learnerId?: string) {
+  const path = routes.teacherAssignments.path + "/" + encodeURIComponent(id);
+  return learnerId ? path + "?learner=" + encodeURIComponent(learnerId) : path;
 }
 
 export function resolveRoute(path: string) {
@@ -618,9 +619,16 @@ export function resolveRoute(path: string) {
   if (path === routes.practiceTeaching.path || path === routes.practiceQueue.path)
     return { kind: "teachingWorkspace", role: "practice", queue: path === routes.practiceQueue.path } as const;
   if (path === routes.teacherAssignments.path) return { kind: "assignments", teacher: true } as const;
-  const teacherAssignment = /^\/teaching\/assignments\/(a[1-9]\d*)$/.exec(path);
-  if (teacherAssignment)
-    return { kind: "assignments", teacher: true, assignmentId: teacherAssignment[1]! } as const;
+  const teacherAssignment = /^\/teaching\/assignments\/(a[1-9]\d*)$/.exec(path.split("?")[0]!);
+  if (teacherAssignment) {
+    const learnerId = new URLSearchParams(path.split("?")[1]).get("learner");
+    return {
+      kind: "assignments",
+      teacher: true,
+      assignmentId: teacherAssignment[1]!,
+      ...(learnerId && /^[a-z0-9-]{1,80}$/.test(learnerId) ? { learnerId } : {}),
+    } as const;
+  }
   if (path === routes.roomHelp.path) return { kind: "roomHelp" } as const;
   if (path === routes.liveRoom.path || path.startsWith(routes.liveRoom.path + "?")) {
     const params = new URLSearchParams(path.split("?")[1]);

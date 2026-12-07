@@ -22,11 +22,12 @@ import { launchSchedule } from "../../src/reference/fixtures/site-launch-state";
 import { exampleClassArtwork } from "../../src/reference/fixtures/example-record-images";
 import { enrolledPeople, instructorFor, type PilotState } from "./state";
 import { licensedMaterials, licensingCourses } from "./licensing-state";
-import { assignmentPath, calendarRecordPath, personRecordPath, routes, staffClassPath, liveRoomPath } from "./routes";
+import { calendarRecordPath, personRecordPath, routes, staffClassPath, liveRoomPath, teacherAssignmentPath } from "./routes";
 import { FacilitatorHome, InstructorRoomAwareness } from "./live-room";
 import { associatedRoom } from "./room-supervision";
 import { ContextCalendar } from "./calendar";
 import { assessmentTitle } from "./assessment-state";
+import { assignmentSubmission } from "./assignment-state";
 
 export type StaffMode = "instructor" | "facilitator";
 
@@ -174,8 +175,8 @@ export function StaffClass({
                 editable: false,
               },
             ];
-          const record = row.id === "alex" ? state.assignments.find((item) => item.id === activity.id) : undefined;
-          const grade = record?.grades.at(-1);
+          const record = state.assignments.find((item) => item.id === activity.id);
+          const grade = record && assignmentSubmission(record, row.id).grades.at(-1);
           return [
             activity.id,
             {
@@ -353,7 +354,10 @@ export function StaffClass({
           : {
               matrix: {
                 learners: linkedLearners,
-                activities: gradeActivities.map((activity) => ({ ...activity, href: "#" + assignmentPath(activity.id, "class") })),
+                activities: gradeActivities.map((activity) => ({
+                  ...activity,
+                  href: "#" + (activity.id === "assessment-pilot" ? routes.scoring.path : teacherAssignmentPath(activity.id)),
+                })),
                 records: scoreRecords,
                 keyboardNavigation: true,
                 onChange: (learner, activity, value) => {
