@@ -1,7 +1,9 @@
 import { useId, useState, type ComponentProps } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
-import { Stack } from "../ui/layout";
+import { Inline, Stack, Surface } from "../ui/layout";
+import { Select } from "../ui/select";
+import { ProductIcon } from "../ui/product-icon";
 import { Textarea } from "../ui/textarea";
 import { Typography } from "../ui/typography";
 import { ActionDialog } from "./action-dialog";
@@ -11,7 +13,7 @@ import { AsyncOperationStatus, type OperationState } from "./action-state";
 import { Notice } from "./notice";
 import { PageFrame, PageHeader } from "./page-frame";
 
-export type AssistantWorkspacePageProps = {
+type AssistantExampleProps = {
   title: string;
   draft: string;
   question: string;
@@ -30,7 +32,7 @@ export type AssistantWorkspacePageProps = {
   onConfirm: () => void;
 };
 
-export function AssistantWorkspacePage({
+function AssistantExamplePage({
   title,
   draft,
   question,
@@ -47,7 +49,7 @@ export function AssistantWorkspacePage({
   onRefreshResult,
   onDecline,
   onConfirm,
-}: AssistantWorkspacePageProps) {
+}: AssistantExampleProps) {
   const titleId = useId();
   const [review, setReview] = useState(false);
   return (
@@ -145,6 +147,175 @@ export function AssistantWorkspacePage({
           {proposal.summary}
         </Typography>
       </ActionDialog>
+    </PageFrame>
+  );
+}
+
+
+type ConversationProps = {
+  title: string;
+  mode: "panel" | "workspace";
+  context: string;
+  boundary: string;
+  enabled: boolean;
+  threads: readonly { id: string; title: string }[];
+  activeId: string;
+  messages: readonly (ComponentProps<typeof AssistantMessage> & { id: string })[];
+  draft: string;
+  suggestions: readonly string[];
+  onDraftChange: (value: string) => void;
+  onSubmit: () => void;
+  onChoose: (id: string) => void;
+  onNew: () => void;
+  onDelete: () => void;
+  onReview: (id: string) => void;
+  onDecline: (id: string) => void;
+  onExpand?: () => void;
+  onClose?: () => void;
+};
+
+export type AssistantWorkspacePageProps = AssistantExampleProps | { conversation: ConversationProps };
+
+export function AssistantWorkspacePage(props: AssistantWorkspacePageProps) {
+  if ("conversation" in props) return <AssistantConversation {...props.conversation} />;
+  return <AssistantExamplePage {...props} />;
+}
+
+function AssistantConversation({
+  title,
+  mode,
+  context,
+  boundary,
+  enabled,
+  threads,
+  activeId,
+  messages,
+  draft,
+  suggestions,
+  onDraftChange,
+  onSubmit,
+  onChoose,
+  onNew,
+  onDelete,
+  onReview,
+  onDecline,
+  onExpand,
+  onClose,
+}: ConversationProps) {
+  const titleId = useId();
+  const [confirm, setConfirm] = useState<string | null>(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const pending = messages.find((message) => message.proposal?.id === confirm)?.proposal;
+  const body = (
+    <Stack gap="relaxed">
+      <Typography as="p" variant="caption" tone="muted">
+        {context}
+      </Typography>
+      <Inline justify="between">
+        <Button variant="outline" size="sm" onClick={onNew}>
+          <ProductIcon name="add" /> New conversation
+        </Button>
+        {threads.length > 0 && (
+          <Button variant="ghost" size="sm" onClick={() => setDeleteOpen(true)}>
+            <ProductIcon name="remove" /> Delete conversation
+          </Button>
+        )}
+      </Inline>
+      {threads.length > 0 && (
+        <Field label="Conversation history">
+          <Select value={activeId} onChange={(event) => onChoose(event.target.value)}>
+            {threads.map((thread) => (
+              <option key={thread.id} value={thread.id}>{thread.title}</option>
+            ))}
+          </Select>
+        </Field>
+      )}
+      {!enabled ? (
+        <Notice tone="info">Ask is turned off in your AI assistance preferences.</Notice>
+      ) : (
+        <>
+          {messages.length === 0 && (
+            <Stack>
+              <Typography as="h2" variant="section">What can I help you with?</Typography>
+              {suggestions.map((suggestion) => (
+                <Button key={suggestion} variant="outline" onClick={() => onDraftChange(suggestion)}>
+                  {suggestion}
+                </Button>
+              ))}
+            </Stack>
+          )}
+          <section aria-label="Conversation" aria-live="polite">
+            <Stack>
+              {messages.map(({ id, ...message }) => (
+                <AssistantMessage
+                  key={id}
+                  {...message}
+                  onReview={setConfirm}
+                  onDecline={onDecline}
+                />
+              ))}
+            </Stack>
+          </section>
+          <form onSubmit={(event) => { event.preventDefault(); if (draft.trim()) onSubmit(); }}>
+            <Field label="Message Ask">
+              <Textarea value={draft} onChange={(event) => onDraftChange(event.target.value)} maxLength={4000} />
+            </Field>
+            <ActionFooter>
+              <Button type="submit" disabled={!draft.trim()}>Send message</Button>
+            </ActionFooter>
+          </form>
+        </>
+      )}
+      <Typography as="p" variant="caption" tone="muted">{boundary}</Typography>
+      <ActionDialog
+        title="Confirm proposed action"
+        description={pending?.details}
+        open={enabled && pending?.state === "proposed"}
+        confirmLabel="Confirm action"
+        onClose={() => setConfirm(null)}
+        onConfirm={() => {
+          if (pending?.state === "proposed") onReview(pending.id);
+          setConfirm(null);
+        }}
+      >
+        <Typography as="p" variant="body">{pending?.summary}</Typography>
+      </ActionDialog>
+      <ActionDialog
+        title="Delete conversation"
+        description="This removes the saved conversation from this fictional account. It does not reverse any completed actions."
+        open={deleteOpen}
+        confirmLabel="Delete conversation"
+        onClose={() => setDeleteOpen(false)}
+        onConfirm={() => { setDeleteOpen(false); onDelete(); }}
+      />
+    </Stack>
+  );
+  if (mode === "panel") {
+    return (
+      <section aria-labelledby={titleId}>
+        <Surface padding="standard">
+          <Stack>
+            <Inline justify="between">
+              <Typography as="h2" id={titleId} variant="section">{title}</Typography>
+              <Inline>
+                <Button variant="ghost" size="icon" aria-label="Open full Ask workspace" onClick={onExpand}>
+                  <ProductIcon name="focus" />
+                </Button>
+                <Button variant="ghost" size="icon" aria-label="Close Ask" onClick={onClose}>
+                  <ProductIcon name="close" />
+                </Button>
+              </Inline>
+            </Inline>
+            {body}
+          </Stack>
+        </Surface>
+      </section>
+    );
+  }
+  return (
+    <PageFrame width="reading" aria-labelledby={titleId}>
+      <PageHeader titleId={titleId} title={title} subtitle="Find information and work with your current workspace." />
+      {body}
     </PageFrame>
   );
 }

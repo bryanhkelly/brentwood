@@ -1,3 +1,4 @@
+import { approvePilotApplicant } from "./state";
 import { useState } from "react";
 import {
   Button,
@@ -307,7 +308,7 @@ export function AdminExperience({
     reviewAllowed: true,
   };
   const approve = () => {
-    if (projection.available > 0) update({ ...state, applicantEnrolled: true });
+    if (projection.available > 0) update(approvePilotApplicant(state));
   };
   const to = (key: keyof typeof routes) => () => go(routes[key].path);
   const tabProps = { selectedTab: tab, onTabChange: setTab };

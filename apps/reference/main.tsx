@@ -1,5 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
+import { createPortal } from "react-dom";
+import { ReferenceAsk } from "./ask";
 import {
   AccountAccessPage,
   ProductAccountMenu,
@@ -333,6 +335,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [focusMode, setFocusMode] = useState(false);
+  const [askOpen, setAskOpen] = useState(false);
 
   useEffect(() => {
     const sync = () => {
@@ -497,7 +500,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           routes.groups,
           routes.conferences,
           routes.communityEvents,
-          routes.assistant,
           routes.surveyResponse,
           routes.studentCare,
           routes.discovery,
@@ -914,8 +916,24 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       };
     });
   const open = (id: string) => navigate(classPath(id));
+  const askProps = {
+    persona: activeRole,
+    state,
+    values: accountValues,
+    onSave: saveAccountValues,
+    onUpdate: update,
+    scope: measures,
+    context: currentDestination?.label ?? route.kind,
+    destinations: searchable.filter((entry) => {
+      const targetRole = routePersona(resolveRoute(entry.path));
+      return targetRole === undefined || targetRole === activeRole;
+    }),
+    notifications,
+  };
   let page: ReactNode;
-  if (route.kind === "scopedReporting") {
+  if (route.kind === "assistant") {
+    page = <ReferenceAsk key={activeRole + ":workspace:" + epoch} {...askProps} mode="workspace" />;
+  } else if (route.kind === "scopedReporting") {
     page = <ScopedReporting persona={activeRole} state={state} asOf={notificationClock} />;
   } else if (route.kind === "personalAccount") {
     page = (
@@ -1730,7 +1748,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             : undefined
         }
         navigationMode={inAccount || focusMode ? "none" : "workspace"}
-        supportPanelRef={focusMode ? undefined : setGuidancePanelTarget}
+        supportPanelRef={focusMode && !askOpen ? undefined : setGuidancePanelTarget}
         supportPanelSize={
           accountValues.supportPanelSize === "Wide"
             ? "wide"
@@ -1821,6 +1839,19 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         }
         actions={
           <Inline gap="compact">
+            <Tooltip content="Ask" describe={false}>
+              <Button
+                variant="ghost"
+                aria-label="Ask"
+                aria-pressed={askOpen || route.kind === "assistant"}
+                onClick={() => {
+                  if (route.kind !== "assistant") setAskOpen(!askOpen);
+                }}
+                disabled={route.kind === "assistant"}
+              >
+                <ProductIcon name="ai" size="emphasis" /> Ask
+              </Button>
+            </Tooltip>
             <Tooltip content="Search workspace (Ctrl/Cmd+K)" describe={false}>
               <Button variant="ghost" size="icon" aria-label="Search workspace" onClick={showSearch}>
                 <ProductIcon name="search" size="emphasis" />
@@ -1852,7 +1883,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 </Button>
               </Tooltip>
             )}
-            {!inAccount && !focusMode && (
+            {!inAccount && !focusMode && !askOpen && (
               <ReferenceGuidance
                 key={activeRole + ":" + epoch}
                 persona={activeRole}
@@ -1891,6 +1922,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   update(initialState(), true);
                   setAccountPreferences({});
                   resetReferenceGuidance();
+                  setAskOpen(false);
                   setReturnPaths({});
                   try {
                     localStorage.removeItem(accountStorageKey);
@@ -1942,6 +1974,17 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           <Notice tone="attention">Account preferences cannot be stored. Changes last until reload.</Notice>
         )}
         {page}
+        {askOpen && route.kind !== "assistant" && guidancePanelTarget &&
+          createPortal(
+            <ReferenceAsk
+              key={activeRole + ":panel:" + epoch}
+              {...askProps}
+              mode="panel"
+              onClose={() => setAskOpen(false)}
+              onExpand={() => guardAccountAction(() => { setAskOpen(false); navigate(routes.assistant.path); })}
+            />,
+            guidancePanelTarget,
+          )}
         <WorkspaceSearchDialog
           open={searchOpen}
           onClose={() => setSearchOpen(false)}

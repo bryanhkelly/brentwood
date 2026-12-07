@@ -3,7 +3,6 @@ import { GeographicExample } from "../../src/reference/fixtures/geographic-repor
 import { InstitutionalReport } from "../../src/reference/fixtures/institutional-reporting-example";
 import { OperationalReporting } from "../../src/reference/fixtures/operational-examples";
 import { ReportExample } from "../../src/reference/fixtures/analytical-report-example";
-import { AssistantExample } from "../../src/reference/fixtures/assistant-workspace-example";
 import { ScoringExample } from "../../src/reference/fixtures/assessment-scoring-page-example";
 import { CourseExample } from "../../src/reference/fixtures/course-profile-page-example";
 import { StudyGroupExample } from "../../src/reference/fixtures/study-group-profile-page-example";
@@ -28,7 +27,6 @@ export const extendedPages = {
   impact: () => <InstitutionalReport kind="impact" embedded />,
   reports: () => <OperationalReporting />,
   analysis: () => <ReportExample />,
-  assistant: () => <AssistantExample />,
   scoring: () => <ScoringExample />,
   course: () => <CourseExample />,
   studyGroup: () => <StudyGroupExample />,

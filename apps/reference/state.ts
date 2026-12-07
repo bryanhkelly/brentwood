@@ -371,6 +371,12 @@ export function restoreState(raw: string | null): PilotState {
   }
 }
 
+/** Shared fictional enrollment transition, used by the registrar and Ask. */
+export function approvePilotApplicant(state: PilotState): PilotState {
+  if (state.applicantEnrolled || siteProjection(state).available <= 0) return state;
+  return { ...state, applicantEnrolled: true };
+}
+
 export function completeActivity(state: PilotState, id: string): PilotState {
   if (!pilotLessons.some((item) => item.id === id) || state.completed.includes(id)) return state;
   return { ...state, completed: [...state.completed, id] };
