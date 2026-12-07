@@ -679,13 +679,17 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         recentDestinations: JSON.stringify([path, ...previous.filter((id) => id !== path)].slice(0, 12)),
       },
     };
-    setAccountPreferences(next);
-    try {
-      localStorage.setItem(accountStorageKey, JSON.stringify(next));
-      setAccountStorageFailed(false);
-    } catch {
-      setAccountStorageFailed(true);
-    }
+    // Persist after the current render; cancel superseded navigation or preference updates.
+    const timer = window.setTimeout(() => {
+      setAccountPreferences(next);
+      try {
+        localStorage.setItem(accountStorageKey, JSON.stringify(next));
+        setAccountStorageFailed(false);
+      } catch {
+        setAccountStorageFailed(true);
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [path, activeRole, recentEligible, accountPreferences]);
   const isFavorite = favorites.includes(path);
   const toggleFavorite = () => {
