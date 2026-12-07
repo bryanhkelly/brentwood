@@ -49,7 +49,9 @@ function Example({ off = false }: { off?: boolean }) {
       }
     >
       <Stack gap="relaxed">
-        <Button guidanceId="demo.publish" onClick={() => setPublished(true)}>Publish example</Button>
+        <Button guidanceId="demo.publish" onClick={() => setPublished(true)}>
+          Publish example
+        </Button>
         <p>{published ? "Example published" : "Example not published"}</p>
       </Stack>
     </ProductShell>
@@ -102,7 +104,9 @@ export const Checklist: Story = {
   render: () => (
     <OnboardingChecklist
       guide={{
-        id: "launch", version: 1, title: "Launch your learning center",
+        id: "launch",
+        version: 1,
+        title: "Launch your learning center",
         steps: [
           { title: "Establish your site", description: "Save the site.", completed: true },
           { title: "Publish your website", description: "Approve and publish the website.", completed: false },

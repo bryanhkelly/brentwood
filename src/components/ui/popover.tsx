@@ -88,12 +88,17 @@ export function usePopoverLayer({
           : [];
         const candidate = candidates.length === 1 ? candidates[0] : undefined;
         const bounds = candidate?.getBoundingClientRect();
-        const target = bounds && bounds.bottom > 0 && bounds.right > 0 &&
-          bounds.top < a.ownerDocument.documentElement.clientHeight && bounds.left < a.ownerDocument.documentElement.clientWidth
-          ? candidate : undefined;
-        if (highlighted.current !== (highlightAnchor ? target ?? null : null)) {
+        const target =
+          bounds &&
+          bounds.bottom > 0 &&
+          bounds.right > 0 &&
+          bounds.top < a.ownerDocument.documentElement.clientHeight &&
+          bounds.left < a.ownerDocument.documentElement.clientWidth
+            ? candidate
+            : undefined;
+        if (highlighted.current !== (highlightAnchor ? (target ?? null) : null)) {
           highlighted.current?.removeAttribute("data-guidance-highlight");
-          highlighted.current = highlightAnchor ? target ?? null : null;
+          highlighted.current = highlightAnchor ? (target ?? null) : null;
           highlighted.current?.setAttribute("data-guidance-highlight", "");
         }
         if (target) placeAvoiding(target, p, target);

@@ -33,7 +33,14 @@ import { educatorClassPath, routes } from "./routes";
 import { guideFor } from "./guidance";
 import { practiceSiteName } from "./educator-state";
 import { licensedMaterials, licensingCourses } from "./licensing-state";
-import { applicant, enrolledPeople, instructorFor, launchTeamProjection, siteProjection, type PilotState } from "./state";
+import {
+  applicant,
+  enrolledPeople,
+  instructorFor,
+  launchTeamProjection,
+  siteProjection,
+  type PilotState,
+} from "./state";
 
 const program = pilotClass.title;
 const active = { label: "Active", tone: "success" } as const;
@@ -523,7 +530,12 @@ export function AdminExperience({
                 rows: meetings.map((meeting) => ({
                   id: meeting.id,
                   name: meeting.detail,
-                  planned: meeting.label + " · " + (delivery === "Online" ? "Online" : launchSessionRoom(state.launch, meeting.id)?.room ?? "Room not assigned"),
+                  planned:
+                    meeting.label +
+                    " · " +
+                    (delivery === "Online"
+                      ? "Online"
+                      : (launchSessionRoom(state.launch, meeting.id)?.room ?? "Room not assigned")),
                   actual: "Not recorded",
                 })),
               },
@@ -649,14 +661,20 @@ export function AdminExperience({
               availability: [
                 { label: "Available seats", value: String(projection.available) },
                 ...(state.launch.operationsPlan?.registrationRequirements
-                  ? [{ label: "Registration requirements", value: state.launch.operationsPlan.registrationRequirements }]
+                  ? [
+                      {
+                        label: "Registration requirements",
+                        value: state.launch.operationsPlan.registrationRequirements,
+                      },
+                    ]
                   : []),
               ],
               participant: applicant.label,
               registrationStatus: queue.status.label,
-              participation: state.launch.operationsPlan?.funding === "sponsored"
-                ? "Noncredit community learning · Sponsored by " + state.launch.operationsPlan.sponsor
-                : "Noncredit community learning · No fee",
+              participation:
+                state.launch.operationsPlan?.funding === "sponsored"
+                  ? "Noncredit community learning · Sponsored by " + state.launch.operationsPlan.sponsor
+                  : "Noncredit community learning · No fee",
               commands: (
                 <Button disabled={state.applicantEnrolled || projection.available === 0} onClick={approve}>
                   Confirm registration

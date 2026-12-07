@@ -422,7 +422,10 @@ test("launch readiness consumes current site, planning, staffing and safety evid
   const { saveAdditionalRoom, removeAdditionalRoom, launchSessionRoom, validFacilityPlan } =
     await import("../../src/reference/fixtures/site-launch-state.ts");
   assert.equal(saveAdditionalRoom(state.launch, facilityPlan), state.launch);
-  assert.equal(validFacilityPlan({ ...facilityPlan, deviceCategories: [{ category: "Laptop", quantity: "23" }] }), false);
+  assert.equal(
+    validFacilityPlan({ ...facilityPlan, deviceCategories: [{ category: "Laptop", quantity: "23" }] }),
+    false,
+  );
   const withRoom = saveAdditionalRoom(state.launch, {
     ...facilityPlan,
     room: "Room B",
@@ -471,8 +474,7 @@ test("launch readiness consumes current site, planning, staffing and safety evid
 });
 
 test("audience preparation is revisioned and independent of placement and staff authority", async () => {
-  const { saveAudienceDraft, submitAudienceDraft } =
-    await import("../../src/reference/fixtures/site-launch-state.ts");
+  const { saveAudienceDraft, submitAudienceDraft } = await import("../../src/reference/fixtures/site-launch-state.ts");
   const seed = initialState();
   const family = saveAudienceDraft({}, "family", "Application notes", false);
   assert.equal(submitAudienceDraft(family, "family"), family);
@@ -766,16 +768,33 @@ test("notification events follow recipient scope, delivery preferences and persi
   const event = notificationItems("dashboard", next).find((row) => row.id === "event:reply:0");
   assert.equal(event?.title, "New instructor message");
   assert.equal(event?.status, "unread");
-  assert.equal(notificationItems("teaching", next).some((row) => row.id === event?.id), false);
+  assert.equal(
+    notificationItems("teaching", next).some((row) => row.id === event?.id),
+    false,
+  );
   assert.equal(changeNotificationStatus(next, "teaching", event!.id, "read"), next);
   const dismissed = changeNotificationStatus(next, "dashboard", event!.id, "dismissed");
   const restored = restoreState(JSON.stringify(dismissed));
   assert.deepEqual(restored.notificationEvents, next.notificationEvents);
   assert.equal(notificationItems("dashboard", restored).find((row) => row.id === event!.id)?.status, "dismissed");
-  assert.equal(notificationDeliveryHistory("dashboard", restored)[0]?.detail, "In-app: available · Email: simulation only");
-  assert.equal(notificationItems("dashboard", markNotificationsRead(restored, "dashboard")).some((row) => row.status === "unread"), false);
+  assert.equal(
+    notificationDeliveryHistory("dashboard", restored)[0]?.detail,
+    "In-app: available · Email: simulation only",
+  );
+  assert.equal(
+    notificationItems("dashboard", markNotificationsRead(restored, "dashboard")).some((row) => row.status === "unread"),
+    false,
+  );
   assert.deepEqual(reconcileNotificationEvents(seed, next, {}, time).notificationEvents, next.notificationEvents);
-  const optedOut = reconcileNotificationEvents(seed, sent, { dashboard: { "Direct messages:In-app": "off", "Direct messages:Email": "on" } }, time);
-  assert.equal(notificationItems("dashboard", optedOut).some((row) => row.id === "event:reply:0"), false);
+  const optedOut = reconcileNotificationEvents(
+    seed,
+    sent,
+    { dashboard: { "Direct messages:In-app": "off", "Direct messages:Email": "on" } },
+    time,
+  );
+  assert.equal(
+    notificationItems("dashboard", optedOut).some((row) => row.id === "event:reply:0"),
+    false,
+  );
   assert.equal(notificationDeliveryHistory("dashboard", optedOut)[0]?.detail, "Email: simulation only");
 });

@@ -627,7 +627,9 @@ export function ProductNotificationLink({
   return (
     <Tooltip content={label} describe={false}>
       <Button asChild variant="ghost" size="icon" className="relative">
-        <a href={href} aria-label={name}>{bell}</a>
+        <a href={href} aria-label={name}>
+          {bell}
+        </a>
       </Button>
     </Tooltip>
   );

@@ -128,7 +128,8 @@ function guideLibrary(persona: Persona, pilot: PilotState): GuideDefinition[] {
         { title: "Find the workspace", description, anchorId: "navigation:" + destination, href: "#" + destination },
         {
           title: "Work at your own pace",
-          description: "Use the workspace controls to review available information. Return to Help & learning for further guidance.",
+          description:
+            "Use the workspace controls to review available information. Return to Help & learning for further guidance.",
         },
       ],
     },

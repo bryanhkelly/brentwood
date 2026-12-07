@@ -318,39 +318,88 @@ function FacilityPlanning({ roomSelection, draft, onChange, onSave, saved, canSa
           {choice("accessibleRestroom", "Accessible restroom")}
         </Grid>
         <Field label="Connectivity notes">
-          <Textarea rows={2} maxLength={1000} value={draft.connectivityNotes ?? ""}
-            onChange={(event) => onChange({ ...draft, connectivityNotes: event.target.value })} />
+          <Textarea
+            rows={2}
+            maxLength={1000}
+            value={draft.connectivityNotes ?? ""}
+            onChange={(event) => onChange({ ...draft, connectivityNotes: event.target.value })}
+          />
         </Field>
-        <Panel title="Learner device inventory" description="Optional breakdown of the total device count. Categories must be unique and their quantities must match the total.">
+        <Panel
+          title="Learner device inventory"
+          description="Optional breakdown of the total device count. Categories must be unique and their quantities must match the total."
+        >
           <Stack gap="compact">
             {(draft.deviceCategories ?? []).map((item, index) => (
               <Stack key={index} gap="compact">
                 <Grid columns={2}>
                   <Field label={"Device category " + (index + 1)}>
-                    <Input value={item.category} maxLength={64} placeholder="Laptop, tablet or Chromebook"
-                      onChange={(event) => onChange({ ...draft, deviceCategories: draft.deviceCategories!.map((entry, position) =>
-                        position === index ? { ...entry, category: event.target.value } : entry) })} />
+                    <Input
+                      value={item.category}
+                      maxLength={64}
+                      placeholder="Laptop, tablet or Chromebook"
+                      onChange={(event) =>
+                        onChange({
+                          ...draft,
+                          deviceCategories: draft.deviceCategories!.map((entry, position) =>
+                            position === index ? { ...entry, category: event.target.value } : entry,
+                          ),
+                        })
+                      }
+                    />
                   </Field>
                   <Field label={"Device quantity " + (index + 1)}>
-                    <Input type="number" min={0} max={10000} value={item.quantity}
-                      onChange={(event) => onChange({ ...draft, deviceCategories: draft.deviceCategories!.map((entry, position) =>
-                        position === index ? { ...entry, quantity: event.target.value } : entry) })} />
+                    <Input
+                      type="number"
+                      min={0}
+                      max={10000}
+                      value={item.quantity}
+                      onChange={(event) =>
+                        onChange({
+                          ...draft,
+                          deviceCategories: draft.deviceCategories!.map((entry, position) =>
+                            position === index ? { ...entry, quantity: event.target.value } : entry,
+                          ),
+                        })
+                      }
+                    />
                   </Field>
                 </Grid>
-                <Button variant="outline" size="sm" onClick={() => onChange({ ...draft,
-                  deviceCategories: draft.deviceCategories!.filter((_, position) => position !== index),
-                })}>Remove device category {index + 1}</Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    onChange({
+                      ...draft,
+                      deviceCategories: draft.deviceCategories!.filter((_, position) => position !== index),
+                    })
+                  }
+                >
+                  Remove device category {index + 1}
+                </Button>
               </Stack>
             ))}
-            <Button variant="outline" disabled={(draft.deviceCategories?.length ?? 0) >= 30}
-              onClick={() => onChange({ ...draft, deviceCategories: [...(draft.deviceCategories ?? []), { category: "", quantity: "0" }] })}>
+            <Button
+              variant="outline"
+              disabled={(draft.deviceCategories?.length ?? 0) >= 30}
+              onClick={() =>
+                onChange({
+                  ...draft,
+                  deviceCategories: [...(draft.deviceCategories ?? []), { category: "", quantity: "0" }],
+                })
+              }
+            >
               Add device category
             </Button>
           </Stack>
         </Panel>
         <Field label="Accessibility and accommodation notes">
-          <Textarea rows={2} maxLength={1000} value={draft.accessibilityNotes ?? ""}
-            onChange={(event) => onChange({ ...draft, accessibilityNotes: event.target.value })} />
+          <Textarea
+            rows={2}
+            maxLength={1000}
+            value={draft.accessibilityNotes ?? ""}
+            onChange={(event) => onChange({ ...draft, accessibilityNotes: event.target.value })}
+          />
         </Field>
         <Field label="Available equipment" description="List the display, audio, furniture and other resources.">
           <Textarea
@@ -731,10 +780,16 @@ export function LaunchWorkspacePage({
           confirm === "pause"
             ? "Stop accepting new registrations. Existing learner records and website publication remain unchanged."
             : confirm === "enroll"
-            ? "Confirm the separate example enrollment action."
-            : "Confirm website publication. Enrollment remains unchanged."
+              ? "Confirm the separate example enrollment action."
+              : "Confirm website publication. Enrollment remains unchanged."
         }
-        confirmLabel={confirm === "pause" ? "Confirm enrollment pause" : confirm === "enroll" ? "Confirm enrollment activation" : "Confirm publication"}
+        confirmLabel={
+          confirm === "pause"
+            ? "Confirm enrollment pause"
+            : confirm === "enroll"
+              ? "Confirm enrollment activation"
+              : "Confirm publication"
+        }
         onClose={() => setConfirm(null)}
         onConfirm={() => {
           if (confirm === "publish" && canPublish) onPublish();

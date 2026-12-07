@@ -90,7 +90,8 @@ export default function GuidedExperienceContent({
       .map((item) => ({ ...item, guideTitle: entry.title })),
   );
   const contextual = available.flatMap((entry) => entry.steps.filter((item) => item.href === "#" + path));
-  const announcementMatches = announcement && (announcement.title + " " + announcement.description).toLocaleLowerCase().includes(term);
+  const announcementMatches =
+    announcement && (announcement.title + " " + announcement.description).toLocaleLowerCase().includes(term);
   const panel = open ? (
     <GuidancePanel id={panelId} onClose={close}>
       {view !== "library" && (
@@ -103,21 +104,40 @@ export default function GuidedExperienceContent({
       {view === "library" && (
         <Stack gap="relaxed">
           <Field label="Search help" visuallyHiddenLabel>
-            <Input type="search" placeholder="Search help" value={query} onChange={(event) => setQuery(event.target.value)} />
+            <Input
+              type="search"
+              placeholder="Search help"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
           </Field>
           {term ? (
             <Stack gap="standard">
-              <Typography as="h3" variant="subheading">Search results</Typography>
-              {results.length === 0 && !announcementMatches && <Typography as="p" tone="muted">No matching help in this workspace.</Typography>}
+              <Typography as="h3" variant="subheading">
+                Search results
+              </Typography>
+              {results.length === 0 && !announcementMatches && (
+                <Typography as="p" tone="muted">
+                  No matching help in this workspace.
+                </Typography>
+              )}
               {results.map((item, index) => (
                 <Stack key={index} gap="compact">
-                  <Typography as="h3" variant="subheading">{item.title}</Typography>
-                  <Typography as="p" variant="caption" tone="muted">{item.guideTitle} · {item.description}</Typography>
+                  <Typography as="h3" variant="subheading">
+                    {item.title}
+                  </Typography>
+                  <Typography as="p" variant="caption" tone="muted">
+                    {item.guideTitle} · {item.description}
+                  </Typography>
                   {item.href && <Link href={item.href}>Open workspace</Link>}
                 </Stack>
               ))}
               {announcement && announcementMatches && (
-                <FeatureAnnouncement announcement={announcement} read={state.announcementRead} onRead={() => onChange({ ...state, announcementRead: true })} />
+                <FeatureAnnouncement
+                  announcement={announcement}
+                  read={state.announcementRead}
+                  onRead={() => onChange({ ...state, announcementRead: true })}
+                />
               )}
             </Stack>
           ) : (
@@ -125,11 +145,22 @@ export default function GuidedExperienceContent({
               {current && (
                 <Surface tone="subtle" padding="standard">
                   <Stack gap="standard">
-                    <Typography as="p" variant="caption" tone="muted">Guided walkthrough</Typography>
-                    <Typography as="h3" variant="subheading">{guide.title}</Typography>
                     <Typography as="p" variant="caption" tone="muted">
-                      {state.completed ? "Completed" : state.dismissed ? "Dismissed" : step > 0 ? "In progress" : "Not started"}
-                      {" · "}{guide.steps.length} steps
+                      Guided walkthrough
+                    </Typography>
+                    <Typography as="h3" variant="subheading">
+                      {guide.title}
+                    </Typography>
+                    <Typography as="p" variant="caption" tone="muted">
+                      {state.completed
+                        ? "Completed"
+                        : state.dismissed
+                          ? "Dismissed"
+                          : step > 0
+                            ? "In progress"
+                            : "Not started"}
+                      {" · "}
+                      {guide.steps.length} steps
                     </Typography>
                     <Inline>
                       <Button onClick={startTour}>
@@ -141,45 +172,79 @@ export default function GuidedExperienceContent({
               )}
               {contextual.length > 0 && (
                 <Stack gap="standard">
-                  <Typography as="h3" variant="subheading">On this page</Typography>
+                  <Typography as="h3" variant="subheading">
+                    On this page
+                  </Typography>
                   {contextual.map((item, index) => (
                     <Stack key={index} gap="compact">
-                      <Typography as="h3" variant="subheading">{item.title}</Typography>
-                      <Typography as="p" variant="caption" tone="muted">{item.description}</Typography>
+                      <Typography as="h3" variant="subheading">
+                        {item.title}
+                      </Typography>
+                      <Typography as="p" variant="caption" tone="muted">
+                        {item.description}
+                      </Typography>
                     </Stack>
                   ))}
                 </Stack>
               )}
               {available.length > 1 && onGuideSelect && (
                 <Stack gap="compact">
-                  <Typography as="h3" variant="subheading">More walkthroughs</Typography>
-                  {available.filter((item) => item.id !== guide.id).map((item) => (
-                    <Inline key={item.id}>
-                      <Button variant="ghost" onClick={() => onGuideSelect(item.id)}>{item.title}</Button>
-                    </Inline>
-                  ))}
+                  <Typography as="h3" variant="subheading">
+                    More walkthroughs
+                  </Typography>
+                  {available
+                    .filter((item) => item.id !== guide.id)
+                    .map((item) => (
+                      <Inline key={item.id}>
+                        <Button variant="ghost" onClick={() => onGuideSelect(item.id)}>
+                          {item.title}
+                        </Button>
+                      </Inline>
+                    ))}
                 </Stack>
               )}
               {announcement && (
                 <Stack gap="standard">
-                  <Typography as="h3" variant="subheading">What's new</Typography>
-                  <FeatureAnnouncement announcement={announcement} read={state.announcementRead} onRead={() => onChange({ ...state, announcementRead: true })} />
+                  <Typography as="h3" variant="subheading">
+                    What's new
+                  </Typography>
+                  <FeatureAnnouncement
+                    announcement={announcement}
+                    read={state.announcementRead}
+                    onRead={() => onChange({ ...state, announcementRead: true })}
+                  />
                 </Stack>
               )}
             </>
           )}
           <Inline>
-            <Button variant="ghost" onClick={() => setView("preferences")}>Guidance preferences</Button>
+            <Button variant="ghost" onClick={() => setView("preferences")}>
+              Guidance preferences
+            </Button>
           </Inline>
         </Stack>
       )}
       {view === "preferences" && (
-        <GuidancePreferences state={state} level={level} onChange={onChange} onLevelChange={onLevelChange} settingsHref={settingsHref} />
+        <GuidancePreferences
+          state={state}
+          level={level}
+          onChange={onChange}
+          onLevelChange={onLevelChange}
+          settingsHref={settingsHref}
+        />
       )}
       {view === "tour" && current && (
         <Stack gap="relaxed">
-          <Typography as="p" variant="caption" tone="muted">{guide.title}</Typography>
-          <TeachingCallout title={current.title} description={current.description} step={step} total={guide.steps.length} completed={current.completed}>
+          <Typography as="p" variant="caption" tone="muted">
+            {guide.title}
+          </Typography>
+          <TeachingCallout
+            title={current.title}
+            description={current.description}
+            step={step}
+            total={guide.steps.length}
+            completed={current.completed}
+          >
             {current.href && <Link href={current.href}>Open workspace</Link>}
             {current.anchorId && (
               <Inline>
@@ -188,7 +253,11 @@ export default function GuidedExperienceContent({
                   anchorId={current.anchorId}
                   highlightAnchor
                   key={(path ?? "") + ":" + step}
-                  trigger={(props) => <Button {...props} variant="outline" size="sm">Show me</Button>}
+                  trigger={(props) => (
+                    <Button {...props} variant="outline" size="sm">
+                      Show me
+                    </Button>
+                  )}
                 >
                   <TeachingCallout title={current.title} description={current.description}>
                     {current.href && <Link href={current.href}>Open workspace</Link>}
@@ -197,16 +266,28 @@ export default function GuidedExperienceContent({
               </Inline>
             )}
             <Inline justify="between">
-              <Button variant="ghost" disabled={step === 0} onClick={() => onChange({ ...state, step: step - 1 })}>Back</Button>
-              <Button disabled={current.completed === false} onClick={advance}>{step + 1 === guide.steps.length ? "Finish" : "Next"}</Button>
+              <Button variant="ghost" disabled={step === 0} onClick={() => onChange({ ...state, step: step - 1 })}>
+                Back
+              </Button>
+              <Button disabled={current.completed === false} onClick={advance}>
+                {step + 1 === guide.steps.length ? "Finish" : "Next"}
+              </Button>
             </Inline>
           </TeachingCallout>
           <Inline>
-            <Button variant="ghost" size="sm" onClick={close}>Continue later</Button>
-            <Button variant="ghost" size="sm" onClick={() => {
-              onChange({ ...state, dismissed: true, step: 0 });
-              setView("library");
-            }}>Dismiss tour</Button>
+            <Button variant="ghost" size="sm" onClick={close}>
+              Continue later
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                onChange({ ...state, dismissed: true, step: 0 });
+                setView("library");
+              }}
+            >
+              Dismiss tour
+            </Button>
           </Inline>
         </Stack>
       )}
@@ -215,7 +296,13 @@ export default function GuidedExperienceContent({
 
   return (
     <>
-      <HelpLauncher open={open} onClick={() => open ? close() : setOpen(true)} buttonRef={launcher} controls={panelId} suggested={tourSuggested || updateSuggested} />
+      <HelpLauncher
+        open={open}
+        onClick={() => (open ? close() : setOpen(true))}
+        buttonRef={launcher}
+        controls={panelId}
+        suggested={tourSuggested || updateSuggested}
+      />
       {panelTarget ? createPortal(panel, panelTarget) : panel}
     </>
   );

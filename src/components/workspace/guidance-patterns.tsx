@@ -59,15 +59,7 @@ export function HelpLauncher({
 }
 
 /** Docked, nonmodal help region. The shell owns its responsive placement. */
-export function GuidancePanel({
-  id,
-  onClose,
-  children,
-}: {
-  id?: string;
-  onClose: () => void;
-  children: ReactNode;
-}) {
+export function GuidancePanel({ id, onClose, children }: { id?: string; onClose: () => void; children: ReactNode }) {
   const title = useId();
   const panel = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -142,7 +134,9 @@ export function TeachingCallout({
     <Stack gap="standard">
       {step !== undefined && total !== undefined && <TourProgress step={step} total={total} />}
       <Stack gap="compact">
-        <Typography as="h3" variant="subheading">{title}</Typography>
+        <Typography as="h3" variant="subheading">
+          {title}
+        </Typography>
         <Typography as="p">{description}</Typography>
         {completed !== undefined && (
           <Typography as="p" variant="caption" tone="muted">
@@ -168,12 +162,18 @@ export function FeatureAnnouncement({
     <Stack gap="compact">
       <Inline>
         {!read && <FeatureBeacon />}
-        <Typography as="h3" variant="subheading">{announcement.title}</Typography>
+        <Typography as="h3" variant="subheading">
+          {announcement.title}
+        </Typography>
       </Inline>
-      <Typography as="p" tone="muted">{announcement.description}</Typography>
+      <Typography as="p" tone="muted">
+        {announcement.description}
+      </Typography>
       {!read && (
         <Inline>
-          <Button variant="ghost" size="sm" onClick={onRead}>Mark as read</Button>
+          <Button variant="ghost" size="sm" onClick={onRead}>
+            Mark as read
+          </Button>
         </Inline>
       )}
     </Stack>
@@ -194,29 +194,47 @@ export function GuidancePreferences({
   onLevelChange?: (level: GuidanceLevel) => void;
   settingsHref?: string;
 }) {
-  const tours = useId(), announcements = useId();
+  const tours = useId(),
+    announcements = useId();
   return (
     <Stack gap="standard">
-      <Typography as="h3" variant="subheading">Guidance preferences</Typography>
+      <Typography as="h3" variant="subheading">
+        Guidance preferences
+      </Typography>
       <SettingsList>
         <Inline justify="between">
           <label htmlFor={tours}>Suggest training tours</label>
-          <Switch id={tours} checked={level !== "Off" && state.showTours} disabled={level === "Off"}
-            onChange={(event) => onChange({ ...state, showTours: event.target.checked })} />
+          <Switch
+            id={tours}
+            checked={level !== "Off" && state.showTours}
+            disabled={level === "Off"}
+            onChange={(event) => onChange({ ...state, showTours: event.target.checked })}
+          />
         </Inline>
         <Inline justify="between">
           <label htmlFor={announcements}>Suggest new feature updates</label>
-          <Switch id={announcements} checked={level !== "Off" && state.showAnnouncements} disabled={level === "Off"}
-            onChange={(event) => onChange({ ...state, showAnnouncements: event.target.checked })} />
+          <Switch
+            id={announcements}
+            checked={level !== "Off" && state.showAnnouncements}
+            disabled={level === "Off"}
+            onChange={(event) => onChange({ ...state, showAnnouncements: event.target.checked })}
+          />
         </Inline>
       </SettingsList>
       <Inline>
-        <Button variant="ghost" onClick={() => onLevelChange ? onLevelChange("Off") : onChange({ ...state, showTours: false, showAnnouncements: false })}>
+        <Button
+          variant="ghost"
+          onClick={() =>
+            onLevelChange ? onLevelChange("Off") : onChange({ ...state, showTours: false, showAnnouncements: false })
+          }
+        >
           Turn off all suggestions
         </Button>
       </Inline>
       {settingsHref && <Link href={settingsHref}>Manage account settings</Link>}
-      <Typography as="p" tone="muted" variant="caption">Manual help stays available.</Typography>
+      <Typography as="p" tone="muted" variant="caption">
+        Manual help stays available.
+      </Typography>
     </Stack>
   );
 }
@@ -234,10 +252,24 @@ export function OnboardingChecklist({
   const completed = guide.steps.filter((step) => step.completed === true).length;
   if (!guide.steps.length) return null;
   return (
-    <DashboardPanel title="Getting started" action={onHide && <Button variant="ghost" size="sm" onClick={onHide}>Hide checklist</Button>}>
+    <DashboardPanel
+      title="Getting started"
+      action={
+        onHide && (
+          <Button variant="ghost" size="sm" onClick={onHide}>
+            Hide checklist
+          </Button>
+        )
+      }
+    >
       <Stack gap="standard">
         <Typography as="p">{guide.title}</Typography>
-        <ProgressBar label="Completed tasks" value={completed} max={guide.steps.length} valueText={completed + " of " + guide.steps.length} />
+        <ProgressBar
+          label="Completed tasks"
+          value={completed}
+          max={guide.steps.length}
+          valueText={completed + " of " + guide.steps.length}
+        />
         <ol className="divide-y divide-border">
           {guide.steps.map((step, index) => (
             <li key={index} className="py-3 first:pt-0 last:pb-0">
@@ -246,11 +278,17 @@ export function OnboardingChecklist({
                   <ProductIcon name={step.completed ? "check" : "circle"} />
                 </span>
                 <Stack gap="compact" className="min-w-0 flex-1">
-                  <Typography as="h3" variant="subheading">{step.title}</Typography>
-                  <Typography as="p" variant="caption" tone="muted">{step.completed ? "Completed" : step.description}</Typography>
+                  <Typography as="h3" variant="subheading">
+                    {step.title}
+                  </Typography>
+                  <Typography as="p" variant="caption" tone="muted">
+                    {step.completed ? "Completed" : step.description}
+                  </Typography>
                   {!step.completed && step.href && (
                     <Inline>
-                      <Button variant="ghost" size="sm" onClick={() => onOpen(step.href!)}>Open workspace</Button>
+                      <Button variant="ghost" size="sm" onClick={() => onOpen(step.href!)}>
+                        Open workspace
+                      </Button>
                     </Inline>
                   )}
                 </Stack>

@@ -1,6 +1,24 @@
 import { useState } from "react";
-import { ActionDialog, Button, Field, Link, Notice, PageFrame, PageHeader, Panel, SelectionCard, Stack, StatusBadge, Textarea } from "@becomuna/brentwood";
-import { saveAudienceDraft, submitAudienceDraft, type LaunchAudience, type LaunchAudienceDrafts } from "../../src/reference/fixtures/site-launch-state";
+import {
+  ActionDialog,
+  Button,
+  Field,
+  Link,
+  Notice,
+  PageFrame,
+  PageHeader,
+  Panel,
+  SelectionCard,
+  Stack,
+  StatusBadge,
+  Textarea,
+} from "@becomuna/brentwood";
+import {
+  saveAudienceDraft,
+  submitAudienceDraft,
+  type LaunchAudience,
+  type LaunchAudienceDrafts,
+} from "../../src/reference/fixtures/site-launch-state";
 import { accountSectionPath, routes } from "./routes";
 
 const audiences = {
@@ -18,7 +36,8 @@ const audiences = {
   student: {
     title: "Student onboarding",
     detailLabel: "Learning goals and course choices",
-    detail: "Record your fictional learning goals. Actual course registration and account profile changes remain separate.",
+    detail:
+      "Record your fictional learning goals. Actual course registration and account profile changes remain separate.",
     check: "Review profile and approved course choices",
     submit: "Submit learning preparation",
     next: [
@@ -57,9 +76,17 @@ export function LaunchOnboarding({
   const submitted = !!saved && saved.submittedRevision === saved.revision;
   return (
     <PageFrame width="wide" aria-labelledby="audience-launch-title">
-      <PageHeader titleId="audience-launch-title" title={config.title} eyebrow="Launch Studio" subtitle={config.detail} />
+      <PageHeader
+        titleId="audience-launch-title"
+        title={config.title}
+        eyebrow="Launch Studio"
+        subtitle={config.detail}
+      />
       <Stack gap="relaxed">
-        <Notice>Demo preparation only. A draft or submitted preparation record does not grant access, approve qualifications or enroll a learner.</Notice>
+        <Notice>
+          Demo preparation only. A draft or submitted preparation record does not grant access, approve qualifications
+          or enroll a learner.
+        </Notice>
         <Panel title="Welcome and preparation">
           <Stack>
             <StatusBadge tone={submitted ? "success" : "neutral"}>
@@ -72,23 +99,37 @@ export function LaunchOnboarding({
             <Button disabled={!dirty} onClick={() => update(saveAudienceDraft(drafts, audience, detail, requirements))}>
               Save private draft
             </Button>
-            <Button variant="outline" disabled={dirty || !saved?.detail.trim() || !saved.requirements || submitted}
-              onClick={() => setConfirm(true)}>
+            <Button
+              variant="outline"
+              disabled={dirty || !saved?.detail.trim() || !saved.requirements || submitted}
+              onClick={() => setConfirm(true)}
+            >
               {config.submit}
             </Button>
           </Stack>
         </Panel>
         <Panel title="What's next" description="Continue in the existing role-specific workspace.">
           <Stack>
-            {config.next.map((item) => <Link key={item.path} href={"#" + item.path}>{item.label}</Link>)}
+            {config.next.map((item) => (
+              <Link key={item.path} href={"#" + item.path}>
+                {item.label}
+              </Link>
+            ))}
             <Link href={"#" + routes.launch.path}>Return to school operator Launch Studio</Link>
           </Stack>
         </Panel>
       </Stack>
-      <ActionDialog open={confirm} title={config.submit} description="Submit the saved fictional preparation revision, without creating an approval or registration." confirmLabel="Confirm submission" onClose={() => setConfirm(false)} onConfirm={() => {
-        update(submitAudienceDraft(drafts, audience));
-        setConfirm(false);
-      }} />
+      <ActionDialog
+        open={confirm}
+        title={config.submit}
+        description="Submit the saved fictional preparation revision, without creating an approval or registration."
+        confirmLabel="Confirm submission"
+        onClose={() => setConfirm(false)}
+        onConfirm={() => {
+          update(submitAudienceDraft(drafts, audience));
+          setConfirm(false);
+        }}
+      />
     </PageFrame>
   );
 }
