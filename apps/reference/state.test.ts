@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { academicRecordRows, changeAcademicRecord, initialAcademicRecord, restoreAcademicRecord } from "./academic-state.ts";
 import { restorePeoplePreferences, choosePeopleView, savePeopleView } from "./people-view.ts";
 import {
   calendarOccurrences,
@@ -1262,7 +1263,8 @@ test("pilot public enrollment cannot bypass launch readiness; registrar placemen
 });
 
 test("leadership credential requires independent assessment and a reviewed completion", async () => {
-  const { credentialProjection, leadershipConfirmed, leadershipEvidence, leadershipRequirements } = await import("./state.ts");
+  const { credentialProjection, leadershipConfirmed, leadershipEvidence, leadershipRequirements } =
+    await import("./state.ts");
   const { confirmCompletion, issueCompletion } = await import("../../src/reference/fixtures/completion-state.ts");
   const { demoOfferings, enrollDemo, completeDemoLesson } = await import("./ecosystem-state.ts");
   const offering = demoOfferings.find((item) => item.id === "demo-leadership")!;
@@ -1270,11 +1272,17 @@ test("leadership credential requires independent assessment and a reviewed compl
   state = { ...state, ecosystem: enrollDemo(state.ecosystem, offering.id) };
   for (const lesson of offering.lessons)
     state = { ...state, ecosystem: completeDemoLesson(state.ecosystem, offering.id, lesson) };
-  assert.equal(confirmCompletion(state.leadershipCompletion, leadershipRequirements, leadershipEvidence(state)), state.leadershipCompletion);
+  assert.equal(
+    confirmCompletion(state.leadershipCompletion, leadershipRequirements, leadershipEvidence(state)),
+    state.leadershipCompletion,
+  );
   state = { ...state, leadershipAssessmentPassed: true };
   const decision = confirmCompletion(state.leadershipCompletion, leadershipRequirements, leadershipEvidence(state));
   assert.equal(credentialProjection({ ...state, leadershipCompletion: decision }).length, 0);
-  state = { ...state, leadershipCompletion: issueCompletion(decision, leadershipRequirements, leadershipEvidence(state)) };
+  state = {
+    ...state,
+    leadershipCompletion: issueCompletion(decision, leadershipRequirements, leadershipEvidence(state)),
+  };
   const restored = restoreState(JSON.stringify(state));
   assert.equal(leadershipConfirmed(restored), true);
   assert.equal(credentialProjection(restored)[0]?.title, "National Leadership Initiative");
@@ -1301,4 +1309,22 @@ test("ministry credentials require reviewed completion and separate issuance", (
   assert.equal(offeringCompletion(restored, id).confirmed, true);
   const withoutAdmission = restoreState(JSON.stringify({ ...restored, academicAdmissions: {} }));
   assert.equal(credentialProjection(withoutAdmission).length, 0);
+});
+
+test("academic records require approved enrollment, saved scores, release and separate issuance", () => {
+  const lessons = ["Orientation", "Academic planning"];
+  const seed = initialAcademicRecord;
+  assert.equal(changeAcademicRecord(seed, undefined, "save", { orientation: "80", planning: "90" }), seed);
+  const scored = changeAcademicRecord(seed, lessons, "save", { orientation: "80", planning: "90" });
+  assert.equal(changeAcademicRecord(scored, ["Orientation"], "release"), scored);
+  assert.equal(changeAcademicRecord(scored, lessons, "transcript"), scored);
+  const released = changeAcademicRecord(scored, lessons, "release");
+  assert.equal(academicRecordRows(released, "reportCards").length, 0);
+  const report = changeAcademicRecord(released, lessons, "report");
+  assert.equal(academicRecordRows(report, "records").length, 0);
+  const issued = changeAcademicRecord(report, lessons, "transcript");
+  assert.equal(academicRecordRows(issued, "records")[0]?.result, "85% · 0.5 example credits earned");
+  assert.deepEqual(restoreAcademicRecord(issued, lessons), issued);
+  assert.deepEqual(restoreAcademicRecord(issued), seed);
+  assert.equal(changeAcademicRecord(issued, lessons, "save", { orientation: "0" }), issued);
 });

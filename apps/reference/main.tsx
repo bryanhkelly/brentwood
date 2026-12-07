@@ -103,6 +103,7 @@ import { ReferenceGuidance, resetReferenceGuidance } from "./guidance";
 import { Participation } from "./participation";
 import { StudentCare } from "./student-care";
 import { LearningOperations } from "./learning-operations";
+import { AcademicRecordExperience } from "./academic-records";
 import { DemoOfferingClass, DemoOfferingRegistration } from "./ecosystem-learning";
 import { demoLessonId, ecosystemOfferings, demoRegistrationPath } from "./ecosystem-state";
 import { SiteOperations } from "./site-operations";
@@ -514,6 +515,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         ? [
             routes.family,
             routes.familyRecords,
+            { ...routes.reportCards, path: "/family/report-cards" },
+            { ...routes.records, path: "/family/transcripts" },
             routes.guardianGroups,
             routes.conferences,
             routes.calendar,
@@ -1159,6 +1162,16 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               .map((entry) => ({ id: entry.id, time: entry.date + " · " + entry.timeLabel, title: entry.title })),
           },
         }}
+      />
+    );
+  } else if (route.kind === "academicScoring" || route.kind === "academicIssuance") {
+    page = (
+      <AcademicRecordExperience
+        key={route.kind + epoch}
+        mode={route.kind === "academicScoring" ? "teacher" : "registrar"}
+        state={state}
+        update={update}
+        go={navigate}
       />
     );
   } else if (route.kind === "teaching" || route.kind === "facilitation") {

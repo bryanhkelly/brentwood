@@ -693,6 +693,8 @@ export function resolveRoute(path: string) {
   if (path === routes.assignments.path) return { kind: "assignments" } as const;
   if (path === routes.grades.path) return { kind: "grades" } as const;
   if (path === routes.attendance.path) return { kind: "attendance" } as const;
+  if (path === "/family/transcripts") return { kind: "records", family: true } as const;
+  if (path === "/family/report-cards") return { kind: "reportCards", family: true } as const;
   if (path === routes.records.path) return { kind: "records" } as const;
   if (path === routes.reportCards.path) return { kind: "reportCards" } as const;
   if (path === routes.credentials.path) return { kind: "credentials" } as const;
@@ -722,6 +724,8 @@ export function resolveRoute(path: string) {
   const courseEditor = /^\/curriculum\/(digital|course-[1-9]\d*)$/.exec(path);
   if (courseEditor) return { kind: "curriculumDetail", courseId: courseEditor[1]! } as const;
   if (path === routes.connect.path) return { kind: "connect" } as const;
+  if (path === "/assessment-scoring/demo-secondary") return { kind: "academicScoring" } as const;
+  if (path === "/academic-records/demo-secondary") return { kind: "academicIssuance" } as const;
   if (path === routes.scoring.path) return { kind: "scoring" } as const;
   if (path === routes.course.path) return { kind: "course" } as const;
   if (path === routes.studyGroup.path) return { kind: "studyGroup" } as const;

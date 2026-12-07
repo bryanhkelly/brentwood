@@ -1095,6 +1095,28 @@ try {
   await page.getByText("Local digital-skills achievement", { exact: true }).waitFor();
   await page.goto(origin + "/#/intelligence");
   await page.getByText("National initiative completions: 3", { exact: true }).waitFor();
+  await page.goto(origin + "/#/learning/classes/demo-secondary");
+  for (const lesson of ["Orientation", "Academic planning"]) {
+    await page.getByRole("button", { name: "Open " + lesson, exact: true }).click();
+    await page.getByRole("heading", { name: lesson, exact: true, level: 2 }).waitFor();
+    await page.getByRole("button", { name: "Mark activity complete", exact: true }).click();
+    await page.getByRole("button", { name: "Activity completed", exact: true }).waitFor();
+  }
+  await page.goto(origin + "/#/assessment-scoring/demo-secondary");
+  await page.getByRole("spinbutton", { name: "Orientation reflection" }).fill("80");
+  await page.getByRole("spinbutton", { name: "Academic planning portfolio" }).fill("90");
+  await page.getByRole("button", { name: "Save academic scores" }).click();
+  await page.getByRole("button", { name: "Open registrar review" }).click();
+  assert.equal(await page.getByRole("button", { name: "Issue academic transcript" }).isDisabled(), true);
+  await page.getByRole("button", { name: "Release academic grades" }).click();
+  await page.getByRole("button", { name: "Release report card" }).click();
+  await page.getByRole("button", { name: "Issue academic transcript" }).click();
+  await page.goto(origin + "/#/family/report-cards");
+  await page.getByText("Secondary Academy report card", { exact: true }).waitFor();
+  await page.goto(origin + "/#/family/transcripts");
+  await page.getByText("Secondary Academy transcript", { exact: true }).waitFor();
+  await page.reload();
+  await page.getByText("85% · 0.5 example credits earned", { exact: true }).waitFor();
   assert.deepEqual(external, [], "Reference app attempted external network access");
   assert.deepEqual(errors, [], "Reference app raised browser errors");
   console.log("Reference learner journey passed");

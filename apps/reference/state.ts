@@ -11,6 +11,7 @@ import {
   type AfterSchoolAdmission,
   type EcosystemState,
 } from "./ecosystem-state.ts";
+import { initialAcademicRecord, restoreAcademicRecord, type AcademicRecord } from "./academic-state.ts";
 import { restoreCalendarEvents, type PersonalCalendarEvent } from "./calendar-state.ts";
 import { initialEvents, restoreEvents, type CommunityEvent } from "./event-state.ts";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning.ts";
@@ -148,6 +149,7 @@ export type PilotState = {
   ecosystem: EcosystemState;
   afterSchoolAdmission: AfterSchoolAdmission;
   academicAdmissions: AcademicAdmissions;
+  academicRecord: AcademicRecord;
   networkDistribution: NetworkDistribution;
   calendarEvents?: PersonalCalendarEvent[];
   communityEvents: CommunityEvent[];
@@ -209,6 +211,7 @@ export function initialState(): PilotState {
     ecosystem: {},
     afterSchoolAdmission: "not-started",
     academicAdmissions: {},
+    academicRecord: initialAcademicRecord,
     networkDistribution: initialNetworkDistribution,
     calendarEvents: [],
     communityEvents: initialEvents(),
@@ -340,7 +343,8 @@ export function restoreState(raw: string | null): PilotState {
       ecosystem["demo-after-school"] = [];
     return reconcileLaunchReadiness({
       ecosystem,
-      leadershipAssessmentPassed: Object.hasOwn(ecosystem, "demo-leadership") && value.leadershipAssessmentPassed === true,
+      leadershipAssessmentPassed:
+        Object.hasOwn(ecosystem, "demo-leadership") && value.leadershipAssessmentPassed === true,
       leadershipCompletion: restoreCompletion(value.leadershipCompletion, leadershipRequirements),
       offeringCompletions: restoreOfferingCompletions(
         value.offeringCompletions,
@@ -349,6 +353,7 @@ export function restoreState(raw: string | null): PilotState {
       ),
       afterSchoolAdmission,
       academicAdmissions,
+      academicRecord: restoreAcademicRecord(value.academicRecord, ecosystem["demo-secondary"]),
       networkDistribution,
       calendarEvents: restoreCalendarEvents(value.calendarEvents),
       communityEvents: restoreEvents(value.communityEvents),
@@ -614,7 +619,9 @@ export function restoreOfferingCompletions(
   const entries = raw as Record<string, unknown>;
   return Object.fromEntries(
     offerings
-      .filter((offering) => reviewedOfferingIds.some((id) => id === offering.id) && Object.hasOwn(ecosystem, offering.id))
+      .filter(
+        (offering) => reviewedOfferingIds.some((id) => id === offering.id) && Object.hasOwn(ecosystem, offering.id),
+      )
       .filter((offering) => Object.hasOwn(entries, offering.id))
       .map((offering) => [offering.id, restoreCompletion(entries[offering.id], offering.lessons)]),
   );
@@ -657,7 +664,8 @@ export function credentialProjection(state: PilotState) {
         id: id + "-completion-" + award.id,
         title: offering.title,
         period: "December 2026",
-        detail: id === "demo-ministry" ? "Fictional noncredit ministry certificate" : "Local digital-skills achievement",
+        detail:
+          id === "demo-ministry" ? "Fictional noncredit ministry certificate" : "Local digital-skills achievement",
         status:
           current.decisions.at(-1)?.id === award.decisionId && confirmed
             ? { label: "Confirmed", tone: "success" as const }

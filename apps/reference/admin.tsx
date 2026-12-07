@@ -505,6 +505,16 @@ export function AdminExperience({
                     </Button>
                   </>
                 )}
+                {selectedOrganization.id === "secondary-academy" && (
+                  <>
+                    <Button variant="outline" onClick={() => go("/assessment-scoring/demo-secondary")}>
+                      Academic gradebook
+                    </Button>
+                    <Button variant="outline" onClick={() => go("/academic-records/demo-secondary")}>
+                      Academic records
+                    </Button>
+                  </>
+                )}
                 {selectedOrganization.id === "theological-institute" && (
                   <Button variant="outline" onClick={() => go("/completion/demo-ministry")}>
                     Ministry completion review
@@ -933,7 +943,11 @@ export function AdminExperience({
                   { label: "Capacity", value: "24" },
                 ],
                 summary: [
-                  { id: "enrolled", label: "Enrolled", value: String(Number(Object.hasOwn(state.ecosystem, "network-local"))) },
+                  {
+                    id: "enrolled",
+                    label: "Enrolled",
+                    value: String(Number(Object.hasOwn(state.ecosystem, "network-local"))),
+                  },
                 ],
                 roster: {
                   rows: Object.hasOwn(state.ecosystem, "network-local")
@@ -1408,9 +1422,8 @@ export function AdminExperience({
                   : []),
               ],
               participant: applicant.label,
-              registrationStatus: state.applicantEnrolled || projection.registrationOpen
-                ? queue.status.label
-                : "Registration closed",
+              registrationStatus:
+                state.applicantEnrolled || projection.registrationOpen ? queue.status.label : "Registration closed",
               participation:
                 state.launch.operationsPlan?.funding === "sponsored"
                   ? "Noncredit community learning · Sponsored by " + state.launch.operationsPlan.sponsor
