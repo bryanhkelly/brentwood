@@ -2,7 +2,7 @@ import { useId, type ReactNode, type KeyboardEvent } from "react";
 import { cn } from "../../lib/utils";
 import { logicalArrowKey } from "../../lib/direction";
 
-export type ContentTab = { id: string; label: string; content: ReactNode };
+export type ContentTab = { id: string; label: string; content: ReactNode; guidanceId?: string };
 
 /** Controlled local content tabs. Selection does not imply navigation or persistence. */
 export function ContentTabs({
@@ -51,6 +51,7 @@ export function ContentTabs({
             id={prefix + "-tab-" + index}
             type="button"
             role="tab"
+            data-guidance-id={tab.guidanceId}
             aria-selected={index === active}
             aria-controls={prefix + "-panel-" + index}
             tabIndex={index === active ? 0 : -1}

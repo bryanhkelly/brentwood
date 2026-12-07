@@ -1,0 +1,232 @@
+import { useState } from "react";
+import {
+  GuidedExperience,
+  initialGuidedExperienceState,
+  selectGuidanceSuggestion,
+  type GuideDefinition,
+  type GuidedExperienceState,
+  type GuidanceLevel,
+} from "@becomuna/brentwood";
+import type { Persona } from "./persona";
+import { routes } from "./routes";
+import type { PilotState } from "./state";
+
+const prefix = "brentwood-reference:guidance:";
+const announcement = {
+  id: "guided-experiences-v1",
+  title: "Introducing Help & learning",
+  description:
+    "Find workspace tours and product updates in the application header. Choose which suggestions you want to see, or turn them all off.",
+};
+
+const roleSteps: Record<Persona, readonly [string, string]> = {
+  dashboard: ["Find your classes", "Open My learning to resume a class, review sessions and track your progress."],
+  family: [
+    "Review family progress",
+    "Open family records to review learning progress and available student information.",
+  ],
+  teaching: ["Manage your class", "Open your teaching workspace to review assignments, attendance and class activity."],
+  practice: [
+    "Build your educator practice",
+    "Use curriculum and offerings to prepare learning content and publish your classes.",
+  ],
+  facilitation: ["Prepare a session", "Open the session workspace to support classroom delivery and participation."],
+  registrar: ["Manage enrollment", "Open enrollment to review applications and register eligible learners."],
+  siteHome: [
+    "Prepare your learning site",
+    "Open Launch Studio to establish your site, prepare your offerings and review launch readiness.",
+  ],
+  intelligence: [
+    "Explore community impact",
+    "Use geography, funding, impact and reports to understand your network's outcomes.",
+  ],
+  platform: [
+    "Manage the platform",
+    "Use the platform workspace to review organizations and operational administration.",
+  ],
+};
+
+const destinations: Record<Persona, string> = {
+  dashboard: routes.learning.path,
+  family: routes.familyRecords.path,
+  teaching: routes.staffAttendance.path,
+  practice: routes.educatorCurriculum.path,
+  facilitation: routes.session.path,
+  registrar: routes.enrollment.path,
+  siteHome: routes.launch.path,
+  intelligence: routes.reports.path,
+  platform: routes.platform.path,
+};
+
+export function guideFor(persona: Persona, pilot: PilotState): GuideDefinition {
+  if (persona === "siteHome") {
+    return {
+      id: "site-launch-workflow",
+      version: 1,
+      title: "Launch your learning center",
+      steps: [
+        {
+          title: "Establish your site",
+          description: "Save the learning center name in Launch Studio.",
+          anchorId: "navigation:" + routes.launch.path,
+          href: "#" + routes.launch.path,
+          completed: Boolean(pilot.launch.savedName.trim()),
+        },
+        {
+          title: "Publish the public website",
+          description: "Prepare, approve and publish the website in Website & Brand.",
+          anchorId: "website-brand.publish",
+          href: "#" + routes.websiteBrand.path,
+          completed: pilot.website.published !== null,
+        },
+        {
+          title: "Open registration",
+          description: "Complete launch readiness and open enrollment. The guide checks the recorded scenario state.",
+          anchorId: "navigation:" + routes.launch.path,
+          href: "#" + routes.launch.path,
+          completed: pilot.launch.enrollment,
+        },
+      ],
+    };
+  }
+  const [title, description] = roleSteps[persona];
+  return {
+    id: persona + "-welcome",
+    version: 1,
+    title: "Explore your workspace",
+    steps: [
+      {
+        title: "Welcome",
+        description: "The workspace navigation provides access to the tools available for your current role.",
+      },
+      {
+        title,
+        description,
+        anchorId: "navigation:" + destinations[persona],
+        href: "#" + destinations[persona],
+      },
+      {
+        title: "Make it yours",
+        description:
+          "Open your account menu to manage personal preferences. Return to Help & learning whenever you want to replay a tour or read an update.",
+      },
+    ],
+  };
+}
+
+function readState(key: string, preferenceKey: string, announcementKey: string, steps: number): GuidedExperienceState {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(key) ?? "null");
+    const preferences: unknown = JSON.parse(localStorage.getItem(preferenceKey) ?? "null");
+    const data = (value && typeof value === "object" ? value : {}) as Partial<GuidedExperienceState>;
+    const settings = (
+      preferences && typeof preferences === "object" ? preferences : {}
+    ) as Partial<GuidedExperienceState>;
+    return {
+      showTours: settings.showTours !== false,
+      showAnnouncements: settings.showAnnouncements !== false,
+      step:
+        typeof data.step === "number" && Number.isInteger(data.step) && data.step >= 0 && data.step < steps
+          ? data.step
+          : 0,
+      completed: data.completed === true,
+      dismissed: data.dismissed === true,
+      announcementRead: localStorage.getItem(announcementKey) === "read",
+    };
+  } catch {
+    return { ...initialGuidedExperienceState };
+  }
+}
+
+/** A demo reset affects synthetic guide history and preferences, not other browser data. */
+export function resetReferenceGuidance() {
+  sessionFallback = null;
+  try {
+    sessionStorage.removeItem(prefix + "session");
+  } catch {
+    // The in-memory suggestion is reset independently.
+  }
+  try {
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith(prefix)) localStorage.removeItem(key);
+    }
+  } catch {
+    // The reference remains usable when browser storage is unavailable.
+  }
+}
+
+let sessionFallback: string | null = null;
+
+function claimSuggestion(
+  persona: Persona,
+  state: GuidedExperienceState,
+  level: GuidanceLevel,
+): "tour" | "announcement" | "none" {
+  const candidate = selectGuidanceSuggestion(state, level);
+  if (candidate === "none") return "none";
+  const requested = persona + ":" + candidate;
+  let claimed = sessionFallback;
+  try {
+    claimed = sessionStorage.getItem(prefix + "session") ?? claimed;
+    if (!claimed) sessionStorage.setItem(prefix + "session", requested);
+  } catch {
+    // A single in-memory suggestion remains available.
+  }
+  sessionFallback = claimed ?? requested;
+  return sessionFallback === requested ? candidate : "none";
+}
+
+export function ReferenceGuidance({
+  persona,
+  suggest,
+  path,
+  pilot,
+  level: savedLevel,
+  onLevelChange,
+  settingsHref,
+}: {
+  persona: Persona;
+  suggest: boolean;
+  path: string;
+  pilot: PilotState;
+  level?: string;
+  onLevelChange: (level: GuidanceLevel) => void;
+  settingsHref: string;
+}) {
+  const guide = guideFor(persona, pilot);
+  const key = prefix + guide.id + ":" + guide.version;
+  const preferenceKey = prefix + persona + ":preferences";
+  const announcementKey = prefix + persona + ":announcement:" + announcement.id;
+  const [state, setState] = useState(() => readState(key, preferenceKey, announcementKey, guide.steps.length));
+  const level = savedLevel === "Off" || savedLevel === "Minimal" || savedLevel === "Enhanced" ? savedLevel : "Standard";
+  const [suggestion] = useState(() => claimSuggestion(persona, state, level));
+  return (
+    <GuidedExperience
+      key={path}
+      guide={guide}
+      announcement={announcement}
+      state={state}
+      suggest={suggest}
+      suggestion={suggestion}
+      level={level}
+      onLevelChange={onLevelChange}
+      settingsHref={settingsHref}
+      onChange={(next) => {
+        setState(next);
+        try {
+          localStorage.setItem(
+            preferenceKey,
+            JSON.stringify({ showTours: next.showTours, showAnnouncements: next.showAnnouncements }),
+          );
+          localStorage.setItem(
+            key,
+            JSON.stringify({ step: next.step, completed: next.completed, dismissed: next.dismissed }),
+          );
+          if (next.announcementRead) localStorage.setItem(announcementKey, "read");
+        } catch {
+          // Preferences still apply during this session.
+        }
+      }}
+    />
+  );
+}

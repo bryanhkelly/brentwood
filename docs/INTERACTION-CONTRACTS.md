@@ -15,6 +15,25 @@ These conventions apply to the fixed Becomuna product interface, not partner web
 | Contextual editing                 | Drawer                                         | Owner provides draft, validation, save and unsaved-change handling.                                                                                                            |
 | Actions                            | Button + ActionFooter                          | Specific verb and object where needed; one clear primary action. Native button defaults to non-submit.                                                                         |
 
+## Guided experiences
+
+Use `GuidedExperience` for optional product tours and feature introductions. It is a controlled presentation pattern, not a workflow engine or business authorization boundary. The owning application supplies a stable guide ID, revision, ordered steps, announcement ID and user-specific state.
+
+- Use a lightweight, anchored, nonmodal Popover for optional guidance. Keep the workspace visible and operable without a scrim, focus trap or blocking modal. Never open guidance automatically. Suggest tours only at appropriate safe destinations. Offer manual help even when all proactive guidance is disabled.
+- Allow separate tour and announcement preferences, a single off action, explicit dismissal, pause/resume and replay. Persist preferences independently of guide revisions and announcement IDs.
+- Reuse the canonical Popover, controls, layout and typography. Preserve accessible names, Escape and outside dismissal, focus entry and restoration on explicit close, readable progress and responsive reflow. Outside interaction must not consume the user’s intended workspace action. Do not rely on animation or color alone.
+- Keep required safety notices, authorization prompts and transactional confirmations outside optional guidance preferences.
+- The reference application uses fictional persona-specific guides and browser-local state only; production storage, targeting, authoring and analytics belong to Becomuna. Anchored spotlights and task-driven walkthroughs require separate interaction and accessibility verification.
+
+### Guidance policy and anchors
+
+- Use the least intrusive form: static feature indicator, contextual teaching tip, embedded checklist, anchored walkthrough, then a learning panel. Critical actions use the existing confirmation pattern, not a training overlay.
+- Personal guidance levels are Enhanced, Standard, Minimal and Off. Enhanced may add an embedded checklist. Minimal permits feature-update suggestions only. Off never removes user-initiated help. A user may independently suppress tours and announcements.
+- Select a single proactive suggestion through the shared policy; the host applies safe-route eligibility and session frequency. Do not open overlays automatically or suggest during active edits, assessments or transactional decisions. Do not use animation, a permanent floating bubble, a scrim or low-contrast text to attract attention.
+- Use a stable `guidanceId` supplied to Button, Link, Field, ContentTab, PageHeader or ProductNavigationItem. The popover resolves the semantic identifier, not visible labels or arbitrary CSS selectors. Duplicate, missing or hidden targets fall back to the help launcher. Do not move user focus to the background target or synthesize a business action.
+- Steps may link to a destination and accept caller-observed completion evidence. A required incomplete step cannot advance. Navigation dismisses the optional layer; explicit reopening resumes saved progress. Never treat a walkthrough click as business success. The reference site launch checklist and walkthrough share the same evidence projection.
+- Retain native keyboard access and a named close action. Verify focus, contrast, narrow and RTL placement, target visibility and reduced motion. User-controlled guidance preferences are separate from mandatory operational notices and access policy.
+
 ## Language
 
 Use sentence case, plain language and consistent terminology. Prefer “Save changes”, “Remove participant”, “No matching records” and “Retry loading records” over vague labels. Give users enough information to recover. Do not claim success until the operation is actually confirmed. Do not infer authorization from hidden or disabled controls.

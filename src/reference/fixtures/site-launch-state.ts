@@ -193,7 +193,12 @@ export const launchTeamRoles = [
   { id: "leader", label: "Site leader", personId: "siteHome", responsibility: "Site oversight and opening decision" },
   { id: "instructor", label: "Lead instructor", personId: "teacher", responsibility: "Instruction and curriculum" },
   { id: "registrar", label: "Registrar", personId: "registrar", responsibility: "Registration and learner records" },
-  { id: "facilitator", label: "Room facilitator", personId: "facilitation", responsibility: "Session support and room readiness" },
+  {
+    id: "facilitator",
+    label: "Room facilitator",
+    personId: "facilitation",
+    responsibility: "Session support and room readiness",
+  },
 ] as const;
 
 export type LaunchOperationsPlan = {
@@ -216,9 +221,11 @@ export const initialOperationsPlan: LaunchOperationsPlan = {
 
 export function restoreOperationsPlan(raw: unknown): LaunchOperationsPlan {
   const value = raw && typeof raw === "object" ? (raw as Partial<LaunchOperationsPlan>) : {};
-  const text = (input: unknown) => typeof input === "string" ? input.trim().slice(0, 1000) : "";
+  const text = (input: unknown) => (typeof input === "string" ? input.trim().slice(0, 1000) : "");
   return {
-    team: launchTeamRoles.filter((role) => Array.isArray(value.team) && value.team.includes(role.id)).map((role) => role.id),
+    team: launchTeamRoles
+      .filter((role) => Array.isArray(value.team) && value.team.includes(role.id))
+      .map((role) => role.id),
     scheduleConfirmed: value.scheduleConfirmed === true,
     scheduleNotes: text(value.scheduleNotes),
     funding: value.funding === "free" || value.funding === "sponsored" ? value.funding : "",
@@ -228,11 +235,15 @@ export function restoreOperationsPlan(raw: unknown): LaunchOperationsPlan {
 }
 
 export function validLaunchTeam(plan: LaunchOperationsPlan, delivery: string) {
-  return launchTeamRoles.every((role) => (role.id === "facilitator" && delivery === "digital") || plan.team.includes(role.id));
+  return launchTeamRoles.every(
+    (role) => (role.id === "facilitator" && delivery === "digital") || plan.team.includes(role.id),
+  );
 }
 
 export function validLaunchFunding(plan: LaunchOperationsPlan) {
-  return (plan.funding === "free" || (plan.funding === "sponsored" && !!plan.sponsor)) && !!plan.registrationRequirements;
+  return (
+    (plan.funding === "free" || (plan.funding === "sponsored" && !!plan.sponsor)) && !!plan.registrationRequirements
+  );
 }
 
 export const launchAudiences = ["family", "student", "staff"] as const;

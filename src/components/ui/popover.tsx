@@ -29,6 +29,7 @@ type LayerOptions = {
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   initialFocus?: RefObject<HTMLElement | null>;
+  anchorId?: string;
   wide?: boolean;
 };
 
@@ -43,6 +44,7 @@ export function usePopoverLayer({
   open: controlled,
   onOpenChange,
   initialFocus,
+  anchorId,
   wide,
 }: LayerOptions) {
   const id = useId();
@@ -51,9 +53,13 @@ export function usePopoverLayer({
   const [open, setOpen] = useState(false);
   const changeRef = useRef(onOpenChange);
   const controlledRef = useRef(controlled);
+  const anchorRef = useRef(anchorId);
+  const reposition = useRef<(() => void) | undefined>(undefined);
   useLayoutEffect(() => {
     changeRef.current = onOpenChange;
     controlledRef.current = controlled;
+    anchorRef.current = anchorId;
+    reposition.current?.();
   });
   useEffect(() => {
     const a = trigger.current,
@@ -67,12 +73,23 @@ export function usePopoverLayer({
       stop?.();
       stop = undefined;
       if (!visible) return;
-      const place = () =>
-        avoid
-          ? placeAvoiding(a, p, avoid.current ?? null)
-          : placement === "right"
-            ? placeBeside(a, p)
-            : placeBelow(a, p, { fitHeight: true, ...(wide ? { maxWidth: 448, align: "end" as const } : {}) });
+      const place = () => {
+        const candidates = anchorRef.current
+          ? Array.from(a.ownerDocument.querySelectorAll<HTMLElement>("[data-guidance-id]")).filter(
+              (element) =>
+                element.dataset.guidanceId === anchorRef.current &&
+                element.getClientRects().length > 0 &&
+                !element.closest("[inert], [hidden], [aria-hidden=true]") &&
+                getComputedStyle(element).visibility === "visible",
+            )
+          : [];
+        const target = candidates.length === 1 ? candidates[0] : undefined;
+        if (target) placeAvoiding(target, p, target);
+        else if (avoid) placeAvoiding(a, p, avoid.current ?? null);
+        else if (placement === "right") placeBeside(a, p);
+        else placeBelow(a, p, { fitHeight: true, ...(wide ? { maxWidth: 448, align: "end" as const } : {}) });
+      };
+      reposition.current = place;
       const stopTracking = trackFloating(a, p, place);
       const stopOutside = onOutsideInteraction(
         a.ownerDocument,
@@ -80,6 +97,7 @@ export function usePopoverLayer({
         () => hideLayer(p),
       );
       stop = () => {
+        reposition.current = undefined;
         stopTracking();
         stopOutside();
       };
@@ -147,6 +165,7 @@ export function Popover({
   open,
   onOpenChange,
   initialFocus,
+  anchorId,
   className,
   showClose = true,
   wide = false,
@@ -161,13 +180,15 @@ export function Popover({
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   initialFocus?: RefObject<HTMLElement | null>;
+  /** Optional semantic target; falls back to the opening control if missing or ambiguous. */
+  anchorId?: string;
   className?: string;
   showClose?: boolean;
   wide?: boolean;
 }) {
   const { strings } = useCoreBrentwood();
   const headingId = useId();
-  const layer = usePopoverLayer({ placement, open, onOpenChange, initialFocus, wide });
+  const layer = usePopoverLayer({ placement, open, onOpenChange, initialFocus, anchorId, wide });
   return (
     <>
       {trigger(layer.triggerProps)}

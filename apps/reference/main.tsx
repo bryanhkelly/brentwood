@@ -73,6 +73,7 @@ import {
   FacilitatorSessionExample,
 } from "../../src/reference/fixtures/facilitated-learning-example";
 import { InstitutionalSettings } from "./settings";
+import { ReferenceGuidance, resetReferenceGuidance } from "./guidance";
 import { Participation } from "./participation";
 import { StudentCare } from "./student-care";
 import { LearningOperations } from "./learning-operations";
@@ -601,13 +602,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             <DemoCalendar />
             <DashboardPanel title="Announcements">
               <DashboardPreviewList
-                items={notifications.filter((item) => item.status !== "dismissed").map((item) => ({
-                  id: item.id,
-                  title: item.title,
-                  description: item.body,
-                  meta: item.status === "unread" ? "New" : "Read",
-                  href: "#" + routes.notifications.path,
-                }))}
+                items={notifications
+                  .filter((item) => item.status !== "dismissed")
+                  .map((item) => ({
+                    id: item.id,
+                    title: item.title,
+                    description: item.body,
+                    meta: item.status === "unread" ? "New" : "Read",
+                    href: "#" + routes.notifications.path,
+                  }))}
               />
             </DashboardPanel>
           </>
@@ -871,6 +874,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         state={state}
         update={update}
         go={navigate}
+        showGuidanceChecklist={accountValues.guidanceLevel === "Enhanced" && accountValues.guidanceChecklist !== "Hide"}
+        onDismissGuidance={() => saveAccountValues({ ...accountValues, guidanceChecklist: "Hide" })}
       />
     );
   } else if (isShared) {
@@ -1165,6 +1170,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                     label: entry.label,
                     icon: <ProductIcon name={entry.icon} />,
                     href: "#" + entry.path,
+                    guidanceId: "navigation:" + entry.path,
                     current:
                       entry.path === path ||
                       (entry === routes.learning && (route.kind === "class" || route.kind === "teacher")) ||
@@ -1222,6 +1228,18 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         }
         actions={
           <Inline>
+            {!inAccount && (
+              <ReferenceGuidance
+                key={activeRole + ":" + epoch}
+                persona={activeRole}
+                suggest={path === homeFor(activeRole)}
+                path={path}
+                pilot={state}
+                level={accountValues.guidanceLevel}
+                onLevelChange={(level) => saveAccountValues({ ...accountValues, guidanceLevel: level })}
+                settingsHref={"#" + accountSectionPath("learning")}
+              />
+            )}
             <ProductNotificationLink
               href={"#" + routes.notifications.path}
               label="Notification inbox"
@@ -1243,6 +1261,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   setPersona("dashboard");
                   update(initialState(), true);
                   setAccountPreferences({});
+                  resetReferenceGuidance();
                   setReturnPaths({});
                   try {
                     localStorage.removeItem(accountStorageKey);

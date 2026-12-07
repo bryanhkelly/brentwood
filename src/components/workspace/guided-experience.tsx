@@ -1,0 +1,71 @@
+import { lazy, Suspense } from "react";
+
+export type GuideDefinition = {
+  id: string;
+  version: number;
+  title: string;
+  steps: readonly {
+    title: string;
+    description: string;
+    anchorId?: string;
+    href?: string;
+    /** Present only when the owning application observes actual task completion. */
+    completed?: boolean;
+  }[];
+};
+
+export type GuideAnnouncement = { id: string; title: string; description: string };
+
+export type GuidedExperienceState = {
+  showTours: boolean;
+  showAnnouncements: boolean;
+  step: number;
+  completed: boolean;
+  dismissed: boolean;
+  announcementRead: boolean;
+};
+
+export const initialGuidedExperienceState: GuidedExperienceState = {
+  showTours: true,
+  showAnnouncements: true,
+  step: 0,
+  completed: false,
+  dismissed: false,
+  announcementRead: false,
+};
+
+export type GuidanceLevel = "Enhanced" | "Standard" | "Minimal" | "Off";
+
+/** Select a single optional suggestion. The host owns safe-route and session eligibility. */
+export function selectGuidanceSuggestion(
+  state: GuidedExperienceState,
+  level: GuidanceLevel,
+): "tour" | "announcement" | "none" {
+  if (level === "Off") return "none";
+  if (level !== "Minimal" && state.showTours && !state.completed && !state.dismissed) return "tour";
+  if (state.showAnnouncements && !state.announcementRead) return "announcement";
+  return "none";
+}
+
+export type GuidedExperienceProps = {
+  guide: GuideDefinition;
+  announcement?: GuideAnnouncement;
+  state: GuidedExperienceState;
+  onChange: (next: GuidedExperienceState) => void;
+  suggest?: boolean;
+  level?: GuidanceLevel;
+  onLevelChange?: (level: GuidanceLevel) => void;
+  suggestion?: "tour" | "announcement" | "none";
+  settingsHref?: string;
+};
+
+const Content = lazy(() => import("./guided-experience-content"));
+
+/** Optional, nonmodal guidance. The host owns persistence, targeting and task evidence. */
+export function GuidedExperience(props: GuidedExperienceProps) {
+  return (
+    <Suspense fallback={null}>
+      <Content {...props} />
+    </Suspense>
+  );
+}
