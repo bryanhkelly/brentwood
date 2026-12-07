@@ -1,3 +1,4 @@
+import { academicInstitutionMeasures } from "./reporting-state.ts";
 import { demoOrganizations, ecosystemOfferings } from "./ecosystem-state.ts";
 import { leadershipConfirmed, offeringCompletion, siteProjection, type PilotState } from "./state.ts";
 
@@ -119,6 +120,7 @@ export function organizationReport(state: PilotState, id: string) {
               "Applications awaiting institutional review.",
               "/enrollments/demo-secondary",
             ),
+            m("official-grades", "Current official grade decisions", academicInstitutionMeasures(state).officialGrades, "Current adopted official grade, not draft or released assessment scores.", "/academic-records/demo-secondary"),
             m(
               "report-cards",
               "Released report cards",

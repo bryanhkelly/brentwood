@@ -81,8 +81,8 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
     m(
       "score",
       "Released assessment points",
-      state.scores["alex:a1"]?.trim() ? Number(state.scores["alex:a1"]) : null,
-      "Released Source evaluation result, out of " + activities[0]!.max + " points.",
+      state.assessment.released ? Number(state.assessment.score) : null,
+      "Released assessment result, out of 5 points. Draft score cells are not released grades.",
       persona === "dashboard" ? routes.grades.path : undefined,
     ),
   ];

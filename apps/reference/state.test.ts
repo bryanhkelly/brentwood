@@ -1861,3 +1861,21 @@ test("sponsored funding separates commitment, scoped claims and reconciled disbu
   assert.equal(reconcileFundingClaim(settled, "claim-1", "sponsor", "receipt"), settled);
   assert.equal(fundingBalance(settled, "award-1").reconciled, 60000);
 });
+
+test("current intelligence uses funding and enrollment evidence without inventing geography or disclosing small cells", async () => {
+  const { currentIntelligence } = await import("./reporting-state.ts");
+  const seed = initialState();
+  const funding = { ...seed, opportunities: { ...seed.opportunities, fundingAwards: [
+    { id: "award-1", candidateId: "candidate-1", opportunityId: "community-skills", site: "center" as const, classId: "class-1", amountCents: 100000, currency: "USD" as const, evidence: "Decision" },
+    { id: "award-2", candidateId: "candidate-2", opportunityId: "community-skills", site: "east-bay" as const, classId: "class-2", amountCents: 200000, currency: "USD" as const, evidence: "Decision" },
+  ], fundingClaims: [{ id: "claim-1", awardId: "award-1", amountCents: 30000, evidence: "Expense", disbursement: { reference: "example", amountCents: 30000 } }] } };
+  const measures = currentIntelligence(funding, "funding", "center");
+  assert.equal(measures.find((row) => row.id === "funding_award_commitment")?.value, 1000);
+  assert.equal(measures.find((row) => row.id === "funding_reconciled_receipts")?.value, 300);
+  assert.equal(currentIntelligence(funding, "funding", "east-bay").find((row) => row.id === "funding_reconciled_receipts")?.value, 0);
+  assert.equal(currentIntelligence(seed, "geography").find((row) => row.id === "geographic_coverage")?.value, null);
+  const sensitive = currentIntelligence({ ...seed, surveyResponse: "Private response", attendance: { "alex:m1": "present" } }, "impact");
+  assert.equal(sensitive.find((row) => row.id === "survey_response_records")?.suppressed, true);
+  assert.equal(sensitive.find((row) => row.id === "survey_response_records")?.value, null);
+  assert.equal(sensitive.find((row) => row.id === "attendance_present_or_late_rate")?.value, null);
+});

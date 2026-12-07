@@ -85,6 +85,7 @@ import {
   WorkspaceIntelligenceSummary,
 } from "./home-intelligence";
 import { extendedPages } from "./extended";
+import { CurrentIntelligence } from "./current-intelligence";
 import { ConferenceExperience } from "./conferences";
 import { CommunityEventsExperience } from "./events";
 import { eventCounts, publicEvents } from "./event-state";
@@ -1664,6 +1665,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         update={(dailyAttendance) => update({ ...state, dailyAttendance })}
       />
     );
+  } else if (route.kind === "intelligence" || route.kind === "geography" || route.kind === "funding" || route.kind === "impact" || route.kind === "reports" || route.kind === "analysis") {
+    page = <CurrentIntelligence key={route.kind + epoch} kind={route.kind} state={state} asOf={notificationClock} />;
   } else if (isExtended) {
     const Experience = extendedPages[route.kind as keyof typeof extendedPages];
     page = <Experience key={route.kind + epoch} />;
