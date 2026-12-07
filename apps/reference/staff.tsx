@@ -1,4 +1,6 @@
 import { StaffResources } from "./resources";
+import { TeachingQueuePreview } from "./teaching";
+import { teachingPortfolio, teachingWork } from "./teaching-state";
 import { useState } from "react";
 import {
   Button,
@@ -52,11 +54,17 @@ export function StaffHome({
       }}
       quickActions={
         <>
+          <DashboardShortcut title="My Teaching" icon={<ProductIcon name="class" />}>
+            <Link href={"#" + routes.myTeaching.path} />
+          </DashboardShortcut>
+          <DashboardShortcut title="Work queue" icon={<ProductIcon name="evidence" />}>
+            <Link href={"#" + routes.teachingQueue.path} />
+          </DashboardShortcut>
           <DashboardShortcut title="Class workspace" icon={<ProductIcon name="class" />}>
             <Link href={"#" + staffClassPath(pilotClass.id, mode)} />
           </DashboardShortcut>
           <DashboardShortcut title="Attendance" icon={<ProductIcon name="calendar" />}>
-            <Button onClick={open} />
+            <Link href={"#" + staffClassPath(pilotClass.id, mode, "attendance")} />
           </DashboardShortcut>
           {mode === "instructor" && (
             <DashboardShortcut title="Assessment scoring" icon={<ProductIcon name="assessment" />}>
@@ -84,9 +92,9 @@ export function StaffHome({
         actionLabel: "Open class",
       }}
       metrics={[
-        { label: "Enrolled learners", value: learners.length },
-        { label: "Sessions", value: pilotLessons.length },
-        { label: "Attendance recorded", value: recorded },
+        { label: "Assigned classes", value: teachingPortfolio(state, "teaching").length },
+        { label: "Class enrollments", value: teachingPortfolio(state, "teaching").reduce((sum, row) => sum + row.learners, 0) },
+        { label: "Outstanding work", value: teachingWork(state, "teaching").length },
       ]}
       attendance={{
         value: recorded,
@@ -102,24 +110,27 @@ export function StaffHome({
         },
       ]}
       onOpenSession={open}
-      onOpenAttendance={open}
+      onOpenAttendance={() => go(staffClassPath(pilotClass.id, mode, "attendance"))}
+      related={<TeachingQueuePreview state={state} role="teaching" />}
     />
   );
 }
 
 export function StaffClass({
   mode,
+  initialTab,
   state,
   update,
 }: {
   mode: StaffMode;
+  initialTab?: string;
   state: PilotState;
   update: (state: PilotState) => void;
 }) {
   const learners = enrolledPeople(state);
   const sessions = launchSchedule(state.launch);
   const scheduleRange = sessions[0]!.label + " – " + sessions.at(-1)!.label;
-  const [tab, setTab] = useState("overview");
+  const [tab, setTab] = useState(initialTab ?? "overview");
   const [attendance, setAttendance] = useState(state.attendance);
   const [scores, setScores] = useState(state.scores);
   const [notice, setNotice] = useState("");
@@ -269,7 +280,7 @@ export function StaffClass({
           )}
           {!facilitator && (
             <Panel title="Assignments and submissions">
-              <Link href={"#" + routes.assignments.path}>Manage Class assignments</Link>
+              <Link href={"#" + routes.teacherAssignments.path}>Manage Class assignments</Link>
             </Panel>
           )}
           <ContextCalendar state={state} persona={facilitator ? "facilitation" : "teaching"} scope="class" />

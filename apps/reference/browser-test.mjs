@@ -400,6 +400,15 @@ try {
   await page.goto(origin + "/#/teaching");
   await page.getByRole("heading", { name: /^Welcome,/, level: 1 }).waitFor();
   await verifySurface("instructor-dashboard");
+  await page.goto(origin + "/#/teaching/portfolio");
+  await page.getByRole("heading", { name: "My Teaching", exact: true }).waitFor();
+  await page.getByRole("link", { name: /Secondary Academy/ }).first().click();
+  await page.getByRole("link", { name: "Open Secondary Academy gradebook" }).waitFor();
+  await page.goto(origin + "/#/teaching/work");
+  await page.getByRole("heading", { name: "Teaching work queue", exact: true }).waitFor();
+  await page.getByRole("link", { name: /Record session attendance/ }).click();
+  await page.getByRole("tab", { name: "Attendance", selected: true }).waitFor();
+  await page.goto(origin + "/#/teaching");
   await page.getByRole("button", { name: "Open class" }).click();
   await page.getByRole("tab", { name: "Attendance" }).click();
   await page.getByRole("group", { name: "Alex Morgan — Dec 7" }).getByRole("button", { name: "Present" }).click();

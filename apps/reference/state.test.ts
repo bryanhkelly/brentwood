@@ -1925,3 +1925,19 @@ test("resources require verification, pin immutable revisions and revoke purpose
   assert.equal(resourceGrantActive(revoked.grants[0]!, 99), false);
   assert.deepEqual(restoreResources(revoked), revoked);
 });
+
+test("teaching work queue reflects assignment release and keeps practice work separate", async () => {
+  const { teachingPortfolio, teachingWork } = await import("./teaching-state.ts");
+  const { initialState } = await import("./state.ts");
+  const state = initialState();
+  assert.equal(teachingPortfolio(state, "teaching").length, 2);
+  assert.equal(teachingPortfolio(state, "practice").length, 0);
+  assert.equal(teachingWork(state, "practice").length, 0);
+  assert.ok(teachingWork(state, "teaching").some((item) => item.id === "a2"));
+  const assignments = state.assignments.map((record) =>
+    record.id === "a2"
+      ? { ...record, grades: record.grades.map((grade) => ({ ...grade, released: true })) }
+      : record,
+  );
+  assert.ok(!teachingWork({ ...state, assignments }, "teaching").some((item) => item.id === "a2"));
+});

@@ -92,3 +92,18 @@ test("room supervision and instructional controls choose distinct personas", () 
   assert.equal(routePersona(resolveRoute("/facilitation/room?assignment=afternoon-lab&mode=instructor")), "teaching");
   assert.equal(routePersona(resolveRoute("/facilitation/session")), "teaching");
 });
+
+test("teaching portfolio, queue and assignment links select their intended workspace", () => {
+  for (const path of ["/teaching/portfolio", "/teaching/work", "/teaching/assignments/a2"]) {
+    assert.equal(routePersona(resolveRoute(path)), "teaching");
+  }
+  for (const path of ["/teaching/practice/portfolio", "/teaching/practice/work"]) {
+    assert.equal(routePersona(resolveRoute(path)), "practice");
+  }
+  assert.deepEqual(resolveRoute("/teaching/classes/digital?mode=instructor&tab=attendance"), {
+    kind: "staffClass",
+    classId: "digital",
+    mode: "instructor",
+    tab: "attendance",
+  });
+});

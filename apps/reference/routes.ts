@@ -492,6 +492,26 @@ export const routes = {
   learning: { path: "/learning", catalogId: "learner.my-learning", label: "My classes", icon: "class" },
   family: { path: "/family", catalogId: "guardian.dashboard", label: "Family overview", icon: "people" },
   teaching: { path: "/teaching", catalogId: "instruction.dashboard", label: "Teaching", icon: "home" },
+  myTeaching: { path: "/teaching/portfolio", catalogId: "instruction.dashboard", label: "My Teaching", icon: "class" },
+  teachingQueue: { path: "/teaching/work", catalogId: "instruction.dashboard", label: "Work queue", icon: "evidence" },
+  practiceTeaching: {
+    path: "/teaching/practice/portfolio",
+    catalogId: "instruction.dashboard",
+    label: "My Teaching",
+    icon: "class",
+  },
+  practiceQueue: {
+    path: "/teaching/practice/work",
+    catalogId: "instruction.dashboard",
+    label: "Work queue",
+    icon: "evidence",
+  },
+  teacherAssignments: {
+    path: "/teaching/assignments",
+    catalogId: "learner.work",
+    label: "Assignments",
+    icon: "assessment",
+  },
   facilitation: { path: "/facilitation", catalogId: "instruction.dashboard", label: "Facilitation", icon: "home" },
   staffClass: { path: "/teaching/classes/:classId", catalogId: "instruction.class", label: "Class", icon: "class" },
   teacher: { path: "/people/:personId", catalogId: "shared.person-profile", label: "Instructor", icon: "people" },
@@ -588,7 +608,19 @@ export function liveRoomPath(id?: string, mode: "facilitator" | "instructor" = "
   if (mode === "instructor") params.set("mode", mode);
   return routes.liveRoom.path + (params.size ? "?" + params.toString() : "");
 }
+export function teacherAssignmentPath(id: string) {
+  return routes.teacherAssignments.path + "/" + encodeURIComponent(id);
+}
+
 export function resolveRoute(path: string) {
+  if (path === routes.myTeaching.path || path === routes.teachingQueue.path)
+    return { kind: "teachingWorkspace", role: "teaching", queue: path === routes.teachingQueue.path } as const;
+  if (path === routes.practiceTeaching.path || path === routes.practiceQueue.path)
+    return { kind: "teachingWorkspace", role: "practice", queue: path === routes.practiceQueue.path } as const;
+  if (path === routes.teacherAssignments.path) return { kind: "assignments", teacher: true } as const;
+  const teacherAssignment = /^\/teaching\/assignments\/(a[1-9]\d*)$/.exec(path);
+  if (teacherAssignment)
+    return { kind: "assignments", teacher: true, assignmentId: teacherAssignment[1]! } as const;
   if (path === routes.roomHelp.path) return { kind: "roomHelp" } as const;
   if (path === routes.liveRoom.path || path.startsWith(routes.liveRoom.path + "?")) {
     const params = new URLSearchParams(path.split("?")[1]);
@@ -827,13 +859,20 @@ export function resolveRoute(path: string) {
   if (path === routes.goLinks.path) return { kind: "goLinks" } as const;
   if (path === routes.enrichment.path) return { kind: "enrichment" } as const;
   if (path === routes.workflows.path) return { kind: "workflows" } as const;
-  const staff = /^\/teaching\/classes\/([^/?]+)(?:\?mode=(instructor|facilitator))?$/.exec(path);
+  const staff = /^\/teaching\/classes\/([^/?]+)$/.exec(recordPath!);
   if (staff) {
     try {
+      const params = new URLSearchParams(recordQuery);
+      const tab = params.get("tab");
+      if (tab !== null && !["overview", "roster", "schedule", "attendance", "gradebook", "resources"].includes(tab))
+        return { kind: "missing" } as const;
+      const mode = params.get("mode");
+      if (mode !== null && mode !== "instructor" && mode !== "facilitator") return { kind: "missing" } as const;
       return {
         kind: "staffClass",
         classId: decodeURIComponent(staff[1]!),
-        mode: staff[2] === "facilitator" ? "facilitator" : "instructor",
+        mode: mode === "facilitator" ? "facilitator" : "instructor",
+        ...(tab ? { tab } : {}),
       } as const;
     } catch {
       return { kind: "missing" } as const;
@@ -861,8 +900,10 @@ export function resolveRoute(path: string) {
   return { kind: "missing" } as const;
 }
 
-export function staffClassPath(id: string, mode: "instructor" | "facilitator") {
-  return routes.staffClass.path.replace(":classId", encodeURIComponent(id)) + "?mode=" + mode;
+export function staffClassPath(id: string, mode: "instructor" | "facilitator", tab?: string) {
+  const params = new URLSearchParams({ mode });
+  if (tab) params.set("tab", tab);
+  return routes.staffClass.path.replace(":classId", encodeURIComponent(id)) + "?" + params.toString();
 }
 
 // Contextual catalog entries reuse existing route behavior; no duplicate page or route.

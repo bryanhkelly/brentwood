@@ -78,6 +78,8 @@ import {
   manageNotification,
 } from "./notification-state";
 import { StaffClass, StaffHome } from "./staff";
+import { SecondaryTeachingClass, TeachingWorkspace } from "./teaching";
+import { teachingSearch } from "./teaching-state";
 import { ActiveRoomContext, LearnerRoomHelp, LiveRoom } from "./live-room";
 import {
   homeEditorial,
@@ -588,15 +590,21 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               : activeRole === "teaching"
                 ? [
                     routes.teaching,
+                    routes.myTeaching,
+                    routes.teachingQueue,
+                    routes.teacherAssignments,
                     routes.staffAttendance,
                     routes.scoring,
                     routes.calendar,
                     routes.messages,
+                    routes.conferences,
                     routes.communityEvents,
                   ]
                 : activeRole === "practice"
                   ? [
                       routes.practice,
+                      routes.practiceTeaching,
+                      routes.practiceQueue,
                       routes.educatorCurriculum,
                       routes.publisherLicensing,
                       routes.offerings,
@@ -688,7 +696,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             ],
           },
         ]
-      : [];
+      : activeRole === "teaching" || activeRole === "practice"
+        ? teachingSearch(state, activeRole)
+        : [];
   const recordDestinations = recordGroups.flatMap((group) => group.items);
   const searchable = [
     ...destinations.map((entry) => ({ path: entry.path, label: entry.label, detail: "Workspace page" })),
@@ -799,6 +809,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       label: "Learning & instruction",
       paths: [
         routes.learning.path,
+        routes.myTeaching.path,
+        routes.teachingQueue.path,
+        routes.practiceTeaching.path,
+        routes.practiceQueue.path,
+        routes.teacherAssignments.path,
         routes.assignments.path,
         routes.classes.path,
         routes.programs.path,
@@ -1260,13 +1275,17 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         go={navigate}
       />
     );
+  } else if (route.kind === "teachingWorkspace") {
+    page = <TeachingWorkspace key={path + epoch} state={state} role={route.role} queue={route.queue} />;
+  } else if (route.kind === "staffClass" && route.classId === "demo-secondary" && route.mode === "instructor") {
+    page = <SecondaryTeachingClass key={epoch} state={state} />;
   } else if (route.kind === "teaching" || route.kind === "facilitation") {
     const mode = route.kind === "teaching" ? "instructor" : "facilitator";
     page = (
       <StaffHome state={state} mode={mode} open={() => navigate(staffClassPath(pilotClass.id, mode))} go={navigate} />
     );
   } else if (route.kind === "staffClass" && route.classId === pilotClass.id) {
-    page = <StaffClass key={route.mode + epoch} mode={route.mode} state={state} update={update} />;
+    page = <StaffClass key={path + epoch} mode={route.mode} initialTab={route.tab} state={state} update={update} />;
   } else if (
     route.kind === "educatorServices" ||
     route.kind === "serviceDiscovery" ||
@@ -2020,7 +2039,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   current:
                     entry.path === path ||
                     (entry === routes.calendar && (route.kind === "calendar" || route.kind === "event")) ||
-                    (entry === routes.assignments && route.kind === "assignments") ||
+                    ((entry === routes.assignments || entry === routes.teacherAssignments) && route.kind === "assignments") ||
                     (entry === routes.learning && (route.kind === "class" || route.kind === "teacher")) ||
                     (route.kind === "staffClass" && entry === routes[activeRole]),
                 })),

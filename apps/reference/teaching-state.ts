@@ -1,0 +1,211 @@
+import { academicReady } from "./academic-state.ts";
+import { assessmentTitle } from "./assessment-state.ts";
+import { demoOfferings } from "./ecosystem-state.ts";
+import { practiceSiteName } from "./educator-state.ts";
+import { educatorClassPath, messageThreadPath, routes, staffClassPath, teacherAssignmentPath } from "./routes.ts";
+import { enrolledPeople, siteProjection, type PilotState } from "./state.ts";
+import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning.ts";
+
+export type TeachingRole = "teaching" | "practice";
+export type TeachingEntry = {
+  id: string;
+  title: string;
+  description: string;
+  path: string;
+  learners: number;
+  status: string;
+};
+
+export function teachingPortfolio(state: PilotState, role: TeachingRole): TeachingEntry[] {
+  if (role === "practice") {
+    return state.practice.offerings.map((item) => ({
+      id: item.id,
+      title: item.title,
+      description: practiceSiteName(item.site, siteProjection(state).site) + " · Curriculum version " + item.version,
+      path: item.status === "published" ? educatorClassPath(item.id, "delivery") : routes.offerings.path,
+      learners: Number(item.registered),
+      status: item.status,
+    }));
+  }
+  const secondary = demoOfferings.find((item) => item.id === "demo-secondary")!;
+  return [
+    {
+      id: pilotClass.id,
+      title: pilotClass.title,
+      description: siteProjection(state).site + " · " + pilotClass.delivery + " · Noncredit",
+      path: staffClassPath(pilotClass.id, "instructor"),
+      learners: enrolledPeople(state).length,
+      status: "In progress",
+    },
+    {
+      id: secondary.id,
+      title: secondary.title,
+      description: secondary.organization + " · " + secondary.delivery + " · Credit",
+      path: staffClassPath(secondary.id, "instructor"),
+      learners: Number(Object.hasOwn(state.ecosystem, secondary.id)),
+      status: state.academicRecord.released ? "Results released" : "Assigned",
+    },
+  ];
+}
+
+export type TeachingWork = {
+  id: string;
+  title: string;
+  detail: string;
+  category: "Grading" | "Assessment" | "Attendance" | "Communication" | "Preparation" | "Conferences";
+  classId?: string;
+  path: string;
+};
+
+export function teachingWork(state: PilotState, role: TeachingRole): TeachingWork[] {
+  const work: TeachingWork[] = [];
+  if (role === "practice") {
+    for (const item of state.practice.offerings) {
+      if (item.status === "approved") {
+        work.push({
+          id: item.id + "-publish",
+          title: "Publish " + item.title,
+          detail: "The host site approved this Class proposal.",
+          category: "Preparation",
+          classId: item.id,
+          path: routes.offerings.path,
+        });
+      }
+    }
+    return work;
+  }
+  for (const record of state.assignments) {
+    const grade = record.grades.at(-1);
+    const pending = record.state === "published" && record.response && !grade;
+    const unreleased = grade && !grade.released;
+    if (pending || unreleased || record.state === "draft") {
+      work.push({
+        id: record.id,
+        title: (pending ? "Grade " : unreleased ? "Release grade: " : "Prepare ") + record.title,
+        detail: pilotClass.title + (record.state === "draft" ? " · Assignment draft" : " · Alex Morgan"),
+        category: record.state === "draft" ? "Preparation" : "Grading",
+        classId: pilotClass.id,
+        path: teacherAssignmentPath(record.id),
+      });
+    }
+  }
+  const assessment = state.assessment;
+  if (assessment.attempt === "submitted" && !assessment.released && assessment.review !== "rejected") {
+    const action = !assessment.finalized
+      ? "Score and finalize"
+      : assessment.review !== "accepted"
+        ? "Review result"
+        : !assessment.adopted
+          ? "Adopt result"
+          : "Release result";
+    work.push({
+      id: "pilot-assessment",
+      title: action + ": " + assessmentTitle,
+      detail: pilotClass.title + " · Alex Morgan",
+      category: "Assessment",
+      classId: pilotClass.id,
+      path: routes.scoring.path,
+    });
+  }
+  if (!state.academicRecord.released && academicReady(state.academicRecord, state.ecosystem["demo-secondary"])) {
+    work.push({
+      id: "secondary-release",
+      title: "Release Secondary Academy results",
+      detail: "Required academic evidence and scores are recorded.",
+      category: "Grading",
+      classId: "demo-secondary",
+      path: "/assessment-scoring/demo-secondary",
+    });
+  }
+  const unrecorded = enrolledPeople(state).filter((person) => !state.attendance[person.id + ":m3"]).length;
+  if (unrecorded) {
+    work.push({
+      id: "pilot-attendance",
+      title: "Record session attendance",
+      detail: pilotClass.title + " · " + unrecorded + " learners without a recorded outcome",
+      category: "Attendance",
+      classId: pilotClass.id,
+      path: staffClassPath(pilotClass.id, "instructor", "attendance"),
+    });
+  }
+  for (const booking of state.conferences.bookings.filter((item) => item.state === "booked")) {
+    if (booking.preparation) continue;
+    work.push({
+      id: booking.id,
+      title: "Prepare booked conference",
+      detail: "Review and prepare the confirmed conference.",
+      category: "Conferences",
+      path: routes.conferences.path,
+    });
+  }
+  for (const thread of state.messageWorkspace.threads) {
+    const unread = thread.posts.slice(thread.read.instructor).filter((post) => post.sender === "learner").length;
+    if (!unread) continue;
+    work.push({
+      id: thread.id,
+      title: thread.subject,
+      detail: unread + " unread learner messages",
+      category: "Communication",
+      classId: pilotClass.id,
+      path: messageThreadPath(thread.id),
+    });
+  }
+  return work;
+}
+
+export function teachingSearch(state: PilotState, role: TeachingRole) {
+  const portfolio = teachingPortfolio(state, role);
+  return [
+    {
+      id: "teaching-class-records",
+      label: "Teaching classes",
+      items: portfolio
+        .filter((item, index) => portfolio.findIndex((other) => other.path === item.path) === index)
+        .map((item) => ({ path: item.path, label: item.title, detail: item.description })),
+    },
+    ...(role === "teaching"
+      ? [
+          {
+            id: "teaching-assignment-records",
+            label: "Assignments",
+            items: state.assignments.map((item) => ({
+              path: teacherAssignmentPath(item.id),
+              label: item.title,
+              detail: pilotClass.title + " · " + item.state,
+              keywords: item.instructions,
+            })),
+          },
+          {
+            id: "teaching-people-records",
+            label: "Assigned learners",
+            items: enrolledPeople(state).map((item) => ({
+              path: "/people/" + encodeURIComponent(item.id),
+              label: item.label,
+              detail: item.detail,
+            })),
+          },
+          {
+            id: "teaching-resource-records",
+            label: "Instructional resources",
+            items: [
+              {
+                path: staffClassPath(pilotClass.id, "instructor", "resources"),
+                label: pilotClass.title + " resources",
+                detail: "Class instructional materials",
+                keywords: pilotLessons.map((lesson) => lesson.title).join(" "),
+              },
+            ],
+          },
+          {
+            id: "teaching-message-records",
+            label: "Messages and discussions",
+            items: state.messageWorkspace.threads.map((thread) => ({
+              path: messageThreadPath(thread.id),
+              label: thread.subject,
+              detail: thread.kind === "private" ? "Private conversation" : "Class discussion",
+            })),
+          },
+        ]
+      : []),
+  ];
+}

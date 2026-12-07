@@ -11,7 +11,7 @@ import {
   Typography,
   type ReportMeasureContext,
 } from "@becomuna/brentwood";
-import { activities } from "../../src/reference/fixtures/pilot-teaching";
+import { teachingPortfolio, teachingWork } from "./teaching-state";
 import {
   attendanceFor,
   enrolledPeople,
@@ -21,7 +21,7 @@ import {
   siteProjection,
   type PilotState,
 } from "./state";
-import { routes } from "./routes";
+import { routes, staffClassPath } from "./routes";
 import type { Persona } from "./persona";
 import { demoOfferings, demoEnrollmentCount, demoCompletionCount, ecosystemOfferings } from "./ecosystem-state";
 import { organizationReport, organizationReportLinks } from "./organization-reporting";
@@ -113,27 +113,23 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
     case "teaching":
       return {
         title: "Teaching intelligence",
-        scope: "Assigned AI & Digital Skills class",
+        scope: "Assigned teaching portfolio",
         measures: [
-          m("enrolled", "Enrolled learners", roster.length, "Learners in the assigned pilot roster."),
+          m("classes", "Assigned classes", teachingPortfolio(state, "teaching").length, "Connected instructional assignments.", routes.myTeaching.path),
+          m("work", "Outstanding work", teachingWork(state, "teaching").length, "Open work items derived from reference records.", routes.teachingQueue.path),
           m(
             "attendance",
-            "Attendance records submitted",
+            "Session attendance records submitted",
             recorded,
             "Learners with attendance recorded for session m3.",
-            routes.staffAttendance.path,
+            staffClassPath("digital", "instructor", "attendance"),
           ),
           m(
-            "scores",
-            "Assessment scores recorded",
-            roster.reduce(
-              (total, row) =>
-                total +
-                activities.filter((activity) => Boolean(state.scores[row.id + ":" + activity.id]?.trim())).length,
-              0,
-            ),
-            "Recorded score cells across the assigned class, including unreleased scores.",
-            routes.scoring.path,
+            "released",
+            "Released assignment results",
+            state.assignments.filter((record) => record.grades.some((grade) => grade.released)).length,
+            "Assignments with a released result for the represented learner.",
+            routes.teacherAssignments.path,
           ),
         ],
       };

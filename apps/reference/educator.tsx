@@ -201,6 +201,8 @@ export function EducatorExperience({
             <>
               {(
                 [
+                  ["My Teaching", "Review teaching responsibilities", "class", routes.practiceTeaching.path],
+                  ["Work queue", "Review outstanding work", "evidence", routes.practiceQueue.path],
                   ["My affiliations", "Manage site relationships", "site", routes.affiliations.path],
                   ["My curriculum", "Create and publish learning content", "class", routes.educatorCurriculum.path],
                   ["My offerings", "Propose and publish classes", "program", routes.offerings.path],
