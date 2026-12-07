@@ -1,8 +1,8 @@
-import { CompletionPage, DiscoveryPage, PersonalActivityPage } from "@becomuna/brentwood";
+import { CompletionPage, DiscoveryPage, NotFoundPage, PersonalActivityPage } from "@becomuna/brentwood";
 import { pilotLessons } from "../../src/reference/fixtures/pilot-learning";
 import { classPath, routes } from "./routes";
 import { ecosystemOfferings, demoRegistrationPath } from "./ecosystem-state";
-import { leadershipEvidence, leadershipRequirements, updateCompletion, type PilotState } from "./state";
+import { leadershipEvidence, leadershipRequirements, offeringCompletion, updateCompletion, type PilotState } from "./state";
 import {
   applyCompletionCorrection,
   approveCompletionCorrection,
@@ -17,27 +17,50 @@ type Props = {
   go: (path: string) => void;
   kind: "catalog" | "completion" | "activity" | "discovery";
   leadership?: boolean;
+  offeringId?: string;
 };
 
-export function LearningOperations({ state, update, go, kind, leadership = false }: Props) {
+export function LearningOperations({ state, update, go, kind, leadership = false, offeringId }: Props) {
   if (kind === "completion") {
-    const required = leadership ? leadershipRequirements : pilotLessons.map((lesson) => lesson.id);
-    const completed = leadership ? leadershipEvidence(state) : state.completed;
-    const current = leadership ? state.leadershipCompletion : state.completion;
+    const scoped = offeringId ? offeringCompletion(state, offeringId) : undefined;
+    if (scoped && !scoped.offering)
+      return <NotFoundPage message="Completion offering unavailable." onReturn={() => go(routes.learning.path)} />;
+    const required = scoped?.required ?? (leadership ? leadershipRequirements : pilotLessons.map((lesson) => lesson.id));
+    const completed = scoped?.completed ?? (leadership ? leadershipEvidence(state) : state.completed);
+    const current = scoped?.current ?? (leadership ? state.leadershipCompletion : state.completion);
     const save = (next: typeof current) =>
-      update(leadership ? { ...state, leadershipCompletion: next } : updateCompletion(state, next));
+      update(
+        offeringId
+          ? { ...state, offeringCompletions: { ...state.offeringCompletions, [offeringId]: next } }
+          : leadership
+            ? { ...state, leadershipCompletion: next }
+            : updateCompletion(state, next),
+      );
     const confirm = confirmCompletion(current, required, completed);
     const issue = issueCompletion(current, required, completed);
     return (
       <CompletionPage
         learner="Alex Morgan"
-        offering={leadership ? "National Leadership Initiative" : "AI & Digital Skills"}
-        registration={leadership
-          ? Object.hasOwn(state.ecosystem, "demo-leadership") ? "National leadership registration" : "Not enrolled"
-          : "Digital skills pilot registration"}
+        offering={scoped?.offering?.title ?? (leadership ? "National Leadership Initiative" : "AI & Digital Skills")}
+        registration={
+          offeringId
+            ? Object.hasOwn(state.ecosystem, offeringId)
+              ? "Confirmed registration"
+              : "Not enrolled"
+            : leadership
+              ? Object.hasOwn(state.ecosystem, "demo-leadership")
+                ? "National leadership registration"
+                : "Not enrolled"
+              : "Digital skills pilot registration"
+        }
         evidence={required.map((id) => ({
           id,
-          title: id === "leadership-assessment" ? "Knowledge assessment passed" : pilotLessons.find((lesson) => lesson.id === id)?.title ?? id,
+          title:
+            id === "leadership-assessment"
+              ? "Knowledge assessment passed"
+              : scoped
+                ? id
+                : (pilotLessons.find((lesson) => lesson.id === id)?.title ?? id),
           complete: completed.includes(id),
         }))}
         decisions={current.decisions}

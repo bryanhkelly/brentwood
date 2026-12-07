@@ -113,14 +113,6 @@ function AssistantExamplePage({
           />
         )}
         {!question && state !== "working" && (
-          {attachments && (
-            <>
-              <Button variant="outline" aria-expanded={showAttachments} onClick={() => setShowAttachments(!showAttachments)}>
-                Add attachments
-              </Button>
-              {showAttachments && attachments}
-            </>
-          )}
           <form
             onSubmit={(event) => {
               event.preventDefault();
@@ -268,7 +260,11 @@ function AssistantConversation({
       )}
       {preferences && (
         <>
-          <Button variant="outline" aria-expanded={showPreferences} onClick={() => setShowPreferences(!showPreferences)}>
+          <Button
+            variant="outline"
+            aria-expanded={showPreferences}
+            onClick={() => setShowPreferences(!showPreferences)}
+          >
             Ask preferences
           </Button>
           {showPreferences && preferences}
@@ -300,6 +296,18 @@ function AssistantConversation({
               ))}
             </Stack>
           </section>
+          {attachments && (
+            <>
+              <Button
+                variant="outline"
+                aria-expanded={showAttachments}
+                onClick={() => setShowAttachments(!showAttachments)}
+              >
+                Add attachments
+              </Button>
+              {showAttachments && attachments}
+            </>
+          )}
           <form
             onSubmit={(event) => {
               event.preventDefault();

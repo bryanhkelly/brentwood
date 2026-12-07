@@ -18,12 +18,15 @@ import {
 } from "./notification-state.ts";
 import { classPath, messageThreadPath, resolveRoute, staffClassPath } from "./routes.ts";
 import { acceptFaculty, approveOffering, inviteFaculty, publishOffering, submitOffering } from "./educator-state.ts";
+import { confirmCompletion, issueCompletion } from "../../src/reference/fixtures/completion-state.ts";
 import { publishCurriculum } from "../../src/reference/fixtures/curriculum-state.ts";
 import {
   attendanceFor,
   completeActivity,
   enrolledPeople,
   initialState,
+  offeringCompletion,
+  credentialProjection,
   progress,
   restoreState,
   saveNote,
@@ -1276,4 +1279,26 @@ test("leadership credential requires independent assessment and a reviewed compl
   assert.equal(leadershipConfirmed(restored), true);
   assert.equal(credentialProjection(restored)[0]?.title, "National Leadership Initiative");
   assert.equal(leadershipConfirmed({ ...restored, leadershipAssessmentPassed: false }), false);
+});
+
+test("ministry credentials require reviewed completion and separate issuance", () => {
+  const seed = initialState();
+  const id = "demo-ministry";
+  const required = offeringCompletion(seed, id).required;
+  assert.ok(required.length > 0);
+  const enrolled = {
+    ...seed,
+    academicAdmissions: { [id]: "approved" as const },
+    ecosystem: { [id]: [...required] },
+  };
+  const current = offeringCompletion(enrolled, id).current;
+  assert.equal(issueCompletion(current, required, required), current);
+  const confirmed = confirmCompletion(current, required, required);
+  assert.equal(credentialProjection({ ...enrolled, offeringCompletions: { [id]: confirmed } }).length, 0);
+  const issued = issueCompletion(confirmed, required, required);
+  const restored = restoreState(JSON.stringify({ ...enrolled, offeringCompletions: { [id]: issued } }));
+  assert.equal(credentialProjection(restored)[0]?.detail, "Fictional noncredit ministry certificate");
+  assert.equal(offeringCompletion(restored, id).confirmed, true);
+  const withoutAdmission = restoreState(JSON.stringify({ ...restored, academicAdmissions: {} }));
+  assert.equal(credentialProjection(withoutAdmission).length, 0);
 });

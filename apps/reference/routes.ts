@@ -750,6 +750,8 @@ export function resolveRoute(path: string) {
   if (path === routes.catalog.path) return { kind: "catalog" } as const;
   if (path === routes.completion.path) return { kind: "completion" } as const;
   if (path === "/completion/demo-leadership") return { kind: "completion", leadership: true } as const;
+  const offeringCompletion = /^\/completion\/(demo-ministry|network-local)$/.exec(path);
+  if (offeringCompletion) return { kind: "completion", offeringId: offeringCompletion[1]! } as const;
   if (path === routes.activity.path) return { kind: "activity" } as const;
   if (path === routes.discovery.path) return { kind: "discovery" } as const;
   if (path === routes.fieldTrips.path) return { kind: "fieldTrips" } as const;

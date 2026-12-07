@@ -482,7 +482,9 @@ export function ReferenceAsk(props: AskProps) {
         activities: (
           <DashboardPanel title="My activities">
             <Stack>
-              {history.watch && (props.persona === "registrar" || props.persona === "siteHome") && !isInstitutional(props.contextPath) ? (
+              {history.watch &&
+              (props.persona === "registrar" || props.persona === "siteHome") &&
+              !isInstitutional(props.contextPath) ? (
                 <>
                   <MetricCard
                     label="Pilot enrollment capacity"
@@ -505,9 +507,13 @@ export function ReferenceAsk(props: AskProps) {
               )}
               {history.weekly && !isInstitutional(props.contextPath) && (
                 <Stack>
-                  <Typography as="h3" variant="subheading">Weekly workspace report</Typography>
+                  <Typography as="h3" variant="subheading">
+                    Weekly workspace report
+                  </Typography>
                   <Typography as="p">
-                    {history.weekly.lastRun ? "Last run: " + new Date(history.weekly.lastRun).toLocaleString() : "Not yet run"}
+                    {history.weekly.lastRun
+                      ? "Last run: " + new Date(history.weekly.lastRun).toLocaleString()
+                      : "Not yet run"}
                   </Typography>
                   <Button onClick={runReport}>Run report now</Button>
                   <Button variant="outline" onClick={() => persist({ ...history, weekly: undefined })}>

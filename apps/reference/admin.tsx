@@ -505,6 +505,11 @@ export function AdminExperience({
                     </Button>
                   </>
                 )}
+                {selectedOrganization.id === "theological-institute" && (
+                  <Button variant="outline" onClick={() => go("/completion/demo-ministry")}>
+                    Ministry completion review
+                  </Button>
+                )}
                 {selectedOrganization.id === "local-congregation" && (
                   <Button variant="outline" onClick={() => go("/deployments/network-local")}>
                     Open local deployment
@@ -953,6 +958,11 @@ export function AdminExperience({
                 {version && (
                   <Button variant="outline" onClick={() => go("/register/network-local")}>
                     Open registration
+                  </Button>
+                )}
+                {version && (
+                  <Button variant="outline" onClick={() => go("/completion/network-local")}>
+                    Review local completion
                   </Button>
                 )}
               </Inline>

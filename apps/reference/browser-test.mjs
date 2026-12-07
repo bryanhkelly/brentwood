@@ -1058,6 +1058,43 @@ try {
   await page.goto(origin + "/#/classes/network-local");
   await page.getByRole("tab", { name: "Roster" }).click();
   await page.getByText("Alex Morgan", { exact: true }).first().waitFor();
+  await page.goto(origin + "/#/completion/demo-ministry");
+  assert.equal(await page.getByRole("button", { name: "Confirm noncredit completion" }).isDisabled(), true);
+  await page.goto(origin + "/#/learning/classes/demo-ministry");
+  for (const lesson of [
+    "Church history",
+    "Biblical interpretation",
+    "Theology",
+    "Leadership",
+    "Community development",
+    "Capstone",
+  ]) {
+    await page.getByRole("button", { name: "Open " + lesson, exact: true }).click();
+    await page.getByRole("heading", { name: lesson, exact: true, level: 2 }).waitFor();
+    await page.getByRole("button", { name: "Mark activity complete", exact: true }).click();
+    await page.getByRole("button", { name: "Activity completed", exact: true }).waitFor();
+  }
+  await page.goto(origin + "/#/completion/demo-ministry");
+  await page.getByRole("button", { name: "Confirm noncredit completion" }).click();
+  await page.getByRole("button", { name: "Issue completion achievement" }).click();
+  await page.goto(origin + "/#/learning/credentials");
+  await page.getByText("Fictional noncredit ministry certificate", { exact: true }).waitFor();
+  await page.reload();
+  await page.getByText("Fictional noncredit ministry certificate", { exact: true }).waitFor();
+  await page.goto(origin + "/#/completion/network-local");
+  assert.equal(await page.getByRole("button", { name: "Confirm noncredit completion" }).isDisabled(), true);
+  await page.goto(origin + "/#/learning/classes/network-local");
+  await page.getByRole("button", { name: "Open Practice activity", exact: true }).click();
+  await page.getByRole("heading", { name: "Practice activity", exact: true, level: 2 }).waitFor();
+  await page.getByRole("button", { name: "Mark activity complete", exact: true }).click();
+  await page.getByRole("button", { name: "Activity completed", exact: true }).waitFor();
+  await page.goto(origin + "/#/completion/network-local");
+  await page.getByRole("button", { name: "Confirm noncredit completion" }).click();
+  await page.getByRole("button", { name: "Issue completion achievement" }).click();
+  await page.goto(origin + "/#/learning/credentials");
+  await page.getByText("Local digital-skills achievement", { exact: true }).waitFor();
+  await page.goto(origin + "/#/intelligence");
+  await page.getByText("National initiative completions: 3", { exact: true }).waitFor();
   // Ask uses the same fictional state in the panel, full workspace, and registrar.
   await page.getByRole("button", { name: "Demo controls", exact: true }).click();
   await page.getByRole("menuitem", { name: "Reset scenario" }).click();
@@ -1088,6 +1125,21 @@ try {
   await page.getByText("Pilot enrollment capacity", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Stop monitoring", exact: true }).click();
   await page.getByText(/No active watches/).waitFor();
+  await page.getByRole("button", { name: "Ask preferences", exact: true }).click();
+  await page.getByRole("textbox", { name: "Saved personal preference" }).fill("Use concise explanations.");
+  await page.getByRole("button", { name: "Save preference", exact: true }).click();
+  await page.getByRole("textbox", { name: "Message Ask" }).fill("What is my saved preference?");
+  await page.getByRole("button", { name: "Send message", exact: true }).click();
+  await page.getByText(/Your saved Ask preference is: Use concise explanations/).waitFor();
+  await page.getByRole("textbox", { name: "Message Ask" }).fill("Prepare a weekly workspace report.");
+  await page.getByRole("button", { name: "Send message", exact: true }).click();
+  await page.getByRole("button", { name: "Review action", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Confirm proposed action" })
+    .getByRole("button", { name: "Confirm action" })
+    .click();
+  await page.getByRole("button", { name: "Run report now", exact: true }).click();
+  await page.getByText(/Manual weekly report/).waitFor();
   await page.getByRole("button", { name: "Open full Ask workspace", exact: true }).click();
   await page.getByRole("heading", { name: "Ask", exact: true, level: 1 }).waitFor();
   await page.reload();

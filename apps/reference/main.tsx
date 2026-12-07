@@ -1463,6 +1463,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         key={path + epoch}
         kind={route.kind}
         leadership={"leadership" in route && route.leadership}
+        offeringId={"offeringId" in route ? route.offeringId : undefined}
         state={state}
         update={update}
         go={navigate}
