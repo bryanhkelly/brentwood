@@ -1246,3 +1246,34 @@ test("published event rescheduling retains registrations and updates the schedul
   const { publicEventPath } = await import("./routes.ts");
   assert.deepEqual(resolveRoute(publicEventPath("site-1")), { kind: "publicEvent", id: "site-1" });
 });
+
+test("pilot public enrollment cannot bypass launch readiness; registrar placement is explicit", async () => {
+  const { registerPilotApplicant } = await import("./state.ts");
+  const seed = initialState();
+  assert.equal(registerPilotApplicant(seed, "public"), seed);
+  const placed = registerPilotApplicant(seed, "registrar");
+  assert.equal(placed.applicantEnrolled, true);
+  assert.equal(registerPilotApplicant(placed, "registrar"), placed);
+  const opened = { ...seed, launch: { ...seed.launch, enrollment: true } };
+  assert.equal(registerPilotApplicant(opened, "public").applicantEnrolled, true);
+});
+
+test("leadership credential requires independent assessment and a reviewed completion", async () => {
+  const { credentialProjection, leadershipConfirmed, leadershipEvidence, leadershipRequirements } = await import("./state.ts");
+  const { confirmCompletion, issueCompletion } = await import("../../src/reference/fixtures/completion-state.ts");
+  const { demoOfferings, enrollDemo, completeDemoLesson } = await import("./ecosystem-state.ts");
+  const offering = demoOfferings.find((item) => item.id === "demo-leadership")!;
+  let state = initialState();
+  state = { ...state, ecosystem: enrollDemo(state.ecosystem, offering.id) };
+  for (const lesson of offering.lessons)
+    state = { ...state, ecosystem: completeDemoLesson(state.ecosystem, offering.id, lesson) };
+  assert.equal(confirmCompletion(state.leadershipCompletion, leadershipRequirements, leadershipEvidence(state)), state.leadershipCompletion);
+  state = { ...state, leadershipAssessmentPassed: true };
+  const decision = confirmCompletion(state.leadershipCompletion, leadershipRequirements, leadershipEvidence(state));
+  assert.equal(credentialProjection({ ...state, leadershipCompletion: decision }).length, 0);
+  state = { ...state, leadershipCompletion: issueCompletion(decision, leadershipRequirements, leadershipEvidence(state)) };
+  const restored = restoreState(JSON.stringify(state));
+  assert.equal(leadershipConfirmed(restored), true);
+  assert.equal(credentialProjection(restored)[0]?.title, "National Leadership Initiative");
+  assert.equal(leadershipConfirmed({ ...restored, leadershipAssessmentPassed: false }), false);
+});

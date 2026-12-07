@@ -1440,7 +1440,14 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     page = <CatalogExperience key={epoch} state={state} update={update} go={navigate} />;
   } else if (route.kind === "completion" || route.kind === "activity" || route.kind === "discovery") {
     page = (
-      <LearningOperations key={route.kind + epoch} kind={route.kind} state={state} update={update} go={navigate} />
+      <LearningOperations
+        key={path + epoch}
+        kind={route.kind}
+        leadership={"leadership" in route && route.leadership}
+        state={state}
+        update={update}
+        go={navigate}
+      />
     );
   } else if (route.kind === "studentServices" || route.kind === "safeguarding" || route.kind === "studentCare") {
     page = <StudentCare key={route.kind + epoch} kind={route.kind} state={state} update={update} />;

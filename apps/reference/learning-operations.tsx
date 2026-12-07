@@ -2,7 +2,7 @@ import { CompletionPage, DiscoveryPage, PersonalActivityPage } from "@becomuna/b
 import { pilotLessons } from "../../src/reference/fixtures/pilot-learning";
 import { classPath, routes } from "./routes";
 import { ecosystemOfferings, demoRegistrationPath } from "./ecosystem-state";
-import { updateCompletion, type PilotState } from "./state";
+import { leadershipEvidence, leadershipRequirements, updateCompletion, type PilotState } from "./state";
 import {
   applyCompletionCorrection,
   approveCompletionCorrection,
@@ -16,34 +16,40 @@ type Props = {
   update: (next: PilotState) => void;
   go: (path: string) => void;
   kind: "catalog" | "completion" | "activity" | "discovery";
+  leadership?: boolean;
 };
 
-export function LearningOperations({ state, update, go, kind }: Props) {
-  const required = pilotLessons.map((lesson) => lesson.id);
+export function LearningOperations({ state, update, go, kind, leadership = false }: Props) {
   if (kind === "completion") {
-    const current = state.completion;
-    const confirm = confirmCompletion(current, required, state.completed);
-    const issue = issueCompletion(current, required, state.completed);
+    const required = leadership ? leadershipRequirements : pilotLessons.map((lesson) => lesson.id);
+    const completed = leadership ? leadershipEvidence(state) : state.completed;
+    const current = leadership ? state.leadershipCompletion : state.completion;
+    const save = (next: typeof current) =>
+      update(leadership ? { ...state, leadershipCompletion: next } : updateCompletion(state, next));
+    const confirm = confirmCompletion(current, required, completed);
+    const issue = issueCompletion(current, required, completed);
     return (
       <CompletionPage
         learner="Alex Morgan"
-        offering="AI & Digital Skills"
-        registration="Digital skills pilot registration"
-        evidence={pilotLessons.map((lesson) => ({
-          id: lesson.id,
-          title: lesson.title,
-          complete: state.completed.includes(lesson.id),
+        offering={leadership ? "National Leadership Initiative" : "AI & Digital Skills"}
+        registration={leadership
+          ? Object.hasOwn(state.ecosystem, "demo-leadership") ? "National leadership registration" : "Not enrolled"
+          : "Digital skills pilot registration"}
+        evidence={required.map((id) => ({
+          id,
+          title: id === "leadership-assessment" ? "Knowledge assessment passed" : pilotLessons.find((lesson) => lesson.id === id)?.title ?? id,
+          complete: completed.includes(id),
         }))}
         decisions={current.decisions}
         awards={current.awards}
         correction={current.correction}
         canConfirm={confirm !== current}
         canIssue={issue !== current}
-        onConfirm={() => update(updateCompletion(state, confirm))}
-        onIssue={() => update(updateCompletion(state, issue))}
-        onRequestCorrection={(reason) => update(updateCompletion(state, requestCompletionCorrection(current, reason)))}
-        onApproveCorrection={() => update(updateCompletion(state, approveCompletionCorrection(current)))}
-        onApplyCorrection={() => update(updateCompletion(state, applyCompletionCorrection(current, state.completed)))}
+        onConfirm={() => save(confirm)}
+        onIssue={() => save(issue)}
+        onRequestCorrection={(reason) => save(requestCompletionCorrection(current, reason))}
+        onApproveCorrection={() => save(approveCompletionCorrection(current))}
+        onApplyCorrection={() => save(applyCompletionCorrection(current, completed))}
         onOpenWallet={() => go(routes.credentials.path)}
       />
     );
