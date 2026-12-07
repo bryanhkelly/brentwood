@@ -938,6 +938,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     scope: measures,
     context: currentDestination?.label ?? route.kind,
     contextPath: path,
+    onOpenPreferences: () =>
+      guardAccountAction(() => {
+        setAskOpen(false);
+        navigate(accountSectionPath("ai"));
+      }),
     destinations: searchable.filter((entry) => {
       const targetRole = routePersona(resolveRoute(entry.path));
       return targetRole === undefined || targetRole === activeRole;
@@ -1097,6 +1102,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   } else if (route.kind === "learning") {
     page = (
       <MyLearningPage
+        relatedNavigation={
+          <Inline>
+            <Link href={"#" + routes.credentials.path}>Certificates and badges</Link>
+            <Link href={"#" + routes.records.path}>Transcripts</Link>
+            <Link href={"#" + routes.reportCards.path}>Report cards</Link>
+            <Link href={"#" + routes.activity.path}>Learning activity</Link>
+            <Link href={"#" + routes.discovery.path}>Discover learning</Link>
+          </Inline>
+        }
         classes={[
           {
             ...item,
@@ -1976,7 +1990,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             {activeRole === "platform" && <SystemAnnouncementManager model={systemAnnouncements} />}
             <Tooltip content="Ask" describe={false}>
               <Button
-                variant="ghost"
+                variant="secondary"
                 size="icon"
                 aria-label="Ask"
                 aria-pressed={askOpen || route.kind === "assistant"}
