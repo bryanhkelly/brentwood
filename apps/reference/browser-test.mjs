@@ -124,6 +124,24 @@ try {
   await page.getByRole("button", { name: "Follow institution", exact: true }).waitFor();
   await verifyIntelligence(page, origin, verifySurface);
   await resetFixture();
+  // Adult home is a concise schedule and discovery preview, not the full class catalog.
+  for (const route of ["/adult", "/older-adult"]) {
+    await page.goto(origin + "/#" + route);
+    const discover = page.getByRole("region", { name: "Discover learning", exact: true });
+    await discover.waitFor();
+    await page.getByRole("region", { name: "Your schedule", exact: true }).waitFor();
+    assert.equal(await discover.getByRole("button", { name: "Share class", exact: true }).count(), 0);
+    assert.equal(await discover.getByRole("button", { name: "Save for later", exact: true }).count(), 0);
+    assert.ok((await discover.getByRole("listitem").count()) <= 4);
+    await discover.getByRole("link", { name: "Personalize recommendations", exact: true }).waitFor();
+    await verifySurface(route.slice(1) + "-home-rail");
+    await page.setViewportSize({ width: 320, height: 900 });
+    await verifySurface(route.slice(1) + "-home-rail-mobile");
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await discover.getByRole("link", { name: "Explore", exact: true }).click();
+    await page.getByRole("heading", { name: "My Learning", exact: true }).waitFor();
+  }
+  await resetFixture();
   // Ask uses the same fictional state in the panel, full workspace, and registrar.
   await page.goto(origin + "/#/registrar");
   await page.getByRole("button", { name: "Ask", exact: true }).click();

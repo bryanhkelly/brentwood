@@ -41,7 +41,7 @@ export type LearnerDashboardPageProps = {
   classes: readonly LearnerDashboardClass[];
   resume?: LearnerDashboardClass;
   overallProgress?: Progress & { status?: { label: string; tone: StatusTone } };
-  upcoming: readonly TimelineEntry[];
+  upcoming?: readonly TimelineEntry[];
   announcement?: ReactNode;
   quickActions?: ReactNode;
   overlays?: ReactNode;
@@ -204,9 +204,11 @@ export function LearnerDashboardPage({
           rail={
             <>
               {contextRail}
-              <DashboardPanel id="schedule" title="Coming up">
-                <DashboardTimeline entries={upcoming} />
-              </DashboardPanel>
+              {upcoming && (
+                <DashboardPanel id="schedule" title="Coming up">
+                  <DashboardTimeline entries={upcoming} />
+                </DashboardPanel>
+              )}
             </>
           }
         />

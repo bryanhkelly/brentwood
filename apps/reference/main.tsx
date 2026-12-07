@@ -3,6 +3,7 @@ import { publicCommunitySearch } from "./public-community";
 import { ParticipantLearningProfile } from "./participant-learning-profile";
 import { saveParticipantProfile, type ParticipantProfile } from "./participant-intelligence";
 import { LearningPreferenceRegistration } from "./learning-preference-fields";
+import { AdultLearningRail } from "./adult-learning-rail";
 import { clearWorkDraft, writeWorkDraft } from "./work-drafts";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -1608,35 +1609,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           value: personalClasses.reduce((sum, entry) => sum + entry.progress.value, 0),
           max: personalClasses.reduce((sum, entry) => sum + entry.progress.max, 0),
         }}
-        upcoming={[]}
-        contextRail={
-          <Stack>
-          {!learningPreferences?.preferenceSetup && (
-            <DashboardPanel title="Make learning personal">
-              <Stack>
-                <Typography as="p">Tell us about your goals, interests and hobbies to discover relevant classes.</Typography>
-                <Link href={"#" + accountSectionPath("learning")}>Set up my learning preferences</Link>
-              </Stack>
-            </DashboardPanel>
-          )}
-          <LearningDiscovery {...discoveryProps} title="Upcoming learning" offerings={upcomingLearning.slice(0, 3)} />
-          <CommunityDiscovery events={state.communityEvents} persona={activeRole} profile={learningPreferences} date="2026-12-06" />
-          <DashboardPanel title="Learning history" action={<Link href={"#" + routes.learning.path}>My Learning</Link>}>
-            <DashboardPreviewList
-              items={personalClasses
-                .filter((entry) => entry.status.label === "Completed")
-                .slice(0, 3)
-                .map((entry) => ({
-                  id: entry.id,
-                  title: entry.title,
-                  description: "Completed",
-                  href: "#" + personalLearningPath(entry.id),
-                }))}
-              emptyMessage="Your completed learning will appear here."
-            />
-          </DashboardPanel>
-          </Stack>
-        }
+        contextRail={<AdultLearningRail state={state} persona={activeRole} />}
         onOpen={(id) => navigate(personalLearningPath(id))}
       />
     );
