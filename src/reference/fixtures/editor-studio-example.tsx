@@ -1,6 +1,11 @@
 import { useState } from "react";
 import { Button, CurriculumPage, Inline, StatusBadge, type CurriculumContent } from "../../index";
-import { initialCurriculumSnapshot, invalidCurriculumPoints, publishCurriculum, type CurriculumSnapshot } from "./curriculum-state";
+import {
+  initialCurriculumSnapshot,
+  invalidCurriculumPoints,
+  publishCurriculum,
+  type CurriculumSnapshot,
+} from "./curriculum-state";
 
 export function Editor({
   snapshot,
@@ -17,7 +22,7 @@ export function Editor({
   }
   const [items, setItems] = useState(current.draft);
   const [selected, setSelected] = useState(current.draft[0]!.id);
-  const [saved, setSaved] = useState(initial);
+  const saved = current.draft;
   const item = items.find((value) => value.id === selected)!;
   const index = items.indexOf(item);
   const dirty = JSON.stringify(items) !== JSON.stringify(saved);
@@ -88,8 +93,13 @@ export function Editor({
       }}
       publication={
         <Inline>
-          {current.published !== null && <StatusBadge tone="success">Published version {current.published}</StatusBadge>}
-          <Button disabled={dirty || JSON.stringify(current.versions.at(-1)?.items) === JSON.stringify(saved)} onClick={() => persist(publishCurriculum(current))}>
+          {current.published !== null && (
+            <StatusBadge tone="success">Published version {current.published}</StatusBadge>
+          )}
+          <Button
+            disabled={dirty || JSON.stringify(current.versions.at(-1)?.items) === JSON.stringify(saved)}
+            onClick={() => persist(publishCurriculum(current))}
+          >
             Publish saved curriculum
           </Button>
         </Inline>
