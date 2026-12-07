@@ -15,6 +15,14 @@ From the repository root with the pinned Node version and installed dependencies
 
 The static output is apps/reference/dist. Hash destinations preserve refresh and back/forward on a static host. The separate Wrangler target is not the Storybook worker. No deployed URL is claimed until verified.
 
+## Social sharing
+
+The production reference build generates 1200 × 630 PNG cards and static HTML metadata for the application and each public direct-admission personal class. Public links use `/share/classes/<id>/` rather than hash-only routes; the HTML is readable without JavaScript and forwards browser visitors to the existing public class detail. Existing hash links remain valid. The share dialog uses the generated image and the same public link for copy, email, SMS, QR and native sharing.
+
+Set `REFERENCE_PUBLIC_ORIGIN` to the canonical HTTPS deployment origin when deploying to another domain. The build otherwise uses Netlify's `URL` or the reference Netlify URL. The renderer uses the pinned Playwright dependency and the existing Brentwood font packages, installing Chromium's headless shell only when unavailable. Hosts must provide Chromium's required system libraries. Build failure is explicit rather than silently publishing broken metadata.
+
+Only public fictional offering fields are used. No learner identity, private enrollment, credential details or recommendation reasons are included. Live event metadata and shareable credential assertions are not covered by this static generator.
+
 ## Permanent fictional ecosystem
 
 The existing organization directory/record, Discover, registration, My Learning, Class, site class directory/record, registrar placements/capacity, website program projection and national home intelligence now consume shared fictional records. The existing digital-skills Class is the Phase 2 initiative, not a duplicate offering. National Denomination is intentionally generic. Use grades 6–12, not K–12. Direct free noncredit enrollment, guardian consent and institutional application review are interactive synthetic workflows. National leadership completion requires a separate knowledge check, review and issuance through the existing completion and credential views. Public digital-skills registration honors launch enrollment availability; existing registrar application placement remains an explicit separate simulation. This initial extension does not replace the existing launch-controlled pilot, independent educator workflows or formal school experience. Do not infer institutional partnership, actual attendance, credential issuance or production authorization from local state.
