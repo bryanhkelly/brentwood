@@ -28,7 +28,7 @@ import {
 import { educatorClassPath, routes } from "./routes";
 import { practiceSiteName } from "./educator-state";
 import { licensedMaterials, licensingCourses } from "./licensing-state";
-import { applicant, enrolledPeople, instructorFor, siteProjection, type PilotState } from "./state";
+import { applicant, enrolledPeople, instructorFor, launchTeamProjection, siteProjection, type PilotState } from "./state";
 
 const program = pilotClass.title;
 const active = { label: "Active", tone: "success" } as const;
@@ -235,6 +235,7 @@ export function AdminExperience({
             caption: "People in the reference organization",
             rows: [
               { id: "teacher", name: instructorFor(state).name, role: "Instructor", scope: site, status: active },
+              ...launchTeamProjection(state).map((person) => ({ ...person, scope: site, status: active })),
               ...(state.practice.affiliations.center === "none"
                 ? []
                 : [
@@ -290,10 +291,18 @@ export function AdminExperience({
                 ],
                 onOpen: to("program"),
               },
-              spaces: { rows: [{ id: "room", name: "Room A", kind: "Classroom", capacity: "24" }] },
+              spaces: {
+                rows: [{
+                  id: "room",
+                  name: state.launch.facilityPlan?.room ?? "Room A",
+                  kind: "Classroom",
+                  capacity: state.launch.facilityPlan?.occupancy ?? "24",
+                }],
+              },
               staff: {
                 rows: [
                   { id: "teacher", name: instructorFor(state).name, role: "Instructor", openAllowed: true },
+                  ...launchTeamProjection(state).map((person) => ({ ...person, openAllowed: false })),
                   ...(state.practice.affiliations.center === "active"
                     ? [
                         {
@@ -617,10 +626,17 @@ export function AdminExperience({
               imageSrc: exampleClassArtwork,
               subtitle: site,
               status: state.applicantEnrolled ? enrolled : { label: "Open", tone: "info" },
-              availability: [{ label: "Available seats", value: String(projection.available) }],
+              availability: [
+                { label: "Available seats", value: String(projection.available) },
+                ...(state.launch.operationsPlan?.registrationRequirements
+                  ? [{ label: "Registration requirements", value: state.launch.operationsPlan.registrationRequirements }]
+                  : []),
+              ],
               participant: applicant.label,
               registrationStatus: queue.status.label,
-              participation: "Noncredit community learning · No fee",
+              participation: state.launch.operationsPlan?.funding === "sponsored"
+                ? "Noncredit community learning · Sponsored by " + state.launch.operationsPlan.sponsor
+                : "Noncredit community learning · No fee",
               commands: (
                 <Button disabled={state.applicantEnrolled || projection.available === 0} onClick={approve}>
                   Confirm registration
