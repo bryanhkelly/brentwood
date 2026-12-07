@@ -451,7 +451,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const [returnPaths, setReturnPaths] = useState<Partial<Record<Persona, string>>>(() => {
     const initial = currentPath();
     const initialRoute = resolveRoute(initial);
-    return initialRoute.kind !== "missing" && !initial.startsWith("/account")
+    return initialRoute.kind !== "missing" && initialRoute.kind !== "assistant" && !initial.startsWith("/account")
       ? { [routePersona(initialRoute) ?? persona]: initial }
       : {};
   });
@@ -464,6 +464,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [focusMode, setFocusMode] = useState(false);
   const [askOpen, setAskOpen] = useState(false);
+  const [askExpanded, setAskExpanded] = useState(false);
+  const askLauncher = useRef<HTMLButtonElement>(null);
+  const askScroll = useRef<number | null>(null);
 
   useEffect(() => {
     if (!storageFailed && !accountStorageFailed && !accountDirty) return;
@@ -485,11 +488,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       }
       const nextRoute = resolveRoute(nextPath);
       const nextPersona = routePersona(nextRoute);
-      if (nextRoute.kind !== "missing" && !nextPath.startsWith("/account")) {
+      if (nextRoute.kind !== "missing" && nextRoute.kind !== "assistant" && !nextPath.startsWith("/account")) {
         setReturnPaths((previous) => ({ ...previous, [nextPersona ?? persona]: nextPath }));
       }
       if (nextPersona) setPersona(nextPersona);
       if (nextPath !== path) {
+        setAskExpanded(false);
+        askScroll.current = null;
+        if (nextPersona && nextPersona !== persona) setAskOpen(false);
+        if (nextRoute.kind === "assistant") setAskOpen(false);
         if (searchOrigin.current !== nextPath) setSearchOpen(false);
         const previousRoute = resolveRoute(path);
         const sameLearningClass =
@@ -1128,6 +1135,46 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   });
   const open = (id: string) => navigate(classPath(id));
   const canFocus = ["learning", "class", "personalLearningClass", "staffClass", "curriculumDetail", "educatorCurriculumDetail"].includes(route.kind);
+  function restoreAskScroll() {
+    const position = askScroll.current;
+    askScroll.current = null;
+    if (position !== null) requestAnimationFrame(() => window.scrollTo({ top: position, behavior: "instant" }));
+  }
+  function closeAsk() {
+    if (route.kind === "assistant") {
+      navigate(returnPaths[activeRole] ?? homeFor(activeRole));
+    }
+    setAskOpen(false);
+    setAskExpanded(false);
+    restoreAskScroll();
+    requestAnimationFrame(() => askLauncher.current?.focus({ preventScroll: true }));
+  }
+  function expandAsk() {
+    askScroll.current = window.scrollY;
+    setAskExpanded(true);
+    requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  }
+  function collapseAsk() {
+    setAskExpanded(false);
+    restoreAskScroll();
+  }
+  useEffect(() => {
+    if (!askOpen && route.kind !== "assistant") return;
+    function dismiss(event: KeyboardEvent) {
+      if (
+        event.key !== "Escape" ||
+        event.defaultPrevented ||
+        event.isComposing ||
+        searchOpen ||
+        pendingAccountAction ||
+        document.querySelector('dialog[open], [role="dialog"][aria-modal="true"], [role="menu"]')
+      ) return;
+      event.preventDefault();
+      closeAsk();
+    }
+    window.addEventListener("keydown", dismiss);
+    return () => window.removeEventListener("keydown", dismiss);
+  });
   const askProps = {
     persona: activeRole,
     state,
@@ -1155,7 +1202,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     ),
     onOpenPreferences: () =>
       guardAccountAction(() => {
-        setAskOpen(false);
+        closeAsk();
         navigate(accountSectionPath("ai"));
       }),
     destinations: searchable.filter((entry) => {
@@ -1192,7 +1239,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     });
   let page: ReactNode;
   if (route.kind === "assistant") {
-    page = <ReferenceAsk key={activeRole + ":workspace:" + epoch} {...askProps} mode="workspace" />;
+    page = <ReferenceAsk key={activeRole + ":workspace:" + epoch} {...askProps} mode="workspace" onClose={closeAsk} />;
   } else if (route.kind === "shcuExecutive") {
     page = <ShcuExecutiveHome state={state} />;
   } else if (route.kind === "scopedReporting") {
@@ -2577,6 +2624,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         }
         navigationMode={inAccount || focusMode ? "none" : "workspace"}
         supportPanelRef={focusMode && !askOpen ? undefined : setGuidancePanelTarget}
+        supportPanelExpanded={askOpen && askExpanded && route.kind !== "assistant"}
         supportPanelSize={
           accountValues.supportPanelSize === "Wide"
             ? "wide"
@@ -2673,12 +2721,13 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               <Button
                 variant="secondary"
                 size="icon"
+                ref={askLauncher}
                 aria-label="Ask"
                 aria-pressed={askOpen || route.kind === "assistant"}
                 onClick={() => {
-                  if (route.kind !== "assistant") setAskOpen(!askOpen);
+                  if (askOpen || route.kind === "assistant") closeAsk();
+                  else setAskOpen(true);
                 }}
-                disabled={route.kind === "assistant"}
               >
                 <ProductIcon name="ai" size="emphasis" />
               </Button>
@@ -2760,14 +2809,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             <ReferenceAsk
               key={activeRole + ":panel:" + epoch}
               {...askProps}
-              mode="panel"
-              onClose={() => setAskOpen(false)}
-              onExpand={() =>
-                guardAccountAction(() => {
-                  setAskOpen(false);
-                  navigate(routes.assistant.path);
-                })
-              }
+              mode={askExpanded ? "workspace" : "panel"}
+              onClose={closeAsk}
+              onExpand={expandAsk}
+              onCollapse={collapseAsk}
             />,
             guidancePanelTarget,
           )}
@@ -2785,8 +2830,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               return;
             }
             if (!destinationIds.has(result.id)) return;
-            setAskOpen(false);
-            guardAccountAction(() => navigate(result.id));
+            guardAccountAction(() => {
+              closeAsk();
+              navigate(result.id);
+            });
           }}
         />
         <UnsavedChangesDialog

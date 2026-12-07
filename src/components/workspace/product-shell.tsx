@@ -350,6 +350,7 @@ export function ProductShell({
   children,
   supportPanelRef,
   supportPanelSize = "standard",
+  supportPanelExpanded = false,
   collapsedGroupIds,
   onGroupToggle,
   collapsed,
@@ -370,6 +371,8 @@ export function ProductShell({
   /** Optional supplemental dock; a portaled panel participates in layout, not an overlay. */
   supportPanelRef?: Ref<HTMLDivElement>;
   supportPanelSize?: "compact" | "standard" | "wide";
+  /** Expand the supplemental dock without unmounting the originating workspace. */
+  supportPanelExpanded?: boolean;
   collapsedGroupIds?: readonly string[];
   onGroupToggle?: (id: string) => void;
   collapsed?: boolean;
@@ -445,7 +448,9 @@ export function ProductShell({
       <a
         href={"#" + contentId}
         onClick={(event) => {
-          const main = contentRef.current?.querySelector<HTMLElement>("main");
+          const main = supportPanelExpanded
+            ? shellRef.current?.querySelector<HTMLElement>("[data-support-panel-size] main")
+            : contentRef.current?.querySelector<HTMLElement>("main");
           if (!main) return; // Retain native link behavior for embedded content.
           event.preventDefault();
           main.focus({ preventScroll: true });
@@ -537,7 +542,12 @@ export function ProductShell({
             <div
               ref={supportPanelRef}
               data-support-panel-size={supportPanelSize}
-              className="empty:hidden min-w-0 border-b border-border bg-card xl:order-2 xl:sticky xl:top-[var(--product-header-height)] xl:max-h-[calc(100dvh-var(--product-header-height))] xl:w-80 xl:shrink-0 xl:self-start xl:overflow-y-auto xl:border-b-0 xl:border-s"
+              className={cn(
+                "empty:hidden min-w-0",
+                supportPanelExpanded
+                  ? "w-full flex-1"
+                  : "border-b border-border bg-card xl:order-2 xl:sticky xl:top-[var(--product-header-height)] xl:max-h-[calc(100dvh-var(--product-header-height))] xl:w-80 xl:shrink-0 xl:self-start xl:overflow-y-auto xl:border-b-0 xl:border-s",
+              )}
             />
           )}
           <div
@@ -545,6 +555,7 @@ export function ProductShell({
             id={contentId}
             onFocusCapture={revealContentFocus}
             tabIndex={-1}
+            hidden={supportPanelExpanded}
             className="min-w-0 flex-1 focus:outline-none"
           >
             <HomePresentationContext.Provider value={homePresentation}>{children}</HomePresentationContext.Provider>

@@ -66,6 +66,7 @@ type AskProps = {
   onFind?: () => void;
   help?: (onExit: () => void) => ReactNode;
   onExpand?: () => void;
+  onCollapse?: () => void;
   onClose?: () => void;
 };
 
@@ -641,6 +642,7 @@ export function ReferenceAsk(props: AskProps) {
         onReview: (id) => decide(id, true),
         onDecline: (id) => decide(id, false),
         onExpand: props.onExpand,
+        onCollapse: props.onCollapse,
         onClose: props.onClose,
       }}
     />

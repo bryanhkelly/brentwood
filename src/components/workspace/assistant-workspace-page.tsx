@@ -180,6 +180,7 @@ type ConversationProps = {
   onReview: (id: string) => void;
   onDecline: (id: string) => void;
   onExpand?: () => void;
+  onCollapse?: () => void;
   onClose?: () => void;
 };
 
@@ -216,6 +217,7 @@ function AssistantConversation({
   onReview,
   onDecline,
   onExpand,
+  onCollapse,
   onClose,
 }: ConversationProps) {
   const titleId = useId();
@@ -228,6 +230,7 @@ function AssistantConversation({
   );
   const [view, setView] = useState<"conversation" | "activities" | "preferences" | "help">("conversation");
   const [showAttachments, setShowAttachments] = useState(false);
+  const previousMode = useRef(mode);
   const stream = useRef<HTMLDivElement>(null);
   const composer = useRef<HTMLTextAreaElement>(null);
   const visibleThreads = threads.filter((thread) => thread.title.toLowerCase().includes(query.trim().toLowerCase()));
@@ -237,6 +240,12 @@ function AssistantConversation({
   useEffect(() => {
     if (view === "conversation" && stream.current) stream.current.scrollTop = stream.current.scrollHeight;
   }, [activeId, lastMessageId, view]);
+  useEffect(() => {
+    if (previousMode.current === mode) return;
+    previousMode.current = mode;
+    setHistoryOpen(mode === "workspace" && window.matchMedia("(min-width: 1280px)").matches);
+    document.getElementById(titleId)?.focus({ preventScroll: true });
+  }, [mode, titleId]);
   function choose(id: string) {
     onChoose(id);
     setView("conversation");
@@ -292,7 +301,7 @@ function AssistantConversation({
   const toolbar = (
     <header className="shrink-0 border-b border-border px-3 py-2">
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-1">
-        <Typography as={mode === "panel" ? "h2" : "h1"} id={titleId} variant="section">
+        <Typography as={mode === "panel" ? "h2" : "h1"} id={titleId} variant="section" tabIndex={-1}>
           {title}
         </Typography>
         <Inline gap="none">
@@ -343,19 +352,26 @@ function AssistantConversation({
               if (id === "delete") setDeleteOpen(true);
             }}
           />
-          {mode === "panel" && (
-            <>
-              <Tooltip content="Open full Ask workspace" describe={false}>
-                <Button variant="ghost" size="icon" aria-label="Open full Ask workspace" onClick={onExpand}>
-                  <ProductIcon name="focus" />
-                </Button>
-              </Tooltip>
-              <Tooltip content="Close Ask" describe={false}>
-                <Button variant="ghost" size="icon" aria-label="Close Ask" onClick={onClose}>
-                  <ProductIcon name="close" />
-                </Button>
-              </Tooltip>
-            </>
+          {mode === "panel" && onExpand && (
+            <Tooltip content="Open full Ask workspace" describe={false}>
+              <Button variant="ghost" size="icon" aria-label="Open full Ask workspace" onClick={onExpand}>
+                <ProductIcon name="focus" />
+              </Button>
+            </Tooltip>
+          )}
+          {mode === "workspace" && onCollapse && (
+            <Tooltip content="Return to docked Ask" describe={false}>
+              <Button variant="ghost" size="icon" aria-label="Return to docked Ask" onClick={onCollapse}>
+                <ProductIcon name="back" />
+              </Button>
+            </Tooltip>
+          )}
+          {onClose && (
+            <Tooltip content="Close Ask and return to workspace" describe={false}>
+              <Button variant="ghost" size="icon" aria-label="Close Ask" onClick={onClose}>
+                <ProductIcon name="close" />
+              </Button>
+            </Tooltip>
           )}
         </Inline>
       </div>
