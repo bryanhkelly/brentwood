@@ -152,8 +152,8 @@ export const CalendarTimeGrid: Story = {
     const grid = within(canvas.getByRole("region", { name: "Week calendar", exact: true }));
     const first = grid.getByRole("button", { name: /Digital skills class, 9:00/ });
     const second = grid.getByRole("button", { name: /Faculty planning, 9:30/ });
-    await expect(first).toHaveStyle({ width: "50%" });
-    await expect(second).toHaveStyle({ width: "50%" });
+    await expect(first.getAttribute("style")).toContain("width: 50%");
+    await expect(second.getAttribute("style")).toContain("width: 50%");
     await userEvent.click(canvas.getByRole("tab", { name: "Day" }));
     await expect(canvas.getByRole("region", { name: "Day calendar", exact: true })).toBeVisible();
     await userEvent.click(canvas.getByRole("tab", { name: "Agenda" }));

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Button,
   CalendarPage,
@@ -25,6 +25,7 @@ import { launchSchedule } from "../../src/reference/fixtures/site-launch-state";
 import { personas, type Persona } from "./persona";
 import { calendarOccurrences, exportCalendarIcs, respondToCalendarEvent, restoreCalendarEvents, visiblePersonalEvents, type CalendarResponse, type PersonalCalendarEvent } from "./calendar-state";
 import type { PilotState } from "./state";
+import { serviceSlots } from "./professional-state";
 
 const demoToday = "2026-12-06";
 const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -36,6 +37,7 @@ const sources = [
   "Conferences",
   "Observances",
   "Personal",
+  "Professional services",
 ] as const;
 type Source = (typeof sources)[number];
 type Entry = ScheduleEntry & { sourceLabel: Source; destination?: string; seriesId?: string; occurrenceStart?: string; cancelled?: boolean };
@@ -47,6 +49,7 @@ const sourceColors: Record<Source, ScheduleColor> = {
   Conferences: "conference",
   Observances: "observance",
   Personal: "personal",
+  "Professional services": "conference",
 };
 function minute(value: string) {
   const [hour, minutes] = value.split(":").map(Number);
@@ -128,6 +131,7 @@ function projection(state: PilotState, persona: Persona): Entry[] {
         date: "2026-12-09",
         title: "Fact checking exercise",
         timeLabel: "Due 5:00 PM",
+        startMinute: 1020,
         sourceLabel: "Assignments",
       },
       {
@@ -135,6 +139,7 @@ function projection(state: PilotState, persona: Persona): Entry[] {
         date: "2026-12-14",
         title: "Evidence reflection",
         timeLabel: "Due 5:00 PM",
+        startMinute: 1020,
         sourceLabel: "Assignments",
       },
       {
@@ -169,6 +174,28 @@ function projection(state: PilotState, persona: Persona): Entry[] {
       endMinute: 1020,
       sourceLabel: "Study groups",
     });
+  }
+  if (persona === "practice" || persona === "dashboard") {
+    const slots = [
+      { date: "2027-01-11", startMinute: 540, endMinute: 660 },
+      { date: "2027-01-12", startMinute: 780, endMinute: 900 },
+      { date: "2027-01-14", startMinute: 600, endMinute: 720 },
+      { date: "2027-01-19", startMinute: 540, endMinute: 660 },
+    ];
+    for (const engagement of state.professional.engagements) {
+      if (persona === "dashboard" && engagement.clientId !== "alex") continue;
+      const slot = slots[serviceSlots.findIndex((value) => value === engagement.agreedSlot)];
+      const service = state.professional.services.find((item) => item.id === engagement.serviceId);
+      if (!slot || !service || engagement.status === "cancelled") continue;
+      rows.push({
+        ...slot,
+        id: "professional-" + engagement.id,
+        title: service.title,
+        description: "Professional services · " + engagement.status,
+        timeLabel: clock(slot.startMinute) + "–" + clock(slot.endMinute),
+        sourceLabel: "Professional services",
+      });
+    }
   }
   rows.push(
     { id: "holiday-1", date: "2026-12-25", title: "Christmas Day", timeLabel: "All day", sourceLabel: "Observances" },
@@ -209,9 +236,27 @@ export function ReferenceCalendar({
   go: (path: string) => void;
 }) {
   const [date, setDate] = useState(demoToday);
-  const [view, setView] = useState<CalendarPageProps["view"]>("month");
+  const preferenceKey = "brentwood-reference:calendar:" + persona;
+  const [preferences] = useState(() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(preferenceKey) ?? "{}");
+      const view: CalendarPageProps["view"] = ["month", "week", "day", "agenda"].includes(raw.view) ? raw.view : "month";
+      const active: Source[] = Array.isArray(raw.sources) ? sources.filter((source) => raw.sources.includes(source)) : [...sources];
+      return { view, active };
+    } catch {
+      return { view: "month" as const, active: [...sources] };
+    }
+  });
+  const [view, setView] = useState<CalendarPageProps["view"]>(preferences.view);
   const [query, setQuery] = useState("");
-  const [activeSources, setActiveSources] = useState<Source[]>([...sources]);
+  const [activeSources, setActiveSources] = useState<Source[]>(preferences.active);
+  useEffect(() => {
+    try {
+      localStorage.setItem(preferenceKey, JSON.stringify({ view, sources: activeSources }));
+    } catch {
+      // The calendar remains usable if storage is unavailable.
+    }
+  }, [preferenceKey, view, activeSources]);
   const [opened, setOpened] = useState<string>();
   const [draft, setDraft] = useState<PersonalCalendarEvent>();
   const [error, setError] = useState("");

@@ -53,7 +53,7 @@ export function WeeklyAgenda({
   const visible = entries.filter((entry) => range ? days.some((day) => day.date === entry.date) : entry.date === selectedDate);
   return (
     <Stack gap="relaxed">
-      <div role="group" aria-label={label + " dates"} className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+      {!range && <div role="group" aria-label={label + " dates"} className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
         {days.map((day) => {
           const count = entries.filter((entry) => entry.date === day.date).length;
           return (
@@ -71,7 +71,7 @@ export function WeeklyAgenda({
             </Button>
           );
         })}
-      </div>
+      </div>}
       <section aria-labelledby={headingId} className="min-w-0">
         <Stack gap="standard">
           <Typography as="h2" id={headingId} variant="section">

@@ -229,7 +229,7 @@ export function SharedExperience({
     );
   }
   if (kind === "calendar") {
-    return <ReferenceCalendar persona={persona} state={state} update={update} go={go} />;
+    return <ReferenceCalendar key={persona} persona={persona} state={state} update={update} go={go} />;
   }
   const result = progress(state);
   return (

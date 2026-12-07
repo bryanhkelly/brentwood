@@ -137,9 +137,9 @@ export function exportCalendarIcs(entries: readonly {
   ];
   for (const entry of entries) {
     lines.push("BEGIN:VEVENT", "UID:" + escape(entry.id) + "@brentwood-reference.invalid", "DTSTAMP:" + stamp, "SUMMARY:" + escape(entry.title));
-    if (entry.startMinute !== undefined && entry.endMinute !== undefined && !entry.allDay) {
+    if (entry.startMinute !== undefined && !entry.allDay) {
       lines.push("DTSTART;TZID=America/Los_Angeles:" + local(entry.date, entry.startMinute));
-      lines.push("DTEND;TZID=America/Los_Angeles:" + local(entry.date, entry.endMinute));
+      if (entry.endMinute !== undefined) lines.push("DTEND;TZID=America/Los_Angeles:" + local(entry.date, entry.endMinute));
     } else {
       lines.push("DTSTART;VALUE=DATE:" + compact(entry.date), "DTEND;VALUE=DATE:" + compact(addDays(entry.date, 1)));
     }

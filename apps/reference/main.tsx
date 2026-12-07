@@ -453,9 +453,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             })),
         ]
       : activeRole === "family"
-        ? [routes.family, routes.familyRecords, routes.guardianGroups, routes.conferences]
+        ? [routes.family, routes.familyRecords, routes.guardianGroups, routes.conferences, routes.calendar]
         : activeRole === "registrar"
-          ? [routes.registrar, routes.enrollment]
+          ? [routes.registrar, routes.enrollment, routes.calendar]
           : activeRole === "siteHome"
             ? [
                 routes.siteHome,
@@ -481,6 +481,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 routes.workflows,
                 routes.safeguarding,
                 routes.events,
+                routes.calendar,
                 routes.services,
                 routes.procurement,
                 routes.billing,
@@ -494,6 +495,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   routes.impact,
                   routes.reports,
                   routes.analysis,
+                  routes.calendar,
                 ]
               : activeRole === "teaching"
                 ? [routes.teaching, routes.staffAttendance, routes.scoring, routes.calendar, routes.messages]
@@ -512,8 +514,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                       routes.messages,
                     ]
                   : activeRole === "facilitation"
-                    ? [routes.facilitation, routes.session, routes.display]
-                    : [routes[activeRole]];
+                    ? [routes.facilitation, routes.session, routes.display, routes.calendar]
+                    : [routes[activeRole], routes.calendar];
   const attendance = attendanceFor(state, "alex");
   const item = {
     id: pilotClass.id,

@@ -340,7 +340,7 @@ function CalendarTimeGrid({
               </Button>
             </div>
           ))}
-          <div className="border-b border-e border-border p-2 text-xs text-muted-foreground">All day / untimed</div>
+          <div className="border-b border-e border-border p-2 text-xs text-muted-foreground">All day / deadlines</div>
           {days.map((day, index) => (
             <div key={day.date} className="min-w-0 space-y-1 border-b border-e border-border p-1">
               {dayEntries[index]!.filter((entry) => !isTimed(entry)).map((entry) => (
@@ -351,7 +351,7 @@ function CalendarTimeGrid({
                   className={cn("h-auto w-full justify-start whitespace-normal text-start", eventAppearance(entry))}
                   onClick={() => onEntryOpen(entry)}
                 >
-                  {entry.title}
+                  {entry.timeLabel !== "All day" ? entry.timeLabel + " · " : ""}{entry.title}
                 </Button>
               ))}
             </div>
@@ -392,7 +392,7 @@ function CalendarTimeGrid({
                   )}
                   style={{
                     top: ((entry.startMinute - start) / 60) * 64,
-                    height: Math.max(18, ((entry.endMinute - entry.startMinute) / 60) * 64 - 2),
+                    height: Math.max(1, ((entry.endMinute - entry.startMinute) / 60) * 64 - 2),
                     insetInlineStart: (lane / lanes) * 100 + "%",
                     width: 100 / lanes + "%",
                   }}
