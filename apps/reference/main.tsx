@@ -1334,7 +1334,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     const learner = enrolledPeople(state).find((person) => person.id === route.personId);
     const staff = launchTeamProjection(state).find((person) => person.id === route.personId);
     const administrator = activeRole === "siteHome" || activeRole === "registrar";
-    const permitted = administrator || (Boolean(learner) && (activeRole === "teaching" || activeRole === "facilitation"));
+    const permitted =
+      administrator || (Boolean(learner) && (activeRole === "teaching" || activeRole === "facilitation"));
     const relatedClass = administrator
       ? routes.classRecord.path
       : staffClassPath(pilotClass.id, activeRole === "facilitation" ? "facilitator" : "instructor");
@@ -1355,14 +1356,12 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   facts: [
                     {
                       label: "Site",
-                      value: (
-                        administrator ? (
-                          <Link variant="entity" href={"#" + routes.site.path}>
-                            {siteProjection(state).site}
-                          </Link>
-                        ) : (
-                          siteProjection(state).site
-                        )
+                      value: administrator ? (
+                        <Link variant="entity" href={"#" + routes.site.path}>
+                          {siteProjection(state).site}
+                        </Link>
+                      ) : (
+                        siteProjection(state).site
                       ),
                     },
                     ...(learner
