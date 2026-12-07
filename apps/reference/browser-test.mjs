@@ -146,9 +146,30 @@ try {
     const discover = page.getByRole("region", { name: "Discover learning", exact: true });
     await discover.waitFor();
     await page.getByRole("region", { name: "Your schedule", exact: true }).waitFor();
-    assert.equal(await discover.getByRole("button", { name: "Share class", exact: true }).count(), 0);
-    assert.equal(await discover.getByRole("button", { name: "Save for later", exact: true }).count(), 0);
-    assert.ok((await discover.getByRole("listitem").count()) <= 4);
+    const discoveryCards = discover.locator('[data-dashboard-preview="card"]');
+    assert.ok((await discoveryCards.count()) > 0 && (await discoveryCards.count()) <= 4);
+    const classCards = discoveryCards.filter({ has: page.getByRole("button", { name: "Share class", exact: true }) });
+    assert.ok((await classCards.count()) > 0);
+    for (const card of await classCards.all()) {
+      const share = card.getByRole("button", { name: "Share class", exact: true });
+      const save = card.getByRole("button", { name: /^(Save for later|Remove saved class)$/ });
+      assert.equal((await share.textContent()).trim(), "");
+      assert.equal((await save.textContent()).trim(), "");
+      assert.equal(await card.getByRole("link", { name: /^(Register|Enroll|Apply)$/ }).count(), 1);
+      assert.equal(await card.locator("a a, a button").count(), 0);
+    }
+    if (route === "/adult") {
+      const first = classCards.first();
+      const save = first.getByRole("button", { name: "Save for later", exact: true });
+      await save.click();
+      const unsave = first.getByRole("button", { name: "Remove saved class", exact: true });
+      await unsave.waitFor();
+      assert.equal(await unsave.getAttribute("aria-pressed"), "true");
+      await unsave.click();
+      await first.getByRole("button", { name: "Share class", exact: true }).click();
+      await page.getByRole("dialog", { name: "Share class", exact: true }).waitFor();
+      await page.getByRole("button", { name: "Close share dialog", exact: true }).click();
+    }
     await discover.getByRole("link", { name: "Personalize recommendations", exact: true }).waitFor();
     await verifySurface(route.slice(1) + "-home-rail");
     await page.setViewportSize({ width: 320, height: 900 });
