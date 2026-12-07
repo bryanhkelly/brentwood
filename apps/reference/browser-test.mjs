@@ -190,10 +190,18 @@ try {
   await verifySurface("dashboard");
   assert.equal(await page.getByRole("button", { name: "Add favorite", exact: true }).count(), 0);
   assert.equal(await page.getByRole("button", { name: "Demo controls", exact: true }).count(), 0);
-  await page.getByRole("button", { name: "Search workspace", exact: true }).click();
+  assert.equal(await page.getByRole("button", { name: "Search workspace", exact: true }).count(), 0);
+  await page.getByRole("button", { name: "Ask", exact: true }).click();
+  await page.getByRole("button", { name: "Ask options", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Find in workspace", exact: true }).click();
   await page.getByRole("listbox").waitFor();
   assert.equal(await page.getByRole("listbox").getByRole("group", { name: "Favorites" }).count(), 0);
   await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Ask options", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Help & learning", exact: true }).click();
+  await page.getByRole("searchbox", { name: "Search help", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Back to conversation", exact: true }).click();
+  await page.getByRole("button", { name: "Close Ask", exact: true }).click();
   await page.keyboard.press("Control+k");
   await page.getByRole("combobox", { name: /search/i }).fill("My classes");
   await page
@@ -380,14 +388,14 @@ try {
   await page.reload();
   await page.getByRole("textbox", { name: "Session notes" }).waitFor();
   assert.equal(await page.getByRole("textbox", { name: "Session notes" }).inputValue(), "Check the original source.");
-  await page.getByRole("button", { name: "Search workspace", exact: true }).click();
+  await page.keyboard.press("Control+k");
   await page.getByRole("combobox", { name: /search/i }).fill("Fact checking");
   await page
     .getByRole("option", { name: /Fact checking/ })
     .first()
     .click();
   await page.waitForURL("**/#/learning/assignments/a2");
-  await page.getByRole("button", { name: "Search workspace", exact: true }).click();
+  await page.keyboard.press("Control+k");
   await page.getByRole("combobox", { name: /search/i }).fill("Working with AI notes");
   await page
     .getByRole("option", { name: /Working with AI notes/ })
@@ -396,7 +404,7 @@ try {
   await page.getByRole("textbox", { name: "Session notes" }).waitFor();
   assert.equal(await page.getByRole("textbox", { name: "Session notes" }).inputValue(), "Check the original source.");
   await verifySurface("class-notes");
-  await page.getByRole("button", { name: "Search workspace", exact: true }).click();
+  await page.keyboard.press("Control+k");
   await page.getByRole("combobox", { name: /search/i }).fill("Open Class assignments");
   await page.getByRole("option", { name: /Open Class assignments/ }).click();
   await page.waitForURL("**/#/learning/classes/digital?lesson=practice&tab=assignments");

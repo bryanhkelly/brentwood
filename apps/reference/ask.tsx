@@ -1,7 +1,7 @@
 import { personalLearningOfferings, personalCredentialProjection } from "./ecosystem-state";
 import { nextRoom, roomAssignments, roomName, roomLearners, roomLearningPlan } from "./room-supervision";
 import { liveRoomPath } from "./routes";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   AssistantWorkspacePage,
   Button,
@@ -63,6 +63,8 @@ type AskProps = {
   notifications: readonly NotificationItem[];
   mode: "panel" | "workspace";
   onOpenPreferences: () => void;
+  onFind?: () => void;
+  help?: (onExit: () => void) => ReactNode;
   onExpand?: () => void;
   onClose?: () => void;
 };
@@ -529,6 +531,8 @@ export function ReferenceAsk(props: AskProps) {
           "Fictional workspace assistant. Conversations stay in this browser and are scoped to this persona. No live AI or external services.",
         enabled,
         onOpenPreferences: props.onOpenPreferences,
+        onFind: props.onFind,
+        help: props.help,
         attachmentCount: attachments.filter((item) => item.state.kind === "selected").length,
         attachments: (
           <FileUploader

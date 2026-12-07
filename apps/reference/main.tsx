@@ -1116,6 +1116,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     };
   });
   const open = (id: string) => navigate(classPath(id));
+  const canFocus = ["learning", "class", "personalLearningClass", "staffClass", "curriculumDetail", "educatorCurriculumDetail"].includes(route.kind);
   const askProps = {
     persona: activeRole,
     state,
@@ -1125,6 +1126,22 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     scope: measures,
     context: currentDestination?.label ?? route.kind,
     contextPath: path,
+    onFind: showSearch,
+    help: (onExit: () => void) => (
+      <ReferenceGuidance
+        key={activeRole + ":help"}
+        persona={activeRole}
+        suggest={false}
+        path={path}
+        panelTarget={null}
+        pilot={state}
+        level={accountValues.guidanceLevel}
+        onLevelChange={(level) => saveAccountValues({ ...accountValues, guidanceLevel: level })}
+        settingsHref={"#" + accountSectionPath("learning")}
+        embedded
+        onExit={onExit}
+      />
+    ),
     onOpenPreferences: () =>
       guardAccountAction(() => {
         setAskOpen(false);
@@ -2590,7 +2607,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         actions={
           <Inline gap="compact">
             {activeRole === "platform" && <SystemAnnouncementManager model={systemAnnouncements} />}
-            <Tooltip content="Ask" describe={false}>
+            <Tooltip content="Ask, find or get help (Ctrl/Cmd+K to find)" describe={false}>
               <Button
                 variant="secondary"
                 size="icon"
@@ -2604,12 +2621,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 <ProductIcon name="ai" size="emphasis" />
               </Button>
             </Tooltip>
-            <Tooltip content="Search workspace (Ctrl/Cmd+K)" describe={false}>
-              <Button variant="ghost" size="icon" aria-label="Search workspace" onClick={showSearch}>
-                <ProductIcon name="search" size="emphasis" />
-              </Button>
-            </Tooltip>
-            {!inAccount && (
+            {!inAccount && (canFocus || focusMode) && (
               <Tooltip content={focusMode ? "Exit focus mode" : "Focus mode"} describe={false}>
                 <Button
                   variant="ghost"
@@ -2621,19 +2633,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   <ProductIcon name={focusMode ? "unfocus" : "focus"} size="emphasis" />
                 </Button>
               </Tooltip>
-            )}
-            {!inAccount && !focusMode && !askOpen && (
-              <ReferenceGuidance
-                key={activeRole + ":" + epoch}
-                persona={activeRole}
-                suggest={path === homeFor(activeRole)}
-                path={path}
-                panelTarget={guidancePanelTarget}
-                pilot={state}
-                level={accountValues.guidanceLevel}
-                onLevelChange={(level) => saveAccountValues({ ...accountValues, guidanceLevel: level })}
-                settingsHref={"#" + accountSectionPath("learning")}
-              />
             )}
             <ProductNotificationLink
               href={"#" + routes.notifications.path}
@@ -2724,6 +2723,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               return;
             }
             if (!destinationIds.has(result.id)) return;
+            setAskOpen(false);
             guardAccountAction(() => navigate(result.id));
           }}
         />

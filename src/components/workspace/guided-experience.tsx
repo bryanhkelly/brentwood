@@ -64,6 +64,9 @@ export type GuidedExperienceProps = {
   panelTarget?: HTMLElement | null;
   /** Route identity changes close only the contextual callout, not the learning panel. */
   path?: string;
+  /** Embed the help library inside another workspace without another launcher. */
+  embedded?: boolean;
+  onExit?: () => void;
 };
 
 const Content = lazy(() => import("./guided-experience-content"));

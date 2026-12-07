@@ -16,7 +16,7 @@ const announcement = {
   id: "guided-experiences-v1",
   title: "Introducing Help & learning",
   description:
-    "Find workspace tours and product updates in the application header. Choose which suggestions you want to see, or turn them all off.",
+    "Find workspace tours and product updates inside Ask. Choose which suggestions you want to see, or turn them all off.",
 };
 
 const roleSteps: Record<Persona, readonly [string, string]> = {
@@ -112,7 +112,7 @@ export function guideFor(persona: Persona, pilot: PilotState): GuideDefinition {
       {
         title: "Make it yours",
         description:
-          "Open your account menu to manage personal preferences. Return to Help & learning whenever you want to replay a tour or read an update.",
+          "Open your account menu to manage personal preferences. Return to Ask whenever you want to replay a tour or read an update.",
       },
     ],
   };
@@ -133,7 +133,7 @@ function guideLibrary(persona: Persona, pilot: PilotState): GuideDefinition[] {
         {
           title: "Work at your own pace",
           description:
-            "Use the workspace controls to review available information. Return to Help & learning for further guidance.",
+            "Use the workspace controls to review available information. Return to Ask for further guidance.",
         },
       ],
     },
@@ -211,6 +211,8 @@ export function ReferenceGuidance({
   onLevelChange,
   settingsHref,
   panelTarget,
+  embedded,
+  onExit,
 }: {
   persona: Persona;
   suggest: boolean;
@@ -220,6 +222,8 @@ export function ReferenceGuidance({
   onLevelChange: (level: GuidanceLevel) => void;
   settingsHref: string;
   panelTarget: HTMLElement | null;
+  embedded?: boolean;
+  onExit?: () => void;
 }) {
   const library = guideLibrary(persona, pilot);
   const [selected, setSelected] = useState(library[0]!.id);
@@ -234,6 +238,8 @@ export function ReferenceGuidance({
     <GuidedExperience
       path={path}
       panelTarget={panelTarget}
+      embedded={embedded}
+      onExit={onExit}
       guide={guide}
       library={library}
       onGuideSelect={(id) => {

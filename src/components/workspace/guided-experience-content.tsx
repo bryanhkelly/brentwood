@@ -31,8 +31,10 @@ export default function GuidedExperienceContent({
   settingsHref,
   panelTarget,
   path,
+  embedded = false,
+  onExit,
 }: GuidedExperienceProps) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(embedded);
   const [view, setView] = useState<"library" | "tour" | "preferences">("library");
   const [query, setQuery] = useState("");
   const launcher = useRef<HTMLButtonElement>(null);
@@ -59,6 +61,10 @@ export default function GuidedExperienceContent({
     !!announcement;
 
   function close() {
+    if (embedded && onExit) {
+      onExit();
+      return;
+    }
     setOpen(false);
     launcher.current?.focus();
   }
@@ -296,13 +302,15 @@ export default function GuidedExperienceContent({
 
   return (
     <>
-      <HelpLauncher
-        open={open}
-        onClick={() => (open ? close() : setOpen(true))}
-        buttonRef={launcher}
-        controls={panelId}
-        suggested={tourSuggested || updateSuggested}
-      />
+      {!embedded && (
+        <HelpLauncher
+          open={open}
+          onClick={() => (open ? close() : setOpen(true))}
+          buttonRef={launcher}
+          controls={panelId}
+          suggested={tourSuggested || updateSuggested}
+        />
+      )}
       {panelTarget ? createPortal(panel, panelTarget) : panel}
     </>
   );

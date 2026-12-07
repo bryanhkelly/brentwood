@@ -166,6 +166,8 @@ type ConversationProps = {
   activities?: ReactNode;
   preferences?: ReactNode;
   onOpenPreferences?: () => void;
+  onFind?: () => void;
+  help?: (onExit: () => void) => ReactNode;
   attachmentCount?: number;
   attachments?: ReactNode;
   draft: string;
@@ -200,6 +202,8 @@ function AssistantConversation({
   activities,
   preferences,
   onOpenPreferences,
+  onFind,
+  help,
   attachments,
   attachmentCount = 0,
   draft,
@@ -222,7 +226,7 @@ function AssistantConversation({
   const [historyOpen, setHistoryOpen] = useState(
     () => mode === "workspace" && typeof window !== "undefined" && window.matchMedia("(min-width: 1280px)").matches,
   );
-  const [view, setView] = useState<"conversation" | "activities" | "preferences">("conversation");
+  const [view, setView] = useState<"conversation" | "activities" | "preferences" | "help">("conversation");
   const [showAttachments, setShowAttachments] = useState(false);
   const stream = useRef<HTMLDivElement>(null);
   const composer = useRef<HTMLTextAreaElement>(null);
@@ -320,6 +324,8 @@ function AssistantConversation({
             iconOnly
             appearance="ghost"
             items={[
+              ...(onFind ? [{ id: "find", label: "Find in workspace" }] : []),
+              ...(help ? [{ id: "help", label: "Help & learning" }] : []),
               ...(enabled && activities ? [{ id: "activities", label: "My activities" }] : []),
               ...(onOpenPreferences || preferences ? [{ id: "preferences", label: "Ask preferences" }] : []),
               ...(current
@@ -327,6 +333,8 @@ function AssistantConversation({
                 : []),
             ]}
             onSelect={(id) => {
+              if (id === "find") onFind?.();
+              if (id === "help") setView("help");
               if (id === "activities") setView("activities");
               if (id === "preferences") {
                 if (onOpenPreferences) onOpenPreferences();
@@ -364,7 +372,7 @@ function AssistantConversation({
             <Button variant="ghost" onClick={() => setView("conversation")}>
               <ProductIcon name="back" /> Back to conversation
             </Button>
-            {view === "activities" ? activities : preferences}
+            {view === "help" ? help?.(() => setView("conversation")) : view === "activities" ? activities : preferences}
           </Stack>
         </div>
       ) : !enabled ? (
