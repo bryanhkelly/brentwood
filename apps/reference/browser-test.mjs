@@ -84,7 +84,7 @@ try {
   await page.reload();
   assert.equal(await page.getByLabel("Preferred name").inputValue(), "Alex");
   await verifySurface("account-personal-information");
-  await page.getByRole("link", { name: "Notifications", exact: true }).first().click();
+  await page.getByRole("link", { name: "Notifications", exact: true }).click();
   await page.getByRole("heading", { name: "Notifications", exact: true }).waitFor();
   await page.getByRole("checkbox", { name: "Announcements — Email" }).check();
   await page.getByRole("button", { name: "Save preferences" }).click();

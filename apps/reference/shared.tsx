@@ -13,7 +13,8 @@ import {
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning";
 import { activities, meetings } from "../../src/reference/fixtures/pilot-teaching";
 import { routes } from "./routes";
-import { instructorFor, progress, credentialProjection, type PilotState } from "./state";
+import type { Persona } from "./persona";
+import { instructorFor, progress, credentialProjection, sendPilotMessage, type PilotState } from "./state";
 
 export type SharedKind =
   | "assignments"
@@ -30,11 +31,13 @@ export type SharedKind =
 
 export function SharedExperience({
   kind,
+  persona,
   state,
   update,
   go,
 }: {
   kind: SharedKind;
+  persona: Persona;
   state: PilotState;
   update: (next: PilotState) => void;
   go: (path: string) => void;
@@ -94,31 +97,35 @@ export function SharedExperience({
   }
   if (kind === "messages") {
     const subject = "Welcome to AI & Digital Skills";
+    const authorized = persona === "dashboard" || persona === "teaching";
+    const sender = persona === "teaching" ? "instructor" : "learner";
+    const counterpart = sender === "instructor" ? "Alex Morgan" : instructorFor(state).name;
     const messages: ConversationMessage[] = [
       {
         id: "welcome",
         author: instructorFor(state).name,
         body: "Welcome, Alex. Bring your questions to our next session.",
         timeLabel: "Dec 6",
+        own: sender === "instructor",
       },
-      ...state.replies.map((body, i) => ({
+      ...state.replies.map((reply, i) => ({
         id: "reply-" + i,
-        author: "Alex Morgan",
-        body,
+        author: reply.sender === "learner" ? "Alex Morgan" : instructorFor(state).name,
+        body: reply.body,
         timeLabel: "Demo session",
-        own: true,
+        own: reply.sender === sender,
       })),
     ];
     return (
       <CommunicationsPage
-        context="Community learning"
+        context={persona === "practice" ? "Independent educator practice" : "Community learning"}
         threads={{
           kind: "ready",
-          value: (subject + instructorFor(state).name).toLowerCase().includes(query.toLowerCase())
+          value: authorized && (subject + counterpart).toLowerCase().includes(query.toLowerCase())
             ? [
                 {
                   id: "welcome",
-                  title: instructorFor(state).name,
+                  title: counterpart,
                   subject,
                   context: pilotClass.title,
                   preview: messages.at(-1)?.body,
@@ -128,12 +135,12 @@ export function SharedExperience({
             : [],
         }}
         detail={
-          selected
+          selected && authorized
             ? {
                 kind: "ready",
                 value: {
                   id: "welcome",
-                  title: instructorFor(state).name,
+                  title: counterpart,
                   context: pilotClass.title,
                   subject,
                   messages,
@@ -142,7 +149,7 @@ export function SharedExperience({
                     onChange: setDraft,
                     state: { kind: "editing" },
                     onSend: () => {
-                      if (draft.body.trim()) update({ ...state, replies: [...state.replies, draft.body.trim()] });
+                      if (authorized && draft.body.trim()) update(sendPilotMessage(state, sender, draft.body));
                       setDraft({ subject: "", body: "" });
                     },
                   },

@@ -30,8 +30,12 @@ export function readAccountPreferences(): AccountPreferences {
     const raw: unknown = JSON.parse(localStorage.getItem(accountStorageKey) ?? "{}");
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
     return Object.fromEntries(
-      Object.entries(raw).filter(([, value]) => value && typeof value === "object" && !Array.isArray(value))
-        .map(([key, value]) => [key, Object.fromEntries(Object.entries(value).filter(([, field]) => typeof field === "string"))]),
+      Object.entries(raw)
+        .filter(([, value]) => value && typeof value === "object" && !Array.isArray(value))
+        .map(([key, value]) => [
+          key,
+          Object.fromEntries(Object.entries(value).filter(([, field]) => typeof field === "string")),
+        ]),
     );
   } catch {
     return {};
@@ -52,7 +56,8 @@ const identities: Record<Persona, { name: string; role: string }> = {
 
 export function accountIdentity(persona: Persona, state: PilotState, values: AccountValues) {
   const identity = identities[persona];
-  const professional = persona === "teaching" ? state.privateProfile : persona === "practice" ? state.educatorPrivateProfile : undefined;
+  const professional =
+    persona === "teaching" ? state.privateProfile : persona === "practice" ? state.educatorPrivateProfile : undefined;
   return {
     name: values.preferredName?.trim() || professional?.displayName || identity.name,
     role: identity.role,
@@ -77,8 +82,18 @@ const fields: Partial<Record<AccountSection, readonly Setting[]>> = {
     { id: "pronouns", label: "Pronouns (optional)" },
   ],
   privacy: [
-    { id: "discoverability", label: "Profile discoverability preference", options: ["Only me", "Authorized organization members"], initial: "Only me" },
-    { id: "contactVisibility", label: "Contact details", options: ["Only me", "Authorized staff for an approved purpose"], initial: "Only me" },
+    {
+      id: "discoverability",
+      label: "Profile discoverability preference",
+      options: ["Only me", "Authorized organization members"],
+      initial: "Only me",
+    },
+    {
+      id: "contactVisibility",
+      label: "Contact details",
+      options: ["Only me", "Authorized staff for an approved purpose"],
+      initial: "Only me",
+    },
   ],
   appearance: [
     { id: "theme", label: "Theme", options: ["System", "Light", "Dark"], initial: "System" },
@@ -86,11 +101,21 @@ const fields: Partial<Record<AccountSection, readonly Setting[]>> = {
   ],
   language: [
     { id: "locale", label: "Regional format", options: ["en-US", "en-GB", "es-US"], initial: "en-US" },
-    { id: "timezone", label: "Time zone", options: ["America/Los_Angeles", "America/Chicago", "America/New_York", "UTC"], initial: "America/Los_Angeles" },
+    {
+      id: "timezone",
+      label: "Time zone",
+      options: ["America/Los_Angeles", "America/Chicago", "America/New_York", "UTC"],
+      initial: "America/Los_Angeles",
+    },
   ],
   accessibility: [
     { id: "captions", label: "Caption preference", options: ["When available", "Always"], initial: "When available" },
-    { id: "motion", label: "Motion preference", options: ["Use device settings", "Prefer reduced motion"], initial: "Use device settings" },
+    {
+      id: "motion",
+      label: "Motion preference",
+      options: ["Use device settings", "Prefer reduced motion"],
+      initial: "Use device settings",
+    },
   ],
   calendar: [
     { id: "weekStart", label: "First day of week", options: ["Monday", "Sunday"], initial: "Monday" },
@@ -98,7 +123,12 @@ const fields: Partial<Record<AccountSection, readonly Setting[]>> = {
     { id: "workEnd", label: "Working hours end", type: "time", initial: "17:00" },
   ],
   communication: [
-    { id: "presence", label: "Presence preference", options: ["Available", "Busy", "Do not disturb"], initial: "Available" },
+    {
+      id: "presence",
+      label: "Presence preference",
+      options: ["Available", "Busy", "Do not disturb"],
+      initial: "Available",
+    },
     { id: "signature", label: "Message signature" },
   ],
   learning: [
@@ -107,11 +137,27 @@ const fields: Partial<Record<AccountSection, readonly Setting[]>> = {
     { id: "reminders", label: "Study reminders", options: ["Daily", "Weekly", "Off"], initial: "Weekly" },
   ],
   ai: [
-    { id: "aiAssistance", label: "AI assistance preference", options: ["Ask before using", "Off"], initial: "Ask before using" },
+    {
+      id: "aiAssistance",
+      label: "AI assistance preference",
+      options: ["Ask before using", "Off"],
+      initial: "Ask before using",
+    },
   ],
 };
 
-const notificationCategories = ["Announcements", "Direct messages", "Class discussions", "Assignments", "Grades & feedback", "Attendance", "Calendar reminders", "Enrollment updates", "Community activity", "Product updates"];
+const notificationCategories = [
+  "Announcements",
+  "Direct messages",
+  "Class discussions",
+  "Assignments",
+  "Grades & feedback",
+  "Attendance",
+  "Calendar reminders",
+  "Enrollment updates",
+  "Community activity",
+  "Product updates",
+];
 const notificationChannels = ["In-app", "Email", "SMS", "Push"];
 
 export function AccountExperience({
@@ -163,8 +209,14 @@ export function AccountExperience({
         }}
         actions={
           <Inline>
-            <Button onClick={() => go(professional ? professionalPath : accountSectionPath("personal"))}>Edit profile</Button>
-            {professional && <Button variant="outline" onClick={() => go(publicPath)}>View published profile</Button>}
+            <Button onClick={() => go(professional ? professionalPath : accountSectionPath("personal"))}>
+              Edit profile
+            </Button>
+            {professional && (
+              <Button variant="outline" onClick={() => go(publicPath)}>
+                View published profile
+              </Button>
+            )}
           </Inline>
         }
         rail={
@@ -193,31 +245,54 @@ export function AccountExperience({
       <Stack gap="relaxed">
         {section === "overview" ? (
           <>
-            <Notice>Fictional reference identity. Personal preferences are separate from institutional records and permissions.</Notice>
+            <Notice>
+              Fictional reference identity. Personal preferences are separate from institutional records and
+              permissions.
+            </Notice>
             <Field label="Find a setting">
-              <Input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search account settings" />
+              <Input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search account settings"
+              />
             </Field>
             <Grid columns={3}>
-              {accountSections.filter((item) => item.id !== "overview" && item.label.toLowerCase().includes(query.trim().toLowerCase())).map((item) => (
-                <Panel key={item.id} title={item.label}>
-                  {destination("Open " + item.label.toLowerCase(), accountSectionPath(item.id))}
-                </Panel>
-              ))}
+              {accountSections
+                .filter(
+                  (item) => item.id !== "overview" && item.label.toLowerCase().includes(query.trim().toLowerCase()),
+                )
+                .map((item) => (
+                  <Panel key={item.id} title={item.label}>
+                    {destination("Open " + item.label.toLowerCase(), accountSectionPath(item.id))}
+                  </Panel>
+                ))}
             </Grid>
-            <Button variant="outline" onClick={() => go(homeFor(persona))}>Return to workspace</Button>
+            <Button variant="outline" onClick={() => go(homeFor(persona))}>
+              Return to workspace
+            </Button>
           </>
         ) : section === "notifications" ? (
-          <Panel title="Delivery preferences" description="Choose channels for nonessential notifications. Security and safety notices cannot be disabled.">
+          <Panel
+            title="Delivery preferences"
+            description="Choose channels for nonessential notifications. Security and safety notices cannot be disabled."
+          >
             <Stack gap="relaxed">
               {notificationCategories.map((category) => (
                 <Stack key={category} gap="compact">
-                  <Typography as="h3" variant="subheading">{category}</Typography>
+                  <Typography as="h3" variant="subheading">
+                    {category}
+                  </Typography>
                   <Grid columns={4}>
                     {notificationChannels.map((channel) => {
                       const id = category + ":" + channel;
                       return (
                         <Field key={channel} label={channel}>
-                          <Checkbox aria-label={category + " — " + channel} checked={(draft[id] ?? (channel === "In-app" ? "on" : "off")) === "on"} onChange={(event) => set(id, event.target.checked ? "on" : "off")} />
+                          <Checkbox
+                            aria-label={category + " — " + channel}
+                            checked={(draft[id] ?? (channel === "In-app" ? "on" : "off")) === "on"}
+                            onChange={(event) => set(id, event.target.checked ? "on" : "off")}
+                          />
                         </Field>
                       );
                     })}
@@ -226,16 +301,33 @@ export function AccountExperience({
               ))}
               <Field label="Email digest">
                 <Select value={draft.digest ?? "Daily"} onChange={(event) => set("digest", event.target.value)}>
-                  {["Immediately", "Daily", "Weekly", "Never"].map((option) => <option key={option}>{option}</option>)}
+                  {["Immediately", "Daily", "Weekly", "Never"].map((option) => (
+                    <option key={option}>{option}</option>
+                  ))}
                 </Select>
               </Field>
               <Field label="Quiet hours">
-                <Checkbox checked={draft.quietHours === "on"} onChange={(event) => set("quietHours", event.target.checked ? "on" : "off")} />
+                <Checkbox
+                  checked={draft.quietHours === "on"}
+                  onChange={(event) => set("quietHours", event.target.checked ? "on" : "off")}
+                />
               </Field>
               {draft.quietHours === "on" && (
                 <Grid columns={2}>
-                  <Field label="From"><Input type="time" value={draft.quietFrom ?? "21:00"} onChange={(event) => set("quietFrom", event.target.value)} /></Field>
-                  <Field label="Until"><Input type="time" value={draft.quietUntil ?? "07:00"} onChange={(event) => set("quietUntil", event.target.value)} /></Field>
+                  <Field label="From">
+                    <Input
+                      type="time"
+                      value={draft.quietFrom ?? "21:00"}
+                      onChange={(event) => set("quietFrom", event.target.value)}
+                    />
+                  </Field>
+                  <Field label="Until">
+                    <Input
+                      type="time"
+                      value={draft.quietUntil ?? "07:00"}
+                      onChange={(event) => set("quietUntil", event.target.value)}
+                    />
+                  </Field>
                 </Grid>
               )}
               <Notice>Preferences are saved in this browser. No messages are sent by the reference application.</Notice>
@@ -245,21 +337,49 @@ export function AccountExperience({
           </Panel>
         ) : settings ? (
           <Panel title={label}>
-            <form onSubmit={(event) => { event.preventDefault(); save(); }}>
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                save();
+              }}
+            >
               <Stack gap="relaxed">
-                {section === "personal" && <RecordFacts items={[{ label: "Demo sign-in email", value: identity.email }, { label: "Account role", value: identity.role }]} />}
+                {section === "personal" && (
+                  <RecordFacts
+                    items={[
+                      { label: "Demo sign-in email", value: identity.email },
+                      { label: "Account role", value: identity.role },
+                    ]}
+                  />
+                )}
                 {settings.map((setting) => (
                   <Field key={setting.id} label={setting.label}>
                     {setting.options ? (
-                      <Select value={draft[setting.id] ?? setting.initial ?? setting.options[0]} onChange={(event) => set(setting.id, event.target.value)}>
-                        {setting.options.map((option) => <option key={option}>{option}</option>)}
+                      <Select
+                        value={draft[setting.id] ?? setting.initial ?? setting.options[0]}
+                        onChange={(event) => set(setting.id, event.target.value)}
+                      >
+                        {setting.options.map((option) => (
+                          <option key={option}>{option}</option>
+                        ))}
                       </Select>
                     ) : (
-                      <Input type={setting.type ?? "text"} value={draft[setting.id] ?? setting.initial ?? ""} maxLength={160} onChange={(event) => set(setting.id, event.target.value)} />
+                      <Input
+                        type={setting.type ?? "text"}
+                        value={draft[setting.id] ?? setting.initial ?? ""}
+                        maxLength={160}
+                        onChange={(event) => set(setting.id, event.target.value)}
+                      />
                     )}
                   </Field>
                 ))}
-                <Notice>{section === "personal" ? "Personal details do not change official identity, verified contact information or institutional records." : section === "privacy" ? "These preferences do not grant access or publish information. Existing faculty publication remains a separate action." : "Reference preferences are stored locally; production policy and downstream behavior require the owning service."}</Notice>
+                <Notice>
+                  {section === "personal"
+                    ? "Personal details do not change official identity, verified contact information or institutional records."
+                    : section === "privacy"
+                      ? "These preferences do not grant access or publish information. Existing faculty publication remains a separate action."
+                      : "Reference preferences are stored locally; production policy and downstream behavior require the owning service."}
+                </Notice>
                 <Button type="submit">Save preferences</Button>
                 {saved && <Notice tone="success">Preferences saved.</Notice>}
               </Stack>
@@ -269,7 +389,12 @@ export function AccountExperience({
           <>
             <Panel title="Sign-in methods">
               <Stack>
-                <RecordFacts items={[{ label: "Account email", value: identity.email }, { label: "Method", value: "Fictional access code" }]} />
+                <RecordFacts
+                  items={[
+                    { label: "Account email", value: identity.email },
+                    { label: "Method", value: "Fictional access code" },
+                  ]}
+                />
                 <Notice>Passwords, passkeys, MFA and recovery providers are not connected to this reference.</Notice>
                 {destination("Explore account recovery", routes.accountAccess.path)}
               </Stack>
@@ -277,38 +402,66 @@ export function AccountExperience({
             <Panel title="Active sessions">
               <Stack>
                 <RecordFacts items={[{ label: "Current session", value: "This reference browser" }]} />
-                <Button variant="outline" onClick={onSignOut}>End current session</Button>
+                <Button variant="outline" onClick={onSignOut}>
+                  End current session
+                </Button>
               </Stack>
             </Panel>
           </>
         ) : section === "organizations" ? (
           <Panel title="Current workspace">
             <Stack>
-              <RecordFacts items={[{ label: "Context", value: identity.role }, { label: "Membership", value: "Reference persona" }]} />
-              <Notice>Workspace choices are fictional demo contexts, not granted memberships. Saved locations do not grant access.</Notice>
-              <Button variant="outline" onClick={() => go(homeFor(persona))}>Open current workspace</Button>
-              {persona === "practice" && destination("Manage faculty affiliations and invitations", routes.affiliations.path)}
+              <RecordFacts
+                items={[
+                  { label: "Context", value: identity.role },
+                  { label: "Membership", value: "Reference persona" },
+                ]}
+              />
+              <Notice>
+                Workspace choices are fictional demo contexts, not granted memberships. Saved locations do not grant
+                access.
+              </Notice>
+              <Button variant="outline" onClick={() => go(homeFor(persona))}>
+                Open current workspace
+              </Button>
+              {persona === "practice" &&
+                destination("Manage faculty affiliations and invitations", routes.affiliations.path)}
               {persona === "siteHome" && destination("Manage organization settings", routes.settings.path)}
             </Stack>
           </Panel>
         ) : section === "family" ? (
           <Panel title="Authorized family relationships">
             <Stack>
-              {persona === "family" ? destination("Open family overview", routes.family.path) : <Notice>No family relationships are supplied for this reference identity.</Notice>}
-              <Typography as="p" tone="muted">Guardian authority and dependent records are independently verified in the production platform.</Typography>
+              {persona === "family" ? (
+                destination("Open family overview", routes.family.path)
+              ) : (
+                <Notice>No family relationships are supplied for this reference identity.</Notice>
+              )}
+              <Typography as="p" tone="muted">
+                Guardian authority and dependent records are independently verified in the production platform.
+              </Typography>
             </Stack>
           </Panel>
         ) : section === "integrations" ? (
           <Panel title="Connected applications">
             <Stack>
-              <RecordFacts items={["Google", "Microsoft", "Zoom", "Calendar"].map((name) => ({ label: name, value: "Not connected" }))} />
-              <Notice>Live connections and provider permissions are intentionally unavailable in the static reference.</Notice>
+              <RecordFacts
+                items={["Google", "Microsoft", "Zoom", "Calendar"].map((name) => ({
+                  label: name,
+                  value: "Not connected",
+                }))}
+              />
+              <Notice>
+                Live connections and provider permissions are intentionally unavailable in the static reference.
+              </Notice>
             </Stack>
           </Panel>
         ) : section === "billing" ? (
           <Panel title="Personal billing">
             <Stack>
-              <Notice>No payment methods, subscriptions or personal invoices are supplied for this fictional identity.</Notice>
+              <Notice>
+                No payment methods, subscriptions or personal invoices are supplied for this fictional identity.
+              </Notice>
               {persona === "practice" && destination("Practice earnings", routes.educatorEarnings.path)}
               {persona === "dashboard" && destination("Explore purchasing", routes.purchase.path)}
             </Stack>
@@ -316,7 +469,10 @@ export function AccountExperience({
         ) : (
           <Panel title="Your information">
             <Stack>
-              <Notice>Account export, consent history and account closure require production identity and retention services. No account deletion or real data transfer occurs in this reference.</Notice>
+              <Notice>
+                Account export, consent history and account closure require production identity and retention services.
+                No account deletion or real data transfer occurs in this reference.
+              </Notice>
               {persona === "dashboard" && destination("View learning activity", routes.activity.path)}
               {destination("Manage privacy preferences", accountSectionPath("privacy"))}
             </Stack>

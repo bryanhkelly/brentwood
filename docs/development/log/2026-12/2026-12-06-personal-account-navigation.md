@@ -11,3 +11,7 @@ CAN OS baseline e8a513cded5e3140551f92e2ef464444b49f3324: `docs/product/MY-CAN-U
 ## Verification and limits
 
 Browser assertions cover account navigation, local save/reload, notification preferences, profile projection and existing sign-out/reset through the menu. CI and actual visual capture still require execution. Connected applications, verified security methods, actual account sessions, privacy enforcement, payment records, account export and consent actions are not production implementations. Regional formatting and theme/density are reference UI preferences; other preferences are examples, not downstream policy enforcement. Account state is isolated by fictional persona. No backend changes. Base revision db1b1cf8ee5f5f4c6a79b03d4dc73b8780bcf462.
+
+## Reconciliation
+
+The initial reference application test, TypeScript/Vite build and Chromium journey passed in workflow run 47729910582, as did documentation checks and lint. Overall verification stopped at formatting (including preexisting drift). Reconciled concurrent licensing, procurement, shared communication and reference design changes against current main and applied the matching formatter hunks without overwriting those changes. Catalog consolidation paths reflect the new account-owned destinations. Reverification is required for the reconciled revision.

@@ -4,6 +4,8 @@ import {
   Notice,
   Panel,
   StaffClassWorkspacePage,
+  Stack,
+  Typography,
   TeachingDashboardPage,
   type AttendanceRecord,
   type ScoreRecord,
@@ -12,6 +14,7 @@ import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-lea
 import { activities, meetings } from "../../src/reference/fixtures/pilot-teaching";
 import { exampleClassArtwork } from "../../src/reference/fixtures/example-record-images";
 import { enrolledPeople, instructorFor, type PilotState } from "./state";
+import { licensedMaterials, licensingCourses } from "./licensing-state";
 
 export type StaffMode = "instructor" | "facilitator";
 
@@ -87,6 +90,7 @@ export function StaffClass({
     ]),
   );
   const facilitator = mode === "facilitator";
+  const materials = licensedMaterials(state.licensing, licensingCourses(state.educatorCurriculum, state.educatorAuthoredCourses));
   return (
     <StaffClassWorkspacePage
       state={{
@@ -136,6 +140,19 @@ export function StaffClass({
           </Button>
         </Panel>
       }
+      resources={!facilitator && materials.length > 0 ? (
+        <Stack gap="relaxed">
+          {materials.map(({ license, listing, items }) => (
+            <Panel key={license.id} title={listing.title} description={"Licensed supplemental curriculum · Version " + listing.version + " · " + state.educatorPublicProfile.displayName}>
+              <Stack>
+                {items.map((item) => (
+                  <Panel key={item.id} title={item.title}><Typography as="p">{item.body}</Typography></Panel>
+                ))}
+              </Stack>
+            </Panel>
+          ))}
+        </Stack>
+      ) : undefined}
       attendance={{
         matrix: {
           learners,

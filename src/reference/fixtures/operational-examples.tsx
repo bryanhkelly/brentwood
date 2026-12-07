@@ -1,5 +1,16 @@
 import { useState } from "react";
 import {
+  advanceEngagement,
+  changeGrant,
+  grantRoles,
+  grantScopes,
+  initialEngagement,
+  initialRegistry,
+  serviceSlots,
+  type EngagementRecord,
+  type GrantRegistry,
+} from "./engagement-state";
+import {
   audienceCatalog,
   campaignProjection,
   campaignSenders,
@@ -15,25 +26,29 @@ import {
   PlatformAccountsPage,
   type EngagementStatus,
   type EngagementView,
-  type PlatformGrant,
   type ReportChartSpec,
   type ToastMessage,
 } from "../../index";
 
-export function ProfessionalServices() {
+export function ProfessionalServices({
+  record,
+  onChange,
+}: {
+  record?: EngagementRecord;
+  onChange?: (record: EngagementRecord) => void;
+} = {}) {
   const [view, setView] = useState<EngagementView>("discover");
-  const [status, setStatus] = useState<EngagementStatus>("none");
+  const [local, setLocal] = useState(initialEngagement);
+  const current = record ?? local;
+  const persist = onChange ?? setLocal;
+  const { status, provider, service, slot, agreedSlot } = current;
   const [viewpoint, setViewpoint] = useState<"organization" | "provider">("organization");
-  const [provider, setProvider] = useState("avery");
-  const [service, setService] = useState("curriculum");
-  const [slot, setSlot] = useState("December 12, 2026 · 10:00 AM Pacific");
-  const [agreedSlot, setAgreedSlot] = useState("");
   const providers = [
     { value: "avery", label: "Avery Consulting" },
     { value: "northbridge", label: "Northbridge Learning" },
   ];
   function advance(next: EngagementStatus) {
-    if (status !== "cancelled") setStatus(next);
+    persist(advanceEngagement(current, next));
   }
   return (
     <ProfessionalServicesPage
@@ -46,20 +61,29 @@ export function ProfessionalServices() {
       availability="November–December"
       service={service}
       slot={slot}
-      slots={["December 12, 2026 · 10:00 AM Pacific", "December 15, 2026 · 1:00 PM Pacific"]}
+      slots={serviceSlots}
       agreedSlot={agreedSlot}
       earnings="$2,400 illustrative provider earnings"
       onViewChange={setView}
       onViewpointChange={setViewpoint}
-      onProviderChange={setProvider}
-      onServiceChange={setService}
-      onSlotChange={setSlot}
+      onProviderChange={(provider) => {
+        if ((status === "none" || status === "cancelled") && providers.some((item) => item.value === provider)) {
+          persist({ ...current, provider });
+        }
+      }}
+      onServiceChange={(service) => {
+        if ((status === "none" || status === "cancelled") && ["curriculum", "training"].includes(service)) {
+          persist({ ...current, service });
+        }
+      }}
+      onSlotChange={(slot) => {
+        if (status === "accepted" && serviceSlots.some((value) => value === slot)) persist({ ...current, slot });
+      }}
       onRequest={() => {
-        setStatus("requested");
+        advance("requested");
         setView("acceptance");
       }}
       onAgreeSchedule={() => {
-        setAgreedSlot(slot);
         advance("scheduled");
       }}
       onAdvance={advance}
@@ -67,7 +91,13 @@ export function ProfessionalServices() {
   );
 }
 
-export function PlatformAdministration() {
+export function PlatformAdministration({
+  registry,
+  onChange,
+}: {
+  registry?: GrantRegistry;
+  onChange?: (registry: GrantRegistry) => void;
+} = {}) {
   const people = [
     { value: "jordan", label: "Jordan Ellis", description: "jordan@example.com" },
     { value: "alex", label: "Alex Morgan", description: "alex@example.com" },
@@ -81,56 +111,10 @@ export function PlatformAdministration() {
   const [page, setPage] = useState(1);
   const [inspect, setInspect] = useState(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
-  const [history, setHistory] = useState<string[]>([
-    "November 30, 2026 · Jordan Ellis retained Site leader for North site.",
-  ]);
-  const [grants, setGrants] = useState<PlatformGrant[]>([
-    {
-      id: "jordan",
-      personId: "jordan",
-      name: "Jordan Ellis",
-      email: "jordan@example.com",
-      role: "Site leader",
-      scope: "North site",
-      state: "Active",
-    },
-    {
-      id: "alex",
-      personId: "alex",
-      name: "Alex Morgan",
-      email: "alex@example.com",
-      role: "Instructor",
-      scope: "North site",
-      state: "Active",
-    },
-    {
-      id: "sam",
-      personId: "sam",
-      name: "Sam Rivera",
-      email: "sam@example.com",
-      role: "Guardian",
-      scope: "Family authority",
-      state: "Pending",
-    },
-    {
-      id: "riley",
-      personId: "riley",
-      name: "Riley Chen",
-      email: "riley@example.com",
-      role: "Registrar",
-      scope: "Central learning center",
-      state: "Active",
-    },
-    {
-      id: "avery",
-      personId: "avery",
-      name: "Avery Chen",
-      email: "avery@example.com",
-      role: "Instructor",
-      scope: "North site",
-      state: "Active",
-    },
-  ]);
+  const [local, setLocal] = useState(initialRegistry);
+  const current = registry ?? local;
+  const persist = onChange ?? setLocal;
+  const { grants, history } = current;
   const person = people.find((item) => item.value === personId);
   const selected = grants.find((grant) => grant.personId === personId);
   const pageSize = 3;
@@ -138,19 +122,17 @@ export function PlatformAdministration() {
   const visible = grants.slice((page - 1) * pageSize, page * pageSize);
   function save() {
     if (!person) return;
-    setGrants((current) =>
-      current.map((grant) => (grant.personId === person.value ? { ...grant, role, scope, state: "Active" } : grant)),
-    );
-    setHistory((current) => [`${role} granted to ${person.label} for ${scope}.`, ...current]);
+    const next = changeGrant(current, person.value, role, scope);
+    if (next === current) return;
+    persist(next);
     setToasts([{ id: "saved", title: "Role grant saved", description: `${person.label} · ${role}`, tone: "success" }]);
     setInspect(true);
   }
   function revoke() {
     if (!person || !selected || selected.state === "Revoked") return;
-    setGrants((current) =>
-      current.map((grant) => (grant.personId === person.value ? { ...grant, state: "Revoked" } : grant)),
-    );
-    setHistory((current) => [`Access revoked for ${person.label}.`, ...current]);
+    const next = changeGrant(current, person.value, role, scope, true);
+    if (next === current) return;
+    persist(next);
     setToasts([{ id: "revoked", title: "Access revoked", description: person.label, tone: "attention" }]);
   }
   return (
@@ -159,9 +141,9 @@ export function PlatformAdministration() {
       people={people}
       personId={personId}
       role={role}
-      roles={["Site coordinator", "Registrar", "Curriculum provider"]}
+      roles={grantRoles}
       scope={scope}
-      scopes={["North site", "Central learning center"]}
+      scopes={grantScopes}
       grants={visible}
       page={page}
       pageCount={pageCount}

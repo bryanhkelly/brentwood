@@ -37,6 +37,7 @@ import {
 } from "../../src/reference/fixtures/curriculum-state.ts";
 
 import { initialPractice, restorePractice, type PracticeState } from "./educator-state.ts";
+import { initialLicensing, licensingCourses, restoreLicensing, type LicensingState } from "./licensing-state.ts";
 
 import {
   completionConfirmed,
@@ -52,6 +53,15 @@ import {
   restoreCommerce,
   type CommerceSnapshot,
 } from "../../src/reference/fixtures/commerce-state.ts";
+
+import {
+  initialEngagement,
+  initialRegistry,
+  restoreEngagement,
+  restoreRegistry,
+  type EngagementRecord,
+  type GrantRegistry,
+} from "../../src/reference/fixtures/engagement-state.ts";
 
 export const independentProfile: ProfileVersion = {
   displayName: "Marcus Johnson",
@@ -83,9 +93,14 @@ const independentCurriculumSeed: CurriculumSnapshot = {
 
 export const storageKey = "brentwood-reference:pilot:v1";
 
+export type PilotMessage = { sender: "learner" | "instructor"; body: string };
+
 export type PilotState = {
   commerce: CommerceSnapshot;
+  engagement: EngagementRecord;
+  grantRegistry: GrantRegistry;
   practice: PracticeState;
+  licensing: LicensingState;
   educatorCurriculum: CurriculumSnapshot;
   educatorAuthoredCourses: AuthoredCourse[];
   educatorPrivateProfile: ProfileVersion;
@@ -117,7 +132,7 @@ export type PilotState = {
   attendance: Record<string, string>;
   scores: Record<string, string>;
   applicantEnrolled: boolean;
-  replies: string[];
+  replies: PilotMessage[];
   noticeRead: boolean;
   privateProfile: ProfileVersion;
   publicProfile: ProfileVersion;
@@ -129,7 +144,10 @@ export type PilotState = {
 export function initialState(): PilotState {
   return {
     commerce: initialCommerce(),
+    engagement: initialEngagement(),
+    grantRegistry: initialRegistry(),
     practice: initialPractice(),
+    licensing: initialLicensing(),
     educatorCurriculum: structuredClone(independentCurriculumSeed),
     educatorAuthoredCourses: [],
     educatorPrivateProfile: { ...independentProfile },
@@ -227,7 +245,10 @@ export function restoreState(raw: string | null): PilotState {
     const educatorAuthoredCourses = restoreAuthoredCourses(value.educatorAuthoredCourses);
     return reconcileLaunchReadiness({
       commerce: restoreCommerce(value.commerce),
+      engagement: restoreEngagement(value.engagement),
+      grantRegistry: restoreRegistry(value.grantRegistry),
       practice: restorePractice(value.practice, educatorCurriculum, educatorAuthoredCourses),
+      licensing: restoreLicensing(value.licensing, licensingCourses(educatorCurriculum, educatorAuthoredCourses)),
       educatorCurriculum,
       educatorAuthoredCourses,
       educatorPrivateProfile: restoreProfile(value.educatorPrivateProfile, independentProfile),
@@ -269,7 +290,7 @@ export function restoreState(raw: string | null): PilotState {
       attendance,
       scores,
       applicantEnrolled: value.applicantEnrolled === true,
-      replies: Array.isArray(value.replies) ? value.replies.filter((v: unknown) => typeof v === "string") : [],
+      replies: restorePilotMessages(value.replies),
       noticeRead: value.noticeRead === true,
       privateProfile: restoreProfile(value.privateProfile),
       publicProfile: restoreProfile(value.publicProfile),
@@ -528,4 +549,20 @@ export function pinClassCurriculum(state: PilotState): PilotState {
   if (state.classCurriculumVersion !== null || state.deploymentCurriculumVersion === null) return state;
   if (!state.curriculum.versions.some((item) => item.id === state.deploymentCurriculumVersion)) return state;
   return { ...state, classCurriculumVersion: state.deploymentCurriculumVersion };
+}
+
+function restorePilotMessages(raw: unknown): PilotMessage[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((item): PilotMessage[] => {
+    const sender = typeof item === "string" ? "learner" : item?.sender;
+    const body = typeof item === "string" ? item : item?.body;
+    return (sender === "learner" || sender === "instructor") && typeof body === "string" && body.trim()
+      ? [{ sender, body: body.trim().slice(0, 4000) }]
+      : [];
+  });
+}
+
+export function sendPilotMessage(state: PilotState, sender: PilotMessage["sender"], body: string): PilotState {
+  if (!body.trim() || (sender !== "learner" && sender !== "instructor")) return state;
+  return { ...state, replies: [...state.replies, { sender, body: body.trim().slice(0, 4000) }] };
 }

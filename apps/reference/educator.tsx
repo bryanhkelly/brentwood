@@ -47,6 +47,7 @@ import {
 } from "./educator-state";
 import { educatorClassPath, educatorCoursePath, routes } from "./routes";
 import { educatorCourses, primaryEducatorCourse } from "./curriculum";
+import { licensingTotals } from "./licensing-state";
 import { instructorFor, siteProjection, type PilotState } from "./state";
 
 type Kind =
@@ -178,6 +179,7 @@ export function EducatorExperience({
                 ["My curriculum", "Create and publish learning content", "class", routes.educatorCurriculum.path],
                 ["My offerings", "Propose and publish classes", "program", routes.offerings.path],
                 ["Earnings", "Review practice finances", "evidence", routes.educatorEarnings.path],
+                ["Curriculum licensing", "Publish and license your content", "class", routes.publisherLicensing.path],
               ] as const).map(([label, description, icon, path]) => (
                 <DashboardShortcut key={path} title={label} description={description} icon={<ProductIcon name={icon} />}>
                   <Link href={"#" + path}>{label}</Link>
@@ -227,11 +229,13 @@ export function EducatorExperience({
                 <Stack>
                   <RecordFacts columns={1} items={[
                     { label: "Accepted commercial terms", value: String(practiceSites.filter((key) => !!activeAgreement(practice, key)).length) },
+                    { label: "Curriculum licenses", value: String(licensingTotals(state.licensing).acquired) },
                     { label: "Curriculum", value: state.educatorCurriculum.published === null ? "Draft" : "Published" },
                     { label: "Class", value: proposal?.status ?? "Not submitted" },
                   ]} />
                   <Button variant="outline" onClick={open("educatorProfile")}>Edit professional profile</Button>
                   <Button variant="outline" onClick={open("educatorAgreements")}>Manage agreements</Button>
+                  <Button variant="outline" onClick={open("publisherLicensing")}>Manage curriculum licenses</Button>
                 </Stack>
               </DashboardPanel>
               <DashboardPanel title="Sponsored opportunities">
