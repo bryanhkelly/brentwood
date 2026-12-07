@@ -413,7 +413,7 @@ function AssistantConversation({
                   }
                 }}
               >
-                {showAttachments && attachments && <div className="border-b border-border p-3">{attachments}</div>}
+                {showAttachments && attachments && <div className="max-h-44 overflow-y-auto border-b border-border p-3">{attachments}</div>}
                 <Textarea
                   ref={composer}
                   aria-label="Message Ask"

@@ -75,9 +75,9 @@ try {
   // Ask uses the same fictional state in the panel, full workspace, and registrar.
   await page.goto(origin + "/#/registrar");
   await page.getByRole("button", { name: "Ask", exact: true }).click();
-  assert.equal(await page.getByRole("textbox", { name: "Search conversations" }).count(), 0);
+  assert.equal(await page.getByRole("searchbox", { name: "Search conversations" }).count(), 0);
   await page.getByRole("button", { name: "Conversation history", exact: true }).click();
-  await page.getByRole("textbox", { name: "Search conversations" }).waitFor();
+  await page.getByRole("searchbox", { name: "Search conversations" }).waitFor();
   await page.getByRole("button", { name: "Conversation history", exact: true }).click();
   await page.getByRole("textbox", { name: "Message Ask" }).fill("Summarize my workspace.");
   await page.getByRole("button", { name: "Send message", exact: true }).click();
@@ -93,6 +93,9 @@ try {
     .click();
   await page.getByText(/Morgan Chen was enrolled in the fictional pilot/).waitFor();
   await verifySurface("ask-panel");
+  await page.setViewportSize({ width: 320, height: 900 });
+  await verifySurface("ask-panel-mobile");
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.getByRole("button", { name: "Add attachments", exact: true }).click();
   await page.getByLabel("Attach files", { exact: true }).setInputFiles({
     name: "example.txt",

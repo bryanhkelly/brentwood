@@ -1888,7 +1888,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             {activeRole === "platform" && <SystemAnnouncementManager model={systemAnnouncements} />}
             <Tooltip content="Ask" describe={false}>
               <Button
-                variant="ghost"
+                variant="secondary"
                 size="icon"
                 aria-label="Ask"
                 aria-pressed={askOpen || route.kind === "assistant"}
