@@ -593,8 +593,10 @@ export function resolveRoute(path: string) {
   if (selectedRecord && /^[a-zA-Z0-9_-]{1,180}$/.test(selectedRecord)) {
     if (recordPath === routes.grades.path) return { kind: "grades", learnerRecordId: selectedRecord } as const;
     if (recordPath === routes.records.path) return { kind: "records", learnerRecordId: selectedRecord } as const;
-    if (recordPath === routes.reportCards.path) return { kind: "reportCards", learnerRecordId: selectedRecord } as const;
-    if (recordPath === routes.credentials.path) return { kind: "credentials", learnerRecordId: selectedRecord } as const;
+    if (recordPath === routes.reportCards.path)
+      return { kind: "reportCards", learnerRecordId: selectedRecord } as const;
+    if (recordPath === routes.credentials.path)
+      return { kind: "credentials", learnerRecordId: selectedRecord } as const;
     if (recordPath === "/family/transcripts")
       return { kind: "records", family: true, learnerRecordId: selectedRecord } as const;
     if (recordPath === "/family/report-cards")

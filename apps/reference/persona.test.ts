@@ -76,7 +76,6 @@ test("person record links preserve the active persona and resolve stable IDs", (
   assert.equal(resolveRoute(personRecordPath("../unknown")).kind, "missing");
 });
 
-
 test("issued learner records use stable deep links and retain guardian context", () => {
   const route = resolveRoute(learnerRecordPath("records", "secondary-transcript", true));
   assert.deepEqual(route, { kind: "records", family: true, learnerRecordId: "secondary-transcript" });

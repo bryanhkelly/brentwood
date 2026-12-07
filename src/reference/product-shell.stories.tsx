@@ -408,7 +408,7 @@ export const AccountSettings: Story = {
   render: () => <AccountSettingsExample />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const trigger = canvas.getByRole("button", { name: "Account menu" });
+    const trigger = canvas.getByRole("button", { name: "Account menu (AM)" });
     await userEvent.click(trigger);
     const menu = within(canvas.getByRole("menu", { name: "Account menu" }));
     await expect(menu.getByRole("menuitem", { name: "My profile" })).toHaveFocus();
@@ -554,11 +554,26 @@ export const SystemAnnouncements: Story = {
 export const AnnouncementTreatments: Story = {
   render: () => (
     <Stack>
-      <SystemAnnouncementChannel label="Scheduled maintenance announcement" items={[{ id: "1", tone: "info", title: "Scheduled maintenance" }]} />
-      <SystemAnnouncementChannel label="Policy update announcement" items={[{ id: "2", tone: "attention", title: "Policy update" }]} />
-      <SystemAnnouncementChannel label="Service disruption announcement" items={[{ id: "3", tone: "danger", title: "Service disruption" }]} />
-      <SystemAnnouncementChannel label="Service restored announcement" items={[{ id: "4", tone: "success", title: "Service restored" }]} />
-      <SystemAnnouncementChannel label="Reference environment announcement" items={[{ id: "5", tone: "neutral", title: "Reference environment" }]} />
+      <SystemAnnouncementChannel
+        label="Scheduled maintenance announcement"
+        items={[{ id: "1", tone: "info", title: "Scheduled maintenance" }]}
+      />
+      <SystemAnnouncementChannel
+        label="Policy update announcement"
+        items={[{ id: "2", tone: "attention", title: "Policy update" }]}
+      />
+      <SystemAnnouncementChannel
+        label="Service disruption announcement"
+        items={[{ id: "3", tone: "danger", title: "Service disruption" }]}
+      />
+      <SystemAnnouncementChannel
+        label="Service restored announcement"
+        items={[{ id: "4", tone: "success", title: "Service restored" }]}
+      />
+      <SystemAnnouncementChannel
+        label="Reference environment announcement"
+        items={[{ id: "5", tone: "neutral", title: "Reference environment" }]}
+      />
     </Stack>
   ),
 };

@@ -57,7 +57,7 @@ export const Interactive: Story = {
   render: () => <Example />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("main")).toHaveAccessibleName("My learning");
+    await expect(canvas.getByRole("main")).toHaveAccessibleName("My Learning");
     await expect(canvas.getByRole("progressbar", { name: "AI & Digital Skills progress" })).toHaveAttribute(
       "aria-valuenow",
       "1",

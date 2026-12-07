@@ -95,7 +95,10 @@ export function SharedExperience({
   const [draft, setDraft] = useState({ subject: "", body: "" });
   const [filter, setFilter] = useState<"all" | "unread">("all");
 
-  if (learnerRecordId && (kind === "grades" || kind === "records" || kind === "reportCards" || kind === "credentials")) {
+  if (
+    learnerRecordId &&
+    (kind === "grades" || kind === "records" || kind === "reportCards" || kind === "credentials")
+  ) {
     const family = persona === "family";
     const allowed = persona === "dashboard" || family;
     const record = allowed
