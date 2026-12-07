@@ -931,6 +931,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     scope: measures,
     context: currentDestination?.label ?? route.kind,
     contextPath: path,
+    onOpenPreferences: () => guardAccountAction(() => {
+      setAskOpen(false);
+      navigate(accountSectionPath("ai"));
+    }),
     destinations: searchable.filter((entry) => {
       const targetRole = routePersona(resolveRoute(entry.path));
       return targetRole === undefined || targetRole === activeRole;

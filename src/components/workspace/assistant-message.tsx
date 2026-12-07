@@ -38,10 +38,10 @@ export function AssistantMessage({
         ? strings.assistant.authorAssistant
         : strings.assistant.authorSystem;
   return (
-    <article aria-label={label} className="min-w-0">
-      <Surface tone={author === "user" ? "subtle" : "panel"} padding="standard" className="min-w-0">
+    <article aria-label={label} className={author === "user" ? "ms-auto min-w-0 max-w-[90%]" : "min-w-0"}>
+      <Surface tone={author === "user" ? "subtle" : "plain"} padding={author === "user" ? "standard" : "compact"} className="min-w-0">
         <Stack>
-          <Typography as="h3" variant="subheading">
+          <Typography as="h3" variant="caption" tone="muted">
             {label}
           </Typography>
           <Typography as="p" variant="reading" className="whitespace-pre-wrap [overflow-wrap:anywhere]">
