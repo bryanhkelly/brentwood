@@ -243,10 +243,12 @@ export const routes = {
     label: "Classification",
     icon: "settings",
   },
+  roomHelp: { path: "/learning/room-help", catalogId: "shared.student-care", label: "Room assistance", icon: "people" },
+  liveRoom: { path: "/facilitation/room", catalogId: "instruction.session", label: "Live Room", icon: "site" },
   session: {
     path: "/facilitation/session",
     catalogId: "instruction.session",
-    label: "Facilitator session",
+    label: "Classroom Connect",
     icon: "class",
   },
   display: {
@@ -504,6 +506,24 @@ export function classPath(id: string, context: { lesson?: string; tab?: string }
   return path + (params.size ? "?" + params.toString() : "");
 }
 
+export function personRecordPath(id: string) {
+  if (id === "teacher") return "/people/teacher";
+  if (id === "independent-educator") return routes.publicEducator.path;
+  return "/people/record/" + encodeURIComponent(id);
+}
+
+export type LearnerRecordKind = "grades" | "records" | "reportCards" | "credentials";
+
+export function learnerRecordPath(kind: LearnerRecordKind, id?: string, family = false) {
+  const path =
+    family && kind === "records"
+      ? "/family/transcripts"
+      : family && kind === "reportCards"
+        ? "/family/report-cards"
+        : routes[kind].path;
+  return path + (id ? "?" + new URLSearchParams({ record: id }).toString() : "");
+}
+
 export function messageThreadPath(id = "welcome") {
   return routes.messages.path + "?thread=" + encodeURIComponent(id);
 }
@@ -562,7 +582,22 @@ export function assignmentPath(id: string, scope?: CalendarScope) {
   return routes.assignments.path + "/" + encodeURIComponent(id) + (scope ? "?scope=" + scope : "");
 }
 
+export function liveRoomPath(id?: string, mode: "facilitator" | "instructor" = "facilitator") {
+  const params = new URLSearchParams();
+  if (id) params.set("assignment", id);
+  if (mode === "instructor") params.set("mode", mode);
+  return routes.liveRoom.path + (params.size ? "?" + params.toString() : "");
+}
 export function resolveRoute(path: string) {
+  if (path === routes.roomHelp.path) return { kind: "roomHelp" } as const;
+  if (path === routes.liveRoom.path || path.startsWith(routes.liveRoom.path + "?")) {
+    const params = new URLSearchParams(path.split("?")[1]);
+    return {
+      kind: "liveRoom",
+      id: params.get("assignment") ?? undefined,
+      mode: params.get("mode") === "instructor" ? ("instructor" as const) : ("facilitator" as const),
+    } as const;
+  }
   if (path.startsWith(routes.calendar.path + "?")) {
     const params = new URLSearchParams(path.slice(path.indexOf("?") + 1));
     const date = params.get("date") ?? undefined;
@@ -579,6 +614,19 @@ export function resolveRoute(path: string) {
   const messageThread = new URLSearchParams(recordQuery).get("thread");
   if (recordPath === routes.messages.path && messageThread && /^(welcome|thread-\d+)$/.test(messageThread))
     return { kind: "messages", threadId: messageThread } as const;
+  const selectedRecord = new URLSearchParams(recordQuery).get("record");
+  if (selectedRecord && /^[a-zA-Z0-9_-]{1,180}$/.test(selectedRecord)) {
+    if (recordPath === routes.grades.path) return { kind: "grades", learnerRecordId: selectedRecord } as const;
+    if (recordPath === routes.records.path) return { kind: "records", learnerRecordId: selectedRecord } as const;
+    if (recordPath === routes.reportCards.path)
+      return { kind: "reportCards", learnerRecordId: selectedRecord } as const;
+    if (recordPath === routes.credentials.path)
+      return { kind: "credentials", learnerRecordId: selectedRecord } as const;
+    if (recordPath === "/family/transcripts")
+      return { kind: "records", family: true, learnerRecordId: selectedRecord } as const;
+    if (recordPath === "/family/report-cards")
+      return { kind: "reportCards", family: true, learnerRecordId: selectedRecord } as const;
+  }
   const recordScope = calendarScopes.find((item) => item === new URLSearchParams(recordQuery).get("scope"));
   const communityEvent = /^\/events\/(site-1|event-[a-z0-9-]{1,80})$/.exec(recordPath!);
   if (communityEvent)
@@ -678,6 +726,8 @@ export function resolveRoute(path: string) {
   if (path === routes.teaching.path) return { kind: "teaching" } as const;
   if (path === routes.facilitation.path) return { kind: "facilitation" } as const;
   if (path === "/people/teacher") return { kind: "teacher" } as const;
+  const personRecord = /^\/people\/record\/([a-zA-Z0-9_-]{1,100})$/.exec(path);
+  if (personRecord) return { kind: "personRecord", personId: personRecord[1]! } as const;
   if (path === routes.registrar.path) return { kind: "registrar" } as const;
   if (path === routes.siteHome.path) return { kind: "siteHome" } as const;
   if (path === routes.organizations.path) return { kind: "organizations" } as const;

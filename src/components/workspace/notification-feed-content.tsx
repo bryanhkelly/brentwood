@@ -84,7 +84,13 @@ function NotificationRow({
         />
       )}
       {item.sender ? (
-        <Avatar name={item.sender.name} photoSrc={item.sender.photoSrc} />
+        item.sender.href ? (
+          <Link variant="entity" href={item.sender.href} aria-label={item.sender.name}>
+            <Avatar name={item.sender.name} photoSrc={item.sender.photoSrc} />
+          </Link>
+        ) : (
+          <Avatar name={item.sender.name} photoSrc={item.sender.photoSrc} />
+        )
       ) : (
         <span
           aria-hidden="true"
@@ -95,11 +101,19 @@ function NotificationRow({
       )}
       <div className="min-w-0 flex-1">
         {item.context && (
-          <p className="mb-0.5 text-xs text-muted-foreground [overflow-wrap:anywhere]">{item.context}</p>
+          <p className="mb-0.5 text-xs text-muted-foreground [overflow-wrap:anywhere]">
+            {item.contextHref ? (
+              <Link variant="entity" href={item.contextHref}>
+                {item.context}
+              </Link>
+            ) : (
+              item.context
+            )}
+          </p>
         )}
         <h2 className={cn("text-sm leading-5 [overflow-wrap:anywhere]", unread ? "font-semibold" : "font-medium")}>
           {item.href ? (
-            <Link href={item.href} variant="standalone" onClick={navigate}>
+            <Link href={item.href} variant="entity" onClick={navigate}>
               {item.title}
             </Link>
           ) : (

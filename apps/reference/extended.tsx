@@ -5,6 +5,7 @@ import { OperationalReporting } from "../../src/reference/fixtures/operational-e
 import { ReportExample } from "../../src/reference/fixtures/analytical-report-example";
 import { CourseExample } from "../../src/reference/fixtures/course-profile-page-example";
 import { StudyGroupExample } from "../../src/reference/fixtures/study-group-profile-page-example";
+import { routes } from "./routes";
 import { CollaborationExample } from "../../src/reference/fixtures/collaboration-example";
 
 import { AccountLifecycle } from "../../src/reference/fixtures/account-example";
@@ -25,6 +26,8 @@ export const extendedPages = {
   reports: () => <OperationalReporting />,
   analysis: () => <ReportExample />,
   course: () => <CourseExample />,
-  studyGroup: () => <StudyGroupExample />,
-  groups: () => <CollaborationExample kind="groups" />,
+  studyGroup: () => <StudyGroupExample instructorHref="#/people/teacher" />,
+  groups: () => (
+    <CollaborationExample kind="groups" groupHref={"#" + routes.studyGroup.path} instructorHref="#/people/teacher" />
+  ),
 } as const;

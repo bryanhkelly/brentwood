@@ -1,3 +1,4 @@
+import { Link } from "../ui/link";
 import { useId, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Grid, Inline, Stack, Surface } from "../ui/layout";
@@ -26,6 +27,7 @@ export type LearnerDashboardClass = {
   next?: string;
   progress?: Progress;
   openAllowed: boolean;
+  href?: string;
 };
 
 export type LearnerDashboardPageProps = {
@@ -94,7 +96,13 @@ export function LearnerDashboardPage({
                       CONTINUE YOUR CLASS
                     </Typography>
                     <Typography as="h2" variant="section">
-                      {resume.title}
+                      {resume.href ? (
+                        <Link variant="entity" href={resume.href}>
+                          {resume.title}
+                        </Link>
+                      ) : (
+                        resume.title
+                      )}
                     </Typography>
                     {resume.next && (
                       <Typography as="p" variant="reading">
@@ -142,7 +150,13 @@ export function LearnerDashboardPage({
                           <Stack>
                             <ProductIcon name="class" size="prominent" />
                             <Typography as="h3" variant="subheading">
-                              {item.title}
+                              {item.openAllowed && item.href ? (
+                                <Link variant="entity" href={item.href}>
+                                  {item.title}
+                                </Link>
+                              ) : (
+                                item.title
+                              )}
                             </Typography>
                             <Typography as="p" variant="body" tone="muted">
                               {item.description}

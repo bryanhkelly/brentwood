@@ -282,6 +282,7 @@ export function CommunityEventsExperience({
               .map((row) => ({
                 id: row.id,
                 title: row.title,
+                href: "#" + communityEventPath(row.id),
                 detail: row.type,
                 person: names[row.owner],
                 date: schedule(row),

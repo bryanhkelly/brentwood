@@ -38,6 +38,7 @@ export function DropdownMenu({
   iconOnly = false,
   appearance = "outline",
   triggerContent,
+  triggerLabel,
   header,
 }: {
   label: string;
@@ -47,6 +48,7 @@ export function DropdownMenu({
   iconOnly?: boolean;
   appearance?: "outline" | "ghost";
   triggerContent?: ReactNode;
+  triggerLabel?: string;
   header?: ReactNode;
 }) {
   const menuId = useId();
@@ -162,7 +164,7 @@ export function DropdownMenu({
         size={iconOnly ? "icon" : "default"}
         className={triggerContent ? "px-2 py-0" : undefined}
         disabled={disabled}
-        aria-label={iconOnly || triggerContent ? label : undefined}
+        aria-label={iconOnly || triggerContent ? (triggerLabel ?? label) : undefined}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={menuId}

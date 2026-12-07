@@ -190,7 +190,7 @@ try {
     .first()
     .waitFor();
   await page.keyboard.press("Enter");
-  await page.getByRole("heading", { name: "My learning", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "My Learning", exact: true }).waitFor();
   await page.getByRole("button", { name: "Focus mode", exact: true }).click();
   assert.equal(await page.locator("[data-product-shell] > aside").count(), 0);
   await page.getByRole("button", { name: "Exit focus mode", exact: true }).click();
@@ -284,7 +284,14 @@ try {
   assert.equal(await settingsNav.getByRole("link", { name: "Appearance", exact: true }).count(), 0);
   await page.getByRole("searchbox", { name: "Find a setting" }).fill("");
   await page.getByRole("link", { name: /^Personal information/ }).click();
-  await settingsNav.locator('a[aria-current="page"]').filter({ hasText: "Personal information" }).waitFor();
+  await settingsNav
+    .getByRole("link", { name: "Personal information" })
+    .and(page.locator('[aria-current="page"]'))
+    .waitFor();
+  assert.equal(
+    await settingsNav.getByRole("link", { name: "Personal information" }).getAttribute("aria-current"),
+    "page",
+  );
   await page.getByLabel("Preferred name").fill("Alex");
   await page.getByRole("link", { name: "Settings", exact: true }).click();
   await page.getByRole("button", { name: "Stay on this page" }).click();
@@ -348,7 +355,7 @@ try {
   await verifySurface("account-profile");
   await page.getByRole("link", { name: "Return to workspace", exact: true }).click();
   await page.getByRole("link", { name: "My classes", exact: true }).click();
-  await page.getByRole("heading", { name: "My learning", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "My Learning", exact: true }).waitFor();
   await verifySurface("my-learning");
   await page.getByRole("button", { name: "Open class AI & Digital Skills" }).click();
   await page.getByRole("heading", { name: "AI & Digital Skills", exact: true }).waitFor();
@@ -408,21 +415,55 @@ try {
   await page.goto(origin + "/#/facilitation");
   await page.getByRole("heading", { name: "Your facilitation day" }).waitFor();
   await page.getByRole("button", { name: "Open room", exact: true }).click();
+  await page.getByRole("heading", { name: "Live Room", exact: true }).waitFor();
   await page.getByRole("button", { name: "Open room", exact: true }).click();
-  for (const label of ["Room and safety checked", "Equipment and connectivity ready", "Learning materials available"]) {
+  for (const label of ["Room and safety checked", "Equipment and connectivity ready", "Learning materials available"])
     await page.getByRole("button", { name: label }).click();
-  }
-  await page.getByRole("button", { name: "Start session" }).click();
-  const attendanceGroup = page.getByRole("group", { name: "Alex Morgan — Dec 7" });
-  await attendanceGroup.getByRole("button", { name: "Late" }).click();
-  assert.equal(await attendanceGroup.getByRole("button", { name: "Late" }).getAttribute("aria-pressed"), "true");
-  await page.getByRole("button", { name: "Mark remaining present" }).click();
-  await page.getByRole("button", { name: "Complete session", exact: true }).click();
-  await page.getByRole("button", { name: "Close room" }).click();
-  await page.getByRole("link", { name: "Return to your day" }).click();
-  await page.getByRole("button", { name: "Open class" }).click();
-  assert.equal(await page.getByRole("tab", { name: "Gradebook" }).count(), 0);
+  const presenceGroup = page.getByRole("group", { name: "Alex Morgan — room presence" });
+  await presenceGroup.getByRole("button", { name: "Here" }).click();
+  assert.equal(await presenceGroup.getByRole("button", { name: "Here" }).getAttribute("aria-pressed"), "true");
+  await page.getByRole("button", { name: "Classes", exact: true }).click();
+  await page.getByRole("heading", { name: "Algebra II", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Biology", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Resources", exact: true }).click();
+  await page.getByText("• Virtual lab instructions", { exact: true }).waitFor();
+  await page.reload();
+  assert.equal(await presenceGroup.getByRole("button", { name: "Here" }).getAttribute("aria-pressed"), "true");
+  assert.equal(await page.getByRole("button", { name: "Close room" }).isDisabled(), true);
   await verifySurface("facilitator-class");
+  await page.goto(origin + "/#/");
+  await page.getByRole("link", { name: "Request room assistance" }).click();
+  await page.getByRole("button", { name: "Send room request" }).click();
+  await page.goto(origin + "/#/facilitation/room?assignment=morning-lab");
+  await page.getByRole("button", { name: "Attention", exact: true }).click();
+  await page.getByRole("button", { name: "Acknowledge", exact: true }).click();
+  await page.getByRole("button", { name: "Start assisting" }).click();
+  await page.getByRole("button", { name: "Resolve request" }).click();
+  await page.getByRole("button", { name: "Safety & handoff", exact: true }).click();
+  await page.getByRole("button", { name: "Request handoff" }).click();
+  await page.getByRole("button", { name: "Accept as David Roberts" }).click();
+  await page.getByRole("button", { name: "Learners", exact: true }).click();
+  await presenceGroup.getByRole("button", { name: "Departed" }).click();
+  await page.getByRole("checkbox", { name: "Identity and release authorization verified" }).check();
+  await page.getByRole("button", { name: "Confirm departure" }).click();
+  for (const person of ["Sam Rivera", "Maya Chen", "Taylor Brooks"])
+    await page
+      .getByRole("group", { name: person + " — room presence" })
+      .getByRole("button", { name: "Absent" })
+      .click();
+  await page.getByRole("button", { name: "Close room" }).click();
+  await page.getByText("Room closed", { exact: true }).waitFor();
+  await page.getByRole("link", { name: "Return to your day" }).click();
+  await page.getByRole("link", { name: "Parallel learning support lab" }).waitFor();
+  await page.goto(origin + "/#/teaching/classes/digital?mode=instructor");
+  await page.getByRole("tab", { name: "Attendance" }).click();
+  assert.equal(
+    await page
+      .getByRole("group", { name: "Alex Morgan — Dec 7" })
+      .getByRole("button", { name: "Present" })
+      .getAttribute("aria-pressed"),
+    "true",
+  );
   await page.getByRole("button", { name: "Demo controls" }).click();
   await page.getByRole("menuitem", { name: "Reset scenario" }).click();
   for (const [path, name] of [
@@ -585,7 +626,7 @@ try {
     await verifySurface("extended-" + name);
   }
   await page.goto(origin + "/#/curriculum");
-  await page.getByRole("button", { name: "AI & Digital Skills", exact: true }).click();
+  await page.getByRole("link", { name: "AI & Digital Skills", exact: true }).click();
   await page.getByRole("button", { name: "Approve saved draft" }).click();
   await page.getByRole("button", { name: "Publish saved curriculum" }).click();
   await page.getByText("Published version 1", { exact: true }).waitFor();
@@ -632,7 +673,7 @@ try {
   await page.getByRole("heading", { name: "Jordan M. Williams" }).waitFor();
   await verifySurface("published-profile");
   await page.goto(origin + "/#/learning/classes/digital");
-  await page.getByRole("button", { name: /Jordan M. Williams/ }).waitFor();
+  await page.getByRole("link", { name: "Jordan M. Williams", exact: true }).waitFor();
   await verifySurface("class-after-profile-publication");
   await page.goto(origin + "/#/organizations/community/sites/center/launch");
   const stages = page.getByRole("navigation", { name: "Launch stages" });
@@ -1035,7 +1076,7 @@ try {
   await page.getByRole("heading", { name: "My practice", exact: true }).waitFor();
   await verifySurface("independent-educator-practice");
   await page.goto(origin + "/#/teaching/curriculum");
-  await page.getByRole("button", { name: "AI for Small Business", exact: true }).click();
+  await page.getByRole("link", { name: "AI for Small Business", exact: true }).click();
   await page.getByRole("button", { name: "Approve saved draft" }).click();
   await page.getByRole("button", { name: "Publish saved curriculum" }).click();
   await page.getByText("Published version 1", { exact: true }).waitFor();
@@ -1066,13 +1107,34 @@ try {
   await page.goto(origin + "/#/people/teacher");
   await page.getByRole("heading", { name: "Jordan M. Williams", exact: true }).waitFor();
   assert.equal(await page.getByText("AI for Small Business", { exact: true }).count(), 0);
+  // Entity names are native, underlined links; their canonical records survive refresh.
+  await page.goto(origin + "/#/organizations/community/people");
+  const learnerLink = page.getByRole("main").getByRole("link", { name: "Alex Morgan", exact: true });
+  assert.equal(await learnerLink.getAttribute("href"), "#/people/record/alex");
+  assert.equal(
+    await page.getByRole("main").getByRole("link", { name: "View profile for Alex Morgan" }).getAttribute("href"),
+    "#/people/record/alex",
+  );
+  assert.equal(await learnerLink.evaluate((element) => getComputedStyle(element).textDecorationLine), "underline");
+  await learnerLink.click();
+  await page.getByRole("heading", { name: "Alex Morgan", exact: true, level: 1 }).waitFor();
+  await page.reload();
+  await page.getByRole("heading", { name: "Alex Morgan", exact: true, level: 1 }).waitFor();
+  await page.goto(origin + "/#/");
+  await page.goto(origin + "/#/people/record/alex");
+  await page.getByText("This person profile is unavailable in your workspace.").waitFor();
+  await page.goto(origin + "/#/teaching");
+  await page.goto(origin + "/#/people/record/alex");
+  await page.getByRole("heading", { name: "Alex Morgan", exact: true, level: 1 }).waitFor();
+  await page.getByRole("link", { name: "AI & Digital Skills", exact: true }).click();
+  await page.waitForURL("**/#/teaching/classes/**");
   // A shared report route must preserve the home persona rather than redirecting to an executive scope.
   for (const [home, scope] of [
     ["/", "My learning intelligence"],
     ["/family", "Family intelligence"],
     ["/teaching", "Teaching intelligence"],
     ["/teaching/practice", "Practice intelligence"],
-    ["/facilitation", "Session intelligence"],
+    ["/facilitation", "Room intelligence"],
     ["/registrar", "Enrollment intelligence"],
     ["/site-overview", "Site intelligence"],
     ["/intelligence", "Network intelligence"],
@@ -1264,7 +1326,8 @@ try {
   await page.goto(origin + "/#/family/report-cards");
   await page.getByText("Secondary Academy report card", { exact: true }).waitFor();
   await page.goto(origin + "/#/family/transcripts");
-  await page.getByText("Secondary Academy transcript", { exact: true }).waitFor();
+  await page.getByRole("link", { name: "Secondary Academy transcript", exact: true }).click();
+  await page.getByRole("heading", { name: "Secondary Academy transcript", exact: true }).waitFor();
   await page.reload();
   await page.getByText("85% · 0.5 example credits earned", { exact: true }).waitFor();
   await page.goto(origin + "/#/organizations/secondary-academy");

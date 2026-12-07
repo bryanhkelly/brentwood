@@ -10,6 +10,8 @@ import {
   CommunicationsPage,
   LearnerRecordsPage,
   LearnerWorkPage,
+  PageFrame,
+  PageHeader,
   NotificationsPage,
   Link,
   Panel,
@@ -24,7 +26,17 @@ import { AssignmentAuthor, AssignmentDetail } from "./assignment-workflow";
 import { assignmentStatus, releasedGrade } from "./assignment-state";
 import { assessmentTitle } from "./assessment-state";
 import { DailyAttendanceExperience } from "./daily-attendance";
-import { routes, accountSectionPath, assignmentPath, calendarPath, type CalendarScope } from "./routes";
+import {
+  routes,
+  accountSectionPath,
+  assignmentPath,
+  calendarPath,
+  classPath,
+  staffClassPath,
+  personRecordPath,
+  learnerRecordPath,
+  type CalendarScope,
+} from "./routes";
 import {
   notificationItems,
   changeNotificationStatus,
@@ -35,7 +47,8 @@ import {
 import type { Persona } from "./persona";
 import { CalendarRecordExperience, ReferenceCalendar } from "./calendar";
 import { instructorFor, credentialProjection, sendPilotMessage, type PilotState } from "./state";
-import { academicRecordRows, academicGradeRows } from "./academic-state";
+import { academicRecordRows, academicGradeRows, academicAssessments } from "./academic-state";
+import { demoLessonId } from "./ecosystem-state";
 import {
   createThread,
   postThread,
@@ -68,6 +81,7 @@ export function SharedExperience({
   calendarScope,
   eventId,
   assignmentId,
+  learnerRecordId,
   threadId,
   notificationValues = {},
   notificationClock,
@@ -84,6 +98,7 @@ export function SharedExperience({
   calendarScope?: CalendarScope;
   eventId?: string;
   assignmentId?: string;
+  learnerRecordId?: string;
   threadId?: string;
   notificationValues?: Record<string, string>;
   notificationClock?: string;
@@ -102,6 +117,65 @@ export function SharedExperience({
   const [filter, setFilter] = useState<"all" | "unread">("all");
   const [creatingAssignment, setCreatingAssignment] = useState(false);
 
+  if (
+    learnerRecordId &&
+    (kind === "grades" || kind === "records" || kind === "reportCards" || kind === "credentials")
+  ) {
+    const family = persona === "family";
+    const allowed = persona === "dashboard" || family;
+    const record = allowed
+      ? (kind === "grades"
+          ? academicGradeRows(state.academicRecord).map((row) => ({
+              ...row,
+              period: "December 2026",
+              result: row.releasedResult,
+              status: { label: "Released" },
+            }))
+          : kind === "credentials"
+            ? credentialProjection(state).map((row) => ({ ...row, result: undefined }))
+            : academicRecordRows(state.academicRecord, kind)
+        ).find((row) => row.id === learnerRecordId)
+      : undefined;
+    const assessment = academicAssessments.find((item) => "secondary-" + item.id === learnerRecordId);
+    const back = learnerRecordPath(kind, undefined, family);
+    return (
+      <PageFrame width="wide" id="main-content">
+        <PageHeader title={record?.title ?? "Record unavailable"} eyebrow={family ? "Family" : "My learning"} />
+        <Stack gap="relaxed">
+          <Link href={"#" + back}>Back to records</Link>
+          {record ? (
+            <Panel title="Record details">
+              <RecordFacts
+                items={[
+                  { label: "Period", value: record.period },
+                  { label: "Description", value: record.detail ?? "Fictional reference record" },
+                  { label: "Status", value: record.status.label },
+                  ...(record.result ? [{ label: "Result", value: record.result }] : []),
+                  ...(assessment && persona === "dashboard"
+                    ? [
+                        {
+                          label: "Learning activity",
+                          value: (
+                            <Link
+                              variant="entity"
+                              href={"#" + classPath("demo-secondary", { lesson: demoLessonId(assessment.lesson) })}
+                            >
+                              {assessment.lesson}
+                            </Link>
+                          ),
+                        },
+                      ]
+                    : []),
+                ]}
+              />
+            </Panel>
+          ) : (
+            <Notice tone="attention">This record is not available in your workspace.</Notice>
+          )}
+        </Stack>
+      </PageFrame>
+    );
+  }
   if (kind === "assignments" || kind === "grades") {
     const staff = persona === "teaching";
     const permitted =
@@ -109,6 +183,14 @@ export function SharedExperience({
     const visible = permitted ? state.assignments.filter((record) => staff || record.state === "published") : [];
     const assignment = visible.find((record) => record.id === assignmentId);
     const dueDate = assignment?.dueDate;
+    const pilotHref =
+      persona === "dashboard"
+        ? "#" + classPath(pilotClass.id)
+        : persona === "teaching"
+          ? "#" + staffClassPath(pilotClass.id, "instructor")
+          : persona === "registrar" || persona === "siteHome"
+            ? "#" + routes.classRecord.path
+            : undefined;
     const rows = visible
       .filter(
         (record) =>
@@ -124,7 +206,7 @@ export function SharedExperience({
           className: pilotClass.title,
           detail: String(record.max) + " points",
           due: record.dueDate ? record.dueDate + " · 5:00 PM Pacific" : undefined,
-          openAllowed: kind === "assignments" && !assignmentId,
+          openAllowed: !assignmentId,
           status: { label: assignmentStatus(record, staff), tone: "info" as const },
           releasedResult: result ? result.points + " / " + record.max : undefined,
           feedback: result?.feedback,
@@ -155,7 +237,7 @@ export function SharedExperience({
             ...row,
             due: undefined,
             feedback: undefined,
-            openAllowed: false,
+            openAllowed: true,
             status: { label: "Released", tone: "info" as const },
           })),
       );
@@ -169,7 +251,23 @@ export function SharedExperience({
         }
         query={query}
         onQueryChange={setQuery}
-        onOpen={(id) => go(assignmentPath(id))}
+        assignmentHref={(id) =>
+          permitted && visible.some((item) => item.id === id)
+            ? "#" + assignmentPath(id, calendarScope)
+            : state.academicRecord.released &&
+                (persona === "dashboard" || persona === "family") &&
+                id.startsWith("secondary-")
+              ? "#" + learnerRecordPath("grades", id, persona === "family")
+              : undefined
+        }
+        classHref={(id) =>
+          visible.some((item) => item.id === id)
+            ? pilotHref
+            : persona === "dashboard" && id.startsWith("secondary-") && Object.hasOwn(state.ecosystem, "demo-secondary")
+              ? "#" + classPath("demo-secondary")
+              : undefined
+        }
+        onOpen={(id) => go(assignmentPath(id, calendarScope))}
         navigation={
           assignmentId ? (
             <Link href={"#" + calendarPath(dueDate, dueDate ? "due-" + assignmentId : undefined, calendarScope)}>
@@ -259,6 +357,11 @@ export function SharedExperience({
               }
             : { kind: "restricted", message: "Open a learner or family workspace to view these personal records." }
         }
+        recordHref={(id) =>
+          kind === "records" || kind === "reportCards" || kind === "credentials"
+            ? "#" + learnerRecordPath(kind, id, persona === "family")
+            : undefined
+        }
         navigation={
           <Button
             variant="outline"
@@ -281,6 +384,7 @@ export function SharedExperience({
       {
         id: "welcome",
         author: instructorFor(state).name,
+        authorHref: "#/people/teacher",
         body: "Welcome, Alex. Bring your questions to our next session.",
         timeLabel: "Dec 6",
         own: sender === "instructor",
@@ -288,6 +392,12 @@ export function SharedExperience({
       ...state.replies.map((reply, i) => ({
         id: "reply-" + i,
         author: name(reply.sender),
+        authorHref:
+          reply.sender === "learner"
+            ? persona === "teaching"
+              ? "#" + personRecordPath("alex")
+              : undefined
+            : "#/people/teacher",
         body: reply.body,
         timeLabel: "Demo session",
         own: reply.sender === sender,
@@ -301,6 +411,7 @@ export function SharedExperience({
         : (thread?.posts ?? []).map((post) => ({
             id: post.id,
             author: name(post.sender),
+            authorHref: post.sender === "instructor" ? "#/people/teacher" : persona === "teaching" ? "#" + personRecordPath("alex") : undefined,
             body: post.hiddenReason ? "Message hidden by a moderator." : post.body,
             timeLabel: "Demo session",
             own: post.sender === sender,
@@ -372,7 +483,9 @@ export function SharedExperience({
                     id: selected,
                     title: thread?.kind === "class_discussion" ? "Class discussion" : counterpart,
                     subject: thread?.subject ?? subject,
+                    participant: thread?.kind === "class_discussion" ? undefined : { name: counterpart, href: "#" + personRecordPath(sender === "instructor" ? "alex" : "teacher") },
                     context: pilotClass.title,
+                    contextHref: "#" + (persona === "teaching" ? staffClassPath(pilotClass.id, "instructor") : classPath(pilotClass.id)),
                     messages,
                     status: thread?.locked ? { label: "Locked", tone: "attention" } : undefined,
                     actions: (

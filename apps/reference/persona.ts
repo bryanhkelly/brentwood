@@ -34,6 +34,9 @@ export function routePersona(route: ReturnType<typeof resolveRoute>): Persona | 
     return ["national-denomination", "regional-jurisdiction"].includes(route.organizationId)
       ? "intelligence"
       : "siteHome";
+  if (route.kind === "roomHelp") return "dashboard";
+  if (route.kind === "liveRoom") return route.mode === "instructor" ? "teaching" : "facilitation";
+  if (route.kind === "session") return "teaching";
   if (route.kind === "academicScoring") return "teaching";
   if (route.kind === "academicIssuance") return "registrar";
   if (route.kind === "records" || route.kind === "reportCards") return "family" in route ? "family" : "dashboard";
@@ -129,7 +132,6 @@ export function routePersona(route: ReturnType<typeof resolveRoute>): Persona | 
                 (route.kind === "staffClass" && route.mode === "instructor")
               ? "teaching"
               : route.kind === "facilitation" ||
-                  route.kind === "session" ||
                   route.kind === "display" ||
                   (route.kind === "staffClass" && route.mode === "facilitator")
                 ? "facilitation"

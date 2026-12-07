@@ -13,6 +13,7 @@ import {
   type AfterSchoolAdmission,
   type EcosystemState,
 } from "./ecosystem-state.ts";
+import { restoreRoomSupervision, type RoomSupervision } from "./room-supervision.ts";
 import { initialAcademicRecord, restoreAcademicRecord, type AcademicRecord } from "./academic-state.ts";
 import { restoreCalendarEvents, type PersonalCalendarEvent } from "./calendar-state.ts";
 import { initialConferences, restoreConferences, type ConferenceState } from "./conference-state.ts";
@@ -209,7 +210,8 @@ export type PilotState = {
   completed: string[];
   notes: Record<string, string>;
   attendance: Record<string, string>;
-  roomOperations: RoomOperationsState;
+  roomOperations: RoomOperationsState; // Historical session-linked records.
+  roomSupervision: RoomSupervision;
   scores: Record<string, string>;
   assignments: AssignmentRecord[];
   assessment: AssessmentState;
@@ -351,6 +353,7 @@ export function initialState(): PilotState {
     launch: { ...initialLaunch },
     website: { ...initialWebsite, revisions: [], approved: [] },
     roomOperations: restoreRoomOperations(null),
+    roomSupervision: {},
     attendance: Object.fromEntries(
       learners.flatMap((row, index) => [
         [row.id + ":m1", index === 2 ? "late" : "present"],
@@ -513,6 +516,7 @@ export function restoreState(raw: string | null): PilotState {
       notes,
       attendance,
       roomOperations: restoreRoomOperations(value.roomOperations),
+      roomSupervision: restoreRoomSupervision(value.roomSupervision),
       scores,
       assignments: restoreAssignments(value.assignments),
       assessment: restoreAssessment(value.assessment),

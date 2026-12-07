@@ -54,6 +54,8 @@ import { instructorFor, type PilotState } from "./state";
 import { canViewEvent, canRegisterEvent, changeEvent, eventCounts } from "./event-state";
 import { communityEventPath } from "./routes";
 import { serviceSlots } from "./professional-state";
+import { roomAssignments, roomName } from "./room-supervision";
+import { liveRoomPath } from "./routes";
 import { conferenceSlots } from "./conference-state";
 
 const demoToday = "2026-12-06";
@@ -67,6 +69,7 @@ const scopeLabels: Record<CalendarScope, string> = {
 };
 const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const sources = [
+  "Room assignments",
   "Classes",
   "Assignments",
   "Site events",
@@ -90,6 +93,7 @@ type Entry = ScheduleEntry & {
   blocksTime?: boolean;
 };
 const sourceColors: Record<Source, ScheduleColor> = {
+  "Room assignments": "community",
   Classes: "learning",
   Assignments: "assessment",
   "Site events": "community",
@@ -153,9 +157,27 @@ function newDraft(owner: Persona, date: string): PersonalCalendarEvent {
 }
 
 export function projectCalendar(state: PilotState, persona: Persona): Entry[] {
-  const learning = ["dashboard", "family", "teaching", "facilitation", "registrar", "siteHome"].includes(persona);
+  const learning = ["dashboard", "family", "teaching", "registrar", "siteHome"].includes(persona);
   const academic = ["dashboard", "family", "teaching", "registrar", "siteHome"].includes(persona);
   const rows: Entry[] = [];
+  if (persona === "facilitation")
+    rows.push(
+      ...roomAssignments.map((a): Entry => ({
+        id: a.id,
+        date: a.date,
+        title: a.label,
+        timeLabel: a.start + "–" + a.end,
+        startMinute: minute(a.start),
+        endMinute: minute(a.end),
+        description: "Physical supervision · " + a.learnerIds.length + " expected learners",
+        location: roomName(state, a),
+        organizer: "Room facilitator",
+        sourceLabel: "Room assignments",
+        destination: liveRoomPath(a.id),
+        blocksTime: true,
+        color: "community",
+      })),
+    );
   if (learning) {
     rows.push(
       ...launchSchedule(state.launch).map((session): Entry => ({
@@ -331,6 +353,7 @@ export function projectCalendar(state: PilotState, persona: Persona): Entry[] {
       return {
         ...entry,
         color: sourceColors[entry.sourceLabel],
+        recordHref: calendarDestination(entry).href,
         record: {
           kind,
           id:
@@ -399,13 +422,15 @@ export function ReferenceCalendar({
   const availableScopes = calendarScopes.filter(
     (item) => item === scope || events.some((entry) => entry.scopes?.includes(item)),
   );
-  const rows = scopedEvents.filter(
-    (event) =>
-      activeSources.includes(event.sourceLabel) &&
-      (event.title + " " + (event.description ?? "") + " " + event.sourceLabel)
-        .toLowerCase()
-        .includes(query.trim().toLowerCase()),
-  );
+  const rows = scopedEvents
+    .filter(
+      (event) =>
+        activeSources.includes(event.sourceLabel) &&
+        (event.title + " " + (event.description ?? "") + " " + event.sourceLabel)
+          .toLowerCase()
+          .includes(query.trim().toLowerCase()),
+    )
+    .map((entry) => ({ ...entry, recordHref: calendarDestination(entry, scope).href }));
   const first = date.slice(0, 7) + "-01";
   const count = new Date(Date.UTC(day(first).getUTCFullYear(), day(first).getUTCMonth() + 1, 0)).getUTCDate();
   const offset = (day(first).getUTCDay() + 6) % 7;
@@ -590,6 +615,9 @@ export function ReferenceCalendar({
                 </Typography>
               )}
               {entry.description && <Typography as="p">{entry.description}</Typography>}
+              <Link variant="entity" href={calendarDestination(entry, scope).href}>
+                {entry.title}
+              </Link>
               <Link href={calendarDestination(entry, scope).href}>{calendarDestination(entry, scope).label}</Link>
               {calendarRelatedLinks(entry).map((link) => (
                 <Link key={link.href} href={link.href}>
@@ -741,9 +769,19 @@ export function ReferenceCalendar({
               {rows
                 .filter((entry) => entry.date === date)
                 .map((entry) => (
-                  <Button key={entry.id} variant="outline" onClick={() => setOpened(entry.id)}>
-                    {entry.title}
-                  </Button>
+                  <Inline key={entry.id} justify="between">
+                    <Link variant="entity" href={calendarDestination(entry, scope).href}>
+                      {entry.title}
+                    </Link>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      aria-label={"Preview " + entry.title}
+                      onClick={() => setOpened(entry.id)}
+                    >
+                      Preview
+                    </Button>
+                  </Inline>
                 ))}
               {!rows.some((entry) => entry.date === date) && (
                 <Typography variant="caption" tone="muted">
@@ -1017,6 +1055,8 @@ export function downloadCalendar(entries: Parameters<typeof exportCalendarIcs>[0
 }
 
 function calendarDestination(entry: Entry, scope?: CalendarScope) {
+  if (entry.sourceLabel === "Room assignments" && entry.destination)
+    return { label: "Open room assignment", href: "#" + entry.destination };
   if (entry.sourceLabel === "Site events" && entry.destination)
     return { label: "Open event details", href: "#" + communityEventPath(entry.id, scope) };
   if (entry.assignmentId) return { label: "Open assignment", href: "#" + assignmentPath(entry.assignmentId, scope) };
@@ -1035,7 +1075,12 @@ function calendarDestination(entry: Entry, scope?: CalendarScope) {
 }
 
 function calendarRelatedLinks(entry: Entry) {
-  if (!entry.destination || entry.sourceLabel === "Professional services" || entry.sourceLabel === "Site events")
+  if (
+    !entry.destination ||
+    entry.sourceLabel === "Professional services" ||
+    entry.sourceLabel === "Site events" ||
+    entry.sourceLabel === "Room assignments"
+  )
     return [];
   return [
     {
@@ -1160,7 +1205,8 @@ export function ContextCalendar({
 }) {
   const entries = projectCalendar(state, persona)
     .filter((entry) => entry.date >= demoToday && !entry.cancelled && (!scope || entry.scopes?.includes(scope)))
-    .slice(0, 6);
+    .slice(0, 6)
+    .map((entry) => ({ ...entry, recordHref: calendarDestination(entry, scope).href }));
   return (
     <UpcomingEvents
       title={scope ? scopeLabels[scope] : "Upcoming events"}

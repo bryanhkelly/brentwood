@@ -8,6 +8,7 @@ import {
   Grid,
   Inline,
   Input,
+  Link,
   InstitutionalPurchasingPage,
   Notice,
   PageFrame,
@@ -112,7 +113,20 @@ export function LicensingExperience({
       rows={licenseRows}
       rowKey={(row) => row.id}
       columns={[
-        { id: "course", title: "Curriculum", render: (row) => lookup(row.listingId)?.title ?? row.listingId },
+        {
+          id: "course",
+          title: "Curriculum",
+          render: (row) => {
+            const listing = lookup(row.listingId);
+            return listing ? (
+              <Link variant="entity" href={"#" + curriculumListingPath(listing.id)}>
+                {listing.title}
+              </Link>
+            ) : (
+              row.listingId
+            );
+          },
+        },
         { id: "site", title: "Licensed site", render: (row) => siteLabel(row.site) },
         { id: "version", title: "Version", render: (row) => String(lookup(row.listingId)?.version ?? "") },
         { id: "fee", title: "Fee", render: (row) => money(row.price * 100) },
@@ -400,12 +414,20 @@ export function LicensingExperience({
               id: "title",
               title: "Curriculum",
               render: (row) => (
-                <Button variant="ghost" onClick={() => go(curriculumListingPath(row.id))}>
+                <Link variant="entity" href={"#" + curriculumListingPath(row.id)}>
                   {row.title}
-                </Button>
+                </Link>
               ),
             },
-            { id: "publisher", title: "Publisher", render: () => state.educatorPublicProfile.displayName },
+            {
+              id: "publisher",
+              title: "Publisher",
+              render: () => (
+                <Link variant="entity" href={"#" + routes.publicEducator.path}>
+                  {state.educatorPublicProfile.displayName}
+                </Link>
+              ),
+            },
             { id: "subject", title: "Subject", render: (row) => row.subject },
             { id: "version", title: "Version", render: (row) => String(row.version) },
             { id: "price", title: "Site license", render: (row) => money(row.price * 100) },

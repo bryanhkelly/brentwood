@@ -1,7 +1,7 @@
 import type { NotificationItem } from "@becomuna/brentwood";
 import type { Persona } from "./persona.ts";
-import type { PilotState } from "./state.ts";
-import { calendarPath, communityEventPath, routes } from "./routes.ts";
+import { instructorFor, type PilotState } from "./state.ts";
+import { calendarPath, communityEventPath, personRecordPath, routes } from "./routes.ts";
 import { canViewEvent } from "./event-state.ts";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning.ts";
 import { homeEditorial } from "./home-editorial.ts";
@@ -137,7 +137,7 @@ export function notificationItems(
   }
   return rows.map((row) => ({
     ...row,
-    ...notificationMetadata(row, persona, values, now),
+    ...notificationMetadata(row, persona, values, now, instructorFor(state).name),
     status:
       state.notificationStatuses[persona + ":" + row.id] ??
       (row.id === "welcome" && state.noticeRead ? "read" : row.status),
@@ -328,6 +328,7 @@ function notificationMetadata(
   persona: Persona,
   values: Record<string, string>,
   now: string,
+  instructorName: string,
 ): Partial<NotificationItem> {
   const kind = row.id;
   const message = kind.includes("message") || kind.startsWith("event:reply:");
@@ -353,7 +354,12 @@ function notificationMetadata(
     topic,
     topicState: topicState === "muted" || topicState === "followed" ? topicState : undefined,
     snoozedUntil: until && Date.parse(until) > Date.parse(now) ? until : undefined,
-    sender: message ? { name: persona === "teaching" ? "Alex Morgan" : "Jordan Williams" } : undefined,
+    sender: message
+      ? {
+          name: persona === "teaching" ? "Alex Morgan" : instructorName,
+          href: "#" + personRecordPath(persona === "teaching" ? "alex" : "teacher"),
+        }
+      : undefined,
     groupKey: kind.startsWith("event:reply:") ? topic : undefined,
     priority: kind === "attendance" || kind === "enrollment" ? "action-required" : "routine",
     actionLabel: kind === "attendance" ? "Review attendance" : kind === "enrollment" ? "Review enrollment" : undefined,

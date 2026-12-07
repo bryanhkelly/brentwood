@@ -45,6 +45,7 @@ export function CatalogExperience({
     .map((course) => ({
       id: course.id,
       name: course.title,
+      href: "#" + curriculumPath(course.id),
       subject: course.subject,
       version: course.curriculum.published,
       contentCount:
@@ -79,6 +80,7 @@ export function CatalogExperience({
         capacity,
         notes,
         faculty: instructorFor(state).name,
+        facultyHref: "#/people/teacher",
         minimumCapacity,
         saved,
         canSave:
