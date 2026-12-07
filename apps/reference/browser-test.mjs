@@ -914,6 +914,9 @@ try {
   await verifySurface("published-website");
   await page.goto(origin + "/#/organizations/community/sites/center/launch");
   await stages.getByRole("button", { name: "Open", exact: true }).click();
+  assert.equal(await page.getByRole("button", { name: "Enable enrollment" }).isDisabled(), true);
+  await page.getByLabel("Authorization reason").fill("Independent fictional operating review");
+  await page.getByRole("button", { name: "Grant example operating authorization" }).click();
   await page.getByRole("button", { name: "Enable enrollment" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Confirm enrollment activation" }).click();
   await page.goto(origin + "/#/website-preview/center");

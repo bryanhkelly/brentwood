@@ -1727,3 +1727,38 @@ test("private threads and class discussion commands preserve author, read state,
   assert.equal(moderated.threads[1]?.posts[1]?.body, "Compare sources");
   assert.deepEqual(restoreMessageWorkspace(moderated, 1), moderated);
 });
+
+test("operating authorization requires approved qualification and pins readiness evidence", async () => {
+  const { initialLaunch, grantOperatingAuthorization, currentOperatingAuthorization, revokeOperatingAuthorization, launchPreparationIds } = await import("../../src/reference/fixtures/site-launch-state.ts");
+  const { applicableQuestions, saveQualification, submitQualification, reviewQualification } = await import("../../src/reference/fixtures/launch-qualification-state.ts");
+  assert.equal(grantOperatingAuthorization(initialLaunch, "reason"), initialLaunch);
+  const answers = Object.fromEntries(applicableQuestions("digital").map((question) => [question.id, "yes" as const]));
+  const qualification = reviewQualification(submitQualification(saveQualification(undefined, "digital", answers, "")!), "ready", "Independent review");
+  const ready = { ...initialLaunch, qualification, review: true, savedName: "Site", preparation: Object.fromEntries(launchPreparationIds.map((id) => [id, "reviewed"])) };
+  const granted = grantOperatingAuthorization(ready, "Independent operating review");
+  assert.equal(currentOperatingAuthorization(granted)?.qualificationRevision, qualification.revision);
+  assert.equal(currentOperatingAuthorization({ ...granted, savedName: "Changed site" }), undefined);
+  const revoked = revokeOperatingAuthorization({ ...granted, enrollment: true }, "Withdraw authorization");
+  assert.equal(revoked.enrollment, false);
+  assert.equal(currentOperatingAuthorization(revoked), undefined);
+});
+
+test("website previews are revision-bound, expiring and independently revocable", async () => {
+  const { initialWebsite, initialWebsiteDraft, saveWebsiteRevision, createWebsitePreview, resolveWebsitePreview, revokeWebsitePreview, approveWebsiteRevision, publishWebsiteRevision, withdrawWebsiteRevision, restoreWebsite } = await import("../../src/reference/fixtures/site-launch-state.ts");
+  const first = saveWebsiteRevision(initialWebsite, initialWebsiteDraft());
+  const token = "fictional-preview-123456";
+  const granted = createWebsitePreview(first, 1, token, 1000);
+  assert.equal(resolveWebsitePreview(granted, token, 1001)?.id, 1);
+  assert.equal(resolveWebsitePreview(granted, token, 3601000), undefined);
+  const second = saveWebsiteRevision(granted, { ...first.revisions[0]!.content, identity: "Another site" });
+  assert.equal(resolveWebsitePreview(second, token, 1001)?.id, 1);
+  const published = publishWebsiteRevision(approveWebsiteRevision(second, 1), 1);
+  const replaced = publishWebsiteRevision(approveWebsiteRevision(published, 2), 2);
+  assert.equal(replaced.publications?.[0]?.withdrawn, true);
+  const withdrawn = withdrawWebsiteRevision(replaced);
+  assert.equal(withdrawn.published, null);
+  assert.equal(resolveWebsitePreview(withdrawn, token, 1001)?.id, 1);
+  const revoked = revokeWebsitePreview(withdrawn, 1);
+  assert.equal(resolveWebsitePreview(revoked, token, 1001), undefined);
+  assert.deepEqual(restoreWebsite(revoked), revoked);
+});

@@ -28,6 +28,7 @@ import { restoreNotificationEvents, type DemoNotificationEvent } from "./notific
 import { initialProfessionalProfile, type ProfileVersion } from "../../src/reference/fixtures/pilot-profile.ts";
 
 import {
+  currentOperatingAuthorization,
   initialLaunch,
   validLaunchSite,
   validLaunchTeam,
@@ -1007,9 +1008,13 @@ export function reconcileLaunchReadiness(state: PilotState): PilotState {
     state.launch.outreach &&
     state.launch.generation === "succeeded" &&
     state.launch.review;
-  const enrollment = review && state.website.published !== null && state.launch.enrollment;
-  if (!changed && review === state.launch.review && enrollment === state.launch.enrollment) return state;
-  return { ...state, launch: { ...state.launch, preparation, review, enrollment } };
+  const candidate = { ...state.launch, preparation, review };
+  const currentAuthorization = currentOperatingAuthorization(candidate);
+  const authorizations = candidate.authorizations?.map((row, index, rows) => index === rows.length - 1 && !row.revoked && !currentAuthorization ? { ...row, revoked: true, reason: row.reason + " · Evidence changed" } : row);
+  const authorizationChanged = JSON.stringify(authorizations) !== JSON.stringify(candidate.authorizations);
+  const enrollment = review && !!currentAuthorization && state.website.published !== null && state.launch.enrollment;
+  if (!changed && !authorizationChanged && review === state.launch.review && enrollment === state.launch.enrollment) return state;
+  return { ...state, launch: { ...candidate, ...(authorizations ? { authorizations } : {}), enrollment } };
 }
 
 export function saveLocalDeploymentPlan(state: PilotState, draft: LocalDeploymentPlan): PilotState {

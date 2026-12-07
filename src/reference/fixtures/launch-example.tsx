@@ -2,6 +2,9 @@ import { useState } from "react";
 import { meetings } from "./pilot-teaching";
 import {
   initialLaunch,
+  currentOperatingAuthorization,
+  grantOperatingAuthorization,
+  revokeOperatingAuthorization,
   initialFacilityPlan,
   initialOperationsPlan,
   restoreOperationsPlan,
@@ -25,6 +28,8 @@ import {
 } from "./site-launch-state";
 import {
   Button,
+  Notice,
+  RecordFacts,
   Field,
   Grid,
   Input,
@@ -65,6 +70,7 @@ export function LaunchExample({
   scheduleSummary?: string;
   instructorName?: string;
 }) {
+  const [authorizationReason, setAuthorizationReason] = useState("");
   const [stage, setStage] = useState<LaunchStage>(initialStage);
   const [local, setLocal] = useState(initialLaunch);
   const current = snapshot ?? local;
@@ -122,6 +128,9 @@ export function LaunchExample({
   const checksReady = !readiness || readiness.every((item) => item.status === "reviewed");
   const prepared = review && generation.kind === "succeeded" && checksReady;
   const canPublish = !!savedName && outreach && prepared;
+  const authorization = currentOperatingAuthorization(current);
+  const grant = grantOperatingAuthorization(current, authorizationReason);
+  const requireAuthorization = !!readiness;
   return (
     <LaunchWorkspacePage
       stage={stage}
@@ -136,7 +145,7 @@ export function LaunchExample({
       generation={generation}
       prepared={prepared}
       canPublish={canPublish}
-      canEnroll={published && prepared && !enrollment}
+      canEnroll={published && prepared && !enrollment && (!requireAuthorization || !!authorization)}
       canSaveProfile={!!name.trim() && name.trim() !== savedName}
       canRecordOutreach={!!savedName && !outreach && outreachMaterialsReady}
       canRequestGeneration={outreach && outreachMaterialsReady}
@@ -225,6 +234,33 @@ export function LaunchExample({
       readiness={readiness}
       stageContent={{
         ...stageContent,
+        Open: (
+          <Stack gap="relaxed">
+            {requireAuthorization && (
+              <Panel title="Operating authorization" description="Independent fictional authorization based on the current qualification and reviewed evidence.">
+                <Stack>
+                  <RecordFacts items={[
+                    { label: "Qualification decision", value: current.qualification?.review?.decision ?? "Not decided" },
+                    { label: "Operating authority", value: authorization ? "Authorized" : "Not authorized" },
+                    { label: "Qualification revision", value: String(current.qualification?.revision ?? "None") },
+                  ]} />
+                  <Notice>Publication and readiness review do not grant operating authority. This is a local simulation, not legal authorization.</Notice>
+                  <Field label="Authorization reason">
+                    <Textarea value={authorizationReason} maxLength={1000} onChange={(event) => setAuthorizationReason(event.target.value)} />
+                  </Field>
+                  <Button disabled={!prepared || grant === current} onClick={() => { change(grant); setAuthorizationReason(""); }}>Grant example operating authorization</Button>
+                  {authorization && <Button variant="outline" disabled={!authorizationReason.trim()} onClick={() => { change(revokeOperatingAuthorization(current, authorizationReason)); setAuthorizationReason(""); }}>Revoke operating authorization</Button>}
+                  {(current.authorizations ?? []).map((row) => <RecordFacts key={row.id} items={[
+                    { label: "Authorization record", value: String(row.id) },
+                    { label: "Status", value: row.revoked ? "Revoked or invalidated" : row.id === authorization?.id ? "Current" : "Historical" },
+                    { label: "Reason", value: row.reason },
+                  ]} />)}
+                </Stack>
+              </Panel>
+            )}
+            {stageContent?.Open}
+          </Stack>
+        ),
         Prepare: (
           <Stack gap="relaxed">
             <Panel
