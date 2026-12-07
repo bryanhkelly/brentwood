@@ -135,11 +135,15 @@ export function submitLicenseOrder(state: LicensingState, listingId: string, sit
     (site !== "center" && site !== "east-bay") ||
     licenseForListing(state, listing, site) ||
     licenseOrderFor(state, listingId, site) ||
-    state.orders?.some((order) =>
-      order.site === site &&
-      state.listings.some((row) => row.id === order.listingId && row.courseId === listing.courseId && row.version === listing.version)
+    state.orders?.some(
+      (order) =>
+        order.site === site &&
+        state.listings.some(
+          (row) => row.id === order.listingId && row.courseId === listing.courseId && row.version === listing.version,
+        ),
     )
-  ) return state;
+  )
+    return state;
   const orders = state.orders ?? [];
   const order: LicenseOrder = {
     id: nextId("order-", orders),
@@ -161,29 +165,52 @@ export function allocateLicensePayment(
   reference: string,
 ): LicensingState {
   const order = state.orders?.find((row) => row.id === orderId);
-  if (actor !== "seller-finance" || !order || order.status !== "pending" || !reference.trim() ||
-    reference.length > 100 || amountCents !== order.amountCents ||
-    state.orders?.some((row) => row.paymentReference === reference)) return state;
+  if (
+    actor !== "seller-finance" ||
+    !order ||
+    order.status !== "pending" ||
+    !reference.trim() ||
+    reference.length > 100 ||
+    amountCents !== order.amountCents ||
+    state.orders?.some((row) => row.paymentReference === reference)
+  )
+    return state;
   return {
     ...state,
-    orders: state.orders!.map((row) => row.id === orderId ? { ...row, status: "settled", paymentReference: reference } : row),
+    orders: state.orders!.map((row) =>
+      row.id === orderId ? { ...row, status: "settled", paymentReference: reference } : row,
+    ),
   };
 }
 
 export function fulfillLicenseOrder(state: LicensingState, orderId: string, site: PracticeSite): LicensingState {
   const order = state.orders?.find((row) => row.id === orderId);
   const listing = state.listings.find((row) => row.id === order?.listingId);
-  if (!order || order.site !== site || order.status !== "settled" || !listing ||
-    listing.version !== order.version || listing.price * 100 !== order.amountCents ||
-    (order.amountCents > 0 && !order.paymentReference) || licenseForListing(state, listing, site)) return state;
+  if (
+    !order ||
+    order.site !== site ||
+    order.status !== "settled" ||
+    !listing ||
+    listing.version !== order.version ||
+    listing.price * 100 !== order.amountCents ||
+    (order.amountCents > 0 && !order.paymentReference) ||
+    licenseForListing(state, listing, site)
+  )
+    return state;
   // A submitted order pins the offer; withdrawal prevents new orders, not fulfillment of this commitment.
-  const acquired = acquireLicense({ ...state, listings: state.listings.map((row) => row.id === listing.id ? { ...row, status: "listed" } : row) }, listing.id, site);
+  const acquired = acquireLicense(
+    { ...state, listings: state.listings.map((row) => (row.id === listing.id ? { ...row, status: "listed" } : row)) },
+    listing.id,
+    site,
+  );
   if (acquired.licenses.length === state.licenses.length) return state;
   const license = acquired.licenses.at(-1)!;
   return {
     ...state,
     licenses: acquired.licenses,
-    orders: state.orders!.map((row) => row.id === orderId ? { ...row, status: "fulfilled", licenseId: license.id } : row),
+    orders: state.orders!.map((row) =>
+      row.id === orderId ? { ...row, status: "fulfilled", licenseId: license.id } : row,
+    ),
   };
 }
 
@@ -298,15 +325,41 @@ export function restoreLicensing(raw: unknown, courses: Courses): LicensingState
   const orders: LicenseOrder[] = [];
   for (const row of Array.isArray(value.orders) ? value.orders : []) {
     const listing = listings.find((item) => item.id === row?.listingId);
-    if (!row || !listing || !/^order-[1-9]\d*$/.test(row.id) || (row.site !== "center" && row.site !== "east-bay") ||
-      row.version !== listing.version || row.currency !== "USD" || row.amountCents !== listing.price * 100 ||
+    if (
+      !row ||
+      !listing ||
+      !/^order-[1-9]\d*$/.test(row.id) ||
+      (row.site !== "center" && row.site !== "east-bay") ||
+      row.version !== listing.version ||
+      row.currency !== "USD" ||
+      row.amountCents !== listing.price * 100 ||
       !["pending", "settled", "fulfilled"].includes(row.status) ||
-      orders.some((old) => old.id === row.id || (old.listingId === row.listingId && old.site === row.site) || (!!row.paymentReference && old.paymentReference === row.paymentReference)) ||
-      (row.status !== "pending" && row.amountCents > 0 && (typeof row.paymentReference !== "string" || !row.paymentReference.trim())) ||
-      (row.status === "fulfilled" && !licenses.some((license) => license.id === row.licenseId && license.listingId === row.listingId && license.site === row.site))
-    ) continue;
-    orders.push({ id: row.id, listingId: row.listingId, site: row.site, version: row.version, currency: "USD", amountCents: row.amountCents, status: row.status,
-      ...(row.status !== "pending" && typeof row.paymentReference === "string" ? { paymentReference: row.paymentReference } : {}),
+      orders.some(
+        (old) =>
+          old.id === row.id ||
+          (old.listingId === row.listingId && old.site === row.site) ||
+          (!!row.paymentReference && old.paymentReference === row.paymentReference),
+      ) ||
+      (row.status !== "pending" &&
+        row.amountCents > 0 &&
+        (typeof row.paymentReference !== "string" || !row.paymentReference.trim())) ||
+      (row.status === "fulfilled" &&
+        !licenses.some(
+          (license) => license.id === row.licenseId && license.listingId === row.listingId && license.site === row.site,
+        ))
+    )
+      continue;
+    orders.push({
+      id: row.id,
+      listingId: row.listingId,
+      site: row.site,
+      version: row.version,
+      currency: "USD",
+      amountCents: row.amountCents,
+      status: row.status,
+      ...(row.status !== "pending" && typeof row.paymentReference === "string"
+        ? { paymentReference: row.paymentReference }
+        : {}),
       ...(row.status === "fulfilled" && row.licenseId ? { licenseId: row.licenseId } : {}),
     });
   }

@@ -1,3 +1,5 @@
+import { additionalWorkspaceRecords, conversationRecords, learnerResourceRecords } from "./workspace-record-index.ts";
+import { clearWorkDraft, restoreWorkDrafts, writeWorkDraft } from "./work-drafts.ts";
 import { personalProgramProjection, personalSkillEvidence, personalCredentialProjection, personalLearningRecommendations, personalLearningOfferings, enrollDemo } from "./ecosystem-state.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -65,6 +67,62 @@ test("notes survive reload, invalid data resets or is discarded", () => {
     completed: ["intro"],
     notes: { intro: "ok" },
   });
+});
+
+test("working copies survive reload and remain separate by actor, record and revision", () => {
+  const key = "dashboard:assignment-response:a3:1";
+  const staffKey = "teaching:assignment-author:a3:1";
+  const seed = initialState();
+  const workDrafts = writeWorkDraft(
+    writeWorkDraft(seed.workDrafts, key, { response: "  unfinished answer  " }),
+    staffKey,
+    {
+      instructions: "Private instructor draft",
+    },
+  );
+  const restored = restoreState(JSON.stringify({ ...seed, workDrafts }));
+  assert.equal(restored.workDrafts[key]?.response, "  unfinished answer  ");
+  assert.equal(restored.workDrafts[staffKey]?.instructions, "Private instructor draft");
+  assert.equal(restored.assignments.find((record) => record.id === "a3")?.response, undefined);
+  assert.deepEqual(clearWorkDraft(restored.workDrafts, key), {
+    [staffKey]: { instructions: "Private instructor draft" },
+  });
+  assert.deepEqual(restoreWorkDrafts({ "unknown:assignment-response:a3": { response: "invalid" } }), {});
+  assert.deepEqual(initialState().workDrafts, {});
+});
+
+test("workspace search indexes visible resources and conversations, not hidden posts or unauthorized drafts", () => {
+  const seed = initialState();
+  const state = {
+    ...seed,
+    messageWorkspace: {
+      ...seed.messageWorkspace,
+      threads: [{
+        id: "thread-1",
+        kind: "class_discussion" as const,
+        subject: "Study discussion",
+        creator: "instructor" as const,
+        locked: false,
+        read: { learner: 0, instructor: 0 },
+        posts: [
+          { id: "thread-1-1", sender: "instructor" as const, body: "Visible explanation" },
+          { id: "thread-1-2", sender: "learner" as const, body: "Hidden text", hiddenReason: "Moderated" },
+        ],
+      }],
+    },
+  };
+  assert.deepEqual(conversationRecords(state, "family"), []);
+  for (const persona of ["dashboard", "teaching"] as const) {
+    const thread = conversationRecords(state, persona).find((item) => item.path === messageThreadPath("thread-1"));
+    assert.ok(thread?.keywords?.includes("Visible explanation"));
+    assert.equal(thread?.keywords?.includes("Hidden text"), false);
+    assert.deepEqual(resolveRoute(thread!.path), { kind: "messages", threadId: "thread-1" });
+  }
+  const resources = learnerResourceRecords(state);
+  assert.ok(resources.some((item) => item.detail.includes("Source evaluation checklist")));
+  assert.ok(additionalWorkspaceRecords(state, "dashboard").some((group) => group.id === "event-records"));
+  assert.ok(additionalWorkspaceRecords(state, "siteHome").some((group) => group.id === "institution-records"));
+  assert.equal(additionalWorkspaceRecords(state, "dashboard").some((group) => group.id === "authorized-people"), false);
 });
 
 test("catalog destinations resolve; malformed and unknown routes do not", () => {
@@ -1816,8 +1874,14 @@ test("website previews are revision-bound, expiring and independently revocable"
 
 test("curriculum order, seller payment allocation, license fulfillment and adoption are separate", async () => {
   const {
-    initialLicensing, listCurriculum, submitLicenseOrder, allocateLicensePayment,
-    fulfillLicenseOrder, pinLicensedCurriculum, withdrawListing, restoreLicensing,
+    initialLicensing,
+    listCurriculum,
+    submitLicenseOrder,
+    allocateLicensePayment,
+    fulfillLicenseOrder,
+    pinLicensedCurriculum,
+    withdrawListing,
+    restoreLicensing,
   } = await import("./licensing-state.ts");
   const { publishCurriculum } = await import("../../src/reference/fixtures/curriculum-state.ts");
   const curriculum = publishCurriculum(initialState().educatorCurriculum);
@@ -1846,9 +1910,23 @@ test("curriculum order, seller payment allocation, license fulfillment and adopt
 });
 
 test("sponsored funding separates commitment, scoped claims and reconciled disbursements", async () => {
-  const { initialOpportunities, awardFunding, submitFundingClaim, reconcileFundingClaim, fundingBalance } = await import("./opportunity-state.ts");
+  const { initialOpportunities, awardFunding, submitFundingClaim, reconcileFundingClaim, fundingBalance } =
+    await import("./opportunity-state.ts");
   const seed = initialOpportunities();
-  const deployed = { ...seed, candidates: [{ id: "candidate-1", opportunityId: "community-skills", site: "center" as const, stage: "deployed" as const, statement: "Application", review: "Review", classId: "example-class" }] };
+  const deployed = {
+    ...seed,
+    candidates: [
+      {
+        id: "candidate-1",
+        opportunityId: "community-skills",
+        site: "center" as const,
+        stage: "deployed" as const,
+        statement: "Application",
+        review: "Review",
+        classId: "example-class",
+      },
+    ],
+  };
   assert.equal(awardFunding(deployed, "candidate-1", 100000, "Decision", "site"), deployed);
   const awarded = awardFunding(deployed, "candidate-1", 100000, "Decision", "sponsor");
   assert.equal(awardFunding(awarded, "candidate-1", 100000, "Decision", "sponsor"), awarded);
@@ -1856,7 +1934,12 @@ test("sponsored funding separates commitment, scoped claims and reconciled disbu
   const claimed = submitFundingClaim(awarded, "award-1", "center", 60000, "Expense");
   assert.equal(submitFundingClaim(claimed, "award-1", "center", 60000, "Another expense"), claimed);
   assert.equal(submitFundingClaim(claimed, "award-1", "center", 60000, "Expense"), claimed);
-  assert.deepEqual(fundingBalance(claimed, "award-1"), { awarded: 100000, claimed: 60000, reconciled: 0, available: 40000 });
+  assert.deepEqual(fundingBalance(claimed, "award-1"), {
+    awarded: 100000,
+    claimed: 60000,
+    reconciled: 0,
+    available: 40000,
+  });
   assert.equal(reconcileFundingClaim(claimed, "claim-1", "site", "receipt"), claimed);
   const settled = reconcileFundingClaim(claimed, "claim-1", "sponsor", "receipt");
   assert.equal(reconcileFundingClaim(settled, "claim-1", "sponsor", "receipt"), settled);
@@ -1866,23 +1949,74 @@ test("sponsored funding separates commitment, scoped claims and reconciled disbu
 test("current intelligence uses funding and enrollment evidence without inventing geography or disclosing small cells", async () => {
   const { currentIntelligence } = await import("./reporting-state.ts");
   const seed = initialState();
-  const funding = { ...seed, opportunities: { ...seed.opportunities, fundingAwards: [
-    { id: "award-1", candidateId: "candidate-1", opportunityId: "community-skills", site: "center" as const, classId: "class-1", amountCents: 100000, currency: "USD" as const, evidence: "Decision" },
-    { id: "award-2", candidateId: "candidate-2", opportunityId: "community-skills", site: "east-bay" as const, classId: "class-2", amountCents: 200000, currency: "USD" as const, evidence: "Decision" },
-  ], fundingClaims: [{ id: "claim-1", awardId: "award-1", amountCents: 30000, evidence: "Expense", disbursement: { reference: "example", amountCents: 30000 } }] } };
+  const funding = {
+    ...seed,
+    opportunities: {
+      ...seed.opportunities,
+      fundingAwards: [
+        {
+          id: "award-1",
+          candidateId: "candidate-1",
+          opportunityId: "community-skills",
+          site: "center" as const,
+          classId: "class-1",
+          amountCents: 100000,
+          currency: "USD" as const,
+          evidence: "Decision",
+        },
+        {
+          id: "award-2",
+          candidateId: "candidate-2",
+          opportunityId: "community-skills",
+          site: "east-bay" as const,
+          classId: "class-2",
+          amountCents: 200000,
+          currency: "USD" as const,
+          evidence: "Decision",
+        },
+      ],
+      fundingClaims: [
+        {
+          id: "claim-1",
+          awardId: "award-1",
+          amountCents: 30000,
+          evidence: "Expense",
+          disbursement: { reference: "example", amountCents: 30000 },
+        },
+      ],
+    },
+  };
   const measures = currentIntelligence(funding, "funding", "center");
   assert.equal(measures.find((row) => row.id === "funding_award_commitment")?.value, 1000);
   assert.equal(measures.find((row) => row.id === "funding_reconciled_receipts")?.value, 300);
-  assert.equal(currentIntelligence(funding, "funding", "east-bay").find((row) => row.id === "funding_reconciled_receipts")?.value, 0);
+  assert.equal(
+    currentIntelligence(funding, "funding", "east-bay").find((row) => row.id === "funding_reconciled_receipts")?.value,
+    0,
+  );
   assert.equal(currentIntelligence(seed, "geography").find((row) => row.id === "geographic_coverage")?.value, null);
-  const sensitive = currentIntelligence({ ...seed, surveyResponse: "Private response", attendance: { "alex:m1": "present" } }, "impact");
+  const sensitive = currentIntelligence(
+    { ...seed, surveyResponse: "Private response", attendance: { "alex:m1": "present" } },
+    "impact",
+  );
   assert.equal(sensitive.find((row) => row.id === "survey_response_records")?.suppressed, true);
   assert.equal(sensitive.find((row) => row.id === "survey_response_records")?.value, null);
   assert.equal(sensitive.find((row) => row.id === "attendance_present_or_late_rate")?.value, null);
 });
 
 test("resources require verification, pin immutable revisions and revoke purpose grants", async () => {
-  const { initialResources, beginResourceUpload, resolveResourceUpload, createDocumentVersion, pinResourceVersion, lessonResources, registerExternalResource, issueResourceGrant, revokeResourceGrant, resourceGrantActive, restoreResources } = await import("./resource-state.ts");
+  const {
+    initialResources,
+    beginResourceUpload,
+    resolveResourceUpload,
+    createDocumentVersion,
+    pinResourceVersion,
+    lessonResources,
+    registerExternalResource,
+    issueResourceGrant,
+    revokeResourceGrant,
+    resourceGrantActive,
+    restoreResources,
+  } = await import("./resource-state.ts");
   const seed = initialResources();
   const staged = beginResourceUpload(seed, "community", "New checklist", "New fictional content");
   assert.equal(createDocumentVersion(staged, "community", "upload-2", "document-1", 1), staged);
@@ -1895,7 +2029,12 @@ test("resources require verification, pin immutable revisions and revoke purpose
   const pinned = pinResourceVersion(saved, "community", "intro", "document-1", "document-1-v2");
   assert.equal(lessonResources(pinned, "intro")[0]?.body, "New fictional content");
   assert.equal(registerExternalResource(pinned, "community", "Bad", "http://localhost"), pinned);
-  const registered = registerExternalResource(pinned, "community", "Example meeting", "https://zoom.us/j/123456789?pwd=SECRET");
+  const registered = registerExternalResource(
+    pinned,
+    "community",
+    "Example meeting",
+    "https://zoom.us/j/123456789?pwd=SECRET",
+  );
   assert.equal(registered.external[0]?.canonicalUrl, "https://zoom.us/j/123456789");
   assert.equal(JSON.stringify(registered).includes("SECRET"), false);
   assert.equal(issueResourceGrant(registered, "partner", "external-1", "community", "meeting", 0, 100), registered);
@@ -1906,6 +2045,22 @@ test("resources require verification, pin immutable revisions and revoke purpose
   const revoked = revokeResourceGrant(granted, "community", "grant-1");
   assert.equal(resourceGrantActive(revoked.grants[0]!, 99), false);
   assert.deepEqual(restoreResources(revoked), revoked);
+});
+
+test("teaching work queue reflects assignment release and keeps practice work separate", async () => {
+  const { teachingPortfolio, teachingWork } = await import("./teaching-state.ts");
+  const { initialState } = await import("./state.ts");
+  const state = initialState();
+  assert.equal(teachingPortfolio(state, "teaching").length, 2);
+  assert.equal(teachingPortfolio(state, "practice").length, 0);
+  assert.equal(teachingWork(state, "practice").length, 0);
+  assert.ok(teachingWork(state, "teaching").some((item) => item.id === "a2"));
+  const assignments = state.assignments.map((record) =>
+    record.id === "a2"
+      ? { ...record, grades: record.grades.map((grade) => ({ ...grade, released: true })) }
+      : record,
+  );
+  assert.ok(!teachingWork({ ...state, assignments }, "teaching").some((item) => item.id === "a2"));
 });
 
 test("personal learning records survive reload without changing another learner's record", () => {

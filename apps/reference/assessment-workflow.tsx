@@ -1,3 +1,4 @@
+import { DraftFeedback, type DraftAccess } from "./work-draft-feedback";
 import { useState } from "react";
 import {
   ActionDialog,
@@ -46,14 +47,17 @@ export function AssessmentExperience({
   state,
   learner,
   update,
+  drafts,
 }: {
   state: AssessmentState;
   learner: boolean;
-  update: (state: AssessmentState) => void;
+  update: (state: AssessmentState, clearDraft?: string) => void;
+  drafts: DraftAccess;
 }) {
   const [prompt, setPrompt] = useState(state.prompt);
   const [key, setKey] = useState(state.scoringKey);
-  const [response, setResponse] = useState(state.response);
+  const responseKey = "dashboard:assessment-response:pilot:" + state.responseRevision;
+  const response = drafts.values[responseKey]?.response ?? state.response;
   const [points, setPoints] = useState(state.score);
   const [reason, setReason] = useState("");
   const [confirm, setConfirm] = useState(false);
@@ -78,17 +82,25 @@ export function AssessmentExperience({
               <Stack>
                 <Typography>{state.prompt}</Typography>
                 <Field label="Assessment response" required>
-                  <Textarea maxLength={12000} value={response} onChange={(event) => setResponse(event.target.value)} />
+                  <Textarea
+                    maxLength={12000}
+                    value={response}
+                    onChange={(event) => drafts.write(responseKey, { response: event.target.value })}
+                  />
                 </Field>
+                <DraftFeedback drafts={drafts} draftKey={responseKey} />
                 <Button
-                  disabled={!response.trim() || response.trim() === state.response}
-                  onClick={() => update(saveAssessmentResponse(state, state.responseRevision, response))}
+                  disabled={!response.trim() || response.trim() === state.response || drafts.storageFailed}
+                  onClick={() => {
+                    const next = saveAssessmentResponse(state, state.responseRevision, response);
+                    if (next !== state) update(next, responseKey);
+                  }}
                 >
                   Save response
                 </Button>
                 <Typography tone="muted">Saved response revision {state.responseRevision}</Typography>
                 <Button
-                  disabled={!state.response || response.trim() !== state.response}
+                  disabled={!state.response || response.trim() !== state.response || drafts.storageFailed}
                   onClick={() => setConfirm(true)}
                 >
                   Review submission
@@ -116,7 +128,7 @@ export function AssessmentExperience({
             confirmLabel="Submit assessment"
             onClose={() => setConfirm(false)}
             onConfirm={() => {
-              update(submitAssessment(state));
+              if (!drafts.storageFailed) update(submitAssessment(state), responseKey);
               setConfirm(false);
             }}
           />

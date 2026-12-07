@@ -1,3 +1,5 @@
+import { clearWorkDraft, writeWorkDraft } from "./work-drafts";
+import { DraftFeedback, type DraftAccess } from "./work-draft-feedback";
 import { useState } from "react";
 import {
   Button,
@@ -35,6 +37,7 @@ import {
   staffClassPath,
   personRecordPath,
   learnerRecordPath,
+  messageThreadPath,
   type CalendarScope,
 } from "./routes";
 import {
@@ -89,11 +92,13 @@ export function SharedExperience({
   onManageNotification,
   queueSize,
   onQueueSizeChange,
+  storageFailed,
 }: {
   kind: SharedKind;
   persona: Persona;
   state: PilotState;
   update: (next: PilotState) => void;
+  storageFailed: boolean;
   go: (path: string) => void;
   calendarDate?: string;
   calendarScope?: CalendarScope;
@@ -111,12 +116,23 @@ export function SharedExperience({
   const [selected, setSelected] = useState(threadId ?? "");
   const [newThread, setNewThread] = useState(false);
   const [threadKind, setThreadKind] = useState<ReferenceThread["kind"]>("private");
-  const [newDraft, setNewDraft] = useState({ subject: "", body: "" });
   const [view, setView] = useState("all");
   const [moderationReason, setModerationReason] = useState("");
-  const [draft, setDraft] = useState({ subject: "", body: "" });
   const [filter, setFilter] = useState<"all" | "unread">("all");
   const [creatingAssignment, setCreatingAssignment] = useState(false);
+  const drafts: DraftAccess = {
+    values: state.workDrafts,
+    storageFailed,
+    write: (id, fields) => update({ ...state, workDrafts: writeWorkDraft(state.workDrafts, id, fields) }),
+    retry: () => update(state),
+  };
+  const replyKey = persona + ":message-reply:" + selected;
+  const composeKey = persona + ":message-compose:" + threadKind;
+  const draft = { subject: "", body: drafts.values[replyKey]?.body ?? "" };
+  const newDraft = {
+    subject: drafts.values[composeKey]?.subject ?? "",
+    body: drafts.values[composeKey]?.body ?? "",
+  };
 
   if (
     learnerRecordId &&
@@ -290,13 +306,17 @@ export function SharedExperience({
               record={assignment}
               records={state.assignments}
               persona={persona}
-              update={(assignments) => update({ ...state, assignments })}
+              drafts={drafts}
+              update={(assignments, clearDraft) =>
+                update({ ...state, assignments, workDrafts: clearWorkDraft(state.workDrafts, clearDraft) })
+              }
             />
           ) : staff && creatingAssignment ? (
             <AssignmentAuthor
               records={state.assignments}
-              onSave={(assignments) => {
-                update({ ...state, assignments });
+              drafts={drafts}
+              onSave={(assignments, clearDraft) => {
+                update({ ...state, assignments, workDrafts: clearWorkDraft(state.workDrafts, clearDraft) });
                 setCreatingAssignment(false);
                 go(assignmentPath(assignments.at(-1)!.id));
               }}
@@ -414,7 +434,12 @@ export function SharedExperience({
         : (thread?.posts ?? []).map((post) => ({
             id: post.id,
             author: name(post.sender),
-            authorHref: post.sender === "instructor" ? "#/people/teacher" : persona === "teaching" ? "#" + personRecordPath("alex") : undefined,
+            authorHref:
+              post.sender === "instructor"
+                ? "#/people/teacher"
+                : persona === "teaching"
+                  ? "#" + personRecordPath("alex")
+                  : undefined,
             body: post.hiddenReason ? "Message hidden by a moderator." : post.body,
             timeLabel: "Demo session",
             own: post.sender === sender,
@@ -458,9 +483,9 @@ export function SharedExperience({
     const open = (id: string) => {
       if (!authorized || !rows.some((row) => row.id === id)) return;
       setSelected(id);
-      setDraft({ subject: "", body: "" });
       setModerationReason("");
       save(markThreadRead(workspace, sender, id, welcome.length));
+      go(messageThreadPath(id));
     };
     return (
       <>
@@ -486,9 +511,17 @@ export function SharedExperience({
                     id: selected,
                     title: thread?.kind === "class_discussion" ? "Class discussion" : counterpart,
                     subject: thread?.subject ?? subject,
-                    participant: thread?.kind === "class_discussion" ? undefined : { name: counterpart, href: "#" + personRecordPath(sender === "instructor" ? "alex" : "teacher") },
+                    participant:
+                      thread?.kind === "class_discussion"
+                        ? undefined
+                        : {
+                            name: counterpart,
+                            href: "#" + personRecordPath(sender === "instructor" ? "alex" : "teacher"),
+                          },
                     context: pilotClass.title,
-                    contextHref: "#" + (persona === "teaching" ? staffClassPath(pilotClass.id, "instructor") : classPath(pilotClass.id)),
+                    contextHref:
+                      "#" +
+                      (persona === "teaching" ? staffClassPath(pilotClass.id, "instructor") : classPath(pilotClass.id)),
                     messages,
                     status: thread?.locked ? { label: "Locked", tone: "attention" } : undefined,
                     actions: (
@@ -542,13 +575,16 @@ export function SharedExperience({
                       ? undefined
                       : {
                           value: draft,
-                          onChange: setDraft,
+                          onChange: (value) => drafts.write(replyKey, { body: value.body }),
                           state: { kind: "editing" },
                           onSend: () => {
-                            if (!draft.body.trim()) return;
-                            if (selected === "welcome") update(sendPilotMessage(state, sender, draft.body));
-                            else save(postThread(workspace, sender, selected, draft.body));
-                            setDraft({ subject: "", body: "" });
+                            if (!draft.body.trim() || storageFailed) return;
+                            const next =
+                              selected === "welcome"
+                                ? sendPilotMessage(state, sender, draft.body)
+                                : { ...state, messageWorkspace: postThread(workspace, sender, selected, draft.body) };
+                            if (selected === "welcome" ? next === state : next.messageWorkspace === workspace) return;
+                            update({ ...next, workDrafts: clearWorkDraft(state.workDrafts, replyKey) });
                           },
                         },
                   },
@@ -560,7 +596,7 @@ export function SharedExperience({
           onSelect={open}
           onBack={() => {
             setSelected("");
-            setDraft({ subject: "", body: "" });
+            go(routes.messages.path);
           }}
           query={query}
           onQueryChange={setQuery}
@@ -585,18 +621,19 @@ export function SharedExperience({
               : undefined
           }
         />
+        {authorized && active && !thread?.locked && <DraftFeedback drafts={drafts} draftKey={replyKey} />}
         <ActionDialog
           open={newThread && authorized}
           title="Start a conversation"
           description="Start a private class conversation or publish a class discussion."
           confirmLabel="Create conversation"
-          confirmDisabled={newState === workspace}
+          confirmDisabled={newState === workspace || storageFailed}
           onClose={() => setNewThread(false)}
           onConfirm={() => {
             if (newState === workspace) return;
-            save(newState);
+            update({ ...state, messageWorkspace: newState, workDrafts: clearWorkDraft(state.workDrafts, composeKey) });
             setSelected(newState.threads.at(-1)!.id);
-            setNewDraft({ subject: "", body: "" });
+            go(messageThreadPath(newState.threads.at(-1)!.id));
             setNewThread(false);
           }}
         >
@@ -617,16 +654,17 @@ export function SharedExperience({
               <Input
                 value={newDraft.subject}
                 maxLength={160}
-                onChange={(event) => setNewDraft({ ...newDraft, subject: event.target.value })}
+                onChange={(event) => drafts.write(composeKey, { subject: event.target.value })}
               />
             </Field>
             <Field label="Message">
               <Textarea
                 value={newDraft.body}
                 maxLength={4000}
-                onChange={(event) => setNewDraft({ ...newDraft, body: event.target.value })}
+                onChange={(event) => drafts.write(composeKey, { body: event.target.value })}
               />
             </Field>
+            <DraftFeedback drafts={drafts} draftKey={composeKey} />
             {newState === workspace && <Notice>Enter a subject and message of at least three characters.</Notice>}
           </Stack>
         </ActionDialog>

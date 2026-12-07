@@ -1,3 +1,4 @@
+import { clearWorkDraft, writeWorkDraft } from "./work-drafts";
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
@@ -51,7 +52,6 @@ import { launchSchedule } from "../../src/reference/fixtures/site-launch-state";
 import {
   accountSectionPath,
   assignmentPath,
-  messageThreadPath,
   calendarPath,
   classPath,
   educatorClassPath,
@@ -77,6 +77,9 @@ import {
   manageNotification,
 } from "./notification-state";
 import { StaffClass, StaffHome } from "./staff";
+import { SecondaryTeachingClass, TeachingWorkspace } from "./teaching";
+import { teachingSearch } from "./teaching-state";
+import { additionalWorkspaceRecords, conversationRecords, learnerResourceRecords } from "./workspace-record-index";
 import { ActiveRoomContext, LearnerRoomHelp, LiveRoom } from "./live-room";
 import {
   homeEditorial,
@@ -589,15 +592,21 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               : activeRole === "teaching"
                 ? [
                     routes.teaching,
+                    routes.myTeaching,
+                    routes.teachingQueue,
+                    routes.teacherAssignments,
                     routes.staffAttendance,
                     routes.scoring,
                     routes.calendar,
                     routes.messages,
+                    routes.conferences,
                     routes.communityEvents,
                   ]
                 : activeRole === "practice"
                   ? [
                       routes.practice,
+                      routes.practiceTeaching,
+                      routes.practiceQueue,
                       routes.educatorCurriculum,
                       routes.publisherLicensing,
                       routes.offerings,
@@ -615,7 +624,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                     : [routes[activeRole], routes.calendar];
   const destinations = [navEntries[0]!, routes.scopedReporting, ...navEntries.slice(1), ...(navEntries.some((entry) => entry.path === routes.learning.path) ? [] : [routes.learning])];
   const demoOfferings = ecosystemOfferings(state.networkDistribution, state.curriculum.versions);
-  const recordGroups =
+  const roleRecordGroups =
     activeRole === "dashboard"
       ? [
           {
@@ -653,23 +662,13 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 path: assignmentPath(record.id),
                 label: record.title,
                 detail: pilotClass.title + " · " + record.max + " points",
+                keywords: record.instructions,
               })),
           },
           {
             id: "resource-records",
             label: "Resources and notes",
-            items: pilotLessons.flatMap((lesson) => [
-              {
-                path: classPath(pilotClass.id, { lesson: lesson.id, tab: "resources" }),
-                label: lesson.title + " resources",
-                detail: "Session worksheet and practice guide",
-              },
-              {
-                path: classPath(pilotClass.id, { lesson: lesson.id, tab: "notes" }),
-                label: lesson.title + " notes",
-                detail: "Personal session notes",
-              },
-            ]),
+            items: learnerResourceRecords(state),
           },
           {
             id: "people-records",
@@ -679,17 +678,13 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           {
             id: "message-records",
             label: "Messages",
-            items: [
-              {
-                path: messageThreadPath(),
-                label: "Welcome to AI & Digital Skills",
-                detail: instructorFor(state).name,
-                keywords: state.replies.map((reply) => reply.body).join(" "),
-              },
-            ],
+            items: conversationRecords(state, activeRole),
           },
         ]
-      : [];
+      : activeRole === "teaching" || activeRole === "practice"
+        ? teachingSearch(state, activeRole)
+        : [];
+  const recordGroups = [...roleRecordGroups, ...additionalWorkspaceRecords(state, activeRole)];
   const recordDestinations = recordGroups.flatMap((group) => group.items);
   const searchable = [
     ...destinations.map((entry) => ({ path: entry.path, label: entry.label, detail: "Workspace page" })),
@@ -800,6 +795,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       label: "Learning & instruction",
       paths: [
         routes.learning.path,
+        routes.myTeaching.path,
+        routes.teachingQueue.path,
+        routes.practiceTeaching.path,
+        routes.practiceQueue.path,
+        routes.teacherAssignments.path,
         routes.assignments.path,
         routes.classes.path,
         routes.programs.path,
@@ -1479,13 +1479,26 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         go={navigate}
       />
     );
+  } else if (route.kind === "teachingWorkspace") {
+    page = <TeachingWorkspace key={path + epoch} state={state} teachingRole={route.role} queue={route.queue} />;
+  } else if (route.kind === "staffClass" && route.classId === "demo-secondary" && route.mode === "instructor") {
+    page = <SecondaryTeachingClass key={epoch} state={state} go={navigate} />;
   } else if (route.kind === "teaching" || route.kind === "facilitation") {
     const mode = route.kind === "teaching" ? "instructor" : "facilitator";
     page = (
       <StaffHome state={state} mode={mode} open={() => navigate(staffClassPath(pilotClass.id, mode))} go={navigate} />
     );
   } else if (route.kind === "staffClass" && route.classId === pilotClass.id) {
-    page = <StaffClass key={route.mode + epoch} mode={route.mode} state={state} update={update} />;
+    page = (
+      <StaffClass
+        key={path + epoch}
+        mode={route.mode}
+        initialTab={route.tab}
+        state={state}
+        update={update}
+        go={navigate}
+      />
+    );
   } else if (
     route.kind === "educatorServices" ||
     route.kind === "serviceDiscovery" ||
@@ -1767,6 +1780,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         assignmentId={route.kind === "assignments" && "assignmentId" in route ? route.assignmentId : undefined}
         learnerRecordId={"learnerRecordId" in route ? route.learnerRecordId : undefined}
         threadId={route.kind === "messages" && "threadId" in route ? route.threadId : undefined}
+        storageFailed={storageFailed}
         persona={activeRole}
         state={state}
         update={update}
@@ -1970,7 +1984,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         key={route.kind + epoch}
         learner={route.kind === "assessmentAttempt"}
         state={state.assessment}
-        update={(assessment) => update({ ...state, assessment })}
+        drafts={{
+          values: state.workDrafts,
+          storageFailed,
+          write: (id, fields) => update({ ...state, workDrafts: writeWorkDraft(state.workDrafts, id, fields) }),
+          retry: () => update(state),
+        }}
+        update={(assessment, clearDraft) =>
+          update({ ...state, assessment, workDrafts: clearWorkDraft(state.workDrafts, clearDraft) })
+        }
       />
     );
   } else if (route.kind === "staffAttendance") {
@@ -1982,9 +2004,25 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         update={(dailyAttendance) => update({ ...state, dailyAttendance })}
       />
     );
-  } else if (route.kind === "intelligence" || route.kind === "geography" || route.kind === "funding" || route.kind === "impact" || route.kind === "reports" || route.kind === "analysis") {
+  } else if (
+    route.kind === "intelligence" ||
+    route.kind === "geography" ||
+    route.kind === "funding" ||
+    route.kind === "impact" ||
+    route.kind === "reports" ||
+    route.kind === "analysis"
+  ) {
     const Example = extendedPages[route.kind];
-    page = <CurrentIntelligence key={route.kind + epoch} kind={route.kind} state={state} asOf={notificationClock} historicalExample={<Example />} go={navigate} />;
+    page = (
+      <CurrentIntelligence
+        key={route.kind + epoch}
+        kind={route.kind}
+        state={state}
+        asOf={notificationClock}
+        historicalExample={<Example />}
+        go={navigate}
+      />
+    );
   } else if (isExtended) {
     const Experience = extendedPages[route.kind as keyof typeof extendedPages];
     page = <Experience key={route.kind + epoch} />;
@@ -2230,7 +2268,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   current:
                     entry.path === path ||
                     (entry === routes.calendar && (route.kind === "calendar" || route.kind === "event")) ||
-                    (entry === routes.assignments && route.kind === "assignments") ||
+                    ((entry === routes.assignments || entry === routes.teacherAssignments) && route.kind === "assignments") ||
                     (entry === routes.learning && (route.kind === "class" || route.kind === "personalLearningClass" || route.kind === "teacher")) ||
                     (route.kind === "staffClass" && entry === routes[activeRole]),
                 })),
@@ -2414,7 +2452,14 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         }
       >
         {storageFailed && (
-          <Notice tone="attention">Browser storage unavailable. Changes last only until reload.</Notice>
+          <Notice tone="attention">
+            <Stack>
+              <Typography>Browser storage unavailable. Changes last only until reload.</Typography>
+              <Button variant="outline" onClick={() => update(state)}>
+                Retry local save
+              </Button>
+            </Stack>
+          </Notice>
         )}
         {accountStorageFailed && (
           <Notice tone="attention">Account preferences cannot be stored. Changes last until reload.</Notice>
@@ -2453,10 +2498,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               return;
             }
             if (!destinationIds.has(result.id)) return;
-            guardAccountAction(() => {
-              setFocusMode(false);
-              navigate(result.id);
-            });
+            guardAccountAction(() => navigate(result.id));
           }}
         />
         <UnsavedChangesDialog

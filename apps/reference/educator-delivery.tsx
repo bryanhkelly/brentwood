@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { TeachingClassSwitcher } from "./teaching";
 import {
   ActionDialog,
   Button,
@@ -171,6 +172,7 @@ export function EducatorDelivery({ id, state, update, go }: Props) {
       }}
       selectedTab={tab}
       onTabChange={setTab}
+      actions={<TeachingClassSwitcher state={state} teachingRole="practice" classId={id} go={go} />}
       overviewContent={
         <Panel title="Class preparation" description="Review the pinned curriculum and roster before instruction.">
           <Stack>
