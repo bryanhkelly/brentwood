@@ -24,9 +24,19 @@ export async function verifyIntelligence(page, origin, verifySurface) {
     ["/platform/accounts", "Reference role-grant registry", "Role grants by state"],
   ]) {
     await go(path);
-    if (["/", "/adult", "/older-adult"].includes(path)) {
+    if (["/", "/adult", "/older-adult", "/teaching"].includes(path)) {
       assert.equal(await report.getByRole("link", { name: "View reporting", exact: true }).count(), 0);
-      await go("/workspace/reporting");
+      if (path === "/teaching") {
+        const hero = report.locator("[data-teaching-session-hero]");
+        await hero.getByRole("heading", { name: "AI & Digital Skills", exact: true }).waitFor();
+        await hero.getByText("Digital evidence", { exact: true }).waitFor();
+        await hero.getByText("Enrolled learners", { exact: true }).waitFor();
+        await hero.getByRole("button", { name: "Open class", exact: true }).waitFor();
+        await verifySurface("teaching-session-hero");
+        await report.getByRole("link", { name: "Explore instructional reporting", exact: true }).click();
+      } else {
+        await go("/workspace/reporting");
+      }
     } else {
       await report.getByRole("link", { name: "View reporting", exact: true }).click();
     }
