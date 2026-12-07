@@ -4,9 +4,7 @@ import {
   Button,
   DashboardPanel,
   Grid,
-  Field,
   FileUploader,
-  Input,
   Link,
   MetricCard,
   Stack,
@@ -61,6 +59,7 @@ type AskProps = {
   destinations: readonly Destination[];
   notifications: readonly NotificationItem[];
   mode: "panel" | "workspace";
+  onOpenPreferences: () => void;
   onExpand?: () => void;
   onClose?: () => void;
 };
@@ -243,7 +242,6 @@ function response(question: string, id: string, props: AskProps, previous: reado
 
 export function ReferenceAsk(props: AskProps) {
   const [draft, setDraft] = useState("");
-  const [memoryDraft, setMemoryDraft] = useState(props.values.askMemory ?? "");
   const [attachments, setAttachments] = useState<AttachmentItem[]>([]);
   const history = readHistory(props.values.askHistory);
   const active = history.threads.find((thread) => thread.id === history.active);
@@ -401,9 +399,6 @@ export function ReferenceAsk(props: AskProps) {
   const site = siteProjection(props.state);
   const utilization = site.capacity ? Math.round((site.enrolled / site.capacity) * 100) : 0;
   const roleSuggestions = [
-    ...suggestions,
-    "Explain my current page.",
-    "Prepare a weekly workspace report.",
     ...(props.persona === "siteHome" ? ["What is blocking launch readiness?"] : []),
     ...(props.persona === "registrar" && !isInstitutional(props.contextPath)
       ? ["Approve the pending application for Morgan Chen."]
@@ -411,6 +406,7 @@ export function ReferenceAsk(props: AskProps) {
     ...(props.persona === "registrar" || props.persona === "siteHome" ? ["Monitor enrollment capacity."] : []),
     ...(props.persona === "practice" || props.persona === "siteHome" ? ["Create an AI course for older adults."] : []),
     ...(props.persona === "dashboard" ? ["Help me study and practice."] : []),
+    ...suggestions,
   ];
   return (
     <AssistantWorkspacePage
@@ -421,32 +417,8 @@ export function ReferenceAsk(props: AskProps) {
         boundary:
           "Fictional workspace assistant. Conversations stay in this browser and are scoped to this persona. No live AI or external services.",
         enabled,
-        preferences: (
-          <DashboardPanel title="Ask preferences">
-            <Stack>
-              <Field label="Saved personal preference">
-                <Input value={memoryDraft} onChange={(event) => setMemoryDraft(event.target.value)} maxLength={240} />
-              </Field>
-              <Typography as="p" variant="caption" tone="muted">
-                Explicitly saved browser-local context, scoped to this fictional persona. Do not enter private
-                information.
-              </Typography>
-              <Button onClick={() => props.onSave({ ...props.values, askMemory: memoryDraft.trim() })}>
-                Save preference
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setMemoryDraft("");
-                  props.onSave({ ...props.values, askMemory: "" });
-                }}
-              >
-                Clear saved preference
-              </Button>
-              <Link href="#/account/ai">AI assistance settings</Link>
-            </Stack>
-          </DashboardPanel>
-        ),
+        onOpenPreferences: props.onOpenPreferences,
+        attachmentCount: attachments.filter((item) => item.state.kind === "selected").length,
         attachments: (
           <FileUploader
             label="Attach files"
