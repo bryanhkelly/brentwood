@@ -31,6 +31,7 @@ import { StaffClass, StaffHome } from "./staff";
 import { extendedPages } from "./extended";
 import { CurriculumExperience } from "./curriculum";
 import { EducatorExperience } from "./educator";
+import { Editor } from "../../src/reference/fixtures/editor-studio-example";
 import { CatalogExperience } from "./catalog";
 import { OutreachExperience } from "./outreach";
 import { CampaignExperience } from "./campaigns";
@@ -60,6 +61,8 @@ import {
   reconcileLaunchReadiness,
   publishProfile,
   saveProfile,
+  publishEducatorProfile,
+  saveEducatorProfile,
   progress,
   restoreState,
   saveNote,
@@ -328,20 +331,26 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               : activeRole === "teaching"
                 ? [
                     routes.teaching,
-                    routes.practice,
-                    routes.affiliations,
-                    routes.educatorCurriculum,
-                    routes.offerings,
-                    routes.educatorEarnings,
                     routes.staffAttendance,
                     routes.scoring,
                     routes.professional,
                     routes.calendar,
                     routes.messages,
                   ]
-                : activeRole === "facilitation"
-                  ? [routes.facilitation, routes.session, routes.display]
-                  : [routes[activeRole]];
+                : activeRole === "practice"
+                  ? [
+                      routes.practice,
+                      routes.affiliations,
+                      routes.educatorCurriculum,
+                      routes.offerings,
+                      routes.educatorEarnings,
+                      routes.educatorProfile,
+                      routes.calendar,
+                      routes.messages,
+                    ]
+                  : activeRole === "facilitation"
+                    ? [routes.facilitation, routes.session, routes.display]
+                    : [routes[activeRole]];
   const attendance = attendanceFor(state, "alex");
   const item = {
     id: pilotClass.id,
@@ -404,7 +413,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   } else if (route.kind === "staffClass" && route.classId === pilotClass.id) {
     page = <StaffClass key={route.mode + epoch} mode={route.mode} state={state} update={update} />;
   } else if (route.kind === "educatorCurriculum") {
-    page = <CurriculumExperience state={state} update={update} go={navigate} />;
+    page = (
+      <Editor
+        key={"educator-curriculum-" + epoch}
+        snapshot={state.educatorCurriculum}
+        courseTitle="AI for Small Business"
+        onBack={() => navigate(routes.practice.path)}
+        onSnapshotChange={(educatorCurriculum) => update({ ...state, educatorCurriculum })}
+      />
+    );
   } else if (
     route.kind === "practice" ||
     route.kind === "affiliations" ||
@@ -427,15 +444,32 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             biography: state.publicProfile.biography,
             expertise: state.publicProfile.expertise.split("\n").filter(Boolean),
             facts: [{ label: "Current class", value: pilotClass.title }],
-            portfolio: [
-              { id: pilotClass.id, title: pilotClass.title, openAllowed: true },
-              ...(state.practice.proposal?.status === "published"
-                ? [{ id: "ai-business", title: state.practice.proposal.title, openAllowed: true }]
-                : []),
-            ],
+            portfolio: [{ id: pilotClass.id, title: pilotClass.title, openAllowed: true }],
           },
         }}
-        onOpenPortfolioItem={(id) => (id === "ai-business" ? navigate(routes.entrepreneurClass.path) : open(id))}
+        onOpenPortfolioItem={open}
+      />
+    );
+  } else if (route.kind === "publicEducator") {
+    page = (
+      <PersonProfilePage
+        state={{
+          kind: "ready",
+          profile: {
+            name: state.educatorPublicProfile.displayName,
+            subtitle: state.educatorPublicProfile.title,
+            biography: state.educatorPublicProfile.biography,
+            expertise: state.educatorPublicProfile.expertise.split("\n").filter(Boolean),
+            facts: [
+              { label: "Practice", value: "Independent educator" },
+              { label: "Faculty affiliation", value: state.practice.affiliation === "active" ? siteProjection(state).site : "Not active" },
+            ],
+            portfolio: state.practice.proposal?.status === "published"
+              ? [{ id: "ai-business", title: state.practice.proposal.title, openAllowed: true }]
+              : [],
+          },
+        }}
+        onOpenPortfolioItem={() => navigate(routes.entrepreneurClass.path)}
       />
     );
   } else if (isAdmin) {
@@ -456,6 +490,30 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         state={state}
         update={update}
         go={navigate}
+      />
+    );
+  } else if (route.kind === "educatorProfile") {
+    page = (
+      <ProfessionalExample
+        key={"educator-" + epoch}
+        version={{ profile: state.educatorPrivateProfile, revision: state.educatorProfileRevision }}
+        onSaveVersion={(profile) => update(saveEducatorProfile(state, profile))}
+        publication={
+          <Panel title="Profile publication" description="Publish the independent educator's saved profile.">
+            <Stack>
+              <Typography as="p">Published name: {state.educatorPublicProfile.displayName}</Typography>
+              <Button
+                disabled={JSON.stringify(state.educatorPrivateProfile) === JSON.stringify(state.educatorPublicProfile)}
+                onClick={() => update(publishEducatorProfile(state))}
+              >
+                Publish saved profile
+              </Button>
+              <Button variant="outline" onClick={() => navigate(routes.publicEducator.path)}>
+                View published profile
+              </Button>
+            </Stack>
+          </Panel>
+        }
       />
     );
   } else if (route.kind === "professional") {
@@ -663,7 +721,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           options={[
             { id: "dashboard", label: "Alex Morgan", detail: "Learner" },
             { id: "family", label: "Family of Alex Morgan", detail: "Guardian" },
-            { id: "teaching", label: instructorFor(state).name, detail: "Instructor" },
+            { id: "teaching", label: instructorFor(state).name, detail: "Classroom instructor" },
+            { id: "practice", label: state.educatorPublicProfile.displayName, detail: "Independent educator" },
             { id: "facilitation", label: "Room facilitator", detail: "Facilitator" },
             { id: "registrar", label: "Registrar", detail: "Enrollment operations" },
             { id: "siteHome", label: "Site leader", detail: "Site administration" },
@@ -675,6 +734,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               id === "dashboard" ||
               id === "family" ||
               id === "teaching" ||
+              id === "practice" ||
               id === "facilitation" ||
               id === "registrar" ||
               id === "siteHome" ||
@@ -716,7 +776,8 @@ const sessionKey = "brentwood-reference:active-session";
 const demoLabels: Record<Persona, string> = {
   dashboard: "Learner",
   family: "Guardian",
-  teaching: "Instructor",
+  teaching: "Classroom instructor · Jordan Williams",
+  practice: "Independent educator · Marcus Johnson",
   facilitation: "Room facilitator",
   registrar: "Registrar",
   siteHome: "Site leader",

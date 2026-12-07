@@ -44,10 +44,30 @@ import {
   type CompletionSnapshot,
 } from "../../src/reference/fixtures/completion-state.ts";
 
+export const independentProfile: ProfileVersion = {
+  displayName: "Marcus Johnson",
+  title: "AI educator and small business consultant",
+  biography: "I help local entrepreneurs use AI responsibly to improve their business operations.",
+  expertise: "Artificial intelligence\nSmall business consulting\nAdult professional learning",
+};
+
+const independentCurriculumSeed: CurriculumSnapshot = {
+  draft: [
+    { id: "intro", kind: "content", title: "AI for small business", body: "Identify a practical business workflow to improve with AI.", points: "" },
+    { id: "activity", kind: "assessment", title: "Business workflow exercise", body: "Design a responsible AI workflow and describe how to verify its output.", points: "10" },
+  ],
+  versions: [],
+  published: null,
+};
+
 export const storageKey = "brentwood-reference:pilot:v1";
 
 export type PilotState = {
   practice: PracticeState;
+  educatorCurriculum: CurriculumSnapshot;
+  educatorPrivateProfile: ProfileVersion;
+  educatorPublicProfile: ProfileVersion;
+  educatorProfileRevision: number;
   curriculum: CurriculumSnapshot;
   authoredCourses: AuthoredCourse[];
   deploymentCurriculumVersion: number | null;
@@ -85,6 +105,10 @@ export type PilotState = {
 export function initialState(): PilotState {
   return {
     practice: initialPractice(),
+    educatorCurriculum: structuredClone(independentCurriculumSeed),
+    educatorPrivateProfile: { ...independentProfile },
+    educatorPublicProfile: { ...independentProfile },
+    educatorProfileRevision: 1,
     curriculum: initialCurriculumSnapshot,
     authoredCourses: [],
     deploymentCurriculumVersion: null,
@@ -170,8 +194,18 @@ export function restoreState(raw: string | null): PilotState {
         : restoreCompletion(value.completion, required);
     const website = restoreWebsite(value.website);
     const outreachPlans = restoreOutreach(value.outreachPlans);
+    const educatorCurriculum = value.educatorCurriculum
+      ? restoreCurriculum(value.educatorCurriculum)
+      : structuredClone(independentCurriculumSeed);
     return reconcileLaunchReadiness({
-      practice: restorePractice(value.practice, curriculum),
+      practice: restorePractice(value.practice, educatorCurriculum),
+      educatorCurriculum,
+      educatorPrivateProfile: restoreProfile(value.educatorPrivateProfile, independentProfile),
+      educatorPublicProfile: restoreProfile(value.educatorPublicProfile, independentProfile),
+      educatorProfileRevision:
+        Number.isSafeInteger(value.educatorProfileRevision) && value.educatorProfileRevision > 0
+          ? value.educatorProfileRevision
+          : 1,
       curriculum,
       deploymentCurriculumVersion,
       classCurriculumVersion,
@@ -259,8 +293,8 @@ export function enrolledPeople(state: Pick<PilotState, "applicantEnrolled">) {
   return state.applicantEnrolled ? [...learners, applicant] : learners;
 }
 
-function restoreProfile(value: unknown): ProfileVersion {
-  if (!value || typeof value !== "object") return { ...initialProfessionalProfile };
+function restoreProfile(value: unknown, fallback = initialProfessionalProfile): ProfileVersion {
+  if (!value || typeof value !== "object") return { ...fallback };
   const v = value as Partial<ProfileVersion>;
   if (
     typeof v.displayName !== "string" ||
@@ -273,13 +307,13 @@ function restoreProfile(value: unknown): ProfileVersion {
     v.biography.length > 4000 ||
     typeof v.expertise !== "string"
   ) {
-    return { ...initialProfessionalProfile };
+    return { ...fallback };
   }
   const topics = v.expertise
     .split("\n")
     .map((topic) => topic.trim())
     .filter(Boolean);
-  if (topics.length > 20 || topics.some((topic) => topic.length > 100)) return { ...initialProfessionalProfile };
+  if (topics.length > 20 || topics.some((topic) => topic.length > 100)) return { ...fallback };
   return { displayName: v.displayName, title: v.title, biography: v.biography, expertise: v.expertise };
 }
 
@@ -289,6 +323,18 @@ export function saveProfile(state: PilotState, profile: ProfileVersion): PilotSt
 
 export function publishProfile(state: PilotState): PilotState {
   return { ...state, publicProfile: { ...state.privateProfile } };
+}
+
+export function saveEducatorProfile(state: PilotState, profile: ProfileVersion): PilotState {
+  return {
+    ...state,
+    educatorPrivateProfile: restoreProfile(profile, independentProfile),
+    educatorProfileRevision: state.educatorProfileRevision + 1,
+  };
+}
+
+export function publishEducatorProfile(state: PilotState): PilotState {
+  return { ...state, educatorPublicProfile: { ...state.educatorPrivateProfile } };
 }
 
 export function instructorFor(state: PilotState) {

@@ -14,7 +14,7 @@ import {
 } from "@becomuna/brentwood";
 import { acceptFaculty, approveOffering, inviteFaculty, publishOffering, submitOffering } from "./educator-state";
 import { routes } from "./routes";
-import { instructorFor, siteProjection, type PilotState } from "./state";
+import { siteProjection, type PilotState } from "./state";
 
 type Kind =
   | "practice"
@@ -40,7 +40,7 @@ export function EducatorExperience({
   const [tab, setTab] = useState("overview");
   const practice = state.practice;
   const proposal = practice.proposal;
-  const instructor = instructorFor(state).name;
+  const instructor = state.educatorPublicProfile.displayName;
   const site = siteProjection(state).site;
   const set = (next: typeof practice) => update({ ...state, practice: next });
   const open = (key: keyof typeof routes) => () => go(routes[key].path);
@@ -74,14 +74,14 @@ export function EducatorExperience({
             curriculum: {
               rows: [
                 {
-                  id: "digital",
-                  name: "AI & Digital Skills",
+                  id: "ai-business-curriculum",
+                  name: "AI for Small Business",
                   version: String(proposal.version),
                   adoption: "Pinned",
                   openAllowed: true,
                 },
               ],
-              onOpen: () => go("/curriculum/digital"),
+              onOpen: () => go(routes.educatorCurriculum.path),
             },
           },
         }}
@@ -101,7 +101,7 @@ export function EducatorExperience({
                   label="Practice overview"
                   items={[
                     { label: "Faculty publishing agreement", value: practice.affiliation },
-                    { label: "Published curriculum", value: String(state.curriculum.published ?? "Not published") },
+                    { label: "Published curriculum", value: String(state.educatorCurriculum.published ?? "Not published") },
                     { label: "Independent classes", value: proposal?.status === "published" ? "1" : "0" },
                     { label: "Recorded earnings", value: "$0" },
                   ]}
@@ -113,7 +113,7 @@ export function EducatorExperience({
                 <Button variant="outline" onClick={open("offerings")}>
                   Manage offerings
                 </Button>
-                <Button variant="outline" onClick={open("professional")}>
+                <Button variant="outline" onClick={open("educatorProfile")}>
                   Edit professional profile
                 </Button>
                 <Button variant="outline" onClick={open("educatorEarnings")}>
@@ -134,7 +134,7 @@ export function EducatorExperience({
             </Panel>
           </>
         ) : kind === "affiliations" || kind === "faculty" ? (
-          <Panel title="Independent faculty" description="Separate from the instructor's existing pilot assignment.">
+          <Panel title="Independent faculty" description="Independent practitioner · separate from the institution’s classroom teacher.">
             <Stack>
               <RecordFacts
                 label="Faculty agreement"
@@ -189,8 +189,8 @@ export function EducatorExperience({
                         <Input value={title} onChange={(event) => setTitle(event.target.value)} />
                       </Field>
                       <Button
-                        disabled={practice.affiliation !== "active" || state.curriculum.published === null || !title.trim()}
-                        onClick={() => set(submitOffering(practice, state.curriculum, title))}
+                        disabled={practice.affiliation !== "active" || state.educatorCurriculum.published === null || !title.trim()}
+                        onClick={() => set(submitOffering(practice, state.educatorCurriculum, title))}
                       >
                         Submit class proposal
                       </Button>

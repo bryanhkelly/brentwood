@@ -360,18 +360,18 @@ test("deployment adoption does not overwrite the existing class curriculum pin",
 
 test("independent educator invitation, pinned curriculum and publication survive reload", () => {
   const seed = initialState();
-  const curriculum = publishCurriculum(seed.curriculum);
+  const curriculum = publishCurriculum(seed.educatorCurriculum);
   assert.equal(submitOffering(seed.practice, curriculum, "AI workshop"), seed.practice);
   const invited = inviteFaculty(seed.practice);
   assert.equal(inviteFaculty(invited), invited);
   const active = acceptFaculty(invited);
-  assert.equal(submitOffering(active, seed.curriculum, "AI workshop"), active);
+  assert.equal(submitOffering(active, seed.educatorCurriculum, "AI workshop"), active);
   const submitted = submitOffering(active, curriculum, "AI workshop");
   assert.equal(publishOffering(submitted), submitted);
   const published = publishOffering(approveOffering(submitted));
   assert.equal(published.proposal?.status, "published");
   assert.equal(published.proposal?.version, curriculum.published);
-  assert.deepEqual(restoreState(JSON.stringify({ ...seed, curriculum, practice: published })).practice, published);
+  assert.deepEqual(restoreState(JSON.stringify({ ...seed, educatorCurriculum: curriculum, practice: published })).practice, published);
   assert.equal(restoreState(JSON.stringify({ ...seed, practice: published })).practice.proposal, null);
 });
 
@@ -400,4 +400,19 @@ test("completion and separate issuance survive approved correction without delet
   assert.equal(state.completion.decisions.length, 2);
   assert.equal(credentialProjection(state)[0]?.status.label, "Superseded");
   assert.deepEqual(restoreState(JSON.stringify(state)), state);
+});
+
+test("independent educator identity and curriculum are separate from classroom teaching", async () => {
+  const { saveEducatorProfile, publishEducatorProfile } = await import("./state.ts");
+  const seed = initialState();
+  assert.notEqual(seed.publicProfile.displayName, seed.educatorPublicProfile.displayName);
+  const changed = publishEducatorProfile(saveEducatorProfile(seed, {
+    ...seed.educatorPrivateProfile,
+    displayName: "Marcus J. Johnson",
+  }));
+  const next = { ...changed, educatorCurriculum: publishCurriculum(changed.educatorCurriculum) };
+  assert.equal(next.curriculum.published, null);
+  assert.equal(next.publicProfile.displayName, seed.publicProfile.displayName);
+  assert.equal(next.educatorPublicProfile.displayName, "Marcus J. Johnson");
+  assert.deepEqual(restoreState(JSON.stringify(next)), next);
 });

@@ -1,0 +1,3 @@
+# Separate independent educator identity
+
+Owner requested a distinct teacher to demonstrate the entrepreneurial capabilities. Marcus Johnson now has a separate fictional login/persona, independent profile revisions, curriculum snapshot, faculty invitation and class portfolio. Jordan Williams retains the original teaching, grading and attendance experience without practice navigation. Site people and staff projections reflect Marcus's affiliation. Added state, persona and browser journey assertions and capture targets. Verification and visual review remain outstanding until the checks actually pass. No production API, public exports or external sponsor integrations added.

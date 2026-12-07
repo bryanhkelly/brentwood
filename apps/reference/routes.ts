@@ -5,6 +5,18 @@ export const routes = {
     label: "My practice",
     icon: "home",
   },
+  educatorProfile: {
+    path: "/teaching/practice/profile",
+    catalogId: "shared.profile",
+    label: "Professional profile",
+    icon: "people",
+  },
+  publicEducator: {
+    path: "/people/independent-educator",
+    catalogId: "shared.person-profile",
+    label: "Educator profile",
+    icon: "people",
+  },
   affiliations: {
     path: "/teaching/affiliations",
     catalogId: "shared.profile",
@@ -394,6 +406,8 @@ export function classPath(id: string) {
 
 export function resolveRoute(path: string) {
   if (path === routes.practice.path) return { kind: "practice" } as const;
+  if (path === routes.educatorProfile.path) return { kind: "educatorProfile" } as const;
+  if (path === routes.publicEducator.path) return { kind: "publicEducator" } as const;
   if (path === routes.affiliations.path) return { kind: "affiliations" } as const;
   if (path === routes.educatorCurriculum.path) return { kind: "educatorCurriculum" } as const;
   if (path === routes.offerings.path) return { kind: "offerings" } as const;

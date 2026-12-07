@@ -223,6 +223,15 @@ export function AdminExperience({
             caption: "People in the reference organization",
             rows: [
               { id: "teacher", name: instructorFor(state).name, role: "Instructor", scope: site, status: active },
+              ...(state.practice.affiliation === "none"
+                ? []
+                : [{
+                    id: "independent-educator",
+                    name: state.educatorPublicProfile.displayName,
+                    role: "Independent faculty",
+                    scope: site,
+                    status: state.practice.affiliation === "active" ? active : pending,
+                  }]),
               ...roster.map((person) => ({
                 id: person.id,
                 name: person.label,
@@ -235,8 +244,8 @@ export function AdminExperience({
               {
                 id: "profile",
                 label: "View profile",
-                allowed: (row) => row.id === "teacher",
-                onClick: () => go("/people/teacher"),
+                allowed: (row) => row.id === "teacher" || row.id === "independent-educator",
+                onClick: (row) => go(row.id === "independent-educator" ? routes.publicEducator.path : "/people/teacher"),
               },
             ],
           }}
@@ -268,8 +277,13 @@ export function AdminExperience({
               },
               spaces: { rows: [{ id: "room", name: "Room A", kind: "Classroom", capacity: "24" }] },
               staff: {
-                rows: [{ id: "teacher", name: instructorFor(state).name, role: "Instructor", openAllowed: true }],
-                onOpen: () => go("/people/teacher"),
+                rows: [
+                  { id: "teacher", name: instructorFor(state).name, role: "Instructor", openAllowed: true },
+                  ...(state.practice.affiliation === "active"
+                    ? [{ id: "independent-educator", name: state.educatorPublicProfile.displayName, role: "Independent faculty", openAllowed: true }]
+                    : []),
+                ],
+                onOpen: (id) => go(id === "independent-educator" ? routes.publicEducator.path : "/people/teacher"),
               },
             },
           }}
