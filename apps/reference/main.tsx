@@ -1276,16 +1276,25 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       />
     );
   } else if (route.kind === "teachingWorkspace") {
-    page = <TeachingWorkspace key={path + epoch} state={state} role={route.role} queue={route.queue} />;
+    page = <TeachingWorkspace key={path + epoch} state={state} teachingRole={route.role} queue={route.queue} />;
   } else if (route.kind === "staffClass" && route.classId === "demo-secondary" && route.mode === "instructor") {
-    page = <SecondaryTeachingClass key={epoch} state={state} />;
+    page = <SecondaryTeachingClass key={epoch} state={state} go={navigate} />;
   } else if (route.kind === "teaching" || route.kind === "facilitation") {
     const mode = route.kind === "teaching" ? "instructor" : "facilitator";
     page = (
       <StaffHome state={state} mode={mode} open={() => navigate(staffClassPath(pilotClass.id, mode))} go={navigate} />
     );
   } else if (route.kind === "staffClass" && route.classId === pilotClass.id) {
-    page = <StaffClass key={path + epoch} mode={route.mode} initialTab={route.tab} state={state} update={update} />;
+    page = (
+      <StaffClass
+        key={path + epoch}
+        mode={route.mode}
+        initialTab={route.tab}
+        state={state}
+        update={update}
+        go={navigate}
+      />
+    );
   } else if (
     route.kind === "educatorServices" ||
     route.kind === "serviceDiscovery" ||

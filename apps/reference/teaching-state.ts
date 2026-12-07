@@ -1,4 +1,4 @@
-import { academicReady } from "./academic-state.ts";
+import { academicAssessments, academicReady, validAcademicScore } from "./academic-state.ts";
 import { assessmentTitle } from "./assessment-state.ts";
 import { demoOfferings } from "./ecosystem-state.ts";
 import { practiceSiteName } from "./educator-state.ts";
@@ -107,7 +107,21 @@ export function teachingWork(state: PilotState, role: TeachingRole): TeachingWor
       path: routes.scoring.path,
     });
   }
-  if (!state.academicRecord.released && academicReady(state.academicRecord, state.ecosystem["demo-secondary"])) {
+  const secondaryProgress = state.ecosystem["demo-secondary"];
+  const missingAcademicScores = academicAssessments.filter(
+    (item) => secondaryProgress?.includes(item.lesson) && !validAcademicScore(state.academicRecord.scores[item.id]),
+  );
+  if (!state.academicRecord.released && missingAcademicScores.length) {
+    work.push({
+      id: "secondary-grade",
+      title: "Evaluate Secondary Academy learning evidence",
+      detail: missingAcademicScores.length + " completed activities without scores.",
+      category: "Grading",
+      classId: "demo-secondary",
+      path: "/assessment-scoring/demo-secondary",
+    });
+  }
+  if (!state.academicRecord.released && academicReady(state.academicRecord, secondaryProgress)) {
     work.push({
       id: "secondary-release",
       title: "Release Secondary Academy results",
@@ -139,7 +153,9 @@ export function teachingWork(state: PilotState, role: TeachingRole): TeachingWor
     });
   }
   for (const thread of state.messageWorkspace.threads) {
-    const unread = thread.posts.slice(thread.read.instructor).filter((post) => post.sender === "learner").length;
+    const unread = thread.posts
+      .slice(thread.read.instructor)
+      .filter((post) => post.sender === "learner" && !post.hiddenReason).length;
     if (!unread) continue;
     work.push({
       id: thread.id,
@@ -192,7 +208,12 @@ export function teachingSearch(state: PilotState, role: TeachingRole) {
                 path: staffClassPath(pilotClass.id, "instructor", "resources"),
                 label: pilotClass.title + " resources",
                 detail: "Class instructional materials",
-                keywords: pilotLessons.map((lesson) => lesson.title).join(" "),
+                keywords: [
+                  ...pilotLessons.map((lesson) => lesson.title),
+                  ...state.resources.documents
+                    .filter((item) => item.owner === "community")
+                    .flatMap((item) => item.versions.map((version) => version.title)),
+                ].join(" "),
               },
             ],
           },

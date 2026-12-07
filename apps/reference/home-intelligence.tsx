@@ -115,8 +115,20 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
         title: "Teaching intelligence",
         scope: "Assigned teaching portfolio",
         measures: [
-          m("classes", "Assigned classes", teachingPortfolio(state, "teaching").length, "Connected instructional assignments.", routes.myTeaching.path),
-          m("work", "Outstanding work", teachingWork(state, "teaching").length, "Open work items derived from reference records.", routes.teachingQueue.path),
+          m(
+            "classes",
+            "Assigned classes",
+            teachingPortfolio(state, "teaching").length,
+            "Connected instructional assignments.",
+            routes.myTeaching.path,
+          ),
+          m(
+            "work",
+            "Outstanding work",
+            teachingWork(state, "teaching").length,
+            "Open work items derived from reference records.",
+            routes.teachingQueue.path,
+          ),
           m(
             "attendance",
             "Session attendance records submitted",

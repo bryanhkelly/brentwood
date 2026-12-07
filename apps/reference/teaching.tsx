@@ -21,12 +21,60 @@ import { routes } from "./routes";
 import { teachingPortfolio, teachingWork, type TeachingRole } from "./teaching-state";
 import type { PilotState } from "./state";
 
-export function TeachingQueuePreview({ state, role }: { state: PilotState; role: TeachingRole }) {
+export function TeachingClassSwitcher({
+  state,
+  teachingRole,
+  classId,
+  go,
+}: {
+  state: PilotState;
+  teachingRole: TeachingRole;
+  classId: string;
+  go: (path: string) => void;
+}) {
+  const classes = teachingPortfolio(state, teachingRole).filter(
+    (item) => teachingRole === "teaching" || item.status === "published",
+  );
+  return (
+    <Inline>
+      <Field label="Switch class">
+        <Select
+          value={classId}
+          onChange={(event) => {
+            const next = classes.find((item) => item.id === event.target.value);
+            if (next) go(next.path);
+          }}
+        >
+          {classes.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.title}
+            </option>
+          ))}
+        </Select>
+      </Field>
+      <Link href={"#" + (teachingRole === "practice" ? routes.practiceTeaching.path : routes.myTeaching.path)}>
+        My Teaching
+      </Link>
+    </Inline>
+  );
+}
+
+export function TeachingQueuePreview({
+  state,
+  teachingRole: role,
+}: {
+  state: PilotState;
+  teachingRole: TeachingRole;
+}) {
   const work = teachingWork(state, role);
   return (
     <DashboardPanel
       title="Teaching work queue"
-      action={<Link href={"#" + (role === "practice" ? routes.practiceQueue.path : routes.teachingQueue.path)}>View all</Link>}
+      action={
+        <Link href={"#" + (role === "practice" ? routes.practiceQueue.path : routes.teachingQueue.path)}>
+          View all
+        </Link>
+      }
     >
       <DashboardPreviewList
         items={work.slice(0, 5).map((item) => ({
@@ -44,11 +92,11 @@ export function TeachingQueuePreview({ state, role }: { state: PilotState; role:
 
 export function TeachingWorkspace({
   state,
-  role,
+  teachingRole: role,
   queue,
 }: {
   state: PilotState;
-  role: TeachingRole;
+  teachingRole: TeachingRole;
   queue: boolean;
 }) {
   const [filter, setFilter] = useState("all");
@@ -56,20 +104,22 @@ export function TeachingWorkspace({
   const portfolio = teachingPortfolio(state, role);
   const work = teachingWork(state, role);
   const visible = work.filter(
-    (item) =>
-      (filter === "all" || item.category === filter) &&
-      (selectedClass === "all" || item.classId === selectedClass),
+    (item) => (filter === "all" || item.category === filter) && (selectedClass === "all" || item.classId === selectedClass),
   );
+  const portfolioPath = role === "practice" ? routes.practiceTeaching.path : routes.myTeaching.path;
+  const queuePath = role === "practice" ? routes.practiceQueue.path : routes.teachingQueue.path;
   return (
     <PageFrame width="wide">
       <PageHeader
         eyebrow={role === "practice" ? "Independent educator" : "Instructor"}
         title={queue ? "Teaching work queue" : "My Teaching"}
-        subtitle={queue ? "Outstanding work from your connected teaching records." : "Your assigned Classes and instructional responsibilities."}
+        subtitle={
+          queue
+            ? "Outstanding work from your connected teaching records."
+            : "Your assigned Classes and instructional responsibilities."
+        }
         actions={
-          <Link href={"#" + (queue
-            ? role === "practice" ? routes.practiceTeaching.path : routes.myTeaching.path
-            : role === "practice" ? routes.practiceQueue.path : routes.teachingQueue.path)}>
+          <Link href={"#" + (queue ? portfolioPath : queuePath)}>
             {queue ? "My Teaching" : "Open work queue"}
           </Link>
         }
@@ -88,14 +138,20 @@ export function TeachingWorkspace({
                   <Select value={filter} onChange={(event) => setFilter(event.target.value)}>
                     <option value="all">All work</option>
                     {[...new Set(work.map((item) => item.category))].map((category) => (
-                      <option key={category} value={category}>{category}</option>
+                      <option key={category} value={category}>
+                        {category}
+                      </option>
                     ))}
                   </Select>
                 </Field>
                 <Field label="Class">
                   <Select value={selectedClass} onChange={(event) => setSelectedClass(event.target.value)}>
                     <option value="all">All classes and shared work</option>
-                    {portfolio.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+                    {portfolio.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.title}
+                      </option>
+                    ))}
                   </Select>
                 </Field>
               </Inline>
@@ -125,7 +181,7 @@ export function TeachingWorkspace({
                 emptyMessage="No Class proposals or published classes. Manage offerings to get started."
               />
             </Panel>
-            <TeachingQueuePreview state={state} role={role} />
+            <TeachingQueuePreview state={state} teachingRole={role} />
           </>
         )}
       </Stack>
@@ -133,7 +189,7 @@ export function TeachingWorkspace({
   );
 }
 
-export function SecondaryTeachingClass({ state }: { state: PilotState }) {
+export function SecondaryTeachingClass({ state, go }: { state: PilotState; go: (path: string) => void }) {
   const [tab, setTab] = useState("overview");
   const offering = demoOfferings.find((item) => item.id === "demo-secondary")!;
   const completed = state.ecosystem[offering.id];
@@ -155,13 +211,17 @@ export function SecondaryTeachingClass({ state }: { state: PilotState }) {
           ],
           roster: {
             rows: completed
-              ? [{
-                  id: "alex",
-                  name: "Alex Morgan",
-                  detail: "Grade 10",
-                  mode: "Credit",
-                  status: { label: "Enrolled", tone: "success" },
-                }]
+              ? [
+                  {
+                    id: "alex",
+                    name: "Alex Morgan",
+                    href: "#/people/alex",
+                    openAllowed: true,
+                    detail: "Grade 10",
+                    mode: "Credit",
+                    status: { label: "Enrolled", tone: "success" },
+                  },
+                ]
               : [],
           },
           schedule: { rows: [] },
@@ -169,7 +229,7 @@ export function SecondaryTeachingClass({ state }: { state: PilotState }) {
       }}
       selectedTab={tab}
       onTabChange={setTab}
-      actions={<Link href={"#" + routes.myTeaching.path}>My Teaching</Link>}
+      actions={<TeachingClassSwitcher state={state} teachingRole="teaching" classId={offering.id} go={go} />}
       overviewContent={
         <Stack>
           <Panel title="Academic work">
@@ -182,7 +242,9 @@ export function SecondaryTeachingClass({ state }: { state: PilotState }) {
           <Panel title="Learning activities">
             <Stack>
               {offering.lessons.map((lesson) => (
-                <Typography key={lesson} as="p">{lesson + (completed?.includes(lesson) ? " · Completed" : "")}</Typography>
+                <Typography key={lesson} as="p">
+                  {lesson + (completed?.includes(lesson) ? " · Completed" : "")}
+                </Typography>
               ))}
             </Stack>
           </Panel>

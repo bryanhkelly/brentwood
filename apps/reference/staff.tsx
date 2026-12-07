@@ -1,5 +1,5 @@
 import { StaffResources } from "./resources";
-import { TeachingQueuePreview } from "./teaching";
+import { TeachingClassSwitcher, TeachingQueuePreview } from "./teaching";
 import { teachingPortfolio, teachingWork } from "./teaching-state";
 import { useState } from "react";
 import {
@@ -45,6 +45,7 @@ export function StaffHome({
   const learners = enrolledPeople(state);
   const nextSession = launchSchedule(state.launch).find((meeting) => meeting.id === "m3")!;
   const recorded = learners.filter((row) => state.attendance[row.id + ":m3"]).length;
+  const portfolio = teachingPortfolio(state, "teaching");
   return (
     <TeachingDashboardPage
       mode={mode}
@@ -92,8 +93,8 @@ export function StaffHome({
         actionLabel: "Open class",
       }}
       metrics={[
-        { label: "Assigned classes", value: teachingPortfolio(state, "teaching").length },
-        { label: "Class enrollments", value: teachingPortfolio(state, "teaching").reduce((sum, row) => sum + row.learners, 0) },
+        { label: "Assigned classes", value: portfolio.length },
+        { label: "Class enrollments", value: portfolio.reduce((sum, row) => sum + row.learners, 0) },
         { label: "Outstanding work", value: teachingWork(state, "teaching").length },
       ]}
       attendance={{
@@ -111,7 +112,7 @@ export function StaffHome({
       ]}
       onOpenSession={open}
       onOpenAttendance={() => go(staffClassPath(pilotClass.id, mode, "attendance"))}
-      related={<TeachingQueuePreview state={state} role="teaching" />}
+      related={<TeachingQueuePreview state={state} teachingRole="teaching" />}
     />
   );
 }
@@ -121,11 +122,13 @@ export function StaffClass({
   initialTab,
   state,
   update,
+  go,
 }: {
   mode: StaffMode;
   initialTab?: string;
   state: PilotState;
   update: (state: PilotState) => void;
+  go: (path: string) => void;
 }) {
   const learners = enrolledPeople(state);
   const sessions = launchSchedule(state.launch);
@@ -253,6 +256,9 @@ export function StaffClass({
         },
       }}
       selectedTab={tab}
+      actions={
+        !facilitator && <TeachingClassSwitcher state={state} teachingRole="teaching" classId={pilotClass.id} go={go} />
+      }
       onTabChange={(id) => {
         setTab(id);
         setNotice("");

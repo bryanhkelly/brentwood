@@ -404,6 +404,8 @@ try {
   await page.getByRole("heading", { name: "My Teaching", exact: true }).waitFor();
   await page.getByRole("link", { name: /Secondary Academy/ }).first().click();
   await page.getByRole("link", { name: "Open Secondary Academy gradebook" }).waitFor();
+  await page.getByLabel("Switch class").selectOption("digital");
+  await page.getByRole("heading", { name: "AI & Digital Skills", exact: true }).waitFor();
   await page.goto(origin + "/#/teaching/work");
   await page.getByRole("heading", { name: "Teaching work queue", exact: true }).waitFor();
   await page.getByRole("link", { name: /Record session attendance/ }).click();
