@@ -209,3 +209,11 @@ test("campaign and academic year setup retain their owning workspaces", () => {
   assert.equal(currentPrimaryPath("siteHome", campaign), routes.campaigns.path);
   assert.equal(currentPrimaryPath("siteHome", year), siteTabPath());
 });
+
+
+test("virtual meeting preserves persona and class navigation context", () => {
+  assert.equal(resolveRoute(routes.virtualMeeting.path).kind, "virtualMeeting");
+  assert.equal(routePersona(resolveRoute(routes.virtualMeeting.path)), undefined);
+  assert.equal(currentPrimaryPath("dashboard", routes.virtualMeeting.path), routes.learning.path);
+  assert.equal(currentPrimaryPath("teaching", routes.virtualMeeting.path), routes.myTeaching.path);
+});
