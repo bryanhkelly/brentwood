@@ -1159,3 +1159,12 @@ test("cancelled drafts stay private and event notification follows registration 
   rows = changeEvent(rows, "siteHome", { kind: "cancel", id: "site-1" }).rows;
   assert.ok(notificationItems("dashboard",{ ...state, communityEvents: rows }).some((row) => row.id === "community-event:site-1:cancelled"));
 });
+
+test("public site event projection excludes private, cancelled, completed and other organizers' events", async () => {
+  const { initialEvents, publicEvents, changeEvent, blankEvent } = await import("./event-state.ts");
+  const rows = initialEvents();
+  assert.equal(publicEvents(rows).length,1);
+  const next = changeEvent(rows,"siteHome",{ kind:"create", id:"event-draft", draft:{...blankEvent(), title:"Private planning",location:"Online",audience:"public"} }).rows;
+  assert.equal(publicEvents(next).length,1);
+  assert.equal(publicEvents(changeEvent(next,"siteHome",{kind:"cancel",id:"site-1"}).rows).length,0);
+});

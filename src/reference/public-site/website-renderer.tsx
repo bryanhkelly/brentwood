@@ -3,18 +3,21 @@ import { exampleClassArtwork, exampleOrganizationMark, exampleSiteArtwork } from
 import { enabledWebsitePages, websitePages, type WebsiteDraft } from "../fixtures/site-launch-state";
 import { websiteFonts, websitePalettes } from "../fixtures/website-template-catalog";
 
+export type WebsiteEvent = { id: string; title: string; detail: string; schedule: string; location: string; registrationLabel: string; href?: string };
+
 type Props = {
   content: WebsiteDraft;
   page: string;
   viewport: string;
   onPageChange: (page: string) => void;
   programs?: readonly { title: string; faculty: string; detail: string }[];
+  events?: readonly WebsiteEvent[];
 };
 
 // Partner website branding is intentionally separate from the authenticated
 // Brentwood interface. All styles here use finite public-site catalog values;
 // no runtime CSS, remote fonts, arbitrary HTML or external media is accepted.
-export function ReferenceWebsiteRenderer({ content, page, viewport, onPageChange, programs = [] }: Props) {
+export function ReferenceWebsiteRenderer({ content, page, viewport, onPageChange, programs = [], events = [] }: Props) {
   const pages = enabledWebsitePages(content).map((id) => websitePages.find((entry) => entry.id === id)!);
   const palette = websitePalettes.find((item) => item.id === content.palette) ?? websitePalettes[0];
   const font = (id: string | undefined, fallback: string) =>
@@ -266,6 +269,21 @@ export function ReferenceWebsiteRenderer({ content, page, viewport, onPageChange
         </nav>
       </header>
       <div style={{ ...section, gap: "1rem" }}>{page === "home" ? home : (interior[page] ?? home)}</div>
+      {(page === "home" || page === "programs") && events.length > 0 && (
+        <section aria-label="Upcoming community events" style={section}>
+          <h2 style={heading}>Upcoming community events</h2>
+          <div style={columns}>
+            {events.map((event) => (
+              <article key={event.id} style={panel}>
+                {title(event.title)}
+                <p style={paragraph}>{event.schedule} · {event.location}</p>
+                <p style={paragraph}>{event.detail}</p>
+                {event.href ? <a href={event.href} style={{ ...paragraph, color: palette.ink, textDecoration: "underline" }}>{event.registrationLabel}</a> : <p style={paragraph}>{event.registrationLabel}</p>}
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
       <footer style={{ ...section, background: palette.ink, color: "#ffffff" }}>
         <p style={paragraph}>{content.contact}</p>
       </footer>

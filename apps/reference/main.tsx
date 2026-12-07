@@ -76,6 +76,8 @@ import {
 } from "./home-intelligence";
 import { extendedPages } from "./extended";
 import { CommunityEventsExperience } from "./events";
+import { eventCounts, publicEvents } from "./event-state";
+import { communityEventPath } from "./routes";
 import { PlatformAdministration, ProfessionalServices } from "../../src/reference/fixtures/operational-examples";
 import { Billing } from "../../src/reference/fixtures/billing-example";
 import { Purchase } from "../../src/reference/fixtures/purchase-example";
@@ -1421,6 +1423,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         faculty={state.publicProfile.displayName}
         siteStory={state.launch.planning.site}
         programs={websiteProgramProjection(state)}
+        events={publicEvents(state.communityEvents).map((event) => ({ id: event.id, title: event.title, detail: event.description, schedule: event.date + " · " + event.start + "–" + event.end + " Pacific", location: event.location, registrationLabel: eventCounts(event).available ? "View event and register" : "View event and waitlist", href: "#" + communityEventPath(event.id) }))}
         onReturn={() => navigate(routes.launch.path)}
         onPublicPreview={() => navigate(routes.websitePreview.path)}
       />
@@ -1430,6 +1433,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       <PublishedWebsiteExample
         state={state.website}
         programs={websiteProgramProjection(state)}
+        events={publicEvents(state.communityEvents).map((event) => ({ id: event.id, title: event.title, detail: event.description, schedule: event.date + " · " + event.start + "–" + event.end + " Pacific", location: event.location, registrationLabel: eventCounts(event).available ? "View event and register" : "View event and waitlist", href: "#" + communityEventPath(event.id) }))}
         onReturn={() => navigate(routes.websiteBrand.path)}
         onRegistration={(id) =>
           navigate(id === "digital" ? routes.registration.path : educatorClassPath(id, "registration"))

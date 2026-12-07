@@ -103,3 +103,8 @@ export function changeEvent(rows: readonly CommunityEvent[], actor: Persona, com
     case "followup": return owner && event.status === "completed" && command.text.trim() && command.text.length <= 2000 ? save({ ...event,followup:command.text.trim() }) : fail("Enter a follow-up message for the completed event.");
   }
 }
+
+/** Public site live collection: editorial revisions remain immutable, event publication is independent. */
+export function publicEvents(rows: readonly CommunityEvent[]) {
+  return rows.filter((event) => event.owner === "siteHome" && event.publishedOnce && event.status === "published" && event.audience === "public").sort((a,b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start));
+}

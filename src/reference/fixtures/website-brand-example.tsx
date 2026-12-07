@@ -35,7 +35,7 @@ import {
   websiteFonts,
   websiteMediaChoices,
 } from "./website-template-catalog";
-import { ReferenceWebsiteRenderer } from "../public-site/website-renderer";
+import { ReferenceWebsiteRenderer, type WebsiteEvent } from "../public-site/website-renderer";
 
 export function WebsiteBrandExample({
   state,
@@ -44,6 +44,7 @@ export function WebsiteBrandExample({
   faculty,
   siteStory,
   programs,
+  events,
   onReturn,
   onPublicPreview,
 }: {
@@ -53,6 +54,7 @@ export function WebsiteBrandExample({
   faculty: string;
   siteStory?: LaunchSnapshot["planning"]["site"];
   programs?: readonly WebsiteProgram[];
+  events?: readonly WebsiteEvent[];
   onReturn?: () => void;
   onPublicPreview?: () => void;
 }) {
@@ -92,9 +94,9 @@ export function WebsiteBrandExample({
       onSelectedIdChange={setSelectedId}
       approved={approved}
       publishedId={state.published}
-      preview={selected && <WebsitePreviewContent content={selected.content} programs={programs} />}
+      preview={selected && <WebsitePreviewContent content={selected.content} programs={programs} events={events} />}
       draftChanged={changed}
-      draftPreview={<WebsitePreviewContent content={draft} programs={programs} />}
+      draftPreview={<WebsitePreviewContent content={draft} programs={programs} events={events} />}
       canSave={changed && validWebsiteDraft(draft)}
       onSave={save}
       onApprove={(id) => update(approveWebsiteRevision(state, id))}
@@ -176,9 +178,11 @@ function TemplateWireframe({
 function WebsitePreviewContent({
   content,
   programs,
+  events,
 }: {
   content: ReturnType<typeof initialWebsiteDraft>;
   programs?: readonly WebsiteProgram[];
+  events?: readonly WebsiteEvent[];
 }) {
   const [selectedPage, setPage] = useState("home");
   const order = enabledWebsitePages(content);
@@ -212,6 +216,7 @@ function WebsitePreviewContent({
         viewport={viewport}
         onPageChange={setPage}
         programs={programs}
+        events={events}
       />
     </Stack>
   );
@@ -222,11 +227,13 @@ export function PublishedWebsiteExample({
   onReturn,
   onRegistration,
   programs,
+  events,
 }: {
   state: WebsiteSnapshot;
   onReturn: () => void;
   onRegistration: (id: string) => void;
   programs?: readonly WebsiteProgram[];
+  events?: readonly WebsiteEvent[];
 }) {
   const revision = state.revisions.find((item) => item.id === state.published);
   return (
@@ -250,7 +257,7 @@ export function PublishedWebsiteExample({
               : { kind: "unavailable", detail: "No revision is currently published." }
           }
         >
-          {revision && <WebsitePreviewContent content={revision.content} programs={programs} />}
+          {revision && <WebsitePreviewContent content={revision.content} programs={programs} events={events} />}
         </ArtifactPreview>
         {revision && programs?.length ? (
           <Stack>
