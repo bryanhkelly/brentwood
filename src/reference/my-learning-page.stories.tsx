@@ -73,6 +73,11 @@ export const Interactive: Story = {
     await expect(canvas.getByRole("link", { name: "Budgeting and saving", exact: true })).toBeVisible();
     const credentialCards = canvasElement.querySelectorAll('[data-credential-card="compact"]');
     await expect(credentialCards).toHaveLength(3);
+    const cardBounds = Array.from(credentialCards, (card) => card.getBoundingClientRect());
+    for (const bounds of cardBounds) {
+      await expect(bounds.width).toBeLessThanOrEqual(18 * Number.parseFloat(getComputedStyle(document.documentElement).fontSize) + 1);
+      await expect(Math.abs(bounds.height - cardBounds[0]!.height)).toBeLessThanOrEqual(1);
+    }
     for (const card of credentialCards) {
       const artwork = card.querySelector("svg");
       await expect(artwork).not.toBeNull();
