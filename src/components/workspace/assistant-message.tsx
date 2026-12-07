@@ -39,7 +39,11 @@ export function AssistantMessage({
         : strings.assistant.authorSystem;
   return (
     <article aria-label={label} className={author === "user" ? "ms-auto min-w-0 max-w-[90%]" : "min-w-0"}>
-      <Surface tone={author === "user" ? "subtle" : "plain"} padding={author === "user" ? "standard" : "compact"} className="min-w-0">
+      <Surface
+        tone={author === "user" ? "subtle" : "plain"}
+        padding={author === "user" ? "standard" : "compact"}
+        className="min-w-0"
+      >
         <Stack>
           <Typography as="h3" variant="caption" tone="muted">
             {label}

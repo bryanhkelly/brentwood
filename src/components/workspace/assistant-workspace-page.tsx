@@ -226,9 +226,7 @@ function AssistantConversation({
   const [showAttachments, setShowAttachments] = useState(false);
   const stream = useRef<HTMLDivElement>(null);
   const composer = useRef<HTMLTextAreaElement>(null);
-  const visibleThreads = threads.filter((thread) =>
-    thread.title.toLowerCase().includes(query.trim().toLowerCase()),
-  );
+  const visibleThreads = threads.filter((thread) => thread.title.toLowerCase().includes(query.trim().toLowerCase()));
   const pending = messages.find((message) => message.proposal?.id === confirm)?.proposal;
   const current = threads.find((thread) => thread.id === activeId);
   const lastMessageId = messages.at(-1)?.id;
@@ -248,11 +246,22 @@ function AssistantConversation({
     if (mode === "panel" || !window.matchMedia("(min-width: 1280px)").matches) setHistoryOpen(false);
   }
   const history = (
-    <section id={historyId} aria-label="Conversation history" className="min-h-0 min-w-0 overflow-y-auto border-border p-3">
+    <section
+      id={historyId}
+      aria-label="Conversation history"
+      className="min-h-0 min-w-0 overflow-y-auto border-border p-3"
+    >
       <Stack gap="compact">
-        <Typography as="h2" variant="subheading">Conversations</Typography>
+        <Typography as="h2" variant="subheading">
+          Conversations
+        </Typography>
         <Field label="Search conversations">
-          <Input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search history" />
+          <Input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search history"
+          />
         </Field>
         {visibleThreads.length === 0 && (
           <Typography as="p" variant="caption" tone="muted">
@@ -284,7 +293,13 @@ function AssistantConversation({
         </Typography>
         <Inline gap="none">
           <Tooltip content="New conversation" describe={false}>
-            <Button variant="ghost" size="icon" aria-label="New conversation" onClick={newConversation} disabled={!enabled}>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="New conversation"
+              onClick={newConversation}
+              disabled={!enabled}
+            >
               <ProductIcon name="edit" />
             </Button>
           </Tooltip>
@@ -307,7 +322,9 @@ function AssistantConversation({
             items={[
               ...(enabled && activities ? [{ id: "activities", label: "My activities" }] : []),
               ...(onOpenPreferences || preferences ? [{ id: "preferences", label: "Ask preferences" }] : []),
-              ...(current ? [{ id: "delete", label: "Delete conversation", destructive: true, separatorBefore: true }] : []),
+              ...(current
+                ? [{ id: "delete", label: "Delete conversation", destructive: true, separatorBefore: true }]
+                : []),
             ]}
             onSelect={(id) => {
               if (id === "activities") setView("activities");
@@ -413,7 +430,9 @@ function AssistantConversation({
                   }
                 }}
               >
-                {showAttachments && attachments && <div className="max-h-44 overflow-y-auto border-b border-border p-3">{attachments}</div>}
+                {showAttachments && attachments && (
+                  <div className="max-h-44 overflow-y-auto border-b border-border p-3">{attachments}</div>
+                )}
                 <Textarea
                   ref={composer}
                   aria-label="Message Ask"
@@ -470,9 +489,21 @@ function AssistantConversation({
   const body = (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-card">
       {toolbar}
-      <div className={mode === "workspace" ? "flex min-h-0 min-w-0 flex-1 flex-col xl:flex-row" : "flex min-h-0 min-w-0 flex-1 flex-col"}>
+      <div
+        className={
+          mode === "workspace"
+            ? "flex min-h-0 min-w-0 flex-1 flex-col xl:flex-row"
+            : "flex min-h-0 min-w-0 flex-1 flex-col"
+        }
+      >
         {historyOpen && (
-          <div className={mode === "workspace" ? "max-h-56 shrink-0 overflow-y-auto border-b border-border xl:max-h-none xl:w-56 xl:border-b-0 xl:border-e" : "max-h-48 shrink-0 overflow-y-auto border-b border-border"}>
+          <div
+            className={
+              mode === "workspace"
+                ? "max-h-56 shrink-0 overflow-y-auto border-b border-border xl:max-h-none xl:w-56 xl:border-b-0 xl:border-e"
+                : "max-h-48 shrink-0 overflow-y-auto border-b border-border"
+            }
+          >
             {history}
           </div>
         )}
@@ -489,7 +520,9 @@ function AssistantConversation({
           setConfirm(null);
         }}
       >
-        <Typography as="p" variant="body">{pending?.summary}</Typography>
+        <Typography as="p" variant="body">
+          {pending?.summary}
+        </Typography>
       </ActionDialog>
       <ActionDialog
         title="Delete conversation"
@@ -507,16 +540,17 @@ function AssistantConversation({
   );
   if (mode === "panel") {
     return (
-      <section aria-labelledby={titleId} className="flex h-[75dvh] min-h-80 min-w-0 flex-col xl:h-[calc(100dvh-var(--product-header-height))] xl:min-h-0">
+      <section
+        aria-labelledby={titleId}
+        className="flex h-[75dvh] min-h-80 min-w-0 flex-col xl:h-[calc(100dvh-var(--product-header-height))] xl:min-h-0"
+      >
         {body}
       </section>
     );
   }
   return (
     <PageFrame width="wide" aria-labelledby={titleId}>
-      <div className="flex h-[75dvh] min-h-96 min-w-0 flex-col border border-border">
-        {body}
-      </div>
+      <div className="flex h-[75dvh] min-h-96 min-w-0 flex-col border border-border">{body}</div>
     </PageFrame>
   );
 }

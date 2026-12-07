@@ -248,7 +248,8 @@ const fields: Partial<Record<AccountSection, readonly Setting[]>> = {
     {
       id: "askMemory",
       label: "Saved personal preference",
-      description: "Optional browser-local context for Ask. Clear the field and save to remove it. Do not enter private information.",
+      description:
+        "Optional browser-local context for Ask. Clear the field and save to remove it. Do not enter private information.",
     },
   ],
 };
@@ -297,7 +298,11 @@ const settingDescriptions: Record<string, string> = {
 };
 
 const accountGroups: readonly { title: string; description: string; sections: readonly AccountSection[] }[] = [
-  { title: "Account", description: "Your identity, profile and account security", sections: ["profile", "personal", "security"] },
+  {
+    title: "Account",
+    description: "Your identity, profile and account security",
+    sections: ["profile", "personal", "security"],
+  },
   {
     title: "Preferences",
     description: "Personalize your experience",
@@ -549,7 +554,10 @@ export function AccountExperience({
         group.description,
         item.label,
         sectionDescriptions[id],
-        ...(fields[id] ?? []).flatMap((field) => [field.label, field.description ?? settingDescriptions[field.id] ?? ""]),
+        ...(fields[id] ?? []).flatMap((field) => [
+          field.label,
+          field.description ?? settingDescriptions[field.id] ?? "",
+        ]),
       ]
         .join(" ")
         .toLowerCase();
@@ -1114,8 +1122,7 @@ export function AccountExperience({
                     variant={values.closure === "requested" ? "outline" : "destructive"}
                     onClick={() =>
                       setConfirmation({
-                        title:
-                          values.closure === "requested" ? "Cancel closure request?" : "Request account closure?",
+                        title: values.closure === "requested" ? "Cancel closure request?" : "Request account closure?",
                         description: "This affects the demonstration state only.",
                         action: () =>
                           updateExample("closure", values.closure === "requested" ? "cancelled" : "requested"),

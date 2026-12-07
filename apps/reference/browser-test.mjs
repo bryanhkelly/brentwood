@@ -282,7 +282,10 @@ try {
   assert.equal(await settingsNav.getByRole("link", { name: "Appearance", exact: true }).count(), 0);
   await page.getByRole("searchbox", { name: "Find a setting" }).fill("");
   await page.getByRole("link", { name: /^Personal information/ }).click();
-  assert.equal(await settingsNav.getByRole("link", { name: "Personal information" }).getAttribute("aria-current"), "page");
+  assert.equal(
+    await settingsNav.getByRole("link", { name: "Personal information" }).getAttribute("aria-current"),
+    "page",
+  );
   await page.getByLabel("Preferred name").fill("Alex");
   await page.getByRole("link", { name: "Settings", exact: true }).click();
   await page.getByRole("button", { name: "Stay on this page" }).click();
@@ -1225,13 +1228,17 @@ try {
   await page.getByText("85% · 0.5 example credits earned", { exact: true }).waitFor();
   await page.goto(origin + "/#/organizations/secondary-academy");
   await page.getByRole("button", { name: "Organization reporting" }).click();
-  await page.getByText("Grades 6–12 Academy · fictional records · Current reference snapshot", { exact: true }).waitFor();
+  await page
+    .getByText("Grades 6–12 Academy · fictional records · Current reference snapshot", { exact: true })
+    .waitFor();
   await page.reload();
   await page.getByRole("link", { name: "Organization profile", exact: true }).waitFor();
   await page.goto(origin + "/#/workspace/reporting/national-denomination");
   await page.getByRole("link", { name: "Regional Jurisdiction", exact: true }).click();
   await page.getByRole("link", { name: "Local Congregation", exact: true }).click();
-  await page.getByText("Local Congregation · fictional records · Current reference snapshot", { exact: true }).waitFor();
+  await page
+    .getByText("Local Congregation · fictional records · Current reference snapshot", { exact: true })
+    .waitFor();
   // System broadcasts are separate from personal notification receipts.
   await page.goto(origin + "/#/platform/accounts");
   await page.getByRole("button", { name: "System announcements", exact: true }).click();
