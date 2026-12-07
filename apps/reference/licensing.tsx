@@ -301,6 +301,27 @@ export function LicensingExperience({
               { label: "Simulated license expenditure", value: money(totals.collected) },
             ]}
           />
+          <Panel title="Procurement orders">
+            <DirectoryTable
+              label="Site procurement orders"
+              caption="Pinned purchase commitments and fulfillment"
+              rows={(licensing.orders ?? []).filter((row) => row.site === site)}
+              rowKey={(row) => row.id}
+              columns={[
+                { id: "order", title: "Order", render: (row) => row.id },
+                { id: "curriculum", title: "Curriculum", render: (row) => lookup(row.listingId)?.title ?? row.listingId },
+                { id: "amount", title: "Amount", render: (row) => money(row.amountCents) },
+                { id: "state", title: "State", render: (row) => row.status },
+              ]}
+              rowActionsPresentation="menu"
+              rowActions={[{
+                id: "open",
+                label: "Review procurement order",
+                allowed: () => true,
+                onClick: (row) => go(curriculumPurchasePath(row.listingId, row.site)),
+              }]}
+            />
+          </Panel>
           {ledger}
           {site === "center" && licensing.classPins.length > 0 && (
             <Panel

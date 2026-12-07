@@ -1843,3 +1843,21 @@ test("curriculum order, seller payment allocation, license fulfillment and adopt
   assert.deepEqual(adopted.classPins, ["license-1"]);
   assert.deepEqual(restoreLicensing(adopted, courses), adopted);
 });
+
+test("sponsored funding separates commitment, scoped claims and reconciled disbursements", async () => {
+  const { initialOpportunities, awardFunding, submitFundingClaim, reconcileFundingClaim, fundingBalance } = await import("./opportunity-state.ts");
+  const seed = initialOpportunities();
+  const deployed = { ...seed, candidates: [{ id: "candidate-1", opportunityId: "community-skills", site: "center" as const, stage: "deployed" as const, statement: "Application", review: "Review", classId: "example-class" }] };
+  assert.equal(awardFunding(deployed, "candidate-1", 100000, "Decision", "site"), deployed);
+  const awarded = awardFunding(deployed, "candidate-1", 100000, "Decision", "sponsor");
+  assert.equal(awardFunding(awarded, "candidate-1", 100000, "Decision", "sponsor"), awarded);
+  assert.equal(submitFundingClaim(awarded, "award-1", "east-bay", 10000, "Expense"), awarded);
+  const claimed = submitFundingClaim(awarded, "award-1", "center", 60000, "Expense");
+  assert.equal(submitFundingClaim(claimed, "award-1", "center", 60000, "Another expense"), claimed);
+  assert.equal(submitFundingClaim(claimed, "award-1", "center", 60000, "Expense"), claimed);
+  assert.deepEqual(fundingBalance(claimed, "award-1"), { awarded: 100000, claimed: 60000, reconciled: 0, available: 40000 });
+  assert.equal(reconcileFundingClaim(claimed, "claim-1", "site", "receipt"), claimed);
+  const settled = reconcileFundingClaim(claimed, "claim-1", "sponsor", "receipt");
+  assert.equal(reconcileFundingClaim(settled, "claim-1", "sponsor", "receipt"), settled);
+  assert.equal(fundingBalance(settled, "award-1").reconciled, 60000);
+});
