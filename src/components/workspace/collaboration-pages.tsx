@@ -278,6 +278,7 @@ export function CalendarPage(props: CalendarPageProps) {
     selectedDate: props.selectedDate,
     onDateChange: props.onDateChange,
     onEntryOpen: props.onEntryOpen,
+    preview: props.preview,
   };
   return (
     <PageFrame width="dashboard" id="main-content" aria-labelledby={id}>

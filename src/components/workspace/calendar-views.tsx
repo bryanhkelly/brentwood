@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Checkbox } from "../ui/choice";
 import { Field } from "../ui/field";
@@ -6,7 +6,7 @@ import { Input } from "../ui/input";
 import { Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { cn } from "../../lib/utils";
-import type { ScheduleColor, ScheduleDay, ScheduleEntry } from "./schedule-week";
+import { CalendarEventPreview, type ScheduleColor, type ScheduleDay, type ScheduleEntry } from "./schedule-week";
 import { useBrentwood } from "../ui/provider";
 
 // Calendar source colors are independent of action and status semantics.
@@ -56,6 +56,7 @@ type CalendarProps = {
   selectedDate: string;
   onDateChange: (date: string) => void;
   onEntryOpen: (entry: ScheduleEntry) => void;
+  preview?: (entry: ScheduleEntry) => ReactNode;
   onDayOverflow?: (date: string) => void;
 };
 
@@ -69,6 +70,7 @@ export function MonthCalendar({
   selectedDate,
   onDateChange,
   onEntryOpen,
+  preview,
   onDayOverflow,
   density = "standard",
   showSelectedAgenda = true,
@@ -136,14 +138,14 @@ export function MonthCalendar({
               <ul className="space-y-2">
                 {selectedEntries.map((entry) => (
                   <li key={entry.id}>
-                    <Button
+                    <CalendarEventPreview
                       variant="outline"
                       size="sm"
                       className="h-auto w-full justify-start whitespace-normal text-start"
-                      onClick={() => onEntryOpen(entry)}
+                      entry={entry} preview={preview} onOpen={onEntryOpen}
                     >
                       {entry.timeLabel} · {entry.title}
-                    </Button>
+                    </CalendarEventPreview>
                   </li>
                 ))}
               </ul>
@@ -212,7 +214,7 @@ export function MonthCalendar({
                             {day.shortLabel}
                           </Button>
                           {(onDayOverflow ? items.slice(0, 3) : items).map((item) => (
-                            <Button
+                            <CalendarEventPreview
                               key={item.id}
                               variant="outline"
                               size="sm"
@@ -222,7 +224,7 @@ export function MonthCalendar({
                               )}
                               aria-label={item.title}
                               title={item.timeLabel + " · " + item.title}
-                              onClick={() => onEntryOpen(item)}
+                              entry={item} preview={preview} onOpen={onEntryOpen}
                             >
                               <span className="min-w-0 truncate">
                                 {!item.allDay && item.startMinute !== undefined && (
@@ -230,7 +232,7 @@ export function MonthCalendar({
                                 )}
                                 {item.title}
                               </span>
-                            </Button>
+                            </CalendarEventPreview>
                           ))}
                           {onDayOverflow && items.length > 3 && (
                             <Button size="sm" variant="ghost" onClick={() => onDayOverflow(day.date)}>
@@ -304,6 +306,7 @@ function CalendarTimeGrid({
   selectedDate,
   onDateChange,
   onEntryOpen,
+  preview,
   onSlotSelect,
 }: CalendarProps & {
   days: readonly ScheduleDay[];
@@ -346,16 +349,16 @@ function CalendarTimeGrid({
           {days.map((day, index) => (
             <div key={day.date} className="min-w-0 space-y-1 border-b border-e border-border p-1">
               {dayEntries[index]!.filter((entry) => !isTimed(entry)).map((entry) => (
-                <Button
+                <CalendarEventPreview
                   key={entry.id}
                   size="sm"
                   variant="outline"
                   className={cn("h-auto w-full justify-start whitespace-normal text-start", eventAppearance(entry))}
-                  onClick={() => onEntryOpen(entry)}
+                  entry={entry} preview={preview} onOpen={onEntryOpen}
                 >
                   {entry.timeLabel !== "All day" ? entry.timeLabel + " · " : ""}
                   {entry.title}
-                </Button>
+                </CalendarEventPreview>
               ))}
             </div>
           ))}
@@ -383,7 +386,7 @@ function CalendarTimeGrid({
                 </div>
               ))}
               {layoutTimed(dayEntries[index]!.filter(isTimed)).map(({ entry, lane, lanes }) => (
-                <Button
+                <CalendarEventPreview
                   key={entry.id}
                   variant="outline"
                   size="sm"
@@ -399,11 +402,11 @@ function CalendarTimeGrid({
                     insetInlineStart: (lane / lanes) * 100 + "%",
                     width: 100 / lanes + "%",
                   }}
-                  onClick={() => onEntryOpen(entry)}
+                  entry={entry} preview={preview} onOpen={onEntryOpen}
                 >
                   <span className="w-full truncate text-xs">{entry.title}</span>
                   <span className="w-full truncate text-xs font-normal">{entry.timeLabel}</span>
-                </Button>
+                </CalendarEventPreview>
               ))}
             </div>
           ))}
@@ -421,6 +424,7 @@ export function WeekCalendar({
   selectedDate,
   onDateChange,
   onEntryOpen,
+  preview,
   presentation = "overview",
   onSlotSelect,
 }: CalendarProps & {
@@ -430,7 +434,7 @@ export function WeekCalendar({
 }) {
   const { strings } = useBrentwood();
   if (presentation === "time-grid" && days.length) {
-    return <CalendarTimeGrid {...{ label, days, entries, selectedDate, onDateChange, onEntryOpen, onSlotSelect }} />;
+    return <CalendarTimeGrid {...{ label, days, entries, selectedDate, onDateChange, onEntryOpen, preview, onSlotSelect }} />;
   }
   return (
     <section aria-label={label} className="min-w-0 grid grid-cols-1 border border-border bg-card xl:grid-cols-7">
@@ -466,14 +470,14 @@ export function WeekCalendar({
                           {entry.timeLabel}
                           {entry.sourceLabel ? " · " + entry.sourceLabel : ""}
                         </Typography>
-                        <Button
+                        <CalendarEventPreview
                           variant="ghost"
                           size="sm"
                           className="h-auto justify-start px-1 text-start [overflow-wrap:anywhere]"
-                          onClick={() => onEntryOpen(entry)}
+                          entry={entry} preview={preview} onOpen={onEntryOpen}
                         >
                           {entry.title}
-                        </Button>
+                        </CalendarEventPreview>
                         {entry.description && (
                           <Typography as="p" variant="caption">
                             {entry.description}

@@ -110,7 +110,7 @@ export function SharedExperience({
         onOpen={(id) => go(assignmentPath(id))}
         navigation={
           assignmentId ? (
-            <Link href={"#" + calendarPath(dueDate, dueDate ? "due-" + assignmentId : undefined)}>
+            <Link href={"#" + calendarPath(dueDate, dueDate ? "due-" + assignmentId : undefined, calendarScope)}>
               Back to calendar
             </Link>
           ) : undefined
@@ -296,5 +296,5 @@ export function SharedExperience({
       />
     );
   }
-  return <CalendarRecordExperience key={eventId ?? "m3"} id={eventId ?? "m3"} persona={persona} state={state} />;
+  return <CalendarRecordExperience key={eventId ?? "m3"} id={eventId ?? "m3"} persona={persona} state={state} scope={calendarScope} />;
 }

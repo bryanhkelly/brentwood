@@ -369,7 +369,7 @@ export function ReferenceCalendar({
     return { ...cell, shortLabel: weekdays[i] + " " + cell.shortLabel };
   });
   const selected = scopedEvents.find((event) => event.id === opened);
-  const primaryLink = selected ? calendarDestination(selected) : undefined;
+  const primaryLink = selected ? calendarDestination(selected, scope) : undefined;
   const relatedLinks = selected ? calendarRelatedLinks(selected) : [];
   const visibleDraft = draft?.owner === persona ? draft : undefined;
   const related = visiblePersonalEvents(state.calendarEvents ?? [], persona).find(
@@ -496,6 +496,21 @@ export function ReferenceCalendar({
       selectedDate={date}
       view={view}
       onViewChange={setView}
+      preview={(item) => {
+        const entry = scopedEvents.find((event) => event.id === item.id);
+        return entry && (
+          <Stack gap="compact">
+            <Typography variant="caption" tone="muted">{entry.sourceLabel} · {label(entry.date)}</Typography>
+            <Typography>{entry.timeLabel}</Typography>
+            {entry.location && <Typography>{entry.location}</Typography>}
+            {entry.organizer && <Typography variant="caption" tone="muted">{entry.organizer}</Typography>}
+            {entry.description && <Typography as="p">{entry.description}</Typography>}
+            <Link href={calendarDestination(entry, scope).href}>{calendarDestination(entry, scope).label}</Link>
+            {calendarRelatedLinks(entry).map((link) => <Link key={link.href} href={link.href}>{link.label}</Link>)}
+            <Link href={"#" + calendarPath(entry.date, entry.id, scope)}>View calendar details</Link>
+          </Stack>
+        );
+      }}
       onDateChange={setDate}
       onEntryOpen={(entry) => go(calendarPath(entry.date, entry.id, scope))}
       onPrevious={() => navigate(-1)}
@@ -599,6 +614,8 @@ export function ReferenceCalendar({
                   { label: "Time", value: selected.timeLabel },
                   { label: "Calendar", value: selected.sourceLabel },
                   { label: "Details", value: selected.description || "No additional details" },
+                  ...(selected.location ? [{ label: "Location", value: selected.location }] : []),
+                  ...(selected.organizer ? [{ label: "Organizer", value: selected.organizer }] : []),
                   ...(related
                     ? [
                         { label: "Organizer", value: personaNames[related.owner] },
@@ -798,8 +815,8 @@ export function ReferenceCalendar({
   );
 }
 
-function calendarDestination(entry: Entry) {
-  if (entry.assignmentId) return { label: "Open assignment", href: "#" + assignmentPath(entry.assignmentId) };
+function calendarDestination(entry: Entry, scope?: CalendarScope) {
+  if (entry.assignmentId) return { label: "Open assignment", href: "#" + assignmentPath(entry.assignmentId, scope) };
   if (entry.sourceLabel === "Professional services" && entry.destination) {
     return { label: "Open appointment", href: "#" + entry.destination };
   }
@@ -810,7 +827,7 @@ function calendarDestination(entry: Entry) {
         : entry.sourceLabel === "Conferences"
           ? "Open conference details"
           : "Open event details",
-    href: "#" + calendarRecordPath(entry.id),
+    href: "#" + calendarRecordPath(entry.id, scope),
   };
 }
 
@@ -830,13 +847,13 @@ function calendarRelatedLinks(entry: Entry) {
 }
 
 /** Full record experience uses the same role-filtered projection as calendar previews. */
-export function CalendarRecordExperience({ id, persona, state }: { id: string; persona: Persona; state: PilotState }) {
+export function CalendarRecordExperience({ id, persona, state, scope }: { id: string; persona: Persona; state: PilotState; scope?: CalendarScope }) {
   const [tab, setTab] = useState("overview");
   const entry = projectCalendar(state, persona).find((item) => item.id === id);
   const personal = visiblePersonalEvents(state.calendarEvents ?? [], persona).find(
     (event) => event.id === entry?.seriesId,
   );
-  const back = calendarPath(entry?.date, entry?.id);
+  const back = calendarPath(entry?.date, entry?.id, scope);
   return (
     <EventProfilePage
       selectedTab={tab}

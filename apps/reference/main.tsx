@@ -1079,7 +1079,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         key={route.kind + activeRole + epoch}
         kind={route.kind as SharedKind}
         calendarDate={route.kind === "calendar" && "date" in route ? route.date : undefined}
-        calendarScope={route.kind === "calendar" && "scope" in route ? route.scope : undefined}
+        calendarScope={"scope" in route ? route.scope : undefined}
         eventId={
           (route.kind === "calendar" || route.kind === "event") && "eventId" in route ? route.eventId : undefined
         }

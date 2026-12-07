@@ -526,12 +526,12 @@ export function calendarPath(date?: string, eventId?: string, scope?: CalendarSc
   return routes.calendar.path + (params.size ? "?" + params.toString() : "");
 }
 
-export function calendarRecordPath(id: string) {
-  return "/calendar/events/" + encodeURIComponent(id);
+export function calendarRecordPath(id: string, scope?: CalendarScope) {
+  return "/calendar/events/" + encodeURIComponent(id) + (scope ? "?scope=" + scope : "");
 }
 
-export function assignmentPath(id: string) {
-  return routes.assignments.path + "/" + encodeURIComponent(id);
+export function assignmentPath(id: string, scope?: CalendarScope) {
+  return routes.assignments.path + "/" + encodeURIComponent(id) + (scope ? "?scope=" + scope : "");
 }
 
 export function resolveRoute(path: string) {
@@ -547,18 +547,20 @@ export function resolveRoute(path: string) {
       ...(scope ? { scope } : {}),
     } as const;
   }
-  const calendarRecord = /^\/calendar\/(?:events|session)\/([^/?]+)$/.exec(path);
+  const [recordPath, recordQuery] = path.split("?", 2);
+  const recordScope = calendarScopes.find((item) => item === new URLSearchParams(recordQuery).get("scope"));
+  const calendarRecord = /^\/calendar\/(?:events|session)\/([^/?]+)$/.exec(recordPath!);
   if (calendarRecord) {
     try {
       const eventId = decodeURIComponent(calendarRecord[1]!);
-      if (eventId.length <= 250) return { kind: "event", eventId } as const;
+      if (eventId.length <= 250) return { kind: "event", eventId, ...(recordScope ? { scope: recordScope } : {}) } as const;
     } catch {
       // Invalid record identifiers are not valid destinations.
     }
     return { kind: "missing" } as const;
   }
-  const assignment = /^\/learning\/assignments\/(a[1-3])$/.exec(path);
-  if (assignment) return { kind: "assignments", assignmentId: assignment[1]! } as const;
+  const assignment = /^\/learning\/assignments\/(a[1-3])$/.exec(recordPath!);
+  if (assignment) return { kind: "assignments", assignmentId: assignment[1]!, ...(recordScope ? { scope: recordScope } : {}) } as const;
   if (path === routes.scopedReporting.path) return { kind: "scopedReporting" } as const;
   const accountSection = accountSections.find((section) => accountSectionPath(section.id) === path);
   if (accountSection) return { kind: "personalAccount", section: accountSection.id } as const;

@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from "react";
-import { Button } from "../ui/button";
+import { Button, type ButtonProps } from "../ui/button";
+import { Popover } from "../ui/popover";
 import { Inline, Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { EmptyState } from "./empty-state";
@@ -37,6 +38,28 @@ export type ScheduleEntry = {
   status?: ReactNode;
 };
 
+/** Quick preview reuses the anchored, non-modal popover and its focus/dismissal contract. */
+export function CalendarEventPreview({
+  entry,
+  preview,
+  onOpen,
+  ...button
+}: ButtonProps & {
+  entry: ScheduleEntry;
+  preview?: (entry: ScheduleEntry) => ReactNode;
+  onOpen: (entry: ScheduleEntry) => void;
+}) {
+  if (!preview) return <Button {...button} onClick={() => onOpen(entry)} />;
+  return (
+    <Popover
+      label={entry.title}
+      trigger={(props) => <Button {...button} {...props} />}
+    >
+      {preview(entry)}
+    </Popover>
+  );
+}
+
 /** A date selector and chronological agenda, not a recurrence or booking engine. */
 export function WeeklyAgenda({
   days,
@@ -44,6 +67,7 @@ export function WeeklyAgenda({
   onDateChange,
   entries,
   onEntryOpen,
+  preview,
   label: labelProp,
   range = false,
 }: {
@@ -52,6 +76,7 @@ export function WeeklyAgenda({
   onDateChange: (date: string) => void;
   entries: readonly ScheduleEntry[];
   onEntryOpen: (entry: ScheduleEntry) => void;
+  preview?: (entry: ScheduleEntry) => ReactNode;
   label?: string;
   range?: boolean;
 }) {
@@ -115,13 +140,15 @@ export function WeeklyAgenda({
                       )}
                       {entry.status}
                     </Stack>
-                    <Button
+                    <CalendarEventPreview
+                      entry={entry}
+                      preview={preview}
+                      onOpen={onEntryOpen}
                       variant="outline"
-                      onClick={() => onEntryOpen(entry)}
                       aria-label={strings.schedule.viewDetailsFor(entry.title)}
                     >
                       {strings.schedule.viewDetails}
-                    </Button>
+                    </CalendarEventPreview>
                   </Inline>
                 </li>
               ))}
