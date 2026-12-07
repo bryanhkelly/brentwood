@@ -407,7 +407,20 @@ try {
   await page.getByRole("spinbutton", { name: "Available learner devices" }).fill("24");
   await page.getByRole("combobox", { name: /^Step-free access/ }).selectOption("yes");
   await page.getByRole("combobox", { name: /^Accessible restroom/ }).selectOption("yes");
+  await page.getByRole("button", { name: "Add device category" }).click();
+  await page.getByRole("textbox", { name: "Device category 1" }).fill("Laptop");
+  await page.getByRole("spinbutton", { name: "Device quantity 1" }).fill("24");
   await page.getByRole("button", { name: "Save facility plan" }).click();
+  await page.getByRole("combobox", { name: "Learning space to edit" }).selectOption("new");
+  await page.getByRole("textbox", { name: "Room or learning space" }).fill("Room B");
+  await page.getByRole("spinbutton", { name: "Maximum occupancy" }).fill("30");
+  await page.getByRole("combobox", { name: /^Internet access/ }).selectOption("yes");
+  await page.getByRole("combobox", { name: /^Wi-Fi access/ }).selectOption("yes");
+  await page.getByRole("spinbutton", { name: "Available learner devices" }).fill("30");
+  await page.getByRole("combobox", { name: /^Step-free access/ }).selectOption("yes");
+  await page.getByRole("combobox", { name: /^Accessible restroom/ }).selectOption("yes");
+  await page.getByRole("button", { name: "Save facility plan" }).click();
+  await page.getByRole("combobox", { name: /Dec 1 · Source evaluation space/ }).selectOption("room-1");
   for (const role of ["Site leader", "Lead instructor", "Registrar", "Room facilitator"]) {
     await page.getByRole("checkbox", { name: role, exact: true }).check();
   }
@@ -419,6 +432,7 @@ try {
   await page.reload();
   await stages.getByRole("button", { name: "Prepare", exact: true }).click();
   assert.equal(await page.getByRole("textbox", { name: "Room or learning space" }).inputValue(), "Room A");
+  assert.equal(await page.getByRole("combobox", { name: /Dec 1 · Source evaluation space/ }).inputValue(), "room-1");
   for (const title of [
     "Program Catalog",
     "Facilities & Resources",
