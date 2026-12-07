@@ -82,7 +82,7 @@ export const Interactive: Story = {
       const artwork = card.querySelector("svg");
       await expect(artwork).not.toBeNull();
       await expect(artwork?.getBoundingClientRect().width).toBeLessThanOrEqual(64);
-      await expect(within(card as HTMLElement).getByText("Confirmed", { exact: true })).toBeVisible();
+      await expect(within(card as HTMLElement).queryByText("Confirmed", { exact: true })).not.toBeInTheDocument();
     }
     await userEvent.click(canvas.getByRole("button", { name: "Open class AI & Digital Skills" }));
     await expect(canvas.getByRole("dialog", { name: "AI & Digital Skills" })).toBeVisible();
@@ -93,4 +93,24 @@ export const Empty: Story = { render: () => <MyLearningPage classes={[]} onOpen=
 export const Loading: Story = { render: () => <MyLearningPage classes={[]} loading onOpen={() => undefined} /> };
 export const Error: Story = {
   render: () => <MyLearningPage classes={[]} error="Could not load classes." onOpen={() => undefined} />,
+};
+
+export const CredentialExceptions: Story = {
+  render: () => (
+    <CredentialCollection
+      records={[
+        { id: "earned", title: "Earned badge", period: "December 2026", status: { label: "Issued", tone: "success" } },
+        { id: "revoked", title: "Revoked badge", period: "December 2026", status: { label: "Revoked", tone: "danger" } },
+        { id: "expired", title: "Expired certificate", period: "December 2026", status: { label: "Expired", tone: "neutral" } },
+        { id: "superseded", title: "Superseded certificate", period: "December 2026", status: { label: "Superseded", tone: "neutral" } },
+      ]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByText("Issued", { exact: true })).not.toBeInTheDocument();
+    for (const status of ["Revoked", "Expired", "Superseded"]) {
+      await expect(canvas.getByText(status, { exact: true })).toBeVisible();
+    }
+  },
 };
