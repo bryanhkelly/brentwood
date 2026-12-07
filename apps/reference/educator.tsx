@@ -7,13 +7,11 @@ import {
   DashboardLayout,
   DashboardPanel,
   DashboardPreviewList,
-  DashboardShortcut,
   DashboardTimeline,
   Grid,
   Inline,
   Link,
   PeopleDirectoryPage,
-  ProductIcon,
   StatusBadge,
   Field,
   Input,
@@ -30,7 +28,6 @@ import {
   activeAgreement,
   agreementLabel,
   agreementTerms,
-  allocation,
   money,
   permitsTuition,
   pinnedAgreement,
@@ -198,65 +195,45 @@ export function EducatorExperience({
           }
         />
         <DashboardLayout
-          quickActions={
-            <>
-              {(
-                [
-                  ["My Teaching", "Review teaching responsibilities", "class", routes.practiceTeaching.path],
-                  ["Work queue", "Review outstanding work", "evidence", routes.practiceQueue.path],
-                  ["My affiliations", "Manage site relationships", "site", routes.affiliations.path],
-                  ["My curriculum", "Create and publish learning content", "class", routes.educatorCurriculum.path],
-                  ["My offerings", "Propose and publish classes", "program", routes.offerings.path],
-                  ["Earnings", "Review practice finances", "evidence", routes.educatorEarnings.path],
-                  ["Curriculum licensing", "Publish and license your content", "class", routes.publisherLicensing.path],
-                  ["My services", "Manage consulting and private instruction", "program", routes.educatorServices.path],
-                ] as const
-              ).map(([label, description, icon, path]) => (
-                <DashboardShortcut
-                  key={path}
-                  title={label}
-                  description={description}
-                  icon={<ProductIcon name={icon} />}
-                >
-                  <Link href={"#" + path}>{label}</Link>
-                </DashboardShortcut>
-              ))}
-            </>
-          }
           primary={
             <Stack gap="relaxed">
-              <Grid columns={4}>
-                {[
-                  [
-                    "Active sites",
-                    String(practiceSites.filter((key) => practice.affiliations[key] === "active").length),
-                  ],
-                  ["Published classes", String(published.length)],
-                  ["Class enrollments", String(published.filter((item) => item.registered).length)],
-                  [
-                    "Simulated settled payout",
-                    money(
-                      published
-                        .filter((item) => item.payment === "settled")
-                        .reduce(
-                          (total, item) =>
-                            total + allocation(pinnedAgreement(practice, item), item.tuition * 100).educator,
-                          0,
-                        ),
-                    ),
-                  ],
-                ].map(([label, value]) => (
-                  <Panel key={label} title={label}>
-                    <Typography variant="metric">{value}</Typography>
-                  </Panel>
-                ))}
-              </Grid>
+              <DashboardPanel title="Next steps">
+                <DashboardPreviewList
+                  items={[
+                    ...practiceSites
+                      .filter((key) => practice.affiliations[key] === "invited")
+                      .map((key) => ({
+                        id: "invite-" + key,
+                        title: "Review faculty invitation",
+                        description: siteLabel(key),
+                        href: "#" + routes.affiliations.path,
+                      })),
+                    ...courses
+                      .filter((course) => course.curriculum.published === null)
+                      .map((course) => ({
+                        id: "curriculum-" + course.id,
+                        title: "Prepare " + course.title,
+                        description: "Curriculum not yet published",
+                        href: "#" + educatorCoursePath(course.id),
+                      })),
+                    ...practice.offerings
+                      .filter((item) => item.status === "approved")
+                      .map((item) => ({
+                        id: "publish-" + item.id,
+                        title: "Publish " + item.title,
+                        description: "Host site approved the class proposal",
+                        href: "#" + routes.offerings.path,
+                      })),
+                  ]}
+                  emptyMessage="No outstanding preparation tasks. Manage your offerings or explore new opportunities."
+                />
+              </DashboardPanel>
               <DashboardPanel
                 title="My class portfolio"
-                action={<Button onClick={open("offerings")}>Manage offerings</Button>}
+                action={<Link href={"#" + routes.offerings.path}>Manage offerings</Link>}
               >
                 <DashboardPreviewList
-                  items={practice.offerings.map((item) => ({
+                  items={practice.offerings.slice(0, 5).map((item) => ({
                     id: item.id,
                     title: item.title,
                     description:
@@ -273,7 +250,7 @@ export function EducatorExperience({
               </DashboardPanel>
               <DashboardPanel
                 title="Professional engagements"
-                action={<Button onClick={open("educatorServices")}>Manage services</Button>}
+                action={<Link href={"#" + routes.educatorServices.path}>Manage services</Link>}
               >
                 <RecordFacts
                   items={[
@@ -287,6 +264,7 @@ export function EducatorExperience({
                 <DashboardPreviewList
                   items={state.professional.engagements
                     .filter((item) => item.status !== "none")
+                    .slice(0, 3)
                     .map((item) => ({
                       id: item.id,
                       title: state.professional.services.find((row) => row.id === item.serviceId)?.title ?? "Service",
@@ -332,15 +310,11 @@ export function EducatorExperience({
                       { label: "Class", value: proposal?.status ?? "Not submitted" },
                     ]}
                   />
-                  <Button variant="outline" onClick={open("educatorProfile")}>
-                    Edit professional profile
-                  </Button>
-                  <Button variant="outline" onClick={open("educatorAgreements")}>
-                    Manage agreements
-                  </Button>
-                  <Button variant="outline" onClick={open("publisherLicensing")}>
-                    Manage curriculum licenses
-                  </Button>
+                  <Link href={"#" + routes.affiliations.path}>Manage site relationships</Link>
+                  <Link href={"#" + routes.educatorCurriculum.path}>Manage curriculum</Link>
+                  <Link href={"#" + routes.educatorAgreements.path}>Manage agreements</Link>
+                  <Link href={"#" + routes.publisherLicensing.path}>Manage curriculum licenses</Link>
+                  <Link href={"#" + routes.educatorEarnings.path}>Review earnings</Link>
                 </Stack>
               </DashboardPanel>
               <DashboardPanel title="Sponsored opportunities">
@@ -363,9 +337,7 @@ export function EducatorExperience({
                       { label: "My applications", value: String(state.opportunities.candidates.length) },
                     ]}
                   />
-                  <Button variant="outline" onClick={open("educatorOpportunities")}>
-                    Explore opportunities
-                  </Button>
+                  <Link href={"#" + routes.educatorOpportunities.path}>Explore opportunities</Link>
                 </Stack>
               </DashboardPanel>
             </Stack>

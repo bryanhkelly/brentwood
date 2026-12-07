@@ -5,9 +5,7 @@ import { teachingPortfolio, teachingWork } from "./teaching-state";
 import { useState } from "react";
 import {
   Button,
-  DashboardShortcut,
   Link,
-  ProductIcon,
   Notice,
   Panel,
   StaffClassWorkspacePage,
@@ -60,36 +58,6 @@ export function StaffHome({
         title: "Welcome, " + instructorFor(state).name.split(" ")[0] + ".",
         context: "Community learning · December 2026",
       }}
-      quickActions={
-        <>
-          <DashboardShortcut title="My Teaching" icon={<ProductIcon name="class" />}>
-            <Link href={"#" + routes.myTeaching.path} />
-          </DashboardShortcut>
-          <DashboardShortcut title="Work queue" icon={<ProductIcon name="evidence" />}>
-            <Link href={"#" + routes.teachingQueue.path} />
-          </DashboardShortcut>
-          <DashboardShortcut title="Class workspace" icon={<ProductIcon name="class" />}>
-            <Link href={"#" + staffClassPath(pilotClass.id, mode)} />
-          </DashboardShortcut>
-          <DashboardShortcut title="Session attendance" icon={<ProductIcon name="calendar" />}>
-            <Link href={"#" + staffClassPath(pilotClass.id, mode, "attendance")} />
-          </DashboardShortcut>
-          {mode === "instructor" && (
-            <DashboardShortcut title="Assessment scoring" icon={<ProductIcon name="assessment" />}>
-              <Link href={"#" + routes.scoring.path} />
-            </DashboardShortcut>
-          )}
-          {mode === "instructor" && (
-            <DashboardShortcut
-              title="Messages"
-              description="Open instructor conversations"
-              icon={<ProductIcon name="communication" />}
-            >
-              <Link href={"#" + routes.messages.path} />
-            </DashboardShortcut>
-          )}
-        </>
-      }
       subtitle="Community learning · AI & Digital Skills"
       session={{
         title: pilotClass.title,
@@ -119,7 +87,9 @@ export function StaffHome({
       ]}
       onOpenSession={open}
       onOpenAttendance={() => go(staffClassPath(pilotClass.id, mode, "attendance"))}
-      related={<TeachingQueuePreview state={state} teachingRole="teaching" />}
+      related={
+        <TeachingQueuePreview state={state} teachingRole="teaching" />
+      }
     />
   );
 }

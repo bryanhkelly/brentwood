@@ -83,24 +83,13 @@ export function FacilitatorHome({ state, go }: { state: PilotState; go: (path: s
         time: "Dec 7 · " + x.start + "–" + x.end,
         title: x.label,
         description: roomName(state, x),
+        href: "#" + liveRoomPath(x.id),
       }))}
       related={
         <Stack>
-          <Panel title="Room assignments">
-            <Stack>
-              {roomAssignments.map((x) => (
-                <Inline key={x.id} justify="between">
-                  <Stack gap="compact">
-                    <Link href={"#" + liveRoomPath(x.id)}>{x.label}</Link>
-                    <Typography as="p" tone="muted">
-                      {roomName(state, x) + " · " + x.start + "–" + x.end}
-                    </Typography>
-                  </Stack>
-                  <Typography as="p">{state.roomSupervision[x.id]?.phase ?? "Scheduled"}</Typography>
-                </Inline>
-              ))}
-            </Stack>
-          </Panel>
+          <Typography as="p">
+            {people.filter((person) => !p?.presence[person.id]).length} expected learners still need a presence record.
+          </Typography>
           <Link href={"#" + routes.calendar.path}>View room calendar</Link>
         </Stack>
       }

@@ -180,6 +180,10 @@ try {
   await resetFixture();
   await page.getByRole("heading", { name: /^Welcome,/, level: 1 }).waitFor();
   await page.getByRole("heading", { name: "Your next steps" }).waitFor();
+  const learnerTasks = page.getByRole("main").getByRole("heading", { name: "Your next steps" });
+  await learnerTasks.waitFor();
+  await page.getByRole("heading", { name: "Awaiting feedback" }).waitFor();
+  assert.equal(await page.locator(".can-dashboard-shortcuts").count(), 0);
   await page.getByRole("button", { name: "December 8", exact: true }).click();
   await page.getByRole("button", { name: "December 8", exact: true }).waitFor();
   assert.equal(
@@ -437,6 +441,8 @@ try {
   );
   await page.goto(origin + "/#/teaching");
   await page.getByRole("heading", { name: /^Welcome,/, level: 1 }).waitFor();
+  await page.getByRole("heading", { name: "Teaching work queue", exact: true }).waitFor();
+  assert.equal(await page.locator(".can-dashboard-shortcuts").count(), 0);
   await verifySurface("instructor-dashboard");
   await page.goto(origin + "/#/teaching/portfolio");
   await page.getByRole("heading", { name: "My Teaching", exact: true }).waitFor();
@@ -474,6 +480,9 @@ try {
   await page.goto(origin + "/#/family");
   await page.getByRole("heading", { name: /^Welcome,/, level: 1 }).waitFor();
   await page.getByText("3 of 3", { exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Supporting your learner" }).waitFor();
+  await page.getByRole("button", { name: "View learning details" }).waitFor();
+  assert.equal(await page.locator(".can-dashboard-shortcuts").count(), 0);
   await verifySurface("guardian-dashboard");
   await page.goto(origin + "/#/facilitation");
   await page.getByRole("heading", { name: "Your facilitation day" }).waitFor();
@@ -658,6 +667,8 @@ try {
   await page.getByRole("button", { name: "Confirm placement" }).click();
   await page.goto(origin + "/#/registrar");
   await page.getByText("Available places", { exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Enrollment work queue" }).waitFor();
+  assert.equal(await page.getByRole("table", { name: "Enrollment applications" }).getByText("Morgan Chen", { exact: true }).count(), 0);
   await verifySurface("registrar-after-registration");
   await page.goto(origin + "/#/teaching/classes/digital?mode=instructor");
   await page.getByRole("tab", { name: "Roster" }).click();
@@ -1149,6 +1160,8 @@ try {
   await verifySurface("independent-educator-affiliations");
   await page.goto(origin + "/#/teaching/practice");
   await page.getByRole("heading", { name: "My practice", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Next steps", exact: true }).waitFor();
+  assert.equal(await page.locator(".can-dashboard-shortcuts").count(), 0);
   await verifySurface("independent-educator-practice");
   await page.goto(origin + "/#/teaching/curriculum");
   await page.getByRole("link", { name: "AI for Small Business", exact: true }).click();

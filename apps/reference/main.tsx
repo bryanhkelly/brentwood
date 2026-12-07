@@ -16,7 +16,6 @@ import {
   Field,
   GuardianDashboardPage,
   DashboardPanel,
-  DashboardShortcut,
   DashboardPreviewList,
   MonthCalendar,
   RotatingDashboardBanner,
@@ -1214,7 +1213,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     page = (
       <LearnerDashboardPage
         classes={[item, ...ecosystemClasses, ...practiceClasses]}
-        resume={item.next ? item : undefined}
+        resume={[item, ...ecosystemClasses, ...practiceClasses].find((entry) => entry.next)}
         overallProgress={{
           value: result.value + [...ecosystemClasses, ...practiceClasses].reduce((sum, entry) => sum + entry.progress.value, 0),
           max: result.max + [...ecosystemClasses, ...practiceClasses].reduce((sum, entry) => sum + entry.progress.max, 0),
@@ -1233,13 +1232,18 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           },
         ]}
         tasks={state.assignments
-          .filter((record) => record.state === "published" && assignmentStatus(record) !== "Released")
+          .filter((record) => ["Assigned", "Revision requested"].includes(assignmentStatus(record)))
+          .sort(
+            (a, b) =>
+              Number(assignmentStatus(b) === "Revision requested") - Number(assignmentStatus(a) === "Revision requested") ||
+              (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999"),
+          )
           .map((record) => ({
             id: record.id,
             title: record.title,
-            description: pilotClass.title,
+            description: pilotClass.title + (record.dueDate ? " · Due " + record.dueDate : ""),
             status: assignmentStatus(record),
-            actionLabel: "View assignment",
+            actionLabel: assignmentStatus(record) === "Revision requested" ? "Revise assignment" : "View assignment",
             actionAllowed: true,
           }))}
         onTaskOpen={(id) => navigate(assignmentPath(id))}
@@ -1284,41 +1288,17 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             href: "#" + routes.discovery.path,
           },
         ]}
-        quickActions={
-          <>
-            <DashboardShortcut title="My classes" description="Open your learning" icon={<ProductIcon name="class" />}>
-              <Link href={"#" + routes.learning.path} />
-            </DashboardShortcut>
-            <DashboardShortcut
-              title="Assignments"
-              description="Review assigned work"
-              icon={<ProductIcon name="assessment" />}
-            >
-              <Link href={"#" + routes.assignments.path} />
-            </DashboardShortcut>
-            <DashboardShortcut
-              title="Calendar"
-              description="See your next session"
-              icon={<ProductIcon name="calendar" />}
-            >
-              <Link href={"#" + routes.calendar.path} />
-            </DashboardShortcut>
-            <DashboardShortcut
-              title="Messages"
-              description="Connect with your instructor"
-              icon={<ProductIcon name="communication" />}
-            >
-              <Link href={"#" + routes.messages.path} />
-            </DashboardShortcut>
-          </>
-        }
         contextRail={
           <>
             <DemoCalendar state={state} />
-            <DashboardPanel title="Announcements">
+            <DashboardPanel
+              title="Recent announcements"
+              action={<Link href={"#" + routes.notifications.path}>View all</Link>}
+            >
               <DashboardPreviewList
                 items={notifications
                   .filter((item) => item.status !== "dismissed" && !item.snoozedUntil)
+                  .slice(0, 3)
                   .map((item) => ({
                     id: item.id,
                     title: item.title,
@@ -1331,22 +1311,24 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           </>
         }
         highlights={
-          <RotatingDashboardBanner
-            items={[
-              {
-                id: "study",
-                title: "Learn together",
-                subtitle: "Find your study group",
-                href: "#" + routes.groups.path,
-              },
-              {
-                id: "discover",
-                title: "Keep growing",
-                subtitle: "Explore learning opportunities",
-                href: "#" + routes.discovery.path,
-              },
-            ]}
-          />
+          state.assignments.some((record) => ["Submitted", "Resubmitted"].includes(assignmentStatus(record))) ? (
+            <DashboardPanel
+              title="Awaiting feedback"
+              action={<Link href={"#" + routes.assignments.path}>View assignments</Link>}
+            >
+              <DashboardPreviewList
+                items={state.assignments
+                  .filter((record) => ["Submitted", "Resubmitted"].includes(assignmentStatus(record)))
+                  .map((record) => ({
+                    id: record.id,
+                    title: record.title,
+                    description: pilotClass.title,
+                    meta: assignmentStatus(record),
+                    href: "#" + assignmentPath(record.id),
+                  }))}
+              />
+            </DashboardPanel>
+          ) : undefined
         }
         onOpen={open}
       />
@@ -1389,14 +1371,21 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           max: personalClasses.reduce((sum, entry) => sum + entry.progress.max, 0),
         }}
         upcoming={[]}
-        quickActions={
-          <DashboardShortcut
-            title="My Learning"
-            description="Your classes and achievements"
-            icon={<ProductIcon name="class" />}
-          >
-            <Link href={"#" + routes.learning.path} />
-          </DashboardShortcut>
+        contextRail={
+          <DashboardPanel title="Learning history" action={<Link href={"#" + routes.learning.path}>My Learning</Link>}>
+            <DashboardPreviewList
+              items={personalClasses
+                .filter((entry) => entry.status.label === "Completed")
+                .slice(0, 3)
+                .map((entry) => ({
+                  id: entry.id,
+                  title: entry.title,
+                  description: "Completed",
+                  href: "#" + personalLearningPath(entry.id),
+                }))}
+              emptyMessage="Your completed learning will appear here."
+            />
+          </DashboardPanel>
         }
         onOpen={(id) => navigate(personalLearningPath(id))}
       />
@@ -1691,33 +1680,38 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           title: "Welcome, " + identity.name.split(" ")[0] + ".",
           context: "Family workspace · December 2026",
         }}
-        quickActions={
-          <>
-            <DashboardShortcut
-              title="Attendance"
-              description="Review learner attendance"
-              icon={<ProductIcon name="calendar" />}
-            >
-              <Link href={"#" + routes.familyRecords.path} />
-            </DashboardShortcut>
-            <DashboardShortcut
-              title="Study groups"
-              description="Manage participation permissions"
-              icon={<ProductIcon name="people" />}
-            >
-              <Link href={"#" + routes.guardianGroups.path} />
-            </DashboardShortcut>
-            <DashboardShortcut title="Family calendar" icon={<ProductIcon name="calendar" />}>
-              <Link href={"#" + calendarPath(undefined, undefined, "family")} />
-            </DashboardShortcut>
-            <DashboardShortcut
-              title="Conferences"
-              description="Meet with educators"
-              icon={<ProductIcon name="communication" />}
-            >
-              <Link href={"#" + routes.conferences.path} />
-            </DashboardShortcut>
-          </>
+        onViewDetails={() => navigate(routes.familyRecords.path)}
+        related={
+          <DashboardPanel title="Supporting your learner">
+            <DashboardPreviewList
+              items={[
+                {
+                  id: "records",
+                  title: "Report cards",
+                  description: "Review released academic results",
+                  href: "#/family/report-cards",
+                },
+                {
+                  id: "transcripts",
+                  title: "Transcripts",
+                  description: "View issued records",
+                  href: "#/family/transcripts",
+                },
+                {
+                  id: "groups",
+                  title: "Study groups",
+                  description: "Manage participation permissions",
+                  href: "#" + routes.guardianGroups.path,
+                },
+                {
+                  id: "conferences",
+                  title: "Teacher conferences",
+                  description: "Meet with educators",
+                  href: "#" + routes.conferences.path,
+                },
+              ]}
+            />
+          </DashboardPanel>
         }
         state={{
           kind: "ready",

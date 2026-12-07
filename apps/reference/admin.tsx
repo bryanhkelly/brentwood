@@ -58,6 +58,7 @@ import {
   enrolledPeople,
   instructorFor,
   launchTeamProjection,
+  launchPreparationEvidence,
   siteProjection,
   registerPilotApplicant,
   holdPilotSeat,
@@ -378,6 +379,12 @@ export function AdminExperience({
   };
   const to = (key: keyof typeof routes) => () => go(routes[key].path);
   const opened = state.launch.opened === true;
+  const readiness = launchPreparationEvidence(state);
+  const todaySessions = sessions.filter((meeting) => meeting.label === nextSession.label);
+  const awaitingApplications = [
+    ...(!state.applicantEnrolled ? [queue] : []),
+    ...(state.afterSchoolAdmission === "consented" ? [afterSchoolQueue] : []),
+  ];
   const policyPath = validLaunchFunding(state.launch.operationsPlan ?? initialOperationsPlan) ? "/enrollments/settings" : "/enrollments/setup";
   const tabProps = {
     selectedTab: tab,
@@ -397,29 +404,58 @@ export function AdminExperience({
             name: site,
             learners: roster.length,
             programs: 1 + centerOfferings.length,
-            sessions: pilotLessons.length,
+            sessions: todaySessions.length,
+            website: state.website.published
+              ? { label: "Published", tone: "success" }
+              : { label: "Not published", tone: "neutral" },
+            attendanceCoverage: {
+              value: roster.filter((person) => state.attendance[person.id + ":m3"]).length,
+              max: roster.length,
+              description: "Pilot session · " + nextSession.label,
+            },
+            ...(!opened ? {
+              readiness: { value: readiness.filter((item) => item.status === "reviewed").length, max: readiness.length },
+            } : {}),
             enrollment: projection.registrationOpen
               ? { label: "Enrollment open", tone: "success" }
               : { label: "Enrollment closed", tone: "attention" },
-            schedule: [{ id: nextSession.id, title: program, time: nextSession.label + " · " + nextSession.timeLabel }],
+            schedule: todaySessions.map((meeting) => ({
+              id: meeting.id,
+              title: program + " · " + meeting.detail,
+              time: meeting.label + " · " + meeting.timeLabel,
+              href: "#" + calendarRecordPath(meeting.id, "site"),
+            })),
           }}
-          related={
+          notice={
             <Stack>
-              {showGuidanceChecklist && !opened && (
-                <OnboardingChecklist
-                  guide={guideFor("siteHome", state)}
-                  onOpen={(href) => go(href.slice(1))}
-                  onHide={onDismissGuidance}
-                />
+              {!opened ? (
+                <Inline>
+                  <Button onClick={to("launch")}>Continue launch</Button>
+                  <Link href={"#" + routes.site.path}>Site profile</Link>
+                </Inline>
+              ) : (
+                <Inline>
+                  <Button onClick={() => go(siteTabPath())}>Open site operations</Button>
+                  {!projection.registrationOpen && (
+                    <Link href={"#" + routes.launch.path}>Review operating readiness</Link>
+                  )}
+                </Inline>
               )}
-              {!opened && <Button onClick={to("launch")}>Continue launch</Button>}
-              <Button variant={opened ? undefined : "outline"} onClick={() => go(opened ? siteTabPath() : routes.site.path)}>
-                {opened ? "Open site operations" : "Open site profile"}
-              </Button>
               {opened && !projection.registrationOpen && (
-                <Notice tone="attention">The site has opened previously. Registration is currently closed; review operational readiness.</Notice>
+                <Notice tone="attention">
+                  The site has opened previously. Registration is currently closed; review operational readiness.
+                </Notice>
               )}
             </Stack>
+          }
+          related={
+            showGuidanceChecklist && !opened ? (
+              <OnboardingChecklist
+                guide={guideFor("siteHome", state)}
+                onOpen={(href) => go(href.slice(1))}
+                onHide={onDismissGuidance}
+              />
+            ) : undefined
           }
         />
       );
@@ -427,7 +463,7 @@ export function AdminExperience({
       return (
         <RegistrarDashboardPage
           metrics={[
-            { label: "Applications awaiting review", value: state.applicantEnrolled ? 0 : 1 },
+            { label: "Applications awaiting review", value: awaitingApplications.length },
             { label: "Enrolled learners", value: roster.length },
             {
               label: "Additional program registrations",
@@ -437,21 +473,17 @@ export function AdminExperience({
           ]}
           query={query}
           onQueryChange={setQuery}
-          rows={
-            matches(applicant.label)
-              ? [
-                  {
-                    id: applicant.id,
-                    name: applicant.label,
-                    program,
-                    received: "Dec 6",
-                    status: queue.status.label,
-                    tone: queue.status.tone,
-                    openAllowed: true,
-                  },
-                ]
-              : []
-          }
+          rows={awaitingApplications.filter((row) => matches(row.name)).map((row) => ({
+            id: row.id,
+            name: row.name,
+            program: row.program,
+            received: row.updated,
+            status: row.status.label,
+            tone: row.status.tone,
+            openAllowed: row.reviewAllowed,
+          }))}
+          onClear={() => setQuery("")}
+          queueActions={<Link href={"#" + routes.enrollment.path}>Open enrollment operations</Link>}
           onOpen={to("enrollment")}
         />
       );
