@@ -505,7 +505,11 @@ export function SharedExperience({
       setSelected(id);
       setModerationReason("");
       save(markThreadRead(workspace, sender, id, welcome.length));
-      go(fromLesson && persona === "dashboard" ? classWorkPath(messageThreadPath(id), fromLesson) : messageThreadPath(id));
+      go(
+        fromLesson && persona === "dashboard"
+          ? classWorkPath(messageThreadPath(id), fromLesson)
+          : messageThreadPath(id),
+      );
     };
     return (
       <>
