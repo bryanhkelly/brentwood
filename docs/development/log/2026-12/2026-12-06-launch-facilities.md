@@ -1,0 +1,7 @@
+# Launch Facilities & Resources recovery
+
+Recovered the self-reported room planning contract from CAN OS `src/domain/launch-facilities-v61.ts` in the existing controlled LaunchWorkspacePage. The reference adapter saves room identity, maximum occupancy, connectivity and optional measured speed, learner device count, accessibility answers, equipment and follow-up notes. Values are bounded on restoration; unknown answers and zero devices are distinct from missing answers.
+
+Physical and hybrid planning readiness now requires a saved plan with occupancy at least the existing pilot Class capacity. Online delivery does not require a physical room. Changed facility evidence invalidates its pinned review and downstream opening/enrollment state through the existing reconciliation function. This is planning only, not verified facility qualification, inspection, or legal operating authority. Overview Establish completion now reflects independently saved site information and program intent, not merely a name.
+
+Added state regression coverage for missing facility evidence, saved-state readback and reduced capacity, and browser journey coverage for save and reload. Exact-revision CI is pending. The canonical Becomuna facility survey/qualification integration, multiple room/device categories and 20-question questionnaire, real deployment capacity binding, and production approval remain outstanding. No production database, provider or external action was taken.
