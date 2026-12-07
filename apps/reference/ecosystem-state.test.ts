@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { participationStreak } from "./participation-streak.ts";
 import {
   approveAcademicAdmission,
   distributeCurriculum,
@@ -324,4 +325,15 @@ test("institution follows are independent, owner-scoped and a nonexclusive recom
   assert.deepEqual(updateInstitutionFollow(enabled, "adult", "shcu", "unfollow").adult, []);
   assert.ok(publicCommunitySearch().some((item) => item.path === "/community/institutions/shcu"));
   assert.ok(!publicCommunitySearch().some((item) => item.path.includes("demo-secondary")));
+});
+
+test("participation streaks work across scheduled after-school, Saturday and summer sessions", () => {
+  assert.equal(participationStreak(["present", "late", "not-scheduled", "present"]), 3);
+  assert.equal(participationStreak(["present", "cancelled", "present", "excused", "present"]), 3);
+  assert.equal(participationStreak(["present", "absent", "present", "present"]), 2);
+  assert.equal(participationStreak(["present", "late", undefined]), 2);
+  assert.equal(participationStreak(["present", undefined, "present"]), 1);
+  assert.equal(participationStreak(["present", "absent"]), 0);
+  assert.equal(participationStreak([undefined, "cancelled"]), null);
+  assert.equal(participationStreak(undefined), null);
 });
