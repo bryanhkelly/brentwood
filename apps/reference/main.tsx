@@ -1231,7 +1231,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         event.isComposing ||
         searchOpen ||
         pendingAccountAction ||
-        document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]:not([hidden]), [role="menu"]:popover-open')
+        document.querySelector(
+          'dialog[open], [role="dialog"][aria-modal="true"]:not([hidden]), [role="menu"]:popover-open',
+        )
       )
         return;
       event.preventDefault();

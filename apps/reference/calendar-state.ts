@@ -262,7 +262,10 @@ export function calendarBusyInterval(entry: CalendarBusyEntry, date: string, exc
   return { start: entry.startMinute, end: entry.endMinute };
 }
 
-export function overlappingCalendarEntries<T extends CalendarBusyEntry>(entries: readonly T[], draft: PersonalCalendarEvent) {
+export function overlappingCalendarEntries<T extends CalendarBusyEntry>(
+  entries: readonly T[],
+  draft: PersonalCalendarEvent,
+) {
   const clockMinute = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
   const start = draft.allDay ? 0 : clockMinute(draft.start);
   const end = draft.allDay ? 1440 : clockMinute(draft.end);

@@ -978,7 +978,7 @@ try {
   assert.equal(await page.getByRole("button", { name: "Continue", exact: true }).isDisabled(), true);
   await page.getByLabel("Campaign name").fill("Reference dashboard announcement");
   await page.getByLabel("Distribution channel").selectOption("dashboard");
-  await page.getByLabel("Message", { exact: true }).fill("A fictional community announcement.");
+  await page.getByRole("textbox", { name: /^Message\s*\(required\)$/ }).fill("A fictional community announcement.");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   assert.equal(await page.getByRole("button", { name: "Continue", exact: true }).isDisabled(), true);
   await page.getByLabel("Last display date").fill("2026-12-31");
@@ -1002,6 +1002,8 @@ try {
   await page.getByRole("button", { name: "Edit academic year dates" }).waitFor();
   await page.getByText("June 5, 2028", { exact: true }).waitFor();
 
+  await page.goto(origin + "/#/organizations/community/campaigns");
+  await page.getByRole("table", { name: "Campaign directory" }).waitFor();
   await page.getByRole("button", { name: "Digital skills invitation", exact: true }).click();
   await page.getByRole("button", { name: "Retry failed deliveries" }).click();
   await page.reload();

@@ -526,11 +526,10 @@ export function ReferenceCalendar({
     ? [persona, ...visibleDraft.invitees].map((participant) => ({
         id: participant,
         name: personaNames[participant],
-        busy: projectCalendar(state, participant)
-          .flatMap((entry) => {
-            const interval = calendarBusyInterval(entry, visibleDraft.date, visibleDraft.id);
-            return interval ? [interval] : [];
-          }),
+        busy: projectCalendar(state, participant).flatMap((entry) => {
+          const interval = calendarBusyInterval(entry, visibleDraft.date, visibleDraft.id);
+          return interval ? [interval] : [];
+        }),
       }))
     : [];
   const duration = visibleDraft ? minute(visibleDraft.end) - minute(visibleDraft.start) : 0;
