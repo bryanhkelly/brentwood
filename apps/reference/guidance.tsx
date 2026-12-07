@@ -38,7 +38,10 @@ const roleSteps: Record<Persona, readonly [string, string]> = {
     "Prepare your learning site",
     "Open Launch Studio to establish your site, prepare your offerings and review launch readiness.",
   ],
-  shcuExecutive: ["Review SHCU activity", "Open Reporting & Intelligence to review participation and learning evidence."],
+  shcuExecutive: [
+    "Review SHCU activity",
+    "Open Reporting & Intelligence to review participation and learning evidence.",
+  ],
   intelligence: [
     "Explore community impact",
     "Use geography, funding, impact and reports to understand your network's outcomes.",
