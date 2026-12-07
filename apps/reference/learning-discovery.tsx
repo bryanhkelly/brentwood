@@ -27,6 +27,7 @@ import {
   NotFoundPage,
   Stack,
   Typography,
+  Tooltip,
 } from "@becomuna/brentwood";
 import {
   learningRecommendationReason,
@@ -89,7 +90,7 @@ export type InternalLearningShare = {
   onSend: (id: string, recipient: string) => boolean;
 };
 
-export function ShareLearning({ id, internal }: { id: string; internal?: InternalLearningShare }) {
+export function ShareLearning({ id, internal, iconOnly = false }: { id: string; internal?: InternalLearningShare; iconOnly?: boolean }) {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState("");
   const [recipient, setRecipient] = useState("");
@@ -128,9 +129,17 @@ export function ShareLearning({ id, internal }: { id: string; internal?: Interna
   }
   return (
     <>
-      <Button variant="outline" size="sm" aria-haspopup="dialog" onClick={() => setOpen(true)}>
-        Share class
-      </Button>
+      {iconOnly ? (
+        <Tooltip content="Share class" describe={false}>
+          <Button variant="ghost" size="icon" aria-label="Share class" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+            <ProductIcon name="share" />
+          </Button>
+        </Tooltip>
+      ) : (
+        <Button variant="outline" size="sm" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+          Share class
+        </Button>
+      )}
       <Modal open={open} onClose={() => setOpen(false)} label="Share class">
         <Surface padding="relaxed">
           <Stack gap="standard">
@@ -228,14 +237,26 @@ export function LearningActions({
   onToggle,
   internal,
   showDetails = true,
+  iconOnly = false,
 }: {
   id: string;
   saved: boolean;
   showDetails?: boolean;
+  iconOnly?: boolean;
   onToggle: (id: string) => void;
   internal?: InternalLearningShare;
 }) {
   if (!publicLearningOffering(id)) return null;
+  if (iconOnly) return (
+    <Inline gap="none" wrap={false}>
+      <Tooltip content={saved ? "Remove saved class" : "Save for later"} describe={false}>
+        <Button variant="ghost" size="icon" aria-label={saved ? "Remove saved class" : "Save for later"} aria-pressed={saved} onClick={() => onToggle(id)}>
+          <ProductIcon name={saved ? "favorited" : "favorite"} />
+        </Button>
+      </Tooltip>
+      <ShareLearning id={id} internal={internal} iconOnly />
+    </Inline>
+  );
   return (
     <Inline>
       <Button variant="outline" size="sm" aria-pressed={saved} onClick={() => onToggle(id)}>
@@ -255,6 +276,7 @@ export function LearningDiscovery({
   offerings,
   internal,
   searchable = false,
+  registrationAllowed = false,
   goals = [],
   preferences = {},
   title = "Discover your next class",
@@ -266,6 +288,7 @@ export function LearningDiscovery({
   offerings: readonly DemoOffering[];
   internal?: InternalLearningShare;
   searchable?: boolean;
+  registrationAllowed?: boolean;
   goals?: readonly string[];
   preferences?: LearningPreferenceSignals;
   title?: string;
@@ -339,7 +362,14 @@ export function LearningDiscovery({
                   ) : undefined
                 }
                 reason={registered ? undefined : reason ?? "Available to explore"}
-                actions={<LearningActions id={offering.id} saved={saved.includes(offering.id)} onToggle={onToggle} internal={internal} showDetails={false} />}
+                headerActions={<LearningActions id={offering.id} saved={saved.includes(offering.id)} onToggle={onToggle} internal={internal} iconOnly showDetails={false} />}
+                actions={
+                  <Button asChild>
+                    <a href={"#" + publicLearningPath(offering.id)}>
+                      {registered && registrationAllowed ? "Open class" : !registrationAllowed ? "View class" : offering.admission === "application" ? "Apply" : offering.experienceProfile === "community-workshop" || offering.admission === "guardian" ? "Register" : "Enroll"}
+                    </a>
+                  </Button>
+                }
               />
             );
           })}
@@ -495,12 +525,14 @@ export function LearningCollections({
   saved,
   onToggle,
   internal,
+  registrationAllowed = false,
 }: {
   placements: EcosystemState;
   profile?: ParticipantProfile;
   saved: readonly string[];
   onToggle: (id: string) => void;
   internal?: InternalLearningShare;
+  registrationAllowed?: boolean;
 }) {
   const [selected, setSelected] = useState("");
   const collections = collectionSuggestions(profile);
@@ -533,6 +565,7 @@ export function LearningCollections({
               saved={saved}
               onToggle={onToggle}
               internal={internal}
+              registrationAllowed={registrationAllowed}
               goals={profile?.goals}
               preferences={profile}
               offerings={collectionOfferings(active.id)}
