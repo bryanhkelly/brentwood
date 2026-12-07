@@ -20,7 +20,12 @@ const item = (
 });
 
 /** Synthetic, role-scoped projections. Destinations are existing reference routes, not access grants. */
-export function notificationItems(persona: Persona, state: PilotState, values: Record<string, string> = {}, now = new Date().toISOString()): NotificationItem[] {
+export function notificationItems(
+  persona: Persona,
+  state: PilotState,
+  values: Record<string, string> = {},
+  now = new Date().toISOString(),
+): NotificationItem[] {
   const rows =
     persona === "dashboard"
       ? [
@@ -104,19 +109,55 @@ export function changeNotificationStatus(
   };
 }
 
-export function markNotificationsRead(state: PilotState, persona: Persona, values: Record<string, string> = {}, now?: string): PilotState {
+export function markNotificationsRead(
+  state: PilotState,
+  persona: Persona,
+  values: Record<string, string> = {},
+  now?: string,
+): PilotState {
   return notificationItems(persona, state, values, now).reduce(
-    (next, row) => (row.status === "unread" && !row.snoozedUntil ? changeNotificationStatus(next, persona, row.id, "read") : next),
+    (next, row) =>
+      row.status === "unread" && !row.snoozedUntil ? changeNotificationStatus(next, persona, row.id, "read") : next,
     state,
   );
 }
 
 const eventDefinitions = {
-  learnerMessage: { persona: "teaching", category: "Direct messages", title: "New learner message", body: "A learner replied in your class conversation.", path: routes.messages.path },
-  instructorMessage: { persona: "dashboard", category: "Direct messages", title: "New instructor message", body: "Your instructor replied in the class conversation.", path: routes.messages.path },
-  credential: { persona: "dashboard", category: "Grades & feedback", title: "New credential available", body: "Review your workshop completion record.", path: routes.credentials.path },
-  enrollment: { persona: "registrar", category: "Enrollment updates", title: "Enrollment confirmed", body: "The reference roster has been updated.", path: routes.enrollment.path },
-  attendance: { persona: "family", category: "Attendance", title: "Attendance updated", body: "Review the current attendance record for your learner.", path: routes.familyRecords.path },
+  learnerMessage: {
+    persona: "teaching",
+    category: "Direct messages",
+    title: "New learner message",
+    body: "A learner replied in your class conversation.",
+    path: routes.messages.path,
+  },
+  instructorMessage: {
+    persona: "dashboard",
+    category: "Direct messages",
+    title: "New instructor message",
+    body: "Your instructor replied in the class conversation.",
+    path: routes.messages.path,
+  },
+  credential: {
+    persona: "dashboard",
+    category: "Grades & feedback",
+    title: "New credential available",
+    body: "Review your workshop completion record.",
+    path: routes.credentials.path,
+  },
+  enrollment: {
+    persona: "registrar",
+    category: "Enrollment updates",
+    title: "Enrollment confirmed",
+    body: "The reference roster has been updated.",
+    path: routes.enrollment.path,
+  },
+  attendance: {
+    persona: "family",
+    category: "Attendance",
+    title: "Attendance updated",
+    body: "Review the current attendance record for your learner.",
+    path: routes.familyRecords.path,
+  },
 } as const;
 
 type EventKind = keyof typeof eventDefinitions;
@@ -136,18 +177,27 @@ export function restoreNotificationEvents(raw: unknown): DemoNotificationEvent[]
   if (!Array.isArray(raw)) return [];
   const seen = new Set<string>();
   return raw.flatMap((value): DemoNotificationEvent[] => {
-    if (!value || typeof value.id !== "string" || !/^event:[a-zA-Z0-9:-]{1,100}$/.test(value.id) ||
-        seen.has(value.id) || !Object.hasOwn(eventDefinitions, value.kind) ||
-        typeof value.occurredAt !== "string" || !Number.isFinite(Date.parse(value.occurredAt))) return [];
+    if (
+      !value ||
+      typeof value.id !== "string" ||
+      !/^event:[a-zA-Z0-9:-]{1,100}$/.test(value.id) ||
+      seen.has(value.id) ||
+      !Object.hasOwn(eventDefinitions, value.kind) ||
+      typeof value.occurredAt !== "string" ||
+      !Number.isFinite(Date.parse(value.occurredAt))
+    )
+      return [];
     seen.add(value.id);
-    return [{
-      id: value.id,
-      kind: value.kind as EventKind,
-      occurredAt: new Date(value.occurredAt).toISOString(),
-      channels: channels.filter((channel) => Array.isArray(value.channels) && value.channels.includes(channel)),
-      digest: ["Immediately", "Daily", "Weekly", "Never"].includes(value.digest) ? value.digest : "Daily",
-      quietHours: value.quietHours === true,
-    }];
+    return [
+      {
+        id: value.id,
+        kind: value.kind as EventKind,
+        occurredAt: new Date(value.occurredAt).toISOString(),
+        channels: channels.filter((channel) => Array.isArray(value.channels) && value.channels.includes(channel)),
+        digest: ["Immediately", "Daily", "Weekly", "Never"].includes(value.digest) ? value.digest : "Daily",
+        quietHours: value.quietHours === true,
+      },
+    ];
   });
 }
 
@@ -163,13 +213,22 @@ export function reconcileNotificationEvents(
     if (events.some((event) => event.id === id)) return;
     const definition = eventDefinitions[kind];
     const values = preferences[definition.persona] ?? {};
-    const topic = kind.endsWith("Message") ? "digital:messages" : kind === "credential" ? "digital:learning" : "digital:operations";
+    const topic = kind.endsWith("Message")
+      ? "digital:messages"
+      : kind === "credential"
+        ? "digital:learning"
+        : "digital:operations";
     const muted = values["notification:topic:" + topic] === "muted";
     events.push({
       id,
       kind,
       occurredAt,
-      channels: muted ? [] : channels.filter((channel) => (values[definition.category + ":" + channel] ?? (channel === "In-app" ? "on" : "off")) === "on"),
+      channels: muted
+        ? []
+        : channels.filter(
+            (channel) =>
+              (values[definition.category + ":" + channel] ?? (channel === "In-app" ? "on" : "off")) === "on",
+          ),
       digest: values.digest ?? "Daily",
       quietHours: values.quietHours === "on",
     });
@@ -192,21 +251,44 @@ export function reconcileNotificationEvents(
 
 /** Local audit evidence: no external provider was contacted and no send is represented as successful. */
 export function notificationDeliveryHistory(persona: Persona, state: PilotState) {
-  return state.notificationEvents.filter((event) => eventDefinitions[event.kind].persona === persona)
+  return state.notificationEvents
+    .filter((event) => eventDefinitions[event.kind].persona === persona)
     .map((event) => ({
       id: event.id,
       title: eventDefinitions[event.kind].title,
       occurredAt: event.occurredAt,
-      detail: event.channels.length ? event.channels.map((channel) => channel === "In-app" ? "In-app: available" : channel + ": simulation only").join(" · ") : "No channels enabled at creation",
+      detail: event.channels.length
+        ? event.channels
+            .map((channel) => (channel === "In-app" ? "In-app: available" : channel + ": simulation only"))
+            .join(" · ")
+        : "No channels enabled at creation",
       policy: "Email digest: " + event.digest + " · Quiet hours: " + (event.quietHours ? "enabled" : "disabled"),
-    })).reverse();
+    }))
+    .reverse();
 }
 
-function notificationMetadata(row: NotificationItem, persona: Persona, values: Record<string, string>, now: string): Partial<NotificationItem> {
+function notificationMetadata(
+  row: NotificationItem,
+  persona: Persona,
+  values: Record<string, string>,
+  now: string,
+): Partial<NotificationItem> {
   const kind = row.id;
   const message = kind.includes("message") || kind.startsWith("event:reply:");
-  const category = message ? "Communications" : kind.includes("attendance") || kind.includes("enrollment") ? "Operations" : kind.includes("grade") || kind.startsWith("event:award:") ? "Learning" : "Schedule";
-  const topic = message ? "digital:messages" : category === "Operations" ? "digital:operations" : category === "Learning" ? "digital:learning" : "digital:schedule";
+  const category = message
+    ? "Communications"
+    : kind.includes("attendance") || kind.includes("enrollment")
+      ? "Operations"
+      : kind.includes("grade") || kind.startsWith("event:award:")
+        ? "Learning"
+        : "Schedule";
+  const topic = message
+    ? "digital:messages"
+    : category === "Operations"
+      ? "digital:operations"
+      : category === "Learning"
+        ? "digital:learning"
+        : "digital:schedule";
   const until = values["notification:snooze:" + row.id];
   const topicState = values["notification:topic:" + topic];
   return {
@@ -222,12 +304,18 @@ function notificationMetadata(row: NotificationItem, persona: Persona, values: R
   };
 }
 
-export function manageNotification(values: Record<string, string>, item: NotificationItem, action: string, now: string) {
+export function manageNotification(
+  values: Record<string, string>,
+  item: NotificationItem,
+  action: string,
+  now: string,
+) {
   const next = { ...values };
   if (action === "snooze") next["notification:snooze:" + item.id] = new Date(Date.parse(now) + 3600000).toISOString();
   if (action === "resume") delete next["notification:snooze:" + item.id];
   if (item.topic) {
-    if (action === "mute" || action === "follow") next["notification:topic:" + item.topic] = action === "mute" ? "muted" : "followed";
+    if (action === "mute" || action === "follow")
+      next["notification:topic:" + item.topic] = action === "mute" ? "muted" : "followed";
     if (action === "unfollow") delete next["notification:topic:" + item.topic];
   }
   return next;
