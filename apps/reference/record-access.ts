@@ -1,5 +1,5 @@
 import { personalCredentialProjection, personalLearningOfferings, personalSkillEvidence, ecosystemOfferings } from "./ecosystem-state.ts";
-import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
+import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning.ts";
 import type { Persona } from "./persona.ts";
 import { credentialProjection, offeringCompletion, type PilotState } from "./state.ts";
 
