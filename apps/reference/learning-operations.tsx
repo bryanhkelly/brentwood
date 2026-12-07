@@ -1,4 +1,13 @@
-import { Button, CompletionPage, Notice, PageFrame, PageHeader, RecordFacts, Stack, Surface } from "@becomuna/brentwood";
+import {
+  Button,
+  CompletionPage,
+  Notice,
+  PageFrame,
+  PageHeader,
+  RecordFacts,
+  Stack,
+  Surface,
+} from "@becomuna/brentwood";
 import { pilotLessons } from "../../src/reference/fixtures/pilot-learning";
 import { routes } from "./routes";
 import { updateCompletion, type PilotState } from "./state";

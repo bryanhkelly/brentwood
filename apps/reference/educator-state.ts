@@ -2,11 +2,13 @@ import type { CurriculumSnapshot } from "../../src/reference/fixtures/curriculum
 
 export type PracticeState = {
   affiliation: "none" | "invited" | "active";
+  registered: boolean;
+  attendance: Record<string, string>;
   proposal: { title: string; version: number; status: "submitted" | "approved" | "published" } | null;
 };
 
 export function initialPractice(): PracticeState {
-  return { affiliation: "none", proposal: null };
+  return { affiliation: "none", proposal: null, registered: false, attendance: {} };
 }
 
 export function restorePractice(raw: unknown, curriculum: CurriculumSnapshot): PracticeState {
@@ -22,9 +24,21 @@ export function restorePractice(raw: unknown, curriculum: CurriculumSnapshot): P
     !curriculum.versions.some((version) => version.id === proposal.version) ||
     !["submitted", "approved", "published"].includes(proposal.status)
   ) {
-    return { affiliation, proposal: null };
+    return { affiliation, proposal: null, registered: false, attendance: {} };
   }
-  return { affiliation, proposal: { title: proposal.title.slice(0, 120), version: proposal.version, status: proposal.status } };
+  return {
+    affiliation,
+    registered: proposal.status === "published" && value.registered === true,
+    attendance:
+      proposal.status === "published" && value.registered === true && value.attendance
+        ? Object.fromEntries(
+            Object.entries(value.attendance).filter(
+              ([id, status]) => ["s1", "s2", "s3", "s4"].includes(id) && ["present", "late", "absent"].includes(status),
+            ),
+          )
+        : {},
+    proposal: { title: proposal.title.slice(0, 120), version: proposal.version, status: proposal.status },
+  };
 }
 
 export function inviteFaculty(state: PracticeState): PracticeState {
@@ -60,3 +74,14 @@ export function publishOffering(state: PracticeState): PracticeState {
     ? { ...state, proposal: { ...state.proposal, status: "published" } }
     : state;
 }
+
+export function registerPracticeLearner(state: PracticeState): PracticeState {
+  return state.proposal?.status === "published" && !state.registered ? { ...state, registered: true } : state;
+}
+
+export const practiceMeetings = [
+  { id: "s1", label: "Jan 9, 2027", detail: "AI foundations and responsible use" },
+  { id: "s2", label: "Jan 16, 2027", detail: "Marketing and customer communication" },
+  { id: "s3", label: "Jan 23, 2027", detail: "Business operations and automation" },
+  { id: "s4", label: "Jan 30, 2027", detail: "Practical workflow demonstration" },
+] as const;

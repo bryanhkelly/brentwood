@@ -333,9 +333,16 @@ test("curriculum publishes immutable saved content versions independently of dra
 test("course creation isolates drafts and rejects duplicate course codes", async () => {
   const { createAuthoredCourse } = await import("../../src/reference/fixtures/curriculum-state.ts");
   const seed = initialState();
-  const course = createAuthoredCourse([], { code: "WORK-101", title: "Workplace communication", subject: "Workforce" })!;
+  const course = createAuthoredCourse([], {
+    code: "WORK-101",
+    title: "Workplace communication",
+    subject: "Workforce",
+  })!;
   assert.equal(course.curriculum.published, null);
-  assert.equal(createAuthoredCourse([course], { code: "work-101", title: "Duplicate", subject: "Workforce" }), undefined);
+  assert.equal(
+    createAuthoredCourse([course], { code: "work-101", title: "Duplicate", subject: "Workforce" }),
+    undefined,
+  );
   assert.deepEqual(restoreState(JSON.stringify({ ...seed, authoredCourses: [course] })).authoredCourses, [course]);
   assert.equal(seed.curriculum.published, null);
 });
@@ -371,7 +378,10 @@ test("independent educator invitation, pinned curriculum and publication survive
   const published = publishOffering(approveOffering(submitted));
   assert.equal(published.proposal?.status, "published");
   assert.equal(published.proposal?.version, curriculum.published);
-  assert.deepEqual(restoreState(JSON.stringify({ ...seed, educatorCurriculum: curriculum, practice: published })).practice, published);
+  assert.deepEqual(
+    restoreState(JSON.stringify({ ...seed, educatorCurriculum: curriculum, practice: published })).practice,
+    published,
+  );
   assert.equal(restoreState(JSON.stringify({ ...seed, practice: published })).practice.proposal, null);
 });
 
@@ -406,10 +416,12 @@ test("independent educator identity and curriculum are separate from classroom t
   const { saveEducatorProfile, publishEducatorProfile } = await import("./state.ts");
   const seed = initialState();
   assert.notEqual(seed.publicProfile.displayName, seed.educatorPublicProfile.displayName);
-  const changed = publishEducatorProfile(saveEducatorProfile(seed, {
-    ...seed.educatorPrivateProfile,
-    displayName: "Marcus J. Johnson",
-  }));
+  const changed = publishEducatorProfile(
+    saveEducatorProfile(seed, {
+      ...seed.educatorPrivateProfile,
+      displayName: "Marcus J. Johnson",
+    }),
+  );
   const next = { ...changed, educatorCurriculum: publishCurriculum(changed.educatorCurriculum) };
   assert.equal(next.curriculum.published, null);
   assert.equal(next.publicProfile.displayName, seed.publicProfile.displayName);

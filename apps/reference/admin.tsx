@@ -225,13 +225,15 @@ export function AdminExperience({
               { id: "teacher", name: instructorFor(state).name, role: "Instructor", scope: site, status: active },
               ...(state.practice.affiliation === "none"
                 ? []
-                : [{
-                    id: "independent-educator",
-                    name: state.educatorPublicProfile.displayName,
-                    role: "Independent faculty",
-                    scope: site,
-                    status: state.practice.affiliation === "active" ? active : pending,
-                  }]),
+                : [
+                    {
+                      id: "independent-educator",
+                      name: state.educatorPublicProfile.displayName,
+                      role: "Independent faculty",
+                      scope: site,
+                      status: state.practice.affiliation === "active" ? active : pending,
+                    },
+                  ]),
               ...roster.map((person) => ({
                 id: person.id,
                 name: person.label,
@@ -245,7 +247,8 @@ export function AdminExperience({
                 id: "profile",
                 label: "View profile",
                 allowed: (row) => row.id === "teacher" || row.id === "independent-educator",
-                onClick: (row) => go(row.id === "independent-educator" ? routes.publicEducator.path : "/people/teacher"),
+                onClick: (row) =>
+                  go(row.id === "independent-educator" ? routes.publicEducator.path : "/people/teacher"),
               },
             ],
           }}
@@ -280,7 +283,14 @@ export function AdminExperience({
                 rows: [
                   { id: "teacher", name: instructorFor(state).name, role: "Instructor", openAllowed: true },
                   ...(state.practice.affiliation === "active"
-                    ? [{ id: "independent-educator", name: state.educatorPublicProfile.displayName, role: "Independent faculty", openAllowed: true }]
+                    ? [
+                        {
+                          id: "independent-educator",
+                          name: state.educatorPublicProfile.displayName,
+                          role: "Independent faculty",
+                          openAllowed: true,
+                        },
+                      ]
                     : []),
                 ],
                 onOpen: (id) => go(id === "independent-educator" ? routes.publicEducator.path : "/people/teacher"),
@@ -402,15 +412,17 @@ export function AdminExperience({
             rows: [
               classRow,
               ...(state.practice.proposal?.status === "published"
-                ? [{
-                    ...classRow,
-                    id: "ai-business",
-                    name: state.practice.proposal.title,
-                    delivery: "In person",
-                    sessions: "4",
-                    capacity: "0 / 20",
-                    deployment: "Independent faculty",
-                  }]
+                ? [
+                    {
+                      ...classRow,
+                      id: "ai-business",
+                      name: state.practice.proposal.title,
+                      delivery: "In person",
+                      sessions: "4",
+                      capacity: (state.practice.registered ? "1" : "0") + " / 20",
+                      deployment: "Independent faculty",
+                    },
+                  ]
                 : []),
             ].filter((row) => matches(row.name)),
           }}

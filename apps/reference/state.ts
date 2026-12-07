@@ -53,8 +53,20 @@ export const independentProfile: ProfileVersion = {
 
 const independentCurriculumSeed: CurriculumSnapshot = {
   draft: [
-    { id: "intro", kind: "content", title: "AI for small business", body: "Identify a practical business workflow to improve with AI.", points: "" },
-    { id: "activity", kind: "assessment", title: "Business workflow exercise", body: "Design a responsible AI workflow and describe how to verify its output.", points: "10" },
+    {
+      id: "intro",
+      kind: "content",
+      title: "AI for small business",
+      body: "Identify a practical business workflow to improve with AI.",
+      points: "",
+    },
+    {
+      id: "activity",
+      kind: "assessment",
+      title: "Business workflow exercise",
+      body: "Design a responsible AI workflow and describe how to verify its output.",
+      points: "10",
+    },
   ],
   versions: [],
   published: null,
@@ -355,7 +367,11 @@ export function siteProjection(state: PilotState) {
 
 export function credentialProjection(state: PilotState) {
   const current = state.completion.decisions.at(-1);
-  const confirmed = completionConfirmed(state.completion, pilotLessons.map((lesson) => lesson.id), state.completed);
+  const confirmed = completionConfirmed(
+    state.completion,
+    pilotLessons.map((lesson) => lesson.id),
+    state.completed,
+  );
   return state.completion.awards.map((award) => ({
     id: "digital-completion-" + award.id,
     title: "AI & Digital Skills",
@@ -372,7 +388,11 @@ export function updateCompletion(state: PilotState, completion: CompletionSnapsh
   return {
     ...state,
     completion,
-    completionAwarded: completionConfirmed(completion, pilotLessons.map((lesson) => lesson.id), state.completed),
+    completionAwarded: completionConfirmed(
+      completion,
+      pilotLessons.map((lesson) => lesson.id),
+      state.completed,
+    ),
   };
 }
 

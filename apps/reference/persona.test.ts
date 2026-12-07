@@ -12,7 +12,14 @@ test("each persona has a home and shared routes do not force a learner switch", 
 });
 
 test("independent practice routes select their own persona", () => {
-  for (const path of ["/teaching/practice", "/teaching/affiliations", "/teaching/curriculum", "/teaching/offerings", "/teaching/earnings", "/teaching/practice/profile"]) {
+  for (const path of [
+    "/teaching/practice",
+    "/teaching/affiliations",
+    "/teaching/curriculum",
+    "/teaching/offerings",
+    "/teaching/earnings",
+    "/teaching/practice/profile",
+  ]) {
     assert.equal(routePersona(resolveRoute(path)), "practice");
   }
   assert.equal(routePersona(resolveRoute("/teaching")), "teaching");

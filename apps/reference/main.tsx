@@ -31,6 +31,7 @@ import { StaffClass, StaffHome } from "./staff";
 import { extendedPages } from "./extended";
 import { CurriculumExperience } from "./curriculum";
 import { EducatorExperience } from "./educator";
+import { EducatorDelivery, EducatorRegistration } from "./educator-delivery";
 import { Editor } from "../../src/reference/fixtures/editor-studio-example";
 import { CatalogExperience } from "./catalog";
 import { OutreachExperience } from "./outreach";
@@ -289,6 +290,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           routes.studentCare,
           routes.activity,
           routes.discovery,
+          ...(state.practice.proposal?.status === "published" ? [routes.educatorRegistration] : []),
         ]
       : activeRole === "family"
         ? [routes.family, routes.familyRecords, routes.guardianGroups, routes.conferences]
@@ -343,6 +345,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                       routes.affiliations,
                       routes.educatorCurriculum,
                       routes.offerings,
+                      ...(state.practice.proposal?.status === "published" ? [routes.educatorDelivery] : []),
                       routes.educatorEarnings,
                       routes.educatorProfile,
                       routes.calendar,
@@ -412,6 +415,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     page = <StaffHome state={state} mode={mode} open={() => navigate(staffClassPath(pilotClass.id, mode))} />;
   } else if (route.kind === "staffClass" && route.classId === pilotClass.id) {
     page = <StaffClass key={route.mode + epoch} mode={route.mode} state={state} update={update} />;
+  } else if (route.kind === "educatorDelivery") {
+    page = <EducatorDelivery key={epoch} state={state} update={update} go={navigate} />;
+  } else if (route.kind === "educatorRegistration") {
+    page = <EducatorRegistration state={state} update={update} go={navigate} />;
   } else if (route.kind === "educatorCurriculum") {
     page = (
       <Editor
@@ -431,7 +438,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     route.kind === "entrepreneurClass" ||
     route.kind === "educatorEarnings"
   ) {
-    page = <EducatorExperience kind={route.kind} state={state} update={update} go={navigate} />;
+    page = <EducatorExperience key={route.kind + epoch} kind={route.kind} state={state} update={update} go={navigate} />;
   } else if (route.kind === "teacher") {
     page = (
       <PersonProfilePage
@@ -462,11 +469,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             expertise: state.educatorPublicProfile.expertise.split("\n").filter(Boolean),
             facts: [
               { label: "Practice", value: "Independent educator" },
-              { label: "Faculty affiliation", value: state.practice.affiliation === "active" ? siteProjection(state).site : "Not active" },
+              {
+                label: "Faculty affiliation",
+                value: state.practice.affiliation === "active" ? siteProjection(state).site : "Not active",
+              },
             ],
-            portfolio: state.practice.proposal?.status === "published"
-              ? [{ id: "ai-business", title: state.practice.proposal.title, openAllowed: true }]
-              : [],
+            portfolio:
+              state.practice.proposal?.status === "published"
+                ? [{ id: "ai-business", title: state.practice.proposal.title, openAllowed: true }]
+                : [],
           },
         }}
         onOpenPortfolioItem={() => navigate(routes.entrepreneurClass.path)}
@@ -553,11 +564,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     page = <SiteOperations key={route.kind + epoch} kind={route.kind} state={state} update={update} go={navigate} />;
   } else if (route.kind === "catalog") {
     page = <CatalogExperience key={epoch} state={state} update={update} go={navigate} />;
-  } else if (
-    route.kind === "completion" ||
-    route.kind === "activity" ||
-    route.kind === "discovery"
-  ) {
+  } else if (route.kind === "completion" || route.kind === "activity" || route.kind === "discovery") {
     page = (
       <LearningOperations key={route.kind + epoch} kind={route.kind} state={state} update={update} go={navigate} />
     );

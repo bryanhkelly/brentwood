@@ -18,7 +18,13 @@ export function CurriculumExperience({
 }) {
   const [query, setQuery] = useState("");
   const courses = [
-    { id: "digital", code: "DIGITAL", title: "AI & Digital Skills", subject: "Digital literacy", curriculum: state.curriculum },
+    {
+      id: "digital",
+      code: "DIGITAL",
+      title: "AI & Digital Skills",
+      subject: "Digital literacy",
+      curriculum: state.curriculum,
+    },
     ...state.authoredCourses,
   ];
   if (id) {
@@ -26,7 +32,10 @@ export function CurriculumExperience({
     if (!course)
       return (
         <PageFrame>
-          <PageHeader title="Course unavailable" actions={<Button onClick={() => go(routes.curriculum.path)}>Curriculum library</Button>} />
+          <PageHeader
+            title="Course unavailable"
+            actions={<Button onClick={() => go(routes.curriculum.path)}>Curriculum library</Button>}
+          />
           <Notice>That fictional course does not exist.</Notice>
         </PageFrame>
       );
@@ -42,7 +51,9 @@ export function CurriculumExperience({
               ? { ...state, curriculum }
               : {
                   ...state,
-                  authoredCourses: state.authoredCourses.map((item) => (item.id === id ? { ...item, curriculum } : item)),
+                  authoredCourses: state.authoredCourses.map((item) =>
+                    item.id === id ? { ...item, curriculum } : item,
+                  ),
                 },
           )
         }
@@ -51,14 +62,18 @@ export function CurriculumExperience({
   }
   return (
     <CurriculumLibraryPage
-      rows={courses.filter((item) => (item.title + " " + item.code + " " + item.subject).toLowerCase().includes(query.toLowerCase())).map((item) => ({
-        id: item.id,
-        code: item.code,
-        title: item.title,
-        subject: item.subject,
-        published: item.curriculum.published,
-        items: item.curriculum.draft.length,
-      }))}
+      rows={courses
+        .filter((item) =>
+          (item.title + " " + item.code + " " + item.subject).toLowerCase().includes(query.toLowerCase()),
+        )
+        .map((item) => ({
+          id: item.id,
+          code: item.code,
+          title: item.title,
+          subject: item.subject,
+          published: item.curriculum.published,
+          items: item.curriculum.draft.length,
+        }))}
       existingCodes={courses.map((item) => item.code)}
       query={query}
       onQueryChange={setQuery}

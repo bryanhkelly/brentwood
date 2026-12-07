@@ -53,6 +53,18 @@ export const routes = {
     label: "AI business class",
     icon: "class",
   },
+  educatorDelivery: {
+    path: "/teaching/practice/classes/ai-business",
+    catalogId: "instruction.class",
+    label: "Class workspace",
+    icon: "class",
+  },
+  educatorRegistration: {
+    path: "/register/ai-business",
+    catalogId: "shared.registration",
+    label: "AI workshop registration",
+    icon: "class",
+  },
   educatorEarnings: {
     path: "/teaching/earnings",
     catalogId: "commerce.billing",
@@ -415,6 +427,8 @@ export function resolveRoute(path: string) {
   if (path === routes.facultyReview.path) return { kind: "facultyReview" } as const;
   if (path === routes.entrepreneurClass.path) return { kind: "entrepreneurClass" } as const;
   if (path === routes.educatorEarnings.path) return { kind: "educatorEarnings" } as const;
+  if (path === routes.educatorDelivery.path) return { kind: "educatorDelivery" } as const;
+  if (path === routes.educatorRegistration.path) return { kind: "educatorRegistration" } as const;
   if (path === routes.dashboard.path) return { kind: "dashboard" } as const;
   if (path === routes.learning.path) return { kind: "learning" } as const;
   if (path === routes.family.path) return { kind: "family" } as const;
