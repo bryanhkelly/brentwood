@@ -6,13 +6,15 @@ Added a controlled guided experience overlay, optional header suggestions, separ
 
 The owner requested a visually recessive experience. Replaced the centered blocking modal with the canonical anchored, nonmodal Popover, subdued header suggestions and no backdrop. Ordinary workspace controls remain operable; closing the layer preserves progress. No change to transactional dialogs.
 
+Follow-up: added semantic anchors across common controls, shared suggestion selection, personal guidance levels in account settings, one session suggestion, cross-route resume, evidence-gated site launch steps and a dismissible embedded checklist in the canonical site dashboard. Deferred the optional guidance UI into its own lazy module to address the previously measured initial bundle overage; no budget increase. The reference continues to use public Brentwood exports and fictional local state.
+
 ## Verification
 
-Storybook interaction stories cover pause, dismiss, replay, completion, opt-out, manual update access and focus restoration and an outside workspace action while guidance is open. Source inspection is not executed test evidence. Full CI, package-size checks, reference browser tests and visual/accessibility review remain required before integration.
+Storybook interaction stories cover pause, dismiss, replay, completion, opt-out, manual update access and focus restoration and an outside workspace action while guidance is open. Earlier revision e38eab6: reference application, page review and all five cross-browser jobs passed. Formatting failed and initial whole-library gzip was 151.3 kB against a 150 kB limit. Those results do not verify the follow-up revision. Additional interaction coverage checks semantic target and observed task completion. Source inspection is not executed test evidence. Full CI, package-size checks, reference browser tests and visual/accessibility review remain required before integration.
 
 ## Remaining work
 
-Anchored coachmarks, interactive task completion, authoring studio and production persistence are outside this first pass. Validate small-screen shell density, storage failure behavior, keyboard and screen-reader interaction and reload/persona isolation in the browser.
+Dedicated feature beacons, a persistent nonblocking learning panel, a searchable multi-guide library, wider workflow coverage, authoring studio and production persistence/analytics remain outstanding. Validate small-screen shell density, storage failure behavior, keyboard and screen-reader interaction and reload/persona isolation in the browser.
 
 ## References
 
