@@ -3,6 +3,7 @@ import type { Persona } from "./persona.ts";
 import type { PilotState } from "./state.ts";
 import { routes } from "./routes.ts";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning.ts";
+import { homeEditorial } from "./home-editorial.ts";
 
 const item = (
   id: string,
@@ -80,6 +81,11 @@ export function notificationItems(
                 ),
               ]
             : [];
+  if (values.homeEditorialNotifications === "on") {
+    for (const editorial of homeEditorial(persona, state, values, now)) {
+      rows.push(item("editorial:" + editorial.id, editorial.title, editorial.subtitle ?? "", routes[persona].path, now));
+    }
+  }
   for (const event of state.notificationEvents) {
     const definition = eventDefinitions[event.kind];
     if (definition.persona === persona && event.channels.includes("In-app")) {
@@ -101,7 +107,7 @@ export function changeNotificationStatus(
   id: string,
   status: NotificationItem["status"],
 ): PilotState {
-  if (!notificationItems(persona, state).some((row) => row.id === id)) return state;
+  if (!notificationItems(persona, state, { homeEditorialNotifications: "on" }).some((row) => row.id === id)) return state;
   return {
     ...state,
     noticeRead: persona === "dashboard" && id === "welcome" ? status !== "unread" : state.noticeRead,

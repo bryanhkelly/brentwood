@@ -67,9 +67,15 @@ export function campaignProjection(draft: CampaignDraft): CampaignProjection {
     : { consented: [], suppressed: [] };
   return {
     ...draft,
-    consented: audience.consented.map((person) => ({ name: person.name, outcome: "Pending" })),
-    suppressed: audience.suppressed.map((person) => ({ ...person })),
+    consented: draft.placement === "dashboard" ? [] : audience.consented.map((person) => ({ name: person.name, outcome: "Pending" })),
+    suppressed: draft.placement === "dashboard" ? [] : audience.suppressed.map((person) => ({ ...person })),
   };
+}
+
+function validDate(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + "T00:00:00Z");
+  return Number.isFinite(date.valueOf()) && date.toISOString().slice(0, 10) === value;
 }
 
 export function canScheduleCampaign(record: CampaignRecord) {
@@ -82,7 +88,11 @@ export function canScheduleCampaign(record: CampaignRecord) {
     /^([01]\d|2[0-3]):[0-5]\d$/.test(d.time) &&
     (campaignSenders as readonly string[]).includes(d.sender) &&
     zones.includes(d.zone) &&
-    campaignProjection(d).consented.length > 0
+    (d.placement === "dashboard"
+      ? (d.audience === "Active learners" || d.audience === "All site members") &&
+        d.sender === campaignSenders[0] &&
+        !!d.endDate && validDate(d.date) && validDate(d.endDate) && d.endDate >= d.date
+      : campaignProjection(d).consented.length > 0)
   );
 }
 
@@ -96,7 +106,7 @@ export function changeCampaign(
   if (action === "cancel" && record.status === "scheduled") return { ...record, status: "cancelled" };
   if (action === "reopen" && record.status === "cancelled") return { ...record, status: "draft", snapshot: null };
   const snapshot = record.snapshot;
-  if (action === "reconcile" && record.status === "scheduled" && snapshot) {
+  if (action === "reconcile" && record.status === "scheduled" && snapshot && snapshot.placement !== "dashboard") {
     const audience = audienceCatalog[snapshot.audience as keyof typeof audienceCatalog];
     return {
       ...record,
@@ -130,7 +140,8 @@ function normalizeDraft(raw: unknown): CampaignDraft {
   return {
     name: clean(d.name, 160),
     content: clean(d.content, 4000),
-    audience: Object.hasOwn(audienceCatalog, d.audience ?? "") ? d.audience! : "",
+    audience: Object.hasOwn(audienceCatalog, d.audience ?? "") || (d.placement === "dashboard" && d.audience === "All site members") ? d.audience! : "",
+    ...(d.placement === "dashboard" ? { placement: "dashboard" as const, endDate: clean(d.endDate, 10) } : {}),
     sender: (campaignSenders as readonly string[]).includes(d.sender ?? "") ? d.sender! : "",
     date: clean(d.date, 10),
     time: clean(d.time, 5),

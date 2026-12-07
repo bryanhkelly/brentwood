@@ -46,7 +46,7 @@ export function CampaignExperience({
     schedule: record.snapshot
       ? record.snapshot.date + " " + record.snapshot.time + " " + record.snapshot.zone
       : "Not scheduled",
-    source: record.sourcePlanId ? "Outreach plan " + record.sourcePlanId : "Manual",
+    source: (record.sourcePlanId ? "Outreach plan " + record.sourcePlanId : "Manual") + (record.draft.placement === "dashboard" ? " · Dashboard hero" : ""),
   }));
   return (
     <CampaignsPage

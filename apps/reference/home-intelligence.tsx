@@ -9,7 +9,6 @@ import {
   ReportChart,
   Stack,
   Typography,
-  type DashboardBannerItem,
   type ReportMeasureContext,
 } from "@becomuna/brentwood";
 import { activities } from "../../src/reference/fixtures/pilot-teaching";
@@ -32,29 +31,7 @@ export function homeGreeting(name: string, values: Record<string, string>, now: 
   };
 }
 
-/** Fictional platform editorial calendar; does not infer personal cultural or religious identity. */
-export function homeEditorial(persona: Persona, state: PilotState, values: Record<string, string>, now: string): DashboardBannerItem[] {
-  if (values.homeEditorial === "Hide") return [];
-  const items: DashboardBannerItem[] = [];
-  const parts = new Intl.DateTimeFormat("en-US", { month: "2-digit", day: "2-digit", timeZone: "America/Los_Angeles" }).formatToParts(new Date(now));
-  const day = parts.find((part) => part.type === "month")?.value + "-" + parts.find((part) => part.type === "day")?.value;
-  if (day.startsWith("02-")) items.push({
-    id: "black-history-month", title: "Celebrating Black History Month",
-    subtitle: "Honor the achievements, creativity and contributions of Black communities.",
-    publisher: "Becomuna · Community recognition",
-  });
-  if (day.startsWith("12-")) items.push({
-    id: "winter-holidays", title: "Celebrating the holiday season",
-    subtitle: "A season for reflection, gratitude and connection with your community.",
-    publisher: "Becomuna · Community recognition",
-  });
-  if (day >= "01-01" && day <= "01-07") items.push({
-    id: "new-year", title: "Welcome to a new year of learning",
-    subtitle: "Make space for new goals and new opportunities.",
-    publisher: "Becomuna · Community recognition",
-  });
-  return items;
-}
+export { homeEditorial } from "./home-editorial";
 
 export function scopeMeasures(persona: Persona, state: PilotState): Scope {
   const p = progress(state);

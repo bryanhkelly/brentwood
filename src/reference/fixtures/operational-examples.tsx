@@ -210,7 +210,7 @@ export function CampaignOperations({
       state={current.status}
       projection={campaignProjection(current.draft)}
       snapshot={current.snapshot}
-      audiences={Object.keys(audienceCatalog)}
+      audiences={[...Object.keys(audienceCatalog), "All site members"]}
       senders={campaignSenders}
       canSchedule={canScheduleCampaign(current)}
       onDraftChange={(draft) => {

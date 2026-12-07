@@ -21,6 +21,8 @@ export type CampaignDraft = {
   date: string;
   time: string;
   zone: string;
+  placement?: "email" | "dashboard";
+  endDate?: string;
 };
 export type CampaignProjection = CampaignDraft & {
   consented: readonly { name: string; outcome: "Delivered" | "Failed" | "Pending" }[];
@@ -75,6 +77,7 @@ export function CampaignDetailPage({
   const onDateChange = (date: string) => onDraftChange({ ...draft, date });
   const onTimeChange = (time: string) => onDraftChange({ ...draft, time });
   const onZoneChange = (zone: string) => onDraftChange({ ...draft, zone });
+  const dashboard = (locked ? shown : draft).placement === "dashboard";
   const sentCount = state === "sent" ? shown.consented.length : 0;
   const deliveredCount = shown.consented.filter((person) => person.outcome === "Delivered").length;
   const failedCount = shown.consented.filter((person) => person.outcome === "Failed").length;
@@ -127,6 +130,32 @@ export function CampaignDetailPage({
                 {content}
               </Typography>
             </section>
+            <Field label="Distribution channel">
+              <Select
+                value={dashboard ? "dashboard" : "email"}
+                disabled={locked}
+                onChange={(event) =>
+                  onDraftChange({
+                    ...draft,
+                    placement: event.target.value === "dashboard" ? "dashboard" : "email",
+                    audience: event.target.value === "dashboard" ? "Active learners" : "Interested families",
+                  })
+                }
+              >
+                <option value="email">Email</option>
+                <option value="dashboard">Dashboard hero</option>
+              </Select>
+            </Field>
+            {dashboard && (
+              <Field label="Last display date" description="Inclusive in the selected timezone.">
+                <Input
+                  type="date"
+                  value={(locked ? shown : draft).endDate ?? ""}
+                  disabled={locked}
+                  onChange={(event) => onDraftChange({ ...draft, endDate: event.target.value })}
+                />
+              </Field>
+            )}
             <Field label="Sender identity">
               <Select value={sender} disabled={locked} onChange={(event) => onSenderChange(event.target.value)}>
                 {senders.map((value) => (
@@ -136,7 +165,7 @@ export function CampaignDetailPage({
             </Field>
             <Field label="Authorized audience">
               <Select value={audience} disabled={locked} onChange={(event) => onAudienceChange(event.target.value)}>
-                {audiences.map((value) => (
+                {audiences.filter((value) => dashboard ? value === "Active learners" || value === "All site members" : value !== "All site members").map((value) => (
                   <option key={value}>{value}</option>
                 ))}
               </Select>
@@ -171,7 +200,7 @@ export function CampaignDetailPage({
             )}
             {state === "scheduled" && (
               <Inline>
-                <Button onClick={onReconcile}>Record delivery results</Button>
+                {!dashboard && <Button onClick={onReconcile}>Record delivery results</Button>}
                 <Button variant="outline" onClick={onCancel}>
                   Cancel scheduled campaign
                 </Button>
@@ -191,6 +220,16 @@ export function CampaignDetailPage({
         </Panel>
         <Panel title={snapshot ? "Frozen campaign" : "Eligibility projection"}>
           <Stack>
+            {dashboard ? (
+              <RecordFacts items={[
+                { label: "Placement", value: "Dashboard hero" },
+                { label: "Audience", value: shown.audience },
+                { label: "Publisher", value: shown.sender },
+                { label: "Display begins", value: `${shown.date} ${shown.time} ${zoneLabel}` },
+                { label: "Display ends", value: shown.endDate ?? "Not set" },
+                { label: "Delivery", value: "Scheduled in-app placement; no email or impression count is inferred." },
+              ]} />
+            ) : <>
             <RecordFacts
               items={[
                 { label: "Audience", value: shown.audience },
@@ -218,12 +257,13 @@ export function CampaignDetailPage({
                 </li>
               ))}
             </ul>
+            </>}
             {snapshot && (
               <Typography as="p" variant="body">
                 Scheduled content: {snapshot.content}
               </Typography>
             )}
-            {state === "sent" && (
+            {!dashboard && state === "sent" && (
               <DirectoryTable
                 label="Delivery reconciliation"
                 caption="Recipient outcomes for the frozen campaign"

@@ -123,6 +123,7 @@ const fields: Partial<Record<AccountSection, readonly Setting[]>> = {
     { id: "theme", label: "Theme", options: ["System", "Light", "Dark"], initial: "System" },
     { id: "homeWallpaper", label: "Home wallpaper", options: ["Show", "Hide"], initial: "Show" },
     { id: "homeEditorial", label: "Home editorial campaigns", options: ["Show", "Hide"], initial: "Show" },
+    { id: "homeEditorialNotifications", label: "Seasonal and campaign inbox notifications", options: ["off", "on"], initial: "off" },
     {
       id: "density",
       label: "Display density",
