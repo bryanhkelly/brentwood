@@ -607,9 +607,16 @@ export function ProductAccountMenu({
   items: readonly MenuItem[];
   onSelect: (id: string) => void;
 }) {
+  const initials = name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join("");
   return (
     <DropdownMenu
       label={label}
+      triggerLabel={initials ? label + " (" + initials + ")" : label}
       appearance="ghost"
       triggerContent={
         <>

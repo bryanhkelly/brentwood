@@ -131,7 +131,10 @@ export function SharedExperience({
                         {
                           label: "Learning activity",
                           value: (
-                            <Link variant="entity" href={"#" + classPath("demo-secondary", { lesson: demoLessonId(assessment.lesson) })}>
+                            <Link
+                              variant="entity"
+                              href={"#" + classPath("demo-secondary", { lesson: demoLessonId(assessment.lesson) })}
+                            >
                               {assessment.lesson}
                             </Link>
                           ),
@@ -201,7 +204,9 @@ export function SharedExperience({
         assignmentHref={(id) =>
           permitted && activities.some((item) => item.id === id)
             ? "#" + assignmentPath(id, calendarScope)
-            : state.academicRecord.released && (persona === "dashboard" || persona === "family") && id.startsWith("secondary-")
+            : state.academicRecord.released &&
+                (persona === "dashboard" || persona === "family") &&
+                id.startsWith("secondary-")
               ? "#" + learnerRecordPath("grades", id, persona === "family")
               : undefined
         }
