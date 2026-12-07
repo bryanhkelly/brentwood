@@ -17,6 +17,8 @@ function Example() {
   const [work, setWork] = useState(0);
   return (
     <Stack>
+      <Button onClick={() => setWork((value) => value + 1)}>Continue working</Button>
+      <p>Workspace actions: {work}</p>
       <GuidedExperience
         guide={{
           id: "welcome",
@@ -32,8 +34,6 @@ function Example() {
         onChange={setState}
         suggest
       />
-      <Button onClick={() => setWork((value) => value + 1)}>Continue working</Button>
-      <p>Workspace actions: {work}</p>
     </Stack>
   );
 }
@@ -55,6 +55,7 @@ export const DismissReplayAndPreferences: Story = {
     await expect(dialog.getByText("Step 2 of 2")).toBeVisible();
     await userEvent.click(dialog.getByRole("button", { name: "Dismiss tour" }));
     await expect(canvas.queryByRole("button", { name: "Take a tour" })).not.toBeInTheDocument();
+    await waitFor(() => expect(help).toHaveAttribute("aria-expanded", "false"));
     await userEvent.click(help);
     dialog = within(await canvas.findByRole("dialog"));
     await userEvent.click(dialog.getByRole("button", { name: "Turn off all suggestions" }));
@@ -65,6 +66,7 @@ export const DismissReplayAndPreferences: Story = {
     await userEvent.click(dialog.getByRole("button", { name: "Next" }));
     await userEvent.click(dialog.getByRole("button", { name: "Finish" }));
     await waitFor(() => expect(help).toHaveFocus());
+    await waitFor(() => expect(help).toHaveAttribute("aria-expanded", "false"));
     await expect(canvas.queryByRole("button", { name: "What's new" })).not.toBeInTheDocument();
     await userEvent.click(help);
     dialog = within(await canvas.findByRole("dialog"));
@@ -72,7 +74,7 @@ export const DismissReplayAndPreferences: Story = {
     await userEvent.click(dialog.getByRole("button", { name: "Read update" }));
     await expect(dialog.getByText("New learning tools")).toBeVisible();
     await userEvent.click(dialog.getByRole("button", { name: "Mark as read" }));
-    await expect(help).toHaveFocus();
+    await waitFor(() => expect(help).toHaveFocus());
   },
 };
 
