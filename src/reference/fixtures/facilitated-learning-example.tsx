@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState, type ReactNode, type ComponentProps } from "react";
 import { initialClassroom, type ClassroomProjection } from "./classroom-state";
 import {
   Button,
@@ -178,12 +178,14 @@ export function FacilitatorSessionExample({
   onOpenDisplay,
   participation,
   operations,
+  embedded = false,
 }: {
   projection?: ClassroomProjection;
   onProjectionChange?: (value: ClassroomProjection) => void;
   onOpenDisplay?: () => void;
   participation?: ReactNode;
   operations?: ReactNode;
+  embedded?: boolean;
 } = {}) {
   const [localProjection, setLocalProjection] = useState(initialClassroom);
   const current = projection ?? localProjection;
@@ -208,19 +210,14 @@ export function FacilitatorSessionExample({
   const [playbackCommand, setPlaybackCommand] = useState<PlaybackCommandState>({ kind: "idle" });
   const [draft, setDraft] = useState<ClassroomPromptDraft>({ prompt: "", kind: "single", choices: "Yes\nNo" });
   const [release, setRelease] = useState<PairingCommandState>({ kind: "idle" });
-  return (
-    <FacilitatorSessionPage
-      subtitle="Digital skills workshop · local simulation"
-      participation={participation}
-      feedback={operations}
-      pairing={{
+  const pairing: ComponentProps<typeof PairingCodePanel> = {
         offer,
         onGenerate: () => {
           const code = current.join?.code === "DEMO-FGHIJ" ? "DEMO-KLMNO" : "DEMO-FGHIJ";
           change({ join: { code, expiresLabel: "10:45 AM" } });
         },
-      }}
-      connection={{
+  };
+  const connectionProps: ComponentProps<typeof DevicePairingPanel> = {
         code,
         onCodeChange: setCode,
         connection,
@@ -240,8 +237,8 @@ export function FacilitatorSessionExample({
         onRecheck: () => {
           if (command.kind === "accepted") setConnection({ kind: "connected", roomLabel: "Example classroom" });
         },
-      }}
-      playback={{
+  };
+  const playback: ComponentProps<typeof SharedPlaybackControls> = {
         media: [{ id: "recording", label: "Approved recording", commands: ["load", "play", "pause", "seek", "stop"] }],
         selectedId,
         onMediaChange: setSelectedId,
@@ -255,8 +252,8 @@ export function FacilitatorSessionExample({
           if (kind === "play") setObservation({ kind: "playing" });
           if (kind === "pause" || kind === "stop") setObservation({ kind: "paused" });
         },
-      }}
-      prompt={{
+  };
+  const prompt: ComponentProps<typeof ClassroomPromptComposer> = {
         value: draft,
         onChange: setDraft,
         command: release,
@@ -279,8 +276,8 @@ export function FacilitatorSessionExample({
             },
           });
         },
-      }}
-      actions={
+  };
+  const actions = (
         <>
           <Button variant="outline" onClick={() => change({ join: null })}>
             Observe expiry
@@ -292,7 +289,27 @@ export function FacilitatorSessionExample({
           )}
           {onOpenDisplay && <Button onClick={onOpenDisplay}>Open classroom display</Button>}
         </>
-      }
+  );
+  if (embedded) {
+    return (
+      <Stack>
+        <PairingCodePanel {...pairing} />
+        <ClassroomPromptComposer {...prompt} />
+        {actions}
+        {participation}
+      </Stack>
+    );
+  }
+  return (
+    <FacilitatorSessionPage
+      subtitle="Digital skills workshop · local simulation"
+      participation={participation}
+      feedback={operations}
+      pairing={pairing}
+      connection={connectionProps}
+      playback={playback}
+      prompt={prompt}
+      actions={actions}
     />
   );
 }
