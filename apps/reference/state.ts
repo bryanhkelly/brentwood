@@ -483,12 +483,14 @@ export function websiteProgramProjection(state: PilotState) {
 
 export function launchTeamProjection(state: PilotState) {
   const team = state.launch.operationsPlan?.team ?? [];
-  return launchTeamRoles.filter((role) => role.id !== "instructor" && team.includes(role.id)).map((role) => ({
-    id: role.personId,
-    name: role.label,
-    role: role.label,
-    responsibility: role.responsibility,
-  }));
+  return launchTeamRoles
+    .filter((role) => role.id !== "instructor" && team.includes(role.id))
+    .map((role) => ({
+      id: role.personId,
+      name: role.label,
+      role: role.label,
+      responsibility: role.responsibility,
+    }));
 }
 
 export function siteProjection(state: PilotState) {
@@ -543,7 +545,8 @@ export function launchPreparationEvidence(state: PilotState) {
   const localDelivery = state.deploymentPlan?.delivery ?? delivery;
   const operations = state.launch.operationsPlan;
   const physicalRooms = meetings.map((meeting) => launchSessionRoom(state.launch, meeting.id));
-  const spacesFit = localDelivery === "digital" || physicalRooms.every((room) => !!room && Number(room.occupancy) >= site.capacity);
+  const spacesFit =
+    localDelivery === "digital" || physicalRooms.every((room) => !!room && Number(room.occupancy) >= site.capacity);
   const rows: {
     id: LaunchPreparationId;
     title: string;
@@ -583,7 +586,8 @@ export function launchPreparationEvidence(state: PilotState) {
         localDelivery === "digital"
           ? "Online delivery selected; physical room planning is not applicable."
           : launchRooms(state.launch).length
-            ? launchRooms(state.launch).length + " saved spaces · " +
+            ? launchRooms(state.launch).length +
+              " saved spaces · " +
               (spacesFit ? "Assigned rooms meet class capacity." : "A session has no suitable room.")
             : "Save a facility plan before reviewing physical delivery readiness.",
       fingerprint: JSON.stringify([site.site, plan.site, localDelivery, site.capacity, physicalRooms]),
@@ -593,9 +597,10 @@ export function launchPreparationEvidence(state: PilotState) {
       id: "team",
       title: "Team & Responsibilities",
       evidence: operations
-        ? launchTeamRoles.filter((role) => operations.team.includes(role.id)).map((role) =>
-            role.id === "instructor" ? faculty.name + " (instructor)" : role.label
-          ).join(" · ") || "Assign the opening team."
+        ? launchTeamRoles
+            .filter((role) => operations.team.includes(role.id))
+            .map((role) => (role.id === "instructor" ? faculty.name + " (instructor)" : role.label))
+            .join(" · ") || "Assign the opening team."
         : "Assign the opening team and confirm responsibilities.",
       fingerprint: JSON.stringify([operations?.team, faculty.name, state.profileRevision, localDelivery]),
       available: !!operations && !!faculty.name && validLaunchTeam(operations, localDelivery),
@@ -603,18 +608,46 @@ export function launchPreparationEvidence(state: PilotState) {
     {
       id: "schedule",
       title: "Schedules & Capacity",
-      evidence: meetings.length + " recorded meetings · " + site.capacity + " seats · " + site.available + " available" +
+      evidence:
+        meetings.length +
+        " recorded meetings · " +
+        site.capacity +
+        " seats · " +
+        site.available +
+        " available" +
         (operations?.scheduleConfirmed ? " · schedule confirmed" : " · confirmation required"),
-      fingerprint: JSON.stringify([meetings, site.capacity, localDelivery, plan.program.timing, operations?.scheduleConfirmed, operations?.scheduleNotes, operations?.sessionRooms, physicalRooms.map((room) => room?.id)]),
-      available: !!state.deploymentPlan && meetings.length > 0 && site.capacity > 0 && operations?.scheduleConfirmed === true && spacesFit,
+      fingerprint: JSON.stringify([
+        meetings,
+        site.capacity,
+        localDelivery,
+        plan.program.timing,
+        operations?.scheduleConfirmed,
+        operations?.scheduleNotes,
+        operations?.sessionRooms,
+        physicalRooms.map((room) => room?.id),
+      ]),
+      available:
+        !!state.deploymentPlan &&
+        meetings.length > 0 &&
+        site.capacity > 0 &&
+        operations?.scheduleConfirmed === true &&
+        spacesFit,
     },
     {
       id: "funding",
       title: "Funding & Registration",
-      evidence: operations?.funding === "sponsored"
-        ? "Sponsored participation · " + operations.sponsor + " · no learner payment"
-        : operations?.funding === "free" ? "Free community program · no learner payment" : "Select the funding model and registration requirements.",
-      fingerprint: JSON.stringify([plan.program.interests, operations?.funding, operations?.sponsor, operations?.registrationRequirements]),
+      evidence:
+        operations?.funding === "sponsored"
+          ? "Sponsored participation · " + operations.sponsor + " · no learner payment"
+          : operations?.funding === "free"
+            ? "Free community program · no learner payment"
+            : "Select the funding model and registration requirements.",
+      fingerprint: JSON.stringify([
+        plan.program.interests,
+        operations?.funding,
+        operations?.sponsor,
+        operations?.registrationRequirements,
+      ]),
       available: !!operations && plan.program.interests.length > 0 && validLaunchFunding(operations),
     },
     {

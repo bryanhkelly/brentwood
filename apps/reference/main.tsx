@@ -889,7 +889,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       <SharedExperience
         notificationValues={accountValues}
         notificationClock={notificationClock}
-        onManageNotification={(item, action) => saveAccountValues(manageNotification(accountValues, item, action, new Date().toISOString()))}
+        onManageNotification={(item, action) =>
+          saveAccountValues(manageNotification(accountValues, item, action, new Date().toISOString()))
+        }
         key={route.kind + activeRole + epoch}
         kind={route.kind as SharedKind}
         persona={activeRole}
@@ -1054,7 +1056,12 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         onSnapshotChange={(launch) => update({ ...state, launch })}
         websitePublished={state.website.published !== null}
         instructorName={state.publicProfile.displayName}
-        scheduleSummary={siteProjection(state).capacity + " seats · " + siteProjection(state).available + " available. Review dates and sessions in the existing Class record."}
+        scheduleSummary={
+          siteProjection(state).capacity +
+          " seats · " +
+          siteProjection(state).available +
+          " available. Review dates and sessions in the existing Class record."
+        }
         onOpenWebsite={() => navigate(routes.websiteBrand.path)}
         outreachMaterialsReady={state.outreachPlans.some((item) => item.reviewed && !item.archived)}
         readiness={launchPreparationEvidence(state).map((item) => ({
@@ -1074,11 +1081,13 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         onReadinessReview={() => update({ ...state, launch: { ...state.launch, review: true } })}
         stageContent={{
           Overview: (
-            <LaunchDestinations items={[
-              { label: "Family onboarding", path: "/launch/family", detail: "Application and document preparation." },
-              { label: "Student onboarding", path: "/launch/student", detail: "Profile and learning choices." },
-              { label: "Staff onboarding", path: "/launch/staff", detail: "Responsibilities and qualifications." },
-            ]} />
+            <LaunchDestinations
+              items={[
+                { label: "Family onboarding", path: "/launch/family", detail: "Application and document preparation." },
+                { label: "Student onboarding", path: "/launch/student", detail: "Profile and learning choices." },
+                { label: "Staff onboarding", path: "/launch/staff", detail: "Responsibilities and qualifications." },
+              ]}
+            />
           ),
           Establish: (
             <LaunchDestinations
@@ -1102,7 +1111,13 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             <LaunchDestinations
               items={[
                 ...(state.launch.enrollment
-                  ? [{ label: "Continue to site operations", path: routes.siteHome.path, detail: "Run the operating site using the existing site leader dashboard." }]
+                  ? [
+                      {
+                        label: "Continue to site operations",
+                        path: routes.siteHome.path,
+                        detail: "Run the operating site using the existing site leader dashboard.",
+                      },
+                    ]
                   : []),
                 {
                   label: "Published website preview",
@@ -1258,7 +1273,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               feed={{
                 items: notifications,
                 now: notificationClock,
-                onManage: (item, action) => saveAccountValues(manageNotification(accountValues, item, action, new Date().toISOString())),
+                onManage: (item, action) =>
+                  saveAccountValues(manageNotification(accountValues, item, action, new Date().toISOString())),
                 onStatusChange: (id, status) => update(changeNotificationStatus(state, activeRole, id, status)),
                 onReadAll: () => update(markNotificationsRead(state, activeRole, accountValues, notificationClock)),
               }}

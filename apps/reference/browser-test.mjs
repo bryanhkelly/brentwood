@@ -102,7 +102,9 @@ try {
   assert.equal(await tray.getByText("Instructor message", { exact: true }).count(), 0);
   await page.setViewportSize({ width: 320, height: 900 });
   await verifySurface("notification-tray-mobile");
-  const headerHeight = await page.getByRole("banner", { name: "Product top bar" }).evaluate((element) => element.getBoundingClientRect().height);
+  const headerHeight = await page
+    .getByRole("banner", { name: "Product top bar" })
+    .evaluate((element) => element.getBoundingClientRect().height);
   assert.ok(headerHeight < 160, "Mobile product header must not wrap context into vertical text");
   await tray.getByRole("button", { name: "Close", exact: true }).click();
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -464,16 +466,34 @@ try {
   await page.getByRole("heading", { name: "Opening checklist", exact: true }).waitFor();
   await verifySurface("launch-opening-checklist");
   for (const [audience, label, check, submit] of [
-    ["family", "Student application preparation", "Review application and required documents", "Submit family preparation"],
-    ["student", "Learning goals and course choices", "Review profile and approved course choices", "Submit learning preparation"],
-    ["staff", "Qualifications and preparation notes", "Review role responsibilities and qualification requirements", "Submit staff preparation"],
+    [
+      "family",
+      "Student application preparation",
+      "Review application and required documents",
+      "Submit family preparation",
+    ],
+    [
+      "student",
+      "Learning goals and course choices",
+      "Review profile and approved course choices",
+      "Submit learning preparation",
+    ],
+    [
+      "staff",
+      "Qualifications and preparation notes",
+      "Review role responsibilities and qualification requirements",
+      "Submit staff preparation",
+    ],
   ]) {
     await page.goto(origin + "/#/launch/" + audience);
     await page.getByRole("textbox", { name: label }).fill("Fictional " + audience + " preparation");
     await page.getByRole("checkbox", { name: check }).check();
     await page.getByRole("button", { name: "Save private draft" }).click();
     await page.reload();
-    assert.equal(await page.getByRole("textbox", { name: label }).inputValue(), "Fictional " + audience + " preparation");
+    assert.equal(
+      await page.getByRole("textbox", { name: label }).inputValue(),
+      "Fictional " + audience + " preparation",
+    );
     await page.getByRole("button", { name: submit }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Confirm submission" }).click();
     await page.getByText("Preparation submitted", { exact: true }).waitFor();

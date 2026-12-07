@@ -204,7 +204,12 @@ export function Popover({
           className,
         )}
       >
-        <div className={cn("mb-3 flex items-start justify-between gap-2", footer && "mb-0 shrink-0 border-b border-border p-4")}>
+        <div
+          className={cn(
+            "mb-3 flex items-start justify-between gap-2",
+            footer && "mb-0 shrink-0 border-b border-border p-4",
+          )}
+        >
           <p id={headingId} className={cn("min-w-0 break-words font-semibold", footer && "text-lg")}>
             {label}
           </p>
@@ -221,10 +226,19 @@ export function Popover({
             </Button>
           )}
         </div>
-        <div className={cn("min-w-0 break-words [overflow-wrap:anywhere]", footer && "min-h-0 max-h-[min(60dvh,32rem)] flex-1 overflow-y-auto")}>
+        <div
+          className={cn(
+            "min-w-0 break-words [overflow-wrap:anywhere]",
+            footer && "min-h-0 max-h-[min(60dvh,32rem)] flex-1 overflow-y-auto",
+          )}
+        >
           {typeof children === "function" ? children(layer.close) : children}
         </div>
-        {footer && <div className="shrink-0 border-t border-border bg-popover p-3">{typeof footer === "function" ? footer(layer.close) : footer}</div>}
+        {footer && (
+          <div className="shrink-0 border-t border-border bg-popover p-3">
+            {typeof footer === "function" ? footer(layer.close) : footer}
+          </div>
+        )}
       </div>
     </>
   );

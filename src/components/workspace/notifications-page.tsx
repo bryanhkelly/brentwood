@@ -42,7 +42,19 @@ export function NotificationsPage({
         actions={preferences}
       />
       <Stack className="mt-6">
-        {deliveryHistory ? <ContentTabs label="Notification views" selected={tab} onChange={setTab} tabs={[{ id: "activity", label: "Activity", content: activity }, { id: "delivery", label: "Delivery history", content: deliveryHistory }]} /> : activity}
+        {deliveryHistory ? (
+          <ContentTabs
+            label="Notification views"
+            selected={tab}
+            onChange={setTab}
+            tabs={[
+              { id: "activity", label: "Activity", content: activity },
+              { id: "delivery", label: "Delivery history", content: deliveryHistory },
+            ]}
+          />
+        ) : (
+          activity
+        )}
       </Stack>
     </PageFrame>
   );

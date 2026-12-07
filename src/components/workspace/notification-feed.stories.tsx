@@ -41,7 +41,9 @@ function Example() {
         onReadAll={() =>
           setItems((prev) => prev.map((item) => (item.status === "unread" ? { ...item, status: "read" } : item)))
         }
-        onBulkStatusChange={(ids, status) => setItems((prev) => prev.map((item) => ids.includes(item.id) ? { ...item, status } : item))}
+        onBulkStatusChange={(ids, status) =>
+          setItems((prev) => prev.map((item) => (ids.includes(item.id) ? { ...item, status } : item)))
+        }
         onStatusChange={(id, status) =>
           setItems((prev) => prev.map((item) => (item.id === id ? { ...item, status } : item)))
         }

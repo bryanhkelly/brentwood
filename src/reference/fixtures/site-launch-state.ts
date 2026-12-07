@@ -172,15 +172,19 @@ export function restoreFacilityPlan(raw: unknown): LaunchFacilityPlan {
     wifi: choice(value.wifi),
     downloadMbps: number(value.downloadMbps, 100000, false),
     devices: number(value.devices, 10000, true),
-    ...(Array.isArray(value.deviceCategories) ? {
-      deviceCategories: value.deviceCategories.slice(0, 30).flatMap((item) => {
-        const category = text(item?.category, 64);
-        const quantity = number(item?.quantity, 10000, true);
-        return category && quantity !== "" ? [{ category, quantity }] : [];
-      }),
-    } : {}),
+    ...(Array.isArray(value.deviceCategories)
+      ? {
+          deviceCategories: value.deviceCategories.slice(0, 30).flatMap((item) => {
+            const category = text(item?.category, 64);
+            const quantity = number(item?.quantity, 10000, true);
+            return category && quantity !== "" ? [{ category, quantity }] : [];
+          }),
+        }
+      : {}),
     ...(typeof value.connectivityNotes === "string" ? { connectivityNotes: text(value.connectivityNotes, 1000) } : {}),
-    ...(typeof value.accessibilityNotes === "string" ? { accessibilityNotes: text(value.accessibilityNotes, 1000) } : {}),
+    ...(typeof value.accessibilityNotes === "string"
+      ? { accessibilityNotes: text(value.accessibilityNotes, 1000) }
+      : {}),
     stepFree: choice(value.stepFree),
     accessibleRestroom: choice(value.accessibleRestroom),
     equipment: text(value.equipment, 1000),
@@ -198,7 +202,10 @@ export function validFacilityPlan(value: LaunchFacilityPlan) {
     !!value.devices &&
     !!value.stepFree &&
     !!value.accessibleRestroom &&
-    (!value.deviceCategories?.length || (new Set(value.deviceCategories.map((item) => item.category.toLowerCase())).size === value.deviceCategories.length && value.deviceCategories.reduce((total, item) => total + Number(item.quantity), 0) === Number(value.devices)))
+    (!value.deviceCategories?.length ||
+      (new Set(value.deviceCategories.map((item) => item.category.toLowerCase())).size ===
+        value.deviceCategories.length &&
+        value.deviceCategories.reduce((total, item) => total + Number(item.quantity), 0) === Number(value.devices)))
   );
 }
 
@@ -215,9 +222,14 @@ export function restoreAdditionalRooms(raw: unknown): LaunchRoom[] {
   if (!Array.isArray(raw)) return [];
   const rooms: LaunchRoom[] = [];
   for (const input of raw.slice(0, 20)) {
-    if (!input || typeof input !== "object" || typeof input.id !== "string" || !/^room-[1-9]\d*$/.test(input.id)) continue;
+    if (!input || typeof input !== "object" || typeof input.id !== "string" || !/^room-[1-9]\d*$/.test(input.id))
+      continue;
     const plan = restoreFacilityPlan(input);
-    if (!validFacilityPlan(plan) || rooms.some((room) => room.id === input.id || room.room.toLowerCase() === plan.room.toLowerCase())) continue;
+    if (
+      !validFacilityPlan(plan) ||
+      rooms.some((room) => room.id === input.id || room.room.toLowerCase() === plan.room.toLowerCase())
+    )
+      continue;
     rooms.push({ ...plan, id: input.id });
   }
   return rooms;
@@ -226,9 +238,13 @@ export function restoreAdditionalRooms(raw: unknown): LaunchRoom[] {
 export function saveAdditionalRoom(snapshot: LaunchSnapshot, draft: LaunchFacilityPlan, id?: string): LaunchSnapshot {
   const plan = restoreFacilityPlan(draft);
   const rooms = snapshot.additionalRooms ?? [];
-  if (!validFacilityPlan(plan) || (id && !rooms.some((room) => room.id === id)) ||
+  if (
+    !validFacilityPlan(plan) ||
+    (id && !rooms.some((room) => room.id === id)) ||
     launchRooms(snapshot).some((room) => room.id !== id && room.room.toLowerCase() === plan.room.toLowerCase()) ||
-    (!id && rooms.length >= 20)) return snapshot;
+    (!id && rooms.length >= 20)
+  )
+    return snapshot;
   const nextId = id ?? "room-" + (Math.max(0, ...rooms.map((room) => Number(room.id.slice(5)))) + 1);
   return { ...snapshot, additionalRooms: [...rooms.filter((room) => room.id !== nextId), { ...plan, id: nextId }] };
 }
@@ -240,9 +256,13 @@ export function removeAdditionalRoom(snapshot: LaunchSnapshot, id: string): Laun
     ...snapshot,
     additionalRooms: snapshot.additionalRooms.filter((room) => room.id !== id),
     ...(operations?.sessionRooms && Object.values(operations.sessionRooms).includes(id)
-      ? { operationsPlan: { ...operations, scheduleConfirmed: false, sessionRooms: Object.fromEntries(
-          Object.entries(operations.sessionRooms).filter(([, room]) => room !== id),
-        ) } }
+      ? {
+          operationsPlan: {
+            ...operations,
+            scheduleConfirmed: false,
+            sessionRooms: Object.fromEntries(Object.entries(operations.sessionRooms).filter(([, room]) => room !== id)),
+          },
+        }
       : {}),
   };
 }
@@ -287,10 +307,16 @@ export function restoreOperationsPlan(raw: unknown): LaunchOperationsPlan {
       .map((role) => role.id),
     scheduleConfirmed: value.scheduleConfirmed === true,
     scheduleNotes: text(value.scheduleNotes),
-    ...(value.sessionRooms && typeof value.sessionRooms === "object" ? {
-      sessionRooms: Object.fromEntries(Object.entries(value.sessionRooms).filter(([id, room]) =>
-        ["m1", "m2", "m3"].includes(id) && typeof room === "string" && /^room(?:-[1-9]\d*)?$/.test(room))),
-    } : {}),
+    ...(value.sessionRooms && typeof value.sessionRooms === "object"
+      ? {
+          sessionRooms: Object.fromEntries(
+            Object.entries(value.sessionRooms).filter(
+              ([id, room]) =>
+                ["m1", "m2", "m3"].includes(id) && typeof room === "string" && /^room(?:-[1-9]\d*)?$/.test(room),
+            ),
+          ),
+        }
+      : {}),
     funding: value.funding === "free" || value.funding === "sponsored" ? value.funding : "",
     sponsor: text(value.sponsor),
     registrationRequirements: text(value.registrationRequirements),
@@ -330,13 +356,16 @@ export function restoreAudienceDrafts(raw: unknown): LaunchAudienceDrafts {
   const values = raw as LaunchAudienceDrafts;
   for (const audience of launchAudiences) {
     const value = values[audience];
-    if (!value || !Number.isSafeInteger(value.revision) || value.revision < 1 || typeof value.detail !== "string") continue;
+    if (!value || !Number.isSafeInteger(value.revision) || value.revision < 1 || typeof value.detail !== "string")
+      continue;
     result[audience] = {
       revision: value.revision,
       detail: value.detail.slice(0, 1000),
       requirements: value.requirements === true,
-      submittedRevision: value.submittedRevision === value.revision && value.requirements === true && !!value.detail.trim()
-        ? value.revision : null,
+      submittedRevision:
+        value.submittedRevision === value.revision && value.requirements === true && !!value.detail.trim()
+          ? value.revision
+          : null,
     };
   }
   return result;
@@ -351,12 +380,16 @@ export function saveAudienceDraft(
   const old = drafts[audience];
   const text = detail.trim().slice(0, 1000);
   if (old?.detail === text && old.requirements === requirements) return drafts;
-  return { ...drafts, [audience]: { revision: (old?.revision ?? 0) + 1, detail: text, requirements, submittedRevision: null } };
+  return {
+    ...drafts,
+    [audience]: { revision: (old?.revision ?? 0) + 1, detail: text, requirements, submittedRevision: null },
+  };
 }
 
 export function submitAudienceDraft(drafts: LaunchAudienceDrafts, audience: LaunchAudience): LaunchAudienceDrafts {
   const value = drafts[audience];
-  if (!value || !value.detail.trim() || !value.requirements || value.submittedRevision === value.revision) return drafts;
+  if (!value || !value.detail.trim() || !value.requirements || value.submittedRevision === value.revision)
+    return drafts;
   return { ...drafts, [audience]: { ...value, submittedRevision: value.revision } };
 }
 
@@ -567,8 +600,13 @@ export function restoreLaunch(raw: unknown, websitePublished: boolean): LaunchSn
     ...(v.facilityPlan && validFacilityPlan(restoreFacilityPlan(v.facilityPlan))
       ? { facilityPlan: restoreFacilityPlan(v.facilityPlan) }
       : {}),
-    ...(v.additionalRooms ? { additionalRooms: restoreAdditionalRooms(v.additionalRooms).filter((room) =>
-      room.room.toLowerCase() !== restoreFacilityPlan(v.facilityPlan).room.toLowerCase()) } : {}),
+    ...(v.additionalRooms
+      ? {
+          additionalRooms: restoreAdditionalRooms(v.additionalRooms).filter(
+            (room) => room.room.toLowerCase() !== restoreFacilityPlan(v.facilityPlan).room.toLowerCase(),
+          ),
+        }
+      : {}),
     ...(v.operationsPlan ? { operationsPlan: restoreOperationsPlan(v.operationsPlan) } : {}),
     ...(v.audienceDrafts ? { audienceDrafts: restoreAudienceDrafts(v.audienceDrafts) } : {}),
     planning: restorePlanning(v.planning),

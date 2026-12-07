@@ -450,12 +450,13 @@ export function ProductShell({
           <div data-product-context="" className="col-start-2 row-start-1 min-w-0 sm:flex-[1_1_12rem]">
             {context ?? (hasNavigation ? <ProductWordmark /> : null)}
           </div>
-          {actions && <div className="col-span-full row-start-2 flex min-w-0 flex-wrap items-center justify-end gap-2 sm:shrink-0">{actions}</div>}
+          {actions && (
+            <div className="col-span-full row-start-2 flex min-w-0 flex-wrap items-center justify-end gap-2 sm:shrink-0">
+              {actions}
+            </div>
+          )}
           {account && (
-            <div
-              data-product-account=""
-              className="col-start-3 row-start-1 min-w-0 max-w-full sm:border-s sm:ps-3"
-            >
+            <div data-product-account="" className="col-start-3 row-start-1 min-w-0 max-w-full sm:border-s sm:ps-3">
               {account}
             </div>
           )}
@@ -582,8 +583,14 @@ export function ProductNotificationLink({
         label="Notifications"
         footer={(close) => (
           <Inline justify="between">
-            <Link href={href} onClick={close}>View all notifications</Link>
-            {preferencesHref && <Link href={preferencesHref} onClick={close}>Preferences</Link>}
+            <Link href={href} onClick={close}>
+              View all notifications
+            </Link>
+            {preferencesHref && (
+              <Link href={preferencesHref} onClick={close}>
+                Preferences
+              </Link>
+            )}
           </Inline>
         )}
         trigger={(props) => (
@@ -592,14 +599,26 @@ export function ProductNotificationLink({
           </Button>
         )}
       >
-        {(close) => <NotificationFeed {...feed} filter={filter} onFilterChange={setFilter} compact limit={6} includeDismissed={false} onNavigate={close} />}
+        {(close) => (
+          <NotificationFeed
+            {...feed}
+            filter={filter}
+            onFilterChange={setFilter}
+            compact
+            limit={6}
+            includeDismissed={false}
+            onNavigate={close}
+          />
+        )}
       </Popover>
     );
   }
   return (
     <Tooltip content={label} describe={false}>
       <Button asChild variant="ghost" size="icon" className="relative">
-        <a href={href} aria-label={name}>{bell}</a>
+        <a href={href} aria-label={name}>
+          {bell}
+        </a>
       </Button>
     </Tooltip>
   );
