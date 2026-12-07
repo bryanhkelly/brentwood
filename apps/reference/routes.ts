@@ -274,7 +274,7 @@ export const routes = {
     label: "Attendance",
     icon: "calendar",
   },
-  account: { path: "/account", catalogId: "shared.account", label: "My account", icon: "settings" },
+  account: { path: "/account", catalogId: "shared.account", label: "Settings", icon: "settings" },
   accountAccess: {
     path: "/account/security/access",
     catalogId: "shared.account",
@@ -503,7 +503,7 @@ export function messageThreadPath() {
 }
 
 export const accountSections = [
-  { id: "overview", label: "Account overview", icon: "home" },
+  { id: "overview", label: "Settings", icon: "home" },
   { id: "profile", label: "My profile", icon: "user" },
   { id: "personal", label: "Personal information", icon: "user" },
   { id: "security", label: "Sign-in & security", icon: "security" },

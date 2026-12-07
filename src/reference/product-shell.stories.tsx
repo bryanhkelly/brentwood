@@ -350,7 +350,7 @@ function AccountSettingsExample() {
           label="Account menu"
           items={[
             { id: "profile", label: "My profile", icon: <ProductIcon name="user" /> },
-            { id: "settings", label: "Account settings", icon: <ProductIcon name="settings" /> },
+            { id: "settings", label: "Settings", icon: <ProductIcon name="settings" /> },
             { id: "signout", label: "Sign out", icon: <ProductIcon name="signOut" />, separatorBefore: true },
           ]}
           onSelect={setLastAction}

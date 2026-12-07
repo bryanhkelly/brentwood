@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
-import { Grid, Inline, Stack } from "../ui/layout";
+import { Inline, Stack } from "../ui/layout";
 import { Link } from "../ui/link";
 import { Typography } from "../ui/typography";
 import { Avatar } from "./workspace-panel";
@@ -18,7 +18,7 @@ export function AccountPageNavigation({
       <Link href={workspaceHref} variant="standalone">
         Return to workspace
       </Link>
-      {overviewHref && <Link href={overviewHref}>Account overview</Link>}
+      {overviewHref && <Link href={overviewHref}>Settings</Link>}
     </Inline>
   );
 }
@@ -41,11 +41,11 @@ export function AccountIdentityCard({
   return (
     <section
       aria-label="Account identity"
-      className="flex min-w-0 flex-wrap items-center gap-4 border border-border bg-card p-5 sm:p-6"
+      className="flex min-w-0 flex-wrap items-center gap-3 border border-border bg-card p-4"
     >
-      <Avatar name={name} photoSrc={photoSrc} size="profile" />
+      <Avatar name={name} photoSrc={photoSrc} />
       <div className="min-w-0 flex-1">
-        <Typography as="h2" variant="section">
+        <Typography as="h2" variant="subheading">
           {name}
         </Typography>
         <Typography as="p" tone="muted">
@@ -74,51 +74,63 @@ export type AccountSettingsGroup = {
 export function AccountSettingsDirectory({
   groups,
   emptyMessage,
+  currentId,
+  search,
+  children,
 }: {
   groups: readonly AccountSettingsGroup[];
   emptyMessage: string;
+  currentId?: string;
+  search?: ReactNode;
+  children?: ReactNode;
 }) {
   const visible = groups.filter((group) => group.items.length > 0);
-  if (!visible.length)
-    return (
-      <Typography as="p" role="status" tone="muted">
-        {emptyMessage}
-      </Typography>
-    );
-  return (
-    <Grid columns={2} align="start">
-      {visible.map((group) => (
-        <section key={group.title} className="min-w-0 border border-border bg-card">
-          <div className="border-b border-border px-5 py-4">
-            <Typography as="h2" variant="section">
+  const navigation = (
+    <nav aria-label="Settings categories" className="min-w-0 border border-border bg-card">
+      {search && <div className="border-b border-border p-3">{search}</div>}
+      <div className="divide-y divide-border">
+        {visible.map((group) => (
+          <section key={group.title} className="min-w-0 px-3 py-3">
+            <Typography as="h2" variant="caption" tone="muted" className="px-3 pb-2 font-semibold">
               {group.title}
             </Typography>
-            <Typography as="p" tone="muted" variant="caption">
-              {group.description}
-            </Typography>
-          </div>
-          <Stack gap="none" className="divide-y divide-border">
-            {group.items.map((item) => (
-              <Link
-                key={item.id}
-                href={item.href}
-                variant="standalone"
-                className="flex min-h-14 min-w-0 items-center gap-3 px-5 py-3 hover:bg-muted hover:no-underline"
-              >
-                <span aria-hidden="true" className="shrink-0 text-primary">
-                  {item.icon}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-semibold">{item.label}</span>
-                  <span className="block text-xs font-normal leading-5 text-muted-foreground">{item.description}</span>
-                </span>
-                <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground rtl:rotate-180" />
-              </Link>
-            ))}
-          </Stack>
-        </section>
-      ))}
-    </Grid>
+            <Stack gap="none">
+              {group.items.map((item) => (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  aria-current={currentId === item.id ? "page" : undefined}
+                  title={item.description}
+                  variant="standalone"
+                  className={
+                    "flex min-h-11 min-w-0 items-center gap-3 px-3 py-2 text-sm hover:bg-muted hover:no-underline " +
+                    (currentId === item.id ? "bg-muted font-semibold text-primary" : "")
+                  }
+                >
+                  <span aria-hidden="true" className="shrink-0 text-primary">
+                    {item.icon}
+                  </span>
+                  <span className="min-w-0 flex-1 break-words">{item.label}</span>
+                  <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground rtl:rotate-180" />
+                </Link>
+              ))}
+            </Stack>
+          </section>
+        ))}
+        {!visible.length && (
+          <Typography as="p" role="status" tone="muted" className="p-4">
+            {emptyMessage}
+          </Typography>
+        )}
+      </div>
+    </nav>
+  );
+  if (!children) return navigation;
+  return (
+    <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
+      {navigation}
+      <div className="min-w-0">{children}</div>
+    </div>
   );
 }
 

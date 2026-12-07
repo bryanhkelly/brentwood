@@ -1985,22 +1985,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             photoSrc={identity.photoSrc}
             items={[
               { id: "profile", label: "My profile", icon: <ProductIcon name="user" /> },
-              { id: "settings", label: "Account settings", icon: <ProductIcon name="settings" /> },
+              { id: "settings", label: "Settings", icon: <ProductIcon name="settings" /> },
               { id: "organizations", label: "My organizations", icon: <ProductIcon name="organization" /> },
-              { id: "appearance", label: "Appearance", icon: <ProductIcon name="appearance" />, separatorBefore: true },
-              { id: "language", label: "Language & region", icon: <ProductIcon name="language" /> },
-              ...(activeRole === "dashboard"
-                ? [{ id: "activity", label: "My activity", icon: <ProductIcon name="calendar" /> }]
-                : []),
               { id: "signout", label: "Sign out", icon: <ProductIcon name="signOut" />, separatorBefore: true },
             ]}
             onSelect={(id) =>
               guardAccountAction(() => {
                 if (id === "signout") onSignOut();
-                else if (id === "activity") navigate(routes.activity.path);
                 else if (id === "settings") navigate(routes.account.path);
-                else if (id === "profile" || id === "organizations" || id === "appearance" || id === "language")
-                  navigate(accountSectionPath(id));
+                else if (id === "profile" || id === "organizations") navigate(accountSectionPath(id));
               })
             }
           />

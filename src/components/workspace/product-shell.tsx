@@ -608,8 +608,7 @@ export function ProductAccountMenu({
       appearance="ghost"
       triggerContent={
         <>
-          <Avatar name={name} photoSrc={photoSrc} fallbackIcon="user" />
-          <span className="hidden sm:inline">{label}</span>
+          <Avatar name={name} photoSrc={photoSrc} />
           <ProductIcon name="expand" size="compact" />
         </>
       }
