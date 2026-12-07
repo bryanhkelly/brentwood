@@ -66,7 +66,15 @@ export function StaffHome({
         title: pilotClass.title,
         detail:
           nextSession.label + " · " + nextSession.timeLabel + " · " + (nextSession.room ?? "Community learning center"),
-        heading: "NEXT SESSION",
+        heading: "Next session",
+        objective: meetings.find((meeting) => meeting.id === nextSession.id)?.detail,
+        organization: pilotClass.delivery,
+        imageSrc: exampleClassArtwork,
+        metrics: [
+          { label: "Enrolled learners", value: learners.length },
+          { label: "Attendance outcomes recorded", value: recorded + " of " + learners.length },
+          { label: "Open class work", value: teachingWork(state, "teaching").filter((work) => work.classId === pilotClass.id).length },
+        ],
         status: { label: "Scheduled", tone: "neutral" },
         actionLabel: "Open class",
       }}
