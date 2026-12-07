@@ -68,6 +68,7 @@ export * from "./components/workspace/dashboard-widgets";
 export * from "./components/workspace/record-layout";
 export * from "./components/workspace/workspace-link-navigation";
 export * from "./components/workspace/product-shell";
+export * from "./components/workspace/system-announcement-channel";
 export * from "./components/workspace/report-chart";
 export * from "./components/workspace/report-heatmap";
 export type { ReportColorScale } from "./components/workspace/report-color-scale";

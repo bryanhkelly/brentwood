@@ -29,24 +29,29 @@ export function SystemAnnouncementChannel({
   items,
   onDismiss,
   onAcknowledge,
+  label = "System announcements",
 }: {
   items: readonly SystemAnnouncement[];
   onDismiss?: (id: string) => void;
   onAcknowledge?: (id: string) => void;
+  label?: string;
 }) {
   const [expanded, setExpanded] = useState(false);
   const region = useRef<HTMLElement>(null);
   const ordered = [...items].sort((a, b) => priority[a.tone] - priority[b.tone]);
-  const critical = ordered.filter((item) => item.tone === "danger" || (item.acknowledgmentRequired && !item.acknowledged));
+  const critical = ordered.filter(
+    (item) => item.tone === "danger" || (item.acknowledgmentRequired && !item.acknowledged),
+  );
   const ordinary = ordered.filter((item) => !critical.includes(item));
-  const visible = expanded ? ordered : [...critical, ...ordinary.slice(0, critical.length ? 0 : 1)];
+  const collapsed = [...critical, ...ordinary.slice(0, critical.length ? 0 : 1)];
+  const visible = expanded ? ordered : collapsed;
   const hiddenCount = ordered.length - visible.length;
   if (!ordered.length) return null;
   return (
     <section
       ref={region}
       tabIndex={-1}
-      aria-label="System announcements"
+      aria-label={label}
       className="min-w-0 border-b border-border bg-card v7-focus-boundary"
     >
       {visible.map((item) => {
@@ -101,8 +106,8 @@ export function SystemAnnouncementChannel({
           </div>
         );
       })}
-      {(hiddenCount > 0 || (expanded && ordered.length > Math.max(critical.length, 1))) && (
-        <div className="flex justify-end border-t border-border px-[var(--page-gutter)] py-1">
+      {ordered.length > collapsed.length && (
+        <div className="flex justify-end border-t border-border px-[var(--page-gutter)]">
           <Button variant="ghost" size="sm" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
             {expanded ? "Show fewer announcements" : "Show " + hiddenCount + " more announcements"}
             {expanded ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}

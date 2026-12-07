@@ -18,6 +18,7 @@ import {
   ProductContextSwitcher,
   ProductIcon,
   ProductShell,
+  SystemAnnouncementChannel,
   Stack,
   Typography,
 } from "../index";
@@ -548,4 +549,16 @@ export const SystemAnnouncements: Story = {
     await expect(canvas.getByRole("heading", { name: "Classes" })).toBeVisible();
     await expect(region.getByText("Service disruption")).toBeVisible();
   },
+};
+
+export const AnnouncementTreatments: Story = {
+  render: () => (
+    <Stack>
+      <SystemAnnouncementChannel items={[{ id: "1", tone: "info", title: "Scheduled maintenance" }]} />
+      <SystemAnnouncementChannel items={[{ id: "2", tone: "attention", title: "Policy update" }]} />
+      <SystemAnnouncementChannel items={[{ id: "3", tone: "danger", title: "Service disruption" }]} />
+      <SystemAnnouncementChannel items={[{ id: "4", tone: "success", title: "Service restored" }]} />
+      <SystemAnnouncementChannel items={[{ id: "5", tone: "neutral", title: "Reference environment" }]} />
+    </Stack>
+  ),
 };

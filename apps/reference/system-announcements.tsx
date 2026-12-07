@@ -10,12 +10,18 @@ import {
   ProductShell,
   Select,
   Stack,
+  SystemAnnouncementChannel,
   Textarea,
   Typography,
 } from "@becomuna/brentwood";
 
 type Channel = NonNullable<ComponentProps<typeof ProductShell>["systemAnnouncements"]>;
-type Announcement = Omit<Channel["items"][number], "action"> & { audience: string; expiresAt?: string };
+type Announcement = Omit<Channel["items"][number], "action"> & {
+  audience: string;
+  startsAt?: string;
+  expiresAt?: string;
+  withdrawnAt?: string;
+};
 type Tone = Announcement["tone"];
 type DemoState = {
   items: Announcement[];
@@ -42,6 +48,13 @@ const tones: Record<Tone, string> = {
   success: "Success (green)",
   neutral: "Context (gray)",
 };
+
+function lifecycle(item: Announcement, clock: number) {
+  if (item.withdrawnAt) return "Withdrawn";
+  if (item.expiresAt && Date.parse(item.expiresAt) <= clock) return "Expired";
+  if (item.startsAt && Date.parse(item.startsAt) > clock) return "Scheduled";
+  return "Active";
+}
 
 function initial(): DemoState {
   return {
@@ -106,7 +119,7 @@ export function useDemoSystemAnnouncements(persona: string) {
       .filter(
         (item) =>
           (item.audience === "all" || item.audience === persona) &&
-          (!item.expiresAt || Date.parse(item.expiresAt) > clock) &&
+          lifecycle(item, clock) === "Active" &&
           !(state.hidden[persona] ?? []).includes(item.id),
       )
       .map((item) => ({ ...item, acknowledged: (state.acknowledged[persona] ?? []).includes(item.id) })),
@@ -117,13 +130,20 @@ export function useDemoSystemAnnouncements(persona: string) {
     channel,
     items: state.items,
     storageFailed,
+    clock,
+    lifecycle: (item: Announcement) => lifecycle(item, clock),
+    receiptCount: (item: Announcement, kind: "hidden" | "acknowledged") =>
+      Object.values(state[kind]).filter((ids) => ids.includes(item.id)).length,
     publish: (item: Omit<Announcement, "id">) => {
       if (persona !== "platform") return;
       save({ ...state, items: [...state.items, { ...item, id: crypto.randomUUID() }] });
     },
     withdraw: (id: string) => {
       if (persona !== "platform") return;
-      save({ ...state, items: state.items.filter((item) => item.id !== id) });
+      save({
+        ...state,
+        items: state.items.map((item) => (item.id === id ? { ...item, withdrawnAt: new Date().toISOString() } : item)),
+      });
     },
     reset: () => save(initial()),
   };
@@ -137,8 +157,21 @@ export function SystemAnnouncementManager({ model }: { model: ReturnType<typeof 
   const [audience, setAudience] = useState("all");
   const [dismissible, setDismissible] = useState(true);
   const [acknowledgmentRequired, setAcknowledgmentRequired] = useState(false);
+  const [starts, setStarts] = useState("");
   const [expires, setExpires] = useState("");
-  const valid = !!title.trim() && (!expires || new Date(expires).getTime() > Date.now());
+  const [filter, setFilter] = useState("Current");
+  const startTime = starts ? Date.parse(starts) : model.clock;
+  const valid =
+    !!title.trim() &&
+    Number.isFinite(startTime) &&
+    (!expires || Date.parse(expires) > Math.max(startTime, model.clock));
+  const currentItems = model.items.filter((item) => {
+    const status = model.lifecycle(item);
+    return (
+      filter === "All" ||
+      (filter === "Current" ? status === "Active" || status === "Scheduled" : status === filter)
+    );
+  });
   return (
     <>
       <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
@@ -179,6 +212,9 @@ export function SystemAnnouncementManager({ model }: { model: ReturnType<typeof 
                   ))}
                 </Select>
               </Field>
+              <Field label="Starts (optional, browser local time)" description="Leave blank to publish immediately.">
+                <Input type="datetime-local" value={starts} onChange={(event) => setStarts(event.target.value)} />
+              </Field>
               <Field label="Expires (optional, browser local time)">
                 <Input type="datetime-local" value={expires} onChange={(event) => setExpires(event.target.value)} />
               </Field>
@@ -195,6 +231,26 @@ export function SystemAnnouncementManager({ model }: { model: ReturnType<typeof 
                   onChange={(event) => setDismissible(event.target.checked)}
                 />
               </Field>
+              <Panel title="Live announcement preview">
+                <SystemAnnouncementChannel
+                  label="Announcement preview"
+                  items={[
+                    {
+                      id: "preview",
+                      tone,
+                      title: title.trim() || "Announcement title",
+                      description: description.trim() || "Your announcement message appears here.",
+                      acknowledgmentRequired,
+                      dismissible: tone !== "danger" && !acknowledgmentRequired && dismissible,
+                    },
+                  ]}
+                  onDismiss={() => undefined}
+                  onAcknowledge={() => undefined}
+                />
+                <Typography as="p" variant="caption" tone="muted">
+                  Preview only. Controls are illustrative and do not change any recipient records.
+                </Typography>
+              </Panel>
               <Inline>
                 <Button
                   disabled={!valid}
@@ -206,15 +262,17 @@ export function SystemAnnouncementManager({ model }: { model: ReturnType<typeof 
                       audience,
                       acknowledgmentRequired,
                       dismissible: tone !== "danger" && !acknowledgmentRequired && dismissible,
+                      startsAt: starts ? new Date(starts).toISOString() : undefined,
                       expiresAt: expires ? new Date(expires).toISOString() : undefined,
                     });
                     setTitle("");
                     setDescription("");
+                    setStarts("");
                     setExpires("");
                     setOpen(false);
                   }}
                 >
-                  Publish announcement
+                  {starts ? "Schedule announcement" : "Publish announcement"}
                 </Button>
                 <Button variant="outline" onClick={() => setOpen(false)}>
                   Close
@@ -222,21 +280,42 @@ export function SystemAnnouncementManager({ model }: { model: ReturnType<typeof 
               </Inline>
             </Stack>
           </Panel>
-          <Panel title="Published announcements">
+          <Panel title="Announcement history">
             <Stack>
               {model.storageFailed && (
                 <Typography as="p">Browser storage unavailable; changes last until reload.</Typography>
               )}
-              {!model.items.length && <Typography as="p">No announcements published.</Typography>}
-              {model.items.map((item) => (
-                <Inline key={item.id}>
-                  <Typography as="p">
-                    {item.title} · {tones[item.tone]} · {audiences.find(([value]) => value === item.audience)?.[1]}
-                  </Typography>
-                  <Button variant="outline" size="sm" onClick={() => model.withdraw(item.id)}>
-                    Withdraw {item.title}
-                  </Button>
-                </Inline>
+              <Field label="Filter announcements">
+                <Select value={filter} onChange={(event) => setFilter(event.target.value)}>
+                  {["Current", "All", "Active", "Scheduled", "Expired", "Withdrawn"].map((status) => (
+                    <option key={status}>{status}</option>
+                  ))}
+                </Select>
+              </Field>
+              {!currentItems.length && <Typography as="p">No announcements match this filter.</Typography>}
+              {currentItems.map((item) => (
+                <Panel key={item.id} title={item.title}>
+                  <Stack gap="compact">
+                    <Typography as="p">
+                      {model.lifecycle(item)} · {tones[item.tone]} ·{" "}
+                      {audiences.find(([value]) => value === item.audience)?.[1]}
+                    </Typography>
+                    {item.description && <Typography as="p">{item.description}</Typography>}
+                    {item.startsAt && <Typography as="p">Starts: {new Date(item.startsAt).toISOString()}</Typography>}
+                    {item.expiresAt && <Typography as="p">Expires: {new Date(item.expiresAt).toISOString()}</Typography>}
+                    <Typography as="p" variant="caption" tone="muted">
+                      Demo personas acknowledged: {model.receiptCount(item, "acknowledged")} · Dismissed:{" "}
+                      {model.receiptCount(item, "hidden")}
+                    </Typography>
+                    {(model.lifecycle(item) === "Active" || model.lifecycle(item) === "Scheduled") && (
+                      <Inline>
+                        <Button variant="outline" size="sm" onClick={() => model.withdraw(item.id)}>
+                          Withdraw {item.title}
+                        </Button>
+                      </Inline>
+                    )}
+                  </Stack>
+                </Panel>
               ))}
             </Stack>
           </Panel>
