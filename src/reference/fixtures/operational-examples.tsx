@@ -288,14 +288,21 @@ export function PlatformAdministration({
                 </Button>
               </Inline>
             )}
-            {(actor === "organization" && organization === "Community Learning Network" || actor === "person") && (
-              <Panel title="Guardian authority" description="Separate verified permission for a named dependent and purpose.">
+            {((actor === "organization" && organization === "Community Learning Network") || actor === "person") && (
+              <Panel
+                title="Guardian authority"
+                description="Separate verified permission for a named dependent and purpose."
+              >
                 <Stack>
                   {actor === "organization" && (
                     <>
                       <Field label="Guardian authority purpose">
                         <Select value={purpose} onChange={(event) => setPurpose(event.target.value as GuardianPurpose)}>
-                          {guardianPurposes.map((value) => <option key={value} value={value}>{value.replaceAll("_", " ")}</option>)}
+                          {guardianPurposes.map((value) => (
+                            <option key={value} value={value}>
+                              {value.replaceAll("_", " ")}
+                            </option>
+                          ))}
                         </Select>
                       </Field>
                       <Button disabled={authority === current} onClick={() => persist(authority)}>
@@ -304,21 +311,34 @@ export function PlatformAdministration({
                     </>
                   )}
                   <Notice>Guardian role assignment alone does not authorize dependent records.</Notice>
-                  {(current.guardianAuthorities ?? []).filter((row) => row.guardianId === personId).map((row) => (
-                    <Stack key={row.id}>
-                      <RecordFacts items={[
-                        { label: "Dependent", value: "Alex Morgan" },
-                        { label: "Purpose", value: row.purpose.replaceAll("_", " ") },
-                        { label: "Authority status", value: row.revoked ? "Revoked" : "Verified" },
-                        { label: "Effective access", value: guardianCanRead(current, personId, row.dependentId, row.purpose) ? "Allowed" : "Unavailable" },
-                      ]} />
-                      {actor === "organization" && (
-                        <Button variant="outline" disabled={row.revoked || row.verifiedBy !== verifier} onClick={() => persist(revokeGuardianAuthority(current, row.id, verifier))}>
-                          Revoke {row.purpose.replaceAll("_", " ")} authority
-                        </Button>
-                      )}
-                    </Stack>
-                  ))}
+                  {(current.guardianAuthorities ?? [])
+                    .filter((row) => row.guardianId === personId)
+                    .map((row) => (
+                      <Stack key={row.id}>
+                        <RecordFacts
+                          items={[
+                            { label: "Dependent", value: "Alex Morgan" },
+                            { label: "Purpose", value: row.purpose.replaceAll("_", " ") },
+                            { label: "Authority status", value: row.revoked ? "Revoked" : "Verified" },
+                            {
+                              label: "Effective access",
+                              value: guardianCanRead(current, personId, row.dependentId, row.purpose)
+                                ? "Allowed"
+                                : "Unavailable",
+                            },
+                          ]}
+                        />
+                        {actor === "organization" && (
+                          <Button
+                            variant="outline"
+                            disabled={row.revoked || row.verifiedBy !== verifier}
+                            onClick={() => persist(revokeGuardianAuthority(current, row.id, verifier))}
+                          >
+                            Revoke {row.purpose.replaceAll("_", " ")} authority
+                          </Button>
+                        )}
+                      </Stack>
+                    ))}
                 </Stack>
               </Panel>
             )}

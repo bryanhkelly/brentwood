@@ -1689,15 +1689,23 @@ test("identity binding, scoped assignment acceptance and suspension are distinct
 
 test("guardian authority is purpose-bound, scoped, and independently revocable", async () => {
   const {
-    initialRegistry, bindDemoIdentity, acceptAssignment, establishGuardianAuthority,
-    guardianCanRead, revokeGuardianAuthority, restoreRegistry,
+    initialRegistry,
+    bindDemoIdentity,
+    acceptAssignment,
+    establishGuardianAuthority,
+    guardianCanRead,
+    revokeGuardianAuthority,
+    restoreRegistry,
   } = await import("../../src/reference/fixtures/engagement-state.ts");
   const organization = "Community Learning Network";
   const seed = initialRegistry();
   const bound = bindDemoIdentity(seed, "sam", "sam@example.com", organization);
   const active = acceptAssignment(bound, "sam", "sam");
   assert.equal(guardianCanRead(active, "sam", "alex", "learning"), false);
-  assert.equal(establishGuardianAuthority(active, "sam", "learning", "Partner Learning Network", "partner-admin"), active);
+  assert.equal(
+    establishGuardianAuthority(active, "sam", "learning", "Partner Learning Network", "partner-admin"),
+    active,
+  );
   const granted = establishGuardianAuthority(active, "sam", "learning", organization, "community-admin");
   assert.equal(guardianCanRead(granted, "sam", "alex", "learning"), true);
   assert.equal(guardianCanRead(granted, "sam", "alex", "attendance"), false);
@@ -1709,9 +1717,23 @@ test("guardian authority is purpose-bound, scoped, and independently revocable",
 });
 
 test("private threads and class discussion commands preserve author, read state, and moderation", async () => {
-  const { initialMessages, createThread, postThread, markThreadRead, lockDiscussion, hideDiscussionPost, restoreMessageWorkspace } = await import("./message-state.ts");
-  assert.equal(createThread(initialMessages, "learner", "private", "Question", "Help please", "unrelated"), initialMessages);
-  assert.equal(createThread(initialMessages, "learner", "class_discussion", "Question", "Help please", ""), initialMessages);
+  const {
+    initialMessages,
+    createThread,
+    postThread,
+    markThreadRead,
+    lockDiscussion,
+    hideDiscussionPost,
+    restoreMessageWorkspace,
+  } = await import("./message-state.ts");
+  assert.equal(
+    createThread(initialMessages, "learner", "private", "Question", "Help please", "unrelated"),
+    initialMessages,
+  );
+  assert.equal(
+    createThread(initialMessages, "learner", "class_discussion", "Question", "Help please", ""),
+    initialMessages,
+  );
   const privateThread = createThread(initialMessages, "learner", "private", "Question", "Help please", "instructor");
   assert.equal(privateThread.threads[0]?.read.instructor, 0);
   const read = markThreadRead(privateThread, "instructor", "thread-1", 1);
@@ -1729,12 +1751,29 @@ test("private threads and class discussion commands preserve author, read state,
 });
 
 test("operating authorization requires approved qualification and pins readiness evidence", async () => {
-  const { initialLaunch, grantOperatingAuthorization, currentOperatingAuthorization, revokeOperatingAuthorization, launchPreparationIds } = await import("../../src/reference/fixtures/site-launch-state.ts");
-  const { applicableQuestions, saveQualification, submitQualification, reviewQualification } = await import("../../src/reference/fixtures/launch-qualification-state.ts");
+  const {
+    initialLaunch,
+    grantOperatingAuthorization,
+    currentOperatingAuthorization,
+    revokeOperatingAuthorization,
+    launchPreparationIds,
+  } = await import("../../src/reference/fixtures/site-launch-state.ts");
+  const { applicableQuestions, saveQualification, submitQualification, reviewQualification } =
+    await import("../../src/reference/fixtures/launch-qualification-state.ts");
   assert.equal(grantOperatingAuthorization(initialLaunch, "reason"), initialLaunch);
   const answers = Object.fromEntries(applicableQuestions("digital").map((question) => [question.id, "yes" as const]));
-  const qualification = reviewQualification(submitQualification(saveQualification(undefined, "digital", answers, "")!), "ready", "Independent review");
-  const ready = { ...initialLaunch, qualification, review: true, savedName: "Site", preparation: Object.fromEntries(launchPreparationIds.map((id) => [id, "reviewed"])) };
+  const qualification = reviewQualification(
+    submitQualification(saveQualification(undefined, "digital", answers, "")!),
+    "ready",
+    "Independent review",
+  );
+  const ready = {
+    ...initialLaunch,
+    qualification,
+    review: true,
+    savedName: "Site",
+    preparation: Object.fromEntries(launchPreparationIds.map((id) => [id, "reviewed"])),
+  };
   const granted = grantOperatingAuthorization(ready, "Independent operating review");
   assert.equal(currentOperatingAuthorization(granted)?.qualificationRevision, qualification.revision);
   assert.equal(currentOperatingAuthorization({ ...granted, savedName: "Changed site" }), undefined);
@@ -1744,7 +1783,18 @@ test("operating authorization requires approved qualification and pins readiness
 });
 
 test("website previews are revision-bound, expiring and independently revocable", async () => {
-  const { initialWebsite, initialWebsiteDraft, saveWebsiteRevision, createWebsitePreview, resolveWebsitePreview, revokeWebsitePreview, approveWebsiteRevision, publishWebsiteRevision, withdrawWebsiteRevision, restoreWebsite } = await import("../../src/reference/fixtures/site-launch-state.ts");
+  const {
+    initialWebsite,
+    initialWebsiteDraft,
+    saveWebsiteRevision,
+    createWebsitePreview,
+    resolveWebsitePreview,
+    revokeWebsitePreview,
+    approveWebsiteRevision,
+    publishWebsiteRevision,
+    withdrawWebsiteRevision,
+    restoreWebsite,
+  } = await import("../../src/reference/fixtures/site-launch-state.ts");
   const first = saveWebsiteRevision(initialWebsite, initialWebsiteDraft());
   const token = "fictional-preview-123456";
   const granted = createWebsitePreview(first, 1, token, 1000);

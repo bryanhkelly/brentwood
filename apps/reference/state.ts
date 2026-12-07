@@ -1010,10 +1010,15 @@ export function reconcileLaunchReadiness(state: PilotState): PilotState {
     state.launch.review;
   const candidate = { ...state.launch, preparation, review };
   const currentAuthorization = currentOperatingAuthorization(candidate);
-  const authorizations = candidate.authorizations?.map((row, index, rows) => index === rows.length - 1 && !row.revoked && !currentAuthorization ? { ...row, revoked: true, reason: row.reason + " · Evidence changed" } : row);
+  const authorizations = candidate.authorizations?.map((row, index, rows) =>
+    index === rows.length - 1 && !row.revoked && !currentAuthorization
+      ? { ...row, revoked: true, reason: row.reason + " · Evidence changed" }
+      : row,
+  );
   const authorizationChanged = JSON.stringify(authorizations) !== JSON.stringify(candidate.authorizations);
   const enrollment = review && !!currentAuthorization && state.website.published !== null && state.launch.enrollment;
-  if (!changed && !authorizationChanged && review === state.launch.review && enrollment === state.launch.enrollment) return state;
+  if (!changed && !authorizationChanged && review === state.launch.review && enrollment === state.launch.enrollment)
+    return state;
   return { ...state, launch: { ...candidate, ...(authorizations ? { authorizations } : {}), enrollment } };
 }
 

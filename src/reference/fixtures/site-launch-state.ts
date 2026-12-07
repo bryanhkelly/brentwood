@@ -549,7 +549,14 @@ export function reviewAudienceDraft(
   };
 }
 
-export type OperatingAuthorization = { id: number; qualificationRevision: number; evidence: string; issuer: "example-authority"; revoked: boolean; reason: string };
+export type OperatingAuthorization = {
+  id: number;
+  qualificationRevision: number;
+  evidence: string;
+  issuer: "example-authority";
+  revoked: boolean;
+  reason: string;
+};
 
 export type LaunchSnapshot = {
   authorizations?: OperatingAuthorization[];
@@ -573,27 +580,56 @@ export function authorizationEvidence(snapshot: LaunchSnapshot) {
 
 export function currentOperatingAuthorization(snapshot: LaunchSnapshot) {
   const current = snapshot.authorizations?.at(-1);
-  return current && !current.revoked && snapshot.review &&
+  return current &&
+    !current.revoked &&
+    snapshot.review &&
     snapshot.qualification?.review?.decision === "ready" &&
     current.qualificationRevision === snapshot.qualification.revision &&
-    current.evidence === authorizationEvidence(snapshot) ? current : undefined;
+    current.evidence === authorizationEvidence(snapshot)
+    ? current
+    : undefined;
 }
 
 export function grantOperatingAuthorization(snapshot: LaunchSnapshot, reason: string): LaunchSnapshot {
   reason = reason.trim().slice(0, 1000);
   const qualification = snapshot.qualification;
-  if (!snapshot.review || !qualification || qualification.review?.decision !== "ready" ||
-    !launchPreparationIds.every((id) => !!snapshot.preparation[id]) || !reason || currentOperatingAuthorization(snapshot)) return snapshot;
+  if (
+    !snapshot.review ||
+    !qualification ||
+    qualification.review?.decision !== "ready" ||
+    !launchPreparationIds.every((id) => !!snapshot.preparation[id]) ||
+    !reason ||
+    currentOperatingAuthorization(snapshot)
+  )
+    return snapshot;
   const history = snapshot.authorizations ?? [];
-  return { ...snapshot, authorizations: [...history, { id: (history.at(-1)?.id ?? 0) + 1, qualificationRevision: qualification.revision,
-    evidence: authorizationEvidence(snapshot), issuer: "example-authority", revoked: false, reason }] };
+  return {
+    ...snapshot,
+    authorizations: [
+      ...history,
+      {
+        id: (history.at(-1)?.id ?? 0) + 1,
+        qualificationRevision: qualification.revision,
+        evidence: authorizationEvidence(snapshot),
+        issuer: "example-authority",
+        revoked: false,
+        reason,
+      },
+    ],
+  };
 }
 
 export function revokeOperatingAuthorization(snapshot: LaunchSnapshot, reason: string): LaunchSnapshot {
   const current = currentOperatingAuthorization(snapshot);
   reason = reason.trim().slice(0, 1000);
   if (!current || !reason) return snapshot;
-  return { ...snapshot, enrollment: false, authorizations: snapshot.authorizations!.map((row) => row.id === current.id ? { ...row, revoked: true, reason: row.reason + " · Revoked: " + reason } : row) };
+  return {
+    ...snapshot,
+    enrollment: false,
+    authorizations: snapshot.authorizations!.map((row) =>
+      row.id === current.id ? { ...row, revoked: true, reason: row.reason + " · Revoked: " + reason } : row,
+    ),
+  };
 }
 
 export const initialLaunch: LaunchSnapshot = {
@@ -673,7 +709,13 @@ export type WebsiteSnapshot = {
   publications?: WebsitePublication[];
 };
 
-export type WebsitePreviewGrant = { id: number; revisionId: number; token: string; expiresAt: number; revoked: boolean };
+export type WebsitePreviewGrant = {
+  id: number;
+  revisionId: number;
+  token: string;
+  expiresAt: number;
+  revoked: boolean;
+};
 export type WebsitePublication = { id: number; revisionId: number; withdrawn: boolean };
 
 export const initialWebsite: WebsiteSnapshot = { revisions: [], approved: [], published: null };
@@ -752,8 +794,16 @@ export function approveWebsiteRevision(state: WebsiteSnapshot, id: number): Webs
 export function publishWebsiteRevision(state: WebsiteSnapshot, id: number): WebsiteSnapshot {
   if (!state.approved.includes(id) || !state.revisions.some((revision) => revision.id === id)) return state;
   if (state.published === id) return state;
-  const history = state.publications ?? (state.published === null ? [] : [{ id: 1, revisionId: state.published, withdrawn: false }]);
-  return { ...state, published: id, publications: [...history.map((row) => ({ ...row, withdrawn: true })), { id: (history.at(-1)?.id ?? 0) + 1, revisionId: id, withdrawn: false }] };
+  const history =
+    state.publications ?? (state.published === null ? [] : [{ id: 1, revisionId: state.published, withdrawn: false }]);
+  return {
+    ...state,
+    published: id,
+    publications: [
+      ...history.map((row) => ({ ...row, withdrawn: true })),
+      { id: (history.at(-1)?.id ?? 0) + 1, revisionId: id, withdrawn: false },
+    ],
+  };
 }
 
 export function withdrawWebsiteRevision(state: WebsiteSnapshot): WebsiteSnapshot {
@@ -762,15 +812,32 @@ export function withdrawWebsiteRevision(state: WebsiteSnapshot): WebsiteSnapshot
   return { ...state, published: null, publications: history.map((row) => ({ ...row, withdrawn: true })) };
 }
 
-export function createWebsitePreview(state: WebsiteSnapshot, revisionId: number, token: string, now: number): WebsiteSnapshot {
-  if (!state.revisions.some((row) => row.id === revisionId) || !/^[a-zA-Z0-9-]{16,100}$/.test(token) || !Number.isFinite(now) || state.previews?.some((row) => row.token === token)) return state;
+export function createWebsitePreview(
+  state: WebsiteSnapshot,
+  revisionId: number,
+  token: string,
+  now: number,
+): WebsiteSnapshot {
+  if (
+    !state.revisions.some((row) => row.id === revisionId) ||
+    !/^[a-zA-Z0-9-]{16,100}$/.test(token) ||
+    !Number.isFinite(now) ||
+    state.previews?.some((row) => row.token === token)
+  )
+    return state;
   const previews = state.previews ?? [];
-  return { ...state, previews: [...previews, { id: (previews.at(-1)?.id ?? 0) + 1, revisionId, token, expiresAt: now + 3600000, revoked: false }] };
+  return {
+    ...state,
+    previews: [
+      ...previews,
+      { id: (previews.at(-1)?.id ?? 0) + 1, revisionId, token, expiresAt: now + 3600000, revoked: false },
+    ],
+  };
 }
 
 export function revokeWebsitePreview(state: WebsiteSnapshot, id: number): WebsiteSnapshot {
   if (!state.previews?.some((row) => row.id === id && !row.revoked)) return state;
-  return { ...state, previews: state.previews.map((row) => row.id === id ? { ...row, revoked: true } : row) };
+  return { ...state, previews: state.previews.map((row) => (row.id === id ? { ...row, revoked: true } : row)) };
 }
 
 export function resolveWebsitePreview(state: WebsiteSnapshot, token: string, now: number) {
@@ -803,9 +870,40 @@ export function restoreWebsite(raw: unknown): WebsiteSnapshot {
   const ids = new Set(revisions.map((revision) => revision.id));
   const approved = Array.isArray(input.approved) ? [...new Set(input.approved.filter((id) => ids.has(id)))] : [];
   const published = typeof input.published === "number" && approved.includes(input.published) ? input.published : null;
-  const previews = Array.isArray(input.previews) ? input.previews.filter((row, i, rows) => row && Number.isSafeInteger(row.id) && ids.has(row.revisionId) && typeof row.token === "string" && /^[a-zA-Z0-9-]{16,100}$/.test(row.token) && Number.isFinite(row.expiresAt) && typeof row.revoked === "boolean" && rows.findIndex((item) => item?.id === row.id || item?.token === row.token) === i) : undefined;
-  const publications = Array.isArray(input.publications) ? input.publications.filter((row) => row && Number.isSafeInteger(row.id) && approved.includes(row.revisionId) && typeof row.withdrawn === "boolean").map((row, i, rows) => ({ ...row, withdrawn: row.withdrawn || i !== rows.length - 1 || row.revisionId !== published })) : undefined;
-  return { revisions, approved, published, ...(previews ? { previews } : {}), ...(publications ? { publications } : {}) };
+  const previews = Array.isArray(input.previews)
+    ? input.previews.filter(
+        (row, i, rows) =>
+          row &&
+          Number.isSafeInteger(row.id) &&
+          ids.has(row.revisionId) &&
+          typeof row.token === "string" &&
+          /^[a-zA-Z0-9-]{16,100}$/.test(row.token) &&
+          Number.isFinite(row.expiresAt) &&
+          typeof row.revoked === "boolean" &&
+          rows.findIndex((item) => item?.id === row.id || item?.token === row.token) === i,
+      )
+    : undefined;
+  const publications = Array.isArray(input.publications)
+    ? input.publications
+        .filter(
+          (row) =>
+            row &&
+            Number.isSafeInteger(row.id) &&
+            approved.includes(row.revisionId) &&
+            typeof row.withdrawn === "boolean",
+        )
+        .map((row, i, rows) => ({
+          ...row,
+          withdrawn: row.withdrawn || i !== rows.length - 1 || row.revisionId !== published,
+        }))
+    : undefined;
+  return {
+    revisions,
+    approved,
+    published,
+    ...(previews ? { previews } : {}),
+    ...(publications ? { publications } : {}),
+  };
 }
 
 export function restoreLaunch(raw: unknown, websitePublished: boolean): LaunchSnapshot {
@@ -831,7 +929,20 @@ export function restoreLaunch(raw: unknown, websitePublished: boolean): LaunchSn
     ...(v.operationsPlan ? { operationsPlan: restoreOperationsPlan(v.operationsPlan) } : {}),
     ...(v.audienceDrafts ? { audienceDrafts: restoreAudienceDrafts(v.audienceDrafts) } : {}),
     ...(qualification ? { qualification } : {}),
-    ...(Array.isArray(v.authorizations) ? { authorizations: v.authorizations.filter((row) => row && Number.isSafeInteger(row.id) && Number.isSafeInteger(row.qualificationRevision) && typeof row.evidence === "string" && row.issuer === "example-authority" && typeof row.revoked === "boolean" && typeof row.reason === "string") } : {}),
+    ...(Array.isArray(v.authorizations)
+      ? {
+          authorizations: v.authorizations.filter(
+            (row) =>
+              row &&
+              Number.isSafeInteger(row.id) &&
+              Number.isSafeInteger(row.qualificationRevision) &&
+              typeof row.evidence === "string" &&
+              row.issuer === "example-authority" &&
+              typeof row.revoked === "boolean" &&
+              typeof row.reason === "string",
+          ),
+        }
+      : {}),
     planning: restorePlanning(v.planning),
     preparation: restorePreparation(v.preparation),
     savedName,
