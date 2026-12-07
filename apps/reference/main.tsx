@@ -1851,27 +1851,32 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         overview={
           <Stack gap="relaxed">
             <Panel title="Continue your learning">
-              <Stack>
-                {personalClasses
-                  .filter((entry) => entry.next)
-                  .map((entry) => (
-                    <Inline key={entry.id} justify="between">
-                      <Stack>
-                        <Link href={"#" + personalLearningPath(entry.id)}>{entry.title}</Link>
-                        <Typography as="p" tone="muted">
-                          Next: {entry.next}
-                        </Typography>
+              {personalClasses.some((entry) => entry.next) ? (
+                <Grid columns={3}>
+                  {personalClasses.filter((entry) => entry.next).map((entry) => (
+                    <EntityCard
+                      key={entry.id}
+                      presentation="rich"
+                      title={entry.title}
+                      href={entry.href}
+                      leading={<Avatar name={entry.title} photoSrc={entry.imageSrc} shape="square" fallbackIcon="class" />}
+                      subtitle={<RecordAttribution name={entry.organization} href={entry.organizationHref} imageSrc={entry.organizationImageSrc} />}
+                      actions={
+                        <Button size="sm" aria-label={"Continue " + entry.title} onClick={() => navigate(personalLearningPath(entry.id))}>
+                          Continue
+                        </Button>
+                      }
+                    >
+                      <Stack gap="compact">
+                        <Typography as="p" variant="caption" tone="muted">Next: {entry.next}</Typography>
+                        <DashboardProgress label={entry.title + " progress"} {...entry.progress} />
                       </Stack>
-                      <Button onClick={() => navigate(personalLearningPath(entry.id))}>Continue</Button>
-                    </Inline>
+                    </EntityCard>
                   ))}
-                {personalClasses.every((entry) => !entry.next) && (
-                  <Typography as="p">No unfinished classes.</Typography>
-                )}
-                <Typography as="p">
-                  {personalPrograms.length} learning pathways
-                </Typography>
-              </Stack>
+                </Grid>
+              ) : (
+                <Typography as="p" tone="muted">No unfinished classes.</Typography>
+              )}
             </Panel>
             <LearningDiscovery {...discoveryProps} title="Upcoming classes" offerings={upcomingLearning} />
             <Link href={"#" + routes.calendar.path}>View learning opportunities on your calendar</Link>
