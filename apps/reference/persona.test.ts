@@ -66,3 +66,9 @@ test("scoped reporting selects the workspace for the organization level", () => 
   }
   assert.equal(routePersona(resolveRoute("/workspace/reporting")), undefined);
 });
+
+test("room supervision and instructional controls choose distinct personas", () => {
+  assert.equal(routePersona(resolveRoute("/facilitation/room?assignment=morning-lab")), "facilitation");
+  assert.equal(routePersona(resolveRoute("/facilitation/room?assignment=afternoon-lab&mode=instructor")), "teaching");
+  assert.equal(routePersona(resolveRoute("/facilitation/session")), "teaching");
+});

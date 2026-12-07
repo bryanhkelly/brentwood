@@ -26,8 +26,8 @@ import { ContextCalendar } from "./calendar";
 
 export type StaffMode = "instructor" | "facilitator";
 
-export function StaffHome({ state, mode, open }: { state: PilotState; mode: StaffMode; open: () => void }) {
-  if (mode === "facilitator") return <FacilitatorHome state={state} />;
+export function StaffHome({ state, mode, open, go }: { state: PilotState; mode: StaffMode; open: () => void; go: (path: string) => void }) {
+  if (mode === "facilitator") return <FacilitatorHome state={state} go={go} />;
   const learners = enrolledPeople(state);
   const nextSession = launchSchedule(state.launch).find((meeting) => meeting.id === "m3")!;
   const recorded = learners.filter((row) => state.attendance[row.id + ":m3"]).length;

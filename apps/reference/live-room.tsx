@@ -4,13 +4,13 @@ import { roomAssignments, roomLearners, roomName, nextRoom, associatedRoom, room
 import { liveRoomPath, routes } from "./routes";
 import type { PilotState } from "./state";
 
-export function FacilitatorHome({ state }: { state: PilotState }) {
+export function FacilitatorHome({ state, go }: { state: PilotState; go: (path: string) => void }) {
   const a = nextRoom(state), p = state.roomSupervision[a.id], people = roomLearners(a);
   return <TeachingDashboardPage mode="facilitator" roomSupervision
     welcome={{ title: "Your facilitation day", context: "Community learning · Physical room supervision" }}
     subtitle="Open your room, check in learners and support their individual learning plans."
     session={{ title: roomName(state,a), detail: a.label + " · Dec 7 · " + a.start + "–" + a.end, heading: "ROOM ASSIGNMENT", status: { label: p?.phase === "open" ? "Open" : p?.phase === "closed" ? "Closed" : "Scheduled", tone: p?.phase === "open" ? "success" : "neutral" }, actionLabel: p?.phase === "open" ? "Return to live room" : p?.phase === "closed" ? "Review room" : "Open room" }}
-    onOpenSession={() => { window.location.hash = liveRoomPath(a.id); }}
+    onOpenSession={() => go(liveRoomPath(a.id))}
     metrics={[{label:"Expected learners",value:people.length},{label:"Learners here",value:people.filter(x => p?.presence[x.id]?.status === "here").length},{label:"Scheduled classes",value:new Set(roomLearningPlan(state,a).map(x=>x.classId)).size}]}
     schedule={roomAssignments.map(x=>({id:x.id,time:"Dec 7 · "+x.start+"–"+x.end,title:x.label,description:roomName(state,x)}))}
     related={<Stack><Panel title="Room assignments"><Stack>{roomAssignments.map(x=><Inline key={x.id} justify="between"><Stack gap="compact"><Link href={"#"+liveRoomPath(x.id)}>{x.label}</Link><Typography as="p" tone="muted">{roomName(state,x)+" · "+x.start+"–"+x.end}</Typography></Stack><Typography as="p">{state.roomSupervision[x.id]?.phase ?? "Scheduled"}</Typography></Inline>)}</Stack></Panel><Link href={"#"+routes.calendar.path}>View room calendar</Link></Stack>}/>;

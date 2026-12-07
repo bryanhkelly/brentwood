@@ -1225,6 +1225,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         state={state}
         mode={mode}
         open={() => navigate(staffClassPath(pilotClass.id, mode))}
+        go={navigate}
       />
     );
   } else if (route.kind === "staffClass" && route.classId === pilotClass.id) {
