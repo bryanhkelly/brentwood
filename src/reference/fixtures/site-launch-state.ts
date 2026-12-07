@@ -387,11 +387,40 @@ export function validLaunchFunding(plan: LaunchOperationsPlan) {
 
 export const launchAudiences = ["family", "student", "staff"] as const;
 export type LaunchAudience = (typeof launchAudiences)[number];
+export const launchAudienceEvidence = {
+  family: [
+    { id: "guardian", label: "Example guardian relationship record" },
+    { id: "application", label: "Example student application" },
+    { id: "consent", label: "Example participation consent" },
+  ],
+  student: [
+    { id: "profile", label: "Review my fictional learner profile" },
+    { id: "digital", label: "Request AI & Digital Skills" },
+  ],
+  staff: [
+    { id: "orientation", label: "Example orientation completion" },
+    { id: "qualification", label: "Example teaching qualification" },
+    { id: "safety", label: "Example safeguarding training record" },
+  ],
+} as const;
+
+export function normalizeAudienceEvidence(audience: LaunchAudience, raw: unknown): string[] {
+  return launchAudienceEvidence[audience].filter((item) => Array.isArray(raw) && raw.includes(item.id)).map((item) => item.id);
+}
+
+export function audienceEvidenceComplete(audience: LaunchAudience, evidence: readonly string[] | undefined) {
+  return normalizeAudienceEvidence(audience, evidence).length === launchAudienceEvidence[audience].length;
+}
+
+export type AudienceReview = { revision: number; decision: "accepted" | "returned"; note: string };
+
 export type AudiencePreparation = {
   revision: number;
   detail: string;
   requirements: boolean;
   submittedRevision: number | null;
+  evidence?: string[];
+  review?: AudienceReview;
 };
 export type LaunchAudienceDrafts = Partial<Record<LaunchAudience, AudiencePreparation>>;
 
@@ -403,14 +432,22 @@ export function restoreAudienceDrafts(raw: unknown): LaunchAudienceDrafts {
     const value = values[audience];
     if (!value || !Number.isSafeInteger(value.revision) || value.revision < 1 || typeof value.detail !== "string")
       continue;
+    const evidence = value.evidence === undefined ? undefined : normalizeAudienceEvidence(audience, value.evidence);
+    const submittedRevision =
+      value.submittedRevision === value.revision && value.requirements === true && !!value.detail.trim() &&
+      (evidence === undefined || audienceEvidenceComplete(audience, evidence)) ? value.revision : null;
+    const review = value.review;
     result[audience] = {
       revision: value.revision,
       detail: value.detail.slice(0, 1000),
       requirements: value.requirements === true,
-      submittedRevision:
-        value.submittedRevision === value.revision && value.requirements === true && !!value.detail.trim()
-          ? value.revision
-          : null,
+      submittedRevision,
+      ...(evidence !== undefined ? { evidence } : {}),
+      ...(review && submittedRevision !== null && review.revision === submittedRevision &&
+        audienceEvidenceComplete(audience, evidence) &&
+        (review.decision === "accepted" || review.decision === "returned") &&
+        typeof review.note === "string" && review.note.trim()
+        ? { review: { revision: review.revision, decision: review.decision, note: review.note.trim().slice(0, 1000) } } : {}),
     };
   }
   return result;
@@ -421,21 +458,29 @@ export function saveAudienceDraft(
   audience: LaunchAudience,
   detail: string,
   requirements: boolean,
+  evidence?: readonly string[],
 ): LaunchAudienceDrafts {
   const old = drafts[audience];
   const text = detail.trim().slice(0, 1000);
-  if (old?.detail === text && old.requirements === requirements) return drafts;
+  const normalized = evidence === undefined ? old?.evidence : normalizeAudienceEvidence(audience, evidence);
+  if (old?.detail === text && old.requirements === requirements && JSON.stringify(old.evidence) === JSON.stringify(normalized)) return drafts;
   return {
     ...drafts,
-    [audience]: { revision: (old?.revision ?? 0) + 1, detail: text, requirements, submittedRevision: null },
+    [audience]: { revision: (old?.revision ?? 0) + 1, detail: text, requirements, submittedRevision: null, ...(normalized !== undefined ? { evidence: normalized } : {}) },
   };
 }
 
 export function submitAudienceDraft(drafts: LaunchAudienceDrafts, audience: LaunchAudience): LaunchAudienceDrafts {
   const value = drafts[audience];
-  if (!value || !value.detail.trim() || !value.requirements || value.submittedRevision === value.revision)
+  if (!value || !value.detail.trim() || !value.requirements || value.submittedRevision === value.revision || (value.evidence !== undefined && !audienceEvidenceComplete(audience, value.evidence)))
     return drafts;
   return { ...drafts, [audience]: { ...value, submittedRevision: value.revision } };
+}
+
+export function reviewAudienceDraft(drafts: LaunchAudienceDrafts, audience: LaunchAudience, decision: AudienceReview["decision"], note: string): LaunchAudienceDrafts {
+  const value = drafts[audience];
+  if (!value || value.submittedRevision !== value.revision || value.review || !audienceEvidenceComplete(audience, value.evidence) || !note.trim()) return drafts;
+  return { ...drafts, [audience]: { ...value, review: { revision: value.revision, decision, note: note.trim().slice(0, 1000) } } };
 }
 
 export type LaunchSnapshot = {
