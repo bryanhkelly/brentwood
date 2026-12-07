@@ -1,3 +1,4 @@
+import { Link } from "../ui/link";
 import { useId, type ComponentProps, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Inline, Stack } from "../ui/layout";
@@ -24,6 +25,8 @@ export type ProductDirectoryProps<T extends EntityRow> = Omit<
     "columns" | "rowKey" | "rowActionsPresentation" | "rowActionLabel"
   >;
   onOpen?: (id: string) => void;
+  /** Caller-authorized record destination. */
+  recordHref?: (id: string) => string | undefined;
   overlays?: ReactNode;
 };
 
@@ -34,6 +37,7 @@ function EntityDirectory<T extends EntityRow>({
   columns,
   table,
   onOpen,
+  recordHref,
   overlays,
   ...page
 }: ProductDirectoryProps<T> & {
@@ -59,7 +63,11 @@ function EntityDirectory<T extends EntityRow>({
               <Inline wrap={false} gap="standard">
                 <Avatar name={row.name} photoSrc={row.imageSrc} shape="square" fallbackIcon={icon} />
                 <Stack gap="none">
-                  {row.openAllowed && onOpen ? (
+                  {row.openAllowed && recordHref?.(row.id) ? (
+                    <Link variant="entity" href={recordHref(row.id)}>
+                      {row.name}
+                    </Link>
+                  ) : row.openAllowed && onOpen ? (
                     <Button variant="ghost" className="justify-start px-0 text-primary" onClick={() => onOpen(row.id)}>
                       {row.name}
                     </Button>
