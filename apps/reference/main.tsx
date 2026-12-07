@@ -3,6 +3,8 @@ import { createRoot } from "react-dom/client";
 import {
   AccountAccessPage,
   ProductAccountMenu,
+  DropdownMenu,
+  Inline,
   ProductNotificationLink,
   BrentwoodProvider,
   Button,
@@ -263,6 +265,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const [accountPreferences, setAccountPreferences] = useState(readAccountPreferences);
   const [accountStorageFailed, setAccountStorageFailed] = useState(false);
   const [accountDirty, setAccountDirty] = useState(false);
+  const [returnPaths, setReturnPaths] = useState<Partial<Record<Persona, string>>>({});
   const [pendingAccountAction, setPendingAccountAction] = useState<(() => void) | null>(null);
   const [epoch, setEpoch] = useState(0);
   const [storageFailed, setStorageFailed] = useState(false);
@@ -374,6 +377,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     };
   }, [accountValues.theme, accountValues.density, accountValues.motion]);
   const inAccount = path === routes.account.path || path.startsWith(routes.account.path + "/");
+  useEffect(() => {
+    if (!inAccount && route.kind !== "notFound") setReturnPaths((previous) => previous[activeRole] === path ? previous : { ...previous, [activeRole]: path });
+  }, [inAccount, path, activeRole, route.kind]);
   const navEntries =
     activeRole === "dashboard"
       ? [
@@ -488,6 +494,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         go={navigate}
         onSignOut={() => guardAccountAction(onSignOut)}
         onDirtyChange={setAccountDirty}
+        returnPath={returnPaths[activeRole] ?? homeFor(activeRole)}
       />
     );
   } else if (route.kind === "dashboard") {
@@ -1131,7 +1138,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         }
         context={
           <ProductContextSwitcher
-            label="Switch reference persona"
+            label="Demo persona"
             value={activeRole}
             options={[
               { id: "dashboard", label: activeRole === "dashboard" ? identity.name : "Alex Morgan", detail: "Learner" },
@@ -1176,13 +1183,32 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             }}
           />
         }
-        actions={<ProductNotificationLink href={"#" + routes.notifications.path} label="Notification inbox" />}
+        actions={
+          <Inline>
+            <ProductNotificationLink href={"#" + routes.notifications.path} label="Notification inbox" unread={activeRole === "dashboard" && !state.noticeRead ? 1 : 0} />
+            <DropdownMenu label="Demo controls" appearance="ghost" items={[{ id: "reset", label: "Reset scenario", icon: <ProductIcon name="reset" /> }]} onSelect={() => guardAccountAction(() => {
+              setPersona("dashboard");
+              update(initialState());
+              setAccountPreferences({});
+              setReturnPaths({});
+              try {
+                localStorage.removeItem(accountStorageKey);
+                setAccountStorageFailed(false);
+              } catch {
+                setAccountStorageFailed(true);
+              }
+              setEpoch((value) => value + 1);
+              navigate(routes.dashboard.path);
+            })} />
+          </Inline>
+        }
         account={
           <ProductAccountMenu
             label="Account menu"
             name={identity.name}
             detail={identity.role}
             email={identity.email}
+            photoSrc={identity.photoSrc}
             items={[
               { id: "profile", label: "My profile", icon: <ProductIcon name="user" /> },
               { id: "settings", label: "Account settings", icon: <ProductIcon name="settings" /> },
@@ -1192,25 +1218,12 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               ...(activeRole === "dashboard"
                 ? [{ id: "activity", label: "My activity", icon: <ProductIcon name="calendar" /> }]
                 : []),
-              { id: "reset", label: "Reset scenario", icon: <ProductIcon name="reset" />, separatorBefore: true },
-              { id: "signout", label: "Sign out", icon: <ProductIcon name="signOut" /> },
+              { id: "signout", label: "Sign out", icon: <ProductIcon name="signOut" />, separatorBefore: true },
             ]}
             onSelect={(id) =>
               guardAccountAction(() => {
                 if (id === "signout") onSignOut();
-                else if (id === "reset") {
-                  setPersona("dashboard");
-                  update(initialState());
-                  setAccountPreferences({});
-                  try {
-                    localStorage.removeItem(accountStorageKey);
-                    setAccountStorageFailed(false);
-                  } catch {
-                    setAccountStorageFailed(true);
-                  }
-                  setEpoch((value) => value + 1);
-                  navigate(routes.dashboard.path);
-                } else if (id === "activity") navigate(routes.activity.path);
+                else if (id === "activity") navigate(routes.activity.path);
                 else if (id === "settings") navigate(routes.account.path);
                 else if (id === "profile" || id === "organizations" || id === "appearance" || id === "language")
                   navigate(accountSectionPath(id));

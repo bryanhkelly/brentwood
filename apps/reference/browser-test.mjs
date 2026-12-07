@@ -89,7 +89,7 @@ try {
   await page.getByRole("link", { name: /^Personal information/ }).click();
   await page.getByLabel("Preferred name").fill("Alex");
   await page.getByRole("link", { name: "Account overview", exact: true }).click();
-  await page.getByRole("button", { name: "Stay on page" }).click();
+  await page.getByRole("button", { name: "Stay on this page" }).click();
   assert.equal(await page.getByLabel("Preferred name").inputValue(), "Alex");
   await page.getByRole("button", { name: "Save preferences" }).click();
   await page.getByText("Preferences saved.", { exact: true }).waitFor();
@@ -140,7 +140,7 @@ try {
     await page.getByRole("progressbar", { name: "Overall lesson progress" }).getAttribute("aria-valuenow"),
     "2",
   );
-  await page.getByRole("button", { name: "Account menu" }).click();
+  await page.getByRole("button", { name: "Demo controls" }).click();
   await page.getByRole("menuitem", { name: "Reset scenario" }).click();
   assert.equal(
     await page.getByRole("progressbar", { name: "Overall lesson progress" }).getAttribute("aria-valuenow"),
@@ -166,7 +166,7 @@ try {
   await page.getByRole("button", { name: "Open class" }).click();
   assert.equal(await page.getByRole("tab", { name: "Gradebook" }).count(), 0);
   await verifySurface("facilitator-class");
-  await page.getByRole("button", { name: "Account menu" }).click();
+  await page.getByRole("button", { name: "Demo controls" }).click();
   await page.getByRole("menuitem", { name: "Reset scenario" }).click();
   for (const [path, name] of [
     ["/registrar", "registrar"],

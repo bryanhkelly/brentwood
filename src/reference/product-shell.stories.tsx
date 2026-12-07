@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
   Button,
+  AccountAppearancePreview,
   AccountIdentityCard,
   AccountSettingsDirectory,
   AccountPageNavigation,
@@ -369,6 +370,7 @@ function AccountSettingsExample() {
           emptyMessage="No matching settings."
           groups={[{ title: "Preferences", description: "Personalize your experience", items: [{ id: "appearance", label: "Appearance", description: "Choose a theme", href: "#appearance", icon: <ProductIcon name="appearance" /> }] }]}
         />
+        <AccountAppearancePreview theme="dark" />
         <Panel title="Display & motion" description="Choose your preferred movement in the workspace.">
           <SettingsList>
             <Field label="Motion preference" description="Choose whether to reduce animations." layout="row">
@@ -389,9 +391,9 @@ export const AccountSettings: Story = {
   render: () => <AccountSettingsExample />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const trigger = canvas.getByRole("button", { name: "Account menu (AM)" });
+    const trigger = canvas.getByRole("button", { name: "Account menu" });
     await userEvent.click(trigger);
-    const menu = within(canvas.getByRole("menu", { name: "Account menu (AM)" }));
+    const menu = within(canvas.getByRole("menu", { name: "Account menu" }));
     await expect(menu.getByRole("menuitem", { name: "My profile" })).toHaveFocus();
     await userEvent.keyboard("{ArrowDown}{Enter}");
     await expect(canvas.getByText("Selected action: settings")).toBeVisible();

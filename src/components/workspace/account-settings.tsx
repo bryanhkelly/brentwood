@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
-import { Grid, Inline, Stack } from "../ui/layout";
+import { Grid, Inline, Stack, Surface } from "../ui/layout";
 import { Link } from "../ui/link";
 import { Typography } from "../ui/typography";
 import { Avatar } from "./workspace-panel";
@@ -91,5 +91,33 @@ export function AccountSettingsDirectory({
         </section>
       ))}
     </Grid>
+  );
+}
+
+/** Token-driven preview of the appearance preference, without changing the surrounding page. */
+export function AccountAppearancePreview({ theme = "light", density = "standard" }: {
+  theme?: "light" | "dark" | "system";
+  density?: "standard" | "compact";
+}) {
+  return (
+    <div aria-hidden="true" data-theme={theme} data-density={density}
+      className="overflow-hidden border border-border bg-background text-foreground">
+      <div className="flex h-5 items-center gap-1.5 border-b border-border bg-card px-2">
+        <span className="size-2 bg-primary" />
+        <span className="h-1.5 w-12 bg-muted-foreground/60" />
+      </div>
+      <div className="grid grid-cols-[1fr_3fr]">
+        <div className="space-y-2 border-e border-border bg-card p-2">
+          {[0,1,2].map((id) => <div key={id} className="h-1.5 bg-muted-foreground/40" />)}
+        </div>
+        <Stack gap={density === "compact" ? "compact" : "standard"} className="p-2">
+          <div className="h-2 w-3/5 bg-foreground/60" />
+          <Grid columns={2} gap="compact">
+            <Surface tone="panel" padding="compact"><div className="h-2 bg-primary/70" /></Surface>
+            <Surface tone="panel" padding="compact"><div className="h-2 bg-muted-foreground/40" /></Surface>
+          </Grid>
+        </Stack>
+      </div>
+    </div>
   );
 }

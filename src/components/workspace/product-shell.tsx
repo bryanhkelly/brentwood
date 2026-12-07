@@ -511,11 +511,12 @@ export function ProductAccountMenu({
 }) {
   return (
     <DropdownMenu
-      label={`${label} (${name.trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join("")})`}
+      label={label}
       appearance="ghost"
       triggerContent={
         <>
-          <Avatar name={name} photoSrc={photoSrc} />
+          <Avatar name={name} photoSrc={photoSrc} fallbackIcon="user" />
+          <span className="hidden sm:inline">{label}</span>
           <ProductIcon name="expand" size="compact" />
         </>
       }
@@ -536,15 +537,17 @@ export function ProductAccountMenu({
 }
 
 /** Icon-only global navigation action with a visible tooltip and accessible link name. */
-export function ProductNotificationLink({ href, label }: { href: string; label: string }) {
+export function ProductNotificationLink({ href, label, unread = 0 }: { href: string; label: string; unread?: number }) {
   return (
     <Tooltip content={label} describe={false}>
       <a
         href={href}
-        aria-label={label}
-        className="inline-flex size-[var(--control-height-standard)] items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
+        aria-label={unread > 0 ? `${label}, ${unread} unread` : label}
+        className="relative inline-flex size-[var(--control-height-standard)] items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
       >
         <ProductIcon name="notifications" size="emphasis" />
+        {unread > 0 && <span aria-hidden="true" className="absolute end-1 top-1 size-2 rounded-full bg-primary ring-2 ring-card" />}
+        {unread > 0 && <span className="sr-only">{unread} unread</span>}
       </a>
     </Tooltip>
   );
