@@ -1,0 +1,3 @@
+# Independent educator commercial agreements
+
+Added fictional versioned faculty offers, explicit acceptance, per-Class pinned commercial terms, simulated paid registration and settlement, and earnings projections. All presentation uses existing Brentwood public components; no public exports, CSS overrides or live services. The site and educator views share one browser-local state. Fixed sponsor and contract compensation remains conditional, and rental obligations exceeding collected tuition cannot be settled. Previous reference application CI passed, but broader formatting and Storybook failures remained. Current verification and visual acceptance are pending. No new test suite was introduced.

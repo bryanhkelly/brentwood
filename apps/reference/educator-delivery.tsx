@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  ActionDialog,
   Button,
   ClassRegistrationPage,
   Notice,
@@ -12,7 +13,7 @@ import {
   type AttendanceRecord,
 } from "@becomuna/brentwood";
 import { exampleClassArtwork } from "../../src/reference/fixtures/example-record-images";
-import { practiceMeetings, practiceSiteName, registerPracticeLearner, savePracticeAttendance, tuitionLabel } from "./educator-state";
+import { canSimulatePayment, money, practiceMeetings, practiceSiteName, registerPracticeLearner, savePracticeAttendance, simulatePayment, tuitionLabel } from "./educator-state";
 import { educatorCourses } from "./curriculum";
 import { educatorCoursePath, routes } from "./routes";
 import { siteProjection, type PilotState } from "./state";
@@ -31,9 +32,11 @@ function Unpublished({ go }: Pick<Props, "go">) {
 }
 
 export function EducatorRegistration({ id, state, update, go }: Props) {
+  const [confirm, setConfirm] = useState(false);
   const practice = state.practice.offerings.find((item) => item.id === id);
   if (practice?.status !== "published") return <Unpublished go={go} />;
   return (
+    <>
     <ClassRegistrationPage
       state={{
         kind: "ready",
@@ -51,16 +54,22 @@ export function EducatorRegistration({ id, state, update, go }: Props) {
           participation: "Noncredit · " + tuitionLabel(practice.tuition),
           commands: (
             <Button
-              disabled={practice.registered || practice.tuition > 0}
-              onClick={() => update({ ...state, practice: registerPracticeLearner(state.practice, id) })}
+              disabled={practice.registered || (practice.tuition > 0 && !canSimulatePayment(state.practice, practice))}
+              onClick={() => practice.tuition > 0 ? setConfirm(true) : update({ ...state, practice: registerPracticeLearner(state.practice, id) })}
             >
-              {practice.registered ? "Registration confirmed" : practice.tuition > 0 ? "Paid checkout not available" : "Confirm registration"}
+              {practice.registered ? "Registration confirmed" : practice.tuition > 0 ? "Review simulated payment" : "Confirm registration"}
             </Button>
           ),
         },
       }}
       actions={<Button variant="outline" onClick={() => go(routes.publicEducator.path)}>View instructor</Button>}
+      notice={practice.tuition > 0 ? <Notice>Reference demonstration only. No payment details are collected and no money moves.</Notice> : undefined}
     />
+    <ActionDialog open={confirm} title="Confirm simulated tuition payment" description={"Record a fictional payment of " + money(practice.tuition * 100) + " and confirm enrollment. No money will be charged."} confirmLabel="Simulate payment" onClose={() => setConfirm(false)} onConfirm={() => {
+      update({ ...state, practice: simulatePayment(state.practice, id) });
+      setConfirm(false);
+    }} />
+    </>
   );
 }
 

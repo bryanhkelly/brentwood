@@ -38,14 +38,14 @@ export function routePersona(route: ReturnType<typeof resolveRoute>): Persona | 
   )
     return "dashboard";
   if (
-    ["practice", "affiliations", "educatorCurriculum", "offerings", "educatorEarnings", "educatorProfile"].includes(
+    ["practice", "affiliations", "educatorCurriculum", "offerings", "educatorEarnings", "educatorProfile", "educatorAgreements"].includes(
       route.kind,
     )
   )
     return "practice";
   if (route.kind === "educatorDelivery" || route.kind === "educatorCurriculumDetail") return "practice";
   if (route.kind === "educatorRegistration") return "dashboard";
-  if (["faculty", "facultyReview", "entrepreneurClass"].includes(route.kind)) return "siteHome";
+  if (["faculty", "facultyReview", "entrepreneurClass", "siteAgreements"].includes(route.kind)) return "siteHome";
   const executive = ["intelligence", "geography", "funding", "impact", "reports", "analysis"].includes(route.kind);
   const platform = route.kind === "platform";
   return executive

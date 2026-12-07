@@ -65,6 +65,18 @@ export const routes = {
     label: "AI workshop registration",
     icon: "class",
   },
+  educatorAgreements: {
+    path: "/teaching/practice/agreements",
+    catalogId: "commerce.billing",
+    label: "My agreements",
+    icon: "evidence",
+  },
+  siteAgreements: {
+    path: "/organizations/community/sites/center/faculty-agreements",
+    catalogId: "commerce.billing",
+    label: "Faculty agreements",
+    icon: "evidence",
+  },
   educatorEarnings: {
     path: "/teaching/earnings",
     catalogId: "commerce.billing",
@@ -429,6 +441,8 @@ export function resolveRoute(path: string) {
   if (path === routes.facultyReview.path) return { kind: "facultyReview" } as const;
   const entrepreneurClass = /^\/classes\/(ai-business|offering-[1-9]\d*)$/.exec(path);
   if (entrepreneurClass) return { kind: "entrepreneurClass", offeringId: entrepreneurClass[1]! } as const;
+  if (path === routes.educatorAgreements.path) return { kind: "educatorAgreements" } as const;
+  if (path === routes.siteAgreements.path) return { kind: "siteAgreements" } as const;
   if (path === routes.educatorEarnings.path) return { kind: "educatorEarnings" } as const;
   const educatorDelivery = /^\/teaching\/practice\/classes\/(ai-business|offering-[1-9]\d*)$/.exec(path);
   if (educatorDelivery) return { kind: "educatorDelivery", offeringId: educatorDelivery[1]! } as const;

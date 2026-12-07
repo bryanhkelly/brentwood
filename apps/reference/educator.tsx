@@ -27,6 +27,13 @@ import {
 } from "@becomuna/brentwood";
 import {
   acceptFaculty,
+  activeAgreement,
+  agreementLabel,
+  agreementTerms,
+  allocation,
+  money,
+  permitsTuition,
+  pinnedAgreement,
   approveOffering,
   inviteFaculty,
   practiceMeetings,
@@ -43,7 +50,7 @@ import { educatorCourses, primaryEducatorCourse } from "./curriculum";
 import { instructorFor, siteProjection, type PilotState } from "./state";
 
 type Kind =
-  "practice" | "affiliations" | "offerings" | "faculty" | "facultyReview" | "entrepreneurClass" | "educatorEarnings";
+  "practice" | "affiliations" | "offerings" | "faculty" | "facultyReview" | "entrepreneurClass";
 
 export function EducatorExperience({
   kind,
@@ -70,6 +77,7 @@ export function EducatorExperience({
   const practice = state.practice;
   const courses = educatorCourses(state);
   const course = courses.find((item) => item.id === courseId);
+  const terms = activeAgreement(practice, siteId);
   const visible = practice.offerings.filter((item) => kind !== "facultyReview" || item.site === siteId);
   const proposal = visible.find((item) => item.id === (id ?? selectedId)) ?? (!id ? visible.at(-1) : undefined);
   const published = practice.offerings.filter((item) => item.status === "published");
@@ -92,7 +100,6 @@ export function EducatorExperience({
     faculty: "Faculty",
     facultyReview: "Class proposals",
     entrepreneurClass: "Class record",
-    educatorEarnings: "Earnings",
   };
   if (kind === "entrepreneurClass" && proposal?.status === "published") {
     return (
@@ -109,6 +116,7 @@ export function EducatorExperience({
               { label: "Instructor", value: instructor },
               { label: "Participation", value: "Noncredit" },
               { label: "Price", value: tuitionLabel(proposal.tuition) },
+              { label: "Commercial agreement", value: pinnedAgreement(practice, proposal)?.id ?? "None" },
               { label: "Curriculum version", value: String(proposal.version) },
             ],
             summary: [{ id: "enrolled", label: "Enrolled", value: proposal.registered ? "1" : "0" }],
@@ -184,7 +192,7 @@ export function EducatorExperience({
                   ["Active sites", String(practiceSites.filter((key) => practice.affiliations[key] === "active").length)],
                   ["Published classes", String(published.length)],
                   ["Class enrollments", String(published.filter((item) => item.registered).length)],
-                  ["Recorded earnings", "$0"],
+                  ["Simulated settled payout", money(published.filter((item) => item.payment === "settled").reduce((total, item) => total + allocation(pinnedAgreement(practice, item), item.tuition * 100).educator, 0))],
                 ].map(([label, value]) => (
                   <Panel key={label} title={label}>
                     <Typography variant="metric">{value}</Typography>
@@ -218,11 +226,12 @@ export function EducatorExperience({
               <DashboardPanel title="Practice readiness">
                 <Stack>
                   <RecordFacts columns={1} items={[
-                    { label: "Faculty agreement", value: practice.affiliations[siteId] },
+                    { label: "Accepted commercial terms", value: String(practiceSites.filter((key) => !!activeAgreement(practice, key)).length) },
                     { label: "Curriculum", value: state.educatorCurriculum.published === null ? "Draft" : "Published" },
                     { label: "Class", value: proposal?.status ?? "Not submitted" },
                   ]} />
                   <Button variant="outline" onClick={open("educatorProfile")}>Edit professional profile</Button>
+                  <Button variant="outline" onClick={open("educatorAgreements")}>Manage agreements</Button>
                 </Stack>
               </DashboardPanel>
               <DashboardPanel title="Sponsored opportunities">
@@ -250,6 +259,7 @@ export function EducatorExperience({
             </Button>
             <Button variant="outline" onClick={open("affiliations")}>Open educator view</Button>
             <Button variant="outline" onClick={open("facultyReview")}>Review class proposals</Button>
+            <Button variant="outline" onClick={open("siteAgreements")}>Faculty agreements</Button>
           </Inline>
         }
         table={{
@@ -285,9 +295,11 @@ export function EducatorExperience({
                   <RecordFacts items={[
                     { label: "Facilities", value: "Room A · subject to scheduling" },
                     { label: "Classes", value: String(practice.offerings.filter((item) => item.site === key).length) },
+                    { label: "Commercial terms", value: activeAgreement(practice, key) ? agreementLabel(activeAgreement(practice, key)!.model) : "No commercial agreement" },
                   ]} />
                   {practice.affiliations[key] === "invited" && <Button onClick={() => set(acceptFaculty(practice, key))}>Accept faculty invitation</Button>}
                   {practice.affiliations[key] === "active" && <Button variant="outline" onClick={open("offerings")}>Manage offerings</Button>}
+                  <Button variant="outline" onClick={open("educatorAgreements")}>Review commercial agreements</Button>
                   <Button variant="outline" onClick={open("faculty")}>Open site faculty view</Button>
                 </Stack>
               </Panel>
@@ -318,6 +330,7 @@ export function EducatorExperience({
                     { label: "Curriculum", value: (courses.find((item) => item.id === proposal.course)?.title ?? proposal.title) + " · Version " + proposal.version },
                     { label: "Schedule", value: "Four weekly sessions from " + proposal.start },
                     { label: "Tuition", value: tuitionLabel(proposal.tuition) },
+                    { label: "Pinned commercial terms", value: pinnedAgreement(practice, proposal) ? agreementTerms(pinnedAgreement(practice, proposal)!) : "No commercial agreement" },
                   ]} />
                   <Inline>
                     {kind === "facultyReview" && proposal.status === "submitted" && <Button onClick={() => set(approveOffering(practice, proposal.id))}>Approve class proposal</Button>}
@@ -343,14 +356,22 @@ export function EducatorExperience({
                     <Field label="Capacity"><Input type="number" min={1} max={24} value={capacity} onChange={(event) => setCapacity(event.target.value)} /></Field>
                     <Field label="Tuition (USD)"><Input type="number" min={0} max={10000} value={tuition} onChange={(event) => setTuition(event.target.value)} /></Field>
                   </Grid>
+                  <RecordFacts items={[
+                    { label: "Accepted commercial terms", value: terms ? agreementTerms(terms) : "Free community classes only" },
+                    { label: "Estimated gross at capacity", value: money(Math.max(0, Number(capacity) * Number(tuition) * 100) || 0) },
+                  ]} />
+                  {!permitsTuition(terms, Number(tuition)) && (
+                    <Notice>Tuition must match the accepted site agreement. Review commercial terms before submitting.</Notice>
+                  )}
                   <Inline>
-                    <Button disabled={!course || course.curriculum.published === null || practice.affiliations[siteId] !== "active" || !tuition.trim() || !validOffering({ site: siteId, course: courseId, title, start, capacity: Number(capacity), tuition: Number(tuition) })}
+                    <Button disabled={!course || course.curriculum.published === null || practice.affiliations[siteId] !== "active" || !tuition.trim() || !permitsTuition(terms, Number(tuition)) || !validOffering({ site: siteId, course: courseId, title, start, capacity: Number(capacity), tuition: Number(tuition) })}
                       onClick={() => {
                         if (!course) return;
                         const next = submitOffering(practice, course.curriculum, { site: siteId, course: courseId, title, start, capacity: Number(capacity), tuition: Number(tuition) });
                         if (next !== practice) { set(next); setSelectedId(next.offerings.at(-1)!.id); }
                       }}>Submit class proposal</Button>
                     <Button variant="outline" onClick={open("affiliations")}>Review faculty affiliation</Button>
+                    <Button variant="outline" onClick={open("educatorAgreements")}>Review agreements</Button>
                     <Button variant="outline" onClick={open("educatorCurriculum")}>Publish curriculum first</Button>
                   </Inline>
                 </Stack>
@@ -358,23 +379,6 @@ export function EducatorExperience({
             )}
             <Button variant="outline" onClick={open(kind === "offerings" ? "facultyReview" : "offerings")}>{kind === "offerings" ? "Open site review" : "Open educator offerings"}</Button>
           </Stack>
-        ) : kind === "educatorEarnings" ? (
-          <Panel title="Practice finances" description="Illustrative agreement; no real money or payment processing.">
-            <Stack>
-              <RecordFacts
-                label="Earnings summary"
-                items={[
-                  { label: "Full-capacity gross tuition (illustrative)", value: tuitionLabel(published.reduce((sum, item) => sum + item.tuition * item.capacity, 0)) },
-                  { label: "Tuition collected", value: "$0" },
-                  { label: "Sponsor compensation confirmed", value: "$0" },
-                  { label: "Site settlement", value: "$0" },
-                  { label: "Educator payout", value: "$0" },
-                ]}
-              />
-              <Notice>Full-capacity tuition is an estimate, not earnings. Paid checkout and settlements are not enabled.</Notice>
-              <Button onClick={open("practice")}>Return to practice</Button>
-            </Stack>
-          </Panel>
         ) : (
           <Notice>No published class is available.</Notice>
         )}

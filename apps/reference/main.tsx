@@ -33,6 +33,7 @@ import { extendedPages } from "./extended";
 import { CurriculumExperience } from "./curriculum";
 import { ClassroomConnectExperience } from "./classroom-connect";
 import { EducatorExperience } from "./educator";
+import { EducatorCommerce } from "./educator-commerce";
 import { EducatorDelivery, EducatorRegistration } from "./educator-delivery";
 import { CatalogExperience } from "./catalog";
 import { OutreachExperience } from "./outreach";
@@ -308,6 +309,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 routes.site,
                 routes.faculty,
                 routes.facultyReview,
+                routes.siteAgreements,
                 routes.programs,
                 routes.deployments,
                 routes.classes,
@@ -350,6 +352,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                       routes.educatorCurriculum,
                       routes.offerings,
 
+                      routes.educatorAgreements,
                       routes.educatorEarnings,
                       routes.educatorProfile,
                       routes.calendar,
@@ -434,14 +437,17 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         go={navigate}
       />
     );
+  } else if (route.kind === "educatorAgreements" || route.kind === "siteAgreements" || route.kind === "educatorEarnings") {
+    page = (
+      <EducatorCommerce key={route.kind + epoch} kind={route.kind} state={state} update={update} go={navigate} />
+    );
   } else if (
     route.kind === "practice" ||
     route.kind === "affiliations" ||
     route.kind === "offerings" ||
     route.kind === "faculty" ||
     route.kind === "facultyReview" ||
-    route.kind === "entrepreneurClass" ||
-    route.kind === "educatorEarnings"
+    route.kind === "entrepreneurClass"
   ) {
     page = <EducatorExperience key={path + epoch} kind={route.kind} id={route.kind === "entrepreneurClass" ? route.offeringId : undefined} state={state} update={update} go={navigate} />;
   } else if (route.kind === "teacher") {
