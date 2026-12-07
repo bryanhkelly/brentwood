@@ -463,9 +463,22 @@ export function launchPreparationEvidence(state: PilotState) {
     {
       id: "facilities",
       title: "Facilities & Resources",
-      evidence: "Delivery: " + delivery + " · Room A · 24 seats. Review the existing site record.",
-      fingerprint: JSON.stringify([site.site, plan.site, site.capacity]),
-      available: validLaunchSite(plan.site),
+      evidence:
+        delivery === "digital"
+          ? "Online delivery selected; physical room planning is not applicable."
+          : state.launch.facilityPlan
+            ? state.launch.facilityPlan.room +
+              " · " +
+              state.launch.facilityPlan.occupancy +
+              " maximum occupancy · " +
+              state.launch.facilityPlan.devices +
+              " learner devices. Self-reported planning evidence."
+            : "Save the facility plan before reviewing physical delivery readiness.",
+      fingerprint: JSON.stringify([site.site, plan.site, site.capacity, state.launch.facilityPlan ?? null]),
+      available:
+        validLaunchSite(plan.site) &&
+        (delivery === "digital" ||
+          (!!state.launch.facilityPlan && Number(state.launch.facilityPlan.occupancy) >= site.capacity)),
     },
     {
       id: "team",
