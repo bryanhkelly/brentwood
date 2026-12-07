@@ -12,18 +12,28 @@ export function DashboardLayout({
   wallpaper,
   quickActions,
   primary,
+  featured,
+  tasks,
   rail,
+  composition = "primary",
   footer,
   className,
 }: {
   wallpaper?: React.ReactNode;
   quickActions?: React.ReactNode;
   primary: React.ReactNode;
+  /** Functional hero stays in the primary column, unlike full-width editorial content. */
+  featured?: React.ReactNode;
+  /** Role-authorized, ordered task preview at the top of the contextual rail. */
+  tasks?: React.ReactNode;
   rail?: React.ReactNode;
+  /** Primary = 75/25; contextual = 66/33; both stack when space is constrained. */
+  composition?: "primary" | "contextual";
   footer?: React.ReactNode;
   className?: string;
 }) {
   const { strings } = useBrentwood();
+  const hasRail = !!(tasks || rail);
   return (
     <div className={cn("can-dashboard space-y-5", className)}>
       {wallpaper}
@@ -32,10 +42,14 @@ export function DashboardLayout({
           {quickActions}
         </nav>
       )}
-      <div className="can-dashboard-grid grid min-w-0 items-start gap-5" data-rail={!!rail}>
-        <div className="min-w-0 space-y-5">{primary}</div>
-        {rail && (
-          <aside aria-label={strings.dashboard.calendarAndUpdates} className="min-w-0 space-y-4">
+      <div className="can-dashboard-grid grid min-w-0 items-start gap-5" data-rail={hasRail} data-composition={composition}>
+        <div className="min-w-0 space-y-5" data-dashboard-primary="">
+          {featured}
+          {primary}
+        </div>
+        {hasRail && (
+          <aside aria-label={strings.dashboard.calendarAndUpdates} className="min-w-0 space-y-4" data-dashboard-rail="">
+            {tasks && <div data-dashboard-tasks="">{tasks}</div>}
             {rail}
           </aside>
         )}
