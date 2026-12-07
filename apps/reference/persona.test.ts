@@ -51,3 +51,18 @@ test("academic records and scoring destinations preserve the intended reference 
   assert.equal(routePersona(resolveRoute("/assessment-scoring/demo-secondary")), "teaching");
   assert.equal(routePersona(resolveRoute("/academic-records/demo-secondary")), "registrar");
 });
+
+test("scoped reporting selects the workspace for the organization level", () => {
+  for (const organizationId of ["national-denomination", "regional-jurisdiction"]) {
+    assert.equal(routePersona(resolveRoute(`/workspace/reporting/${organizationId}`)), "intelligence");
+  }
+  for (const organizationId of [
+    "local-congregation",
+    "community-university",
+    "theological-institute",
+    "secondary-academy",
+  ]) {
+    assert.equal(routePersona(resolveRoute(`/workspace/reporting/${organizationId}`)), "siteHome");
+  }
+  assert.equal(routePersona(resolveRoute("/workspace/reporting")), undefined);
+});

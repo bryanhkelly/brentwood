@@ -1315,6 +1315,33 @@ try {
   await page.reload();
   await page.getByRole("row", { name: /Digital information skills assessment.*4 \/ 5/ }).waitFor();
 
+  // System broadcasts are separate from personal notification receipts.
+  await page.goto(origin + "/#/platform/accounts");
+  await page.getByRole("button", { name: "System announcements", exact: true }).click();
+  const announcements = page.getByRole("dialog", { name: "Manage system announcements" });
+  await announcements.getByLabel("Title", { exact: true }).fill("Learner service bulletin");
+  await announcements.getByLabel("Message", { exact: true }).fill("Review the service update.");
+  await announcements.getByLabel("Severity").selectOption("danger");
+  await announcements.getByLabel("Audience").selectOption("dashboard");
+  await announcements.getByLabel("Require acknowledgment").check();
+  await announcements.getByRole("button", { name: "Publish announcement" }).click();
+  await page.goto(origin + "/#/family");
+  const broadcasts = page.getByRole("region", { name: "System announcements", exact: true });
+  assert.equal(await broadcasts.getByText("Learner service bulletin").count(), 0);
+  await page.goto(origin + "/#/learning");
+  await broadcasts.getByText("Learner service bulletin").waitFor();
+  await broadcasts.getByRole("button", { name: "Acknowledge Learner service bulletin" }).click();
+  await page.reload();
+  await broadcasts.getByText("Acknowledged", { exact: true }).waitFor();
+  await broadcasts.getByText("Learner service bulletin").waitFor();
+  await page.goto(origin + "/#/platform/accounts");
+  await page.getByRole("button", { name: "System announcements", exact: true }).click();
+  await announcements.getByRole("button", { name: "Withdraw Learner service bulletin" }).click();
+  await announcements.getByLabel("Filter announcements").selectOption("Withdrawn");
+  await announcements.getByText("Learner service bulletin", { exact: true }).waitFor();
+  await announcements.getByRole("button", { name: "Close", exact: true }).click();
+  await page.goto(origin + "/#/learning");
+  assert.equal(await broadcasts.getByText("Learner service bulletin").count(), 0);
   assert.deepEqual(external, [], "Reference app attempted external network access");
   assert.deepEqual(errors, [], "Reference app raised browser errors");
   console.log("Reference learner journey passed");

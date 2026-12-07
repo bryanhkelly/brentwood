@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { ReferenceAsk } from "./ask";
+import { useDemoSystemAnnouncements, SystemAnnouncementManager } from "./system-announcements";
 import {
   AccountAccessPage,
   ProductAccountMenu,
@@ -431,6 +432,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const isShared = sharedKinds.some((kind) => kind === route.kind);
   const isExtended = Object.hasOwn(extendedPages, route.kind);
   const activeRole = routePersona(route) ?? persona;
+  const systemAnnouncements = useDemoSystemAnnouncements(activeRole);
   const accountValues = accountPreferences[activeRole] ?? {};
   const paneSize = (value: string | undefined) => (value === "compact" || value === "wide" ? value : "standard");
   const identity = accountIdentity(activeRole, state, accountValues);
@@ -1810,6 +1812,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       timeZone={accountValues.timezone ?? "America/Los_Angeles"}
     >
       <ProductShell
+        systemAnnouncements={systemAnnouncements.channel}
         homePresentation={
           isHome
             ? {
@@ -1919,6 +1922,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         }
         actions={
           <Inline gap="compact">
+            {activeRole === "platform" && <SystemAnnouncementManager model={systemAnnouncements} />}
             <Tooltip content="Ask" describe={false}>
               <Button
                 variant="ghost"
@@ -2003,6 +2007,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   update(initialState(), true);
                   setAccountPreferences({});
                   resetReferenceGuidance();
+                  systemAnnouncements.reset();
                   setAskOpen(false);
                   setReturnPaths({});
                   try {
