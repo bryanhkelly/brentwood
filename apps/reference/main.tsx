@@ -1292,6 +1292,17 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         ),
       };
     });
+  function updateClassroomProjection(classroom: PilotState["classroom"]) {
+    const classroomLearner = restoreClassroomLearner(state.classroomLearner, classroom);
+    update({
+      ...state,
+      classroom,
+      classroomLearner,
+      classroomEvidence: classroomLearner.pairedCode
+        ? state.classroomEvidence
+        : disconnectDevice(state.classroomEvidence),
+    });
+  }
   let page: ReactNode;
   if (route.kind === "virtualMeeting") {
     const host = activeRole === "teaching";
@@ -1301,6 +1312,23 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         title={pilotClass.title}
         host={host}
         name={identity.name}
+        classroomConnect={
+          host ? (
+            <FacilitatorSessionExample
+              embedded
+              projection={state.classroom}
+              onProjectionChange={updateClassroomProjection}
+              participation={
+                <ClassroomEvidencePanel
+                  state={state.classroomEvidence}
+                  update={(classroomEvidence) => update({ ...state, classroomEvidence })}
+                />
+              }
+            />
+          ) : (
+            <ClassroomConnectExperience embedded state={state} update={update} go={navigate} />
+          )
+        }
         onReturn={() => navigate(host ? staffClassPath(pilotClass.id, "instructor") : classPath(pilotClass.id))}
       />
     ) : (
@@ -2413,17 +2441,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       <FacilitatorSessionExample
         key={epoch}
         projection={state.classroom}
-        onProjectionChange={(classroom) => {
-          const classroomLearner = restoreClassroomLearner(state.classroomLearner, classroom);
-          update({
-            ...state,
-            classroom,
-            classroomLearner,
-            classroomEvidence: classroomLearner.pairedCode
-              ? state.classroomEvidence
-              : disconnectDevice(state.classroomEvidence),
-          });
-        }}
+        onProjectionChange={updateClassroomProjection}
         participation={
           <ClassroomEvidencePanel
             state={state.classroomEvidence}
