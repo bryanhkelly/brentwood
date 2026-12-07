@@ -73,6 +73,7 @@ import { StudentCare } from "./student-care";
 import { LearningOperations } from "./learning-operations";
 import { SiteOperations } from "./site-operations";
 import { homeFor, personas, readPersona, routePersona, type Persona } from "./persona";
+import { LaunchOnboarding } from "./launch-onboarding";
 import { ProfessionalExample } from "../../src/reference/fixtures/professional-profile-page-example";
 import { AdminExperience, type AdminKind } from "./admin";
 import { SharedExperience, type SharedKind } from "./shared";
@@ -1014,6 +1015,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   } else if (isExtended) {
     const Experience = extendedPages[route.kind as keyof typeof extendedPages];
     page = <Experience key={route.kind + epoch} />;
+  } else if (route.kind === "launchOnboarding") {
+    page = (
+      <LaunchOnboarding
+        key={route.audience + epoch}
+        audience={route.audience}
+        drafts={state.launch.audienceDrafts ?? {}}
+        update={(audienceDrafts) => update({ ...state, launch: { ...state.launch, audienceDrafts } })}
+      />
+    );
   } else if (route.kind === "launch") {
     page = (
       <LaunchExample
@@ -1041,6 +1051,13 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         }))}
         onReadinessReview={() => update({ ...state, launch: { ...state.launch, review: true } })}
         stageContent={{
+          Overview: (
+            <LaunchDestinations items={[
+              { label: "Family onboarding", path: "/launch/family", detail: "Application and document preparation." },
+              { label: "Student onboarding", path: "/launch/student", detail: "Profile and learning choices." },
+              { label: "Staff onboarding", path: "/launch/staff", detail: "Responsibilities and qualifications." },
+            ]} />
+          ),
           Establish: (
             <LaunchDestinations
               items={[
