@@ -136,6 +136,11 @@ export function completeDemoLesson(state: EcosystemState, id: string, lesson: st
   return { ...state, [id]: [...completed, lesson] };
 }
 
+// Stable URL-compatible keys for the fixed fictional lesson catalog.
+export function demoLessonId(lesson: string) {
+  return lesson.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
 export function demoRegistrationPath(id: string) {
   return "/register/" + encodeURIComponent(id);
 }

@@ -104,7 +104,7 @@ import { Participation } from "./participation";
 import { StudentCare } from "./student-care";
 import { LearningOperations } from "./learning-operations";
 import { DemoOfferingClass, DemoOfferingRegistration } from "./ecosystem-learning";
-import { demoOfferings, demoRegistrationPath } from "./ecosystem-state";
+import { demoLessonId, demoOfferings, demoRegistrationPath } from "./ecosystem-state";
 import { SiteOperations } from "./site-operations";
 import { homeFor, personas, readPersona, routePersona, type Persona } from "./persona";
 import { LaunchAudienceReview, LaunchOnboarding } from "./launch-onboarding";
@@ -600,11 +600,18 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               { path: classPath(pilotClass.id), label: pilotClass.title, detail: pilotClass.description },
               ...demoOfferings
                 .filter((offering) => Object.hasOwn(state.ecosystem, offering.id))
-                .map((offering) => ({
-                  path: classPath(offering.id),
-                  label: offering.title,
-                  detail: offering.organization + " · " + offering.description,
-                })),
+                .flatMap((offering) => [
+                  {
+                    path: classPath(offering.id),
+                    label: offering.title,
+                    detail: offering.organization + " · " + offering.description,
+                  },
+                  ...offering.lessons.map((lesson) => ({
+                    path: classPath(offering.id, { lesson: demoLessonId(lesson), tab: "overview" }),
+                    label: lesson,
+                    detail: offering.title + " · " + offering.organization,
+                  })),
+                ]),
               ...pilotLessons.map((lesson) => ({
                 path: classPath(pilotClass.id, { lesson: lesson.id, tab: "overview" }),
                 label: lesson.title,
@@ -1083,7 +1090,14 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     );
   } else if (route.kind === "class" && demoOfferings.some((offering) => offering.id === route.classId)) {
     page = (
-      <DemoOfferingClass key={route.classId + epoch} id={route.classId} state={state} update={update} go={navigate} />
+      <DemoOfferingClass
+        key={route.classId + epoch}
+        id={route.classId}
+        lessonId={route.lesson}
+        state={state}
+        update={update}
+        go={navigate}
+      />
     );
   } else if (route.kind === "demoRegistration") {
     page = <DemoOfferingRegistration id={route.offeringId} state={state} update={update} go={navigate} />;

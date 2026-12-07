@@ -947,6 +947,34 @@ try {
   await page.getByRole("button", { name: "Open class National Leadership Initiative" }).waitFor();
   await page.goto(origin + "/#/intelligence");
   await page.getByText("National initiative completions: 2", { exact: true }).waitFor();
+  // Adult learning: retain individual lesson context and reconcile learner and registrar projections.
+  for (const [id, title, lesson, slug] of [
+    ["demo-finance", "Financial Wellness", "Saving", "saving"],
+    ["demo-technology", "Technology for Older Adults", "Email", "email"],
+  ]) {
+    await page.goto(origin + "/#/register/" + id);
+    await page.getByRole("heading", { name: title, exact: true, level: 1 }).waitFor();
+    await page.getByRole("button", { name: "Confirm registration", exact: true }).click();
+    await page.getByRole("button", { name: "Open my class", exact: true }).click();
+    await page.getByRole("button", { name: "Open " + lesson, exact: true }).click();
+    await page.waitForURL("**/learning/classes/" + id + "?lesson=" + slug + "&tab=overview");
+    await page.reload();
+    await page.getByRole("heading", { name: lesson, exact: true, level: 2 }).waitFor();
+    await page.getByRole("button", { name: "Mark activity complete", exact: true }).click();
+    await page.getByRole("button", { name: "Activity completed", exact: true }).waitFor();
+    await page.goto(origin + "/#/learning");
+    await page.getByRole("button", { name: "Open class " + title }).waitFor();
+  }
+  await page.goto(origin + "/#/");
+  await page.getByText("Learning activities completed: 9", { exact: true }).waitFor();
+  await page.goto(origin + "/#/enrollments");
+  await page.getByRole("tab", { name: "Placements", exact: true }).click();
+  await page.getByText("Financial Wellness", { exact: true }).first().waitFor();
+  await page.getByText("Technology for Older Adults", { exact: true }).first().waitFor();
+  for (const id of ["demo-after-school", "demo-secondary", "demo-ministry"]) {
+    await page.goto(origin + "/#/register/" + id);
+    assert.equal(await page.getByRole("button", { name: "Confirm registration", exact: true }).isDisabled(), true);
+  }
   assert.deepEqual(external, [], "Reference app attempted external network access");
   assert.deepEqual(errors, [], "Reference app raised browser errors");
   console.log("Reference learner journey passed");

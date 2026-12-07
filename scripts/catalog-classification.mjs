@@ -11,7 +11,7 @@
 export const LAYERS = ["core", "pattern", "domain", "analytics"];
 export const STABILITIES = ["foundation-candidate", "candidate", "experimental"];
 
-const ANALYTICS_MODULE = /^workspace\/(report-|stat-card|geographic-evidence)/;
+const ANALYTICS_MODULE = /^workspace\/(report-|stat-card|geographic-evidence|intelligence-pages$)/;
 const CORE_WORKSPACE_MODULES = new Set([
   "workspace/notice",
   "workspace/empty-state",
@@ -29,7 +29,6 @@ const DOMAIN_MODULES = new Set([
   "workspace/instructional-media",
   "workspace/learner-class-page",
   "workspace/staff-instruction-pages",
-  "workspace/visual-choice-fields",
 ]);
 
 const EXPERIMENTAL_MODULES = new Set([

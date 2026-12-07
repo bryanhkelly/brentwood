@@ -43,6 +43,7 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
   const a = attendanceFor(state, "alex");
   const roster = enrolledPeople(state);
   const site = siteProjection(state);
+  const centerOfferings = demoOfferings.filter((offering) => offering.site === "Community Learning Center");
   const recorded = roster.filter((row) => Boolean(state.attendance[row.id + ":m3"])).length;
   const m = (id: string, label: string, value: number | null, definition: string, path?: string): Measure => ({
     id,
@@ -77,7 +78,25 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
   ];
   switch (persona) {
     case "dashboard":
-      return { title: "My learning intelligence", scope: "Alex Morgan · own pilot learning", measures: personal };
+      return {
+        title: "My learning intelligence",
+        scope: "Alex Morgan · own learning",
+        measures: [
+          {
+            ...personal[0]!,
+            value: p.value + Object.values(state.ecosystem).reduce((total, lessons) => total + lessons.length, 0),
+            definition: "Completed activities in the pilot and enrolled fictional offerings.",
+          },
+          ...personal.slice(1),
+          m(
+            "additional-completions",
+            "Additional classes completed",
+            demoCompletionCount(state.ecosystem, demoOfferings),
+            "Enrolled additional offerings with all required demonstration activities completed.",
+            routes.learning.path,
+          ),
+        ],
+      };
     case "family":
       return { title: "Family intelligence", scope: "Alex Morgan · represented learner", measures: personal };
     case "teaching":
@@ -174,10 +193,22 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
     case "siteHome":
       return {
         title: "Site intelligence",
-        scope: site.site + " · local pilot",
+        scope: site.site + " · local learning",
         measures: [
-          m("enrolled", "Enrolled learners", site.enrolled, "Confirmed local pilot roster.", routes.classes.path),
-          m("available", "Available places", site.available, "Unoccupied pilot seats."),
+          m(
+            "enrolled",
+            "Program registrations",
+            site.enrolled + demoEnrollmentCount(state.ecosystem, centerOfferings),
+            "Confirmed pilot roster and additional local registrations; not unique people.",
+            routes.classes.path,
+          ),
+          m(
+            "available",
+            "Available places",
+            site.available + centerOfferings.reduce((total, offering) => total + offering.capacity, 0) -
+              demoEnrollmentCount(state.ecosystem, centerOfferings),
+            "Unoccupied pilot and additional local offering seats.",
+          ),
           m(
             "attendance",
             "Attendance records submitted",

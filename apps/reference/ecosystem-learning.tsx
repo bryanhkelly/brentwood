@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Button, ClassRegistrationPage, LearnerClassPage, NotFoundPage, Typography } from "@becomuna/brentwood";
-import { completeDemoLesson, demoOfferings, demoRegistrationPath, enrollDemo } from "./ecosystem-state";
+import { completeDemoLesson, demoLessonId, demoOfferings, demoRegistrationPath, enrollDemo } from "./ecosystem-state";
 import { classPath, routes } from "./routes";
 import type { PilotState } from "./state";
 
@@ -60,14 +60,15 @@ export function DemoOfferingRegistration({ id, state, update, go }: Props) {
   );
 }
 
-export function DemoOfferingClass({ id, state, update, go }: Props) {
+export function DemoOfferingClass({ id, state, update, go, lessonId }: Props & { lessonId?: string }) {
   const offering = demoOfferings.find((item) => item.id === id);
   const completed = state.ecosystem[id];
-  const [selected, setSelected] = useState(
+  const [initialLesson] = useState(
     () => offering?.lessons.find((lesson) => !completed?.includes(lesson)) ?? offering?.lessons[0] ?? "",
   );
+  const selected = lessonId ? offering?.lessons.find((lesson) => demoLessonId(lesson) === lessonId) : initialLesson;
   const [tab, setTab] = useState("overview");
-  if (!offering || !completed) {
+  if (!offering || !completed || !selected) {
     return (
       <NotFoundPage
         message="Enroll in this offering before opening its learning activities."
@@ -98,19 +99,19 @@ export function DemoOfferingClass({ id, state, update, go }: Props) {
           ),
         },
         activities: offering.lessons.map((lesson) => ({
-          id: lesson,
+          id: demoLessonId(lesson),
           title: lesson,
           detail: "Demonstration activity",
           state: completed.includes(lesson) ? "complete" : "available",
           openAllowed: true,
         })),
-        selectedActivityId: selected,
+        selectedActivityId: demoLessonId(selected),
         progress: { label: "Class progress", value: completed.length, max: offering.lessons.length },
         sessionTabId: "overview",
         selectedTab: tab,
         tabs: [{ id: "overview", label: "Overview", content: <Typography as="p">{offering.description}</Typography> }],
       }}
-      onSelectActivity={setSelected}
+      onSelectActivity={(lesson) => go(classPath(id, { lesson, tab: "overview" }))}
       onTabChange={setTab}
     />
   );
