@@ -62,6 +62,8 @@ export type WebsiteBrandPageProps = {
   publishedId: number | null;
   preview?: ReactNode;
   canSave: boolean;
+  draftChanged?: boolean;
+  draftPreview?: ReactNode;
   onSave: () => void;
   onApprove: (id: number) => void;
   onPublish: (id: number) => void;
@@ -95,6 +97,8 @@ export function WebsiteBrandPage({
   publishedId,
   preview,
   canSave,
+  draftChanged = canSave,
+  draftPreview,
   onSave,
   onApprove,
   onPublish,
@@ -106,9 +110,7 @@ export function WebsiteBrandPage({
   const titleId = useId();
   const steps = ["Brand Identity", "Choose Wireframe", "Visual Identity", "Content Consent", "Your Content", "Review & Finish"];
   const [step, setStep] = useState(1);
-  const [visited, setVisited] = useState<number[]>([]);
   function changeStep(next: number) {
-    setVisited((previous) => [...new Set([...previous, step])]);
     setStep(next);
   }
   const [wireframePage, setWireframePage] = useState("home");
@@ -128,7 +130,8 @@ export function WebsiteBrandPage({
     [order[from], order[to]] = [order[to]!, order[from]!];
     onDraftChange({ ...draft, pageOrder: order });
   }
-  const [confirm, setConfirm] = useState<"approve" | "publish" | "withdraw" | null>(null);
+  const [confirm, setConfirm] = useState<"approve" | "publish" | "withdraw" | "leave" | null>(null);
+  const leave = () => { if (draftChanged) setConfirm("leave"); else onReturn?.(); };
   return (
     <PageFrame width="wide" aria-labelledby={titleId}>
       <PageHeader
@@ -138,7 +141,7 @@ export function WebsiteBrandPage({
         subtitle="Edit local identity and content, review a saved revision, then publish it independently of enrollment."
         actions={
           onReturn && (
-            <Button variant="outline" onClick={onReturn}>
+            <Button variant="outline" onClick={leave}>
               Return to Launch Studio
             </Button>
           )
@@ -150,7 +153,7 @@ export function WebsiteBrandPage({
           steps={steps.map((title, index) => ({
             id: String(index),
             title,
-            status: index === step ? "current" : visited.includes(index) ? "complete" : "upcoming",
+            status: index === step ? "current" : "upcoming",
           }))}
           onStepChange={(id) => changeStep(Number(id))}
         />
@@ -186,6 +189,7 @@ export function WebsiteBrandPage({
 
             </Panel>
             <StudioLayout
+              paneSize="wide"
               navigationLabel="Website wireframe choices"
               canvasLabel="Selected full-size grayscale wireframe"
               navigation={
@@ -237,6 +241,7 @@ export function WebsiteBrandPage({
           </Stack>
         )}
         {step === 2 && (
+          <Grid columns={2} gap="relaxed">
           <Panel title="Visual Identity" description="Choose the website palette, typefaces and fictional media.">
             <Stack>
               {paletteChoices ? (
@@ -342,6 +347,10 @@ export function WebsiteBrandPage({
 
             </Stack>
           </Panel>
+          <Panel title="Live design preview" description="Unsaved visual selections. This preview never changes a saved or published revision.">
+            {draftPreview ?? <Typography as="p" tone="muted">Save and review the design in Review & Finish.</Typography>}
+          </Panel>
+          </Grid>
         )}
         {step === 3 && (
           <Panel title="Content Consent" description="Reuse Site Story only when permission has been recorded in Site Information.">
@@ -354,13 +363,14 @@ export function WebsiteBrandPage({
                 </Stack>
               )}
               <Typography as="p" tone="muted">You can always write your own content. Change the saved consent in Site Information; existing saved website revisions are not altered.</Typography>
-              {onReturn && <Button variant="outline" onClick={onReturn}>Return to Site Information in Launch Studio</Button>}
+              {onReturn && <Button variant="outline" onClick={onReturn}>Return to Launch Studio to manage consent</Button>}
             </Stack>
           </Panel>
         )}
         {step === 4 && (
           <Stack gap="relaxed">
             <StudioLayout
+              paneSize="wide"
               navigationLabel="Website content pages"
               canvasLabel="Website page content editor"
               navigation={
@@ -545,11 +555,12 @@ export function WebsiteBrandPage({
           <Stack gap="relaxed">
             <Panel title="Review & Finish" description="Save your changes as an immutable revision before approving or publishing.">
               <Stack>
-                <StatusBadge tone={canSave ? "attention" : "neutral"}>{canSave ? "Unsaved website changes" : "No valid changes to save"}</StatusBadge>
+                <StatusBadge tone={canSave ? "attention" : "neutral"}>{canSave ? "Unsaved website changes" : draftChanged ? "Complete required website fields" : "All changes saved"}</StatusBadge>
                 <Button disabled={!canSave} onClick={onSave}>Save website revision</Button>
               </Stack>
             </Panel>
             <StudioLayout
+              paneSize="standard"
               navigationLabel="Website revision actions"
               canvasLabel="Saved revision preview"
               navigation={<Stack>
@@ -626,16 +637,19 @@ export function WebsiteBrandPage({
       <ActionDialog
         open={confirm !== null}
         title={
-          confirm === "approve"
+          confirm === "leave"
+            ? "Leave Website & Brand?"
+            : confirm === "approve"
             ? "Approve website revision"
             : confirm === "withdraw"
               ? "Withdraw website publication"
               : "Publish website revision"
         }
-        description="This changes only the selected synthetic website lifecycle. Enrollment is a separate action."
-        confirmLabel="Confirm"
+        description={confirm === "leave" ? "Unsaved changes will be discarded. Saved revisions are retained." : "This changes only the selected synthetic website lifecycle. Enrollment is a separate action."}
+        confirmLabel={confirm === "leave" ? "Discard and leave" : "Confirm"}
         onClose={() => setConfirm(null)}
         onConfirm={() => {
+          if (confirm === "leave") onReturn?.();
           if (confirm === "approve" && selected && !approved) onApprove(selected.id);
           if (confirm === "publish" && selected && approved) onPublish(selected.id);
           if (confirm === "withdraw" && publishedId !== null) onWithdraw();
