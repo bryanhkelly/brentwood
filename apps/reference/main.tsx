@@ -8,6 +8,7 @@ import {
   GuardianDashboardPage,
   LearnerClassPage,
   LearnerDashboardPage,
+  Link,
   MyLearningPage,
   Notice,
   PageFrame,
@@ -73,6 +74,27 @@ function currentPath() {
 
 function navigate(path: string) {
   window.location.hash = path;
+}
+
+function LaunchDestinations({
+  items,
+}: {
+  items: readonly { label: string; path: string; detail: string }[];
+}) {
+  return (
+    <Panel title="Related launch workspaces" description="Continue planning in the existing product workspace.">
+      <Stack gap="relaxed">
+        {items.map((item) => (
+          <Stack key={item.path} gap="compact">
+            <Link href={"#" + item.path}>{item.label}</Link>
+            <Typography as="p" tone="muted" variant="caption">
+              {item.detail}
+            </Typography>
+          </Stack>
+        ))}
+      </Stack>
+    </Panel>
+  );
 }
 
 function ClassExperience({ state, update }: { state: PilotState; update: (next: PilotState) => void }) {
@@ -477,6 +499,45 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         onSnapshotChange={(launch) => update({ ...state, launch })}
         websitePublished={state.website.published !== null}
         onOpenWebsite={() => navigate(routes.websiteBrand.path)}
+        stageContent={{
+          Establish: (
+            <LaunchDestinations
+              items={[
+                { label: "Site profile and spaces", path: routes.site.path, detail: "Review site identity and spaces." },
+                { label: "Programs and audiences", path: routes.programs.path, detail: "Review available programs." },
+                { label: "Website & Brand", path: routes.websiteBrand.path, detail: "Prepare the site's public identity." },
+              ]}
+            />
+          ),
+          Introduce: (
+            <LaunchDestinations
+              items={[
+                { label: "Outreach campaigns", path: routes.campaigns.path, detail: "Manage outreach preparation." },
+                { label: "Interest events", path: routes.events.path, detail: "Review events for prospective learners." },
+              ]}
+            />
+          ),
+          Prepare: (
+            <LaunchDestinations
+              items={[
+                { label: "Program Catalog", path: routes.catalog.path, detail: "Review the available learning offering." },
+                { label: "Facilities and resources", path: routes.site.path, detail: "Review existing site and room records." },
+                { label: "Team and responsibilities", path: routes.people.path, detail: "Review the organization roster." },
+                { label: "Schedules and capacity", path: routes.classes.path, detail: "Review planned classes and capacity." },
+                { label: "Funding and registration", path: routes.enrollment.path, detail: "Review enrollment operations." },
+                { label: "Safety and readiness", path: routes.safeguarding.path, detail: "Review safeguarding operations." },
+              ]}
+            />
+          ),
+          Open: (
+            <LaunchDestinations
+              items={[
+                { label: "Published website preview", path: routes.websitePreview.path, detail: "Inspect the published revision." },
+                { label: "Managed Go Links", path: routes.goLinks.path, detail: "Review the site's friendly links." },
+              ]}
+            />
+          ),
+        }}
       />
     );
   } else if (route.kind === "websiteBrand") {

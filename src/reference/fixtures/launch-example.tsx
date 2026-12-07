@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { initialLaunch, type LaunchSnapshot } from "./site-launch-state";
-import { LaunchWorkspacePage, type LaunchStage, type OperationState } from "../../index";
+import { LaunchWorkspacePage, type LaunchStage, type LaunchWorkspacePageProps, type OperationState } from "../../index";
 
 export function LaunchExample({
   initialStage = "Overview",
@@ -8,12 +8,14 @@ export function LaunchExample({
   onSnapshotChange,
   websitePublished,
   onOpenWebsite,
+  stageContent,
 }: {
   initialStage?: LaunchStage;
   snapshot?: LaunchSnapshot;
   onSnapshotChange?: (next: LaunchSnapshot) => void;
   websitePublished?: boolean;
   onOpenWebsite?: () => void;
+  stageContent?: LaunchWorkspacePageProps["stageContent"];
 }) {
   const [stage, setStage] = useState<LaunchStage>(initialStage);
   const [local, setLocal] = useState(initialLaunch);
@@ -68,6 +70,7 @@ export function LaunchExample({
       onPublish={() => setPublished(true)}
       onEnroll={() => setEnrollment(true)}
       onOpenWebsite={onOpenWebsite}
+      stageContent={stageContent}
       footnote="Illustrative local state only. No site, website, approval or enrollment record is created."
     />
   );

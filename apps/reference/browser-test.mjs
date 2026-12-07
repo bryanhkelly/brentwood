@@ -208,6 +208,12 @@ try {
   const stages = page.getByRole("navigation", { name: "Launch stages" });
   await stages.getByRole("button", { name: "Establish", exact: true }).click();
   await page.getByRole("button", { name: "Save site profile" }).click();
+  await page.getByRole("link", { name: "Site profile and spaces", exact: true }).click();
+  await page.waitForURL("**/#/organizations/community/sites/center");
+  await page.goBack();
+  await page.getByRole("heading", { name: "Launch Studio", exact: true }).waitFor();
+  await stages.getByRole("button", { name: "Establish", exact: true }).click();
+  assert.equal(await page.getByRole("button", { name: "Save site profile" }).isDisabled(), true);
   await stages.getByRole("button", { name: "Introduce", exact: true }).click();
   await page.getByRole("button", { name: "Record outreach preparation" }).click();
   await stages.getByRole("button", { name: "Prepare", exact: true }).click();
