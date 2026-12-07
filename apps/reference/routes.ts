@@ -243,6 +243,7 @@ export const routes = {
     label: "Classification",
     icon: "settings",
   },
+  virtualMeeting: { path: "/meetings/digital-skills", catalogId: "instruction.session", label: "Virtual meeting", icon: "class" },
   roomHelp: { path: "/learning/room-help", catalogId: "shared.student-care", label: "Room assistance", icon: "people" },
   liveRoom: { path: "/facilitation/room", catalogId: "instruction.session", label: "Live Room", icon: "site" },
   session: {
@@ -675,6 +676,7 @@ export function resolveRoute(path: string) {
       ...(learnerId && /^[a-z0-9-]{1,80}$/.test(learnerId) ? { learnerId } : {}),
     } as const;
   }
+  if (path === routes.virtualMeeting.path) return { kind: "virtualMeeting" } as const;
   if (path === routes.roomHelp.path) return { kind: "roomHelp" } as const;
   if (path === routes.liveRoom.path || path.startsWith(routes.liveRoom.path + "?")) {
     const params = new URLSearchParams(path.split("?")[1]);
