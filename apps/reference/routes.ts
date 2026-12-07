@@ -243,6 +243,7 @@ export const routes = {
     label: "Classification",
     icon: "settings",
   },
+  roomHelp: { path: "/learning/room-help", catalogId: "shared.student-care", label: "Room assistance", icon: "people" },
   liveRoom: { path: "/facilitation/room", catalogId: "instruction.session", label: "Live Room", icon: "site" },
   session: {
     path: "/facilitation/session",
@@ -564,6 +565,7 @@ export function liveRoomPath(id?: string, mode: "facilitator" | "instructor" = "
   return routes.liveRoom.path + (params.size ? "?" + params.toString() : "");
 }
 export function resolveRoute(path: string) {
+  if (path === routes.roomHelp.path) return { kind:"roomHelp" } as const;
   if (path === routes.liveRoom.path || path.startsWith(routes.liveRoom.path + "?")) {
     const params = new URLSearchParams(path.split("?")[1]);
     return {

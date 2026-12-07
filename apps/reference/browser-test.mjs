@@ -427,8 +427,22 @@ try {
   assert.equal(await presenceGroup.getByRole("button", { name: "Here" }).getAttribute("aria-pressed"), "true");
   assert.equal(await page.getByRole("button", { name: "Close room" }).isDisabled(), true);
   await verifySurface("facilitator-class");
+  await page.goto(origin + "/#/");
+  await page.getByRole("link",{name:"Request room assistance"}).click();
+  await page.getByRole("button",{name:"Send room request"}).click();
+  await page.goto(origin + "/#/facilitation/room?assignment=morning-lab");
+  await page.getByRole("button",{name:"Attention",exact:true}).click();
+  await page.getByRole("button",{name:"Acknowledge",exact:true}).click();
+  await page.getByRole("button",{name:"Start assisting"}).click();
+  await page.getByRole("button",{name:"Resolve request"}).click();
+  await page.getByRole("button",{name:"Safety & handoff",exact:true}).click();
+  await page.getByRole("button",{name:"Request handoff"}).click();
+  await page.getByRole("button",{name:"Accept as David Roberts"}).click();
+  await page.getByRole("button",{name:"Learners",exact:true}).click();
   await presenceGroup.getByRole("button", { name: "Departed" }).click();
-  for (const person of ["Jordan Lee", "Sam Rivera", "Maya Chen", "Taylor Brooks"])
+  await page.getByRole("checkbox",{name:"Identity and release authorization verified"}).check();
+  await page.getByRole("button",{name:"Confirm departure"}).click();
+  for (const person of ["Sam Rivera", "Maya Chen", "Taylor Brooks"])
     await page
       .getByRole("group", { name: person + " — room presence" })
       .getByRole("button", { name: "Absent" })

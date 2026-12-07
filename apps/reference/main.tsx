@@ -72,7 +72,7 @@ import {
   manageNotification,
 } from "./notification-state";
 import { StaffClass, StaffHome } from "./staff";
-import { LiveRoom } from "./live-room";
+import { ActiveRoomContext, LearnerRoomHelp, LiveRoom } from "./live-room";
 import {
   homeEditorial,
   homeGreeting,
@@ -1517,6 +1517,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     page = <InstitutionalSettings key={epoch} state={state} update={update} />;
   } else if (route.kind === "connect") {
     page = <ClassroomConnectExperience key={epoch} state={state} update={update} go={navigate} />;
+  } else if (route.kind === "roomHelp") {
+    page = <LearnerRoomHelp state={state} update={update} />;
   } else if (route.kind === "liveRoom") {
     page = <LiveRoom id={route.id} mode={route.mode} state={state} update={update} />;
   } else if (route.kind === "session") {
@@ -2030,6 +2032,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         {accountStorageFailed && (
           <Notice tone="attention">Account preferences cannot be stored. Changes last until reload.</Notice>
         )}
+        <ActiveRoomContext state={state} persona={activeRole} />
         {page}
         {askOpen &&
           route.kind !== "assistant" &&

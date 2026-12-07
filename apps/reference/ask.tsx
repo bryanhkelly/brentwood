@@ -1,3 +1,5 @@
+import { nextRoom, roomAssignments, roomName, roomLearners, roomLearningPlan } from "./room-supervision";
+import { liveRoomPath } from "./routes";
 import { useState } from "react";
 import {
   AssistantWorkspacePage,
@@ -104,6 +106,16 @@ function response(question: string, id: string, props: AskProps, previous: reado
     evidence,
     proposal,
   });
+  if (persona==="facilitation" && /room|learner|student|class|lesson|material|handoff|assist|onsite|physically|replacement/.test(query)) {
+    const requested=new URLSearchParams(contextPath.split("?")[1]).get("assignment");
+    const a=roomAssignments.find(x=>x.id===requested)??nextRoom(state), p=state.roomSupervision[a.id], people=roomLearners(a);
+    const named=people.find(x=>query.includes(x.label.toLowerCase())||query.includes(x.label.split(" ")[0]!.toLowerCase()));
+    const plan=roomLearningPlan(state,a).filter(x=>!named||x.learnerIds.includes(named.id));
+    const evidence=[{id:"room",label:roomName(state,a),href:"#"+liveRoomPath(a.id)}];
+    if (/handoff|replacement|issues|support requests/.test(query)) return reply("Room: "+roomName(state,a)+". Responsible adult: "+(p?.supervisor??"Not opened")+". Outstanding learner requests: "+(p?.assistance.filter(x=>x.status!=="resolved").map(x=>(people.find(y=>y.id===x.learnerId)?.label??x.learnerId)+": "+x.topic+" ("+x.status+")").join("; ")||"None recorded")+". Facility/technology records: "+(p?.records.filter(x=>x.kind==="facility"||x.kind==="technology").map(x=>x.detail).join("; ")||"None recorded")+". Verify outstanding issues during handoff.",evidence);
+    if (/physically|onsite|presence|who is|still.*room/.test(query)) return reply("Recorded here: "+(people.filter(x=>p?.presence[x.id]?.status==="here").map(x=>x.label).join(", ")||"None")+". Temporarily away: "+(people.filter(x=>p?.presence[x.id]?.status==="away").map(x=>x.label).join(", ")||"None")+". Unconfirmed: "+(people.filter(x=>!p?.presence[x.id]).map(x=>x.label).join(", ")||"None")+". Reconcile with actual people; this is not instructional attendance.",evidence);
+    return reply("Scheduled learning plan (not observed current activity):\n"+plan.map(x=>x.time+" · "+x.className+" · "+x.lesson+" — "+x.guidance+" Materials: "+x.materials.join("; ")).join("\n"),evidence);
+  }
   if (/current page|context|where am i/.test(query))
     return reply("Your current page is " + context + ". Your active scope is " + scope.scope + ".");
   if (isInstitutional(contextPath)) {
@@ -403,6 +415,7 @@ export function ReferenceAsk(props: AskProps) {
     ...(props.persona === "registrar" || props.persona === "siteHome" ? ["Monitor enrollment capacity."] : []),
     ...(props.persona === "practice" || props.persona === "siteHome" ? ["Create an AI course for older adults."] : []),
     ...(props.persona === "dashboard" ? ["Help me study and practice."] : []),
+    ...(props.persona === "facilitation" ? ["Who is physically in my room?", "What should Alex be working on?", "Summarize handoff issues."] : []),
     ...suggestions,
   ];
   return (

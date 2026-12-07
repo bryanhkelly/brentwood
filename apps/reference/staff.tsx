@@ -20,7 +20,7 @@ import { exampleClassArtwork } from "../../src/reference/fixtures/example-record
 import { enrolledPeople, instructorFor, type PilotState } from "./state";
 import { licensedMaterials, licensingCourses } from "./licensing-state";
 import { routes, staffClassPath, liveRoomPath } from "./routes";
-import { FacilitatorHome } from "./live-room";
+import { FacilitatorHome, InstructorRoomAwareness } from "./live-room";
 import { associatedRoom } from "./room-supervision";
 import { ContextCalendar } from "./calendar";
 
@@ -207,6 +207,7 @@ export function StaffClass({
               Open attendance
             </Button>
           </Panel>
+          {!facilitator && <InstructorRoomAwareness state={state} />}
           {!facilitator && associatedRoom(state) && (
             <Panel
               title="Associated learning room"
