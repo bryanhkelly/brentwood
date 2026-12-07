@@ -147,7 +147,8 @@ const fields: Partial<Record<AccountSection, readonly Setting[]>> = {
       label: "Contextual information",
       options: ["Adaptive", "Stacked"],
       initial: "Adaptive",
-      description: "Adaptive docks related information when space permits. Stacked keeps related information after the main content.",
+      description:
+        "Adaptive docks related information when space permits. Stacked keeps related information after the main content.",
     },
     {
       id: "supportPanelSize",

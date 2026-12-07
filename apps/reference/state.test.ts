@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { restorePeoplePreferences, choosePeopleView, savePeopleView } from "./people-view.ts";
-import { calendarOccurrences, exportCalendarIcs, respondToCalendarEvent, restoreCalendarEvents, visiblePersonalEvents } from "./calendar-state.ts";
+import {
+  calendarOccurrences,
+  exportCalendarIcs,
+  respondToCalendarEvent,
+  restoreCalendarEvents,
+  visiblePersonalEvents,
+} from "./calendar-state.ts";
 import {
   notificationItems,
   changeNotificationStatus,
@@ -936,33 +942,55 @@ test("personal calendar events persist and are visible only to owner and invitee
   assert.deepEqual(visiblePersonalEvents(saved.calendarEvents ?? [], "teaching"), [event]);
   assert.deepEqual(visiblePersonalEvents(saved.calendarEvents ?? [], "family"), [event]);
   assert.deepEqual(visiblePersonalEvents(saved.calendarEvents ?? [], "dashboard"), []);
-  assert.deepEqual(restoreCalendarEvents([{ ...event, date: "2026-02-30" }, { ...event, end: "08:00" }]), []);
+  assert.deepEqual(
+    restoreCalendarEvents([
+      { ...event, date: "2026-02-30" },
+      { ...event, end: "08:00" },
+    ]),
+    [],
+  );
   const cancelled = { ...event, cancelled: true };
   assert.deepEqual(restoreCalendarEvents([cancelled]), [cancelled]);
 });
 
 test("calendar recurrence, all-day spans, exceptions, RSVP and ICS export", () => {
-  const event = restoreCalendarEvents([{
-    id: "series", owner: "teaching", title: "Community, learning", description: "Line one\nLine two",
-    date: "2026-12-07", start: "09:00", end: "10:00", invitees: ["family"], cancelled: false,
-    repeat: "weekly", count: 3, allDay: true, through: "2026-12-08", excludedDates: ["2026-12-14"],
-  }])[0]!;
-  assert.deepEqual(calendarOccurrences(event).map((occurrence) => occurrence.date), [
-    "2026-12-07", "2026-12-08", "2026-12-21", "2026-12-22",
-  ]);
+  const event = restoreCalendarEvents([
+    {
+      id: "series",
+      owner: "teaching",
+      title: "Community, learning",
+      description: "Line one\nLine two",
+      date: "2026-12-07",
+      start: "09:00",
+      end: "10:00",
+      invitees: ["family"],
+      cancelled: false,
+      repeat: "weekly",
+      count: 3,
+      allDay: true,
+      through: "2026-12-08",
+      excludedDates: ["2026-12-14"],
+    },
+  ])[0]!;
+  assert.deepEqual(
+    calendarOccurrences(event).map((occurrence) => occurrence.date),
+    ["2026-12-07", "2026-12-08", "2026-12-21", "2026-12-22"],
+  );
   assert.equal(respondToCalendarEvent(event, "dashboard", "accepted"), event);
   const accepted = respondToCalendarEvent(event, "family", "accepted");
   assert.equal(restoreCalendarEvents([accepted])[0]?.responses?.family, "accepted");
-  const ics = exportCalendarIcs([{ id: event.id, date: event.date, title: event.title, timeLabel: "All day", allDay: true }]);
+  const ics = exportCalendarIcs([
+    { id: event.id, date: event.date, title: event.title, timeLabel: "All day", allDay: true },
+  ]);
   assert.match(ics, /DTSTART;VALUE=DATE:20261207/);
   assert.match(ics, /SUMMARY:Community\\, learning/);
   assert.match(ics, /END:VCALENDAR\r\n$/);
 });
 
-
 test("editorial campaigns respect schedule, audience, cancellation, and preferences", async () => {
   const { homeEditorial } = await import("./home-editorial.ts");
-  const { newCampaign, changeCampaign, restoreCampaigns } = await import("../../src/reference/fixtures/campaign-state.ts");
+  const { newCampaign, changeCampaign, restoreCampaigns } =
+    await import("../../src/reference/fixtures/campaign-state.ts");
   const record = newCampaign(1, null, "Community recognition", "Join our celebration.");
   const draft = {
     ...record,
@@ -982,14 +1010,32 @@ test("editorial campaigns respect schedule, audience, cancellation, and preferen
   assert.deepEqual(restoreCampaigns([scheduled]), [scheduled]);
   const state = { ...initialState(), campaigns: [scheduled] };
   const active = "2027-02-01T09:00:00Z";
-  assert.equal(homeEditorial("dashboard", state, {}, active).some((item) => item.id === "campaign-1"), true);
-  assert.equal(homeEditorial("family", state, {}, active).some((item) => item.id === "campaign-1"), false);
-  assert.equal(homeEditorial("dashboard", state, {}, "2027-02-01T08:59:00Z").some((item) => item.id === "campaign-1"), false);
-  assert.equal(homeEditorial("dashboard", state, {}, "2027-03-01T00:00:00Z").some((item) => item.id === "campaign-1"), false);
+  assert.equal(
+    homeEditorial("dashboard", state, {}, active).some((item) => item.id === "campaign-1"),
+    true,
+  );
+  assert.equal(
+    homeEditorial("family", state, {}, active).some((item) => item.id === "campaign-1"),
+    false,
+  );
+  assert.equal(
+    homeEditorial("dashboard", state, {}, "2027-02-01T08:59:00Z").some((item) => item.id === "campaign-1"),
+    false,
+  );
+  assert.equal(
+    homeEditorial("dashboard", state, {}, "2027-03-01T00:00:00Z").some((item) => item.id === "campaign-1"),
+    false,
+  );
   assert.deepEqual(homeEditorial("dashboard", state, { homeEditorial: "Hide" }, active), []);
-  assert.equal(homeEditorial("platform", state, {}, active).some((item) => item.id === "black-history-month"), true);
+  assert.equal(
+    homeEditorial("platform", state, {}, active).some((item) => item.id === "black-history-month"),
+    true,
+  );
   const cancelled = { ...state, campaigns: [changeCampaign(scheduled, "cancel")] };
-  assert.equal(homeEditorial("dashboard", cancelled, {}, active).some((item) => item.id === "campaign-1"), false);
+  assert.equal(
+    homeEditorial("dashboard", cancelled, {}, active).some((item) => item.id === "campaign-1"),
+    false,
+  );
 });
 
 test("calendar and assignment deep links resolve the selected record", async () => {
@@ -997,7 +1043,10 @@ test("calendar and assignment deep links resolve the selected record", async () 
   const { routePersona } = await import("./persona.ts");
   const selected = resolveRoute(calendarPath("2026-12-03", "m2"));
   assert.deepEqual(selected, { kind: "calendar", date: "2026-12-03", eventId: "m2" });
-  assert.deepEqual(resolveRoute(calendarRecordPath("personal-1:2026-12-03:1")), { kind: "event", eventId: "personal-1:2026-12-03:1" });
+  assert.deepEqual(resolveRoute(calendarRecordPath("personal-1:2026-12-03:1")), {
+    kind: "event",
+    eventId: "personal-1:2026-12-03:1",
+  });
   assert.deepEqual(resolveRoute("/calendar/session/m3"), { kind: "event", eventId: "m3" });
   const assignment = resolveRoute(assignmentPath("a2"));
   assert.deepEqual(assignment, { kind: "assignments", assignmentId: "a2" });
@@ -1016,7 +1065,9 @@ test("people directory preferences restore only recognized columns, sorts and sa
   const chosen = choosePeopleView(reset, "view-1");
   assert.equal(chosen.query, "Alex");
   assert.deepEqual(chosen.columns, ["role", "name"]);
-  const corrupt = restorePeoplePreferences('{"columns":["unavailable","role"],"sort":[{"column":"unknown","direction":"ascending"}],"widths":{"role":"wide","unknown":"compact"}}');
+  const corrupt = restorePeoplePreferences(
+    '{"columns":["unavailable","role"],"sort":[{"column":"unknown","direction":"ascending"}],"widths":{"role":"wide","unknown":"compact"}}',
+  );
   assert.deepEqual(corrupt.columns, ["name", "role"]);
   assert.deepEqual(corrupt.widths, { role: "wide" });
   assert.equal(corrupt.sort[0]?.column, "name");

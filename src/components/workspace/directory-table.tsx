@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown, CheckSquare, MinusSquare, Square } from "lucide-react";
 import { Button } from "../ui/button";
 import { OverflowMenu } from "../ui/menu";
@@ -137,6 +137,7 @@ export function DirectoryTable<T>({
     ? Array.from(new Set(visibleColumns)).flatMap((id) => columns.filter((column) => column.id === id))
     : columns;
   const criteria = sortOrder ?? (sort ? [sort] : []);
+  const [additiveSort, setAdditiveSort] = useState(false);
   const selectable = !!selectedKeys && !!onSelectionChange;
   function sortBy(column: string, additive: boolean) {
     const previous = criteria.find((item) => item.column === column);
@@ -145,7 +146,7 @@ export function DirectoryTable<T>({
       onSortOrderChange(
         additive
           ? previous
-            ? criteria.map((item) => item.column === column ? next : item)
+            ? criteria.map((item) => (item.column === column ? next : item))
             : [...criteria, next]
           : [next],
       );
@@ -168,11 +169,18 @@ export function DirectoryTable<T>({
       loading={loading}
       error={error}
       onRetry={onRetry}
-      isEmpty={rows.length === 0 && !pagination}
+      isEmpty={rows.length === 0 && !pagination && !configuration && !onSortOrderChange}
       empty={empty}
     >
       <div className="mt-6 min-w-0 border border-border bg-card">
         {configuration && <div className="border-b border-border p-4">{configuration}</div>}
+        {onSortOrderChange && (
+          <div className="flex justify-end border-b border-border px-4 py-2">
+            <Button variant="outline" size="sm" aria-pressed={additiveSort} onClick={() => setAdditiveSort(!additiveSort)}>
+              Multi-column sort
+            </Button>
+          </div>
+        )}
         {selectable && bulkActions && bulkActions.length > 0 && (
           <DirectoryBulkActions
             label={label}
@@ -228,7 +236,7 @@ export function DirectoryTable<T>({
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={(event) => sortBy(column.id, event.shiftKey)}
+                          onClick={(event) => sortBy(column.id, additiveSort || event.shiftKey)}
                           title={onSortOrderChange ? "Hold Shift to add this sort criterion" : undefined}
                         >
                           {column.title}

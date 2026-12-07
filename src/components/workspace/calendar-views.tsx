@@ -39,7 +39,10 @@ export function CalendarSourceFilter({
       {sources.map((source) => (
         <label key={source.id} className="flex min-h-10 items-center gap-2 text-sm">
           <Checkbox checked={source.checked} onChange={(event) => onChange(source.id, event.target.checked)} />
-          <span aria-hidden="true" className={cn("size-3 shrink-0 rounded-sm border", calendarAppearance[source.color])} />
+          <span
+            aria-hidden="true"
+            className={cn("size-3 shrink-0 rounded-sm border", calendarAppearance[source.color])}
+          />
           <span className="min-w-0 break-words">{source.label}</span>
         </label>
       ))}
@@ -321,10 +324,7 @@ function CalendarTimeGrid({
         tabIndex={0}
         className="max-h-[72vh] overflow-auto border border-border bg-card focus-visible:outline-2 focus-visible:outline-ring"
       >
-        <div
-          className="grid"
-          style={{ gridTemplateColumns: "4rem repeat(" + days.length + ", minmax(8rem, 1fr))" }}
-        >
+        <div className="grid" style={{ gridTemplateColumns: "4rem repeat(" + days.length + ", minmax(8rem, 1fr))" }}>
           <div className="sticky top-0 z-20 border-b border-e border-border bg-card p-2 text-xs text-muted-foreground">
             Time
           </div>
@@ -353,7 +353,8 @@ function CalendarTimeGrid({
                   className={cn("h-auto w-full justify-start whitespace-normal text-start", eventAppearance(entry))}
                   onClick={() => onEntryOpen(entry)}
                 >
-                  {entry.timeLabel !== "All day" ? entry.timeLabel + " · " : ""}{entry.title}
+                  {entry.timeLabel !== "All day" ? entry.timeLabel + " · " : ""}
+                  {entry.title}
                 </Button>
               ))}
             </div>

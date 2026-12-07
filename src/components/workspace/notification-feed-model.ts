@@ -20,7 +20,15 @@ export type NotificationItem = {
   occurredAt: string;
   status: "read" | "unread" | "dismissed";
   href?: string;
-  category?: "Learning" | "Communications" | "Schedule" | "Community" | "Operations" | "Commercial" | "Account & security" | "Product updates";
+  category?:
+    | "Learning"
+    | "Communications"
+    | "Schedule"
+    | "Community"
+    | "Operations"
+    | "Commercial"
+    | "Account & security"
+    | "Product updates";
   context?: string;
   sender?: { name: string; photoSrc?: string };
   topic?: string;

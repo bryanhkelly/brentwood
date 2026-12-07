@@ -260,19 +260,35 @@ export function LaunchExample({
                     <Panel key={meeting.id} title={meeting.detail}>
                       <Grid columns={3}>
                         <Field label={meeting.detail + " date"} required>
-                          <Input type="date" value={time.date} onChange={(event) => editSessionTime(meeting.id, "date", event.target.value)} />
+                          <Input
+                            type="date"
+                            value={time.date}
+                            onChange={(event) => editSessionTime(meeting.id, "date", event.target.value)}
+                          />
                         </Field>
                         <Field label={meeting.detail + " start time"} required>
-                          <Input type="time" value={time.start} onChange={(event) => editSessionTime(meeting.id, "start", event.target.value)} />
+                          <Input
+                            type="time"
+                            value={time.start}
+                            onChange={(event) => editSessionTime(meeting.id, "start", event.target.value)}
+                          />
                         </Field>
                         <Field label={meeting.detail + " end time"} required>
-                          <Input type="time" value={time.end} onChange={(event) => editSessionTime(meeting.id, "end", event.target.value)} />
+                          <Input
+                            type="time"
+                            value={time.end}
+                            onChange={(event) => editSessionTime(meeting.id, "end", event.target.value)}
+                          />
                         </Field>
                       </Grid>
                     </Panel>
                   );
                 })}
-                {!scheduleValid && <StatusBadge tone="attention">Enter valid, non-overlapping sessions in chronological order.</StatusBadge>}
+                {!scheduleValid && (
+                  <StatusBadge tone="attention">
+                    Enter valid, non-overlapping sessions in chronological order.
+                  </StatusBadge>
+                )}
                 {current.planning.site.delivery !== "digital" && launchRooms(current).length > 0 && (
                   <Grid columns={2}>
                     {meetings.map((meeting) => (
@@ -371,7 +387,8 @@ export function LaunchExample({
                 </StatusBadge>
                 <Button
                   disabled={
-                    !validTimes || JSON.stringify(restoreOperationsPlan(operations)) === JSON.stringify(current.operationsPlan)
+                    !validTimes ||
+                    JSON.stringify(restoreOperationsPlan(operations)) === JSON.stringify(current.operationsPlan)
                   }
                   onClick={() => {
                     const operationsPlan = restoreOperationsPlan(operations);

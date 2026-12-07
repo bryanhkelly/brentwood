@@ -461,7 +461,7 @@ export const NotificationTray: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Notification inbox, 1 unread" }));
     const tray = within(canvas.getByRole("dialog", { name: "Notifications" }));
-    await expect(tray.getByText("Next class")).toBeVisible();
+    await expect(await tray.findByText("Next class")).toBeVisible();
     await userEvent.click(tray.getByRole("button", { name: "Mark all as read" }));
     await expect(tray.getByText("0 unread updates")).toBeVisible();
     await userEvent.keyboard("{Escape}");

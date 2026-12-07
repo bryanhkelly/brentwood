@@ -13,14 +13,7 @@ export type ScheduleDay = {
   today?: boolean;
 };
 export type ScheduleColor =
-  | "learning"
-  | "assessment"
-  | "community"
-  | "study"
-  | "conference"
-  | "personal"
-  | "observance"
-  | "service";
+  "learning" | "assessment" | "community" | "study" | "conference" | "personal" | "observance" | "service";
 
 export type ScheduleEntry = {
   id: string;
@@ -58,32 +51,40 @@ export function WeeklyAgenda({
   const label = labelProp ?? strings.schedule.schedule;
   const headingId = useId();
   const selected = days.find((day) => day.date === selectedDate);
-  const visible = entries.filter((entry) => range ? days.some((day) => day.date === entry.date) : entry.date === selectedDate);
+  const visible = entries.filter((entry) =>
+    range ? days.some((day) => day.date === entry.date) : entry.date === selectedDate,
+  );
   return (
     <Stack gap="relaxed">
-      {!range && <div role="group" aria-label={label + " dates"} className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
-        {days.map((day) => {
-          const count = entries.filter((entry) => entry.date === day.date).length;
-          return (
-            <Button
-              key={day.date}
-              variant={day.date === selectedDate ? "outline-selected" : "outline"}
-              aria-pressed={day.date === selectedDate}
-              aria-current={day.today ? "date" : undefined}
-              title={day.label}
-              className="min-h-14 w-full flex-col gap-1 px-2 py-2"
-              onClick={() => onDateChange(day.date)}
-            >
-              <span>{day.shortLabel}</span>
-              <span className="text-xs font-normal">{`${count} ${count === 1 ? "event" : "events"}`}</span>
-            </Button>
-          );
-        })}
-      </div>}
+      {!range && (
+        <div
+          role="group"
+          aria-label={label + " dates"}
+          className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7"
+        >
+          {days.map((day) => {
+            const count = entries.filter((entry) => entry.date === day.date).length;
+            return (
+              <Button
+                key={day.date}
+                variant={day.date === selectedDate ? "outline-selected" : "outline"}
+                aria-pressed={day.date === selectedDate}
+                aria-current={day.today ? "date" : undefined}
+                title={day.label}
+                className="min-h-14 w-full flex-col gap-1 px-2 py-2"
+                onClick={() => onDateChange(day.date)}
+              >
+                <span>{day.shortLabel}</span>
+                <span className="text-xs font-normal">{`${count} ${count === 1 ? "event" : "events"}`}</span>
+              </Button>
+            );
+          })}
+        </div>
+      )}
       <section aria-labelledby={headingId} className="min-w-0">
         <Stack gap="standard">
           <Typography as="h2" id={headingId} variant="section">
-            {range ? label : selected?.label ?? strings.schedule.selectedDate}
+            {range ? label : (selected?.label ?? strings.schedule.selectedDate)}
           </Typography>
           {visible.length ? (
             <ul className="divide-y divide-border border border-border bg-card">

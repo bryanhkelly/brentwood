@@ -46,7 +46,11 @@ export function StudioLayout({
           )}
         </div>
       )}
-      <div className="v7-studio-grid grid min-w-0 items-start gap-4" data-inspector={!!inspector} data-pane-size={paneSize}>
+      <div
+        className="v7-studio-grid grid min-w-0 items-start gap-4"
+        data-inspector={!!inspector}
+        data-pane-size={paneSize}
+      >
         <section aria-label={navigationLabel} className="min-w-0 border border-border bg-card p-4">
           {navigation}
         </section>

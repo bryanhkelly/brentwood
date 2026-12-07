@@ -38,19 +38,19 @@ Extend the existing dashboard header and rotating banner presentation rather tha
 
 Every authenticated role receives a consistent Reporting & Intelligence destination within its own workspace, plus a small actionable summary on Home. A role switch changes the authorized reporting scope; it must not switch a learner or guardian into an executive persona or expose a broader data set. The same analytics primitives and evidence contract govern all levels. Provide period, scope, freshness, definitions, exact values and permitted drilldowns; detailed reporting supports appropriate filters and exports. Personal progress and operational counts are not automatically comparable institutional outcomes.
 
-| Audience                 | Intelligence scope and examples                                              |
-| ------------------------ | --------------------------------------------------------------------------- |
-| Learner (credit)         | Own released grades, attendance, assignment timeliness, progress, credits   |
-| Learner (noncredit)      | Own participation, skills, milestones, completion and credentials           |
-| Guardian                 | Authorized represented learners; released progress, attendance and records  |
-| Instructor               | Assigned classes; grading backlog, participation and learning outcomes       |
-| Independent educator     | Own practice; offerings, registrations, retention, earnings and settlements |
-| Room facilitator         | Assigned sessions and rooms; readiness, attendance capture and exceptions   |
-| Registrar                | Authorized enrollment funnel, capacity, waitlists and record completeness   |
-| Site leader              | Site delivery, enrollment, attendance, staffing and program outcomes         |
-| Organization leader      | Authorized multi-site performance, resources and outcomes                    |
-| Network executive        | Authorized geography, funding, reach, partnerships and community impact     |
-| Platform administrator   | Authorized reliability, account operations, governance and service health    |
+| Audience               | Intelligence scope and examples                                             |
+| ---------------------- | --------------------------------------------------------------------------- |
+| Learner (credit)       | Own released grades, attendance, assignment timeliness, progress, credits   |
+| Learner (noncredit)    | Own participation, skills, milestones, completion and credentials           |
+| Guardian               | Authorized represented learners; released progress, attendance and records  |
+| Instructor             | Assigned classes; grading backlog, participation and learning outcomes      |
+| Independent educator   | Own practice; offerings, registrations, retention, earnings and settlements |
+| Room facilitator       | Assigned sessions and rooms; readiness, attendance capture and exceptions   |
+| Registrar              | Authorized enrollment funnel, capacity, waitlists and record completeness   |
+| Site leader            | Site delivery, enrollment, attendance, staffing and program outcomes        |
+| Organization leader    | Authorized multi-site performance, resources and outcomes                   |
+| Network executive      | Authorized geography, funding, reach, partnerships and community impact     |
+| Platform administrator | Authorized reliability, account operations, governance and service health   |
 
 Use the [analytics presentation contract](../ANALYTICS-CONTRACT.md) and existing reporting page families. Extend presentation contracts in coordination with the intelligence workstream. Becomuna owns measure computation, row-level authorization, aggregation, suppression, provenance and export permissions. Show missing data as unavailable, never zero; no unauthorized comparisons, learner rankings, or predicted risk labels inferred from sparse observations. Distinguish guardian representation, instructional assignment, delegated operations, executive aggregation and platform administration: none grants unrestricted access to personal records. Reference fixtures must derive personal and institutional views from consistent fictional records and distinguish simulation from actual evidence.
 

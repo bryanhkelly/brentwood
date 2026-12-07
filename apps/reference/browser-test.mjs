@@ -87,7 +87,10 @@ try {
   await page.keyboard.press("Escape");
   await page.keyboard.press("Control+k");
   await page.getByRole("combobox", { name: /search/i }).fill("My classes");
-  await page.getByRole("option", { name: /My classes/ }).first().waitFor();
+  await page
+    .getByRole("option", { name: /My classes/ })
+    .first()
+    .waitFor();
   await page.keyboard.press("Enter");
   await page.getByRole("heading", { name: "My learning", exact: true }).waitFor();
   await page.getByRole("button", { name: "Focus mode", exact: true }).click();
@@ -317,7 +320,8 @@ try {
     await page.goto(origin + "/#" + path);
     await page.getByRole("main").waitFor();
     assert.equal(await page.getByRole("heading", { name: "Experience unavailable" }).count(), 0, path);
-    if (path === "/notifications") await page.getByRole("main").getByRole("region", { name: "Activity feed" }).waitFor();
+    if (path === "/notifications")
+      await page.getByRole("main").getByRole("region", { name: "Activity feed" }).waitFor();
     await verifySurface(name);
   }
   // Calendar deep links must open the selected record, not a generic calendar or default session.
@@ -543,10 +547,14 @@ try {
   const qualificationFields = qualification.getByRole("combobox");
   assert.equal(await qualificationFields.count(), 20);
   for (const field of await qualificationFields.all()) await field.selectOption("yes");
-  await page.getByRole("textbox", { name: "Qualification observations and follow-up" }).fill("Reference site evidence reviewed.");
+  await page
+    .getByRole("textbox", { name: "Qualification observations and follow-up" })
+    .fill("Reference site evidence reviewed.");
   await page.getByRole("button", { name: "Save qualification draft" }).click();
   await page.getByRole("button", { name: "Submit qualification assessment" }).click();
-  await page.getByRole("textbox", { name: /^Qualification review note/ }).fill("Fictional evidence verified for this demonstration.");
+  await page
+    .getByRole("textbox", { name: /^Qualification review note/ })
+    .fill("Fictional evidence verified for this demonstration.");
   await page.getByRole("button", { name: "Record demo readiness recommendation" }).click();
   await page.getByText("Demo review ready", { exact: true }).waitFor();
   await page.reload();
@@ -596,7 +604,11 @@ try {
     const evidenceLabels = {
       family: ["Example guardian relationship record", "Example student application", "Example participation consent"],
       student: ["Review my fictional learner profile", "Request AI & Digital Skills"],
-      staff: ["Example orientation completion", "Example teaching qualification", "Example safeguarding training record"],
+      staff: [
+        "Example orientation completion",
+        "Example teaching qualification",
+        "Example safeguarding training record",
+      ],
     }[audience];
     for (const evidence of evidenceLabels) await page.getByRole("checkbox", { name: evidence }).check();
     await page.getByRole("checkbox", { name: check }).check();
@@ -612,9 +624,13 @@ try {
     await verifySurface("launch-onboarding-" + audience);
   }
   await page.goto(origin + "/#/organizations/community/sites/center/launch");
-  await page.getByRole("textbox", { name: /^Family onboarding review note/ }).fill("Reference application evidence reviewed.");
+  await page
+    .getByRole("textbox", { name: /^Family onboarding review note/ })
+    .fill("Reference application evidence reviewed.");
   await page.getByRole("button", { name: "Accept family preparation" }).click();
-  await page.getByRole("textbox", { name: /^Staff onboarding review note/ }).fill("Please clarify teaching experience.");
+  await page
+    .getByRole("textbox", { name: /^Staff onboarding review note/ })
+    .fill("Please clarify teaching experience.");
   await page.getByRole("button", { name: "Return staff preparation" }).click();
   await page.goto(origin + "/#/launch/staff");
   await page.getByText("Changes requested", { exact: true }).waitFor();

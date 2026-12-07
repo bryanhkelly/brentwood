@@ -1,7 +1,12 @@
 import { useRef, useState } from "react";
 import type { MenuItem } from "../ui/menu";
 import type { ProductIconName } from "../ui/product-icon";
-import type { ManagementAction, NotificationFeedControls, NotificationFeedProps, NotificationItem } from "./notification-feed-model";
+import type {
+  ManagementAction,
+  NotificationFeedControls,
+  NotificationFeedProps,
+  NotificationItem,
+} from "./notification-feed-model";
 
 const categoryIcons = {
   Learning: "program",
@@ -40,7 +45,8 @@ function NotificationRow({
   onSelect?: (checked: boolean) => void;
   controls: NotificationFeedControls;
 }) {
-  const { cn, Checkbox, Avatar, ProductIcon, Link, Inline, Timestamp, Typography, OverflowMenu, useBrentwood } = controls;
+  const { cn, Checkbox, Avatar, ProductIcon, Link, Inline, Timestamp, Typography, OverflowMenu, useBrentwood } =
+    controls;
   const { strings } = useBrentwood();
   const unread = item.status === "unread";
   const next = unread ? "read" : "unread";

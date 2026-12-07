@@ -59,11 +59,15 @@ export const Interactive: Story = {
 };
 export const VisualReview: Story = {
   render: () => <Example />,
-  play: async ({ canvasElement }) => { await within(canvasElement).findByRole("region", { name: "Activity feed" }); },
+  play: async ({ canvasElement }) => {
+    await within(canvasElement).findByRole("region", { name: "Activity feed" });
+  },
 };
 export const Empty: Story = {
   render: () => <Example empty />,
-  play: async ({ canvasElement }) => { await within(canvasElement).findByText("No notifications"); },
+  play: async ({ canvasElement }) => {
+    await within(canvasElement).findByText("No notifications");
+  },
 };
 export const Loading: Story = { render: () => <Example loading /> };
 export const Error: Story = { render: () => <Example error="Notifications could not be loaded." /> };

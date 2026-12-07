@@ -289,31 +289,43 @@ export function validSessionTime(value: LaunchSessionTime) {
     !/^([01]\d|2[0-3]):[0-5]\d$/.test(value.start) ||
     !/^([01]\d|2[0-3]):[0-5]\d$/.test(value.end) ||
     value.start >= value.end
-  ) return false;
+  )
+    return false;
   const date = new Date(value.date + "T00:00:00Z");
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value.date;
 }
 
 export function launchSessionTime(plan: LaunchOperationsPlan | undefined, meetingId: string): LaunchSessionTime {
-  return plan?.sessionTimes?.[meetingId] ?? {
-    date: ({ m1: "2026-12-01", m2: "2026-12-03", m3: "2026-12-07" } as Record<string, string>)[meetingId] ?? "2026-12-07",
-    start: "09:00",
-    end: "10:00",
-  };
+  return (
+    plan?.sessionTimes?.[meetingId] ?? {
+      date:
+        ({ m1: "2026-12-01", m2: "2026-12-03", m3: "2026-12-07" } as Record<string, string>)[meetingId] ?? "2026-12-07",
+      start: "09:00",
+      end: "10:00",
+    }
+  );
 }
 
 export function validLaunchSchedule(plan: LaunchOperationsPlan | undefined) {
   if (!plan?.scheduleConfirmed) return false;
   const times = meetings.map((meeting) => launchSessionTime(plan, meeting.id));
-  return times.every(validSessionTime) && times.every((time, index) =>
-    index === 0 || times[index - 1]!.date < time.date ||
-    (times[index - 1]!.date === time.date && times[index - 1]!.end <= time.start));
+  return (
+    times.every(validSessionTime) &&
+    times.every(
+      (time, index) =>
+        index === 0 ||
+        times[index - 1]!.date < time.date ||
+        (times[index - 1]!.date === time.date && times[index - 1]!.end <= time.start),
+    )
+  );
 }
 
 export function launchSchedule(snapshot: LaunchSnapshot) {
   return meetings.map((meeting) => {
     const time = launchSessionTime(snapshot.operationsPlan, meeting.id);
-    const dateLabel = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(time.date + "T00:00:00Z"));
+    const dateLabel = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(
+      new Date(time.date + "T00:00:00Z"),
+    );
     const [hour, minute] = time.start.split(":").map(Number);
     const timeLabel = (hour! % 12 || 12) + ":" + String(minute).padStart(2, "0") + (hour! < 12 ? " AM" : " PM");
     return { ...meeting, ...time, label: dateLabel, timeLabel, room: launchSessionRoom(snapshot, meeting.id)?.room };
@@ -347,7 +359,9 @@ export function restoreOperationsPlan(raw: unknown): LaunchOperationsPlan {
     team: launchTeamRoles
       .filter((role) => Array.isArray(value.team) && value.team.includes(role.id))
       .map((role) => role.id),
-    scheduleConfirmed: value.scheduleConfirmed === true && (!value.sessionTimes || Object.values(value.sessionTimes).every((time) => !!time && validSessionTime(time))),
+    scheduleConfirmed:
+      value.scheduleConfirmed === true &&
+      (!value.sessionTimes || Object.values(value.sessionTimes).every((time) => !!time && validSessionTime(time))),
     scheduleNotes: text(value.scheduleNotes),
     ...(value.sessionRooms && typeof value.sessionRooms === "object"
       ? {
@@ -359,10 +373,19 @@ export function restoreOperationsPlan(raw: unknown): LaunchOperationsPlan {
           ),
         }
       : {}),
-    ...(value.sessionTimes && typeof value.sessionTimes === "object" ? {
-      sessionTimes: Object.fromEntries(Object.entries(value.sessionTimes).filter(([id, time]) =>
-        meetings.some((meeting) => meeting.id === id) && !!time && typeof time === "object" && validSessionTime(time))),
-    } : {}),
+    ...(value.sessionTimes && typeof value.sessionTimes === "object"
+      ? {
+          sessionTimes: Object.fromEntries(
+            Object.entries(value.sessionTimes).filter(
+              ([id, time]) =>
+                meetings.some((meeting) => meeting.id === id) &&
+                !!time &&
+                typeof time === "object" &&
+                validSessionTime(time),
+            ),
+          ),
+        }
+      : {}),
     funding: value.funding === "free" || value.funding === "sponsored" ? value.funding : "",
     sponsor: text(value.sponsor),
     registrationRequirements: text(value.registrationRequirements),
@@ -406,7 +429,9 @@ export const launchAudienceEvidence = {
 } as const;
 
 export function normalizeAudienceEvidence(audience: LaunchAudience, raw: unknown): string[] {
-  return launchAudienceEvidence[audience].filter((item) => Array.isArray(raw) && raw.includes(item.id)).map((item) => item.id);
+  return launchAudienceEvidence[audience]
+    .filter((item) => Array.isArray(raw) && raw.includes(item.id))
+    .map((item) => item.id);
 }
 
 export function audienceEvidenceComplete(audience: LaunchAudience, evidence: readonly string[] | undefined) {
@@ -435,8 +460,12 @@ export function restoreAudienceDrafts(raw: unknown): LaunchAudienceDrafts {
       continue;
     const evidence = value.evidence === undefined ? undefined : normalizeAudienceEvidence(audience, value.evidence);
     const submittedRevision =
-      value.submittedRevision === value.revision && value.requirements === true && !!value.detail.trim() &&
-      (evidence === undefined || audienceEvidenceComplete(audience, evidence)) ? value.revision : null;
+      value.submittedRevision === value.revision &&
+      value.requirements === true &&
+      !!value.detail.trim() &&
+      (evidence === undefined || audienceEvidenceComplete(audience, evidence))
+        ? value.revision
+        : null;
     const review = value.review;
     result[audience] = {
       revision: value.revision,
@@ -444,11 +473,15 @@ export function restoreAudienceDrafts(raw: unknown): LaunchAudienceDrafts {
       requirements: value.requirements === true,
       submittedRevision,
       ...(evidence !== undefined ? { evidence } : {}),
-      ...(review && submittedRevision !== null && review.revision === submittedRevision &&
-        audienceEvidenceComplete(audience, evidence) &&
-        (review.decision === "accepted" || review.decision === "returned") &&
-        typeof review.note === "string" && review.note.trim()
-        ? { review: { revision: review.revision, decision: review.decision, note: review.note.trim().slice(0, 1000) } } : {}),
+      ...(review &&
+      submittedRevision !== null &&
+      review.revision === submittedRevision &&
+      audienceEvidenceComplete(audience, evidence) &&
+      (review.decision === "accepted" || review.decision === "returned") &&
+      typeof review.note === "string" &&
+      review.note.trim()
+        ? { review: { revision: review.revision, decision: review.decision, note: review.note.trim().slice(0, 1000) } }
+        : {}),
     };
   }
   return result;
@@ -464,24 +497,56 @@ export function saveAudienceDraft(
   const old = drafts[audience];
   const text = detail.trim().slice(0, 1000);
   const normalized = evidence === undefined ? old?.evidence : normalizeAudienceEvidence(audience, evidence);
-  if (old?.detail === text && old.requirements === requirements && JSON.stringify(old.evidence) === JSON.stringify(normalized)) return drafts;
+  if (
+    old?.detail === text &&
+    old.requirements === requirements &&
+    JSON.stringify(old.evidence) === JSON.stringify(normalized)
+  )
+    return drafts;
   return {
     ...drafts,
-    [audience]: { revision: (old?.revision ?? 0) + 1, detail: text, requirements, submittedRevision: null, ...(normalized !== undefined ? { evidence: normalized } : {}) },
+    [audience]: {
+      revision: (old?.revision ?? 0) + 1,
+      detail: text,
+      requirements,
+      submittedRevision: null,
+      ...(normalized !== undefined ? { evidence: normalized } : {}),
+    },
   };
 }
 
 export function submitAudienceDraft(drafts: LaunchAudienceDrafts, audience: LaunchAudience): LaunchAudienceDrafts {
   const value = drafts[audience];
-  if (!value || !value.detail.trim() || !value.requirements || value.submittedRevision === value.revision || (value.evidence !== undefined && !audienceEvidenceComplete(audience, value.evidence)))
+  if (
+    !value ||
+    !value.detail.trim() ||
+    !value.requirements ||
+    value.submittedRevision === value.revision ||
+    (value.evidence !== undefined && !audienceEvidenceComplete(audience, value.evidence))
+  )
     return drafts;
   return { ...drafts, [audience]: { ...value, submittedRevision: value.revision } };
 }
 
-export function reviewAudienceDraft(drafts: LaunchAudienceDrafts, audience: LaunchAudience, decision: AudienceReview["decision"], note: string): LaunchAudienceDrafts {
+export function reviewAudienceDraft(
+  drafts: LaunchAudienceDrafts,
+  audience: LaunchAudience,
+  decision: AudienceReview["decision"],
+  note: string,
+): LaunchAudienceDrafts {
   const value = drafts[audience];
-  if (!value || value.submittedRevision !== value.revision || value.review || !audienceEvidenceComplete(audience, value.evidence) || !note.trim()) return drafts;
-  return { ...drafts, [audience]: { ...value, review: { revision: value.revision, decision, note: note.trim().slice(0, 1000) } } };
+  if (
+    !value ||
+    value.submittedRevision !== value.revision ||
+    value.review ||
+    !audienceEvidenceComplete(audience, value.evidence) ||
+    !note.trim()
+  )
+    return drafts;
+  return {
+    ...drafts,
+    [audience]: { ...value, review: { revision: value.revision, decision, note: note.trim().slice(0, 1000) } },
+  };
 }
 
 export type LaunchSnapshot = {

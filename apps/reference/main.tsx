@@ -396,7 +396,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const isExtended = Object.hasOwn(extendedPages, route.kind);
   const activeRole = routePersona(route) ?? persona;
   const accountValues = accountPreferences[activeRole] ?? {};
-  const paneSize = (value: string | undefined) => value === "compact" || value === "wide" ? value : "standard";
+  const paneSize = (value: string | undefined) => (value === "compact" || value === "wide" ? value : "standard");
   const identity = accountIdentity(activeRole, state, accountValues);
   function saveAccountValues(values: AccountValues) {
     const next = { ...accountPreferences, [activeRole]: values };
@@ -416,7 +416,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           ? "dark"
           : "light";
       document.documentElement.dataset.density = displayDensity(accountValues.density);
-      document.documentElement.dataset.workspaceRail = accountValues.contextualPanel === "Stacked" ? "stacked" : "adaptive";
+      document.documentElement.dataset.workspaceRail =
+        accountValues.contextualPanel === "Stacked" ? "stacked" : "adaptive";
       document.documentElement.dataset.workspaceWidth =
         accountValues.workspaceWidth === "Full width"
           ? "full"
@@ -436,7 +437,13 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       delete document.documentElement.dataset.workspaceRail;
       delete document.documentElement.dataset.motion;
     };
-  }, [accountValues.theme, accountValues.density, accountValues.workspaceWidth, accountValues.contextualPanel, accountValues.motion]);
+  }, [
+    accountValues.theme,
+    accountValues.density,
+    accountValues.workspaceWidth,
+    accountValues.contextualPanel,
+    accountValues.motion,
+  ]);
   const inAccount = path === routes.account.path || path.startsWith(routes.account.path + "/");
   const [notificationClock, setNotificationClock] = useState(() => new Date().toISOString());
   useEffect(() => {
@@ -572,7 +579,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         event.key.toLowerCase() !== "k" ||
         document.querySelector("dialog[open]") ||
         (event.target instanceof HTMLElement && !!event.target.closest("input, textarea, [contenteditable=true]"))
-      ) return;
+      )
+        return;
       event.preventDefault();
       showSearch();
     }
@@ -582,32 +590,66 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const categories: readonly { label: string; paths: readonly string[] }[] = [
     {
       label: "Community & schedule",
-      paths: [routes.calendar.path, routes.messages.path, routes.connect.path, routes.groups.path,
-        routes.guardianGroups.path, routes.conferences.path, routes.events.path],
+      paths: [
+        routes.calendar.path,
+        routes.messages.path,
+        routes.connect.path,
+        routes.groups.path,
+        routes.guardianGroups.path,
+        routes.conferences.path,
+        routes.events.path,
+      ],
     },
     {
       label: "Records & progress",
-      paths: [routes.grades.path, routes.attendance.path, routes.records.path, routes.reportCards.path,
-        routes.credentials.path, routes.familyRecords.path, routes.staffAttendance.path, routes.scoring.path,
-        routes.completion.path],
+      paths: [
+        routes.grades.path,
+        routes.attendance.path,
+        routes.records.path,
+        routes.reportCards.path,
+        routes.credentials.path,
+        routes.familyRecords.path,
+        routes.staffAttendance.path,
+        routes.scoring.path,
+        routes.completion.path,
+      ],
     },
     {
       label: "Learning & instruction",
-      paths: [routes.learning.path, routes.assignments.path, routes.classes.path, routes.programs.path,
-        routes.deployments.path, routes.curriculum.path, routes.educatorCurriculum.path, routes.offerings.path,
-        routes.session.path, routes.display.path],
+      paths: [
+        routes.learning.path,
+        routes.assignments.path,
+        routes.classes.path,
+        routes.programs.path,
+        routes.deployments.path,
+        routes.curriculum.path,
+        routes.educatorCurriculum.path,
+        routes.offerings.path,
+        routes.session.path,
+        routes.display.path,
+      ],
     },
     {
       label: "Marketplace & commerce",
-      paths: [routes.discovery.path, routes.serviceDiscovery.path, routes.catalog.path, routes.curriculumMarketplace.path,
-        routes.siteLicensing.path, routes.publisherLicensing.path, routes.billing.path, routes.procurement.path,
-        routes.educatorEarnings.path, routes.educatorAgreements.path, routes.educatorServices.path],
+      paths: [
+        routes.discovery.path,
+        routes.serviceDiscovery.path,
+        routes.catalog.path,
+        routes.curriculumMarketplace.path,
+        routes.siteLicensing.path,
+        routes.publisherLicensing.path,
+        routes.billing.path,
+        routes.procurement.path,
+        routes.educatorEarnings.path,
+        routes.educatorAgreements.path,
+        routes.educatorServices.path,
+      ],
     },
   ];
   const navCategory = (entry: (typeof destinations)[number]) =>
     entry === destinations[0] || entry === routes.scopedReporting
       ? "Overview"
-      : categories.find((category) => category.paths.includes(entry.path))?.label ?? "Workspace tools";
+      : (categories.find((category) => category.paths.includes(entry.path))?.label ?? "Workspace tools");
   const navigationGroups = Array.from(new Set(destinations.map(navCategory))).map((label) => ({
     id: label,
     label,
@@ -616,8 +658,16 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const matchesSearch = (entry: (typeof destinations)[number]) =>
     entry.label.toLocaleLowerCase().includes(searchQuery.trim().toLocaleLowerCase());
   const searchGroups = [
-    { id: "favorites", label: "Favorites", items: destinations.filter((entry) => favorites.includes(entry.path) && matchesSearch(entry)) },
-    { id: "recent", label: "Recent destinations", items: recent.flatMap((id) => destinations.filter((entry) => entry.path === id && matchesSearch(entry))) },
+    {
+      id: "favorites",
+      label: "Favorites",
+      items: destinations.filter((entry) => favorites.includes(entry.path) && matchesSearch(entry)),
+    },
+    {
+      id: "recent",
+      label: "Recent destinations",
+      items: recent.flatMap((id) => destinations.filter((entry) => entry.path === id && matchesSearch(entry))),
+    },
     ...navigationGroups.map((group) => ({ ...group, items: group.items.filter(matchesSearch) })),
   ].map((group) => ({
     id: group.id,
@@ -1035,7 +1085,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         key={route.kind + activeRole + epoch}
         kind={route.kind as SharedKind}
         calendarDate={route.kind === "calendar" && "date" in route ? route.date : undefined}
-        eventId={(route.kind === "calendar" || route.kind === "event") && "eventId" in route ? route.eventId : undefined}
+        eventId={
+          (route.kind === "calendar" || route.kind === "event") && "eventId" in route ? route.eventId : undefined
+        }
         assignmentId={route.kind === "assignments" && "assignmentId" in route ? route.assignmentId : undefined}
         persona={activeRole}
         state={state}
@@ -1521,6 +1573,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             />
             <DropdownMenu
               label="Demo controls"
+              iconOnly
               appearance="ghost"
               items={[{ id: "reset", label: "Reset scenario", icon: <ProductIcon name="reset" /> }]}
               onSelect={() =>
@@ -1592,7 +1645,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             guardAccountAction(() => {
               saveAccountValues({
                 ...accountValues,
-                recentDestinations: JSON.stringify([result.id, ...recent.filter((id) => id !== result.id)].slice(0, 12)),
+                recentDestinations: JSON.stringify(
+                  [result.id, ...recent.filter((id) => id !== result.id)].slice(0, 12),
+                ),
               });
               setFocusMode(false);
               navigate(result.id);

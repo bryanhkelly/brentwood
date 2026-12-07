@@ -367,12 +367,11 @@ export const AdvancedConfiguration: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Students" }));
-    await userEvent.keyboard("{Shift>}");
+    await userEvent.click(canvas.getByRole("button", { name: "Multi-column sort" }));
     await userEvent.click(canvas.getByRole("button", { name: "Teacher" }));
-    await userEvent.keyboard("{/Shift}");
-    await expect(canvas.getByRole("button", { name: "Students (1)" })).toBeVisible();
-    await expect(canvas.getByRole("button", { name: "Teacher (2)" })).toBeVisible();
-    await expect(canvas.getByRole("columnheader", { name: "Students (1)" })).toHaveAttribute("aria-sort", "ascending");
-    await expect(canvas.getByRole("columnheader", { name: "Teacher (2)" })).not.toHaveAttribute("aria-sort");
+    await expect(canvas.getByRole("button", { name: /Students.*1/ })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: /Teacher.*2/ })).toBeVisible();
+    await expect(canvas.getByRole("columnheader", { name: /Students.*1/ })).toHaveAttribute("aria-sort", "ascending");
+    await expect(canvas.getByRole("columnheader", { name: /Teacher.*2/ })).not.toHaveAttribute("aria-sort");
   },
 };

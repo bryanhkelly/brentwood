@@ -904,8 +904,12 @@ body {
   grid-template-columns: minmax(0, 1fr);
 }
 @media (min-width: 1280px) {
-  [data-support-panel-size="compact"] { width: 17rem; }
-  [data-support-panel-size="wide"] { width: 24rem; }
+  [data-support-panel-size="compact"] {
+    width: 17rem;
+  }
+  [data-support-panel-size="wide"] {
+    width: 24rem;
+  }
 }
 .can-dashboard :is(h1, h2, h3) {
   text-wrap: balance;
@@ -1160,9 +1164,15 @@ dialog[data-v7-modal-active] {
   --table-cell-y: var(--table-cell-standard);
 }
 /* Controlled directory column widths. Content may grow; do not clip record identity. */
-.v7-table [data-directory-width="compact"] { min-width: 8rem; }
-.v7-table [data-directory-width="standard"] { min-width: 12rem; }
-.v7-table [data-directory-width="wide"] { min-width: 20rem; }
+.v7-table [data-directory-width="compact"] {
+  min-width: 8rem;
+}
+.v7-table [data-directory-width="standard"] {
+  min-width: 12rem;
+}
+.v7-table [data-directory-width="wide"] {
+  min-width: 20rem;
+}
 .v7-table[data-density="compact"] {
   --table-cell-y: var(--table-cell-compact);
 }
@@ -1363,6 +1373,14 @@ dialog[data-v7-modal-active] {
 @media (forced-colors: active) {
   .v7-native-progress {
     appearance: auto;
+  }
+}
+
+/* Keep mobile global actions on a compact row; labels remain accessible. */
+@media (max-width: 639px) {
+  [data-product-actions] > .v7-inline {
+    gap: calc(var(--space-compact) / 2);
+    justify-content: flex-end;
   }
 }
 

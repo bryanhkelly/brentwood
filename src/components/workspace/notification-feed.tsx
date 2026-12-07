@@ -21,7 +21,22 @@ export type { NotificationItem } from "./notification-feed-model";
 
 const loadFeed = () => import("./notification-feed-content");
 // Pass canonical controls rather than creating new shared chunks that compress poorly.
-const controls = { cn, Button, Inline, Input, Select, Checkbox, OverflowMenu, ProductIcon, Typography, Timestamp, EmptyState, Avatar, Link, useBrentwood };
+const controls = {
+  cn,
+  Button,
+  Inline,
+  Input,
+  Select,
+  Checkbox,
+  OverflowMenu,
+  ProductIcon,
+  Typography,
+  Timestamp,
+  EmptyState,
+  Avatar,
+  Link,
+  useBrentwood,
+};
 
 /** Controlled activity feed; presentation is deferred until an owning surface needs it. */
 export function NotificationFeed(props: NotificationFeedProps) {

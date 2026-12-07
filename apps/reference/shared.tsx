@@ -79,7 +79,12 @@ export function SharedExperience({
     const assignment = assignmentId && permitted ? activities.find((item) => item.id === assignmentId) : undefined;
     const dueDate = assignmentId === "a2" ? "2026-12-09" : assignmentId === "a3" ? "2026-12-14" : undefined;
     const rows = activities
-      .filter((a) => (!assignmentId || (permitted && a.id === assignmentId)) && (kind === "assignments" || a.id === "a1") && (assignmentId || a.label.toLowerCase().includes(query.toLowerCase())))
+      .filter(
+        (a) =>
+          (!assignmentId || (permitted && a.id === assignmentId)) &&
+          (kind === "assignments" || a.id === "a1") &&
+          (assignmentId || a.label.toLowerCase().includes(query.toLowerCase())),
+      )
       .map((a) => ({
         id: a.id,
         title: a.label,
@@ -93,21 +98,35 @@ export function SharedExperience({
     return (
       <LearnerWorkPage
         view={kind}
-        state={assignmentId && !assignment ? { kind: "restricted", message: "This assignment is unavailable in your workspace." } : { kind: "ready", rows }}
+        state={
+          assignmentId && !assignment
+            ? { kind: "restricted", message: "This assignment is unavailable in your workspace." }
+            : { kind: "ready", rows }
+        }
         query={query}
         onQueryChange={setQuery}
         onOpen={(id) => go(assignmentPath(id))}
-        navigation={assignmentId ? <Link href={"#" + calendarPath(dueDate, dueDate ? "due-" + assignmentId : undefined)}>Back to calendar</Link> : undefined}
-        detail={assignment && (
-          <Panel title={assignment.label} description={pilotClass.title}>
-            <RecordFacts items={[
-              { label: "Assignment", value: assignment.label },
-              { label: "Class", value: pilotClass.title },
-              { label: "Points", value: String(assignment.max) },
-              { label: "Deadline", value: dueDate ? dueDate + " · 5:00 PM Pacific" : "No deadline recorded" },
-            ]} />
-          </Panel>
-        )}
+        navigation={
+          assignmentId ? (
+            <Link href={"#" + calendarPath(dueDate, dueDate ? "due-" + assignmentId : undefined)}>
+              Back to calendar
+            </Link>
+          ) : undefined
+        }
+        detail={
+          assignment && (
+            <Panel title={assignment.label} description={pilotClass.title}>
+              <RecordFacts
+                items={[
+                  { label: "Assignment", value: assignment.label },
+                  { label: "Class", value: pilotClass.title },
+                  { label: "Points", value: String(assignment.max) },
+                  { label: "Deadline", value: dueDate ? dueDate + " · 5:00 PM Pacific" : "No deadline recorded" },
+                ]}
+              />
+            </Panel>
+          )
+        }
       />
     );
   }
@@ -262,7 +281,17 @@ export function SharedExperience({
     );
   }
   if (kind === "calendar") {
-    return <ReferenceCalendar key={persona} persona={persona} state={state} update={update} go={go} initialDate={calendarDate} eventId={eventId} />;
+    return (
+      <ReferenceCalendar
+        key={persona}
+        persona={persona}
+        state={state}
+        update={update}
+        go={go}
+        initialDate={calendarDate}
+        eventId={eventId}
+      />
+    );
   }
   return <CalendarRecordExperience key={eventId ?? "m3"} id={eventId ?? "m3"} persona={persona} state={state} />;
 }

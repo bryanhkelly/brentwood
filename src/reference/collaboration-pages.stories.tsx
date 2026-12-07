@@ -39,7 +39,13 @@ const entries: ScheduleEntry[] = [
   },
   { id: "e", title: "Workshop", date: "2026-12-14", timeLabel: "2:00–3:00 PM", description: "Room B" },
 ];
-function CalendarExample({ initialView = "month", timeGrid = false }: { initialView?: CalendarPageProps["view"]; timeGrid?: boolean }) {
+function CalendarExample({
+  initialView = "month",
+  timeGrid = false,
+}: {
+  initialView?: CalendarPageProps["view"];
+  timeGrid?: boolean;
+}) {
   const [view, setView] = useState(initialView);
   const [date, setDate] = useState("2026-12-07");
   const [month, setMonth] = useState(12);
@@ -71,7 +77,23 @@ function CalendarExample({ initialView = "month", timeGrid = false }: { initialV
       timeGrid={timeGrid}
       state={{
         kind: "ready",
-        rows: (timeGrid ? [...entries.map((entry) => entry.id === "a" ? { ...entry, startMinute: 540, endMinute: 600, color: "learning" as const } : entry), { id: "overlap", date: "2026-12-07", title: "Faculty planning", timeLabel: "9:30–10:30 AM", startMinute: 570, endMinute: 630, color: "conference" as const }] : entries).filter(
+        rows: (timeGrid
+          ? [
+              ...entries.map((entry) =>
+                entry.id === "a" ? { ...entry, startMinute: 540, endMinute: 600, color: "learning" as const } : entry,
+              ),
+              {
+                id: "overlap",
+                date: "2026-12-07",
+                title: "Faculty planning",
+                timeLabel: "9:30–10:30 AM",
+                startMinute: 570,
+                endMinute: 630,
+                color: "conference" as const,
+              },
+            ]
+          : entries
+        ).filter(
           (entry) =>
             entry.date.startsWith(month === 12 ? "2026-12" : "2026-11") && (source === "all" || entry.id === "c"),
         ),

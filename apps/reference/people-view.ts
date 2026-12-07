@@ -71,9 +71,10 @@ export function restorePeoplePreferences(raw: string | undefined): PeoplePrefere
     }
   }
   const view = restoreView(value);
-  const selected = typeof value.selected === "string" && saved.some((item) => item.id === value.selected)
-    ? value.selected
-    : view.filter;
+  const selected =
+    typeof value.selected === "string" && saved.some((item) => item.id === value.selected)
+      ? value.selected
+      : view.filter;
   return { ...view, selected, saved };
 }
 export function choosePeopleView(previous: PeoplePreferences, id: string): PeoplePreferences {

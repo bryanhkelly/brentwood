@@ -191,15 +191,15 @@ export function CalendarEventDetails({
 }) {
   return (
     <Stack gap="relaxed">
-      {primaryLink && (
-        <SurfaceLink href={primaryLink.href} label={primaryLink.label} />
-      )}
+      {primaryLink && <SurfaceLink href={primaryLink.href} label={primaryLink.label} />}
       <RecordFacts items={facts} />
       {relatedLinks.length > 0 && (
         <Panel title="Related records">
           <Stack gap="compact">
             {relatedLinks.map((link) => (
-              <Link key={link.href} href={link.href}>{link.label}</Link>
+              <Link key={link.href} href={link.href}>
+                {link.label}
+              </Link>
             ))}
           </Stack>
         </Panel>
@@ -348,7 +348,14 @@ export function CalendarPage(props: CalendarPageProps) {
                         {
                           id: "agenda",
                           label: "Agenda",
-                          content: <WeeklyAgenda {...shared} label="Weekly agenda" days={props.weekDays} range={props.timeGrid} />,
+                          content: (
+                            <WeeklyAgenda
+                              {...shared}
+                              label="Weekly agenda"
+                              days={props.weekDays}
+                              range={props.timeGrid}
+                            />
+                          ),
                         },
                       ]}
                     />

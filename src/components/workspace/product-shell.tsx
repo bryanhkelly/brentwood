@@ -82,78 +82,82 @@ export function ProductNavigation({
         const hidden = canToggle && !active && !!collapsedGroupIds?.includes(group.id);
         const listId = groupId + "-" + index;
         return (
-        <div key={group.id}>
-          {group.label && (canToggle ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="mb-1 w-full justify-between text-xs font-semibold text-muted-foreground"
-              aria-expanded={!hidden}
-              aria-controls={listId}
-              disabled={active}
-              onClick={() => onGroupToggle?.(group.id)}
-            >
-              {group.label}
-              <ProductIcon name="expand" className={hidden ? "-rotate-90 rtl:rotate-90" : undefined} />
-            </Button>
-          ) : (
-            <p className={cn("mb-2 px-3 text-xs font-semibold text-muted-foreground", collapsed && "sr-only")}>
-              {group.label}
-            </p>
-          ))}
-          <ul id={listId} hidden={hidden} className="space-y-1">
-            {group.items.map((item) => {
-              const link = (
-                <a
-                  href={item.href}
-                  data-guidance-id={item.guidanceId}
-                  aria-current={item.current ? "page" : undefined}
-                  onClick={(event) => {
-                    if (
-                      event.defaultPrevented ||
-                      event.button !== 0 ||
-                      event.metaKey ||
-                      event.ctrlKey ||
-                      event.shiftKey ||
-                      event.altKey
-                    )
-                      return;
-                    onNavigate?.(item, event);
-                  }}
-                  className={cn(
-                    "flex min-h-11 items-center gap-3 border-s-2 border-transparent px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2",
-                    mode === "account" && "min-h-9 gap-2 py-1.5",
-                    item.current
-                      ? "border-sidebar-primary bg-sidebar-accent font-semibold text-sidebar-primary"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                    collapsed && "justify-center px-1",
-                  )}
+          <div key={group.id}>
+            {group.label &&
+              (canToggle ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="mb-1 w-full justify-between text-xs font-semibold text-muted-foreground"
+                  aria-expanded={!hidden}
+                  aria-controls={listId}
+                  disabled={active}
+                  onClick={() => onGroupToggle?.(group.id)}
                 >
-                  <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center [&_svg]:size-4">
-                    {item.icon}
-                  </span>
-                  <span className={cn("min-w-0 break-words", collapsed && "sr-only")}>{item.label}</span>
-                </a>
-              );
-              return (
-                <li key={item.id}>
-                  {collapsed ? (
-                    <Tooltip
-                      content={item.label}
-                      describe={false}
-                      placement="right"
-                      className="flex w-full [&>a]:w-full"
+                  {group.label}
+                  <ProductIcon name="expand" className={hidden ? "-rotate-90 rtl:rotate-90" : undefined} />
+                </Button>
+              ) : (
+                <p className={cn("mb-2 px-3 text-xs font-semibold text-muted-foreground", collapsed && "sr-only")}>
+                  {group.label}
+                </p>
+              ))}
+            <ul id={listId} hidden={hidden} className="space-y-1">
+              {group.items.map((item) => {
+                const link = (
+                  <a
+                    href={item.href}
+                    data-guidance-id={item.guidanceId}
+                    aria-current={item.current ? "page" : undefined}
+                    onClick={(event) => {
+                      if (
+                        event.defaultPrevented ||
+                        event.button !== 0 ||
+                        event.metaKey ||
+                        event.ctrlKey ||
+                        event.shiftKey ||
+                        event.altKey
+                      )
+                        return;
+                      onNavigate?.(item, event);
+                    }}
+                    className={cn(
+                      "flex min-h-11 items-center gap-3 border-s-2 border-transparent px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2",
+                      mode === "account" && "min-h-9 gap-2 py-1.5",
+                      item.current
+                        ? "border-sidebar-primary bg-sidebar-accent font-semibold text-sidebar-primary"
+                        : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                      collapsed && "justify-center px-1",
+                    )}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="flex size-5 shrink-0 items-center justify-center [&_svg]:size-4"
                     >
-                      {link}
-                    </Tooltip>
-                  ) : (
-                    link
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+                      {item.icon}
+                    </span>
+                    <span className={cn("min-w-0 break-words", collapsed && "sr-only")}>{item.label}</span>
+                  </a>
+                );
+                return (
+                  <li key={item.id}>
+                    {collapsed ? (
+                      <Tooltip
+                        content={item.label}
+                        describe={false}
+                        placement="right"
+                        className="flex w-full [&>a]:w-full"
+                      >
+                        {link}
+                      </Tooltip>
+                    ) : (
+                      link
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         );
       })}
     </nav>
@@ -510,7 +514,7 @@ export function ProductShell({
             {context ?? (hasNavigation ? <ProductWordmark /> : null)}
           </div>
           {actions && (
-            <div className="col-span-full row-start-2 flex min-w-0 flex-wrap items-center justify-end gap-2 sm:shrink-0">
+            <div data-product-actions="" className="col-span-full row-start-2 flex min-w-0 flex-wrap items-center justify-end gap-2 sm:shrink-0">
               {actions}
             </div>
           )}

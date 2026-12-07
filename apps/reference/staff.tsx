@@ -62,7 +62,8 @@ export function StaffHome({ state, mode, open }: { state: PilotState; mode: Staf
       subtitle="Community learning · AI & Digital Skills"
       session={{
         title: pilotClass.title,
-        detail: nextSession.label + " · " + nextSession.timeLabel + " · " + (nextSession.room ?? "Community learning center"),
+        detail:
+          nextSession.label + " · " + nextSession.timeLabel + " · " + (nextSession.room ?? "Community learning center"),
         heading: "NEXT SESSION",
         status: { label: "Scheduled", tone: "neutral" },
         actionLabel: "Open class",
@@ -77,7 +78,14 @@ export function StaffHome({ state, mode, open }: { state: PilotState; mode: Staf
         max: learners.length,
         status: { label: recorded === learners.length ? "Recorded" : "Pending", tone: "info" },
       }}
-      schedule={[{ id: nextSession.id, time: nextSession.label + " · " + nextSession.timeLabel, title: pilotClass.title, description: nextSession.room ?? "Community learning center" }]}
+      schedule={[
+        {
+          id: nextSession.id,
+          time: nextSession.label + " · " + nextSession.timeLabel,
+          title: pilotClass.title,
+          description: nextSession.room ?? "Community learning center",
+        },
+      ]}
       onOpenSession={open}
       onOpenAttendance={open}
     />
@@ -163,7 +171,10 @@ export function StaffClass({
               id: meeting.id,
               name: meeting.detail,
               planned: meeting.label + " · " + meeting.timeLabel + (meeting.room ? " · " + meeting.room : ""),
-              actual: meeting.id === "m3" ? "Not recorded" : (meetings.find((item) => item.id === meeting.id)?.label ?? "Recorded"),
+              actual:
+                meeting.id === "m3"
+                  ? "Not recorded"
+                  : (meetings.find((item) => item.id === meeting.id)?.label ?? "Recorded"),
             })),
           },
         },

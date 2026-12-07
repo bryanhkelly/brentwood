@@ -49,8 +49,14 @@ export function restoreCalendarEvents(raw: unknown): PersonalCalendarEvent[] {
     const allDay = item.allDay === true;
     const repeat = item.repeat === "daily" || item.repeat === "weekly" ? item.repeat : undefined;
     const count = Number.isInteger(item.count) && item.count >= 2 && item.count <= 52 ? Number(item.count) : 2;
-    const through = allDay && typeof item.through === "string" && validCalendarDate(item.through) &&
-      item.through >= item.date && dayDistance(item.date, item.through) <= 30 ? item.through : undefined;
+    const through =
+      allDay &&
+      typeof item.through === "string" &&
+      validCalendarDate(item.through) &&
+      item.through >= item.date &&
+      dayDistance(item.date, item.through) <= 30
+        ? item.through
+        : undefined;
     const invitees = personas.filter(
       (persona) => Array.isArray(item.invitees) && item.invitees.includes(persona) && persona !== item.owner,
     );
@@ -71,7 +77,15 @@ export function restoreCalendarEvents(raw: unknown): PersonalCalendarEvent[] {
       ...(allDay ? { allDay: true } : {}),
       ...(through && through !== item.date ? { through } : {}),
       ...(repeat ? { repeat, count } : {}),
-      ...(Array.isArray(item.excludedDates) ? { excludedDates: [...new Set<string>(item.excludedDates.filter((date: unknown) => typeof date === "string" && validCalendarDate(date)))] } : {}),
+      ...(Array.isArray(item.excludedDates)
+        ? {
+            excludedDates: [
+              ...new Set<string>(
+                item.excludedDates.filter((date: unknown) => typeof date === "string" && validCalendarDate(date)),
+              ),
+            ],
+          }
+        : {}),
       ...(Object.keys(responses).length ? { responses } : {}),
       cancelled: item.cancelled === true,
     });
@@ -94,7 +108,7 @@ function addDays(date: string, days: number) {
 
 /** Bounded synthetic recurrence expansion. A multi-day all-day occurrence is projected once per occupied date. */
 export function calendarOccurrences(event: PersonalCalendarEvent) {
-  const count = event.repeat ? event.count ?? 2 : 1;
+  const count = event.repeat ? (event.count ?? 2) : 1;
   const duration = event.allDay && event.through ? Math.max(0, dayDistance(event.date, event.through)) : 0;
   return Array.from({ length: count }, (_, index) => {
     const starts = addDays(event.date, index * (event.repeat === "weekly" ? 7 : 1));
@@ -112,34 +126,66 @@ export function respondToCalendarEvent(event: PersonalCalendarEvent, persona: Pe
   return { ...event, responses: { ...event.responses, [persona]: response } };
 }
 
-export function exportCalendarIcs(entries: readonly {
-  id: string;
-  date: string;
-  title: string;
-  description?: string;
-  timeLabel: string;
-  startMinute?: number;
-  endMinute?: number;
-  allDay?: boolean;
-  cancelled?: boolean;
-}[]) {
-  const escape = (value: string) => value.replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/,/g, "\\,").replace(/;/g, "\\;");
+export function exportCalendarIcs(
+  entries: readonly {
+    id: string;
+    date: string;
+    title: string;
+    description?: string;
+    timeLabel: string;
+    startMinute?: number;
+    endMinute?: number;
+    allDay?: boolean;
+    cancelled?: boolean;
+  }[],
+) {
+  const escape = (value: string) =>
+    value.replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/,/g, "\\,").replace(/;/g, "\\;");
   const compact = (date: string) => date.replace(/-/g, "");
   const local = (date: string, minute: number) =>
-    compact(date) + "T" + String(Math.floor(minute / 60)).padStart(2, "0") + String(minute % 60).padStart(2, "0") + "00";
-  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+    compact(date) +
+    "T" +
+    String(Math.floor(minute / 60)).padStart(2, "0") +
+    String(minute % 60).padStart(2, "0") +
+    "00";
+  const stamp = new Date()
+    .toISOString()
+    .replace(/[-:]/g, "")
+    .replace(/\.\d{3}/, "");
   const lines = [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Brentwood//Fictional reference calendar//EN", "CALSCALE:GREGORIAN",
-    "BEGIN:VTIMEZONE", "TZID:America/Los_Angeles",
-    "BEGIN:DAYLIGHT", "DTSTART:20070311T020000", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU", "TZOFFSETFROM:-0800", "TZOFFSETTO:-0700", "TZNAME:PDT", "END:DAYLIGHT",
-    "BEGIN:STANDARD", "DTSTART:20071104T020000", "RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU", "TZOFFSETFROM:-0700", "TZOFFSETTO:-0800", "TZNAME:PST", "END:STANDARD",
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Brentwood//Fictional reference calendar//EN",
+    "CALSCALE:GREGORIAN",
+    "BEGIN:VTIMEZONE",
+    "TZID:America/Los_Angeles",
+    "BEGIN:DAYLIGHT",
+    "DTSTART:20070311T020000",
+    "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU",
+    "TZOFFSETFROM:-0800",
+    "TZOFFSETTO:-0700",
+    "TZNAME:PDT",
+    "END:DAYLIGHT",
+    "BEGIN:STANDARD",
+    "DTSTART:20071104T020000",
+    "RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU",
+    "TZOFFSETFROM:-0700",
+    "TZOFFSETTO:-0800",
+    "TZNAME:PST",
+    "END:STANDARD",
     "END:VTIMEZONE",
   ];
   for (const entry of entries) {
-    lines.push("BEGIN:VEVENT", "UID:" + escape(entry.id) + "@brentwood-reference.invalid", "DTSTAMP:" + stamp, "SUMMARY:" + escape(entry.title));
+    lines.push(
+      "BEGIN:VEVENT",
+      "UID:" + escape(entry.id) + "@brentwood-reference.invalid",
+      "DTSTAMP:" + stamp,
+      "SUMMARY:" + escape(entry.title),
+    );
     if (entry.startMinute !== undefined && !entry.allDay) {
       lines.push("DTSTART;TZID=America/Los_Angeles:" + local(entry.date, entry.startMinute));
-      if (entry.endMinute !== undefined) lines.push("DTEND;TZID=America/Los_Angeles:" + local(entry.date, entry.endMinute));
+      if (entry.endMinute !== undefined)
+        lines.push("DTEND;TZID=America/Los_Angeles:" + local(entry.date, entry.endMinute));
     } else {
       lines.push("DTSTART;VALUE=DATE:" + compact(entry.date), "DTEND;VALUE=DATE:" + compact(addDays(entry.date, 1)));
     }
@@ -150,18 +196,22 @@ export function exportCalendarIcs(entries: readonly {
   lines.push("END:VCALENDAR");
   // Fold at UTF-8 byte boundaries per RFC 5545.
   const encoder = new TextEncoder();
-  return lines.map((line) => {
-    let result = "";
-    let length = 0;
-    for (const char of line) {
-      const bytes = encoder.encode(char).length;
-      if (length + bytes > 75) {
-        result += "\r\n ";
-        length = 1;
-      }
-      result += char;
-      length += bytes;
-    }
-    return result;
-  }).join("\r\n") + "\r\n";
+  return (
+    lines
+      .map((line) => {
+        let result = "";
+        let length = 0;
+        for (const char of line) {
+          const bytes = encoder.encode(char).length;
+          if (length + bytes > 75) {
+            result += "\r\n ";
+            length = 1;
+          }
+          result += char;
+          length += bytes;
+        }
+        return result;
+      })
+      .join("\r\n") + "\r\n"
+  );
 }

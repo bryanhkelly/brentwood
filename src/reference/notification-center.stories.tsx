@@ -80,5 +80,7 @@ export const Interactive: Story = {
 };
 export const VisualReview: Story = {
   render: () => <Example />,
-  play: async ({ canvasElement }) => { await within(canvasElement).findByRole("region", { name: "Activity feed" }); },
+  play: async ({ canvasElement }) => {
+    await within(canvasElement).findByRole("region", { name: "Activity feed" });
+  },
 };
