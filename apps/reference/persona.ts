@@ -30,6 +30,7 @@ const adminRouteKinds = new Set<string>([
 ]);
 
 export function routePersona(route: ReturnType<typeof resolveRoute>): Persona | undefined {
+  if (route.kind === "enrollment" && "workspace" in route && route.workspace === "siteHome") return "siteHome";
   if (route.kind === "teachingWorkspace") return route.role;
   if (route.kind === "assignments" && "teacher" in route) return "teaching";
   if (route.kind === "launchOnboarding")

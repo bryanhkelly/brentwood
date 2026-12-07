@@ -57,6 +57,7 @@ import {
   classWorkPath,
   messageThreadPath,
   educatorClassPath,
+  enrollmentPath,
   resolveRoute,
   routes,
   staffClassPath,
@@ -674,7 +675,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   routes.programs,
                   routes.deployments,
                   routes.classes,
-                  routes.enrollment,
+                  { ...routes.enrollment, path: enrollmentPath("siteHome") },
                   ...(state.launch.opened ? [] : [routes.launch]),
                   routes.curriculum,
                   routes.campaigns,
@@ -1884,8 +1885,19 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     page = (
       <PersonProfilePage
         breadcrumbs={
-          <Link href={"#" + (administrator ? routes.people.path : permitted ? relatedClass : homeFor(activeRole))}>
-            {administrator ? "People" : permitted ? "Class" : "Workspace home"}
+          <Link
+            href={
+              "#" +
+              (activeRole === "registrar"
+                ? routes.enrollment.path
+                : administrator
+                  ? routes.people.path
+                  : permitted
+                    ? relatedClass
+                    : homeFor(activeRole))
+            }
+          >
+            {activeRole === "registrar" ? "Enrollment" : administrator ? "People" : permitted ? "Class" : "Workspace home"}
           </Link>
         }
         state={
@@ -1910,11 +1922,14 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                       ? [
                           {
                             label: "Class",
-                            value: (
-                              <Link variant="entity" href={"#" + relatedClass}>
-                                {pilotClass.title}
-                              </Link>
-                            ),
+                            value:
+                              activeRole === "registrar" ? (
+                                pilotClass.title
+                              ) : (
+                                <Link variant="entity" href={"#" + relatedClass}>
+                                  {pilotClass.title}
+                                </Link>
+                              ),
                           },
                         ]
                       : []),
@@ -2011,6 +2026,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         kind={route.kind as AdminKind}
         recordId={"recordId" in route ? route.recordId : undefined}
         siteTab={route.kind === "site" && "tab" in route ? route.tab : undefined}
+        workspace={activeRole === "siteHome" ? "siteHome" : "registrar"}
+        initialReview={route.kind === "enrollment" && "review" in route ? route.review : undefined}
         state={state}
         update={update}
         go={navigate}
@@ -2308,7 +2325,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         setup={route.setup}
         update={update}
         go={navigate}
-        returnPath={activeRole === "siteHome" ? siteTabPath() : routes.enrollment.path}
+        returnPath={activeRole === "siteHome" ? enrollmentPath("siteHome") : routes.enrollment.path}
       />
     ) : (
       <NotFoundPage message="Enrollment configuration is unavailable in this workspace." onReturn={() => navigate(homeFor(activeRole))} />

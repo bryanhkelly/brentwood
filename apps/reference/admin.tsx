@@ -40,7 +40,7 @@ import {
   exampleOrganizationMark,
   exampleSiteArtwork,
 } from "../../src/reference/fixtures/example-record-images";
-import { calendarRecordPath, educatorClassPath, personRecordPath, routes, siteTabPath, siteTabs } from "./routes";
+import { calendarRecordPath, educatorClassPath, enrollmentPath, personRecordPath, routes, siteTabPath, siteTabs } from "./routes";
 import {
   approveAcademicAdmission,
   approveAfterSchool,
@@ -91,6 +91,8 @@ export function AdminExperience({
   kind,
   recordId,
   siteTab,
+  workspace = "registrar",
+  initialReview,
   state,
   update,
   go,
@@ -102,6 +104,8 @@ export function AdminExperience({
   kind: AdminKind;
   recordId?: string;
   siteTab?: string;
+  workspace?: "registrar" | "siteHome";
+  initialReview?: "applicant" | "demo-after-school";
   state: PilotState;
   update: (next: PilotState) => void;
   go: (path: string) => void;
@@ -113,7 +117,7 @@ export function AdminExperience({
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState(siteTab ?? "overview");
   const [view, setView] = useState<EnrollmentQueueView["id"]>("applications");
-  const [review, setReview] = useState<string | null>(null);
+  const [review, setReview] = useState<string | null>(initialReview ?? null);
   const [enrollmentSort, setEnrollmentSort] = useState<
     Partial<Record<EnrollmentQueueView["id"], readonly DirectorySort[]>>
   >({});
@@ -369,15 +373,15 @@ export function AdminExperience({
     updated: "Current scenario",
     reviewAllowed: state.afterSchoolAdmission === "consented",
   };
-  const approve = () => {
-    const next = registerPilotApplicant(state, "registrar");
-    if (next !== state) update(next);
-  };
   const register = () => {
     const next = registerPilotApplicant(state, "public");
     if (next !== state) update(next);
   };
-  const to = (key: keyof typeof routes) => () => go(routes[key].path);
+  const to = (key: keyof typeof routes) => () => go(key === "enrollment" ? enrollmentPath(workspace) : routes[key].path);
+  const closeReview = () => {
+    setReview(null);
+    if (initialReview) go(enrollmentPath(workspace));
+  };
   const opened = state.launch.opened === true;
   const readiness = launchPreparationEvidence(state);
   const todaySessions = sessions.filter((meeting) => meeting.label === nextSession.label);
@@ -484,7 +488,7 @@ export function AdminExperience({
           }))}
           onClear={() => setQuery("")}
           queueActions={<Link href={"#" + routes.enrollment.path}>Open enrollment operations</Link>}
-          onOpen={to("enrollment")}
+          onOpen={(id) => go(enrollmentPath("registrar", id === "demo-after-school" ? "demo-after-school" : "applicant"))}
         />
       );
     case "organizations":
@@ -730,7 +734,7 @@ export function AdminExperience({
                   <Panel title="Learning and participants" description="Manage the learning offered at this site and the people who participate.">
                     <Stack>
                       <Link href={"#" + routes.programs.path}>Programs and classes</Link>
-                      <Link href={"#" + routes.enrollment.path}>Enrollment operations</Link>
+                      <Link href={"#" + enrollmentPath("siteHome")}>Enrollment operations</Link>
                       <Link href={"#" + policyPath}>{policyPath.endsWith("/setup") ? "Set up enrollment" : "Enrollment settings"}</Link>
                       <Link href={"#" + routes.faculty.path}>Faculty and onboarding</Link>
                     </Stack>
@@ -1371,7 +1375,7 @@ export function AdminExperience({
                         Approve institutional admission
                       </Button>
                     ),
-                    onClose: () => setReview(null),
+                    onClose: closeReview,
                   }
                 : undefined
             }
@@ -1550,7 +1554,7 @@ export function AdminExperience({
             },
           }}
           review={
-            review === "demo-after-school"
+            review === "demo-after-school" && state.afterSchoolAdmission === "consented"
               ? {
                   title: afterSchoolQueue.name,
                   subtitle: afterSchoolQueue.program,
@@ -1565,15 +1569,15 @@ export function AdminExperience({
                       onClick={() => {
                         const next = approveAfterSchool(state.afterSchoolAdmission, state.ecosystem);
                         update({ ...state, afterSchoolAdmission: next.status, ecosystem: next.ecosystem });
-                        setReview(null);
+                        closeReview();
                       }}
                     >
                       Approve after-school placement
                     </Button>
                   ),
-                  onClose: () => setReview(null),
+                  onClose: closeReview,
                 }
-              : review
+              : review === applicant.id && !state.applicantEnrolled
                 ? {
                     title: applicant.label,
                     subtitle: program,
@@ -1590,7 +1594,13 @@ export function AdminExperience({
                             state.applicantSeat === "waitlisted" ||
                             (projection.available === 0 && state.applicantSeat !== "held")
                           }
-                          onClick={approve}
+                          onClick={() => {
+                            const next = registerPilotApplicant(state, "registrar");
+                            if (next !== state) {
+                              update(next);
+                              closeReview();
+                            }
+                          }}
                         >
                           Confirm placement
                         </Button>

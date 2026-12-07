@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { currentPrimaryPath, primaryNavigation } from "./primary-navigation.ts";
 import { homeFor, personas, readPersona, routePersona } from "./persona.ts";
-import { learnerRecordPath, personRecordPath, resolveRoute, routes, siteTabPath } from "./routes.ts";
+import { enrollmentPath, learnerRecordPath, personRecordPath, resolveRoute, routes, siteTabPath } from "./routes.ts";
 
 test("each persona has a home and shared routes do not force a learner switch", () => {
   for (const persona of personas) assert.equal(routePersona(resolveRoute(homeFor(persona))), persona);
@@ -139,4 +139,17 @@ test("primary navigation resolves to one owning destination for contextual route
   assert.deepEqual(resolveRoute(siteTabPath()), { kind: "site", tab: "operations" });
   assert.equal(routePersona(resolveRoute(siteTabPath())), "siteHome");
   assert.equal(resolveRoute(routes.site.path + "?tab=unknown").kind, "missing");
+});
+
+test("community enrollment deep links retain workspace and only known review targets", () => {
+  assert.equal(enrollmentPath(), "/enrollments");
+  const site = enrollmentPath("siteHome", "applicant");
+  assert.deepEqual(resolveRoute(site), { kind: "enrollment", workspace: "siteHome", review: "applicant" });
+  assert.equal(routePersona(resolveRoute(site)), "siteHome");
+  assert.equal(currentPrimaryPath("siteHome", site), siteTabPath());
+  const registrar = enrollmentPath("registrar", "demo-after-school");
+  assert.equal(routePersona(resolveRoute(registrar)), "registrar");
+  assert.equal(currentPrimaryPath("registrar", registrar), routes.enrollment.path);
+  assert.deepEqual(resolveRoute("/enrollments?workspace=dashboard&review=unknown"), { kind: "enrollment" });
+  assert.equal(routePersona(resolveRoute("/enrollments/demo-secondary")), "registrar");
 });

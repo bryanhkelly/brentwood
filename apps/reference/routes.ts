@@ -626,6 +626,14 @@ export function teacherAssignmentPath(id: string, learnerId?: string) {
   return learnerId ? path + "?learner=" + encodeURIComponent(learnerId) : path;
 }
 
+/** Community enrollment retains its initiating workspace in the URL. */
+export function enrollmentPath(workspace: "registrar" | "siteHome" = "registrar", review?: "applicant" | "demo-after-school") {
+  const params = new URLSearchParams();
+  if (workspace === "siteHome") params.set("workspace", workspace);
+  if (review) params.set("review", review);
+  return routes.enrollment.path + (params.size ? "?" + params.toString() : "");
+}
+
 export function resolveRoute(path: string) {
   if (path === routes.myTeaching.path || path === routes.teachingQueue.path)
     return { kind: "teachingWorkspace", role: "teaching", queue: path === routes.teachingQueue.path } as const;
@@ -827,7 +835,16 @@ export function resolveRoute(path: string) {
   if (academicEnrollment) return { kind: "enrollment", recordId: academicEnrollment[1]! } as const;
   if (path === "/enrollments/setup" || path === "/enrollments/settings")
     return { kind: "enrollmentPolicy", setup: path.endsWith("/setup") } as const;
-  if (path === routes.enrollment.path) return { kind: "enrollment" } as const;
+  if (recordPath === routes.enrollment.path) {
+    const params = new URLSearchParams(recordQuery);
+    const workspace = params.get("workspace") === "siteHome" ? ("siteHome" as const) : undefined;
+    const review = params.get("review");
+    return {
+      kind: "enrollment",
+      ...(workspace ? { workspace } : {}),
+      ...(review === "applicant" || review === "demo-after-school" ? { review } : {}),
+    } as const;
+  }
   if (path === routes.registration.path) return { kind: "registration" } as const;
   if (path === routes.assignments.path) return { kind: "assignments" } as const;
   if (path === routes.grades.path) return { kind: "grades" } as const;

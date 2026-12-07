@@ -688,8 +688,11 @@ try {
   await verifySurface("event-lifecycle-reporting");
   await page.goto(origin + "/#/register/digital");
   assert.equal(await page.getByRole("button", { name: "Confirm registration" }).isDisabled(), true);
-  await page.goto(origin + "/#/enrollments");
-  await page.getByRole("button", { name: "Morgan Chen", exact: true }).click();
+  await page.goto(origin + "/#/registrar");
+  await page.getByRole("button", { name: "Open Morgan Chen", exact: true }).click();
+  await page.waitForURL("**/#/enrollments?review=applicant");
+  await page.reload();
+  await page.getByRole("button", { name: "Confirm placement", exact: true }).waitFor();
   await page.getByRole("button", { name: "Confirm placement" }).click();
   await page.goto(origin + "/#/registrar");
   await page.getByText("Available places", { exact: true }).waitFor();
@@ -797,6 +800,13 @@ try {
   await page.waitForURL("**/#/organizations/community/sites/center?tab=operations");
   await page.getByRole("heading", { name: "Public presence", exact: true }).waitFor();
   await page.reload();
+  await page.getByRole("heading", { name: "Site administration", exact: true }).waitFor();
+  await page.getByRole("link", { name: "Enrollment operations", exact: true }).click();
+  await page.waitForURL("**/#/enrollments?workspace=siteHome");
+  await page.getByRole("link", { name: "Operations", exact: true }).waitFor();
+  await page.reload();
+  await page.getByRole("link", { name: "Operations", exact: true }).waitFor();
+  await page.goBack();
   await page.getByRole("heading", { name: "Site administration", exact: true }).waitFor();
   await page.getByRole("tab", { name: "Overview", exact: true }).click();
   await page.waitForURL("**/#/organizations/community/sites/center");
