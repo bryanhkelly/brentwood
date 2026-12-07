@@ -240,7 +240,9 @@ function LearnerMomentum({
   );
   // Count consecutive recorded participation opportunities, not consecutive calendar days.
   // Unrecorded trailing sessions do not count as missed; an internal gap cannot prove continuity.
-  const lastRecorded = attendance?.findLastIndex((status) => ["present", "late", "absent"].includes(status ?? "")) ?? -1;
+  const lastRecorded =
+    attendance?.reduce((last, status, index) => (["present", "late", "absent"].includes(status ?? "") ? index : last), -1) ??
+    -1;
   let streak = 0;
   if (attendance) {
     for (let index = lastRecorded; index >= 0; index -= 1) {
