@@ -1,7 +1,7 @@
 import { type ReactNode } from "react";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
-import { Stack } from "../ui/layout";
+import { Inline, Stack } from "../ui/layout";
 import { Link } from "../ui/link";
 import { Typography } from "../ui/typography";
 import { EmptyState } from "./empty-state";
@@ -133,7 +133,11 @@ export function CredentialCard({ record, href, onOpen }: {
           )}
           {record.result && <Typography as="p" variant="caption">{record.result}</Typography>}
           {visibleStatus && <div><StatusBadge tone={visibleStatus.tone}>{visibleStatus.label}</StatusBadge></div>}
-          {canOpen && <Button size="sm" variant="outline" onClick={onOpen}>View credential</Button>}
+          {canOpen && (
+            <Inline justify="end">
+              <Button size="sm" variant="outline" onClick={onOpen}>View credential</Button>
+            </Inline>
+          )}
         </Stack>
       </div>
     </article>

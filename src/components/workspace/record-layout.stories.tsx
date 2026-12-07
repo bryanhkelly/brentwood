@@ -383,7 +383,7 @@ export const CompactResumeCard: Story = {
     </EntityCard>
   ),
   play: async ({ canvas, canvasElement }) => {
-    await expect(canvas.getByRole("link", { name: "Continue Community Health Education" })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: /Continue.*Community Health Education/ })).toBeVisible();
     await expect(canvas.getByRole("heading", { name: "Community Health Education" })).toBeVisible();
     await expect(canvas.queryByText("Community Health Education progress")).not.toBeInTheDocument();
     await expect(canvas.getByRole("progressbar", { name: "Community Health Education progress" })).toHaveAttribute("aria-valuenow", "1");
@@ -418,7 +418,7 @@ export const EnrolledClassCard: Story = {
     </EntityCard>
   ),
   play: async ({ canvas, canvasElement }) => {
-    const link = canvas.getByRole("link", { name: "Continue Community Health Education", exact: true });
+    const link = canvas.getByRole("link", { name: /Continue.*Community Health Education/ });
     await expect(link).toHaveAttribute("href", "#/personal-learning/classes/demo-community?lesson=community-resources");
     await expect(canvas.getByRole("heading", { name: "Community Health Education" })).toBeVisible();
     await expect(canvas.getByText("Instructor: Riley James")).toBeVisible();

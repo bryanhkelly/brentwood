@@ -184,7 +184,7 @@ export function HomeCalendar({ state, persona }: { state: PilotState; persona: P
     .filter((entry) => !entry.cancelled)
     .map((entry) => ({ ...entry, recordHref: calendarDestination(entry).href }));
   return (
-    <DashboardPanel title="Calendar" action={<Link href={"#" + calendarPath(date)}>View all</Link>}>
+    <DashboardPanel id="home-calendar" title="Calendar" action={<Link href={"#" + calendarPath(date)}>View calendar</Link>}>
       <MonthCalendar
         density="compact"
         label={monthName(date)}
@@ -1022,13 +1022,13 @@ export function ReferenceCalendar({
                     }}
                   />
                     }
-                    actions={<Button asChild><a href={primaryLink.href}>{
+                    actions={<Button asChild><Link variant="standalone" href={primaryLink.href}>{
                       Object.hasOwn(state.personalLearning[persona] ?? {}, previewOffering.id)
                         ? "Open class"
                         : ["dashboard", "adult", "olderAdult", "teaching"].includes(persona)
                           ? previewOffering.experienceProfile === "community-workshop" ? "Register" : "Enroll"
                           : "View class details"
-                    }</a></Button>}
+                    }</Link></Button>}
                   />
                 )}
                 {previewEvent && primaryLink && <CommunityEventCard event={previewEvent} href={primaryLink.href} />}

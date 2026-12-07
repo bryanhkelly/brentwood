@@ -374,9 +374,9 @@ export function LearningDiscovery({
                 headerActions={<LearningActions id={offering.id} saved={saved.includes(offering.id)} onToggle={onToggle} internal={internal} iconOnly showDetails={false} />}
                 actions={
                   <Button asChild>
-                    <a href={"#" + publicLearningPath(offering.id)}>
+                    <Link variant="standalone" href={"#" + publicLearningPath(offering.id)}>
                       {registered && registrationAllowed ? "Open class" : !registrationAllowed ? "View class" : offering.admission === "application" ? "Apply" : offering.experienceProfile === "community-workshop" || offering.admission === "guardian" ? "Register" : "Enroll"}
-                    </a>
+                    </Link>
                   </Button>
                 }
               />

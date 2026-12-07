@@ -353,7 +353,8 @@ export function EntityCard(props: EntityCardProps) {
     );
     if (props.renderLink) return props.renderLink({ className: cardClassName, children: body });
     if (props.href) return (
-      <a href={props.href} className={cardClassName} aria-label={openLabel + " " + title} data-entity-card="compact">
+      <a href={props.href} className={cardClassName} data-entity-card="compact">
+        <span className="sr-only">{openLabel} </span>
         {body}
       </a>
     );
@@ -404,7 +405,8 @@ export function EntityCard(props: EntityCardProps) {
       </>
     );
     return cardNavigation ? (
-      <a href={props.href} aria-label={openLabel + " " + title} data-entity-card="rich" data-card-navigation="" className={cardClassName}>
+      <a href={props.href} data-entity-card="rich" data-card-navigation="" className={cardClassName}>
+        <span className="sr-only">{openLabel} </span>
         {body}
       </a>
     ) : (

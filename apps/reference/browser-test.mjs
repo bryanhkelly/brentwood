@@ -163,6 +163,42 @@ try {
   await page.getByRole("button", { name: "Follow institution", exact: true }).waitFor();
   await verifyIntelligence(page, origin, verifySurface);
   await resetFixture();
+  // Render every existing home persona at desktop, tablet and mobile sizes.
+  for (const [persona, route] of [
+    ["student", "/"],
+    ["adult", "/adult"],
+    ["older-adult", "/older-adult"],
+    ["guardian", "/family"],
+    ["teacher", "/teaching"],
+    ["educator", "/teaching/practice"],
+    ["facilitator", "/facilitation"],
+    ["registrar", "/registrar"],
+    ["site-leader", "/site-overview"],
+    ["national-executive", "/intelligence"],
+    ["shcu-executive", "/executive/shcu"],
+    ["platform", "/platform/accounts"],
+  ]) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(origin + "/#" + route);
+    await page.locator(".can-home-hero").waitFor();
+    if (persona !== "national-executive") {
+      await page.locator("[data-dashboard-primary]").first().waitFor();
+      const calendar = page.locator("[data-dashboard-rail] #home-calendar");
+      await calendar.waitFor();
+      assert.equal(await calendar.count(), 1);
+      assert.equal(await calendar.getByRole("table").count(), 1);
+      const day = calendar.getByRole("button", { name: /^Tuesday, December 8, 2026/ });
+      await day.click();
+      assert.equal(await day.getAttribute("aria-pressed"), "true");
+      assert.match(await calendar.getByRole("link", { name: "View calendar" }).getAttribute("href"), /2026-12-08/);
+    }
+    for (const [width, height, label] of [[1440, 900, "desktop"], [768, 1024, "tablet"], [390, 844, "mobile"]]) {
+      await page.setViewportSize({ width, height });
+      await verifySurface("home-consistency-" + persona + "-" + label);
+    }
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await resetFixture();
   // Adult home is a concise schedule and discovery preview, not the full class catalog.
   for (const route of ["/adult", "/older-adult"]) {
     await page.goto(origin + "/#" + route);
@@ -363,13 +399,13 @@ try {
   await learnerTasks.waitFor();
   await page.getByRole("heading", { name: "Awaiting feedback" }).waitFor();
   assert.equal(await page.locator(".can-dashboard-shortcuts").count(), 0);
-  await page.getByRole("button", { name: "December 8", exact: true }).click();
-  await page.getByRole("button", { name: "December 8", exact: true }).waitFor();
+  await page.getByRole("button", { name: /^Tuesday, December 8, 2026/ }).click();
+  await page.getByRole("button", { name: /^Tuesday, December 8, 2026/ }).waitFor();
   assert.equal(
-    await page.getByRole("button", { name: "December 8", exact: true }).getAttribute("aria-pressed"),
+    await page.getByRole("button", { name: /^Tuesday, December 8, 2026/ }).getAttribute("aria-pressed"),
     "true",
   );
-  await page.getByRole("button", { name: "December 7, 1 scheduled", exact: true }).click();
+  await page.getByRole("button", { name: /^Monday, December 7, 2026/ }).click();
   await verifySurface("dashboard");
   assert.equal(await page.getByRole("button", { name: "Add favorite", exact: true }).count(), 0);
   assert.equal(await page.getByRole("button", { name: "Demo controls", exact: true }).count(), 0);

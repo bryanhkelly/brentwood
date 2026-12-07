@@ -54,7 +54,7 @@ export function AdultLearningRail({ state, persona, onToggle, internal }: { stat
       href: "#" + publicLearningPath(offering.id),
       primaryAction: (
         <Button asChild size="sm">
-          <a href={"#" + publicLearningPath(offering.id)}>{offering.admission === "application" ? "Apply" : offering.experienceProfile === "community-workshop" || offering.admission === "guardian" ? "Register" : "Enroll"}</a>
+          <Link variant="standalone" href={"#" + publicLearningPath(offering.id)}>{offering.admission === "application" ? "Apply" : offering.experienceProfile === "community-workshop" || offering.admission === "guardian" ? "Register" : "Enroll"}</Link>
         </Button>
       ),
       actions: <LearningActions id={offering.id} saved={saved.includes(offering.id)} onToggle={onToggle} internal={internal} iconOnly showDetails={false} />,

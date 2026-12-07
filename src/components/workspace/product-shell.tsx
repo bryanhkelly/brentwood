@@ -343,6 +343,12 @@ function compactDesktopSnapshot() {
   return window.matchMedia(compactDesktopQuery).matches;
 }
 
+/** Forward React's callback and object ref contracts without mutating a component prop in render. */
+function assignSupportPanelRef(ref: Ref<HTMLDivElement> | undefined, node: HTMLDivElement | null) {
+  if (typeof ref === "function") ref(node);
+  else if (ref) ref.current = node;
+}
+
 export function ProductShell({
   groups,
   context,
@@ -406,8 +412,7 @@ export function ProductShell({
   const [dockTarget, setDockTarget] = useState<HTMLDivElement | null>(null);
   const dockRef = useCallback((node: HTMLDivElement | null) => {
     setDockTarget(node);
-    if (typeof supportPanelRef === "function") supportPanelRef(node);
-    else if (supportPanelRef) supportPanelRef.current = node;
+    assignSupportPanelRef(supportPanelRef, node);
   }, [supportPanelRef]);
   const contentRef = useRef<HTMLDivElement>(null);
   const shellRef = useRef<HTMLDivElement>(null);

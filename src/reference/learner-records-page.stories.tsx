@@ -134,7 +134,7 @@ export const CredentialVisualReview: Story = {
   play: async ({ canvas }) => {
     const card = canvas.getByRole("article");
     await expect(within(card).getByRole("heading", { name: "Digital skills certificate" })).toBeVisible();
-    await expect(within(card).getByText("Issued", { exact: true })).toBeVisible();
+    await expect(within(card).queryByText("Issued", { exact: true })).not.toBeInTheDocument();
     await userEvent.click(within(card).getByRole("button", { name: "View credential" }));
     await expect(canvas.getByRole("dialog", { name: "Digital skills certificate" })).toBeVisible();
   },
