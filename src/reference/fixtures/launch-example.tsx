@@ -1,6 +1,9 @@
 import { useState } from "react";
 import {
   initialLaunch,
+  initialFacilityPlan,
+  restoreFacilityPlan,
+  validFacilityPlan,
   launchFaithTraditions,
   launchInterests,
   launchSiteTypes,
@@ -36,6 +39,7 @@ export function LaunchExample({
   const [local, setLocal] = useState(initialLaunch);
   const current = snapshot ?? local;
   const [planning, setPlanning] = useState(current.planning);
+  const [facilityDraft, setFacilityDraft] = useState(current.facilityPlan ?? initialFacilityPlan);
   const [name, setName] = useState(current.savedName || "Community Learning Center");
   const [localPublished, setPublished] = useState(false);
   const published = websitePublished ?? localPublished;
@@ -61,6 +65,9 @@ export function LaunchExample({
   const programSaved =
     current.planning.program.interests.length > 0 &&
     JSON.stringify(planning.program) === JSON.stringify(current.planning.program);
+  const normalizedFacility = restoreFacilityPlan(facilityDraft);
+  const facilitySaved =
+    !!current.facilityPlan && JSON.stringify(facilityDraft) === JSON.stringify(current.facilityPlan);
   const checksReady = !readiness || readiness.every((item) => item.status === "reviewed");
   const prepared = review && generation.kind === "succeeded" && checksReady;
   const canPublish = !!savedName && outreach && prepared;
@@ -112,6 +119,17 @@ export function LaunchExample({
         onSaveProgram: () => {
           change({ planning: { ...current.planning, program: normalized.program } });
           setPlanning((previous) => ({ ...previous, program: normalized.program }));
+        },
+      }}
+      facilities={{
+        draft: facilityDraft,
+        onChange: setFacilityDraft,
+        saved: facilitySaved,
+        canSave: validFacilityPlan(normalizedFacility) && !facilitySaved,
+        onSave: () => {
+          if (!validFacilityPlan(normalizedFacility)) return;
+          change({ facilityPlan: normalizedFacility });
+          setFacilityDraft(normalizedFacility);
         },
       }}
       readiness={readiness}
