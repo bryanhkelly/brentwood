@@ -1,5 +1,14 @@
 // Permanent fictional offerings. No real partner, credentials or service calls.
+export type DemoExperienceProfile =
+  | "community-workshop"
+  | "structured-learning"
+  | "certificate-program"
+  | "youth-enrichment"
+  | "academic"
+  | "learning-community";
+
 export type DemoOffering = {
+  experienceProfile?: DemoExperienceProfile;
   id: string;
   title: string;
   organization: string;
@@ -17,6 +26,7 @@ export type DemoOffering = {
 export const demoOfferings: readonly DemoOffering[] = [
   {
     id: "demo-leadership",
+    experienceProfile: "certificate-program",
     title: "National Leadership Initiative",
     organization: "National Denomination",
     site: "Online national program",
@@ -29,6 +39,7 @@ export const demoOfferings: readonly DemoOffering[] = [
   },
   {
     id: "demo-finance",
+    experienceProfile: "community-workshop",
     title: "Financial Wellness",
     organization: "Community Learning Network",
     site: "Community Learning Center",
@@ -40,6 +51,7 @@ export const demoOfferings: readonly DemoOffering[] = [
   },
   {
     id: "demo-technology",
+    experienceProfile: "structured-learning",
     title: "Technology for Older Adults",
     organization: "Community Learning Network",
     site: "Community Learning Center",
@@ -51,6 +63,7 @@ export const demoOfferings: readonly DemoOffering[] = [
   },
   {
     id: "demo-after-school",
+    experienceProfile: "youth-enrichment",
     title: "After-School Learning",
     organization: "Community Learning Network",
     site: "Community Learning Center",
@@ -62,6 +75,7 @@ export const demoOfferings: readonly DemoOffering[] = [
   },
   {
     id: "demo-community",
+    experienceProfile: "structured-learning",
     title: "Community Health Education",
     organization: "Community University",
     site: "Community University",
@@ -73,6 +87,7 @@ export const demoOfferings: readonly DemoOffering[] = [
   },
   {
     id: "demo-ministry",
+    experienceProfile: "certificate-program",
     title: "Ministry & Theology Certificate",
     organization: "Theological Institute",
     site: "Theological Institute",
@@ -91,6 +106,7 @@ export const demoOfferings: readonly DemoOffering[] = [
   },
   {
     id: "demo-secondary",
+    experienceProfile: "academic",
     title: "Secondary Academy",
     organization: "Grades 6–12 Academy",
     site: "Grades 6–12 Academy",
