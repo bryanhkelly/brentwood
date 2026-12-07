@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode, type FocusEvent, type MouseEvent } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode, type ComponentProps, type FocusEvent, type MouseEvent } from "react";
 import { Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { Button } from "../ui/button";
 import { DropdownMenu, type MenuItem } from "../ui/menu";
@@ -7,6 +7,10 @@ import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { Tooltip } from "../ui/tooltip";
 import { Modal } from "../ui/modal";
+import { Popover } from "../ui/popover";
+import { Stack, Inline } from "../ui/layout";
+import { Link } from "../ui/link";
+import { NotificationFeed } from "./notification-feed";
 import { cn } from "../../lib/utils";
 import { ProductIcon } from "../ui/product-icon";
 import { Typography } from "../ui/typography";
@@ -537,18 +541,60 @@ export function ProductAccountMenu({
 }
 
 /** Icon-only global navigation action with a visible tooltip and accessible link name. */
-export function ProductNotificationLink({ href, label, unread = 0 }: { href: string; label: string; unread?: number }) {
+export function ProductNotificationLink({
+  href,
+  label,
+  unread = 0,
+  feed,
+  preferencesHref,
+}: {
+  href: string;
+  label: string;
+  unread?: number;
+  feed?: Omit<ComponentProps<typeof NotificationFeed>, "filter" | "onFilterChange">;
+  preferencesHref?: string;
+}) {
+  const [filter, setFilter] = useState<"all" | "unread">("all");
+  const name = unread > 0 ? `${label}, ${unread} unread` : label;
+  const bell = (
+    <>
+      <ProductIcon name="notifications" size="emphasis" />
+      {unread > 0 && (
+        <span aria-hidden="true" className="absolute end-1 top-1 size-2 rounded-full bg-primary ring-2 ring-card" />
+      )}
+    </>
+  );
+  if (feed) {
+    return (
+      <Popover
+        wide
+        label="Notifications"
+        trigger={(props) => (
+          <Button {...props} variant="ghost" size="icon" aria-label={name} className="relative">
+            {bell}
+          </Button>
+        )}
+      >
+        {(close) => (
+          <Stack>
+            <NotificationFeed {...feed} filter={filter} onFilterChange={setFilter} compact limit={6} includeDismissed={false} onNavigate={close} />
+            <Inline justify="between">
+              <Link href={href} onClick={close}>View all notifications</Link>
+              {preferencesHref && <Link href={preferencesHref} onClick={close}>Preferences</Link>}
+            </Inline>
+          </Stack>
+        )}
+      </Popover>
+    );
+  }
   return (
     <Tooltip content={label} describe={false}>
       <a
         href={href}
-        aria-label={unread > 0 ? `${label}, ${unread} unread` : label}
+        aria-label={name}
         className="relative inline-flex size-[var(--control-height-standard)] items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
       >
-        <ProductIcon name="notifications" size="emphasis" />
-        {unread > 0 && (
-          <span aria-hidden="true" className="absolute end-1 top-1 size-2 rounded-full bg-primary ring-2 ring-card" />
-        )}
+        {bell}
       </a>
     </Tooltip>
   );

@@ -29,6 +29,7 @@ type LayerOptions = {
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   initialFocus?: RefObject<HTMLElement | null>;
+  wide?: boolean;
 };
 
 /**
@@ -36,7 +37,7 @@ type LayerOptions = {
  * and HelpPopover. Native popover="auto" provides top-layer rendering and Escape; this adds
  * positioning, outside dismissal, focus entry and focus return.
  */
-export function usePopoverLayer({ placement, avoid, open: controlled, onOpenChange, initialFocus }: LayerOptions) {
+export function usePopoverLayer({ placement, avoid, open: controlled, onOpenChange, initialFocus, wide }: LayerOptions) {
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const popup = useRef<HTMLDivElement>(null);
@@ -64,7 +65,7 @@ export function usePopoverLayer({ placement, avoid, open: controlled, onOpenChan
           ? placeAvoiding(a, p, avoid.current ?? null)
           : placement === "right"
             ? placeBeside(a, p)
-            : placeBelow(a, p, { fitHeight: true });
+            : placeBelow(a, p, { fitHeight: true, ...(wide ? { maxWidth: 448, align: "end" as const } : {}) });
       const stopTracking = trackFloating(a, p, place);
       const stopOutside = onOutsideInteraction(
         a.ownerDocument,
@@ -89,7 +90,7 @@ export function usePopoverLayer({ placement, avoid, open: controlled, onOpenChan
       p.removeEventListener("toggle", toggle);
       hideLayer(p);
     };
-  }, [placement, avoid, initialFocus]);
+  }, [placement, avoid, initialFocus, wide]);
   useEffect(() => {
     if (controlled === undefined) return;
     if (controlled) showLayer(popup.current);
@@ -141,6 +142,7 @@ export function Popover({
   initialFocus,
   className,
   showClose = true,
+  wide = false,
 }: {
   /** Accessible name of the panel, also shown as its heading. */
   label: string;
@@ -154,10 +156,11 @@ export function Popover({
   initialFocus?: RefObject<HTMLElement | null>;
   className?: string;
   showClose?: boolean;
+  wide?: boolean;
 }) {
   const { strings } = useCoreBrentwood();
   const headingId = useId();
-  const layer = usePopoverLayer({ placement, open, onOpenChange, initialFocus });
+  const layer = usePopoverLayer({ placement, open, onOpenChange, initialFocus, wide });
   return (
     <>
       {trigger(layer.triggerProps)}
@@ -166,6 +169,7 @@ export function Popover({
         aria-labelledby={headingId}
         className={cn(
           "w-80 max-w-[calc(100vw-1rem)] overflow-auto border border-input bg-popover p-4 text-sm text-popover-foreground shadow-md focus-visible:outline-none",
+          wide && "w-[28rem]",
           className,
         )}
       >

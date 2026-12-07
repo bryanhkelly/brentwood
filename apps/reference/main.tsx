@@ -46,6 +46,7 @@ import {
   type AccountValues,
 } from "./personal-account";
 import { practiceSiteName } from "./educator-state";
+import { notificationItems, changeNotificationStatus, markNotificationsRead } from "./notification-state";
 import { StaffClass, StaffHome } from "./staff";
 import { extendedPages } from "./extended";
 import { PlatformAdministration, ProfessionalServices } from "../../src/reference/fixtures/operational-examples";
@@ -387,6 +388,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     };
   }, [accountValues.theme, accountValues.density, accountValues.motion]);
   const inAccount = path === routes.account.path || path.startsWith(routes.account.path + "/");
+  const notifications = notificationItems(activeRole, state);
   const navEntries =
     activeRole === "dashboard"
       ? [
@@ -1195,7 +1197,14 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             <ProductNotificationLink
               href={"#" + routes.notifications.path}
               label="Notification inbox"
-              unread={activeRole === "dashboard" && !state.noticeRead ? 1 : 0}
+              key={activeRole}
+              unread={notifications.filter((item) => item.status === "unread").length}
+              preferencesHref={"#" + accountSectionPath("notifications")}
+              feed={{
+                items: notifications,
+                onStatusChange: (id, status) => update(changeNotificationStatus(state, activeRole, id, status)),
+                onReadAll: () => update(markNotificationsRead(state, activeRole)),
+              }}
             />
             <DropdownMenu
               label="Demo controls"

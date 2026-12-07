@@ -163,6 +163,7 @@ export type PilotState = {
   applicantEnrolled: boolean;
   replies: PilotMessage[];
   noticeRead: boolean;
+  notificationStatuses: Record<string, "read" | "unread" | "dismissed">;
   privateProfile: ProfileVersion;
   publicProfile: ProfileVersion;
   profileRevision: number;
@@ -210,6 +211,7 @@ export function initialState(): PilotState {
     applicantEnrolled: false,
     replies: [],
     noticeRead: false,
+    notificationStatuses: {},
     privateProfile: { ...initialProfessionalProfile },
     publicProfile: { ...initialProfessionalProfile },
     profileRevision: 1,
@@ -330,6 +332,7 @@ export function restoreState(raw: string | null): PilotState {
       applicantEnrolled: value.applicantEnrolled === true,
       replies: restorePilotMessages(value.replies),
       noticeRead: value.noticeRead === true,
+      notificationStatuses: Object.fromEntries(Object.entries(value.notificationStatuses ?? {}).filter(([, status]) => status === "read" || status === "unread" || status === "dismissed")),
       privateProfile: restoreProfile(value.privateProfile),
       publicProfile: restoreProfile(value.publicProfile),
       profileRevision:
