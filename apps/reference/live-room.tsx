@@ -107,7 +107,16 @@ export function FacilitatorHome({ state, go }: { state: PilotState; go: (path: s
     />
   );
 }
-const views = ["Learners", "Attention", "Classes", "Schedule", "Resources", "Activity log", "Safety & handoff", "Room details"] as const;
+const views = [
+  "Learners",
+  "Attention",
+  "Classes",
+  "Schedule",
+  "Resources",
+  "Activity log",
+  "Safety & handoff",
+  "Room details",
+] as const;
 export function LiveRoom({
   id,
   mode,
@@ -120,7 +129,12 @@ export function LiveRoom({
   update: (s: PilotState) => void;
 }) {
   const a = id ? roomAssignments.find((x) => x.id === id) : nextRoom(state);
-  if (!a || (mode === "instructor" && associatedRoom(state)?.id !== a.id && !roomLearningPlan(state,a).some(x=>x.classId==="digital")))
+  if (
+    !a ||
+    (mode === "instructor" &&
+      associatedRoom(state)?.id !== a.id &&
+      !roomLearningPlan(state, a).some((x) => x.classId === "digital"))
+  )
     return (
       <PageFrame>
         <PageHeader title="Room not available" />
@@ -152,11 +166,13 @@ function RoomWorkspace({
   const [kind, setKind] = useState<RoomRecord["kind"]>("observation"),
     [learner, setLearner] = useState(""),
     [detail, setDetail] = useState("");
-  const [releaseId,setReleaseId]=useState(""), [verified,setVerified]=useState(false);
-  const [handoffTo,setHandoffTo]=useState<Supervisor>("David Roberts"), [handoffNote,setHandoffNote]=useState("");
-  const [transferId,setTransferId]=useState("");
-  const [destination,setDestination]=useState("");
-  const [transferConfirmed,setTransferConfirmed]=useState(false);
+  const [releaseId, setReleaseId] = useState(""),
+    [verified, setVerified] = useState(false);
+  const [handoffTo, setHandoffTo] = useState<Supervisor>("David Roberts"),
+    [handoffNote, setHandoffNote] = useState("");
+  const [transferId, setTransferId] = useState("");
+  const [destination, setDestination] = useState("");
+  const [transferConfirmed, setTransferConfirmed] = useState(false);
   const conflict = roomAssignments.some(
     (x) => x.id !== a.id && x.roomId === a.roomId && state.roomSupervision[x.id]?.phase === "open",
   );
@@ -243,8 +259,21 @@ function RoomWorkspace({
                 </Inline>
               </Stack>
             )}
-            {authorized && p && <Typography as="p">Responsible adult: {p.supervisor} · {p.mode}</Typography>}
-            {authorized && p && <Inline><Button variant="outline" onClick={()=>setView("Attention")}>Needs attention ({p.assistance.filter(x=>x.status!=="resolved").length})</Button><Button variant="outline" onClick={()=>setView("Safety & handoff")}>Emergency roster & handoff</Button></Inline>}
+            {authorized && p && (
+              <Typography as="p">
+                Responsible adult: {p.supervisor} · {p.mode}
+              </Typography>
+            )}
+            {authorized && p && (
+              <Inline>
+                <Button variant="outline" onClick={() => setView("Attention")}>
+                  Needs attention ({p.assistance.filter((x) => x.status !== "resolved").length})
+                </Button>
+                <Button variant="outline" onClick={() => setView("Safety & handoff")}>
+                  Emergency roster & handoff
+                </Button>
+              </Inline>
+            )}
             <Inline>
               {presenceChoices.map((choice) => (
                 <Typography key={choice.id} as="p">
@@ -271,7 +300,7 @@ function RoomWorkspace({
         </Panel>
         <Inline role="group" aria-label="Room workspace views">
           {views
-            .filter((x) => authorized || !["Activity log","Attention","Safety & handoff"].includes(x))
+            .filter((x) => authorized || !["Activity log", "Attention", "Safety & handoff"].includes(x))
             .map((x) => (
               <Button
                 key={x}
@@ -307,10 +336,26 @@ function RoomWorkspace({
                             p?.presence[person.id]?.status === choice.id ? "selection-chip-selected" : "selection-chip"
                           }
                           aria-pressed={p?.presence[person.id]?.status === choice.id}
-                          disabled={!editable || (choice.id==="away"&&p?.presence[person.id]?.status!=="here") || (choice.id==="departed"&&!["here","away"].includes(p?.presence[person.id]?.status??"")) || (choice.id==="absent"&&!!p?.history.some(x=>x.learnerId===person.id&&["here","away"].includes(x.status))) || (choice.id==="here"&&!!activeRoomFor(state,person.id)&&activeRoomFor(state,person.id)?.id!==a.id)}
+                          disabled={
+                            !editable ||
+                            (choice.id === "away" && p?.presence[person.id]?.status !== "here") ||
+                            (choice.id === "departed" &&
+                              !["here", "away"].includes(p?.presence[person.id]?.status ?? "")) ||
+                            (choice.id === "absent" &&
+                              !!p?.history.some(
+                                (x) => x.learnerId === person.id && ["here", "away"].includes(x.status),
+                              )) ||
+                            (choice.id === "here" &&
+                              !!activeRoomFor(state, person.id) &&
+                              activeRoomFor(state, person.id)?.id !== a.id)
+                          }
                           onClick={() => {
                             if (!editable) return;
-                            if (choice.id==="departed") { setReleaseId(person.id); setVerified(false); return; }
+                            if (choice.id === "departed") {
+                              setReleaseId(person.id);
+                              setVerified(false);
+                              return;
+                            }
                             save(recordPresence(p, a, person.id, choice.id, new Date().toISOString()));
                           }}
                         >
@@ -318,9 +363,106 @@ function RoomWorkspace({
                         </Button>
                       ))}
                     </Inline>
-                    {editable && releaseId===person.id && <Panel title="Confirm authorized departure" description="Fictional pickup roster. Verify the adult and release authorization before recording departure."><Stack><Typography as="p">Authorized adult: {approvedPickup(person.id)??"None recorded"}</Typography><Field label="Identity and release authorization verified"><Checkbox checked={verified} onChange={e=>setVerified(e.target.checked)} /></Field><Inline><Button disabled={!verified||!approvedPickup(person.id)} onClick={()=>{save(releaseLearner(p,a,person.id,approvedPickup(person.id)!,verified,new Date().toISOString()));setReleaseId("");setVerified(false);}}>Confirm departure</Button><Button variant="outline" onClick={()=>setReleaseId("")}>Cancel</Button></Inline></Stack></Panel>}
-                    {editable && ["here","away"].includes(p.presence[person.id]?.status??"") && <Button variant="ghost" onClick={()=>{setTransferId(person.id);setDestination("");setTransferConfirmed(false);}}>Transfer learner</Button>}
-                    {editable && transferId===person.id && <Panel title="Transfer supervision"><Stack><Field label="Destination room"><Select value={destination} onChange={e=>setDestination(e.target.value)}><option value="">Choose open assigned room</option>{roomAssignments.filter(x=>x.roomId!==a.roomId&&state.roomSupervision[x.id]?.phase==="open"&&roomLearners(x).some(y=>y.id===person.id)).map(x=><option key={x.id} value={x.id}>{roomName(state,x)}</option>)}</Select></Field><Field label="Receiving responsible adult confirmed receipt"><Checkbox checked={transferConfirmed} onChange={e=>setTransferConfirmed(e.target.checked)} /></Field><Inline><Button disabled={!destination||!transferConfirmed} onClick={()=>{const target=roomAssignments.find(x=>x.id===destination);if(target){const next=transferLearner(state,a,target,person.id,new Date().toISOString());if(next!==state){update(next);setTransferId("");}}}}>Confirm transfer</Button><Button variant="outline" onClick={()=>setTransferId("")}>Cancel</Button></Inline></Stack></Panel>}
+                    {editable && releaseId === person.id && (
+                      <Panel
+                        title="Confirm authorized departure"
+                        description="Fictional pickup roster. Verify the adult and release authorization before recording departure."
+                      >
+                        <Stack>
+                          <Typography as="p">
+                            Authorized adult: {approvedPickup(person.id) ?? "None recorded"}
+                          </Typography>
+                          <Field label="Identity and release authorization verified">
+                            <Checkbox checked={verified} onChange={(e) => setVerified(e.target.checked)} />
+                          </Field>
+                          <Inline>
+                            <Button
+                              disabled={!verified || !approvedPickup(person.id)}
+                              onClick={() => {
+                                save(
+                                  releaseLearner(
+                                    p,
+                                    a,
+                                    person.id,
+                                    approvedPickup(person.id)!,
+                                    verified,
+                                    new Date().toISOString(),
+                                  ),
+                                );
+                                setReleaseId("");
+                                setVerified(false);
+                              }}
+                            >
+                              Confirm departure
+                            </Button>
+                            <Button variant="outline" onClick={() => setReleaseId("")}>
+                              Cancel
+                            </Button>
+                          </Inline>
+                        </Stack>
+                      </Panel>
+                    )}
+                    {editable && ["here", "away"].includes(p.presence[person.id]?.status ?? "") && (
+                      <Button
+                        variant="ghost"
+                        onClick={() => {
+                          setTransferId(person.id);
+                          setDestination("");
+                          setTransferConfirmed(false);
+                        }}
+                      >
+                        Transfer learner
+                      </Button>
+                    )}
+                    {editable && transferId === person.id && (
+                      <Panel title="Transfer supervision">
+                        <Stack>
+                          <Field label="Destination room">
+                            <Select value={destination} onChange={(e) => setDestination(e.target.value)}>
+                              <option value="">Choose open assigned room</option>
+                              {roomAssignments
+                                .filter(
+                                  (x) =>
+                                    x.roomId !== a.roomId &&
+                                    state.roomSupervision[x.id]?.phase === "open" &&
+                                    roomLearners(x).some((y) => y.id === person.id),
+                                )
+                                .map((x) => (
+                                  <option key={x.id} value={x.id}>
+                                    {roomName(state, x)}
+                                  </option>
+                                ))}
+                            </Select>
+                          </Field>
+                          <Field label="Receiving responsible adult confirmed receipt">
+                            <Checkbox
+                              checked={transferConfirmed}
+                              onChange={(e) => setTransferConfirmed(e.target.checked)}
+                            />
+                          </Field>
+                          <Inline>
+                            <Button
+                              disabled={!destination || !transferConfirmed}
+                              onClick={() => {
+                                const target = roomAssignments.find((x) => x.id === destination);
+                                if (target) {
+                                  const next = transferLearner(state, a, target, person.id, new Date().toISOString());
+                                  if (next !== state) {
+                                    update(next);
+                                    setTransferId("");
+                                  }
+                                }
+                              }}
+                            >
+                              Confirm transfer
+                            </Button>
+                            <Button variant="outline" onClick={() => setTransferId("")}>
+                              Cancel
+                            </Button>
+                          </Inline>
+                        </Stack>
+                      </Panel>
+                    )}
                     {plan
                       .filter((x) => x.learnerIds.includes(person.id))
                       .map((x) => (
@@ -355,12 +497,76 @@ function RoomWorkspace({
             </Stack>
           </Panel>
         )}
-        {view==="Attention" && authorized && <Panel title="Needs your attention" description="Only explicit learner requests and unrecorded physical presence are shown. Scheduled activity does not establish disengagement."><Stack>
-          {p?.assistance.filter(x=>x.status!=="resolved").map(x=><Panel key={x.id} title={(people.find(y=>y.id===x.learnerId)?.label??x.learnerId)+" · "+x.topic} description={x.status+" · Learner request"}><Stack><Typography as="p">{x.detail||"No additional details"}</Typography><Inline><Button disabled={!editable} onClick={()=>{if(p)save(advanceAssistance(p,x.id,new Date().toISOString()));}}>{x.status==="requested"?"Acknowledge":x.status==="acknowledged"?"Start assisting":"Resolve request"}</Button></Inline></Stack></Panel>)}
-          {editable&&people.filter(x=>!p.presence[x.id]).map(x=><Inline key={x.id} justify="between"><Typography as="p">{x.label} · Expected; presence not recorded</Typography><Button variant="outline" onClick={()=>{setView("Learners");setSelected(x.id);}}>Review roster</Button></Inline>)}
-          {!p?.assistance.some(x=>x.status!=="resolved")&&(!editable||people.every(x=>p.presence[x.id]))&&<Typography as="p">No current attention items.</Typography>}
-          {!!p?.assistance.some(x=>x.status==="resolved")&&<Panel title="Resolved requests"><Stack>{p.assistance.filter(x=>x.status==="resolved").map(x=><Typography as="p" key={x.id}>{people.find(y=>y.id===x.learnerId)?.label??x.learnerId} · {x.topic}</Typography>)}</Stack></Panel>}
-        </Stack></Panel>}
+        {view === "Attention" && authorized && (
+          <Panel
+            title="Needs your attention"
+            description="Only explicit learner requests and unrecorded physical presence are shown. Scheduled activity does not establish disengagement."
+          >
+            <Stack>
+              {p?.assistance
+                .filter((x) => x.status !== "resolved")
+                .map((x) => (
+                  <Panel
+                    key={x.id}
+                    title={(people.find((y) => y.id === x.learnerId)?.label ?? x.learnerId) + " · " + x.topic}
+                    description={x.status + " · Learner request"}
+                  >
+                    <Stack>
+                      <Typography as="p">{x.detail || "No additional details"}</Typography>
+                      <Inline>
+                        <Button
+                          disabled={!editable}
+                          onClick={() => {
+                            if (p) save(advanceAssistance(p, x.id, new Date().toISOString()));
+                          }}
+                        >
+                          {x.status === "requested"
+                            ? "Acknowledge"
+                            : x.status === "acknowledged"
+                              ? "Start assisting"
+                              : "Resolve request"}
+                        </Button>
+                      </Inline>
+                    </Stack>
+                  </Panel>
+                ))}
+              {editable &&
+                people
+                  .filter((x) => !p.presence[x.id])
+                  .map((x) => (
+                    <Inline key={x.id} justify="between">
+                      <Typography as="p">{x.label} · Expected; presence not recorded</Typography>
+                      <Button
+                        variant="outline"
+                        onClick={() => {
+                          setView("Learners");
+                          setSelected(x.id);
+                        }}
+                      >
+                        Review roster
+                      </Button>
+                    </Inline>
+                  ))}
+              {!p?.assistance.some((x) => x.status !== "resolved") &&
+                (!editable || people.every((x) => p.presence[x.id])) && (
+                  <Typography as="p">No current attention items.</Typography>
+                )}
+              {!!p?.assistance.some((x) => x.status === "resolved") && (
+                <Panel title="Resolved requests">
+                  <Stack>
+                    {p.assistance
+                      .filter((x) => x.status === "resolved")
+                      .map((x) => (
+                        <Typography as="p" key={x.id}>
+                          {people.find((y) => y.id === x.learnerId)?.label ?? x.learnerId} · {x.topic}
+                        </Typography>
+                      ))}
+                  </Stack>
+                </Panel>
+              )}
+            </Stack>
+          </Panel>
+        )}
         {view === "Classes" && (
           <Panel
             title="Classes represented in this room"
@@ -480,20 +686,111 @@ function RoomWorkspace({
             </Stack>
           </Panel>
         )}
-        {view==="Safety & handoff"&&authorized&&<Stack>
-          <Panel title="Emergency roster" description="Locally recorded physical presence, not class attendance. Reconcile against actual people in the room. This reference does not notify emergency services."><Stack>{people.map(x=><Inline key={x.id} justify="between"><Typography as="p">{x.label}</Typography><Typography as="p">{p?.presence[x.id]?.status??"Unconfirmed"}</Typography></Inline>)}<Typography as="p" tone="muted" variant="caption">Here and away require reconciliation before room closure. Records remain available in this browser while disconnected if the application is already loaded.</Typography></Stack></Panel>
-          <Panel title="Room responsibility handoff" description="The room stays open and all learner records and unresolved requests remain intact."><Stack>{p&&<Typography as="p">Current responsible adult: {p.supervisor}</Typography>}{editable&&pendingHandoff(p)&&<Panel title="Pending handoff" description={pendingHandoff(p)!.from+" → "+pendingHandoff(p)!.to}><Stack><Typography as="p">{pendingHandoff(p)!.note||"No note"}</Typography><Notice tone="info">Demo only: simulate the receiving adult accepting responsibility. Production requires the separately authenticated recipient.</Notice><Button onClick={()=>save(acceptHandoff(p,pendingHandoff(p)!.to,new Date().toISOString()))}>Accept as {pendingHandoff(p)!.to}</Button></Stack></Panel>}
-          {editable&&!pendingHandoff(p)&&<><Field label="Incoming facilitator"><Select value={handoffTo} onChange={e=>setHandoffTo(e.target.value as Supervisor)}>{supervisors.map(x=><option key={x} value={x} disabled={x===p.supervisor}>{x}</option>)}</Select></Field><Field label="Handoff notes"><Textarea value={handoffNote} onChange={e=>setHandoffNote(e.target.value)}/></Field><Typography as="p">Here: {people.filter(x=>p.presence[x.id]?.status==="here").length} · Away: {people.filter(x=>p.presence[x.id]?.status==="away").length} · Open support requests: {p.assistance.filter(x=>x.status!=="resolved").length}</Typography><Button disabled={handoffTo===p.supervisor} onClick={()=>save(requestHandoff(p,handoffTo,handoffNote,new Date().toISOString()))}>Request handoff</Button></>}
-          {p?.handoffs.filter(x=>x.acceptedAt).map(x=><Typography key={x.requestedAt} as="p">{x.from+" → "+x.to+" · Accepted"}</Typography>)}
-          </Stack></Panel>
-          <Panel title="Departure and transfer history"><Stack>{p?.releases.map((x,i)=><Typography key={i} as="p">{people.find(y=>y.id===x.learnerId)?.label+" · "+x.kind+" · "+x.recipient}</Typography>)}{!p?.releases.length&&<Typography as="p">No departures recorded.</Typography>}</Stack></Panel>
-        </Stack>}
+        {view === "Safety & handoff" && authorized && (
+          <Stack>
+            <Panel
+              title="Emergency roster"
+              description="Locally recorded physical presence, not class attendance. Reconcile against actual people in the room. This reference does not notify emergency services."
+            >
+              <Stack>
+                {people.map((x) => (
+                  <Inline key={x.id} justify="between">
+                    <Typography as="p">{x.label}</Typography>
+                    <Typography as="p">{p?.presence[x.id]?.status ?? "Unconfirmed"}</Typography>
+                  </Inline>
+                ))}
+                <Typography as="p" tone="muted" variant="caption">
+                  Here and away require reconciliation before room closure. Records remain available in this browser
+                  while disconnected if the application is already loaded.
+                </Typography>
+              </Stack>
+            </Panel>
+            <Panel
+              title="Room responsibility handoff"
+              description="The room stays open and all learner records and unresolved requests remain intact."
+            >
+              <Stack>
+                {p && <Typography as="p">Current responsible adult: {p.supervisor}</Typography>}
+                {editable && pendingHandoff(p) && (
+                  <Panel title="Pending handoff" description={pendingHandoff(p)!.from + " → " + pendingHandoff(p)!.to}>
+                    <Stack>
+                      <Typography as="p">{pendingHandoff(p)!.note || "No note"}</Typography>
+                      <Notice tone="info">
+                        Demo only: simulate the receiving adult accepting responsibility. Production requires the
+                        separately authenticated recipient.
+                      </Notice>
+                      <Button onClick={() => save(acceptHandoff(p, pendingHandoff(p)!.to, new Date().toISOString()))}>
+                        Accept as {pendingHandoff(p)!.to}
+                      </Button>
+                    </Stack>
+                  </Panel>
+                )}
+                {editable && !pendingHandoff(p) && (
+                  <>
+                    <Field label="Incoming facilitator">
+                      <Select value={handoffTo} onChange={(e) => setHandoffTo(e.target.value as Supervisor)}>
+                        {supervisors.map((x) => (
+                          <option key={x} value={x} disabled={x === p.supervisor}>
+                            {x}
+                          </option>
+                        ))}
+                      </Select>
+                    </Field>
+                    <Field label="Handoff notes">
+                      <Textarea value={handoffNote} onChange={(e) => setHandoffNote(e.target.value)} />
+                    </Field>
+                    <Typography as="p">
+                      Here: {people.filter((x) => p.presence[x.id]?.status === "here").length} · Away:{" "}
+                      {people.filter((x) => p.presence[x.id]?.status === "away").length} · Open support requests:{" "}
+                      {p.assistance.filter((x) => x.status !== "resolved").length}
+                    </Typography>
+                    <Button
+                      disabled={handoffTo === p.supervisor}
+                      onClick={() => save(requestHandoff(p, handoffTo, handoffNote, new Date().toISOString()))}
+                    >
+                      Request handoff
+                    </Button>
+                  </>
+                )}
+                {p?.handoffs
+                  .filter((x) => x.acceptedAt)
+                  .map((x) => (
+                    <Typography key={x.requestedAt} as="p">
+                      {x.from + " → " + x.to + " · Accepted"}
+                    </Typography>
+                  ))}
+              </Stack>
+            </Panel>
+            <Panel title="Departure and transfer history">
+              <Stack>
+                {p?.releases.map((x, i) => (
+                  <Typography key={i} as="p">
+                    {people.find((y) => y.id === x.learnerId)?.label + " · " + x.kind + " · " + x.recipient}
+                  </Typography>
+                ))}
+                {!p?.releases.length && <Typography as="p">No departures recorded.</Typography>}
+              </Stack>
+            </Panel>
+          </Stack>
+        )}
         {view === "Room details" && (
           <Panel title="Room details">
             <Stack>
               <Typography as="p">Community Learning Center · {room}</Typography>
-              {editable && <Field label="Room operating mode"><Select value={p.mode} onChange={e=>save({...p,mode:e.target.value as RoomPeriod["mode"]})}>{roomModes.map(x=><option key={x}>{x}</option>)}</Select></Field>}
-              {editable && p.mode!=="Independent learning lab" && <Typography as="p" tone="muted">Shared instruction is directed by the instructor; coordinate local equipment and display access.</Typography>}
+              {editable && (
+                <Field label="Room operating mode">
+                  <Select value={p.mode} onChange={(e) => save({ ...p, mode: e.target.value as RoomPeriod["mode"] })}>
+                    {roomModes.map((x) => (
+                      <option key={x}>{x}</option>
+                    ))}
+                  </Select>
+                </Field>
+              )}
+              {editable && p.mode !== "Independent learning lab" && (
+                <Typography as="p" tone="muted">
+                  Shared instruction is directed by the instructor; coordinate local equipment and display access.
+                </Typography>
+              )}
               <Typography as="p">
                 Operating period: {a.start}–{a.end}
               </Typography>
@@ -509,23 +806,144 @@ function RoomWorkspace({
   );
 }
 
-export function ActiveRoomContext({state,persona}:{state:PilotState;persona:string}) {
-  const rooms=roomAssignments.filter(a=>state.roomSupervision[a.id]?.phase==="open"&&(persona==="facilitation"||(persona==="teaching"&&canOperateRoom(a,"instructor",state))));
-  if (persona==="dashboard") {
-    const a=activeRoomFor(state,"alex");
-    return a?<Notice announcement="off"><Inline justify="between"><Typography as="p">{roomName(state,a)} · Local room support available</Typography><Link href={"#"+routes.roomHelp.path}>Request room assistance</Link></Inline></Notice>:null;
+export function ActiveRoomContext({ state, persona }: { state: PilotState; persona: string }) {
+  const rooms = roomAssignments.filter(
+    (a) =>
+      state.roomSupervision[a.id]?.phase === "open" &&
+      (persona === "facilitation" || (persona === "teaching" && canOperateRoom(a, "instructor", state))),
+  );
+  if (persona === "dashboard") {
+    const a = activeRoomFor(state, "alex");
+    return a ? (
+      <Notice announcement="off">
+        <Inline justify="between">
+          <Typography as="p">{roomName(state, a)} · Local room support available</Typography>
+          <Link href={"#" + routes.roomHelp.path}>Request room assistance</Link>
+        </Inline>
+      </Notice>
+    ) : null;
   }
-  return rooms.length?<Stack gap="compact">{rooms.map(a=><Notice key={a.id} announcement="off" tone="success"><Inline justify="between"><Typography as="p">{roomName(state,a)} · Open · {roomLearners(a).filter(x=>state.roomSupervision[a.id]?.presence[x.id]?.status==="here").length} here</Typography><Link href={"#"+liveRoomPath(a.id,persona==="teaching"?"instructor":"facilitator")}>Return to room</Link></Inline></Notice>)}</Stack>:null;
+  return rooms.length ? (
+    <Stack gap="compact">
+      {rooms.map((a) => (
+        <Notice key={a.id} announcement="off" tone="success">
+          <Inline justify="between">
+            <Typography as="p">
+              {roomName(state, a)} · Open ·{" "}
+              {roomLearners(a).filter((x) => state.roomSupervision[a.id]?.presence[x.id]?.status === "here").length}{" "}
+              here
+            </Typography>
+            <Link href={"#" + liveRoomPath(a.id, persona === "teaching" ? "instructor" : "facilitator")}>
+              Return to room
+            </Link>
+          </Inline>
+        </Notice>
+      ))}
+    </Stack>
+  ) : null;
 }
-export function LearnerRoomHelp({state,update}:{state:PilotState;update:(s:PilotState)=>void}) {
-  const a=activeRoomFor(state,"alex"), p=a?state.roomSupervision[a.id]:undefined;
-  const [topic,setTopic]=useState<AssistanceTopic>("Technology problem"),[detail,setDetail]=useState("");
-  return <PageFrame><PageHeader title="Request room assistance" subtitle="Ask your responsible adult for local support. For urgent issues, speak to the responsible adult directly."/><Stack>
-    {!a||!p?<Notice tone="info">No open room with confirmed physical presence. Speak to your site or instructor for help.</Notice>:<Panel title={roomName(state,a)} description={"Responsible adult: "+p.supervisor}><Stack><Inline role="group" aria-label="Assistance topic">{assistanceTopics.map(x=><Button key={x} variant={topic===x?"outline-selected":"outline"} aria-pressed={topic===x} onClick={()=>setTopic(x)}>{x}</Button>)}</Inline><Field label="Optional details"><Textarea value={detail} onChange={e=>setDetail(e.target.value)}/></Field><Button disabled={p.assistance.some(x=>x.learnerId==="alex"&&x.topic===topic&&x.status!=="resolved")} onClick={()=>{update({...state,roomSupervision:{...state.roomSupervision,[a.id]:requestAssistance(p,"alex",topic,detail,crypto.randomUUID(),new Date().toISOString())}});setDetail("");}}>Send room request</Button>
-    <Typography as="p" tone="muted" variant="caption">Local reference request only. No external notification is sent.</Typography>{p.assistance.filter(x=>x.learnerId==="alex").map(x=><Panel key={x.id} title={x.topic} description={x.status}><Typography as="p">{x.detail||"No additional details"}</Typography></Panel>)}</Stack></Panel>}
-    <Link href={"#"+routes.dashboard.path}>Return home</Link></Stack></PageFrame>;
+export function LearnerRoomHelp({ state, update }: { state: PilotState; update: (s: PilotState) => void }) {
+  const a = activeRoomFor(state, "alex"),
+    p = a ? state.roomSupervision[a.id] : undefined;
+  const [topic, setTopic] = useState<AssistanceTopic>("Technology problem"),
+    [detail, setDetail] = useState("");
+  return (
+    <PageFrame>
+      <PageHeader
+        title="Request room assistance"
+        subtitle="Ask your responsible adult for local support. For urgent issues, speak to the responsible adult directly."
+      />
+      <Stack>
+        {!a || !p ? (
+          <Notice tone="info">
+            No open room with confirmed physical presence. Speak to your site or instructor for help.
+          </Notice>
+        ) : (
+          <Panel title={roomName(state, a)} description={"Responsible adult: " + p.supervisor}>
+            <Stack>
+              <Inline role="group" aria-label="Assistance topic">
+                {assistanceTopics.map((x) => (
+                  <Button
+                    key={x}
+                    variant={topic === x ? "outline-selected" : "outline"}
+                    aria-pressed={topic === x}
+                    onClick={() => setTopic(x)}
+                  >
+                    {x}
+                  </Button>
+                ))}
+              </Inline>
+              <Field label="Optional details">
+                <Textarea value={detail} onChange={(e) => setDetail(e.target.value)} />
+              </Field>
+              <Button
+                disabled={p.assistance.some(
+                  (x) => x.learnerId === "alex" && x.topic === topic && x.status !== "resolved",
+                )}
+                onClick={() => {
+                  update({
+                    ...state,
+                    roomSupervision: {
+                      ...state.roomSupervision,
+                      [a.id]: requestAssistance(
+                        p,
+                        "alex",
+                        topic,
+                        detail,
+                        crypto.randomUUID(),
+                        new Date().toISOString(),
+                      ),
+                    },
+                  });
+                  setDetail("");
+                }}
+              >
+                Send room request
+              </Button>
+              <Typography as="p" tone="muted" variant="caption">
+                Local reference request only. No external notification is sent.
+              </Typography>
+              {p.assistance
+                .filter((x) => x.learnerId === "alex")
+                .map((x) => (
+                  <Panel key={x.id} title={x.topic} description={x.status}>
+                    <Typography as="p">{x.detail || "No additional details"}</Typography>
+                  </Panel>
+                ))}
+            </Stack>
+          </Panel>
+        )}
+        <Link href={"#" + routes.dashboard.path}>Return home</Link>
+      </Stack>
+    </PageFrame>
+  );
 }
-export function InstructorRoomAwareness({state}:{state:PilotState}) {
-  const rows=classRoomDistribution(state,"digital");
-  return <Panel title="Learning locations" description="Scheduled room distribution for this class. Physical presence and instructional attendance are separate."><Stack>{rows.map(({assignment,ids,period})=><Inline key={assignment.id} justify="between"><Stack gap="compact"><Link href={"#"+liveRoomPath(assignment.id,"instructor")}>{roomName(state,assignment)}</Link><Typography as="p" tone="muted">{assignment.label+" · "+(period?.supervisor??(assignment.id==="support-lab"?"Angela Davis":"Michelle Johnson"))}</Typography></Stack><Typography as="p">{ids.length} scheduled · {ids.filter(id=>period?.presence[id]?.status==="here").length} here (recorded)</Typography></Inline>)}{!rows.length&&<Typography as="p">No scheduled room groups for this session.</Typography>}</Stack></Panel>;
+export function InstructorRoomAwareness({ state }: { state: PilotState }) {
+  const rows = classRoomDistribution(state, "digital");
+  return (
+    <Panel
+      title="Learning locations"
+      description="Scheduled room distribution for this class. Physical presence and instructional attendance are separate."
+    >
+      <Stack>
+        {rows.map(({ assignment, ids, period }) => (
+          <Inline key={assignment.id} justify="between">
+            <Stack gap="compact">
+              <Link href={"#" + liveRoomPath(assignment.id, "instructor")}>{roomName(state, assignment)}</Link>
+              <Typography as="p" tone="muted">
+                {assignment.label +
+                  " · " +
+                  (period?.supervisor ?? (assignment.id === "support-lab" ? "Angela Davis" : "Michelle Johnson"))}
+              </Typography>
+            </Stack>
+            <Typography as="p">
+              {ids.length} scheduled · {ids.filter((id) => period?.presence[id]?.status === "here").length} here
+              (recorded)
+            </Typography>
+          </Inline>
+        ))}
+        {!rows.length && <Typography as="p">No scheduled room groups for this session.</Typography>}
+      </Stack>
+    </Panel>
+  );
 }

@@ -165,9 +165,25 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
             people.filter((x) => !p?.presence[x.id]).length,
             "Expected learners without a presence record.",
           ),
-          m("support","Open assistance requests",p?.assistance.filter(x=>x.status!=="resolved").length??0,"Explicit learner requests still open.",routes.liveRoom.path),
-          m("resolved","Resolved requests",p?.assistance.filter(x=>x.status==="resolved").length??0,"Learner requests marked resolved."),
-          m("handoffs","Completed handoffs",p?.handoffs.filter(x=>x.acceptedAt).length??0,"Accepted room responsibility transfers."),
+          m(
+            "support",
+            "Open assistance requests",
+            p?.assistance.filter((x) => x.status !== "resolved").length ?? 0,
+            "Explicit learner requests still open.",
+            routes.liveRoom.path,
+          ),
+          m(
+            "resolved",
+            "Resolved requests",
+            p?.assistance.filter((x) => x.status === "resolved").length ?? 0,
+            "Learner requests marked resolved.",
+          ),
+          m(
+            "handoffs",
+            "Completed handoffs",
+            p?.handoffs.filter((x) => x.acceptedAt).length ?? 0,
+            "Accepted room responsibility transfers.",
+          ),
         ],
       };
     }

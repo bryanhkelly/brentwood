@@ -565,7 +565,7 @@ export function liveRoomPath(id?: string, mode: "facilitator" | "instructor" = "
   return routes.liveRoom.path + (params.size ? "?" + params.toString() : "");
 }
 export function resolveRoute(path: string) {
-  if (path === routes.roomHelp.path) return { kind:"roomHelp" } as const;
+  if (path === routes.roomHelp.path) return { kind: "roomHelp" } as const;
   if (path === routes.liveRoom.path || path.startsWith(routes.liveRoom.path + "?")) {
     const params = new URLSearchParams(path.split("?")[1]);
     return {
