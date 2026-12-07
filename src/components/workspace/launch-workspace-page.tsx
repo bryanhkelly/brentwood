@@ -247,6 +247,7 @@ type FacilityPlanningValues = {
 };
 
 type FacilityPlanningProps = {
+  roomSelection?: ReactNode;
   draft: FacilityPlanningValues;
   onChange: (draft: FacilityPlanningValues) => void;
   onSave: () => void;
@@ -254,7 +255,7 @@ type FacilityPlanningProps = {
   canSave: boolean;
 };
 
-function FacilityPlanning({ draft, onChange, onSave, saved, canSave }: FacilityPlanningProps) {
+function FacilityPlanning({ roomSelection, draft, onChange, onSave, saved, canSave }: FacilityPlanningProps) {
   const choice = (key: "internet" | "wifi" | "stepFree" | "accessibleRestroom", label: string) => (
     <Field label={label} required>
       <Select value={draft[key]} onChange={(event) => onChange({ ...draft, [key]: event.target.value })}>
@@ -271,6 +272,7 @@ function FacilityPlanning({ draft, onChange, onSave, saved, canSave }: FacilityP
       description="Record the room and self-reported resources. This is not an inspection, qualification or permission to operate."
     >
       <Stack>
+        {roomSelection}
         <Grid columns={2}>
           <Field label="Room or learning space" required>
             <Input
