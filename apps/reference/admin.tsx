@@ -725,6 +725,7 @@ export function AdminExperience({
     case "people":
       return (
         <PeopleDirectoryPage
+          enableCardView
           title="People"
           eyebrow={organization}
           actions={

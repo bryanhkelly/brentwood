@@ -1,4 +1,4 @@
-import { institutionAttribution, offeringProfileBrand } from "./profile-brand";
+import { institutionAttribution, offeringProfileBrand, siteAttribution } from "./profile-brand";
 import { publicCommunitySearch } from "./public-community";
 import { ParticipantLearningProfile } from "./participant-learning-profile";
 import { saveParticipantProfile, type ParticipantProfile } from "./participant-intelligence";
@@ -1069,11 +1069,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     const route = resolveRoute(entry.path);
     const base = { id: entry.path, label: entry.label, detail: entry.detail };
     if (route.kind === "publicLearning") {
-      const offering = publicLearningOffering(route.id);
+      const offering = publicLearningOffering(route.offeringId);
       if (offering) return { ...base, detail: offering.organization + " · " + offering.delivery, identity: { kind: "class", imageSrc: offeringProfileBrand(offering).imageSrc } };
     }
     if (route.kind === "publicInstitution" || route.kind === "publicLearningSite") {
-      return { ...base, identity: { kind: route.kind === "publicInstitution" ? "organization" : "site", imageSrc: institutionAttribution(entry.label).imageSrc } };
+      return { ...base, identity: { kind: route.kind === "publicInstitution" ? "organization" : "site", imageSrc: route.kind === "publicInstitution" ? institutionAttribution(entry.label).imageSrc : siteAttribution(route.id, state.website)?.imageSrc } };
     }
     if (route.kind === "publicFaculty") return { ...base, identity: { kind: "user", shape: "circle" } };
     if (route.kind === "publicProgram") return { ...base, identity: { kind: "program" } };

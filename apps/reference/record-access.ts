@@ -5,12 +5,15 @@ import { credentialProjection, type PilotState } from "./state.ts";
 type CredentialRecord = ReturnType<typeof credentialProjection>[number] & {
   issuer?: string;
   issuerHref?: string;
+  openAllowed: true;
 };
 
 /** The wallet, record detail and search must use exactly the same owner-scoped projection. */
 export function visibleCredentialRecords(state: PilotState, persona: Persona): CredentialRecord[] {
-  if (persona === "dashboard" || persona === "family") return credentialProjection(state);
-  return personalCredentialProjection(persona, state.personalLearning[persona] ?? {});
+  const rows = persona === "dashboard" || persona === "family"
+    ? credentialProjection(state)
+    : personalCredentialProjection(persona, state.personalLearning[persona] ?? {});
+  return rows.map((row) => ({ ...row, openAllowed: true }));
 }
 
 /** Pilot conversations belong to the pilot learner and instructor only. */

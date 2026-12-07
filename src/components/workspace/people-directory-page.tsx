@@ -1,6 +1,9 @@
 import { Link } from "../ui/link";
-import { useId, type ComponentProps, type ReactNode } from "react";
-import { Inline, Stack } from "../ui/layout";
+import { useId, useState, type ComponentProps, type ReactNode } from "react";
+import { Grid, Inline, Stack } from "../ui/layout";
+import { Button } from "../ui/button";
+import { EntityCard, RecordAttribution } from "./record-layout";
+import { QueryState } from "./query-state";
 import { Typography } from "../ui/typography";
 import { Avatar, StatusBadge, type StatusTone } from "./workspace-panel";
 import { DirectoryPage, DirectoryTable } from "./directory-table";
@@ -23,14 +26,49 @@ export type PeopleDirectoryPageProps = Omit<ComponentProps<typeof DirectoryPage>
     "columns" | "rowKey" | "rowActionLabel" | "rowActionsPresentation"
   >;
   overlays?: ReactNode;
+  /** Browse-only alternative. Keep operational selection and commands in the table. */
+  enableCardView?: boolean;
 };
 
 /** Standard people directory. Identity, role, scope, status and permitted
  * commands are caller projections; no account or role lifecycle is inferred. */
-export function PeopleDirectoryPage({ table, overlays, ...page }: PeopleDirectoryPageProps) {
+export function PeopleDirectoryPage({ table, overlays, enableCardView = false, ...page }: PeopleDirectoryPageProps) {
   const titleId = useId();
+  const [view, setView] = useState<"list" | "cards">("list");
+  const canBrowseCards = enableCardView && !table.onSelectionChange && !table.bulkActions?.length;
+  const showCards = canBrowseCards && view === "cards";
   return (
     <DirectoryPage {...page} titleId={titleId}>
+      {canBrowseCards && (
+        <Inline>
+          <Button size="sm" variant="outline" aria-pressed={!showCards} onClick={() => setView("list")}>List view</Button>
+          <Button size="sm" variant="outline" aria-pressed={showCards} onClick={() => setView("cards")}>Card view</Button>
+        </Inline>
+      )}
+      {showCards ? (
+        <QueryState loading={table.loading} error={table.error} onRetry={table.onRetry} isEmpty={!table.rows.length} empty={table.empty}>
+          <Stack>
+            <Grid columns={3} aria-label="People profiles">
+              {table.rows.map((row) => (
+                <EntityCard
+                  key={row.id}
+                  presentation="rich"
+                  title={row.name}
+                  headingLevel="h2"
+                  href={row.profileHref}
+                  leading={<Avatar name={row.name} photoSrc={row.photoSrc} />}
+                  subtitle={row.role}
+                  status={row.status && <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>}
+                  facts={[{ label: "Scope", value: <RecordAttribution name={row.scope} href={row.scopeHref} /> }]}
+                >
+                  {row.secondary}
+                </EntityCard>
+              ))}
+            </Grid>
+            {table.pagination}
+          </Stack>
+        </QueryState>
+      ) : (
       <DirectoryTable
         {...table}
         rowKey={(row) => row.id}
@@ -91,6 +129,7 @@ export function PeopleDirectoryPage({ table, overlays, ...page }: PeopleDirector
           },
         ]}
       />
+      )}
       {overlays}
     </DirectoryPage>
   );
