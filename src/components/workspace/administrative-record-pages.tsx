@@ -90,7 +90,15 @@ function RelatedRecords<T extends RelatedRow>({
             title: identity,
             render: (row) => (
               <Inline wrap={false} gap="standard">
-                {people && <Avatar name={row.name} photoSrc={row.photoSrc} />}
+                {people && (
+                  row.openAllowed && row.href ? (
+                    <Link variant="entity" href={row.href} aria-label={"View profile for " + row.name}>
+                      <Avatar name={row.name} photoSrc={row.photoSrc} />
+                    </Link>
+                  ) : (
+                    <Avatar name={row.name} photoSrc={row.photoSrc} />
+                  )
+                )}
                 <Stack gap="none">
                   {row.openAllowed && row.href ? (
                     <Link variant="entity" href={row.href}>
