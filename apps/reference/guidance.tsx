@@ -15,7 +15,8 @@ const prefix = "brentwood-reference:guidance:";
 const announcement = {
   id: "guided-experiences-v1",
   title: "Introducing Help & learning",
-  description: "Find workspace tours and product updates in the application header. Choose which suggestions you want to see, or turn them all off.",
+  description:
+    "Find workspace tours and product updates in the application header. Choose which suggestions you want to see, or turn them all off.",
 };
 
 const roleSteps: Record<Persona, readonly [string, string]> = {
@@ -59,7 +60,7 @@ export function guideFor(persona: Persona, pilot: PilotState): GuideDefinition {
         {
           title: "Publish the public website",
           description: "Prepare, approve and publish the website in Website & Brand.",
-          anchorId: "website-brand.header",
+          anchorId: "website-brand.publish",
           href: "#" + routes.websiteBrand.path,
           completed: pilot.website.published !== null,
         },
@@ -79,14 +80,21 @@ export function guideFor(persona: Persona, pilot: PilotState): GuideDefinition {
     version: 1,
     title: "Explore your workspace",
     steps: [
-      { title: "Welcome", description: "The workspace navigation provides access to the tools available for your current role." },
+      {
+        title: "Welcome",
+        description: "The workspace navigation provides access to the tools available for your current role.",
+      },
       {
         title,
         description,
         anchorId: "navigation:" + destinations[persona],
         href: "#" + destinations[persona],
       },
-      { title: "Make it yours", description: "Open your account menu to manage personal preferences. Return to Help & learning whenever you want to replay a tour or read an update." },
+      {
+        title: "Make it yours",
+        description:
+          "Open your account menu to manage personal preferences. Return to Help & learning whenever you want to replay a tour or read an update.",
+      },
     ],
   };
 }
@@ -100,7 +108,10 @@ function readState(key: string, preferenceKey: string, announcementKey: string, 
     return {
       showTours: settings.showTours !== false,
       showAnnouncements: settings.showAnnouncements !== false,
-      step: typeof data.step === "number" && Number.isInteger(data.step) && data.step >= 0 && data.step < steps ? data.step : 0,
+      step:
+        typeof data.step === "number" && Number.isInteger(data.step) && data.step >= 0 && data.step < steps
+          ? data.step
+          : 0,
       completed: data.completed === true,
       dismissed: data.dismissed === true,
       announcementRead: localStorage.getItem(announcementKey) === "read",
@@ -129,7 +140,11 @@ export function resetReferenceGuidance() {
 
 let sessionFallback: string | null = null;
 
-function claimSuggestion(persona: Persona, state: GuidedExperienceState, level: GuidanceLevel) {
+function claimSuggestion(
+  persona: Persona,
+  state: GuidedExperienceState,
+  level: GuidanceLevel,
+): "tour" | "announcement" | "none" {
   const candidate = selectGuidanceSuggestion(state, level);
   if (candidate === "none") return "none";
   const requested = persona + ":" + candidate;
@@ -182,8 +197,14 @@ export function ReferenceGuidance({
       onChange={(next) => {
         setState(next);
         try {
-          localStorage.setItem(preferenceKey, JSON.stringify({ showTours: next.showTours, showAnnouncements: next.showAnnouncements }));
-          localStorage.setItem(key, JSON.stringify({ step: next.step, completed: next.completed, dismissed: next.dismissed }));
+          localStorage.setItem(
+            preferenceKey,
+            JSON.stringify({ showTours: next.showTours, showAnnouncements: next.showAnnouncements }),
+          );
+          localStorage.setItem(
+            key,
+            JSON.stringify({ step: next.step, completed: next.completed, dismissed: next.dismissed }),
+          );
           if (next.announcementRead) localStorage.setItem(announcementKey, "read");
         } catch {
           // Preferences still apply during this session.
