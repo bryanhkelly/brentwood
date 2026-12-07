@@ -641,8 +641,8 @@ export function SharedExperience({
                 ? { kind: "restricted", message: "This conversation is unavailable in your workspace." }
                 : { kind: "none" }
           }
-          selected={authorized && active ? selected : ""}
-          mobileMode={authorized && active && selected ? "detail" : "list"}
+          selected={authorized ? selected : ""}
+          mobileMode={authorized && selected ? "detail" : "list"}
           onSelect={open}
           onBack={() => {
             setSelected("");

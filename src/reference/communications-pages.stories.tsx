@@ -296,3 +296,23 @@ export const Restricted: Story = {
     />
   ),
 };
+
+export const UnavailableConversation: Story = {
+  render: () => (
+    <CommunicationsPage
+      context="Workspace"
+      threads={{ kind: "ready", value: inbox }}
+      detail={{ kind: "restricted", message: "This conversation is unavailable in your workspace." }}
+      selected="missing"
+      mobileMode="detail"
+      onSelect={() => undefined}
+      onBack={() => undefined}
+      query=""
+      onQueryChange={() => undefined}
+    />
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("This conversation is unavailable in your workspace.")).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: "Send message" })).not.toBeInTheDocument();
+  },
+};
