@@ -58,18 +58,52 @@ export const siteTemplateContracts = [
 
 // Public-site color samples recovered from CAN OS site-theme.ts. These are
 // website identity data, not replacements for Brentwood application tokens.
-export const sitePaletteChoices = [
-  { id: "signature", label: "Signature", colors: ["#112d34", "#315d4c", "#bb8a48"] },
-  { id: "heritage", label: "Heritage", colors: ["#162b45", "#354f65", "#9d7136"] },
-  { id: "forest", label: "Forest", colors: ["#173e35", "#42624c", "#b08040"] },
-  { id: "copper", label: "Copper", colors: ["#4a3028", "#734f42", "#a2643d"] },
-  { id: "coastal", label: "Coastal", colors: ["#174153", "#427a78", "#956e3e"] },
-  { id: "harbor", label: "Harbor", colors: ["#561c31", "#793a4c", "#c98883"] },
-].map(({ id, label, colors }) => ({
+export const websitePalettes = [
+  { id: "signature", label: "Signature", ink: "#112d34", secondary: "#315d4c", accent: "#bb8a48", canvas: "#f8f6f0" },
+  { id: "heritage", label: "Heritage", ink: "#162b45", secondary: "#354f65", accent: "#9d7136", canvas: "#faf6ed" },
+  { id: "forest", label: "Forest", ink: "#173e35", secondary: "#42624c", accent: "#b08040", canvas: "#f8f8f0" },
+  { id: "copper", label: "Copper", ink: "#4a3028", secondary: "#734f42", accent: "#a2643d", canvas: "#fbf6f0" },
+  { id: "coastal", label: "Coastal", ink: "#174153", secondary: "#427a78", accent: "#956e3e", canvas: "#f5f9f8" },
+  { id: "harbor", label: "Harbor", ink: "#561c31", secondary: "#793a4c", accent: "#c98883", canvas: "#fbf6f2" },
+  { id: "oxford", label: "Oxford", ink: "#142D50", secondary: "#862B39", accent: "#C6A15B", canvas: "#FAF8F3" },
+  { id: "electric", label: "Electric", ink: "#181B35", secondary: "#5945E8", accent: "#00D9D0", canvas: "#F7F7FF" },
+  { id: "evergreen", label: "Evergreen", ink: "#173F35", secondary: "#52845C", accent: "#B4CD83", canvas: "#F8FAF4" },
+  { id: "sunburst", label: "Sunburst", ink: "#173AA4", secondary: "#FF6B24", accent: "#FFCB32", canvas: "#FFF9ED" },
+  { id: "monochrome", label: "Monochrome", ink: "#171717", secondary: "#424242", accent: "#969696", canvas: "#FFFFFF" },
+  { id: "terracotta", label: "Terracotta", ink: "#743B2B", secondary: "#C45E3D", accent: "#E6A478", canvas: "#FCF5EC" },
+  { id: "pacific", label: "Pacific", ink: "#07546B", secondary: "#008DAB", accent: "#60D5C5", canvas: "#F5FCFF" },
+  { id: "majesty", label: "Majesty", ink: "#3D165C", secondary: "#7543A5", accent: "#D6B354", canvas: "#FAF6FF" },
+  { id: "bloom", label: "Bloom", ink: "#831843", secondary: "#DB2777", accent: "#F9A8D4", canvas: "#FFF7FA" },
+  { id: "varsity", label: "Varsity", ink: "#222222", secondary: "#C8102E", accent: "#F1B82D", canvas: "#FFFFFF" },
+  { id: "botanical", label: "Botanical", ink: "#353D23", secondary: "#929D4C", accent: "#E8AA59", canvas: "#FAF9F1" },
+  { id: "horizon", label: "Horizon", ink: "#263A74", secondary: "#EF6461", accent: "#F6BD60", canvas: "#FFFAF3" },
+] as const;
+
+export const sitePaletteChoices = websitePalettes.map(({ id, label, ink, secondary, accent }) => ({
   id,
   label,
-  swatches: colors.map((color, index) => ({ label: ["Primary", "Secondary", "Accent"][index]!, color })),
+  swatches: [
+    { label: "Primary", color: ink },
+    { label: "Secondary", color: secondary },
+    { label: "Accent", color: accent },
+  ],
 }));
+
+export const websiteFonts = [
+  { id: "georgia", label: "Georgia", family: "Georgia, Cambria, serif" },
+  { id: "cambria", label: "Cambria", family: "Cambria, Georgia, serif" },
+  { id: "palatino", label: "Palatino", family: "Palatino, Georgia, serif" },
+  { id: "times", label: "Times New Roman", family: "Times New Roman, Times, serif" },
+  { id: "arial", label: "Arial", family: "Arial, Helvetica, sans-serif" },
+  { id: "verdana", label: "Verdana", family: "Verdana, Geneva, sans-serif" },
+  { id: "trebuchet", label: "Trebuchet", family: "Trebuchet MS, Arial, sans-serif" },
+  { id: "system", label: "System", family: "system-ui, sans-serif" },
+] as const;
+
+export const websiteMediaChoices = [
+  { id: "site", label: "Community center illustration" },
+  { id: "class", label: "Digital learning illustration" },
+] as const;
 
 type Rectangle = readonly [number, number, number, number, number?];
 export const structuralLayouts: Record<string, readonly Rectangle[]> = {
