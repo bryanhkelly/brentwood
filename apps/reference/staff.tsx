@@ -2,6 +2,7 @@ import { StaffResources } from "./resources";
 import { InstitutionalCurriculum } from "./class-materials";
 import { TeachingClassSwitcher, TeachingQueuePreview } from "./teaching";
 import { teachingPortfolio, teachingWork } from "./teaching-state";
+import { InstructionalIntelligencePanel } from "./instructional-intelligence-panel";
 import { useState } from "react";
 import {
   Button,
@@ -91,6 +92,7 @@ export function StaffHome({
       onOpenAttendance={() => go(staffClassPath(pilotClass.id, mode, "attendance"))}
       related={
         <Stack>
+          <InstructionalIntelligencePanel state={state} role="teaching" />
           <TeachingQueuePreview state={state} teachingRole="teaching" />
           <Panel title="Staff onboarding">
             <Link href={"#" + onboardingPaths.staff}>Review orientation and qualifications</Link>
@@ -267,6 +269,7 @@ export function StaffClass({
       }}
       overviewContent={
         <Stack>
+          {!facilitator && <InstructionalIntelligencePanel state={state} role="teaching" classId={pilotClass.id} expanded />}
           <Panel title="Next session" description="Digital evidence">
             <Button variant="outline" onClick={() => setTab("attendance")}>
               Open attendance

@@ -1,0 +1,3 @@
+# Role-embedded instructional intelligence
+
+Added an assigned-class evidence projection shared by instructor home, teaching portfolio, class overview, independent educator delivery and scoped reporting. Attendance separates recorded present/late, absent, excused and unrecorded. Assignment feedback counts released results, while optional participant feedback retains consent and small-cohort suppression. Academic grades, reviewed completions and activity completion stay distinct. All role home intelligence summaries now use compact MetricCards. No new source data, permissions, dependencies or design overrides. Browser expectations extended; build and rendered acceptance pending.

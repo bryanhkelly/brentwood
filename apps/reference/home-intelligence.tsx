@@ -39,6 +39,9 @@ import {
 } from "./ecosystem-state";
 import { organizationReport, organizationReportLinks, shcuParticipation } from "./organization-reporting";
 import { scopedBreakdown } from "./scoped-analytics";
+import { InstructionalIntelligencePanel } from "./instructional-intelligence-panel";
+import { instructionalEvidence } from "./instructional-intelligence";
+import { pilotClass } from "../../src/reference/fixtures/pilot-learning";
 
 type Measure = { id: string; label: string; value: number | null; definition: string; path?: string };
 type Scope = { title: string; scope: string; measures: Measure[] };
@@ -183,7 +186,8 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
       };
     case "family":
       return { title: "Family intelligence", scope: "Alex Morgan · represented learner", measures: personal };
-    case "teaching":
+    case "teaching": {
+      const instruction = instructionalEvidence(state, "teaching", pilotClass.id);
       return {
         title: "Teaching intelligence",
         scope: "Assigned teaching portfolio",
@@ -209,15 +213,10 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
             "Learners with attendance recorded for session m3.",
             staffClassPath("digital", "instructor", "attendance"),
           ),
-          m(
-            "released",
-            "Released assignment results",
-            state.assignments.filter((record) => record.grades.some((grade) => grade.released)).length,
-            "Assignments with a released result for the represented learner.",
-            routes.teacherAssignments.path,
-          ),
+          ...(instruction?.measures.filter(item => ["released", "teacher-feedback", "reviewed", "learner-feedback"].includes(item.id)).map(item => ({ ...item, label: "Pilot · " + item.label })) ?? []),
         ],
       };
+    }
     case "facilitation": {
       const a = nextRoom(state),
         p = state.roomSupervision[a.id],
@@ -422,9 +421,7 @@ export function WorkspaceIntelligenceSummary({ scope }: { scope: Scope }) {
     <DashboardPanel title={scope.title} action={<Link href={"#" + routes.scopedReporting.path}>View reporting</Link>}>
       <Grid columns={3}>
         {scope.measures.slice(0, 3).map((item) => (
-          <Typography key={item.id} as="p">
-            {item.label + ": " + (item.value ?? "Unavailable")}
-          </Typography>
+          <MetricCard key={item.id} surface="plain" emphasis="compact" label={item.label} value={item.value ?? "Unavailable"} />
         ))}
       </Grid>
     </DashboardPanel>
@@ -679,6 +676,7 @@ export function ScopedReporting({
         }
         footer={
           <Stack gap="standard">
+            {!effectiveOrganization && (persona === "teaching" || persona === "practice") && <InstructionalIntelligencePanel state={state} role={persona} expanded />}
             {drilldowns.length > 0 && (
               <DashboardPanel title="Organization drill-down">
                 <DashboardPreviewList items={drilldowns} />

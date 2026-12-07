@@ -28,6 +28,10 @@ export async function verifyIntelligence(page, origin, verifySurface) {
     await heading("Reporting & Intelligence").waitFor();
     await report.getByText(scope, { exact: false }).first().waitFor();
     await table(matrix).waitFor();
+    if (path === "/teaching" || path === "/teaching/practice") {
+      await heading("Instructional intelligence").waitFor();
+      if (path === "/teaching") await table("Attendance by session").waitFor();
+    }
     if (path === "/adult") {
       assert.equal(await table(matrix).getByText("Technology for Older Adults", { exact: true }).count(), 0);
     }

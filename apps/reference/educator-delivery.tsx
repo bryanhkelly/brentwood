@@ -17,6 +17,7 @@ import {
   Typography,
   type AttendanceRecord,
 } from "@becomuna/brentwood";
+import { InstructionalIntelligencePanel } from "./instructional-intelligence-panel";
 import { exampleClassArtwork } from "../../src/reference/fixtures/example-record-images";
 import {
   canSimulatePayment,
@@ -180,6 +181,7 @@ export function EducatorDelivery({ id, state, update, go }: Props) {
       overviewContent={
         <Panel title="Class preparation" description="Review the pinned curriculum and roster before instruction.">
           <Stack>
+            <InstructionalIntelligencePanel state={state} role="practice" classId={id} expanded />
             {pinned ? (
               <PinnedCurriculum title={practice.title} version={pinned} />
             ) : (
