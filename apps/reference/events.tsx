@@ -36,6 +36,8 @@ import { downloadCalendar } from "./calendar";
 
 const names: Record<Persona, string> = {
   dashboard: "Alex Morgan",
+  adult: "Danielle Mitchell",
+  olderAdult: "Evelyn Brooks",
   family: "Morgan family",
   teaching: "Jordan Williams",
   practice: "Marcus Johnson",
