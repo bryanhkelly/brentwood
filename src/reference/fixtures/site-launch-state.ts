@@ -1,3 +1,4 @@
+import { meetings } from "./pilot-teaching.ts";
 import type { LaunchPlanning } from "../../components/workspace/launch-workspace-page";
 import {
   siteDesigns,
@@ -279,11 +280,51 @@ export const launchTeamRoles = [
   },
 ] as const;
 
+export type LaunchSessionTime = { date: string; start: string; end: string };
+
+export function validSessionTime(value: LaunchSessionTime) {
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(value.date) ||
+    !/^([01]\d|2[0-3]):[0-5]\d$/.test(value.start) ||
+    !/^([01]\d|2[0-3]):[0-5]\d$/.test(value.end) ||
+    value.start >= value.end
+  ) return false;
+  const date = new Date(value.date + "T00:00:00Z");
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value.date;
+}
+
+export function launchSessionTime(plan: LaunchOperationsPlan | undefined, meetingId: string): LaunchSessionTime {
+  return plan?.sessionTimes?.[meetingId] ?? {
+    date: ({ m1: "2026-12-01", m2: "2026-12-03", m3: "2026-12-07" } as Record<string, string>)[meetingId] ?? "2026-12-07",
+    start: "09:00",
+    end: "10:00",
+  };
+}
+
+export function validLaunchSchedule(plan: LaunchOperationsPlan | undefined) {
+  if (!plan?.scheduleConfirmed) return false;
+  const times = meetings.map((meeting) => launchSessionTime(plan, meeting.id));
+  return times.every(validSessionTime) && times.every((time, index) =>
+    index === 0 || times[index - 1]!.date < time.date ||
+    (times[index - 1]!.date === time.date && times[index - 1]!.end <= time.start));
+}
+
+export function launchSchedule(snapshot: LaunchSnapshot) {
+  return meetings.map((meeting) => {
+    const time = launchSessionTime(snapshot.operationsPlan, meeting.id);
+    const dateLabel = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(time.date + "T00:00:00Z"));
+    const [hour, minute] = time.start.split(":").map(Number);
+    const timeLabel = (hour! % 12 || 12) + ":" + String(minute).padStart(2, "0") + (hour! < 12 ? " AM" : " PM");
+    return { ...meeting, ...time, label: dateLabel, timeLabel, room: launchSessionRoom(snapshot, meeting.id)?.room };
+  });
+}
+
 export type LaunchOperationsPlan = {
   team: readonly string[];
   scheduleConfirmed: boolean;
   scheduleNotes: string;
   sessionRooms?: Record<string, string>;
+  sessionTimes?: Record<string, LaunchSessionTime>;
   funding: "" | "free" | "sponsored";
   sponsor: string;
   registrationRequirements: string;
@@ -305,7 +346,7 @@ export function restoreOperationsPlan(raw: unknown): LaunchOperationsPlan {
     team: launchTeamRoles
       .filter((role) => Array.isArray(value.team) && value.team.includes(role.id))
       .map((role) => role.id),
-    scheduleConfirmed: value.scheduleConfirmed === true,
+    scheduleConfirmed: value.scheduleConfirmed === true && (!value.sessionTimes || Object.values(value.sessionTimes).every((time) => !!time && validSessionTime(time))),
     scheduleNotes: text(value.scheduleNotes),
     ...(value.sessionRooms && typeof value.sessionRooms === "object"
       ? {
@@ -317,6 +358,10 @@ export function restoreOperationsPlan(raw: unknown): LaunchOperationsPlan {
           ),
         }
       : {}),
+    ...(value.sessionTimes && typeof value.sessionTimes === "object" ? {
+      sessionTimes: Object.fromEntries(Object.entries(value.sessionTimes).filter(([id, time]) =>
+        meetings.some((meeting) => meeting.id === id) && !!time && typeof time === "object" && validSessionTime(time))),
+    } : {}),
     funding: value.funding === "free" || value.funding === "sponsored" ? value.funding : "",
     sponsor: text(value.sponsor),
     registrationRequirements: text(value.registrationRequirements),
