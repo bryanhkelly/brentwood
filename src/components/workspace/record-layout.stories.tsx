@@ -363,6 +363,7 @@ export const RichEntityCards: Story = {
     await expect(canvas.getByRole("link", { name: "Wellness 101", exact: true })).toBeVisible();
     await expect(canvas.getByRole("link", { name: "South Hayward Community University", exact: true })).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Save class" })).toBeVisible();
+    await expect(canvasElement.querySelector("[data-entity-card-actions]")).toHaveStyle({ justifyContent: "flex-end" });
     await expect(canvasElement.querySelector("a a, a button")).toBeNull();
   },
 };

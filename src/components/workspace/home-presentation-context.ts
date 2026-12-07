@@ -7,6 +7,8 @@ export type HomePresentation = {
   wallpaper: boolean;
   editorial?: ReactNode;
   intelligence?: ReactNode;
+  /** Authorized compact calendar for dashboard compositions. */
+  calendar?: ReactNode;
 };
 
 export const HomePresentationContext = createContext<HomePresentation | undefined>(undefined);

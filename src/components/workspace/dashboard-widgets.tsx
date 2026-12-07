@@ -3,6 +3,7 @@ import { Button } from "../ui/button";
 import { Link } from "../ui/link";
 import { cn } from "../../lib/utils";
 import { useBrentwood } from "../ui/provider";
+import { EntityCard } from "./record-layout";
 
 /** Reusable dashboard progress: server-computed values only. */
 export function DashboardProgress({
@@ -147,25 +148,21 @@ export function DashboardPreviewList({
   if (presentation === "cards") return (
     <ul className={cn("grid min-w-0 gap-3", className)}>
       {items.map((item) => (
-        <li key={item.id} className="min-w-0 border border-border/70 bg-card p-3" data-dashboard-preview="card">
-          <div className="flex min-w-0 items-start gap-3">
-            {item.leading && <span className="shrink-0">{item.leading}</span>}
-            <div className="min-w-0 flex-1">
-              <h3 className="text-sm font-semibold leading-snug">
-                <Link variant="standalone" href={item.href}>{item.title}</Link>
-              </h3>
-              {item.subtitle && <p className="mt-1 text-xs text-muted-foreground">{item.subtitle}</p>}
-            </div>
-          </div>
-          {item.description && <p className="mt-3 bg-muted/50 px-2 py-1.5 text-xs font-medium text-foreground">{item.description}</p>}
-          {item.meta && <p className="mt-2 text-xs text-muted-foreground">{item.meta}</p>}
-          {item.status && <div className="mt-2">{item.status}</div>}
-          {(item.primaryAction || item.actions) && (
-            <div className="mt-2 flex min-w-0 flex-wrap items-center justify-between gap-1">
-              {item.primaryAction}
-              {item.actions && <div className="ml-auto flex items-center gap-1">{item.actions}</div>}
-            </div>
-          )}
+        <li key={item.id} className="min-w-0" data-dashboard-preview="card">
+          <EntityCard
+            presentation="rich"
+            density="compact"
+            title={item.title}
+            href={item.href}
+            leading={item.leading}
+            subtitle={item.subtitle}
+            status={item.status}
+            meta={item.meta}
+            headerActions={item.actions}
+            actions={item.primaryAction}
+          >
+            {item.description && <p className="bg-muted/50 px-2 py-1.5 text-xs font-medium text-foreground">{item.description}</p>}
+          </EntityCard>
         </li>
       ))}
     </ul>

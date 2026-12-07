@@ -126,11 +126,11 @@ export function TeachingDashboardPage({
                       <ProductIcon name="calendar" />
                       <Typography as="p" variant="body">{session.detail}</Typography>
                     </Inline>
-                    <Inline gap="standard">
+                    <Inline gap="standard" justify="end">
+                      {session.detailsHref && <Link href={session.detailsHref} variant="standalone">View session details</Link>}
                       {onOpenSession && (
                         <Button size="lg" onClick={onOpenSession}>{session.actionLabel} <span aria-hidden="true">→</span></Button>
                       )}
-                      {session.detailsHref && <Link href={session.detailsHref} variant="standalone">View session details</Link>}
                     </Inline>
                   </>
                 }

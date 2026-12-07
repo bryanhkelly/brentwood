@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import {
   Button,
   CalendarPage,
+  DashboardPanel,
   CalendarEventDetails,
   UpcomingEvents,
   type CalendarRecordReference,
@@ -166,6 +167,38 @@ function monthName(value: string) {
 function dateCell(value: string) {
   return { date: value, label: label(value), shortLabel: String(day(value).getUTCDate()), today: value === demoToday };
 }
+function monthCells(date: string) {
+  const first = date.slice(0, 7) + "-01";
+  const count = new Date(Date.UTC(day(first).getUTCFullYear(), day(first).getUTCMonth() + 1, 0)).getUTCDate();
+  const offset = (day(first).getUTCDay() + 6) % 7;
+  return [
+    ...Array.from({ length: offset }, () => null),
+    ...Array.from({ length: count }, (_, i) => dateCell(shift(first, i))),
+  ];
+}
+
+/** Home uses the same date cells, scoped entries, and record links as the full calendar. */
+export function HomeCalendar({ state, persona }: { state: PilotState; persona: Persona }) {
+  const [date, setDate] = useState(demoToday);
+  const entries = projectCalendar(state, persona)
+    .filter((entry) => !entry.cancelled)
+    .map((entry) => ({ ...entry, recordHref: calendarDestination(entry).href }));
+  return (
+    <DashboardPanel title="Calendar" action={<Link href={"#" + calendarPath(date)}>View all</Link>}>
+      <MonthCalendar
+        density="compact"
+        label={monthName(date)}
+        weekdays={weekdays}
+        cells={monthCells(date)}
+        entries={entries}
+        selectedDate={date}
+        onDateChange={setDate}
+        onEntryOpen={(entry) => { window.location.hash = calendarPath(entry.date, entry.id); }}
+      />
+    </DashboardPanel>
+  );
+}
+
 function newDraft(owner: Persona, date: string): PersonalCalendarEvent {
   return {
     id: "",
@@ -502,13 +535,7 @@ export function ReferenceCalendar({
           .includes(query.trim().toLowerCase()),
     )
     .map((entry) => ({ ...entry, recordHref: calendarDestination(entry, scope).href }));
-  const first = date.slice(0, 7) + "-01";
-  const count = new Date(Date.UTC(day(first).getUTCFullYear(), day(first).getUTCMonth() + 1, 0)).getUTCDate();
-  const offset = (day(first).getUTCDay() + 6) % 7;
-  const cells = [
-    ...Array.from({ length: offset }, () => null),
-    ...Array.from({ length: count }, (_, i) => dateCell(shift(first, i))),
-  ];
+  const cells = monthCells(date);
   const weekStart = shift(date, -((day(date).getUTCDay() + 6) % 7));
   const week = Array.from({ length: 7 }, (_, i) => {
     const cell = dateCell(shift(weekStart, i));
@@ -780,7 +807,7 @@ export function ReferenceCalendar({
           <Button variant="outline" onClick={exportVisible}>
             Export calendar
           </Button>
-          <Button onClick={() => edit(newDraft(persona, date))}>Create event</Button>
+          <Button variant="outline" onClick={() => edit(newDraft(persona, date))}>Create event</Button>
         </Inline>
       }
       filters={

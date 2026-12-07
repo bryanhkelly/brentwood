@@ -180,6 +180,8 @@ try {
       assert.equal((await save.textContent()).trim(), "");
       assert.equal(await card.getByRole("link", { name: /^(Register|Enroll|Apply)$/ }).count(), 1);
       assert.equal(await card.locator("a a, a button").count(), 0);
+      assert.equal(await card.locator('[data-entity-card="rich"]').count(), 1);
+      assert.equal(await card.locator("[data-entity-card-actions]").evaluate((node) => getComputedStyle(node).justifyContent), "flex-end");
     }
     if (route === "/adult") {
       const first = classCards.first();

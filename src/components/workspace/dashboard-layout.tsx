@@ -3,6 +3,7 @@ import { Slot } from "@radix-ui/react-slot";
 import { cn } from "../../lib/utils";
 import { PanelFrame, type PanelFrameProps } from "./panel-frame";
 import { useBrentwood } from "../ui/provider";
+import { HomePresentationContext } from "./home-presentation-context";
 
 /**
  * CAN V6.1 dashboard composition. Presentation only.
@@ -33,7 +34,8 @@ export function DashboardLayout({
   className?: string;
 }) {
   const { strings } = useBrentwood();
-  const hasRail = !!(tasks || rail);
+  const home = React.useContext(HomePresentationContext);
+  const hasRail = !!(tasks || rail || home?.calendar);
   return (
     <div className={cn("can-dashboard space-y-5", className)}>
       {wallpaper}
@@ -50,6 +52,7 @@ export function DashboardLayout({
         {hasRail && (
           <aside aria-label={strings.dashboard.calendarAndUpdates} className="min-w-0 space-y-4" data-dashboard-rail="">
             {tasks && <div data-dashboard-tasks="">{tasks}</div>}
+            {home?.calendar}
             {rail}
           </aside>
         )}

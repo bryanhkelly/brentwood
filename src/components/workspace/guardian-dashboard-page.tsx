@@ -80,12 +80,10 @@ export function GuardianDashboardPage({
                         {learner.name}
                       </Typography>
                     </Inline>
-                    {learner.update && (
-                      <Typography as="p" variant="reading">
-                        {learner.update}
-                      </Typography>
+                    {learner.currentLearning && (
+                      <Typography as="p" variant="reading">{learner.currentLearning}</Typography>
                     )}
-                    <Inline>
+                    <Inline justify="between">
                       {learner.status && <StatusBadge tone={learner.status.tone}>{learner.status.label}</StatusBadge>}
                       {onViewDetails && (
                         <Button variant="outline" size="lg" onClick={onViewDetails}>

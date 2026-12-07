@@ -47,7 +47,8 @@ export function LearnerResumeHero({ item, onOpen }: { item: Omit<LearnerDashboar
               <Typography as="p" variant="caption">{item.scheduledDate}</Typography>
             </Inline>
           )}
-          <Inline gap="standard">
+          <Inline gap="standard" justify="end">
+            {item.href && <Link href={item.href} variant="standalone">View class details</Link>}
             {item.resumeHref ? (
               <Button size="lg" asChild>
                 <a href={item.resumeHref}>Continue learning <span aria-hidden="true">→</span></a>
@@ -55,7 +56,6 @@ export function LearnerResumeHero({ item, onOpen }: { item: Omit<LearnerDashboar
             ) : (
               <Button size="lg" onClick={() => onOpen(item.id)}>Continue learning <span aria-hidden="true">→</span></Button>
             )}
-            {item.href && <Link href={item.href} variant="standalone">View class details</Link>}
           </Inline>
         </>
       }

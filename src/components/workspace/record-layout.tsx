@@ -306,6 +306,8 @@ type EntityCardBaseProps = {
   className?: string;
   /** Rich previews expose independently navigable relationships and commands. */
   presentation?: "summary" | "rich" | "compact";
+  /** Compact spacing for rich previews in a contextual rail. */
+  density?: "compact" | "standard";
   /** Rich cards with a single destination may use a whole-card link; content must be noninteractive. */
   navigation?: "card";
   eyebrow?: string;
@@ -371,7 +373,7 @@ export function EntityCard(props: EntityCardProps) {
           <img src={props.coverImageSrc} alt="" className="aspect-[3/1] w-full border-b border-border object-cover" />
         )}
         {props.visual && <div className="flex justify-center border-b border-border/70 bg-muted/30 px-4 py-5">{props.visual}</div>}
-        <div className="flex min-w-0 flex-1 flex-col gap-3 p-4 sm:p-5">
+        <div className={cn("flex min-w-0 flex-1 flex-col gap-3", props.density === "compact" ? "p-3" : "p-4 sm:p-5")}>
           {!cardNavigation && props.headerActions && (
             <div className="flex min-w-0 flex-wrap items-center justify-between gap-1">
               {props.eyebrow ? <Typography as="p" variant="caption" tone="muted">{props.eyebrow}</Typography> : <span />}
@@ -387,15 +389,17 @@ export function EntityCard(props: EntityCardProps) {
               </Typography>
               {subtitle && <div className="mt-1 text-sm leading-5 text-muted-foreground">{subtitle}</div>}
             </div>
-            {cardNavigation && (
-              <ChevronRight aria-hidden="true" className="size-5 shrink-0 self-center text-muted-foreground group-hover:text-primary" />
-            )}
           </div>
           {status && <div className="flex flex-wrap gap-2">{status}</div>}
           {children && <div className="min-w-0 wrap-break-word text-sm leading-6">{children}</div>}
           {props.facts && props.facts.length > 0 && <RecordFacts items={props.facts} columns={1} density="compact" />}
           {meta && <div className="mt-auto min-w-0 wrap-break-word text-xs text-muted-foreground">{meta}</div>}
-          {!cardNavigation && props.actions && <div className="mt-auto flex min-w-0 flex-wrap items-center gap-2 border-t border-border/70 pt-3">{props.actions}</div>}
+          {cardNavigation && (
+            <div className="mt-auto flex justify-end">
+              <ChevronRight aria-hidden="true" className="size-5 text-muted-foreground group-hover:text-primary" />
+            </div>
+          )}
+          {!cardNavigation && props.actions && <div data-entity-card-actions="" className="mt-auto flex min-w-0 flex-wrap items-center justify-end gap-2 border-t border-border/70 pt-3">{props.actions}</div>}
         </div>
       </>
     );

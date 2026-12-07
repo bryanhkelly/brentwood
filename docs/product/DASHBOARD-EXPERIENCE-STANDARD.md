@@ -59,3 +59,9 @@ Acceptance includes every authenticated persona having both an editorial home he
 ## Acceptance
 
 Use the same canonical page in Storybook and reference; populate realistic shared fictional state, not unrelated samples. Preserve contextual links and state across roles. Verify desktop, tablet and mobile, accessible names, focus and keyboard, empty/loading/error states, reduced motion, visual PNGs and complete role journeys. Record separate source, build, browser, visual and integration evidence. Passing component tests or a sparse demo does not establish Level 0. Reference remains static, with no live API. Prioritize restoring historical capability before optional enrichment.
+
+## System-wide visual consistency
+
+Use the primary 75/25 dashboard composition unless the role has a documented need for a wider contextual rail. Keep task previews first in the rail, then the shared compact calendar and other contextual content. Personal commitments and discovery opportunities remain distinct. The full and compact calendars use the same owner-projected events, dates, source semantics and contextual record links; compact views are not independent calendars.
+
+Use the same EntityCard family for home, discovery, records and other contextual previews. Rich cards in narrow rails use compact density; do not create alternate card chrome. Use a whole-card link and trailing chevron for a single navigation destination, and separate accessible icon commands when the card has independent actions. Use one primary blue action per action region at the lower right. Put neutral secondary commands before it, keep navigation neutral, and use shared form/dialog/step and card footer geometry. Toolbar commands are neutral; the primary command belongs in its action footer. Preserve accessible focus and reading order when the row wraps.

@@ -25,7 +25,6 @@ import {
   GuardianDashboardPage,
   DashboardPanel,
   DashboardPreviewList,
-  MonthCalendar,
   RotatingDashboardBanner,
   LearnerClassPage,
   LearnerDashboardPage,
@@ -83,7 +82,7 @@ import {
   routes,
   staffClassPath,
 } from "./routes";
-import { ContextCalendar, projectCalendar } from "./calendar";
+import { ContextCalendar, HomeCalendar, projectCalendar } from "./calendar";
 import {
   AccountExperience,
   accountIdentity,
@@ -283,39 +282,6 @@ function currentPath() {
 
 function navigate(path: string) {
   window.location.hash = path;
-}
-
-function DemoCalendar({ state }: { state: PilotState }) {
-  const session = launchSchedule(state.launch).find((item) => item.id === "m3")!;
-  const [date, setDate] = useState(session.date);
-  const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-  const month = new Date(session.date.slice(0, 7) + "-01T00:00:00Z");
-  const monthLabel = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" }).format(
-    month,
-  );
-  const count = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + 1, 0)).getUTCDate();
-  const cells = [
-    ...Array.from({ length: (month.getUTCDay() + 6) % 7 }, () => null),
-    ...Array.from({ length: count }, (_, i) => ({
-      date: session.date.slice(0, 7) + "-" + String(i + 1).padStart(2, "0"),
-      label: monthLabel.split(" ")[0] + " " + (i + 1),
-      shortLabel: String(i + 1),
-    })),
-  ];
-  return (
-    <DashboardPanel title="Calendar" action={<Link href={"#" + routes.calendar.path}>View all</Link>}>
-      <MonthCalendar
-        density="compact"
-        label={monthLabel}
-        weekdays={weekdays}
-        cells={cells}
-        entries={projectCalendar(state, "dashboard")}
-        selectedDate={date}
-        onDateChange={setDate}
-        onEntryOpen={(entry) => navigate(calendarPath(entry.date, entry.id))}
-      />
-    </DashboardPanel>
-  );
 }
 
 function LaunchDestinations({ items }: { items: readonly { label: string; path: string; detail: string }[] }) {
@@ -1664,7 +1630,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         ]}
         contextRail={
           <>
-            <DemoCalendar state={state} />
             <DashboardPanel
               title="Recent announcements"
               action={<Link href={"#" + routes.notifications.path}>View all</Link>}
@@ -3073,6 +3038,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                     autoAdvance={accountValues.motion !== "Prefer reduced motion"}
                   />
                 ) : undefined,
+                calendar: <HomeCalendar key={activeRole} state={state} persona={activeRole} />,
                 intelligence: ["dashboard", "adult", "olderAdult", "teaching"].includes(activeRole)
                   ? undefined
                   : <WorkspaceIntelligenceSummary scope={measures} />,

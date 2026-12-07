@@ -75,7 +75,7 @@ export function SiteLeaderDashboardPage({
                     </Typography>
                     <DashboardProgress label="Readiness milestones" {...snapshot.readiness} />
                     {onReview && (
-                      <Inline>
+                      <Inline justify="end">
                         <Button onClick={onReview}>Review readiness</Button>
                       </Inline>
                     )}
