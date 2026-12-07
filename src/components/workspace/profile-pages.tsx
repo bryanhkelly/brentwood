@@ -66,16 +66,13 @@ export function PersonProfilePage({
   if (state.kind !== "ready") {
     return (
       <PageFrame width="wide" alignment={alignment} id="main-content" aria-labelledby={titleId}>
-        <PageHeader title="Person profile" titleId={titleId} eyebrow="People" />
-        {state.kind === "restricted" ? (
-          <Notice tone="attention">{state.message}</Notice>
-        ) : (
-          <QueryState
-            loading={state.kind === "loading" && "Loading profile…"}
-            error={state.kind === "error" ? state.message : undefined}
-            onRetry={onRetry}
-          />
-        )}
+        <PageHeader title="Person profile" titleId={titleId} eyebrow={eyebrow} breadcrumbs={breadcrumbs} />
+        <QueryState
+          restricted={state.kind === "restricted" ? state.message : undefined}
+          loading={state.kind === "loading" && "Loading profile…"}
+          error={state.kind === "error" ? state.message : undefined}
+          onRetry={onRetry}
+        />
       </PageFrame>
     );
   }

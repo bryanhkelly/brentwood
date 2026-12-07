@@ -18,13 +18,7 @@ import {
   personRecordPath,
   routes,
 } from "./routes.ts";
-import {
-  enrolledPeople,
-  instructorFor,
-  launchTeamProjection,
-  siteProjection,
-  type PilotState,
-} from "./state.ts";
+import { enrolledPeople, instructorFor, launchTeamProjection, siteProjection, type PilotState } from "./state.ts";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning.ts";
 
 export type WorkspaceRecord = { path: string; label: string; detail: string; keywords?: string };
@@ -140,7 +134,6 @@ export function additionalWorkspaceRecords(state: PilotState, persona: Persona):
           label: record.title,
           detail: record.className + " · Released grade",
         })),
-
       ],
     });
   }

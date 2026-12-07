@@ -452,7 +452,10 @@ export function ScopedReporting({
   const [reportSection, setReportSection] = useState("overview");
   const [selection, setSelection] = useState<string | null>(null);
   const [investigation, setInvestigation] = useState<string | null>(null);
-  const focusGroup = (id: string | null) => { setInvestigation(null); setSelection(id); };
+  const focusGroup = (id: string | null) => {
+    setInvestigation(null);
+    setSelection(id);
+  };
   const focused = breakdown?.rows.find((row) => row.id === selection);
   const detail = breakdown?.rows.find((row) => row.id === investigation);
   function context(id: string, definition: string, source: string): ReportMeasureContext {
@@ -589,17 +592,36 @@ export function ScopedReporting({
           context: context(item.id, item.definition, "Shared fictional ecosystem state"),
         }))}
         visuals={isShcu && reportSection !== "overview" && reportSection !== "participation" ? [] : visuals}
-        detail={(detail??focused)&&breakdown?{
-          id:(detail??focused)!.id,
-          title:(detail??focused)!.label,
-          content:<Stack gap="compact">
-            <Typography as="p" tone="muted">{scope.scope}</Typography>
-            {breakdown.columns.map(column=><Typography key={column.id} as="p">{column.label}: {(detail??focused)!.values[column.id]??"Unavailable"}</Typography>)}
-            <Typography as="p" tone="muted">{breakdown.definition}</Typography>
-            {(detail??focused)!.path&&<Link href={"#"+(detail??focused)!.path}>Open related workspace</Link>}
-          </Stack>,
-          onClear:()=>{setInvestigation(null);setSelection(null);},
-        }:undefined}
+        detail={
+          (detail ?? focused) && breakdown
+            ? {
+                id: (detail ?? focused)!.id,
+                title: (detail ?? focused)!.label,
+                content: (
+                  <Stack gap="compact">
+                    <Typography as="p" tone="muted">
+                      {scope.scope}
+                    </Typography>
+                    {breakdown.columns.map((column) => (
+                      <Typography key={column.id} as="p">
+                        {column.label}: {(detail ?? focused)!.values[column.id] ?? "Unavailable"}
+                      </Typography>
+                    ))}
+                    <Typography as="p" tone="muted">
+                      {breakdown.definition}
+                    </Typography>
+                    {(detail ?? focused)!.path && (
+                      <Link href={"#" + (detail ?? focused)!.path}>Open related workspace</Link>
+                    )}
+                  </Stack>
+                ),
+                onClear: () => {
+                  setInvestigation(null);
+                  setSelection(null);
+                },
+              }
+            : undefined
+        }
         filterSummary={focused ? "Focused: " + focused.label + " · headline totals unchanged" : undefined}
         onReset={focused ? () => setSelection(null) : undefined}
         actions={

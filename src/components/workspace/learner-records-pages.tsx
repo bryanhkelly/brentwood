@@ -109,9 +109,9 @@ function RecordWindow<T>({
   onRetry?: () => void;
   children: ReactNode;
 }) {
-  if (state.kind === "restricted") return <Notice tone="attention">{state.message}</Notice>;
   return (
     <QueryState
+      restricted={state.kind === "restricted" ? state.message : undefined}
       loading={state.kind === "loading" && "Loading records…"}
       error={state.kind === "error" ? state.message : undefined}
       onRetry={onRetry}
@@ -285,7 +285,11 @@ export function LearnerRecordsPage({
             Issued transcripts are distinct from report cards and noncredit completion records.
           </Notice>
         )}
-        <RecordWindow state={state} emptyTitle={view === "credentials" ? "No credentials earned yet" : "No " + title.toLowerCase() + " available"} onRetry={onRetry}>
+        <RecordWindow
+          state={state}
+          emptyTitle={view === "credentials" ? "No credentials earned yet" : "No " + title.toLowerCase() + " available"}
+          onRetry={onRetry}
+        >
           <Typography as="h2" variant="subheading">
             {title}
           </Typography>

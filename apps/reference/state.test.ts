@@ -2805,11 +2805,17 @@ test("credential list, direct detail and search share the owner-scoped projectio
   const { additionalWorkspaceRecords } = await import("./workspace-record-index.ts");
   const seed = initialState();
   const finance = personalLearningOfferings.find((offering) => offering.id === "demo-finance")!;
-  const state = { ...seed, personalLearning: { ...seed.personalLearning, adult: { [finance.id]: [...finance.lessons] } } };
+  const state = {
+    ...seed,
+    personalLearning: { ...seed.personalLearning, adult: { [finance.id]: [...finance.lessons] } },
+  };
   const rows = visibleCredentialRecords(state, "adult");
   assert.ok(rows.length > 0);
   const records = additionalWorkspaceRecords(state, "adult").find((group) => group.id === "credential-records");
-  assert.deepEqual(records?.items.map((item) => item.label), rows.map((row) => row.title));
+  assert.deepEqual(
+    records?.items.map((item) => item.label),
+    rows.map((row) => row.title),
+  );
   assert.ok(!visibleCredentialRecords(state, "olderAdult").some((row) => rows.some((award) => award.id === row.id)));
   assert.equal(pilotMessageActor("adult"), undefined);
   assert.equal(pilotMessageActor("dashboard"), "learner");

@@ -6,7 +6,6 @@ import { Typography } from "../ui/typography";
 import { ContentTabs, type ContentTab } from "./content-tabs";
 import { DirectoryTable, type DirectoryColumn, type DirectoryRowAction } from "./directory-table";
 import { EmptyState } from "./empty-state";
-import { Notice } from "./notice";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
 import { RecordFacts, RecordHeader, RecordLayout, type RecordFact } from "./record-layout";
@@ -214,16 +213,13 @@ function AdministrativeRecord<T extends RecordIdentity>({
         />
       ) : (
         <>
-          <PageHeader title={label} titleId={titleId} eyebrow="Administration" />
-          {state.kind === "restricted" ? (
-            <Notice tone="attention">{state.message}</Notice>
-          ) : (
-            <QueryState
-              loading={state.kind === "loading" && "Loading record…"}
-              error={state.kind === "error" ? state.message : undefined}
-              onRetry={onRetry}
-            />
-          )}
+          <PageHeader title={label} titleId={titleId} eyebrow="Administration" breadcrumbs={breadcrumbs} />
+          <QueryState
+            restricted={state.kind === "restricted" ? state.message : undefined}
+            loading={state.kind === "loading" && "Loading record…"}
+            error={state.kind === "error" ? state.message : undefined}
+            onRetry={onRetry}
+          />
         </>
       )}
     </PageFrame>

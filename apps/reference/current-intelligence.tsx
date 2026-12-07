@@ -93,7 +93,10 @@ export function CurrentIntelligence({
   const detail = isLearning ? cohorts.find((row) => row.id === inspected) : undefined;
   const fundingDetail = kind === "funding" ? sites.find((row) => row.id === inspected) : undefined;
   const inspect = (id: string) => setInvestigation({ kind, id });
-  const focusOffering = (id: string | null) => { setInvestigation(null); setGroup(id); };
+  const focusOffering = (id: string | null) => {
+    setInvestigation(null);
+    setGroup(id);
+  };
   const scope =
     kind === "funding"
       ? site === "all"
@@ -185,7 +188,10 @@ export function CurrentIntelligence({
         },
         interaction: {
           selectedId: site === "all" ? null : site,
-          onSelectionChange: (id) => { setInvestigation(null); setSite(id === "center" || id === "east-bay" ? id : "all"); },
+          onSelectionChange: (id) => {
+            setInvestigation(null);
+            setSite(id === "center" || id === "east-bay" ? id : "all");
+          },
           onInvestigate: inspect,
         },
       });
@@ -383,18 +389,48 @@ export function CurrentIntelligence({
         activeSection={kind}
         measures={measures.map((row) => ({ ...row, context: context(row) }))}
         visuals={visuals}
-        detail={detail||active||fundingDetail?{
-          id:detail?.id??active?.id??fundingDetail!.id,
-          activate:!!detail||!!fundingDetail,
-          title:detail?.label??active?.label??fundingDetail!.label,
-          content:<Stack gap="compact">
-            <Typography as="p" tone="muted">{period}</Typography>
-            {(detail??active)&&<><Typography as="p">Registrations: {(detail??active)!.registrations}</Typography><Typography as="p">Reviewed outcomes: {(detail??active)!.completions??"Unavailable"}</Typography></>}
-            {fundingDetail&&currentIntelligence(state,"funding",fundingDetail.id).filter(row=>row.unit==="usd"&&!row.suppressed).map(row=><Typography key={row.id} as="p">{row.label}: {row.value===null?"Unavailable":row.value.toLocaleString("en-US",{style:"currency",currency:"USD"})}</Typography>)}
-            <Typography as="p" tone="muted">Current fictional operational evidence.</Typography>
-          </Stack>,
-          onClear:()=>{setInvestigation(null);setGroup(null);},
-        }:undefined}
+        detail={
+          detail || active || fundingDetail
+            ? {
+                id: detail?.id ?? active?.id ?? fundingDetail!.id,
+                activate: !!detail || !!fundingDetail,
+                title: detail?.label ?? active?.label ?? fundingDetail!.label,
+                content: (
+                  <Stack gap="compact">
+                    <Typography as="p" tone="muted">
+                      {period}
+                    </Typography>
+                    {(detail ?? active) && (
+                      <>
+                        <Typography as="p">Registrations: {(detail ?? active)!.registrations}</Typography>
+                        <Typography as="p">
+                          Reviewed outcomes: {(detail ?? active)!.completions ?? "Unavailable"}
+                        </Typography>
+                      </>
+                    )}
+                    {fundingDetail &&
+                      currentIntelligence(state, "funding", fundingDetail.id)
+                        .filter((row) => row.unit === "usd" && !row.suppressed)
+                        .map((row) => (
+                          <Typography key={row.id} as="p">
+                            {row.label}:{" "}
+                            {row.value === null
+                              ? "Unavailable"
+                              : row.value.toLocaleString("en-US", { style: "currency", currency: "USD" })}
+                          </Typography>
+                        ))}
+                    <Typography as="p" tone="muted">
+                      Current fictional operational evidence.
+                    </Typography>
+                  </Stack>
+                ),
+                onClear: () => {
+                  setInvestigation(null);
+                  setGroup(null);
+                },
+              }
+            : undefined
+        }
         filterSummary={
           kind === "funding" && site !== "all"
             ? "Site: " + scope

@@ -420,7 +420,9 @@ export function SharedExperience({
             ? "#" + learnerRecordPath(kind, id, persona === "family")
             : undefined
         }
-        navigation={<Link href={"#" + (persona === "family" ? routes.family.path : routes.learning.path)}>Back to overview</Link>}
+        navigation={
+          <Link href={"#" + (persona === "family" ? routes.family.path : routes.learning.path)}>Back to overview</Link>
+        }
       />
     );
   }
@@ -534,14 +536,18 @@ export function SharedExperience({
               </Link>
             ) : undefined
           }
-          threads={authorized ? {
-            kind: "ready",
-            value: rows.filter(
-                  (row) =>
-                    (view === "all" || view === row.kind || (view === "unread" && row.unread)) &&
-                    (row.subject + row.title).toLowerCase().includes(query.toLowerCase()),
-                ),
-          } : { kind: "restricted", message: "Class conversations are unavailable for this identity." }}
+          threads={
+            authorized
+              ? {
+                  kind: "ready",
+                  value: rows.filter(
+                    (row) =>
+                      (view === "all" || view === row.kind || (view === "unread" && row.unread)) &&
+                      (row.subject + row.title).toLowerCase().includes(query.toLowerCase()),
+                  ),
+                }
+              : { kind: "restricted", message: "Class conversations are unavailable for this identity." }
+          }
           detail={
             selected && authorized && active
               ? {
@@ -558,7 +564,9 @@ export function SharedExperience({
                             href: "#" + personRecordPath(sender === "instructor" ? "alex" : "teacher"),
                           },
                     context: pilotClass.title,
-                    facts: learningSite ? [{ label: "Learning site", value: <RecordAttribution {...learningSite} /> }] : undefined,
+                    facts: learningSite
+                      ? [{ label: "Learning site", value: <RecordAttribution {...learningSite} /> }]
+                      : undefined,
                     contextHref:
                       "#" +
                       (persona === "teaching" ? staffClassPath(pilotClass.id, "instructor") : classPath(pilotClass.id)),

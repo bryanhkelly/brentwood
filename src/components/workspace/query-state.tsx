@@ -7,6 +7,8 @@ import { Spinner } from "../ui/progress";
 import { useBrentwood } from "../ui/provider";
 
 export interface QueryStateProps {
+  /** Permission denial takes precedence over loading, retained content and all retry actions. */
+  restricted?: React.ReactNode;
   loading?: React.ReactNode;
   error?: React.ReactNode;
   isEmpty?: boolean;
@@ -21,6 +23,7 @@ export interface QueryStateProps {
 }
 
 function QueryState({
+  restricted,
   loading,
   error,
   isEmpty,
@@ -35,6 +38,7 @@ function QueryState({
   const { strings } = useBrentwood();
   const retryLabel = retryLabelProp ?? strings.common.retry;
   const labels = strings.status.query;
+  if (restricted) return <Notice tone="attention">{restricted}</Notice>;
   if (!retained && loading) {
     return (
       <div

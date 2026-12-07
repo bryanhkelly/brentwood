@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
   SaveStatus,
+  QueryState,
   AsyncOperationStatus,
   Button,
   Field,
@@ -137,5 +138,25 @@ export const SaveRecovery: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Refresh saved record" }));
     await expect(canvas.getByRole("status")).toHaveTextContent("Saved");
     await expect(canvas.getByText("Save attempts: 2. Refresh attempts: 1.")).toBeVisible();
+  },
+};
+
+export const RestrictedState: Story = {
+  render: () => (
+    <QueryState
+      restricted="This record is unavailable in your workspace."
+      error="An earlier request failed."
+      loading="Refreshing earlier results."
+      retained={{ kind: "stale", detail: "Previous results" }}
+      onRetry={() => {}}
+    >
+      <Button>Private record action</Button>
+    </QueryState>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("This record is unavailable in your workspace.")).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: "Private record action" })).not.toBeInTheDocument();
+    await expect(canvas.queryByText("Previous results")).not.toBeInTheDocument();
+    await expect(canvas.queryByRole("button", { name: /retry/i })).not.toBeInTheDocument();
   },
 };

@@ -901,7 +901,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     group.items = group.items.filter((entry) => {
       const route = resolveRoute(entry.path);
       const target = routePersona(route);
-      if (route.kind === "missing" || (target && target !== activeRole) || seenRecordDestinations.has(entry.path)) return false;
+      if (route.kind === "missing" || (target && target !== activeRole) || seenRecordDestinations.has(entry.path))
+        return false;
       seenRecordDestinations.add(entry.path);
       return true;
     });

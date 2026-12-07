@@ -259,11 +259,19 @@ export function HistoricalIntelligence({
             { id: "trends", label: "Participation trends" },
             { id: "programs", label: "Program comparison" },
             { id: "cohorts", label: "Repeat participation" },
-          ].map(item=>({...item,onOpen:()=>{setSection(item.id);setInvestigate(null);setEvidenceProgram(null);setRecordsOpen(false);}})),
-          {id:"operations",label:"Operational performance",onOpen:()=>onNavigate(routes.reports.path)},
-          {id:"outcomes",label:"Learning outcomes",onOpen:()=>onNavigate(routes.impact.path)},
-          {id:"geography",label:"Geographic reach",onOpen:()=>onNavigate(routes.geography.path)},
-          {id:"funding",label:"Partnerships & funding",onOpen:()=>onNavigate(routes.funding.path)},
+          ].map((item) => ({
+            ...item,
+            onOpen: () => {
+              setSection(item.id);
+              setInvestigate(null);
+              setEvidenceProgram(null);
+              setRecordsOpen(false);
+            },
+          })),
+          { id: "operations", label: "Operational performance", onOpen: () => onNavigate(routes.reports.path) },
+          { id: "outcomes", label: "Learning outcomes", onOpen: () => onNavigate(routes.impact.path) },
+          { id: "geography", label: "Geographic reach", onOpen: () => onNavigate(routes.geography.path) },
+          { id: "funding", label: "Partnerships & funding", onOpen: () => onNavigate(routes.funding.path) },
         ]}
         activeSection={section}
         visuals={
@@ -273,23 +281,60 @@ export function HistoricalIntelligence({
               ? [...programVisuals, ...(bridge ? [{ ...bridge, span: "full" as const }] : [])]
               : []
         }
-        actions={<Button variant="outline" onClick={onReturn}>Current pilot</Button>}
+        actions={
+          <Button variant="outline" onClick={onReturn}>
+            Current pilot
+          </Button>
+        }
         highlights={[
-          {id:"participation",label:report.current.registrations.toLocaleString()+" registrations",detail:report.prior ? (report.current.registrations-report.prior.registrations).toLocaleString()+" net change versus the preceding equal period." : "No equal-length preceding period is available."},
-          {id:"outcomes",label:report.current.reviewed.toLocaleString()+" reviewed completions",detail:report.current.rate===null?"Completion rate unavailable.":report.current.rate.toFixed(1)+"% of registrations have reviewed completion decisions."},
+          {
+            id: "participation",
+            label: report.current.registrations.toLocaleString() + " registrations",
+            detail: report.prior
+              ? (report.current.registrations - report.prior.registrations).toLocaleString() +
+                " net change versus the preceding equal period."
+              : "No equal-length preceding period is available.",
+          },
+          {
+            id: "outcomes",
+            label: report.current.reviewed.toLocaleString() + " reviewed completions",
+            detail:
+              report.current.rate === null
+                ? "Completion rate unavailable."
+                : report.current.rate.toFixed(1) + "% of registrations have reviewed completion decisions.",
+          },
         ]}
-        detail={inspected||selected?{
-          id:(inspected?evidenceProgram??"all":"all")+":"+(inspected??selected)!.id,
-          title:(inspected??selected)!.label,
-          content:<Stack gap="compact">
-            <Typography as="p" tone="muted">{inspected&&evidenceProgram?historyPrograms.find(program=>program.id===evidenceProgram)?.label:scope}</Typography>
-            <Typography as="p">Registrations: {(inspected?evidenceTotals:selected!).registrations}</Typography>
-            <Typography as="p">Reviewed completions: {(inspected?evidenceTotals:selected!).reviewed}</Typography>
-            <Typography as="p" tone="muted">Fictional closed cohort records. Period totals remain unchanged.</Typography>
-          </Stack>,
-          onClear:()=>focusMonth(null),
-          onOpenRecords:()=>{if(!inspected&&selected)inspectMonth(selected.id);setRecordsOpen(true);},
-        }:undefined}
+        detail={
+          inspected || selected
+            ? {
+                id: (inspected ? (evidenceProgram ?? "all") : "all") + ":" + (inspected ?? selected)!.id,
+                title: (inspected ?? selected)!.label,
+                content: (
+                  <Stack gap="compact">
+                    <Typography as="p" tone="muted">
+                      {inspected && evidenceProgram
+                        ? historyPrograms.find((program) => program.id === evidenceProgram)?.label
+                        : scope}
+                    </Typography>
+                    <Typography as="p">
+                      Registrations: {(inspected ? evidenceTotals : selected!).registrations}
+                    </Typography>
+                    <Typography as="p">
+                      Reviewed completions: {(inspected ? evidenceTotals : selected!).reviewed}
+                    </Typography>
+                    <Typography as="p" tone="muted">
+                      Fictional closed cohort records. Period totals remain unchanged.
+                    </Typography>
+                  </Stack>
+                ),
+                onClear: () => focusMonth(null),
+                onOpenRecords: () => {
+                  if (!inspected && selected) inspectMonth(selected.id);
+                  setRecordsOpen(true);
+                },
+              }
+            : undefined
+        }
         dataLabel="Fictional historical archive"
         notice={
           <Notice>
@@ -481,7 +526,11 @@ export function HistoricalIntelligence({
           </Stack>
         }
       />
-      <Drawer title={inspected?.label ?? "Monthly evidence"} open={!!inspected && recordsOpen} onClose={() => setRecordsOpen(false)}>
+      <Drawer
+        title={inspected?.label ?? "Monthly evidence"}
+        open={!!inspected && recordsOpen}
+        onClose={() => setRecordsOpen(false)}
+      >
         {inspected && (
           <Stack>
             <Typography as="p">

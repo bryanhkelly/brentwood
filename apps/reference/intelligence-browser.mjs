@@ -71,9 +71,9 @@ export async function verifyIntelligence(page, origin, verifySurface) {
   // National archive: view mode and expansion are local; filters survive.
   await go("/reports/participation");
   await heading("Participation trends").waitFor();
-  const explorer = report.getByRole("complementary", {name:"Analytical explorer"});
+  const explorer = report.getByRole("complementary", { name: "Analytical explorer" });
   await explorer.waitFor();
-  await explorer.getByRole("button",{name:"Filters",exact:true}).click();
+  await explorer.getByRole("button", { name: "Filters", exact: true }).click();
   await report.getByRole("combobox", { name: "Reporting period" }).selectOption("3");
   await table("Monthly cohort performance").waitFor();
   assert.ok(
@@ -94,35 +94,35 @@ export async function verifyIntelligence(page, origin, verifySurface) {
   await menu.click();
   await page.getByRole("menuitem", { name: "Expand visual", exact: true }).click();
   await report.getByRole("button", { name: "Return to report", exact: true }).click();
-  await explorer.getByRole("button",{name:"Filters",exact:true}).click();
+  await explorer.getByRole("button", { name: "Filters", exact: true }).click();
   assert.equal(await report.getByRole("combobox", { name: "Reporting period" }).inputValue(), "3");
   assert.equal(
     await exact.getByRole("button", { name: "Focus 2026-11", exact: true }).getAttribute("aria-pressed"),
     "true",
   );
-  await explorer.getByRole("button",{name:"Reports",exact:true}).click();
+  await explorer.getByRole("button", { name: "Reports", exact: true }).click();
   await report.getByRole("button", { name: "Program comparison", exact: true }).click();
   const decomposition = table("Program and month decomposition");
   await decomposition.getByRole("button", { name: "Expand Digital skills initiative", exact: true }).click();
   await decomposition.getByRole("button", { name: "Investigate 2026-11", exact: true }).click();
-  await explorer.getByRole("heading",{name:"2026-11",exact:true}).waitFor();
-  assert.equal(await page.getByRole("dialog",{name:"2026-11",exact:true}).count(),0);
-  await explorer.getByRole("button",{name:"Open source records",exact:true}).click();
+  await explorer.getByRole("heading", { name: "2026-11", exact: true }).waitFor();
+  assert.equal(await page.getByRole("dialog", { name: "2026-11", exact: true }).count(), 0);
+  await explorer.getByRole("button", { name: "Open source records", exact: true }).click();
   const drawer = page.getByRole("dialog", { name: "2026-11", exact: true });
   await drawer.getByRole("table", { name: "Archived registration evidence", exact: true }).waitFor();
   assert.equal(await drawer.getByText("National Leadership Initiative", { exact: true }).count(), 0);
   await verifySurface("intelligence-history-source-records");
   await drawer.getByRole("button", { name: "Close 2026-11", exact: true }).click();
   await verifySurface("intelligence-history-programs");
-  await explorer.getByRole("button",{name:"Reports",exact:true}).click();
+  await explorer.getByRole("button", { name: "Reports", exact: true }).click();
   await report.getByRole("button", { name: "Repeat participation", exact: true }).click();
   await table("Repeat registration by first observed cohort exact values").waitFor();
   await verifySurface("intelligence-history-cohorts");
   await page.setViewportSize({ width: 390, height: 844 });
-  await report.getByRole("button",{name:"Hide explore pane",exact:true}).click();
+  await report.getByRole("button", { name: "Hide explore pane", exact: true }).click();
   await verifySurface("intelligence-history-mobile");
-  await report.getByRole("button",{name:"Show explore pane",exact:true}).click();
-  await explorer.getByRole("button",{name:"Filters",exact:true}).click();
+  await report.getByRole("button", { name: "Show explore pane", exact: true }).click();
+  await explorer.getByRole("button", { name: "Filters", exact: true }).click();
   await verifySurface("intelligence-history-mobile-filters");
   await page.setViewportSize({ width: 1440, height: 900 });
   console.log("Intelligence acceptance: role scopes, SHCU, archive controls, evidence and responsive surfaces passed");

@@ -1327,6 +1327,8 @@ try {
   await page.getByRole("button", { name: "Issue completion achievement" }).click();
   await page.reload();
   await page.getByRole("table", { name: "Achievement issuance history" }).waitFor();
+  // Explicitly return to the learner before opening their personal wallet.
+  await page.goto(origin + "/#/");
   await page.goto(origin + "/#/learning/credentials");
   await page.getByText("Noncredit workshop completion", { exact: true }).waitFor();
   await verifySurface("confirmed-completion");
@@ -1341,12 +1343,16 @@ try {
   await page.getByLabel("Credential version to issue").selectOption("definition-1-1");
   await page.getByLabel("Simulated credential responsibility").selectOption("reference-issuer");
   await page.getByRole("button", { name: "Issue completion achievement" }).click();
+  // Explicitly return to the learner before opening their personal wallet.
+  await page.goto(origin + "/#/");
   await page.goto(origin + "/#/learning/credentials");
   await page.getByText("Digital skills badge", { exact: true }).waitFor();
   await page.goto(origin + "/#/completion");
   await page.getByLabel("Simulated credential responsibility").selectOption("reference-revoker");
   await page.getByLabel("Revocation reason").fill("Issuer correction");
   await page.getByRole("button", { name: "Revoke award 2" }).click();
+  // Explicitly return to the learner before opening their personal wallet.
+  await page.goto(origin + "/#/");
   await page.goto(origin + "/#/learning/credentials");
   await page.getByRole("row").filter({ hasText: "Digital skills badge" }).getByText("Revoked").waitFor();
 

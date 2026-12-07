@@ -403,7 +403,9 @@ export function PublicLearningDetails({
         <Panel title="Class details">
           <Stack>
             <Notice>Fictional reference offering. This is not an actual announced class.</Notice>
-            <Typography as="p" variant="reading">{offering.description}</Typography>
+            <Typography as="p" variant="reading">
+              {offering.description}
+            </Typography>
             <Typography as="p">
               {learningScheduleLabel(offering)} · {offering.delivery} · Free
             </Typography>
@@ -640,7 +642,10 @@ export function PublicInstitutionProfile({
           ))}
         </Grid>
       ) : (
-        <EmptyState title="No published faculty profiles" description="Explore the learning catalog for available classes." />
+        <EmptyState
+          title="No published faculty profiles"
+          description="Explore the learning catalog for available classes."
+        />
       )}
     </Panel>
   );
@@ -693,7 +698,10 @@ export function PublicInstitutionProfile({
             </Stack>
           ))
         ) : (
-          <EmptyState title="No public events listed" description="Explore classes or return when new events are published." />
+          <EmptyState
+            title="No public events listed"
+            description="Explore classes or return when new events are published."
+          />
         )}
       </Stack>
     </Panel>
@@ -714,41 +722,43 @@ export function PublicInstitutionProfile({
     </Panel>
   );
   const relationship = (
-    <>{!site && follow && onFollowChange && (
-              <Panel title="Your relationship">
-                <Stack>
-                  <Typography as="p">Following · Recommendations may include this institution.</Typography>
-                  <Field label="Receive institutional announcements in-app" layout="row">
-                    <Checkbox
-                      checked={follow.announcements}
-                      onChange={(event) =>
-                        onFollowChange(
-                          institution.id,
-                          event.target.checked ? "enable-announcements" : "disable-announcements",
-                        )
-                      }
-                    />
-                  </Field>
-                </Stack>
-              </Panel>
-            )}
+    <>
+      {!site && follow && onFollowChange && (
+        <Panel title="Your relationship">
+          <Stack>
+            <Typography as="p">Following · Recommendations may include this institution.</Typography>
+            <Field label="Receive institutional announcements in-app" layout="row">
+              <Checkbox
+                checked={follow.announcements}
+                onChange={(event) =>
+                  onFollowChange(
+                    institution.id,
+                    event.target.checked ? "enable-announcements" : "disable-announcements",
+                  )
+                }
+              />
+            </Field>
+          </Stack>
+        </Panel>
+      )}
     </>
   );
   const news = (
-    <>{!site && announcements.length > 0 && (
-              <Panel title="Announcements">
-                <Stack>
-                  {announcements.map((item) => (
-                    <Stack key={item.id} gap="compact">
-                      <Typography as="h3" variant="subheading">
-                        {item.title}
-                      </Typography>
-                      <Typography as="p">{item.body}</Typography>
-                    </Stack>
-                  ))}
-                </Stack>
-              </Panel>
-            )}
+    <>
+      {!site && announcements.length > 0 && (
+        <Panel title="Announcements">
+          <Stack>
+            {announcements.map((item) => (
+              <Stack key={item.id} gap="compact">
+                <Typography as="h3" variant="subheading">
+                  {item.title}
+                </Typography>
+                <Typography as="p">{item.body}</Typography>
+              </Stack>
+            ))}
+          </Stack>
+        </Panel>
+      )}
     </>
   );
   return (
