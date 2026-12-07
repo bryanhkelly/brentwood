@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 import { EntityCard, RecordAttribution, RecordHeader, RecordLayout, RecordFacts } from "./record-layout";
 import { DashboardPanel } from "./dashboard-layout";
+import { DashboardProgress } from "./dashboard-widgets";
 import { Avatar, StatusBadge } from "./workspace-panel";
 import { Button } from "../ui/button";
 import { BackNavigation } from "./page-navigation";
@@ -363,5 +364,30 @@ export const RichEntityCards: Story = {
     await expect(canvas.getByRole("link", { name: "South Hayward Community University", exact: true })).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Save class" })).toBeVisible();
     await expect(canvasElement.querySelector("a a, a button")).toBeNull();
+  },
+};
+
+export const CompactResumeCard: Story = {
+  render: () => (
+    <EntityCard
+      presentation="compact"
+      title="Community Health Education"
+      subtitle="Community University"
+      href="#personal-learning/classes/demo-health?lesson=community-resources"
+      openLabel="Continue"
+      leading={<Avatar name="Community Health Education" shape="square" fallbackIcon="class" />}
+    >
+      <p>Next: Community resources</p>
+      <DashboardProgress label="Community Health Education progress" value={1} max={3} showLabel={false} />
+    </EntityCard>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByRole("link", { name: "Continue Community Health Education" })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "Community Health Education" })).toBeVisible();
+    await expect(canvas.queryByText("Community Health Education progress")).not.toBeInTheDocument();
+    await expect(canvas.getByRole("progressbar", { name: "Community Health Education progress" })).toHaveAttribute("aria-valuenow", "1");
+    await expect(canvas.getByText("33%")).toBeVisible();
+    await expect(canvasElement.querySelector("a a, a button")).toBeNull();
+    await expect(canvas.queryByRole("button")).not.toBeInTheDocument();
   },
 };
