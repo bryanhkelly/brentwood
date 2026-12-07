@@ -504,6 +504,18 @@ export function personRecordPath(id: string) {
   return "/people/record/" + encodeURIComponent(id);
 }
 
+export type LearnerRecordKind = "grades" | "records" | "reportCards" | "credentials";
+
+export function learnerRecordPath(kind: LearnerRecordKind, id?: string, family = false) {
+  const path =
+    family && kind === "records"
+      ? "/family/transcripts"
+      : family && kind === "reportCards"
+        ? "/family/report-cards"
+        : routes[kind].path;
+  return path + (id ? "?" + new URLSearchParams({ record: id }).toString() : "");
+}
+
 export function messageThreadPath() {
   return routes.messages.path + "?thread=welcome";
 }
@@ -577,6 +589,17 @@ export function resolveRoute(path: string) {
   }
   const [recordPath, recordQuery] = path.split("?", 2);
   if (path === messageThreadPath()) return { kind: "messages", threadId: "welcome" } as const;
+  const selectedRecord = new URLSearchParams(recordQuery).get("record");
+  if (selectedRecord && /^[a-zA-Z0-9_-]{1,180}$/.test(selectedRecord)) {
+    if (recordPath === routes.grades.path) return { kind: "grades", learnerRecordId: selectedRecord } as const;
+    if (recordPath === routes.records.path) return { kind: "records", learnerRecordId: selectedRecord } as const;
+    if (recordPath === routes.reportCards.path) return { kind: "reportCards", learnerRecordId: selectedRecord } as const;
+    if (recordPath === routes.credentials.path) return { kind: "credentials", learnerRecordId: selectedRecord } as const;
+    if (recordPath === "/family/transcripts")
+      return { kind: "records", family: true, learnerRecordId: selectedRecord } as const;
+    if (recordPath === "/family/report-cards")
+      return { kind: "reportCards", family: true, learnerRecordId: selectedRecord } as const;
+  }
   const recordScope = calendarScopes.find((item) => item === new URLSearchParams(recordQuery).get("scope"));
   const communityEvent = /^\/events\/(site-1|event-[a-z0-9-]{1,80})$/.exec(recordPath!);
   if (communityEvent)

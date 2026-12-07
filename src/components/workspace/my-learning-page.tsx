@@ -67,16 +67,32 @@ export function MyLearningPage({
         {overview}
         {!loading && !error && (
           <Grid columns={3}>
-            {[{ label: "Total classes", value: classes.length }, { label: "In progress", value: active.length }, { label: "Completed", value: completed.length }].map((metric) => (
+            {[
+              { label: "Total classes", value: classes.length },
+              { label: "In progress", value: active.length },
+              { label: "Completed", value: completed.length },
+            ].map((metric) => (
               <Surface key={metric.label} tone="panel" padding="relaxed">
-                <Stack><Typography as="h2" variant="subheading">{metric.value}</Typography><Typography as="p" tone="muted">{metric.label}</Typography></Stack>
+                <Stack>
+                  <Typography as="h2" variant="subheading">
+                    {metric.value}
+                  </Typography>
+                  <Typography as="p" tone="muted">
+                    {metric.label}
+                  </Typography>
+                </Stack>
               </Surface>
             ))}
           </Grid>
         )}
         <Inline>
           {(["all", "active", "completed"] as const).map((value) => (
-            <Button key={value} variant={filter === value ? undefined : "outline"} aria-pressed={filter === value} onClick={() => setFilter(value)}>
+            <Button
+              key={value}
+              variant={filter === value ? undefined : "outline"}
+              aria-pressed={filter === value}
+              onClick={() => setFilter(value)}
+            >
               {value === "all" ? "All classes" : value === "active" ? "In progress" : "Completed"}
             </Button>
           ))}

@@ -4,6 +4,9 @@ import {
   CommunicationsPage,
   LearnerRecordsPage,
   LearnerWorkPage,
+  PageFrame,
+  PageHeader,
+  Notice,
   NotificationsPage,
   Link,
   Panel,
@@ -23,6 +26,7 @@ import {
   classPath,
   staffClassPath,
   personRecordPath,
+  learnerRecordPath,
   type CalendarScope,
 } from "./routes";
 import {
@@ -35,7 +39,8 @@ import {
 import type { Persona } from "./persona";
 import { CalendarRecordExperience, ReferenceCalendar } from "./calendar";
 import { instructorFor, credentialProjection, sendPilotMessage, type PilotState } from "./state";
-import { academicRecordRows, academicGradeRows } from "./academic-state";
+import { academicRecordRows, academicGradeRows, academicAssessments } from "./academic-state";
+import { demoLessonId } from "./ecosystem-state";
 
 export type SharedKind =
   | "assignments"
@@ -60,6 +65,7 @@ export function SharedExperience({
   calendarScope,
   eventId,
   assignmentId,
+  learnerRecordId,
   threadId,
   notificationValues = {},
   notificationClock,
@@ -76,6 +82,7 @@ export function SharedExperience({
   calendarScope?: CalendarScope;
   eventId?: string;
   assignmentId?: string;
+  learnerRecordId?: string;
   threadId?: string;
   notificationValues?: Record<string, string>;
   notificationClock?: string;
@@ -88,6 +95,59 @@ export function SharedExperience({
   const [draft, setDraft] = useState({ subject: "", body: "" });
   const [filter, setFilter] = useState<"all" | "unread">("all");
 
+  if (learnerRecordId && (kind === "grades" || kind === "records" || kind === "reportCards" || kind === "credentials")) {
+    const family = persona === "family";
+    const allowed = persona === "dashboard" || family;
+    const record = allowed
+      ? (kind === "grades"
+          ? academicGradeRows(state.academicRecord).map((row) => ({
+              ...row,
+              period: "December 2026",
+              result: row.releasedResult,
+              status: { label: "Released" },
+            }))
+          : kind === "credentials"
+            ? credentialProjection(state).map((row) => ({ ...row, result: undefined }))
+            : academicRecordRows(state.academicRecord, kind)
+        ).find((row) => row.id === learnerRecordId)
+      : undefined;
+    const assessment = academicAssessments.find((item) => "secondary-" + item.id === learnerRecordId);
+    const back = learnerRecordPath(kind, undefined, family);
+    return (
+      <PageFrame width="wide" id="main-content">
+        <PageHeader title={record?.title ?? "Record unavailable"} eyebrow={family ? "Family" : "My learning"} />
+        <Stack gap="relaxed">
+          <Link href={"#" + back}>Back to records</Link>
+          {record ? (
+            <Panel title="Record details">
+              <RecordFacts
+                items={[
+                  { label: "Period", value: record.period },
+                  { label: "Description", value: record.detail ?? "Fictional reference record" },
+                  { label: "Status", value: record.status.label },
+                  ...(record.result ? [{ label: "Result", value: record.result }] : []),
+                  ...(assessment && persona === "dashboard"
+                    ? [
+                        {
+                          label: "Learning activity",
+                          value: (
+                            <Link variant="entity" href={"#" + classPath("demo-secondary", { lesson: demoLessonId(assessment.lesson) })}>
+                              {assessment.lesson}
+                            </Link>
+                          ),
+                        },
+                      ]
+                    : []),
+                ]}
+              />
+            </Panel>
+          ) : (
+            <Notice tone="attention">This record is not available in your workspace.</Notice>
+          )}
+        </Stack>
+      </PageFrame>
+    );
+  }
   if (kind === "assignments" || kind === "grades") {
     const permitted = ["dashboard", "family", "teaching", "registrar", "siteHome"].includes(persona);
     const assignment = assignmentId && permitted ? activities.find((item) => item.id === assignmentId) : undefined;
@@ -124,7 +184,7 @@ export function SharedExperience({
           .map((row) => ({
             ...row,
             due: undefined,
-            openAllowed: false,
+            openAllowed: true,
             status: { label: "Released", tone: "info" as const },
           })),
       );
@@ -139,9 +199,19 @@ export function SharedExperience({
         query={query}
         onQueryChange={setQuery}
         assignmentHref={(id) =>
-          permitted && activities.some((item) => item.id === id) ? "#" + assignmentPath(id, calendarScope) : undefined
+          permitted && activities.some((item) => item.id === id)
+            ? "#" + assignmentPath(id, calendarScope)
+            : state.academicRecord.released && (persona === "dashboard" || persona === "family") && id.startsWith("secondary-")
+              ? "#" + learnerRecordPath("grades", id, persona === "family")
+              : undefined
         }
-        classHref={(id) => (activities.some((item) => item.id === id) ? pilotHref : undefined)}
+        classHref={(id) =>
+          activities.some((item) => item.id === id)
+            ? pilotHref
+            : persona === "dashboard" && id.startsWith("secondary-") && Object.hasOwn(state.ecosystem, "demo-secondary")
+              ? "#" + classPath("demo-secondary")
+              : undefined
+        }
         onOpen={(id) => go(assignmentPath(id, calendarScope))}
         navigation={
           assignmentId ? (
@@ -209,6 +279,11 @@ export function SharedExperience({
                       : [],
               }
             : { kind: "restricted", message: "Open a learner or family workspace to view these personal records." }
+        }
+        recordHref={(id) =>
+          kind === "records" || kind === "reportCards" || kind === "credentials"
+            ? "#" + learnerRecordPath(kind, id, persona === "family")
+            : undefined
         }
         navigation={
           <Button

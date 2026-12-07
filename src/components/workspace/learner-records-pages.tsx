@@ -65,6 +65,7 @@ export type LearnerWorkPageProps = CommonProps & {
 export type LearnerRecordsPageProps = CommonProps & {
   view: RecordView;
   state: WindowState<RecordRow>;
+  recordHref?: (id: string) => string | undefined;
   person?: { name: string; photoSrc?: string; subtitle?: string; metadata?: readonly RecordFact[] };
   family?: boolean;
 };
@@ -237,6 +238,7 @@ const recordTitles: Record<RecordView, string> = {
 export function LearnerRecordsPage({
   view,
   state,
+  recordHref,
   person,
   family,
   summary,
@@ -296,7 +298,13 @@ export function LearnerRecordsPage({
                 title: "Record",
                 render: (row) => (
                   <Stack gap="none">
-                    <Typography>{row.title}</Typography>
+                    {recordHref?.(row.id) ? (
+                      <Link variant="entity" href={recordHref(row.id)}>
+                        {row.title}
+                      </Link>
+                    ) : (
+                      <Typography>{row.title}</Typography>
+                    )}
                     {row.detail && (
                       <Typography variant="caption" tone="muted">
                         {row.detail}

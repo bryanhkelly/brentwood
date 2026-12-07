@@ -190,7 +190,7 @@ try {
     .first()
     .waitFor();
   await page.keyboard.press("Enter");
-  await page.getByRole("heading", { name: "My learning", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "My Learning", exact: true }).waitFor();
   await page.getByRole("button", { name: "Focus mode", exact: true }).click();
   assert.equal(await page.locator("[data-product-shell] > aside").count(), 0);
   await page.getByRole("button", { name: "Exit focus mode", exact: true }).click();
@@ -355,7 +355,7 @@ try {
   await verifySurface("account-profile");
   await page.getByRole("link", { name: "Return to workspace", exact: true }).click();
   await page.getByRole("link", { name: "My classes", exact: true }).click();
-  await page.getByRole("heading", { name: "My learning", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "My Learning", exact: true }).waitFor();
   await verifySurface("my-learning");
   await page.getByRole("button", { name: "Open class AI & Digital Skills" }).click();
   await page.getByRole("heading", { name: "AI & Digital Skills", exact: true }).waitFor();
@@ -1263,7 +1263,8 @@ try {
   await page.goto(origin + "/#/family/report-cards");
   await page.getByText("Secondary Academy report card", { exact: true }).waitFor();
   await page.goto(origin + "/#/family/transcripts");
-  await page.getByText("Secondary Academy transcript", { exact: true }).waitFor();
+  await page.getByRole("link", { name: "Secondary Academy transcript", exact: true }).click();
+  await page.getByRole("heading", { name: "Secondary Academy transcript", exact: true }).waitFor();
   await page.reload();
   await page.getByText("85% · 0.5 example credits earned", { exact: true }).waitFor();
   await page.goto(origin + "/#/organizations/secondary-academy");
