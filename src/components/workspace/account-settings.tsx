@@ -124,8 +124,6 @@ export function AccountSettingsDirectory({
                           <Link
                             key={item.id}
                             href={item.href}
-                            aria-label={item.label}
-                            aria-description={item.description}
                             variant="standalone"
                             className="flex min-h-14 min-w-0 items-center gap-3 px-5 py-3 hover:bg-muted hover:no-underline"
                           >

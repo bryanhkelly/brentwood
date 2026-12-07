@@ -74,6 +74,11 @@ try {
   await page.getByRole("link", { name: "South Hayward Community University", exact: true }).click();
   await page.getByRole("heading", { name: "South Hayward Community University", exact: true }).waitFor();
   await verifySurface("public-shcu-institution", false);
+  await page.getByRole("link", { name: "SHCU reference site", exact: true }).first().click();
+  await page.getByRole("heading", { name: "SHCU reference site", exact: true }).waitFor();
+  await verifySurface("public-shcu-site", false);
+  await page.getByRole("link", { name: "South Hayward Community University", exact: true }).click();
+  await page.getByRole("heading", { name: "South Hayward Community University", exact: true }).waitFor();
   await page.setViewportSize({ width: 320, height: 900 });
   await verifySurface("public-shcu-institution-mobile", false);
   await page.setViewportSize({ width: 1440, height: 900 });

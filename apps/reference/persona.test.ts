@@ -232,3 +232,10 @@ test("public institution and offering routes do not switch the active persona", 
   assert.equal(routePersona(resolveRoute("/community/classes/demo-shcu-digital")), undefined);
   assert.equal(resolveRoute("/community/institutions/../shcu").kind, "missing");
 });
+
+test("public learning site preserves the active identity and rejects path traversal", () => {
+  const route = resolveRoute("/community/sites/shcu-reference-site");
+  assert.deepEqual(route, { kind: "publicLearningSite", id: "shcu-reference-site" });
+  assert.equal(routePersona(route), undefined);
+  assert.equal(resolveRoute("/community/sites/../shcu").kind, "missing");
+});

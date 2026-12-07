@@ -9,7 +9,7 @@ import { DirectoryTable } from "./directory-table";
 import { EmptyState } from "./empty-state";
 import { Notice } from "./notice";
 import { PageFrame, PageHeader } from "./page-frame";
-import { RecordHeader, type RecordFact } from "./record-layout";
+import { RecordAttribution, RecordHeader, type RecordFact } from "./record-layout";
 import { QueryState } from "./query-state";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
 
@@ -37,6 +37,8 @@ type RecordRow = {
   title: string;
   period: string;
   detail?: string;
+  issuer?: string;
+  issuerHref?: string;
   status?: Status;
   result?: string;
   openAllowed?: boolean;
@@ -308,6 +310,11 @@ export function LearnerRecordsPage({
                     {row.detail && (
                       <Typography variant="caption" tone="muted">
                         {row.detail}
+                      </Typography>
+                    )}
+                    {row.issuer && (
+                      <Typography variant="caption" tone="muted">
+                        Issued by <RecordAttribution name={row.issuer} href={row.issuerHref} />
                       </Typography>
                     )}
                   </Stack>

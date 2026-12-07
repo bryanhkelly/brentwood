@@ -24,6 +24,8 @@ import {
   publicLearningPath,
   publicInstitution,
   publicInstitutionHref,
+  publicLearningSite,
+  publicLearningSiteHref,
   type DemoOffering,
   type EcosystemState,
   type LearningPreferenceSignals,
@@ -286,7 +288,10 @@ export function PublicLearningDetails({
         presentation="profile"
         subtitle={<>By <RecordAttribution name={offering.organization} href={publicInstitutionHref(offering.organization)} /></>}
         metadata={[
-          { label: "Location", value: offering.site },
+          {
+          label: "Location",
+          value: <RecordAttribution name={offering.site} href={publicLearningSiteHref(offering)} />,
+        },
           { label: "Delivery", value: offering.delivery },
         ]}
       />
@@ -374,35 +379,70 @@ export function CommunityDiscovery({ events, persona, profile, date }: {
   );
 }
 
-/** Public read-only profile, deliberately separate from site administration. */
-export function PublicInstitutionProfile({ id, onReturn }: { id: string; onReturn: () => void }) {
-  const institution = publicInstitution(id);
-  if (!institution) return <NotFoundPage message="Public institution unavailable." onReturn={onReturn} />;
+/** Public read-only profiles share the same anatomy and expose only public relationships. */
+export function PublicInstitutionProfile({
+  id,
+  onReturn,
+  kind = "institution",
+}: {
+  id: string;
+  onReturn: () => void;
+  kind?: "institution" | "site";
+}) {
+  const site = kind === "site" ? publicLearningSite(id) : undefined;
+  const institution = kind === "site" ? site?.institution : publicInstitution(id);
+  if (!institution || (kind === "site" && !site))
+    return <NotFoundPage message="Public community profile unavailable." onReturn={onReturn} />;
+  const offerings = site?.offerings ?? institution.offerings;
+  const sites = [...new Map(
+    institution.offerings.flatMap((offering) => {
+      const href = publicLearningSiteHref(offering);
+      return href ? [[href, offering.site] as const] : [];
+    }),
+  )];
   return (
     <PageFrame width="wide">
       <Stack gap="relaxed">
         <RecordHeader
-          eyebrow="Community learning / Institution"
-          title={institution.name}
-          subtitle={institution.kind}
-          identity={{ kind: "organization" }}
+          eyebrow={site ? "Community learning / Site" : "Community learning / Institution"}
+          title={site?.name ?? institution.name}
+          subtitle={
+            site ? (
+              <>Provided by <RecordAttribution name={institution.name} href={publicInstitutionHref(institution.name)} /></>
+            ) : (
+              institution.kind
+            )
+          }
+          identity={{ kind: site ? "site" : "organization" }}
           presentation="profile"
           actions={<Button variant="outline" onClick={onReturn}>Return</Button>}
         />
-        <Notice>Fictional reference institution and offerings. No affiliation or enrollment is implied.</Notice>
+        <Notice>Fictional reference profile and offerings. No affiliation or enrollment is implied.</Notice>
         <Panel title="Explore classes">
           <Stack gap="relaxed">
-            {institution.offerings.map((offering) => (
+            {offerings.map((offering) => (
               <Stack key={offering.id} gap="compact">
                 <Typography as="h3" variant="subheading">
                   <Link variant="entity" href={"#" + publicLearningPath(offering.id)}>{offering.title}</Link>
                 </Typography>
                 <Typography as="p">{offering.description}</Typography>
-                <Typography as="p" tone="muted">{offering.site} · {learningScheduleLabel(offering)} · {offering.delivery}</Typography>
+                <Typography as="p" tone="muted">
+                  {site ? offering.site : <RecordAttribution name={offering.site} href={publicLearningSiteHref(offering)} />}
+                  {" · "}{learningScheduleLabel(offering)} · {offering.delivery}
+                </Typography>
               </Stack>
             ))}
           </Stack>
         </Panel>
+        {!site && sites.length > 0 && (
+          <Panel title="Learning sites">
+            <Stack>
+              {sites.map(([href, name]) => (
+                <Typography key={href} as="p"><RecordAttribution name={name} href={href} /></Typography>
+              ))}
+            </Stack>
+          </Panel>
+        )}
       </Stack>
     </PageFrame>
   );

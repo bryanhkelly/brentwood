@@ -429,7 +429,8 @@ const personalAwards = [
     offering: "demo-finance",
     id: "danielle-finance-certificate",
     title: "Financial Wellness",
-    detail: "Certificate of completion · Community Learning Network",
+    detail: "Certificate of completion",
+    issuer: "Community Learning Network",
     period: "December 2026",
   },
   {
@@ -437,7 +438,8 @@ const personalAwards = [
     offering: "demo-finance",
     id: "danielle-budgeting-badge",
     title: "Budgeting and saving",
-    detail: "Skill badge · Community Learning Network",
+    detail: "Skill badge",
+    issuer: "Community Learning Network",
     period: "December 2026",
   },
   {
@@ -445,7 +447,8 @@ const personalAwards = [
     offering: "demo-community",
     id: "jordan-community-certificate",
     title: "Community Health Education",
-    detail: "Professional development certificate · Community University",
+    detail: "Professional development certificate",
+    issuer: "Community University",
     period: "December 2026",
   },
 ] as const;
@@ -460,10 +463,12 @@ export function personalCredentialProjection(owner: string, placements: Ecosyste
         offering.lessons.every((lesson) => placements[offering.id]?.includes(lesson))
       );
     })
-    .map(({ id, title, detail, period }) => ({
+    .map(({ id, title, detail, issuer, period }) => ({
       id,
       title,
       detail,
+      issuer,
+      issuerHref: publicInstitutionHref(issuer),
       period,
       status: { label: "Confirmed", tone: "success" as const },
     }));
@@ -604,6 +609,29 @@ export function publicInstitutionHref(organization: string) {
     ? "community-learning-network"
     : demoOrganizations.find((item) => item.name === organization)?.id;
   return id && publicInstitution(id) ? "#/community/institutions/" + id : undefined;
+}
+
+/** Stable public site identities; a delivery site is not the providing institution. */
+const publicSiteDirectory = [
+  { id: "community-learning-center", name: "Community Learning Center", institutionId: "community-learning-network" },
+  { id: "community-university", name: "Community University", institutionId: "community-university" },
+  { id: "shcu-reference-site", name: "SHCU reference site", institutionId: "shcu" },
+] as const;
+
+export function publicLearningSite(id: string) {
+  const site = publicSiteDirectory.find((item) => item.id === id);
+  if (!site) return undefined;
+  const institution = publicInstitution(site.institutionId);
+  if (!institution) return undefined;
+  const offerings = institution.offerings.filter((offering) => offering.site === site.name);
+  return offerings.length ? { ...site, institution, offerings } : undefined;
+}
+
+export function publicLearningSiteHref(offering: Pick<DemoOffering, "organization" | "site">) {
+  const site = publicSiteDirectory.find(
+    (item) => item.name === offering.site && publicInstitution(item.institutionId)?.name === offering.organization,
+  );
+  return site && publicLearningSite(site.id) ? "#/community/sites/" + site.id : undefined;
 }
 
 export type SavedLearning = Record<string, string[]>;

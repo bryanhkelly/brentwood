@@ -816,6 +816,8 @@ export function resolveRoute(path: string) {
   if (path === routes.dashboard.path) return { kind: "dashboard" } as const;
   if (path === routes.adult.path) return { kind: "adult" } as const;
   if (path === routes.olderAdult.path) return { kind: "olderAdult" } as const;
+  const publicSite = /^\/community\/sites\/([a-z0-9-]+)$/.exec(path);
+  if (publicSite) return { kind: "publicLearningSite", id: publicSite[1]! } as const;
   const publicInstitution = /^\/community\/institutions\/([a-z0-9-]+)$/.exec(path);
   if (publicInstitution) return { kind: "publicInstitution", id: publicInstitution[1]! } as const;
   const publicLearning = /^\/community\/classes\/(demo-[a-z-]+)$/.exec(path);

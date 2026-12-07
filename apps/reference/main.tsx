@@ -32,6 +32,7 @@ import {
   Notice,
   NotFoundPage,
   PersonProfilePage,
+  RecordAttribution,
   Panel,
   ProductContextSwitcher,
   ProductIcon,
@@ -1495,8 +1496,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         onOpen={open}
       />
     );
-  } else if (route.kind === "publicInstitution") {
-    page = <PublicInstitutionProfile id={route.id} onReturn={() => navigate(homeFor(activeRole))} />;
+  } else if (route.kind === "publicInstitution" || route.kind === "publicLearningSite") {
+    page = <PublicInstitutionProfile id={route.id} kind={route.kind === "publicLearningSite" ? "site" : "institution"} onReturn={() => navigate(homeFor(activeRole))} />;
   } else if (route.kind === "publicLearning") {
     const offering = publicLearningOffering(route.offeringId);
     const personal = ["adult", "olderAdult", "teaching"].includes(activeRole);
@@ -1731,7 +1732,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   <Link href={"#" + routes.credentials.path}>Open credential wallet</Link>
                   {personalCredentials.map((credential) => (
                     <Typography key={credential.id} as="p">
-                      {credential.title} · {credential.detail}
+                      {credential.title} · {credential.detail} · Issued by{" "}
+                      <RecordAttribution name={credential.issuer} href={credential.issuerHref} />
                     </Typography>
                   ))}
                 </Stack>
@@ -3138,8 +3140,8 @@ function ReferenceGate() {
   }
   if (signedIn) return <ReferenceApp onSignOut={signOut} />;
   const publicRoute = resolveRoute(publicPath);
-  if (publicRoute.kind === "publicInstitution" && !showSignIn) {
-    return <PublicInstitutionProfile id={publicRoute.id} onReturn={() => navigate("/")} />;
+  if ((publicRoute.kind === "publicInstitution" || publicRoute.kind === "publicLearningSite") && !showSignIn) {
+    return <PublicInstitutionProfile id={publicRoute.id} kind={publicRoute.kind === "publicLearningSite" ? "site" : "institution"} onReturn={() => navigate("/")} />;
   }
   if (publicRoute.kind === "publicLearning" && !showSignIn) {
     const offering = publicLearningOffering(publicRoute.offeringId);

@@ -11,7 +11,7 @@ import { clearWorkDraft, writeWorkDraft } from "./work-drafts";
 const key = "practice:class-setup:proposal";
 const labels = ["Class and curriculum", "Schedule and capacity", "Review proposal"] as const;
 
-export function ClassProposalSetup({ state, update, go, onSubmitted }: {
+export function ClassProposalSetup({ state, update, onSubmitted }: {
   state: PilotState;
   update: (next: PilotState) => void;
   go: (path: string) => void;

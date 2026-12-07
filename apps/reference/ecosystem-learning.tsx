@@ -18,6 +18,7 @@ import {
   demoLessonId,
   ecosystemOfferings,
   publicInstitutionHref,
+  publicLearningSiteHref,
   demoRegistrationPath,
   enrollDemo,
   submitAcademicAdmission,
@@ -207,7 +208,10 @@ export function DemoOfferingClass({
             },
             { label: "Learning experience", value: "Community workshop" },
             { label: "Delivery", value: offering.delivery },
-            { label: "Location", value: offering.site },
+            {
+              label: "Location",
+              value: <RecordAttribution name={offering.site} href={publicLearningSiteHref(offering)} />,
+            },
           ],
           session: { title: "Welcome", detail: offering.organization },
           delivery: {
@@ -274,6 +278,7 @@ export function DemoOfferingClass({
             value: <RecordAttribution name={offering.organization} href={publicInstitutionHref(offering.organization)} />,
           },
           { label: "Delivery", value: offering.delivery },
+          { label: "Location", value: <RecordAttribution name={offering.site} href={publicLearningSiteHref(offering)} /> },
           ...(offering.curriculumVersion === undefined
             ? []
             : [{ label: "Pinned curriculum", value: "Version " + offering.curriculumVersion }]),

@@ -18,6 +18,9 @@ import {
   publicLearningOffering,
   publicInstitution,
   publicInstitutionHref,
+  publicLearningSite,
+  publicLearningSiteHref,
+  personalCredentialProjection,
   restoreSavedLearning,
   restoreLearningShares,
   sendLearningShare,
@@ -206,4 +209,24 @@ test("public institution drill-through resolves only published demo offerings", 
   assert.equal(publicInstitution("unknown"), undefined);
   assert.equal(publicInstitution("secondary-academy"), undefined);
   assert.equal(publicInstitutionHref("Unknown"), undefined);
+});
+
+test("public site relationship is explicit and does not conflate provider with host", () => {
+  const offering = publicLearningOffering("demo-shcu-digital")!;
+  assert.equal(publicLearningSiteHref(offering), "#/community/sites/shcu-reference-site");
+  assert.equal(publicLearningSiteHref({ ...offering, organization: "Community University" }), undefined);
+  const site = publicLearningSite("shcu-reference-site");
+  assert.equal(site?.institution.id, "shcu");
+  assert.deepEqual(site?.offerings.map((item) => item.id), ["demo-shcu-digital"]);
+  assert.equal(publicLearningSite("unknown"), undefined);
+});
+
+test("historical credential retains its explicit issuer and only the owner's authorized award", () => {
+  const finance = demoOfferings.find((item) => item.id === "demo-finance")!;
+  const placements = { [finance.id]: [...finance.lessons] };
+  const credentials = personalCredentialProjection("adult", placements);
+  assert.equal(credentials.length, 2);
+  assert.ok(credentials.every((item) => item.issuer === "Community Learning Network"));
+  assert.ok(credentials.every((item) => item.issuerHref === "#/community/institutions/community-learning-network"));
+  assert.deepEqual(personalCredentialProjection("olderAdult", placements), []);
 });
