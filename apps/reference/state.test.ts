@@ -362,7 +362,18 @@ test("launch readiness consumes current site, planning, staffing and safety evid
     equipment: "Display",
     notes: "",
   };
-  state = { ...state, safeguardingReviewed: true, launch: { ...state.launch, facilityPlan } };
+  assert.equal(recordLaunchPreparation(state, "team"), state);
+  assert.equal(recordLaunchPreparation(state, "schedule"), state);
+  assert.equal(recordLaunchPreparation(state, "funding"), state);
+  const operationsPlan = {
+    team: ["leader", "instructor", "registrar", "facilitator"],
+    scheduleConfirmed: true,
+    scheduleNotes: "Reviewed existing sessions",
+    funding: "free" as const,
+    sponsor: "",
+    registrationRequirements: "Complete learner registration",
+  };
+  state = { ...state, safeguardingReviewed: true, launch: { ...state.launch, facilityPlan, operationsPlan } };
   for (const item of launchPreparationEvidence(state)) {
     state = recordLaunchPreparation(state, item.id);
   }
@@ -400,6 +411,18 @@ test("launch readiness consumes current site, planning, staffing and safety evid
   assert.equal(reducedCapacity.launch.preparation.facilities, undefined);
   assert.equal(reducedCapacity.launch.review, false);
   assert.equal(launchPreparationEvidence(reducedCapacity).find((item) => item.id === "facilities")?.status, "blocked");
+  const incompleteTeam = reconcileLaunchReadiness({
+    ...state,
+    launch: { ...state.launch, operationsPlan: { ...operationsPlan, team: ["leader", "instructor"] } },
+  });
+  assert.equal(incompleteTeam.launch.preparation.team, undefined);
+  assert.equal(incompleteTeam.launch.review, false);
+  const missingSponsor = reconcileLaunchReadiness({
+    ...state,
+    launch: { ...state.launch, operationsPlan: { ...operationsPlan, funding: "sponsored" } },
+  });
+  assert.equal(missingSponsor.launch.preparation.funding, undefined);
+  assert.equal(missingSponsor.launch.review, false);
   const changedDeployment = reconcileLaunchReadiness(saveLocalDeploymentPlan(state, { ...deployment, capacity: 20 }));
   assert.equal(changedDeployment.launch.preparation.catalog, undefined);
   assert.equal(changedDeployment.launch.review, false);
