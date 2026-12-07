@@ -69,7 +69,13 @@ export function PeopleDirectoryPage({ table, overlays, ...page }: PeopleDirector
             title: "Scope",
             sortable: true,
             render: (row) =>
-              row.scopeHref ? <Link variant="entity" href={row.scopeHref}>{row.scope}</Link> : row.scope,
+              row.scopeHref ? (
+                <Link variant="entity" href={row.scopeHref}>
+                  {row.scope}
+                </Link>
+              ) : (
+                row.scope
+              ),
           },
           {
             id: "status",
