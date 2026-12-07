@@ -23,6 +23,7 @@ type Row = {
   href?: string;
   detail?: string;
   person: string;
+  personHref?: string;
   photoSrc?: string;
   date: string;
   context: string;
@@ -157,7 +158,18 @@ export function CollaborationDirectoryPage(props: CollaborationDirectoryPageProp
                         </Inline>
                       ),
                     },
-                    { id: "person", title: view.person, render: (row) => row.person },
+                    {
+                      id: "person",
+                      title: view.person,
+                      render: (row) =>
+                        row.personHref ? (
+                          <Link variant="entity" href={row.personHref}>
+                            {row.person}
+                          </Link>
+                        ) : (
+                          row.person
+                        ),
+                    },
                     { id: "date", title: view.date, render: (row) => row.date },
                     { id: "context", title: view.context, render: (row) => row.context },
                     { id: "participation", title: view.participation, render: (row) => row.participation ?? "—" },
@@ -244,13 +256,19 @@ export function UpcomingEvents({
                 <Typography variant="caption" tone="muted">
                   {entry.date} · {entry.timeLabel} · {entry.sourceLabel}
                 </Typography>
-                <Button
-                  variant="ghost"
-                  className="h-auto justify-start px-0 text-start whitespace-normal"
-                  onClick={() => onEntryOpen(entry)}
-                >
-                  {entry.title}
-                </Button>
+                {entry.recordHref ? (
+                  <Link variant="entity" href={entry.recordHref}>
+                    {entry.title}
+                  </Link>
+                ) : (
+                  <Button
+                    variant="ghost"
+                    className="h-auto justify-start px-0 text-start whitespace-normal"
+                    onClick={() => onEntryOpen(entry)}
+                  >
+                    {entry.title}
+                  </Button>
+                )}
                 {entry.description && (
                   <Typography variant="caption" tone="muted">
                     {entry.description}

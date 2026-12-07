@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from "react";
 import { Button, type ButtonProps } from "../ui/button";
+import { Link } from "../ui/link";
 import { Popover } from "../ui/popover";
 import { Inline, Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
@@ -31,6 +32,7 @@ export type ScheduleEntry = {
   description?: string;
   sourceLabel?: string;
   record?: CalendarRecordReference;
+  recordHref?: string;
   color?: ScheduleColor;
   startMinute?: number;
   endMinute?: number;
@@ -49,6 +51,12 @@ export function CalendarEventPreview({
   preview?: (entry: ScheduleEntry) => ReactNode;
   onOpen: (entry: ScheduleEntry) => void;
 }) {
+  if (!preview && entry.recordHref)
+    return (
+      <Link variant="entity" href={entry.recordHref} aria-label={button["aria-label"]} title={button.title}>
+        {button.children}
+      </Link>
+    );
   if (!preview) return <Button {...button} onClick={() => onOpen(entry)} />;
   return (
     <Popover label={entry.title} trigger={(props) => <Button {...button} {...props} />}>
@@ -128,7 +136,13 @@ export function WeeklyAgenda({
                         {entry.sourceLabel ? " · " + entry.sourceLabel : ""}
                       </Typography>
                       <Typography as="h3" variant="subheading">
-                        {entry.title}
+                        {entry.recordHref ? (
+                          <Link variant="entity" href={entry.recordHref}>
+                            {entry.title}
+                          </Link>
+                        ) : (
+                          entry.title
+                        )}
                       </Typography>
                       {entry.description && (
                         <Typography as="p" variant="body" tone="muted">

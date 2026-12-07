@@ -64,10 +64,14 @@ export function DiscussionExample({
   group = false,
   moderator = false,
   initialTopic,
+  instructorHref,
+  instructorName,
 }: {
   group?: boolean;
   moderator?: boolean;
   initialTopic?: string;
+  instructorHref?: string;
+  instructorName?: string;
 }) {
   const [topics, setTopics] = useState(group ? groupTopics : classTopics);
   const [selected, setSelected] = useState<string | undefined>(initialTopic);
@@ -79,7 +83,11 @@ export function DiscussionExample({
   return (
     <>
       <DiscussionPanel
-        topics={topics}
+        topics={topics.map((item) => ({
+          ...item,
+          author: instructorName ?? item.author,
+          authorHref: instructorHref,
+        }))}
         selectedId={selected}
         onSelect={setSelected}
         onBack={() => setSelected(undefined)}

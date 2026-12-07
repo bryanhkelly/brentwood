@@ -1,5 +1,6 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { Button } from "../ui/button";
+import { Link } from "../ui/link";
 import { cn } from "../../lib/utils";
 import { useBrentwood } from "../ui/provider";
 
@@ -87,12 +88,9 @@ export function DashboardTimeline({
           <div className="min-w-0">
             <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
               {entry.href ? (
-                <a
-                  href={entry.href}
-                  className="min-w-0 text-sm font-semibold text-foreground [overflow-wrap:anywhere] underline underline-offset-4 v7-focus-unbordered"
-                >
+                <Link variant="entity" href={entry.href} className="min-w-0 text-sm font-semibold">
                   {entry.title}
-                </a>
+                </Link>
               ) : (
                 <h3 className="min-w-0 text-sm font-semibold [overflow-wrap:anywhere]">{entry.title}</h3>
               )}
@@ -137,12 +135,13 @@ export function DashboardPreviewList({
     <ul className={cn("min-w-0 divide-y divide-border", className)}>
       {items.map((item) => (
         <li key={item.id}>
-          <a
+          <Link
+            variant="entity"
             href={item.href}
-            className="flex min-w-0 items-center justify-between gap-4 py-3 transition-colors hover:bg-muted/30 v7-focus-boundary"
+            className="flex min-w-0 items-center justify-between gap-4 py-3 transition-colors hover:bg-muted/30"
           >
             <span className="min-w-0 flex-1">
-              <span className="block text-xs font-semibold underline underline-offset-4">{item.title}</span>
+              <span className="block text-xs font-semibold">{item.title}</span>
               {item.description && <span className="mt-1 block text-xs text-muted-foreground">{item.description}</span>}
               {item.meta && <span className="mt-1 block text-2xs text-muted-foreground">{item.meta}</span>}
             </span>
@@ -150,7 +149,7 @@ export function DashboardPreviewList({
             <span className="text-primary" aria-hidden="true">
               →
             </span>
-          </a>
+          </Link>
         </li>
       ))}
     </ul>

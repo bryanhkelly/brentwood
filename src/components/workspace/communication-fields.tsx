@@ -377,6 +377,7 @@ export type DiscussionTopic = {
   title: string;
   prompt: string;
   author: string;
+  authorHref?: string;
   timeLabel: string;
   context?: string;
   replyCount?: number;
@@ -439,9 +440,16 @@ export function DiscussionPanel(props: DiscussionPanelProps) {
           </Button>
           <Panel
             title={selected.title}
-            description={[selected.context, selected.author, selected.timeLabel].filter(Boolean).join(" · ")}
+            description={[selected.context, selected.authorHref ? undefined : selected.author, selected.timeLabel]
+              .filter(Boolean)
+              .join(" · ")}
           >
             <Stack>
+              {selected.authorHref && (
+                <Link variant="entity" href={selected.authorHref}>
+                  {selected.author}
+                </Link>
+              )}
               {detail?.actions}
               <StatusBadge tone={selected.locked ? "attention" : "success"}>
                 {selected.locked ? "Locked" : "Open"}
@@ -480,7 +488,15 @@ export function DiscussionPanel(props: DiscussionPanelProps) {
                               {topic.title}
                             </Button>
                             <Typography variant="caption" tone="muted">
-                              {[topic.context, topic.author, topic.timeLabel].filter(Boolean).join(" · ")}
+                              {topic.context && topic.context + " · "}
+                              {topic.authorHref ? (
+                                <Link variant="entity" href={topic.authorHref}>
+                                  {topic.author}
+                                </Link>
+                              ) : (
+                                topic.author
+                              )}
+                              {" · " + topic.timeLabel}
                             </Typography>
                           </Stack>
                         </Inline>

@@ -1208,7 +1208,12 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             upcoming: projectCalendar(state, "family")
               .filter((entry) => entry.date >= "2026-12-06" && entry.scopes?.includes("family") && !entry.cancelled)
               .slice(0, 4)
-              .map((entry) => ({ id: entry.id, time: entry.date + " · " + entry.timeLabel, title: entry.title })),
+              .map((entry) => ({
+                id: entry.id,
+                time: entry.date + " · " + entry.timeLabel,
+                title: entry.title,
+                href: entry.recordHref,
+              })),
           },
         }}
       />
@@ -1356,8 +1361,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     page = (
       <PersonProfilePage
         breadcrumbs={
-          <Link href={"#" + (administrator ? routes.people.path : relatedClass)}>
-            {administrator ? "People" : "Class"}
+          <Link href={"#" + (administrator ? routes.people.path : permitted ? relatedClass : homeFor(activeRole))}>
+            {administrator ? "People" : permitted ? "Class" : "Workspace home"}
           </Link>
         }
         state={
