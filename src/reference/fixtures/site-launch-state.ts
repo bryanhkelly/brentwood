@@ -232,6 +232,16 @@ export function applySiteStorySuggestion(draft: WebsiteDraft, site: LaunchPlanni
   return { ...draft, communityStory: suggestion.slice(0, 2000) };
 }
 
+// Live synthetic offering projection; not part of the immutable editorial revision.
+export type WebsiteProgram = {
+  id: string;
+  title: string;
+  faculty: string;
+  detail: string;
+  registrationOpen: boolean;
+  registered: boolean;
+};
+
 export type WebsiteDraft = {
   identity: string;
   pageOrder?: readonly string[];
