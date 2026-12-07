@@ -15,6 +15,11 @@ import { Typography } from "../ui/typography";
 
 export type WebsiteBrandDraft = {
   identity: string;
+  heroHeadline?: string;
+  welcomeMessage?: string;
+  vision?: string;
+  communityStory?: string;
+  leadershipWelcome?: string;
   about: string;
   contact: string;
   palette: string;
@@ -73,6 +78,7 @@ export function WebsiteBrandPage({
   footnote,
 }: WebsiteBrandPageProps) {
   const titleId = useId();
+  const [editorPage, setEditorPage] = useState("home");
   const [confirm, setConfirm] = useState<"approve" | "publish" | "withdraw" | null>(null);
   return (
     <PageFrame width="wide" aria-labelledby={titleId}>
@@ -175,6 +181,76 @@ export function WebsiteBrandPage({
                   ))}
                 </Select>
               </Field>
+              <Field label="Website content page">
+                <Select value={editorPage} onChange={(event) => setEditorPage(event.target.value)}>
+                  <option value="home">Home</option>
+                  <option value="about">About us</option>
+                  <option value="leadership">Leadership</option>
+                  <option value="programs">Programs</option>
+                  <option value="contact">Contact</option>
+                </Select>
+              </Field>
+              {editorPage === "home" && (
+                <>
+                  <Field label="Homepage headline">
+                    <Textarea
+                      rows={2}
+                      maxLength={2000}
+                      value={draft.heroHeadline ?? ""}
+                      onChange={(event) => onDraftChange({ ...draft, heroHeadline: event.target.value })}
+                    />
+                  </Field>
+                  <Field label="Welcome message">
+                    <Textarea
+                      rows={3}
+                      maxLength={2000}
+                      value={draft.welcomeMessage ?? ""}
+                      onChange={(event) => onDraftChange({ ...draft, welcomeMessage: event.target.value })}
+                    />
+                  </Field>
+                </>
+              )}
+              {editorPage === "about" && (
+                <>
+                  <Field label="Our vision">
+                    <Textarea
+                      rows={3}
+                      maxLength={2000}
+                      value={draft.vision ?? ""}
+                      onChange={(event) => onDraftChange({ ...draft, vision: event.target.value })}
+                    />
+                  </Field>
+                  <Field label="Community story">
+                    <Textarea
+                      rows={4}
+                      maxLength={2000}
+                      value={draft.communityStory ?? ""}
+                      onChange={(event) => onDraftChange({ ...draft, communityStory: event.target.value })}
+                    />
+                  </Field>
+                </>
+              )}
+              {editorPage === "leadership" && (
+                <Field label="Leadership welcome" description="Use wording approved for public release.">
+                  <Textarea
+                    rows={4}
+                    maxLength={2000}
+                    value={draft.leadershipWelcome ?? ""}
+                    onChange={(event) => onDraftChange({ ...draft, leadershipWelcome: event.target.value })}
+                  />
+                </Field>
+              )}
+              {editorPage === "programs" && (
+                <Typography as="p" tone="muted">
+                  Program information comes from the existing catalog and published offerings, not a second website
+                  program editor.
+                </Typography>
+              )}
+              {editorPage === "contact" && (
+                <Typography as="p" tone="muted">
+                  The public contact field above supplies this page. Changes are saved with the website revision.
+                </Typography>
+              )}
               <RecordFacts items={[{ label: "Featured faculty snapshot", value: draft.faculty }]} />
               <Button
                 variant="outline"
