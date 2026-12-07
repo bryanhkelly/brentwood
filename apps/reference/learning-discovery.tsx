@@ -531,7 +531,7 @@ export function PublicInstitutionProfile({
         <Stack gap="relaxed">
           <Notice>Fictional reference profile and offerings. Following does not imply affiliation, enrollment or access.</Notice>
           {!site && follow && onFollowChange && <Panel title="Your relationship"><Stack><Typography as="p">Following · Recommendations may include this institution.</Typography><Field label="Receive institutional announcements in-app" layout="row"><Checkbox checked={follow.announcements} onChange={(event) => onFollowChange(institution.id, event.target.checked ? "enable-announcements" : "disable-announcements")} /></Field></Stack></Panel>}
-          {!site && announcements.length > 0 && <Panel title="Announcements"><Stack>{announcements.map((item) => <Stack key={item.id} gap="compact"><Typography as="h3" variant="subheading">{item.title}</Typography><Typography as="p">{item.body}</Typography></Stack>)}</Stack></Panel>
+          {!site && announcements.length > 0 && <Panel title="Announcements"><Stack>{announcements.map((item) => <Stack key={item.id} gap="compact"><Typography as="h3" variant="subheading">{item.title}</Typography><Typography as="p">{item.body}</Typography></Stack>)}</Stack></Panel>}
           <ContentTabs label="Community profile sections" selected={tab} onChange={setTab} tabs={[
             { id: "overview", label: "Overview", content: <Stack gap="relaxed">{about}{learning}{programsPanel}{facultyPanel}{sitesPanel}{eventsPanel}</Stack> },
             { id: "learning", label: "Learning", content: <Stack gap="relaxed">{learning}{programsPanel}</Stack> },
@@ -597,7 +597,7 @@ export function InstitutionRelationships({ follows, onChange }: { follows: reado
         return <Stack key={institution.id} gap="compact">
           <Inline justify="between">
             <RecordAttribution name={institution.name} href={publicInstitutionHref(institution.name)} imageSrc={institutionProfileBrand(institution.id).imageSrc} />
-            <Button variant="outline" onClick={() => onChange(institution.id, follow ? "unfollow" : "follow")}>{follow ? "Unfollow" : "Follow"}<span className="sr-only"> {institution.name}</span></Button>
+            <Button variant="outline" aria-label={(follow ? "Unfollow " : "Follow ") + institution.name} onClick={() => onChange(institution.id, follow ? "unfollow" : "follow")}>{follow ? "Unfollow" : "Follow"}</Button>
           </Inline>
           {follow && <Field label={"In-app announcements from " + institution.name} layout="row"><Checkbox checked={follow.announcements} onChange={(event) => onChange(institution.id, event.target.checked ? "enable-announcements" : "disable-announcements")} /></Field>}
         </Stack>;
