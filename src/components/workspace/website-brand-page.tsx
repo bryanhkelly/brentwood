@@ -1,0 +1,269 @@
+import { useId, useState, type ReactNode } from "react";
+import { ActionDialog } from "./action-dialog";
+import { ArtifactPreview } from "./artifact-preview";
+import { Button } from "../ui/button";
+import { Field } from "../ui/field";
+import { Grid, Stack } from "../ui/layout";
+import { Input } from "../ui/input";
+import { PageFrame, PageHeader } from "./page-frame";
+import { Panel, StatusBadge } from "./workspace-panel";
+import { RecordFacts } from "./record-layout";
+import { Select } from "../ui/select";
+import { SelectionCard } from "./selection-card";
+import { Textarea } from "../ui/textarea";
+import { Typography } from "../ui/typography";
+
+export type WebsiteBrandDraft = {
+  identity: string;
+  about: string;
+  contact: string;
+  palette: string;
+  typography: string;
+  faculty: string;
+  templateCode: string;
+  designId: string;
+};
+
+export type WebsiteBrandPageProps = {
+  draft: WebsiteBrandDraft;
+  onDraftChange: (draft: WebsiteBrandDraft) => void;
+  templates: readonly { code: string; name: string }[];
+  designs: readonly { id: string; name: string; description: string; media?: ReactNode }[];
+  palettes: readonly string[];
+  typographyOptions: readonly string[];
+  faculty: string;
+  revisions: readonly { id: number }[];
+  selected?: { id: number };
+  onSelectedIdChange: (id: number) => void;
+  approved: boolean;
+  publishedId: number | null;
+  preview?: ReactNode;
+  canSave: boolean;
+  onSave: () => void;
+  onApprove: (id: number) => void;
+  onPublish: (id: number) => void;
+  onWithdraw: () => void;
+  onReturn?: () => void;
+  onPublicPreview?: () => void;
+  footnote?: string;
+};
+
+/** Controlled website editing presentation, not a public site renderer or publication service. */
+export function WebsiteBrandPage({
+  draft,
+  onDraftChange,
+  templates,
+  designs,
+  palettes,
+  typographyOptions,
+  faculty,
+  revisions,
+  selected,
+  onSelectedIdChange,
+  approved,
+  publishedId,
+  preview,
+  canSave,
+  onSave,
+  onApprove,
+  onPublish,
+  onWithdraw,
+  onReturn,
+  onPublicPreview,
+  footnote,
+}: WebsiteBrandPageProps) {
+  const titleId = useId();
+  const [confirm, setConfirm] = useState<"approve" | "publish" | "withdraw" | null>(null);
+  return (
+    <PageFrame width="wide" aria-labelledby={titleId}>
+      <PageHeader
+        titleId={titleId}
+        title="Website & Brand"
+        eyebrow="Launch Studio"
+        subtitle="Edit local identity and content, review a saved revision, then publish it independently of enrollment."
+        actions={
+          onReturn && (
+            <Button variant="outline" onClick={onReturn}>
+              Return to Launch Studio
+            </Button>
+          )
+        }
+      />
+      <Stack gap="relaxed">
+        <Panel
+          title="Website design"
+          description="Choose the structural design separately from the versioned site-type contract. These wireframes show geometry only."
+        >
+          <Stack>
+            <Field label="Website template">
+              <Select
+                value={draft.templateCode}
+                onChange={(event) => onDraftChange({ ...draft, templateCode: event.target.value })}
+              >
+                {templates.map((item) => (
+                  <option key={item.code} value={item.code}>
+                    {item.name}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Grid columns={3} gap="standard">
+              {designs.map((item) => (
+                <SelectionCard
+                  key={item.id}
+                  kind="radio"
+                  name="site-design"
+                  value={item.id}
+                  title={item.name}
+                  detail={item.description}
+                  media={item.media}
+                  checked={draft.designId === item.id}
+                  onChange={(checked) => {
+                    if (checked) onDraftChange({ ...draft, designId: item.id });
+                  }}
+                />
+              ))}
+            </Grid>
+          </Stack>
+        </Panel>
+        <Grid columns={2} gap="relaxed">
+          <Panel
+            title="Website identity and content"
+            description="Edit local content. Saving creates a new immutable example revision."
+          >
+            <Stack>
+              <Field label="Site identity" required>
+                <Input
+                  value={draft.identity}
+                  maxLength={200}
+                  onChange={(e) => onDraftChange({ ...draft, identity: e.target.value })}
+                />
+              </Field>
+              <Field label="About" required>
+                <Textarea
+                  value={draft.about}
+                  maxLength={4000}
+                  rows={4}
+                  onChange={(e) => onDraftChange({ ...draft, about: e.target.value })}
+                />
+              </Field>
+              <Field label="Public contact" required>
+                <Input
+                  value={draft.contact}
+                  maxLength={200}
+                  onChange={(e) => onDraftChange({ ...draft, contact: e.target.value })}
+                />
+              </Field>
+              <Field label="Color palette">
+                <Select value={draft.palette} onChange={(e) => onDraftChange({ ...draft, palette: e.target.value })}>
+                  {palettes.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field label="Typography">
+                <Select value={draft.typography} onChange={(e) => onDraftChange({ ...draft, typography: e.target.value })}>
+                  {typographyOptions.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <RecordFacts items={[{ label: "Featured faculty snapshot", value: draft.faculty }]} />
+              <Button
+                variant="outline"
+                disabled={draft.faculty === faculty}
+                onClick={() => onDraftChange({ ...draft, faculty })}
+              >
+                Use current published faculty profile
+              </Button>
+              <Button disabled={!canSave} onClick={onSave}>
+                Save website revision
+              </Button>
+            </Stack>
+          </Panel>
+          <Panel
+            title="Saved revision preview"
+            description="The preview represents saved content, never unsaved form changes."
+          >
+            <Stack>
+              {revisions.length > 0 && (
+                <Field label="Revision">
+                  <Select value={String(selected?.id ?? 0)} onChange={(e) => onSelectedIdChange(Number(e.target.value))}>
+                    {revisions.map((revision) => (
+                      <option key={revision.id} value={revision.id}>
+                        Revision {revision.id}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+              )}
+              <ArtifactPreview
+                title="Private preview"
+                state={
+                  selected
+                    ? { kind: "ready", revisionLabel: String(selected.id) }
+                    : { kind: "unavailable", detail: "Save a website revision first." }
+                }
+              >
+                {selected && preview}
+              </ArtifactPreview>
+              {selected && (
+                <>
+                  <StatusBadge tone={publishedId === selected.id || approved ? "success" : "neutral"}>
+                    {publishedId === selected.id ? "Published" : approved ? "Approved" : "Private draft"}
+                  </StatusBadge>
+                  <Button variant="outline" disabled={approved} onClick={() => setConfirm("approve")}>
+                    Approve revision
+                  </Button>
+                  <Button disabled={!approved || publishedId === selected.id} onClick={() => setConfirm("publish")}>
+                    Publish approved revision
+                  </Button>
+                </>
+              )}
+              {publishedId !== null && (
+                <>
+                  {onPublicPreview && (
+                    <Button variant="outline" onClick={onPublicPreview}>
+                      View published website
+                    </Button>
+                  )}
+                  <Button variant="outline" onClick={() => setConfirm("withdraw")}>
+                    Withdraw publication
+                  </Button>
+                </>
+              )}
+            </Stack>
+          </Panel>
+        </Grid>
+        {footnote && (
+          <Typography as="p" variant="caption" tone="muted">
+            {footnote}
+          </Typography>
+        )}
+      </Stack>
+      <ActionDialog
+        open={confirm !== null}
+        title={
+          confirm === "approve"
+            ? "Approve website revision"
+            : confirm === "withdraw"
+              ? "Withdraw website publication"
+              : "Publish website revision"
+        }
+        description="This changes only the selected synthetic website lifecycle. Enrollment is a separate action."
+        confirmLabel="Confirm"
+        onClose={() => setConfirm(null)}
+        onConfirm={() => {
+          if (confirm === "approve" && selected && !approved) onApprove(selected.id);
+          if (confirm === "publish" && selected && approved) onPublish(selected.id);
+          if (confirm === "withdraw" && publishedId !== null) onWithdraw();
+          setConfirm(null);
+        }}
+      />
+    </PageFrame>
+  );
+}

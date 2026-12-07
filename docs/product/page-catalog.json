@@ -1130,7 +1130,7 @@
         "src/routes/o.$organizationSlug.$siteSlug.website.tsx"
       ],
       "requirements": "Authenticated editor/preview controls; public branded rendering excluded.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
@@ -1145,7 +1145,9 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": ["src/reference/launch-studio.stories.tsx"],
+      "referenceStories": ["src/reference/website-brand-page.stories.tsx"],
+      "productionExport": "WebsiteBrandPage",
+      "productionSource": "src/components/workspace/website-brand-page.tsx",
       "surface": {
         "kind": "contextual",
         "parentPageId": "administration.launch",
