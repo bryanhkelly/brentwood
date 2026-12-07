@@ -114,3 +114,37 @@ export const CredentialExceptions: Story = {
     }
   },
 };
+
+export const FeaturedLearning: Story = {
+  render: () => {
+    const featured: MyLearningClass = {
+      ...classes[0]!,
+      organization: "Community Learning Network",
+      next: "Working with AI",
+      href: "#class",
+      resumeHref: "#lesson",
+      instructors: ["Jordan Williams"],
+      instructorProfiles: [{ name: "Jordan Williams", href: "#instructor" }],
+    };
+    const secondary: MyLearningClass = {
+      ...classes[1]!,
+      status: { label: "In progress", tone: "info" },
+      next: "Getting started",
+      href: "#workshop",
+      resumeHref: "#workshop-lesson",
+    };
+    return <MyLearningPage classes={[featured, secondary, classes[2]!]} resume={featured} sections={[]} onOpen={() => undefined} />;
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const hero = canvas.getByRole("region", { name: "AI & Digital Skills", exact: true });
+    await expect(hero).toBeVisible();
+    await expect(within(hero).getByRole("link", { name: "Continue learning" })).toHaveAttribute("href", "#lesson");
+    await expect(within(hero).getByRole("link", { name: "Jordan Williams" })).toHaveAttribute("href", "#instructor");
+    await expect(canvas.getByRole("heading", { name: "Other classes in progress" })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Continue Introduction to AI" })).toHaveAttribute("href", "#workshop-lesson");
+    await expect(canvas.queryByRole("link", { name: "Continue AI & Digital Skills" })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("tab", { name: "Classes", exact: true }));
+    await expect(canvas.getByRole("button", { name: "Open class AI & Digital Skills" })).toBeVisible();
+  },
+};
