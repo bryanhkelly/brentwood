@@ -140,7 +140,7 @@ export function SharedExperience({
         assignmentHref={(id) =>
           permitted && activities.some((item) => item.id === id) ? "#" + assignmentPath(id, calendarScope) : undefined
         }
-        classHref={(id) => activities.some((item) => item.id === id) ? pilotHref : undefined}
+        classHref={(id) => (activities.some((item) => item.id === id) ? pilotHref : undefined)}
         onOpen={(id) => go(assignmentPath(id, calendarScope))}
         navigation={
           assignmentId ? (
