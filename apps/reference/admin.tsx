@@ -71,6 +71,9 @@ export function AdminExperience({
   const roster = enrolledPeople(state);
   const matches = (name: string) => name.toLowerCase().includes(query.toLowerCase());
   const capacity = projection.enrolled + " / " + projection.capacity;
+  const delivery = state.deploymentPlan?.delivery === "physical" ? "In person"
+    : state.deploymentPlan?.delivery === "digital" ? "Online"
+      : state.deploymentPlan?.delivery === "both" ? "Hybrid" : pilotClass.delivery;
   const record = { facts: [{ label: "Site", value: site }] };
   const adopted =
     state.deploymentCurriculumVersion === null ? "Original pilot" : "Version " + state.deploymentCurriculumVersion;
@@ -79,7 +82,7 @@ export function AdminExperience({
     id: pilotClass.id,
     name: pilotClass.title,
     imageSrc: exampleClassArtwork,
-    delivery: pilotClass.delivery,
+    delivery,
     sessions: String(pilotLessons.length),
     capacity,
     deployment: program,
@@ -96,7 +99,7 @@ export function AdminExperience({
     updated: "Dec 6",
     reviewAllowed: true,
   };
-  const approve = () => update({ ...state, applicantEnrolled: true });
+  const approve = () => { if (projection.available > 0) update({ ...state, applicantEnrolled: true }); };
   const to = (key: keyof typeof routes) => () => go(routes[key].path);
   const tabProps = { selectedTab: tab, onTabChange: setTab };
   switch (kind) {
@@ -396,11 +399,20 @@ export function AdminExperience({
             record: {
               ...record,
               name: program + " deployment",
-              facts: [...record.facts, { label: "Adopted curriculum", value: adopted }],
+              facts: [
+                ...record.facts,
+                { label: "Adopted curriculum", value: adopted },
+                { label: "Class curriculum pin", value: pinned },
+                { label: "Local delivery", value: delivery },
+                { label: "Capacity", value: String(projection.capacity) },
+                { label: "Lead instructor", value: instructorFor(state).name },
+                { label: "Planning notes", value: state.deploymentPlan?.notes || "None recorded" },
+              ],
               status: active,
               classes: { rows: [classRow], onOpen: to("classRecord") },
             },
           }}
+          actions={<Button onClick={to("catalog")}>Configure local deployment</Button>}
         />
       );
     case "classes":
@@ -431,7 +443,12 @@ export function AdminExperience({
             record: {
               ...record,
               name: pilotClass.title,
-              facts: [...record.facts, { label: "Pinned curriculum", value: pinned }],
+              facts: [
+                ...record.facts,
+                { label: "Pinned curriculum", value: pinned },
+                { label: "Delivery", value: delivery },
+                { label: "Capacity", value: String(projection.capacity) },
+              ],
               curriculum: {
                 rows: [
                   { id: "digital", name: program, version: pinned, adoption: "Pinned", openAllowed: true },
@@ -558,7 +575,7 @@ export function AdminExperience({
                     { label: "Site", value: site },
                   ],
                   actions: (
-                    <Button disabled={state.applicantEnrolled} onClick={approve}>
+                    <Button disabled={state.applicantEnrolled || projection.available === 0} onClick={approve}>
                       Confirm placement
                     </Button>
                   ),
@@ -584,7 +601,7 @@ export function AdminExperience({
               registrationStatus: queue.status.label,
               participation: "Noncredit community learning · No fee",
               commands: (
-                <Button disabled={state.applicantEnrolled} onClick={approve}>
+                <Button disabled={state.applicantEnrolled || projection.available === 0} onClick={approve}>
                   Confirm registration
                 </Button>
               ),
