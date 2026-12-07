@@ -1182,7 +1182,8 @@ try {
   await page.getByRole("button", { name: "Register for AI for Small Business", exact: true }).click();
   await page.getByRole("heading", { name: "AI for Small Business", exact: true, level: 1 }).waitFor();
   await page.getByRole("button", { name: "Confirm registration", exact: true }).click();
-  await page.getByRole("button", { name: "Registration confirmed", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Registration confirmed", exact: true }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Confirm registration", exact: true }).count(), 0);
   await page.getByRole("button", { name: "Open my class", exact: true }).click();
   await page.getByRole("button", { name: "Mark activity complete", exact: true }).click();
   await page.getByRole("button", { name: "Activity completed", exact: true }).waitFor();
@@ -1334,7 +1335,9 @@ try {
     await page.reload();
     await page.getByRole("button", { name: "Start admission application" }).click();
     await page.getByRole("button", { name: "Submit admission application" }).click();
-    await page.getByRole("button", { name: "Open institutional admissions" }).click();
+    await page.getByRole("heading", { name: "Application submitted", exact: true }).waitFor();
+    assert.equal(await page.getByRole("button", { name: "Open institutional admissions" }).count(), 0);
+    await page.goto(origin + "/#/enrollments/" + id);
     await page.getByRole("button", { name: "Alex Morgan", exact: true }).click();
     await page.getByRole("button", { name: "Approve institutional admission" }).click();
     await page.getByRole("tab", { name: "Placements", exact: true }).click();
@@ -1344,10 +1347,10 @@ try {
     await page.getByRole("button", { name: "Open class " + title }).waitFor();
   }
   await page.goto(origin + "/#/organizations/national-denomination");
-  await page.getByRole("button", { name: "Regional distribution" }).click();
+  await page.getByRole("link", { name: "Regional distribution", exact: true }).click();
   await page.getByRole("button", { name: "Release published curriculum to region" }).click();
-  await page.getByRole("button", { name: "Local congregation" }).click();
-  await page.getByRole("button", { name: "Open local deployment" }).click();
+  await page.getByRole("link", { name: "Local congregation", exact: true }).click();
+  await page.getByRole("link", { name: "Open local deployment", exact: true }).click();
   await page.getByRole("button", { name: "Adopt regional curriculum" }).click();
   await page.getByRole("button", { name: "Pin local version to class" }).click();
   await page.reload();
@@ -1357,7 +1360,7 @@ try {
     .getByRole("heading", { name: "AI & Digital Skills · Local Congregation", exact: true, level: 1 })
     .waitFor();
   await page.getByText("Version 2", { exact: true }).first().waitFor();
-  await page.getByRole("button", { name: "Open registration" }).click();
+  await page.getByRole("link", { name: "Open registration", exact: true }).click();
   await page.getByRole("button", { name: "Confirm registration", exact: true }).click();
   await page.getByRole("button", { name: "Open my class" }).click();
   await page.getByRole("heading", { name: "Revised introduction", exact: true, level: 2 }).waitFor();
@@ -1433,7 +1436,7 @@ try {
   await page.reload();
   await page.getByText("85% · 0.5 example credits earned", { exact: true }).waitFor();
   await page.goto(origin + "/#/organizations/secondary-academy");
-  await page.getByRole("button", { name: "Organization reporting" }).click();
+  await page.getByRole("link", { name: "Organization reporting", exact: true }).click();
   await page
     .getByText("Grades 6–12 Academy · fictional records · Current reference snapshot", { exact: true })
     .waitFor();

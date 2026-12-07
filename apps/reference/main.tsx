@@ -1996,6 +1996,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 title: item.title,
                 detail: practiceSiteName(item.site, siteProjection(state).site),
                 openAllowed: true,
+                href: "#" + educatorClassPath(item.id, "registration"),
               })),
           },
         }}

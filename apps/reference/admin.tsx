@@ -543,76 +543,61 @@ export function AdminExperience({
                         ? [{ label: "Local adoption", value: versionLabel(distribution.localVersion) }]
                         : []),
                 ],
-                operations: { rows: [] },
-                sites: { rows: [] },
               },
             }}
+            breadcrumbs={<Link href={"#" + routes.organizations.path}>Organizations</Link>}
             actions={
-              <Inline>
-                <Button onClick={to("organizations")}>All organizations</Button>
-                <Button variant="outline" onClick={() => go("/workspace/reporting/" + selectedOrganization.id)}>
-                  Organization reporting
-                </Button>
-                {selectedOrganization.id === "national-denomination" && (
-                  <>
-                    <Button variant="outline" onClick={() => go("/completion/demo-leadership")}>
-                      Leadership completion review
-                    </Button>
-                    <Button variant="outline" onClick={() => go("/curriculum/digital")}>
-                      Open national curriculum
-                    </Button>
-                    <Button variant="outline" onClick={() => go("/organizations/regional-jurisdiction")}>
-                      Regional distribution
-                    </Button>
-                  </>
-                )}
-                {selectedOrganization.id === "regional-jurisdiction" && (
-                  <>
-                    <Button
-                      disabled={
-                        state.curriculum.published === null ||
-                        state.curriculum.published <= (distribution.regionalVersion ?? 0)
-                      }
-                      onClick={() => distribute("release")}
-                    >
-                      Release published curriculum to region
-                    </Button>
-                    <Button variant="outline" onClick={() => go("/organizations/local-congregation")}>
-                      Local congregation
-                    </Button>
-                  </>
-                )}
-                {selectedOrganization.id === "secondary-academy" && (
-                  <>
-                    <Button variant="outline" onClick={() => go("/assessment-scoring/demo-secondary")}>
-                      Academic gradebook
-                    </Button>
-                    <Button variant="outline" onClick={() => go("/academic-records/demo-secondary")}>
-                      Academic records
-                    </Button>
-                  </>
-                )}
-                {selectedOrganization.id === "theological-institute" && (
-                  <Button variant="outline" onClick={() => go("/completion/demo-ministry")}>
-                    Ministry completion review
-                  </Button>
-                )}
-                {selectedOrganization.id === "local-congregation" && (
-                  <Button variant="outline" onClick={() => go("/deployments/network-local")}>
-                    Open local deployment
-                  </Button>
-                )}
-                {demoOfferings
-                  .filter(
-                    (offering) =>
-                      offering.organization === selectedOrganization.name && offering.admission === "application",
-                  )
-                  .map((offering) => (
-                    <Button key={offering.id} variant="outline" onClick={() => go("/enrollments/" + offering.id)}>
-                      Admissions
-                    </Button>
-                  ))}
-              </Inline>
+              selectedOrganization.id === "regional-jurisdiction" &&
+              state.curriculum.published !== null &&
+              state.curriculum.published > (distribution.regionalVersion ?? 0) ? (
+                <Button onClick={() => distribute("release")}>Release published curriculum to region</Button>
+              ) : (
+                <Link href={"#/workspace/reporting/" + selectedOrganization.id}>Organization reporting</Link>
+              )
+            }
+            overviewContent={
+              <Panel title="Related operations">
+                <Stack>
+                  {selectedOrganization.id === "national-denomination" && (
+                    <>
+                      <Link href="#/completion/demo-leadership">Leadership completion review</Link>
+                      <Link href="#/curriculum/digital">Open national curriculum</Link>
+                      <Link href="#/organizations/regional-jurisdiction">Regional distribution</Link>
+                    </>
+                  )}
+                  {selectedOrganization.id === "regional-jurisdiction" && (
+                    <>
+                      <Link href="#/organizations/local-congregation">Local congregation</Link>
+                      <Link href={"#/workspace/reporting/" + selectedOrganization.id}>Organization reporting</Link>
+                    </>
+                  )}
+                  {selectedOrganization.id === "secondary-academy" && (
+                    <>
+                      <Link href="#/assessment-scoring/demo-secondary">Academic gradebook</Link>
+                      <Link href="#/academic-records/demo-secondary">Academic records</Link>
+                    </>
+                  )}
+                  {selectedOrganization.id === "theological-institute" && (
+                    <Link href="#/completion/demo-ministry">Ministry completion review</Link>
+                  )}
+                  {selectedOrganization.id === "local-congregation" && (
+                    <Link href="#/deployments/network-local">Open local deployment</Link>
+                  )}
+                  {demoOfferings
+                    .filter(
+                      (offering) =>
+                        offering.organization === selectedOrganization.name && offering.admission === "application",
+                    )
+                    .map((offering) => (
+                      <Link key={offering.id} href={"#/enrollments/" + offering.id}>
+                        Admissions
+                      </Link>
+                    ))}
+                  {selectedOrganization.id === "community-university" && (
+                    <Link href={"#" + routes.programs.path}>Programs</Link>
+                  )}
+                </Stack>
+              </Panel>
             }
           />
         );
@@ -651,21 +636,16 @@ export function AdminExperience({
               },
             },
           }}
-          actions={
-            <Inline>
-              <Button variant="outline" onClick={to("people")}>
-                People directory
-              </Button>
-              <Button variant="outline" onClick={to("relationships")}>
-                Relationships
-              </Button>
-              <Button variant="outline" onClick={to("classification")}>
-                Classification
-              </Button>
-              <Button variant="outline" onClick={to("settings")}>
-                Settings
-              </Button>
-            </Inline>
+          breadcrumbs={<Link href={"#" + routes.organizations.path}>Organizations</Link>}
+          actions={<Link href={"#" + routes.people.path}>People directory</Link>}
+          overviewContent={
+            <Panel title="Organization management">
+              <Stack>
+                <Link href={"#" + routes.relationships.path}>Relationships</Link>
+                <Link href={"#" + routes.classification.path}>Classification</Link>
+                <Link href={"#" + routes.settings.path}>Settings</Link>
+              </Stack>
+            </Panel>
           }
         />
       );
@@ -847,17 +827,13 @@ export function AdminExperience({
               },
             },
           }}
+          breadcrumbs={<Link href={"#" + routes.organization.path}>{organization}</Link>}
           actions={
-            <Inline>
-              <Button variant="outline" onClick={to("faculty")}>
-                Manage faculty
-              </Button>
-              {opened ? (
-                <Button onClick={to("websiteBrand")}>Manage website</Button>
-              ) : (
-                <Button onClick={to("launch")}>Continue launch</Button>
-              )}
-            </Inline>
+            opened ? (
+              <Link href={"#" + siteTabPath()}>Site operations</Link>
+            ) : (
+              <Button onClick={to("launch")}>Continue launch</Button>
+            )
           }
         />
       );
@@ -935,7 +911,17 @@ export function AdminExperience({
               offerings: { rows: [{ id: "digital", name: program, version: adopted, participation: "Noncredit" }] },
             },
           }}
-          actions={<Button onClick={to("registration")}>Registration</Button>}
+          breadcrumbs={<Link href={"#" + routes.programs.path}>Programs</Link>}
+          actions={<Button onClick={to("enrollment")}>Manage enrollment</Button>}
+          overviewContent={
+            <Panel title="Registration and delivery">
+              <Stack>
+                <Link href={"#" + routes.registration.path}>View registration</Link>
+                <Link href={"#" + routes.deployment.path}>Local deployment</Link>
+                <Link href={"#" + routes.classRecord.path}>Class record</Link>
+              </Stack>
+            </Panel>
+          }
         />
       );
     case "deployments":
@@ -1132,8 +1118,6 @@ export function AdminExperience({
                     ? [{ id: "alex", name: "Alex Morgan", mode: "Noncredit", status: enrolled }]
                     : [],
                 },
-                schedule: { rows: [] },
-                staff: { rows: [] },
                 curriculum: {
                   rows: (version?.items ?? []).map((item) => ({
                     id: item.id,
@@ -1144,20 +1128,21 @@ export function AdminExperience({
                 },
               },
             }}
+            breadcrumbs={<Link href={"#" + routes.classes.path}>Classes</Link>}
             actions={
-              <Inline>
+              version ? (
+                <Button onClick={() => go("/completion/network-local")}>Review local completion</Button>
+              ) : (
                 <Button onClick={() => go("/deployments/network-local")}>Open deployment</Button>
-                {version && (
-                  <Button variant="outline" onClick={() => go("/register/network-local")}>
-                    Open registration
-                  </Button>
-                )}
-                {version && (
-                  <Button variant="outline" onClick={() => go("/completion/network-local")}>
-                    Review local completion
-                  </Button>
-                )}
-              </Inline>
+              )
+            }
+            overviewContent={
+              <Panel title="Related operations">
+                <Stack>
+                  <Link href="#/deployments/network-local">Open deployment</Link>
+                  {version && <Link href="#/register/network-local">Open registration</Link>}
+                </Stack>
+              </Panel>
             }
           />
         );
@@ -1187,12 +1172,15 @@ export function AdminExperience({
                 roster: {
                   rows: registered ? [{ id: "alex", name: "Alex Morgan", mode: "Noncredit", status: enrolled }] : [],
                 },
-                schedule: { rows: [] },
-                staff: { rows: [] },
-                curriculum: { rows: [] },
               },
             }}
+            breadcrumbs={<Link href={"#" + routes.classes.path}>Classes</Link>}
             actions={<Button onClick={to("enrollment")}>Manage enrollment</Button>}
+            overviewContent={
+              <Panel title="Registration">
+                <Link href={"#/register/" + offering.id}>View registration</Link>
+              </Panel>
+            }
           />
         );
       }
@@ -1283,7 +1271,17 @@ export function AdminExperience({
               },
             },
           }}
+          breadcrumbs={<Link href={"#" + routes.classes.path}>Classes</Link>}
           actions={<Button onClick={to("enrollment")}>Manage enrollment</Button>}
+          overviewContent={
+            <Panel title="Related operations">
+              <Stack>
+                <Link href={"#" + routes.program.path}>Program</Link>
+                <Link href={"#" + routes.deployment.path}>Deployment</Link>
+                <Link href={"#" + routes.registration.path}>View registration</Link>
+              </Stack>
+            </Panel>
+          }
         />
       );
     }
@@ -1661,11 +1659,13 @@ export function AdminExperience({
                 state.launch.operationsPlan?.funding === "sponsored"
                   ? "Noncredit community learning · Sponsored by " + state.launch.operationsPlan.sponsor
                   : "Noncredit community learning · No fee",
-              commands: (
+              participationTitle: state.applicantEnrolled ? "Registration confirmed" : undefined,
+              commands: state.applicantEnrolled ? (
+                <Notice tone="success">Your registration is confirmed. Your place is recorded for this class.</Notice>
+              ) : (
                 <Stack>
                   <Button
                     disabled={
-                      state.applicantEnrolled ||
                       state.applicantSeat === "waitlisted" ||
                       (state.applicantSeat !== "held" && (!projection.available || !projection.registrationOpen))
                     }
@@ -1694,9 +1694,7 @@ export function AdminExperience({
             },
           }}
           actions={
-            <Button variant="outline" onClick={to("program")}>
-              View program
-            </Button>
+            <Link href={"#" + routes.program.path}>View program</Link>
           }
         />
       );

@@ -297,6 +297,8 @@ export type ClassRegistrationPageProps = {
     consent?: ReactNode;
     registrationStatus: ReactNode;
     participation?: ReactNode;
+    /** Describe the current task, including pending or completed registration. */
+    participationTitle?: string;
     commands?: ReactNode;
     help?: ReactNode;
   }>;
@@ -344,7 +346,7 @@ export function ClassRegistrationPage(props: ClassRegistrationPageProps) {
                   {state.data.consent && <Panel title="Registration consent">{state.data.consent}</Panel>}
                   <Panel title="Registration status">{state.data.registrationStatus}</Panel>
                   {state.data.participation && (
-                    <Panel title="Register for this Class">
+                    <Panel title={state.data.participationTitle ?? "Register for this Class"}>
                       <Stack>
                         {state.data.participation}
                         {state.data.commands}

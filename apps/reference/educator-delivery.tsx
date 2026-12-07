@@ -6,6 +6,7 @@ import {
   Button,
   ClassRegistrationPage,
   LearnerClassPage,
+  Link,
   NotFoundPage,
   Notice,
   PageFrame,
@@ -69,33 +70,28 @@ export function EducatorRegistration({ id, state, update, go }: Props) {
             participant: learner.label,
             registrationStatus: practice.registered ? "Enrolled" : "Not registered",
             participation: "Noncredit · " + tuitionLabel(practice.tuition),
-            commands: (
+            participationTitle: practice.registered ? "Registration confirmed" : undefined,
+            commands: practice.registered ? (
+              <Stack>
+                <Notice tone="success">Your place is confirmed.</Notice>
+                <Button onClick={() => go(classPath(id))}>Open my class</Button>
+              </Stack>
+            ) : (
               <Button
-                disabled={
-                  practice.registered || (practice.tuition > 0 && !canSimulatePayment(state.practice, practice))
-                }
+                disabled={practice.tuition > 0 && !canSimulatePayment(state.practice, practice)}
                 onClick={() =>
                   practice.tuition > 0
                     ? setConfirm(true)
                     : update({ ...state, practice: registerPracticeLearner(state.practice, id) })
                 }
               >
-                {practice.registered
-                  ? "Registration confirmed"
-                  : practice.tuition > 0
-                    ? "Review simulated payment"
-                    : "Confirm registration"}
+                {practice.tuition > 0 ? "Review simulated payment" : "Confirm registration"}
               </Button>
             ),
           },
         }}
         actions={
-          <Stack gap="compact">
-            {practice.registered && <Button onClick={() => go(classPath(id))}>Open my class</Button>}
-            <Button variant="outline" onClick={() => go(routes.publicEducator.path)}>
-              View instructor
-            </Button>
-          </Stack>
+          <Link href={"#" + routes.publicEducator.path}>View instructor</Link>
         }
         notice={
           practice.tuition > 0 ? (

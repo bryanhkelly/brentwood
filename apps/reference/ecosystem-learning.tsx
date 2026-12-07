@@ -3,6 +3,8 @@ import {
   Button,
   ClassRegistrationPage,
   Field,
+  Link,
+  Notice,
   LearnerClassPage,
   NotFoundPage,
   Select,
@@ -61,8 +63,18 @@ export function DemoOfferingRegistration({ id, state, update, go, guardian }: Pr
           participant: "Alex Morgan",
           registrationStatus: admission,
           participation: offering.admission === "direct" ? "Free noncredit learning" : "Admission required",
+          participationTitle: registered
+            ? "Registration confirmed"
+            : admission.startsWith("Awaiting")
+              ? "Application submitted"
+              : undefined,
           commands: registered ? (
-            <Button onClick={() => go(classPath(id))}>Open my class</Button>
+            <Stack>
+              <Notice tone="success">Registration is confirmed for this offering.</Notice>
+              <Button onClick={() => go(guardian ? routes.familyRecords.path : classPath(id))}>
+                {guardian ? "View family learning" : "Open my class"}
+              </Button>
+            </Stack>
           ) : (
             <Stack>
               {offering.admission === "direct" && (
@@ -91,9 +103,10 @@ export function DemoOfferingRegistration({ id, state, update, go, guardian }: Pr
                 />
               )}
               {offering.admission === "application" && state.academicAdmissions[id] === "submitted" && (
-                <Button variant="outline" onClick={() => go("/enrollments/" + id)}>
-                  Open institutional admissions
-                </Button>
+                <Notice tone="info">The institution will review your application before confirming placement.</Notice>
+              )}
+              {offering.admission === "guardian" && state.afterSchoolAdmission === "consented" && (
+                <Notice tone="info">Guardian consent is recorded. Placement is awaiting registrar review.</Notice>
               )}
               {offering.admission === "guardian" &&
                 state.afterSchoolAdmission === "not-started" &&
@@ -126,9 +139,9 @@ export function DemoOfferingRegistration({ id, state, update, go, guardian }: Pr
         },
       }}
       actions={
-        <Button variant="outline" onClick={() => go(routes.discovery.path)}>
-          Discover programs
-        </Button>
+        <Link href={"#" + (guardian ? routes.familyRecords.path : routes.discovery.path)}>
+          {guardian ? "Return to family" : "Discover programs"}
+        </Link>
       }
     />
   );
