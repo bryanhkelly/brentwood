@@ -478,7 +478,11 @@ export function WebsiteBrandPage({
                   <Button variant="outline" disabled={approved} onClick={() => setConfirm("approve")}>
                     Approve revision
                   </Button>
-                  <Button disabled={!approved || publishedId === selected.id} onClick={() => setConfirm("publish")}>
+                  <Button
+                    guidanceId="website-brand.publish"
+                    disabled={!approved || publishedId === selected.id}
+                    onClick={() => setConfirm("publish")}
+                  >
                     Publish approved revision
                   </Button>
                 </>
