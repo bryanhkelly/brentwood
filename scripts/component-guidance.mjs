@@ -127,7 +127,7 @@ const groups = [
     "Use a named group and maintain meaningful focus order.",
   ],
   [
-    "workspace/intelligence-pages workspace/report-center-page workspace/report-chart workspace/report-heatmap workspace/report-chart-marks workspace/report-geography-filter workspace/geographic-evidence workspace/stat-card workspace/report-document",
+    "workspace/intelligence-pages workspace/report-center-page workspace/report-chart workspace/report-heatmap workspace/report-chart-marks workspace/report-geography-filter workspace/geographic-evidence workspace/stat-card workspace/report-document workspace/report-workspace",
     "Analytics",
     "Present caller-supplied measures, definitions, comparisons and exact values.",
     "Computing authoritative metrics, inferring currency, or granting data access.",
@@ -152,6 +152,8 @@ const specific = {
     "RichContentViewer, DocumentRevisionComparison",
   ],
   MetricCard: ["Present a labeled measure and optional trend, comparison or target.", "ReportChart, ReportHeatmap"],
+  ReportWorkspace: ["Compose a scoped analytical report with coordinated selection and evidence.", "ReportChart, ReportMatrix, MetricCard"],
+  ReportMatrix: ["Present caller-supplied hierarchical analytical values and totals.", "RecordMatrix, ReportChart"],
   ReportDocumentViewer: ["Render a versioned caller-supplied analytical document.", "ReportChart, MetricCard"],
   GeographicReport: [
     "Present geographic measures with an exact-value collection.",

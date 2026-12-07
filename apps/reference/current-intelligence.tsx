@@ -53,7 +53,9 @@ export function CurrentIntelligence({
   const [showExample, setShowExample] = useState(false);
   const [site, setSite] = useState<"all" | "center" | "east-bay">("all");
   const [group, setGroup] = useState<string | null>(null);
-  const network = ecosystemOfferings(state.networkDistribution, state.curriculum.versions).filter((row) => row.national);
+  const network = ecosystemOfferings(state.networkDistribution, state.curriculum.versions).filter(
+    (row) => row.national,
+  );
   const cohorts = [
     {
       id: "pilot",
@@ -85,9 +87,13 @@ export function CurrentIntelligence({
   const measures = allMeasures.flatMap((row) => {
     if (!isLearning || !active) return [row];
     if (row.id === "class_enrollment_records")
-      return [{ ...row, value: active.registrations, definition: "Confirmed registration records in the selected offering." }];
+      return [
+        { ...row, value: active.registrations, definition: "Confirmed registration records in the selected offering." },
+      ];
     if (row.id === "completion_decisions")
-      return [{ ...row, value: active.completions, definition: "Reviewed completion decisions in the selected offering." }];
+      return [
+        { ...row, value: active.completions, definition: "Reviewed completion decisions in the selected offering." },
+      ];
     if (active.id === "pilot" && ["attendance_present_or_late_rate", "survey_response_records"].includes(row.id))
       return [row];
     return [];
@@ -115,8 +121,8 @@ export function CurrentIntelligence({
       { id: "registrations", title: "Registrations by offering", label: "Registration records" },
       { id: "completions", title: "Reviewed outcomes by offering", label: "Completion decisions" },
     ] as const) {
-      const row = allMeasures.find((item) =>
-        item.id === (metric.id === "registrations" ? "class_enrollment_records" : "completion_decisions"),
+      const row = allMeasures.find(
+        (item) => item.id === (metric.id === "registrations" ? "class_enrollment_records" : "completion_decisions"),
       );
       if (!row) continue;
       visuals.push({
@@ -155,7 +161,11 @@ export function CurrentIntelligence({
             value: currentIntelligence(state, "funding", item.id).find((measure) => measure.id === id)?.value ?? null,
           })),
         },
-        context: { ...context(row), scope: "Both fictional educator practice sites", population: "Both practice sites" },
+        context: {
+          ...context(row),
+          scope: "Both fictional educator practice sites",
+          population: "Both practice sites",
+        },
         interaction: {
           selectedId: site === "all" ? null : site,
           onSelectionChange: (id) => setSite(id === "center" || id === "east-bay" ? id : "all"),
@@ -185,7 +195,9 @@ export function CurrentIntelligence({
       activeSection={kind}
       measures={measures.map((row) => ({ ...row, context: context(row) }))}
       visuals={visuals}
-      filterSummary={kind === "funding" ? "Site: " + scope : active && isLearning ? "Offering: " + active.label : "All offerings"}
+      filterSummary={
+        kind === "funding" ? "Site: " + scope : active && isLearning ? "Offering: " + active.label : "All offerings"
+      }
       onReset={
         kind === "funding" || isLearning
           ? () => {
@@ -200,7 +212,9 @@ export function CurrentIntelligence({
             <Select
               value={site}
               onChange={(event) =>
-                setSite(event.target.value === "center" || event.target.value === "east-bay" ? event.target.value : "all")
+                setSite(
+                  event.target.value === "center" || event.target.value === "east-bay" ? event.target.value : "all",
+                )
               }
             >
               <option value="all">All fictional practice sites</option>

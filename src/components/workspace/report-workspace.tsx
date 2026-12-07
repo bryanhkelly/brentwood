@@ -27,7 +27,7 @@ export type ReportWorkspaceVisual = {
   interaction?: ReportChartInteraction;
 };
 export type ReportWorkspaceSection = { id: string; label: string; onOpen: () => void };
-export type ReportMatrixColumn = { id: string; label: string; format: ReportValueFormat };
+export type ReportMatrixColumn = { id: string; label: string; format: ReportValueFormat; currency?: string };
 export type ReportMatrixRow = {
   id: string;
   label: string;
@@ -61,7 +61,7 @@ export function ReportMatrix({ title, columns, rows, total, selectedId, onSelect
               onClick={() => onSelectionChange(selectedId === row.id ? null : row.id)}>{row.label}</Button> : <span>{row.label}</span>}
           </div>
         </TableRowHead>
-        {columns.map(col => <TableCell key={col.id} className="text-end tabular-nums">{formatReportValue(row.values[col.id] ?? null, col.format, formatting)}</TableCell>)}
+        {columns.map(col => <TableCell key={col.id} className="text-end tabular-nums">{formatReportValue(row.values[col.id] ?? null, col.format, {...formatting,currency:col.currency})}</TableCell>)}
         <TableCell>{row.onOpen && <Button size="sm" variant="ghost" aria-label={"Investigate " + row.label} onClick={row.onOpen}>Investigate</Button>}</TableCell>
       </TableRow>
       {open && row.children?.map(child => renderRow(child, depth + 1))}
@@ -103,7 +103,7 @@ export function ReportWorkspace({ title, scope, period, asOf, sections = [], act
   const formatting = useReportFormatting();
   const measure = measures.find(row => row.id === evidence);
   const visual = visuals.find(row => row.id === focused);
-  const value = (row: ReportWorkspaceMeasure) => row.suppressed ? "Suppressed" : formatReportValue(row.value, row.context.unit, formatting);
+  const value = (row: ReportWorkspaceMeasure) => row.suppressed ? "Suppressed" : formatReportValue(row.value, row.context.unit, {...formatting,currency:row.context.currency});
   return <PageFrame width="dashboard" aria-labelledby={titleId}>
     <PageHeader titleId={titleId} eyebrow="Intelligence" title={title} subtitle={scope + " · " + period} actions={actions}/>
     <Stack gap="standard">
