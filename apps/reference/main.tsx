@@ -252,6 +252,7 @@ function ClassExperience({
         },
         activities: pilotLessons.map((item) => ({
           ...item,
+          href: "#" + classPath(pilotClass.id, { lesson: item.id, tab: "overview" }),
           state: state.completed.includes(item.id) ? "complete" : "available",
           openAllowed: true,
         })),
@@ -1332,10 +1333,18 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   } else if (route.kind === "personRecord") {
     const learner = enrolledPeople(state).find((person) => person.id === route.personId);
     const staff = launchTeamProjection(state).find((person) => person.id === route.personId);
-    const permitted = activeRole === "siteHome" || activeRole === "registrar";
+    const administrator = activeRole === "siteHome" || activeRole === "registrar";
+    const permitted = administrator || (Boolean(learner) && (activeRole === "teaching" || activeRole === "facilitation"));
+    const relatedClass = administrator
+      ? routes.classRecord.path
+      : staffClassPath(pilotClass.id, activeRole === "facilitation" ? "facilitator" : "instructor");
     page = (
       <PersonProfilePage
-        breadcrumbs={<Link href={"#" + routes.people.path}>People</Link>}
+        breadcrumbs={
+          <Link href={"#" + (administrator ? routes.people.path : relatedClass)}>
+            {administrator ? "People" : "Class"}
+          </Link>
+        }
         state={
           permitted && (learner || staff)
             ? {
@@ -1347,9 +1356,13 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                     {
                       label: "Site",
                       value: (
-                        <Link variant="entity" href={"#" + routes.site.path}>
-                          {siteProjection(state).site}
-                        </Link>
+                        administrator ? (
+                          <Link variant="entity" href={"#" + routes.site.path}>
+                            {siteProjection(state).site}
+                          </Link>
+                        ) : (
+                          siteProjection(state).site
+                        )
                       ),
                     },
                     ...(learner
@@ -1357,7 +1370,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                           {
                             label: "Class",
                             value: (
-                              <Link variant="entity" href={"#" + routes.classRecord.path}>
+                              <Link variant="entity" href={"#" + relatedClass}>
                                 {pilotClass.title}
                               </Link>
                             ),
