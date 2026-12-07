@@ -1598,7 +1598,13 @@ try {
   ]) {
     await page.goto(origin + "/#" + home);
     await page.locator(".can-home-hero").waitFor();
-    await page.getByRole("link", { name: "View reporting", exact: true }).click();
+    if (home === "/") {
+      await page.goto(origin + "/#/workspace/reporting");
+    } else if (home === "/teaching") {
+      await page.getByRole("link", { name: "Explore instructional reporting", exact: true }).click();
+    } else {
+      await page.getByRole("link", { name: "View reporting", exact: true }).click();
+    }
     await page.getByRole("heading", { name: "Reporting & Intelligence", exact: true }).waitFor();
     await page.getByText(scope, { exact: true }).waitFor();
   }
