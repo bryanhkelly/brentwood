@@ -398,6 +398,9 @@ try {
   }
   await page.goto(origin + "/#/completion");
   await page.getByRole("button", { name: "Confirm noncredit completion" }).click();
+  await page.getByRole("button", { name: "Issue completion achievement" }).click();
+  await page.reload();
+  await page.getByRole("table", { name: "Achievement issuance history" }).waitFor();
   await page.goto(origin + "/#/learning/credentials");
   await page.getByText("Noncredit workshop completion", { exact: true }).waitFor();
   await verifySurface("confirmed-completion");

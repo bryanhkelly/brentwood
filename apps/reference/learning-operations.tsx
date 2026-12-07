@@ -1,7 +1,14 @@
-import { Button, Notice, PageFrame, PageHeader, RecordFacts, Stack, Surface } from "@becomuna/brentwood";
+import { Button, CompletionPage, Notice, PageFrame, PageHeader, RecordFacts, Stack, Surface } from "@becomuna/brentwood";
 import { pilotLessons } from "../../src/reference/fixtures/pilot-learning";
 import { routes } from "./routes";
-import type { PilotState } from "./state";
+import { updateCompletion, type PilotState } from "./state";
+import {
+  applyCompletionCorrection,
+  approveCompletionCorrection,
+  confirmCompletion,
+  issueCompletion,
+  requestCompletionCorrection,
+} from "../../src/reference/fixtures/completion-state";
 
 type Props = {
   state: PilotState;
@@ -11,7 +18,35 @@ type Props = {
 };
 
 export function LearningOperations({ state, update, go, kind }: Props) {
-  const ready = pilotLessons.every((lesson) => state.completed.includes(lesson.id));
+  const required = pilotLessons.map((lesson) => lesson.id);
+  if (kind === "completion") {
+    const current = state.completion;
+    const confirm = confirmCompletion(current, required, state.completed);
+    const issue = issueCompletion(current, required, state.completed);
+    return (
+      <CompletionPage
+        learner="Alex Morgan"
+        offering="AI & Digital Skills"
+        registration="Digital skills pilot registration"
+        evidence={pilotLessons.map((lesson) => ({
+          id: lesson.id,
+          title: lesson.title,
+          complete: state.completed.includes(lesson.id),
+        }))}
+        decisions={current.decisions}
+        awards={current.awards}
+        correction={current.correction}
+        canConfirm={confirm !== current}
+        canIssue={issue !== current}
+        onConfirm={() => update(updateCompletion(state, confirm))}
+        onIssue={() => update(updateCompletion(state, issue))}
+        onRequestCorrection={(reason) => update(updateCompletion(state, requestCompletionCorrection(current, reason)))}
+        onApproveCorrection={() => update(updateCompletion(state, approveCompletionCorrection(current)))}
+        onApplyCorrection={() => update(updateCompletion(state, applyCompletionCorrection(current, state.completed)))}
+        onOpenWallet={() => go(routes.credentials.path)}
+      />
+    );
+  }
   const title = { catalog: "Catalog", completion: "Completion review", activity: "My activity", discovery: "Discover" }[
     kind
   ];
@@ -49,32 +84,12 @@ export function LearningOperations({ state, update, go, kind }: Props) {
                     value: state.completed.includes(lesson.id) ? "Completed" : "Not completed",
                   }))}
                 />
-                {kind === "completion" ? (
-                  <>
-                    <Notice>
-                      {state.completionAwarded
-                        ? "Completion recorded."
-                        : ready
-                          ? "Evidence ready for staff review."
-                          : "Required activity evidence is incomplete."}
-                    </Notice>
-                    <Button
-                      disabled={!ready || state.completionAwarded}
-                      onClick={() => update({ ...state, completionAwarded: true })}
-                    >
-                      Confirm noncredit completion
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    <Notice>
-                      {state.completionAwarded
-                        ? "Staff confirmed workshop completion."
-                        : "No confirmed completion award."}
-                    </Notice>
-                    <Button onClick={() => go(routes.learning.path)}>Return to my classes</Button>
-                  </>
-                )}
+                <Notice>
+                  {state.completionAwarded
+                    ? "Staff confirmed workshop completion."
+                    : "No confirmed completion decision."}
+                </Notice>
+                <Button onClick={() => go(routes.learning.path)}>Return to my classes</Button>
               </>
             )}
           </Stack>

@@ -622,7 +622,7 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": [],
+      "referenceStories": ["src/reference/catalog-page.stories.tsx"],
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
@@ -847,7 +847,9 @@
         "src/routes/canonical_.noncredit-review-queue.tsx"
       ],
       "requirements": "Review and award outcomes without inferring evidence.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
+      "productionExport": "CompletionPage",
+      "productionSource": "src/components/workspace/completion-page.tsx",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
@@ -857,7 +859,7 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": [],
+      "referenceStories": ["src/reference/completion-page.stories.tsx"],
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."

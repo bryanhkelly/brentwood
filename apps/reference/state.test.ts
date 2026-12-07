@@ -129,7 +129,7 @@ test("completion award cannot be restored without complete activity evidence", (
   const seed = initialState();
   assert.equal(restoreState(JSON.stringify({ ...seed, completionAwarded: true })).completionAwarded, false);
   const complete = ["practice", "apply", "review"].reduce(completeActivity, seed);
-  assert.equal(restoreState(JSON.stringify({ ...complete, completionAwarded: true })).completionAwarded, true);
+  assert.equal(restoreState(JSON.stringify({ ...complete, completionAwarded: true })).completionAwarded, false);
 });
 
 test("site operations persist and unpublished links cannot be active", () => {
@@ -146,7 +146,7 @@ test("site capacity and completion records derive from shared evidence", async (
   assert.equal(siteProjection(seed).registrationOpen, seed.launch.enrollment);
   assert.deepEqual(credentialProjection({ ...seed, completionAwarded: true }), []);
   const complete = ["practice", "apply", "review"].reduce(completeActivity, seed);
-  assert.equal(credentialProjection({ ...complete, completionAwarded: true }).length, 1);
+  assert.equal(credentialProjection({ ...complete, completionAwarded: true }).length, 0);
 });
 
 test("public classroom projection survives reload without private data", () => {
@@ -373,4 +373,31 @@ test("independent educator invitation, pinned curriculum and publication survive
   assert.equal(published.proposal?.version, curriculum.published);
   assert.deepEqual(restoreState(JSON.stringify({ ...seed, curriculum, practice: published })).practice, published);
   assert.equal(restoreState(JSON.stringify({ ...seed, practice: published })).practice.proposal, null);
+});
+
+test("completion and separate issuance survive approved correction without deleting history", async () => {
+  const { updateCompletion, credentialProjection } = await import("./state.ts");
+  const {
+    confirmCompletion,
+    issueCompletion,
+    requestCompletionCorrection,
+    approveCompletionCorrection,
+    applyCompletionCorrection,
+  } = await import("../../src/reference/fixtures/completion-state.ts");
+  const seed = initialState();
+  const required = ["intro", "practice", "apply", "review"];
+  assert.equal(confirmCompletion(seed.completion, required, seed.completed), seed.completion);
+  let state = ["practice", "apply", "review"].reduce(completeActivity, seed);
+  state = updateCompletion(state, confirmCompletion(state.completion, required, state.completed));
+  assert.equal(state.completionAwarded, true);
+  assert.deepEqual(credentialProjection(state), []);
+  state = updateCompletion(state, issueCompletion(state.completion, required, state.completed));
+  assert.equal(credentialProjection(state)[0]?.status.label, "Confirmed");
+  const requested = requestCompletionCorrection(state.completion, "Verified correction of source evidence");
+  assert.equal(applyCompletionCorrection(requested, state.completed), requested);
+  state = updateCompletion(state, applyCompletionCorrection(approveCompletionCorrection(requested), state.completed));
+  assert.equal(state.completionAwarded, false);
+  assert.equal(state.completion.decisions.length, 2);
+  assert.equal(credentialProjection(state)[0]?.status.label, "Superseded");
+  assert.deepEqual(restoreState(JSON.stringify(state)), state);
 });

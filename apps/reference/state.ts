@@ -35,6 +35,15 @@ import {
 
 import { initialPractice, restorePractice, type PracticeState } from "./educator-state.ts";
 
+import {
+  completionConfirmed,
+  confirmCompletion,
+  initialCompletion,
+  issueCompletion,
+  restoreCompletion,
+  type CompletionSnapshot,
+} from "../../src/reference/fixtures/completion-state.ts";
+
 export const storageKey = "brentwood-reference:pilot:v1";
 
 export type PilotState = {
@@ -54,6 +63,7 @@ export type PilotState = {
   careStatus: "none" | "requested" | "reviewed";
   safeguardingReviewed: boolean;
   completionAwarded: boolean;
+  completion: CompletionSnapshot;
   tripApproved: boolean;
   schoolYearConfirmed: boolean;
   goLinkActive: boolean;
@@ -90,6 +100,7 @@ export function initialState(): PilotState {
     careStatus: "none",
     safeguardingReviewed: false,
     completionAwarded: false,
+    completion: initialCompletion,
     tripApproved: false,
     schoolYearConfirmed: false,
     goLinkActive: false,
@@ -152,6 +163,11 @@ export function restoreState(raw: string | null): PilotState {
     const classCurriculumVersion = validVersion(value.classCurriculumVersion)
       ? Number(value.classCurriculumVersion)
       : null;
+    const required = pilotLessons.map((lesson) => lesson.id);
+    const completion =
+      value.completion === undefined && value.completionAwarded === true
+        ? issueCompletion(confirmCompletion(initialCompletion, required, completed), required, completed)
+        : restoreCompletion(value.completion, required);
     const website = restoreWebsite(value.website);
     const outreachPlans = restoreOutreach(value.outreachPlans);
     return reconcileLaunchReadiness({
@@ -175,7 +191,8 @@ export function restoreState(raw: string | null): PilotState {
       surveyResponse: typeof value.surveyResponse === "string" ? value.surveyResponse.slice(0, 1000) : "",
       careStatus: value.careStatus === "requested" || value.careStatus === "reviewed" ? value.careStatus : "none",
       safeguardingReviewed: value.safeguardingReviewed === true,
-      completionAwarded: value.completionAwarded === true && completed.length === pilotLessons.length,
+      completion,
+      completionAwarded: completionConfirmed(completion, required, completed),
       tripApproved: value.tripApproved === true,
       schoolYearConfirmed: value.schoolYearConfirmed === true,
       goLinkActive: value.goLinkActive === true && website.published !== null,
@@ -291,17 +308,26 @@ export function siteProjection(state: PilotState) {
 }
 
 export function credentialProjection(state: PilotState) {
-  return state.completionAwarded && pilotLessons.every((lesson) => state.completed.includes(lesson.id))
-    ? [
-        {
-          id: "digital-completion",
-          title: "AI & Digital Skills",
-          period: "December 2026",
-          detail: "Noncredit workshop completion",
-          status: { label: "Confirmed", tone: "success" as const },
-        },
-      ]
-    : [];
+  const current = state.completion.decisions.at(-1);
+  const confirmed = completionConfirmed(state.completion, pilotLessons.map((lesson) => lesson.id), state.completed);
+  return state.completion.awards.map((award) => ({
+    id: "digital-completion-" + award.id,
+    title: "AI & Digital Skills",
+    period: "December 2026",
+    detail: "Noncredit workshop completion",
+    status:
+      current?.id === award.decisionId && confirmed
+        ? { label: "Confirmed", tone: "success" as const }
+        : { label: "Superseded", tone: "attention" as const },
+  }));
+}
+
+export function updateCompletion(state: PilotState, completion: CompletionSnapshot): PilotState {
+  return {
+    ...state,
+    completion,
+    completionAwarded: completionConfirmed(completion, pilotLessons.map((lesson) => lesson.id), state.completed),
+  };
 }
 
 export function launchPreparationEvidence(state: PilotState) {
