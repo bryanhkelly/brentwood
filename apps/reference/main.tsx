@@ -862,6 +862,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             >
               <Link href={"#" + routes.guardianGroups.path} />
             </DashboardShortcut>
+            <DashboardShortcut title="Family calendar" icon={<ProductIcon name="calendar" />}>
+              <Link href={"#" + calendarPath(undefined, undefined, "family")} />
+            </DashboardShortcut>
             <DashboardShortcut
               title="Conferences"
               description="Meet with educators"
@@ -879,7 +882,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             progress: item.progress,
             currentLearning: pilotClass.title,
             attendance: attendance.attended + " of " + attendance.recorded,
-            upcoming: [{ id: "m3", time: nextSession.label + " · " + nextSession.timeLabel, title: pilotClass.title }],
+            upcoming: projectCalendar(state, "family").filter((entry) => entry.date >= "2026-12-06" && entry.scopes?.includes("family") && !entry.cancelled).slice(0, 4).map((entry) => ({ id: entry.id, time: entry.date + " · " + entry.timeLabel, title: entry.title })),
           },
         }}
       />
@@ -1012,6 +1015,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             portfolio: [{ id: pilotClass.id, title: pilotClass.title, openAllowed: true }],
           },
         }}
+        actions={<Link href={"#" + calendarPath(undefined, undefined, "faculty")}>View faculty schedule</Link>}
         onOpenPortfolioItem={open}
       />
     );

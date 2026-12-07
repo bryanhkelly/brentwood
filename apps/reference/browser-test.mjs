@@ -324,6 +324,21 @@ try {
       await page.getByRole("main").getByRole("region", { name: "Activity feed" }).waitFor();
     await verifySurface(name);
   }
+  // Calendar quick preview and scoped record round trip use the same canonical record.
+  await page.goto(origin + "/#/teaching");
+  await page.goto(origin + "/#/calendar?date=2026-12-09&scope=class");
+  await page.getByRole("tab", { name: "Month" }).click();
+  await page.getByRole("button", { name: "Fact checking", exact: true }).first().click();
+  await page.getByRole("dialog", { name: "Fact checking" }).getByRole("link", { name: "Open assignment" }).click();
+  await page.waitForURL("**/#/learning/assignments/a2?scope=class");
+  await page.getByRole("link", { name: "Back to calendar" }).click();
+  await page.waitForURL("**/#/calendar?date=2026-12-09&event=due-a2&scope=class");
+  await page.getByRole("dialog").getByRole("link", { name: "Open assignment" }).waitFor();
+  await page.goto(origin + "/#/calendar?date=2026-12-09");
+  await page.getByRole("button", { name: "Create event" }).click();
+  await page.getByRole("button", { name: "Find a time" }).click();
+  await page.getByRole("region", { name: "Participant availability" }).waitFor();
+  await page.getByRole("button", { name: "Discard" }).click();
   // Calendar deep links must open the selected record, not a generic calendar or default session.
   await page.goto(origin + "/#/teaching");
   await page.goto(origin + "/#/calendar?date=2026-12-03&event=m2");

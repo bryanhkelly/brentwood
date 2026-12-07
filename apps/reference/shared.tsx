@@ -79,7 +79,7 @@ export function SharedExperience({
   if (kind === "assignments" || kind === "grades") {
     const permitted = ["dashboard", "family", "teaching", "registrar", "siteHome"].includes(persona);
     const assignment = assignmentId && permitted ? activities.find((item) => item.id === assignmentId) : undefined;
-    const dueDate = assignmentId === "a2" ? "2026-12-09" : assignmentId === "a3" ? "2026-12-14" : undefined;
+    const dueDate = assignment?.dueDate;
     const rows = activities
       .filter(
         (a) =>
@@ -92,7 +92,7 @@ export function SharedExperience({
         title: a.label,
         className: pilotClass.title,
         detail: a.detail,
-        due: a.id === "a2" ? "Dec 9 · 5:00 PM Pacific" : a.id === "a3" ? "Dec 14 · 5:00 PM Pacific" : undefined,
+        due: a.dueDate ? a.dueDate + " · 5:00 PM Pacific" : undefined,
         openAllowed: permitted && kind === "assignments" && !assignmentId,
         status: { label: a.id === "a1" ? "Released" : "Assigned", tone: "info" as const },
         releasedResult: a.id === "a1" ? state.scores["alex:a1"] + " / " + a.max : undefined,

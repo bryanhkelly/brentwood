@@ -373,7 +373,7 @@ function CalendarTimeGrid({
             <div key={day.date} className="relative min-w-0 border-e border-border" style={{ height }}>
               {hours.map((hour) => (
                 <div key={hour} className="h-16 border-b border-border/60">
-                  {onSlotSelect && days.length === 1 && (
+                  {onSlotSelect && (
                     <Button
                       variant="ghost"
                       className="h-full w-full justify-start opacity-0 hover:opacity-100 focus-visible:opacity-100"

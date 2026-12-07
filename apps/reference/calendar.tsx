@@ -175,9 +175,9 @@ export function projectCalendar(state: PilotState, persona: Persona): Entry[] {
   }
   if (academic) {
     rows.push(
-      ...activities.filter((activity) => activity.id === "a2" || activity.id === "a3").map((activity): Entry => ({
+      ...activities.filter((activity) => activity.dueDate).map((activity): Entry => ({
         id: "due-" + activity.id,
-        date: activity.id === "a2" ? "2026-12-09" : "2026-12-14",
+        date: activity.dueDate!,
         title: activity.label,
         assignmentId: activity.id,
         timeLabel: "Due 5:00 PM",
@@ -330,21 +330,21 @@ export function ReferenceCalendar({
       const active: Source[] = Array.isArray(raw.sources)
         ? sources.filter((source) => raw.sources.includes(source))
         : [...sources];
-      return { view, active };
+      return { view, active, query: typeof raw.query === "string" ? raw.query.slice(0, 200) : "" };
     } catch {
-      return { view: "month" as const, active: [...sources] };
+      return { view: "month" as const, active: [...sources], query: "" };
     }
   });
   const [view, setView] = useState<CalendarPageProps["view"]>(preferences.view);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(preferences.query);
   const [activeSources, setActiveSources] = useState<Source[]>(preferences.active);
   useEffect(() => {
     try {
-      localStorage.setItem(preferenceKey, JSON.stringify({ view, sources: activeSources }));
+      localStorage.setItem(preferenceKey, JSON.stringify({ view, sources: activeSources, query }));
     } catch {
       // The calendar remains usable if storage is unavailable.
     }
-  }, [preferenceKey, view, activeSources]);
+  }, [preferenceKey, view, activeSources, query]);
   const opened = eventId;
   const setOpened = (id?: string) => go(calendarPath(date, id, scope));
   const [draft, setDraft] = useState<PersonalCalendarEvent>();
@@ -352,6 +352,7 @@ export function ReferenceCalendar({
   const [showAvailability, setShowAvailability] = useState(false);
   const events = projectCalendar(state, persona);
   const scopedEvents = scope ? events.filter((entry) => entry.scopes?.includes(scope)) : events;
+  const availableScopes = calendarScopes.filter((item) => item === scope || events.some((entry) => entry.scopes?.includes(item)));
   const rows = scopedEvents.filter(
     (event) =>
       activeSources.includes(event.sourceLabel) &&
@@ -505,6 +506,7 @@ export function ReferenceCalendar({
       onViewChange={setView}
       preview={(item) => {
         const entry = scopedEvents.find((event) => event.id === item.id);
+        const invitation = visiblePersonalEvents(state.calendarEvents ?? [], persona).find((event) => event.id === entry?.seriesId);
         return entry && (
           <Stack gap="compact">
             <Typography variant="caption" tone="muted">{entry.sourceLabel} · {label(entry.date)}</Typography>
@@ -514,6 +516,20 @@ export function ReferenceCalendar({
             {entry.description && <Typography as="p">{entry.description}</Typography>}
             <Link href={calendarDestination(entry, scope).href}>{calendarDestination(entry, scope).label}</Link>
             {calendarRelatedLinks(entry).map((link) => <Link key={link.href} href={link.href}>{link.label}</Link>)}
+            {invitation && !invitation.cancelled && invitation.invitees.includes(persona) && (
+              <Inline>
+                {(["accepted", "tentative", "declined"] as const).map((response) => (
+                  <Button key={response} variant={invitation.responses?.[persona] === response ? "outline-selected" : "outline"} size="sm"
+                    aria-pressed={invitation.responses?.[persona] === response}
+                    onClick={() => update({ ...state, calendarEvents: (state.calendarEvents ?? []).map((event) => event.id === invitation.id ? respondToCalendarEvent(event, persona, response) : event) })}>
+                    {response === "accepted" ? "Accept" : response === "tentative" ? "Maybe" : "Decline"}
+                  </Button>
+                ))}
+              </Inline>
+            )}
+            {invitation && !invitation.cancelled && invitation.owner === persona && (
+              <Button variant="outline" onClick={() => edit(invitation)}>Edit event</Button>
+            )}
             <Link href={"#" + calendarPath(entry.date, entry.id, scope)}>View calendar details</Link>
           </Stack>
         );
@@ -540,7 +556,7 @@ export function ReferenceCalendar({
           <Field label="Calendar scope">
             <Select value={scope ?? ""} onChange={(event) => go(calendarPath(date, undefined, calendarScopes.find((item) => item === event.target.value)))}>
               <option value="">My calendars</option>
-              {calendarScopes.map((item) => <option key={item} value={item}>{scopeLabels[item]}</option>)}
+              {availableScopes.map((item) => <option key={item} value={item}>{scopeLabels[item]}</option>)}
             </Select>
           </Field>
           <Field label="Search events">

@@ -10,7 +10,7 @@ export const meetings = [
   { id: "m3", label: "Dec 7", detail: "Digital evidence" },
 ];
 export const activities = [
-  { id: "a1", label: "Source evaluation", max: 20, detail: "20 points" },
-  { id: "a2", label: "Fact checking", max: 10, detail: "10 points" },
-  { id: "a3", label: "Evidence reflection", max: 15, detail: "15 points" },
+  { id: "a1", label: "Source evaluation", max: 20, detail: "20 points", dueDate: undefined },
+  { id: "a2", label: "Fact checking", max: 10, detail: "10 points", dueDate: "2026-12-09" },
+  { id: "a3", label: "Evidence reflection", max: 15, detail: "15 points", dueDate: "2026-12-14" },
 ];

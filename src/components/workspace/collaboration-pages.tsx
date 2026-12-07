@@ -361,6 +361,7 @@ export function CalendarPage(props: CalendarPageProps) {
                               label="Week calendar"
                               days={props.weekDays}
                               presentation={props.timeGrid ? "time-grid" : "overview"}
+                              onSlotSelect={props.onSlotSelect}
                             />
                           ),
                         },
