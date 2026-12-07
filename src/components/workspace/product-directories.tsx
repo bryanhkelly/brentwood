@@ -61,7 +61,13 @@ function EntityDirectory<T extends EntityRow>({
             sortable: true,
             render: (row) => (
               <Inline wrap={false} gap="standard">
-                <Avatar name={row.name} photoSrc={row.imageSrc} shape="square" fallbackIcon={icon} />
+                {row.openAllowed && recordHref?.(row.id) ? (
+                  <Link variant="entity" href={recordHref(row.id)} aria-label={"View details for " + row.name}>
+                    <Avatar name={row.name} photoSrc={row.imageSrc} shape="square" fallbackIcon={icon} />
+                  </Link>
+                ) : (
+                  <Avatar name={row.name} photoSrc={row.imageSrc} shape="square" fallbackIcon={icon} />
+                )}
                 <Stack gap="none">
                   {row.openAllowed && recordHref?.(row.id) ? (
                     <Link variant="entity" href={recordHref(row.id)}>
