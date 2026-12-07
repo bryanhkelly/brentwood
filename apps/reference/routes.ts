@@ -485,8 +485,16 @@ export const routes = {
   class: { path: "/learning/classes/:classId", catalogId: "learner.class", label: "Class", icon: "class" },
 } as const;
 
-export function classPath(id: string) {
-  return routes.class.path.replace(":classId", encodeURIComponent(id));
+export function classPath(id: string, context: { lesson?: string; tab?: string } = {}) {
+  const params = new URLSearchParams();
+  if (context.lesson) params.set("lesson", context.lesson);
+  if (context.tab) params.set("tab", context.tab);
+  const path = routes.class.path.replace(":classId", encodeURIComponent(id));
+  return path + (params.size ? "?" + params.toString() : "");
+}
+
+export function messageThreadPath() {
+  return routes.messages.path + "?thread=welcome";
 }
 
 export const accountSections = [
@@ -557,6 +565,7 @@ export function resolveRoute(path: string) {
     } as const;
   }
   const [recordPath, recordQuery] = path.split("?", 2);
+  if (path === messageThreadPath()) return { kind: "messages", threadId: "welcome" } as const;
   const recordScope = calendarScopes.find((item) => item === new URLSearchParams(recordQuery).get("scope"));
   const communityEvent = /^\/events\/(site-1|event-[a-z0-9-]{1,80})$/.exec(recordPath!);
   if (communityEvent) return { kind: "communityEvent", id: communityEvent[1]!, ...(recordScope ? { scope: recordScope } : {}) } as const;
@@ -743,10 +752,21 @@ export function resolveRoute(path: string) {
       return { kind: "missing" } as const;
     }
   }
-  const match = /^\/learning\/classes\/([^/]+)$/.exec(path);
+  const match = /^\/learning\/classes\/([^/?]+)$/.exec(recordPath!);
   if (match) {
     try {
-      return { kind: "class", classId: decodeURIComponent(match[1]!) } as const;
+      const params = new URLSearchParams(recordQuery);
+      const lesson = params.get("lesson");
+      const tab = params.get("tab");
+      if (lesson !== null && !/^[a-z0-9-]{1,80}$/.test(lesson)) return { kind: "missing" } as const;
+      if (tab !== null && !["overview", "calendar", "resources", "notes"].includes(tab))
+        return { kind: "missing" } as const;
+      return {
+        kind: "class",
+        classId: decodeURIComponent(match[1]!),
+        ...(lesson ? { lesson } : {}),
+        ...(tab ? { tab } : {}),
+      } as const;
     } catch {
       // Malformed fragments are not valid destinations.
     }

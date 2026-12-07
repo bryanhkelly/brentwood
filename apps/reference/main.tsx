@@ -42,6 +42,8 @@ import { activities } from "../../src/reference/fixtures/pilot-teaching";
 import { launchSchedule } from "../../src/reference/fixtures/site-launch-state";
 import {
   accountSectionPath,
+  assignmentPath,
+  messageThreadPath,
   calendarPath,
   classPath,
   educatorClassPath,
@@ -200,13 +202,25 @@ function LaunchDestinations({ items }: { items: readonly { label: string; path: 
   );
 }
 
-function ClassExperience({ state, update }: { state: PilotState; update: (next: PilotState) => void }) {
-  const [selected, setSelected] = useState(
-    pilotLessons.find((item) => !state.completed.includes(item.id))?.id ?? "intro",
+function ClassExperience({
+  state,
+  update,
+  lessonId,
+  tab = "overview",
+  storageFailed,
+}: {
+  state: PilotState;
+  update: (next: PilotState) => void;
+  lessonId?: string;
+  tab?: string;
+  storageFailed: boolean;
+}) {
+  const [initialLesson] = useState(
+    () => pilotLessons.find((item) => !state.completed.includes(item.id))?.id ?? "intro",
   );
-  const [tab, setTab] = useState("overview");
+  const selected = lessonId ?? initialLesson;
   const lesson = pilotLessons.find((item) => item.id === selected) ?? pilotLessons[0]!;
-  const [draft, setDraft] = useState(state.notes[lesson.id] ?? "");
+  const draft = state.notes[lesson.id] ?? "";
   const done = state.completed.includes(lesson.id);
   return (
     <LearnerClassPage
@@ -259,15 +273,18 @@ function ClassExperience({ state, update }: { state: PilotState; update: (next: 
             content: (
               <Stack>
                 <Field label="Session notes">
-                  <Textarea value={draft} onChange={(event) => setDraft(event.target.value)} />
+                  <Textarea value={draft} onChange={(event) => update(saveNote(state, lesson.id, event.target.value))} />
                 </Field>
-                <Button
-                  disabled={draft === (state.notes[lesson.id] ?? "")}
-                  onClick={() => update(saveNote(state, lesson.id, draft))}
-                >
+                <Typography as="p" variant="caption" tone="muted">
+                  Notes save automatically on this device.
+                </Typography>
+                <Button variant="outline" onClick={() => update(saveNote(state, lesson.id, draft))}>
                   Save notes
                 </Button>
-                {state.notes[lesson.id] !== undefined && draft === state.notes[lesson.id] && (
+                {storageFailed && (
+                  <Notice tone="attention">Notes are in memory only. Retry saving before leaving.</Notice>
+                )}
+                {!storageFailed && state.notes[lesson.id] !== undefined && (
                   <Typography as="p" role="status">
                     Notes saved.
                   </Typography>
@@ -277,12 +294,8 @@ function ClassExperience({ state, update }: { state: PilotState; update: (next: 
           },
         ],
       }}
-      onSelectActivity={(id) => {
-        setSelected(id);
-        setDraft(state.notes[id] ?? "");
-        setTab("overview");
-      }}
-      onTabChange={setTab}
+      onSelectActivity={(id) => navigate(classPath(pilotClass.id, { lesson: id, tab: "overview" }))}
+      onTabChange={(id) => navigate(classPath(pilotClass.id, { lesson: lesson.id, tab: id }))}
       onOpenInstructor={() => navigate("/people/teacher")}
     />
   );
@@ -334,7 +347,13 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       if (nextPersona) setPersona(nextPersona);
       if (nextPath !== path) {
         setSearchOpen(false);
-        setFocusMode(false);
+        const previousRoute = resolveRoute(path);
+        if (
+          previousRoute.kind !== "class" ||
+          nextRoute.kind !== "class" ||
+          previousRoute.classId !== nextRoute.classId
+        )
+          setFocusMode(false);
       }
       setPath(nextPath);
     };
@@ -558,7 +577,78 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                     ? [routes.facilitation, routes.session, routes.display, routes.calendar]
                     : [routes[activeRole], routes.calendar];
   const destinations = [navEntries[0]!, routes.scopedReporting, ...navEntries.slice(1)];
-  const destinationIds = new Set(destinations.map((entry) => entry.path));
+  const recordGroups =
+    activeRole === "dashboard"
+      ? [
+          {
+            id: "class-records",
+            label: "Classes and lessons",
+            items: [
+              { path: classPath(pilotClass.id), label: pilotClass.title, detail: pilotClass.description },
+              ...demoOfferings
+                .filter((offering) => Object.hasOwn(state.ecosystem, offering.id))
+                .map((offering) => ({
+                  path: classPath(offering.id),
+                  label: offering.title,
+                  detail: offering.organization + " · " + offering.description,
+                })),
+              ...pilotLessons.map((lesson) => ({
+                path: classPath(pilotClass.id, { lesson: lesson.id, tab: "overview" }),
+                label: lesson.title,
+                detail: pilotClass.title + " · " + lesson.detail,
+              })),
+            ],
+          },
+          {
+            id: "assignment-records",
+            label: "Assignments",
+            items: activities.map((activity) => ({
+              path: assignmentPath(activity.id),
+              label: activity.label,
+              detail: pilotClass.title + " · " + activity.detail,
+            })),
+          },
+          {
+            id: "resource-records",
+            label: "Resources and notes",
+            items: pilotLessons.flatMap((lesson) => [
+              {
+                path: classPath(pilotClass.id, { lesson: lesson.id, tab: "resources" }),
+                label: lesson.title + " resources",
+                detail: "Session worksheet and practice guide",
+              },
+              {
+                path: classPath(pilotClass.id, { lesson: lesson.id, tab: "notes" }),
+                label: lesson.title + " notes",
+                detail: "Personal session notes",
+              },
+            ]),
+          },
+          {
+            id: "people-records",
+            label: "People",
+            items: [{ path: "/people/teacher", label: instructorFor(state).name, detail: "Class instructor" }],
+          },
+          {
+            id: "message-records",
+            label: "Messages",
+            items: [
+              {
+                path: messageThreadPath(),
+                label: "Welcome to AI & Digital Skills",
+                detail: instructorFor(state).name,
+                keywords: state.replies.map((reply) => reply.body).join(" "),
+              },
+            ],
+          },
+        ]
+      : [];
+  const recordDestinations = recordGroups.flatMap((group) => group.items);
+  const searchable = [
+    ...destinations.map((entry) => ({ path: entry.path, label: entry.label, detail: "Workspace page" })),
+    ...recordDestinations,
+  ];
+  const destinationIds = new Set(searchable.map((entry) => entry.path));
   function storedPaths(value: string | undefined): string[] {
     try {
       const parsed: unknown = JSON.parse(value ?? "[]");
@@ -569,7 +659,34 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   }
   const recent = storedPaths(accountValues.recentDestinations).filter((id) => destinationIds.has(id));
   const favorites = storedPaths(accountValues.favoriteDestinations).filter((id) => destinationIds.has(id));
-  const currentDestination = destinations.find((entry) => entry.path === path);
+  const currentDestination = searchable.find((entry) => entry.path === path);
+  const recentEligible = destinationIds.has(path) && path !== homeFor(activeRole);
+  useEffect(() => {
+    if (!recentEligible) return;
+    const values = accountPreferences[activeRole] ?? {};
+    let previous: string[] = [];
+    try {
+      const parsed: unknown = JSON.parse(values.recentDestinations ?? "[]");
+      if (Array.isArray(parsed)) previous = parsed.filter((id): id is string => typeof id === "string");
+    } catch {
+      // Ignore invalid local preferences.
+    }
+    if (previous[0] === path) return;
+    const next = {
+      ...accountPreferences,
+      [activeRole]: {
+        ...values,
+        recentDestinations: JSON.stringify([path, ...previous.filter((id) => id !== path)].slice(0, 12)),
+      },
+    };
+    setAccountPreferences(next);
+    try {
+      localStorage.setItem(accountStorageKey, JSON.stringify(next));
+      setAccountStorageFailed(false);
+    } catch {
+      setAccountStorageFailed(true);
+    }
+  }, [path, activeRole, recentEligible, accountPreferences]);
   const isFavorite = favorites.includes(path);
   const toggleFavorite = () => {
     if (!currentDestination) return;
@@ -669,18 +786,24 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     label,
     items: destinations.filter((entry) => navCategory(entry) === label),
   }));
-  const matchesSearch = (entry: (typeof destinations)[number]) =>
-    entry.label.toLocaleLowerCase().includes(searchQuery.trim().toLocaleLowerCase());
+  const matchesSearch = (entry: { label: string; detail?: string; keywords?: string }) => {
+    const haystack = [entry.label, entry.detail, entry.keywords].filter(Boolean).join(" ").toLocaleLowerCase();
+    return searchQuery
+      .trim()
+      .toLocaleLowerCase()
+      .split(/\s+/)
+      .every((term) => haystack.includes(term));
+  };
   const searchGroups = [
     {
       id: "favorites",
       label: "Favorites",
-      items: destinations.filter((entry) => favorites.includes(entry.path) && matchesSearch(entry)),
+      items: searchable.filter((entry) => favorites.includes(entry.path) && matchesSearch(entry)),
     },
     {
       id: "recent",
       label: "Recent destinations",
-      items: recent.flatMap((id) => destinations.filter((entry) => entry.path === id && matchesSearch(entry))),
+      items: recent.flatMap((id) => searchable.filter((entry) => entry.path === id && matchesSearch(entry))),
     },
     ...navigationGroups.map((group) => ({ ...group, items: group.items.filter(matchesSearch) })),
   ].map((group) => ({
@@ -688,6 +811,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     label: group.label,
     items: group.items.map((entry) => ({ id: entry.path, label: entry.label, detail: group.label })),
   }));
+  searchGroups.push(
+    ...recordGroups.map((group) => ({
+      id: group.id,
+      label: group.label,
+      items: searchQuery.trim()
+        ? group.items.filter(matchesSearch).map((entry) => ({ id: entry.path, label: entry.label, detail: entry.detail }))
+        : [],
+    })),
+  );
   const workspaceCommands = [
     {
       id: "action:appearance",
@@ -801,7 +933,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             actionLabel: "View assignment",
             actionAllowed: true,
           }))}
-        onTaskOpen={() => navigate(routes.assignments.path)}
+        onTaskOpen={(id) => navigate(assignmentPath(id))}
         releasedGrades={[
           {
             id: "a1",
@@ -910,8 +1042,21 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         onOpen={open}
       />
     );
-  } else if (route.kind === "class" && route.classId === pilotClass.id) {
-    page = <ClassExperience key={epoch} state={state} update={update} />;
+  } else if (
+    route.kind === "class" &&
+    route.classId === pilotClass.id &&
+    (!route.lesson || pilotLessons.some((lesson) => lesson.id === route.lesson))
+  ) {
+    page = (
+      <ClassExperience
+        key={epoch}
+        state={state}
+        update={update}
+        lessonId={route.lesson}
+        tab={route.tab}
+        storageFailed={storageFailed}
+      />
+    );
   } else if (route.kind === "class" && demoOfferings.some((offering) => offering.id === route.classId)) {
     page = <DemoOfferingClass key={route.classId + epoch} id={route.classId} state={state} update={update} go={navigate} />;
   } else if (route.kind === "demoRegistration") {
@@ -1168,7 +1313,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         onManageNotification={(item, action) =>
           saveAccountValues(manageNotification(accountValues, item, action, new Date().toISOString()))
         }
-        key={route.kind + activeRole + epoch}
+        key={route.kind + activeRole + epoch + (route.kind === "messages" ? path : "")}
         kind={route.kind as SharedKind}
         calendarDate={route.kind === "calendar" && "date" in route ? route.date : undefined}
         calendarScope={"scope" in route ? route.scope : undefined}
@@ -1176,6 +1321,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           (route.kind === "calendar" || route.kind === "event") && "eventId" in route ? route.eventId : undefined
         }
         assignmentId={route.kind === "assignments" && "assignmentId" in route ? route.assignmentId : undefined}
+        threadId={route.kind === "messages" && "threadId" in route ? route.threadId : undefined}
         persona={activeRole}
         state={state}
         update={update}
@@ -1519,13 +1665,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           const next = collapsed.includes(id) ? collapsed.filter((item) => item !== id) : [...collapsed, id];
           saveAccountValues({ ...accountValues, collapsedNavigationGroups: JSON.stringify(next) });
         }}
-        onNavigate={(item) => {
-          if (!destinationIds.has(item.id)) return;
-          saveAccountValues({
-            ...accountValues,
-            recentDestinations: JSON.stringify([item.id, ...recent.filter((id) => id !== item.id)].slice(0, 12)),
-          });
-        }}
         automaticCollapse={accountValues.navigationLayout === "Automatic"}
         collapsed={
           accountValues.navigationLayout === "Automatic" ? undefined : accountValues.navigationLayout === "Icons only"
@@ -1739,12 +1878,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             }
             if (!destinationIds.has(result.id)) return;
             guardAccountAction(() => {
-              saveAccountValues({
-                ...accountValues,
-                recentDestinations: JSON.stringify(
-                  [result.id, ...recent.filter((id) => id !== result.id)].slice(0, 12),
-                ),
-              });
               setFocusMode(false);
               navigate(result.id);
             });

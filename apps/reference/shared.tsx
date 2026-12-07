@@ -50,6 +50,7 @@ export function SharedExperience({
   calendarScope,
   eventId,
   assignmentId,
+  threadId,
   notificationValues = {},
   notificationClock,
   onManageNotification,
@@ -65,6 +66,7 @@ export function SharedExperience({
   calendarScope?: CalendarScope;
   eventId?: string;
   assignmentId?: string;
+  threadId?: string;
   notificationValues?: Record<string, string>;
   notificationClock?: string;
   queueSize?: "compact" | "standard" | "wide";
@@ -72,7 +74,7 @@ export function SharedExperience({
   onManageNotification?: (item: NotificationItem, action: "snooze" | "resume" | "mute" | "follow" | "unfollow") => void;
 }) {
   const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState(false);
+  const [selected, setSelected] = useState(threadId === "welcome");
   const [draft, setDraft] = useState({ subject: "", body: "" });
   const [filter, setFilter] = useState<"all" | "unread">("all");
 

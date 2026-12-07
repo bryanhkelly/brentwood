@@ -16,7 +16,7 @@ import {
   notificationDeliveryHistory,
   manageNotification,
 } from "./notification-state.ts";
-import { classPath, resolveRoute, staffClassPath } from "./routes.ts";
+import { classPath, messageThreadPath, resolveRoute, staffClassPath } from "./routes.ts";
 import { acceptFaculty, approveOffering, inviteFaculty, publishOffering, submitOffering } from "./educator-state.ts";
 import { publishCurriculum } from "../../src/reference/fixtures/curriculum-state.ts";
 import {
@@ -60,6 +60,18 @@ test("catalog destinations resolve; malformed and unknown routes do not", () => 
   assert.deepEqual(resolveRoute(classPath("digital")), { kind: "class", classId: "digital" });
   assert.deepEqual(resolveRoute("/learning/classes/%"), { kind: "missing" });
   assert.deepEqual(resolveRoute("/unknown"), { kind: "missing" });
+});
+
+test("learner deep links preserve lesson, tab and message thread context", () => {
+  assert.deepEqual(resolveRoute(classPath("digital", { lesson: "practice", tab: "notes" })), {
+    kind: "class",
+    classId: "digital",
+    lesson: "practice",
+    tab: "notes",
+  });
+  assert.deepEqual(resolveRoute(classPath("digital", { tab: "invalid" })), { kind: "missing" });
+  assert.deepEqual(resolveRoute(classPath("digital", { lesson: "%" })), { kind: "missing" });
+  assert.deepEqual(resolveRoute(messageThreadPath()), { kind: "messages", threadId: "welcome" });
 });
 
 test("instructor and facilitator routes retain their reference persona", () => {
