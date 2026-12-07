@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { examplePortrait } from "./fixtures/example-record-images";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
@@ -113,6 +114,7 @@ function LearnerHome() {
           ...classes[0]!,
           organization: "Community Learning Network",
           instructors: ["Jordan Williams"],
+          instructorProfiles: [{ name: "Jordan Williams", photoSrc: examplePortrait, href: "#instructor" }],
           delivery: "Independent learning",
           progress: { value: 2, max: 4, description: "2 of 4 lessons completed" },
           openAllowed: true,
@@ -186,7 +188,10 @@ export const Interactive: Story = {
     await expect(canvas.getByText("Badge · not issued")).toBeVisible();
     const hero = within(canvas.getByRole("region", { name: "Digital information skills", exact: true }));
     await expect(hero.getByRole("heading", { name: "Digital information skills", level: 2 })).toBeVisible();
-    await expect(hero.getByText("Community Learning Network · Jordan Williams · Independent learning")).toBeVisible();
+    await expect(hero.getByText("Community Learning Network · Independent learning")).toBeVisible();
+    await expect(hero.getByRole("link", { name: "Jordan Williams" })).toHaveAttribute("href", "#instructor");
+    await expect(hero.getByRole("heading", { name: "Your instructor" })).toBeVisible();
+    await expect(canvasElement.querySelector("[data-learner-resume-hero] img")).toHaveAttribute("src", examplePortrait);
     await expect(hero.getByText("Evaluate information sources")).toBeVisible();
     await expect(hero.queryByText("Digital information skills progress")).not.toBeInTheDocument();
     await expect(hero.getByText("50%")).toBeVisible();
@@ -227,6 +232,7 @@ export const DirectResume: Story = {
         description: "Community health learning",
         organization: "Community University",
         instructors: ["Riley James"],
+        instructorProfiles: [{ name: "Riley James", href: "#faculty" }],
         delivery: "Hybrid",
         next: "Community resources",
         href: "#class",
@@ -242,5 +248,7 @@ export const DirectResume: Story = {
     await expect(hero.getByRole("link", { name: "Continue learning" })).toHaveAttribute("href", "#lesson");
     await expect(hero.getByRole("link", { name: "View class details" })).toHaveAttribute("href", "#class");
     await expect(hero.getByText("33%")).toBeVisible();
+    await expect(hero.getByRole("link", { name: "Riley James" })).toHaveAttribute("href", "#faculty");
+    await expect(hero.getByText("RJ", { exact: true })).toBeVisible();
   },
 };
