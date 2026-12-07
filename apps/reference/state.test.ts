@@ -280,8 +280,16 @@ test("website program projection excludes unpublished and other-site offerings",
 });
 
 test("survey and guardian decisions persist in the shared reference state", () => {
-  const next = { ...initialState(), groupPermission: true, surveyOpen: true, surveyResponse: "Useful practice." };
+  const next = {
+    ...initialState(),
+    groupPermission: true,
+    surveyOpen: true,
+    surveyStage: "invited" as const,
+    surveyResponse: "Useful practice.",
+  };
   assert.deepEqual(restoreState(JSON.stringify(next)), next);
+  const legacy = { ...next, surveyStage: undefined, surveyQuestion: undefined };
+  assert.deepEqual(restoreState(JSON.stringify(legacy)), next);
   assert.equal(initialState().groupPermission, false);
   assert.equal(initialState().surveyOpen, false);
 });
