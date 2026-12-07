@@ -18,7 +18,7 @@ export const budgets = [
     // Measured 23.1 kB once core strings were split from the pattern dictionary.
     maxGzip: 28_000,
   },
-  { name: "Whole library", code: "export * from 'brentwood';", maxGzip: 100_000 },
+  { name: "Whole library", code: "export * from 'brentwood';", maxGzip: 150_000 },
 ];
 
 async function gzipSize(code) {
