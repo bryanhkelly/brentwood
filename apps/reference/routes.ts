@@ -295,6 +295,12 @@ export const routes = {
     label: "Published website preview",
     icon: "site",
   },
+  shcuExecutive: {
+    path: "/executive/shcu",
+    catalogId: "intelligence.intelligence",
+    label: "Home",
+    icon: "home",
+  },
   intelligence: {
     path: "/intelligence",
     catalogId: "intelligence.intelligence",
@@ -707,7 +713,7 @@ export function resolveRoute(path: string) {
       ...(recordScope ? { scope: recordScope } : {}),
     } as const;
   const organizationReport =
-    /^\/workspace\/reporting\/(national-denomination|regional-jurisdiction|local-congregation|community-university|theological-institute|secondary-academy)$/.exec(
+    /^\/workspace\/reporting\/(national-denomination|regional-jurisdiction|local-congregation|community-university|shcu|theological-institute|secondary-academy)$/.exec(
       path,
     );
   if (organizationReport) return { kind: "scopedReporting", organizationId: organizationReport[1]! } as const;
@@ -796,7 +802,7 @@ export function resolveRoute(path: string) {
   if (path === routes.organizations.path) return { kind: "organizations" } as const;
   if (path === routes.organization.path) return { kind: "organization" } as const;
   const demoOrganization =
-    /^\/organizations\/(national-denomination|regional-jurisdiction|local-congregation|community-university|theological-institute|secondary-academy)$/.exec(
+    /^\/organizations\/(national-denomination|regional-jurisdiction|local-congregation|community-university|shcu|theological-institute|secondary-academy)$/.exec(
       path,
     );
   if (demoOrganization) return { kind: "organization", recordId: demoOrganization[1]! } as const;
@@ -834,6 +840,7 @@ export function resolveRoute(path: string) {
   if (path === "/launch/staff") return { kind: "launchOnboarding", audience: "staff" } as const;
   if (path === "/launch/hub/school") return { kind: "launch" } as const;
   if (path === routes.launch.path) return { kind: "launch" } as const;
+  if (path === routes.shcuExecutive.path) return { kind: "shcuExecutive" } as const;
   if (path === routes.intelligence.path) return { kind: "intelligence" } as const;
   if (path === routes.geography.path) return { kind: "geography" } as const;
   if (path === routes.funding.path) return { kind: "funding" } as const;
