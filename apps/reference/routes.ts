@@ -317,6 +317,7 @@ export const routes = {
     label: "Community impact",
     icon: "reporting",
   },
+  scopedReporting: { path: "/workspace/reporting", catalogId: "intelligence.reports", label: "Reporting & Intelligence", icon: "reporting" },
   reports: { path: "/reports", catalogId: "intelligence.reports", label: "Operational reports", icon: "reporting" },
   analysis: {
     path: "/reports/participation",
@@ -510,6 +511,7 @@ export function accountSectionPath(section: AccountSection) {
 }
 
 export function resolveRoute(path: string) {
+  if (path === routes.scopedReporting.path) return { kind: "scopedReporting" } as const;
   const accountSection = accountSections.find((section) => accountSectionPath(section.id) === path);
   if (accountSection) return { kind: "personalAccount", section: accountSection.id } as const;
   if (path === routes.practice.path) return { kind: "practice" } as const;

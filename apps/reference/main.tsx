@@ -56,6 +56,7 @@ import {
   manageNotification,
 } from "./notification-state";
 import { StaffClass, StaffHome } from "./staff";
+import { homeEditorial, homeGreeting, scopeMeasures, ScopedReporting, WorkspaceIntelligenceSummary } from "./home-intelligence";
 import { extendedPages } from "./extended";
 import { PlatformAdministration, ProfessionalServices } from "../../src/reference/fixtures/operational-examples";
 import { Billing } from "../../src/reference/fixtures/billing-example";
@@ -516,6 +517,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   : activeRole === "facilitation"
                     ? [routes.facilitation, routes.session, routes.display, routes.calendar]
                     : [routes[activeRole], routes.calendar];
+  const isHome = path === homeFor(activeRole);
+  const measures = scopeMeasures(activeRole, state);
+  const editorial = homeEditorial(activeRole, state, accountValues, notificationClock);
+  const greeting = homeGreeting(identity.name, accountValues, notificationClock);
   const attendance = attendanceFor(state, "alex");
   const item = {
     id: pilotClass.id,
@@ -527,7 +532,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   };
   const open = (id: string) => navigate(classPath(id));
   let page: ReactNode;
-  if (route.kind === "personalAccount") {
+  if (route.kind === "scopedReporting") {
+    page = <ScopedReporting persona={activeRole} state={state} asOf={notificationClock} />;
+  } else if (route.kind === "personalAccount") {
     page = (
       <AccountExperience
         key={activeRole + route.section + epoch}
@@ -1215,6 +1222,23 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       timeZone={accountValues.timezone ?? "America/Los_Angeles"}
     >
       <ProductShell
+        homePresentation={
+          isHome
+            ? {
+                ...greeting,
+                wallpaper: accountValues.homeWallpaper !== "Hide",
+                editorial: editorial.length ? (
+                  <RotatingDashboardBanner
+                    items={editorial}
+                    presentation="hero"
+                    label="Community highlights"
+                    autoAdvance={accountValues.motion !== "Prefer reduced motion"}
+                  />
+                ) : undefined,
+                intelligence: <WorkspaceIntelligenceSummary scope={measures} />,
+              }
+            : undefined
+        }
         navigationMode={inAccount ? "none" : "workspace"}
         supportPanelRef={setGuidancePanelTarget}
         automaticCollapse={accountValues.navigationLayout === "Automatic"}
@@ -1231,7 +1255,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 {
                   id: "learning",
                   label: activeRole === "dashboard" ? "Learning" : "Workspace",
-                  items: navEntries.map((entry) => ({
+                  items: [navEntries[0]!, routes.scopedReporting, ...navEntries.slice(1)].map((entry) => ({
                     id: entry.path,
                     label: entry.label,
                     icon: <ProductIcon name={entry.icon} />,

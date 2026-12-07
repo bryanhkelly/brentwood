@@ -202,7 +202,7 @@ export interface DashboardBannerItem {
   imageSrc?: string;
   title: string;
   subtitle?: string;
-  href: string;
+  href?: string;
   label?: string;
   publisher?: string;
 }
@@ -285,7 +285,7 @@ export function RotatingDashboardBanner({
       }}
     >
       <div role="group" aria-roledescription={strings.dashboard.slide} aria-label={position}>
-        {presentation === "hero" ? (
+        {presentation === "hero" || !item.href ? (
           <div className="space-y-1 text-foreground">
             <p className="text-base font-semibold [overflow-wrap:anywhere]">{item.title}</p>
             {item.subtitle && <p className="text-sm [overflow-wrap:anywhere]">{item.subtitle}</p>}
