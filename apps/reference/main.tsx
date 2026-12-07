@@ -1860,6 +1860,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             <Tooltip content="Ask" describe={false}>
               <Button
                 variant="ghost"
+                size="icon"
                 aria-label="Ask"
                 aria-pressed={askOpen || route.kind === "assistant"}
                 onClick={() => {
@@ -1867,7 +1868,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 }}
                 disabled={route.kind === "assistant"}
               >
-                <ProductIcon name="ai" size="emphasis" /> Ask
+                <ProductIcon name="ai" size="emphasis" />
               </Button>
             </Tooltip>
             <Tooltip content="Search workspace (Ctrl/Cmd+K)" describe={false}>

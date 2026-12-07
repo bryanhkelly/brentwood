@@ -2,7 +2,13 @@ import { CompletionPage, DiscoveryPage, NotFoundPage, PersonalActivityPage } fro
 import { pilotLessons } from "../../src/reference/fixtures/pilot-learning";
 import { classPath, routes } from "./routes";
 import { ecosystemOfferings, demoRegistrationPath } from "./ecosystem-state";
-import { leadershipEvidence, leadershipRequirements, offeringCompletion, updateCompletion, type PilotState } from "./state";
+import {
+  leadershipEvidence,
+  leadershipRequirements,
+  offeringCompletion,
+  updateCompletion,
+  type PilotState,
+} from "./state";
 import {
   applyCompletionCorrection,
   approveCompletionCorrection,
@@ -25,7 +31,8 @@ export function LearningOperations({ state, update, go, kind, leadership = false
     const scoped = offeringId ? offeringCompletion(state, offeringId) : undefined;
     if (scoped && !scoped.offering)
       return <NotFoundPage message="Completion offering unavailable." onReturn={() => go(routes.learning.path)} />;
-    const required = scoped?.required ?? (leadership ? leadershipRequirements : pilotLessons.map((lesson) => lesson.id));
+    const required =
+      scoped?.required ?? (leadership ? leadershipRequirements : pilotLessons.map((lesson) => lesson.id));
     const completed = scoped?.completed ?? (leadership ? leadershipEvidence(state) : state.completed);
     const current = scoped?.current ?? (leadership ? state.leadershipCompletion : state.completion);
     const save = (next: typeof current) =>

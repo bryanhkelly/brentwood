@@ -1,5 +1,14 @@
 import { useState } from "react";
-import { Button, ClassRegistrationPage, Field, LearnerClassPage, NotFoundPage, Select, Stack, Typography } from "@becomuna/brentwood";
+import {
+  Button,
+  ClassRegistrationPage,
+  Field,
+  LearnerClassPage,
+  NotFoundPage,
+  Select,
+  Stack,
+  Typography,
+} from "@becomuna/brentwood";
 import {
   completeDemoLesson,
   consentAfterSchool,
@@ -188,9 +197,13 @@ export function DemoOfferingClass({ id, state, update, go, lessonId }: Props & {
                       Submit knowledge assessment
                     </Button>
                     {state.leadershipAssessmentPassed ? (
-                      <Typography as="p" role="status">Knowledge assessment passed.</Typography>
+                      <Typography as="p" role="status">
+                        Knowledge assessment passed.
+                      </Typography>
                     ) : attempted ? (
-                      <Typography as="p" role="status">Review the material and try again.</Typography>
+                      <Typography as="p" role="status">
+                        Review the material and try again.
+                      </Typography>
                     ) : null}
                   </>
                 )}

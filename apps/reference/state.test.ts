@@ -1262,7 +1262,8 @@ test("pilot public enrollment cannot bypass launch readiness; registrar placemen
 });
 
 test("leadership credential requires independent assessment and a reviewed completion", async () => {
-  const { credentialProjection, leadershipConfirmed, leadershipEvidence, leadershipRequirements } = await import("./state.ts");
+  const { credentialProjection, leadershipConfirmed, leadershipEvidence, leadershipRequirements } =
+    await import("./state.ts");
   const { confirmCompletion, issueCompletion } = await import("../../src/reference/fixtures/completion-state.ts");
   const { demoOfferings, enrollDemo, completeDemoLesson } = await import("./ecosystem-state.ts");
   const offering = demoOfferings.find((item) => item.id === "demo-leadership")!;
@@ -1270,11 +1271,17 @@ test("leadership credential requires independent assessment and a reviewed compl
   state = { ...state, ecosystem: enrollDemo(state.ecosystem, offering.id) };
   for (const lesson of offering.lessons)
     state = { ...state, ecosystem: completeDemoLesson(state.ecosystem, offering.id, lesson) };
-  assert.equal(confirmCompletion(state.leadershipCompletion, leadershipRequirements, leadershipEvidence(state)), state.leadershipCompletion);
+  assert.equal(
+    confirmCompletion(state.leadershipCompletion, leadershipRequirements, leadershipEvidence(state)),
+    state.leadershipCompletion,
+  );
   state = { ...state, leadershipAssessmentPassed: true };
   const decision = confirmCompletion(state.leadershipCompletion, leadershipRequirements, leadershipEvidence(state));
   assert.equal(credentialProjection({ ...state, leadershipCompletion: decision }).length, 0);
-  state = { ...state, leadershipCompletion: issueCompletion(decision, leadershipRequirements, leadershipEvidence(state)) };
+  state = {
+    ...state,
+    leadershipCompletion: issueCompletion(decision, leadershipRequirements, leadershipEvidence(state)),
+  };
   const restored = restoreState(JSON.stringify(state));
   assert.equal(leadershipConfirmed(restored), true);
   assert.equal(credentialProjection(restored)[0]?.title, "National Leadership Initiative");

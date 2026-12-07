@@ -12,7 +12,15 @@ import {
   type ReportMeasureContext,
 } from "@becomuna/brentwood";
 import { activities } from "../../src/reference/fixtures/pilot-teaching";
-import { attendanceFor, enrolledPeople, leadershipConfirmed, offeringCompletion, progress, siteProjection, type PilotState } from "./state";
+import {
+  attendanceFor,
+  enrolledPeople,
+  leadershipConfirmed,
+  offeringCompletion,
+  progress,
+  siteProjection,
+  type PilotState,
+} from "./state";
 import { routes } from "./routes";
 import type { Persona } from "./persona";
 import { demoOfferings, demoEnrollmentCount, demoCompletionCount, ecosystemOfferings } from "./ecosystem-state";

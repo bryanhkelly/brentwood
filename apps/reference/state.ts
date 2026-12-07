@@ -340,7 +340,8 @@ export function restoreState(raw: string | null): PilotState {
       ecosystem["demo-after-school"] = [];
     return reconcileLaunchReadiness({
       ecosystem,
-      leadershipAssessmentPassed: Object.hasOwn(ecosystem, "demo-leadership") && value.leadershipAssessmentPassed === true,
+      leadershipAssessmentPassed:
+        Object.hasOwn(ecosystem, "demo-leadership") && value.leadershipAssessmentPassed === true,
       leadershipCompletion: restoreCompletion(value.leadershipCompletion, leadershipRequirements),
       offeringCompletions: restoreOfferingCompletions(
         value.offeringCompletions,
@@ -614,7 +615,9 @@ export function restoreOfferingCompletions(
   const entries = raw as Record<string, unknown>;
   return Object.fromEntries(
     offerings
-      .filter((offering) => reviewedOfferingIds.some((id) => id === offering.id) && Object.hasOwn(ecosystem, offering.id))
+      .filter(
+        (offering) => reviewedOfferingIds.some((id) => id === offering.id) && Object.hasOwn(ecosystem, offering.id),
+      )
       .filter((offering) => Object.hasOwn(entries, offering.id))
       .map((offering) => [offering.id, restoreCompletion(entries[offering.id], offering.lessons)]),
   );
@@ -657,7 +660,8 @@ export function credentialProjection(state: PilotState) {
         id: id + "-completion-" + award.id,
         title: offering.title,
         period: "December 2026",
-        detail: id === "demo-ministry" ? "Fictional noncredit ministry certificate" : "Local digital-skills achievement",
+        detail:
+          id === "demo-ministry" ? "Fictional noncredit ministry certificate" : "Local digital-skills achievement",
         status:
           current.decisions.at(-1)?.id === award.decisionId && confirmed
             ? { label: "Confirmed", tone: "success" as const }

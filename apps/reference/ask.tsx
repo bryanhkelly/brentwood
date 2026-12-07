@@ -108,14 +108,15 @@ function response(question: string, id: string, props: AskProps, previous: reado
   if (/current page|context|where am i/.test(query))
     return reply("Your current page is " + context + ". Your active scope is " + scope.scope + ".");
   if (isInstitutional(contextPath)) {
-    return reply("This is a separate institutional admissions queue. Review applications in the current institutional workspace. Ask does not execute institutional admission commands in this demo.");
+    return reply(
+      "This is a separate institutional admissions queue. Review applications in the current institutional workspace. Ask does not execute institutional admission commands in this demo.",
+    );
   }
   if (persona === "siteHome" && /launch|readiness|requirements|safeguarding/.test(query)) {
     const rows = launchPreparationEvidence(state);
-    return reply(
-      rows.map((row) => row.title + ": " + row.status + " — " + row.evidence).join("\n"),
-      [{ id: "launch", label: "Launch Studio readiness records", href: "#" + routes.launch.path }],
-    );
+    return reply(rows.map((row) => row.title + ": " + row.status + " — " + row.evidence).join("\n"), [
+      { id: "launch", label: "Launch Studio readiness records", href: "#" + routes.launch.path },
+    ]);
   }
   if (/weekly|every friday|every week/.test(query) && /report|summary|progress/.test(query)) {
     return reply(
@@ -145,7 +146,7 @@ function response(question: string, id: string, props: AskProps, previous: reado
   ) {
     return reply(
       "Here is a four-session example curriculum for older adults. It is an editable draft, not published instruction.\n" +
-        courseLessons.map(([title, body], i) => (i + 1) + ". " + title + " — " + body).join("\n"),
+        courseLessons.map(([title, body], i) => i + 1 + ". " + title + " — " + body).join("\n"),
       undefined,
       {
         id,
@@ -168,7 +169,8 @@ function response(question: string, id: string, props: AskProps, previous: reado
         id,
         kind: "watch",
         summary: "Monitor pilot enrollment at 90% capacity",
-        details: "Saves a local watch in My activities and compares it to the current pilot roster whenever Ask is open.",
+        details:
+          "Saves a local watch in My activities and compares it to the current pilot roster whenever Ask is open.",
         state: "proposed",
       },
     );
@@ -272,7 +274,11 @@ export function ReferenceAsk(props: AskProps) {
           : answer,
       ],
     };
-    persist({ ...history, active: next.id, threads: [next, ...history.threads.filter((entry) => entry.id !== next.id)] });
+    persist({
+      ...history,
+      active: next.id,
+      threads: [next, ...history.threads.filter((entry) => entry.id !== next.id)],
+    });
     setDraft("");
     setAttachments([]);
   };
@@ -400,9 +406,7 @@ export function ReferenceAsk(props: AskProps) {
       ? ["Approve the pending application for Morgan Chen."]
       : []),
     ...(props.persona === "registrar" || props.persona === "siteHome" ? ["Monitor enrollment capacity."] : []),
-    ...(props.persona === "practice" || props.persona === "siteHome"
-      ? ["Create an AI course for older adults."]
-      : []),
+    ...(props.persona === "practice" || props.persona === "siteHome" ? ["Create an AI course for older adults."] : []),
     ...(props.persona === "dashboard" ? ["Help me study and practice."] : []),
   ];
   return (
@@ -421,7 +425,8 @@ export function ReferenceAsk(props: AskProps) {
                 <Input value={memoryDraft} onChange={(event) => setMemoryDraft(event.target.value)} maxLength={240} />
               </Field>
               <Typography as="p" variant="caption" tone="muted">
-                Explicitly saved browser-local context, scoped to this fictional persona. Do not enter private information.
+                Explicitly saved browser-local context, scoped to this fictional persona. Do not enter private
+                information.
               </Typography>
               <Button onClick={() => props.onSave({ ...props.values, askMemory: memoryDraft.trim() })}>
                 Save preference
@@ -492,8 +497,8 @@ export function ReferenceAsk(props: AskProps) {
                     hint={site.enrolled + " of " + site.capacity + " places"}
                   />
                   <Typography as="p">
-                    {site.enrolled * 100 >= history.watch.threshold * site.capacity ? "Threshold reached" : "Watching"} ·
-                    90% capacity
+                    {site.enrolled * 100 >= history.watch.threshold * site.capacity ? "Threshold reached" : "Watching"}{" "}
+                    · 90% capacity
                   </Typography>
                   <Link href={"#" + routes.scopedReporting.path}>View current reporting</Link>
                   <Button variant="outline" onClick={() => persist({ ...history, watch: undefined })}>
