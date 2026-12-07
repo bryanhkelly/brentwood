@@ -138,6 +138,60 @@ export function DemoOfferingClass({
       />
     );
   }
+  const workshop = offering.experienceProfile === "community-workshop";
+  if (workshop) {
+    return (
+      <LearnerClassPage
+        state={{
+          kind: "ready",
+          title: offering.title,
+          description: offering.description,
+          instructors: [],
+          experiencePresentation: "participation",
+          headerMetadata: [
+            { label: "Learning experience", value: "Community workshop" },
+            { label: "Delivery", value: offering.delivery },
+            { label: "Location", value: offering.site },
+          ],
+          session: { title: "Welcome", detail: offering.organization },
+          delivery: {
+            kind: "in-person",
+            title: "Workshop location",
+            detail: offering.site,
+          },
+          activities: [],
+          sessionTabId: "overview",
+          selectedTab: tab,
+          tabs: [
+            {
+              id: "overview",
+              label: "Overview",
+              content: <Typography as="p">No assignments or grades are required. Attend the sessions that interest you.</Typography>,
+            },
+            {
+              id: "schedule",
+              label: "Sessions",
+              content: (
+                <Stack>
+                  {offering.lessons.map((session) => (
+                    <Typography key={session} as="p">{session}</Typography>
+                  ))}
+                  <Typography as="p" tone="muted">Session dates have not been published in this demonstration.</Typography>
+                </Stack>
+              ),
+            },
+            {
+              id: "resources",
+              label: "Materials",
+              content: <Typography as="p">Workshop materials will appear here when the instructor shares them.</Typography>,
+            },
+          ],
+          actions: <Button variant="outline" onClick={() => go(routes.discovery.path)}>Discover more learning</Button>,
+        }}
+        onTabChange={setTab}
+      />
+    );
+  }
   return (
     <LearnerClassPage
       focused={focused}
