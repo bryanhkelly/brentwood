@@ -955,6 +955,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       organization: offering.organization,
       participation: "Noncredit learning",
       description: offering.description,
+      next: offering.lessons.find((lesson) => !completed.includes(lesson)),
       dates: "December 2026",
       delivery: offering.delivery,
       progress: { value: completed.length, max: offering.lessons.length },
@@ -1131,7 +1132,26 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     ) : (
       <NotFoundPage message="No personal enrollment in this class." onReturn={() => navigate(routes.learning.path)} />
     );
-  } else if (route.kind === "adult" || route.kind === "olderAdult" || (route.kind === "learning" && activeRole !== "dashboard")) {
+  } else if (route.kind === "adult" || route.kind === "olderAdult") {
+    page = (
+      <LearnerDashboardPage
+        welcome={{ title: greeting.greeting, context: greeting.date }}
+        classes={personalClasses.filter((entry) => entry.status.label !== "Completed")}
+        resume={personalClasses.find((entry) => entry.next)}
+        overallProgress={{
+          value: personalClasses.reduce((sum, entry) => sum + entry.progress.value, 0),
+          max: personalClasses.reduce((sum, entry) => sum + entry.progress.max, 0),
+        }}
+        upcoming={[]}
+        quickActions={
+          <DashboardShortcut title="My Learning" description="Your classes and achievements" icon={<ProductIcon name="class" />}>
+            <Link href={"#" + routes.learning.path} />
+          </DashboardShortcut>
+        }
+        onOpen={(id) => navigate(personalLearningPath(id))}
+      />
+    );
+  } else if (route.kind === "learning" && activeRole !== "dashboard") {
     page = <MyLearningPage key={activeRole} learnerName={identity.name} classes={personalClasses} onOpen={(id) => navigate(personalLearningPath(id))} achievements={<Panel title="Learning achievements"><Stack><Typography as="p">{personalClasses.filter((entry) => entry.status.label === "Completed").length} completed classes</Typography><Typography as="p" tone="muted">No issued credentials are supplied for this personal record yet.</Typography></Stack></Panel>} />;
   } else if (route.kind === "learning") {
     page = (
