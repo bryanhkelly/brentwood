@@ -442,6 +442,9 @@ try {
   for (const role of ["Site leader", "Lead instructor", "Registrar", "Room facilitator"]) {
     await page.getByRole("checkbox", { name: role, exact: true }).check();
   }
+  await page.getByLabel(/^Digital evidence date/).fill("2026-12-09");
+  await page.getByLabel(/^Digital evidence start time/).fill("14:30");
+  await page.getByLabel(/^Digital evidence end time/).fill("15:30");
   await page.getByRole("checkbox", { name: "Confirm existing class dates, time, room and capacity" }).check();
   await page.getByRole("textbox", { name: "Schedule and capacity notes" }).fill("Reviewed existing sessions");
   await page.getByRole("combobox", { name: /^Pilot funding model/ }).selectOption("free");
@@ -451,6 +454,8 @@ try {
   await stages.getByRole("button", { name: "Prepare", exact: true }).click();
   assert.equal(await page.getByRole("textbox", { name: "Room or learning space" }).inputValue(), "Room A");
   assert.equal(await page.getByRole("combobox", { name: /Dec 1 · Source evaluation space/ }).inputValue(), "room-1");
+  assert.equal(await page.getByLabel(/^Digital evidence date/).inputValue(), "2026-12-09");
+  assert.equal(await page.getByLabel(/^Digital evidence start time/).inputValue(), "14:30");
   for (const title of [
     "Program Catalog",
     "Facilities & Resources",
