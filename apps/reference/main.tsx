@@ -1210,7 +1210,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     );
   } else if (route.kind === "teaching" || route.kind === "facilitation") {
     const mode = route.kind === "teaching" ? "instructor" : "facilitator";
-    page = <StaffHome state={state} mode={mode} open={() => navigate(staffClassPath(pilotClass.id, mode))} openRoom={() => navigate(routes.session.path)} update={update} />;
+    page = (
+      <StaffHome
+        state={state}
+        mode={mode}
+        open={() => navigate(staffClassPath(pilotClass.id, mode))}
+        openRoom={() => navigate(routes.session.path)}
+        update={update}
+      />
+    );
   } else if (route.kind === "staffClass" && route.classId === pilotClass.id) {
     page = <StaffClass key={route.mode + epoch} mode={route.mode} state={state} update={update} />;
   } else if (
@@ -1334,7 +1342,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 kind: "ready",
                 profile: {
                   name: learner?.label ?? staff?.name ?? "",
-                  subtitle: learner ? "Learner" : staff?.role ?? "",
+                  subtitle: learner ? "Learner" : (staff?.role ?? ""),
                   facts: [
                     {
                       label: "Site",
