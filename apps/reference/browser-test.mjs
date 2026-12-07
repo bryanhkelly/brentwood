@@ -549,6 +549,7 @@ try {
   }
   await page.goto(origin + "/#/curriculum");
   await page.getByRole("button", { name: "AI & Digital Skills", exact: true }).click();
+  await page.getByRole("button", { name: "Approve saved draft" }).click();
   await page.getByRole("button", { name: "Publish saved curriculum" }).click();
   await page.getByText("Published version 1", { exact: true }).waitFor();
   await page.goto(origin + "/#/catalog");
@@ -560,6 +561,7 @@ try {
   await page.getByRole("textbox", { name: /Section title/ }).fill("Revised introduction");
   assert.equal(await page.getByRole("button", { name: "Publish saved curriculum" }).isDisabled(), true);
   await page.getByRole("button", { name: "Save draft" }).click();
+  await page.getByRole("button", { name: "Approve saved draft" }).click();
   await page.getByRole("button", { name: "Publish saved curriculum" }).click();
   await page.getByText("Published version 2", { exact: true }).waitFor();
   await page.goto(origin + "/#/catalog");
@@ -974,6 +976,7 @@ try {
   await verifySurface("independent-educator-practice");
   await page.goto(origin + "/#/teaching/curriculum");
   await page.getByRole("button", { name: "AI for Small Business", exact: true }).click();
+  await page.getByRole("button", { name: "Approve saved draft" }).click();
   await page.getByRole("button", { name: "Publish saved curriculum" }).click();
   await page.getByText("Published version 1", { exact: true }).waitFor();
   await verifySurface("independent-educator-curriculum");

@@ -56,6 +56,7 @@ import { restoreCampaigns, type CampaignRecord } from "../../src/reference/fixtu
 
 import {
   initialCurriculumSnapshot,
+  isCurriculumWithdrawn,
   restoreAuthoredCourses,
   type AuthoredCourse,
   restoreCurriculum,
@@ -912,7 +913,11 @@ export function adoptCurriculum(state: PilotState): PilotState {
 
 export function pinClassCurriculum(state: PilotState): PilotState {
   if (state.classCurriculumVersion !== null || state.deploymentCurriculumVersion === null) return state;
-  if (!state.curriculum.versions.some((item) => item.id === state.deploymentCurriculumVersion)) return state;
+  if (
+    !state.curriculum.versions.some((item) => item.id === state.deploymentCurriculumVersion) ||
+    isCurriculumWithdrawn(state.curriculum, state.deploymentCurriculumVersion)
+  )
+    return state;
   return { ...state, classCurriculumVersion: state.deploymentCurriculumVersion };
 }
 

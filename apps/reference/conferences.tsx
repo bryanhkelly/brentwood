@@ -85,7 +85,10 @@ export function ConferenceExperience({
         summary={[
           { label: "Series", value: state.series === "published" ? "Published" : state.series },
           { label: "Available appointments", value: String(slots.length) },
-          { label: "Booked appointments", value: String(state.bookings.filter((row) => row.state === "booked").length) },
+          {
+            label: "Booked appointments",
+            value: String(state.bookings.filter((row) => row.state === "booked").length),
+          },
         ]}
         supportingContent={
           guardian ? (
@@ -142,7 +145,9 @@ export function ConferenceExperience({
                     <Select
                       value={visibility}
                       onChange={(event) =>
-                        setVisibility(event.target.value === "staff_private" ? "staff_private" : "authorized_participants")
+                        setVisibility(
+                          event.target.value === "staff_private" ? "staff_private" : "authorized_participants",
+                        )
                       }
                     >
                       <option value="staff_private">Staff only</option>
@@ -174,7 +179,12 @@ export function ConferenceExperience({
           )}
           {slot && guardian && (
             <>
-              <RecordFacts items={[{ label: "Time", value: slot.label }, { label: "Learner", value: "Alex Morgan" }]} />
+              <RecordFacts
+                items={[
+                  { label: "Time", value: slot.label },
+                  { label: "Learner", value: "Alex Morgan" },
+                ]}
+              />
               <Button
                 disabled={!slots.some((row) => row.id === slot.id)}
                 onClick={() => {

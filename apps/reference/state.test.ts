@@ -1400,3 +1400,33 @@ test("conference replacement, private preparation and actual outcome persist sep
   assert.equal(cancelConference(completed, current.id), completed);
   assert.deepEqual(restoreState(JSON.stringify({ ...seed, conferences: completed })).conferences, completed);
 });
+
+test("curriculum review applies to exact saved content and withdrawal preserves historical versions", async () => {
+  const {
+    curriculumReviewDecision,
+    initialCurriculumSnapshot,
+    publishReviewedCurriculum,
+    reviewCurriculum,
+    withdrawCurriculum,
+  } = await import("../../src/reference/fixtures/curriculum-state.ts");
+  const { adoptCurriculum, pinClassCurriculum } = await import("./state.ts");
+  const draft = initialCurriculumSnapshot;
+  assert.equal(publishReviewedCurriculum(draft), draft);
+  const rejected = reviewCurriculum(draft, "rejected");
+  assert.equal(publishReviewedCurriculum(rejected), rejected);
+  const approved = reviewCurriculum(rejected, "approved");
+  const changed = { ...approved, draft: approved.draft.map((item) => ({ ...item, title: "Changed" })) };
+  assert.equal(curriculumReviewDecision(changed), undefined);
+  assert.equal(publishReviewedCurriculum(changed), changed);
+  const published = publishReviewedCurriculum(approved);
+  const pinned = pinClassCurriculum(adoptCurriculum({ ...initialState(), curriculum: published }));
+  const withdrawn = { ...pinned, curriculum: withdrawCurriculum(published, "Superseded source") };
+  assert.equal(withdrawn.curriculum.published, null);
+  assert.equal(withdrawn.classCurriculumVersion, 1);
+  assert.equal(adoptCurriculum(withdrawn), withdrawn);
+  const restored = restoreState(JSON.stringify(withdrawn));
+  assert.deepEqual(restored.curriculum, withdrawn.curriculum);
+  assert.equal(restored.classCurriculumVersion, 1);
+  const unpinned = { ...withdrawn, classCurriculumVersion: null };
+  assert.equal(pinClassCurriculum(unpinned), unpinned);
+});
