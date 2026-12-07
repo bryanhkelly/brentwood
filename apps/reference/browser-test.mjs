@@ -81,6 +81,20 @@ try {
   );
   await page.getByRole("button", { name: "December 7, 1 scheduled", exact: true }).click();
   await verifySurface("dashboard");
+  await page.getByRole("button", { name: "Add favorite", exact: true }).click();
+  await page.getByRole("button", { name: "Search workspace", exact: true }).click();
+  await page.getByRole("listbox").getByRole("group", { name: "Favorites" }).waitFor();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Control+k");
+  await page.getByRole("combobox", { name: /search/i }).fill("My classes");
+  await page.getByRole("option", { name: /My classes/ }).first().waitFor();
+  await page.keyboard.press("Enter");
+  await page.getByRole("heading", { name: "My learning", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Focus mode", exact: true }).click();
+  assert.equal(await page.locator("[data-product-shell] > aside").count(), 0);
+  await page.getByRole("button", { name: "Exit focus mode", exact: true }).click();
+  await page.getByRole("link", { name: "Home", exact: true }).click();
+  await page.getByRole("button", { name: "Remove favorite", exact: true }).click();
   // Real viewport and allocated-content checks for the shared workspace primitives.
   for (const width of [390, 768, 1366, 1920, 2560, 3440, 3840]) {
     await page.setViewportSize({ width, height: 1080 });

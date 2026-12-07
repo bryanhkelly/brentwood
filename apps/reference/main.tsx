@@ -31,6 +31,7 @@ import {
   Textarea,
   Typography,
   UnsavedChangesDialog,
+  WorkspaceSearchDialog,
 } from "@becomuna/brentwood";
 import "../../src/library.css";
 import "../../src/fonts.css";
@@ -301,6 +302,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const [epoch, setEpoch] = useState(0);
   const [guidancePanelTarget, setGuidancePanelTarget] = useState<HTMLDivElement | null>(null);
   const [storageFailed, setStorageFailed] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [focusMode, setFocusMode] = useState(false);
 
   useEffect(() => {
     const sync = () => {
@@ -525,6 +529,96 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   : activeRole === "facilitation"
                     ? [routes.facilitation, routes.session, routes.display, routes.calendar]
                     : [routes[activeRole], routes.calendar];
+  const destinations = [navEntries[0]!, routes.scopedReporting, ...navEntries.slice(1)];
+  const destinationIds = new Set(destinations.map((entry) => entry.path));
+  function storedPaths(value: string | undefined): string[] {
+    try {
+      const parsed: unknown = JSON.parse(value ?? "[]");
+      return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : [];
+    } catch {
+      return [];
+    }
+  }
+  const recent = storedPaths(accountValues.recentDestinations).filter((id) => destinationIds.has(id));
+  const favorites = storedPaths(accountValues.favoriteDestinations).filter((id) => destinationIds.has(id));
+  const currentDestination = destinations.find((entry) => entry.path === path);
+  const isFavorite = favorites.includes(path);
+  const toggleFavorite = () => {
+    if (!currentDestination) return;
+    const next = isFavorite ? favorites.filter((id) => id !== path) : [path, ...favorites].slice(0, 12);
+    saveAccountValues({ ...accountValues, favoriteDestinations: JSON.stringify(next) });
+  };
+  const showSearch = () => {
+    setSearchQuery("");
+    setSearchOpen(true);
+  };
+  useEffect(() => {
+    function keyboard(event: KeyboardEvent) {
+      if (
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.repeat ||
+        event.altKey ||
+        event.shiftKey ||
+        !(event.ctrlKey || event.metaKey) ||
+        event.key.toLowerCase() !== "k" ||
+        document.querySelector("dialog[open]")
+      ) return;
+      event.preventDefault();
+      showSearch();
+    }
+    window.addEventListener("keydown", keyboard);
+    return () => window.removeEventListener("keydown", keyboard);
+  }, []);
+  useEffect(() => {
+    setSearchOpen(false);
+    setFocusMode(false);
+  }, [activeRole]);
+  const categories: readonly { label: string; paths: readonly string[] }[] = [
+    {
+      label: "Community & schedule",
+      paths: [routes.calendar.path, routes.messages.path, routes.connect.path, routes.groups.path,
+        routes.guardianGroups.path, routes.conferences.path, routes.events.path],
+    },
+    {
+      label: "Records & progress",
+      paths: [routes.grades.path, routes.attendance.path, routes.records.path, routes.reportCards.path,
+        routes.credentials.path, routes.familyRecords.path, routes.staffAttendance.path, routes.scoring.path,
+        routes.completion.path],
+    },
+    {
+      label: "Learning & instruction",
+      paths: [routes.learning.path, routes.assignments.path, routes.classes.path, routes.programs.path,
+        routes.deployments.path, routes.curriculum.path, routes.educatorCurriculum.path, routes.offerings.path,
+        routes.session.path, routes.display.path],
+    },
+    {
+      label: "Marketplace & commerce",
+      paths: [routes.discovery.path, routes.serviceDiscovery.path, routes.catalog.path, routes.curriculumMarketplace.path,
+        routes.siteLicensing.path, routes.publisherLicensing.path, routes.billing.path, routes.procurement.path,
+        routes.educatorEarnings.path, routes.educatorAgreements.path, routes.educatorServices.path],
+    },
+  ];
+  const navCategory = (entry: (typeof destinations)[number]) =>
+    entry === destinations[0] || entry === routes.scopedReporting
+      ? "Overview"
+      : categories.find((category) => category.paths.includes(entry.path))?.label ?? "Workspace tools";
+  const navigationGroups = Array.from(new Set(destinations.map(navCategory))).map((label) => ({
+    id: label,
+    label,
+    items: destinations.filter((entry) => navCategory(entry) === label),
+  }));
+  const matchesSearch = (entry: (typeof destinations)[number]) =>
+    entry.label.toLocaleLowerCase().includes(searchQuery.trim().toLocaleLowerCase());
+  const searchGroups = [
+    { id: "favorites", label: "Favorites", items: destinations.filter((entry) => favorites.includes(entry.path) && matchesSearch(entry)) },
+    { id: "recent", label: "Recent destinations", items: recent.flatMap((id) => destinations.filter((entry) => entry.path === id && matchesSearch(entry))) },
+    ...navigationGroups.map((group) => ({ ...group, items: group.items.filter(matchesSearch) })),
+  ].map((group) => ({
+    id: group.id,
+    label: group.label,
+    items: group.items.map((entry) => ({ id: entry.path, label: entry.label, detail: group.label })),
+  }));
   const isHome = path === homeFor(activeRole);
   const measures = scopeMeasures(activeRole, state);
   const editorial = homeEditorial(activeRole, state, accountValues, notificationClock);
@@ -1254,8 +1348,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               }
             : undefined
         }
-        navigationMode={inAccount ? "none" : "workspace"}
-        supportPanelRef={setGuidancePanelTarget}
+        navigationMode={inAccount || focusMode ? "none" : "workspace"}
+        supportPanelRef={focusMode ? undefined : setGuidancePanelTarget}
         automaticCollapse={accountValues.navigationLayout === "Automatic"}
         collapsed={
           accountValues.navigationLayout === "Automatic" ? undefined : accountValues.navigationLayout === "Icons only"
@@ -1264,27 +1358,25 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           saveAccountValues({ ...accountValues, navigationLayout: collapsed ? "Icons only" : "Expanded" })
         }
         groups={
-          inAccount
+          inAccount || focusMode
             ? []
-            : [
-                {
-                  id: "learning",
-                  label: activeRole === "dashboard" ? "Learning" : "Workspace",
-                  items: [navEntries[0]!, routes.scopedReporting, ...navEntries.slice(1)].map((entry) => ({
-                    id: entry.path,
-                    label: entry.label,
-                    icon: <ProductIcon name={entry.icon} />,
-                    href: "#" + entry.path,
-                    guidanceId: "navigation:" + entry.path,
-                    current:
-                      entry.path === path ||
-                      (entry === routes.calendar && (route.kind === "calendar" || route.kind === "event")) ||
-                      (entry === routes.assignments && route.kind === "assignments") ||
-                      (entry === routes.learning && (route.kind === "class" || route.kind === "teacher")) ||
-                      (route.kind === "staffClass" && entry === routes[activeRole]),
-                  })),
-                },
-              ]
+            : navigationGroups.map((group) => ({
+                id: group.id,
+                label: group.label,
+                items: group.items.map((entry) => ({
+                  id: entry.path,
+                  label: entry.label,
+                  icon: <ProductIcon name={entry.icon} />,
+                  href: "#" + entry.path,
+                  guidanceId: "navigation:" + entry.path,
+                  current:
+                    entry.path === path ||
+                    (entry === routes.calendar && (route.kind === "calendar" || route.kind === "event")) ||
+                    (entry === routes.assignments && route.kind === "assignments") ||
+                    (entry === routes.learning && (route.kind === "class" || route.kind === "teacher")) ||
+                    (route.kind === "staffClass" && entry === routes[activeRole]),
+                })),
+              }))
         }
         context={
           <ProductContextSwitcher
@@ -1335,7 +1427,20 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         }
         actions={
           <Inline>
+            <Button variant="ghost" size="sm" onClick={showSearch}>
+              Search workspace
+            </Button>
+            {!inAccount && currentDestination && (
+              <Button variant="ghost" size="sm" aria-pressed={isFavorite} onClick={toggleFavorite}>
+                {isFavorite ? "Remove favorite" : "Add favorite"}
+              </Button>
+            )}
             {!inAccount && (
+              <Button variant="ghost" size="sm" aria-pressed={focusMode} onClick={() => setFocusMode(!focusMode)}>
+                {focusMode ? "Exit focus mode" : "Focus mode"}
+              </Button>
+            )}
+            {!inAccount && !focusMode && (
               <ReferenceGuidance
                 key={activeRole + ":" + epoch}
                 persona={activeRole}
@@ -1424,6 +1529,25 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           <Notice tone="attention">Account preferences cannot be stored. Changes last until reload.</Notice>
         )}
         {page}
+        <WorkspaceSearchDialog
+          open={searchOpen}
+          onClose={() => setSearchOpen(false)}
+          query={searchQuery}
+          onQueryChange={setSearchQuery}
+          groups={searchGroups}
+          onChoose={(result) => {
+            setSearchOpen(false);
+            if (!destinationIds.has(result.id)) return;
+            guardAccountAction(() => {
+              saveAccountValues({
+                ...accountValues,
+                recentDestinations: JSON.stringify([result.id, ...recent.filter((id) => id !== result.id)].slice(0, 12)),
+              });
+              setFocusMode(false);
+              navigate(result.id);
+            });
+          }}
+        />
         <UnsavedChangesDialog
           open={pendingAccountAction !== null}
           onStay={() => setPendingAccountAction(null)}
