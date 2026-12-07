@@ -5,6 +5,7 @@ import { teachingPortfolio, teachingWork } from "./teaching-state";
 import { useState } from "react";
 import {
   Button,
+  Inline,
   Link,
   Notice,
   Panel,
@@ -253,7 +254,12 @@ export function StaffClass({
       }}
       selectedTab={tab}
       actions={
-        !facilitator && <TeachingClassSwitcher state={state} teachingRole="teaching" classId={pilotClass.id} go={go} />
+        !facilitator && (
+          <Inline>
+            <TeachingClassSwitcher state={state} teachingRole="teaching" classId={pilotClass.id} go={go} />
+            <Button onClick={() => go(routes.virtualMeeting.path)}>Start virtual meeting</Button>
+          </Inline>
+        )
       }
       onTabChange={(id) => {
         setTab(id);
