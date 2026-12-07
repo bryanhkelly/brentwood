@@ -385,6 +385,17 @@ try {
   await page.getByRole("textbox", { name: "Session notes" }).waitFor();
   assert.equal(await page.getByRole("textbox", { name: "Session notes" }).inputValue(), "Check the original source.");
   await verifySurface("class-notes");
+  await page.getByRole("button", { name: "Search workspace", exact: true }).click();
+  await page.getByRole("combobox", { name: /search/i }).fill("Open Class assignments");
+  await page.getByRole("option", { name: /Open Class assignments/ }).click();
+  await page.waitForURL("**/#/learning/classes/digital?lesson=practice&tab=assignments");
+  await page.getByRole("link", { name: "Fact checking", exact: true }).click();
+  await page.waitForURL("**/#/learning/assignments/a2");
+  await page.goBack();
+  await page.getByRole("tab", { name: "Discussions", exact: true }).click();
+  await page.getByText("No Class discussions have been published yet.").waitFor();
+  await page.getByRole("tab", { name: "Assessments", exact: true }).click();
+  await page.getByText("No assessments are available to you yet.").waitFor();
   await page.getByRole("link", { name: "Home", exact: true }).click();
   await page.getByRole("heading", { name: /^Welcome,/, level: 1 }).waitFor();
   assert.equal(

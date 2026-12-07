@@ -154,7 +154,10 @@ test("personal learning search and export are isolated from other learner portfo
   const group = (persona: "adult" | "olderAdult" | "teaching" | "family") =>
     additionalWorkspaceRecords(state, persona).find((row) => row.id === "personal-learning-records");
   assert.ok(group("adult")?.items.some((row) => row.label === "Financial Wellness"));
-  assert.equal(group("adult")?.items.some((row) => row.label === "Technology for Older Adults"), false);
+  assert.equal(
+    group("adult")?.items.some((row) => row.label === "Technology for Older Adults"),
+    false,
+  );
   assert.ok(group("olderAdult")?.items.some((row) => row.label === "Technology for Older Adults"));
   assert.ok(group("teaching")?.items.some((row) => row.label === "Community Health Education"));
   assert.equal(group("family"), undefined);
@@ -183,6 +186,15 @@ test("learner deep links preserve lesson, tab and message thread context", () =>
     lesson: "practice",
     tab: "notes",
   });
+  for (const tab of ["assignments", "assessments", "discussions"]) {
+    assert.deepEqual(resolveRoute(classPath("digital", { lesson: "practice", tab })), {
+      kind: "class",
+      classId: "digital",
+      lesson: "practice",
+      tab,
+    });
+    assert.deepEqual(resolveRoute(classPath("demo-finance", { tab })), { kind: "missing" });
+  }
   assert.deepEqual(resolveRoute(classPath("digital", { tab: "invalid" })), { kind: "missing" });
   assert.deepEqual(resolveRoute(classPath("digital", { lesson: "%" })), { kind: "missing" });
   assert.deepEqual(resolveRoute(messageThreadPath()), { kind: "messages", threadId: "welcome" });
@@ -2152,7 +2164,7 @@ test("personal learning records survive reload without changing another learner'
   assert.equal(seed.personalLearning.adult?.["demo-finance"]?.length, 4);
   assert.equal(seed.personalLearning.olderAdult?.["demo-finance"]?.length, 1);
   assert.deepEqual(seed.ecosystem, {});
-  const next = {
+  const next: typeof seed = {
     ...seed,
     personalLearning: {
       ...seed.personalLearning,
@@ -2162,7 +2174,7 @@ test("personal learning records survive reload without changing another learner'
   const restored = restoreState(JSON.stringify(next));
   assert.deepEqual(restored.personalLearning, next.personalLearning);
   assert.deepEqual(restored.ecosystem, seed.ecosystem);
-  assert.deepEqual(restored.personalLearning.olderAdult, seed.personalLearning.olderAdult);
+  assert.deepEqual(restored.personalLearning["olderAdult"], seed.personalLearning["olderAdult"]);
   assert.deepEqual(resolveRoute("/personal-learning/classes/demo-finance?lesson=budgeting"), {
     kind: "personalLearningClass",
     classId: "demo-finance",

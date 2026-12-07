@@ -54,6 +54,7 @@ import {
   assignmentPath,
   calendarPath,
   classPath,
+  messageThreadPath,
   educatorClassPath,
   resolveRoute,
   routes,
@@ -296,6 +297,81 @@ function ClassExperience({
             id: "overview",
             label: "Overview",
             content: <Typography as="p">Explore practical ways to use AI responsibly.</Typography>,
+          },
+          {
+            id: "assignments",
+            label: "Assignments",
+            content: (
+              <Panel title="Class assignments">
+                <Stack>
+                  {state.assignments.filter((record) => record.state === "published").map((record) => (
+                    <Stack key={record.id} gap="compact">
+                      <Link href={"#" + assignmentPath(record.id)} variant="entity">
+                        {record.title}
+                      </Link>
+                      <Typography as="p" tone="muted" variant="caption">
+                        {assignmentStatus(record)} · {record.max} points
+                        {record.dueDate ? " · Due " + record.dueDate : ""}
+                      </Typography>
+                      {releasedGrade(record) && (
+                        <Typography as="p">Released result: {releasedGrade(record)?.points} / {record.max}</Typography>
+                      )}
+                    </Stack>
+                  ))}
+                </Stack>
+              </Panel>
+            ),
+          },
+          {
+            id: "assessments",
+            label: "Assessments",
+            content: (
+              <Panel title="Class assessments">
+                {state.assessment.stage === "open" && state.assessment.access ? (
+                  <Stack gap="compact">
+                    <Link href={"#" + routes.assessmentAttempt.path} variant="entity">
+                      {assessmentTitle}
+                    </Link>
+                    <Typography as="p" tone="muted">
+                      {state.assessment.released
+                        ? "Released result: " + state.assessment.score + " / 5"
+                        : state.assessment.attempt === "submitted"
+                          ? "Submitted"
+                          : state.assessment.attempt === "in_progress"
+                            ? "In progress"
+                            : "Available"}
+                    </Typography>
+                  </Stack>
+                ) : (
+                  <Notice>No assessments are available to you yet.</Notice>
+                )}
+              </Panel>
+            ),
+          },
+          {
+            id: "discussions",
+            label: "Discussions",
+            content: (
+              <Panel title="Class discussions">
+                <Stack>
+                  {state.messageWorkspace.threads.filter((thread) => thread.kind === "class_discussion").map((thread) => (
+                    <Stack key={thread.id} gap="compact">
+                      <Link href={"#" + messageThreadPath(thread.id)} variant="entity">
+                        {thread.subject}
+                      </Link>
+                      <Typography as="p" tone="muted" variant="caption">
+                        {thread.posts.filter((post) => !post.hiddenReason).length} visible posts
+                        {thread.locked ? " · Closed for replies" : ""}
+                      </Typography>
+                    </Stack>
+                  ))}
+                  {!state.messageWorkspace.threads.some((thread) => thread.kind === "class_discussion") && (
+                    <Notice>No Class discussions have been published yet.</Notice>
+                  )}
+                  <Link href={"#" + messageThreadPath()}>Message your instructor</Link>
+                </Stack>
+              </Panel>
+            ),
           },
           {
             id: "resources",
@@ -908,6 +984,23 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       label: "Open notification preferences",
       run: () => navigate(accountSectionPath("notifications")),
     },
+    ...(activeRole === "dashboard" && route.kind === "class" && route.classId === pilotClass.id
+      ? [
+          ["overview", "Open Class overview"],
+          ["assignments", "Open Class assignments"],
+          ["assessments", "Open Class assessments"],
+          ["discussions", "Open Class discussions"],
+          ["resources", "Open session resources"],
+          ["notes", "Open session notes"],
+        ].map(([tab, label]) => ({
+          id: "action:class-" + tab,
+          label: label!,
+          run: () => navigate(classPath(pilotClass.id, {
+            lesson: route.lesson ?? pilotLessons.find((lesson) => !state.completed.includes(lesson.id))?.id ?? "intro",
+            tab,
+          })),
+        }))
+      : []),
     ...(!inAccount
       ? [
           {
@@ -1185,24 +1278,31 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     );
   } else if (route.kind === "personalLearningClass") {
     const offering = personalLearningOfferings.find((entry) => entry.id === route.classId);
-    page = offering && Object.hasOwn(personalPlacements, offering.id) ? (
-      <DemoOfferingClass
-        key={activeRole + route.classId + epoch}
-        focused={focusMode}
-        id={route.classId}
-        lessonId={route.lesson}
-        state={{ ...state, ecosystem: personalPlacements }}
-        update={(candidate) => update({
-          ...state,
-          personalLearning: { ...state.personalLearning, [activeRole]: candidate.ecosystem },
-        })}
-        go={(destination) => navigate(destination.startsWith("/learning/classes/")
-          ? destination.replace("/learning/classes/", "/personal-learning/classes/")
-          : routes.learning.path)}
-      />
-    ) : (
-      <NotFoundPage message="No personal enrollment in this class." onReturn={() => navigate(routes.learning.path)} />
-    );
+    page =
+      offering && Object.hasOwn(personalPlacements, offering.id) ? (
+        <DemoOfferingClass
+          key={activeRole + route.classId + epoch}
+          focused={focusMode}
+          id={route.classId}
+          lessonId={route.lesson}
+          state={{ ...state, ecosystem: personalPlacements }}
+          update={(candidate) =>
+            update({
+              ...state,
+              personalLearning: { ...state.personalLearning, [activeRole]: candidate.ecosystem },
+            })
+          }
+          go={(destination) =>
+            navigate(
+              destination.startsWith("/learning/classes/")
+                ? destination.replace("/learning/classes/", "/personal-learning/classes/")
+                : routes.learning.path,
+            )
+          }
+        />
+      ) : (
+        <NotFoundPage message="No personal enrollment in this class." onReturn={() => navigate(routes.learning.path)} />
+      );
   } else if (route.kind === "adult" || route.kind === "olderAdult") {
     page = (
       <LearnerDashboardPage

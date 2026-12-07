@@ -1129,7 +1129,9 @@ export function AccountExperience({
                         new Blob(
                           [
                             JSON.stringify(
-                              persona === "dashboard" ? learnerDataExport(state) : personalLearnerDataExport(state, persona),
+                              persona === "dashboard"
+                                ? learnerDataExport(state)
+                                : personalLearnerDataExport(state, persona),
                               null,
                               2,
                             ),

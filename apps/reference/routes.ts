@@ -909,8 +909,9 @@ export function resolveRoute(path: string) {
       const lesson = params.get("lesson");
       const tab = params.get("tab");
       if (lesson !== null && !/^[a-z0-9-]{1,80}$/.test(lesson)) return { kind: "missing" } as const;
-      if (tab !== null && !["overview", "calendar", "resources", "notes"].includes(tab))
-        return { kind: "missing" } as const;
+      const tabs = ["overview", "calendar", "resources", "notes"];
+      if (decodeURIComponent(match[1]!) === "digital") tabs.push("assignments", "assessments", "discussions");
+      if (tab !== null && !tabs.includes(tab)) return { kind: "missing" } as const;
       return {
         kind: "class",
         classId: decodeURIComponent(match[1]!),
