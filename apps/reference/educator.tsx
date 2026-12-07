@@ -358,13 +358,17 @@ export function EducatorExperience({
             onClose={() => setFacultyEvidenceOpen(false)}
           >
             <Stack>
-              <RecordFacts items={[
-                { label: "Educator", value: instructor },
-                { label: "Host site", value: siteLabel(siteId) },
-                { label: "Relationship", value: practice.affiliations[siteId] },
-                ...intakeFacts(state.intakeRecords, `siteHome:faculty-invite:${siteId}`),
-              ]} />
-              {practice.affiliations[siteId] === "active" && <RecordFacts items={intakeFacts(state.intakeRecords, `practice:faculty-onboarding:${siteId}`)} />}
+              <RecordFacts
+                items={[
+                  { label: "Educator", value: instructor },
+                  { label: "Host site", value: siteLabel(siteId) },
+                  { label: "Relationship", value: practice.affiliations[siteId] },
+                  ...intakeFacts(state.intakeRecords, `siteHome:faculty-invite:${siteId}`),
+                ]}
+              />
+              {practice.affiliations[siteId] === "active" && (
+                <RecordFacts items={intakeFacts(state.intakeRecords, `practice:faculty-onboarding:${siteId}`)} />
+              )}
             </Stack>
           </ActionDialog>
         }
@@ -388,7 +392,9 @@ export function EducatorExperience({
               apply={(current) => ({ ...current, practice: inviteFaculty(current.practice, siteId) })}
             />
             {practice.affiliations[siteId] !== "none" && (
-              <Button variant="outline" onClick={() => setFacultyEvidenceOpen(true)}>Review recruitment record</Button>
+              <Button variant="outline" onClick={() => setFacultyEvidenceOpen(true)}>
+                Review recruitment record
+              </Button>
             )}
             <Button variant="outline" onClick={open("affiliations")}>
               Open educator view
@@ -422,7 +428,12 @@ export function EducatorExperience({
               role: "Independent educator",
               scope: siteLabel(siteId),
               status: {
-                label: practice.affiliations[siteId] === "none" ? "Prospective" : practice.affiliations[siteId] === "invited" ? "Invitation pending" : "Active faculty",
+                label:
+                  practice.affiliations[siteId] === "none"
+                    ? "Prospective"
+                    : practice.affiliations[siteId] === "invited"
+                      ? "Invitation pending"
+                      : "Active faculty",
                 tone: practice.affiliations[siteId] === "active" ? ("success" as const) : ("neutral" as const),
               },
             },

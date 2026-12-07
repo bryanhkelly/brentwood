@@ -56,7 +56,9 @@ export const canViewEvent = (e: CommunityEvent, actor: Persona) =>
     (e.audience === "public" ||
       ["dashboard", "family", "teaching", "facilitation", "registrar", "siteHome"].includes(actor)));
 export const canRegisterEvent = (e: CommunityEvent, actor: Persona) =>
-  actor !== e.owner && canViewEvent(e, actor) && !["siteHome", "intelligence", "shcuExecutive", "platform"].includes(actor);
+  actor !== e.owner &&
+  canViewEvent(e, actor) &&
+  !["siteHome", "intelligence", "shcuExecutive", "platform"].includes(actor);
 export function blankEvent(): EventDraft {
   return {
     title: "",
@@ -181,7 +183,8 @@ export function restoreEvents(raw: unknown): CommunityEvent[] {
       id: e.id,
       owner: e.owner,
       ...(e.owner === "siteHome" && (e.publicSiteId === "community-learning-center" || e.id === "site-1")
-        ? { publicSiteId: "community-learning-center" as const } : {}),
+        ? { publicSiteId: "community-learning-center" as const }
+        : {}),
       status: e.status,
       publishedOnce: e.status === "cancelled" ? e.publishedOnce !== false : e.status !== "draft",
       scheduleRevision: Number.isSafeInteger(e.scheduleRevision) && e.scheduleRevision >= 0 ? e.scheduleRevision : 0,
@@ -229,7 +232,8 @@ export function changeEvent(
           id: command.id,
           owner: actor,
           ...(actor === "siteHome" && resources.publicSiteId === "community-learning-center"
-            ? { publicSiteId: resources.publicSiteId } : {}),
+            ? { publicSiteId: resources.publicSiteId }
+            : {}),
           status: "draft",
           publishedOnce: false,
           scheduleRevision: 0,

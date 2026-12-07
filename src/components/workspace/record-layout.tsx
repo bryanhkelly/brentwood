@@ -14,7 +14,9 @@ export function RecordAttribution({ name, href, imageSrc }: { name: string; href
       <img src={imageSrc} alt="" className="size-6 shrink-0 border border-border bg-card object-contain" />
       <span className="min-w-0 wrap-break-word">{name}</span>
     </span>
-  ) : name;
+  ) : (
+    name
+  );
   return href ? (
     <Link variant="entity" href={href}>
       {content}
@@ -88,11 +90,19 @@ export function RecordHeader({
           <img
             src={coverImageSrc}
             alt=""
-            className={cn("block h-28 w-full sm:h-44 lg:h-52", coverImageFit === "contain" ? "object-contain" : "object-cover")}
+            className={cn(
+              "block h-28 w-full sm:h-44 lg:h-52",
+              coverImageFit === "contain" ? "object-contain" : "object-cover",
+            )}
           />
         </div>
       )}
-      <div className={cn("flex min-w-0 flex-wrap items-start gap-4 sm:gap-6", presentation === "compact" && "sm:flex-nowrap")}>
+      <div
+        className={cn(
+          "flex min-w-0 flex-wrap items-start gap-4 sm:gap-6",
+          presentation === "compact" && "sm:flex-nowrap",
+        )}
+      >
         {(identity || leading) && (
           <div className="shrink-0" data-record-identity="">
             {identity ? (
@@ -149,7 +159,10 @@ export function RecordHeader({
           <div
             role="group"
             aria-label={strings.records.actions}
-            className={cn("flex w-full min-w-0 flex-wrap items-center gap-2", presentation === "profile" ? "border-t border-border pt-4" : "sm:w-auto sm:max-w-[40%] sm:justify-end")}
+            className={cn(
+              "flex w-full min-w-0 flex-wrap items-center gap-2",
+              presentation === "profile" ? "border-t border-border pt-4" : "sm:w-auto sm:max-w-[40%] sm:justify-end",
+            )}
           >
             {actions}
           </div>

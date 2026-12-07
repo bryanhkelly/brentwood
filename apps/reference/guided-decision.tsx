@@ -77,7 +77,9 @@ export function GuidedDecision({
       <ActionDialog
         open={open && !disabled}
         title={title}
-        description={reviewing ? consequence : "Review the details and complete any required preparation before continuing."}
+        description={
+          reviewing ? consequence : "Review the details and complete any required preparation before continuing."
+        }
         confirmLabel={reviewing ? confirmLabel : "Continue"}
         confirmDisabled={!valid}
         onConfirm={confirm}
@@ -109,17 +111,24 @@ export function GuidedDecision({
                   title={check}
                   checked={checks.includes(check)}
                   onChange={(checked) =>
-                    save({ evidence: (checked ? [...checks.filter(Boolean), check] : checks.filter((item) => item !== check)).join("\n") })
+                    save({
+                      evidence: (checked
+                        ? [...checks.filter(Boolean), check]
+                        : checks.filter((item) => item !== check)
+                      ).join("\n"),
+                    })
                   }
                 />
               ))}
             </Stack>
           )}
           {spec && reviewing && evidence && (
-            <RecordFacts items={[
-              { label: spec.noteLabel, value: evidence.note },
-              { label: "Requirements reviewed", value: evidence.checks.join(" · ") },
-            ]} />
+            <RecordFacts
+              items={[
+                { label: spec.noteLabel, value: evidence.note },
+                { label: "Requirements reviewed", value: evidence.checks.join(" · ") },
+              ]}
+            />
           )}
           {step > 0 && (
             <Button type="button" variant="outline" onClick={() => save({ step: String(step - 1) })}>
@@ -127,7 +136,8 @@ export function GuidedDecision({
             </Button>
           )}
           <Typography as="p" variant="caption" tone="muted">
-            Demonstration only. Use fictional preparation notes. Closing saves your progress; no decision is recorded until confirmation.
+            Demonstration only. Use fictional preparation notes. Closing saves your progress; no decision is recorded
+            until confirmation.
           </Typography>
         </Stack>
       </ActionDialog>

@@ -37,13 +37,28 @@ import {
   type EnrollmentQueueView,
 } from "@becomuna/brentwood";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
-import { initialOperationsPlan, launchRooms, launchSchedule, validLaunchFunding } from "../../src/reference/fixtures/site-launch-state";
+import {
+  initialOperationsPlan,
+  launchRooms,
+  launchSchedule,
+  validLaunchFunding,
+} from "../../src/reference/fixtures/site-launch-state";
 import {
   exampleClassArtwork,
   exampleOrganizationMark,
   exampleSiteArtwork,
 } from "../../src/reference/fixtures/example-record-images";
-import { calendarRecordPath, educatorClassPath, enrollmentPath, onboardingPaths, personRecordPath, recordTabPath, routes, siteTabPath, siteTabs } from "./routes";
+import {
+  calendarRecordPath,
+  educatorClassPath,
+  enrollmentPath,
+  onboardingPaths,
+  personRecordPath,
+  recordTabPath,
+  routes,
+  siteTabPath,
+  siteTabs,
+} from "./routes";
 import {
   approveAcademicAdmission,
   approveAfterSchool,
@@ -385,7 +400,8 @@ export function AdminExperience({
     const next = registerPilotApplicant(state, "public");
     if (next !== state) update(next);
   };
-  const to = (key: keyof typeof routes) => () => go(key === "enrollment" ? enrollmentPath(workspace) : routes[key].path);
+  const to = (key: keyof typeof routes) => () =>
+    go(key === "enrollment" ? enrollmentPath(workspace) : routes[key].path);
   const closeReview = () => {
     setReview(null);
     if (initialReview) go(enrollmentPath(workspace));
@@ -397,7 +413,9 @@ export function AdminExperience({
     ...(!state.applicantEnrolled ? [queue] : []),
     ...(state.afterSchoolAdmission === "consented" ? [afterSchoolQueue] : []),
   ];
-  const policyPath = validLaunchFunding(state.launch.operationsPlan ?? initialOperationsPlan) ? "/enrollments/settings" : "/enrollments/setup";
+  const policyPath = validLaunchFunding(state.launch.operationsPlan ?? initialOperationsPlan)
+    ? "/enrollments/settings"
+    : "/enrollments/setup";
   const tabProps = {
     selectedTab: tab,
     onTabChange: (next: string) => {
@@ -427,9 +445,14 @@ export function AdminExperience({
               max: roster.length,
               description: "Pilot session · " + nextSession.label,
             },
-            ...(!opened ? {
-              readiness: { value: readiness.filter((item) => item.status === "reviewed").length, max: readiness.length },
-            } : {}),
+            ...(!opened
+              ? {
+                  readiness: {
+                    value: readiness.filter((item) => item.status === "reviewed").length,
+                    max: readiness.length,
+                  },
+                }
+              : {}),
             enrollment: projection.registrationOpen
               ? { label: "Enrollment open", tone: "success" }
               : { label: "Enrollment closed", tone: "attention" },
@@ -464,25 +487,36 @@ export function AdminExperience({
           }
           related={
             <Stack gap="relaxed">
-              <Panel title="Community learning demand" description="Optional, consented interests from learners with a placement at this site. Individual profiles and free-text answers are never shown.">
+              <Panel
+                title="Community learning demand"
+                description="Optional, consented interests from learners with a placement at this site. Individual profiles and free-text answers are never shown."
+              >
                 <Stack>
                   {(() => {
-                    const demand = aggregateLearningDemand(state.participantIntelligence, state.personalLearning, centerOfferings.map((offering) => offering.id))
-                      .filter((row) => row.value !== null);
+                    const demand = aggregateLearningDemand(
+                      state.participantIntelligence,
+                      state.personalLearning,
+                      centerOfferings.map((offering) => offering.id),
+                    ).filter((row) => row.value !== null);
                     return demand.length ? (
-                      <RecordFacts items={demand.map((row) => ({ label: row.kind + " · " + row.label, value: String(row.value) }))} />
+                      <RecordFacts
+                        items={demand.map((row) => ({ label: row.kind + " · " + row.label, value: String(row.value) }))}
+                      />
                     ) : (
-                      <Typography as="p" tone="muted">Not enough consented responses to report topic-level demand. At least five contributors per topic are required.</Typography>
+                      <Typography as="p" tone="muted">
+                        Not enough consented responses to report topic-level demand. At least five contributors per
+                        topic are required.
+                      </Typography>
                     );
                   })()}
                 </Stack>
               </Panel>
               {showGuidanceChecklist && !opened ? (
-              <OnboardingChecklist
-                guide={guideFor("siteHome", state)}
-                onOpen={(href) => go(href.slice(1))}
-                onHide={onDismissGuidance}
-              />
+                <OnboardingChecklist
+                  guide={guideFor("siteHome", state)}
+                  onOpen={(href) => go(href.slice(1))}
+                  onHide={onDismissGuidance}
+                />
               ) : undefined}
             </Stack>
           }
@@ -502,15 +536,17 @@ export function AdminExperience({
           ]}
           query={query}
           onQueryChange={setQuery}
-          rows={awaitingApplications.filter((row) => matches(row.name)).map((row) => ({
-            id: row.id,
-            name: row.name,
-            program: row.program,
-            received: row.updated,
-            status: row.status.label,
-            tone: row.status.tone,
-            openAllowed: row.reviewAllowed === true,
-          }))}
+          rows={awaitingApplications
+            .filter((row) => matches(row.name))
+            .map((row) => ({
+              id: row.id,
+              name: row.name,
+              program: row.program,
+              received: row.updated,
+              status: row.status.label,
+              tone: row.status.tone,
+              openAllowed: row.reviewAllowed === true,
+            }))}
           onClear={() => setQuery("")}
           queueActions={
             <Inline>
@@ -518,7 +554,9 @@ export function AdminExperience({
               <Link href={"#" + onboardingPaths.enrollmentReview}>Review onboarding</Link>
             </Inline>
           }
-          onOpen={(id) => go(enrollmentPath("registrar", id === "demo-after-school" ? "demo-after-school" : "applicant"))}
+          onOpen={(id) =>
+            go(enrollmentPath("registrar", id === "demo-after-school" ? "demo-after-school" : "applicant"))
+          }
         />
       );
     case "organizations":
@@ -691,7 +729,9 @@ export function AdminExperience({
           eyebrow={organization}
           actions={
             <Inline>
-              <Button variant="outline" onClick={() => go(onboardingPaths.staffReview)}>Review staff onboarding</Button>
+              <Button variant="outline" onClick={() => go(onboardingPaths.staffReview)}>
+                Review staff onboarding
+              </Button>
               <Button onClick={to("faculty")}>Manage faculty</Button>
             </Inline>
           }
@@ -766,13 +806,18 @@ export function AdminExperience({
               label: "Operations",
               content: (
                 <Stack gap="relaxed">
-                  <Panel title="Learning and participants" description="Manage the learning offered at this site and the people who participate.">
+                  <Panel
+                    title="Learning and participants"
+                    description="Manage the learning offered at this site and the people who participate."
+                  >
                     <Stack>
                       <Link href={"#" + routes.programs.path}>Programs and classes</Link>
                       <Link href={"#" + routes.schoolYears.path}>Academic year</Link>
                       <Link href={"#" + routes.catalog.path}>Program Catalog</Link>
                       <Link href={"#" + enrollmentPath("siteHome")}>Enrollment operations</Link>
-                      <Link href={"#" + policyPath}>{policyPath.endsWith("/setup") ? "Set up enrollment" : "Enrollment settings"}</Link>
+                      <Link href={"#" + policyPath}>
+                        {policyPath.endsWith("/setup") ? "Set up enrollment" : "Enrollment settings"}
+                      </Link>
                       <Link href={"#" + routes.faculty.path}>Faculty and onboarding</Link>
                     </Stack>
                   </Panel>
@@ -783,7 +828,10 @@ export function AdminExperience({
                       <Link href={"#" + routes.campaigns.path}>Communications</Link>
                     </Stack>
                   </Panel>
-                  <Panel title="Site administration" description="Maintain the organization, facility readiness and operating policies.">
+                  <Panel
+                    title="Site administration"
+                    description="Maintain the organization, facility readiness and operating policies."
+                  >
                     <Stack>
                       <Link href={"#" + siteTabPath("spaces")}>Learning spaces</Link>
                       <Link href={"#" + routes.safeguarding.path}>Safety and readiness</Link>
@@ -792,14 +840,18 @@ export function AdminExperience({
                   </Panel>
                   {opened && (
                     <Panel title="Launch history">
-                      <RecordFacts items={[
-                        { label: "Opening milestone", value: "Completed" },
-                        { label: "Registration", value: projection.registrationOpen ? "Open" : "Closed" },
-                        { label: "Website", value: state.website.published !== null ? "Published" : "Not published" },
-                      ]} />
+                      <RecordFacts
+                        items={[
+                          { label: "Opening milestone", value: "Completed" },
+                          { label: "Registration", value: projection.registrationOpen ? "Open" : "Closed" },
+                          { label: "Website", value: state.website.published !== null ? "Published" : "Not published" },
+                        ]}
+                      />
                       {!projection.registrationOpen && (
                         <Stack>
-                          <Notice tone="attention">Current operating readiness requires attention. The opening milestone is retained.</Notice>
+                          <Notice tone="attention">
+                            Current operating readiness requires attention. The opening milestone is retained.
+                          </Notice>
                           <Link href={"#" + routes.launch.path}>Review operating readiness</Link>
                         </Stack>
                       )}
@@ -884,17 +936,28 @@ export function AdminExperience({
       const planned = state.programPlans.find((item) => item.id === selectedProgram);
       return (
         <ProgramAdministrationPage
-          programs={[{ id: "digital", name: program }, ...state.programPlans.map((item) => ({ id: item.id, name: item.title }))]}
+          programs={[
+            { id: "digital", name: program },
+            ...state.programPlans.map((item) => ({ id: item.id, name: item.title })),
+          ]}
           selectedProgramId={planned?.id ?? "digital"}
           onProgramChange={setSelectedProgram}
-          program={planned ? { name: planned.title, description: planned.description, facts: [
-            { label: "Status", value: "Planning · not published" },
-            { label: "Experience", value: programProfiles[planned.profile].label },
-            { label: "Admission", value: planned.admission },
-            { label: "Delivery", value: planned.delivery },
-            { label: "Intended audience", value: planned.audience },
-            { label: "Planning notes", value: planned.notes || "None recorded" },
-          ] } : { name: program, description: pilotClass.description, facts: record.facts }}
+          program={
+            planned
+              ? {
+                  name: planned.title,
+                  description: planned.description,
+                  facts: [
+                    { label: "Status", value: "Planning · not published" },
+                    { label: "Experience", value: programProfiles[planned.profile].label },
+                    { label: "Admission", value: planned.admission },
+                    { label: "Delivery", value: planned.delivery },
+                    { label: "Intended audience", value: planned.audience },
+                    { label: "Planning notes", value: planned.notes || "None recorded" },
+                  ],
+                }
+              : { name: program, description: pilotClass.description, facts: record.facts }
+          }
           offerings={
             !planned && matches(program)
               ? [
@@ -914,15 +977,31 @@ export function AdminExperience({
           query={query}
           onQueryChange={setQuery}
           onCreateProgram={() => go("/programs/create")}
-          notice={planned ? <Notice>This program is a planning record. Curriculum adoption, delivery authorization and class creation are not yet configured.</Notice> : undefined}
+          notice={
+            planned ? (
+              <Notice>
+                This program is a planning record. Curriculum adoption, delivery authorization and class creation are
+                not yet configured.
+              </Notice>
+            ) : undefined
+          }
           related={
             <Inline>
-              {planned ? <Button variant="outline" onClick={() => go(routes.catalog.path)}>Explore curriculum</Button> : <>
-                <Button onClick={to("program")}>Open program profile</Button>
-                <Button variant="outline" onClick={() => go(state.deploymentPlan ? routes.catalog.path : "/catalog/setup")}>
-                  {state.deploymentPlan ? "Program delivery settings" : "Set up local program"}
+              {planned ? (
+                <Button variant="outline" onClick={() => go(routes.catalog.path)}>
+                  Explore curriculum
                 </Button>
-              </>}
+              ) : (
+                <>
+                  <Button onClick={to("program")}>Open program profile</Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => go(state.deploymentPlan ? routes.catalog.path : "/catalog/setup")}
+                  >
+                    {state.deploymentPlan ? "Program delivery settings" : "Set up local program"}
+                  </Button>
+                </>
+              )}
             </Inline>
           }
         />
@@ -1560,7 +1639,9 @@ export function AdminExperience({
               <Button variant="outline" onClick={() => go(policyPath)}>
                 {policyPath.endsWith("/setup") ? "Set up enrollment" : "Enrollment settings"}
               </Button>
-              <Button variant="outline" onClick={() => go(onboardingPaths.enrollmentReview)}>Review onboarding</Button>
+              <Button variant="outline" onClick={() => go(onboardingPaths.enrollmentReview)}>
+                Review onboarding
+              </Button>
               {demoOfferings
                 .filter((offering) => offering.admission === "application")
                 .map((offering) => (
@@ -1778,9 +1859,7 @@ export function AdminExperience({
               ),
             },
           }}
-          actions={
-            <Link href={"#" + routes.program.path}>View program</Link>
-          }
+          actions={<Link href={"#" + routes.program.path}>View program</Link>}
         />
       );
   }

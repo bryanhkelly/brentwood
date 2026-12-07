@@ -52,17 +52,23 @@ export function publicLinkQrMatrix(url: string): boolean[][] | undefined {
   const set = (x: number, y: number, value: boolean) => {
     if (x >= 0 && y >= 0 && x < size && y < size) grid[y]![x] = value;
   };
-  for (const [left, top] of [[0, 0], [size - 7, 0], [0, size - 7]] as const) {
-    for (let y = -1; y <= 7; y++) for (let x = -1; x <= 7; x++) {
-      const inside = x >= 0 && x < 7 && y >= 0 && y < 7;
-      const dark = inside && (x === 0 || x === 6 || y === 0 || y === 6 || (x >= 2 && x <= 4 && y >= 2 && y <= 4));
-      set(left + x, top + y, dark);
+  for (const [left, top] of [
+    [0, 0],
+    [size - 7, 0],
+    [0, size - 7],
+  ] as const) {
+    for (let y = -1; y <= 7; y++)
+      for (let x = -1; x <= 7; x++) {
+        const inside = x >= 0 && x < 7 && y >= 0 && y < 7;
+        const dark = inside && (x === 0 || x === 6 || y === 0 || y === 6 || (x >= 2 && x <= 4 && y >= 2 && y <= 4));
+        set(left + x, top + y, dark);
+      }
+  }
+  for (let dy = -2; dy <= 2; dy++)
+    for (let dx = -2; dx <= 2; dx++) {
+      const distance = Math.max(Math.abs(dx), Math.abs(dy));
+      set(34 + dx, 34 + dy, distance !== 1);
     }
-  }
-  for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
-    const distance = Math.max(Math.abs(dx), Math.abs(dy));
-    set(34 + dx, 34 + dy, distance !== 1);
-  }
   for (let i = 8; i < size - 8; i++) {
     if (grid[6]![i] === null) set(i, 6, i % 2 === 0);
     if (grid[i]![6] === null) set(6, i, i % 2 === 0);
@@ -83,7 +89,8 @@ export function publicLinkQrMatrix(url: string): boolean[][] | undefined {
     while (true) {
       for (let x = right; x >= right - 1; x--) {
         if (grid[row]![x] !== null) continue;
-        const dark = position < codewords.length * 8 && ((codewords[position >>> 3]! >>> (7 - (position & 7))) & 1) === 1;
+        const dark =
+          position < codewords.length * 8 && ((codewords[position >>> 3]! >>> (7 - (position & 7))) & 1) === 1;
         set(x, row, dark !== ((row + x) % 2 === 0));
         position++;
       }
@@ -101,7 +108,12 @@ export function publicLinkQrMatrix(url: string): boolean[][] | undefined {
 export function publicLinkQrImage(url: string): string | undefined {
   const matrix = publicLinkQrMatrix(url);
   if (!matrix) return undefined;
-  const path = matrix.flatMap((row, y) => row.flatMap((dark, x) => dark ? ["M" + (x + 4) + "," + (y + 4) + "h1v1h-1z"] : [])).join("");
-  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 49 49" width="294" height="294" shape-rendering="crispEdges"><rect width="49" height="49" fill="white"/><path fill="black" d="' + path + '"/></svg>';
+  const path = matrix
+    .flatMap((row, y) => row.flatMap((dark, x) => (dark ? ["M" + (x + 4) + "," + (y + 4) + "h1v1h-1z"] : [])))
+    .join("");
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 49 49" width="294" height="294" shape-rendering="crispEdges"><rect width="49" height="49" fill="white"/><path fill="black" d="' +
+    path +
+    '"/></svg>';
   return "data:image/svg+xml," + encodeURIComponent(svg);
 }

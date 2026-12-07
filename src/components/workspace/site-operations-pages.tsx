@@ -51,7 +51,15 @@ export type SchoolYearSetupPageProps = {
   onConfirm: () => void;
   onEdit?: () => void;
 };
-export function SchoolYearSetupPage({ site, year, firstDay, lastDay, confirmed, onConfirm, onEdit }: SchoolYearSetupPageProps) {
+export function SchoolYearSetupPage({
+  site,
+  year,
+  firstDay,
+  lastDay,
+  confirmed,
+  onConfirm,
+  onEdit,
+}: SchoolYearSetupPageProps) {
   return (
     <OperationsFrame title={onEdit ? "Academic year" : "School-year setup"} subtitle={site}>
       <RecordFacts
@@ -64,7 +72,9 @@ export function SchoolYearSetupPage({ site, year, firstDay, lastDay, confirmed, 
         ]}
       />
       {confirmed && onEdit ? (
-        <Button variant="outline" onClick={onEdit}>Edit academic year dates</Button>
+        <Button variant="outline" onClick={onEdit}>
+          Edit academic year dates
+        </Button>
       ) : (
         <Button disabled={confirmed} onClick={onConfirm}>
           {onEdit ? "Set up academic year" : "Confirm calendar draft"}

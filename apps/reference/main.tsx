@@ -138,7 +138,18 @@ import { StudentCare } from "./student-care";
 import { LearningOperations } from "./learning-operations";
 import { AcademicRecordExperience } from "./academic-records";
 import { DemoOfferingClass, DemoOfferingRegistration } from "./ecosystem-learning";
-import { CommunityDiscovery, LearningCollections, LearningActions, LearningDiscovery, PublicLearningDetails, PublicInstitutionProfile, PublicCommunityRelatedProfile, PublicEventDetails, InstitutionRelationships, learningScheduleLabel } from "./learning-discovery";
+import {
+  CommunityDiscovery,
+  LearningCollections,
+  LearningActions,
+  LearningDiscovery,
+  PublicLearningDetails,
+  PublicInstitutionProfile,
+  PublicCommunityRelatedProfile,
+  PublicEventDetails,
+  InstitutionRelationships,
+  learningScheduleLabel,
+} from "./learning-discovery";
 import {
   demoLessonId,
   ecosystemOfferings,
@@ -667,129 +678,136 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     activeRole === "shcuExecutive"
       ? [routes.shcuExecutive]
       : activeRole === "dashboard"
-      ? [
-          routes.dashboard,
-          routes.learning,
-          routes.assignments,
-          routes.grades,
-          routes.attendance,
-          routes.records,
-          routes.reportCards,
-          routes.credentials,
-          routes.messages,
-          routes.calendar,
-          routes.connect,
-          routes.groups,
-          routes.conferences,
-          routes.communityEvents,
-          routes.surveyResponse,
-          routes.studentCare,
-          routes.discovery,
-          routes.serviceDiscovery,
-          ...state.practice.offerings
-            .filter((item) => item.status === "published")
-            .map((item) => ({
-              ...routes.educatorRegistration,
-              path: educatorClassPath(item.id, "registration"),
-              label: item.title,
-            })),
-        ]
-      : activeRole === "adult" || activeRole === "olderAdult"
-        ? [routes[activeRole], routes.learning, routes.calendar]
-        : activeRole === "family"
-          ? [
-              routes.family,
-              routes.familyRecords,
-              { ...routes.reportCards, path: "/family/report-cards" },
-              { ...routes.records, path: "/family/transcripts" },
-              routes.guardianGroups,
-              routes.conferences,
-              routes.calendar,
-              routes.communityEvents,
-            ]
-          : activeRole === "registrar"
-            ? [routes.registrar, routes.enrollment, routes.calendar]
-            : activeRole === "siteHome"
-              ? [
-                  routes.siteHome,
-                  routes.organizations,
-                  routes.people,
-                  routes.siteOpportunities,
-                  routes.programs,
-                  routes.deployments,
-                  routes.classes,
-                  { ...routes.enrollment, path: enrollmentPath("siteHome") },
-                  ...(state.launch.opened ? [] : [routes.launch]),
-                  routes.curriculum,
-                  routes.campaigns,
-                  routes.surveys,
-                  routes.studentServices,
-                  routes.catalog,
-                  routes.curriculumMarketplace,
-                  routes.siteLicensing,
-                  routes.completion,
-                  routes.fieldTrips,
-                  routes.schoolYears,
-                  routes.enrichment,
-                  routes.safeguarding,
-                  routes.events,
-                  routes.calendar,
-                  routes.services,
-                  routes.procurement,
-                  routes.billing,
-                ]
-              : activeRole === "intelligence"
+        ? [
+            routes.dashboard,
+            routes.learning,
+            routes.assignments,
+            routes.grades,
+            routes.attendance,
+            routes.records,
+            routes.reportCards,
+            routes.credentials,
+            routes.messages,
+            routes.calendar,
+            routes.connect,
+            routes.groups,
+            routes.conferences,
+            routes.communityEvents,
+            routes.surveyResponse,
+            routes.studentCare,
+            routes.discovery,
+            routes.serviceDiscovery,
+            ...state.practice.offerings
+              .filter((item) => item.status === "published")
+              .map((item) => ({
+                ...routes.educatorRegistration,
+                path: educatorClassPath(item.id, "registration"),
+                label: item.title,
+              })),
+          ]
+        : activeRole === "adult" || activeRole === "olderAdult"
+          ? [routes[activeRole], routes.learning, routes.calendar]
+          : activeRole === "family"
+            ? [
+                routes.family,
+                routes.familyRecords,
+                { ...routes.reportCards, path: "/family/report-cards" },
+                { ...routes.records, path: "/family/transcripts" },
+                routes.guardianGroups,
+                routes.conferences,
+                routes.calendar,
+                routes.communityEvents,
+              ]
+            : activeRole === "registrar"
+              ? [routes.registrar, routes.enrollment, routes.calendar]
+              : activeRole === "siteHome"
                 ? [
-                    routes.intelligence,
-                    routes.geography,
-                    routes.funding,
-                    routes.networkOpportunities,
-                    routes.impact,
-                    routes.reports,
-                    routes.analysis,
+                    routes.siteHome,
+                    routes.organizations,
+                    routes.people,
+                    routes.siteOpportunities,
+                    routes.programs,
+                    routes.deployments,
+                    routes.classes,
+                    { ...routes.enrollment, path: enrollmentPath("siteHome") },
+                    ...(state.launch.opened ? [] : [routes.launch]),
+                    routes.curriculum,
+                    routes.campaigns,
+                    routes.surveys,
+                    routes.studentServices,
+                    routes.catalog,
+                    routes.curriculumMarketplace,
+                    routes.siteLicensing,
+                    routes.completion,
+                    routes.fieldTrips,
+                    routes.schoolYears,
+                    routes.enrichment,
+                    routes.safeguarding,
+                    routes.events,
                     routes.calendar,
+                    routes.services,
+                    routes.procurement,
+                    routes.billing,
                   ]
-                : activeRole === "teaching"
+                : activeRole === "intelligence"
                   ? [
-                      routes.teaching,
-                      routes.myTeaching,
-                      routes.teachingQueue,
-                      routes.teacherAssignments,
-                      routes.staffAttendance,
-                      routes.scoring,
+                      routes.intelligence,
+                      routes.geography,
+                      routes.funding,
+                      routes.networkOpportunities,
+                      routes.impact,
+                      routes.reports,
+                      routes.analysis,
                       routes.calendar,
-                      routes.messages,
-                      routes.conferences,
-                      routes.communityEvents,
                     ]
-                  : activeRole === "practice"
+                  : activeRole === "teaching"
                     ? [
-                        routes.practice,
-                        routes.practiceTeaching,
-                        routes.practiceQueue,
-                        routes.educatorCurriculum,
-                        routes.publisherLicensing,
-                        routes.offerings,
-
-                        routes.educatorAgreements,
-                        routes.educatorOpportunities,
-                        routes.educatorServices,
-                        routes.communityEvents,
-                        routes.educatorEarnings,
+                        routes.teaching,
+                        routes.myTeaching,
+                        routes.teachingQueue,
+                        routes.teacherAssignments,
+                        routes.staffAttendance,
+                        routes.scoring,
                         routes.calendar,
                         routes.messages,
+                        routes.conferences,
+                        routes.communityEvents,
                       ]
-                    : activeRole === "facilitation"
-                      ? [routes.facilitation, routes.liveRoom, routes.calendar, routes.messages]
-                      : [routes[activeRole], routes.calendar];
+                    : activeRole === "practice"
+                      ? [
+                          routes.practice,
+                          routes.practiceTeaching,
+                          routes.practiceQueue,
+                          routes.educatorCurriculum,
+                          routes.publisherLicensing,
+                          routes.offerings,
+
+                          routes.educatorAgreements,
+                          routes.educatorOpportunities,
+                          routes.educatorServices,
+                          routes.communityEvents,
+                          routes.educatorEarnings,
+                          routes.calendar,
+                          routes.messages,
+                        ]
+                      : activeRole === "facilitation"
+                        ? [routes.facilitation, routes.liveRoom, routes.calendar, routes.messages]
+                        : [routes[activeRole], routes.calendar];
   const primary = primaryNavigation(activeRole);
   const destinations = [
     navEntries[0]!,
     routes.scopedReporting,
     ...navEntries.slice(1),
-    ...(activeRole === "shcuExecutive" || navEntries.some((entry) => entry.path === routes.learning.path) ? [] : [routes.learning]),
+    ...(activeRole === "shcuExecutive" || navEntries.some((entry) => entry.path === routes.learning.path)
+      ? []
+      : [routes.learning]),
     ...primary
-      .filter((entry) => !navEntries.some((candidate) => candidate.path === entry.path) && entry.path !== routes.scopedReporting.path && entry.path !== routes.learning.path)
+      .filter(
+        (entry) =>
+          !navEntries.some((candidate) => candidate.path === entry.path) &&
+          entry.path !== routes.scopedReporting.path &&
+          entry.path !== routes.learning.path,
+      )
       .map((entry) => ({ ...routes[activeRole], ...entry })),
   ];
   const demoOfferings = ecosystemOfferings(state.networkDistribution, state.curriculum.versions);
@@ -869,7 +887,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       : activeRole === "teaching" || activeRole === "practice"
         ? teachingSearch(state, activeRole)
         : [];
-  const recordGroups = [...roleRecordGroups, ...additionalWorkspaceRecords(state, activeRole), { id: "public-community-records", label: "Community profiles", items: publicCommunitySearch(state.communityEvents) }];
+  const recordGroups = [
+    ...roleRecordGroups,
+    ...additionalWorkspaceRecords(state, activeRole),
+    {
+      id: "public-community-records",
+      label: "Community profiles",
+      items: publicCommunitySearch(state.communityEvents),
+    },
+  ];
   const recordDestinations = recordGroups.flatMap((group) => group.items);
   const searchable = [
     ...destinations.map((entry) => ({ path: entry.path, label: entry.label, detail: "Workspace page" })),
@@ -1161,13 +1187,18 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         max: pinned.items.length,
         description: completed.length + " of " + pinned.items.length + " activities completed",
       },
-      status: next
-        ? { label: "In progress", tone: "info" as const }
-        : { label: "Completed", tone: "success" as const },
+      status: next ? { label: "In progress", tone: "info" as const } : { label: "Completed", tone: "success" as const },
     };
   });
   const open = (id: string) => navigate(classPath(id));
-  const canFocus = ["learning", "class", "personalLearningClass", "staffClass", "curriculumDetail", "educatorCurriculumDetail"].includes(route.kind);
+  const canFocus = [
+    "learning",
+    "class",
+    "personalLearningClass",
+    "staffClass",
+    "curriculumDetail",
+    "educatorCurriculumDetail",
+  ].includes(route.kind);
   function restoreAskScroll() {
     const position = askScroll.current;
     askScroll.current = null;
@@ -1201,7 +1232,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         searchOpen ||
         pendingAccountAction ||
         document.querySelector('dialog[open], [role="dialog"][aria-modal="true"], [role="menu"]')
-      ) return;
+      )
+        return;
       event.preventDefault();
       closeAsk();
     }
@@ -1251,8 +1283,14 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const learningPreferences = state.participantIntelligence[activeRole];
   const institutionFollows = state.institutionFollows?.[activeRole] ?? [];
   const changeFollow = (id: string, action: "follow" | "unfollow" | "enable-announcements" | "disable-announcements") =>
-    update({ ...state, institutionFollows: updateInstitutionFollow(state.institutionFollows ?? {}, activeRole, id, action) });
-  const discoveryPreferences = { ...learningPreferences, followedInstitutionIds: institutionFollows.map((item) => item.id) };
+    update({
+      ...state,
+      institutionFollows: updateInstitutionFollow(state.institutionFollows ?? {}, activeRole, id, action),
+    });
+  const discoveryPreferences = {
+    ...learningPreferences,
+    followedInstitutionIds: institutionFollows.map((item) => item.id),
+  };
   const learningGoals = learningPreferences?.goals ?? [];
   const recommendations = personalLearningRecommendations(personalPlacements, learningGoals, discoveryPreferences);
   const personalizedRecommendations = recommendations.filter((offering) =>
@@ -1266,7 +1304,12 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     onSend: (id: string, recipient: string) => {
       const previous = state.learningShares ?? [];
       const next = sendLearningShare(
-        previous, activeRole, recipient, id, "learning-share-" + crypto.randomUUID(), new Date().toISOString(),
+        previous,
+        activeRole,
+        recipient,
+        id,
+        "learning-share-" + crypto.randomUUID(),
+        new Date().toISOString(),
       );
       if (next.length === previous.length) return false;
       update({ ...state, learningShares: next });
@@ -1308,7 +1351,12 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             : { label: "In progress", tone: "info" as const },
         openAllowed: true,
         relatedActions: (
-          <LearningActions id={offering.id} saved={savedLearning.includes(offering.id)} onToggle={toggleSaved} internal={internalShare} />
+          <LearningActions
+            id={offering.id}
+            saved={savedLearning.includes(offering.id)}
+            onToggle={toggleSaved}
+            internal={internalShare}
+          />
         ),
       };
     });
@@ -1326,36 +1374,47 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   let page: ReactNode;
   if (route.kind === "virtualMeeting") {
     const host = activeRole === "teaching";
-    page = host || activeRole === "dashboard" ? (
-      <VirtualMeeting
-        key={activeRole + ":" + epoch}
-        title={pilotClass.title}
-        host={host}
-        name={identity.name}
-        classroomConnect={
-          host ? (
-            <FacilitatorSessionExample
-              embedded
-              projection={state.classroom}
-              onProjectionChange={updateClassroomProjection}
-              participation={
-                <ClassroomEvidencePanel
-                  state={state.classroomEvidence}
-                  update={(classroomEvidence) => update({ ...state, classroomEvidence })}
-                />
-              }
-            />
-          ) : (
-            <ClassroomConnectExperience embedded state={state} update={update} go={navigate} />
-          )
-        }
-        onReturn={() => navigate(host ? staffClassPath(pilotClass.id, "instructor") : classPath(pilotClass.id))}
-      />
-    ) : (
-      <NotFoundPage message="This fictional meeting is available to the pilot learner and instructor." onReturn={() => navigate(homeFor(activeRole))} />
-    );
+    page =
+      host || activeRole === "dashboard" ? (
+        <VirtualMeeting
+          key={activeRole + ":" + epoch}
+          title={pilotClass.title}
+          host={host}
+          name={identity.name}
+          classroomConnect={
+            host ? (
+              <FacilitatorSessionExample
+                embedded
+                projection={state.classroom}
+                onProjectionChange={updateClassroomProjection}
+                participation={
+                  <ClassroomEvidencePanel
+                    state={state.classroomEvidence}
+                    update={(classroomEvidence) => update({ ...state, classroomEvidence })}
+                  />
+                }
+              />
+            ) : (
+              <ClassroomConnectExperience embedded state={state} update={update} go={navigate} />
+            )
+          }
+          onReturn={() => navigate(host ? staffClassPath(pilotClass.id, "instructor") : classPath(pilotClass.id))}
+        />
+      ) : (
+        <NotFoundPage
+          message="This fictional meeting is available to the pilot learner and instructor."
+          onReturn={() => navigate(homeFor(activeRole))}
+        />
+      );
   } else if (route.kind === "assistant") {
-    page = <ReferenceAsk key={activeRole + ":workspace:" + epoch} {...askProps} mode="workspace" onClose={() => closeAsk()} />;
+    page = (
+      <ReferenceAsk
+        key={activeRole + ":workspace:" + epoch}
+        {...askProps}
+        mode="workspace"
+        onClose={() => closeAsk()}
+      />
+    );
   } else if (route.kind === "shcuExecutive") {
     page = <ShcuExecutiveHome state={state} />;
   } else if (route.kind === "scopedReporting") {
@@ -1378,10 +1437,17 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         values={accountValues}
         onSave={saveAccountValues}
         institutionRelationships={<InstitutionRelationships follows={institutionFollows} onChange={changeFollow} />}
-        onSaveLearningProfile={(profile) => update({
-          ...state,
-          participantIntelligence: saveParticipantProfile(state.participantIntelligence, state.personalLearning, activeRole, profile),
-        })}
+        onSaveLearningProfile={(profile) =>
+          update({
+            ...state,
+            participantIntelligence: saveParticipantProfile(
+              state.participantIntelligence,
+              state.personalLearning,
+              activeRole,
+              profile,
+            ),
+          })
+        }
         go={navigate}
         onSignOut={() => guardAccountAction(onSignOut)}
         onDirtyChange={setAccountDirty}
@@ -1394,8 +1460,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         classes={[item, ...ecosystemClasses, ...practiceClasses]}
         resume={[item, ...ecosystemClasses, ...practiceClasses].find((entry) => entry.next)}
         overallProgress={{
-          value: result.value + [...ecosystemClasses, ...practiceClasses].reduce((sum, entry) => sum + entry.progress.value, 0),
-          max: result.max + [...ecosystemClasses, ...practiceClasses].reduce((sum, entry) => sum + entry.progress.max, 0),
+          value:
+            result.value +
+            [...ecosystemClasses, ...practiceClasses].reduce((sum, entry) => sum + entry.progress.value, 0),
+          max:
+            result.max + [...ecosystemClasses, ...practiceClasses].reduce((sum, entry) => sum + entry.progress.max, 0),
         }}
         welcome={{
           title: "Welcome, " + identity.name.split(" ")[0] + ".",
@@ -1414,7 +1483,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           .filter((record) => ["Assigned", "Revision requested"].includes(assignmentStatus(record)))
           .sort(
             (a, b) =>
-              Number(assignmentStatus(b) === "Revision requested") - Number(assignmentStatus(a) === "Revision requested") ||
+              Number(assignmentStatus(b) === "Revision requested") -
+                Number(assignmentStatus(a) === "Revision requested") ||
               (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999"),
           )
           .map((record) => ({
@@ -1513,9 +1583,27 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       />
     );
   } else if (route.kind === "publicInstitution" || route.kind === "publicLearningSite") {
-    page = <PublicInstitutionProfile key={route.kind + route.id} id={route.id} events={state.communityEvents} website={state.website} follows={institutionFollows} onFollowChange={changeFollow} kind={route.kind === "publicLearningSite" ? "site" : "institution"} onReturn={() => navigate(profileTrail.current.at(-1) ?? homeFor(activeRole))} />;
+    page = (
+      <PublicInstitutionProfile
+        key={route.kind + route.id}
+        id={route.id}
+        events={state.communityEvents}
+        website={state.website}
+        follows={institutionFollows}
+        onFollowChange={changeFollow}
+        kind={route.kind === "publicLearningSite" ? "site" : "institution"}
+        onReturn={() => navigate(profileTrail.current.at(-1) ?? homeFor(activeRole))}
+      />
+    );
   } else if (route.kind === "publicFaculty" || route.kind === "publicProgram") {
-    page = <PublicCommunityRelatedProfile key={route.kind + route.id} id={route.id} kind={route.kind === "publicFaculty" ? "faculty" : "program"} onReturn={() => navigate(profileTrail.current.at(-1) ?? homeFor(activeRole))} />;
+    page = (
+      <PublicCommunityRelatedProfile
+        key={route.kind + route.id}
+        id={route.id}
+        kind={route.kind === "publicFaculty" ? "faculty" : "program"}
+        onReturn={() => navigate(profileTrail.current.at(-1) ?? homeFor(activeRole))}
+      />
+    );
   } else if (route.kind === "publicLearning") {
     const offering = publicLearningOffering(route.offeringId);
     const personal = ["adult", "olderAdult", "teaching"].includes(activeRole);
@@ -1547,21 +1635,30 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           if (personal) registerPersonal();
           else navigate(demoRegistrationPath(offering.id));
         }}
-        registrationAction={personal && !registered ? (
-          <LearningPreferenceRegistration
-            key={activeRole + offering.id}
-            profile={learningPreferences}
-            legacy={accountValues}
-            onRegister={registerPersonal}
-          />
-        ) : undefined}
+        registrationAction={
+          personal && !registered ? (
+            <LearningPreferenceRegistration
+              key={activeRole + offering.id}
+              profile={learningPreferences}
+              legacy={accountValues}
+              onRegister={registerPersonal}
+            />
+          ) : undefined
+        }
         actions={
           personal || activeRole === "dashboard" ? (
-            <LearningActions id={offering.id} saved={savedLearning.includes(offering.id)} onToggle={toggleSaved} internal={internalShare} />
+            <LearningActions
+              id={offering.id}
+              saved={savedLearning.includes(offering.id)}
+              onToggle={toggleSaved}
+              internal={internalShare}
+            />
           ) : undefined
         }
       />
-    ) : <NotFoundPage message="Public offering unavailable." onReturn={() => navigate(routes.learning.path)} />;
+    ) : (
+      <NotFoundPage message="Public offering unavailable." onReturn={() => navigate(routes.learning.path)} />
+    );
   } else if (route.kind === "personalLearningClass") {
     const offering = personalLearningOfferings.find((entry) => entry.id === route.classId);
     page =
@@ -1572,14 +1669,21 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           id={route.classId}
           lessonId={route.lesson}
           learningActions={
-            <LearningActions id={offering.id} saved={savedLearning.includes(offering.id)} onToggle={toggleSaved} internal={internalShare} />
+            <LearningActions
+              id={offering.id}
+              saved={savedLearning.includes(offering.id)}
+              onToggle={toggleSaved}
+              internal={internalShare}
+            />
           }
           nextLearning={
             <LearningDiscovery
               {...discoveryProps}
-              title={offering.lessons.every((lesson) => personalPlacements[offering.id]?.includes(lesson))
-                ? "Continue your learning journey"
-                : "Related classes"}
+              title={
+                offering.lessons.every((lesson) => personalPlacements[offering.id]?.includes(lesson))
+                  ? "Continue your learning journey"
+                  : "Related classes"
+              }
               offerings={nextLearningAfterClass(offering.id, personalPlacements, learningGoals, discoveryPreferences)}
               empty="No additional related classes are available yet."
             />
@@ -1625,36 +1729,38 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         onOpen={(id) => navigate(personalLearningPath(id))}
         overview={
           <Stack gap="relaxed">
-          <Panel title="Continue your learning">
-            <Stack>
-              {personalClasses
-                .filter((entry) => entry.next)
-                .map((entry) => (
-                  <Inline key={entry.id} justify="between">
-                    <Stack>
-                      <Link href={"#" + personalLearningPath(entry.id)}>{entry.title}</Link>
-                      <Typography as="p" tone="muted">
-                        Next: {entry.next}
-                      </Typography>
-                    </Stack>
-                    <Button onClick={() => navigate(personalLearningPath(entry.id))}>Continue</Button>
-                  </Inline>
-                ))}
-              {personalClasses.every((entry) => !entry.next) && <Typography as="p">No unfinished classes.</Typography>}
-              <Typography as="p">
-                {personalCredentials.length} issued credentials · {personalPrograms.length} pathways
-              </Typography>
-            </Stack>
-          </Panel>
-          <LearningDiscovery {...discoveryProps} title="Upcoming classes" offerings={upcomingLearning} />
-          <Link href={"#" + routes.calendar.path}>View learning opportunities on your calendar</Link>
-          <Link href={"#" + accountSectionPath("learning")}>Edit my goals, interests and hobbies</Link>
-          <LearningDiscovery
-            {...discoveryProps}
-            title="Recommended for you"
-            offerings={personalizedRecommendations.slice(0, 3)}
-            empty="Explore upcoming classes to discover something new."
-          />
+            <Panel title="Continue your learning">
+              <Stack>
+                {personalClasses
+                  .filter((entry) => entry.next)
+                  .map((entry) => (
+                    <Inline key={entry.id} justify="between">
+                      <Stack>
+                        <Link href={"#" + personalLearningPath(entry.id)}>{entry.title}</Link>
+                        <Typography as="p" tone="muted">
+                          Next: {entry.next}
+                        </Typography>
+                      </Stack>
+                      <Button onClick={() => navigate(personalLearningPath(entry.id))}>Continue</Button>
+                    </Inline>
+                  ))}
+                {personalClasses.every((entry) => !entry.next) && (
+                  <Typography as="p">No unfinished classes.</Typography>
+                )}
+                <Typography as="p">
+                  {personalCredentials.length} issued credentials · {personalPrograms.length} pathways
+                </Typography>
+              </Stack>
+            </Panel>
+            <LearningDiscovery {...discoveryProps} title="Upcoming classes" offerings={upcomingLearning} />
+            <Link href={"#" + routes.calendar.path}>View learning opportunities on your calendar</Link>
+            <Link href={"#" + accountSectionPath("learning")}>Edit my goals, interests and hobbies</Link>
+            <LearningDiscovery
+              {...discoveryProps}
+              title="Recommended for you"
+              offerings={personalizedRecommendations.slice(0, 3)}
+              empty="Explore upcoming classes to discover something new."
+            />
           </Stack>
         }
         sections={[
@@ -1704,7 +1810,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                         {program.completed} of {program.classes.length} required classes completed
                       </Typography>
                       {program.classes.map((offering) => (
-                        <Link key={offering.id} href={"#" + (Object.hasOwn(personalPlacements, offering.id) ? personalLearningPath(offering.id) : publicLearningPath(offering.id))}>
+                        <Link
+                          key={offering.id}
+                          href={
+                            "#" +
+                            (Object.hasOwn(personalPlacements, offering.id)
+                              ? personalLearningPath(offering.id)
+                              : publicLearningPath(offering.id))
+                          }
+                        >
                           {offering.title}
                         </Link>
                       ))}
@@ -1794,8 +1908,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                     <Stack key={entry.id}>
                       <Link href={"#" + personalLearningPath(entry.id)}>{entry.title}</Link>
                       <Typography as="p">
-                        <RecordAttribution {...institutionAttribution(entry.organization)} /> · {entry.status.label} · {entry.progress.value} of {entry.progress.max}{" "}
-                        activities
+                        <RecordAttribution {...institutionAttribution(entry.organization)} /> · {entry.status.label} ·{" "}
+                        {entry.progress.value} of {entry.progress.max} activities
                       </Typography>
                     </Stack>
                   ))}
@@ -1811,7 +1925,12 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 <LearningDiscovery {...discoveryProps} offerings={recommendations} searchable />
                 <LearningCollections {...discoveryProps} profile={learningPreferences} />
                 {["adult", "olderAdult", "teaching"].includes(activeRole) && (
-                  <CommunityDiscovery events={state.communityEvents} persona={activeRole} profile={learningPreferences} date="2026-12-06" />
+                  <CommunityDiscovery
+                    events={state.communityEvents}
+                    persona={activeRole}
+                    profile={learningPreferences}
+                    date="2026-12-06"
+                  />
                 )}
               </Stack>
             ),
@@ -1824,7 +1943,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 {...discoveryProps}
                 title="Classes recommended by other learners"
                 offerings={personalLearningOfferings.filter((offering) =>
-                  receivedLearningShares(state.learningShares ?? [], activeRole).some((share) => share.offeringId === offering.id),
+                  receivedLearningShares(state.learningShares ?? [], activeRole).some(
+                    (share) => share.offeringId === offering.id,
+                  ),
                 )}
                 empty="Recommendations from other learners will appear here."
               />
@@ -2164,13 +2285,21 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 : fromRoster
                   ? relatedClass
                   : administrator
-                  ? routes.people.path
-                  : permitted
-                    ? relatedClass
-                    : homeFor(activeRole))
+                    ? routes.people.path
+                    : permitted
+                      ? relatedClass
+                      : homeFor(activeRole))
             }
           >
-            {activeRole === "registrar" ? "Enrollment" : fromRoster ? "Class roster" : administrator ? "People" : permitted ? "Class" : "Workspace home"}
+            {activeRole === "registrar"
+              ? "Enrollment"
+              : fromRoster
+                ? "Class roster"
+                : administrator
+                  ? "People"
+                  : permitted
+                    ? "Class"
+                    : "Workspace home"}
           </Link>
         }
         state={
@@ -2183,13 +2312,14 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   facts: [
                     {
                       label: "Site",
-                      value: activeRole === "siteHome" ? (
-                        <Link variant="entity" href={"#" + routes.site.path}>
-                          {siteProjection(state).site}
-                        </Link>
-                      ) : (
-                        siteProjection(state).site
-                      ),
+                      value:
+                        activeRole === "siteHome" ? (
+                          <Link variant="entity" href={"#" + routes.site.path}>
+                            {siteProjection(state).site}
+                          </Link>
+                        ) : (
+                          siteProjection(state).site
+                        ),
                     },
                     ...(learner
                       ? [
@@ -2303,7 +2433,13 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         siteTab={"tab" in route ? route.tab : undefined}
         recordPath={path}
         workspace={activeRole === "siteHome" ? "siteHome" : "registrar"}
-        initialReview={route.kind === "enrollment" && "review" in route && (route.review === "applicant" || route.review === "demo-after-school") ? route.review : undefined}
+        initialReview={
+          route.kind === "enrollment" &&
+          "review" in route &&
+          (route.review === "applicant" || route.review === "demo-after-school")
+            ? route.review
+            : undefined
+        }
         state={state}
         update={update}
         go={navigate}
@@ -2407,7 +2543,16 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     route.kind === "enrichment" ||
     route.kind === "workflows"
   ) {
-    page = <SiteOperations key={path + epoch} kind={route.kind} setup={route.kind === "schoolYears" && route.setup} state={state} update={update} go={navigate} />;
+    page = (
+      <SiteOperations
+        key={path + epoch}
+        kind={route.kind}
+        setup={route.kind === "schoolYears" && route.setup}
+        state={state}
+        update={update}
+        go={navigate}
+      />
+    );
   } else if (route.kind === "catalog") {
     page = route.setup ? (
       <ProgramClassSetup key={epoch} state={state} update={update} go={navigate} />
@@ -2589,18 +2734,22 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     const Experience = extendedPages[route.kind as keyof typeof extendedPages];
     page = <Experience key={route.kind + epoch} />;
   } else if (route.kind === "enrollmentPolicy") {
-    page = activeRole === "registrar" || activeRole === "siteHome" ? (
-      <EnrollmentPolicy
-        key={activeRole + path}
-        state={state}
-        setup={route.setup}
-        update={update}
-        go={navigate}
-        returnPath={activeRole === "siteHome" ? enrollmentPath("siteHome") : routes.enrollment.path}
-      />
-    ) : (
-      <NotFoundPage message="Enrollment configuration is unavailable in this workspace." onReturn={() => navigate(homeFor(activeRole))} />
-    );
+    page =
+      activeRole === "registrar" || activeRole === "siteHome" ? (
+        <EnrollmentPolicy
+          key={activeRole + path}
+          state={state}
+          setup={route.setup}
+          update={update}
+          go={navigate}
+          returnPath={activeRole === "siteHome" ? enrollmentPath("siteHome") : routes.enrollment.path}
+        />
+      ) : (
+        <NotFoundPage
+          message="Enrollment configuration is unavailable in this workspace."
+          onReturn={() => navigate(homeFor(activeRole))}
+        />
+      );
   } else if (route.kind === "onboardingReview") {
     page = (
       <PageFrame width="reading">
@@ -2668,8 +2817,16 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                     path: onboardingPaths.family,
                     detail: "Application and document preparation.",
                   },
-                  { label: "Student onboarding", path: onboardingPaths.student, detail: "Profile and learning choices." },
-                  { label: "Staff onboarding", path: onboardingPaths.staff, detail: "Responsibilities and qualifications." },
+                  {
+                    label: "Student onboarding",
+                    path: onboardingPaths.student,
+                    detail: "Profile and learning choices.",
+                  },
+                  {
+                    label: "Staff onboarding",
+                    path: onboardingPaths.staff,
+                    detail: "Responsibilities and qualifications.",
+                  },
                 ]}
               />
               <LaunchAudienceReview
@@ -3136,13 +3293,39 @@ function ReferenceGate() {
   if (signedIn) return <ReferenceApp onSignOut={signOut} />;
   const publicRoute = resolveRoute(publicPath);
   if ((publicRoute.kind === "publicInstitution" || publicRoute.kind === "publicLearningSite") && !showSignIn) {
-    return <PublicInstitutionProfile key={publicRoute.kind + publicRoute.id} id={publicRoute.id} events={readState().communityEvents} website={readState().website} kind={publicRoute.kind === "publicLearningSite" ? "site" : "institution"} onReturn={() => navigate(publicTrail.current.at(-1) ?? "/")} />;
+    return (
+      <PublicInstitutionProfile
+        key={publicRoute.kind + publicRoute.id}
+        id={publicRoute.id}
+        events={readState().communityEvents}
+        website={readState().website}
+        kind={publicRoute.kind === "publicLearningSite" ? "site" : "institution"}
+        onReturn={() => navigate(publicTrail.current.at(-1) ?? "/")}
+      />
+    );
   }
   if ((publicRoute.kind === "publicFaculty" || publicRoute.kind === "publicProgram") && !showSignIn) {
-    return <PublicCommunityRelatedProfile key={publicRoute.kind + publicRoute.id} id={publicRoute.id} kind={publicRoute.kind === "publicFaculty" ? "faculty" : "program"} onReturn={() => navigate(publicTrail.current.at(-1) ?? "/")} />;
+    return (
+      <PublicCommunityRelatedProfile
+        key={publicRoute.kind + publicRoute.id}
+        id={publicRoute.id}
+        kind={publicRoute.kind === "publicFaculty" ? "faculty" : "program"}
+        onReturn={() => navigate(publicTrail.current.at(-1) ?? "/")}
+      />
+    );
   }
   if (publicRoute.kind === "publicEvent" && !showSignIn) {
-    return <PublicEventDetails id={publicRoute.id} events={readState().communityEvents} onReturn={() => navigate(publicTrail.current.at(-1) ?? "/")} onContinue={() => { updateEmail(demoEmail("adult")); setShowSignIn(true); }} />;
+    return (
+      <PublicEventDetails
+        id={publicRoute.id}
+        events={readState().communityEvents}
+        onReturn={() => navigate(publicTrail.current.at(-1) ?? "/")}
+        onContinue={() => {
+          updateEmail(demoEmail("adult"));
+          setShowSignIn(true);
+        }}
+      />
+    );
   }
   if (publicRoute.kind === "publicLearning" && !showSignIn) {
     const offering = publicLearningOffering(publicRoute.offeringId);
@@ -3158,7 +3341,10 @@ function ReferenceGate() {
         }}
       />
     ) : (
-      <NotFoundPage message="Public offering unavailable." onReturn={() => navigate(publicTrail.current.at(-1) ?? "/")} />
+      <NotFoundPage
+        message="Public offering unavailable."
+        onReturn={() => navigate(publicTrail.current.at(-1) ?? "/")}
+      />
     );
   }
   return (

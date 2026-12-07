@@ -34,12 +34,14 @@ export function learnerDataExport(state: PilotState) {
       ...state.practice.offerings.flatMap((offering) => {
         const pinned = practiceCurriculumVersion(offering, state.educatorCurriculum, state.educatorAuthoredCourses);
         return offering.status === "published" && offering.registered && pinned
-          ? [{
-              id: offering.id,
-              title: offering.title,
-              curriculumVersion: pinned.id,
-              completed: offering.completedActivityIds ?? [],
-            }]
+          ? [
+              {
+                id: offering.id,
+                title: offering.title,
+                curriculumVersion: pinned.id,
+                completed: offering.completedActivityIds ?? [],
+              },
+            ]
           : [];
       }),
     ],

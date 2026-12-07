@@ -1,7 +1,19 @@
 import { useState, type ReactNode } from "react";
 import {
-  Avatar, Button, Field, Grid, Inline, Input, Notice, PageFrame, PageHeader,
-  Panel, Stack, StatusBadge, Surface, Typography,
+  Avatar,
+  Button,
+  Field,
+  Grid,
+  Inline,
+  Input,
+  Notice,
+  PageFrame,
+  PageHeader,
+  Panel,
+  Stack,
+  StatusBadge,
+  Surface,
+  Typography,
 } from "@becomuna/brentwood";
 
 type Participant = { id: string; name: string; detail: string };
@@ -15,9 +27,17 @@ type Message = { id: number; author: string; body: string };
 
 /** Reference-only composition. No media capture, network transport, permission or attendance inference. */
 export function VirtualMeeting({
-  title, host, name, onReturn, classroomConnect,
+  title,
+  host,
+  name,
+  onReturn,
+  classroomConnect,
 }: {
-  title: string; host: boolean; name: string; onReturn: () => void; classroomConnect?: ReactNode;
+  title: string;
+  host: boolean;
+  name: string;
+  onReturn: () => void;
+  classroomConnect?: ReactNode;
 }) {
   const [phase, setPhase] = useState<"lobby" | "joined" | "left" | "ended">("lobby");
   const [mic, setMic] = useState(false);
@@ -57,7 +77,11 @@ export function VirtualMeeting({
       <Button variant={mic ? "outline-selected" : "outline"} aria-pressed={mic} onClick={() => setMic(!mic)}>
         Microphone {mic ? "on" : "off"}
       </Button>
-      <Button variant={camera ? "outline-selected" : "outline"} aria-pressed={camera} onClick={() => setCamera(!camera)}>
+      <Button
+        variant={camera ? "outline-selected" : "outline"}
+        aria-pressed={camera}
+        onClick={() => setCamera(!camera)}
+      >
         Camera {camera ? "on" : "off"}
       </Button>
     </Inline>
@@ -67,10 +91,20 @@ export function VirtualMeeting({
       <Surface key={p.id} tone="subtle" padding="relaxed">
         <Stack align="center" gap="compact">
           <Avatar name={p.name} size="profile" />
-          <Typography as="p" variant="subheading">{p.name}</Typography>
-          <Typography as="p" variant="caption" tone="muted">{p.detail}</Typography>
+          <Typography as="p" variant="subheading">
+            {p.name}
+          </Typography>
+          <Typography as="p" variant="caption" tone="muted">
+            {p.detail}
+          </Typography>
           <StatusBadge tone="neutral">
-            {p.id === "self" ? (mic ? "Microphone on" : "Muted") : muted.includes(p.id) ? "Muted by host" : "Camera placeholder"}
+            {p.id === "self"
+              ? mic
+                ? "Microphone on"
+                : "Muted"
+              : muted.includes(p.id)
+                ? "Muted by host"
+                : "Camera placeholder"}
           </StatusBadge>
           {p.id === "self" && hand && <StatusBadge tone="info">Hand raised</StatusBadge>}
         </Stack>
@@ -79,9 +113,20 @@ export function VirtualMeeting({
   }
   return (
     <PageFrame width="wide">
-      <PageHeader eyebrow="Virtual meeting" title={title} subtitle="Fictional interactive meeting · no live audio or video"
-        actions={<Button variant="outline" onClick={onReturn}>Return to workspace</Button>} />
-      <Notice tone="info">Simulation only. Controls change this local demonstration; no device access, recording, actual attendance, or messages to real people.</Notice>
+      <PageHeader
+        eyebrow="Virtual meeting"
+        title={title}
+        subtitle="Fictional interactive meeting · no live audio or video"
+        actions={
+          <Button variant="outline" onClick={onReturn}>
+            Return to workspace
+          </Button>
+        }
+      />
+      <Notice tone="info">
+        Simulation only. Controls change this local demonstration; no device access, recording, actual attendance, or
+        messages to real people.
+      </Notice>
       {phase === "lobby" ? (
         <Panel title="Get ready to join" description="Choose your simulated microphone and camera settings.">
           <Stack>
@@ -94,7 +139,9 @@ export function VirtualMeeting({
             {mediaControls}
             <Inline>
               <Button onClick={() => setPhase("joined")}>{host ? "Start meeting" : "Join meeting"}</Button>
-              <Button variant="outline" onClick={onReturn}>Cancel</Button>
+              <Button variant="outline" onClick={onReturn}>
+                Cancel
+              </Button>
             </Inline>
           </Stack>
         </Panel>
@@ -102,11 +149,25 @@ export function VirtualMeeting({
         <Stack>
           <Inline justify="between">
             <StatusBadge tone="success">Simulated meeting active</StatusBadge>
-            <Typography as="p" variant="caption">{roster.length} participants</Typography>
+            <Typography as="p" variant="caption">
+              {roster.length} participants
+            </Typography>
           </Inline>
           <Inline>
-            <Button variant={view === "gallery" ? "outline-selected" : "outline"} aria-pressed={view === "gallery"} onClick={() => setView("gallery")}>Gallery</Button>
-            <Button variant={view === "speaker" ? "outline-selected" : "outline"} aria-pressed={view === "speaker"} onClick={() => setView("speaker")}>Speaker</Button>
+            <Button
+              variant={view === "gallery" ? "outline-selected" : "outline"}
+              aria-pressed={view === "gallery"}
+              onClick={() => setView("gallery")}
+            >
+              Gallery
+            </Button>
+            <Button
+              variant={view === "speaker" ? "outline-selected" : "outline"}
+              aria-pressed={view === "speaker"}
+              onClick={() => setView("speaker")}
+            >
+              Speaker
+            </Button>
           </Inline>
           {sharing ? (
             <Panel title="You are sharing a screen (simulated)">
@@ -114,34 +175,76 @@ export function VirtualMeeting({
                 <Typography as="p">Shared content preview placeholder. No screen is being captured.</Typography>
               </Surface>
             </Panel>
-          ) : view === "speaker" ? tile(roster[host ? 0 : 1]!) : (
+          ) : view === "speaker" ? (
+            tile(roster[host ? 0 : 1]!)
+          ) : (
             <Grid columns={3}>{roster.map(tile)}</Grid>
           )}
           <Panel title="Meeting controls">
             <Stack>
               {mediaControls}
               <Inline>
-                <Button variant="outline" aria-pressed={sharing} onClick={() => setSharing(!sharing)}>{sharing ? "Stop sharing" : "Share screen"}</Button>
-                <Button variant="outline" aria-pressed={hand} onClick={() => setHand(!hand)}>{hand ? "Lower hand" : "Raise hand"}</Button>
-                <Button variant="outline" aria-pressed={reaction === "Applause"} onClick={() => setReaction(reaction ? "" : "Applause")}>Applause</Button>
-                <Button variant="outline" aria-pressed={side === "people"} onClick={() => setSide(side === "people" ? null : "people")}>People</Button>
-                <Button variant="outline" aria-pressed={side === "chat"} onClick={() => setSide(side === "chat" ? null : "chat")}>Chat</Button>
+                <Button variant="outline" aria-pressed={sharing} onClick={() => setSharing(!sharing)}>
+                  {sharing ? "Stop sharing" : "Share screen"}
+                </Button>
+                <Button variant="outline" aria-pressed={hand} onClick={() => setHand(!hand)}>
+                  {hand ? "Lower hand" : "Raise hand"}
+                </Button>
+                <Button
+                  variant="outline"
+                  aria-pressed={reaction === "Applause"}
+                  onClick={() => setReaction(reaction ? "" : "Applause")}
+                >
+                  Applause
+                </Button>
+                <Button
+                  variant="outline"
+                  aria-pressed={side === "people"}
+                  onClick={() => setSide(side === "people" ? null : "people")}
+                >
+                  People
+                </Button>
+                <Button
+                  variant="outline"
+                  aria-pressed={side === "chat"}
+                  onClick={() => setSide(side === "chat" ? null : "chat")}
+                >
+                  Chat
+                </Button>
                 {classroomConnect && (
-                  <Button variant="outline" aria-pressed={side === "classroom"} onClick={() => setSide(side === "classroom" ? null : "classroom")}>
+                  <Button
+                    variant="outline"
+                    aria-pressed={side === "classroom"}
+                    onClick={() => setSide(side === "classroom" ? null : "classroom")}
+                  >
                     Classroom Connect
                   </Button>
                 )}
-                <Button variant="destructive" onClick={() => leave()}>Leave meeting</Button>
-                {host && <Button variant="outline" onClick={() => setConfirmEnd(true)}>End meeting</Button>}
+                <Button variant="destructive" onClick={() => leave()}>
+                  Leave meeting
+                </Button>
+                {host && (
+                  <Button variant="outline" onClick={() => setConfirmEnd(true)}>
+                    End meeting
+                  </Button>
+                )}
               </Inline>
-              {reaction && <Typography as="p" role="status">Reaction: {reaction}</Typography>}
+              {reaction && (
+                <Typography as="p" role="status">
+                  Reaction: {reaction}
+                </Typography>
+              )}
               {confirmEnd && host && (
                 <Notice tone="attention">
                   <Stack>
                     <Typography as="p">End the simulated meeting for everyone?</Typography>
                     <Inline>
-                      <Button variant="destructive" onClick={() => leave(true)}>End for everyone</Button>
-                      <Button variant="outline" onClick={() => setConfirmEnd(false)}>Cancel</Button>
+                      <Button variant="destructive" onClick={() => leave(true)}>
+                        End for everyone
+                      </Button>
+                      <Button variant="outline" onClick={() => setConfirmEnd(false)}>
+                        Cancel
+                      </Button>
                     </Inline>
                   </Stack>
                 </Notice>
@@ -161,12 +264,20 @@ export function VirtualMeeting({
                 )}
                 {roster.map((p) => (
                   <Inline key={p.id} justify="between">
-                    <Inline><Avatar name={p.name} /><Stack gap="none">
-                      <Typography as="p">{p.name}</Typography>
-                      <Typography as="p" variant="caption" tone="muted">{p.detail}{muted.includes(p.id) ? " · Muted by host" : ""}</Typography>
-                    </Stack></Inline>
+                    <Inline>
+                      <Avatar name={p.name} />
+                      <Stack gap="none">
+                        <Typography as="p">{p.name}</Typography>
+                        <Typography as="p" variant="caption" tone="muted">
+                          {p.detail}
+                          {muted.includes(p.id) ? " · Muted by host" : ""}
+                        </Typography>
+                      </Stack>
+                    </Inline>
                     {host && p.id !== "self" && !muted.includes(p.id) && (
-                      <Button variant="outline" onClick={() => setMuted((previous) => [...previous, p.id])}>Mute {p.name}</Button>
+                      <Button variant="outline" onClick={() => setMuted((previous) => [...previous, p.id])}>
+                        Mute {p.name}
+                      </Button>
                     )}
                   </Inline>
                 ))}
@@ -174,9 +285,12 @@ export function VirtualMeeting({
             </Panel>
           )}
           {classroomConnect && side === "classroom" && (
-              <Panel title="Classroom Connect" description="Use the same pairing, instructional questions and participation evidence as the classroom experience.">
-                {classroomConnect}
-              </Panel>
+            <Panel
+              title="Classroom Connect"
+              description="Use the same pairing, instructional questions and participation evidence as the classroom experience."
+            >
+              {classroomConnect}
+            </Panel>
           )}
           {side === "chat" && (
             <Panel title="Meeting chat" description="Local messages for this simulated meeting.">
@@ -185,14 +299,32 @@ export function VirtualMeeting({
                   {messages.map((message) => (
                     <Surface key={message.id} tone="subtle" padding="compact">
                       <Stack gap="compact">
-                        <Typography as="p" variant="caption" tone="muted">{message.author}</Typography>
+                        <Typography as="p" variant="caption" tone="muted">
+                          {message.author}
+                        </Typography>
                         <Typography as="p">{message.body}</Typography>
                       </Stack>
                     </Surface>
                   ))}
                 </Stack>
-                <Field label="Message"><Input value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); send(); } }} maxLength={1000} /></Field>
-                <Inline><Button disabled={!draft.trim()} onClick={send}>Send message</Button></Inline>
+                <Field label="Message">
+                  <Input
+                    value={draft}
+                    onChange={(event) => setDraft(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault();
+                        send();
+                      }
+                    }}
+                    maxLength={1000}
+                  />
+                </Field>
+                <Inline>
+                  <Button disabled={!draft.trim()} onClick={send}>
+                    Send message
+                  </Button>
+                </Inline>
               </Stack>
             </Panel>
           )}
@@ -203,7 +335,9 @@ export function VirtualMeeting({
             <Typography as="p">No attendance or recording has been created from this simulation.</Typography>
             <Inline>
               {phase === "left" && <Button onClick={() => setPhase("lobby")}>Rejoin meeting</Button>}
-              <Button variant="outline" onClick={onReturn}>Back to workspace</Button>
+              <Button variant="outline" onClick={onReturn}>
+                Back to workspace
+              </Button>
             </Inline>
           </Stack>
         </Panel>

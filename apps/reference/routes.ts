@@ -243,7 +243,12 @@ export const routes = {
     label: "Classification",
     icon: "settings",
   },
-  virtualMeeting: { path: "/meetings/digital-skills", catalogId: "instruction.session", label: "Virtual meeting", icon: "class" },
+  virtualMeeting: {
+    path: "/meetings/digital-skills",
+    catalogId: "instruction.session",
+    label: "Virtual meeting",
+    icon: "class",
+  },
   roomHelp: { path: "/learning/room-help", catalogId: "shared.student-care", label: "Room assistance", icon: "people" },
   liveRoom: { path: "/facilitation/room", catalogId: "instruction.session", label: "Live Room", icon: "site" },
   session: {
@@ -653,7 +658,10 @@ export function teacherAssignmentPath(id: string, learnerId?: string) {
 }
 
 /** Community enrollment retains its initiating workspace in the URL. */
-export function enrollmentPath(workspace: "registrar" | "siteHome" = "registrar", review?: "applicant" | "demo-after-school") {
+export function enrollmentPath(
+  workspace: "registrar" | "siteHome" = "registrar",
+  review?: "applicant" | "demo-after-school",
+) {
   const params = new URLSearchParams();
   if (workspace === "siteHome") params.set("workspace", workspace);
   if (review) params.set("review", review);
@@ -704,8 +712,7 @@ export function resolveRoute(path: string) {
   const messageThread = new URLSearchParams(recordQuery).get("thread");
   if (recordPath === routes.messages.path && messageThread && /^(welcome|thread-\d+)$/.test(messageThread))
     return { kind: "messages", threadId: messageThread, ...classContext } as const;
-  if (recordPath === routes.assessmentAttempt.path)
-    return { kind: "assessmentAttempt", ...classContext } as const;
+  if (recordPath === routes.assessmentAttempt.path) return { kind: "assessmentAttempt", ...classContext } as const;
   const selectedRecord = new URLSearchParams(recordQuery).get("record");
   if (selectedRecord && /^[a-zA-Z0-9_-]{1,180}$/.test(selectedRecord)) {
     if (recordPath === routes.grades.path) return { kind: "grades", learnerRecordId: selectedRecord } as const;
@@ -725,7 +732,14 @@ export function resolveRoute(path: string) {
     return { kind: "communityEvent", id: communityEvent[1]!, ...(recordScope ? { scope: recordScope } : {}) } as const;
   if (path === routes.communityEvents.path) return { kind: "communityEvents" } as const;
   const publicEvent = /^\/community\/events\/(site-1|event-[a-z0-9-]{1,80})$/.exec(recordPath!);
-  if (publicEvent) return { kind: "publicEvent", id: publicEvent[1]!, ...(new URLSearchParams(path.split("?")[1]).get("preview") === "learner" ? { previewLearner: true as const } : {}) } as const;
+  if (publicEvent)
+    return {
+      kind: "publicEvent",
+      id: publicEvent[1]!,
+      ...(new URLSearchParams(path.split("?")[1]).get("preview") === "learner"
+        ? { previewLearner: true as const }
+        : {}),
+    } as const;
   const calendarRecord = /^\/calendar\/(?:events|session)\/([^/?]+)$/.exec(recordPath!);
   if (calendarRecord) {
     try {
@@ -826,9 +840,10 @@ export function resolveRoute(path: string) {
   if (publicInstitution) return { kind: "publicInstitution", id: publicInstitution[1]! } as const;
   const publicLearning = /^\/community\/classes\/(demo-[a-z-]+)$/.exec(path);
   if (publicLearning) return { kind: "publicLearning", offeringId: publicLearning[1]! } as const;
-  const personalClass = /^\/personal-learning\/classes\/(demo-finance|demo-technology|demo-community|demo-shcu-digital|demo-ira-rollovers|demo-social-security|demo-online-safety)(?:\?(.*))?$/.exec(
-    path,
-  );
+  const personalClass =
+    /^\/personal-learning\/classes\/(demo-finance|demo-technology|demo-community|demo-shcu-digital|demo-ira-rollovers|demo-social-security|demo-online-safety)(?:\?(.*))?$/.exec(
+      path,
+    );
   if (personalClass)
     return {
       kind: "personalLearningClass",
@@ -851,7 +866,10 @@ export function resolveRoute(path: string) {
   if (path === routes.siteHome.path) return { kind: "siteHome" } as const;
   if (path === routes.organizations.path) return { kind: "organizations" } as const;
   if (recordPath === routes.organization.path)
-    return { kind: "organization", ...recordTab(recordQuery, ["overview", "operations", "sites", "calendar"]) } as const;
+    return {
+      kind: "organization",
+      ...recordTab(recordQuery, ["overview", "operations", "sites", "calendar"]),
+    } as const;
   const demoOrganization =
     /^\/organizations\/(national-denomination|regional-jurisdiction|local-congregation|community-university|shcu|theological-institute|secondary-academy)$/.exec(
       path,
@@ -867,23 +885,45 @@ export function resolveRoute(path: string) {
   if (path === "/programs/create") return { kind: "programs", create: true } as const;
   if (recordPath === routes.programs.path) {
     const id = new URLSearchParams(recordQuery).get("program");
-    return { kind: "programs", create: false, ...(id && /^program-[1-9]\d*$/.test(id) ? { recordId: id } : {}) } as const;
+    return {
+      kind: "programs",
+      create: false,
+      ...(id && /^program-[1-9]\d*$/.test(id) ? { recordId: id } : {}),
+    } as const;
   }
   if (recordPath === routes.program.path)
-    return { kind: "program", ...recordTab(recordQuery, ["overview", "offerings", "deployments", "faculty", "calendar"]) } as const;
+    return {
+      kind: "program",
+      ...recordTab(recordQuery, ["overview", "offerings", "deployments", "faculty", "calendar"]),
+    } as const;
   if (path === routes.deployments.path) return { kind: "deployments" } as const;
   if (recordPath === "/deployments/network-local")
-    return { kind: "deployment", recordId: "network-local", ...recordTab(recordQuery, ["overview", "classes"]) } as const;
+    return {
+      kind: "deployment",
+      recordId: "network-local",
+      ...recordTab(recordQuery, ["overview", "classes"]),
+    } as const;
   if (recordPath === routes.deployment.path)
     return { kind: "deployment", ...recordTab(recordQuery, ["overview", "classes"]) } as const;
   if (path === routes.classes.path) return { kind: "classes" } as const;
   if (recordPath === routes.classRecord.path)
-    return { kind: "classRecord", ...recordTab(recordQuery, ["overview", "curriculum", "roster", "schedule", "staff", "calendar"]) } as const;
+    return {
+      kind: "classRecord",
+      ...recordTab(recordQuery, ["overview", "curriculum", "roster", "schedule", "staff", "calendar"]),
+    } as const;
   if (recordPath === "/classes/network-local")
-    return { kind: "classRecord", recordId: "network-local", ...recordTab(recordQuery, ["overview", "curriculum", "roster"]) } as const;
+    return {
+      kind: "classRecord",
+      recordId: "network-local",
+      ...recordTab(recordQuery, ["overview", "curriculum", "roster"]),
+    } as const;
   const demoClassRecord = /^\/classes\/(demo-finance|demo-technology|demo-after-school)$/.exec(recordPath!);
   if (demoClassRecord)
-    return { kind: "classRecord", recordId: demoClassRecord[1]!, ...recordTab(recordQuery, ["overview", "roster"]) } as const;
+    return {
+      kind: "classRecord",
+      recordId: demoClassRecord[1]!,
+      ...recordTab(recordQuery, ["overview", "roster"]),
+    } as const;
   const academicEnrollment = /^\/enrollments\/(demo-ministry|demo-secondary)$/.exec(path);
   if (academicEnrollment) return { kind: "enrollment", recordId: academicEnrollment[1]! } as const;
   if (path === "/enrollments/setup" || path === "/enrollments/settings")
@@ -895,7 +935,9 @@ export function resolveRoute(path: string) {
     return {
       kind: "enrollment",
       ...(workspace ? { workspace } : {}),
-      ...(review === "applicant" || review === "demo-after-school" ? { review: review as "applicant" | "demo-after-school" } : {}),
+      ...(review === "applicant" || review === "demo-after-school"
+        ? { review: review as "applicant" | "demo-after-school" }
+        : {}),
     } as const;
   }
   if (path === routes.registration.path) return { kind: "registration" } as const;

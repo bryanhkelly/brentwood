@@ -115,7 +115,10 @@ test("local class uses only its pinned version and restores its own enrollment a
 test("adult discovery explains related classes and excludes existing placements", () => {
   const placements = { "demo-finance": ["Budgeting", "Saving", "Credit", "Financial goals"] };
   const recommended = personalLearningRecommendations(placements);
-  assert.equal(recommended.some((offering) => offering.id === "demo-finance"), false);
+  assert.equal(
+    recommended.some((offering) => offering.id === "demo-finance"),
+    false,
+  );
   assert.equal(recommended[0]?.id, "demo-ira-rollovers");
   assert.equal(learningRecommendationReason(recommended[0]!, placements), "Because you completed Financial Wellness");
   assert.equal(publicLearningOffering("demo-secondary"), undefined);
@@ -142,7 +145,10 @@ test("internal recommendations only contain public class metadata and are recipi
   assert.equal(receivedLearningShares(shares, "olderAdult")[0]?.offeringId, "demo-ira-rollovers");
   assert.deepEqual(restoreLearningShares(shares), shares);
   assert.deepEqual(sendLearningShare(shares, "adult", "adult", "demo-finance", "learning-share-2", date), shares);
-  assert.deepEqual(sendLearningShare(shares, "adult", "olderAdult", "demo-secondary", "learning-share-2", date), shares);
+  assert.deepEqual(
+    sendLearningShare(shares, "adult", "olderAdult", "demo-secondary", "learning-share-2", date),
+    shares,
+  );
   assert.deepEqual(sendLearningShare(shares, "adult", "olderAdult", "demo-finance", "learning-share-1", date), shares);
 });
 
@@ -160,16 +166,25 @@ test("learner goals personalize discovery without replacing completion-based evi
   );
   assert.equal(learningRecommendationReason(ranked[0]!, completed, goals), "Because you completed Financial Wellness");
   const enrolled = enrollDemo(completed, "demo-ira-rollovers");
-  assert.deepEqual(nextLearningAfterClass("demo-finance", enrolled).map((offering) => offering.id), ["demo-social-security"]);
+  assert.deepEqual(
+    nextLearningAfterClass("demo-finance", enrolled).map((offering) => offering.id),
+    ["demo-social-security"],
+  );
 });
 
 test("interests and hobbies recommend only matching available classes", () => {
   const finance = personalLearningRecommendations({}, [], { interests: ["Personal finance"] });
   assert.equal(finance[0]?.id, "demo-ira-rollovers");
-  assert.equal(learningRecommendationReason(finance[0]!, {}, [], { interests: ["Personal finance"] }), "Matches your interest: Personal finance");
+  assert.equal(
+    learningRecommendationReason(finance[0]!, {}, [], { interests: ["Personal finance"] }),
+    "Matches your interest: Personal finance",
+  );
   const volunteering = personalLearningRecommendations({}, [], { hobbies: ["Volunteering"] });
   assert.equal(volunteering[0]?.id, "demo-community");
-  assert.equal(learningRecommendationReason(volunteering[0]!, {}, [], { hobbies: ["Volunteering"] }), "Related to your hobby: Volunteering");
+  assert.equal(
+    learningRecommendationReason(volunteering[0]!, {}, [], { hobbies: ["Volunteering"] }),
+    "Related to your hobby: Volunteering",
+  );
   assert.equal(learningRecommendationReason(finance[0]!, {}, [], { hobbies: ["Gardening"] }), undefined);
 });
 
@@ -179,7 +194,10 @@ test("public QR encoding matches a reference version 6-L byte-mode matrix", asyn
   const url = "https://example.test/#/community/classes/demo-ira-rollovers";
   const matrix = publicLinkQrMatrix(url)!;
   assert.equal(matrix.length, 41);
-  assert.equal(createHash("sha256").update(matrix.flat().map(Number).join("")).digest("hex"), "3deb9a0550985975c55fe7e765bedca23d8f0e34faee55698615ffa9ddaec20c");
+  assert.equal(
+    createHash("sha256").update(matrix.flat().map(Number).join("")).digest("hex"),
+    "3deb9a0550985975c55fe7e765bedca23d8f0e34faee55698615ffa9ddaec20c",
+  );
   assert.ok(publicLinkQrImage(url)?.startsWith("data:image/svg+xml,"));
   assert.equal(publicLinkQrMatrix("x".repeat(135)), undefined);
 });
@@ -188,12 +206,22 @@ test("curated collections and event discovery preserve public visibility and enr
   const { collectionOfferings, collectionProgress, discoverCommunityEvents } = await import("./community-discovery.ts");
   const { initialEvents } = await import("./event-state.ts");
   const { emptyParticipantProfile } = await import("./participant-intelligence.ts");
-  assert.deepEqual(collectionOfferings("financial-confidence").map((item) => item.id), ["demo-finance", "demo-ira-rollovers", "demo-social-security"]);
+  assert.deepEqual(
+    collectionOfferings("financial-confidence").map((item) => item.id),
+    ["demo-finance", "demo-ira-rollovers", "demo-social-security"],
+  );
   assert.deepEqual(collectionProgress("financial-confidence", {}), { total: 3, completed: 0 });
   assert.deepEqual(collectionOfferings("unknown"), []);
   const event = initialEvents()[0]!;
-  const events = [{ ...event, title: "Digital technology workshop" }, { ...event, id: "event-draft", status: "draft" as const }, { ...event, id: "event-private", audience: "community" as const }];
-  const found = discoverCommunityEvents(events, "adult", "2026-12-06", { ...emptyParticipantProfile(), interests: ["Technology & AI"] });
+  const events = [
+    { ...event, title: "Digital technology workshop" },
+    { ...event, id: "event-draft", status: "draft" as const },
+    { ...event, id: "event-private", audience: "community" as const },
+  ];
+  const found = discoverCommunityEvents(events, "adult", "2026-12-06", {
+    ...emptyParticipantProfile(),
+    interests: ["Technology & AI"],
+  });
   assert.equal(found.length, 1);
   assert.equal(found[0]?.reason, "Matches your interest or hobby: Technology & AI");
   assert.equal(discoverCommunityEvents(events, "adult", "2027-01-01").length, 0);
@@ -217,7 +245,10 @@ test("public site relationship is explicit and does not conflate provider with h
   assert.equal(publicLearningSiteHref({ ...offering, organization: "Community University" }), undefined);
   const site = publicLearningSite("shcu-reference-site");
   assert.equal(site?.institution.id, "shcu");
-  assert.deepEqual(site?.offerings.map((item) => item.id), ["demo-shcu-digital"]);
+  assert.deepEqual(
+    site?.offerings.map((item) => item.id),
+    ["demo-shcu-digital"],
+  );
   assert.equal(publicLearningSite("unknown"), undefined);
 });
 
@@ -232,7 +263,8 @@ test("historical credential retains its explicit issuer and only the owner's aut
 });
 
 test("public institution relationships expose only explicitly published and scoped data", async () => {
-  const { publicCommunityProfile, publicFaculty, publicProgram, publicOfferingRelationships } = await import("./public-community.ts");
+  const { publicCommunityProfile, publicFaculty, publicProgram, publicOfferingRelationships } =
+    await import("./public-community.ts");
   const { initialEvents } = await import("./event-state.ts");
   const events = initialEvents();
   const shcu = publicCommunityProfile("shcu", undefined, events)!;
@@ -247,11 +279,24 @@ test("public institution relationships expose only explicitly published and scop
   assert.equal(center.events.length, 1);
   assert.equal("registrations" in center.events[0]!, false);
   assert.equal("followup" in center.events[0]!, false);
-  assert.equal(publicCommunityProfile("community-learning-network", undefined, events.map((event) => ({ ...event, status: "draft" as const })))?.events.length, 0);
+  assert.equal(
+    publicCommunityProfile(
+      "community-learning-network",
+      undefined,
+      events.map((event) => ({ ...event, status: "draft" as const })),
+    )?.events.length,
+    0,
+  );
 });
 
 test("institution follows are independent, owner-scoped and a nonexclusive recommendation signal", async () => {
-  const { updateInstitutionFollow, restoreInstitutionFollows, personalLearningRecommendations, learningRecommendationReason, publicLearningOffering } = await import("./ecosystem-state.ts");
+  const {
+    updateInstitutionFollow,
+    restoreInstitutionFollows,
+    personalLearningRecommendations,
+    learningRecommendationReason,
+    publicLearningOffering,
+  } = await import("./ecosystem-state.ts");
   const { followedAnnouncements, publicCommunitySearch } = await import("./public-community.ts");
   const following = updateInstitutionFollow({}, "adult", "shcu", "follow");
   assert.deepEqual(following.adult, [{ id: "shcu", announcements: false }]);
@@ -263,7 +308,12 @@ test("institution follows are independent, owner-scoped and a nonexclusive recom
   const ranked = personalLearningRecommendations({}, [], { followedInstitutionIds: ["shcu"] });
   assert.equal(ranked[0]?.id, "demo-shcu-digital");
   assert.ok(ranked.some((item) => item.organization !== "South Hayward Community University"));
-  assert.match(learningRecommendationReason(publicLearningOffering("demo-shcu-digital")!, {}, [], { followedInstitutionIds: ["shcu"] }) ?? "", /institution you follow/);
+  assert.match(
+    learningRecommendationReason(publicLearningOffering("demo-shcu-digital")!, {}, [], {
+      followedInstitutionIds: ["shcu"],
+    }) ?? "",
+    /institution you follow/,
+  );
   assert.deepEqual(restoreInstitutionFollows({ ...enabled, unknown: enabled.adult }), enabled);
   assert.deepEqual(updateInstitutionFollow(enabled, "adult", "shcu", "unfollow").adult, []);
   assert.ok(publicCommunitySearch().some((item) => item.path === "/community/institutions/shcu"));

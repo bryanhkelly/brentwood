@@ -112,13 +112,17 @@ export function DemoOfferingRegistration({ id, state, update, go, guardian }: Pr
               {offering.admission === "application" && state.academicAdmissions[id] === "submitted" && (
                 <Stack>
                   <Notice tone="info">The institution will review your application before confirming placement.</Notice>
-                  <RecordFacts items={intakeFacts(state.intakeRecords, ("dashboard:registration:" + id) as IntakeKey)} />
+                  <RecordFacts
+                    items={intakeFacts(state.intakeRecords, ("dashboard:registration:" + id) as IntakeKey)}
+                  />
                 </Stack>
               )}
               {offering.admission === "guardian" && state.afterSchoolAdmission === "consented" && (
                 <Stack>
                   <Notice tone="info">Guardian consent is recorded. Placement is awaiting registrar review.</Notice>
-                  {guardian && <RecordFacts items={intakeFacts(state.intakeRecords, "family:registration:demo-after-school")} />}
+                  {guardian && (
+                    <RecordFacts items={intakeFacts(state.intakeRecords, "family:registration:demo-after-school")} />
+                  )}
                 </Stack>
               )}
               {offering.admission === "guardian" &&
@@ -243,22 +247,30 @@ export function DemoOfferingClass({
               content: (
                 <Stack>
                   {offering.lessons.map((session) => (
-                    <Typography key={session} as="p">{session}</Typography>
+                    <Typography key={session} as="p">
+                      {session}
+                    </Typography>
                   ))}
-                  <Typography as="p" tone="muted">{learningScheduleLabel(offering)}</Typography>
+                  <Typography as="p" tone="muted">
+                    {learningScheduleLabel(offering)}
+                  </Typography>
                 </Stack>
               ),
             },
             {
               id: "resources",
               label: "Materials",
-              content: <Typography as="p">Workshop materials will appear here when the instructor shares them.</Typography>,
+              content: (
+                <Typography as="p">Workshop materials will appear here when the instructor shares them.</Typography>
+              ),
             },
           ],
           actions: (
             <Stack>
               {learningActions ?? <ShareLearning id={id} />}
-              <Button variant="outline" onClick={() => go(routes.discovery.path)}>Discover more learning</Button>
+              <Button variant="outline" onClick={() => go(routes.discovery.path)}>
+                Discover more learning
+              </Button>
             </Stack>
           ),
         }}
@@ -281,7 +293,10 @@ export function DemoOfferingClass({
             value: <RecordAttribution {...institutionAttribution(offering.organization)} />,
           },
           { label: "Delivery", value: offering.delivery },
-          { label: "Location", value: <RecordAttribution name={offering.site} href={publicLearningSiteHref(offering)} /> },
+          {
+            label: "Location",
+            value: <RecordAttribution name={offering.site} href={publicLearningSiteHref(offering)} />,
+          },
           ...(offering.curriculumVersion === undefined
             ? []
             : [{ label: "Pinned curriculum", value: "Version " + offering.curriculumVersion }]),

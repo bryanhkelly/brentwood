@@ -211,84 +211,84 @@ export function FacilitatorSessionExample({
   const [draft, setDraft] = useState<ClassroomPromptDraft>({ prompt: "", kind: "single", choices: "Yes\nNo" });
   const [release, setRelease] = useState<PairingCommandState>({ kind: "idle" });
   const pairing: ComponentProps<typeof PairingCodePanel> = {
-        offer,
-        onGenerate: () => {
-          const code = current.join?.code === "DEMO-FGHIJ" ? "DEMO-KLMNO" : "DEMO-FGHIJ";
-          change({ join: { code, expiresLabel: "10:45 AM" } });
-        },
+    offer,
+    onGenerate: () => {
+      const code = current.join?.code === "DEMO-FGHIJ" ? "DEMO-KLMNO" : "DEMO-FGHIJ";
+      change({ join: { code, expiresLabel: "10:45 AM" } });
+    },
   };
   const connectionProps: ComponentProps<typeof DevicePairingPanel> = {
-        code,
-        onCodeChange: setCode,
-        connection,
-        command,
-        canPair: true,
-        canLeave: true,
-        onPair: () =>
-          setCommand(
-            offer.kind === "active" && code === offer.code
-              ? { kind: "accepted", detail: "Pairing request accepted; awaiting connection readback." }
-              : { kind: "failed", detail: "Use the current pairing code." },
-          ),
-        onLeave: () => {
-          setConnection({ kind: "not-connected" });
-          setCommand({ kind: "idle" });
-        },
-        onRecheck: () => {
-          if (command.kind === "accepted") setConnection({ kind: "connected", roomLabel: "Example classroom" });
-        },
+    code,
+    onCodeChange: setCode,
+    connection,
+    command,
+    canPair: true,
+    canLeave: true,
+    onPair: () =>
+      setCommand(
+        offer.kind === "active" && code === offer.code
+          ? { kind: "accepted", detail: "Pairing request accepted; awaiting connection readback." }
+          : { kind: "failed", detail: "Use the current pairing code." },
+      ),
+    onLeave: () => {
+      setConnection({ kind: "not-connected" });
+      setCommand({ kind: "idle" });
+    },
+    onRecheck: () => {
+      if (command.kind === "accepted") setConnection({ kind: "connected", roomLabel: "Example classroom" });
+    },
   };
   const playback: ComponentProps<typeof SharedPlaybackControls> = {
-        media: [{ id: "recording", label: "Approved recording", commands: ["load", "play", "pause", "seek", "stop"] }],
-        selectedId,
-        onMediaChange: setSelectedId,
-        position,
-        onPositionChange: setPosition,
-        observation,
-        command: playbackCommand,
-        enabled: true,
-        onCommand: (kind, id) => {
-          setPlaybackCommand({ kind: "accepted", detail: "Accepted: " + kind + " " + id });
-          if (kind === "play") setObservation({ kind: "playing" });
-          if (kind === "pause" || kind === "stop") setObservation({ kind: "paused" });
-        },
+    media: [{ id: "recording", label: "Approved recording", commands: ["load", "play", "pause", "seek", "stop"] }],
+    selectedId,
+    onMediaChange: setSelectedId,
+    position,
+    onPositionChange: setPosition,
+    observation,
+    command: playbackCommand,
+    enabled: true,
+    onCommand: (kind, id) => {
+      setPlaybackCommand({ kind: "accepted", detail: "Accepted: " + kind + " " + id });
+      if (kind === "play") setObservation({ kind: "playing" });
+      if (kind === "pause" || kind === "stop") setObservation({ kind: "paused" });
+    },
   };
   const prompt: ComponentProps<typeof ClassroomPromptComposer> = {
-        value: draft,
-        onChange: setDraft,
-        command: release,
-        canRelease: true,
-        valid: draft.prompt.trim().length >= 5,
-        onRelease: () => {
-          setRelease({ kind: "accepted", detail: "Prompt release accepted." });
-          change({
-            prompt: {
-              text: draft.prompt.trim(),
-              releaseId: crypto.randomUUID(),
-              ...(draft.kind === "single"
-                ? {
-                    choices: draft.choices
-                      .split("\n")
-                      .map((choice) => choice.trim())
-                      .filter(Boolean),
-                  }
-                : {}),
-            },
-          });
+    value: draft,
+    onChange: setDraft,
+    command: release,
+    canRelease: true,
+    valid: draft.prompt.trim().length >= 5,
+    onRelease: () => {
+      setRelease({ kind: "accepted", detail: "Prompt release accepted." });
+      change({
+        prompt: {
+          text: draft.prompt.trim(),
+          releaseId: crypto.randomUUID(),
+          ...(draft.kind === "single"
+            ? {
+                choices: draft.choices
+                  .split("\n")
+                  .map((choice) => choice.trim())
+                  .filter(Boolean),
+              }
+            : {}),
         },
+      });
+    },
   };
   const actions = (
-        <>
-          <Button variant="outline" onClick={() => change({ join: null })}>
-            Observe expiry
-          </Button>
-          {current.prompt && (
-            <Button variant="outline" onClick={() => change({ prompt: null })}>
-              Close question
-            </Button>
-          )}
-          {onOpenDisplay && <Button onClick={onOpenDisplay}>Open classroom display</Button>}
-        </>
+    <>
+      <Button variant="outline" onClick={() => change({ join: null })}>
+        Observe expiry
+      </Button>
+      {current.prompt && (
+        <Button variant="outline" onClick={() => change({ prompt: null })}>
+          Close question
+        </Button>
+      )}
+      {onOpenDisplay && <Button onClick={onOpenDisplay}>Open classroom display</Button>}
+    </>
   );
   if (embedded) {
     return (

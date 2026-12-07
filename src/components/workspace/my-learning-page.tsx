@@ -96,7 +96,11 @@ export function MyLearningPage({
             <Surface key={item.id} tone="panel" padding="relaxed">
               <Stack>
                 <Inline justify="between" align="start">
-                  {item.imageSrc ? <Avatar name={item.title} photoSrc={item.imageSrc} shape="square" fallbackIcon="class" /> : <ProductIcon name="class" size="prominent" />}
+                  {item.imageSrc ? (
+                    <Avatar name={item.title} photoSrc={item.imageSrc} shape="square" fallbackIcon="class" />
+                  ) : (
+                    <ProductIcon name="class" size="prominent" />
+                  )}
                   <StatusBadge tone={item.status.tone}>{item.status.label}</StatusBadge>
                 </Inline>
                 <Typography as="h2" variant="subheading">
@@ -110,7 +114,11 @@ export function MyLearningPage({
                 </Typography>
                 {item.organization && (
                   <Typography as="p" tone="muted">
-                    <RecordAttribution name={item.organization} href={item.organizationHref} imageSrc={item.organizationImageSrc} />
+                    <RecordAttribution
+                      name={item.organization}
+                      href={item.organizationHref}
+                      imageSrc={item.organizationImageSrc}
+                    />
                   </Typography>
                 )}
                 {item.participation && (

@@ -81,7 +81,10 @@ export function EnrollmentPolicy({
   const review = (
     <RecordFacts
       items={[
-        { label: "Funding", value: plan.funding === "sponsored" ? "Sponsor-funded · " + plan.sponsor : "Free community program" },
+        {
+          label: "Funding",
+          value: plan.funding === "sponsored" ? "Sponsor-funded · " + plan.sponsor : "Free community program",
+        },
         { label: "Requirements", value: plan.registrationRequirements },
       ]}
     />
@@ -109,7 +112,9 @@ export function EnrollmentPolicy({
             }))}
           >
             <Stack gap="relaxed">
-              <Typography as="h2" variant="section">{labels[step]}</Typography>
+              <Typography as="h2" variant="section">
+                {labels[step]}
+              </Typography>
               {step === 2 ? review : fields}
               <ActionFooter layout="step">
                 <Button variant="outline" onClick={() => (step > 0 ? draft(plan, step - 1) : go(returnPath))}>
@@ -138,7 +143,9 @@ export function EnrollmentPolicy({
                 >
                   Discard changes
                 </Button>
-                <Button disabled={!ready} onClick={save}>Save enrollment policy</Button>
+                <Button disabled={!ready} onClick={save}>
+                  Save enrollment policy
+                </Button>
               </ActionFooter>
             </Stack>
           </Panel>

@@ -57,7 +57,9 @@ export function InstitutionalCurriculum({ state, instructor = false }: { state: 
           version={{ id: listing.version, items }}
         />
       ))}
-      {instructor && !base && !supplements.length && <Notice>No curriculum version has been pinned to this Class.</Notice>}
+      {instructor && !base && !supplements.length && (
+        <Notice>No curriculum version has been pinned to this Class.</Notice>
+      )}
     </Stack>
   );
 }

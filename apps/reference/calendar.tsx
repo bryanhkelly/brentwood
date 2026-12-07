@@ -58,7 +58,13 @@ import { serviceSlots } from "./professional-state";
 import { roomAssignments, roomName } from "./room-supervision";
 import { liveRoomPath } from "./routes";
 import { conferenceSlots } from "./conference-state";
-import { personalLearningOfferings, learningRecommendationReason, publicLearningPath, toggleSavedLearning, sendLearningShare } from "./ecosystem-state";
+import {
+  personalLearningOfferings,
+  learningRecommendationReason,
+  publicLearningPath,
+  toggleSavedLearning,
+  sendLearningShare,
+} from "./ecosystem-state";
 import { LearningActions } from "./learning-discovery";
 import { offeringAttribution, siteAttribution } from "./profile-brand";
 
@@ -181,7 +187,10 @@ export function projectCalendar(state: PilotState, persona: Persona, includeDisc
       if (!offering.schedule) continue;
       const registered = Object.hasOwn(placements, offering.id);
       if (!registered && !includeDiscovery) continue;
-      const reason = learningRecommendationReason(offering, placements, state.participantIntelligence[persona]?.goals, { ...state.participantIntelligence[persona], followedInstitutionIds: (state.institutionFollows?.[persona] ?? []).map((item) => item.id) });
+      const reason = learningRecommendationReason(offering, placements, state.participantIntelligence[persona]?.goals, {
+        ...state.participantIntelligence[persona],
+        followedInstitutionIds: (state.institutionFollows?.[persona] ?? []).map((item) => item.id),
+      });
       const attribution = offeringAttribution(offering, state.website);
       const { date, start, end } = offering.schedule;
       rows.push({
@@ -390,8 +399,9 @@ export function projectCalendar(state: PilotState, persona: Persona, includeDisc
                     : entry.sourceLabel === "Personal"
                       ? "personal"
                       : "event";
-      const scopes: CalendarScope[] =
-        entry.learningOfferingId ? [] : kind === "session" || kind === "assignment" || kind === "study-group"
+      const scopes: CalendarScope[] = entry.learningOfferingId
+        ? []
+        : kind === "session" || kind === "assignment" || kind === "study-group"
           ? ["class", "program", "site", "organization", "faculty", "family"]
           : kind === "conference"
             ? ["site", "faculty", "family"]
@@ -665,10 +675,22 @@ export function ReferenceCalendar({
                 {entry.sourceLabel} · {label(entry.date)}
               </Typography>
               <Typography>{entry.timeLabel}</Typography>
-              {entry.location && <Typography><RecordAttribution name={entry.location} href={entry.locationHref} imageSrc={entry.locationImageSrc} /></Typography>}
+              {entry.location && (
+                <Typography>
+                  <RecordAttribution
+                    name={entry.location}
+                    href={entry.locationHref}
+                    imageSrc={entry.locationImageSrc}
+                  />
+                </Typography>
+              )}
               {entry.organizer && (
                 <Typography variant="caption" tone="muted">
-                  <RecordAttribution name={entry.organizer} href={entry.organizerHref} imageSrc={entry.organizerImageSrc} />
+                  <RecordAttribution
+                    name={entry.organizer}
+                    href={entry.organizerHref}
+                    imageSrc={entry.organizerImageSrc}
+                  />
                 </Typography>
               )}
               {entry.description && <Typography as="p">{entry.description}</Typography>}
@@ -680,12 +702,21 @@ export function ReferenceCalendar({
                 <LearningActions
                   id={entry.learningOfferingId}
                   saved={(state.savedLearning?.[persona] ?? []).includes(entry.learningOfferingId)}
-                  onToggle={(id) => update({ ...state, savedLearning: toggleSavedLearning(state.savedLearning ?? {}, persona, id) })}
+                  onToggle={(id) =>
+                    update({ ...state, savedLearning: toggleSavedLearning(state.savedLearning ?? {}, persona, id) })
+                  }
                   internal={{
                     sender: persona,
                     onSend: (id, recipient) => {
                       const previous = state.learningShares ?? [];
-                      const next = sendLearningShare(previous, persona, recipient, id, "learning-share-" + crypto.randomUUID(), new Date().toISOString());
+                      const next = sendLearningShare(
+                        previous,
+                        persona,
+                        recipient,
+                        id,
+                        "learning-share-" + crypto.randomUUID(),
+                        new Date().toISOString(),
+                      );
                       if (next.length === previous.length) return false;
                       update({ ...state, learningShares: next });
                       return true;
@@ -898,8 +929,34 @@ export function ReferenceCalendar({
                   { label: "Time", value: selected.timeLabel },
                   { label: "Calendar", value: selected.sourceLabel },
                   { label: "Details", value: selected.description || "No additional details" },
-                  ...(selected.location ? [{ label: "Location", value: <RecordAttribution name={selected.location} href={selected.locationHref} imageSrc={selected.locationImageSrc} /> }] : []),
-                  ...(selected.organizer ? [{ label: selected.organizerLabel ?? "Organizer", value: <RecordAttribution name={selected.organizer} href={selected.organizerHref} imageSrc={selected.organizerImageSrc} /> }] : []),
+                  ...(selected.location
+                    ? [
+                        {
+                          label: "Location",
+                          value: (
+                            <RecordAttribution
+                              name={selected.location}
+                              href={selected.locationHref}
+                              imageSrc={selected.locationImageSrc}
+                            />
+                          ),
+                        },
+                      ]
+                    : []),
+                  ...(selected.organizer
+                    ? [
+                        {
+                          label: selected.organizerLabel ?? "Organizer",
+                          value: (
+                            <RecordAttribution
+                              name={selected.organizer}
+                              href={selected.organizerHref}
+                              imageSrc={selected.organizerImageSrc}
+                            />
+                          ),
+                        },
+                      ]
+                    : []),
                   ...(related
                     ? [
                         { label: "Organizer", value: personaNames[related.owner] },
@@ -930,17 +987,26 @@ export function ReferenceCalendar({
                   <LearningActions
                     id={selected.learningOfferingId}
                     saved={(state.savedLearning?.[persona] ?? []).includes(selected.learningOfferingId)}
-                    onToggle={(id) => update({ ...state, savedLearning: toggleSavedLearning(state.savedLearning ?? {}, persona, id) })}
-                  internal={{
-                    sender: persona,
-                    onSend: (id, recipient) => {
-                      const previous = state.learningShares ?? [];
-                      const next = sendLearningShare(previous, persona, recipient, id, "learning-share-" + crypto.randomUUID(), new Date().toISOString());
-                      if (next.length === previous.length) return false;
-                      update({ ...state, learningShares: next });
-                      return true;
-                    },
-                  }}
+                    onToggle={(id) =>
+                      update({ ...state, savedLearning: toggleSavedLearning(state.savedLearning ?? {}, persona, id) })
+                    }
+                    internal={{
+                      sender: persona,
+                      onSend: (id, recipient) => {
+                        const previous = state.learningShares ?? [];
+                        const next = sendLearningShare(
+                          previous,
+                          persona,
+                          recipient,
+                          id,
+                          "learning-share-" + crypto.randomUUID(),
+                          new Date().toISOString(),
+                        );
+                        if (next.length === previous.length) return false;
+                        update({ ...state, learningShares: next });
+                        return true;
+                      },
+                    }}
                   />
                 )}
                 {related && !related.cancelled && related.invitees.includes(persona) && (
@@ -1161,7 +1227,8 @@ export function downloadCalendar(entries: Parameters<typeof exportCalendarIcs>[0
 }
 
 function calendarDestination(entry: Entry, scope?: CalendarScope) {
-  if (entry.learningOfferingId) return { label: "View class details", href: "#" + publicLearningPath(entry.learningOfferingId) };
+  if (entry.learningOfferingId)
+    return { label: "View class details", href: "#" + publicLearningPath(entry.learningOfferingId) };
   if (entry.sourceLabel === "Room assignments" && entry.destination)
     return { label: "Open room assignment", href: "#" + entry.destination };
   if (entry.sourceLabel === "Site events" && entry.destination)
@@ -1243,8 +1310,34 @@ export function CalendarRecordExperience({
                   { label: "Date", value: label(entry.date) },
                   { label: "Time", value: entry.timeLabel + " · Pacific time" },
                   { label: "Calendar", value: entry.sourceLabel },
-                  ...(entry.organizer ? [{ label: entry.organizerLabel ?? "Organizer", value: <RecordAttribution name={entry.organizer} href={entry.organizerHref} imageSrc={entry.organizerImageSrc} /> }] : []),
-                  ...(entry.location ? [{ label: "Location", value: <RecordAttribution name={entry.location} href={entry.locationHref} imageSrc={entry.locationImageSrc} /> }] : []),
+                  ...(entry.organizer
+                    ? [
+                        {
+                          label: entry.organizerLabel ?? "Organizer",
+                          value: (
+                            <RecordAttribution
+                              name={entry.organizer}
+                              href={entry.organizerHref}
+                              imageSrc={entry.organizerImageSrc}
+                            />
+                          ),
+                        },
+                      ]
+                    : []),
+                  ...(entry.location
+                    ? [
+                        {
+                          label: "Location",
+                          value: (
+                            <RecordAttribution
+                              name={entry.location}
+                              href={entry.locationHref}
+                              imageSrc={entry.locationImageSrc}
+                            />
+                          ),
+                        },
+                      ]
+                    : []),
                   ...(personal
                     ? [
                         { label: "Organizer", value: personaNames[personal.owner] },
@@ -1264,7 +1357,20 @@ export function CalendarRecordExperience({
                 },
                 ...(entry.description ? { agenda: <Typography as="p">{entry.description}</Typography> } : {}),
                 ...(entry.organizer
-                  ? { hosts: { rows: [{ id: "organizer", name: entry.organizer, role: entry.organizerLabel ?? "Organizer", photoSrc: entry.organizerImageSrc, href: entry.organizerHref, openAllowed: Boolean(entry.organizerHref) }] } }
+                  ? {
+                      hosts: {
+                        rows: [
+                          {
+                            id: "organizer",
+                            name: entry.organizer,
+                            role: entry.organizerLabel ?? "Organizer",
+                            photoSrc: entry.organizerImageSrc,
+                            href: entry.organizerHref,
+                            openAllowed: Boolean(entry.organizerHref),
+                          },
+                        ],
+                      },
+                    }
                   : {}),
               },
             }

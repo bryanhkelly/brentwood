@@ -380,7 +380,8 @@ export function AccountExperience({
     action: () => void;
     destructive?: boolean;
   } | null>(null);
-  const structuredLearning = section === "learning" && ["adult", "olderAdult", "teaching"].includes(persona) && !!onSaveLearningProfile;
+  const structuredLearning =
+    section === "learning" && ["adult", "olderAdult", "teaching"].includes(persona) && !!onSaveLearningProfile;
   const learningBaseline = learningPreferenceDraft(state.participantIntelligence[persona], values);
   const [learningDraft, setLearningDraft] = useState(learningBaseline);
   const learningDirty = structuredLearning && JSON.stringify(learningDraft) !== JSON.stringify(learningBaseline);
@@ -485,9 +486,12 @@ export function AccountExperience({
             id: "organizations",
             label: "Organizations",
             content: (
-              <Stack>{institutionRelationships}<Panel title="Organization relationships">
-                {destination("My organizations", accountSectionPath("organizations"))}
-              </Panel></Stack>
+              <Stack>
+                {institutionRelationships}
+                <Panel title="Organization relationships">
+                  {destination("My organizations", accountSectionPath("organizations"))}
+                </Panel>
+              </Stack>
             ),
           },
         ]}
@@ -546,7 +550,9 @@ export function AccountExperience({
     );
   }
 
-  const settings = structuredLearning ? fields[section]?.filter((setting) => !["goals", "interests"].includes(setting.id)) : fields[section];
+  const settings = structuredLearning
+    ? fields[section]?.filter((setting) => !["goals", "interests"].includes(setting.id))
+    : fields[section];
   const discard = () => {
     ++photoRequest.current;
     setPhotoFile(null);
@@ -716,7 +722,13 @@ export function AccountExperience({
             )}
             {structuredLearning && (
               <Panel title="Goals, interests and hobbies">
-                <LearningPreferenceFields value={learningDraft} onChange={(profile) => { setLearningDraft(profile); setSaved(false); }} />
+                <LearningPreferenceFields
+                  value={learningDraft}
+                  onChange={(profile) => {
+                    setLearningDraft(profile);
+                    setSaved(false);
+                  }}
+                />
               </Panel>
             )}
             {(section === "accessibility"
@@ -993,51 +1005,53 @@ export function AccountExperience({
           </Panel>
         </>
       ) : section === "organizations" ? (
-        <Stack gap="relaxed">{institutionRelationships}
-        <Panel title="Current workspace">
-          <Stack>
-            <RecordFacts
-              items={[
-                { label: "Context", value: identity.role },
-                { label: "Membership", value: "Reference persona" },
-              ]}
-            />
-            <Notice>This demonstration workspace does not grant membership in a live organization.</Notice>
-            <Button variant="outline" onClick={() => go(homeFor(persona))}>
-              Open current workspace
-            </Button>
-            {persona === "practice" && (
-              <Panel
-                title="Membership contexts"
-                description="One demonstration identity can have different relationships with organizations. These context previews do not grant permissions or switch the operational workspace."
-              >
-                <Stack>
-                  <RecordFacts
-                    items={[
-                      { label: "South Hayward University", value: "Faculty member" },
-                      { label: "Independent practice", value: "Owner and educator" },
-                    ]}
-                  />
-                  <Field label="Preview membership context">
-                    <Select
-                      value={values.membershipPreview ?? "Independent practice"}
-                      onChange={(event) => updateExample("membershipPreview", event.target.value)}
-                    >
-                      <option>Independent practice</option>
-                      <option>South Hayward University</option>
-                    </Select>
-                  </Field>
-                  <Typography as="p" tone="muted">
-                    Account identity: {identity.name} · {identity.email}
-                  </Typography>
-                </Stack>
-              </Panel>
-            )}
-            {persona === "practice" &&
-              destination("Manage faculty affiliations and invitations", routes.affiliations.path)}
-            {persona === "siteHome" && destination("Manage organization settings", routes.settings.path)}
-          </Stack>
-        </Panel></Stack>
+        <Stack gap="relaxed">
+          {institutionRelationships}
+          <Panel title="Current workspace">
+            <Stack>
+              <RecordFacts
+                items={[
+                  { label: "Context", value: identity.role },
+                  { label: "Membership", value: "Reference persona" },
+                ]}
+              />
+              <Notice>This demonstration workspace does not grant membership in a live organization.</Notice>
+              <Button variant="outline" onClick={() => go(homeFor(persona))}>
+                Open current workspace
+              </Button>
+              {persona === "practice" && (
+                <Panel
+                  title="Membership contexts"
+                  description="One demonstration identity can have different relationships with organizations. These context previews do not grant permissions or switch the operational workspace."
+                >
+                  <Stack>
+                    <RecordFacts
+                      items={[
+                        { label: "South Hayward University", value: "Faculty member" },
+                        { label: "Independent practice", value: "Owner and educator" },
+                      ]}
+                    />
+                    <Field label="Preview membership context">
+                      <Select
+                        value={values.membershipPreview ?? "Independent practice"}
+                        onChange={(event) => updateExample("membershipPreview", event.target.value)}
+                      >
+                        <option>Independent practice</option>
+                        <option>South Hayward University</option>
+                      </Select>
+                    </Field>
+                    <Typography as="p" tone="muted">
+                      Account identity: {identity.name} · {identity.email}
+                    </Typography>
+                  </Stack>
+                </Panel>
+              )}
+              {persona === "practice" &&
+                destination("Manage faculty affiliations and invitations", routes.affiliations.path)}
+              {persona === "siteHome" && destination("Manage organization settings", routes.settings.path)}
+            </Stack>
+          </Panel>
+        </Stack>
       ) : section === "family" ? (
         <Panel title="Authorized family relationships">
           <Stack>

@@ -121,20 +121,18 @@ export function LaunchOnboarding({
           or enroll a learner.
         </Notice>
         <Stack>
-            <StatusBadge
-              tone={saved?.review?.decision === "returned" ? "attention" : submitted ? "success" : "neutral"}
-            >
-              {saved?.review?.decision === "accepted"
-                ? "Preparation accepted"
-                : saved?.review?.decision === "returned"
-                  ? "Changes requested"
-                  : submitted
-                    ? "Preparation submitted"
-                    : saved
-                      ? "Private draft saved"
-                      : "Not started"}
-            </StatusBadge>
-            {saved?.review && <Notice>{saved.review.note}</Notice>}
+          <StatusBadge tone={saved?.review?.decision === "returned" ? "attention" : submitted ? "success" : "neutral"}>
+            {saved?.review?.decision === "accepted"
+              ? "Preparation accepted"
+              : saved?.review?.decision === "returned"
+                ? "Changes requested"
+                : submitted
+                  ? "Preparation submitted"
+                  : saved
+                    ? "Private draft saved"
+                    : "Not started"}
+          </StatusBadge>
+          {saved?.review && <Notice>{saved.review.note}</Notice>}
         </Stack>
         <GuidedSetupShell
           title={config.title}
@@ -146,10 +144,17 @@ export function LaunchOnboarding({
           }))}
         >
           <Stack gap="relaxed">
-            <Typography as="h2" variant="section">{steps[step]}</Typography>
+            <Typography as="h2" variant="section">
+              {steps[step]}
+            </Typography>
             {step === 0 && (
               <Field label={config.detailLabel}>
-                <Textarea rows={5} maxLength={1000} value={detail} onChange={(event) => setDetail(event.target.value)} />
+                <Textarea
+                  rows={5}
+                  maxLength={1000}
+                  value={detail}
+                  onChange={(event) => setDetail(event.target.value)}
+                />
               </Field>
             )}
             {step === 1 && (
@@ -193,12 +198,22 @@ export function LaunchOnboarding({
               />
             )}
             <ActionFooter layout="step">
-              {step > 0 && <Button variant="outline" onClick={() => setStep((current) => current - 1)}>Back</Button>}
-              <Button variant="outline" disabled={!dirty} onClick={saveDraft}>Save private draft</Button>
+              {step > 0 && (
+                <Button variant="outline" onClick={() => setStep((current) => current - 1)}>
+                  Back
+                </Button>
+              )}
+              <Button variant="outline" disabled={!dirty} onClick={saveDraft}>
+                Save private draft
+              </Button>
               {step < 2 ? (
-                <Button disabled={step === 0 ? !detail.trim() : !ready} onClick={advance}>Continue</Button>
+                <Button disabled={step === 0 ? !detail.trim() : !ready} onClick={advance}>
+                  Continue
+                </Button>
               ) : (
-                <Button disabled={dirty || !ready || submitted} onClick={() => setConfirm(true)}>{config.submit}</Button>
+                <Button disabled={dirty || !ready || submitted} onClick={() => setConfirm(true)}>
+                  {config.submit}
+                </Button>
               )}
             </ActionFooter>
           </Stack>

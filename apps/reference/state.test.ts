@@ -1,4 +1,10 @@
-import { aggregateLearningDemand, aggregateParticipantEvidence, saveParticipantProfile, emptyParticipantProfile, learningPreferenceDraft } from "./participant-intelligence.ts";
+import {
+  aggregateLearningDemand,
+  aggregateParticipantEvidence,
+  saveParticipantProfile,
+  emptyParticipantProfile,
+  learningPreferenceDraft,
+} from "./participant-intelligence.ts";
 import { shcuParticipation } from "./organization-reporting.ts";
 import { learnerDataExport, personalLearnerDataExport } from "./learner-data-export.ts";
 import { additionalWorkspaceRecords, conversationRecords, learnerResourceRecords } from "./workspace-record-index.ts";
@@ -20,7 +26,14 @@ import { advanceSurvey, submitSurvey } from "./survey-state.ts";
 import { bookConference, cancelConference, completeConference, prepareConference } from "./conference-state.ts";
 import { organizationReport, organizationReportLinks } from "./organization-reporting.ts";
 import { scopedBreakdown } from "./scoped-analytics.ts";
-import { historicalReport, historyDeliveries, historyRegistrations, historyTotals, historyCohorts, historyMonthEvidence } from "./intelligence-history.ts";
+import {
+  historicalReport,
+  historyDeliveries,
+  historyRegistrations,
+  historyTotals,
+  historyCohorts,
+  historyMonthEvidence,
+} from "./intelligence-history.ts";
 import {
   academicRecordRows,
   changeAcademicRecord,
@@ -43,7 +56,15 @@ import {
   notificationDeliveryHistory,
   manageNotification,
 } from "./notification-state.ts";
-import { assignmentPath, classPath, classWorkPath, messageThreadPath, resolveRoute, routes, staffClassPath } from "./routes.ts";
+import {
+  assignmentPath,
+  classPath,
+  classWorkPath,
+  messageThreadPath,
+  resolveRoute,
+  routes,
+  staffClassPath,
+} from "./routes.ts";
 import { acceptFaculty, approveOffering, inviteFaculty, publishOffering, submitOffering } from "./educator-state.ts";
 import { confirmCompletion, issueCompletion } from "../../src/reference/fixtures/completion-state.ts";
 import { publishCurriculum } from "../../src/reference/fixtures/curriculum-state.ts";
@@ -122,7 +143,11 @@ test("structured intake evidence is complete, scoped and restored only with its 
   assert.equal(Object.hasOwn(restoreState(JSON.stringify(submitted)).ecosystem, "demo-ministry"), false);
   const facultyKey = "siteHome:faculty-invite:east-bay";
   const selection = intakeRecord(facultyKey, "Fictional interview", [...intakeSpecifications[facultyKey].checks]);
-  const invited = { ...seed, practice: inviteFaculty(seed.practice, "east-bay"), intakeRecords: { [facultyKey]: selection } };
+  const invited = {
+    ...seed,
+    practice: inviteFaculty(seed.practice, "east-bay"),
+    intakeRecords: { [facultyKey]: selection },
+  };
   assert.deepEqual(restoreState(JSON.stringify(invited)).intakeRecords, { [facultyKey]: selection });
   assert.equal(restoreState(JSON.stringify(invited)).practice.affiliations["east-bay"], "invited");
   assert.equal(restoreState(JSON.stringify(invited)).practice.affiliations.center, "none");
@@ -2265,7 +2290,9 @@ test("personal pathways, skills, credentials and recommendations derive from sep
   assert.ok(!personalSkillEvidence(adult).some((item) => item.skill === "Digital safety"));
   const next = enrollDemo(adult, "demo-technology", personalLearningOfferings);
   assert.deepEqual(
-    personalLearningRecommendations(next).map((offering) => offering.id).sort(),
+    personalLearningRecommendations(next)
+      .map((offering) => offering.id)
+      .sort(),
     ["demo-ira-rollovers", "demo-online-safety", "demo-social-security"],
   );
   assert.ok(personalLearningRecommendations(next).every((offering) => !Object.hasOwn(next, offering.id)));
@@ -2338,7 +2365,10 @@ test("teacher-authored Class participation requires enrollment and uses only pin
   const first = publishCurriculum(seed.educatorCurriculum);
   const later = publishCurriculum({
     ...first,
-    draft: [...first.draft, { id: "future", kind: "content", title: "Future content", body: "Later version", points: "" }],
+    draft: [
+      ...first.draft,
+      { id: "future", kind: "content", title: "Future content", body: "Later version", points: "" },
+    ],
   });
   const affiliated = acceptFaculty(inviteFaculty(seed.practice));
   const proposed = submitOffering(affiliated, first, {
@@ -2363,7 +2393,6 @@ test("teacher-authored Class participation requires enrollment and uses only pin
   assert.deepEqual(completed.offerings[0]!.attendance, {});
 });
 
-
 test("opening history persists separately from current enrollment and policy draft", async () => {
   const { restoreLaunch, initialLaunch } = await import("../../src/reference/fixtures/site-launch-state.ts");
   const { reconcileLaunchReadiness } = await import("./state.ts");
@@ -2372,12 +2401,18 @@ test("opening history persists separately from current enrollment and policy dra
   assert.equal(restoreState(JSON.stringify(prior)).launch.opened, true);
   assert.equal(reconcileLaunchReadiness(prior).launch.opened, true);
   assert.equal(restoreLaunch(initialLaunch, false).opened, undefined);
-  assert.equal(reconcileLaunchReadiness({ ...seed, launch: { ...seed.launch, enrollment: true } }).launch.opened, undefined);
-  const drafts = writeWorkDraft({}, "registrar:enrollment-policy:community", { funding: "free", requirements: "Consent", step: "1" });
+  assert.equal(
+    reconcileLaunchReadiness({ ...seed, launch: { ...seed.launch, enrollment: true } }).launch.opened,
+    undefined,
+  );
+  const drafts = writeWorkDraft({}, "registrar:enrollment-policy:community", {
+    funding: "free",
+    requirements: "Consent",
+    step: "1",
+  });
   assert.deepEqual(restoreWorkDrafts(drafts), drafts);
   assert.deepEqual(clearWorkDraft(drafts, "registrar:enrollment-policy:community"), {});
 });
-
 
 test("scoped intelligence breakdowns preserve learner and institutional boundaries", () => {
   const state = initialState();
@@ -2400,7 +2435,10 @@ test("scoped intelligence breakdowns preserve learner and institutional boundari
   );
   assert.ok(registrar.rows.every((row) => (row.values.available ?? -1) >= 0));
   const room = scopedBreakdown("facilitation", state)!;
-  assert.equal(room.rows.reduce((sum, row) => sum + (row.values.people ?? 0), 0), 4);
+  assert.equal(
+    room.rows.reduce((sum, row) => sum + (row.values.people ?? 0), 0),
+    4,
+  );
 });
 
 test("historical intelligence uses internally consistent closed fictional cohort records", () => {
@@ -2424,14 +2462,20 @@ test("historical intelligence uses internally consistent closed fictional cohort
   assert.equal(full.months.length, 12);
   assert.equal(full.prior, null);
   assert.equal(full.current.registrations, historyRegistrations.length);
-  assert.equal(full.current.registrations, full.monthly.reduce((sum, row) => sum + row.registrations, 0));
+  assert.equal(
+    full.current.registrations,
+    full.monthly.reduce((sum, row) => sum + row.registrations, 0),
+  );
   assert.ok(full.current.participants < full.monthly.reduce((sum, row) => sum + row.participants, 0));
   assert.ok(full.current.reviewed <= full.current.started);
   assert.ok(full.current.started <= full.current.registrations);
   const recent = historicalReport(3, ["pilot"]);
   assert.equal(recent.previous.length, 3);
   assert.ok(recent.prior);
-  assert.deepEqual(recent.programs.map((row) => row.id), ["pilot"]);
+  assert.deepEqual(
+    recent.programs.map((row) => row.id),
+    ["pilot"],
+  );
   assert.equal(recent.current.registrations, recent.programs[0]!.current.registrations);
   assert.equal(historyTotals(historyRegistrations.slice(0, 4)).rate, null);
 });
@@ -2453,23 +2497,37 @@ test("SHCU reports reconcile placements without including unrelated activity", (
 });
 test("participant evidence requires eligible completed placements, consent and group size", () => {
   const state = initialState();
-  const profile = { ...emptyParticipantProfile(), shareAggregate: true, goals: ["Digital confidence" as const], reflections: {
-    "demo-shcu-digital": { satisfaction: 5, confidenceBefore: 1, confidenceAfter: 5 },
-    "demo-finance": { satisfaction: 4 },
-  } };
+  const profile = {
+    ...emptyParticipantProfile(),
+    shareAggregate: true,
+    goals: ["Digital confidence" as const],
+    reflections: {
+      "demo-shcu-digital": { satisfaction: 5, confidenceBefore: 1, confidenceAfter: 5 },
+      "demo-finance": { satisfaction: 4 },
+    },
+  };
   const saved = saveParticipantProfile(state.participantIntelligence, state.personalLearning, "adult", profile);
   assert.equal(saved.adult?.reflections["demo-shcu-digital"], undefined);
   assert.equal(saved.adult?.reflections["demo-finance"]?.satisfaction, 4);
-  assert.deepEqual(aggregateParticipantEvidence(saved, state.personalLearning, ["demo-shcu-digital"]), { goals: null, feedback: null, confidence: null });
-  assert.deepEqual(restoreState(JSON.stringify({ ...state, participantIntelligence: saved })).participantIntelligence, saved);
+  assert.deepEqual(aggregateParticipantEvidence(saved, state.personalLearning, ["demo-shcu-digital"]), {
+    goals: null,
+    feedback: null,
+    confidence: null,
+  });
+  assert.deepEqual(
+    restoreState(JSON.stringify({ ...state, participantIntelligence: saved })).participantIntelligence,
+    saved,
+  );
 });
-
 
 test("cohort repeat registrations preserve first-observed identity and unobserved months", () => {
   const full = historyCohorts(12, []);
   const recent = historyCohorts(3, []);
   assert.equal(full.length, 12);
-  assert.deepEqual(recent.map((row) => row.id), full.slice(-3).map((row) => row.id));
+  assert.deepEqual(
+    recent.map((row) => row.id),
+    full.slice(-3).map((row) => row.id),
+  );
   for (const row of full) {
     if (row.size !== null) assert.equal(row.cells[0]?.rate, 100);
     for (const cell of row.cells) {
@@ -2488,13 +2546,26 @@ test("cohort repeat registrations preserve first-observed identity and unobserve
 test("class recommendations persist and notify only the selected recipient", () => {
   const state = initialState();
   const shareId = "learning-share-demo-test";
-  const learningShares = sendLearningShare([], "adult", "olderAdult", "demo-ira-rollovers", shareId, "2026-12-07T18:00:00Z");
+  const learningShares = sendLearningShare(
+    [],
+    "adult",
+    "olderAdult",
+    "demo-ira-rollovers",
+    shareId,
+    "2026-12-07T18:00:00Z",
+  );
   const restored = restoreState(JSON.stringify({ ...state, learningShares }));
   assert.deepEqual(restored.learningShares, learningShares);
   const received = notificationItems("olderAdult", restored).find((row) => row.id === shareId);
   assert.equal(received?.href, "#/community/classes/demo-ira-rollovers");
-  assert.equal(notificationItems("adult", restored).some((row) => row.id === shareId), false);
-  assert.equal(notificationItems("family", restored).some((row) => row.id === shareId), false);
+  assert.equal(
+    notificationItems("adult", restored).some((row) => row.id === shareId),
+    false,
+  );
+  assert.equal(
+    notificationItems("family", restored).some((row) => row.id === shareId),
+    false,
+  );
   assert.equal(Object.hasOwn(restored.personalLearning.olderAdult ?? {}, "demo-ira-rollovers"), false);
 });
 
@@ -2502,14 +2573,23 @@ test("program-month decomposition reconciles registrations without adding distin
   const report = historicalReport(6, []);
   for (const program of report.programs) {
     assert.equal(program.monthly.length, 6);
-    assert.equal(program.current.registrations, program.monthly.reduce((sum,row)=>sum+row.registrations,0));
-    assert.equal(program.current.reviewed, program.monthly.reduce((sum,row)=>sum+row.reviewed,0));
-    assert.ok(program.current.participants <= program.monthly.reduce((sum,row)=>sum+row.participants,0));
+    assert.equal(
+      program.current.registrations,
+      program.monthly.reduce((sum, row) => sum + row.registrations, 0),
+    );
+    assert.equal(
+      program.current.reviewed,
+      program.monthly.reduce((sum, row) => sum + row.reviewed, 0),
+    );
+    assert.ok(program.current.participants <= program.monthly.reduce((sum, row) => sum + row.participants, 0));
     for (const month of program.monthly) {
-      assert.equal(month.registrations, historyMonthEvidence(month.id,[program.id]).length);
+      assert.equal(month.registrations, historyMonthEvidence(month.id, [program.id]).length);
     }
   }
-  assert.equal(report.current.registrations,report.programs.reduce((sum,program)=>sum+program.current.registrations,0));
+  assert.equal(
+    report.current.registrations,
+    report.programs.reduce((sum, program) => sum + program.current.registrations, 0),
+  );
 });
 
 test("learner preferences are optional, editable and persist independently of enrollment and aggregate consent", () => {
@@ -2524,7 +2604,12 @@ test("learner preferences are optional, editable and persist independently of en
     preferenceSetup: "completed" as const,
     shareAggregate: false,
   };
-  const participantIntelligence = saveParticipantProfile(seed.participantIntelligence, seed.personalLearning, "olderAdult", profile);
+  const participantIntelligence = saveParticipantProfile(
+    seed.participantIntelligence,
+    seed.personalLearning,
+    "olderAdult",
+    profile,
+  );
   const restored = restoreState(JSON.stringify({ ...seed, participantIntelligence }));
   assert.deepEqual(restored.participantIntelligence.olderAdult?.interests, ["Personal finance"]);
   assert.deepEqual(restored.participantIntelligence.olderAdult?.hobbies, ["Gardening"]);
@@ -2532,7 +2617,8 @@ test("learner preferences are optional, editable and persist independently of en
   assert.equal(restored.participantIntelligence.olderAdult?.shareAggregate, false);
   assert.deepEqual(restored.personalLearning, seed.personalLearning);
   const cleared = saveParticipantProfile(restored.participantIntelligence, restored.personalLearning, "olderAdult", {
-    ...emptyParticipantProfile(), preferenceSetup: "completed",
+    ...emptyParticipantProfile(),
+    preferenceSetup: "completed",
   });
   assert.deepEqual(cleared.olderAdult?.hobbies, []);
   assert.deepEqual(cleared.olderAdult?.interests, []);
@@ -2540,21 +2626,42 @@ test("learner preferences are optional, editable and persist independently of en
 });
 
 test("community demand is opt-in, scoped and suppressed below five topic contributors", () => {
-  const profiles = Object.fromEntries(Array.from({ length: 6 }, (_, i) => ["p" + i, {
-    ...emptyParticipantProfile(), interests: ["Personal finance" as const], hobbies: ["Reading" as const], shareAggregate: i !== 5, otherInterests: "private text",
-  }]));
+  const profiles = Object.fromEntries(
+    Array.from({ length: 6 }, (_, i) => [
+      "p" + i,
+      {
+        ...emptyParticipantProfile(),
+        interests: ["Personal finance" as const],
+        hobbies: ["Reading" as const],
+        shareAggregate: i !== 5,
+        otherInterests: "private text",
+      },
+    ]),
+  );
   const placements = Object.fromEntries(Array.from({ length: 6 }, (_, i) => ["p" + i, { "demo-finance": [] }]));
   const demand = aggregateLearningDemand(profiles, placements, ["demo-finance"]);
   assert.equal(demand.find((row) => row.label === "Personal finance")?.value, 5);
   assert.equal(demand.find((row) => row.label === "Technology & AI")?.value, null);
   assert.ok(aggregateLearningDemand(profiles, placements, ["demo-shcu-digital"]).every((row) => row.value === null));
   assert.ok(!JSON.stringify(demand).includes("private text"));
-  assert.ok(aggregateLearningDemand({ ...profiles, p4: { ...emptyParticipantProfile(), shareAggregate: false } }, placements, ["demo-finance"]).every((row) => row.value === null));
+  assert.ok(
+    aggregateLearningDemand({ ...profiles, p4: { ...emptyParticipantProfile(), shareAggregate: false } }, placements, [
+      "demo-finance",
+    ]).every((row) => row.value === null),
+  );
 });
 
 test("program planning records validate, retain profile defaults and restore without creating classes", async () => {
   const { restoreProgramPlan } = await import("./program-plan-state.ts");
-  const plan = restoreProgramPlan({ id: "program-1", title: "Workshop", description: "Practice digital skills", audience: "Adults", profile: "workshop", delivery: "Online", notes: "" });
+  const plan = restoreProgramPlan({
+    id: "program-1",
+    title: "Workshop",
+    description: "Practice digital skills",
+    audience: "Adults",
+    profile: "workshop",
+    delivery: "Online",
+    notes: "",
+  });
   assert.ok(plan);
   assert.equal(plan.admission, "Direct registration");
   assert.equal(restoreProgramPlan({ ...plan, profile: "unknown" }), undefined);
@@ -2566,9 +2673,20 @@ test("program planning records validate, retain profile defaults and restore wit
 
 test("profile branding reads only the published revision for the explicitly scoped site", async () => {
   const { siteProfileBrand, institutionProfileBrand, offeringProfileBrand } = await import("./profile-brand.ts");
-  const { initialWebsiteDraft, saveWebsiteRevision, approveWebsiteRevision, publishWebsiteRevision, withdrawWebsiteRevision } =
-    await import("../../src/reference/fixtures/site-launch-state.ts");
-  const draft = { ...initialWebsiteDraft(), logoId: "mark", heroMediaId: "site", heroMediaAlt: "Reference site", about: "Published introduction" };
+  const {
+    initialWebsiteDraft,
+    saveWebsiteRevision,
+    approveWebsiteRevision,
+    publishWebsiteRevision,
+    withdrawWebsiteRevision,
+  } = await import("../../src/reference/fixtures/site-launch-state.ts");
+  const draft = {
+    ...initialWebsiteDraft(),
+    logoId: "mark",
+    heroMediaId: "site",
+    heroMediaAlt: "Reference site",
+    about: "Published introduction",
+  };
   const saved = saveWebsiteRevision(initialState().website, draft);
   assert.deepEqual(siteProfileBrand("community-learning-center", saved), {});
   const published = publishWebsiteRevision(approveWebsiteRevision(saved, 1), 1);
@@ -2581,21 +2699,36 @@ test("profile branding reads only the published revision for the explicitly scop
   assert.deepEqual(siteProfileBrand("unknown", published), {});
   assert.equal(siteProfileBrand("shcu-reference-site", published).about, undefined);
   assert.notEqual(institutionProfileBrand("shcu").imageSrc, brand.imageSrc);
-  assert.equal(offeringProfileBrand({ organization: "South Hayward Community University", site: "SHCU reference site" }, published).siteImageSrc, undefined);
+  assert.equal(
+    offeringProfileBrand({ organization: "South Hayward Community University", site: "SHCU reference site" }, published)
+      .siteImageSrc,
+    undefined,
+  );
 });
 
 test("institution follows survive restoration and announcements respect owner and opt-in", async () => {
   const { updateInstitutionFollow } = await import("./ecosystem-state.ts");
   const { notificationItems, changeNotificationStatus } = await import("./notification-state.ts");
   const seed = initialState();
-  const follows = updateInstitutionFollow(updateInstitutionFollow({}, "adult", "shcu", "follow"), "adult", "shcu", "enable-announcements");
+  const follows = updateInstitutionFollow(
+    updateInstitutionFollow({}, "adult", "shcu", "follow"),
+    "adult",
+    "shcu",
+    "enable-announcements",
+  );
   const next = restoreState(JSON.stringify({ ...seed, institutionFollows: follows }));
   assert.deepEqual(next.institutionFollows, follows);
   assert.deepEqual(next.personalLearning, seed.personalLearning);
-  const row = notificationItems("adult", next).find((item) => item.id === "institution-announcement:shcu-digital-welcome");
+  const row = notificationItems("adult", next).find(
+    (item) => item.id === "institution-announcement:shcu-digital-welcome",
+  );
   assert.equal(row?.sender?.name, "South Hayward Community University");
   assert.ok(!notificationItems("olderAdult", next).some((item) => item.id.startsWith("institution-announcement:")));
-  assert.ok(!notificationItems("adult", next, { "Announcements:In-app": "off" }).some((item) => item.id.startsWith("institution-announcement:")));
+  assert.ok(
+    !notificationItems("adult", next, { "Announcements:In-app": "off" }).some((item) =>
+      item.id.startsWith("institution-announcement:"),
+    ),
+  );
   const read = changeNotificationStatus(next, "adult", row!.id, "read");
   assert.equal(notificationItems("adult", read).find((item) => item.id === row!.id)?.status, "read");
 });
@@ -2611,11 +2744,24 @@ test("public attribution and shared-class notifications use the same institution
   assert.deepEqual(offeringAttribution(publicLearningOffering("demo-shcu-digital")!).provider, provider);
   assert.equal(siteAttribution("unknown"), undefined);
   assert.equal(institutionAttribution("Unknown").href, undefined);
-  const shares = sendLearningShare([], "adult", "olderAdult", "demo-shcu-digital", "learning-share-consistency", "2026-12-07T18:00:00Z");
-  const row = notificationItems("olderAdult", { ...seed, learningShares: shares }).find((item) => item.id === "learning-share-consistency");
+  const shares = sendLearningShare(
+    [],
+    "adult",
+    "olderAdult",
+    "demo-shcu-digital",
+    "learning-share-consistency",
+    "2026-12-07T18:00:00Z",
+  );
+  const row = notificationItems("olderAdult", { ...seed, learningShares: shares }).find(
+    (item) => item.id === "learning-share-consistency",
+  );
   assert.equal(row?.context, provider.name);
   assert.equal(row?.contextHref, provider.href);
   assert.equal(row?.topic, "community:learning-shares");
   assert.ok(publicCommunitySearch(seed.communityEvents).some((item) => item.path === "/community/events/site-1"));
-  assert.ok(!publicCommunitySearch(seed.communityEvents.map((event) => ({ ...event, audience: "community" as const }))).some((item) => item.path === "/community/events/site-1"));
+  assert.ok(
+    !publicCommunitySearch(seed.communityEvents.map((event) => ({ ...event, audience: "community" as const }))).some(
+      (item) => item.path === "/community/events/site-1",
+    ),
+  );
 });

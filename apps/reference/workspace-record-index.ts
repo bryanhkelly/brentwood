@@ -1,6 +1,12 @@
 import { academicGradeRows, academicRecordRows } from "./academic-state.ts";
 import { canViewEvent } from "./event-state.ts";
-import { demoLessonId, demoOrganizations, personalLearningOfferings, personalLearningPath, publicLearningPath } from "./ecosystem-state.ts";
+import {
+  demoLessonId,
+  demoOrganizations,
+  personalLearningOfferings,
+  personalLearningPath,
+  publicLearningPath,
+} from "./ecosystem-state.ts";
 import type { Persona } from "./persona.ts";
 import { lessonResources } from "./resource-state.ts";
 import {
@@ -87,12 +93,14 @@ export function additionalWorkspaceRecords(state: PilotState, persona: Persona):
     groups.push({
       id: "public-learning-opportunities",
       label: "Discover classes",
-      items: personalLearningOfferings.filter((offering) => !Object.hasOwn(placements, offering.id)).map((offering) => ({
-        path: publicLearningPath(offering.id),
-        label: offering.title,
-        detail: offering.organization + " · " + offering.site,
-        keywords: offering.description,
-      })),
+      items: personalLearningOfferings
+        .filter((offering) => !Object.hasOwn(placements, offering.id))
+        .map((offering) => ({
+          path: publicLearningPath(offering.id),
+          label: offering.title,
+          detail: offering.organization + " · " + offering.site,
+          keywords: offering.description,
+        })),
     });
   }
   groups.push({

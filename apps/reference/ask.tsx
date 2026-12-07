@@ -201,12 +201,22 @@ function response(question: string, id: string, props: AskProps, previous: reado
   ) {
     const placements = state.personalLearning[persona] ?? {};
     const goals = state.participantIntelligence[persona]?.goals ?? [];
-    const offerings = personalLearningRecommendations(placements, goals, state.participantIntelligence[persona]).slice(0, 4);
+    const offerings = personalLearningRecommendations(placements, goals, state.participantIntelligence[persona]).slice(
+      0,
+      4,
+    );
     return reply(
       offerings.length
-        ? offerings.map((offering) => offering.title + " — " +
-            (learningRecommendationReason(offering, placements, goals, state.participantIntelligence[persona]) ?? "Available to explore") +
-            (offering.schedule ? " · " + offering.schedule.date : "")).join("\n")
+        ? offerings
+            .map(
+              (offering) =>
+                offering.title +
+                " — " +
+                (learningRecommendationReason(offering, placements, goals, state.participantIntelligence[persona]) ??
+                  "Available to explore") +
+                (offering.schedule ? " · " + offering.schedule.date : ""),
+            )
+            .join("\n")
         : "No additional public classes are available in this reference catalog.",
       offerings.map((offering) => ({
         id: offering.id,
@@ -251,7 +261,11 @@ function response(question: string, id: string, props: AskProps, previous: reado
   if (persona === "siteHome" && /launch|readiness|requirements|safeguarding/.test(query)) {
     const rows = launchPreparationEvidence(state);
     return reply(rows.map((row) => row.title + ": " + row.status + " — " + row.evidence).join("\n"), [
-      { id: "launch", label: state.launch.opened ? "Site operations" : "Launch Studio readiness records", href: "#" + (state.launch.opened ? routes.site.path : routes.launch.path) },
+      {
+        id: "launch",
+        label: state.launch.opened ? "Site operations" : "Launch Studio readiness records",
+        href: "#" + (state.launch.opened ? routes.site.path : routes.launch.path),
+      },
     ]);
   }
   if (/weekly|every friday|every week/.test(query) && /report|summary|progress/.test(query)) {

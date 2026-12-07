@@ -1,9 +1,29 @@
 import { useState } from "react";
-import { Button, Field, Grid, Inline, Input, Panel, SelectionCard, Stack, Typography, GuidedSetupProgress } from "@becomuna/brentwood";
-import { participantGoals, participantInterests, participantHobbies, learningPreferenceDraft, type ParticipantProfile } from "./participant-intelligence";
+import {
+  Button,
+  Field,
+  Grid,
+  Inline,
+  Input,
+  Panel,
+  SelectionCard,
+  Stack,
+  Typography,
+  GuidedSetupProgress,
+} from "@becomuna/brentwood";
+import {
+  participantGoals,
+  participantInterests,
+  participantHobbies,
+  learningPreferenceDraft,
+  type ParticipantProfile,
+} from "./participant-intelligence";
 
 /** One controlled set of fields used in setup, registration and ongoing profile editing. */
-export function LearningPreferenceFields({ value, onChange }: {
+export function LearningPreferenceFields({
+  value,
+  onChange,
+}: {
   value: ParticipantProfile;
   onChange: (value: ParticipantProfile) => void;
 }) {
@@ -13,43 +33,76 @@ export function LearningPreferenceFields({ value, onChange }: {
   return (
     <Stack gap="relaxed">
       <Typography as="p" tone="muted">
-        Optional. Choose what you enjoy and what you want to learn. You can change or clear these choices later.
-        Your personal preferences are not shared with other learners.
+        Optional. Choose what you enjoy and what you want to learn. You can change or clear these choices later. Your
+        personal preferences are not shared with other learners.
       </Typography>
       <Stack>
-        <Typography as="h3" variant="subheading">Learning goals</Typography>
+        <Typography as="h3" variant="subheading">
+          Learning goals
+        </Typography>
         <Grid columns={2}>
           {participantGoals.map((item) => (
-            <SelectionCard key={item} kind="checkbox" title={item} checked={value.goals.includes(item)}
-              onChange={(checked) => onChange({ ...value, goals: toggle(value.goals, item, checked) })} />
+            <SelectionCard
+              key={item}
+              kind="checkbox"
+              title={item}
+              checked={value.goals.includes(item)}
+              onChange={(checked) => onChange({ ...value, goals: toggle(value.goals, item, checked) })}
+            />
           ))}
         </Grid>
         <Field label="Other learning goals">
-          <Input maxLength={300} value={value.otherGoals ?? ""} onChange={(event) => onChange({ ...value, otherGoals: event.target.value })} />
+          <Input
+            maxLength={300}
+            value={value.otherGoals ?? ""}
+            onChange={(event) => onChange({ ...value, otherGoals: event.target.value })}
+          />
         </Field>
       </Stack>
       <Stack>
-        <Typography as="h3" variant="subheading">Interests</Typography>
+        <Typography as="h3" variant="subheading">
+          Interests
+        </Typography>
         <Grid columns={2}>
           {participantInterests.map((item) => (
-            <SelectionCard key={item} kind="checkbox" title={item} checked={(value.interests ?? []).includes(item)}
-              onChange={(checked) => onChange({ ...value, interests: toggle(value.interests ?? [], item, checked) })} />
+            <SelectionCard
+              key={item}
+              kind="checkbox"
+              title={item}
+              checked={(value.interests ?? []).includes(item)}
+              onChange={(checked) => onChange({ ...value, interests: toggle(value.interests ?? [], item, checked) })}
+            />
           ))}
         </Grid>
         <Field label="Other interests">
-          <Input maxLength={300} value={value.otherInterests ?? ""} onChange={(event) => onChange({ ...value, otherInterests: event.target.value })} />
+          <Input
+            maxLength={300}
+            value={value.otherInterests ?? ""}
+            onChange={(event) => onChange({ ...value, otherInterests: event.target.value })}
+          />
         </Field>
       </Stack>
       <Stack>
-        <Typography as="h3" variant="subheading">Hobbies</Typography>
+        <Typography as="h3" variant="subheading">
+          Hobbies
+        </Typography>
         <Grid columns={2}>
           {participantHobbies.map((item) => (
-            <SelectionCard key={item} kind="checkbox" title={item} checked={(value.hobbies ?? []).includes(item)}
-              onChange={(checked) => onChange({ ...value, hobbies: toggle(value.hobbies ?? [], item, checked) })} />
+            <SelectionCard
+              key={item}
+              kind="checkbox"
+              title={item}
+              checked={(value.hobbies ?? []).includes(item)}
+              onChange={(checked) => onChange({ ...value, hobbies: toggle(value.hobbies ?? [], item, checked) })}
+            />
           ))}
         </Grid>
         <Field label="Other hobbies">
-          <Input maxLength={300} value={value.otherHobbies ?? ""} onChange={(event) => onChange({ ...value, otherHobbies: event.target.value })} />
+          <Input
+            maxLength={300}
+            value={value.otherHobbies ?? ""}
+            onChange={(event) => onChange({ ...value, otherHobbies: event.target.value })}
+          />
         </Field>
       </Stack>
     </Stack>
@@ -57,7 +110,11 @@ export function LearningPreferenceFields({ value, onChange }: {
 }
 
 /** The first personal registration can collect optional preferences without making them admission requirements. */
-export function LearningPreferenceRegistration({ profile, legacy, onRegister }: {
+export function LearningPreferenceRegistration({
+  profile,
+  legacy,
+  onRegister,
+}: {
   profile?: ParticipantProfile;
   legacy?: Record<string, string>;
   onRegister: (profile?: ParticipantProfile) => void;
@@ -69,14 +126,21 @@ export function LearningPreferenceRegistration({ profile, legacy, onRegister }: 
   return (
     <Panel title="Make learning personal">
       <Stack gap="relaxed">
-        <GuidedSetupProgress steps={[
-          { id: "class", title: "Class details", status: "complete" },
-          { id: "preferences", title: "Your interests (optional)", status: "current" },
-        ]} />
+        <GuidedSetupProgress
+          steps={[
+            { id: "class", title: "Class details", status: "complete" },
+            { id: "preferences", title: "Your interests (optional)", status: "current" },
+          ]}
+        />
         <LearningPreferenceFields value={draft} onChange={setDraft} />
         <Inline>
-          <Button variant="outline" onClick={() => setEditing(false)}>Back</Button>
-          <Button variant="outline" onClick={() => onRegister({ ...learningPreferenceDraft(profile, legacy), preferenceSetup: "skipped" })}>
+          <Button variant="outline" onClick={() => setEditing(false)}>
+            Back
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => onRegister({ ...learningPreferenceDraft(profile, legacy), preferenceSetup: "skipped" })}
+          >
             Skip and register
           </Button>
           <Button onClick={() => onRegister({ ...draft, preferenceSetup: "completed" })}>

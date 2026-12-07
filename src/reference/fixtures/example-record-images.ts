@@ -22,4 +22,6 @@ export const exampleShcuMark = svg(
 );
 export const exampleShcuCover =
   "data:image/svg+xml;charset=utf-8," +
-  encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360"><rect width="1200" height="360" fill="#18364b"/><path d="M0 310 480 90 870 360H0Z" fill="#24495a"/><path d="M730 0h470v360H920L730 0Z" fill="#315766"/><path d="M780 0 960 360M820 0l180 360M860 0l180 360" stroke="#d9bf8c" stroke-opacity=".55" stroke-width="2"/><path d="M80 80h180M80 91h120" stroke="#d9bf8c" stroke-width="3"/></svg>');
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360"><rect width="1200" height="360" fill="#18364b"/><path d="M0 310 480 90 870 360H0Z" fill="#24495a"/><path d="M730 0h470v360H920L730 0Z" fill="#315766"/><path d="M780 0 960 360M820 0l180 360M860 0l180 360" stroke="#d9bf8c" stroke-opacity=".55" stroke-width="2"/><path d="M80 80h180M80 91h120" stroke="#d9bf8c" stroke-width="3"/></svg>',
+  );

@@ -18,12 +18,21 @@ const count = (id: string, label: string) => ({ id, label, format: "count" as co
 
 /** Only the active role's existing browser-local projection is used. A breakdown
  * does not establish a new access grant, nor does a snapshot imply historical activity. */
-export function scopedBreakdown(persona: Persona, state: PilotState, organizationId?: string): ScopedBreakdown | undefined {
+export function scopedBreakdown(
+  persona: Persona,
+  state: PilotState,
+  organizationId?: string,
+): ScopedBreakdown | undefined {
   if (persona === "shcuExecutive" || organizationId === "shcu") {
     const { owned, registrations, started, finished } = shcuParticipation(state);
     return {
       title: "SHCU class participation",
-      columns: [count("registrations", "Registrations"), count("started", "Started"), count("finished", "All activities completed"), count("capacity", "Capacity")],
+      columns: [
+        count("registrations", "Registrations"),
+        count("started", "Started"),
+        count("finished", "All activities completed"),
+        count("capacity", "Capacity"),
+      ],
       rows: owned.map((offering) => ({
         id: offering.id,
         label: offering.title,
@@ -75,7 +84,8 @@ export function scopedBreakdown(persona: Persona, state: PilotState, organizatio
       title: "Learning activity by class",
       columns: [count("done", "Activities completed"), count("required", "Activities available")],
       rows,
-      definition: "Completed and available activities for the represented learner; not reviewed course completion or credit.",
+      definition:
+        "Completed and available activities for the represented learner; not reviewed course completion or credit.",
       source: "Current learning placements and activity records",
     };
   }
@@ -90,7 +100,8 @@ export function scopedBreakdown(persona: Persona, state: PilotState, organizatio
         values: { learners: item.learners, work: work.filter((row) => row.classId === item.id).length },
         path: item.path,
       })),
-      definition: "Class-scoped registrations and outstanding work items; neither is a distinct portfolio-wide learner count.",
+      definition:
+        "Class-scoped registrations and outstanding work items; neither is a distinct portfolio-wide learner count.",
       source: "Assigned teaching portfolio and work queue",
     };
   }
@@ -115,7 +126,8 @@ export function scopedBreakdown(persona: Persona, state: PilotState, organizatio
           path: routes.liveRoom.path,
         },
       ],
-      definition: "Mutually exclusive current presence outcomes for expected learners in the assigned room, not class attendance.",
+      definition:
+        "Mutually exclusive current presence outcomes for expected learners in the assigned room, not class attendance.",
       source: "Assigned room supervision records",
     };
   }
@@ -144,7 +156,8 @@ export function scopedBreakdown(persona: Persona, state: PilotState, organizatio
       title: "Class placement and capacity",
       columns: [count("enrolled", "Registrations"), count("available", "Available seats"), count("held", "Held seats")],
       rows,
-      definition: "Current placement and capacity for the authorized pilot or local site; held pilot seats are not available.",
+      definition:
+        "Current placement and capacity for the authorized pilot or local site; held pilot seats are not available.",
       source: "Pilot placement projection and local offering records",
     };
   }

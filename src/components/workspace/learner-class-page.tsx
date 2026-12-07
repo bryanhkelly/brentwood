@@ -301,17 +301,19 @@ export function LearnerClassPage({
                 />
               )}
             </Stack>
-            {activityOutline && <div id={outlineId} hidden={focused && !outlineOpen}>
-              <Stack gap="relaxed">
-                {!focused && state.progress && <DashboardProgress {...state.progress} />}
-                <LearningActivityList
-                  label="Class activities"
-                  items={state.activities}
-                  selectedId={state.selectedActivityId}
-                  onOpen={onSelectActivity ? openActivity : undefined}
-                />
-              </Stack>
-            </div>}
+            {activityOutline && (
+              <div id={outlineId} hidden={focused && !outlineOpen}>
+                <Stack gap="relaxed">
+                  {!focused && state.progress && <DashboardProgress {...state.progress} />}
+                  <LearningActivityList
+                    label="Class activities"
+                    items={state.activities}
+                    selectedId={state.selectedActivityId}
+                    onOpen={onSelectActivity ? openActivity : undefined}
+                  />
+                </Stack>
+              </div>
+            )}
           </div>
         </Stack>
       )}

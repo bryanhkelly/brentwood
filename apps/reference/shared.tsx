@@ -388,7 +388,13 @@ export function SharedExperience({
         family={kind === "familyRecords" || persona === "family"}
         state={
           kind === "credentials" && persona !== "dashboard" && persona !== "family"
-            ? { kind: "ready", rows: personalCredentialProjection(persona, state.personalLearning[persona] ?? {}).map((row) => ({ ...row, issuerImageSrc: institutionAttribution(row.issuer).imageSrc })) }
+            ? {
+                kind: "ready",
+                rows: personalCredentialProjection(persona, state.personalLearning[persona] ?? {}).map((row) => ({
+                  ...row,
+                  issuerImageSrc: institutionAttribution(row.issuer).imageSrc,
+                })),
+              }
             : persona === "dashboard" || persona === "family"
               ? {
                   kind: "ready",
@@ -506,7 +512,11 @@ export function SharedExperience({
       setSelected(id);
       setModerationReason("");
       save(markThreadRead(workspace, sender, id, welcome.length));
-      go(fromLesson && persona === "dashboard" ? classWorkPath(messageThreadPath(id), fromLesson) : messageThreadPath(id));
+      go(
+        fromLesson && persona === "dashboard"
+          ? classWorkPath(messageThreadPath(id), fromLesson)
+          : messageThreadPath(id),
+      );
     };
     return (
       <>

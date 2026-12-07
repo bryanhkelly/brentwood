@@ -315,7 +315,8 @@ export function LearnerRecordsPage({
                     )}
                     {row.issuer && (
                       <Typography variant="caption" tone="muted">
-                        Issued by <RecordAttribution name={row.issuer} href={row.issuerHref} imageSrc={row.issuerImageSrc} />
+                        Issued by{" "}
+                        <RecordAttribution name={row.issuer} href={row.issuerHref} imageSrc={row.issuerImageSrc} />
                       </Typography>
                     )}
                   </Stack>

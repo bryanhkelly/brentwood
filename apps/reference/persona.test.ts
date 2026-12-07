@@ -2,7 +2,16 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { currentPrimaryPath, primaryNavigation } from "./primary-navigation.ts";
 import { homeFor, personas, readPersona, routePersona } from "./persona.ts";
-import { enrollmentPath, onboardingPaths, learnerRecordPath, personRecordPath, recordTabPath, resolveRoute, routes, siteTabPath } from "./routes.ts";
+import {
+  enrollmentPath,
+  onboardingPaths,
+  learnerRecordPath,
+  personRecordPath,
+  recordTabPath,
+  resolveRoute,
+  routes,
+  siteTabPath,
+} from "./routes.ts";
 
 test("each persona has a home and shared routes do not force a learner switch", () => {
   for (const persona of personas) assert.equal(routePersona(resolveRoute(homeFor(persona))), persona);
@@ -119,7 +128,6 @@ test("teaching portfolio, queue and assignment links select their intended works
   });
 });
 
-
 test("primary navigation is bounded, stable, and resolves for every demo persona", () => {
   for (const persona of personas) {
     const entries = primaryNavigation(persona);
@@ -137,7 +145,10 @@ test("primary navigation is bounded, stable, and resolves for every demo persona
 
 test("primary navigation resolves to one owning destination for contextual routes", () => {
   assert.equal(currentPrimaryPath("dashboard", "/learning/assignments/a2"), routes.assignments.path);
-  assert.equal(currentPrimaryPath("dashboard", "/learning/classes/digital?lesson=practice&tab=notes"), routes.learning.path);
+  assert.equal(
+    currentPrimaryPath("dashboard", "/learning/classes/digital?lesson=practice&tab=notes"),
+    routes.learning.path,
+  );
   assert.equal(currentPrimaryPath("teaching", "/teaching/assignments/a2"), routes.teachingQueue.path);
   assert.equal(currentPrimaryPath("family", "/family/report-cards"), routes.familyRecords.path);
   assert.equal(currentPrimaryPath("siteHome", routes.site.path), siteTabPath());
@@ -189,7 +200,10 @@ test("SHCU executive has distinct institutional navigation", () => {
   assert.equal(routePersona(resolveRoute("/executive/shcu")), "shcuExecutive");
   assert.equal(routePersona(resolveRoute("/workspace/reporting/shcu")), "shcuExecutive");
   assert.equal(resolveRoute("/personal-learning/classes/demo-shcu-digital").kind, "personalLearningClass");
-  assert.deepEqual(primaryNavigation("shcuExecutive").map((entry) => entry.path), ["/executive/shcu", "/workspace/reporting"]);
+  assert.deepEqual(
+    primaryNavigation("shcuExecutive").map((entry) => entry.path),
+    ["/executive/shcu", "/workspace/reporting"],
+  );
   assert.equal(currentPrimaryPath("shcuExecutive", "/workspace/reporting/shcu"), routes.scopedReporting.path);
 });
 
@@ -210,7 +224,6 @@ test("campaign and academic year setup retain their owning workspaces", () => {
   assert.equal(currentPrimaryPath("siteHome", year), siteTabPath());
 });
 
-
 test("virtual meeting preserves persona and class navigation context", () => {
   assert.equal(resolveRoute(routes.virtualMeeting.path).kind, "virtualMeeting");
   assert.equal(routePersona(resolveRoute(routes.virtualMeeting.path)), undefined);
@@ -222,7 +235,11 @@ test("program creation and planned record selection belong to Programs", () => {
   assert.equal(resolveRoute("/programs/create").kind, "programs");
   assert.equal(routePersona(resolveRoute("/programs/create")), "siteHome");
   assert.equal(currentPrimaryPath("siteHome", "/programs/create"), routes.programs.path);
-  assert.deepEqual(resolveRoute("/programs?program=program-1"), { kind: "programs", create: false, recordId: "program-1" });
+  assert.deepEqual(resolveRoute("/programs?program=program-1"), {
+    kind: "programs",
+    create: false,
+    recordId: "program-1",
+  });
 });
 
 test("public institution and offering routes do not switch the active persona", () => {

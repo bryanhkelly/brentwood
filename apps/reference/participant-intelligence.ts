@@ -9,12 +9,25 @@ export const participantGoals = [
 ] as const;
 export type ParticipantGoal = (typeof participantGoals)[number];
 export const participantInterests = [
-  "Personal finance", "Technology & AI", "Health & wellness", "Community service",
-  "Business & entrepreneurship", "History & culture", "Faith & theology", "Arts & creativity",
+  "Personal finance",
+  "Technology & AI",
+  "Health & wellness",
+  "Community service",
+  "Business & entrepreneurship",
+  "History & culture",
+  "Faith & theology",
+  "Arts & creativity",
 ] as const;
 export const participantHobbies = [
-  "Reading", "Computers & technology", "Volunteering", "Fitness & recreation",
-  "Cooking", "Gardening", "Music", "Arts & crafts", "Travel",
+  "Reading",
+  "Computers & technology",
+  "Volunteering",
+  "Fitness & recreation",
+  "Cooking",
+  "Gardening",
+  "Music",
+  "Arts & crafts",
+  "Travel",
 ] as const;
 export type ParticipantInterest = (typeof participantInterests)[number];
 export type ParticipantHobby = (typeof participantHobbies)[number];
@@ -56,11 +69,17 @@ export function restoreParticipantIntelligence(
       if (!["adult", "olderAdult", "teaching"].includes(owner)) return [];
       const profile = record(candidate);
       const goals = participantGoals.filter((goal) => Array.isArray(profile.goals) && profile.goals.includes(goal));
-      const interests = participantInterests.filter((item) => Array.isArray(profile.interests) && profile.interests.includes(item));
-      const hobbies = participantHobbies.filter((item) => Array.isArray(profile.hobbies) && profile.hobbies.includes(item));
-      const text = (value: unknown) => typeof value === "string" ? value.trim().slice(0, 300) : "";
-      const preferenceSetup = profile.preferenceSetup === "completed" || profile.preferenceSetup === "skipped"
-        ? profile.preferenceSetup : undefined;
+      const interests = participantInterests.filter(
+        (item) => Array.isArray(profile.interests) && profile.interests.includes(item),
+      );
+      const hobbies = participantHobbies.filter(
+        (item) => Array.isArray(profile.hobbies) && profile.hobbies.includes(item),
+      );
+      const text = (value: unknown) => (typeof value === "string" ? value.trim().slice(0, 300) : "");
+      const preferenceSetup =
+        profile.preferenceSetup === "completed" || profile.preferenceSetup === "skipped"
+          ? profile.preferenceSetup
+          : undefined;
       const reflections = Object.fromEntries(
         Object.entries(record(profile.reflections)).flatMap(([classId, value]) => {
           const offering = personalLearningOfferings.find((item) => item.id === classId);
@@ -89,15 +108,22 @@ export function restoreParticipantIntelligence(
           ];
         }),
       );
-      return [[owner, {
-        goals, interests, hobbies,
-        otherInterests: text(profile.otherInterests),
-        otherHobbies: text(profile.otherHobbies),
-        otherGoals: text(profile.otherGoals),
-        ...(preferenceSetup ? { preferenceSetup } : {}),
-        shareAggregate: profile.shareAggregate === true,
-        reflections,
-      }]];
+      return [
+        [
+          owner,
+          {
+            goals,
+            interests,
+            hobbies,
+            otherInterests: text(profile.otherInterests),
+            otherHobbies: text(profile.otherHobbies),
+            otherGoals: text(profile.otherGoals),
+            ...(preferenceSetup ? { preferenceSetup } : {}),
+            shareAggregate: profile.shareAggregate === true,
+            reflections,
+          },
+        ],
+      ];
     }),
   );
 }
@@ -139,7 +165,10 @@ export function aggregateParticipantEvidence(
 }
 
 /** Preserve earlier account text when a learner first adopts the structured profile. */
-export function learningPreferenceDraft(profile: ParticipantProfile | undefined, legacy: Record<string, string> = {}): ParticipantProfile {
+export function learningPreferenceDraft(
+  profile: ParticipantProfile | undefined,
+  legacy: Record<string, string> = {},
+): ParticipantProfile {
   const current = { ...emptyParticipantProfile(), ...profile };
   if (current.preferenceSetup) return current;
   return {
@@ -155,8 +184,8 @@ export function aggregateLearningDemand(
   placements: PersonalLearningState,
   classIds: readonly string[],
 ) {
-  const contributors = Object.entries(state).filter(([owner, profile]) =>
-    profile.shareAggregate && classIds.some((id) => Object.hasOwn(placements[owner] ?? {}, id)),
+  const contributors = Object.entries(state).filter(
+    ([owner, profile]) => profile.shareAggregate && classIds.some((id) => Object.hasOwn(placements[owner] ?? {}, id)),
   );
   const topics = [
     ...participantInterests.map((label) => ({ kind: "Interest" as const, label })),

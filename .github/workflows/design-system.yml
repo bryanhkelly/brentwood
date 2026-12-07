@@ -368,4 +368,3 @@ jobs:
         with:
           name: reference-application-png
           path: artifacts/reference-application/
-

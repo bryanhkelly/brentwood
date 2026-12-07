@@ -45,7 +45,11 @@ export function organizationReport(state: PilotState, id: string) {
       state.personalLearning,
       owned.map((item) => item.id),
     );
-    const demand = aggregateLearningDemand(state.participantIntelligence, state.personalLearning, owned.map((item) => item.id));
+    const demand = aggregateLearningDemand(
+      state.participantIntelligence,
+      state.personalLearning,
+      owned.map((item) => item.id),
+    );
     return {
       title: "SHCU executive intelligence",
       scope: organization.name + " · synthetic demonstration only",
@@ -127,7 +131,16 @@ export function organizationReport(state: PilotState, id: string) {
           "Consenting participants with paired self-reported confidence ratings; not assessed proficiency.",
         ),
         m("retention", "Returning learners", null, "Longitudinal participation history is not available."),
-        ...demand.filter((row) => row.kind === "Interest").map((row) => m("demand:" + row.label, "Learning demand · " + row.label, row.value, "Consenting learners with an SHCU placement who selected this interest; suppressed below five contributors. Not a forecast.")),
+        ...demand
+          .filter((row) => row.kind === "Interest")
+          .map((row) =>
+            m(
+              "demand:" + row.label,
+              "Learning demand · " + row.label,
+              row.value,
+              "Consenting learners with an SHCU placement who selected this interest; suppressed below five contributors. Not a forecast.",
+            ),
+          ),
       ],
     };
   }
@@ -271,6 +284,15 @@ export function shcuParticipation(state: PilotState) {
       .map((item) => ({ item, lessons: item.lessons.filter((lesson) => placement[item.id]?.includes(lesson)) })),
   );
   const started = registrations.filter((row) => row.lessons.length > 0);
-  const finished = registrations.filter(({ item, lessons }) => item.lessons.length > 0 && item.lessons.length === lessons.length);
-  return { owned, participants, registrations, started, finished, capacity: owned.reduce((sum, item) => sum + item.capacity, 0) };
+  const finished = registrations.filter(
+    ({ item, lessons }) => item.lessons.length > 0 && item.lessons.length === lessons.length,
+  );
+  return {
+    owned,
+    participants,
+    registrations,
+    started,
+    finished,
+    capacity: owned.reduce((sum, item) => sum + item.capacity, 0),
+  };
 }

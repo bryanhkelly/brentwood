@@ -548,7 +548,9 @@ export function restoreState(raw: string | null): PilotState {
       completionAwarded: completionConfirmed(completion, required, completed),
       tripApproved: value.tripApproved === true,
       schoolYearConfirmed: value.schoolYearConfirmed === true,
-      ...(value.schoolYearConfirmed === true && restoreSchoolYear(value.schoolYearPlan) ? { schoolYearPlan: restoreSchoolYear(value.schoolYearPlan)! } : {}),
+      ...(value.schoolYearConfirmed === true && restoreSchoolYear(value.schoolYearPlan)
+        ? { schoolYearPlan: restoreSchoolYear(value.schoolYearPlan)! }
+        : {}),
       goLinkActive: value.goLinkActive === true && website.published !== null,
       enrichmentReviewed: value.enrichmentReviewed === true,
       completed,
@@ -561,7 +563,9 @@ export function restoreState(raw: string | null): PilotState {
         if (key === "dashboard:registration:demo-ministry") return !!academicAdmissions["demo-ministry"];
         if (key === "dashboard:registration:demo-secondary") return !!academicAdmissions["demo-secondary"];
         const site = key.endsWith(":east-bay") ? "east-bay" : "center";
-        return key.startsWith("siteHome:") ? practice.affiliations[site] !== "none" : practice.affiliations[site] === "active";
+        return key.startsWith("siteHome:")
+          ? practice.affiliations[site] !== "none"
+          : practice.affiliations[site] === "active";
       }),
       attendance,
       roomOperations: restoreRoomOperations(value.roomOperations),
@@ -1088,7 +1092,12 @@ export function reconcileLaunchReadiness(state: PilotState): PilotState {
     return state;
   return {
     ...state,
-    launch: { ...candidate, ...(authorizations ? { authorizations } : {}), enrollment, ...(opened ? { opened: true } : {}) },
+    launch: {
+      ...candidate,
+      ...(authorizations ? { authorizations } : {}),
+      enrollment,
+      ...(opened ? { opened: true } : {}),
+    },
   };
 }
 

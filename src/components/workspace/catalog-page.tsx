@@ -85,7 +85,9 @@ export function CatalogPage({
         actions={
           <Inline>
             {onOpenSetup && <Button onClick={onOpenSetup}>Set up local program and class</Button>}
-            <Button variant={onOpenSetup ? "outline" : "default"} onClick={onOpenLibrary}>Curriculum library</Button>
+            <Button variant={onOpenSetup ? "outline" : "default"} onClick={onOpenLibrary}>
+              Curriculum library
+            </Button>
             {onOpenLicensing && (
               <Button variant="outline" onClick={onOpenLicensing}>
                 Site curriculum licensing

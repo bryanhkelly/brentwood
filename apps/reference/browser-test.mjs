@@ -118,7 +118,10 @@ try {
   await page.getByRole("checkbox", { name: "Receive institutional announcements in-app" }).check();
   await page.reload();
   await page.getByRole("button", { name: "Unfollow institution", exact: true }).waitFor();
-  assert.equal(await page.getByRole("checkbox", { name: "Receive institutional announcements in-app" }).isChecked(), true);
+  assert.equal(
+    await page.getByRole("checkbox", { name: "Receive institutional announcements in-app" }).isChecked(),
+    true,
+  );
   await verifySurface("institution-follow-preferences");
   await page.getByRole("button", { name: "Unfollow institution", exact: true }).click();
   await page.getByRole("button", { name: "Follow institution", exact: true }).waitFor();
@@ -807,7 +810,13 @@ try {
   await page.goto(origin + "/#/registrar");
   await page.getByText("Available places", { exact: true }).waitFor();
   await page.getByRole("heading", { name: "Enrollment work queue" }).waitFor();
-  assert.equal(await page.getByRole("table", { name: "Enrollment applications" }).getByText("Morgan Chen", { exact: true }).count(), 0);
+  assert.equal(
+    await page
+      .getByRole("table", { name: "Enrollment applications" })
+      .getByText("Morgan Chen", { exact: true })
+      .count(),
+    0,
+  );
   await verifySurface("registrar-after-registration");
   await page.goto(origin + "/#/teaching/classes/digital?mode=instructor");
   await page.getByRole("tab", { name: "Roster" }).click();
@@ -1121,7 +1130,11 @@ try {
       "Submit staff preparation",
     ],
   ]) {
-    const onboardingPath = { family: "/family/onboarding", student: "/learning/onboarding", staff: "/teaching/onboarding" }[audience];
+    const onboardingPath = {
+      family: "/family/onboarding",
+      student: "/learning/onboarding",
+      staff: "/teaching/onboarding",
+    }[audience];
     await page.goto(origin + "/#" + onboardingPath);
     assert.equal(await page.getByRole("button", { name: "Continue", exact: true }).isDisabled(), true);
     await page.getByRole("textbox", { name: label }).fill("Fictional " + audience + " preparation");
@@ -1359,9 +1372,12 @@ try {
     assert.equal(await next.isDisabled(), false);
     await next.click();
   }
-  await completeIntake("Faculty invitation", "Selection and interview notes", "Fictional interview and qualification review", [
-    "Review role and delivery needs", "Review candidate qualifications", "Review interview and references",
-  ]);
+  await completeIntake(
+    "Faculty invitation",
+    "Selection and interview notes",
+    "Fictional interview and qualification review",
+    ["Review role and delivery needs", "Review candidate qualifications", "Review interview and references"],
+  );
   await page.getByRole("button", { name: "Send faculty invitation" }).click();
   await page.getByRole("button", { name: "Review recruitment record" }).click();
   await page.getByText("Fictional interview and qualification review", { exact: true }).waitFor();
@@ -1369,7 +1385,8 @@ try {
   await page.getByRole("button", { name: "Open educator view" }).click();
   await page.getByRole("button", { name: "Review faculty invitation" }).click();
   await completeIntake("Faculty onboarding", "Orientation and availability notes", "Fictional orientation plan", [
-    "Review faculty responsibilities", "Acknowledge orientation and safeguarding requirements",
+    "Review faculty responsibilities",
+    "Acknowledge orientation and safeguarding requirements",
   ]);
   await page.getByRole("button", { name: "Accept faculty invitation" }).click();
   await verifySurface("independent-educator-affiliations");
@@ -1428,7 +1445,10 @@ try {
   assert.equal(await page.getByText("AI for Small Business", { exact: true }).count(), 0);
   // Entity names are native, underlined links; their canonical records survive refresh.
   await page.goto(origin + "/#/organizations/community/people");
-  await page.getByRole("main").getByRole("textbox", { name: /search/i }).fill("Alex");
+  await page
+    .getByRole("main")
+    .getByRole("textbox", { name: /search/i })
+    .fill("Alex");
   const learnerLink = page.getByRole("main").getByRole("link", { name: "Alex Morgan", exact: true });
   assert.equal(await learnerLink.getAttribute("href"), "#/people/record/alex");
   assert.equal(
@@ -1441,8 +1461,17 @@ try {
   await page.reload();
   await page.getByRole("heading", { name: "Alex Morgan", exact: true, level: 1 }).waitFor();
   await page.getByRole("main").getByRole("link", { name: "People", exact: true }).click();
-  assert.equal(await page.getByRole("main").getByRole("textbox", { name: /search/i }).inputValue(), "Alex");
-  await page.getByRole("main").getByRole("textbox", { name: /search/i }).fill("");
+  assert.equal(
+    await page
+      .getByRole("main")
+      .getByRole("textbox", { name: /search/i })
+      .inputValue(),
+    "Alex",
+  );
+  await page
+    .getByRole("main")
+    .getByRole("textbox", { name: /search/i })
+    .fill("");
   await page.goto(origin + "/#/classes/digital?tab=roster");
   await page.getByRole("tab", { name: "Roster", exact: true }).waitFor();
   await page.getByRole("tabpanel").getByRole("link", { name: "Alex Morgan", exact: true }).click();
@@ -1542,7 +1571,8 @@ try {
   await page.getByRole("button", { name: "Open guardian registration" }).click();
   await page.getByRole("button", { name: "Review guardian consent" }).click();
   await completeIntake("Guardian registration", "Participation notes", "Fictional family participation plan", [
-    "Confirm guardian relationship", "Review participation and safeguarding requirements",
+    "Confirm guardian relationship",
+    "Review participation and safeguarding requirements",
   ]);
   await page.getByRole("button", { name: "Give consent and submit application" }).click();
   await page.getByText("Awaiting registrar review", { exact: true }).first().waitFor();
@@ -1565,9 +1595,14 @@ try {
     await page.goto(origin + "/#/register/" + id);
     await page.getByRole("heading", { name: title, exact: true, level: 1 }).waitFor();
     await page.getByRole("button", { name: "Start admission application" }).click();
-    await completeIntake("Admission application", id === "demo-ministry" ? "Learning goals" : "Academic preparation notes", "Fictional application for " + title, id === "demo-ministry"
-      ? ["Review certificate program requirements", "Confirm availability for the program"]
-      : ["Review academic entry requirements", "Review required academic records"]);
+    await completeIntake(
+      "Admission application",
+      id === "demo-ministry" ? "Learning goals" : "Academic preparation notes",
+      "Fictional application for " + title,
+      id === "demo-ministry"
+        ? ["Review certificate program requirements", "Confirm availability for the program"]
+        : ["Review academic entry requirements", "Review required academic records"],
+    );
     await page.reload();
     await page.getByRole("button", { name: "Start admission application" }).click();
     await page.getByRole("button", { name: "Submit admission application" }).click();

@@ -7,7 +7,13 @@ import { pilotClass } from "../../src/reference/fixtures/pilot-learning.ts";
 import { homeEditorial } from "./home-editorial.ts";
 import { followedAnnouncements } from "./public-community.ts";
 import { institutionAttribution, siteAttribution } from "./profile-brand.ts";
-import { learningSharePeople, publicInstitution, publicLearningOffering, publicLearningPath, receivedLearningShares } from "./ecosystem-state.ts";
+import {
+  learningSharePeople,
+  publicInstitution,
+  publicLearningOffering,
+  publicLearningPath,
+  receivedLearningShares,
+} from "./ecosystem-state.ts";
 
 const item = (
   id: string,
@@ -97,7 +103,18 @@ export function notificationItems(
       const institution = publicInstitution(announcement.institutionId);
       if (institution) {
         const source = institutionAttribution(institution.name);
-        rows.push({ ...item("institution-announcement:" + announcement.id, announcement.title, announcement.body, announcement.path, announcement.publishedAt), sender: { name: source.name, href: source.href, photoSrc: source.imageSrc }, context: source.name, contextHref: source.href });
+        rows.push({
+          ...item(
+            "institution-announcement:" + announcement.id,
+            announcement.title,
+            announcement.body,
+            announcement.path,
+            announcement.publishedAt,
+          ),
+          sender: { name: source.name, href: source.href, photoSrc: source.imageSrc },
+          context: source.name,
+          contextHref: source.href,
+        });
       }
     }
   }
@@ -108,7 +125,10 @@ export function notificationItems(
       const registration = event.registrations.find((r) => r.person === persona);
       if (!registration || registration.status === "cancelled") continue;
       const site = siteAttribution(event.publicSiteId, state.website);
-      const eventContext = { context: site?.name ?? event.title, contextHref: site?.href ?? "#" + communityEventPath(event.id) };
+      const eventContext = {
+        context: site?.name ?? event.title,
+        contextHref: site?.href ?? "#" + communityEventPath(event.id),
+      };
       const status = event.status === "cancelled" ? "cancelled" : registration.status;
       const title =
         status === "cancelled"
@@ -116,31 +136,38 @@ export function notificationItems(
           : status === "confirmed"
             ? "Event registration confirmed"
             : "Event waitlist";
-      rows.push({ ...item("community-event:" + event.id + ":" + status, title, event.title, communityEventPath(event.id)), ...eventContext });
+      rows.push({
+        ...item("community-event:" + event.id + ":" + status, title, event.title, communityEventPath(event.id)),
+        ...eventContext,
+      });
       if (event.status === "published" && event.scheduleRevision > 0)
-        rows.push(
-          { ...item(
+        rows.push({
+          ...item(
             "community-event:" + event.id + ":schedule:" + event.scheduleRevision,
             "Event rescheduled",
             event.title + " · " + event.date + " " + event.start + " Pacific",
             communityEventPath(event.id),
-          ), ...eventContext },
-        );
+          ),
+          ...eventContext,
+        });
       if (event.status === "completed" && registration.attendance === "present" && event.followup)
-        rows.push(
-          { ...item(
+        rows.push({
+          ...item(
             "community-event:" + event.id + ":followup",
             "Event follow-up available",
             event.title,
             communityEventPath(event.id),
-          ), ...eventContext },
-        );
+          ),
+          ...eventContext,
+        });
     }
     for (const event of state.calendarEvents ?? []) {
       if (!event.invitees.includes(persona) || event.cancelled || event.responses?.[persona]) continue;
-      rows.push(
-        { ...item("calendar-invite:" + event.id, "Calendar invitation", event.title, calendarPath(event.date, event.id)), context: "Personal calendar", contextHref: "#" + routes.calendar.path },
-      );
+      rows.push({
+        ...item("calendar-invite:" + event.id, "Calendar invitation", event.title, calendarPath(event.date, event.id)),
+        context: "Personal calendar",
+        contextHref: "#" + routes.calendar.path,
+      });
     }
   }
   if (values["Direct messages:In-app"] !== "off") {
@@ -149,7 +176,17 @@ export function notificationItems(
       const sender = learningSharePeople.find((person) => person.id === share.sender);
       if (offering && sender) {
         const provider = institutionAttribution(offering.organization);
-        rows.push({ ...item(share.id, "Class recommended to you", sender.label + " · " + offering.title, publicLearningPath(offering.id), share.occurredAt), context: provider.name, contextHref: provider.href });
+        rows.push({
+          ...item(
+            share.id,
+            "Class recommended to you",
+            sender.label + " · " + offering.title,
+            publicLearningPath(offering.id),
+            share.occurredAt,
+          ),
+          context: provider.name,
+          contextHref: provider.href,
+        });
       }
     }
   }
@@ -361,20 +398,37 @@ function notificationMetadata(
   const communityEvent = kind.startsWith("community-event:");
   const calendarInvite = kind.startsWith("calendar-invite:");
   const editorial = kind.startsWith("editorial:");
-  const category = institutionAnnouncement || editorial ? "Community" : communityEvent || calendarInvite ? "Schedule" : learningShare ? "Learning" : message
-    ? "Communications"
-    : kind.includes("attendance") || kind.includes("enrollment")
-      ? "Operations"
-      : kind.includes("grade") || kind.startsWith("event:award:")
-        ? "Learning"
-        : "Schedule";
-  const topic = institutionAnnouncement ? "institution:" + row.href : communityEvent ? "community:events" : calendarInvite ? "personal:calendar" : editorial ? "community:editorial" : learningShare ? "community:learning-shares" : message
-    ? "digital:messages"
-    : category === "Operations"
-      ? "digital:operations"
-      : category === "Learning"
-        ? "digital:learning"
-        : "digital:schedule";
+  const category =
+    institutionAnnouncement || editorial
+      ? "Community"
+      : communityEvent || calendarInvite
+        ? "Schedule"
+        : learningShare
+          ? "Learning"
+          : message
+            ? "Communications"
+            : kind.includes("attendance") || kind.includes("enrollment")
+              ? "Operations"
+              : kind.includes("grade") || kind.startsWith("event:award:")
+                ? "Learning"
+                : "Schedule";
+  const topic = institutionAnnouncement
+    ? "institution:" + row.href
+    : communityEvent
+      ? "community:events"
+      : calendarInvite
+        ? "personal:calendar"
+        : editorial
+          ? "community:editorial"
+          : learningShare
+            ? "community:learning-shares"
+            : message
+              ? "digital:messages"
+              : category === "Operations"
+                ? "digital:operations"
+                : category === "Learning"
+                  ? "digital:learning"
+                  : "digital:schedule";
   const until = values["notification:snooze:" + row.id];
   const topicState = values["notification:topic:" + topic];
   return {
@@ -384,15 +438,25 @@ function notificationMetadata(
     topic,
     topicState: topicState === "muted" || topicState === "followed" ? topicState : undefined,
     snoozedUntil: until && Date.parse(until) > Date.parse(now) ? until : undefined,
-    sender: institutionAnnouncement ? row.sender : message
-      ? {
-          name: persona === "teaching" ? "Alex Morgan" : instructorName,
-          href: "#" + personRecordPath(persona === "teaching" ? "alex" : "teacher"),
-        }
-      : undefined,
+    sender: institutionAnnouncement
+      ? row.sender
+      : message
+        ? {
+            name: persona === "teaching" ? "Alex Morgan" : instructorName,
+            href: "#" + personRecordPath(persona === "teaching" ? "alex" : "teacher"),
+          }
+        : undefined,
     groupKey: kind.startsWith("event:reply:") ? topic : undefined,
     priority: kind === "attendance" || kind === "enrollment" ? "action-required" : "routine",
-    actionLabel: institutionAnnouncement ? "View institution" : learningShare ? "View class" : kind === "attendance" ? "Review attendance" : kind === "enrollment" ? "Review enrollment" : undefined,
+    actionLabel: institutionAnnouncement
+      ? "View institution"
+      : learningShare
+        ? "View class"
+        : kind === "attendance"
+          ? "Review attendance"
+          : kind === "enrollment"
+            ? "Review enrollment"
+            : undefined,
   };
 }
 

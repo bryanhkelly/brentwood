@@ -163,7 +163,15 @@ export function nextProfileTrail(trail: readonly string[], previous: string, nex
   if (previous === next) return [...trail];
   const route = resolveRoute(next);
   const previousRoute = resolveRoute(previous);
-  const isProfile = ["publicInstitution", "publicLearningSite", "publicFaculty", "publicProgram", "publicLearning", "publicEvent"].includes(route.kind) && routePersona(route) === undefined;
+  const isProfile =
+    [
+      "publicInstitution",
+      "publicLearningSite",
+      "publicFaculty",
+      "publicProgram",
+      "publicLearning",
+      "publicEvent",
+    ].includes(route.kind) && routePersona(route) === undefined;
   if (trail.at(-1) === next) return trail.slice(0, -1);
   if (!isProfile || previousRoute.kind === "missing" || previousRoute.kind === "assistant") return [];
   return [...trail.filter((path) => path !== previous), previous].slice(-12);

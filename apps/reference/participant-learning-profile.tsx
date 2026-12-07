@@ -27,8 +27,8 @@ export function ParticipantLearningProfile({
     <Panel title="My learning preferences and feedback">
       <Stack>
         <Typography as="p">
-          Optional: choose your goals to personalize class recommendations and reflect on completed classes. Your personal
-          answers are private. You may opt in to aggregate reporting; small groups are not reported.
+          Optional: choose your goals to personalize class recommendations and reflect on completed classes. Your
+          personal answers are private. You may opt in to aggregate reporting; small groups are not reported.
         </Typography>
         <LearningPreferenceFields value={draft} onChange={change} />
         {completed.map((item) => (

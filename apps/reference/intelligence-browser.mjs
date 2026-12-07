@@ -65,15 +65,20 @@ export async function verifyIntelligence(page, origin, verifySurface) {
   await heading("National executive overview").waitFor();
   await heading("Participation and reviewed outcomes").waitFor();
   await heading("Current pilot activity").waitFor();
-  assert.equal(await report.getByRole("navigation",{name:"Intelligence reports"}).count(),0);
+  assert.equal(await report.getByRole("navigation", { name: "Intelligence reports" }).count(), 0);
   await verifySurface("intelligence-national-overview");
   // National archive: view mode and expansion are local; filters survive.
   await go("/reports/participation");
   await heading("Participation trends").waitFor();
   await report.getByRole("combobox", { name: "Reporting period" }).selectOption("3");
   await table("Monthly cohort performance").waitFor();
-  assert.ok(await report.getByRole("combobox",{name:"Reporting period"}).evaluate(node=>node.getBoundingClientRect().width<=320),"Report filter should not span the canvas");
-  assert.equal(await report.getByText("Chart unavailable. Exact values are below.",{exact:true}).count(),0);
+  assert.ok(
+    await report
+      .getByRole("combobox", { name: "Reporting period" })
+      .evaluate((node) => node.getBoundingClientRect().width <= 320),
+    "Report filter should not span the canvas",
+  );
+  assert.equal(await report.getByText("Chart unavailable. Exact values are below.", { exact: true }).count(), 0);
   await verifySurface("intelligence-history-trends");
   const menu = report.getByRole("button", { name: "Actions for Registrations by month", exact: true });
   await menu.click();
@@ -86,7 +91,10 @@ export async function verifyIntelligence(page, origin, verifySurface) {
   await page.getByRole("menuitem", { name: "Expand visual", exact: true }).click();
   await report.getByRole("button", { name: "Return to report", exact: true }).click();
   assert.equal(await report.getByRole("combobox", { name: "Reporting period" }).inputValue(), "3");
-  assert.equal(await exact.getByRole("button", { name: "Focus 2026-11", exact: true }).getAttribute("aria-pressed"), "true");
+  assert.equal(
+    await exact.getByRole("button", { name: "Focus 2026-11", exact: true }).getAttribute("aria-pressed"),
+    "true",
+  );
   await report.getByRole("button", { name: "Program comparison", exact: true }).click();
   const decomposition = table("Program and month decomposition");
   await decomposition.getByRole("button", { name: "Expand Digital skills initiative", exact: true }).click();

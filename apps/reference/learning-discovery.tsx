@@ -42,11 +42,30 @@ import {
   type InstitutionFollow,
 } from "./ecosystem-state";
 import { publicLinkQrImage } from "./public-link-qr";
-import { collectionOfferings, collectionSuggestions, collectionProgress, discoverCommunityEvents } from "./community-discovery";
+import {
+  collectionOfferings,
+  collectionSuggestions,
+  collectionProgress,
+  discoverCommunityEvents,
+} from "./community-discovery";
 import { communityEventPath, publicEventPath } from "./routes";
-import { publicInstitutionAnnouncements, publicCommunityProfile, publicFaculty, publicFacultyHref, publicProgram, publicProgramHref, publicOfferingRelationships } from "./public-community";
+import {
+  publicInstitutionAnnouncements,
+  publicCommunityProfile,
+  publicFaculty,
+  publicFacultyHref,
+  publicProgram,
+  publicProgramHref,
+  publicOfferingRelationships,
+} from "./public-community";
 import { publicEvents } from "./event-state";
-import { institutionProfileBrand, institutionAttribution, offeringAttribution, offeringProfileBrand, siteProfileBrand } from "./profile-brand";
+import {
+  institutionProfileBrand,
+  institutionAttribution,
+  offeringAttribution,
+  offeringProfileBrand,
+  siteProfileBrand,
+} from "./profile-brand";
 import type { WebsiteSnapshot } from "../../src/reference/fixtures/site-launch-state";
 import type { ParticipantProfile } from "./participant-intelligence";
 import type { CommunityEvent } from "./event-state";
@@ -73,9 +92,10 @@ export function ShareLearning({ id, internal }: { id: string; internal?: Interna
   const [status, setStatus] = useState("");
   const [recipient, setRecipient] = useState("");
   const [showQr, setShowQr] = useState(false);
-  const recipients = internal && learningSharePeople.some((person) => person.id === internal.sender)
-    ? learningSharePeople.filter((person) => person.id !== internal.sender)
-    : [];
+  const recipients =
+    internal && learningSharePeople.some((person) => person.id === internal.sender)
+      ? learningSharePeople.filter((person) => person.id !== internal.sender)
+      : [];
   const offering = publicLearningOffering(id);
   if (!offering) return null;
   const title = offering.title;
@@ -119,11 +139,17 @@ export function ShareLearning({ id, internal }: { id: string; internal?: Interna
               <Input value={url} readOnly onFocus={(event) => event.currentTarget.select()} />
             </Field>
             <Inline>
-              <Button variant="outline" size="sm" onClick={() => void copy()}>Copy link</Button>
+              <Button variant="outline" size="sm" onClick={() => void copy()}>
+                Copy link
+              </Button>
               {typeof navigator.share === "function" && (
-                <Button variant="outline" size="sm" onClick={() => void share()}>Share using device</Button>
+                <Button variant="outline" size="sm" onClick={() => void share()}>
+                  Share using device
+                </Button>
               )}
-              <Link href={"mailto:?subject=" + encodeURIComponent(offering.title) + "&body=" + encodeURIComponent(message)}>
+              <Link
+                href={"mailto:?subject=" + encodeURIComponent(offering.title) + "&body=" + encodeURIComponent(message)}
+              >
                 Email
               </Link>
               <Link href={"sms:?body=" + encodeURIComponent(message)}>Text message</Link>
@@ -137,7 +163,12 @@ export function ShareLearning({ id, internal }: { id: string; internal?: Interna
                 alt={"Scan to view " + title}
                 state={(() => {
                   const src = publicLinkQrImage(url);
-                  return src ? { kind: "ready" as const, src } : { kind: "unavailable" as const, message: "This URL is too long for the local QR preview. Copy the link instead." };
+                  return src
+                    ? { kind: "ready" as const, src }
+                    : {
+                        kind: "unavailable" as const,
+                        message: "This URL is too long for the local QR preview. Copy the link instead.",
+                      };
                 })()}
                 caption="Scan with a phone camera to open the public class page. No private learning information is included."
               />
@@ -148,7 +179,9 @@ export function ShareLearning({ id, internal }: { id: string; internal?: Interna
                   <Select value={recipient} onChange={(event) => setRecipient(event.target.value)}>
                     <option value="">Select a demo recipient</option>
                     {recipients.map((person) => (
-                      <option key={person.id} value={person.id}>{person.label}</option>
+                      <option key={person.id} value={person.id}>
+                        {person.label}
+                      </option>
                     ))}
                   </Select>
                 </Field>
@@ -158,7 +191,9 @@ export function ShareLearning({ id, internal }: { id: string; internal?: Interna
                   disabled={!recipients.some((person) => person.id === recipient)}
                   onClick={() => {
                     const sent = internal.onSend(id, recipient);
-                    setStatus(sent ? "Recommendation added to the recipient’s demo notifications." : "Recommendation not sent.");
+                    setStatus(
+                      sent ? "Recommendation added to the recipient’s demo notifications." : "Recommendation not sent.",
+                    );
                     if (sent) setRecipient("");
                   }}
                 >
@@ -230,12 +265,19 @@ export function LearningDiscovery({
   const [query, setQuery] = useState("");
   const [site, setSite] = useState("");
   const [institution, setInstitution] = useState("");
-  const institutions = publicInstitutions().filter((item) => offerings.some((offering) => offering.organization === item.name));
+  const institutions = publicInstitutions().filter((item) =>
+    offerings.some((offering) => offering.organization === item.name),
+  );
   const sites = [...new Set(offerings.map((offering) => offering.site))].sort();
-  const visible = offerings.filter((offering) =>
-    (!site || offering.site === site) &&
-    (!institution || publicInstitutions().some((item) => item.id === institution && item.name === offering.organization)) &&
-    [offering.title, offering.description, offering.organization, offering.site].join(" ").toLowerCase().includes(query.trim().toLowerCase()),
+  const visible = offerings.filter(
+    (offering) =>
+      (!site || offering.site === site) &&
+      (!institution ||
+        publicInstitutions().some((item) => item.id === institution && item.name === offering.organization)) &&
+      [offering.title, offering.description, offering.organization, offering.site]
+        .join(" ")
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
   );
   return (
     <Panel title={title}>
@@ -248,18 +290,30 @@ export function LearningDiscovery({
             <Field label="Providing institution">
               <Select value={institution} onChange={(event) => setInstitution(event.target.value)}>
                 <option value="">All institutions</option>
-                {institutions.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                {institutions.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.name}
+                  </option>
+                ))}
               </Select>
             </Field>
             <Field label="Learning site">
               <Select value={site} onChange={(event) => setSite(event.target.value)}>
                 <option value="">All available sites</option>
-                {sites.map((name) => <option key={name} value={name}>{name}</option>)}
+                {sites.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
               </Select>
             </Field>
           </Inline>
         )}
-        {visible.length === 0 && <Typography as="p" tone="muted">{empty}</Typography>}
+        {visible.length === 0 && (
+          <Typography as="p" tone="muted">
+            {empty}
+          </Typography>
+        )}
         {visible.map((offering) => {
           const registered = Object.hasOwn(placements, offering.id);
           const reason = learningRecommendationReason(offering, placements, goals, preferences);
@@ -269,7 +323,8 @@ export function LearningDiscovery({
                 <Link href={"#" + publicLearningPath(offering.id)}>{offering.title}</Link>
               </Typography>
               <Typography as="p" tone="muted">
-                <RecordAttribution {...institutionAttribution(offering.organization)} /> · {offering.delivery} · {learningScheduleLabel(offering)}
+                <RecordAttribution {...institutionAttribution(offering.organization)} /> · {offering.delivery} ·{" "}
+                {learningScheduleLabel(offering)}
               </Typography>
               <Typography as="p">{offering.description}</Typography>
               <Typography as="p" tone="muted">
@@ -277,9 +332,15 @@ export function LearningDiscovery({
                   ? offering.lessons.every((lesson) => placements[offering.id]?.includes(lesson))
                     ? "Completed"
                     : "Registered"
-                  : reason ?? "Available to explore"} · Free
+                  : (reason ?? "Available to explore")}{" "}
+                · Free
               </Typography>
-              <LearningActions id={offering.id} saved={saved.includes(offering.id)} onToggle={onToggle} internal={internal} />
+              <LearningActions
+                id={offering.id}
+                saved={saved.includes(offering.id)}
+                onToggle={onToggle}
+                internal={internal}
+              />
             </Stack>
           );
         })}
@@ -311,57 +372,92 @@ export function PublicLearningDetails({
   return (
     <PageFrame width="reading">
       <Stack gap="relaxed">
-      <RecordHeader
-        title={offering.title}
-        eyebrow="Community learning / Class"
-        identity={{ kind: "class", imageSrc: brand.imageSrc }}
-        presentation="profile"
-        actions={onReturn && <Button variant="outline" onClick={onReturn}>Return</Button>}
-        coverImageSrc={brand.coverImageSrc}
-        coverImageFit={brand.coverImageFit}
-        subtitle={<>By <RecordAttribution {...institutionAttribution(offering.organization)} /></>}
-        metadata={[
-          {
-          label: "Location",
-          value: <RecordAttribution {...offeringAttribution(offering, website).site} />,
-        },
-          { label: "Delivery", value: offering.delivery },
-        ]}
-      />
-      <Panel title="Class details">
-        <Stack>
-          <Notice>Fictional reference offering. This is not an actual announced class.</Notice>
-          <Typography as="p">{offering.description}</Typography>
-          <Typography as="p">{learningScheduleLabel(offering)} · {offering.delivery} · Free</Typography>
-          {registrationAction ?? <Button onClick={onContinue}>{actionLabel}</Button>}
-          {actions ?? <ShareLearning id={offering.id} />}
-        </Stack>
-      </Panel>
-      {(relationships.faculty.length > 0 || relationships.programs.length > 0) && (
-        <Panel title="Meet the people and explore the program">
+        <RecordHeader
+          title={offering.title}
+          eyebrow="Community learning / Class"
+          identity={{ kind: "class", imageSrc: brand.imageSrc }}
+          presentation="profile"
+          actions={
+            onReturn && (
+              <Button variant="outline" onClick={onReturn}>
+                Return
+              </Button>
+            )
+          }
+          coverImageSrc={brand.coverImageSrc}
+          coverImageFit={brand.coverImageFit}
+          subtitle={
+            <>
+              By <RecordAttribution {...institutionAttribution(offering.organization)} />
+            </>
+          }
+          metadata={[
+            {
+              label: "Location",
+              value: <RecordAttribution {...offeringAttribution(offering, website).site} />,
+            },
+            { label: "Delivery", value: offering.delivery },
+          ]}
+        />
+        <Panel title="Class details">
           <Stack>
-            {relationships.faculty.map((person) => <Typography key={person.id} as="p"><RecordAttribution name={person.name} href={publicFacultyHref(person.id)} /> · {person.role}</Typography>)}
-            {relationships.programs.map((program) => <Typography key={program.id} as="p"><RecordAttribution name={program.name} href={publicProgramHref(program.id)} /> · Program</Typography>)}
+            <Notice>Fictional reference offering. This is not an actual announced class.</Notice>
+            <Typography as="p">{offering.description}</Typography>
+            <Typography as="p">
+              {learningScheduleLabel(offering)} · {offering.delivery} · Free
+            </Typography>
+            {registrationAction ?? <Button onClick={onContinue}>{actionLabel}</Button>}
+            {actions ?? <ShareLearning id={offering.id} />}
           </Stack>
         </Panel>
-      )}
-      {personalLearningOfferings.filter((item) => item.id !== offering.id &&
-        (item.relatedTo?.includes(offering.id) || offering.relatedTo?.includes(item.id))).length > 0 && (
-        <Panel title="Related classes">
-          <Stack>
-            {personalLearningOfferings.filter((item) => item.id !== offering.id &&
-              (item.relatedTo?.includes(offering.id) || offering.relatedTo?.includes(item.id))).map((item) => (
-                <Link key={item.id} href={"#" + publicLearningPath(item.id)}>{item.title}</Link>
+        {(relationships.faculty.length > 0 || relationships.programs.length > 0) && (
+          <Panel title="Meet the people and explore the program">
+            <Stack>
+              {relationships.faculty.map((person) => (
+                <Typography key={person.id} as="p">
+                  <RecordAttribution name={person.name} href={publicFacultyHref(person.id)} /> · {person.role}
+                </Typography>
               ))}
-          </Stack>
-        </Panel>
-      )}
+              {relationships.programs.map((program) => (
+                <Typography key={program.id} as="p">
+                  <RecordAttribution name={program.name} href={publicProgramHref(program.id)} /> · Program
+                </Typography>
+              ))}
+            </Stack>
+          </Panel>
+        )}
+        {personalLearningOfferings.filter(
+          (item) =>
+            item.id !== offering.id && (item.relatedTo?.includes(offering.id) || offering.relatedTo?.includes(item.id)),
+        ).length > 0 && (
+          <Panel title="Related classes">
+            <Stack>
+              {personalLearningOfferings
+                .filter(
+                  (item) =>
+                    item.id !== offering.id &&
+                    (item.relatedTo?.includes(offering.id) || offering.relatedTo?.includes(item.id)),
+                )
+                .map((item) => (
+                  <Link key={item.id} href={"#" + publicLearningPath(item.id)}>
+                    {item.title}
+                  </Link>
+                ))}
+            </Stack>
+          </Panel>
+        )}
       </Stack>
     </PageFrame>
   );
 }
 
-export function LearningCollections({ placements, profile, saved, onToggle, internal }: {
+export function LearningCollections({
+  placements,
+  profile,
+  saved,
+  onToggle,
+  internal,
+}: {
   placements: EcosystemState;
   profile?: ParticipantProfile;
   saved: readonly string[];
@@ -372,24 +468,46 @@ export function LearningCollections({ placements, profile, saved, onToggle, inte
   const collections = collectionSuggestions(profile);
   const active = collections.find((item) => item.id === selected);
   return (
-    <Panel title="Curated learning collections" description="Optional groups of public classes to explore at your own pace. No required sequence or credential.">
+    <Panel
+      title="Curated learning collections"
+      description="Optional groups of public classes to explore at your own pace. No required sequence or credential."
+    >
       <Stack>
         <Field label="Explore a collection">
           <Select value={selected} onChange={(event) => setSelected(event.target.value)}>
             <option value="">Choose a collection</option>
-            {collections.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+            {collections.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.title}
+              </option>
+            ))}
           </Select>
         </Field>
         {active ? (
           <Stack>
             <Typography as="p">{active.description}</Typography>
-            <Typography as="p" tone="muted">{collectionProgress(active.id, placements).completed} of {collectionProgress(active.id, placements).total} classes completed</Typography>
-            <LearningDiscovery placements={placements} saved={saved} onToggle={onToggle} internal={internal}
-              goals={profile?.goals} preferences={profile} offerings={collectionOfferings(active.id)} title={active.title} />
+            <Typography as="p" tone="muted">
+              {collectionProgress(active.id, placements).completed} of {collectionProgress(active.id, placements).total}{" "}
+              classes completed
+            </Typography>
+            <LearningDiscovery
+              placements={placements}
+              saved={saved}
+              onToggle={onToggle}
+              internal={internal}
+              goals={profile?.goals}
+              preferences={profile}
+              offerings={collectionOfferings(active.id)}
+              title={active.title}
+            />
           </Stack>
         ) : (
           <Stack gap="compact">
-            {collections.map((item) => <Button key={item.id} variant="outline" onClick={() => setSelected(item.id)}>{item.title}</Button>)}
+            {collections.map((item) => (
+              <Button key={item.id} variant="outline" onClick={() => setSelected(item.id)}>
+                {item.title}
+              </Button>
+            ))}
           </Stack>
         )}
       </Stack>
@@ -397,7 +515,12 @@ export function LearningCollections({ placements, profile, saved, onToggle, inte
   );
 }
 
-export function CommunityDiscovery({ events, persona, profile, date }: {
+export function CommunityDiscovery({
+  events,
+  persona,
+  profile,
+  date,
+}: {
   events: readonly CommunityEvent[];
   persona: Persona;
   profile?: ParticipantProfile;
@@ -405,13 +528,22 @@ export function CommunityDiscovery({ events, persona, profile, date }: {
 }) {
   const suggestions = discoverCommunityEvents(events, persona, date, profile);
   return (
-    <Panel title="Discover community events" description="Upcoming events you can attend, separate from your registered schedule.">
+    <Panel
+      title="Discover community events"
+      description="Upcoming events you can attend, separate from your registered schedule."
+    >
       <Stack>
-        {!suggestions.length && <Typography as="p" tone="muted">No additional published events are available.</Typography>}
+        {!suggestions.length && (
+          <Typography as="p" tone="muted">
+            No additional published events are available.
+          </Typography>
+        )}
         {suggestions.map(({ event, reason }) => (
           <Stack key={event.id} gap="compact">
             <Link href={"#" + communityEventPath(event.id)}>{event.title}</Link>
-            <Typography as="p" tone="muted">{event.date} · {event.start} Pacific · {event.location}</Typography>
+            <Typography as="p" tone="muted">
+              {event.date} · {event.start} Pacific · {event.location}
+            </Typography>
             <Typography as="p">{reason ?? "Available to explore"}</Typography>
           </Stack>
         ))}
@@ -422,12 +554,24 @@ export function CommunityDiscovery({ events, persona, profile, date }: {
 
 /** Public profile navigation never changes the signed-in persona or grants operational access. */
 export function PublicInstitutionProfile({
-  id, onReturn, kind = "institution", website, events = [], follows, onFollowChange,
+  id,
+  onReturn,
+  kind = "institution",
+  website,
+  events = [],
+  follows,
+  onFollowChange,
 }: {
-  id: string; onReturn: () => void; kind?: "institution" | "site";
-  website?: WebsiteSnapshot; events?: readonly CommunityEvent[];
+  id: string;
+  onReturn: () => void;
+  kind?: "institution" | "site";
+  website?: WebsiteSnapshot;
+  events?: readonly CommunityEvent[];
   follows?: readonly InstitutionFollow[];
-  onFollowChange?: (id: string, action: "follow" | "unfollow" | "enable-announcements" | "disable-announcements") => void;
+  onFollowChange?: (
+    id: string,
+    action: "follow" | "unfollow" | "enable-announcements" | "disable-announcements",
+  ) => void;
 }) {
   const [tab, setTab] = useState("overview");
   const site = kind === "site" ? publicLearningSite(id) : undefined;
@@ -440,22 +584,33 @@ export function PublicInstitutionProfile({
   const brand = site ? siteProfileBrand(site.id, website) : institutionProfileBrand(institution.id);
   const institutionBrand = institutionProfileBrand(institution.id);
   const offerings = site?.offerings ?? institution.offerings;
-  const sites = [...new Map(institution.offerings.flatMap((offering) => {
-    const href = publicLearningSiteHref(offering);
-    return href ? [[href, offering.site] as const] : [];
-  }))];
+  const sites = [
+    ...new Map(
+      institution.offerings.flatMap((offering) => {
+        const href = publicLearningSiteHref(offering);
+        return href ? [[href, offering.site] as const] : [];
+      }),
+    ),
+  ];
   const learning = (
     <Panel title="Explore classes">
       <Stack gap="relaxed">
         {offerings.map((offering) => (
           <Stack key={offering.id} gap="compact">
             <Typography as="h3" variant="subheading">
-              <Link variant="entity" href={"#" + publicLearningPath(offering.id)}>{offering.title}</Link>
+              <Link variant="entity" href={"#" + publicLearningPath(offering.id)}>
+                {offering.title}
+              </Link>
             </Typography>
             <Typography as="p">{offering.description}</Typography>
             <Typography as="p" tone="muted">
-              {site ? offering.site : <RecordAttribution name={offering.site} href={publicLearningSiteHref(offering)} />}
-              {" · "}{learningScheduleLabel(offering)} · {offering.delivery}
+              {site ? (
+                offering.site
+              ) : (
+                <RecordAttribution name={offering.site} href={publicLearningSiteHref(offering)} />
+              )}
+              {" · "}
+              {learningScheduleLabel(offering)} · {offering.delivery}
             </Typography>
           </Stack>
         ))}
@@ -467,12 +622,23 @@ export function PublicInstitutionProfile({
       {profile.faculty.length ? (
         <Grid columns={2}>
           {profile.faculty.map((person) => (
-            <EntityCard key={person.id} title={person.name} subtitle={person.role}
-              href={publicFacultyHref(person.id)} leading={<Avatar name={person.name} />}
-              openLabel="View profile">{person.biography}</EntityCard>
+            <EntityCard
+              key={person.id}
+              title={person.name}
+              subtitle={person.role}
+              href={publicFacultyHref(person.id)}
+              leading={<Avatar name={person.name} />}
+              openLabel="View profile"
+            >
+              {person.biography}
+            </EntityCard>
           ))}
         </Grid>
-      ) : <Typography as="p" tone="muted">No public faculty profiles have been published.</Typography>}
+      ) : (
+        <Typography as="p" tone="muted">
+          No public faculty profiles have been published.
+        </Typography>
+      )}
     </Panel>
   );
   const programsPanel = (
@@ -480,128 +646,414 @@ export function PublicInstitutionProfile({
       {profile.programs.length ? (
         <Grid columns={2}>
           {profile.programs.map((program) => (
-            <EntityCard key={program.id} title={program.name} subtitle="Community learning program"
-              href={publicProgramHref(program.id)} openLabel="Explore program">{program.description}</EntityCard>
+            <EntityCard
+              key={program.id}
+              title={program.name}
+              subtitle="Community learning program"
+              href={publicProgramHref(program.id)}
+              openLabel="Explore program"
+            >
+              {program.description}
+            </EntityCard>
           ))}
         </Grid>
-      ) : <Typography as="p" tone="muted">No public programs have been published.</Typography>}
+      ) : (
+        <Typography as="p" tone="muted">
+          No public programs have been published.
+        </Typography>
+      )}
     </Panel>
   );
-  const sitesPanel = !site && sites.length > 0 ? (
-    <Panel title="Learning sites">
-      <Stack>{sites.map(([href, name]) => <Typography key={href} as="p"><RecordAttribution name={name} href={href} /></Typography>)}</Stack>
-    </Panel>
-  ) : undefined;
+  const sitesPanel =
+    !site && sites.length > 0 ? (
+      <Panel title="Learning sites">
+        <Stack>
+          {sites.map(([href, name]) => (
+            <Typography key={href} as="p">
+              <RecordAttribution name={name} href={href} />
+            </Typography>
+          ))}
+        </Stack>
+      </Panel>
+    ) : undefined;
   const eventsPanel = (
     <Panel title="Public events">
       <Stack>
-        {profile.events.length ? profile.events.map((event) => (
-          <Stack key={event.id} gap="compact">
-            <Link variant="entity" href={"#" + publicEventPath(event.id)}>{event.title}</Link>
-            <Typography as="p" tone="muted">{event.date} · {event.start}–{event.end} Pacific · {event.location}</Typography>
-            <Typography as="p">{event.description}</Typography>
-          </Stack>
-        )) : <Typography as="p" tone="muted">No public events are currently listed.</Typography>}
+        {profile.events.length ? (
+          profile.events.map((event) => (
+            <Stack key={event.id} gap="compact">
+              <Link variant="entity" href={"#" + publicEventPath(event.id)}>
+                {event.title}
+              </Link>
+              <Typography as="p" tone="muted">
+                {event.date} · {event.start}–{event.end} Pacific · {event.location}
+              </Typography>
+              <Typography as="p">{event.description}</Typography>
+            </Stack>
+          ))
+        ) : (
+          <Typography as="p" tone="muted">
+            No public events are currently listed.
+          </Typography>
+        )}
       </Stack>
     </Panel>
   );
   const about = (
     <Panel title={site ? "About this site" : "About this institution"}>
       <Stack>
-        {brand.welcomeMessage && <Typography as="p" variant="reading">{brand.welcomeMessage}</Typography>}
-        <Typography as="p" variant="reading">{brand.about ?? profile.editorial?.about ?? institution.kind}</Typography>
+        {brand.welcomeMessage && (
+          <Typography as="p" variant="reading">
+            {brand.welcomeMessage}
+          </Typography>
+        )}
+        <Typography as="p" variant="reading">
+          {brand.about ?? profile.editorial?.about ?? institution.kind}
+        </Typography>
         {profile.editorial?.community && <Typography as="p">{profile.editorial.community}</Typography>}
       </Stack>
     </Panel>
   );
   return (
     <PageFrame width="wide" id="main-content">
-      <RecordLayout header={
-        <RecordHeader eyebrow={site ? "Community learning / Site" : "Community learning / Institution"}
-          title={site?.name ?? institution.name}
-          subtitle={site ? <>Provided by <RecordAttribution name={institution.name} href={publicInstitutionHref(institution.name)} imageSrc={institutionBrand.imageSrc} /></> : institution.kind}
-          identity={{ kind: site ? "site" : "organization", imageSrc: brand.imageSrc }}
-          coverImageSrc={brand.coverImageSrc} coverImageFit={brand.coverImageFit} presentation="profile"
-          metadata={[{ label: "Public classes", value: String(offerings.length) }, { label: "Public programs", value: String(profile.programs.length) }]}
-          actions={<Inline>
-            {!site && onFollowChange && <Button variant={follow ? "outline" : undefined} onClick={() => onFollowChange(institution.id, follow ? "unfollow" : "follow")}>{follow ? "Unfollow institution" : "Follow institution"}</Button>}
-            <Button variant="outline" onClick={onReturn}>Return</Button>
-          </Inline>} />
-      } main={
-        <Stack gap="relaxed">
-          <Notice>Fictional reference profile and offerings. Following does not imply affiliation, enrollment or access.</Notice>
-          {!site && follow && onFollowChange && <Panel title="Your relationship"><Stack><Typography as="p">Following · Recommendations may include this institution.</Typography><Field label="Receive institutional announcements in-app" layout="row"><Checkbox checked={follow.announcements} onChange={(event) => onFollowChange(institution.id, event.target.checked ? "enable-announcements" : "disable-announcements")} /></Field></Stack></Panel>}
-          {!site && announcements.length > 0 && <Panel title="Announcements"><Stack>{announcements.map((item) => <Stack key={item.id} gap="compact"><Typography as="h3" variant="subheading">{item.title}</Typography><Typography as="p">{item.body}</Typography></Stack>)}</Stack></Panel>}
-          <ContentTabs label="Community profile sections" selected={tab} onChange={setTab} tabs={[
-            { id: "overview", label: "Overview", content: <Stack gap="relaxed">{about}{learning}{programsPanel}{facultyPanel}{sitesPanel}{eventsPanel}</Stack> },
-            { id: "learning", label: "Learning", content: <Stack gap="relaxed">{learning}{programsPanel}</Stack> },
-            { id: "faculty", label: "Faculty", content: facultyPanel },
-            { id: "events", label: "Events", content: eventsPanel },
-            ...(!site && sitesPanel ? [{ id: "sites", label: "Sites", content: sitesPanel }] : []),
-            { id: "about", label: "About", content: about },
-          ]} />
-        </Stack>
-      } />
+      <RecordLayout
+        header={
+          <RecordHeader
+            eyebrow={site ? "Community learning / Site" : "Community learning / Institution"}
+            title={site?.name ?? institution.name}
+            subtitle={
+              site ? (
+                <>
+                  Provided by{" "}
+                  <RecordAttribution
+                    name={institution.name}
+                    href={publicInstitutionHref(institution.name)}
+                    imageSrc={institutionBrand.imageSrc}
+                  />
+                </>
+              ) : (
+                institution.kind
+              )
+            }
+            identity={{ kind: site ? "site" : "organization", imageSrc: brand.imageSrc }}
+            coverImageSrc={brand.coverImageSrc}
+            coverImageFit={brand.coverImageFit}
+            presentation="profile"
+            metadata={[
+              { label: "Public classes", value: String(offerings.length) },
+              { label: "Public programs", value: String(profile.programs.length) },
+            ]}
+            actions={
+              <Inline>
+                {!site && onFollowChange && (
+                  <Button
+                    variant={follow ? "outline" : undefined}
+                    onClick={() => onFollowChange(institution.id, follow ? "unfollow" : "follow")}
+                  >
+                    {follow ? "Unfollow institution" : "Follow institution"}
+                  </Button>
+                )}
+                <Button variant="outline" onClick={onReturn}>
+                  Return
+                </Button>
+              </Inline>
+            }
+          />
+        }
+        main={
+          <Stack gap="relaxed">
+            <Notice>
+              Fictional reference profile and offerings. Following does not imply affiliation, enrollment or access.
+            </Notice>
+            {!site && follow && onFollowChange && (
+              <Panel title="Your relationship">
+                <Stack>
+                  <Typography as="p">Following · Recommendations may include this institution.</Typography>
+                  <Field label="Receive institutional announcements in-app" layout="row">
+                    <Checkbox
+                      checked={follow.announcements}
+                      onChange={(event) =>
+                        onFollowChange(
+                          institution.id,
+                          event.target.checked ? "enable-announcements" : "disable-announcements",
+                        )
+                      }
+                    />
+                  </Field>
+                </Stack>
+              </Panel>
+            )}
+            {!site && announcements.length > 0 && (
+              <Panel title="Announcements">
+                <Stack>
+                  {announcements.map((item) => (
+                    <Stack key={item.id} gap="compact">
+                      <Typography as="h3" variant="subheading">
+                        {item.title}
+                      </Typography>
+                      <Typography as="p">{item.body}</Typography>
+                    </Stack>
+                  ))}
+                </Stack>
+              </Panel>
+            )}
+            <ContentTabs
+              label="Community profile sections"
+              selected={tab}
+              onChange={setTab}
+              tabs={[
+                {
+                  id: "overview",
+                  label: "Overview",
+                  content: (
+                    <Stack gap="relaxed">
+                      {about}
+                      {learning}
+                      {programsPanel}
+                      {facultyPanel}
+                      {sitesPanel}
+                      {eventsPanel}
+                    </Stack>
+                  ),
+                },
+                {
+                  id: "learning",
+                  label: "Learning",
+                  content: (
+                    <Stack gap="relaxed">
+                      {learning}
+                      {programsPanel}
+                    </Stack>
+                  ),
+                },
+                { id: "faculty", label: "Faculty", content: facultyPanel },
+                { id: "events", label: "Events", content: eventsPanel },
+                ...(!site && sitesPanel ? [{ id: "sites", label: "Sites", content: sitesPanel }] : []),
+                { id: "about", label: "About", content: about },
+              ]}
+            />
+          </Stack>
+        }
+      />
     </PageFrame>
   );
 }
 
-export function PublicCommunityRelatedProfile({ id, kind, onReturn }: { id: string; kind: "faculty" | "program"; onReturn: () => void }) {
+export function PublicCommunityRelatedProfile({
+  id,
+  kind,
+  onReturn,
+}: {
+  id: string;
+  kind: "faculty" | "program";
+  onReturn: () => void;
+}) {
   const [tab, setTab] = useState("overview");
   if (kind === "faculty") {
     const person = publicFaculty(id);
     if (!person) return <NotFoundPage message="Public faculty profile unavailable." onReturn={onReturn} />;
-    return <PersonProfilePage eyebrow="Community learning / Faculty"
-      state={{ kind: "ready", profile: {
-        name: person.name, subtitle: person.role, biography: person.biography, expertise: person.expertise,
-        headerMetadata: [{ label: "Institution", value: <RecordAttribution {...institutionAttribution(person.institution.name)} /> }],
-        facts: [{ label: "Profile", value: "Fictional reference educator" }, { label: "Learning site", value: <RecordAttribution name={person.site.name} href={"#/community/sites/" + person.site.id} /> }],
-        portfolio: person.offerings.map((offering) => ({ id: offering.id, title: offering.title, detail: offering.delivery, href: "#" + publicLearningPath(offering.id), openAllowed: true })),
-      } }} actions={<Button variant="outline" onClick={onReturn}>Return</Button>} />;
+    return (
+      <PersonProfilePage
+        eyebrow="Community learning / Faculty"
+        state={{
+          kind: "ready",
+          profile: {
+            name: person.name,
+            subtitle: person.role,
+            biography: person.biography,
+            expertise: person.expertise,
+            headerMetadata: [
+              {
+                label: "Institution",
+                value: <RecordAttribution {...institutionAttribution(person.institution.name)} />,
+              },
+            ],
+            facts: [
+              { label: "Profile", value: "Fictional reference educator" },
+              {
+                label: "Learning site",
+                value: <RecordAttribution name={person.site.name} href={"#/community/sites/" + person.site.id} />,
+              },
+            ],
+            portfolio: person.offerings.map((offering) => ({
+              id: offering.id,
+              title: offering.title,
+              detail: offering.delivery,
+              href: "#" + publicLearningPath(offering.id),
+              openAllowed: true,
+            })),
+          },
+        }}
+        actions={
+          <Button variant="outline" onClick={onReturn}>
+            Return
+          </Button>
+        }
+      />
+    );
   }
   const program = publicProgram(id);
   if (!program) return <NotFoundPage message="Public program profile unavailable." onReturn={onReturn} />;
   const brand = institutionProfileBrand(program.institution.id);
-  return <ProgramProfilePage selectedTab={tab} onTabChange={setTab}
-    state={{ kind: "ready", record: {
-      name: program.name, subtitle: "Community learning program", description: program.description,
-      coverImageSrc: brand.coverImageSrc,
-      headerMetadata: [{ label: "Provided by", value: <RecordAttribution name={program.institution.name} href={publicInstitutionHref(program.institution.name)} imageSrc={brand.imageSrc} /> }],
-      facts: [{ label: "Program", value: "Fictional reference program" }, { label: "Learning site", value: <RecordAttribution name={program.site.name} href={"#/community/sites/" + program.site.id} /> }],
-      offerings: { rows: program.offerings.map((offering) => ({ id: offering.id, name: offering.title, version: "Reference", participation: "Free", openAllowed: true, href: "#" + publicLearningPath(offering.id) })) },
-      faculty: { rows: program.faculty.map((person) => ({ id: person.id, name: person.name, role: person.role, openAllowed: true, href: publicFacultyHref(person.id) })) },
-    } }} actions={<Button variant="outline" onClick={onReturn}>Return</Button>} />;
+  return (
+    <ProgramProfilePage
+      selectedTab={tab}
+      onTabChange={setTab}
+      state={{
+        kind: "ready",
+        record: {
+          name: program.name,
+          subtitle: "Community learning program",
+          description: program.description,
+          coverImageSrc: brand.coverImageSrc,
+          headerMetadata: [
+            {
+              label: "Provided by",
+              value: (
+                <RecordAttribution
+                  name={program.institution.name}
+                  href={publicInstitutionHref(program.institution.name)}
+                  imageSrc={brand.imageSrc}
+                />
+              ),
+            },
+          ],
+          facts: [
+            { label: "Program", value: "Fictional reference program" },
+            {
+              label: "Learning site",
+              value: <RecordAttribution name={program.site.name} href={"#/community/sites/" + program.site.id} />,
+            },
+          ],
+          offerings: {
+            rows: program.offerings.map((offering) => ({
+              id: offering.id,
+              name: offering.title,
+              version: "Reference",
+              participation: "Free",
+              openAllowed: true,
+              href: "#" + publicLearningPath(offering.id),
+            })),
+          },
+          faculty: {
+            rows: program.faculty.map((person) => ({
+              id: person.id,
+              name: person.name,
+              role: person.role,
+              openAllowed: true,
+              href: publicFacultyHref(person.id),
+            })),
+          },
+        },
+      }}
+      actions={
+        <Button variant="outline" onClick={onReturn}>
+          Return
+        </Button>
+      }
+    />
+  );
 }
 
 /** Signed-out public event projection; no operational or participant record is supplied. */
-export function PublicEventDetails({ id, events, onContinue, onReturn }: { id: string; events: readonly CommunityEvent[]; onContinue: () => void; onReturn: () => void }) {
+export function PublicEventDetails({
+  id,
+  events,
+  onContinue,
+  onReturn,
+}: {
+  id: string;
+  events: readonly CommunityEvent[];
+  onContinue: () => void;
+  onReturn: () => void;
+}) {
   const [tab, setTab] = useState("overview");
   const event = publicEvents(events).find((item) => item.id === id);
   if (!event) return <NotFoundPage message="Public event unavailable." onReturn={onReturn} />;
   const site = event.publicSiteId ? publicLearningSite(event.publicSiteId) : undefined;
-  return <EventProfilePage selectedTab={tab} onTabChange={setTab}
-    state={{ kind: "ready", record: {
-      name: event.title, subtitle: event.type, description: event.description,
-      headerMetadata: site ? [{ label: "Hosting site", value: <RecordAttribution name={site.name} href={"#/community/sites/" + site.id} /> }] : [],
-      facts: [{ label: "Date", value: event.date }, { label: "Time", value: event.start + "–" + event.end + " Pacific" }, { label: "Location", value: event.location }],
-    } }}
-    actions={<Inline><Button onClick={onContinue}>Sign in to register</Button><Button variant="outline" onClick={onReturn}>Return</Button></Inline>} />;
+  return (
+    <EventProfilePage
+      selectedTab={tab}
+      onTabChange={setTab}
+      state={{
+        kind: "ready",
+        record: {
+          name: event.title,
+          subtitle: event.type,
+          description: event.description,
+          headerMetadata: site
+            ? [
+                {
+                  label: "Hosting site",
+                  value: <RecordAttribution name={site.name} href={"#/community/sites/" + site.id} />,
+                },
+              ]
+            : [],
+          facts: [
+            { label: "Date", value: event.date },
+            { label: "Time", value: event.start + "–" + event.end + " Pacific" },
+            { label: "Location", value: event.location },
+          ],
+        },
+      }}
+      actions={
+        <Inline>
+          <Button onClick={onContinue}>Sign in to register</Button>
+          <Button variant="outline" onClick={onReturn}>
+            Return
+          </Button>
+        </Inline>
+      }
+    />
+  );
 }
 
 /** Personal relationship management, not an organization workspace selector. */
-export function InstitutionRelationships({ follows, onChange }: { follows: readonly InstitutionFollow[]; onChange: (id: string, action: "follow" | "unfollow" | "enable-announcements" | "disable-announcements") => void }) {
-  return <Panel title="Institutions you follow" description="Following helps personalize discovery. It does not confer membership, enrollment or access.">
-    <Stack gap="relaxed">
-      {publicInstitutions().map((institution) => {
-        const follow = follows.find((item) => item.id === institution.id);
-        return <Stack key={institution.id} gap="compact">
-          <Inline justify="between">
-            <RecordAttribution name={institution.name} href={publicInstitutionHref(institution.name)} imageSrc={institutionProfileBrand(institution.id).imageSrc} />
-            <Button variant="outline" aria-label={(follow ? "Unfollow " : "Follow ") + institution.name} onClick={() => onChange(institution.id, follow ? "unfollow" : "follow")}>{follow ? "Unfollow" : "Follow"}</Button>
-          </Inline>
-          {follow && <Field label={"In-app announcements from " + institution.name} layout="row"><Checkbox checked={follow.announcements} onChange={(event) => onChange(institution.id, event.target.checked ? "enable-announcements" : "disable-announcements")} /></Field>}
-        </Stack>;
-      })}
-    </Stack>
-  </Panel>;
+export function InstitutionRelationships({
+  follows,
+  onChange,
+}: {
+  follows: readonly InstitutionFollow[];
+  onChange: (id: string, action: "follow" | "unfollow" | "enable-announcements" | "disable-announcements") => void;
+}) {
+  return (
+    <Panel
+      title="Institutions you follow"
+      description="Following helps personalize discovery. It does not confer membership, enrollment or access."
+    >
+      <Stack gap="relaxed">
+        {publicInstitutions().map((institution) => {
+          const follow = follows.find((item) => item.id === institution.id);
+          return (
+            <Stack key={institution.id} gap="compact">
+              <Inline justify="between">
+                <RecordAttribution
+                  name={institution.name}
+                  href={publicInstitutionHref(institution.name)}
+                  imageSrc={institutionProfileBrand(institution.id).imageSrc}
+                />
+                <Button
+                  variant="outline"
+                  aria-label={(follow ? "Unfollow " : "Follow ") + institution.name}
+                  onClick={() => onChange(institution.id, follow ? "unfollow" : "follow")}
+                >
+                  {follow ? "Unfollow" : "Follow"}
+                </Button>
+              </Inline>
+              {follow && (
+                <Field label={"In-app announcements from " + institution.name} layout="row">
+                  <Checkbox
+                    checked={follow.announcements}
+                    onChange={(event) =>
+                      onChange(institution.id, event.target.checked ? "enable-announcements" : "disable-announcements")
+                    }
+                  />
+                </Field>
+              )}
+            </Stack>
+          );
+        })}
+      </Stack>
+    </Panel>
+  );
 }

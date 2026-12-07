@@ -6,7 +6,12 @@ import {
   exampleShcuMark,
 } from "../../src/reference/fixtures/example-record-images.ts";
 import type { WebsiteSnapshot } from "../../src/reference/fixtures/site-launch-state.ts";
-import { publicInstitutionHref, publicLearningSite, publicLearningSiteHref, type DemoOffering } from "./ecosystem-state.ts";
+import {
+  publicInstitutionHref,
+  publicLearningSite,
+  publicLearningSiteHref,
+  type DemoOffering,
+} from "./ecosystem-state.ts";
 
 export type ProfileBrand = {
   imageSrc?: string;
@@ -21,15 +26,24 @@ export type ProfileBrand = {
  * Never assign it to another site or institution based on editable display text. */
 export function siteProfileBrand(id: string, website?: WebsiteSnapshot): ProfileBrand {
   if (id === "shcu-reference-site") return { coverImageSrc: exampleShcuCover };
-  if (id !== "community-learning-center" || !website || website.published === null ||
-      !website.approved.includes(website.published)) return {};
+  if (
+    id !== "community-learning-center" ||
+    !website ||
+    website.published === null ||
+    !website.approved.includes(website.published)
+  )
+    return {};
   const revision = website.revisions.find((item) => item.id === website.published);
   if (!revision) return {};
   const content = revision.content;
   return {
     imageSrc: content.logoId === "mark" ? exampleOrganizationMark : undefined,
-    coverImageSrc: content.heroMediaId === "site" ? exampleSiteArtwork :
-      content.heroMediaId === "class" ? exampleClassArtwork : undefined,
+    coverImageSrc:
+      content.heroMediaId === "site"
+        ? exampleSiteArtwork
+        : content.heroMediaId === "class"
+          ? exampleClassArtwork
+          : undefined,
     coverImageFit: "contain",
     about: content.about,
     welcomeMessage: content.welcomeMessage || undefined,
@@ -52,7 +66,7 @@ export function offeringProfileBrand(offering: Pick<DemoOffering, "organization"
     siteImageSrc: site.imageSrc,
     imageSrc: exampleClassArtwork,
     coverImageSrc: institution.coverImageSrc ?? site.coverImageSrc,
-    coverImageFit: institution.coverImageSrc ? "cover" as const : site.coverImageFit,
+    coverImageFit: institution.coverImageSrc ? ("cover" as const) : site.coverImageFit,
   };
 }
 
@@ -65,13 +79,21 @@ export function institutionAttribution(name: string) {
 export function siteAttribution(id: string | undefined, website?: WebsiteSnapshot) {
   const site = id ? publicLearningSite(id) : undefined;
   if (!site) return undefined;
-  return { name: site.name, href: "#/community/sites/" + site.id, imageSrc: siteProfileBrand(site.id, website).imageSrc };
+  return {
+    name: site.name,
+    href: "#/community/sites/" + site.id,
+    imageSrc: siteProfileBrand(site.id, website).imageSrc,
+  };
 }
 
 export function offeringAttribution(offering: Pick<DemoOffering, "organization" | "site">, website?: WebsiteSnapshot) {
   const siteHref = publicLearningSiteHref(offering);
   return {
     provider: institutionAttribution(offering.organization),
-    site: siteAttribution(siteHref?.split("/").at(-1), website) ?? { name: offering.site, href: undefined, imageSrc: undefined },
+    site: siteAttribution(siteHref?.split("/").at(-1), website) ?? {
+      name: offering.site,
+      href: undefined,
+      imageSrc: undefined,
+    },
   };
 }

@@ -304,7 +304,12 @@ export const BrandedClassProfile: Story = {
         identity={{ kind: "class", imageSrc: exampleClassArtwork }}
         subtitle={
           <>
-            By <RecordAttribution name="South Hayward Community University" href="#shcu" imageSrc={exampleOrganizationMark} />
+            By{" "}
+            <RecordAttribution
+              name="South Hayward Community University"
+              href="#shcu"
+              imageSrc={exampleOrganizationMark}
+            />
           </>
         }
         actions={<Button>Register</Button>}

@@ -1,22 +1,44 @@
-import { publicInstitution, publicInstitutions, publicLearningSite, publicLearningSiteHref, publicLearningOffering, type InstitutionFollow } from "./ecosystem-state.ts";
+import {
+  publicInstitution,
+  publicInstitutions,
+  publicLearningSite,
+  publicLearningSiteHref,
+  publicLearningOffering,
+  type InstitutionFollow,
+} from "./ecosystem-state.ts";
 import { type CommunityEvent } from "./event-state.ts";
 
 /** Explicitly fictional, public editorial records. No staff or participant directory is consulted. */
 const faculty = [
-  { id: "shcu-maya-thompson", institutionId: "shcu", siteId: "shcu-reference-site",
-    name: "Maya Thompson", role: "Digital skills instructor",
-    biography: "Illustrative instructor for the SHCU demonstration, helping adult learners build confidence with everyday technology.",
-    expertise: ["Digital literacy", "AI foundations"], offeringIds: ["demo-shcu-digital"] },
+  {
+    id: "shcu-maya-thompson",
+    institutionId: "shcu",
+    siteId: "shcu-reference-site",
+    name: "Maya Thompson",
+    role: "Digital skills instructor",
+    biography:
+      "Illustrative instructor for the SHCU demonstration, helping adult learners build confidence with everyday technology.",
+    expertise: ["Digital literacy", "AI foundations"],
+    offeringIds: ["demo-shcu-digital"],
+  },
 ] as const;
 const programs = [
-  { id: "shcu-digital-confidence", institutionId: "shcu", siteId: "shcu-reference-site",
-    name: "Digital Confidence", description: "Illustrative community learning program for practical digital skills and introductory AI.",
-    offeringIds: ["demo-shcu-digital"], facultyIds: ["shcu-maya-thompson"] },
+  {
+    id: "shcu-digital-confidence",
+    institutionId: "shcu",
+    siteId: "shcu-reference-site",
+    name: "Digital Confidence",
+    description: "Illustrative community learning program for practical digital skills and introductory AI.",
+    offeringIds: ["demo-shcu-digital"],
+    facultyIds: ["shcu-maya-thompson"],
+  },
 ] as const;
 const editorial = {
   shcu: {
-    about: "An illustrative community learning experience connecting adults and families with practical education close to home.",
-    community: "Explore lifelong learning, digital confidence and community-rooted education. This profile demonstrates a possible SHCU experience; it is not an official institutional announcement.",
+    about:
+      "An illustrative community learning experience connecting adults and families with practical education close to home.",
+    community:
+      "Explore lifelong learning, digital confidence and community-rooted education. This profile demonstrates a possible SHCU experience; it is not an official institutional announcement.",
   },
   "community-learning-network": {
     about: "A fictional network of accessible community learning opportunities for adults and families.",
@@ -34,7 +56,12 @@ export function publicFaculty(id: string) {
   const institution = publicInstitution(person.institutionId);
   const site = publicLearningSite(person.siteId);
   if (!institution || !site || site.institution.id !== institution.id) return undefined;
-  return { ...person, institution, site, offerings: site.offerings.filter((item) => person.offeringIds.some((id) => id === item.id)) };
+  return {
+    ...person,
+    institution,
+    site,
+    offerings: site.offerings.filter((item) => person.offeringIds.some((id) => id === item.id)),
+  };
 }
 export function publicProgram(id: string) {
   const program = programs.find((item) => item.id === id);
@@ -42,9 +69,17 @@ export function publicProgram(id: string) {
   const institution = publicInstitution(program.institutionId);
   const site = publicLearningSite(program.siteId);
   if (!institution || !site || site.institution.id !== institution.id) return undefined;
-  return { ...program, institution, site,
+  return {
+    ...program,
+    institution,
+    site,
     offerings: site.offerings.filter((item) => program.offeringIds.some((id) => id === item.id)),
-    faculty: faculty.filter((item) => program.facultyIds.some((id) => id === item.id) && item.institutionId === institution.id && item.siteId === site.id),
+    faculty: faculty.filter(
+      (item) =>
+        program.facultyIds.some((id) => id === item.id) &&
+        item.institutionId === institution.id &&
+        item.siteId === site.id,
+    ),
   };
 }
 export function publicOfferingRelationships(id: string) {
@@ -58,16 +93,40 @@ export function publicOfferingRelationships(id: string) {
 
 /** Only published, public events explicitly attributed to the selected public site. */
 export function publicCommunityEvents(rows: readonly CommunityEvent[], institutionId: string, siteId?: string) {
-  return rows.flatMap((event) => {
-    const site = event.publicSiteId ? publicLearningSite(event.publicSiteId) : undefined;
-    if (!site || site.institution.id !== institutionId || (siteId && site.id !== siteId) ||
-      event.audience !== "public" || event.status !== "published" || !event.publishedOnce) return [];
-    // Project only public information; never expose registrations, attendance, feedback or internal follow-up.
-    return [{ id: event.id, title: event.title, description: event.description, type: event.type,
-      date: event.date, start: event.start, end: event.end, location: event.location, siteId: site.id }];
-  }).sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start));
+  return rows
+    .flatMap((event) => {
+      const site = event.publicSiteId ? publicLearningSite(event.publicSiteId) : undefined;
+      if (
+        !site ||
+        site.institution.id !== institutionId ||
+        (siteId && site.id !== siteId) ||
+        event.audience !== "public" ||
+        event.status !== "published" ||
+        !event.publishedOnce
+      )
+        return [];
+      // Project only public information; never expose registrations, attendance, feedback or internal follow-up.
+      return [
+        {
+          id: event.id,
+          title: event.title,
+          description: event.description,
+          type: event.type,
+          date: event.date,
+          start: event.start,
+          end: event.end,
+          location: event.location,
+          siteId: site.id,
+        },
+      ];
+    })
+    .sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start));
 }
-export function publicCommunityProfile(institutionId: string, siteId: string | undefined, events: readonly CommunityEvent[]) {
+export function publicCommunityProfile(
+  institutionId: string,
+  siteId: string | undefined,
+  events: readonly CommunityEvent[],
+) {
   const institution = publicInstitution(institutionId);
   const site = siteId ? publicLearningSite(siteId) : undefined;
   if (!institution || (siteId && site?.institution.id !== institution.id)) return undefined;
@@ -80,17 +139,31 @@ export function publicCommunityProfile(institutionId: string, siteId: string | u
     events: publicCommunityEvents(events, institutionId, siteId),
   };
 }
-export function publicFacultyHref(id: string) { return "#/community/faculty/" + encodeURIComponent(id); }
-export function publicProgramHref(id: string) { return "#/community/programs/" + encodeURIComponent(id); }
+export function publicFacultyHref(id: string) {
+  return "#/community/faculty/" + encodeURIComponent(id);
+}
+export function publicProgramHref(id: string) {
+  return "#/community/programs/" + encodeURIComponent(id);
+}
 
 /** Public announcements are editorial fixtures, not generated from private membership or enrollment. */
 const announcements = [
-  { id: "shcu-digital-welcome", institutionId: "shcu", title: "Explore digital confidence",
+  {
+    id: "shcu-digital-welcome",
+    institutionId: "shcu",
+    title: "Explore digital confidence",
     body: "Discover the illustrative Digital Skills & AI Foundations class and the Digital Confidence program.",
-    publishedAt: "2026-12-06T18:00:00Z", path: "/community/institutions/shcu" },
-  { id: "center-financial-wellness", institutionId: "community-learning-network", title: "Explore financial wellness",
+    publishedAt: "2026-12-06T18:00:00Z",
+    path: "/community/institutions/shcu",
+  },
+  {
+    id: "center-financial-wellness",
+    institutionId: "community-learning-network",
+    title: "Explore financial wellness",
     body: "Explore the reference catalog of practical financial wellness workshops.",
-    publishedAt: "2026-12-06T18:00:00Z", path: "/community/institutions/community-learning-network" },
+    publishedAt: "2026-12-06T18:00:00Z",
+    path: "/community/institutions/community-learning-network",
+  },
 ] as const;
 export function publicInstitutionAnnouncements(id: string) {
   return publicInstitution(id) ? announcements.filter((item) => item.institutionId === id) : [];
@@ -103,12 +176,49 @@ export function publicCommunitySearch(events: readonly CommunityEvent[] = []) {
     const profile = publicCommunityProfile(institution.id, undefined, events);
     const sites = [...new Set(institution.offerings.map((item) => item.site))];
     return [
-      { path: "/community/institutions/" + institution.id, label: institution.name, detail: "Institution · " + institution.kind, keywords: institution.id + " " + sites.join(" ") },
-      ...[...new Map(institution.offerings.flatMap((item) => { const href = publicLearningSiteHref(item); return href ? [[href, item.site] as const] : []; }))].map(([href, label]) => ({ path: href.slice(1), label, detail: "Site · " + institution.name, keywords: institution.name })),
-      ...institution.offerings.map((item) => ({ path: "/community/classes/" + item.id, label: item.title, detail: "Class · " + institution.name, keywords: item.description + " " + item.site })),
-      ...(profile?.faculty ?? []).map((item) => ({ path: "/community/faculty/" + item.id, label: item.name, detail: "Faculty · " + institution.name, keywords: item.role })),
-      ...(profile?.programs ?? []).map((item) => ({ path: "/community/programs/" + item.id, label: item.name, detail: "Program · " + institution.name, keywords: item.description })),
-      ...(profile?.events ?? []).map((item) => ({ path: "/community/events/" + item.id, label: item.title, detail: "Event · " + institution.name, keywords: item.description + " " + item.location })),
+      {
+        path: "/community/institutions/" + institution.id,
+        label: institution.name,
+        detail: "Institution · " + institution.kind,
+        keywords: institution.id + " " + sites.join(" "),
+      },
+      ...[
+        ...new Map(
+          institution.offerings.flatMap((item) => {
+            const href = publicLearningSiteHref(item);
+            return href ? [[href, item.site] as const] : [];
+          }),
+        ),
+      ].map(([href, label]) => ({
+        path: href.slice(1),
+        label,
+        detail: "Site · " + institution.name,
+        keywords: institution.name,
+      })),
+      ...institution.offerings.map((item) => ({
+        path: "/community/classes/" + item.id,
+        label: item.title,
+        detail: "Class · " + institution.name,
+        keywords: item.description + " " + item.site,
+      })),
+      ...(profile?.faculty ?? []).map((item) => ({
+        path: "/community/faculty/" + item.id,
+        label: item.name,
+        detail: "Faculty · " + institution.name,
+        keywords: item.role,
+      })),
+      ...(profile?.programs ?? []).map((item) => ({
+        path: "/community/programs/" + item.id,
+        label: item.name,
+        detail: "Program · " + institution.name,
+        keywords: item.description,
+      })),
+      ...(profile?.events ?? []).map((item) => ({
+        path: "/community/events/" + item.id,
+        label: item.title,
+        detail: "Event · " + institution.name,
+        keywords: item.description + " " + item.location,
+      })),
     ];
   });
 }

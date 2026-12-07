@@ -11,7 +11,13 @@ import { defaultSchoolYear, schoolDateLabel } from "./school-year-state";
 import type { PilotState } from "./state";
 
 type Kind = "fieldTrips" | "schoolYears" | "goLinks" | "enrichment" | "workflows";
-type Props = { kind: Kind; setup?: boolean; state: PilotState; update: (next: PilotState) => void; go: (path: string) => void };
+type Props = {
+  kind: Kind;
+  setup?: boolean;
+  state: PilotState;
+  update: (next: PilotState) => void;
+  go: (path: string) => void;
+};
 
 export function SiteOperations({ kind, setup, state, update, go }: Props) {
   const site = "Community Learning Center · synthetic scenario";
