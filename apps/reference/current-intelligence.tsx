@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   Button, DirectoryTable, Grid, MetricCard, Notice, PageFrame, PageHeader,
   RecordFacts, ReportChart, Select, Field, Stack, type ReportMeasureContext,
@@ -17,15 +17,23 @@ const titles: Record<IntelligenceKind, string> = {
   analysis: "Participation analysis",
 };
 
-export function CurrentIntelligence({ kind, state, asOf }: { kind: IntelligenceKind; state: PilotState; asOf: string }) {
+export function CurrentIntelligence({ kind, state, asOf, historicalExample, go }: { kind: IntelligenceKind; state: PilotState; asOf: string; historicalExample?: ReactNode; go: (path: string) => void }) {
+  const [showExample, setShowExample] = useState(false);
   const [site, setSite] = useState<"all" | "center" | "east-bay">("all");
   const measures = currentIntelligence(state, kind, site);
   const scope = kind === "funding"
     ? (site === "all" ? "Both fictional educator practice sites" : site === "center" ? "Community Learning Center" : "East Bay site")
     : "National initiative reference scope";
+  if (showExample && historicalExample) return (
+    <Stack gap="relaxed">
+      <Notice>Illustrative historical design example. Values below are authored fixtures, not current ecosystem evidence.</Notice>
+      <Button variant="outline" onClick={() => setShowExample(false)}>Return to current ecosystem reporting</Button>
+      {historicalExample}
+    </Stack>
+  );
   return (
     <PageFrame width="dashboard">
-      <PageHeader title={titles[kind]} subtitle={scope + " · Current reference snapshot"} />
+      <PageHeader title={titles[kind]} subtitle={scope + " · Current reference snapshot"} actions={historicalExample && <Button variant="outline" onClick={() => setShowExample(true)}>Historical design example</Button>} />
       <Stack gap="relaxed">
         <Notice>Current browser-local operational evidence. No historical series, production certification, real provider receipts or public disclosure are implied.</Notice>
         {kind === "funding" && <Field label="Reporting site"><Select value={site} onChange={(event) => setSite(event.target.value === "center" ? "center" : event.target.value === "east-bay" ? "east-bay" : "all")}><option value="all">All fictional practice sites</option><option value="center">Community Learning Center</option><option value="east-bay">East Bay site</option></Select></Field>}
@@ -51,7 +59,7 @@ export function CurrentIntelligence({ kind, state, asOf }: { kind: IntelligenceK
           }} />;
         })}
         <RecordFacts items={[{ label: "As of", value: asOf }, { label: "Definition version", value: "reference-v1" }, { label: "Disclosure", value: "Illustrative internal reference; not an approved release" }]} />
-        <Button variant="outline" onClick={() => { window.location.hash = kind === "funding" ? routes.networkOpportunities.path : routes.scopedReporting.path; }}>{kind === "funding" ? "Review sponsored opportunities" : "Open scoped reporting"}</Button>
+        <Button variant="outline" onClick={() => { go(kind === "funding" ? routes.networkOpportunities.path : routes.scopedReporting.path); }}>{kind === "funding" ? "Review sponsored opportunities" : "Open scoped reporting"}</Button>
       </Stack>
     </PageFrame>
   );

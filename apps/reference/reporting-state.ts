@@ -44,7 +44,7 @@ export function currentIntelligence(state: PilotState, kind: IntelligenceKind, s
     m("class_enrollment_records", "National initiative registrations", registrations, "count", "Confirmed pilot roster and national initiative registrations, not distinct learners.", "Pilot roster and national offering registrations", "/workspace/reporting/national-denomination"),
     m("completion_decisions", "Reviewed completion decisions", completions, "count", "Reviewed pilot, leadership and local delivery completions; activity clicks and credentials are not additional completion decisions.", "Completion records", "/workspace/reporting/national-denomination"),
     m("attendance_present_or_late_rate", "Pilot attendance rate", attested ? 100 * present / attested : null, "percent", "Present or late divided by current recorded attendance outcomes. Withhold populations below five distinct recorded learners.", "Pilot attendance", "/workspace/reporting", attendancePopulation > 0 && attendancePopulation < 5),
-    m("survey_response_records", "Pilot survey responses", state.surveyResponse.trim() ? 1 : 0, "count", "Response count, not satisfaction or unique respondents. Small nonempty cells withheld.", "Pilot survey response", "/surveys", !!state.surveyResponse.trim()),
+    m("survey_response_records", "Pilot survey responses", state.surveyResponse.trim() ? 1 : 0, "count", "Response count, not satisfaction or unique respondents. The small pilot population is withheld regardless of response state.", "Pilot survey response", "/surveys", true),
   ];
   if (kind === "impact" || kind === "analysis") return learning;
   if (kind === "geography") return [

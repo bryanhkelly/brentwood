@@ -1666,7 +1666,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       />
     );
   } else if (route.kind === "intelligence" || route.kind === "geography" || route.kind === "funding" || route.kind === "impact" || route.kind === "reports" || route.kind === "analysis") {
-    page = <CurrentIntelligence key={route.kind + epoch} kind={route.kind} state={state} asOf={notificationClock} />;
+    const Example = extendedPages[route.kind];
+    page = <CurrentIntelligence key={route.kind + epoch} kind={route.kind} state={state} asOf={notificationClock} historicalExample={<Example />} go={navigate} />;
   } else if (isExtended) {
     const Experience = extendedPages[route.kind as keyof typeof extendedPages];
     page = <Experience key={route.kind + epoch} />;
