@@ -257,10 +257,7 @@ try {
   assert.equal(await settingsNav.getByRole("link", { name: "Appearance", exact: true }).count(), 0);
   await page.getByRole("searchbox", { name: "Find a setting" }).fill("");
   await page.getByRole("link", { name: /^Personal information/ }).click();
-  assert.equal(
-    await settingsNav.getByRole("link", { name: "Personal information" }).getAttribute("aria-current"),
-    "page",
-  );
+  await settingsNav.locator('a[aria-current="page"]').filter({ hasText: "Personal information" }).waitFor();
   await page.getByLabel("Preferred name").fill("Alex");
   await page.getByRole("link", { name: "Settings", exact: true }).click();
   await page.getByRole("button", { name: "Stay on this page" }).click();

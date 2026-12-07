@@ -56,6 +56,8 @@ import {
   launchTeamProjection,
   siteProjection,
   registerPilotApplicant,
+  holdPilotSeat,
+  releasePilotSeat,
   type PilotState,
 } from "./state";
 
@@ -327,7 +329,13 @@ export function AdminExperience({
     program,
     className: pilotClass.title,
     participation: "Noncredit",
-    status: state.applicantEnrolled ? enrolled : pending,
+    status: state.applicantEnrolled
+      ? enrolled
+      : state.applicantSeat === "held"
+        ? { label: "Seat held", tone: "info" }
+        : state.applicantSeat === "waitlisted"
+          ? { label: "Waitlisted", tone: "attention" }
+          : pending,
     updated: "Dec 6",
     reviewAllowed: true,
   };
@@ -1235,7 +1243,14 @@ export function AdminExperience({
           query,
           onQueryChange: setQuery,
         },
-        { id: "waitlist", label: "Waitlist", state: { kind: "ready", data: [] }, query, onQueryChange: setQuery },
+        {
+          id: "waitlist",
+          label: "Waitlist",
+          state: { kind: "ready", data: state.applicantSeat === "waitlisted" && matches(queue.name) ? [queue] : [] },
+          query,
+          onQueryChange: setQuery,
+          onReview: setReview,
+        },
         {
           id: "capacity",
           label: "Capacity",
@@ -1247,9 +1262,9 @@ export function AdminExperience({
                 id: "digital",
                 name: program,
                 occupied: String(roster.length),
-                held: "0",
+                held: String(projection.held),
                 availability: String(projection.available),
-                waiting: "0",
+                waiting: String(Number(state.applicantSeat === "waitlisted")),
                 reviewAllowed: false,
               },
               ...centerOfferings.map((offering) => ({
@@ -1388,9 +1403,36 @@ export function AdminExperience({
                       { label: "Site", value: site },
                     ],
                     actions: (
-                      <Button disabled={state.applicantEnrolled || projection.available === 0} onClick={approve}>
-                        Confirm placement
-                      </Button>
+                      <Stack>
+                        <Button
+                          disabled={
+                            state.applicantEnrolled ||
+                            state.applicantSeat === "waitlisted" ||
+                            (projection.available === 0 && state.applicantSeat !== "held")
+                          }
+                          onClick={approve}
+                        >
+                          Confirm placement
+                        </Button>
+                        {!state.applicantEnrolled && state.applicantSeat !== "held" && (
+                          <Button
+                            variant="outline"
+                            disabled={state.applicantSeat === "waitlisted" && !projection.available}
+                            onClick={() => update(holdPilotSeat(state, "registrar"))}
+                          >
+                            {projection.available
+                              ? state.applicantSeat === "waitlisted"
+                                ? "Promote to seat hold"
+                                : "Hold seat"
+                              : "Join waitlist"}
+                          </Button>
+                        )}
+                        {(state.applicantSeat === "held" || state.applicantSeat === "waitlisted") && (
+                          <Button variant="outline" onClick={() => update(releasePilotSeat(state))}>
+                            {state.applicantSeat === "held" ? "Release seat" : "Leave waitlist"}
+                          </Button>
+                        )}
+                      </Stack>
                     ),
                     onClose: () => setReview(null),
                   }
@@ -1432,12 +1474,32 @@ export function AdminExperience({
                   ? "Noncredit community learning · Sponsored by " + state.launch.operationsPlan.sponsor
                   : "Noncredit community learning · No fee",
               commands: (
-                <Button
-                  disabled={state.applicantEnrolled || projection.available === 0 || !projection.registrationOpen}
-                  onClick={register}
-                >
-                  Confirm registration
-                </Button>
+                <Stack>
+                  <Button
+                    disabled={
+                      state.applicantEnrolled ||
+                      state.applicantSeat === "waitlisted" ||
+                      (state.applicantSeat !== "held" && (!projection.available || !projection.registrationOpen))
+                    }
+                    onClick={register}
+                  >
+                    Confirm registration
+                  </Button>
+                  {!state.applicantEnrolled && state.applicantSeat !== "held" && state.applicantSeat !== "waitlisted" && (
+                    <Button
+                      variant="outline"
+                      disabled={!projection.registrationOpen}
+                      onClick={() => update(holdPilotSeat(state, "public"))}
+                    >
+                      {projection.available ? "Hold seat" : "Join waitlist"}
+                    </Button>
+                  )}
+                  {(state.applicantSeat === "held" || state.applicantSeat === "waitlisted") && (
+                    <Button variant="outline" onClick={() => update(releasePilotSeat(state))}>
+                      {state.applicantSeat === "held" ? "Release seat" : "Leave waitlist"}
+                    </Button>
+                  )}
+                </Stack>
               ),
             },
           }}

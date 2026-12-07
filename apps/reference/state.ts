@@ -201,6 +201,7 @@ export type PilotState = {
   attendance: Record<string, string>;
   scores: Record<string, string>;
   applicantEnrolled: boolean;
+  applicantSeat?: "held" | "waitlisted" | "released";
   replies: PilotMessage[];
   noticeRead: boolean;
   notificationStatuses: Record<string, "read" | "unread" | "dismissed">;
@@ -424,6 +425,10 @@ export function restoreState(raw: string | null): PilotState {
       attendance,
       scores,
       applicantEnrolled: value.applicantEnrolled === true,
+      ...(!value.applicantEnrolled &&
+      (value.applicantSeat === "held" || value.applicantSeat === "waitlisted" || value.applicantSeat === "released")
+        ? { applicantSeat: value.applicantSeat as NonNullable<PilotState["applicantSeat"]> }
+        : {}),
       replies: restorePilotMessages(value.replies),
       noticeRead: value.noticeRead === true,
       notificationStatuses: Object.fromEntries(
@@ -597,7 +602,8 @@ export function siteProjection(state: PilotState) {
     site: state.launch.savedName || "Community Learning Center",
     capacity,
     enrolled,
-    available: Math.max(0, capacity - enrolled),
+    held: Number(!state.applicantEnrolled && state.applicantSeat === "held"),
+    available: Math.max(0, capacity - enrolled - Number(!state.applicantEnrolled && state.applicantSeat === "held")),
     registrationOpen: state.launch.enrollment,
   };
 }
@@ -619,9 +625,35 @@ export function leadershipConfirmed(state: PilotState) {
 
 export function registerPilotApplicant(state: PilotState, source: "public" | "registrar"): PilotState {
   const projection = siteProjection(state);
-  if (state.applicantEnrolled || projection.available === 0 || (source === "public" && !projection.registrationOpen))
+  if (
+    state.applicantEnrolled ||
+    state.applicantSeat === "waitlisted" ||
+    (state.applicantSeat !== "held" && projection.available === 0) ||
+    (source === "public" && !projection.registrationOpen && state.applicantSeat !== "held")
+  )
     return state;
-  return { ...state, applicantEnrolled: true };
+  const next = { ...state, applicantEnrolled: true };
+  delete next.applicantSeat;
+  return next;
+}
+
+export function holdPilotSeat(state: PilotState, source: "public" | "registrar"): PilotState {
+  const projection = siteProjection(state);
+  if (
+    state.applicantEnrolled ||
+    state.applicantSeat === "held" ||
+    (source === "public" && (!projection.registrationOpen || state.applicantSeat === "waitlisted"))
+  )
+    return state;
+  if (!projection.available) {
+    return state.applicantSeat === "waitlisted" ? state : { ...state, applicantSeat: "waitlisted" };
+  }
+  return { ...state, applicantSeat: "held" };
+}
+
+export function releasePilotSeat(state: PilotState): PilotState {
+  if (state.applicantEnrolled || (state.applicantSeat !== "held" && state.applicantSeat !== "waitlisted")) return state;
+  return { ...state, applicantSeat: "released" };
 }
 
 export const reviewedOfferingIds = ["demo-ministry", "network-local"] as const;

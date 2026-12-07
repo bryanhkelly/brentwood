@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { CatalogPage } from "@becomuna/brentwood";
+import { isCurriculumWithdrawn } from "../../src/reference/fixtures/curriculum-state";
 import {
   adoptCurriculum,
   enrolledPeople,
@@ -62,6 +63,10 @@ export function CatalogExperience({
       onOpenProgram={() => go(routes.program.path)}
       onOpenDeployment={() => go(routes.deployment.path)}
       adoptedVersion={state.deploymentCurriculumVersion}
+      adoptionWithdrawn={
+        state.deploymentCurriculumVersion !== null &&
+        isCurriculumWithdrawn(state.curriculum, state.deploymentCurriculumVersion)
+      }
       classVersion={state.classCurriculumVersion}
       availableVersion={state.curriculum.published}
       onAdopt={() => update(adoptCurriculum(state))}

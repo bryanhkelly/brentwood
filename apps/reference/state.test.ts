@@ -1430,3 +1430,38 @@ test("curriculum review applies to exact saved content and withdrawal preserves 
   const unpinned = { ...withdrawn, classCurriculumVersion: null };
   assert.equal(pinClassCurriculum(unpinned), unpinned);
 });
+
+test("enrollment seat holds and waitlist are distinct from placement", async () => {
+  const { holdPilotSeat, releasePilotSeat, registerPilotApplicant, siteProjection } = await import("./state.ts");
+  const seed = initialState();
+  const held = holdPilotSeat(seed, "registrar");
+  assert.equal(held.applicantSeat, "held");
+  assert.equal(held.applicantEnrolled, false);
+  assert.equal(siteProjection(held).held, 1);
+  assert.equal(siteProjection(held).available, siteProjection(seed).available - 1);
+  assert.equal(holdPilotSeat(held, "registrar"), held);
+  assert.equal(restoreState(JSON.stringify(held)).applicantSeat, "held");
+  const claimed = registerPilotApplicant(held, "registrar");
+  assert.equal(claimed.applicantEnrolled, true);
+  assert.equal(siteProjection(claimed).held, 0);
+  const released = releasePilotSeat(held);
+  assert.equal(released.applicantSeat, "released");
+  assert.equal(siteProjection(released).available, siteProjection(seed).available);
+  const full = {
+    ...seed,
+    deploymentPlan: {
+      delivery: "digital" as const,
+      capacity: siteProjection(seed).enrolled,
+      facultyId: "teacher" as const,
+      notes: "",
+    },
+  };
+  const waiting = holdPilotSeat(full, "registrar");
+  assert.equal(waiting.applicantSeat, "waitlisted");
+  assert.equal(registerPilotApplicant(waiting, "registrar"), waiting);
+  assert.equal(holdPilotSeat(waiting, "registrar"), waiting);
+  const reopened = { ...waiting, deploymentPlan: { ...full.deploymentPlan, capacity: full.deploymentPlan.capacity + 1 } };
+  const promoted = holdPilotSeat(reopened, "registrar");
+  assert.equal(promoted.applicantSeat, "held");
+  assert.equal(registerPilotApplicant(promoted, "registrar").applicantEnrolled, true);
+});
