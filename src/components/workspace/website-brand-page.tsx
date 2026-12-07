@@ -21,6 +21,11 @@ export type WebsiteBrandDraft = {
   vision?: string;
   communityStory?: string;
   leadershipWelcome?: string;
+  headingFont?: string;
+  bodyFont?: string;
+  logoId?: string;
+  heroMediaId?: string;
+  heroMediaAlt?: string;
   about: string;
   contact: string;
   palette: string;
@@ -38,6 +43,8 @@ export type WebsiteBrandPageProps = {
   palettes: readonly string[];
   paletteChoices?: readonly PaletteChoice[];
   typographyOptions: readonly string[];
+  fontChoices?: readonly { id: string; label: string }[];
+  mediaChoices?: readonly { id: string; label: string }[];
   faculty: string;
   revisions: readonly { id: number }[];
   selected?: { id: number };
@@ -64,6 +71,8 @@ export function WebsiteBrandPage({
   palettes,
   paletteChoices,
   typographyOptions,
+  fontChoices,
+  mediaChoices,
   faculty,
   revisions,
   selected,
@@ -193,6 +202,76 @@ export function WebsiteBrandPage({
                   ))}
                 </Select>
               </Field>
+              {fontChoices && (
+                <Grid columns={2}>
+                  <Field label="Heading font">
+                    <Select
+                      value={draft.headingFont ?? ""}
+                      onChange={(event) => onDraftChange({ ...draft, headingFont: event.target.value })}
+                    >
+                      <option value="">Use typography default</option>
+                      {fontChoices.map((font) => (
+                        <option key={font.id} value={font.id}>
+                          {font.label}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                  <Field label="Body font">
+                    <Select
+                      value={draft.bodyFont ?? ""}
+                      onChange={(event) => onDraftChange({ ...draft, bodyFont: event.target.value })}
+                    >
+                      <option value="">Use typography default</option>
+                      {fontChoices.map((font) => (
+                        <option key={font.id} value={font.id}>
+                          {font.label}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                </Grid>
+              )}
+              {mediaChoices && (
+                <Panel
+                  title="Website media"
+                  description="Choose original fictional reference illustrations. Production uploads and rights verification are separate."
+                >
+                  <Stack>
+                    <Field label="Website logo">
+                      <Select
+                        value={draft.logoId ?? ""}
+                        onChange={(event) => onDraftChange({ ...draft, logoId: event.target.value })}
+                      >
+                        <option value="">Text identity only</option>
+                        <option value="mark">Example organization mark</option>
+                      </Select>
+                    </Field>
+                    <Field label="Homepage illustration">
+                      <Select
+                        value={draft.heroMediaId ?? ""}
+                        onChange={(event) => onDraftChange({ ...draft, heroMediaId: event.target.value })}
+                      >
+                        <option value="">No illustration</option>
+                        {mediaChoices.map((media) => (
+                          <option key={media.id} value={media.id}>
+                            {media.label}
+                          </option>
+                        ))}
+                      </Select>
+                    </Field>
+                    {draft.heroMediaId && (
+                      <Field label="Illustration alternative text" required>
+                        <Input
+                          value={draft.heroMediaAlt ?? ""}
+                          maxLength={250}
+                          onChange={(event) => onDraftChange({ ...draft, heroMediaAlt: event.target.value })}
+                        />
+                      </Field>
+                    )}
+                  </Stack>
+                </Panel>
+              )}
               <Field label="Website content page">
                 <Select value={editorPage} onChange={(event) => setEditorPage(event.target.value)}>
                   <option value="home">Home</option>
