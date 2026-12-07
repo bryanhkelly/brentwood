@@ -2,6 +2,9 @@ import { useState } from "react";
 import {
   initialLaunch,
   initialFacilityPlan,
+  initialOperationsPlan,
+  restoreOperationsPlan,
+  launchTeamRoles,
   restoreFacilityPlan,
   validFacilityPlan,
   launchFaithTraditions,
@@ -12,7 +15,10 @@ import {
   validLaunchSite,
   type LaunchSnapshot,
 } from "./site-launch-state";
-import { LaunchWorkspacePage, type LaunchStage, type LaunchWorkspacePageProps, type OperationState } from "../../index";
+import {
+  Button, Field, Grid, Input, Panel, Select, SelectionCard, Stack, StatusBadge, Textarea,
+  LaunchWorkspacePage, type LaunchStage, type LaunchWorkspacePageProps, type OperationState,
+} from "../../index";
 
 export function LaunchExample({
   initialStage = "Overview",
@@ -24,6 +30,8 @@ export function LaunchExample({
   readiness,
   onReadinessReview,
   outreachMaterialsReady = true,
+  scheduleSummary,
+  instructorName = "Jordan Williams",
 }: {
   initialStage?: LaunchStage;
   snapshot?: LaunchSnapshot;
@@ -34,12 +42,15 @@ export function LaunchExample({
   readiness?: LaunchWorkspacePageProps["readiness"];
   onReadinessReview?: () => void;
   outreachMaterialsReady?: boolean;
+  scheduleSummary?: string;
+  instructorName?: string;
 }) {
   const [stage, setStage] = useState<LaunchStage>(initialStage);
   const [local, setLocal] = useState(initialLaunch);
   const current = snapshot ?? local;
   const [planning, setPlanning] = useState(current.planning);
   const [facilityDraft, setFacilityDraft] = useState(current.facilityPlan ?? initialFacilityPlan);
+  const [operations, setOperations] = useState(current.operationsPlan ?? initialOperationsPlan);
   const [name, setName] = useState(current.savedName || "Community Learning Center");
   const [localPublished, setPublished] = useState(false);
   const published = websitePublished ?? localPublished;
@@ -133,7 +144,83 @@ export function LaunchExample({
         },
       }}
       readiness={readiness}
-      stageContent={stageContent}
+      stageContent={{
+        ...stageContent,
+        Prepare: (
+          <Stack gap="relaxed">
+            <Panel title="Team & Responsibilities" description="Assign existing reference roles to the opening team. These are local responsibility confirmations.">
+              <Stack>
+                {launchTeamRoles.map((role) => (
+                  <SelectionCard
+                    key={role.id}
+                    kind="checkbox"
+                    title={role.label}
+                    detail={(role.id === "instructor" ? instructorName + " · " : "") + role.responsibility}
+                    checked={operations.team.includes(role.id)}
+                    onChange={(checked) => setOperations((previous) => ({
+                      ...previous,
+                      team: checked ? [...previous.team, role.id] : previous.team.filter((id) => id !== role.id),
+                    }))}
+                  />
+                ))}
+              </Stack>
+            </Panel>
+            <Panel title="Schedules & Capacity" description={scheduleSummary ?? "Review the existing class schedule and available seats."}>
+              <Stack>
+                <SelectionCard
+                  kind="checkbox"
+                  title="Confirm existing class dates, time, room and capacity"
+                  checked={operations.scheduleConfirmed}
+                  onChange={(scheduleConfirmed) => setOperations({ ...operations, scheduleConfirmed })}
+                />
+                <Field label="Schedule and capacity notes">
+                  <Textarea value={operations.scheduleNotes} maxLength={1000} rows={3}
+                    onChange={(event) => setOperations({ ...operations, scheduleNotes: event.target.value })} />
+                </Field>
+              </Stack>
+            </Panel>
+            <Panel title="Funding & Registration" description="Plan participation in the existing free noncredit pilot. Paid independent offerings use their own simulated tuition workflow.">
+              <Stack>
+                <Grid columns={2}>
+                  <Field label="Pilot funding model" required>
+                    <Select value={operations.funding} onChange={(event) => setOperations({
+                      ...operations,
+                      funding: event.target.value === "free" || event.target.value === "sponsored" ? event.target.value : "",
+                    })}>
+                      <option value="">Select funding model</option>
+                      <option value="free">Free community program</option>
+                      <option value="sponsored">Sponsor-funded participation</option>
+                    </Select>
+                  </Field>
+                  {operations.funding === "sponsored" && (
+                    <Field label="Sponsor name" required>
+                      <Input value={operations.sponsor} maxLength={1000}
+                        onChange={(event) => setOperations({ ...operations, sponsor: event.target.value })} />
+                    </Field>
+                  )}
+                </Grid>
+                <Field label="Registration requirements" required>
+                  <Textarea value={operations.registrationRequirements} maxLength={1000} rows={3}
+                    onChange={(event) => setOperations({ ...operations, registrationRequirements: event.target.value })} />
+                </Field>
+                <StatusBadge tone={current.operationsPlan && JSON.stringify(restoreOperationsPlan(operations)) === JSON.stringify(current.operationsPlan) ? "success" : "neutral"}>
+                  {current.operationsPlan && JSON.stringify(restoreOperationsPlan(operations)) === JSON.stringify(current.operationsPlan)
+                    ? "Operational plan saved" : "Unsaved operational plan"}
+                </StatusBadge>
+                <Button disabled={JSON.stringify(restoreOperationsPlan(operations)) === JSON.stringify(current.operationsPlan)}
+                  onClick={() => {
+                    const operationsPlan = restoreOperationsPlan(operations);
+                    change({ operationsPlan });
+                    setOperations(operationsPlan);
+                  }}>
+                  Save operational plan
+                </Button>
+              </Stack>
+            </Panel>
+            {stageContent?.Prepare}
+          </Stack>
+        ),
+      }}
       footnote="Illustrative local state only. No site, website, approval or enrollment record is created."
     />
   );
