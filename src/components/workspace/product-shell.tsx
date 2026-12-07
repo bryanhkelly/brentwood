@@ -616,7 +616,7 @@ export function ProductAccountMenu({
   return (
     <DropdownMenu
       label={label}
-      triggerLabel={initials ? label + " (" + initials + ")" : label}
+      triggerLabel={initials ? initials + " — " + label + " for " + name : label + " for " + name}
       appearance="ghost"
       triggerContent={
         <>

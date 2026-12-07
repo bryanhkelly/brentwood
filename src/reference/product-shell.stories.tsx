@@ -408,7 +408,7 @@ export const AccountSettings: Story = {
   render: () => <AccountSettingsExample />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const trigger = canvas.getByRole("button", { name: "Account menu (AM)" });
+    const trigger = canvas.getByRole("button", { name: "AM — Account menu for Alex Morgan" });
     await userEvent.click(trigger);
     const menu = within(canvas.getByRole("menu", { name: "Account menu" }));
     await expect(menu.getByRole("menuitem", { name: "My profile" })).toHaveFocus();

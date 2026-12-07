@@ -42,7 +42,7 @@ export const WebsiteAndBrand: Story = {
     await userEvent.click(within(canvas.getByRole("dialog")).getByRole("button", { name: "Confirm" }));
     await userEvent.click(canvas.getByRole("button", { name: "Publish approved revision" }));
     await userEvent.click(within(canvas.getByRole("dialog")).getByRole("button", { name: "Confirm" }));
-    await expect(canvas.getByText("Published", { exact: true })).toBeVisible();
+    await expect(canvas.getByText("Published", { exact: true, selector: "dd" })).toBeVisible();
   },
 };
 
