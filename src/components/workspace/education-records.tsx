@@ -9,6 +9,7 @@ import { Stack, Inline, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { RecordFacts } from "./record-layout";
+import { CredentialArtwork, type AchievementKind, type AchievementMotif } from "./credential-card";
 import { RecordMatrix, type MatrixAxisItem } from "./record-matrix";
 import { SelectionCard } from "./selection-card";
 import { EmptyState } from "./empty-state";
@@ -417,6 +418,9 @@ export type LearningCredential = {
   issuer: string;
   state: "pending" | "issued" | "revoked" | "superseded";
   issuedLabel?: string;
+  kind?: AchievementKind;
+  motif?: AchievementMotif;
+  artworkSrc?: string;
   identifier?: string;
   detail?: string;
   attachments?: readonly AttachmentItem[];
@@ -441,6 +445,11 @@ export function LearningCredentialCard({
   return (
     <Surface tone="panel" padding="standard">
       <Stack>
+        {credential.state !== "pending" && (
+          <Inline justify="center">
+            <CredentialArtwork kind={credential.kind} motif={credential.motif} imageSrc={credential.artworkSrc} size="hero" />
+          </Inline>
+        )}
         <Inline justify="between" align="start">
           <Typography as="h2" variant="subheading">
             {credential.title}

@@ -64,6 +64,9 @@ export const FROZEN_FOUNDATION_VALUES = [
   "CopyLinkButton",
   "CourseProfilePage",
   "CreateAction",
+  "CredentialArtwork",
+  "CredentialCard",
+  "CredentialCollection",
   "CurrencyField",
   "CurriculumLibraryPage",
   "CurriculumPage",
@@ -310,6 +313,8 @@ export const FROZEN_FOUNDATION_VALUES = [
 
 /** Exact frozen non-analytics type exports (sorted). */
 export const FROZEN_FOUNDATION_TYPES = [
+  "AchievementKind",
+  "AchievementMotif",
   "AccountAccessPageProps",
   "ActionState",
   "AddressFieldKey",
@@ -380,6 +385,7 @@ export const FROZEN_FOUNDATION_TYPES = [
   "CurriculumLibraryPageProps",
   "CurriculumLibraryRow",
   "CurriculumPageProps",
+  "CredentialCardRecord",
   "DashboardBannerItem",
   "DashboardPreviewItem",
   "DashboardResumeActivityItem",

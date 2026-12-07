@@ -50,7 +50,7 @@ export function categoryOf(modulePath, name) {
     return "Feedback";
   if (/^workspace\/(report-|stat-card|geographic-evidence)/.test(modulePath)) return "Analytics";
   if (
-    /^workspace\/(education-records|facilitated-learning|rubric-score-fields|instructional-media|visual-choice-fields)/.test(
+    /^workspace\/(education-records|credential-card|facilitated-learning|rubric-score-fields|instructional-media|visual-choice-fields)/.test(
       modulePath,
     )
   )
