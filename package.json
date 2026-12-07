@@ -37,7 +37,7 @@
     "docs:log": "node scripts/check-page-docs.mjs log",
     "docs:inventory": "node scripts/check-page-docs.mjs inventory",
     "reference:dev": "vite --config apps/reference/vite.config.ts",
-    "reference:build": "tsc -p apps/reference/tsconfig.json && vite build --config apps/reference/vite.config.ts",
+    "reference:build": "tsc -p apps/reference/tsconfig.json && vite build --config apps/reference/vite.config.ts && node --experimental-strip-types apps/reference/build-social-cards.mjs",
     "reference:design": "node scripts/check-reference-design.mjs",
     "reference:test": "node --experimental-strip-types --test apps/reference/state.test.ts apps/reference/persona.test.ts apps/reference/ecosystem-state.test.ts apps/reference/room-supervision.test.ts",
     "reference:preview": "vite preview --config apps/reference/vite.config.ts --host 127.0.0.1 --port 4174",
