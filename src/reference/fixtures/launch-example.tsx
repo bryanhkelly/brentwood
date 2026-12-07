@@ -7,6 +7,10 @@ import {
   restoreOperationsPlan,
   launchTeamRoles,
   launchRooms,
+  launchSessionTime,
+  validLaunchSchedule,
+  validSessionTime,
+  type LaunchSessionTime,
   saveAdditionalRoom,
   removeAdditionalRoom,
   restoreFacilityPlan,
@@ -106,6 +110,15 @@ export function LaunchExample({
     setRoomId(id);
     setFacilityDraft(restoreFacilityPlan(launchRooms(current).find((room) => room.id === id)));
   }
+  function editSessionTime(id: string, field: keyof LaunchSessionTime, value: string) {
+    setOperations((previous) => ({
+      ...previous,
+      scheduleConfirmed: false,
+      sessionTimes: { ...previous.sessionTimes, [id]: { ...launchSessionTime(previous, id), [field]: value } },
+    }));
+  }
+  const validTimes = meetings.every((meeting) => validSessionTime(launchSessionTime(operations, meeting.id)));
+  const scheduleValid = validLaunchSchedule({ ...operations, scheduleConfirmed: true });
   const checksReady = !readiness || readiness.every((item) => item.status === "reviewed");
   const prepared = review && generation.kind === "succeeded" && checksReady;
   const canPublish = !!savedName && outreach && prepared;
@@ -241,6 +254,25 @@ export function LaunchExample({
               description={scheduleSummary ?? "Review the existing class schedule and available seats."}
             >
               <Stack>
+                {meetings.map((meeting) => {
+                  const time = launchSessionTime(operations, meeting.id);
+                  return (
+                    <Panel key={meeting.id} title={meeting.detail}>
+                      <Grid columns={3}>
+                        <Field label={meeting.detail + " date"} required>
+                          <Input type="date" value={time.date} onChange={(event) => editSessionTime(meeting.id, "date", event.target.value)} />
+                        </Field>
+                        <Field label={meeting.detail + " start time"} required>
+                          <Input type="time" value={time.start} onChange={(event) => editSessionTime(meeting.id, "start", event.target.value)} />
+                        </Field>
+                        <Field label={meeting.detail + " end time"} required>
+                          <Input type="time" value={time.end} onChange={(event) => editSessionTime(meeting.id, "end", event.target.value)} />
+                        </Field>
+                      </Grid>
+                    </Panel>
+                  );
+                })}
+                {!scheduleValid && <StatusBadge tone="attention">Enter valid, non-overlapping sessions in chronological order.</StatusBadge>}
                 {current.planning.site.delivery !== "digital" && launchRooms(current).length > 0 && (
                   <Grid columns={2}>
                     {meetings.map((meeting) => (
@@ -268,6 +300,7 @@ export function LaunchExample({
                 <SelectionCard
                   kind="checkbox"
                   title="Confirm existing class dates, time, room and capacity"
+                  disabled={!scheduleValid}
                   checked={operations.scheduleConfirmed}
                   onChange={(scheduleConfirmed) => setOperations({ ...operations, scheduleConfirmed })}
                 />
@@ -338,7 +371,7 @@ export function LaunchExample({
                 </StatusBadge>
                 <Button
                   disabled={
-                    JSON.stringify(restoreOperationsPlan(operations)) === JSON.stringify(current.operationsPlan)
+                    !validTimes || JSON.stringify(restoreOperationsPlan(operations)) === JSON.stringify(current.operationsPlan)
                   }
                   onClick={() => {
                     const operationsPlan = restoreOperationsPlan(operations);
