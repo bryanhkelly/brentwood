@@ -3072,7 +3072,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                     autoAdvance={accountValues.motion !== "Prefer reduced motion"}
                   />
                 ) : undefined,
-                intelligence: ["dashboard", "adult", "olderAdult"].includes(activeRole)
+                intelligence: ["dashboard", "adult", "olderAdult", "teaching"].includes(activeRole)
                   ? undefined
                   : <WorkspaceIntelligenceSummary scope={measures} />,
               }
