@@ -170,7 +170,10 @@ export function AssignmentDetail({
   const points = criteria.length ? (total === null ? "" : String(total)) : (gradeFields.points ?? head?.points ?? "");
   const criterionErrors = Object.fromEntries(
     criteria
-      .filter((criterion) => criterionValues[criterion.id] && !validPoints(criterionValues[criterion.id]!, criterion.maxPoints))
+      .filter(
+        (criterion) =>
+          criterionValues[criterion.id] && !validPoints(criterionValues[criterion.id]!, criterion.maxPoints),
+      )
       .map((criterion) => [criterion.id, "Enter a valid score within the criterion maximum."]),
   );
   const feedback = gradeFields.feedback ?? head?.feedback ?? "";
@@ -262,150 +265,175 @@ export function AssignmentDetail({
         </Panel>
       )}
       <Grid columns={staff && submission.response && !submission.revisionRequest ? 2 : 1} gap="relaxed">
-      {record.state === "published" && (
-        <Panel title={learnerName + " · Submission"} description={"Attempt " + attempt}>
-          <Stack>
-            {submission.response ? (
-              <Typography>{submission.response}</Typography>
-            ) : persona !== "dashboard" ? (
-              <Notice>No submission has been recorded.</Notice>
-            ) : null}
-            {submission.revisionRequest && (
-              <Notice tone="attention">Revision requested: {submission.revisionRequest}</Notice>
-            )}
-            {persona === "dashboard" && (!submission.response || submission.revisionRequest) && (
-              <>
-                <Field label="Your response" required>
-                  <Textarea
-                    maxLength={12000}
-                    value={response}
-                    onChange={(event) => drafts.write(responseKey, { response: event.target.value })}
+        {record.state === "published" && (
+          <Panel title={learnerName + " · Submission"} description={"Attempt " + attempt}>
+            <Stack>
+              {submission.response ? (
+                <Typography>{submission.response}</Typography>
+              ) : persona !== "dashboard" ? (
+                <Notice>No submission has been recorded.</Notice>
+              ) : null}
+              {submission.revisionRequest && (
+                <Notice tone="attention">Revision requested: {submission.revisionRequest}</Notice>
+              )}
+              {persona === "dashboard" && (!submission.response || submission.revisionRequest) && (
+                <>
+                  <Field label="Your response" required>
+                    <Textarea
+                      maxLength={12000}
+                      value={response}
+                      onChange={(event) => drafts.write(responseKey, { response: event.target.value })}
+                    />
+                  </Field>
+                  <DraftFeedback drafts={drafts} draftKey={responseKey} />
+                  <Button
+                    disabled={!response.trim() || drafts.storageFailed}
+                    onClick={() => {
+                      const next = submitAssignment(records, record.id, response, "alex", ["alex"], attempt);
+                      if (next !== records) update(next, responseKey);
+                    }}
+                  >
+                    {submission.revisionRequest ? "Submit revised assignment" : "Submit assignment"}
+                  </Button>
+                </>
+              )}
+            </Stack>
+          </Panel>
+        )}
+        {staff && submission.response && !submission.revisionRequest && (
+          <Panel
+            title="Grade submission"
+            description="Finalizing a grade does not release it to the learner or guardian."
+          >
+            <Stack>
+              {criteria.length ? (
+                <RubricScoreFields
+                  criteria={criteria}
+                  values={criterionValues}
+                  errors={criterionErrors}
+                  total={total}
+                  pointsPossible={record.max}
+                  onChange={(id, value) => drafts.write(gradeKey, { [id]: value })}
+                />
+              ) : (
+                <Field label="Points awarded" required>
+                  <Input
+                    type="number"
+                    min={0}
+                    max={record.max}
+                    value={points}
+                    onChange={(event) => drafts.write(gradeKey, { points: event.target.value })}
                   />
                 </Field>
-                <DraftFeedback drafts={drafts} draftKey={responseKey} />
-                <Button
-                  disabled={!response.trim() || drafts.storageFailed}
-                  onClick={() => {
-                    const next = submitAssignment(records, record.id, response, "alex", ["alex"], attempt);
-                    if (next !== records) update(next, responseKey);
+              )}
+              <Field label="Feedback">
+                <Textarea
+                  maxLength={4000}
+                  value={feedback}
+                  onChange={(event) => drafts.write(gradeKey, { feedback: event.target.value })}
+                />
+              </Field>
+              <Field label="Reusable feedback">
+                <Select
+                  value=""
+                  onChange={(event) => {
+                    if (event.target.value)
+                      drafts.write(gradeKey, { feedback: [feedback, event.target.value].filter(Boolean).join("\n") });
                   }}
                 >
-                  {submission.revisionRequest ? "Submit revised assignment" : "Submit assignment"}
-                </Button>
-              </>
-            )}
-          </Stack>
-        </Panel>
-      )}
-      {staff && submission.response && !submission.revisionRequest && (
-        <Panel
-          title="Grade submission"
-          description="Finalizing a grade does not release it to the learner or guardian."
-        >
-          <Stack>
-            {criteria.length ? (
-              <RubricScoreFields
-                criteria={criteria}
-                values={criterionValues}
-                errors={criterionErrors}
-                total={total}
-                pointsPossible={record.max}
-                onChange={(id, value) => drafts.write(gradeKey, { [id]: value })}
-              />
-            ) : (
-              <Field label="Points awarded" required>
-                <Input
-                  type="number"
-                  min={0}
-                  max={record.max}
-                  value={points}
-                  onChange={(event) => drafts.write(gradeKey, { points: event.target.value })}
-                />
+                  <option value="">Insert a feedback comment</option>
+                  {feedbackTemplates.map((comment) => (
+                    <option key={comment} value={comment}>
+                      {comment}
+                    </option>
+                  ))}
+                </Select>
               </Field>
-            )}
-            <Field label="Feedback">
-              <Textarea
-                maxLength={4000}
-                value={feedback}
-                onChange={(event) => drafts.write(gradeKey, { feedback: event.target.value })}
-              />
-            </Field>
-            <Field label="Reusable feedback">
-              <Select
-                value=""
-                onChange={(event) => {
-                  if (event.target.value)
-                    drafts.write(gradeKey, { feedback: [feedback, event.target.value].filter(Boolean).join("\n") });
+              {head && (
+                <Field label="Revision reason" required>
+                  <Input
+                    maxLength={1000}
+                    value={reason}
+                    onChange={(event) => drafts.write(gradeKey, { reason: event.target.value })}
+                  />
+                </Field>
+              )}
+              <DraftFeedback drafts={drafts} draftKey={gradeKey} />
+              <Button
+                disabled={!validPoints(points, record.max) || (!!head && !reason.trim()) || drafts.storageFailed}
+                onClick={() => {
+                  const next = finalizeAssignmentGrade(
+                    records,
+                    record.id,
+                    head?.revision ?? 0,
+                    points,
+                    feedback,
+                    reason,
+                    learnerId,
+                    learnerIds,
+                    attempt,
+                    criteria.length ? criterionValues : undefined,
+                  );
+                  if (next !== records) update(next, gradeKey);
                 }}
               >
-                <option value="">Insert a feedback comment</option>
-                {feedbackTemplates.map((comment) => <option key={comment} value={comment}>{comment}</option>)}
-              </Select>
-            </Field>
-            {head && (
-              <Field label="Revision reason" required>
-                <Input
-                  maxLength={1000}
-                  value={reason}
-                  onChange={(event) => drafts.write(gradeKey, { reason: event.target.value })}
-                />
-              </Field>
-            )}
-            <DraftFeedback drafts={drafts} draftKey={gradeKey} />
-            <Button
-              disabled={!validPoints(points, record.max) || (!!head && !reason.trim()) || drafts.storageFailed}
-              onClick={() => {
-                const next = finalizeAssignmentGrade(
-                  records,
-                  record.id,
-                  head?.revision ?? 0,
-                  points,
-                  feedback,
-                  reason,
-                  learnerId,
-                  learnerIds,
-                  attempt,
-                  criteria.length ? criterionValues : undefined,
-                );
-                if (next !== records) update(next, gradeKey);
-              }}
-            >
-              Finalize grade
-            </Button>
-            {head && !head.released && (
-              <Button
-                onClick={() => update(releaseAssignmentGrade(records, record.id, head.revision, learnerId, learnerIds, attempt))}
-              >
-                Release grade
+                Finalize grade
               </Button>
-            )}
-            {head && (
-              <RecordFacts
-                items={submission.grades.map((grade) => ({
-                  label: "Grade revision " + grade.revision,
-                  value:
-                    grade.points +
-                    " / " +
-                    record.max +
-                    (grade.released ? " · Released" : " · Finalized") +
-                    (grade.reason ? " · " + grade.reason : ""),
-                }))}
-              />
-            )}
-          </Stack>
-        </Panel>
-      )}
+              {head && !head.released && (
+                <Button
+                  onClick={() =>
+                    update(releaseAssignmentGrade(records, record.id, head.revision, learnerId, learnerIds, attempt))
+                  }
+                >
+                  Release grade
+                </Button>
+              )}
+              {head && (
+                <RecordFacts
+                  items={submission.grades.map((grade) => ({
+                    label: "Grade revision " + grade.revision,
+                    value:
+                      grade.points +
+                      " / " +
+                      record.max +
+                      (grade.released ? " · Released" : " · Finalized") +
+                      (grade.reason ? " · " + grade.reason : ""),
+                  }))}
+                />
+              )}
+            </Stack>
+          </Panel>
+        )}
       </Grid>
       {staff && head?.released && !submission.revisionRequest && attempt < 20 && (
-        <Panel title="Request another attempt" description="The last released result remains visible until a new grade is released.">
+        <Panel
+          title="Request another attempt"
+          description="The last released result remains visible until a new grade is released."
+        >
           <Stack>
             <Field label="Revision request instructions" required>
-              <Textarea value={revisionReason} maxLength={1000} onChange={(event) => drafts.write(revisionKey, { reason: event.target.value })} />
+              <Textarea
+                value={revisionReason}
+                maxLength={1000}
+                onChange={(event) => drafts.write(revisionKey, { reason: event.target.value })}
+              />
             </Field>
-            <Button variant="outline" disabled={!revisionReason.trim() || drafts.storageFailed} onClick={() => {
-              const next = requestAssignmentRevision(records, record.id, attempt, head.revision, revisionReason, learnerId, learnerIds);
-              if (next !== records) update(next, revisionKey);
-            }}>
+            <Button
+              variant="outline"
+              disabled={!revisionReason.trim() || drafts.storageFailed}
+              onClick={() => {
+                const next = requestAssignmentRevision(
+                  records,
+                  record.id,
+                  attempt,
+                  head.revision,
+                  revisionReason,
+                  learnerId,
+                  learnerIds,
+                );
+                if (next !== records) update(next, revisionKey);
+              }}
+            >
               Request revision
             </Button>
           </Stack>
@@ -419,10 +447,14 @@ export function AssignmentDetail({
                 <Stack>
                   <Typography>{prior.response}</Typography>
                   <Typography tone="muted">{prior.revisionRequest}</Typography>
-                  <RecordFacts items={prior.grades.filter((grade) => staff || grade.released).map((grade) => ({
-                    label: "Grade revision " + grade.revision,
-                    value: grade.points + " / " + record.max + (grade.released ? " · Released" : " · Finalized"),
-                  }))} />
+                  <RecordFacts
+                    items={prior.grades
+                      .filter((grade) => staff || grade.released)
+                      .map((grade) => ({
+                        label: "Grade revision " + grade.revision,
+                        value: grade.points + " / " + record.max + (grade.released ? " · Released" : " · Finalized"),
+                      }))}
+                  />
                 </Stack>
               </Panel>
             ))}
@@ -434,10 +466,14 @@ export function AssignmentDetail({
           <Stack>
             <RecordFacts items={[{ label: "Score", value: result.points + " / " + record.max }]} />
             <Typography>{result.feedback || "No feedback provided."}</Typography>
-            {result.rubricScores && <RecordFacts items={criteria.map((criterion) => ({
-              label: criterion.label,
-              value: result.rubricScores![criterion.id] + " / " + criterion.maxPoints,
-            }))} />}
+            {result.rubricScores && (
+              <RecordFacts
+                items={criteria.map((criterion) => ({
+                  label: criterion.label,
+                  value: result.rubricScores![criterion.id] + " / " + criterion.maxPoints,
+                }))}
+              />
+            )}
           </Stack>
         </Panel>
       )}

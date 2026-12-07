@@ -375,16 +375,16 @@ export function SharedExperience({
           kind === "credentials" && persona !== "dashboard" && persona !== "family"
             ? { kind: "ready", rows: personalCredentialProjection(persona, state.personalLearning[persona] ?? {}) }
             : persona === "dashboard" || persona === "family"
-            ? {
-                kind: "ready",
-                rows:
-                  kind === "credentials"
-                    ? credentialProjection(state)
-                    : kind === "records" || kind === "reportCards"
-                      ? academicRecordRows(state.academicRecord, kind)
-                      : [],
-              }
-            : { kind: "restricted", message: "Open a learner or family workspace to view these personal records." }
+              ? {
+                  kind: "ready",
+                  rows:
+                    kind === "credentials"
+                      ? credentialProjection(state)
+                      : kind === "records" || kind === "reportCards"
+                        ? academicRecordRows(state.academicRecord, kind)
+                        : [],
+                }
+              : { kind: "restricted", message: "Open a learner or family workspace to view these personal records." }
         }
         recordHref={(id) =>
           kind === "records" || kind === "reportCards" || kind === "credentials"

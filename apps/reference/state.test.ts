@@ -1,7 +1,14 @@
 import { learnerDataExport } from "./learner-data-export.ts";
 import { additionalWorkspaceRecords, conversationRecords, learnerResourceRecords } from "./workspace-record-index.ts";
 import { clearWorkDraft, restoreWorkDrafts, writeWorkDraft } from "./work-drafts.ts";
-import { personalProgramProjection, personalSkillEvidence, personalCredentialProjection, personalLearningRecommendations, personalLearningOfferings, enrollDemo } from "./ecosystem-state.ts";
+import {
+  personalProgramProjection,
+  personalSkillEvidence,
+  personalCredentialProjection,
+  personalLearningRecommendations,
+  personalLearningOfferings,
+  enrollDemo,
+} from "./ecosystem-state.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { advanceSurvey, submitSurvey } from "./survey-state.ts";
@@ -2182,11 +2189,16 @@ test("revision requests preserve released results and isolate subsequent attempt
   records = publishAssignment(records, "a1", 1);
   records = submitAssignment(records, "a1", "First response", "alex", roster);
   assert.equal(finalizeAssignmentGrade(records, "a1", 0, "8", "", "", "alex", roster, 1), records);
-  assert.equal(finalizeAssignmentGrade(records, "a1", 0, "8", "", "", "alex", roster, 1, {
-    evidence: "7", reasoning: "1",
-  }), records);
+  assert.equal(
+    finalizeAssignmentGrade(records, "a1", 0, "8", "", "", "alex", roster, 1, {
+      evidence: "7",
+      reasoning: "1",
+    }),
+    records,
+  );
   records = finalizeAssignmentGrade(records, "a1", 0, "8", "First grade", "", "alex", roster, 1, {
-    evidence: "5", reasoning: "3",
+    evidence: "5",
+    reasoning: "3",
   });
   assert.equal(requestAssignmentRevision(records, "a1", 1, 1, "Improve", "alex", roster), records);
   records = releaseAssignmentGrade(records, "a1", 1, "alex", roster, 1);
@@ -2195,11 +2207,16 @@ test("revision requests preserve released results and isolate subsequent attempt
   assert.equal(releasedGrade(records[0]!)?.points, "8");
   assert.equal(assignmentSubmission(records[0]!).priorAttempts?.[0]?.response, "First response");
   assert.equal(assignmentSubmission(records[0]!, "sam").response, undefined);
-  assert.equal(finalizeAssignmentGrade(records, "a1", 0, "10", "", "", "alex", roster, 1, {
-    evidence: "6", reasoning: "4",
-  }), records);
+  assert.equal(
+    finalizeAssignmentGrade(records, "a1", 0, "10", "", "", "alex", roster, 1, {
+      evidence: "6",
+      reasoning: "4",
+    }),
+    records,
+  );
   records = finalizeAssignmentGrade(records, "a1", 0, "10", "Revised grade", "", "alex", roster, 2, {
-    evidence: "6", reasoning: "4",
+    evidence: "6",
+    reasoning: "4",
   });
   assert.equal(releasedGrade(records[0]!)?.points, "8");
   assert.equal(releaseAssignmentGrade(records, "a1", 1, "alex", roster, 1), records);

@@ -47,7 +47,7 @@ test("academic records and scoring destinations preserve the intended reference 
   assert.equal(routePersona(resolveRoute("/family/report-cards")), "family");
   assert.equal(routePersona(resolveRoute("/family/transcripts")), "family");
   assert.equal(routePersona(resolveRoute("/learning/records")), "dashboard");
-  assert.equal(routePersona(resolveRoute("/learning/credentials")), "dashboard");
+  assert.equal(routePersona(resolveRoute("/learning/credentials")), undefined);
   assert.equal(routePersona(resolveRoute("/assessment-scoring/demo-secondary")), "teaching");
   assert.equal(routePersona(resolveRoute("/academic-records/demo-secondary")), "registrar");
 });

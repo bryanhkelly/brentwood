@@ -148,8 +148,7 @@ export function saveAssignmentDraft(
     !Number.isFinite(details.max) ||
     details.max < 0 ||
     details.max > 10000 ||
-    (details.rubric !== undefined &&
-      (details.rubric !== "evidence-v1" || !validPoints(String(details.max), 10000))) ||
+    (details.rubric !== undefined && (details.rubric !== "evidence-v1" || !validPoints(String(details.max), 10000))) ||
     (details.dueDate && !validDate(details.dueDate))
   )
     return records;
@@ -362,7 +361,11 @@ function restoreSubmission(raw: unknown, record: Pick<AssignmentRecord, "max" | 
     for (const rawAttempt of value.priorAttempts.slice(0, 19)) {
       const attempt = restoreAttempt(rawAttempt, record);
       if (!attempt.response || !attempt.revisionRequest || !attempt.grades.at(-1)?.released) break;
-      priorAttempts.push({ response: attempt.response, grades: attempt.grades, revisionRequest: attempt.revisionRequest });
+      priorAttempts.push({
+        response: attempt.response,
+        grades: attempt.grades,
+        revisionRequest: attempt.revisionRequest,
+      });
     }
   }
   return { ...current, ...(priorAttempts.length ? { priorAttempts } : {}) };
@@ -393,9 +396,8 @@ export function restoreAssignments(
       !["draft", "published"].includes(item.state)
     )
       continue;
-    const rubric = item.rubric === "evidence-v1" && validPoints(String(item.max), 10000)
-      ? ("evidence-v1" as const)
-      : undefined;
+    const rubric =
+      item.rubric === "evidence-v1" && validPoints(String(item.max), 10000) ? ("evidence-v1" as const) : undefined;
     const grading = { max: item.max as number, ...(rubric ? { rubric } : {}) };
     const submission = item.state === "published" ? restoreSubmission(item, grading) : { grades: [] };
     const otherSubmissions: Record<string, AssignmentSubmission> = {};

@@ -23,7 +23,13 @@ import {
 } from "./state";
 import { routes, staffClassPath } from "./routes";
 import type { Persona } from "./persona";
-import { demoOfferings, demoEnrollmentCount, demoCompletionCount, ecosystemOfferings, personalLearningOfferings } from "./ecosystem-state";
+import {
+  demoOfferings,
+  demoEnrollmentCount,
+  demoCompletionCount,
+  ecosystemOfferings,
+  personalLearningOfferings,
+} from "./ecosystem-state";
 import { organizationReport, organizationReportLinks } from "./organization-reporting";
 
 type Measure = { id: string; label: string; value: number | null; definition: string; path?: string };
@@ -95,9 +101,27 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
         title: "My learning intelligence",
         scope: (persona === "adult" ? "Danielle Mitchell" : "Evelyn Brooks") + " · own learning",
         measures: [
-          m("activities", "Activities completed", Object.values(placements).reduce((sum, lessons) => sum + lessons.length, 0), "Personal fictional learning activities.", routes.learning.path),
-          m("classes", "Classes enrolled", demoEnrollmentCount(placements, personalLearningOfferings), "Personal placements.", routes.learning.path),
-          m("completed", "Classes completed", demoCompletionCount(placements, personalLearningOfferings), "All activities completed.", routes.learning.path),
+          m(
+            "activities",
+            "Activities completed",
+            Object.values(placements).reduce((sum, lessons) => sum + lessons.length, 0),
+            "Personal fictional learning activities.",
+            routes.learning.path,
+          ),
+          m(
+            "classes",
+            "Classes enrolled",
+            demoEnrollmentCount(placements, personalLearningOfferings),
+            "Personal placements.",
+            routes.learning.path,
+          ),
+          m(
+            "completed",
+            "Classes completed",
+            demoCompletionCount(placements, personalLearningOfferings),
+            "All activities completed.",
+            routes.learning.path,
+          ),
         ],
       };
     }

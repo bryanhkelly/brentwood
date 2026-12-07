@@ -341,37 +341,81 @@ export function personalLearningPath(id: string) {
 
 /** Seeded historical awards, distinct from activity completion and explicitly fictional. */
 const personalAwards = [
-  { owner: "adult", offering: "demo-finance", id: "danielle-finance-certificate", title: "Financial Wellness", detail: "Certificate of completion · Community Learning Network", period: "December 2026" },
-  { owner: "adult", offering: "demo-finance", id: "danielle-budgeting-badge", title: "Budgeting and saving", detail: "Skill badge · Community Learning Network", period: "December 2026" },
-  { owner: "teaching", offering: "demo-community", id: "jordan-community-certificate", title: "Community Health Education", detail: "Professional development certificate · Community University", period: "December 2026" },
+  {
+    owner: "adult",
+    offering: "demo-finance",
+    id: "danielle-finance-certificate",
+    title: "Financial Wellness",
+    detail: "Certificate of completion · Community Learning Network",
+    period: "December 2026",
+  },
+  {
+    owner: "adult",
+    offering: "demo-finance",
+    id: "danielle-budgeting-badge",
+    title: "Budgeting and saving",
+    detail: "Skill badge · Community Learning Network",
+    period: "December 2026",
+  },
+  {
+    owner: "teaching",
+    offering: "demo-community",
+    id: "jordan-community-certificate",
+    title: "Community Health Education",
+    detail: "Professional development certificate · Community University",
+    period: "December 2026",
+  },
 ] as const;
 
 export function personalCredentialProjection(owner: string, placements: EcosystemState) {
-  return personalAwards.filter((award) => {
-    const offering = personalLearningOfferings.find((entry) => entry.id === award.offering);
-    return award.owner === owner && offering && offering.lessons.every((lesson) => placements[offering.id]?.includes(lesson));
-  }).map(({ id, title, detail, period }) => ({
-    id, title, detail, period,
-    status: { label: "Confirmed", tone: "success" as const },
-  }));
+  return personalAwards
+    .filter((award) => {
+      const offering = personalLearningOfferings.find((entry) => entry.id === award.offering);
+      return (
+        award.owner === owner &&
+        offering &&
+        offering.lessons.every((lesson) => placements[offering.id]?.includes(lesson))
+      );
+    })
+    .map(({ id, title, detail, period }) => ({
+      id,
+      title,
+      detail,
+      period,
+      status: { label: "Confirmed", tone: "success" as const },
+    }));
 }
 
 /** Program membership is explicit; completion is computed from its required Classes. */
 const personalPrograms = [
-  { owner: "adult", id: "community-wellness", title: "Community Wellness Pathway", classes: ["demo-finance", "demo-community"] },
-  { owner: "olderAdult", id: "independent-living", title: "Independent Living & Digital Confidence", classes: ["demo-technology", "demo-finance"] },
+  {
+    owner: "adult",
+    id: "community-wellness",
+    title: "Community Wellness Pathway",
+    classes: ["demo-finance", "demo-community"],
+  },
+  {
+    owner: "olderAdult",
+    id: "independent-living",
+    title: "Independent Living & Digital Confidence",
+    classes: ["demo-technology", "demo-finance"],
+  },
 ] as const;
 
 export function personalProgramProjection(owner: string, placements: EcosystemState) {
-  return personalPrograms.filter((program) => program.owner === owner).map((program) => {
-    const classes = personalLearningOfferings.filter((offering) => program.classes.some((id) => id === offering.id));
-    return {
-      id: program.id,
-      title: program.title,
-      classes,
-      completed: classes.filter((offering) => offering.lessons.every((lesson) => placements[offering.id]?.includes(lesson))).length,
-    };
-  });
+  return personalPrograms
+    .filter((program) => program.owner === owner)
+    .map((program) => {
+      const classes = personalLearningOfferings.filter((offering) => program.classes.some((id) => id === offering.id));
+      return {
+        id: program.id,
+        title: program.title,
+        classes,
+        completed: classes.filter((offering) =>
+          offering.lessons.every((lesson) => placements[offering.id]?.includes(lesson)),
+        ).length,
+      };
+    });
 }
 
 /** Activity evidence is not a verified competency or an issued credential. */

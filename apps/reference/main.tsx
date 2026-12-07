@@ -120,7 +120,18 @@ import { StudentCare } from "./student-care";
 import { LearningOperations } from "./learning-operations";
 import { AcademicRecordExperience } from "./academic-records";
 import { DemoOfferingClass, DemoOfferingRegistration } from "./ecosystem-learning";
-import { demoLessonId, ecosystemOfferings, demoRegistrationPath, personalLearningOfferings, personalLearningPath, personalCredentialProjection, personalProgramProjection, personalSkillEvidence, personalLearningRecommendations, enrollDemo } from "./ecosystem-state";
+import {
+  demoLessonId,
+  ecosystemOfferings,
+  demoRegistrationPath,
+  personalLearningOfferings,
+  personalLearningPath,
+  personalCredentialProjection,
+  personalProgramProjection,
+  personalSkillEvidence,
+  personalLearningRecommendations,
+  enrollDemo,
+} from "./ecosystem-state";
 import { SiteOperations } from "./site-operations";
 import { homeFor, personas, readPersona, routePersona, type Persona } from "./persona";
 import { LaunchAudienceReview, LaunchOnboarding } from "./launch-onboarding";
@@ -543,93 +554,98 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       : activeRole === "adult" || activeRole === "olderAdult"
         ? [routes[activeRole], routes.learning, routes.calendar]
         : activeRole === "family"
-        ? [
-            routes.family,
-            routes.familyRecords,
-            { ...routes.reportCards, path: "/family/report-cards" },
-            { ...routes.records, path: "/family/transcripts" },
-            routes.guardianGroups,
-            routes.conferences,
-            routes.calendar,
-            routes.communityEvents,
-          ]
-        : activeRole === "registrar"
-          ? [routes.registrar, routes.enrollment, routes.calendar]
-          : activeRole === "siteHome"
-            ? [
-                routes.siteHome,
-                routes.organizations,
-                routes.people,
-                routes.siteOpportunities,
-                routes.programs,
-                routes.deployments,
-                routes.classes,
-                routes.enrollment,
-                routes.launch,
-                routes.curriculum,
-                routes.campaigns,
-                routes.surveys,
-                routes.studentServices,
-                routes.catalog,
-                routes.curriculumMarketplace,
-                routes.siteLicensing,
-                routes.completion,
-                routes.fieldTrips,
-                routes.schoolYears,
-                routes.enrichment,
-                routes.workflows,
-                routes.safeguarding,
-                routes.events,
-                routes.calendar,
-                routes.services,
-                routes.procurement,
-                routes.billing,
-              ]
-            : activeRole === "intelligence"
+          ? [
+              routes.family,
+              routes.familyRecords,
+              { ...routes.reportCards, path: "/family/report-cards" },
+              { ...routes.records, path: "/family/transcripts" },
+              routes.guardianGroups,
+              routes.conferences,
+              routes.calendar,
+              routes.communityEvents,
+            ]
+          : activeRole === "registrar"
+            ? [routes.registrar, routes.enrollment, routes.calendar]
+            : activeRole === "siteHome"
               ? [
-                  routes.intelligence,
-                  routes.geography,
-                  routes.funding,
-                  routes.networkOpportunities,
-                  routes.impact,
-                  routes.reports,
-                  routes.analysis,
+                  routes.siteHome,
+                  routes.organizations,
+                  routes.people,
+                  routes.siteOpportunities,
+                  routes.programs,
+                  routes.deployments,
+                  routes.classes,
+                  routes.enrollment,
+                  routes.launch,
+                  routes.curriculum,
+                  routes.campaigns,
+                  routes.surveys,
+                  routes.studentServices,
+                  routes.catalog,
+                  routes.curriculumMarketplace,
+                  routes.siteLicensing,
+                  routes.completion,
+                  routes.fieldTrips,
+                  routes.schoolYears,
+                  routes.enrichment,
+                  routes.workflows,
+                  routes.safeguarding,
+                  routes.events,
                   routes.calendar,
+                  routes.services,
+                  routes.procurement,
+                  routes.billing,
                 ]
-              : activeRole === "teaching"
+              : activeRole === "intelligence"
                 ? [
-                    routes.teaching,
-                    routes.myTeaching,
-                    routes.teachingQueue,
-                    routes.teacherAssignments,
-                    routes.staffAttendance,
-                    routes.scoring,
+                    routes.intelligence,
+                    routes.geography,
+                    routes.funding,
+                    routes.networkOpportunities,
+                    routes.impact,
+                    routes.reports,
+                    routes.analysis,
                     routes.calendar,
-                    routes.messages,
-                    routes.conferences,
-                    routes.communityEvents,
                   ]
-                : activeRole === "practice"
+                : activeRole === "teaching"
                   ? [
-                      routes.practice,
-                      routes.practiceTeaching,
-                      routes.practiceQueue,
-                      routes.educatorCurriculum,
-                      routes.publisherLicensing,
-                      routes.offerings,
-
-                      routes.educatorAgreements,
-                      routes.educatorOpportunities,
-                      routes.educatorServices,
-                      routes.communityEvents,
-                      routes.educatorEarnings,
+                      routes.teaching,
+                      routes.myTeaching,
+                      routes.teachingQueue,
+                      routes.teacherAssignments,
+                      routes.staffAttendance,
+                      routes.scoring,
                       routes.calendar,
                       routes.messages,
+                      routes.conferences,
+                      routes.communityEvents,
                     ]
-                  : activeRole === "facilitation"
-                    ? [routes.facilitation, routes.liveRoom, routes.calendar, routes.messages]
-                    : [routes[activeRole], routes.calendar];
-  const destinations = [navEntries[0]!, routes.scopedReporting, ...navEntries.slice(1), ...(navEntries.some((entry) => entry.path === routes.learning.path) ? [] : [routes.learning])];
+                  : activeRole === "practice"
+                    ? [
+                        routes.practice,
+                        routes.practiceTeaching,
+                        routes.practiceQueue,
+                        routes.educatorCurriculum,
+                        routes.publisherLicensing,
+                        routes.offerings,
+
+                        routes.educatorAgreements,
+                        routes.educatorOpportunities,
+                        routes.educatorServices,
+                        routes.communityEvents,
+                        routes.educatorEarnings,
+                        routes.calendar,
+                        routes.messages,
+                      ]
+                    : activeRole === "facilitation"
+                      ? [routes.facilitation, routes.liveRoom, routes.calendar, routes.messages]
+                      : [routes[activeRole], routes.calendar];
+  const destinations = [
+    navEntries[0]!,
+    routes.scopedReporting,
+    ...navEntries.slice(1),
+    ...(navEntries.some((entry) => entry.path === routes.learning.path) ? [] : [routes.learning]),
+  ];
   const demoOfferings = ecosystemOfferings(state.networkDistribution, state.curriculum.versions);
   const roleRecordGroups =
     activeRole === "dashboard"
@@ -978,22 +994,27 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const personalPrograms = personalProgramProjection(activeRole, personalPlacements);
   const personalSkills = personalSkillEvidence(personalPlacements);
   const recommendations = personalLearningRecommendations(personalPlacements);
-  const personalClasses = personalLearningOfferings.filter((offering) => Object.hasOwn(personalPlacements, offering.id)).map((offering) => {
-    const completed = personalPlacements[offering.id] ?? [];
-    return {
-      id: offering.id,
-      title: offering.title,
-      organization: offering.organization,
-      participation: "Noncredit learning",
-      description: offering.description,
-      next: offering.lessons.find((lesson) => !completed.includes(lesson)),
-      dates: "December 2026",
-      delivery: offering.delivery,
-      progress: { value: completed.length, max: offering.lessons.length },
-      status: completed.length === offering.lessons.length ? { label: "Completed", tone: "success" as const } : { label: "In progress", tone: "info" as const },
-      openAllowed: true,
-    };
-  });
+  const personalClasses = personalLearningOfferings
+    .filter((offering) => Object.hasOwn(personalPlacements, offering.id))
+    .map((offering) => {
+      const completed = personalPlacements[offering.id] ?? [];
+      return {
+        id: offering.id,
+        title: offering.title,
+        organization: offering.organization,
+        participation: "Noncredit learning",
+        description: offering.description,
+        next: offering.lessons.find((lesson) => !completed.includes(lesson)),
+        dates: "December 2026",
+        delivery: offering.delivery,
+        progress: { value: completed.length, max: offering.lessons.length },
+        status:
+          completed.length === offering.lessons.length
+            ? { label: "Completed", tone: "success" as const }
+            : { label: "In progress", tone: "info" as const },
+        openAllowed: true,
+      };
+    });
   let page: ReactNode;
   if (route.kind === "assistant") {
     page = <ReferenceAsk key={activeRole + ":workspace:" + epoch} {...askProps} mode="workspace" />;
@@ -1194,7 +1215,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         }}
         upcoming={[]}
         quickActions={
-          <DashboardShortcut title="My Learning" description="Your classes and achievements" icon={<ProductIcon name="class" />}>
+          <DashboardShortcut
+            title="My Learning"
+            description="Your classes and achievements"
+            icon={<ProductIcon name="class" />}
+          >
             <Link href={"#" + routes.learning.path} />
           </DashboardShortcut>
         }
@@ -1211,17 +1236,23 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         overview={
           <Panel title="Continue your learning">
             <Stack>
-              {personalClasses.filter((entry) => entry.next).map((entry) => (
-                <Inline key={entry.id} justify="between">
-                  <Stack>
-                    <Link href={"#" + personalLearningPath(entry.id)}>{entry.title}</Link>
-                    <Typography as="p" tone="muted">Next: {entry.next}</Typography>
-                  </Stack>
-                  <Button onClick={() => navigate(personalLearningPath(entry.id))}>Continue</Button>
-                </Inline>
-              ))}
+              {personalClasses
+                .filter((entry) => entry.next)
+                .map((entry) => (
+                  <Inline key={entry.id} justify="between">
+                    <Stack>
+                      <Link href={"#" + personalLearningPath(entry.id)}>{entry.title}</Link>
+                      <Typography as="p" tone="muted">
+                        Next: {entry.next}
+                      </Typography>
+                    </Stack>
+                    <Button onClick={() => navigate(personalLearningPath(entry.id))}>Continue</Button>
+                  </Inline>
+                ))}
               {personalClasses.every((entry) => !entry.next) && <Typography as="p">No unfinished classes.</Typography>}
-              <Typography as="p">{personalCredentials.length} issued credentials · {personalPrograms.length} pathways</Typography>
+              <Typography as="p">
+                {personalCredentials.length} issued credentials · {personalPrograms.length} pathways
+              </Typography>
             </Stack>
           </Panel>
         }
@@ -1232,13 +1263,23 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             content: (
               <Panel title="My programs">
                 <Stack>
-                  {personalPrograms.length === 0 && <Typography as="p" tone="muted">No program memberships recorded.</Typography>}
+                  {personalPrograms.length === 0 && (
+                    <Typography as="p" tone="muted">
+                      No program memberships recorded.
+                    </Typography>
+                  )}
                   {personalPrograms.map((program) => (
                     <Stack key={program.id}>
-                      <Typography as="h3" variant="subheading">{program.title}</Typography>
-                      <Typography as="p">{program.completed} of {program.classes.length} required classes completed</Typography>
+                      <Typography as="h3" variant="subheading">
+                        {program.title}
+                      </Typography>
+                      <Typography as="p">
+                        {program.completed} of {program.classes.length} required classes completed
+                      </Typography>
                       {program.classes.map((offering) => (
-                        <Link key={offering.id} href={"#" + personalLearningPath(offering.id)}>{offering.title}</Link>
+                        <Link key={offering.id} href={"#" + personalLearningPath(offering.id)}>
+                          {offering.title}
+                        </Link>
                       ))}
                     </Stack>
                   ))}
@@ -1255,7 +1296,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   <Typography as="p">{personalCredentials.length} issued credentials</Typography>
                   <Link href={"#" + routes.credentials.path}>Open credential wallet</Link>
                   {personalCredentials.map((credential) => (
-                    <Typography key={credential.id} as="p">{credential.title} · {credential.detail}</Typography>
+                    <Typography key={credential.id} as="p">
+                      {credential.title} · {credential.detail}
+                    </Typography>
                   ))}
                 </Stack>
               </Panel>
@@ -1267,14 +1310,22 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             content: (
               <Panel title="Skills and learning evidence">
                 <Stack>
-                  {personalSkills.length === 0 && <Typography as="p" tone="muted">No mapped learning evidence yet.</Typography>}
+                  {personalSkills.length === 0 && (
+                    <Typography as="p" tone="muted">
+                      No mapped learning evidence yet.
+                    </Typography>
+                  )}
                   {personalSkills.map((skill) => (
                     <Stack key={skill.skill}>
-                      <Typography as="h3" variant="subheading">{skill.skill}</Typography>
+                      <Typography as="h3" variant="subheading">
+                        {skill.skill}
+                      </Typography>
                       <Link href={"#" + personalLearningPath(skill.classId)}>View supporting class</Link>
                     </Stack>
                   ))}
-                  <Typography as="p" tone="muted">Completed activities provide learning evidence, not independent competency certification.</Typography>
+                  <Typography as="p" tone="muted">
+                    Completed activities provide learning evidence, not independent competency certification.
+                  </Typography>
                 </Stack>
               </Panel>
             ),
@@ -1285,10 +1336,14 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             content: (
               <Panel title="Learning portfolio">
                 <Stack>
-                  <Typography as="p" tone="muted">Private collection of completed learning evidence. No public sharing is enabled in this demo.</Typography>
+                  <Typography as="p" tone="muted">
+                    Private collection of completed learning evidence. No public sharing is enabled in this demo.
+                  </Typography>
                   {personalSkills.map((skill) => (
                     <Stack key={skill.skill}>
-                      <Typography as="h3" variant="subheading">{skill.skill}</Typography>
+                      <Typography as="h3" variant="subheading">
+                        {skill.skill}
+                      </Typography>
                       <Typography as="p">{skill.lessons.join(" · ")}</Typography>
                       <Link href={"#" + personalLearningPath(skill.classId)}>Open source evidence</Link>
                     </Stack>
@@ -1304,11 +1359,16 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             content: (
               <Panel title="Learning record">
                 <Stack>
-                  <Typography as="p" tone="muted">Records grouped by class. Individual activity completion dates are not recorded in this demo.</Typography>
+                  <Typography as="p" tone="muted">
+                    Records grouped by class. Individual activity completion dates are not recorded in this demo.
+                  </Typography>
                   {personalClasses.map((entry) => (
                     <Stack key={entry.id}>
                       <Link href={"#" + personalLearningPath(entry.id)}>{entry.title}</Link>
-                      <Typography as="p">{entry.organization} · {entry.status.label} · {entry.progress.value} of {entry.progress.max} activities</Typography>
+                      <Typography as="p">
+                        {entry.organization} · {entry.status.label} · {entry.progress.value} of {entry.progress.max}{" "}
+                        activities
+                      </Typography>
                     </Stack>
                   ))}
                 </Stack>
@@ -1321,19 +1381,32 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             content: (
               <Panel title="Explore your next class">
                 <Stack>
-                  {recommendations.length === 0 && <Typography as="p">You have explored all available personal demo offerings.</Typography>}
+                  {recommendations.length === 0 && (
+                    <Typography as="p">You have explored all available personal demo offerings.</Typography>
+                  )}
                   {recommendations.map((offering) => (
                     <Stack key={offering.id}>
-                      <Typography as="h3" variant="subheading">{offering.title}</Typography>
-                      <Typography as="p" tone="muted">{offering.organization} · {offering.description}</Typography>
+                      <Typography as="h3" variant="subheading">
+                        {offering.title}
+                      </Typography>
+                      <Typography as="p" tone="muted">
+                        {offering.organization} · {offering.description}
+                      </Typography>
                       <Inline>
-                        <Button variant="outline" onClick={() => update({
-                          ...state,
-                          personalLearning: {
-                            ...state.personalLearning,
-                            [activeRole]: enrollDemo(personalPlacements, offering.id, personalLearningOfferings),
-                          },
-                        })}>Enroll in {offering.title}</Button>
+                        <Button
+                          variant="outline"
+                          onClick={() =>
+                            update({
+                              ...state,
+                              personalLearning: {
+                                ...state.personalLearning,
+                                [activeRole]: enrollDemo(personalPlacements, offering.id, personalLearningOfferings),
+                              },
+                            })
+                          }
+                        >
+                          Enroll in {offering.title}
+                        </Button>
                       </Inline>
                     </Stack>
                   ))}
@@ -2281,7 +2354,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                     (entry === routes.calendar && (route.kind === "calendar" || route.kind === "event")) ||
                     ((entry === routes.assignments || entry === routes.teacherAssignments) &&
                       route.kind === "assignments") ||
-                    (entry === routes.learning && (route.kind === "class" || route.kind === "personalLearningClass" || route.kind === "teacher")) ||
+                    (entry === routes.learning &&
+                      (route.kind === "class" || route.kind === "personalLearningClass" || route.kind === "teacher")) ||
                     (route.kind === "staffClass" && entry === routes[activeRole]),
                 })),
               }))
