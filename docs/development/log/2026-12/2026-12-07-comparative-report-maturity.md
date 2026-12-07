@@ -1,0 +1,3 @@
+# Comparative report maturity
+
+Split archived analytics into Trends, Program comparison and Repeat participation. Added same-scale program completion small multiples, expandable program/month decomposition and program-scoped evidence inspection. Extended the existing ReportMatrix with fixed analytical conditional bands, numeric labels and accessible band descriptions; totals remain uncolored. Replaced SHCU's sparse landing page with current-scope headline metrics, participation funnel, class matrix and evidence readiness. Added state and Storybook interaction assertions. No new dependencies, user dashboard personalization, actual SHCU data, demo overrides or Ask changes. Full build and browser acceptance remain unverified.

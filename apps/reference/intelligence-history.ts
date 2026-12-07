@@ -98,6 +98,7 @@ export function historicalReport(monthCount: 3 | 6 | 12, programIds: readonly st
       .map((program) => ({
         id: program.id,
         label: program.label,
+        monthly: months.map((month) => ({ id: month, label: month, ...historyTotals(inMonths([month]).filter((row) => row.programId === program.id)) })),
         current: historyTotals(inMonths(months).filter((row) => row.programId === program.id)),
         prior: prior ? historyTotals(inMonths(previous).filter((row) => row.programId === program.id)) : null,
       })),

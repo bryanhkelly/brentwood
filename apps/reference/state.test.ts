@@ -2461,3 +2461,17 @@ test("class recommendations persist and notify only the selected recipient", () 
   assert.equal(notificationItems("family", restored).some((row) => row.id === shareId), false);
   assert.equal(Object.hasOwn(restored.personalLearning.olderAdult ?? {}, "demo-ira-rollovers"), false);
 });
+
+test("program-month decomposition reconciles registrations without adding distinct participant counts", () => {
+  const report = historicalReport(6, []);
+  for (const program of report.programs) {
+    assert.equal(program.monthly.length, 6);
+    assert.equal(program.current.registrations, program.monthly.reduce((sum,row)=>sum+row.registrations,0));
+    assert.equal(program.current.reviewed, program.monthly.reduce((sum,row)=>sum+row.reviewed,0));
+    assert.ok(program.current.participants <= program.monthly.reduce((sum,row)=>sum+row.participants,0));
+    for (const month of program.monthly) {
+      assert.equal(month.registrations, historyMonthEvidence(month.id,[program.id]).length);
+    }
+  }
+  assert.equal(report.current.registrations,report.programs.reduce((sum,program)=>sum+program.current.registrations,0));
+});

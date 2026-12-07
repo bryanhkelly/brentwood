@@ -12,6 +12,8 @@ import type { ReportChartSpec } from "./report-chart-data";
 import { ReportMeasureDetails, type ReportMeasureContext } from "./report-measure-context";
 import { useReportFormatting } from "./report-format-context";
 import { formatReportValue, isReportValue, type ReportValueFormat } from "./report-value-format";
+import { validReportColorScale, reportColorBand, reportColorLabels, type ReportColorScale } from "./report-color-scale";
+import { reportSequentialColors, reportDivergingColors } from "./report-chart-palette";
 
 export type ReportWorkspaceMeasure = {
   id: string;
@@ -32,7 +34,7 @@ export type ReportWorkspaceVisual = {
   span?: "full" | "half";
 };
 export type ReportWorkspaceSection = { id: string; label: string; onOpen: () => void };
-export type ReportMatrixColumn = { id: string; label: string; format: ReportValueFormat; currency?: string; /** Explicit zero-based domain; omit for totals outside the domain. */ barMaximum?: number };
+export type ReportMatrixColumn = { id: string; label: string; format: ReportValueFormat; currency?: string; /** Explicit zero-based domain; omit for totals outside the domain. */ barMaximum?: number; /** Fixed owner-supplied analytical bands, never relative to visible rows. */ colorScale?: ReportColorScale };
 export type ReportMatrixRow = {
   id: string;
   label: string;
@@ -65,6 +67,12 @@ export function ReportMatrix({ title, columns, rows, total, selectedId, onSelect
     });
   };
   const formatting = useReportFormatting();
+  const descendants = (items: readonly ReportMatrixRow[]): ReportMatrixRow[] => items.flatMap(row => [row, ...descendants(row.children ?? [])]);
+  const allRows = descendants(rows);
+  const scales = new Map(columns.flatMap(col => {
+    const scale = col.colorScale;
+    return scale && scale.format === col.format && scale.currency === col.currency && validReportColorScale(scale, allRows.map(row => row.values[col.id] ?? null)) ? [[col.id, scale] as const] : [];
+  }));
   function renderRow(row: ReportMatrixRow, depth = 0): ReactNode {
     const open = expanded.includes(row.id);
     const group = !!row.children?.length;
@@ -82,8 +90,13 @@ export function ReportMatrix({ title, columns, rows, total, selectedId, onSelect
           const value=row.values[col.id]??null;
           const maximum=col.barMaximum;
           const bar=row!==total&&typeof maximum==="number"&&Number.isFinite(maximum)&&maximum>0&&isReportValue(value,col.format)&&value>=0&&value<=maximum;
-          return <TableCell key={col.id} className="text-end tabular-nums">
+          const scale = scales.get(col.id);
+          const band = row !== total && scale && value !== null && isReportValue(value,col.format) ? reportColorBand(scale,value) : null;
+          const colors = scale?.kind === "diverging" ? reportDivergingColors : reportSequentialColors;
+          return <TableCell key={col.id} className="text-end tabular-nums" data-report-matrix-band={band ?? undefined}>
+            {band !== null && <span aria-hidden="true" className="me-2 inline-block size-3 border border-border align-middle" style={{background:colors[band]}}/>}
             {formatReportValue(value, col.format, {...formatting,currency:col.currency})}
+            {band !== null && scale && <span className="sr-only"> · {reportColorLabels(scale,formatting)[band]}</span>}
             {bar&&<div aria-hidden="true" className="mt-1 h-1.5 min-w-16 bg-muted"><div className="h-full bg-[var(--report-series-1)]" style={{width:(value/maximum)*100+"%"}}/></div>}
           </TableCell>;
         })}
@@ -93,6 +106,18 @@ export function ReportMatrix({ title, columns, rows, total, selectedId, onSelect
     </ReportMatrixBranch>;
   }
   return <DashboardPanel title={title} headingLevel="h2">
+    {scales.size > 0 && <Stack gap="compact" className="mb-3">
+      {columns.filter(col=>scales.has(col.id)).map(col=>{
+        const scale=scales.get(col.id)!;
+        const colors=scale.kind==="diverging"?reportDivergingColors:reportSequentialColors;
+        return <div key={col.id} className="text-xs">
+          <p className="font-medium">{col.label} · {scale.basis}</p>
+          <ul aria-label={col.label+" bands"} className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
+            {reportColorLabels(scale,formatting).map((label,i)=><li key={label} className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="size-3 border border-border" style={{background:colors[i]}}/>{label}</li>)}
+          </ul>
+        </div>;
+      })}
+    </Stack>}
     <Table aria-label={title} scrollLabel={title + " scroll area"} density="compact" freezeRowHeader>
       <TableCaption>Values are supplied by the report. Unavailable is not zero.</TableCaption>
       <TableHeader><TableRow><TableHead>Group</TableHead>{columns.map(col => <TableHead key={col.id} className="text-end" aria-sort={sort?.id===col.id?sort.direction:undefined}><Button size="sm" variant="ghost" onClick={()=>setSort(old=>({id:col.id,direction:old?.id===col.id&&old.direction==="ascending"?"descending":"ascending"}))}>{col.label}{sort?.id===col.id&&<span aria-hidden="true">{sort.direction==="ascending"?"↑":"↓"}</span>}</Button></TableHead>)}<TableHead>Details</TableHead></TableRow></TableHeader>

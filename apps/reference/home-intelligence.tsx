@@ -2,6 +2,8 @@ import { useState } from "react";
 import {
   DashboardPanel,
   DashboardPreviewList,
+  MetricCard,
+  ReportChart,
   PageFrame,
   PageHeader,
   Grid,
@@ -590,19 +592,36 @@ function ShcuEvidenceReadiness() {
 
 export function ShcuExecutiveHome({ state }: { state: PilotState }) {
   const projection = shcuParticipation(state);
+  const { registrations, started, finished, capacity, participants } = projection;
+  const breakdown = scopedBreakdown("shcuExecutive", state, "shcu");
+  const readiness = organizationReport(state, "shcu")?.measures ?? [];
   return (
     <PageFrame width="dashboard">
       <PageHeader title="South Hayward Community University" subtitle="Executive sponsor · fictional reference experience" actions={<Link href={"#" + routes.scopedReporting.path}>Explore intelligence</Link>} />
-      <Stack>
-        <DashboardPanel title="Learning delivery">
-          <Stack gap="compact">
-            {projection.owned.map((offering) => (
-              <Typography key={offering.id} as="p">
-                {offering.title} · {projection.registrations.filter((row) => row.item.id === offering.id).length} fictional registrations
-              </Typography>
-            ))}
-          </Stack>
-        </DashboardPanel>
+      <Stack gap="standard">
+        <Notice>Fictional SHCU reference experience. These are simulated placements, not actual institutional results.</Notice>
+        <Grid columns={4} gap="compact">
+          <MetricCard label="Distinct learners" value={participants.length} hint="Represented SHCU learners"/>
+          <MetricCard label="Class registrations" value={registrations.length} hint="Confirmed fictional placements"/>
+          <MetricCard label="Started learning" value={started.length} hint="At least one completed activity"/>
+          <MetricCard label="Available places" value={Math.max(0,capacity-registrations.length)} hint={"Of "+capacity+" published places"}/>
+        </Grid>
+        <Grid columns={2} gap="compact">
+          <ReportChart headingLevel="h2" exactValues="disclosure" spec={{
+            kind:"funnel",title:"Learning participation",description:"Nested stages in the current SHCU placement population.",valueLabel:"Registrations",
+            population:"SHCU fictional class placements",nestedCohort:true,
+            points:[{id:"registered",label:"Registered",value:registrations.length},{id:"started",label:"Started",value:started.length},{id:"finished",label:"All activities completed",value:finished.length}],
+          }}/>
+          <DashboardPanel title="Evidence available for decisions" action={<Link href={"#"+routes.scopedReporting.path}>View intelligence</Link>}>
+            <Stack gap="compact">
+              <Typography as="p">System activity is available from current registrations and recorded learning activities.</Typography>
+              {readiness.filter(item=>["attendance","official-completion","credentials","retention","feedback","goals","confidence"].includes(item.id)).map(item=>(
+                <Typography key={item.id} as="p" tone="muted">{item.label}: {item.value===null?"Not yet reportable":String(item.value)}</Typography>
+              ))}
+            </Stack>
+          </DashboardPanel>
+        </Grid>
+        {breakdown && <ReportMatrix title={breakdown.title} columns={breakdown.columns} rows={breakdown.rows}/>}
         <ShcuEvidenceReadiness />
       </Stack>
     </PageFrame>

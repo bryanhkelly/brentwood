@@ -125,3 +125,7 @@ Scatter observations require two valid source measurements with separate axis un
 ### Report canvas presentation
 
 The canonical workspace uses compact chart panels with one contextual overflow menu in each visual header. The transient chart/table view and visual expansion preserve report-owned scope and selection; returning from expansion restores focus to the originating visual menu. Chart/table display is not dashboard personalization or a persistent report definition. Full-width visual prominence is owner-authored. Hover context includes scope and period, aligned trend/comparison values include unavailable observations, and distribution tooltips disclose share. Exact accessible tables remain available independently of hover.
+
+### Comparative report views
+
+Historical reports group trends, program comparison and repeat participation into controlled report sections. Program completion small multiples share a fixed 0–100 percent axis and identical period IDs. Program/month decomposition supplies separately computed parent and period totals; never sum distinct counts. Program-month evidence investigation restricts source records and the drawer subtotal to that program. Matrix conditional bands use the existing fixed analytical color scale, retain exact numbers, include a legend and do not color totals. SHCU executive home reads the same current institutional projection as Intelligence and exposes evidence availability without treating missing values as zero.

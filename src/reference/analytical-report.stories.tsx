@@ -95,3 +95,19 @@ export const ConnectedWorkspace:Story={render:()=> <ConnectedWorkspaceExample/>,
  await userEvent.click(canvas.getByRole("button",{name:"Reset filters"}));
  await expect(canvas.getByRole("button",{name:"Digital skills",exact:true})).toHaveAttribute("aria-pressed","false");
 }};
+
+export const HierarchicalEvidence:Story={render:()=> <ReportMatrix title="Program decomposition"
+ columns={[{id:"delta",label:"Rate change",format:"percentage-points",colorScale:{kind:"diverging",format:"percentage-points",breaks:[10,100],basis:"Current less prior"}}]}
+ rows={[{id:"program",label:"Digital skills",values:{delta:5},children:[{id:"nov",label:"November",values:{delta:-15}},{id:"oct",label:"October",values:{delta:null}}]}]}
+ total={{id:"total",label:"All programs",values:{delta:5}}}/>,play:async({canvasElement})=>{
+ const canvas=within(canvasElement);
+ const matrix=within(canvas.getByRole("table",{name:"Program decomposition"}));
+ await expect(matrix.queryByRole("rowheader",{name:"November"})).not.toBeInTheDocument();
+ await userEvent.click(matrix.getByRole("button",{name:"Expand Digital skills"}));
+ await expect(matrix.getByRole("rowheader",{name:"November"})).toBeVisible();
+ await expect(canvasElement.querySelector('[data-report-matrix-band="0"]')).toBeInTheDocument();
+ await expect(matrix.getByText("Unavailable",{exact:true})).toBeVisible();
+ await expect(canvasElement.querySelectorAll("[data-report-matrix-band]")).toHaveLength(2);
+ await userEvent.click(matrix.getByRole("button",{name:"Collapse Digital skills"}));
+ await expect(matrix.queryByRole("rowheader",{name:"November"})).not.toBeInTheDocument();
+}};

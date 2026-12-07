@@ -23,7 +23,7 @@ import {
   type ReportWorkspaceMeasure,
   type ReportWorkspaceVisual,
 } from "@becomuna/brentwood";
-import { historicalReport, historyPrograms, historyCohorts, historyMonthEvidence, type HistoryTotals } from "./intelligence-history";
+import { historicalReport, historyPrograms, historyCohorts, historyMonthEvidence, historyTotals, type HistoryTotals } from "./intelligence-history";
 
 const metrics = [
   { id: "registrations", label: "Registrations", unit: "count", definition: "Archived registration records." },
@@ -42,6 +42,8 @@ export function HistoricalIntelligence({ onReturn }: { onReturn: () => void }) {
   const [programs, setPrograms] = useState<string[]>([]);
   const [month, setMonth] = useState<string | null>(null);
   const [investigate, setInvestigate] = useState<string | null>(null);
+  const [evidenceProgram, setEvidenceProgram] = useState<string | null>(null);
+  const [section, setSection] = useState("trends");
   const [cohortCell, setCohortCell] = useState<{ rowId: string; columnId: string } | null>(null);
   const [recordPage, setRecordPage] = useState(0);
   const report = historicalReport(window, programs);
@@ -50,10 +52,11 @@ export function HistoricalIntelligence({ onReturn }: { onReturn: () => void }) {
   const cell = cohort?.cells[Number(cohortCell?.columnId)];
   const selected = report.monthly.find((row) => row.id === month);
   const inspected = report.monthly.find((row) => row.id === investigate);
-  const sourceRecords = inspected ? historyMonthEvidence(inspected.id, programs) : [];
+  const sourceRecords = inspected ? historyMonthEvidence(inspected.id, evidenceProgram ? [evidenceProgram] : programs) : [];
+  const evidenceTotals = historyTotals(sourceRecords);
   const pageSize = 15;
   const currentPage = Math.min(recordPage, Math.max(0, Math.ceil(sourceRecords.length / pageSize) - 1));
-  const inspectMonth = (id: string) => { setRecordPage(0); setInvestigate(id); };
+  const inspectMonth = (id: string, programId: string | null = null) => { setRecordPage(0); setEvidenceProgram(programId); setInvestigate(id); };
   const scope = programs.length
     ? historyPrograms.filter((program) => programs.includes(program.id)).map((program) => program.label).join(" · ")
     : "Archived national initiative cohorts";
@@ -144,6 +147,17 @@ export function HistoricalIntelligence({ onReturn }: { onReturn: () => void }) {
       context: context(metrics[0]),
     });
   }
+  const programVisuals: ReportWorkspaceVisual[] = report.programs.map(program => ({
+    id: "program-" + program.id,
+    spec: {
+      kind: "trend", title: program.label, description: "Monthly reviewed completion rate; shared 0–100% scale.",
+      valueLabel: "Reviewed completion rate", format: "percent", axisDomain: [0,100],
+      points: program.monthly.map(row => ({ id: row.id, label: row.label, value: row.rate })),
+    },
+    context: { ...context(metrics[4]), scope: program.label },
+    interaction: { selectedId: selected?.id ?? null, onSelectionChange: setMonth, onInvestigate: id => inspectMonth(id, program.id) },
+  }));
+  const bridge = visuals.find(visual => visual.id === "registration-bridge");
   const columns = [
     { id: "registrations", label: "Registrations", format: "count" as const, barMaximum: 120 },
     { id: "participants", label: "Participants", format: "count" as const },
@@ -164,7 +178,11 @@ export function HistoricalIntelligence({ onReturn }: { onReturn: () => void }) {
         period={period}
         asOf={archiveAsOf}
         measures={measures}
-        visuals={visuals}
+        sections={[
+          {id:"trends",label:"Trends"}, {id:"programs",label:"Program comparison"}, {id:"cohorts",label:"Repeat participation"},
+        ].map(item=>({...item,onOpen:()=>{setSection(item.id);setInvestigate(null);}}))}
+        activeSection={section}
+        visuals={section==="trends"?visuals.filter(visual=>visual.id!=="registration-bridge"):section==="programs"?[...programVisuals,...(bridge?[{...bridge,span:"full" as const}]:[])]:[]}
         actions={<Button variant="outline" onClick={onReturn}>Return to current snapshot</Button>}
         notice={
           <Notice>
@@ -193,7 +211,7 @@ export function HistoricalIntelligence({ onReturn }: { onReturn: () => void }) {
               <MultiSelect
                 options={historyPrograms.map((program) => ({ value: program.id, label: program.label }))}
                 value={programs}
-                onValueChange={(ids) => { setPrograms(ids); setCohortCell(null); setRecordPage(0); }}
+                onValueChange={(ids) => { setPrograms(ids); setCohortCell(null); setRecordPage(0); setInvestigate(null); }}
                 placeholder="All archived programs"
               />
             </Field>
@@ -210,7 +228,7 @@ export function HistoricalIntelligence({ onReturn }: { onReturn: () => void }) {
         }}
         matrix={
           <Stack>
-            <ReportMatrix
+            {section === "trends" && <ReportMatrix
               title="Monthly cohort performance"
               columns={columns}
               rows={report.monthly.map((row) => ({
@@ -222,7 +240,8 @@ export function HistoricalIntelligence({ onReturn }: { onReturn: () => void }) {
               total={{ id: "total", label: "Selected period", values: values(report.current) }}
               selectedId={selected?.id ?? null}
               onSelectionChange={setMonth}
-            />
+            />}
+            {section === "programs" && <>
             <ReportMatrix
               title="Program period comparison"
               columns={[
@@ -230,7 +249,7 @@ export function HistoricalIntelligence({ onReturn }: { onReturn: () => void }) {
                 { id: "prior", label: "Prior registrations", format: "count" },
                 { id: "change", label: "Change", format: "signed-count" },
                 { id: "rate", label: "Completion rate", format: "percent", barMaximum: 100 },
-                { id: "rateChange", label: "Rate change", format: "percentage-points" },
+                { id: "rateChange", label: "Rate change", format: "percentage-points", colorScale: {kind:"diverging",format:"percentage-points",breaks:[10,100],basis:"Current minus prior; not a performance judgment"} },
               ]}
               rows={report.programs.map((program) => ({
                 id: program.id,
@@ -246,6 +265,14 @@ export function HistoricalIntelligence({ onReturn }: { onReturn: () => void }) {
                 },
               }))}
             />
+            <ReportMatrix
+              title="Program and month decomposition"
+              columns={columns}
+              rows={report.programs.map(program=>({id:program.id,label:program.label,values:values(program.current),children:program.monthly.map(row=>({id:program.id+":"+row.id,label:row.label,values:values(row),onOpen:()=>inspectMonth(row.id,program.id)}))}))}
+              total={{id:"total",label:"Selected period",values:values(report.current)}}
+            />
+            </>}
+            {section === "cohorts" && <>
             <ReportHeatmap
               headingLevel="h2"
               spec={{
@@ -285,6 +312,7 @@ export function HistoricalIntelligence({ onReturn }: { onReturn: () => void }) {
                 <Typography as="p" tone="muted">First observed is not lifetime acquisition. Repeat registration is not continuous retention or learning completion.</Typography>
               </Stack>
             )}
+            </>}
             <Typography as="p" tone="muted">
               Distinct people are recomputed across the selected period, not summed from monthly rows.
             </Typography>
@@ -294,11 +322,11 @@ export function HistoricalIntelligence({ onReturn }: { onReturn: () => void }) {
       <Drawer title={inspected?.label ?? "Monthly evidence"} open={!!inspected} onClose={() => setInvestigate(null)}>
         {inspected && (
           <Stack>
-            <Typography as="p">{scope + " · " + inspected.label + " · Fictional closed cohorts"}</Typography>
+            <Typography as="p">{(evidenceProgram ? historyPrograms.find(program=>program.id===evidenceProgram)?.label : scope) + " · " + inspected.label + " · Fictional closed cohorts"}</Typography>
             <ReportMatrix
               title="Selected month evidence"
               columns={columns}
-              rows={[{ id: inspected.id, label: inspected.label, values: values(inspected) }]}
+              rows={[{ id: inspected.id, label: inspected.label, values: values(evidenceTotals) }]}
             />
             <Typography as="p" tone="muted">
               Counts are computed from archived registrations, recorded activities and reviewed completion decisions.
