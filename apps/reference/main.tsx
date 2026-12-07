@@ -1856,20 +1856,16 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   {personalClasses.filter((entry) => entry.next).map((entry) => (
                     <EntityCard
                       key={entry.id}
-                      presentation="rich"
+                      presentation="compact"
                       title={entry.title}
-                      href={entry.href}
+                      openLabel="Continue"
+                      href={entry.href + "?" + new URLSearchParams({ lesson: demoLessonId(entry.next!) })}
                       leading={<Avatar name={entry.title} photoSrc={entry.imageSrc} shape="square" fallbackIcon="class" />}
-                      subtitle={<RecordAttribution name={entry.organization} href={entry.organizationHref} imageSrc={entry.organizationImageSrc} />}
-                      actions={
-                        <Button size="sm" aria-label={"Continue " + entry.title} onClick={() => navigate(personalLearningPath(entry.id))}>
-                          Continue
-                        </Button>
-                      }
+                      subtitle={entry.organization}
                     >
                       <Stack gap="compact">
                         <Typography as="p" variant="caption" tone="muted">Next: {entry.next}</Typography>
-                        <DashboardProgress label={entry.title + " progress"} {...entry.progress} />
+                        <DashboardProgress label={entry.title + " progress"} showLabel={false} {...entry.progress} />
                       </Stack>
                     </EntityCard>
                   ))}
