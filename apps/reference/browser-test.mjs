@@ -1028,6 +1028,11 @@ try {
   await page.goto(origin + "/#/");
   await page.goto(origin + "/#/people/record/alex");
   await page.getByText("This person profile is unavailable in your workspace.").waitFor();
+  await page.goto(origin + "/#/teaching");
+  await page.goto(origin + "/#/people/record/alex");
+  await page.getByRole("heading", { name: "Alex Morgan", exact: true, level: 1 }).waitFor();
+  await page.getByRole("link", { name: "AI & Digital Skills", exact: true }).click();
+  await page.waitForURL("**/#/teaching/classes/**");
   // A shared report route must preserve the home persona rather than redirecting to an executive scope.
   for (const [home, scope] of [
     ["/", "My learning intelligence"],
