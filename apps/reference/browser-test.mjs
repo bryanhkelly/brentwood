@@ -518,6 +518,17 @@ try {
   await page.reload();
   await page.getByRole("button", { name: "Open published class" }).click();
   await verifySurface("independent-educator-class");
+  await page.goto(origin + "/#/website-preview/center");
+  await page.getByRole("button", { name: "Register for AI for Small Business", exact: true }).click();
+  await page.getByRole("heading", { name: "AI for Small Business", exact: true, level: 1 }).waitFor();
+  await page.getByRole("button", { name: "Confirm registration", exact: true }).click();
+  await page.getByRole("button", { name: "Registration confirmed", exact: true }).waitFor();
+  await page.goto(origin + "/#/website-preview/center");
+  assert.equal(
+    await page.getByRole("button", { name: "Registered for AI for Small Business", exact: true }).isDisabled(),
+    true,
+  );
+  await verifySurface("website-independent-educator-registration");
   await page.goto(origin + "/#/people/independent-educator");
   await page.getByRole("heading", { name: "Marcus Johnson", exact: true }).waitFor();
   await verifySurface("independent-educator-profile");
