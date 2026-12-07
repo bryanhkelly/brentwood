@@ -176,7 +176,7 @@ export function CollaborationDirectoryPage(props: CollaborationDirectoryPageProp
     </PageFrame>
   );
 }
-type CalendarView = "month" | "week" | "agenda";
+type CalendarView = "month" | "week" | "day" | "agenda";
 type MonthProps = ComponentProps<typeof MonthCalendar>;
 export type CalendarPageProps = Omit<MonthProps, "label" | "entries"> & {
   state: WindowState<MonthProps["entries"][number]>;
@@ -191,6 +191,7 @@ export type CalendarPageProps = Omit<MonthProps, "label" | "entries"> & {
   onToday?: () => void;
   onRetry?: () => void;
   filters?: ReactNode;
+  sidebar?: ReactNode;
   actions?: ReactNode;
   detail?: ReactNode;
 };
@@ -205,7 +206,7 @@ export function CalendarPage(props: CalendarPageProps) {
     onEntryOpen: props.onEntryOpen,
   };
   return (
-    <PageFrame width="wide" id="main-content" aria-labelledby={id}>
+    <PageFrame width="dashboard" id="main-content" aria-labelledby={id}>
       <PageHeader
         title="Calendar"
         titleId={id}
@@ -249,37 +250,56 @@ export function CalendarPage(props: CalendarPageProps) {
                     {props.filters}
                   </Inline>
                 </Inline>
-                <ContentTabs
-                  label="Calendar view"
-                  selected={props.view}
-                  onChange={(value) => {
-                    if (value === "month" || value === "week" || value === "agenda") props.onViewChange(value);
-                  }}
-                  tabs={[
-                    {
-                      id: "month",
-                      label: "Month",
-                      content: (
-                        <MonthCalendar
-                          {...shared}
-                          label="Month calendar"
-                          weekdays={props.weekdays}
-                          cells={props.cells}
-                        />
-                      ),
-                    },
-                    {
-                      id: "week",
-                      label: "Week",
-                      content: <WeekCalendar {...shared} label="Week calendar" days={props.weekDays} />,
-                    },
-                    {
-                      id: "agenda",
-                      label: "Agenda",
-                      content: <WeeklyAgenda {...shared} label="Daily agenda" days={props.weekDays} />,
-                    },
-                  ]}
-                />
+                <div
+                  className={props.sidebar ? "grid min-w-0 gap-4 lg:grid-cols-[15rem_minmax(0,1fr)]" : "min-w-0"}
+                >
+                  {props.sidebar && <aside aria-label="Calendar sources">{props.sidebar}</aside>}
+                  <div className="min-w-0">
+                    <ContentTabs
+                      label="Calendar view"
+                      selected={props.view}
+                      onChange={(value) => {
+                        if (value === "month" || value === "week" || value === "day" || value === "agenda")
+                          props.onViewChange(value);
+                      }}
+                      tabs={[
+                        {
+                          id: "month",
+                          label: "Month",
+                          content: (
+                            <MonthCalendar
+                              {...shared}
+                              label="Month calendar"
+                              weekdays={props.weekdays}
+                              cells={props.cells}
+                            />
+                          ),
+                        },
+                        {
+                          id: "week",
+                          label: "Week",
+                          content: <WeekCalendar {...shared} label="Week calendar" days={props.weekDays} />,
+                        },
+                        {
+                          id: "day",
+                          label: "Day",
+                          content: (
+                            <WeeklyAgenda
+                              {...shared}
+                              label="Day calendar"
+                              days={props.weekDays.filter((day) => day.date === props.selectedDate)}
+                            />
+                          ),
+                        },
+                        {
+                          id: "agenda",
+                          label: "Agenda",
+                          content: <WeeklyAgenda {...shared} label="Daily agenda" days={props.weekDays} />,
+                        },
+                      ]}
+                    />
+                  </div>
+                </div>
                 {props.detail}
               </>
             )}

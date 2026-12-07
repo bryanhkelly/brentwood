@@ -27,8 +27,10 @@ export function MonthCalendar({
   onDateChange,
   onEntryOpen,
   density = "standard",
+  showSelectedAgenda = true,
 }: CalendarProps & {
   density?: "standard" | "compact";
+  showSelectedAgenda?: boolean;
   weekdays: readonly string[];
   cells: readonly (ScheduleDay | null)[];
 }) {
@@ -84,28 +86,30 @@ export function MonthCalendar({
             ))}
           </tbody>
         </table>
-        <div className="mt-3 border-t border-border pt-3">
-          {selectedEntries.length ? (
-            <ul className="space-y-2">
-              {selectedEntries.map((entry) => (
-                <li key={entry.id}>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="h-auto w-full justify-start whitespace-normal text-start"
-                    onClick={() => onEntryOpen(entry)}
-                  >
-                    {entry.timeLabel} · {entry.title}
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p role="status" className="text-xs text-muted-foreground">
-              {strings.schedule.nothingScheduled}
-            </p>
-          )}
-        </div>
+        {showSelectedAgenda && (
+          <div className="mt-3 border-t border-border pt-3">
+            {selectedEntries.length ? (
+              <ul className="space-y-2">
+                {selectedEntries.map((entry) => (
+                  <li key={entry.id}>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-auto w-full justify-start whitespace-normal text-start"
+                      onClick={() => onEntryOpen(entry)}
+                    >
+                      {entry.timeLabel} · {entry.title}
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p role="status" className="text-xs text-muted-foreground">
+                {strings.schedule.nothingScheduled}
+              </p>
+            )}
+          </div>
+        )}
       </section>
     );
   }
@@ -146,7 +150,7 @@ export function MonthCalendar({
                     <td
                       key={index}
                       className={cn(
-                        "h-24 border-b border-e border-border p-1 align-top last:border-e-0",
+                        "h-28 border-b border-e border-border p-1 align-top last:border-e-0",
                         day?.date === selectedDate && "bg-accent",
                       )}
                     >
@@ -163,17 +167,29 @@ export function MonthCalendar({
                           >
                             {day.shortLabel}
                           </Button>
-                          {items.map((item) => (
+                          {items.slice(0, 3).map((item) => (
                             <Button
                               key={item.id}
                               variant="outline"
                               size="sm"
                               className="h-auto w-full justify-start text-start [overflow-wrap:anywhere]"
+                              aria-label={item.title}
+                              title={item.timeLabel + " · " + item.title}
                               onClick={() => onEntryOpen(item)}
                             >
-                              {item.title}
+                              <span className="min-w-0 truncate">
+                                {item.sourceLabel && (
+                                  <span className="me-1 font-normal text-muted-foreground">{item.sourceLabel} ·</span>
+                                )}
+                                {item.title}
+                              </span>
                             </Button>
                           ))}
+                          {items.length > 3 && (
+                            <Button size="sm" variant="ghost" onClick={() => onDateChange(day.date)}>
+                              +{items.length - 3} more
+                            </Button>
+                          )}
                         </Stack>
                       )}
                     </td>
@@ -229,7 +245,7 @@ export function WeekCalendar({
                     <li key={entry.id} className="min-w-0 border border-border bg-muted/30 p-2">
                       <Stack gap="compact">
                         <Typography variant="caption" tone="muted">
-                          {entry.timeLabel}
+                          {entry.timeLabel}{entry.sourceLabel ? " · " + entry.sourceLabel : ""}
                         </Typography>
                         <Button
                           variant="ghost"

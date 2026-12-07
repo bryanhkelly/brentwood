@@ -1,7 +1,6 @@
 import { useState } from "react";
 import {
   Button,
-  CalendarPage,
   CommunicationsPage,
   EventProfilePage,
   LearnerRecordsPage,
@@ -12,7 +11,6 @@ import {
   Typography,
   Stack,
   RecordFacts,
-  type CalendarPageProps,
   type ConversationMessage,
   type NotificationItem,
 } from "@becomuna/brentwood";
@@ -28,6 +26,7 @@ import {
   changeNotificationStatuses,
 } from "./notification-state";
 import type { Persona } from "./persona";
+import { ReferenceCalendar } from "./calendar";
 import { instructorFor, progress, credentialProjection, sendPilotMessage, type PilotState } from "./state";
 
 export type SharedKind =
@@ -67,8 +66,6 @@ export function SharedExperience({
   const [draft, setDraft] = useState({ subject: "", body: "" });
   const [filter, setFilter] = useState<"all" | "unread">("all");
   const session = launchSchedule(state.launch).find((item) => item.id === "m3")!;
-  const [date, setDate] = useState(session.date);
-  const [view, setView] = useState<CalendarPageProps["view"]>("week");
   const [tab, setTab] = useState("overview");
   if (kind === "assignments" || kind === "grades") {
     const rows = activities
@@ -232,57 +229,7 @@ export function SharedExperience({
     );
   }
   if (kind === "calendar") {
-    const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-    const selected = new Date(date + "T00:00:00Z");
-    const weekStart = new Date(selected);
-    weekStart.setUTCDate(selected.getUTCDate() - (selected.getUTCDay() + 6) % 7);
-    const month = new Date(date.slice(0, 7) + "-01T00:00:00Z");
-    const monthLabel = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" }).format(month);
-    const count = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + 1, 0)).getUTCDate();
-    const days = Array.from({ length: 7 }, (_, i) => {
-      const day = new Date(weekStart);
-      day.setUTCDate(weekStart.getUTCDate() + i);
-      return {
-        date: day.toISOString().slice(0, 10),
-        label: weekdays[i] + ", " + new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", timeZone: "UTC" }).format(day),
-        shortLabel: String(day.getUTCDate()),
-      };
-    });
-    const cells = [
-      ...Array.from({ length: (month.getUTCDay() + 6) % 7 }, () => null),
-      ...Array.from({ length: count }, (_, i) => ({
-        date: date.slice(0, 7) + "-" + String(i + 1).padStart(2, "0"),
-        label: monthLabel.split(" ")[0] + " " + (i + 1),
-        shortLabel: String(i + 1),
-      })),
-    ];
-    return (
-      <CalendarPage
-        state={{
-          kind: "ready",
-          rows: [
-            {
-              id: "m3",
-              date: session.date,
-              title: pilotClass.title,
-              timeLabel: session.timeLabel,
-              description: session.detail,
-            },
-          ],
-        }}
-        context="Community learning"
-        period={monthLabel}
-        timezone="Pacific time"
-        weekdays={weekdays}
-        cells={cells}
-        weekDays={days}
-        selectedDate={date}
-        onDateChange={setDate}
-        onEntryOpen={() => go(routes.event.path)}
-        view={view}
-        onViewChange={setView}
-      />
-    );
+    return <ReferenceCalendar persona={persona} state={state} update={update} go={go} />;
   }
   const result = progress(state);
   return (

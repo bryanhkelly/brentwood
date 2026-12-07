@@ -18,6 +18,7 @@ export type ScheduleEntry = {
   title: string;
   timeLabel: string;
   description?: string;
+  sourceLabel?: string;
   status?: ReactNode;
 };
 
@@ -75,7 +76,7 @@ export function WeeklyAgenda({
                   <Inline align="start" justify="between" gap="standard">
                     <Stack gap="compact" className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                       <Typography variant="caption" tone="muted">
-                        {entry.timeLabel}
+                        {entry.timeLabel}{entry.sourceLabel ? " · " + entry.sourceLabel : ""}
                       </Typography>
                       <Typography as="h3" variant="subheading">
                         {entry.title}
