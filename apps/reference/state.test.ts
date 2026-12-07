@@ -37,7 +37,15 @@ import {
   notificationDeliveryHistory,
   manageNotification,
 } from "./notification-state.ts";
-import { assignmentPath, classPath, classWorkPath, messageThreadPath, resolveRoute, routes, staffClassPath } from "./routes.ts";
+import {
+  assignmentPath,
+  classPath,
+  classWorkPath,
+  messageThreadPath,
+  resolveRoute,
+  routes,
+  staffClassPath,
+} from "./routes.ts";
 import { acceptFaculty, approveOffering, inviteFaculty, publishOffering, submitOffering } from "./educator-state.ts";
 import { confirmCompletion, issueCompletion } from "../../src/reference/fixtures/completion-state.ts";
 import { publishCurriculum } from "../../src/reference/fixtures/curriculum-state.ts";
@@ -2285,7 +2293,10 @@ test("teacher-authored Class participation requires enrollment and uses only pin
   const first = publishCurriculum(seed.educatorCurriculum);
   const later = publishCurriculum({
     ...first,
-    draft: [...first.draft, { id: "future", kind: "content", title: "Future content", body: "Later version", points: "" }],
+    draft: [
+      ...first.draft,
+      { id: "future", kind: "content", title: "Future content", body: "Later version", points: "" },
+    ],
   });
   const affiliated = acceptFaculty(inviteFaculty(seed.practice));
   const proposed = submitOffering(affiliated, first, {
@@ -2312,9 +2323,8 @@ test("teacher-authored Class participation requires enrollment and uses only pin
 
 test("SHCU executive evidence excludes unrelated institutions and follows participant activity", () => {
   const state = initialState();
-  const measures = (value: typeof state) => Object.fromEntries(
-    organizationReport(value, "shcu")!.measures.map((row) => [row.id, row.value]),
-  );
+  const measures = (value: typeof state) =>
+    Object.fromEntries(organizationReport(value, "shcu")!.measures.map((row) => [row.id, row.value]));
   assert.equal(measures(state).reach, 2);
   assert.equal(measures(state).registrations, 2);
   assert.equal(measures(state).activities, 3);
@@ -2340,7 +2350,10 @@ test("SHCU executive evidence excludes unrelated institutions and follows partic
   assert.equal(measures(next)["activity-completions"], 1);
   assert.equal(measures(next)["in-progress"], 1);
   assert.equal(measures(next).reach, 2);
-  assert.deepEqual(organizationReport(state, "national-denomination"), organizationReport(next, "national-denomination"));
+  assert.deepEqual(
+    organizationReport(state, "national-denomination"),
+    organizationReport(next, "national-denomination"),
+  );
   assert.equal(resolveRoute("/executive/shcu").kind, "shcuExecutive");
   assert.equal(resolveRoute("/personal-learning/classes/demo-shcu-digital").kind, "personalLearningClass");
   assert.deepEqual(organizationReportLinks("shcu", true), []);
@@ -2348,17 +2361,32 @@ test("SHCU executive evidence excludes unrelated institutions and follows partic
 
 test("participant goals and feedback are optional, scoped, persisted and suppressed for small cohorts", () => {
   const state = initialState();
-  const profile = { goals: ["Digital confidence" as const], shareAggregate: true, reflections: {
-    "demo-finance": { satisfaction: 5, confidenceBefore: 2, confidenceAfter: 4 },
-    "demo-shcu-digital": { satisfaction: 4 },
-  } };
-  const participantIntelligence = saveParticipantProfile(state.participantIntelligence, state.personalLearning, "adult", profile);
+  const profile = {
+    goals: ["Digital confidence" as const],
+    shareAggregate: true,
+    reflections: {
+      "demo-finance": { satisfaction: 5, confidenceBefore: 2, confidenceAfter: 4 },
+      "demo-shcu-digital": { satisfaction: 4 },
+    },
+  };
+  const participantIntelligence = saveParticipantProfile(
+    state.participantIntelligence,
+    state.personalLearning,
+    "adult",
+    profile,
+  );
   assert.equal(participantIntelligence.adult?.goals[0], "Digital confidence");
   assert.equal(participantIntelligence.adult?.reflections["demo-finance"]?.satisfaction, 5);
   assert.equal(participantIntelligence.adult?.reflections["demo-shcu-digital"], undefined);
   assert.equal(participantIntelligence.olderAdult, undefined);
   const restored = restoreState(JSON.stringify({ ...state, participantIntelligence }));
   assert.deepEqual(restored.participantIntelligence, participantIntelligence);
-  assert.deepEqual(aggregateParticipantEvidence(participantIntelligence, state.personalLearning, ["demo-shcu-digital"]), { goals: null, feedback: null, confidence: null });
-  assert.equal(saveParticipantProfile(participantIntelligence, state.personalLearning, "shcuExecutive", profile), participantIntelligence);
+  assert.deepEqual(
+    aggregateParticipantEvidence(participantIntelligence, state.personalLearning, ["demo-shcu-digital"]),
+    { goals: null, feedback: null, confidence: null },
+  );
+  assert.equal(
+    saveParticipantProfile(participantIntelligence, state.personalLearning, "shcuExecutive", profile),
+    participantIntelligence,
+  );
 });
