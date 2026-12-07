@@ -24,6 +24,7 @@ import {
   typography,
   validWebsiteDraft,
   type WebsiteSnapshot,
+  type WebsiteProgram,
   type LaunchSnapshot,
 } from "./site-launch-state";
 import {
@@ -51,7 +52,7 @@ export function WebsiteBrandExample({
   siteName: string;
   faculty: string;
   siteStory?: LaunchSnapshot["planning"]["site"];
-  programs?: readonly { title: string; faculty: string; detail: string }[];
+  programs?: readonly WebsiteProgram[];
   onReturn?: () => void;
   onPublicPreview?: () => void;
 }) {
@@ -127,7 +128,7 @@ function WebsitePreviewContent({
   programs,
 }: {
   content: ReturnType<typeof initialWebsiteDraft>;
-  programs?: readonly { title: string; faculty: string; detail: string }[];
+  programs?: readonly WebsiteProgram[];
 }) {
   const [selectedPage, setPage] = useState("home");
   const order = enabledWebsitePages(content);
@@ -175,9 +176,9 @@ export function PublishedWebsiteExample({
 }: {
   state: WebsiteSnapshot;
   onReturn: () => void;
-  onRegistration: () => void;
+  onRegistration: (id: string) => void;
   enrollmentOpen: boolean;
-  programs?: readonly { title: string; faculty: string; detail: string }[];
+  programs?: readonly WebsiteProgram[];
 }) {
   const revision = state.revisions.find((item) => item.id === state.published);
   return (
@@ -203,11 +204,32 @@ export function PublishedWebsiteExample({
         >
           {revision && <WebsitePreviewContent content={revision.content} programs={programs} />}
         </ArtifactPreview>
-        {revision && (
-          <Button disabled={!enrollmentOpen} onClick={onRegistration}>
-            Register for AI & Digital Skills
-          </Button>
-        )}
+        {revision && programs?.length ? (
+          <Stack>
+            <Typography as="h2" variant="section">
+              Registration
+            </Typography>
+            {programs.map((program) => (
+              <Stack key={program.id} gap="compact">
+                <Typography as="p">{program.title}</Typography>
+                <Typography as="p" variant="caption" tone="muted">
+                  {program.registered
+                    ? "Already registered"
+                    : enrollmentOpen && program.registrationOpen
+                      ? "Registration available"
+                      : "Registration not open"}
+                </Typography>
+                <Button
+                  disabled={!enrollmentOpen || !program.registrationOpen || program.registered}
+                  onClick={() => onRegistration(program.id)}
+                >
+                  {program.registered ? "Registered for " : "Register for "}
+                  {program.title}
+                </Button>
+              </Stack>
+            ))}
+          </Stack>
+        ) : null}
       </Stack>
     </PageFrame>
   );
