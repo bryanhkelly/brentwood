@@ -863,6 +863,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         state={state}
         update={update}
         go={navigate}
+        showGuidanceChecklist={accountValues.guidanceLevel === "Enhanced" && accountValues.guidanceChecklist !== "Hide"}
+        onDismissGuidance={() => saveAccountValues({ ...accountValues, guidanceChecklist: "Hide" })}
       />
     );
   } else if (isShared) {
