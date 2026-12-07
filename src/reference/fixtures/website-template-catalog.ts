@@ -56,6 +56,21 @@ export const siteTemplateContracts = [
   { code: "interest-event", name: "Interest Event" },
 ] as const;
 
+// Public-site color samples recovered from CAN OS site-theme.ts. These are
+// website identity data, not replacements for Brentwood application tokens.
+export const sitePaletteChoices = [
+  { id: "signature", label: "Signature", colors: ["#112d34", "#315d4c", "#bb8a48"] },
+  { id: "heritage", label: "Heritage", colors: ["#162b45", "#354f65", "#9d7136"] },
+  { id: "forest", label: "Forest", colors: ["#173e35", "#42624c", "#b08040"] },
+  { id: "copper", label: "Copper", colors: ["#4a3028", "#734f42", "#a2643d"] },
+  { id: "coastal", label: "Coastal", colors: ["#174153", "#427a78", "#956e3e"] },
+  { id: "harbor", label: "Harbor", colors: ["#561c31", "#793a4c", "#c98883"] },
+].map(({ id, label, colors }) => ({
+  id,
+  label,
+  swatches: colors.map((color, index) => ({ label: ["Primary", "Secondary", "Accent"][index]!, color })),
+}));
+
 type Rectangle = readonly [number, number, number, number, number?];
 export const structuralLayouts: Record<string, readonly Rectangle[]> = {
   heritage: [
