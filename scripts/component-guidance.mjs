@@ -85,7 +85,7 @@ const groups = [
     "Expose readable learning state, row/control labels, keyboard access and alternatives to visual-only evidence.",
   ],
   [
-    "workspace/communication-fields workspace/communications-pages workspace/recipient-selection workspace/notification-feed workspace/notifications-page workspace/assistant-message workspace/link-sharing workspace/external-integration",
+    "workspace/communication-fields workspace/communications-pages workspace/campaign-detail-page workspace/recipient-selection workspace/notification-feed workspace/notifications-page workspace/assistant-message workspace/link-sharing workspace/external-integration",
     "Communication",
     "Compose caller-authorized messaging, recipient and integration experiences.",
     "Sending messages, inferring consent, or granting integration access within the view.",

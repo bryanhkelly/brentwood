@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  CampaignDetailPage,
   ActionDialog,
   Breadcrumbs,
   Button,
@@ -570,6 +571,7 @@ export function CampaignOperations({
   initialName,
   initialContent,
 }: { initialName?: string; initialContent?: string } = {}) {
+  const [name, setName] = useState(initialName ?? "December learning preview");
   const [state, setState] = useState<"draft" | "scheduled" | "sent" | "cancelled">("draft");
   const [audience, setAudience] = useState<AudienceName>("Interested families");
   const [content, setContent] = useState(initialContent ?? "Join us for the December learning preview.");
@@ -578,6 +580,7 @@ export function CampaignOperations({
   const [time, setTime] = useState("09:00");
   const [zone, setZone] = useState("America/New_York");
   const [snapshot, setSnapshot] = useState<null | {
+    name: string;
     audience: AudienceName;
     content: string;
     sender: string;
@@ -588,9 +591,9 @@ export function CampaignOperations({
     suppressed: { name: string; reason: string }[];
   }>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
-  const locked = state === "scheduled" || state === "sent";
   const projection = audienceCatalog[audience];
-  const shown = snapshot ?? {
+  const projectionView = {
+    name,
     audience,
     content,
     sender,
@@ -600,15 +603,10 @@ export function CampaignOperations({
     consented: projection.consented.map((person) => ({ name: person.name, outcome: "Pending" as RecipientOutcome })),
     suppressed: [...projection.suppressed],
   };
-  const sentCount = state === "sent" ? shown.consented.length : 0;
-  const deliveredCount =
-    state === "sent" ? shown.consented.filter((person) => person.outcome === "Delivered").length : 0;
-  const failedCount = state === "sent" ? shown.consented.filter((person) => person.outcome === "Failed").length : 0;
-  const zoneLabel =
-    zone === "America/New_York" ? "Eastern Time" : zone === "America/Los_Angeles" ? "Pacific Time" : "UTC";
   function schedule() {
     const source = audienceCatalog[audience];
     setSnapshot({
+      name,
       audience,
       content,
       sender,
@@ -644,163 +642,34 @@ export function CampaignOperations({
     );
   }
   return (
-    <PageFrame width="wide" aria-labelledby="campaign-title">
-      <PageHeader
-        titleId="campaign-title"
-        title="Campaign operations"
-        eyebrow="Communications"
-        subtitle="Scheduling freezes the audience, content, sender and delivery window."
-        actions={
-          <StatusBadge
-            tone={
-              state === "sent"
-                ? "success"
-                : state === "scheduled"
-                  ? "info"
-                  : state === "cancelled"
-                    ? "danger"
-                    : "neutral"
-            }
-          >
-            {state}
-          </StatusBadge>
-        }
-      />
-      <Grid columns={2}>
-        <Panel title="Campaign draft">
-          <Stack>
-            <Field label="Campaign name">
-              <Input defaultValue={initialName ?? "December learning preview"} readOnly={locked} />
-            </Field>
-            <Field label="Message">
-              <Textarea value={content} disabled={locked} onChange={(event) => setContent(event.target.value)} />
-            </Field>
-            <section aria-label="Message preview">
-              <Typography as="h3" variant="subheading">
-                Message preview
-              </Typography>
-              <Typography as="p" variant="body">
-                {content}
-              </Typography>
-            </section>
-            <Field label="Sender identity">
-              <Select value={sender} disabled={locked} onChange={(event) => setSender(event.target.value)}>
-                <option>Cedar Learning &lt;updates@example.com&gt;</option>
-                <option>North site &lt;north@example.com&gt;</option>
-              </Select>
-            </Field>
-            <Field label="Authorized audience">
-              <Select
-                value={audience}
-                disabled={locked}
-                onChange={(event) => setAudience(event.target.value as AudienceName)}
-              >
-                <option>Interested families</option>
-                <option>Admitted applicants</option>
-                <option>Active learners</option>
-              </Select>
-            </Field>
-            <Field label="Send date">
-              <Input type="date" value={date} disabled={locked} onChange={(event) => setDate(event.target.value)} />
-            </Field>
-            <Field label="Send time">
-              <Input type="time" value={time} disabled={locked} onChange={(event) => setTime(event.target.value)} />
-            </Field>
-            <Field label="Send timezone">
-              <Select value={zone} disabled={locked} onChange={(event) => setZone(event.target.value)}>
-                <option value="America/Los_Angeles">Pacific Time</option>
-                <option value="America/New_York">Eastern Time</option>
-                <option value="UTC">UTC</option>
-              </Select>
-            </Field>
-            {state === "draft" && (
-              <Button className="self-start" onClick={schedule}>
-                Schedule campaign
-              </Button>
-            )}
-            {state === "scheduled" && (
-              <Inline>
-                <Button onClick={reconcile}>Record delivery results</Button>
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setState("cancelled");
-                    setSnapshot(null);
-                  }}
-                >
-                  Cancel scheduled campaign
-                </Button>
-              </Inline>
-            )}
-            {state === "cancelled" && (
-              <Button className="self-start" onClick={() => setState("draft")}>
-                Return to draft
-              </Button>
-            )}
-            {state === "sent" && failedCount > 0 && (
-              <Button className="self-start" onClick={retry}>
-                Retry failed deliveries
-              </Button>
-            )}
-          </Stack>
-        </Panel>
-        <Panel title={snapshot ? "Frozen campaign" : "Eligibility projection"}>
-          <Stack>
-            <RecordFacts
-              items={[
-                { label: "Audience", value: shown.audience },
-                { label: "Sender", value: shown.sender },
-                { label: "Schedule", value: `${shown.date} ${shown.time} ${snapshot ? zoneLabel : zoneLabel}` },
-                { label: "Consented recipients", value: String(shown.consented.length) },
-                { label: "Suppressed", value: String(shown.suppressed.length) },
-                { label: "Sent", value: state === "sent" ? String(sentCount) : "Not sent" },
-                { label: "Delivered", value: state === "sent" ? String(deliveredCount) : "Not reconciled" },
-                { label: "Failed", value: state === "sent" ? String(failedCount) : "Not reconciled" },
-              ]}
-            />
-            <Typography as="h3" variant="subheading">
-              Eligible recipients
-            </Typography>
-            <ul>
-              {shown.consented.map((person) => (
-                <li key={person.name}>
-                  {person.name} · {state === "sent" ? person.outcome : "Consented"}
-                </li>
-              ))}
-              {shown.suppressed.map((person) => (
-                <li key={person.name}>
-                  {person.name} · Suppressed · {person.reason}
-                </li>
-              ))}
-            </ul>
-            {snapshot && (
-              <Typography as="p" variant="body">
-                Scheduled content: {snapshot.content}
-              </Typography>
-            )}
-            {state === "sent" && (
-              <DirectoryTable
-                label="Delivery reconciliation"
-                caption="Recipient outcomes for the frozen campaign"
-                rows={[
-                  ...shown.consented.map((person) => ({ id: person.name, name: person.name, outcome: person.outcome })),
-                  ...shown.suppressed.map((person) => ({ id: person.name, name: person.name, outcome: "Suppressed" })),
-                ]}
-                rowKey={(row) => row.id}
-                columns={[
-                  { id: "name", title: "Recipient", render: (row) => row.name },
-                  { id: "outcome", title: "Outcome", render: (row) => row.outcome },
-                ]}
-              />
-            )}
-          </Stack>
-        </Panel>
-      </Grid>
-      <ToastRegion
-        toasts={toasts}
-        onDismiss={(id) => setToasts((current) => current.filter((toast) => toast.id !== id))}
-      />
-    </PageFrame>
+    <CampaignDetailPage
+      draft={{ name, audience, content, sender, date, time, zone }}
+      state={state}
+      projection={projectionView}
+      snapshot={snapshot}
+      audiences={Object.keys(audienceCatalog)}
+      senders={["Cedar Learning <updates@example.com>", "North site <north@example.com>"]}
+      canSchedule={!!name.trim() && !!content.trim() && !!date && !!time && projection.consented.length > 0}
+      onDraftChange={(draft) => {
+        setName(draft.name);
+        if (Object.hasOwn(audienceCatalog, draft.audience)) setAudience(draft.audience as AudienceName);
+        setContent(draft.content);
+        setSender(draft.sender);
+        setDate(draft.date);
+        setTime(draft.time);
+        setZone(draft.zone);
+      }}
+      onSchedule={schedule}
+      onReconcile={reconcile}
+      onCancel={() => {
+        setState("cancelled");
+        setSnapshot(null);
+      }}
+      onReturnToDraft={() => setState("draft")}
+      onRetry={retry}
+      toasts={toasts}
+      onDismissToast={(id) => setToasts((current) => current.filter((toast) => toast.id !== id))}
+    />
   );
 }
 

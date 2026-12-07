@@ -1194,7 +1194,9 @@
       "components": ["CampaignsPage", "CampaignDetailPage"],
       "legacySources": ["src/routes/operations.family-alerts.tsx", "src/routes/operations.family-alerts_.compose.tsx"],
       "requirements": "Campaign collection and record variants; avoid competing transport.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
+      "productionExport": "CampaignDetailPage",
+      "productionSource": "src/components/workspace/campaign-detail-page.tsx",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [

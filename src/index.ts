@@ -142,4 +142,5 @@ export * from "./components/workspace/learner-records-pages";
 export * from "./components/workspace/staff-instruction-pages";
 export * from "./components/workspace/collaboration-pages";
 export * from "./components/workspace/communications-pages";
+export * from "./components/workspace/campaign-detail-page";
 export * from "./components/workspace/enrollment-pages";
