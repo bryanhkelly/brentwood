@@ -82,6 +82,7 @@ export function LaunchExample({
     current.planning.program.interests.length > 0 &&
     JSON.stringify(planning.program) === JSON.stringify(current.planning.program);
   const normalizedFacility = restoreFacilityPlan(facilityDraft);
+  const completeDeviceRows = (facilityDraft.deviceCategories?.length ?? 0) === (normalizedFacility.deviceCategories?.length ?? 0);
   const selectedRoom = launchRooms(current).find((room) => room.id === roomId);
   const facilitySaved = !!selectedRoom && JSON.stringify(normalizedFacility) === JSON.stringify(restoreFacilityPlan(selectedRoom));
   const duplicateRoom = launchRooms(current).some(
@@ -169,9 +170,9 @@ export function LaunchExample({
         draft: facilityDraft,
         onChange: setFacilityDraft,
         saved: facilitySaved,
-        canSave: validFacilityPlan(normalizedFacility) && !facilitySaved && !duplicateRoom,
+        canSave: completeDeviceRows && validFacilityPlan(normalizedFacility) && !facilitySaved && !duplicateRoom,
         onSave: () => {
-          if (!validFacilityPlan(normalizedFacility) || duplicateRoom) return;
+          if (!completeDeviceRows || !validFacilityPlan(normalizedFacility) || duplicateRoom) return;
           if (roomId === "room") change({ facilityPlan: normalizedFacility });
           else {
             const next = saveAdditionalRoom(current, normalizedFacility, roomId === "new" ? undefined : roomId);
