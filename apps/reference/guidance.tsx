@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   GuidedExperience,
   initialGuidedExperienceState,
+  selectGuidanceSuggestion,
   type GuideDefinition,
   type GuidedExperienceState,
   type GuidanceLevel,
@@ -41,7 +42,7 @@ const destinations: Record<Persona, string> = {
   platform: routes.platform.path,
 };
 
-function guideFor(persona: Persona, pilot: PilotState): GuideDefinition {
+export function guideFor(persona: Persona, pilot: PilotState): GuideDefinition {
   if (persona === "siteHome") {
     return {
       id: "site-launch-workflow",
@@ -57,9 +58,9 @@ function guideFor(persona: Persona, pilot: PilotState): GuideDefinition {
         },
         {
           title: "Publish the public website",
-          description: "Prepare, approve and publish the website through Launch Studio.",
-          anchorId: "navigation:" + routes.launch.path,
-          href: "#" + routes.launch.path,
+          description: "Prepare, approve and publish the website in Website & Brand.",
+          anchorId: "website-brand.header",
+          href: "#" + routes.websiteBrand.path,
           completed: pilot.website.published !== null,
         },
         {
@@ -129,14 +130,8 @@ export function resetReferenceGuidance() {
 let sessionFallback: string | null = null;
 
 function claimSuggestion(persona: Persona, state: GuidedExperienceState, level: GuidanceLevel) {
-  const candidate = level === "Off"
-    ? null
-    : level !== "Minimal" && state.showTours && !state.completed && !state.dismissed
-      ? "tour"
-      : state.showAnnouncements && !state.announcementRead
-        ? "announcement"
-        : null;
-  if (!candidate) return "none";
+  const candidate = selectGuidanceSuggestion(state, level);
+  if (candidate === "none") return "none";
   const requested = persona + ":" + candidate;
   let claimed = sessionFallback;
   try {
