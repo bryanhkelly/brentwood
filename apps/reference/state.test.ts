@@ -440,6 +440,26 @@ test("launch readiness consumes current site, planning, staffing and safety evid
   assert.equal(archived.launch.review, false);
 });
 
+test("audience preparation is revisioned and independent of placement and staff authority", async () => {
+  const { saveAudienceDraft, submitAudienceDraft } =
+    await import("../../src/reference/fixtures/site-launch-state.ts");
+  const seed = initialState();
+  const family = saveAudienceDraft({}, "family", "Application notes", false);
+  assert.equal(submitAudienceDraft(family, "family"), family);
+  const ready = saveAudienceDraft(family, "family", "Application notes", true);
+  const submitted = submitAudienceDraft(ready, "family");
+  assert.equal(submitted.family?.submittedRevision, 2);
+  const student = saveAudienceDraft(submitted, "student", "Learning goals", true);
+  const staff = saveAudienceDraft(student, "staff", "Qualification notes", true);
+  assert.equal(staff.family?.submittedRevision, 2);
+  assert.equal(staff.staff?.submittedRevision, null);
+  const state = restoreState(JSON.stringify({ ...seed, launch: { ...seed.launch, audienceDrafts: staff } }));
+  assert.deepEqual(state.launch.audienceDrafts, staff);
+  assert.equal(state.applicantEnrolled, false);
+  assert.equal(state.launch.enrollment, false);
+  assert.equal(saveAudienceDraft(staff, "family", "New application notes", true).family?.submittedRevision, null);
+});
+
 test("outreach snapshots survive reload and only reviewed active email materials can seed campaigns", async () => {
   const { initialOutreachDraft, composeOutreach, saveOutreach, eligibleCampaign } =
     await import("../../src/reference/fixtures/outreach-state.ts");
