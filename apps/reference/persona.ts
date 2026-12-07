@@ -28,6 +28,8 @@ const adminRouteKinds = new Set<string>([
 ]);
 
 export function routePersona(route: ReturnType<typeof resolveRoute>): Persona | undefined {
+  if (route.kind === "launchOnboarding")
+    return route.audience === "family" ? "family" : route.audience === "staff" ? "teaching" : "dashboard";
   if (
     route.kind === "dashboard" ||
     route.kind === "learning" ||
