@@ -25,6 +25,15 @@ Use `GuidedExperience` for optional product tours and feature introductions. It 
 - Keep required safety notices, authorization prompts and transactional confirmations outside optional guidance preferences.
 - The reference application uses fictional persona-specific guides and browser-local state only; production storage, targeting, authoring and analytics belong to Becomuna. Anchored spotlights and task-driven walkthroughs require separate interaction and accessibility verification.
 
+### Guidance policy and anchors
+
+- Use the least intrusive form: static feature indicator, contextual teaching tip, embedded checklist, anchored walkthrough, then a learning panel. Critical actions use the existing confirmation pattern, not a training overlay.
+- Personal guidance levels are Enhanced, Standard, Minimal and Off. Enhanced may add an embedded checklist. Minimal permits feature-update suggestions only. Off never removes user-initiated help. A user may independently suppress tours and announcements.
+- Select a single proactive suggestion through the shared policy; the host applies safe-route eligibility and session frequency. Do not open overlays automatically or suggest during active edits, assessments or transactional decisions. Do not use animation, a permanent floating bubble, a scrim or low-contrast text to attract attention.
+- Use a stable `guidanceId` supplied to Button, Link, Field, ContentTab, PageHeader or ProductNavigationItem. The popover resolves the semantic identifier, not visible labels or arbitrary CSS selectors. Duplicate, missing or hidden targets fall back to the help launcher. Do not move user focus to the background target or synthesize a business action.
+- Steps may link to a destination and accept caller-observed completion evidence. A required incomplete step cannot advance. Navigation dismisses the optional layer; explicit reopening resumes saved progress. Never treat a walkthrough click as business success. The reference site launch checklist and walkthrough share the same evidence projection.
+- Retain native keyboard access and a named close action. Verify focus, contrast, narrow and RTL placement, target visibility and reduced motion. User-controlled guidance preferences are separate from mandatory operational notices and access policy.
+
 ## Language
 
 Use sentence case, plain language and consistent terminology. Prefer “Save changes”, “Remove participant”, “No matching records” and “Retry loading records” over vague labels. Give users enough information to recover. Do not claim success until the operation is actually confirmed. Do not infer authorization from hidden or disabled controls.
