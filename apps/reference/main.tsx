@@ -95,6 +95,7 @@ import {
   saveNote,
   storageKey,
   siteProjection,
+  websiteProgramProjection,
   type PilotState,
 } from "./state";
 
@@ -833,6 +834,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         }
         siteName={siteProjection(state).site}
         faculty={state.publicProfile.displayName}
+        siteStory={state.launch.planning.site}
+        programs={websiteProgramProjection(state)}
         onReturn={() => navigate(routes.launch.path)}
         onPublicPreview={() => navigate(routes.websitePreview.path)}
       />
@@ -842,6 +845,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       <PublishedWebsiteExample
         state={state.website}
         enrollmentOpen={state.launch.enrollment}
+        programs={websiteProgramProjection(state)}
         onReturn={() => navigate(routes.websiteBrand.path)}
         onRegistration={() => navigate(routes.registration.path)}
       />
