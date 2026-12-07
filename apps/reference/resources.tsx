@@ -165,7 +165,9 @@ export function StaffResources({ state, update }: { state: PilotState; update: (
               ))}
             </Select>
           </Field>
-          {!matchingDocuments.length && <Notice>No matching resources. Change the search or prepare a new document.</Notice>}
+          {!matchingDocuments.length && (
+            <Notice>No matching resources. Change the search or prepare a new document.</Notice>
+          )}
           {matchingDocuments.map((doc) => (
             <Panel key={doc.id} title={doc.versions.at(-1)?.title ?? doc.id}>
               <Stack>
