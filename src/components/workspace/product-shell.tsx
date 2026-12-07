@@ -33,6 +33,7 @@ export type ProductNavigationItem = {
   icon: ReactNode;
   href: string;
   current?: boolean;
+  guidanceId?: string;
 };
 export type ProductNavigationGroup = { id: string; label?: string; items: readonly ProductNavigationItem[] };
 
@@ -66,6 +67,7 @@ export function ProductNavigation({
               const link = (
                 <a
                   href={item.href}
+                  data-guidance-id={item.guidanceId}
                   aria-current={item.current ? "page" : undefined}
                   onClick={(event) => {
                     if (
