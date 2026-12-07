@@ -136,7 +136,6 @@ export function StaffClass({
   const scheduleRange = sessions[0]!.label + " – " + sessions.at(-1)!.label;
   const [tab, setTab] = useState(initialTab ?? "overview");
   const [attendance, setAttendance] = useState(state.attendance);
-  const [scores, setScores] = useState(state.scores);
   const [notice, setNotice] = useState("");
   const records: Record<string, Record<string, AttendanceRecord>> = Object.fromEntries(
     learners.map((row) => [
@@ -180,25 +179,37 @@ export function StaffClass({
           return [
             activity.id,
             {
-              value: record ? (grade?.points ?? "") : (scores[row.id + ":" + activity.id] ?? ""),
-              state: record
-                ? grade?.released
-                  ? "released"
-                  : grade
-                    ? "recorded"
-                    : "draft"
-                : activity.id === "a1"
-                  ? "released"
-                  : activity.id === "a2"
-                    ? "recorded"
-                    : "draft",
-              editable: !record && activity.id === "a3",
+              value: grade?.points ?? "",
+              state: grade?.released ? "released" : grade ? "recorded" : "draft",
+              editable: false,
             },
           ];
         }),
       ),
     ]),
   );
+  const submissionRows = state.assignments
+    .filter((record) => record.state === "published")
+    .flatMap((record) =>
+      learners.flatMap((learner) => {
+        const submission = assignmentSubmission(record, learner.id);
+        if (!submission.response) return [];
+        const grade = submission.grades.at(-1);
+        return [
+          {
+            id: record.id + ":" + learner.id,
+            learner: learner.label,
+            activity: record.title,
+            submitted: "Recorded",
+            status: {
+              label: grade?.released ? "Released" : grade ? "Awaiting release" : "Awaiting review",
+              tone: grade?.released ? ("success" as const) : ("attention" as const),
+            },
+            reviewAllowed: true,
+          },
+        ];
+      }),
+    );
   const facilitator = mode === "facilitator";
   const linkedLearners = learners.map((row) => ({ ...row, href: "#" + personRecordPath(row.id) }));
   const materials = licensedMaterials(
@@ -348,6 +359,17 @@ export function StaffClass({
         ),
         notice: notice === "Attendance saved." && <Notice tone="success">{notice}</Notice>,
       }}
+      submissions={
+        facilitator
+          ? undefined
+          : {
+              state: { kind: "ready", rows: submissionRows },
+              onReview: (id) => {
+                const [assignmentId, learnerId] = id.split(":");
+                if (assignmentId && learnerId) go(teacherAssignmentPath(assignmentId, learnerId));
+              },
+            }
+      }
       gradebook={
         facilitator
           ? undefined
@@ -360,26 +382,13 @@ export function StaffClass({
                 })),
                 records: scoreRecords,
                 keyboardNavigation: true,
-                onChange: (learner, activity, value) => {
-                  setScores((previous) => ({ ...previous, [learner + ":" + activity]: value }));
-                  setNotice("");
-                },
               },
               actions: (
-                <Button
-                  disabled={learners.some((row) => {
-                    const value = scores[row.id + ":a3"] ?? "";
-                    return value !== "" && (!/^\d+(\.\d+)?$/.test(value) || Number(value) > 15);
-                  })}
-                  onClick={() => {
-                    update({ ...state, scores });
-                    setNotice("Grading draft saved.");
-                  }}
-                >
-                  Save grading draft
+                <Button variant="outline" onClick={() => setTab("submissions")}>
+                  Review submissions
                 </Button>
               ),
-              notice: notice === "Grading draft saved." && <Notice tone="success">{notice}</Notice>,
+              notice: <Notice>Grade changes are recorded and released through the selected learner's submission.</Notice>,
             }
       }
     />

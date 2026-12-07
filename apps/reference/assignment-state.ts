@@ -248,6 +248,7 @@ export function restoreAssignments(
 ): AssignmentRecord[] {
   if (!Array.isArray(raw)) return initialAssignments();
   const rows: AssignmentRecord[] = [];
+  const originalFixtures = initialAssignments();
   for (const item of raw) {
     if (
       !item ||
@@ -268,9 +269,16 @@ export function restoreAssignments(
       continue;
     const submission = item.state === "published" ? restoreSubmission(item, item.max) : { grades: [] };
     const otherSubmissions: Record<string, AssignmentSubmission> = {};
-    if (item.state === "published" && item.otherSubmissions && typeof item.otherSubmissions === "object") {
+    if (item.state === "published") {
+      // Legacy demo saves contained only Alex's submission. Recover the other original synthetic fixture
+      // submissions, not arbitrary scores or new assignments, when upgrading that snapshot.
+      const fixture = originalFixtures.find((record) => record.id === item.id && record.max === item.max);
+      const source =
+        item.otherSubmissions && typeof item.otherSubmissions === "object"
+          ? item.otherSubmissions
+          : fixture?.otherSubmissions;
       for (const learnerId of allowedLearners.filter((id) => id !== "alex")) {
-        const restored = restoreSubmission(item.otherSubmissions[learnerId], item.max);
+        const restored = restoreSubmission(source?.[learnerId], item.max);
         if (restored.response) otherSubmissions[learnerId] = restored;
       }
     }

@@ -419,6 +419,17 @@ try {
   await verifySurface("instructor-attendance");
   await page.getByRole("tab", { name: "Gradebook" }).click();
   await verifySurface("instructor-gradebook");
+  await page.getByRole("tab", { name: "Submission review", exact: true }).click();
+  await page.getByRole("table", { name: "Submissions", exact: true }).waitFor();
+  await page.goto(origin + "/#/teaching/assignments/a2?learner=sam");
+  assert.equal(await page.getByLabel("Review learner").inputValue(), "sam");
+  await page.getByRole("button", { name: "Release grade", exact: true }).click();
+  await page.getByRole("button", { name: "Previous learner", exact: true }).click();
+  assert.equal(await page.getByLabel("Review learner").inputValue(), "jordan");
+  await page.getByRole("button", { name: "Release grade", exact: true }).waitFor();
+  await page.goto(origin + "/#/teaching/classes/digital?mode=instructor&tab=submissions");
+  await page.getByRole("tab", { name: "Submission review", selected: true }).waitFor();
+  await verifySurface("instructor-submissions");
   await page.goto(origin + "/#/family");
   await page.getByRole("heading", { name: /^Welcome,/, level: 1 }).waitFor();
   await page.getByText("3 of 3", { exact: true }).waitFor();

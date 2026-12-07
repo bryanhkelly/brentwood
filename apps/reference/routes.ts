@@ -872,7 +872,7 @@ export function resolveRoute(path: string) {
     try {
       const params = new URLSearchParams(recordQuery);
       const tab = params.get("tab");
-      if (tab !== null && !["overview", "roster", "schedule", "attendance", "gradebook", "resources"].includes(tab))
+      if (tab !== null && !["overview", "roster", "schedule", "attendance", "gradebook", "resources", "submissions"].includes(tab))
         return { kind: "missing" } as const;
       const mode = params.get("mode");
       if (mode !== null && mode !== "instructor" && mode !== "facilitator") return { kind: "missing" } as const;

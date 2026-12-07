@@ -1,5 +1,17 @@
 import { useState } from "react";
-import { Button, Field, Input, Notice, Panel, RecordFacts, Select, Stack, Textarea, Typography } from "@becomuna/brentwood";
+import {
+  Button,
+  Field,
+  Inline,
+  Input,
+  Notice,
+  Panel,
+  RecordFacts,
+  Select,
+  Stack,
+  Textarea,
+  Typography,
+} from "@becomuna/brentwood";
 import { DraftFeedback, type DraftAccess } from "./work-draft-feedback";
 import {
   assignmentStatus,
@@ -110,13 +122,18 @@ export function AssignmentDetail({
   const learnerId = staff ? selectedLearner : "alex";
   const learnerName = learners.find((learner) => learner.id === learnerId)?.label ?? "Alex Morgan";
   const learnerIds = learners.map((learner) => learner.id);
+  const learnerIndex = learnerIds.indexOf(learnerId);
   const submission = assignmentSubmission(record, learnerId);
   const responseKey = "dashboard:assignment-response:" + record.id + ":" + record.revision;
   const response = drafts.values[responseKey]?.response ?? "";
   const head = submission.grades.at(-1);
   const result = releasedGrade(record, learnerId);
   const gradeKey =
-    "teaching:assignment-grade:" + record.id + ":" + (learnerId === "alex" ? "" : learnerId + ":") + (head?.revision ?? 0);
+    "teaching:assignment-grade:" +
+    record.id +
+    ":" +
+    (learnerId === "alex" ? "" : learnerId + ":") +
+    (head?.revision ?? 0);
   const gradeFields = drafts.values[gradeKey] ?? {};
   const points = gradeFields.points ?? head?.points ?? "";
   const feedback = gradeFields.feedback ?? head?.feedback ?? "";
@@ -175,6 +192,25 @@ export function AssignmentDetail({
                 ))}
               </Select>
             </Field>
+            <Inline justify="between">
+              <Button
+                variant="outline"
+                disabled={learnerIndex <= 0}
+                onClick={() => setSelectedLearner(learnerIds[learnerIndex - 1]!)}
+              >
+                Previous learner
+              </Button>
+              <Typography as="p" tone="muted">
+                {learnerIndex + 1} of {learners.length}
+              </Typography>
+              <Button
+                variant="outline"
+                disabled={learnerIndex >= learners.length - 1}
+                onClick={() => setSelectedLearner(learnerIds[learnerIndex + 1]!)}
+              >
+                Next learner
+              </Button>
+            </Inline>
           </Stack>
         </Panel>
       )}

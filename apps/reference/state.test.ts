@@ -2091,3 +2091,16 @@ test("assignment submissions and grade releases remain independent for each enro
   assert.deepEqual(restoreState(JSON.stringify({ ...seed, assignments: released })).assignments, released);
   assert.equal(releaseAssignmentGrade(released, "a3", 1, "sam", roster), released);
 });
+
+test("legacy assignment snapshots recover only the original synthetic roster submissions", async () => {
+  const { assignmentSubmission, restoreAssignments } = await import("./assignment-state.ts");
+  const seed = initialState();
+  const legacy = seed.assignments.map((record) => {
+    const { otherSubmissions: _otherSubmissions, ...rest } = record;
+    return rest;
+  });
+  const restored = restoreAssignments(legacy);
+  assert.equal(assignmentSubmission(restored[0]!, "sam").grades[0]?.points, "16");
+  assert.equal(assignmentSubmission(restored[2]!, "sam").response, undefined);
+  assert.equal(assignmentSubmission(restored[0]!, "applicant").response, undefined);
+});
