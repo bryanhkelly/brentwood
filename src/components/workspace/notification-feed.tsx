@@ -101,10 +101,10 @@ function NotificationRow({
       )}
       <div className="min-w-0 flex-1">
         {item.context && <p className="mb-0.5 text-xs text-muted-foreground [overflow-wrap:anywhere]">{item.context}</p>}
-        <h3 className={cn("text-sm leading-5 [overflow-wrap:anywhere]", unread ? "font-semibold" : "font-medium")}>
+        <h2 className={cn("text-sm leading-5 [overflow-wrap:anywhere]", unread ? "font-semibold" : "font-medium")}>
           {item.href ? <Link href={item.href} variant="standalone" onClick={navigate}>{item.title}</Link> : item.title}
           {unread && <span className="sr-only"> · {strings.feed.unread}</span>}
-        </h3>
+        </h2>
         <p className="mt-0.5 whitespace-pre-wrap text-sm leading-5 text-muted-foreground [overflow-wrap:anywhere]">{item.body}</p>
         <Inline gap="compact" className="mt-1">
           <Timestamp value={item.occurredAt} relativeTo={now} timeZone={timeZone} className="text-xs text-muted-foreground" />

@@ -232,3 +232,13 @@ export function manageNotification(values: Record<string, string>, item: Notific
   }
   return next;
 }
+
+/** Apply a batch as one owner state transition, preserving recipient checks. */
+export function changeNotificationStatuses(
+  state: PilotState,
+  persona: Persona,
+  ids: readonly string[],
+  status: NotificationItem["status"],
+): PilotState {
+  return ids.reduce((next, id) => changeNotificationStatus(next, persona, id, status), state);
+}
