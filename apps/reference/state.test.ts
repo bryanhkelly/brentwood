@@ -1465,3 +1465,32 @@ test("enrollment seat holds and waitlist are distinct from placement", async () 
   assert.equal(promoted.applicantSeat, "held");
   assert.equal(registerPilotApplicant(promoted, "registrar").applicantEnrolled, true);
 });
+
+test("assignment draft, submission, finalization and release are separate persisted revisions", async () => {
+  const {
+    saveAssignmentDraft,
+    publishAssignment,
+    submitAssignment,
+    finalizeAssignmentGrade,
+    releaseAssignmentGrade,
+    releasedGrade,
+  } = await import("./assignment-state.ts");
+  const seed = initialState();
+  const draft = saveAssignmentDraft(seed.assignments, { title: "New task", instructions: "Explain evidence", max: 10 });
+  const id = draft.at(-1)!.id;
+  assert.equal(submitAssignment(draft, id, "Too early"), draft);
+  assert.equal(publishAssignment(draft, id, 2), draft);
+  const published = publishAssignment(draft, id, 1);
+  const submitted = submitAssignment(published, id, "My evidence");
+  assert.equal(submitAssignment(submitted, id, "Duplicate"), submitted);
+  assert.equal(finalizeAssignmentGrade(submitted, id, 0, "11", ""), submitted);
+  const graded = finalizeAssignmentGrade(submitted, id, 0, "8", "Good work");
+  assert.equal(releasedGrade(graded.at(-1)!), undefined);
+  const released = releaseAssignmentGrade(graded, id, 1);
+  assert.equal(releasedGrade(released.at(-1)!)?.points, "8");
+  const corrected = finalizeAssignmentGrade(released, id, 1, "9", "Updated", "Rubric correction");
+  assert.equal(releasedGrade(corrected.at(-1)!)?.points, "8");
+  const second = releaseAssignmentGrade(corrected, id, 2);
+  assert.equal(releasedGrade(second.at(-1)!)?.points, "9");
+  assert.deepEqual(restoreState(JSON.stringify({ ...seed, assignments: second })).assignments, second);
+});

@@ -120,18 +120,30 @@ export function StaffClass({
       ),
     ]),
   );
+  const gradeActivities = [
+    ...activities,
+    ...state.assignments
+      .filter((record) => record.state === "published" && !activities.some((item) => item.id === record.id))
+      .map((record) => ({ id: record.id, label: record.title, max: record.max, detail: record.instructions })),
+  ];
   const scoreRecords: Record<string, Record<string, ScoreRecord>> = Object.fromEntries(
     learners.map((row) => [
       row.id,
       Object.fromEntries(
-        activities.map((activity) => [
-          activity.id,
-          {
-            value: scores[row.id + ":" + activity.id] ?? "",
-            state: activity.id === "a1" ? "released" : activity.id === "a2" ? "recorded" : "draft",
-            editable: activity.id === "a3",
-          },
-        ]),
+        gradeActivities.map((activity) => {
+          const record = row.id === "alex" ? state.assignments.find((item) => item.id === activity.id) : undefined;
+          const grade = record?.grades.at(-1);
+          return [
+            activity.id,
+            {
+              value: record ? grade?.points ?? "" : scores[row.id + ":" + activity.id] ?? "",
+              state: record
+                ? grade?.released ? "released" : grade ? "recorded" : "draft"
+                : activity.id === "a1" ? "released" : activity.id === "a2" ? "recorded" : "draft",
+              editable: !record && activity.id === "a3",
+            },
+          ];
+        }),
       ),
     ]),
   );
@@ -192,6 +204,11 @@ export function StaffClass({
               Open attendance
             </Button>
           </Panel>
+          {!facilitator && (
+            <Panel title="Assignments and submissions">
+              <Link href={"#" + routes.assignments.path}>Manage Class assignments</Link>
+            </Panel>
+          )}
           <ContextCalendar state={state} persona={facilitator ? "facilitation" : "teaching"} scope="class" />
         </Stack>
       }
@@ -254,7 +271,7 @@ export function StaffClass({
           : {
               matrix: {
                 learners,
-                activities,
+                activities: gradeActivities,
                 records: scoreRecords,
                 keyboardNavigation: true,
                 onChange: (learner, activity, value) => {

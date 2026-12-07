@@ -14,7 +14,8 @@ import {
   type NotificationItem,
 } from "@becomuna/brentwood";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning";
-import { activities } from "../../src/reference/fixtures/pilot-teaching";
+import { AssignmentAuthor, AssignmentDetail } from "./assignment-workflow";
+import { assignmentStatus, releasedGrade } from "./assignment-state";
 import { routes, accountSectionPath, assignmentPath, calendarPath, type CalendarScope } from "./routes";
 import {
   notificationItems,
@@ -78,28 +79,35 @@ export function SharedExperience({
   const [selected, setSelected] = useState(threadId === "welcome");
   const [draft, setDraft] = useState({ subject: "", body: "" });
   const [filter, setFilter] = useState<"all" | "unread">("all");
+  const [creatingAssignment, setCreatingAssignment] = useState(false);
 
   if (kind === "assignments" || kind === "grades") {
-    const permitted = ["dashboard", "family", "teaching", "registrar", "siteHome"].includes(persona);
-    const assignment = assignmentId && permitted ? activities.find((item) => item.id === assignmentId) : undefined;
+    const staff = persona === "teaching";
+    const permitted = staff || persona === "dashboard" || persona === "family" || persona === "registrar" || persona === "siteHome";
+    const visible = permitted ? state.assignments.filter((record) => staff || record.state === "published") : [];
+    const assignment = visible.find((record) => record.id === assignmentId);
     const dueDate = assignment?.dueDate;
-    const rows = activities
+    const rows = visible
       .filter(
-        (a) =>
-          (!assignmentId || (permitted && a.id === assignmentId)) &&
-          (kind === "assignments" || a.id === "a1") &&
-          (assignmentId || a.label.toLowerCase().includes(query.toLowerCase())),
+        (record) =>
+          (!assignmentId || record.id === assignmentId) &&
+          (kind === "assignments" || !!releasedGrade(record)) &&
+          (assignmentId || record.title.toLowerCase().includes(query.toLowerCase())),
       )
-      .map((a) => ({
-        id: a.id,
-        title: a.label,
-        className: pilotClass.title,
-        detail: a.detail,
-        due: a.dueDate ? a.dueDate + " · 5:00 PM Pacific" : undefined,
-        openAllowed: permitted && kind === "assignments" && !assignmentId,
-        status: { label: a.id === "a1" ? "Released" : "Assigned", tone: "info" as const },
-        releasedResult: a.id === "a1" ? state.scores["alex:a1"] + " / " + a.max : undefined,
-      }));
+      .map((record) => {
+        const result = releasedGrade(record);
+        return {
+          id: record.id,
+          title: record.title,
+          className: pilotClass.title,
+          detail: String(record.max) + " points",
+          due: record.dueDate ? record.dueDate + " · 5:00 PM Pacific" : undefined,
+          openAllowed: kind === "assignments" && !assignmentId,
+          status: { label: assignmentStatus(record, staff), tone: "info" as const },
+          releasedResult: result ? result.points + " / " + record.max : undefined,
+          feedback: result?.feedback,
+        };
+      });
     if (kind === "grades" && (persona === "dashboard" || persona === "family"))
       rows.push(
         ...academicGradeRows(state.academicRecord)
@@ -115,7 +123,7 @@ export function SharedExperience({
       <LearnerWorkPage
         view={kind}
         state={
-          assignmentId && !assignment
+          !permitted || (assignmentId && !assignment)
             ? { kind: "restricted", message: "This assignment is unavailable in your workspace." }
             : { kind: "ready", rows }
         }
@@ -129,19 +137,32 @@ export function SharedExperience({
             </Link>
           ) : undefined
         }
+        actions={
+          staff && kind === "assignments" && !assignmentId ? (
+            <Button onClick={() => setCreatingAssignment(!creatingAssignment)}>
+              {creatingAssignment ? "Cancel creation" : "Create assignment"}
+            </Button>
+          ) : undefined
+        }
         detail={
-          assignment && (
-            <Panel title={assignment.label} description={pilotClass.title}>
-              <RecordFacts
-                items={[
-                  { label: "Assignment", value: assignment.label },
-                  { label: "Class", value: pilotClass.title },
-                  { label: "Points", value: String(assignment.max) },
-                  { label: "Deadline", value: dueDate ? dueDate + " · 5:00 PM Pacific" : "No deadline recorded" },
-                ]}
-              />
-            </Panel>
-          )
+          assignment ? (
+            <AssignmentDetail
+              key={assignment.id}
+              record={assignment}
+              records={state.assignments}
+              persona={persona}
+              update={(assignments) => update({ ...state, assignments })}
+            />
+          ) : staff && creatingAssignment ? (
+            <AssignmentAuthor
+              records={state.assignments}
+              onSave={(assignments) => {
+                update({ ...state, assignments });
+                setCreatingAssignment(false);
+                go(assignmentPath(assignments.at(-1)!.id));
+              }}
+            />
+          ) : undefined
         }
       />
     );

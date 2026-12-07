@@ -51,7 +51,6 @@ import {
   type CalendarScope,
 } from "./routes";
 import { instructorFor, type PilotState } from "./state";
-import { activities } from "../../src/reference/fixtures/pilot-teaching";
 import { canViewEvent, canRegisterEvent, changeEvent, eventCounts } from "./event-state";
 import { communityEventPath } from "./routes";
 import { serviceSlots } from "./professional-state";
@@ -185,17 +184,17 @@ export function projectCalendar(state: PilotState, persona: Persona): Entry[] {
   }
   if (academic) {
     rows.push(
-      ...activities
-        .filter((activity) => activity.dueDate)
+      ...state.assignments
+        .filter((activity) => activity.state === "published" && activity.dueDate)
         .map((activity): Entry => ({
           id: "due-" + activity.id,
           date: activity.dueDate!,
-          title: activity.label,
+          title: activity.title,
           assignmentId: activity.id,
           timeLabel: "Due 5:00 PM",
           startMinute: 1020,
           sourceLabel: "Assignments",
-          description: pilotClass.title + " · " + activity.detail,
+          description: pilotClass.title + " · " + activity.max + " points",
           organizer: instructorFor(state).name,
         })),
     );

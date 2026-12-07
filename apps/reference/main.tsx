@@ -40,7 +40,7 @@ import "../../src/library.css";
 import "../../src/fonts.css";
 import { restoreClassroomLearner } from "../../src/reference/fixtures/classroom-state";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
-import { activities } from "../../src/reference/fixtures/pilot-teaching";
+import { assignmentStatus, releasedGrade } from "./assignment-state";
 import { launchSchedule } from "../../src/reference/fixtures/site-launch-state";
 import {
   accountSectionPath,
@@ -629,11 +629,13 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           {
             id: "assignment-records",
             label: "Assignments",
-            items: activities.map((activity) => ({
-              path: assignmentPath(activity.id),
-              label: activity.label,
-              detail: pilotClass.title + " · " + activity.detail,
-            })),
+            items: state.assignments
+              .filter((record) => record.state === "published" || activeRole === "teaching")
+              .map((record) => ({
+                path: assignmentPath(record.id),
+                label: record.title,
+                detail: pilotClass.title + " · " + record.max + " points",
+              })),
           },
           {
             id: "resource-records",
@@ -985,26 +987,29 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             href: "#/calendar/session/m3",
           },
         ]}
-        tasks={activities
-          .filter((activity) => activity.id !== "a1")
-          .map((activity) => ({
-            id: activity.id,
-            title: activity.label,
+        tasks={state.assignments
+          .filter((record) => record.state === "published" && !releasedGrade(record))
+          .map((record) => ({
+            id: record.id,
+            title: record.title,
             description: pilotClass.title,
-            status: "Assigned",
+            status: assignmentStatus(record),
             actionLabel: "View assignment",
             actionAllowed: true,
           }))}
         onTaskOpen={(id) => navigate(assignmentPath(id))}
-        releasedGrades={[
-          {
-            id: "a1",
-            title: activities[0]!.label,
-            description: pilotClass.title,
-            meta: state.scores["alex:a1"] + " / " + activities[0]!.max,
-            href: "#" + routes.grades.path,
-          },
-        ]}
+        releasedGrades={state.assignments.flatMap((record) => {
+          const grade = releasedGrade(record);
+          return grade
+            ? [{
+                id: record.id,
+                title: record.title,
+                description: pilotClass.title,
+                meta: grade.points + " / " + record.max,
+                href: "#" + routes.grades.path,
+              }]
+            : [];
+        })}
         community={[
           {
             id: "groups",
@@ -1402,7 +1407,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         onManageNotification={(item, action) =>
           saveAccountValues(manageNotification(accountValues, item, action, new Date().toISOString()))
         }
-        key={route.kind + activeRole + epoch + (route.kind === "messages" ? path : "")}
+        key={route.kind + activeRole + epoch + (route.kind === "messages" || route.kind === "assignments" ? path : "")}
         kind={route.kind as SharedKind}
         calendarDate={route.kind === "calendar" && "date" in route ? route.date : undefined}
         calendarScope={"scope" in route ? route.scope : undefined}

@@ -591,7 +591,7 @@ export function resolveRoute(path: string) {
     }
     return { kind: "missing" } as const;
   }
-  const assignment = /^\/learning\/assignments\/(a[1-3])$/.exec(recordPath!);
+  const assignment = /^\/learning\/assignments\/(a[1-9]\d*)$/.exec(recordPath!);
   if (assignment)
     return {
       kind: "assignments",
