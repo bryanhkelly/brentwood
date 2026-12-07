@@ -64,6 +64,8 @@ export function readAccountPreferences(): AccountPreferences {
 
 const identities: Record<Persona, { name: string; role: string }> = {
   dashboard: { name: "Alex Morgan", role: "Learner" },
+  adult: { name: "Danielle Mitchell", role: "Adult learner" },
+  olderAdult: { name: "Evelyn Brooks", role: "Older adult learner" },
   family: { name: "Morgan family guardian", role: "Guardian" },
   teaching: { name: "Jordan Williams", role: "Classroom instructor" },
   practice: { name: "Marcus Johnson", role: "Independent educator" },

@@ -1,3 +1,4 @@
+import { personalLearningOfferings, personalCredentialProjection } from "./ecosystem-state";
 import { nextRoom, roomAssignments, roomName, roomLearners, roomLearningPlan } from "./room-supervision";
 import { liveRoomPath } from "./routes";
 import { useState } from "react";
@@ -184,6 +185,13 @@ function response(question: string, id: string, props: AskProps, previous: reado
           .join("\n"),
       evidence,
     );
+  }
+  if (persona !== "dashboard" && /my (learning|classes|courses|credentials|certificates|badges)|learning history|what should i learn/.test(query)) {
+    const placements = state.personalLearning[persona] ?? {};
+    const records = personalLearningOfferings.filter((offering) => Object.hasOwn(placements, offering.id));
+    const credentials = personalCredentialProjection(persona, placements);
+    const evidence = records.map((offering) => offering.title + ": " + (placements[offering.id]?.length ?? 0) + " of " + offering.lessons.length + " activities completed.");
+    return reply((evidence.length ? evidence.join("\n") : "No personal learning placements are recorded.") + "\nIssued credentials: " + (credentials.map((item) => item.title).join(", ") || "None recorded."), [{ id: "learning", label: "My Learning", href: "#" + routes.learning.path }, { id: "credentials", label: "Credential wallet", href: "#" + routes.credentials.path }]);
   }
   if (/current page|context|where am i/.test(query))
     return reply("Your current page is " + context + ". Your active scope is " + scope.scope + ".");

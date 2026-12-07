@@ -61,6 +61,7 @@ import {
   hideDiscussionPost,
   type ReferenceThread,
 } from "./message-state";
+import { personalCredentialProjection } from "./ecosystem-state";
 
 export type SharedKind =
   | "assignments"
@@ -371,7 +372,9 @@ export function SharedExperience({
         view={view}
         family={kind === "familyRecords" || persona === "family"}
         state={
-          persona === "dashboard" || persona === "family"
+          kind === "credentials" && persona !== "dashboard" && persona !== "family"
+            ? { kind: "ready", rows: personalCredentialProjection(persona, state.personalLearning[persona] ?? {}) }
+            : persona === "dashboard" || persona === "family"
             ? {
                 kind: "ready",
                 rows:

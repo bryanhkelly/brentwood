@@ -112,6 +112,8 @@ function clock(value: number) {
 }
 const personaNames: Record<Persona, string> = {
   dashboard: "Learner",
+  adult: "Adult learner",
+  olderAdult: "Older adult learner",
   family: "Guardian",
   teaching: "Teacher",
   practice: "Independent educator",

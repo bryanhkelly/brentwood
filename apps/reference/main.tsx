@@ -120,7 +120,7 @@ import { StudentCare } from "./student-care";
 import { LearningOperations } from "./learning-operations";
 import { AcademicRecordExperience } from "./academic-records";
 import { DemoOfferingClass, DemoOfferingRegistration } from "./ecosystem-learning";
-import { demoLessonId, ecosystemOfferings, demoRegistrationPath } from "./ecosystem-state";
+import { demoLessonId, ecosystemOfferings, demoRegistrationPath, personalLearningOfferings, personalLearningPath, personalCredentialProjection, personalProgramProjection, personalSkillEvidence, personalLearningRecommendations, enrollDemo } from "./ecosystem-state";
 import { SiteOperations } from "./site-operations";
 import { homeFor, personas, readPersona, routePersona, type Persona } from "./persona";
 import { LaunchAudienceReview, LaunchOnboarding } from "./launch-onboarding";
@@ -533,7 +533,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               label: item.title,
             })),
         ]
-      : activeRole === "family"
+      : activeRole === "adult" || activeRole === "olderAdult"
+        ? [routes[activeRole], routes.learning, routes.calendar]
+        : activeRole === "family"
         ? [
             routes.family,
             routes.familyRecords,
@@ -620,7 +622,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   : activeRole === "facilitation"
                     ? [routes.facilitation, routes.liveRoom, routes.calendar, routes.messages]
                     : [routes[activeRole], routes.calendar];
-  const destinations = [navEntries[0]!, routes.scopedReporting, ...navEntries.slice(1)];
+  const destinations = [navEntries[0]!, routes.scopedReporting, ...navEntries.slice(1), ...(navEntries.some((entry) => entry.path === routes.learning.path) ? [] : [routes.learning])];
   const demoOfferings = ecosystemOfferings(state.networkDistribution, state.curriculum.versions);
   const roleRecordGroups =
     activeRole === "dashboard"
@@ -926,6 +928,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         href: "#" + classPath(offering.id),
         title: offering.title,
         description: offering.description,
+        organization: offering.organization,
+        participation: offering.id === "demo-secondary" ? "Academic learning" : "Noncredit learning",
         next: offering.lessons.find((lesson) => !completed.includes(lesson)),
         openAllowed: true,
         progress: {
@@ -962,6 +966,27 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     }),
     notifications,
   };
+  const personalPlacements = state.personalLearning[activeRole] ?? {};
+  const personalCredentials = personalCredentialProjection(activeRole, personalPlacements);
+  const personalPrograms = personalProgramProjection(activeRole, personalPlacements);
+  const personalSkills = personalSkillEvidence(personalPlacements);
+  const recommendations = personalLearningRecommendations(personalPlacements);
+  const personalClasses = personalLearningOfferings.filter((offering) => Object.hasOwn(personalPlacements, offering.id)).map((offering) => {
+    const completed = personalPlacements[offering.id] ?? [];
+    return {
+      id: offering.id,
+      title: offering.title,
+      organization: offering.organization,
+      participation: "Noncredit learning",
+      description: offering.description,
+      next: offering.lessons.find((lesson) => !completed.includes(lesson)),
+      dates: "December 2026",
+      delivery: offering.delivery,
+      progress: { value: completed.length, max: offering.lessons.length },
+      status: completed.length === offering.lessons.length ? { label: "Completed", tone: "success" as const } : { label: "In progress", tone: "info" as const },
+      openAllowed: true,
+    };
+  });
   let page: ReactNode;
   if (route.kind === "assistant") {
     page = <ReferenceAsk key={activeRole + ":workspace:" + epoch} {...askProps} mode="workspace" />;
@@ -1130,14 +1155,207 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         onOpen={open}
       />
     );
+  } else if (route.kind === "personalLearningClass") {
+    const offering = personalLearningOfferings.find((entry) => entry.id === route.classId);
+    page = offering && Object.hasOwn(personalPlacements, offering.id) ? (
+      <DemoOfferingClass
+        key={activeRole + route.classId + epoch}
+        id={route.classId}
+        lessonId={route.lesson}
+        state={{ ...state, ecosystem: personalPlacements }}
+        update={(candidate) => update({
+          ...state,
+          personalLearning: { ...state.personalLearning, [activeRole]: candidate.ecosystem },
+        })}
+        go={(destination) => navigate(destination.startsWith("/learning/classes/")
+          ? destination.replace("/learning/classes/", "/personal-learning/classes/")
+          : routes.learning.path)}
+      />
+    ) : (
+      <NotFoundPage message="No personal enrollment in this class." onReturn={() => navigate(routes.learning.path)} />
+    );
+  } else if (route.kind === "adult" || route.kind === "olderAdult") {
+    page = (
+      <LearnerDashboardPage
+        welcome={{ title: greeting.greeting, context: greeting.date }}
+        classes={personalClasses.filter((entry) => entry.status.label !== "Completed")}
+        resume={personalClasses.find((entry) => entry.next)}
+        overallProgress={{
+          value: personalClasses.reduce((sum, entry) => sum + entry.progress.value, 0),
+          max: personalClasses.reduce((sum, entry) => sum + entry.progress.max, 0),
+        }}
+        upcoming={[]}
+        quickActions={
+          <DashboardShortcut title="My Learning" description="Your classes and achievements" icon={<ProductIcon name="class" />}>
+            <Link href={"#" + routes.learning.path} />
+          </DashboardShortcut>
+        }
+        onOpen={(id) => navigate(personalLearningPath(id))}
+      />
+    );
+  } else if (route.kind === "learning" && activeRole !== "dashboard") {
+    page = (
+      <MyLearningPage
+        key={activeRole}
+        learnerName={identity.name}
+        classes={personalClasses}
+        onOpen={(id) => navigate(personalLearningPath(id))}
+        overview={
+          <Panel title="Continue your learning">
+            <Stack>
+              {personalClasses.filter((entry) => entry.next).map((entry) => (
+                <Inline key={entry.id} justify="between">
+                  <Stack>
+                    <Link href={"#" + personalLearningPath(entry.id)}>{entry.title}</Link>
+                    <Typography as="p" tone="muted">Next: {entry.next}</Typography>
+                  </Stack>
+                  <Button onClick={() => navigate(personalLearningPath(entry.id))}>Continue</Button>
+                </Inline>
+              ))}
+              {personalClasses.every((entry) => !entry.next) && <Typography as="p">No unfinished classes.</Typography>}
+              <Typography as="p">{personalCredentials.length} issued credentials · {personalPrograms.length} pathways</Typography>
+            </Stack>
+          </Panel>
+        }
+        sections={[
+          {
+            id: "programs",
+            label: "Programs",
+            content: (
+              <Panel title="My programs">
+                <Stack>
+                  {personalPrograms.length === 0 && <Typography as="p" tone="muted">No program memberships recorded.</Typography>}
+                  {personalPrograms.map((program) => (
+                    <Stack key={program.id}>
+                      <Typography as="h3" variant="subheading">{program.title}</Typography>
+                      <Typography as="p">{program.completed} of {program.classes.length} required classes completed</Typography>
+                      {program.classes.map((offering) => (
+                        <Link key={offering.id} href={"#" + personalLearningPath(offering.id)}>{offering.title}</Link>
+                      ))}
+                    </Stack>
+                  ))}
+                </Stack>
+              </Panel>
+            ),
+          },
+          {
+            id: "credentials",
+            label: "Credentials",
+            content: (
+              <Panel title="Learning achievements">
+                <Stack>
+                  <Typography as="p">{personalCredentials.length} issued credentials</Typography>
+                  <Link href={"#" + routes.credentials.path}>Open credential wallet</Link>
+                  {personalCredentials.map((credential) => (
+                    <Typography key={credential.id} as="p">{credential.title} · {credential.detail}</Typography>
+                  ))}
+                </Stack>
+              </Panel>
+            ),
+          },
+          {
+            id: "skills",
+            label: "Skills",
+            content: (
+              <Panel title="Skills and learning evidence">
+                <Stack>
+                  {personalSkills.length === 0 && <Typography as="p" tone="muted">No mapped learning evidence yet.</Typography>}
+                  {personalSkills.map((skill) => (
+                    <Stack key={skill.skill}>
+                      <Typography as="h3" variant="subheading">{skill.skill}</Typography>
+                      <Link href={"#" + personalLearningPath(skill.classId)}>View supporting class</Link>
+                    </Stack>
+                  ))}
+                  <Typography as="p" tone="muted">Completed activities provide learning evidence, not independent competency certification.</Typography>
+                </Stack>
+              </Panel>
+            ),
+          },
+          {
+            id: "portfolio",
+            label: "Portfolio",
+            content: (
+              <Panel title="Learning portfolio">
+                <Stack>
+                  <Typography as="p" tone="muted">Private collection of completed learning evidence. No public sharing is enabled in this demo.</Typography>
+                  {personalSkills.map((skill) => (
+                    <Stack key={skill.skill}>
+                      <Typography as="h3" variant="subheading">{skill.skill}</Typography>
+                      <Typography as="p">{skill.lessons.join(" · ")}</Typography>
+                      <Link href={"#" + personalLearningPath(skill.classId)}>Open source evidence</Link>
+                    </Stack>
+                  ))}
+                  {!personalSkills.length && <Typography as="p">No portfolio evidence recorded.</Typography>}
+                </Stack>
+              </Panel>
+            ),
+          },
+          {
+            id: "history",
+            label: "History",
+            content: (
+              <Panel title="Learning record">
+                <Stack>
+                  <Typography as="p" tone="muted">Records grouped by class. Individual activity completion dates are not recorded in this demo.</Typography>
+                  {personalClasses.map((entry) => (
+                    <Stack key={entry.id}>
+                      <Link href={"#" + personalLearningPath(entry.id)}>{entry.title}</Link>
+                      <Typography as="p">{entry.organization} · {entry.status.label} · {entry.progress.value} of {entry.progress.max} activities</Typography>
+                    </Stack>
+                  ))}
+                </Stack>
+              </Panel>
+            ),
+          },
+          {
+            id: "discover",
+            label: "Explore",
+            content: (
+              <Panel title="Explore your next class">
+                <Stack>
+                  {recommendations.length === 0 && <Typography as="p">You have explored all available personal demo offerings.</Typography>}
+                  {recommendations.map((offering) => (
+                    <Stack key={offering.id}>
+                      <Typography as="h3" variant="subheading">{offering.title}</Typography>
+                      <Typography as="p" tone="muted">{offering.organization} · {offering.description}</Typography>
+                      <Inline>
+                        <Button variant="outline" onClick={() => update({
+                          ...state,
+                          personalLearning: {
+                            ...state.personalLearning,
+                            [activeRole]: enrollDemo(personalPlacements, offering.id, personalLearningOfferings),
+                          },
+                        })}>Enroll in {offering.title}</Button>
+                      </Inline>
+                    </Stack>
+                  ))}
+                </Stack>
+              </Panel>
+            ),
+          },
+        ]}
+      />
+    );
   } else if (route.kind === "learning") {
     page = (
       <MyLearningPage
+        learnerName={identity.name}
+        achievements={
+          <Panel title="Learning records and achievements">
+            <Stack>
+              <Typography as="p" tone="muted">
+                Explore issued credentials and academic records across your learning experiences.
+              </Typography>
+              <Inline>
+                <Link href={"#" + routes.credentials.path}>Open credential wallet</Link>
+                <Link href={"#" + routes.records.path}>Open transcripts</Link>
+                <Link href={"#" + routes.reportCards.path}>Open report cards</Link>
+              </Inline>
+            </Stack>
+          </Panel>
+        }
         relatedNavigation={
           <Inline>
-            <Link href={"#" + routes.credentials.path}>Certificates and badges</Link>
-            <Link href={"#" + routes.records.path}>Transcripts</Link>
-            <Link href={"#" + routes.reportCards.path}>Report cards</Link>
             <Link href={"#" + routes.activity.path}>Learning activity</Link>
             <Link href={"#" + routes.discovery.path}>Discover learning</Link>
           </Inline>
@@ -1145,6 +1363,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         classes={[
           {
             ...item,
+            organization: "Community Learning Network",
+            participation: "Noncredit learning",
             dates: scheduleRange,
             delivery: pilotClass.delivery,
             status:
@@ -2051,7 +2271,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                     (entry === routes.calendar && (route.kind === "calendar" || route.kind === "event")) ||
                     ((entry === routes.assignments || entry === routes.teacherAssignments) &&
                       route.kind === "assignments") ||
-                    (entry === routes.learning && (route.kind === "class" || route.kind === "teacher")) ||
+                    (entry === routes.learning && (route.kind === "class" || route.kind === "personalLearningClass" || route.kind === "teacher")) ||
                     (route.kind === "staffClass" && entry === routes[activeRole]),
                 })),
               }))
@@ -2062,6 +2282,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             value={activeRole}
             options={[
               { id: "dashboard", label: activeRole === "dashboard" ? identity.name : "Alex Morgan", detail: "Learner" },
+              { id: "adult", label: "Danielle Mitchell", detail: "Adult learner" },
+              { id: "olderAdult", label: "Evelyn Brooks", detail: "Older adult learner" },
               {
                 id: "family",
                 label: activeRole === "family" ? identity.name : "Family of Alex Morgan",
@@ -2086,6 +2308,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             onChange={(id) => {
               if (
                 id === "dashboard" ||
+                id === "adult" ||
+                id === "olderAdult" ||
                 id === "family" ||
                 id === "teaching" ||
                 id === "practice" ||
@@ -2297,6 +2521,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
 const sessionKey = "brentwood-reference:active-session";
 const demoLabels: Record<Persona, string> = {
   dashboard: "Learner",
+  adult: "Adult learner · Danielle Mitchell",
+  olderAdult: "Older adult learner · Evelyn Brooks",
   family: "Guardian",
   teaching: "Classroom instructor · Jordan Williams",
   practice: "Independent educator · Marcus Johnson",
