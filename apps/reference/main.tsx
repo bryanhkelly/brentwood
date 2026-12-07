@@ -975,45 +975,45 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             }}
           />
         }
-        actions={
-          <ProductNotificationLink href={"#" + routes.notifications.path} label="Notification inbox" />
-        }
+        actions={<ProductNotificationLink href={"#" + routes.notifications.path} label="Notification inbox" />}
         account={
           <ProductAccountMenu
-              label="Account menu"
-              name={identity.name}
-              detail={identity.role}
-              email={identity.email}
-              items={[
-                { id: "profile", label: "My profile", icon: <ProductIcon name="user" /> },
-                { id: "settings", label: "Account settings", icon: <ProductIcon name="settings" /> },
-                { id: "organizations", label: "My organizations", icon: <ProductIcon name="organization" /> },
-                { id: "appearance", label: "Appearance", icon: <ProductIcon name="appearance" />, separatorBefore: true },
-                { id: "language", label: "Language & region", icon: <ProductIcon name="language" /> },
-                ...(activeRole === "dashboard" ? [{ id: "activity", label: "My activity", icon: <ProductIcon name="calendar" /> }] : []),
-                { id: "reset", label: "Reset scenario", icon: <ProductIcon name="reset" />, separatorBefore: true },
-                { id: "signout", label: "Sign out", icon: <ProductIcon name="signOut" /> },
-              ]}
-              onSelect={(id) => {
-                if (id === "signout") onSignOut();
-                else if (id === "reset") {
-                  setPersona("dashboard");
-                  update(initialState());
-                  setAccountPreferences({});
-                  try {
-                    localStorage.removeItem(accountStorageKey);
-                    setAccountStorageFailed(false);
-                  } catch {
-                    setAccountStorageFailed(true);
-                  }
-                  setEpoch((value) => value + 1);
-                  navigate(routes.dashboard.path);
-                } else if (id === "activity") navigate(routes.activity.path);
-                else if (id === "settings") navigate(routes.account.path);
-                else if (id === "profile" || id === "organizations" || id === "appearance" || id === "language")
-                  navigate(accountSectionPath(id));
-              }}
-            />
+            label="Account menu"
+            name={identity.name}
+            detail={identity.role}
+            email={identity.email}
+            items={[
+              { id: "profile", label: "My profile", icon: <ProductIcon name="user" /> },
+              { id: "settings", label: "Account settings", icon: <ProductIcon name="settings" /> },
+              { id: "organizations", label: "My organizations", icon: <ProductIcon name="organization" /> },
+              { id: "appearance", label: "Appearance", icon: <ProductIcon name="appearance" />, separatorBefore: true },
+              { id: "language", label: "Language & region", icon: <ProductIcon name="language" /> },
+              ...(activeRole === "dashboard"
+                ? [{ id: "activity", label: "My activity", icon: <ProductIcon name="calendar" /> }]
+                : []),
+              { id: "reset", label: "Reset scenario", icon: <ProductIcon name="reset" />, separatorBefore: true },
+              { id: "signout", label: "Sign out", icon: <ProductIcon name="signOut" /> },
+            ]}
+            onSelect={(id) => {
+              if (id === "signout") onSignOut();
+              else if (id === "reset") {
+                setPersona("dashboard");
+                update(initialState());
+                setAccountPreferences({});
+                try {
+                  localStorage.removeItem(accountStorageKey);
+                  setAccountStorageFailed(false);
+                } catch {
+                  setAccountStorageFailed(true);
+                }
+                setEpoch((value) => value + 1);
+                navigate(routes.dashboard.path);
+              } else if (id === "activity") navigate(routes.activity.path);
+              else if (id === "settings") navigate(routes.account.path);
+              else if (id === "profile" || id === "organizations" || id === "appearance" || id === "language")
+                navigate(accountSectionPath(id));
+            }}
+          />
         }
       >
         {storageFailed && (

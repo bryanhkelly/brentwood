@@ -3,8 +3,14 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
   Button,
+  Field,
   PageFrame,
   PageHeader,
+  Panel,
+  ProductAccountMenu,
+  ProductNotificationLink,
+  Select,
+  SettingsList,
   ProductContextSwitcher,
   ProductIcon,
   ProductShell,
@@ -322,5 +328,81 @@ export const ContextDirectorySearch: Story = {
     const empty = within(canvas.getByRole("dialog", { name: "Switch workspace" }));
     await expect(empty.getByText("No additional contexts available.")).toBeVisible();
     await expect(empty.getByRole("button", { name: "Request access" })).toBeVisible();
+  },
+};
+
+function AccountSettingsExample() {
+  const [motion, setMotion] = useState("system");
+  const [lastAction, setLastAction] = useState("None");
+  return (
+    <ProductShell
+      navigationMode="account"
+      groups={[
+        {
+          id: "preferences",
+          label: "Preferences",
+          items: [
+            { id: "appearance", label: "Appearance", href: "#appearance", icon: <ProductIcon name="appearance" /> },
+            {
+              id: "accessibility",
+              label: "Accessibility",
+              href: "#accessibility",
+              icon: <ProductIcon name="accessibility" />,
+              current: true,
+            },
+          ],
+        },
+      ]}
+      account={
+        <ProductAccountMenu
+          name="Alex Morgan"
+          detail="Learner"
+          email="alex@example.test"
+          label="Account menu"
+          items={[
+            { id: "profile", label: "My profile", icon: <ProductIcon name="user" /> },
+            { id: "settings", label: "Account settings", icon: <ProductIcon name="settings" /> },
+            { id: "signout", label: "Sign out", icon: <ProductIcon name="signOut" />, separatorBefore: true },
+          ]}
+          onSelect={setLastAction}
+        />
+      }
+      actions={<ProductNotificationLink href="#notifications" label="Notification inbox" />}
+    >
+      <PageFrame>
+        <PageHeader
+          eyebrow="My account"
+          title="Accessibility"
+          subtitle="Personalize your learning experience."
+        />
+        <Panel title="Display & motion" description="Choose your preferred movement in the workspace.">
+          <SettingsList>
+            <Field label="Motion preference" description="Choose whether to reduce animations." layout="row">
+              <Select value={motion} onChange={(event) => setMotion(event.target.value)}>
+                <option value="system">Use device settings</option>
+                <option value="reduced">Prefer reduced motion</option>
+              </Select>
+            </Field>
+          </SettingsList>
+        </Panel>
+        <Typography as="p" variant="caption">Selected action: {lastAction}</Typography>
+      </PageFrame>
+    </ProductShell>
+  );
+}
+
+export const AccountSettings: Story = {
+  render: () => <AccountSettingsExample />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole("button", { name: "Account menu" });
+    await userEvent.click(trigger);
+    const menu = within(canvas.getByRole("menu", { name: "Account menu" }));
+    await expect(menu.getByRole("menuitem", { name: "My profile" })).toHaveFocus();
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    await expect(canvas.getByText("Selected action: settings")).toBeVisible();
+    await expect(trigger).toHaveFocus();
+    await userEvent.selectOptions(canvas.getByRole("combobox", { name: "Motion preference" }), "reduced");
+    await expect(canvas.getByRole("combobox", { name: "Motion preference" })).toHaveValue("reduced");
   },
 };

@@ -80,11 +80,17 @@ export function Field({
   const labelContent = help ? (
     <div className="flex min-h-11 min-w-0 items-center gap-1">
       {fieldLabel}
-      <HelpPopover title={help.title} avoid={controlRef}>{help.content}</HelpPopover>
+      <HelpPopover title={help.title} avoid={controlRef}>
+        {help.content}
+      </HelpPopover>
     </div>
-  ) : fieldLabel;
+  ) : (
+    fieldLabel
+  );
   const descriptionContent = description && (
-    <div id={descriptionId} className="text-sm leading-5 text-muted-foreground [overflow-wrap:anywhere]">{description}</div>
+    <div id={descriptionId} className="text-sm leading-5 text-muted-foreground [overflow-wrap:anywhere]">
+      {description}
+    </div>
   );
   const control = (
     <div ref={controlRef} className="min-w-0">
@@ -98,9 +104,20 @@ export function Field({
   );
   if (layout === "row") {
     return (
-      <div className={cn("grid min-w-0 gap-3 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:items-start md:gap-6", className)}>
-        <Stack gap="compact">{labelContent}{descriptionContent}</Stack>
-        <Stack gap="compact">{control}<FieldError id={errorId}>{error}</FieldError></Stack>
+      <div
+        className={cn(
+          "grid min-w-0 gap-3 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:items-start md:gap-6",
+          className,
+        )}
+      >
+        <Stack gap="compact">
+          {labelContent}
+          {descriptionContent}
+        </Stack>
+        <Stack gap="compact">
+          {control}
+          <FieldError id={errorId}>{error}</FieldError>
+        </Stack>
       </div>
     );
   }

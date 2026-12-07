@@ -50,7 +50,10 @@ export function ProductNavigation({
 }) {
   const { strings } = useBrentwood();
   return (
-    <nav aria-label={strings.shell.primaryNavigation} className={cn("min-h-0 flex-1 overflow-y-auto p-3", mode === "account" ? "space-y-3" : "space-y-5")}>
+    <nav
+      aria-label={strings.shell.primaryNavigation}
+      className={cn("min-h-0 flex-1 overflow-y-auto p-3", mode === "account" ? "space-y-3" : "space-y-5")}
+    >
       {groups.map((group) => (
         <div key={group.id}>
           {group.label && (
@@ -496,7 +499,12 @@ export function ProductAccountMenu({
     <DropdownMenu
       label={label}
       appearance="ghost"
-      triggerContent={<><Avatar name={name} photoSrc={photoSrc} /><ProductIcon name="expand" size="compact" /></>}
+      triggerContent={
+        <>
+          <Avatar name={name} photoSrc={photoSrc} />
+          <ProductIcon name="expand" size="compact" />
+        </>
+      }
       header={
         <div aria-hidden="true" className="flex min-w-0 items-center gap-3">
           <Avatar name={name} photoSrc={photoSrc} />
@@ -517,7 +525,11 @@ export function ProductAccountMenu({
 export function ProductNotificationLink({ href, label }: { href: string; label: string }) {
   return (
     <Tooltip content={label} describe={false}>
-      <a href={href} aria-label={label} className="inline-flex size-[var(--control-height-standard)] items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2">
+      <a
+        href={href}
+        aria-label={label}
+        className="inline-flex size-[var(--control-height-standard)] items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
+      >
         <ProductIcon name="notifications" size="emphasis" />
       </a>
     </Tooltip>

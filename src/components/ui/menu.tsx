@@ -59,6 +59,7 @@ export function DropdownMenu({
   });
   const typed = useRef({ text: "", at: 0 });
   const [open, setOpen] = useState(false);
+  const align = header ? "end" : "start";
   const enabled = items.map((item, index) => ({ item, index })).filter((entry) => !entry.item.disabled);
   function hide(restore = true) {
     hideLayer(popup.current);
@@ -83,7 +84,7 @@ export function DropdownMenu({
       stop = undefined;
       if (!visible) return;
       const stopTracking = trackFloating(a, p, () =>
-        placeBelow(a, p, { maxWidth: 320, fitHeight: true, align: "end" }),
+        placeBelow(a, p, { maxWidth: 320, fitHeight: true, align }),
       );
       const stopOutside = onOutsideInteraction(
         a.ownerDocument,
@@ -106,7 +107,7 @@ export function DropdownMenu({
       p.removeEventListener("toggle", toggle);
       hideLayer(p);
     };
-  }, []);
+  }, [align]);
   function onMenuKey(event: KeyboardEvent<HTMLDivElement>) {
     const index = itemRefs.current.findIndex((node) => node === event.target);
     if (event.key === "Escape") {
@@ -161,6 +162,7 @@ export function DropdownMenu({
         type="button"
         variant={appearance}
         size={iconOnly ? "icon" : "default"}
+        className={triggerContent ? "px-2 py-0" : undefined}
         disabled={disabled}
         aria-label={iconOnly || triggerContent ? label : undefined}
         aria-haspopup="menu"
@@ -179,33 +181,43 @@ export function DropdownMenu({
         tabIndex={-1}
         style={floatingStyle}
         onKeyDown={onMenuKey}
-        className={cn("min-w-44 overflow-y-auto border border-border bg-popover p-1 text-popover-foreground shadow-lg", header && "w-72 max-w-full")}
+        className={cn(
+          "min-w-44 overflow-y-auto border border-border bg-popover p-1 text-popover-foreground shadow-lg",
+          header && "w-72 max-w-full",
+        )}
       >
-        {header && <div role="presentation" className="border-b border-border px-3 py-3">{header}</div>}
+        {header && (
+          <div role="presentation" className="border-b border-border px-3 py-3">
+            {header}
+          </div>
+        )}
         {items.map((item, index) => (
           <div key={item.id} role="presentation">
-          {item.separatorBefore && <div role="separator" className="my-1 border-t border-border" />}
-          <button
-            key={item.id}
-            ref={(node) => {
-              itemRefs.current[index] = node;
-            }}
-            type="button"
-            role="menuitem"
-            disabled={item.disabled}
-            tabIndex={-1}
-            className={cn(
-              "flex min-h-11 w-full items-center gap-3 px-3 text-start text-sm font-medium hover:bg-muted focus-visible:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:text-muted-foreground disabled:hover:bg-transparent",
-              item.destructive ? "text-destructive" : "text-foreground",
-            )}
-            onClick={() => {
-              onSelect(item.id);
-              hide();
-            }}
-          >
-            {item.icon && <span aria-hidden="true" className="shrink-0 text-muted-foreground">{item.icon}</span>}
-            <span className="min-w-0 break-words">{item.label}</span>
-          </button>
+            {item.separatorBefore && <div role="separator" className="my-1 border-t border-border" />}
+            <button
+              ref={(node) => {
+                itemRefs.current[index] = node;
+              }}
+              type="button"
+              role="menuitem"
+              disabled={item.disabled}
+              tabIndex={-1}
+              className={cn(
+                "flex min-h-11 w-full items-center gap-3 px-3 text-start text-sm font-medium hover:bg-muted focus-visible:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:text-muted-foreground disabled:hover:bg-transparent",
+                item.destructive ? "text-destructive" : "text-foreground",
+              )}
+              onClick={() => {
+                onSelect(item.id);
+                hide();
+              }}
+            >
+              {item.icon && (
+                <span aria-hidden="true" className="shrink-0 text-muted-foreground">
+                  {item.icon}
+                </span>
+              )}
+              <span className="min-w-0 break-words">{item.label}</span>
+            </button>
           </div>
         ))}
       </div>

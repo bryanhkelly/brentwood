@@ -302,6 +302,10 @@ export function AccountExperience({
 
   const settings = fields[section];
   const dirty = JSON.stringify(draft) !== JSON.stringify(values);
+  const discard = () => {
+    setDraft(values);
+    setSaved(false);
+  };
   const save = () => {
     onSave(draft);
     setSaved(true);
@@ -401,46 +405,99 @@ export function AccountExperience({
                 </Grid>
               )}
               <Inline justify="end">
-                <Button variant="ghost" disabled={!dirty} onClick={() => { setDraft(values); setSaved(false); }}>Discard changes</Button>
+                <Button variant="ghost" disabled={!dirty} onClick={discard}>
+                  Discard changes
+                </Button>
                 <Button onClick={save}>Save preferences</Button>
               </Inline>
               {saved && <Notice tone="success">Preferences saved.</Notice>}
             </Stack>
           </Panel>
         ) : settings ? (
-          <form onSubmit={(event) => { event.preventDefault(); save(); }}>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              save();
+            }}
+          >
             <Stack gap="relaxed">
               {section === "personal" && (
-                <Panel title="Account identity" description="Official identity and verified contact information are managed separately.">
-                  <RecordFacts items={[{ label: "Sign-in email", value: identity.email }, { label: "Account role", value: identity.role }]} />
+                <Panel
+                  title="Account identity"
+                  description="Official identity and verified contact information are managed separately."
+                >
+                  <RecordFacts
+                    items={[
+                      { label: "Sign-in email", value: identity.email },
+                      { label: "Account role", value: identity.role },
+                    ]}
+                  />
                 </Panel>
               )}
               {(section === "accessibility"
                 ? [
-                    { title: "Media & learning", description: "Request accessible alternatives for live and recorded content.", settings: settings.filter((setting) => setting.id !== "motion") },
-                    { title: "Display & motion", description: "Personalize movement in your learning experience.", settings: settings.filter((setting) => setting.id === "motion") },
+                    {
+                      title: "Media & learning",
+                      description: "Request accessible alternatives for live and recorded content.",
+                      settings: settings.filter((setting) => setting.id !== "motion"),
+                    },
+                    {
+                      title: "Display & motion",
+                      description: "Personalize movement in your learning experience.",
+                      settings: settings.filter((setting) => setting.id === "motion"),
+                    },
                   ]
-                : [{ title: section === "personal" ? "Personal details" : "Your preferences", description: section === "privacy" ? "These preferences do not change organization permissions or publish your faculty profile." : undefined, settings }]
+                : [
+                    {
+                      title: section === "personal" ? "Personal details" : "Your preferences",
+                      description:
+                        section === "privacy"
+                          ? "These preferences do not change organization permissions or publish your faculty profile."
+                          : undefined,
+                      settings,
+                    },
+                  ]
               ).map((group) => (
                 <Panel key={group.title} title={group.title} description={group.description}>
                   <SettingsList>
                     {group.settings.map((setting) => (
-                      <Field key={setting.id} label={setting.label} description={setting.description ?? settingDescriptions[setting.id]} layout="row">
+                      <Field
+                        key={setting.id}
+                        label={setting.label}
+                        description={setting.description ?? settingDescriptions[setting.id]}
+                        layout="row"
+                      >
                         {setting.options ? (
-                          <Select value={draft[setting.id] ?? setting.initial ?? setting.options[0]} onChange={(event) => set(setting.id, event.target.value)}>
-                            {setting.options.map((option) => <option key={option}>{option}</option>)}
+                          <Select
+                            value={draft[setting.id] ?? setting.initial ?? setting.options[0]}
+                            onChange={(event) => set(setting.id, event.target.value)}
+                          >
+                            {setting.options.map((option) => (
+                              <option key={option}>{option}</option>
+                            ))}
                           </Select>
                         ) : (
-                          <Input type={setting.type ?? "text"} value={draft[setting.id] ?? setting.initial ?? ""} maxLength={160} onChange={(event) => set(setting.id, event.target.value)} />
+                          <Input
+                            type={setting.type ?? "text"}
+                            value={draft[setting.id] ?? setting.initial ?? ""}
+                            maxLength={160}
+                            onChange={(event) => set(setting.id, event.target.value)}
+                          />
                         )}
                       </Field>
                     ))}
                   </SettingsList>
                 </Panel>
               ))}
-              {section === "accessibility" && <Typography as="p" tone="muted" variant="caption">Preferences are saved on this device. Media features depend on content availability.</Typography>}
+              {section === "accessibility" && (
+                <Typography as="p" tone="muted" variant="caption">
+                  Preferences are saved on this device. Media features depend on content availability.
+                </Typography>
+              )}
               <Inline justify="end">
-                <Button variant="ghost" disabled={!dirty} onClick={() => { setDraft(values); setSaved(false); }}>Discard changes</Button>
+                <Button variant="ghost" disabled={!dirty} onClick={discard}>
+                  Discard changes
+                </Button>
                 <Button type="submit">Save preferences</Button>
               </Inline>
               {saved && <Notice tone="success">Preferences saved.</Notice>}
@@ -456,7 +513,7 @@ export function AccountExperience({
                     { label: "Method", value: "Fictional access code" },
                   ]}
                 />
-                <Notice>Passwords, passkeys, MFA and recovery providers are not connected to this reference.</Notice>
+                <Typography as="p" tone="muted">Additional sign-in methods are unavailable in this demo.</Typography>
                 {destination("Explore account recovery", routes.accountAccess.path)}
               </Stack>
             </Panel>
@@ -479,8 +536,7 @@ export function AccountExperience({
                 ]}
               />
               <Notice>
-                Workspace choices are fictional demo contexts, not granted memberships. Saved locations do not grant
-                access.
+                This demonstration workspace does not grant membership in a live organization.
               </Notice>
               <Button variant="outline" onClick={() => go(homeFor(persona))}>
                 Open current workspace
@@ -499,7 +555,7 @@ export function AccountExperience({
                 <Notice>No family relationships are supplied for this reference identity.</Notice>
               )}
               <Typography as="p" tone="muted">
-                Guardian authority and dependent records are independently verified in the production platform.
+                Family relationships require verified authorization.
               </Typography>
             </Stack>
           </Panel>
@@ -513,7 +569,7 @@ export function AccountExperience({
                 }))}
               />
               <Notice>
-                Live connections and provider permissions are intentionally unavailable in the static reference.
+                Connecting external accounts is unavailable in this demo.
               </Notice>
             </Stack>
           </Panel>
@@ -521,7 +577,7 @@ export function AccountExperience({
           <Panel title="Personal billing">
             <Stack>
               <Notice>
-                No payment methods, subscriptions or personal invoices are supplied for this fictional identity.
+                You have no payment methods, subscriptions or personal invoices in this demo.
               </Notice>
               {persona === "practice" && destination("Practice earnings", routes.educatorEarnings.path)}
               {persona === "dashboard" && destination("Explore purchasing", routes.purchase.path)}
@@ -531,8 +587,7 @@ export function AccountExperience({
           <Panel title="Your information">
             <Stack>
               <Notice>
-                Account export, consent history and account closure require production identity and retention services.
-                No account deletion or real data transfer occurs in this reference.
+                Account export and closure are unavailable in this demo. No personal data is transferred or deleted.
               </Notice>
               {persona === "dashboard" && destination("View learning activity", routes.activity.path)}
               {destination("Manage privacy preferences", accountSectionPath("privacy"))}
