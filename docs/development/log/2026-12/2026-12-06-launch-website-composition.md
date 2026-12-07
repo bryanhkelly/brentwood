@@ -1,0 +1,9 @@
+# Website composition and Site Story recovery
+
+Extend the existing WebsiteBrandPage with ordered page visibility controls. Home remains first and Contact is mandatory. The selected navigation is saved with the immutable revision; both preview paths consume it. Existing revisions without page ordering retain the default navigation.
+
+Site Information now owns optional Site Story reuse consent. The website editor offers saved, consented purpose text as a private suggestion. Explicit application fills only an empty community story; existing authored copy is preserved. Revoking consent stops suggestions, but does not retroactively remove previously approved/published copy. The reference has no live generation service or external data fetch.
+
+The public website now consumes shared reference Class and public-profile records plus published center-scoped independent-educator offerings. Submitted, approved-but-unpublished and other-site offerings are excluded. Website revisions still pin editorial content, branding and navigation; the program projection is a separate current read model. Existing institutional registration activation remains independent. Dedicated registration links for additional offerings and production authorization remain outstanding.
+
+Previous exact-revision CI (47731785875) confirmed zero direct and inherited reference-design findings, and all five cross-browser matrix jobs passed. Reference browser coverage stopped on an exact accessible-name locator for a required facilities field; corrected locators for four required selects. Repository-wide formatting also failed. State and browser regression coverage added for page ordering, consent and program scoping. New CI run 47734415499 was in progress at review; no claim of a passing full regression or Netlify deployment.
