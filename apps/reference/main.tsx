@@ -592,15 +592,13 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             <DemoCalendar />
             <DashboardPanel title="Announcements">
               <DashboardPreviewList
-                items={[
-                  {
-                    id: "welcome",
-                    title: "Next class session",
-                    description: pilotClass.title,
-                    meta: state.noticeRead ? "Read" : "New",
-                    href: "#" + routes.notifications.path,
-                  },
-                ]}
+                items={notifications.filter((item) => item.status !== "dismissed").map((item) => ({
+                  id: item.id,
+                  title: item.title,
+                  description: item.body,
+                  meta: item.status === "unread" ? "New" : "Read",
+                  href: "#" + routes.notifications.path,
+                }))}
               />
             </DashboardPanel>
           </>

@@ -332,7 +332,12 @@ export function restoreState(raw: string | null): PilotState {
       applicantEnrolled: value.applicantEnrolled === true,
       replies: restorePilotMessages(value.replies),
       noticeRead: value.noticeRead === true,
-      notificationStatuses: Object.fromEntries(Object.entries(value.notificationStatuses ?? {}).filter(([, status]) => status === "read" || status === "unread" || status === "dismissed")),
+      notificationStatuses: Object.fromEntries(
+        Object.entries(value.notificationStatuses ?? {}).filter(
+          (entry): entry is [string, "read" | "unread" | "dismissed"] =>
+            entry[1] === "read" || entry[1] === "unread" || entry[1] === "dismissed",
+        ),
+      ),
       privateProfile: restoreProfile(value.privateProfile),
       publicProfile: restoreProfile(value.publicProfile),
       profileRevision:
