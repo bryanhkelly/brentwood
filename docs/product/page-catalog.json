@@ -1073,7 +1073,9 @@
       "components": ["PlatformAccountsPage"],
       "legacySources": ["src/routes/platform.tsx", "src/routes/account.index.tsx", "src/routes/account.sessions.tsx"],
       "requirements": "Account and grant administration; personal account lifecycle separate.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
+      "productionExport": "PlatformAccountsPage",
+      "productionSource": "src/components/workspace/operational-administration-pages.tsx",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
@@ -1083,7 +1085,7 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": ["src/reference/brentwood-operational-experiences.stories.tsx"],
+      "referenceStories": ["src/reference/platform-accounts-page.stories.tsx", "src/reference/brentwood-operational-experiences.stories.tsx"],
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
@@ -1775,7 +1777,9 @@
       "components": ["ProfessionalServicesPage"],
       "legacySources": ["src/routes/operations.teacher-marketplace.tsx"],
       "requirements": "Service engagements, deliverables and lifecycle.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
+      "productionExport": "ProfessionalServicesPage",
+      "productionSource": "src/components/workspace/operational-administration-pages.tsx",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
@@ -1785,7 +1789,7 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": ["src/reference/brentwood-operational-experiences.stories.tsx"],
+      "referenceStories": ["src/reference/professional-services-page.stories.tsx", "src/reference/brentwood-operational-experiences.stories.tsx"],
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
@@ -1832,7 +1836,9 @@
         "src/routes/operations.curriculum-marketplace_.roster.tsx"
       ],
       "requirements": "Catalog purchase and entitlements.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
+      "productionExport": "InstitutionalPurchasingPage",
+      "productionSource": "src/components/workspace/commerce-pages.tsx",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
@@ -1842,7 +1848,7 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": [],
+      "referenceStories": ["src/reference/purchasing-page.stories.tsx"],
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
@@ -1858,7 +1864,9 @@
       "components": ["OrganizationBillingPage", "OrganizationInvoicePage"],
       "legacySources": [],
       "requirements": "Billing record and detail; verify current API capabilities.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
+      "productionExport": "OrganizationInvoicePage",
+      "productionSource": "src/components/workspace/commerce-pages.tsx",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
@@ -1873,7 +1881,7 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": [],
+      "referenceStories": ["src/reference/billing-page.stories.tsx"],
       "surface": {
         "kind": "page-family",
         "note": "Distinct route or view states; reuse shared compositions and record context."

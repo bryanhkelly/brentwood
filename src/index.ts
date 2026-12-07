@@ -154,3 +154,5 @@ export * from "./components/workspace/site-operations-pages";
 export * from "./components/workspace/shared-reference-pages";
 export * from "./components/workspace/assistant-workspace-page";
 export * from "./components/workspace/institutional-relationships-pages";
+export * from "./components/workspace/commerce-pages";
+export * from "./components/workspace/operational-administration-pages";
