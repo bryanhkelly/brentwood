@@ -10,6 +10,8 @@ import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
 import { Avatar, StatusBadge, type StatusTone } from "./workspace-panel";
 import { EntityCard, RecordAttribution } from "./record-layout";
+import { LearnerResumeHero } from "./learner-resume-hero";
+import type { LearnerDashboardClass } from "./learner-dashboard-page";
 
 export type MyLearningClass = {
   id: string;
@@ -27,10 +29,11 @@ export type MyLearningClass = {
   openAllowed: boolean;
   href?: string;
   relatedActions?: ReactNode;
-};
+} & Pick<LearnerDashboardClass, "next" | "resumeHref" | "instructors" | "instructorProfiles" | "scheduledDate">;
 
 export type MyLearningPageProps = {
   classes: readonly MyLearningClass[];
+  resume?: Omit<LearnerDashboardClass, "description">;
   loading?: boolean;
   error?: string;
   partial?: boolean;
@@ -47,6 +50,7 @@ export type MyLearningPageProps = {
 /** One learner placement list for credit and noncredit. Progress is optional and owner-reported. */
 export function MyLearningPage({
   classes,
+  resume,
   loading,
   error,
   partial,
@@ -65,6 +69,8 @@ export function MyLearningPage({
   const completed = classes.filter((item) => item.status.label === "Completed");
   const active = classes.filter((item) => item.status.label === "In progress");
   const visible = filter === "all" ? classes : filter === "active" ? active : completed;
+  const featured = resume?.openAllowed && resume.next && active.some((item) => item.id === resume.id && item.openAllowed) ? resume : undefined;
+  const otherActive = active.filter((item) => item.id !== featured?.id && item.openAllowed && item.next);
   const collection = (
     <Stack gap="relaxed">
       <Inline>
@@ -121,6 +127,37 @@ export function MyLearningPage({
   );
   const summary = (
     <Stack gap="relaxed">
+      {!loading && !error && featured && <LearnerResumeHero item={featured} onOpen={onOpen} />}
+      {!loading && !error && sections && otherActive.length > 0 && (
+        <Stack gap="standard">
+          <Typography as="h2" variant="section">Other classes in progress</Typography>
+          <Grid columns={3}>
+            {otherActive.map((item) => (
+              <EntityCard
+                key={item.id}
+                presentation="rich"
+                navigation={item.resumeHref || item.href ? "card" : undefined}
+                title={item.title}
+                href={item.resumeHref ?? item.href}
+                openLabel="Continue"
+                leading={<Avatar name={item.title} photoSrc={item.imageSrc} shape="square" fallbackIcon="class" />}
+                subtitle={item.organization}
+                meta={[item.delivery, item.scheduledDate].filter(Boolean).join(" · ")}
+                actions={!item.resumeHref && !item.href ? <Button onClick={() => onOpen(item.id)}>Continue learning</Button> : undefined}
+              >
+                <Stack gap="standard">
+                  {!!item.instructors?.length && <Typography as="p" variant="caption" tone="muted">{item.instructors.join(", ")}</Typography>}
+                  <Stack gap="compact">
+                    <Typography as="p" variant="caption" tone="muted">Next activity</Typography>
+                    <Typography as="p" variant="subheading">{item.next}</Typography>
+                  </Stack>
+                  {item.progress && <DashboardProgress label={item.title + " progress"} {...item.progress} showLabel={false} />}
+                </Stack>
+              </EntityCard>
+            ))}
+          </Grid>
+        </Stack>
+      )}
       {!loading && !error && (
         <Grid columns={3}>
           {[
