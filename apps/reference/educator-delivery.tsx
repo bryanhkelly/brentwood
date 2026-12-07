@@ -256,9 +256,8 @@ export function EducatorLearnerClass({
   const completed = offering?.completedActivityIds ?? [];
   // Position is stable within an immutable pinned version, even for legacy content IDs.
   const activityPath = (index: number) => "activity-" + (index + 1);
-  const selectedIndex = lessonId
-    ? items.findIndex((_, index) => activityPath(index) === lessonId)
-    : Math.max(0, items.findIndex((item) => !completed.includes(item.id)));
+  const [initialIndex] = useState(() => Math.max(0, items.findIndex((item) => !completed.includes(item.id))));
+  const selectedIndex = lessonId ? items.findIndex((_, index) => activityPath(index) === lessonId) : initialIndex;
   const selected = items[selectedIndex];
   if (!offering || offering.status !== "published" || !offering.registered || !pinned || !selected) {
     return (

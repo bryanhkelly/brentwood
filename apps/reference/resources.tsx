@@ -54,7 +54,11 @@ export function StaffResources({ state, update }: { state: PilotState; update: (
   const [purpose, setPurpose] = useState<ResourcePurpose>("instruction");
   const [now, setNow] = useState(() => Date.now());
   const set = (next: typeof resources) => update({ ...state, resources: next });
+  const [resourceQuery, setResourceQuery] = useState("");
   const documents = resources.documents.filter((row) => row.owner === "community");
+  const matchingDocuments = documents.filter((doc) =>
+    doc.versions.some((version) => version.title.toLowerCase().includes(resourceQuery.trim().toLowerCase())),
+  );
   const selected = documents.find((row) => row.id === documentId);
   return (
     <Stack gap="relaxed">
@@ -143,8 +147,15 @@ export function StaffResources({ state, update }: { state: PilotState; update: (
             ))}
         </Stack>
       </Panel>
-      <Panel title="Teacher add-ons" description="Attach an existing immutable document revision to a lesson.">
+      <Panel title="Teacher add-ons" description="Find and attach an existing immutable document revision to a lesson.">
         <Stack>
+          <Field label="Find reusable teaching resources">
+            <Input
+              value={resourceQuery}
+              onChange={(event) => setResourceQuery(event.target.value)}
+              placeholder="Search resource titles"
+            />
+          </Field>
           <Field label="Attach to lesson">
             <Select value={lesson} onChange={(event) => setLesson(event.target.value)}>
               {pilotLessons.map((row) => (
@@ -154,7 +165,8 @@ export function StaffResources({ state, update }: { state: PilotState; update: (
               ))}
             </Select>
           </Field>
-          {documents.map((doc) => (
+          {!matchingDocuments.length && <Notice>No matching resources. Change the search or prepare a new document.</Notice>}
+          {matchingDocuments.map((doc) => (
             <Panel key={doc.id} title={doc.versions.at(-1)?.title ?? doc.id}>
               <Stack>
                 {doc.versions.map((version) => (
@@ -173,6 +185,7 @@ export function StaffResources({ state, update }: { state: PilotState; update: (
                     />
                     <Button
                       variant="outline"
+                      disabled={resources.pins.some((pin) => pin.lesson === lesson && pin.versionId === version.id)}
                       onClick={() => set(pinResourceVersion(resources, "community", lesson, doc.id, version.id))}
                     >
                       Attach revision {version.revision}

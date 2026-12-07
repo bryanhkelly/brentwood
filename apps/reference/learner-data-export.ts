@@ -1,5 +1,6 @@
 import { academicGradeRows, academicRecordRows } from "./academic-state.ts";
 import { releasedGrade } from "./assignment-state.ts";
+import { practiceCurriculumVersion } from "./educator-state.ts";
 import {
   ecosystemOfferings,
   personalCredentialProjection,
@@ -30,6 +31,17 @@ export function learnerDataExport(state: PilotState) {
           title: offering.title,
           completed: state.ecosystem[offering.id],
         })),
+      ...state.practice.offerings.flatMap((offering) => {
+        const pinned = practiceCurriculumVersion(offering, state.educatorCurriculum, state.educatorAuthoredCourses);
+        return offering.status === "published" && offering.registered && pinned
+          ? [{
+              id: offering.id,
+              title: offering.title,
+              curriculumVersion: pinned.id,
+              completed: offering.completedActivityIds ?? [],
+            }]
+          : [];
+      }),
     ],
     notes: pilotLessons
       .filter((lesson) => Object.hasOwn(state.notes, lesson.id))
