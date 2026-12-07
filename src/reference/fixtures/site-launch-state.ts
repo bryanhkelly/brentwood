@@ -1,5 +1,11 @@
 import type { LaunchPlanning } from "../../components/workspace/launch-workspace-page";
-import { siteDesigns, siteTemplateContracts, websiteFonts, websiteMediaChoices, websitePalettes } from "./website-template-catalog.ts";
+import {
+  siteDesigns,
+  siteTemplateContracts,
+  websiteFonts,
+  websiteMediaChoices,
+  websitePalettes,
+} from "./website-template-catalog.ts";
 
 // Synthetic reference projections of the existing CAN OS launch and Becomuna website revision workflows.
 export const palettes = websitePalettes.map((item) => item.id);
@@ -78,6 +84,9 @@ export function restorePlanning(raw: unknown): LaunchPlanning {
       delivery: option(value.site?.delivery, ["physical", "digital", "both"]),
       affiliation: option(value.site?.affiliation, ["independent", "explore"]),
       purpose: text(value.site?.purpose, 2000),
+      ...(typeof value.site?.contentReuseConsent === "boolean"
+        ? { contentReuseConsent: value.site.contentReuseConsent }
+        : {}),
     },
     program: {
       interests: options(
@@ -201,8 +210,31 @@ export const initialLaunch: LaunchSnapshot = {
   enrollment: false,
 };
 
+export const websitePages = [
+  { id: "home", label: "Home" },
+  { id: "about", label: "About us" },
+  { id: "leadership", label: "Leadership" },
+  { id: "programs", label: "Programs" },
+  { id: "contact", label: "Contact" },
+] as const;
+
+export function enabledWebsitePages(draft: WebsiteDraft) {
+  return draft.pageOrder ?? websitePages.map((page) => page.id);
+}
+
+export function siteStorySuggestion(site: LaunchPlanning["site"]) {
+  return site.contentReuseConsent === true ? site.purpose.trim() : "";
+}
+
+export function applySiteStorySuggestion(draft: WebsiteDraft, site: LaunchPlanning["site"]): WebsiteDraft {
+  const suggestion = siteStorySuggestion(site);
+  if (!suggestion || draft.communityStory?.trim()) return draft;
+  return { ...draft, communityStory: suggestion.slice(0, 2000) };
+}
+
 export type WebsiteDraft = {
   identity: string;
+  pageOrder?: readonly string[];
   heroHeadline?: string;
   welcomeMessage?: string;
   vision?: string;
@@ -250,6 +282,12 @@ export function initialWebsiteDraft(identity = "Community Learning Center", facu
 
 export function validWebsiteDraft(draft: WebsiteDraft) {
   return (
+    (draft.pageOrder === undefined ||
+      (Array.isArray(draft.pageOrder) &&
+        draft.pageOrder[0] === "home" &&
+        draft.pageOrder.includes("contact") &&
+        new Set(draft.pageOrder).size === draft.pageOrder.length &&
+        draft.pageOrder.every((id) => websitePages.some((page) => page.id === id)))) &&
     !!draft.identity.trim() &&
     draft.identity.length <= 200 &&
     !!draft.about.trim() &&
@@ -263,8 +301,7 @@ export function validWebsiteDraft(draft: WebsiteDraft) {
       (font) => font === undefined || font === "" || websiteFonts.some((item) => item.id === font),
     ) &&
     (draft.logoId === undefined || draft.logoId === "" || draft.logoId === "mark") &&
-    (draft.heroMediaAlt === undefined ||
-      (typeof draft.heroMediaAlt === "string" && draft.heroMediaAlt.length <= 250)) &&
+    (draft.heroMediaAlt === undefined || (typeof draft.heroMediaAlt === "string" && draft.heroMediaAlt.length <= 250)) &&
     (draft.heroMediaId === undefined ||
       draft.heroMediaId === "" ||
       (websiteMediaChoices.some((item) => item.id === draft.heroMediaId) &&
@@ -285,7 +322,7 @@ export function saveWebsiteRevision(state: WebsiteSnapshot, content: WebsiteDraf
   if (latest && JSON.stringify(latest.content) === JSON.stringify(content)) return state;
   return {
     ...state,
-    revisions: [...state.revisions, { id: (latest?.id ?? 0) + 1, content: { ...content } }],
+    revisions: [...state.revisions, { id: (latest?.id ?? 0) + 1, content: { ...content, ...(content.pageOrder ? { pageOrder: [...content.pageOrder] } : {}) } }],
   };
 }
 
