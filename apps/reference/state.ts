@@ -13,6 +13,7 @@ import {
 } from "./ecosystem-state.ts";
 import { initialAcademicRecord, restoreAcademicRecord, type AcademicRecord } from "./academic-state.ts";
 import { restoreCalendarEvents, type PersonalCalendarEvent } from "./calendar-state.ts";
+import { defaultSurveyQuestion, restoreSurveyStage, surveyQuestionValue, type SurveyStage } from "./survey-state.ts";
 import { initialEvents, restoreEvents, type CommunityEvent } from "./event-state.ts";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning.ts";
 import { activities, learners, meetings } from "../../src/reference/fixtures/pilot-teaching.ts";
@@ -178,6 +179,8 @@ export type PilotState = {
   settings: { email: string; timezone: string };
   groupPermission: boolean;
   surveyOpen: boolean;
+  surveyStage: SurveyStage;
+  surveyQuestion: string;
   surveyResponse: string;
   careStatus: "none" | "requested" | "reviewed";
   safeguardingReviewed: boolean;
@@ -239,6 +242,8 @@ export function initialState(): PilotState {
     settings: { email: "office@example.org", timezone: "America/Los_Angeles" },
     groupPermission: false,
     surveyOpen: false,
+    surveyStage: "none",
+    surveyQuestion: defaultSurveyQuestion,
     surveyResponse: "",
     careStatus: "none",
     safeguardingReviewed: false,
@@ -391,8 +396,14 @@ export function restoreState(raw: string | null): PilotState {
           : baseline.settings.timezone,
       },
       groupPermission: value.groupPermission === true,
-      surveyOpen: value.surveyOpen === true,
-      surveyResponse: typeof value.surveyResponse === "string" ? value.surveyResponse.slice(0, 1000) : "",
+      surveyStage: restoreSurveyStage(value.surveyStage, value.surveyOpen === true),
+      surveyQuestion: surveyQuestionValue(value.surveyQuestion),
+      surveyOpen: ["open", "invited"].includes(restoreSurveyStage(value.surveyStage, value.surveyOpen === true)),
+      surveyResponse:
+        restoreSurveyStage(value.surveyStage, value.surveyOpen === true) === "invited" &&
+        typeof value.surveyResponse === "string"
+          ? value.surveyResponse.slice(0, 1000)
+          : "",
       careStatus: value.careStatus === "requested" || value.careStatus === "reviewed" ? value.careStatus : "none",
       safeguardingReviewed: value.safeguardingReviewed === true,
       completion,

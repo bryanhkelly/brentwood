@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { advanceSurvey, submitSurvey } from "./survey-state.ts";
 import { organizationReport, organizationReportLinks } from "./organization-reporting.ts";
 import {
   academicRecordRows,
@@ -1352,4 +1353,25 @@ test("organization reporting reconciles local evidence without including indepen
     organizationReportLinks("regional-jurisdiction", true).map((link) => link.id),
     ["local-congregation"],
   );
+});
+
+test("survey lifecycle gates campaign opening, invitation and immutable response", () => {
+  const seed = initialState();
+  assert.equal(advanceSurvey(seed, "published"), seed);
+  assert.equal(submitSurvey(seed, "Too early"), seed);
+  const draft = advanceSurvey(seed, "none");
+  assert.equal(advanceSurvey(draft, "draft", " "), draft);
+  const question = advanceSurvey(draft, "draft", "What improved?");
+  const published = advanceSurvey(question, "question");
+  const campaign = advanceSurvey(published, "published");
+  const open = advanceSurvey(campaign, "campaign");
+  assert.equal(submitSurvey(open, "No invitation"), open);
+  const invited = advanceSurvey(open, "open");
+  const submitted = submitSurvey(invited, "Useful practice");
+  assert.equal(submitted.surveyQuestion, "What improved?");
+  assert.equal(submitted.surveyResponse, "Useful practice");
+  assert.equal(submitSurvey(submitted, "Changed"), submitted);
+  const restored = restoreState(JSON.stringify(submitted));
+  assert.equal(restored.surveyStage, "invited");
+  assert.equal(restored.surveyResponse, "Useful practice");
 });
