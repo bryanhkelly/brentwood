@@ -115,7 +115,11 @@ export interface DashboardPreviewItem {
   leading?: ReactNode;
   title: string;
   description?: string;
+  subtitle?: string;
   meta?: string;
+  /** Independent controls are rendered outside the title link in card presentation. */
+  actions?: ReactNode;
+  primaryAction?: ReactNode;
   href: string;
   status?: ReactNode;
 }
@@ -123,10 +127,12 @@ export function DashboardPreviewList({
   items,
   emptyMessage: emptyMessageProp,
   className,
+  presentation = "list",
 }: {
   items: readonly DashboardPreviewItem[];
   emptyMessage?: string;
   className?: string;
+  presentation?: "list" | "cards";
 }) {
   const { strings } = useBrentwood();
   const emptyMessage = emptyMessageProp ?? strings.dashboard.noItems;
@@ -136,18 +142,43 @@ export function DashboardPreviewList({
         {emptyMessage}
       </p>
     );
+  if (presentation === "cards") return (
+    <ul className={cn("grid min-w-0 gap-3", className)}>
+      {items.map((item) => (
+        <li key={item.id} className="min-w-0 border border-border/70 bg-card p-3" data-dashboard-preview="card">
+          <div className="flex min-w-0 items-start gap-3">
+            {item.leading && <span className="shrink-0">{item.leading}</span>}
+            <div className="min-w-0 flex-1">
+              <h3 className="text-sm font-semibold leading-snug">
+                <Link variant="standalone" href={item.href}>{item.title}</Link>
+              </h3>
+              {item.subtitle && <p className="mt-1 text-xs text-muted-foreground">{item.subtitle}</p>}
+            </div>
+          </div>
+          {item.description && <p className="mt-3 bg-muted/50 px-2 py-1.5 text-xs font-medium text-foreground">{item.description}</p>}
+          {item.meta && <p className="mt-2 text-xs text-muted-foreground">{item.meta}</p>}
+          {item.status && <div className="mt-2">{item.status}</div>}
+          {(item.primaryAction || item.actions) && (
+            <div className="mt-2 flex min-w-0 flex-wrap items-center justify-between gap-1">
+              {item.primaryAction}
+              {item.actions && <div className="ml-auto flex items-center gap-1">{item.actions}</div>}
+            </div>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
   return (
     <ul className={cn("min-w-0 divide-y divide-border", className)}>
       {items.map((item) => (
         <li key={item.id}>
-          <Link
-            variant="entity"
+          <a
             href={item.href}
-            className="flex min-w-0 items-center justify-between gap-4 py-3 transition-colors hover:bg-muted/30"
+            className="group flex min-w-0 items-center justify-between gap-4 py-3 text-foreground transition-colors hover:bg-muted/30 v7-focus-boundary"
           >
             {item.leading && <span className="shrink-0">{item.leading}</span>}
             <span className="min-w-0 flex-1">
-              <span className="block text-xs font-semibold">{item.title}</span>
+              <span className="block text-xs font-semibold group-hover:underline group-focus-visible:underline">{item.title}</span>
               {item.description && <span className="mt-1 block text-xs text-muted-foreground">{item.description}</span>}
               {item.meta && <span className="mt-1 block text-2xs text-muted-foreground">{item.meta}</span>}
             </span>
@@ -155,7 +186,7 @@ export function DashboardPreviewList({
             <span className="text-primary" aria-hidden="true">
               →
             </span>
-          </Link>
+          </a>
         </li>
       ))}
     </ul>
