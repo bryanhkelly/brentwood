@@ -22,6 +22,7 @@ import {
   calendarPath,
   classPath,
   staffClassPath,
+  personRecordPath,
   type CalendarScope,
 } from "./routes";
 import {
@@ -229,6 +230,7 @@ export function SharedExperience({
       {
         id: "welcome",
         author: instructorFor(state).name,
+        authorHref: "#/people/teacher",
         body: "Welcome, Alex. Bring your questions to our next session.",
         timeLabel: "Dec 6",
         own: sender === "instructor",
@@ -236,6 +238,7 @@ export function SharedExperience({
       ...state.replies.map((reply, i) => ({
         id: "reply-" + i,
         author: reply.sender === "learner" ? "Alex Morgan" : instructorFor(state).name,
+        authorHref: reply.sender === "learner" ? (persona === "teaching" ? "#" + personRecordPath("alex") : undefined) : "#/people/teacher",
         body: reply.body,
         timeLabel: "Demo session",
         own: reply.sender === sender,
@@ -269,7 +272,9 @@ export function SharedExperience({
                 value: {
                   id: "welcome",
                   title: counterpart,
+                  participant: { name: counterpart, href: "#" + personRecordPath(sender === "instructor" ? "alex" : "teacher") },
                   context: pilotClass.title,
+                  contextHref: "#" + (persona === "teaching" ? staffClassPath(pilotClass.id, "instructor") : classPath(pilotClass.id)),
                   subject,
                   messages,
                   composer: {
