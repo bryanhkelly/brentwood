@@ -1,12 +1,14 @@
 import { useState, type ReactNode } from "react";
 import {
   Button,
+  Drawer,
   Field,
   Notice,
   ReportMatrix,
   ReportWorkspace,
   Select,
   Stack,
+  Typography,
   type ReportMeasureContext,
   type ReportWorkspaceVisual,
 } from "@becomuna/brentwood";
@@ -50,9 +52,10 @@ export function CurrentIntelligence({
   historicalExample?: ReactNode;
   go: (path: string) => void;
 }) {
-  const [showExample, setShowExample] = useState(false);
+  const [exampleKind, setExampleKind] = useState<IntelligenceKind | null>(null);
   const [site, setSite] = useState<"all" | "center" | "east-bay">("all");
   const [group, setGroup] = useState<string | null>(null);
+  const [investigation, setInvestigation] = useState<{ kind: IntelligenceKind; id: string } | null>(null);
   const network = ecosystemOfferings(state.networkDistribution, state.curriculum.versions).filter(
     (row) => row.national,
   );
@@ -77,6 +80,10 @@ export function CurrentIntelligence({
   ];
   const active = cohorts.find((row) => row.id === group);
   const isLearning = kind !== "funding" && kind !== "geography";
+  const inspected = investigation?.kind === kind ? investigation.id : null;
+  const detail = isLearning ? cohorts.find((row) => row.id === inspected) : undefined;
+  const fundingDetail = kind === "funding" ? sites.find((row) => row.id === inspected) : undefined;
+  const inspect = (id: string) => setInvestigation({ kind, id });
   const scope =
     kind === "funding"
       ? site === "all"
@@ -139,7 +146,7 @@ export function CurrentIntelligence({
           scope: "National initiative reference scope",
           population: "Pilot and national offerings",
         },
-        interaction: { selectedId: active?.id ?? null, onSelectionChange: setGroup },
+        interaction: { selectedId: active?.id ?? null, onSelectionChange: setGroup, onInvestigate: inspect },
       });
     }
   }
@@ -169,114 +176,176 @@ export function CurrentIntelligence({
         interaction: {
           selectedId: site === "all" ? null : site,
           onSelectionChange: (id) => setSite(id === "center" || id === "east-bay" ? id : "all"),
+          onInvestigate: inspect,
         },
       });
     }
   }
-  if (showExample && historicalExample)
+  if (exampleKind === kind && historicalExample)
     return (
       <Stack gap="relaxed">
         <Notice>
           Illustrative historical design example. Values below are authored fixtures, not current ecosystem evidence.
         </Notice>
-        <Button variant="outline" onClick={() => setShowExample(false)}>
+        <Button variant="outline" onClick={() => setExampleKind(null)}>
           Return to current ecosystem reporting
         </Button>
         {historicalExample}
       </Stack>
     );
   return (
-    <ReportWorkspace
-      title={titles[kind]}
-      scope={scope}
-      period={period}
-      asOf={asOf}
-      sections={sections.map((section) => ({ ...section, onOpen: () => go(section.path) }))}
-      activeSection={kind}
-      measures={measures.map((row) => ({ ...row, context: context(row) }))}
-      visuals={visuals}
-      filterSummary={
-        kind === "funding" ? "Site: " + scope : active && isLearning ? "Offering: " + active.label : "All offerings"
-      }
-      onReset={
-        kind === "funding" || isLearning
-          ? () => {
-              setSite("all");
-              setGroup(null);
-            }
-          : undefined
-      }
-      filters={
-        kind === "funding" ? (
-          <Field label="Reporting site">
-            <Select
-              value={site}
-              onChange={(event) =>
-                setSite(
-                  event.target.value === "center" || event.target.value === "east-bay" ? event.target.value : "all",
-                )
+    <>
+      <ReportWorkspace
+        key={kind}
+        title={titles[kind]}
+        scope={scope}
+        period={period}
+        asOf={asOf}
+        sections={sections.map((section) => ({
+          ...section,
+          onOpen: () => {
+            setExampleKind(null);
+            setInvestigation(null);
+            go(section.path);
+          },
+        }))}
+        activeSection={kind}
+        measures={measures.map((row) => ({ ...row, context: context(row) }))}
+        visuals={visuals}
+        filterSummary={
+          kind === "funding" ? "Site: " + scope : active && isLearning ? "Offering: " + active.label : "All offerings"
+        }
+        onReset={
+          kind === "funding" || isLearning
+            ? () => {
+                if (kind === "funding") setSite("all");
+                else setGroup(null);
               }
-            >
-              <option value="all">All fictional practice sites</option>
-              {sites.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.label}
-                </option>
-              ))}
-            </Select>
-          </Field>
-        ) : isLearning ? (
-          <Field label="Offering">
-            <Select value={active?.id ?? ""} onChange={(event) => setGroup(event.target.value || null)}>
-              <option value="">All offerings</option>
-              {cohorts.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.label}
-                </option>
-              ))}
-            </Select>
-          </Field>
-        ) : undefined
-      }
-      matrix={
-        isLearning ? (
-          <ReportMatrix
-            title="Offering performance"
-            columns={[
-              { id: "registrations", label: "Registrations", format: "count" },
-              { id: "completions", label: "Reviewed outcomes", format: "count" },
-            ]}
-            rows={cohorts.map((item) => ({
-              id: item.id,
-              label: item.label,
-              values: { registrations: item.registrations, completions: item.completions },
-            }))}
-            selectedId={active?.id ?? null}
-            onSelectionChange={setGroup}
-          />
-        ) : undefined
-      }
-      actions={
-        historicalExample && (
-          <Button variant="outline" onClick={() => setShowExample(true)}>
-            Historical design example
+            : undefined
+        }
+        filters={
+          kind === "funding" ? (
+            <Field label="Reporting site">
+              <Select
+                value={site}
+                onChange={(event) =>
+                  setSite(
+                    event.target.value === "center" || event.target.value === "east-bay" ? event.target.value : "all",
+                  )
+                }
+              >
+                <option value="all">All fictional practice sites</option>
+                {sites.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.label}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          ) : isLearning ? (
+            <Field label="Offering">
+              <Select value={active?.id ?? ""} onChange={(event) => setGroup(event.target.value || null)}>
+                <option value="">All offerings</option>
+                {cohorts.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.label}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          ) : undefined
+        }
+        matrix={
+          isLearning ? (
+            <ReportMatrix
+              title="Offering performance"
+              columns={[
+                { id: "registrations", label: "Registrations", format: "count" },
+                { id: "completions", label: "Reviewed outcomes", format: "count" },
+              ]}
+              rows={cohorts.map((item) => ({
+                id: item.id,
+                label: item.label,
+                values: { registrations: item.registrations, completions: item.completions },
+                onOpen: () => inspect(item.id),
+              }))}
+              selectedId={active?.id ?? null}
+              onSelectionChange={setGroup}
+            />
+          ) : undefined
+        }
+        actions={
+          historicalExample && (
+            <Button variant="outline" onClick={() => setExampleKind(kind)}>
+              Historical design example
+            </Button>
+          )
+        }
+        notice={
+          <Notice>
+            Fictional operational evidence. Historical series, verified geography and production outcomes require separate
+            source records.
+          </Notice>
+        }
+        footer={
+          <Button
+            variant="outline"
+            onClick={() => go(kind === "funding" ? routes.networkOpportunities.path : routes.scopedReporting.path)}
+          >
+            {kind === "funding" ? "Review sponsored opportunities" : "Open scoped reporting"}
           </Button>
-        )
-      }
-      notice={
-        <Notice>
-          Fictional operational evidence. Historical series, verified geography and production outcomes require separate
-          source records.
-        </Notice>
-      }
-      footer={
-        <Button
-          variant="outline"
-          onClick={() => go(kind === "funding" ? routes.networkOpportunities.path : routes.scopedReporting.path)}
-        >
-          {kind === "funding" ? "Review sponsored opportunities" : "Open scoped reporting"}
-        </Button>
-      }
-    />
+        }
+      />
+      <Drawer
+        title={detail?.label ?? fundingDetail?.label ?? "Reporting evidence"}
+        open={!!detail || !!fundingDetail}
+        onClose={() => setInvestigation(null)}
+      >
+        <Stack>
+          <Typography as="p" tone="muted">
+            {period + " · As of " + asOf}
+          </Typography>
+          {detail && (
+            <>
+              <Typography as="p">
+                Confirmed registration records and reviewed outcomes for this offering. Neither is a distinct network-wide
+                learner count.
+              </Typography>
+              <ReportMatrix
+                title="Selected offering evidence"
+                columns={[
+                  { id: "registrations", label: "Registrations", format: "count" },
+                  { id: "completions", label: "Reviewed outcomes", format: "count" },
+                ]}
+                rows={[
+                  {
+                    id: detail.id,
+                    label: detail.label,
+                    values: { registrations: detail.registrations, completions: detail.completions },
+                  },
+                ]}
+              />
+              <Typography as="p" tone="muted">
+                Source: pilot roster, national offering registration and completion records.
+              </Typography>
+            </>
+          )}
+          {fundingDetail && (
+            <>
+              <Typography as="p">
+                Simulated site-level funding evidence. Commitments, claims and reconciled receipts are separate measures.
+              </Typography>
+              <ReportMatrix
+                title="Selected site evidence"
+                columns={[{ id: "amount", label: "Amount", format: "usd" }]}
+                rows={currentIntelligence(state, "funding", fundingDetail.id)
+                  .filter((row) => row.unit === "usd" && !row.suppressed)
+                  .map((row) => ({ id: row.id, label: row.label, values: { amount: row.value } }))}
+              />
+            </>
+          )}
+        </Stack>
+      </Drawer>
+    </>
   );
 }

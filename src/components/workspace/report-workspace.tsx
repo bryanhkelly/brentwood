@@ -10,7 +10,7 @@ import { ReportChart, type ReportChartInteraction } from "./report-chart";
 import type { ReportChartSpec } from "./report-chart-data";
 import { ReportMeasureDetails, type ReportMeasureContext } from "./report-measure-context";
 import { useReportFormatting } from "./report-format-context";
-import { formatReportValue, type ReportValueFormat } from "./report-value-format";
+import { formatReportValue, isReportValue, type ReportValueFormat } from "./report-value-format";
 
 export type ReportWorkspaceMeasure = {
   id: string;
@@ -47,6 +47,18 @@ export function ReportMatrix({ title, columns, rows, total, selectedId, onSelect
   onSelectionChange?: (id: string | null) => void;
 }) {
   const [expanded, setExpanded] = useState<readonly string[]>([]);
+  const [sort, setSort] = useState<{id:string;direction:"ascending"|"descending"}|null>(null);
+  const sortColumn = columns.find(col=>col.id===sort?.id);
+  const ordered = (items:readonly ReportMatrixRow[]) => {
+    if(!sort||!sortColumn)return items;
+    const value=(row:ReportMatrixRow)=>{const v=row.values[sortColumn.id];return typeof v==="number"&&isReportValue(v,sortColumn.format)?v:null;};
+    return [...items].sort((a,b)=>{
+      const av=value(a),bv=value(b);
+      if(av===null)return bv===null?0:1;
+      if(bv===null)return -1;
+      return sort.direction==="ascending"?av-bv:bv-av;
+    });
+  };
   const formatting = useReportFormatting();
   function renderRow(row: ReportMatrixRow, depth = 0): ReactNode {
     const open = expanded.includes(row.id);
@@ -64,14 +76,14 @@ export function ReportMatrix({ title, columns, rows, total, selectedId, onSelect
         {columns.map(col => <TableCell key={col.id} className="text-end tabular-nums">{formatReportValue(row.values[col.id] ?? null, col.format, {...formatting,currency:col.currency})}</TableCell>)}
         <TableCell>{row.onOpen && <Button size="sm" variant="ghost" aria-label={"Investigate " + row.label} onClick={row.onOpen}>Investigate</Button>}</TableCell>
       </TableRow>
-      {open && row.children?.map(child => renderRow(child, depth + 1))}
+      {open && row.children && ordered(row.children).map(child => renderRow(child, depth + 1))}
     </ReportMatrixBranch>;
   }
   return <DashboardPanel title={title} headingLevel="h2">
     <Table aria-label={title} scrollLabel={title + " scroll area"} density="compact" freezeRowHeader>
       <TableCaption>Values are supplied by the report. Unavailable is not zero.</TableCaption>
-      <TableHeader><TableRow><TableHead>Group</TableHead>{columns.map(col => <TableHead key={col.id} className="text-end">{col.label}</TableHead>)}<TableHead>Details</TableHead></TableRow></TableHeader>
-      <TableBody>{rows.map(row => renderRow(row))}{total && renderRow(total)}</TableBody>
+      <TableHeader><TableRow><TableHead>Group</TableHead>{columns.map(col => <TableHead key={col.id} className="text-end" aria-sort={sort?.id===col.id?sort.direction:undefined}><Button size="sm" variant="ghost" onClick={()=>setSort(old=>({id:col.id,direction:old?.id===col.id&&old.direction==="ascending"?"descending":"ascending"}))}>{col.label}{sort?.id===col.id&&<span aria-hidden="true">{sort.direction==="ascending"?"↑":"↓"}</span>}</Button></TableHead>)}<TableHead>Details</TableHead></TableRow></TableHeader>
+      <TableBody>{ordered(rows).map(row => renderRow(row))}{total && renderRow(total)}</TableBody>
     </Table>
   </DashboardPanel>;
 }

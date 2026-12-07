@@ -2289,7 +2289,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     const Example = extendedPages[route.kind];
     page = (
       <CurrentIntelligence
-        key={route.kind + epoch}
+        key={"intelligence:" + activeRole + ":" + epoch}
         kind={route.kind}
         state={state}
         asOf={notificationClock}
