@@ -475,6 +475,16 @@ export function websiteProgramProjection(state: PilotState) {
   return [pilot, ...independent];
 }
 
+export function launchTeamProjection(state: PilotState) {
+  const team = state.launch.operationsPlan?.team ?? [];
+  return launchTeamRoles.filter((role) => role.id !== "instructor" && team.includes(role.id)).map((role) => ({
+    id: role.personId,
+    name: role.label,
+    role: role.label,
+    responsibility: role.responsibility,
+  }));
+}
+
 export function siteProjection(state: PilotState) {
   const enrolled = enrolledPeople(state).length;
   const capacity = state.deploymentPlan?.capacity ?? 24;
