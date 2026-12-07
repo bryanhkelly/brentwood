@@ -159,10 +159,7 @@ export function RecordHeader({
           <div
             role="group"
             aria-label={strings.records.actions}
-            className={cn(
-              "flex w-full min-w-0 flex-wrap items-center gap-2",
-              presentation === "profile" ? "border-t border-border pt-4" : "sm:w-auto sm:max-w-[40%] sm:justify-end",
-            )}
+            className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto sm:max-w-[40%] sm:justify-end"
           >
             {actions}
           </div>

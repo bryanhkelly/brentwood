@@ -285,7 +285,7 @@ export function LearnerRecordsPage({
             Issued transcripts are distinct from report cards and noncredit completion records.
           </Notice>
         )}
-        <RecordWindow state={state} emptyTitle={"No " + title.toLowerCase() + " returned"} onRetry={onRetry}>
+        <RecordWindow state={state} emptyTitle={view === "credentials" ? "No credentials earned yet" : "No " + title.toLowerCase() + " available"} onRetry={onRetry}>
           <Typography as="h2" variant="subheading">
             {title}
           </Typography>

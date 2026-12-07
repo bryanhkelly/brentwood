@@ -20,6 +20,7 @@ import {
   PersonProfilePage,
   ProgramProfilePage,
   EventProfilePage,
+  EmptyState,
   RecordAttribution,
   NotFoundPage,
   Stack,
@@ -370,7 +371,7 @@ export function PublicLearningDetails({
   const brand = offeringProfileBrand(offering, website);
   const relationships = publicOfferingRelationships(offering.id);
   return (
-    <PageFrame width="reading">
+    <PageFrame width="wide" id="main-content">
       <Stack gap="relaxed">
         <RecordHeader
           title={offering.title}
@@ -402,12 +403,16 @@ export function PublicLearningDetails({
         <Panel title="Class details">
           <Stack>
             <Notice>Fictional reference offering. This is not an actual announced class.</Notice>
-            <Typography as="p">{offering.description}</Typography>
+            <Typography as="p" variant="reading">{offering.description}</Typography>
             <Typography as="p">
               {learningScheduleLabel(offering)} · {offering.delivery} · Free
             </Typography>
-            {registrationAction ?? <Button onClick={onContinue}>{actionLabel}</Button>}
-            {actions ?? <ShareLearning id={offering.id} />}
+            {registrationAction ?? (
+              <Inline>
+                <Button onClick={onContinue}>{actionLabel}</Button>
+              </Inline>
+            )}
+            <Inline>{actions ?? <ShareLearning id={offering.id} />}</Inline>
           </Stack>
         </Panel>
         {(relationships.faculty.length > 0 || relationships.programs.length > 0) && (
@@ -620,7 +625,7 @@ export function PublicInstitutionProfile({
   const facultyPanel = (
     <Panel title="Faculty and educators">
       {profile.faculty.length ? (
-        <Grid columns={2}>
+        <Grid columns={profile.faculty.length > 1 ? 2 : 1}>
           {profile.faculty.map((person) => (
             <EntityCard
               key={person.id}
@@ -635,16 +640,14 @@ export function PublicInstitutionProfile({
           ))}
         </Grid>
       ) : (
-        <Typography as="p" tone="muted">
-          No public faculty profiles have been published.
-        </Typography>
+        <EmptyState title="No published faculty profiles" description="Explore the learning catalog for available classes." />
       )}
     </Panel>
   );
   const programsPanel = (
     <Panel title="Programs">
       {profile.programs.length ? (
-        <Grid columns={2}>
+        <Grid columns={profile.programs.length > 1 ? 2 : 1}>
           {profile.programs.map((program) => (
             <EntityCard
               key={program.id}
@@ -658,9 +661,7 @@ export function PublicInstitutionProfile({
           ))}
         </Grid>
       ) : (
-        <Typography as="p" tone="muted">
-          No public programs have been published.
-        </Typography>
+        <EmptyState title="No published programs" description="Individual classes may still be available." />
       )}
     </Panel>
   );
@@ -692,9 +693,7 @@ export function PublicInstitutionProfile({
             </Stack>
           ))
         ) : (
-          <Typography as="p" tone="muted">
-            No public events are currently listed.
-          </Typography>
+          <EmptyState title="No public events listed" description="Explore classes or return when new events are published." />
         )}
       </Stack>
     </Panel>
@@ -713,6 +712,44 @@ export function PublicInstitutionProfile({
         {profile.editorial?.community && <Typography as="p">{profile.editorial.community}</Typography>}
       </Stack>
     </Panel>
+  );
+  const relationship = (
+    <>{!site && follow && onFollowChange && (
+              <Panel title="Your relationship">
+                <Stack>
+                  <Typography as="p">Following · Recommendations may include this institution.</Typography>
+                  <Field label="Receive institutional announcements in-app" layout="row">
+                    <Checkbox
+                      checked={follow.announcements}
+                      onChange={(event) =>
+                        onFollowChange(
+                          institution.id,
+                          event.target.checked ? "enable-announcements" : "disable-announcements",
+                        )
+                      }
+                    />
+                  </Field>
+                </Stack>
+              </Panel>
+            )}
+    </>
+  );
+  const news = (
+    <>{!site && announcements.length > 0 && (
+              <Panel title="Announcements">
+                <Stack>
+                  {announcements.map((item) => (
+                    <Stack key={item.id} gap="compact">
+                      <Typography as="h3" variant="subheading">
+                        {item.title}
+                      </Typography>
+                      <Typography as="p">{item.body}</Typography>
+                    </Stack>
+                  ))}
+                </Stack>
+              </Panel>
+            )}
+    </>
   );
   return (
     <PageFrame width="wide" id="main-content">
@@ -765,38 +802,6 @@ export function PublicInstitutionProfile({
             <Notice>
               Fictional reference profile and offerings. Following does not imply affiliation, enrollment or access.
             </Notice>
-            {!site && follow && onFollowChange && (
-              <Panel title="Your relationship">
-                <Stack>
-                  <Typography as="p">Following · Recommendations may include this institution.</Typography>
-                  <Field label="Receive institutional announcements in-app" layout="row">
-                    <Checkbox
-                      checked={follow.announcements}
-                      onChange={(event) =>
-                        onFollowChange(
-                          institution.id,
-                          event.target.checked ? "enable-announcements" : "disable-announcements",
-                        )
-                      }
-                    />
-                  </Field>
-                </Stack>
-              </Panel>
-            )}
-            {!site && announcements.length > 0 && (
-              <Panel title="Announcements">
-                <Stack>
-                  {announcements.map((item) => (
-                    <Stack key={item.id} gap="compact">
-                      <Typography as="h3" variant="subheading">
-                        {item.title}
-                      </Typography>
-                      <Typography as="p">{item.body}</Typography>
-                    </Stack>
-                  ))}
-                </Stack>
-              </Panel>
-            )}
             <ContentTabs
               label="Community profile sections"
               selected={tab}
@@ -807,12 +812,14 @@ export function PublicInstitutionProfile({
                   label: "Overview",
                   content: (
                     <Stack gap="relaxed">
-                      {about}
                       {learning}
-                      {programsPanel}
-                      {facultyPanel}
+                      {news}
+                      {relationship}
+                      {profile.programs.length > 0 && programsPanel}
+                      {profile.faculty.length > 0 && facultyPanel}
                       {sitesPanel}
-                      {eventsPanel}
+                      {profile.events.length > 0 && eventsPanel}
+                      {about}
                     </Stack>
                   ),
                 },

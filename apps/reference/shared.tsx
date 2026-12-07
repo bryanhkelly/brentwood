@@ -149,19 +149,22 @@ export function SharedExperience({
   ) {
     const family = persona === "family";
     const allowed = persona === "dashboard" || family;
-    const record = kind === "credentials"
-      ? visibleCredentialRecords(state, persona).map((row) => ({ ...row, result: undefined })).find((row) => row.id === learnerRecordId)
-      : allowed
-      ? (kind === "grades"
-          ? academicGradeRows(state.academicRecord).map((row) => ({
-              ...row,
-              period: "December 2026",
-              result: row.releasedResult,
-              status: { label: "Released" },
-            }))
-          : academicRecordRows(state.academicRecord, kind)
-        ).find((row) => row.id === learnerRecordId)
-      : undefined;
+    const record =
+      kind === "credentials"
+        ? visibleCredentialRecords(state, persona)
+            .map((row) => ({ ...row, result: undefined }))
+            .find((row) => row.id === learnerRecordId)
+        : allowed
+          ? (kind === "grades"
+              ? academicGradeRows(state.academicRecord).map((row) => ({
+                  ...row,
+                  period: "December 2026",
+                  result: row.releasedResult,
+                  status: { label: "Released" },
+                }))
+              : academicRecordRows(state.academicRecord, kind)
+            ).find((row) => row.id === learnerRecordId)
+          : undefined;
     const assessment = academicAssessments.find((item) => "secondary-" + item.id === learnerRecordId);
     const back = learnerRecordPath(kind, undefined, family);
     return (
@@ -417,14 +420,7 @@ export function SharedExperience({
             ? "#" + learnerRecordPath(kind, id, persona === "family")
             : undefined
         }
-        navigation={
-          <Button
-            variant="outline"
-            onClick={() => go(persona === "family" ? routes.family.path : routes.learning.path)}
-          >
-            Back to overview
-          </Button>
-        }
+        navigation={<Link href={"#" + (persona === "family" ? routes.family.path : routes.learning.path)}>Back to overview</Link>}
       />
     );
   }
