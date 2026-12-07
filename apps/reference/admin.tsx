@@ -463,28 +463,28 @@ export function AdminExperience({
               href: "#" + calendarRecordPath(meeting.id, "site"),
             })),
           }}
-          notice={
-            <Stack>
-              {!opened ? (
-                <Inline>
-                  <Button onClick={to("launch")}>Continue launch</Button>
-                  <Link href={"#" + routes.site.path}>Site profile</Link>
-                </Inline>
-              ) : (
-                <Inline>
-                  <Button onClick={() => go(siteTabPath())}>Open site operations</Button>
-                  {!projection.registrationOpen && (
-                    <Link href={"#" + routes.launch.path}>Review operating readiness</Link>
-                  )}
-                </Inline>
-              )}
-              {opened && !projection.registrationOpen && (
-                <Notice tone="attention">
-                  The site has opened previously. Registration is currently closed; review operational readiness.
-                </Notice>
-              )}
-            </Stack>
+          tasks={
+            <Panel title="Site tasks">
+              <Stack gap="compact">
+                {!opened ? (
+                  <>
+                    <Button onClick={to("launch")}>Continue launch</Button>
+                    <Link href={"#" + routes.site.path}>Site profile</Link>
+                  </>
+                ) : (
+                  <>
+                    <Button onClick={() => go(siteTabPath())}>Open site operations</Button>
+                    {!projection.registrationOpen && <Link href={"#" + routes.launch.path}>Review operating readiness</Link>}
+                  </>
+                )}
+              </Stack>
+            </Panel>
           }
+          notice={opened && !projection.registrationOpen ? (
+            <Notice tone="attention">
+              The site has opened previously. Registration is currently closed; review operational readiness.
+            </Notice>
+          ) : undefined}
           related={
             <Stack gap="relaxed">
               <Panel
