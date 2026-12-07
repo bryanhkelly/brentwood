@@ -182,6 +182,7 @@ export type PilotState = {
   completionAwarded: boolean;
   completion: CompletionSnapshot;
   leadershipCompletion: CompletionSnapshot;
+  offeringCompletions: Record<string, CompletionSnapshot>;
   leadershipAssessmentPassed: boolean;
   tripApproved: boolean;
   schoolYearConfirmed: boolean;
@@ -241,6 +242,7 @@ export function initialState(): PilotState {
     completionAwarded: false,
     completion: initialCompletion,
     leadershipCompletion: initialCompletion,
+    offeringCompletions: {},
     leadershipAssessmentPassed: false,
     tripApproved: false,
     schoolYearConfirmed: false,
@@ -340,6 +342,11 @@ export function restoreState(raw: string | null): PilotState {
       ecosystem,
       leadershipAssessmentPassed: Object.hasOwn(ecosystem, "demo-leadership") && value.leadershipAssessmentPassed === true,
       leadershipCompletion: restoreCompletion(value.leadershipCompletion, leadershipRequirements),
+      offeringCompletions: restoreOfferingCompletions(
+        value.offeringCompletions,
+        ecosystemOfferings(networkDistribution, curriculum.versions),
+        ecosystem,
+      ),
       afterSchoolAdmission,
       academicAdmissions,
       networkDistribution,
@@ -596,6 +603,33 @@ export function registerPilotApplicant(state: PilotState, source: "public" | "re
   return { ...state, applicantEnrolled: true };
 }
 
+export const reviewedOfferingIds = ["demo-ministry", "network-local"] as const;
+
+export function restoreOfferingCompletions(
+  raw: unknown,
+  offerings: ReturnType<typeof ecosystemOfferings>,
+  ecosystem: EcosystemState,
+): Record<string, CompletionSnapshot> {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const entries = raw as Record<string, unknown>;
+  return Object.fromEntries(
+    offerings
+      .filter((offering) => reviewedOfferingIds.some((id) => id === offering.id) && Object.hasOwn(ecosystem, offering.id))
+      .filter((offering) => Object.hasOwn(entries, offering.id))
+      .map((offering) => [offering.id, restoreCompletion(entries[offering.id], offering.lessons)]),
+  );
+}
+
+export function offeringCompletion(state: PilotState, id: string) {
+  const offering = ecosystemOfferings(state.networkDistribution, state.curriculum.versions).find(
+    (item) => item.id === id && reviewedOfferingIds.some((key) => key === id),
+  );
+  const required = offering?.lessons ?? [];
+  const completed = offering ? (state.ecosystem[id] ?? []) : [];
+  const current = state.offeringCompletions[id] ?? initialCompletion;
+  return { offering, required, completed, current, confirmed: completionConfirmed(current, required, completed) };
+}
+
 export function credentialProjection(state: PilotState) {
   const current = state.completion.decisions.at(-1);
   const confirmed = completionConfirmed(
@@ -616,6 +650,20 @@ export function credentialProjection(state: PilotState) {
   const leadership = state.leadershipCompletion;
   const decision = leadership.decisions.at(-1);
   return [
+    ...reviewedOfferingIds.flatMap((id) => {
+      const { offering, current, confirmed } = offeringCompletion(state, id);
+      if (!offering) return [];
+      return current.awards.map((award) => ({
+        id: id + "-completion-" + award.id,
+        title: offering.title,
+        period: "December 2026",
+        detail: id === "demo-ministry" ? "Fictional noncredit ministry certificate" : "Local digital-skills achievement",
+        status:
+          current.decisions.at(-1)?.id === award.decisionId && confirmed
+            ? { label: "Confirmed", tone: "success" as const }
+            : { label: "Superseded", tone: "attention" as const },
+      }));
+    }),
     ...digital,
     ...leadership.awards.map((award) => ({
       id: "leadership-completion-" + award.id,

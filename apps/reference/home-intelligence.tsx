@@ -12,7 +12,7 @@ import {
   type ReportMeasureContext,
 } from "@becomuna/brentwood";
 import { activities } from "../../src/reference/fixtures/pilot-teaching";
-import { attendanceFor, enrolledPeople, leadershipConfirmed, progress, siteProjection, type PilotState } from "./state";
+import { attendanceFor, enrolledPeople, leadershipConfirmed, offeringCompletion, progress, siteProjection, type PilotState } from "./state";
 import { routes } from "./routes";
 import type { Persona } from "./persona";
 import { demoOfferings, demoEnrollmentCount, demoCompletionCount, ecosystemOfferings } from "./ecosystem-state";
@@ -239,8 +239,10 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
           m(
             "available",
             "National initiative completions",
-            Number(state.completionAwarded) + Number(leadershipConfirmed(state)),
-            "Reviewed digital-skills and leadership completions; activity progress alone does not count.",
+            Number(state.completionAwarded) +
+              Number(leadershipConfirmed(state)) +
+              Number(offeringCompletion(state, "network-local").confirmed),
+            "Reviewed digital-skills, local delivery and leadership completions; activity progress alone does not count.",
             routes.geography.path,
           ),
           m(

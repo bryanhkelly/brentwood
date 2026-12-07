@@ -1058,6 +1058,43 @@ try {
   await page.goto(origin + "/#/classes/network-local");
   await page.getByRole("tab", { name: "Roster" }).click();
   await page.getByText("Alex Morgan", { exact: true }).first().waitFor();
+  await page.goto(origin + "/#/completion/demo-ministry");
+  assert.equal(await page.getByRole("button", { name: "Confirm noncredit completion" }).isDisabled(), true);
+  await page.goto(origin + "/#/learning/classes/demo-ministry");
+  for (const lesson of [
+    "Church history",
+    "Biblical interpretation",
+    "Theology",
+    "Leadership",
+    "Community development",
+    "Capstone",
+  ]) {
+    await page.getByRole("button", { name: "Open " + lesson, exact: true }).click();
+    await page.getByRole("heading", { name: lesson, exact: true, level: 2 }).waitFor();
+    await page.getByRole("button", { name: "Mark activity complete", exact: true }).click();
+    await page.getByRole("button", { name: "Activity completed", exact: true }).waitFor();
+  }
+  await page.goto(origin + "/#/completion/demo-ministry");
+  await page.getByRole("button", { name: "Confirm noncredit completion" }).click();
+  await page.getByRole("button", { name: "Issue completion achievement" }).click();
+  await page.goto(origin + "/#/learning/credentials");
+  await page.getByText("Fictional noncredit ministry certificate", { exact: true }).waitFor();
+  await page.reload();
+  await page.getByText("Fictional noncredit ministry certificate", { exact: true }).waitFor();
+  await page.goto(origin + "/#/completion/network-local");
+  assert.equal(await page.getByRole("button", { name: "Confirm noncredit completion" }).isDisabled(), true);
+  await page.goto(origin + "/#/learning/classes/network-local");
+  await page.getByRole("button", { name: "Open Practice activity", exact: true }).click();
+  await page.getByRole("heading", { name: "Practice activity", exact: true, level: 2 }).waitFor();
+  await page.getByRole("button", { name: "Mark activity complete", exact: true }).click();
+  await page.getByRole("button", { name: "Activity completed", exact: true }).waitFor();
+  await page.goto(origin + "/#/completion/network-local");
+  await page.getByRole("button", { name: "Confirm noncredit completion" }).click();
+  await page.getByRole("button", { name: "Issue completion achievement" }).click();
+  await page.goto(origin + "/#/learning/credentials");
+  await page.getByText("Local digital-skills achievement", { exact: true }).waitFor();
+  await page.goto(origin + "/#/intelligence");
+  await page.getByText("National initiative completions: 3", { exact: true }).waitFor();
   assert.deepEqual(external, [], "Reference app attempted external network access");
   assert.deepEqual(errors, [], "Reference app raised browser errors");
   console.log("Reference learner journey passed");

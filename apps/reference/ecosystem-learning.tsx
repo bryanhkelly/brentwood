@@ -194,9 +194,12 @@ export function DemoOfferingClass({ id, state, update, go, lessonId }: Props & {
                     ) : null}
                   </>
                 )}
-                {id === "demo-leadership" && completed.length === offering.lessons.length && (
-                  <Button variant="outline" onClick={() => go(routes.credentials.path)}>View my credentials</Button>
-                )}
+                {["demo-leadership", "demo-ministry", "network-local"].includes(id) &&
+                  completed.length === offering.lessons.length && (
+                    <Button variant="outline" onClick={() => go(routes.credentials.path)}>
+                      View my credentials
+                    </Button>
+                  )}
               </Stack>
             ),
           },
