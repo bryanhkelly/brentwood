@@ -222,6 +222,21 @@ test("website program projection excludes unpublished and other-site offerings",
   assert.equal(rows.length, 2);
   assert.equal(rows[1]!.title, base.title);
   assert.equal(rows[1]!.faculty, seed.educatorPublicProfile.displayName);
+  assert.equal(rows[0]!.id, "digital");
+  assert.equal(rows[0]!.registrationOpen, false);
+  assert.equal(rows[1]!.id, base.id);
+  assert.equal(rows[1]!.registrationOpen, true);
+  const enrolled = websiteProgramProjection({
+    ...state,
+    practice: { ...state.practice, offerings: [{ ...base, registered: true }] },
+  });
+  assert.equal(enrolled[1]!.registered, true);
+  assert.equal(enrolled[1]!.registrationOpen, false);
+  const paid = websiteProgramProjection({
+    ...state,
+    practice: { ...state.practice, offerings: [{ ...base, tuition: 100 }] },
+  });
+  assert.equal(paid[1]!.registrationOpen, false);
 });
 
 test("survey and guardian decisions persist in the shared reference state", () => {
