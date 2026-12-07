@@ -137,6 +137,9 @@ export type LaunchFacilityPlan = {
   accessibleRestroom: string;
   equipment: string;
   notes: string;
+  connectivityNotes?: string;
+  accessibilityNotes?: string;
+  deviceCategories?: { category: string; quantity: string }[];
 };
 
 export const initialFacilityPlan: LaunchFacilityPlan = {
@@ -169,6 +172,15 @@ export function restoreFacilityPlan(raw: unknown): LaunchFacilityPlan {
     wifi: choice(value.wifi),
     downloadMbps: number(value.downloadMbps, 100000, false),
     devices: number(value.devices, 10000, true),
+    ...(Array.isArray(value.deviceCategories) ? {
+      deviceCategories: value.deviceCategories.slice(0, 30).flatMap((item) => {
+        const category = text(item?.category, 64);
+        const quantity = number(item?.quantity, 10000, true);
+        return category && quantity !== "" ? [{ category, quantity }] : [];
+      }),
+    } : {}),
+    ...(typeof value.connectivityNotes === "string" ? { connectivityNotes: text(value.connectivityNotes, 1000) } : {}),
+    ...(typeof value.accessibilityNotes === "string" ? { accessibilityNotes: text(value.accessibilityNotes, 1000) } : {}),
     stepFree: choice(value.stepFree),
     accessibleRestroom: choice(value.accessibleRestroom),
     equipment: text(value.equipment, 1000),
@@ -185,7 +197,8 @@ export function validFacilityPlan(value: LaunchFacilityPlan) {
     !!value.wifi &&
     !!value.devices &&
     !!value.stepFree &&
-    !!value.accessibleRestroom
+    !!value.accessibleRestroom &&
+    (!value.deviceCategories?.length || (new Set(value.deviceCategories.map((item) => item.category.toLowerCase())).size === value.deviceCategories.length && value.deviceCategories.reduce((total, item) => total + Number(item.quantity), 0) === Number(value.devices)))
   );
 }
 
