@@ -57,7 +57,19 @@ export interface ButtonProps extends React.ComponentProps<"button">, VariantProp
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   (
-    { className, variant, size, asChild = false, type, loading = false, loadingLabel, disabled, children, guidanceId, ...props },
+    {
+      className,
+      variant,
+      size,
+      asChild = false,
+      type,
+      loading = false,
+      loadingLabel,
+      disabled,
+      children,
+      guidanceId,
+      ...props
+    },
     ref,
   ) => {
     const nativeChild =
