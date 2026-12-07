@@ -31,6 +31,7 @@ import {
   Link,
   MyLearningPage,
   CredentialCollection,
+  CredentialArtwork,
   EntityCard,
   Avatar,
   Grid,
@@ -58,6 +59,8 @@ import "../../src/library.css";
 import "../../src/fonts.css";
 import { restoreClassroomLearner } from "../../src/reference/fixtures/classroom-state";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
+import { meetings } from "../../src/reference/fixtures/pilot-teaching";
+import { credentialVersions } from "../../src/reference/fixtures/completion-state";
 import { assignmentStatus, releasedGrade } from "./assignment-state";
 import { AssessmentExperience } from "./assessment-workflow";
 import { DailyAttendanceExperience } from "./daily-attendance";
@@ -211,6 +214,126 @@ import {
   websiteProgramProjection,
   type PilotState,
 } from "./state";
+
+type MomentumClass = {
+  id: string;
+  title: string;
+  href: string;
+  progress: { value: number; max: number };
+};
+
+function LearnerMomentum({
+  credentials,
+  credentialHref,
+  classes,
+  attendance,
+  pendingBadges = [],
+}: {
+  credentials: ReturnType<typeof visibleCredentialRecords>;
+  credentialHref: (id: string) => string;
+  classes: readonly MomentumClass[];
+  attendance?: readonly (string | undefined)[];
+  pendingBadges?: readonly { id: string; title: string; value: number; max: number }[];
+}) {
+  const badges = credentials.filter(
+    (record) => record.kind === "digital_badge" && record.status.label === "Confirmed",
+  );
+  // Count consecutive recorded participation opportunities, not consecutive calendar days.
+  // Unrecorded trailing sessions do not count as missed; an internal gap cannot prove continuity.
+  const lastRecorded = attendance?.findLastIndex((status) => ["present", "late", "absent"].includes(status ?? "")) ?? -1;
+  let streak = 0;
+  if (attendance) {
+    for (let index = lastRecorded; index >= 0; index -= 1) {
+      if (attendance[index] !== "present" && attendance[index] !== "late") break;
+      streak += 1;
+    }
+  }
+  const milestones = classes
+    .filter(({ progress }) => progress.max > 0 && progress.value > 0 && progress.value < progress.max)
+    .sort((a, b) => b.progress.value / b.progress.max - a.progress.value / a.progress.max)
+    .slice(0, 3);
+  return (
+    <DashboardPanel title="Your learning momentum" action={<Link href={"#" + routes.learning.path}>My Learning</Link>}>
+      <Stack gap="relaxed">
+        <Grid columns={3}>
+          <Stack>
+            <Typography as="h3" variant="caption" tone="muted">Participation streak</Typography>
+            <Typography as="p" variant="section">
+              {lastRecorded < 0 ? "Not available yet" : streak + (streak === 1 ? " session" : " sessions")}
+            </Typography>
+            <Typography as="p" variant="caption" tone="muted">
+              {lastRecorded < 0 ? "Recorded participation history is needed." : "Consecutive recorded pilot sessions attended"}
+            </Typography>
+          </Stack>
+          <Stack>
+            <Typography as="h3" variant="caption" tone="muted">Badges earned</Typography>
+            <Typography as="p" variant="section">{badges.length}</Typography>
+            <Typography as="p" variant="caption" tone="muted">Confirmed digital badges</Typography>
+          </Stack>
+          <Stack>
+            <Typography as="h3" variant="caption" tone="muted">Classes completed</Typography>
+            <Typography as="p" variant="section">
+              {classes.filter(({ progress }) => progress.max > 0 && progress.value === progress.max).length}
+            </Typography>
+            <Typography as="p" variant="caption" tone="muted">All learning activities finished</Typography>
+          </Stack>
+        </Grid>
+        <Stack>
+          <Typography as="h3" variant="subheading">Your badges</Typography>
+          {badges.length ? (
+            <CredentialCollection records={badges.slice(-3)} recordHref={credentialHref} />
+          ) : (
+            <Typography as="p" variant="body" tone="muted">
+              Your earned badges will appear here. Every completed activity is a step forward.
+            </Typography>
+          )}
+        </Stack>
+        <Stack>
+          <Typography as="h3" variant="subheading">Almost there</Typography>
+          {pendingBadges.length > 0 && (
+            <Grid columns={2}>
+              {pendingBadges.map((badge) => (
+                <EntityCard
+                  key={badge.id}
+                  presentation="rich"
+                  eyebrow="Badge in progress · not issued"
+                  title={badge.title}
+                  visual={<CredentialArtwork kind="digital_badge" motif="technology" />}
+                  href={"#" + routes.learning.path}
+                >
+                  <Stack>
+                    <DashboardProgress label={badge.title + " activity progress"} value={badge.value} max={badge.max} />
+                    <Typography as="p" variant="caption">
+                      {badge.value === badge.max
+                        ? "Activities complete. Review and issuance required."
+                        : (badge.max - badge.value) + " required activities remaining. Review and issuance required."}
+                    </Typography>
+                  </Stack>
+                </EntityCard>
+              ))}
+            </Grid>
+          )}
+          {milestones.map((entry) => (
+            <Stack key={entry.id}>
+              <Link href={entry.href} variant="entity">{entry.title}</Link>
+              <DashboardProgress
+                label={entry.title + " activity milestone"}
+                value={entry.progress.value}
+                max={entry.progress.max}
+                description={(entry.progress.max - entry.progress.value) + " activities remaining"}
+              />
+            </Stack>
+          ))}
+          {!pendingBadges.length && !milestones.length && (
+            <Typography as="p" variant="body" tone="muted">
+              Start a learning activity to build momentum toward your next milestone.
+            </Typography>
+          )}
+        </Stack>
+      </Stack>
+    </DashboardPanel>
+  );
+}
 
 function readState() {
   try {
@@ -1607,7 +1730,18 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           </>
         }
         highlights={
-          state.assignments.some((record) => ["Submitted", "Resubmitted"].includes(assignmentStatus(record))) ? (
+          <>
+            <LearnerMomentum
+              credentials={personalCredentials}
+              credentialHref={credentialHref}
+              classes={[item, ...ecosystemClasses, ...practiceClasses]}
+              attendance={meetings.map((meeting) => state.attendance["alex:" + meeting.id])}
+              pendingBadges={credentialVersions(state.completion)
+                .filter((version) => version.kind === "digital_badge" && version.state === "published" &&
+                  !state.completion.awards.some((award) => award.definitionId === version.definitionId))
+                .map((version) => ({ id: version.id, title: version.title, value: result.value, max: result.max }))}
+            />
+          {state.assignments.some((record) => ["Submitted", "Resubmitted"].includes(assignmentStatus(record))) ? (
             <DashboardPanel
               title="Awaiting feedback"
               action={<Link href={"#" + routes.assignments.path}>View assignments</Link>}
@@ -1624,7 +1758,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   }))}
               />
             </DashboardPanel>
-          ) : undefined
+          ) : undefined}
+          </>
         }
         onOpen={open}
       />
@@ -1766,6 +1901,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           value: personalClasses.reduce((sum, entry) => sum + entry.progress.value, 0),
           max: personalClasses.reduce((sum, entry) => sum + entry.progress.max, 0),
         }}
+        highlights={<LearnerMomentum credentials={personalCredentials} credentialHref={credentialHref} classes={personalClasses} />}
         contextRail={<AdultLearningRail state={state} persona={activeRole} />}
         onOpen={(id) => navigate(personalLearningPath(id))}
       />
