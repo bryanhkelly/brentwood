@@ -93,6 +93,8 @@ export function WebsiteBrandExample({
       approved={approved}
       publishedId={state.published}
       preview={selected && <WebsitePreviewContent content={selected.content} programs={programs} />}
+      draftChanged={changed}
+      draftPreview={<WebsitePreviewContent content={draft} programs={programs} />}
       canSave={changed && validWebsiteDraft(draft)}
       onSave={save}
       onApprove={(id) => update(approveWebsiteRevision(state, id))}
