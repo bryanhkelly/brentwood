@@ -27,6 +27,15 @@ export const WebsiteAndBrand: Story = {
   render: () => <WebsiteExample />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    const choices = within(canvas.getByRole("region", { name: "Website wireframe choices" }));
+    const preview = within(canvas.getByRole("region", { name: "Selected full-size grayscale wireframe" }));
+    await expect(choices.getAllByRole("radio")).toHaveLength(7);
+    await userEvent.click(choices.getByRole("radio", { name: "Modern Learning" }));
+    await expect(preview.getByRole("img", { name: "modern home desktop structural wireframe" })).toBeVisible();
+    await userEvent.selectOptions(preview.getByRole("combobox", { name: "Preview page structure" }), "about");
+    await userEvent.click(preview.getByRole("button", { name: "Mobile", exact: true }));
+    await expect(preview.getByRole("img", { name: "modern about mobile structural wireframe" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: /^Review & Finish/ }));
     await userEvent.click(canvas.getByRole("button", { name: "Save website revision" }));
     await expect(canvas.getByRole("button", { name: "Publish approved revision" })).toBeDisabled();
     await userEvent.click(canvas.getByRole("button", { name: "Approve revision" }));
@@ -35,4 +44,8 @@ export const WebsiteAndBrand: Story = {
     await userEvent.click(within(canvas.getByRole("dialog")).getByRole("button", { name: "Confirm" }));
     await expect(canvas.getByText("Published", { exact: true })).toBeVisible();
   },
+};
+
+export const WireframeStudio: Story = {
+  render: () => <WebsiteExample />,
 };
