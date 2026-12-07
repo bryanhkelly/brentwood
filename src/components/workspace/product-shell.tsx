@@ -549,7 +549,6 @@ export function ProductNotificationLink({ href, label, unread = 0 }: { href: str
         {unread > 0 && (
           <span aria-hidden="true" className="absolute end-1 top-1 size-2 rounded-full bg-primary ring-2 ring-card" />
         )}
-        {unread > 0 && <span className="sr-only">{unread} unread</span>}
       </a>
     </Tooltip>
   );

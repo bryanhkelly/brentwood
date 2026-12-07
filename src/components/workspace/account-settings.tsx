@@ -132,13 +132,10 @@ export function AccountAppearancePreview({
 }) {
   return (
     <div aria-hidden="true" data-theme={theme} data-density={density} className="border bg-background text-foreground">
-      <div className="h-5 border-b bg-card p-1">
-        <div className="h-2 w-8 bg-primary" />
-      </div>
+      <div className="h-4 bg-primary" />
       <div className="flex">
         <div className="w-1/4 border-e bg-muted" />
         <Stack gap={density === "compact" ? "compact" : "standard"} className="flex-1 p-2">
-          <div className="h-2 w-2/3 bg-foreground/60" />
           <div className="h-5 border bg-card" />
           <div className="h-5 border bg-card" />
         </Stack>

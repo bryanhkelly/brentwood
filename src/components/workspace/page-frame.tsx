@@ -73,6 +73,7 @@ export function PageHeader({
         </nav>
       )}
       <header
+        data-appearance={appearance}
         className={cn(
           "can-workspace-header border-b border-border/60",
           appearance === "dashboard" && "bg-primary p-6 text-primary-foreground sm:p-8",
@@ -81,20 +82,16 @@ export function PageHeader({
       >
         <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 [overflow-wrap:anywhere]">
-            {eyebrow && (
-              <PageEyebrow className={appearance === "dashboard" ? "text-primary-foreground" : undefined}>
-                {eyebrow}
-              </PageEyebrow>
-            )}
-            <PageTitle id={titleId} className={cn("mt-2", appearance === "dashboard" && "text-primary-foreground")}>
+            {eyebrow && <PageEyebrow>{eyebrow}</PageEyebrow>}
+            <PageTitle id={titleId} className="mt-2">
               {title}
             </PageTitle>
             {subtitle && (
               <Typography
                 as="div"
                 variant="body"
-                tone={appearance === "dashboard" ? undefined : "muted"}
-                className={cn("mt-2 max-w-3xl", appearance === "dashboard" && "text-primary-foreground")}
+                tone={appearance === "dashboard" ? "inherit" : "muted"}
+                className="mt-2 max-w-3xl"
               >
                 {subtitle}
               </Typography>

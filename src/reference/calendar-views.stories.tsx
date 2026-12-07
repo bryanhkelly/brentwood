@@ -221,7 +221,7 @@ export const CompactInteractive: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: /December 8, 2026/ }));
-    await expect(canvas.getByText("No scheduled events")).toBeVisible();
+    await expect(canvas.getByRole("status")).toHaveTextContent("Nothing scheduled.");
     const day = canvas.getByRole("button", { name: /December 9, 2026, 1 scheduled/ });
     await userEvent.click(day);
     await expect(day).toHaveAttribute("aria-pressed", "true");

@@ -651,6 +651,9 @@ body {
   color: var(--foreground);
   text-wrap: balance;
 }
+.can-workspace-header[data-appearance="dashboard"] :is(.can-eyebrow, .can-page-title) {
+  color: var(--primary-foreground);
+}
 .can-page-title[data-variant="record"] {
   font-size: var(--type-record-size);
   line-height: var(--type-record-line);
