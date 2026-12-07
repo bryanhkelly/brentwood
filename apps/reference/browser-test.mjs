@@ -1193,6 +1193,9 @@ try {
   await page.getByRole("button", { name: "Open registrar review" }).click();
   assert.equal(await page.getByRole("button", { name: "Issue academic transcript" }).isDisabled(), true);
   await page.getByRole("button", { name: "Release academic grades" }).click();
+  assert.equal(await page.getByRole("button", { name: "Issue academic transcript" }).isDisabled(), true);
+  await page.getByRole("button", { name: "Adopt official academic grade" }).click();
+  await page.getByRole("button", { name: "Award academic credit" }).click();
   await page.getByRole("button", { name: "Release report card" }).click();
   await page.getByRole("button", { name: "Issue academic transcript" }).click();
   await page.goto(origin + "/#/family/report-cards");

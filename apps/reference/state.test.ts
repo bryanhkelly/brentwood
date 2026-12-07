@@ -1327,22 +1327,39 @@ test("ministry credentials require reviewed completion and separate issuance", (
   assert.equal(credentialProjection(withoutAdmission).length, 0);
 });
 
-test("academic records require approved enrollment, saved scores, release and separate issuance", () => {
+test("academic records require independent adoption, credit and immutable issuance", () => {
   const lessons = ["Orientation", "Academic planning"];
   const seed = initialAcademicRecord;
+  const apply = (record: typeof seed, action: Parameters<typeof changeAcademicRecord>[2]) =>
+    changeAcademicRecord(record, lessons, action);
   assert.equal(changeAcademicRecord(seed, undefined, "save", { orientation: "80", planning: "90" }), seed);
   const scored = changeAcademicRecord(seed, lessons, "save", { orientation: "80", planning: "90" });
   assert.equal(changeAcademicRecord(scored, ["Orientation"], "release"), scored);
-  assert.equal(changeAcademicRecord(scored, lessons, "transcript"), scored);
-  const released = changeAcademicRecord(scored, lessons, "release");
-  assert.equal(academicRecordRows(released, "reportCards").length, 0);
-  const report = changeAcademicRecord(released, lessons, "report");
-  assert.equal(academicRecordRows(report, "records").length, 0);
-  const issued = changeAcademicRecord(report, lessons, "transcript");
-  assert.equal(academicRecordRows(issued, "records")[0]?.result, "85% · 0.5 example credits earned");
-  assert.deepEqual(restoreAcademicRecord(issued, lessons), issued);
-  assert.deepEqual(restoreAcademicRecord(issued), seed);
-  assert.equal(changeAcademicRecord(issued, lessons, "save", { orientation: "0" }), issued);
+  assert.equal(apply(scored, "transcript"), scored);
+  const released = apply(scored, "release");
+  assert.equal(apply(released, "credit"), released);
+  assert.equal(apply(released, "transcript"), released);
+  const adopted = apply(released, "adopt");
+  const issued = apply(adopted, "transcript");
+  assert.equal(issued.reportCard, false);
+  assert.equal(academicRecordRows(issued, "records")[0]?.result, "85% · 0 example credits earned");
+  const credited = apply(issued, "credit");
+  const corrected = apply(credited, "transcript");
+  assert.equal(corrected.transcripts[1]?.priorIssuanceId, issued.transcripts[0]?.id);
+  assert.deepEqual(corrected.transcripts[0], issued.transcripts[0]);
+  assert.equal(academicRecordRows(corrected, "records")[1]?.result, "85% · 0.5 example credits earned");
+  assert.equal(apply(corrected, "transcript"), corrected);
+  const report = apply(corrected, "report");
+  const draft = apply(report, "reopen");
+  const rescored = changeAcademicRecord(draft, lessons, "save", { orientation: "30", planning: "40" });
+  assert.equal(rescored.officialGrade?.result, 85);
+  const revised = apply(apply(rescored, "release"), "adopt");
+  assert.equal(apply(revised, "credit"), revised);
+  const reissued = apply(revised, "transcript");
+  assert.equal(academicRecordRows(reissued, "records")[2]?.result, "35% · 0 example credits earned");
+  assert.deepEqual(restoreAcademicRecord(reissued, lessons), reissued);
+  assert.deepEqual(restoreAcademicRecord(reissued), seed);
+  assert.equal(changeAcademicRecord(reissued, lessons, "save", { orientation: "0" }), reissued);
 });
 
 test("organization reporting reconciles local evidence without including independent institutions", () => {
