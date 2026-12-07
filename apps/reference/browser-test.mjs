@@ -300,10 +300,16 @@ try {
   await page.getByRole("menuitem", { name: "Settings" }).click();
   await page.getByRole("heading", { name: "Settings", exact: true }).waitFor();
   assert.equal(await page.locator("[data-product-shell] aside").count(), 0);
+  await page.waitForFunction(() => window.scrollY === 0);
+  assert.equal(await page.getByRole("region", { name: "Account identity" }).count(), 0);
+  assert.equal(await page.getByRole("heading", { name: "Your preferences", exact: true }).count(), 0);
   await verifySurface("account-overview");
   const settingsNav = page.getByRole("navigation", { name: "Settings categories" });
   const settingsColumns = settingsNav.locator("[data-account-settings-column]");
   assert.equal(await settingsColumns.count(), 2);
+  const searchBounds = await page.getByRole("searchbox", { name: "Find a setting" }).boundingBox();
+  const firstColumnBounds = await settingsColumns.first().boundingBox();
+  assert.ok(searchBounds && firstColumnBounds && firstColumnBounds.y - searchBounds.y - searchBounds.height <= 32);
   const desktopColumns = await settingsColumns.evaluateAll((columns) =>
     columns.map((column) => ({
       x: column.getBoundingClientRect().x,

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
   AccountAppearancePreview,
-  AccountIdentityCard,
   ActionDialog,
   Avatar,
   FileSelectionField,
@@ -380,6 +379,9 @@ export function AccountExperience({
     onDirtyChange(dirty);
     return () => onDirtyChange(false);
   }, [dirty, onDirtyChange]);
+  useEffect(() => {
+    if (section === "overview") window.scrollTo({ top: 0, behavior: "instant" });
+  }, [section]);
   const identity = accountIdentity(persona, state, values);
   const label = accountSections.find((item) => item.id === section)!.label;
   const set = (id: string, value: string) => {
@@ -581,27 +583,7 @@ export function AccountExperience({
   }));
   const content = (
     <Stack gap="relaxed">
-      {section === "overview" ? (
-        <>
-          <AccountIdentityCard
-            name={identity.name}
-            detail={identity.role}
-            email={identity.email}
-            photoSrc={identity.photoSrc}
-            profileHref={"#" + accountSectionPath("profile")}
-            profileLabel="View your profile"
-          />
-          <Panel title="Your preferences" description="Select a category to review or update your settings.">
-            <RecordFacts
-              items={[
-                { label: "Appearance", value: values.theme ?? "System" },
-                { label: "Regional format", value: values.locale ?? "en-US" },
-                { label: "Time zone", value: values.timezone ?? "America/Los_Angeles" },
-              ]}
-            />
-          </Panel>
-        </>
-      ) : section === "notifications" ? (
+      {section === "overview" ? null : section === "notifications" ? (
         <Panel
           title="Delivery preferences"
           description="Choose channels for new nonessential notifications. Existing history is retained. External delivery, digest timing and quiet hours are demonstration preferences only."
@@ -1198,13 +1180,12 @@ export function AccountExperience({
           />
         }
       />
-      {section === "overview" && content}
       <AccountSettingsDirectory
         currentId={section}
         emptyMessage="No settings match your search."
         groups={groups}
         search={
-          <Field label="Find a setting">
+          <Field label="Find a setting" visuallyHiddenLabel={section === "overview"}>
             <Input
               type="search"
               value={query}
