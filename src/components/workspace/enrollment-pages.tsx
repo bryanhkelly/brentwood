@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from "react";
+import { useId, type ComponentProps, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Grid, Inline, Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
@@ -49,6 +49,7 @@ export type EnrollmentQueueView = {
   actions?: ReactNode;
   rowActions?: readonly DirectoryRowAction<EnrollmentQueueRow>[];
   onReview?: (id: string) => void;
+  table?: Pick<ComponentProps<typeof DirectoryTable<EnrollmentQueueRow>>, "sortOrder" | "onSortOrderChange" | "pinnedColumn">;
 };
 export type EnrollmentOperationsPageProps = {
   context: string;
@@ -97,6 +98,7 @@ function Queue({ view }: { view: EnrollmentQueueView }) {
         {view.actions}
       </Inline>
       <DirectoryTable<EnrollmentQueueRow>
+        {...view.table}
         label={view.label}
         caption={rows.length + " authorized records shown"}
         rows={rows}
@@ -105,6 +107,7 @@ function Queue({ view }: { view: EnrollmentQueueView }) {
           {
             id: "identity",
             title: capacity ? "Class" : "Learner",
+            sortable: true,
             render: (row) => (
               <Inline wrap={false}>
                 <Avatar name={row.name} photoSrc={row.photoSrc} shape={capacity ? "square" : "circle"} />
@@ -132,6 +135,7 @@ function Queue({ view }: { view: EnrollmentQueueView }) {
           {
             id: "program",
             title: "Program",
+            sortable: true,
             render: (row) => (
               <Stack gap="none">
                 <Typography>{row.program}</Typography>
@@ -145,26 +149,33 @@ function Queue({ view }: { view: EnrollmentQueueView }) {
           },
           ...(capacity
             ? [
-                { id: "occupied", title: "Occupied", render: (row: EnrollmentQueueRow) => row.occupied ?? "—" },
-                { id: "held", title: "Held", render: (row: EnrollmentQueueRow) => row.held ?? "—" },
-                { id: "available", title: "Available", render: (row: EnrollmentQueueRow) => row.availability ?? "—" },
-                { id: "waiting", title: "Waitlisted", render: (row: EnrollmentQueueRow) => row.waiting ?? "—" },
+                { id: "occupied", title: "Occupied",
+            sortable: true, render: (row: EnrollmentQueueRow) => row.occupied ?? "—" },
+                { id: "held", title: "Held",
+            sortable: true, render: (row: EnrollmentQueueRow) => row.held ?? "—" },
+                { id: "available", title: "Available",
+            sortable: true, render: (row: EnrollmentQueueRow) => row.availability ?? "—" },
+                { id: "waiting", title: "Waitlisted",
+            sortable: true, render: (row: EnrollmentQueueRow) => row.waiting ?? "—" },
               ]
             : [
                 {
                   id: "participation",
                   title: "Participation",
+            sortable: true,
                   render: (row: EnrollmentQueueRow) => row.participation ?? "—",
                 },
               ]),
           {
             id: "status",
             title: "Status",
+            sortable: true,
             render: (row) => <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>,
           },
           {
             id: "next",
             title: capacity ? "Updated" : "Next step",
+            sortable: true,
             render: (row) =>
               capacity ? (
                 row.updated

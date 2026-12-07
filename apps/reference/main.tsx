@@ -680,6 +680,25 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     label: group.label,
     items: group.items.map((entry) => ({ id: entry.path, label: entry.label, detail: group.label })),
   }));
+  const workspaceCommands = [
+    { id: "action:appearance", label: "Open appearance settings", run: () => navigate(accountSectionPath("appearance")) },
+    { id: "action:notifications", label: "Open notification preferences", run: () => navigate(accountSectionPath("notifications")) },
+    ...(!inAccount
+      ? [
+          { id: "action:focus", label: focusMode ? "Exit focus mode" : "Enter focus mode", run: () => setFocusMode(!focusMode) },
+          ...(currentDestination
+            ? [{ id: "action:favorite", label: isFavorite ? "Remove favorite" : "Add favorite", run: toggleFavorite }]
+            : []),
+        ]
+      : []),
+  ];
+  searchGroups.push({
+    id: "commands",
+    label: "Commands",
+    items: workspaceCommands
+      .filter((command) => command.label.toLowerCase().includes(searchQuery.trim().toLowerCase()))
+      .map((command) => ({ id: command.id, label: command.label, detail: "Workspace action" })),
+  });
   const isHome = path === homeFor(activeRole);
   const measures = scopeMeasures(activeRole, state);
   const editorial = homeEditorial(activeRole, state, accountValues, notificationClock);
@@ -1662,6 +1681,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           groups={searchGroups}
           onChoose={(result) => {
             setSearchOpen(false);
+            const command = workspaceCommands.find((item) => item.id === result.id);
+            if (command) {
+              guardAccountAction(command.run);
+              return;
+            }
             if (!destinationIds.has(result.id)) return;
             guardAccountAction(() => {
               saveAccountValues({

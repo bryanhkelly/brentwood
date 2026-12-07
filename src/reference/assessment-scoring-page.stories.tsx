@@ -19,6 +19,8 @@ export const Interactive: Story = {
     await userEvent.type(c.getByRole("spinbutton"), "0");
     await userEvent.click(c.getByRole("button", { name: "Record score" }));
     await expect(c.getByText("Example score recorded for this response revision.")).toBeVisible();
+    const back = c.queryByRole("button", { name: "Back to responses" });
+    if (back) await userEvent.click(back);
     await userEvent.click(c.getByRole("button", { name: /Identify the original source/ }));
     await userEvent.type(c.getByRole("spinbutton"), "4");
     await userEvent.click(c.getByRole("button", { name: "Record score" }));

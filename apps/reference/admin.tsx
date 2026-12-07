@@ -95,6 +95,7 @@ export function AdminExperience({
   const [tab, setTab] = useState("overview");
   const [view, setView] = useState<EnrollmentQueueView["id"]>("applications");
   const [review, setReview] = useState(false);
+  const [enrollmentSort, setEnrollmentSort] = useState<Partial<Record<EnrollmentQueueView["id"], readonly DirectorySort[]>>>({});
   const [peopleConfigOpen, setPeopleConfigOpen] = useState(false);
   const [localPeopleConfig, setLocalPeopleConfig] = useState<string | undefined>(undefined);
   const [nameViewOpen, setNameViewOpen] = useState(false);
@@ -844,7 +845,34 @@ export function AdminExperience({
                 { label: "Enrolled", value: roster.length },
                 { label: "Pending applications", value: state.applicantEnrolled ? 0 : 1 },
               ],
-              views,
+              views: views.map((queueView) => {
+                const sortOrder = enrollmentSort[queueView.id] ?? [];
+                const cell = (row: EnrollmentQueueRow, column: string) => {
+                  if (column === "identity") return row.name;
+                  if (column === "status") return row.status.label;
+                  if (column === "available") return row.availability ?? "";
+                  if (column === "next") return queueView.id === "capacity" ? row.updated : row.nextStep ?? "";
+                  return String((row as unknown as Record<string, unknown>)[column] ?? "");
+                };
+                return {
+                  ...queueView,
+                  state: queueView.state.kind === "ready"
+                    ? { ...queueView.state, data: [...queueView.state.data].sort((a, b) => {
+                        for (const criterion of sortOrder) {
+                          const order = cell(a, criterion.column).localeCompare(cell(b, criterion.column), undefined, { numeric: true });
+                          if (order) return criterion.direction === "ascending" ? order : -order;
+                        }
+                        return 0;
+                      }) }
+                    : queueView.state,
+                  table: {
+                    pinnedColumn: "identity",
+                    sortOrder,
+                    onSortOrderChange: (sort: readonly DirectorySort[]) =>
+                      setEnrollmentSort((previous) => ({ ...previous, [queueView.id]: sort })),
+                  },
+                };
+              }),
             },
           }}
           review={

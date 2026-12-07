@@ -1,13 +1,14 @@
-import { useId, type ComponentProps, type ReactNode } from "react";
+import { useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
-import { Grid, Inline, Stack } from "../ui/layout";
+import { Inline, Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { ActionFooter } from "./action-footer";
 import { ClassAdministrationPage, type ClassAdministrationPageProps } from "./administrative-record-pages";
 import { type ContentTab } from "./content-tabs";
 import { DirectoryTable } from "./directory-table";
+import { MasterDetailListItem, MasterDetailWorkspace } from "./master-detail-workspace";
 import { ClassAttendanceMatrix, ClassScoreMatrix } from "./education-records";
 import { EmptyState } from "./empty-state";
 import { Notice } from "./notice";
@@ -349,6 +350,10 @@ export function AssessmentScoringPage({
   const titleId = useId();
   const rows = state.kind === "ready" ? state.rows : [];
   const item = rows.find((row) => row.id === selected);
+  const [mobileMode, setMobileMode] = useState<"list" | "detail">("detail");
+  const [queueSize, setQueueSize] = useState<"compact" | "standard" | "wide">("standard");
+  const queueRef = useRef<HTMLDivElement>(null);
+  const detailRef = useRef<HTMLDivElement>(null);
   return (
     <PageFrame width="wide" id="main-content" aria-labelledby={titleId}>
       <PageHeader title="Assessment scoring" titleId={titleId} eyebrow="Instruction" subtitle={context} />
@@ -367,30 +372,44 @@ export function AssessmentScoringPage({
               <>
                 {state.partial && <Notice tone="attention">{state.partial}</Notice>}
                 {notice}
-                <Grid columns={2} align="start" gap="relaxed">
-                  <Panel title="Response queue" description="Select the exact response revision to score.">
-                    <Stack>
+                <MasterDetailWorkspace
+                  title="Response queue"
+                  description="Select the exact response revision to score."
+                  mobileMode={item ? mobileMode : "list"}
+                  queueSize={queueSize}
+                  onQueueSizeChange={setQueueSize}
+                  list={
+                    <div ref={queueRef}>
                       {rows.map((row) => (
-                        <Button
+                        <MasterDetailListItem
                           key={row.id}
-                          variant={selected === row.id ? "outline-selected" : "outline"}
-                          aria-pressed={selected === row.id}
-                          className="h-auto justify-start whitespace-normal text-start"
-                          onClick={() => onSelect(row.id)}
-                        >
-                          <Stack gap="compact">
-                            <Typography className="font-semibold">{row.label}</Typography>
-                            <Typography variant="caption" tone="muted">
-                              {row.learner} · {row.revision}
-                            </Typography>
-                            <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>
-                          </Stack>
-                        </Button>
+                          title={row.label}
+                          description={row.learner + " · " + row.revision}
+                          status={<StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>}
+                          selected={selected === row.id}
+                          onSelect={() => {
+                            onSelect(row.id);
+                            setMobileMode("detail");
+                            requestAnimationFrame(() => detailRef.current?.focus());
+                          }}
+                        />
                       ))}
-                    </Stack>
-                  </Panel>
-                  {item ? (
-                    <Panel title={item.label} description={item.learner + " · " + item.revision}>
+                    </div>
+                  }
+                  detail={item ? (
+                    <Panel>
+                      <Button
+                        variant="ghost"
+                        className="mb-3 md:hidden"
+                        onClick={() => {
+                          setMobileMode("list");
+                          requestAnimationFrame(() => queueRef.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus());
+                        }}
+                      >
+                        Back to responses
+                      </Button>
+                      <div ref={detailRef} tabIndex={-1}><Typography as="h3" variant="section">{item.label}</Typography></div>
+                      <Typography variant="caption" tone="muted">{item.learner} · {item.revision}</Typography>
                       <Stack gap="relaxed">
                         <div>
                           <Typography as="h3" variant="subheading">
@@ -434,7 +453,7 @@ export function AssessmentScoringPage({
                   ) : (
                     <EmptyState title="Select a response" />
                   )}
-                </Grid>
+                />
                 {attempts && (
                   <Panel
                     title="Attempt results"

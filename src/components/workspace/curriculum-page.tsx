@@ -193,16 +193,16 @@ export function CurriculumPage({
                   <Typography as="p" variant="caption" tone="muted">
                     {dirty ? "Unsaved changes" : "Draft up to date"} · Applies to all content sections
                   </Typography>
-                  <ActionFooter layout="inline">
-                    <Button disabled={!dirty} onClick={onSave}>
-                      Save draft
-                    </Button>
-                    <Button variant="outline" disabled={!dirty} onClick={() => setDiscard(true)}>
-                      Discard changes
-                    </Button>
-                  </ActionFooter>
                 </Stack>
               </div>
+              <ActionFooter layout="inline" sticky>
+                <Button disabled={!dirty} onClick={onSave}>
+                  Save draft
+                </Button>
+                <Button variant="outline" disabled={!dirty} onClick={() => setDiscard(true)}>
+                  Discard changes
+                </Button>
+              </ActionFooter>
             </Stack>
           }
           inspector={
