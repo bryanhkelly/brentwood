@@ -1,6 +1,14 @@
 import { useState } from "react";
 import { CatalogPage } from "@becomuna/brentwood";
-import { adoptCurriculum, pinClassCurriculum, type PilotState } from "./state";
+import {
+  adoptCurriculum,
+  enrolledPeople,
+  instructorFor,
+  pinClassCurriculum,
+  restoreLocalDeploymentPlan,
+  saveLocalDeploymentPlan,
+  type PilotState,
+} from "./state";
 import { curriculumPath, routes } from "./routes";
 
 export function CatalogExperience({
@@ -13,6 +21,19 @@ export function CatalogExperience({
   go: (path: string) => void;
 }) {
   const [query, setQuery] = useState("");
+  const [delivery, setDelivery] = useState<string>(
+    state.deploymentPlan?.delivery ?? state.launch.planning.site.delivery,
+  );
+  const [capacity, setCapacity] = useState(String(state.deploymentPlan?.capacity ?? 24));
+  const [notes, setNotes] = useState(state.deploymentPlan?.notes ?? "");
+  const minimumCapacity = enrolledPeople(state).length;
+  const candidate = restoreLocalDeploymentPlan(
+    { delivery, capacity: capacity.trim() ? Number(capacity) : NaN, facultyId: "teacher", notes },
+    minimumCapacity,
+  );
+  const saved = !!candidate && JSON.stringify(candidate) === JSON.stringify(state.deploymentPlan);
+  const preferredDelivery = state.launch.planning.site.delivery;
+  const compatible = !preferredDelivery || preferredDelivery === "both" || preferredDelivery === delivery;
   const courses = [
     { id: "digital", title: "AI & Digital Skills", subject: "Digital literacy", curriculum: state.curriculum },
     ...state.authoredCourses,
@@ -45,6 +66,21 @@ export function CatalogExperience({
       availableVersion={state.curriculum.published}
       onAdopt={() => update(adoptCurriculum(state))}
       onPinClass={() => update(pinClassCurriculum(state))}
+      onOpenLicensing={() => go(routes.siteLicensing.path)}
+      onReturnToLaunch={() => go(routes.launch.path)}
+      localConfiguration={{
+        delivery,
+        capacity,
+        notes,
+        faculty: instructorFor(state).name,
+        minimumCapacity,
+        saved,
+        canSave: !!candidate && compatible && !saved && state.deploymentCurriculumVersion !== null && state.classCurriculumVersion !== null,
+        onDeliveryChange: setDelivery,
+        onCapacityChange: setCapacity,
+        onNotesChange: setNotes,
+        onSave: () => { if (candidate && compatible) update(saveLocalDeploymentPlan(state, candidate)); },
+      }}
     />
   );
 }
