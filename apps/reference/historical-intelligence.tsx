@@ -187,7 +187,7 @@ export function HistoricalIntelligence({ onReturn, onNavigate }: { onReturn: () 
         ].map(item=>({...item,onOpen:()=>{setSection(item.id);setInvestigate(null);}}))}
         activeSection={section}
         visuals={section==="trends"?visuals.filter(visual=>visual.id!=="registration-bridge"):section==="programs"?[...programVisuals,...(bridge?[{...bridge,span:"full" as const}]:[])]:[]}
-        actions={<Inline><Button variant="outline" onClick={onReturn}>Current pilot</Button><Button variant="ghost" onClick={()=>onNavigate(routes.reports.path)}>Operations</Button><Button variant="ghost" onClick={()=>onNavigate(routes.geography.path)}>Geography</Button><Button variant="ghost" onClick={()=>onNavigate(routes.funding.path)}>Funding</Button></Inline>}
+        actions={<Inline><Button variant="outline" onClick={onReturn}>Current pilot</Button><Button variant="ghost" onClick={()=>onNavigate(routes.reports.path)}>Operations</Button><Button variant="ghost" onClick={()=>onNavigate(routes.impact.path)}>Outcomes</Button><Button variant="ghost" onClick={()=>onNavigate(routes.geography.path)}>Geography</Button><Button variant="ghost" onClick={()=>onNavigate(routes.funding.path)}>Funding</Button></Inline>}
         notice={
           <Notice>
             Separate fictional historical cohorts, December 2025 through November 2026. These records are not live

@@ -194,7 +194,7 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
       <Surface tone="plain" padding="none" className="border-b border-border pb-3">
         <Stack gap="compact">
           <div className="flex flex-wrap items-end gap-x-5 gap-y-3">
-            {filters && <div className="min-w-0 max-w-full flex flex-wrap items-end gap-3 [&>*]:max-w-full [&>*]:min-w-0 [&>[data-field]]:w-56 [&>[data-field]]:max-w-full [&_.v7-field]:w-56 [&_.v7-field]:max-w-full [&_select]:min-w-0">{filters}</div>}
+            {filters && <div className="min-w-0 max-w-full flex flex-wrap items-end gap-3 [&>*]:max-w-full [&>*]:min-w-0 [&>.v7-stack]:w-56 [&>.v7-inline>.v7-stack]:w-56 [&>.v7-inline>.v7-stack]:max-w-full [&_select]:min-w-0">{filters}</div>}
             {onReset && <Button size="sm" variant="ghost" onClick={onReset}>Reset filters</Button>}
             <div className="ms-auto flex flex-wrap items-center gap-3">
               <span className="text-xs text-muted-foreground">As of {dateLabel}</span>

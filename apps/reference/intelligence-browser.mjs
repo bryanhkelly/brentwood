@@ -61,11 +61,19 @@ export async function verifyIntelligence(page, origin, verifySurface) {
   await verifySurface("intelligence-shcu-mobile");
   await page.setViewportSize({ width: 1440, height: 900 });
 
+  await go("/intelligence");
+  await heading("National executive overview").waitFor();
+  await heading("Participation and reviewed outcomes").waitFor();
+  await heading("Current pilot activity").waitFor();
+  assert.equal(await report.getByRole("navigation",{name:"Intelligence reports"}).count(),0);
+  await verifySurface("intelligence-national-overview");
   // National archive: view mode and expansion are local; filters survive.
   await go("/reports/participation");
   await heading("Participation trends").waitFor();
   await report.getByRole("combobox", { name: "Reporting period" }).selectOption("3");
   await table("Monthly cohort performance").waitFor();
+  assert.ok(await report.getByRole("combobox",{name:"Reporting period"}).evaluate(node=>node.getBoundingClientRect().width<=320),"Report filter should not span the canvas");
+  assert.equal(await report.getByText("Chart unavailable. Exact values are below.",{exact:true}).count(),0);
   await verifySurface("intelligence-history-trends");
   const menu = report.getByRole("button", { name: "Actions for Registrations by month", exact: true });
   await menu.click();

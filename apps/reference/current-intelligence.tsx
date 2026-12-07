@@ -62,7 +62,6 @@ export function CurrentIntelligence({
   go: (path: string) => void;
 }) {
   const [exampleKind, setExampleKind] = useState<IntelligenceKind | null>(null);
-  const [historyKind, setHistoryKind] = useState<IntelligenceKind | null>(null);
   const [pilotAnalysis, setPilotAnalysis] = useState(false);
   const [site, setSite] = useState<"all" | "center" | "east-bay">("all");
   const [group, setGroup] = useState<string | null>(null);
@@ -225,9 +224,6 @@ export function CurrentIntelligence({
   if (kind === "analysis" && !pilotAnalysis && exampleKind !== kind) {
     return <HistoricalIntelligence onReturn={()=>setPilotAnalysis(true)} onNavigate={path=>{setPilotAnalysis(false);go(path);}}/>;
   }
-  if (historyKind === kind && isLearning && kind !== "intelligence") {
-    return <HistoricalIntelligence onReturn={() => setHistoryKind(null)} onNavigate={go} />;
-  }
   if (exampleKind === kind && historicalExample)
     return (
       <Stack gap="relaxed">
@@ -252,7 +248,6 @@ export function CurrentIntelligence({
           ...section,
           onOpen: () => {
             setExampleKind(null);
-            setHistoryKind(null);
             setPilotAnalysis(false);
             setInvestigation(null);
             go(section.path);
