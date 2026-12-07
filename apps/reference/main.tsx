@@ -131,7 +131,7 @@ import { StudentCare } from "./student-care";
 import { LearningOperations } from "./learning-operations";
 import { AcademicRecordExperience } from "./academic-records";
 import { DemoOfferingClass, DemoOfferingRegistration } from "./ecosystem-learning";
-import { LearningActions, LearningDiscovery, PublicLearningDetails, learningScheduleLabel } from "./learning-discovery";
+import { CommunityDiscovery, LearningCollections, LearningActions, LearningDiscovery, PublicLearningDetails, learningScheduleLabel } from "./learning-discovery";
 import {
   demoLessonId,
   ecosystemOfferings,
@@ -1547,6 +1547,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             </DashboardPanel>
           )}
           <LearningDiscovery {...discoveryProps} title="Upcoming learning" offerings={upcomingLearning.slice(0, 3)} />
+          <CommunityDiscovery events={state.communityEvents} persona={activeRole} profile={learningPreferences} date="2026-12-06" />
           <DashboardPanel title="Learning history" action={<Link href={"#" + routes.learning.path}>My Learning</Link>}>
             <DashboardPreviewList
               items={personalClasses
@@ -1755,7 +1756,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           {
             id: "discover",
             label: "Explore",
-            content: <LearningDiscovery {...discoveryProps} offerings={recommendations} searchable />,
+            content: (
+              <Stack gap="relaxed">
+                <LearningDiscovery {...discoveryProps} offerings={recommendations} searchable />
+                <LearningCollections {...discoveryProps} profile={learningPreferences} />
+                {["adult", "olderAdult", "teaching"].includes(activeRole) && (
+                  <CommunityDiscovery events={state.communityEvents} persona={activeRole} profile={learningPreferences} date="2026-12-06" />
+                )}
+              </Stack>
+            ),
           },
           {
             id: "shared-with-me",

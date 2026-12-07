@@ -4,6 +4,7 @@ import {
   Field,
   Inline,
   Input,
+  ImagePreview,
   Select,
   Link,
   Notice,
@@ -23,6 +24,12 @@ import {
   type EcosystemState,
   type LearningPreferenceSignals,
 } from "./ecosystem-state";
+import { publicLinkQrImage } from "./public-link-qr";
+import { collectionOfferings, collectionSuggestions, collectionProgress, discoverCommunityEvents } from "./community-discovery";
+import { communityEventPath } from "./routes";
+import type { ParticipantProfile } from "./participant-intelligence";
+import type { CommunityEvent } from "./event-state";
+import type { Persona } from "./persona";
 
 export function learningScheduleLabel(offering: DemoOffering) {
   const schedule = offering.schedule;
@@ -44,6 +51,7 @@ export function ShareLearning({ id, internal }: { id: string; internal?: Interna
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState("");
   const [recipient, setRecipient] = useState("");
+  const [showQr, setShowQr] = useState(false);
   const recipients = internal && learningSharePeople.some((person) => person.id === internal.sender)
     ? learningSharePeople.filter((person) => person.id !== internal.sender)
     : [];
@@ -99,6 +107,20 @@ export function ShareLearning({ id, internal }: { id: string; internal?: Interna
               </Link>
               <Link href={"sms:?body=" + encodeURIComponent(message)}>Text message</Link>
             </Inline>
+            <Button variant="outline" size="sm" aria-expanded={showQr} onClick={() => setShowQr(!showQr)}>
+              {showQr ? "Hide QR code" : "Show QR code"}
+            </Button>
+            {showQr && (
+              <ImagePreview
+                title="Public class QR code"
+                alt={"Scan to view " + title}
+                state={(() => {
+                  const src = publicLinkQrImage(url);
+                  return src ? { kind: "ready" as const, src } : { kind: "unavailable" as const, message: "This URL is too long for the local QR preview. Copy the link instead." };
+                })()}
+                caption="Scan with a phone camera to open the public class page. No private learning information is included."
+              />
+            )}
             {recipients.length > 0 && internal && (
               <Stack gap="compact">
                 <Field label="Recommend to another learner">
@@ -277,5 +299,64 @@ export function PublicLearningDetails({
       )}
       </Stack>
     </PageFrame>
+  );
+}
+
+export function LearningCollections({ placements, profile, saved, onToggle, internal }: {
+  placements: EcosystemState;
+  profile?: ParticipantProfile;
+  saved: readonly string[];
+  onToggle: (id: string) => void;
+  internal?: InternalLearningShare;
+}) {
+  const [selected, setSelected] = useState("");
+  const collections = collectionSuggestions(profile);
+  const active = collections.find((item) => item.id === selected);
+  return (
+    <Panel title="Curated learning collections" description="Optional groups of public classes to explore at your own pace. No required sequence or credential.">
+      <Stack>
+        <Field label="Explore a collection">
+          <Select value={selected} onChange={(event) => setSelected(event.target.value)}>
+            <option value="">Choose a collection</option>
+            {collections.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+          </Select>
+        </Field>
+        {active ? (
+          <Stack>
+            <Typography as="p">{active.description}</Typography>
+            <Typography as="p" tone="muted">{collectionProgress(active.id, placements).completed} of {collectionProgress(active.id, placements).total} classes completed</Typography>
+            <LearningDiscovery placements={placements} saved={saved} onToggle={onToggle} internal={internal}
+              goals={profile?.goals} preferences={profile} offerings={collectionOfferings(active.id)} title={active.title} />
+          </Stack>
+        ) : (
+          <Stack gap="compact">
+            {collections.map((item) => <Button key={item.id} variant="outline" onClick={() => setSelected(item.id)}>{item.title}</Button>)}
+          </Stack>
+        )}
+      </Stack>
+    </Panel>
+  );
+}
+
+export function CommunityDiscovery({ events, persona, profile, date }: {
+  events: readonly CommunityEvent[];
+  persona: Persona;
+  profile?: ParticipantProfile;
+  date: string;
+}) {
+  const suggestions = discoverCommunityEvents(events, persona, date, profile);
+  return (
+    <Panel title="Discover community events" description="Upcoming events you can attend, separate from your registered schedule.">
+      <Stack>
+        {!suggestions.length && <Typography as="p" tone="muted">No additional published events are available.</Typography>}
+        {suggestions.map(({ event, reason }) => (
+          <Stack key={event.id} gap="compact">
+            <Link href={"#" + communityEventPath(event.id)}>{event.title}</Link>
+            <Typography as="p" tone="muted">{event.date} · {event.start} Pacific · {event.location}</Typography>
+            <Typography as="p">{reason ?? "Available to explore"}</Typography>
+          </Stack>
+        ))}
+      </Stack>
+    </Panel>
   );
 }

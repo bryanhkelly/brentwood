@@ -167,3 +167,29 @@ test("interests and hobbies recommend only matching available classes", () => {
   assert.equal(learningRecommendationReason(volunteering[0]!, {}, [], { hobbies: ["Volunteering"] }), "Related to your hobby: Volunteering");
   assert.equal(learningRecommendationReason(finance[0]!, {}, [], { hobbies: ["Gardening"] }), undefined);
 });
+
+test("public QR encoding matches a reference version 6-L byte-mode matrix", async () => {
+  const { createHash } = await import("node:crypto");
+  const { publicLinkQrMatrix, publicLinkQrImage } = await import("./public-link-qr.ts");
+  const url = "https://example.test/#/community/classes/demo-ira-rollovers";
+  const matrix = publicLinkQrMatrix(url)!;
+  assert.equal(matrix.length, 41);
+  assert.equal(createHash("sha256").update(matrix.flat().map(Number).join("")).digest("hex"), "3deb9a0550985975c55fe7e765bedca23d8f0e34faee55698615ffa9ddaec20c");
+  assert.ok(publicLinkQrImage(url)?.startsWith("data:image/svg+xml,"));
+  assert.equal(publicLinkQrMatrix("x".repeat(135)), undefined);
+});
+
+test("curated collections and event discovery preserve public visibility and enrollment boundaries", async () => {
+  const { collectionOfferings, collectionProgress, discoverCommunityEvents } = await import("./community-discovery.ts");
+  const { initialEvents } = await import("./event-state.ts");
+  const { emptyParticipantProfile } = await import("./participant-intelligence.ts");
+  assert.deepEqual(collectionOfferings("financial-confidence").map((item) => item.id), ["demo-finance", "demo-ira-rollovers", "demo-social-security"]);
+  assert.deepEqual(collectionProgress("financial-confidence", {}), { total: 3, completed: 0 });
+  assert.deepEqual(collectionOfferings("unknown"), []);
+  const event = initialEvents()[0]!;
+  const events = [{ ...event, title: "Digital technology workshop" }, { ...event, id: "event-draft", status: "draft" as const }, { ...event, id: "event-private", audience: "community" as const }];
+  const found = discoverCommunityEvents(events, "adult", "2026-12-06", { ...emptyParticipantProfile(), interests: ["Technology & AI"] });
+  assert.equal(found.length, 1);
+  assert.equal(found[0]?.reason, "Matches your interest or hobby: Technology & AI");
+  assert.equal(discoverCommunityEvents(events, "adult", "2027-01-01").length, 0);
+});

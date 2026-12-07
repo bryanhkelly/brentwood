@@ -28,6 +28,7 @@ import {
   Stack,
   Panel,
   RecordFacts,
+  Typography,
   Notice,
   SiteProfilePage,
   type DirectorySort,
@@ -49,6 +50,7 @@ import {
   demoOrganizations,
   distributeCurriculum,
 } from "./ecosystem-state";
+import { aggregateLearningDemand } from "./participant-intelligence";
 import { ContextCalendar } from "./calendar";
 import { guideFor } from "./guidance";
 import { choosePeopleView, restorePeoplePreferences, savePeopleView, type PeoplePreferences } from "./people-view";
@@ -458,13 +460,28 @@ export function AdminExperience({
             </Stack>
           }
           related={
-            showGuidanceChecklist && !opened ? (
+            <Stack gap="relaxed">
+              <Panel title="Community learning demand" description="Optional, consented interests from learners with a placement at this site. Individual profiles and free-text answers are never shown.">
+                <Stack>
+                  {(() => {
+                    const demand = aggregateLearningDemand(state.participantIntelligence, state.personalLearning, centerOfferings.map((offering) => offering.id))
+                      .filter((row) => row.value !== null);
+                    return demand.length ? (
+                      <RecordFacts items={demand.map((row) => ({ label: row.kind + " · " + row.label, value: String(row.value) }))} />
+                    ) : (
+                      <Typography as="p" tone="muted">Not enough consented responses to report topic-level demand. At least five contributors per topic are required.</Typography>
+                    );
+                  })()}
+                </Stack>
+              </Panel>
+              {showGuidanceChecklist && !opened ? (
               <OnboardingChecklist
                 guide={guideFor("siteHome", state)}
                 onOpen={(href) => go(href.slice(1))}
                 onHide={onDismissGuidance}
               />
-            ) : undefined
+              ) : undefined}
+            </Stack>
           }
         />
       );

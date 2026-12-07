@@ -148,3 +148,24 @@ export function learningPreferenceDraft(profile: ParticipantProfile | undefined,
     otherInterests: current.otherInterests || (legacy.interests ?? "").slice(0, 300),
   };
 }
+
+/** Scoped, consented demand signals. Suppress small contributor and per-topic counts; never return free text. */
+export function aggregateLearningDemand(
+  state: ParticipantIntelligenceState,
+  placements: PersonalLearningState,
+  classIds: readonly string[],
+) {
+  const contributors = Object.entries(state).filter(([owner, profile]) =>
+    profile.shareAggregate && classIds.some((id) => Object.hasOwn(placements[owner] ?? {}, id)),
+  );
+  const topics = [
+    ...participantInterests.map((label) => ({ kind: "Interest" as const, label })),
+    ...participantHobbies.map((label) => ({ kind: "Hobby" as const, label })),
+  ];
+  return topics.map(({ kind, label }) => {
+    const count = contributors.filter(([, profile]) =>
+      (kind === "Interest" ? profile.interests : profile.hobbies)?.some((item) => item === label),
+    ).length;
+    return { kind, label, value: contributors.length >= 5 && count >= 5 ? count : null };
+  });
+}

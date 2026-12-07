@@ -1,4 +1,4 @@
-import { aggregateParticipantEvidence } from "./participant-intelligence.ts";
+import { aggregateParticipantEvidence, aggregateLearningDemand } from "./participant-intelligence.ts";
 import { academicInstitutionMeasures } from "./reporting-state.ts";
 import { demoOrganizations, ecosystemOfferings } from "./ecosystem-state.ts";
 import { leadershipConfirmed, offeringCompletion, siteProjection, type PilotState } from "./state.ts";
@@ -45,6 +45,7 @@ export function organizationReport(state: PilotState, id: string) {
       state.personalLearning,
       owned.map((item) => item.id),
     );
+    const demand = aggregateLearningDemand(state.participantIntelligence, state.personalLearning, owned.map((item) => item.id));
     return {
       title: "SHCU executive intelligence",
       scope: organization.name + " · synthetic demonstration only",
@@ -126,6 +127,7 @@ export function organizationReport(state: PilotState, id: string) {
           "Consenting participants with paired self-reported confidence ratings; not assessed proficiency.",
         ),
         m("retention", "Returning learners", null, "Longitudinal participation history is not available."),
+        ...demand.filter((row) => row.kind === "Interest").map((row) => m("demand:" + row.label, "Learning demand · " + row.label, row.value, "Consenting learners with an SHCU placement who selected this interest; suppressed below five contributors. Not a forecast.")),
       ],
     };
   }

@@ -1,4 +1,4 @@
-import { aggregateParticipantEvidence, saveParticipantProfile, emptyParticipantProfile, learningPreferenceDraft } from "./participant-intelligence.ts";
+import { aggregateLearningDemand, aggregateParticipantEvidence, saveParticipantProfile, emptyParticipantProfile, learningPreferenceDraft } from "./participant-intelligence.ts";
 import { shcuParticipation } from "./organization-reporting.ts";
 import { learnerDataExport, personalLearnerDataExport } from "./learner-data-export.ts";
 import { additionalWorkspaceRecords, conversationRecords, learnerResourceRecords } from "./workspace-record-index.ts";
@@ -2524,4 +2524,17 @@ test("learner preferences are optional, editable and persist independently of en
   assert.deepEqual(cleared.olderAdult?.hobbies, []);
   assert.deepEqual(cleared.olderAdult?.interests, []);
   assert.equal(learningPreferenceDraft(cleared.olderAdult, { interests: "Old text" }).otherInterests, "");
+});
+
+test("community demand is opt-in, scoped and suppressed below five topic contributors", () => {
+  const profiles = Object.fromEntries(Array.from({ length: 6 }, (_, i) => ["p" + i, {
+    ...emptyParticipantProfile(), interests: ["Personal finance" as const], hobbies: ["Reading" as const], shareAggregate: i !== 5, otherInterests: "private text",
+  }]));
+  const placements = Object.fromEntries(Array.from({ length: 6 }, (_, i) => ["p" + i, { "demo-finance": [] }]));
+  const demand = aggregateLearningDemand(profiles, placements, ["demo-finance"]);
+  assert.equal(demand.find((row) => row.label === "Personal finance")?.value, 5);
+  assert.equal(demand.find((row) => row.label === "Technology & AI")?.value, null);
+  assert.ok(aggregateLearningDemand(profiles, placements, ["demo-shcu-digital"]).every((row) => row.value === null));
+  assert.ok(!JSON.stringify(demand).includes("private text"));
+  assert.ok(aggregateLearningDemand({ ...profiles, p4: { ...emptyParticipantProfile(), shareAggregate: false } }, placements, ["demo-finance"]).every((row) => row.value === null));
 });
