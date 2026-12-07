@@ -36,6 +36,26 @@ try {
     await new Promise((resolve) => setTimeout(resolve, 250));
   }
   assert.ok(ready, "Static preview did not start");
+  // Social crawlers read the original HTTP response, not React or the hash route.
+  const homeHtml = await (await fetch(origin)).text();
+  assert.match(homeHtml, /property="og:image" content="https?:\/\/[^"]+\/social\/application\.png"/);
+  assert.match(homeHtml, /name="twitter:card" content="summary_large_image"/);
+  for (const id of ["demo-finance", "demo-technology", "demo-community", "demo-shcu-digital", "demo-ira-rollovers", "demo-social-security", "demo-online-safety"]) {
+    const response = await fetch(origin + "/share/classes/" + id + "/");
+    assert.ok(response.ok);
+    const html = await response.text();
+    assert.ok(html.includes("/social/" + id + ".png"));
+    assert.ok(html.includes("/#/community/classes/" + id));
+    assert.ok(!html.includes("Danielle Mitchell"));
+    assert.ok(!html.includes("personal-learning"));
+    const image = await fetch(origin + "/social/" + id + ".png");
+    assert.ok(image.ok);
+    assert.match(image.headers.get("content-type") ?? "", /image\/png/);
+    const bytes = Buffer.from(await image.arrayBuffer());
+    assert.equal(bytes.readUInt32BE(16), 1200);
+    assert.equal(bytes.readUInt32BE(20), 630);
+  }
+
   browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const external = [];
@@ -68,7 +88,8 @@ try {
     await page.reload();
     await page.getByRole("heading", { name: /^Welcome,/, level: 1 }).waitFor();
   }
-  await page.goto(origin + "/#/community/classes/demo-shcu-digital");
+  await page.goto(origin + "/share/classes/demo-shcu-digital/");
+  await page.waitForURL(origin + "/#/community/classes/demo-shcu-digital");
   await page.getByRole("heading", { name: "Digital Skills & AI Foundations", exact: true }).waitFor();
   await verifySurface("public-shcu-class", false);
   await page.getByRole("region", { name: "Your instructor" }).getByRole("link", { name: "Maya Thompson", exact: true }).waitFor();
@@ -80,6 +101,8 @@ try {
   assert.equal(await page.getByRole("button", { name: "Return", exact: true }).count(), 0);
   await page.getByRole("button", { name: "Share class", exact: true }).click();
   await page.getByRole("dialog", { name: "Share class", exact: true }).waitFor();
+  assert.equal(await page.getByRole("textbox", { name: "Public class link" }).inputValue(), origin + "/share/classes/demo-shcu-digital/");
+  await page.getByRole("img", { name: "Digital Skills & AI Foundations — South Hayward Community University" }).waitFor();
   await page.getByRole("button", { name: "Close share dialog", exact: true }).click();
   await page.setViewportSize({ width: 320, height: 900 });
   await verifySurface("public-shcu-class-mobile", false);
