@@ -733,9 +733,14 @@ export function ReferenceCalendar({
               {rows
                 .filter((entry) => entry.date === date)
                 .map((entry) => (
-                  <Button key={entry.id} variant="outline" onClick={() => setOpened(entry.id)}>
-                    {entry.title}
-                  </Button>
+                  <Inline key={entry.id} justify="between">
+                    <Link variant="entity" href={calendarDestination(entry, scope).href}>
+                      {entry.title}
+                    </Link>
+                    <Button variant="outline" size="sm" onClick={() => setOpened(entry.id)}>
+                      Preview<span className="sr-only"> {entry.title}</span>
+                    </Button>
+                  </Inline>
                 ))}
               {!rows.some((entry) => entry.date === date) && (
                 <Typography variant="caption" tone="muted">
