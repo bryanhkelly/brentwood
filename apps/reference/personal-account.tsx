@@ -549,7 +549,7 @@ export function AccountExperience({
         ) : section === "notifications" ? (
           <Panel
             title="Delivery preferences"
-            description="Choose channels for nonessential notifications. Security and safety notices cannot be disabled."
+            description="Choose channels for new nonessential notifications. Existing history is retained. External delivery, digest timing and quiet hours are demonstration preferences only."
           >
             <Stack gap="relaxed">
               <RecordMatrix

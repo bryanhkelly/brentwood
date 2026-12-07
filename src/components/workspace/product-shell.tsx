@@ -614,13 +614,9 @@ export function ProductNotificationLink({
   }
   return (
     <Tooltip content={label} describe={false}>
-      <a
-        href={href}
-        aria-label={name}
-        className="relative inline-flex size-[var(--control-height-standard)] items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
-      >
-        {bell}
-      </a>
+      <Button asChild variant="ghost" size="icon" className="relative">
+        <a href={href} aria-label={name}>{bell}</a>
+      </Button>
     </Tooltip>
   );
 }

@@ -416,6 +416,7 @@ export type LaunchWorkspacePageProps = {
   onRecordReview: () => void;
   onPublish: () => void;
   onEnroll: () => void;
+  onPauseEnrollment?: () => void;
   onOpenWebsite?: () => void;
   establishment?: EstablishmentProps;
   facilities?: FacilityPlanningProps;
@@ -452,6 +453,7 @@ export function LaunchWorkspacePage({
   onRecordReview,
   onPublish,
   onEnroll,
+  onPauseEnrollment,
   onOpenWebsite,
   establishment,
   facilities,
@@ -460,7 +462,7 @@ export function LaunchWorkspacePage({
   footnote,
 }: LaunchWorkspacePageProps) {
   const titleId = useId();
-  const [confirm, setConfirm] = useState<"publish" | "enroll" | null>(null);
+  const [confirm, setConfirm] = useState<"publish" | "enroll" | "pause" | null>(null);
   const stageState = [
     {
       label: "Establish",
@@ -661,15 +663,21 @@ export function LaunchWorkspacePage({
                 <Button className="self-start" disabled={!canEnroll} onClick={() => setConfirm("enroll")}>
                   Enable enrollment
                 </Button>
+                {enrollment && onPauseEnrollment && (
+                  <Button className="self-start" variant="outline" onClick={() => setConfirm("pause")}>
+                    Pause enrollment
+                  </Button>
+                )}
               </Stack>
             </Panel>
           </Stack>
         )}
         {stage === "Establish" && establishment && <Establishment {...establishment} />}
         {facilities && stage === "Prepare" && <FacilityPlanning {...facilities} />}
+        {stage === "Prepare" && stageContent?.Prepare}
         {readiness && stage === "Prepare" && <LaunchReadiness items={readiness} opening={false} />}
         {readiness && stage === "Open" && <LaunchReadiness items={readiness} opening />}
-        {stageContent?.[stage]}
+        {stage !== "Prepare" && stageContent?.[stage]}
         {footnote && (
           <Typography as="p" variant="caption" tone="muted">
             {footnote}
@@ -678,17 +686,20 @@ export function LaunchWorkspacePage({
       </Stack>
       <ActionDialog
         open={confirm !== null}
-        title={confirm === "enroll" ? "Enable enrollment" : "Publish site"}
+        title={confirm === "pause" ? "Pause enrollment" : confirm === "enroll" ? "Enable enrollment" : "Publish site"}
         description={
-          confirm === "enroll"
+          confirm === "pause"
+            ? "Stop accepting new registrations. Existing learner records and website publication remain unchanged."
+            : confirm === "enroll"
             ? "Confirm the separate example enrollment action."
             : "Confirm website publication. Enrollment remains unchanged."
         }
-        confirmLabel={confirm === "enroll" ? "Confirm enrollment activation" : "Confirm publication"}
+        confirmLabel={confirm === "pause" ? "Confirm enrollment pause" : confirm === "enroll" ? "Confirm enrollment activation" : "Confirm publication"}
         onClose={() => setConfirm(null)}
         onConfirm={() => {
           if (confirm === "publish" && canPublish) onPublish();
           if (confirm === "enroll" && canEnroll) onEnroll();
+          if (confirm === "pause" && enrollment) onPauseEnrollment?.();
           setConfirm(null);
         }}
       />

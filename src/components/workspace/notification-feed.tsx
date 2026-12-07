@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
 import { Inline, Stack } from "../ui/layout";
@@ -45,6 +46,7 @@ export function NotificationFeed({
   onNavigate?: () => void;
 }) {
   const { strings } = useBrentwood();
+  const filterButton = useRef<HTMLButtonElement>(null);
   const unread = items.filter((item) => item.status === "unread").length;
   const visible = items
     .filter(
@@ -53,7 +55,15 @@ export function NotificationFeed({
     .sort((a, b) => b.occurredAt.localeCompare(a.occurredAt))
     .slice(0, limit);
   const readAll = onReadAll && (
-    <Button variant={compact ? "ghost" : "outline"} size="sm" disabled={busy || unread === 0} onClick={onReadAll}>
+    <Button
+      variant="ghost"
+      size="sm"
+      disabled={busy || unread === 0}
+      onClick={() => {
+        filterButton.current?.focus();
+        onReadAll();
+      }}
+    >
       {strings.feed.markAllRead}
     </Button>
   );
@@ -69,7 +79,8 @@ export function NotificationFeed({
       )}
       <Inline role="group" aria-label={strings.feed.filter}>
         <Button
-          size={compact ? "sm" : "default"}
+          ref={filterButton}
+          size="sm"
           variant={filter === "all" ? "outline-selected" : "outline"}
           aria-pressed={filter === "all"}
           onClick={() => onFilterChange("all")}
@@ -77,7 +88,7 @@ export function NotificationFeed({
           {strings.feed.all}
         </Button>
         <Button
-          size={compact ? "sm" : "default"}
+          size="sm"
           variant={filter === "unread" ? "outline-selected" : "outline"}
           aria-pressed={filter === "unread"}
           onClick={() => onFilterChange("unread")}
@@ -125,7 +136,10 @@ export function NotificationFeed({
                       size="sm"
                       variant="outline"
                       disabled={busy}
-                      onClick={() => onStatusChange(item.id, item.status === "unread" ? "read" : "unread")}
+                      onClick={() => {
+                        if (filter === "unread") filterButton.current?.focus();
+                        onStatusChange(item.id, item.status === "unread" ? "read" : "unread");
+                      }}
                       aria-label={
                         (item.status === "unread" ? strings.feed.markRead : strings.feed.markUnread) + ": " + item.title
                       }
@@ -138,7 +152,10 @@ export function NotificationFeed({
                       size="sm"
                       variant="ghost"
                       disabled={busy}
-                      onClick={() => onStatusChange(item.id, "dismissed")}
+                      onClick={() => {
+                        filterButton.current?.focus();
+                        onStatusChange(item.id, "dismissed");
+                      }}
                       aria-label={strings.dismiss(item.title)}
                     >
                       {strings.common.dismiss}

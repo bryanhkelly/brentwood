@@ -1,5 +1,6 @@
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning.ts";
 import { activities, learners, meetings } from "../../src/reference/fixtures/pilot-teaching.ts";
+import { restoreNotificationEvents, type DemoNotificationEvent } from "./notification-state.ts";
 
 import { initialProfessionalProfile, type ProfileVersion } from "../../src/reference/fixtures/pilot-profile.ts";
 
@@ -167,6 +168,7 @@ export type PilotState = {
   replies: PilotMessage[];
   noticeRead: boolean;
   notificationStatuses: Record<string, "read" | "unread" | "dismissed">;
+  notificationEvents: DemoNotificationEvent[];
   privateProfile: ProfileVersion;
   publicProfile: ProfileVersion;
   profileRevision: number;
@@ -215,6 +217,7 @@ export function initialState(): PilotState {
     replies: [],
     noticeRead: false,
     notificationStatuses: {},
+    notificationEvents: [],
     privateProfile: { ...initialProfessionalProfile },
     publicProfile: { ...initialProfessionalProfile },
     profileRevision: 1,
@@ -341,6 +344,7 @@ export function restoreState(raw: string | null): PilotState {
             entry[1] === "read" || entry[1] === "unread" || entry[1] === "dismissed",
         ),
       ),
+      notificationEvents: restoreNotificationEvents(value.notificationEvents),
       privateProfile: restoreProfile(value.privateProfile),
       publicProfile: restoreProfile(value.publicProfile),
       profileRevision:

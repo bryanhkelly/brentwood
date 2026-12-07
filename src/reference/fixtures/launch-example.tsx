@@ -16,20 +16,8 @@ import {
   type LaunchSnapshot,
 } from "./site-launch-state";
 import {
-  Button,
-  Field,
-  Grid,
-  Input,
-  Panel,
-  Select,
-  SelectionCard,
-  Stack,
-  StatusBadge,
-  Textarea,
-  LaunchWorkspacePage,
-  type LaunchStage,
-  type LaunchWorkspacePageProps,
-  type OperationState,
+  Button, Field, Grid, Input, Panel, Select, SelectionCard, Stack, StatusBadge, Textarea,
+  LaunchWorkspacePage, type LaunchStage, type LaunchWorkspacePageProps, type OperationState,
 } from "../../index";
 
 export function LaunchExample({
@@ -122,6 +110,7 @@ export function LaunchExample({
       onRecordReview={onReadinessReview ?? (() => setReview(true))}
       onPublish={() => setPublished(true)}
       onEnroll={() => setEnrollment(true)}
+      onPauseEnrollment={() => setEnrollment(false)}
       onOpenWebsite={onOpenWebsite}
       establishment={{
         draft: planning,
@@ -160,10 +149,7 @@ export function LaunchExample({
         ...stageContent,
         Prepare: (
           <Stack gap="relaxed">
-            <Panel
-              title="Team & Responsibilities"
-              description="Assign existing reference roles to the opening team. These are local responsibility confirmations."
-            >
+            <Panel title="Team & Responsibilities" description="Assign existing reference roles to the opening team. These are local responsibility confirmations.">
               <Stack>
                 {launchTeamRoles.map((role) => (
                   <SelectionCard
@@ -172,20 +158,15 @@ export function LaunchExample({
                     title={role.label}
                     detail={(role.id === "instructor" ? instructorName + " · " : "") + role.responsibility}
                     checked={operations.team.includes(role.id)}
-                    onChange={(checked) =>
-                      setOperations((previous) => ({
-                        ...previous,
-                        team: checked ? [...previous.team, role.id] : previous.team.filter((id) => id !== role.id),
-                      }))
-                    }
+                    onChange={(checked) => setOperations((previous) => ({
+                      ...previous,
+                      team: checked ? [...previous.team, role.id] : previous.team.filter((id) => id !== role.id),
+                    }))}
                   />
                 ))}
               </Stack>
             </Panel>
-            <Panel
-              title="Schedules & Capacity"
-              description={scheduleSummary ?? "Review the existing class schedule and available seats."}
-            >
+            <Panel title="Schedules & Capacity" description={scheduleSummary ?? "Review the existing class schedule and available seats."}>
               <Stack>
                 <SelectionCard
                   kind="checkbox"
@@ -194,34 +175,19 @@ export function LaunchExample({
                   onChange={(scheduleConfirmed) => setOperations({ ...operations, scheduleConfirmed })}
                 />
                 <Field label="Schedule and capacity notes">
-                  <Textarea
-                    value={operations.scheduleNotes}
-                    maxLength={1000}
-                    rows={3}
-                    onChange={(event) => setOperations({ ...operations, scheduleNotes: event.target.value })}
-                  />
+                  <Textarea value={operations.scheduleNotes} maxLength={1000} rows={3}
+                    onChange={(event) => setOperations({ ...operations, scheduleNotes: event.target.value })} />
                 </Field>
               </Stack>
             </Panel>
-            <Panel
-              title="Funding & Registration"
-              description="Plan participation in the existing free noncredit pilot. Paid independent offerings use their own simulated tuition workflow."
-            >
+            <Panel title="Funding & Registration" description="Plan participation in the existing free noncredit pilot. Paid independent offerings use their own simulated tuition workflow.">
               <Stack>
                 <Grid columns={2}>
                   <Field label="Pilot funding model" required>
-                    <Select
-                      value={operations.funding}
-                      onChange={(event) =>
-                        setOperations({
-                          ...operations,
-                          funding:
-                            event.target.value === "free" || event.target.value === "sponsored"
-                              ? event.target.value
-                              : "",
-                        })
-                      }
-                    >
+                    <Select value={operations.funding} onChange={(event) => setOperations({
+                      ...operations,
+                      funding: event.target.value === "free" || event.target.value === "sponsored" ? event.target.value : "",
+                    })}>
                       <option value="">Select funding model</option>
                       <option value="free">Free community program</option>
                       <option value="sponsored">Sponsor-funded participation</option>
@@ -229,45 +195,25 @@ export function LaunchExample({
                   </Field>
                   {operations.funding === "sponsored" && (
                     <Field label="Sponsor name" required>
-                      <Input
-                        value={operations.sponsor}
-                        maxLength={1000}
-                        onChange={(event) => setOperations({ ...operations, sponsor: event.target.value })}
-                      />
+                      <Input value={operations.sponsor} maxLength={1000}
+                        onChange={(event) => setOperations({ ...operations, sponsor: event.target.value })} />
                     </Field>
                   )}
                 </Grid>
                 <Field label="Registration requirements" required>
-                  <Textarea
-                    value={operations.registrationRequirements}
-                    maxLength={1000}
-                    rows={3}
-                    onChange={(event) => setOperations({ ...operations, registrationRequirements: event.target.value })}
-                  />
+                  <Textarea value={operations.registrationRequirements} maxLength={1000} rows={3}
+                    onChange={(event) => setOperations({ ...operations, registrationRequirements: event.target.value })} />
                 </Field>
-                <StatusBadge
-                  tone={
-                    current.operationsPlan &&
-                    JSON.stringify(restoreOperationsPlan(operations)) === JSON.stringify(current.operationsPlan)
-                      ? "success"
-                      : "neutral"
-                  }
-                >
-                  {current.operationsPlan &&
-                  JSON.stringify(restoreOperationsPlan(operations)) === JSON.stringify(current.operationsPlan)
-                    ? "Operational plan saved"
-                    : "Unsaved operational plan"}
+                <StatusBadge tone={current.operationsPlan && JSON.stringify(restoreOperationsPlan(operations)) === JSON.stringify(current.operationsPlan) ? "success" : "neutral"}>
+                  {current.operationsPlan && JSON.stringify(restoreOperationsPlan(operations)) === JSON.stringify(current.operationsPlan)
+                    ? "Operational plan saved" : "Unsaved operational plan"}
                 </StatusBadge>
-                <Button
-                  disabled={
-                    JSON.stringify(restoreOperationsPlan(operations)) === JSON.stringify(current.operationsPlan)
-                  }
+                <Button disabled={JSON.stringify(restoreOperationsPlan(operations)) === JSON.stringify(current.operationsPlan)}
                   onClick={() => {
                     const operationsPlan = restoreOperationsPlan(operations);
                     change({ operationsPlan });
                     setOperations(operationsPlan);
-                  }}
-                >
+                  }}>
                   Save operational plan
                 </Button>
               </Stack>
@@ -276,7 +222,7 @@ export function LaunchExample({
           </Stack>
         ),
       }}
-      footnote="Illustrative local state only. No site, website, approval or enrollment record is created."
+      footnote="Reference demo only. All site, website, preparation and enrollment records are fictional and browser-local."
     />
   );
 }
