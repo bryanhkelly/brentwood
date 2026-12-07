@@ -37,6 +37,25 @@ export function organizationReport(state: PilotState, id: string) {
     path,
   });
   const base = { title: "Organization intelligence", scope: organization.name + " · fictional records" };
+  if (id === "shcu") {
+    const owned = offerings.filter((item) => item.organization === organization.name);
+    const placements = [state.ecosystem, ...Object.values(state.personalLearning)];
+    const participants = placements.filter((placement) => owned.some((item) => Object.hasOwn(placement, item.id)));
+    const registrations = participants.flatMap((placement) =>
+      owned.filter((item) => Object.hasOwn(placement, item.id)).map((item) => ({ item, lessons: placement[item.id] ?? [] })),
+    );
+    return {
+      title: "SHCU executive intelligence",
+      scope: organization.name + " · synthetic demonstration only",
+      measures: [
+        m("reach", "Distinct learners enrolled", participants.length, "Distinct represented fictional learner identities with an SHCU placement."),
+        m("registrations", "Class registrations", registrations.length, "Confirmed synthetic placements in SHCU offerings only."),
+        m("activities", "Learning activities completed", registrations.reduce((sum, row) => sum + row.lessons.length, 0), "Completed activities in SHCU classes; not official outcomes."),
+        m("classes", "Classes offered", owned.length, "SHCU offerings in the reference catalog."),
+        m("activity-completions", "Classes with all activities completed", registrations.filter(({ item, lessons }) => item.lessons.every((lesson) => lessons.includes(lesson))).length, "Activity completion only; not an official completion decision or credential."),
+      ],
+    };
+  }
   if (id === "national-denomination") {
     const pilot = siteProjection(state);
     return {
