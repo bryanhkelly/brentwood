@@ -26,6 +26,8 @@ import {
   NotFoundPage,
   PersonProfilePage,
   Panel,
+  PageFrame,
+  PageHeader,
   ProductContextSwitcher,
   ProductIcon,
   ProductShell,
@@ -108,7 +110,7 @@ import { StudentCare } from "./student-care";
 import { LearningOperations } from "./learning-operations";
 import { AcademicRecordExperience } from "./academic-records";
 import { DemoOfferingClass, DemoOfferingRegistration } from "./ecosystem-learning";
-import { demoLessonId, ecosystemOfferings, demoRegistrationPath } from "./ecosystem-state";
+import { demoLessonId, ecosystemOfferings, demoRegistrationPath, personalLearningOfferings, personalLearningPath, completeDemoLesson } from "./ecosystem-state";
 import { SiteOperations } from "./site-operations";
 import { homeFor, personas, readPersona, routePersona, type Persona } from "./persona";
 import { LaunchAudienceReview, LaunchOnboarding } from "./launch-onboarding";
@@ -515,7 +517,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               label: item.title,
             })),
         ]
-      : activeRole === "family"
+      : activeRole === "adult" || activeRole === "olderAdult"
+        ? [routes[activeRole], routes.learning, routes.calendar]
+        : activeRole === "family"
         ? [
             routes.family,
             routes.familyRecords,
@@ -596,7 +600,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   : activeRole === "facilitation"
                     ? [routes.facilitation, routes.session, routes.display, routes.calendar]
                     : [routes[activeRole], routes.calendar];
-  const destinations = [navEntries[0]!, routes.scopedReporting, ...navEntries.slice(1)];
+  const destinations = [navEntries[0]!, routes.scopedReporting, ...navEntries.slice(1), ...(navEntries.some((entry) => entry.path === routes.learning.path) ? [] : [routes.learning])];
   const demoOfferings = ecosystemOfferings(state.networkDistribution, state.curriculum.versions);
   const recordGroups =
     activeRole === "dashboard"
@@ -944,6 +948,22 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     }),
     notifications,
   };
+  const personalPlacements = state.personalLearning[activeRole] ?? {};
+  const personalClasses = personalLearningOfferings.filter((offering) => Object.hasOwn(personalPlacements, offering.id)).map((offering) => {
+    const completed = personalPlacements[offering.id] ?? [];
+    return {
+      id: offering.id,
+      title: offering.title,
+      organization: offering.organization,
+      participation: "Noncredit learning",
+      description: offering.description,
+      dates: "December 2026",
+      delivery: offering.delivery,
+      progress: { value: completed.length, max: offering.lessons.length },
+      status: completed.length === offering.lessons.length ? { label: "Completed", tone: "success" as const } : { label: "In progress", tone: "info" as const },
+      openAllowed: true,
+    };
+  });
   let page: ReactNode;
   if (route.kind === "assistant") {
     page = <ReferenceAsk key={activeRole + ":workspace:" + epoch} {...askProps} mode="workspace" />;
@@ -1094,6 +1114,29 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         onOpen={open}
       />
     );
+  } else if (route.kind === "personalLearningClass") {
+    const offering = personalLearningOfferings.find((entry) => entry.id === route.classId);
+    page = offering && Object.hasOwn(personalPlacements, offering.id) ? (
+      <PageFrame width="wide">
+        <PageHeader title={offering.title} subtitle={offering.organization} actions={<Link href={"#" + routes.learning.path}>My Learning</Link>} />
+        <Stack gap="relaxed">
+          <Panel title="Learning activities">
+            <Stack>
+              {offering.lessons.map((lesson) => (
+                <Inline key={lesson} justify="between">
+                  <Typography>{lesson}</Typography>
+                  <Button disabled={personalPlacements[offering.id]?.includes(lesson)} onClick={() => update({ ...state, personalLearning: { ...state.personalLearning, [activeRole]: completeDemoLesson(personalPlacements, offering.id, lesson, personalLearningOfferings) } })}>
+                    {personalPlacements[offering.id]?.includes(lesson) ? "Completed" : "Mark complete"}
+                  </Button>
+                </Inline>
+              ))}
+            </Stack>
+          </Panel>
+        </Stack>
+      </PageFrame>
+    ) : <NotFoundPage message="No personal enrollment in this class." onReturn={() => navigate(routes.learning.path)} />;
+  } else if (route.kind === "adult" || route.kind === "olderAdult" || (route.kind === "learning" && activeRole !== "dashboard")) {
+    page = <MyLearningPage key={activeRole} learnerName={identity.name} classes={personalClasses} onOpen={(id) => navigate(personalLearningPath(id))} achievements={<Panel title="Learning achievements"><Stack><Typography as="p">{personalClasses.filter((entry) => entry.status.label === "Completed").length} completed classes</Typography><Typography as="p" tone="muted">No issued credentials are supplied for this personal record yet.</Typography></Stack></Panel>} />;
   } else if (route.kind === "learning") {
     page = (
       <MyLearningPage
@@ -1876,6 +1919,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             value={activeRole}
             options={[
               { id: "dashboard", label: activeRole === "dashboard" ? identity.name : "Alex Morgan", detail: "Learner" },
+              { id: "adult", label: "Danielle Mitchell", detail: "Adult learner" },
+              { id: "olderAdult", label: "Evelyn Brooks", detail: "Older adult learner" },
               {
                 id: "family",
                 label: activeRole === "family" ? identity.name : "Family of Alex Morgan",
@@ -1900,6 +1945,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             onChange={(id) => {
               if (
                 id === "dashboard" ||
+                id === "adult" ||
+                id === "olderAdult" ||
                 id === "family" ||
                 id === "teaching" ||
                 id === "practice" ||
@@ -2106,6 +2153,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
 const sessionKey = "brentwood-reference:active-session";
 const demoLabels: Record<Persona, string> = {
   dashboard: "Learner",
+  adult: "Adult learner · Danielle Mitchell",
+  olderAdult: "Older adult learner · Evelyn Brooks",
   family: "Guardian",
   teaching: "Classroom instructor · Jordan Williams",
   practice: "Independent educator · Marcus Johnson",
