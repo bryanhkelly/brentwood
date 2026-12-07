@@ -41,6 +41,7 @@ import { organizationReport, organizationReportLinks, shcuParticipation } from "
 import { scopedBreakdown } from "./scoped-analytics";
 import { InstructionalIntelligencePanel } from "./instructional-intelligence-panel";
 import { instructionalEvidence } from "./instructional-intelligence";
+import { releasedGrade } from "./assignment-state";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning";
 
 type Measure = { id: string; label: string; value: number | null; definition: string; path?: string };
@@ -185,7 +186,15 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
         ],
       };
     case "family":
-      return { title: "Family intelligence", scope: "Alex Morgan · represented learner", measures: personal };
+      return {
+        title: "Family intelligence",
+        scope: "Alex Morgan · represented learner",
+        measures: [
+          ...personal,
+          m("teacher-feedback", "Assignments with released feedback", state.assignments.filter(item => item.state === "published" && releasedGrade(item, "alex")?.feedback.trim()).length, "Feedback released to the represented learner; excludes draft teacher feedback.", routes.familyRecords.path),
+          m("reviewed", "Reviewed pilot completion", Number(state.completionAwarded), "Confirmed completion decision, not activity progress.", routes.familyRecords.path),
+        ],
+      };
     case "teaching": {
       const instruction = instructionalEvidence(state, "teaching", pilotClass.id);
       return {
@@ -313,7 +322,8 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
             roster.filter((row) => attendanceFor(state, row.id).recorded > 0).length,
             "Distinct pilot learners with at least one recorded attendance outcome.",
           ),
-          m("capacity", "Available places", site.available, "Unoccupied pilot seats."),
+          m("capacity", "Available places", site.available, "Unoccupied pilot seats.", routes.enrollment.path),
+          m("held", "Held places", site.held, "Reserved pilot seats; not included in available capacity.", routes.enrollment.path),
         ],
       };
     case "siteHome":
@@ -343,6 +353,8 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
             "Recorded attendance outcomes for the local pilot session m3.",
             routes.classes.path,
           ),
+          m("reviewed", "Reviewed pilot completions", Number(state.completionAwarded), "Confirmed pilot completion decisions only, not all local classes.", routes.classes.path),
+          m("attendance-coverage", "Pilot learners with attendance records", roster.filter(row => attendanceFor(state, row.id).recorded > 0).length, "Distinct local pilot learners with at least one recorded session outcome.", routes.classes.path),
         ],
       };
     case "shcuExecutive":
@@ -495,6 +507,27 @@ export function ScopedReporting({
           },
         }))
       : [];
+  const roleHighlights = !effectiveOrganization ? (() => {
+    const get = (id: string) => scope.measures.find(row => row.id === id)?.value ?? 0;
+    switch (persona) {
+      case "dashboard":
+      case "family":
+        return [{ id: "attendance", label: "Recorded participation", detail: get("attended") + " of " + get("recorded") + " recorded sessions were attended. Unrecorded sessions are not assumed absent." }];
+      case "adult":
+      case "olderAdult":
+        return [{ id: "achievement", label: "Learning achievement", detail: get("completed") + " classes with all activities completed and " + get("credentials") + " issued credentials. These are distinct measures." }];
+      case "facilitation":
+        return [{ id: "support", label: "Room support", detail: get("missing") + " expected learners have no presence record; " + get("support") + " assistance requests are open." }];
+      case "registrar":
+        return [{ id: "capacity", label: "Enrollment priorities", detail: get("pending") + " applications awaiting review; " + get("capacity") + " available pilot places and " + get("held") + " held places." }];
+      case "siteHome":
+        return [{ id: "outcomes", label: "Local evidence", detail: get("attendance-coverage") + " pilot learners have recorded attendance; " + get("reviewed") + " reviewed pilot completions. No outcome is inferred for other classes." }];
+      case "teaching":
+        return [{ id: "work", label: "Instructional priorities", detail: get("work") + " outstanding work items across the assigned portfolio. See class evidence below." }];
+      default:
+        return [];
+    }
+  })() : [];
   const shcuSections = [
     { id: "overview", label: "Overview", ids: ["reach", "registrations", "classes", "started"] },
     {
@@ -606,7 +639,7 @@ export function ScopedReporting({
             { id: "capacity", label: "Available learning places", detail: Math.max(0, capacity - registrations.length) + " published seats remain available in this snapshot." },
             { id: "evidence", label: "Outcome evidence", detail: "Reviewed completion, attendance and credentials are not yet available in this demonstration." },
           ];
-        })() : undefined}
+        })() : roleHighlights}
         detail={
           (detail ?? focused) && breakdown
             ? {

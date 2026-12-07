@@ -1,4 +1,4 @@
-import { DashboardPanel, DashboardPreviewList, Grid, Link, MetricCard, Notice, ReportMatrix, Stack, Typography } from "@becomuna/brentwood";
+import { DashboardPanel, DashboardPreviewList, Grid, Link, MetricCard, Notice, ReportChart, ReportMatrix, Stack, Typography } from "@becomuna/brentwood";
 import { instructionalEvidence } from "./instructional-intelligence";
 import { routes } from "./routes";
 import type { PilotState } from "./state";
@@ -20,6 +20,7 @@ export function InstructionalIntelligencePanel({ state, role, classId, expanded 
               <MetricCard key={item.id} surface="plain" emphasis="compact" label={item.label} value={item.value ?? "Unavailable"}/>)}
           </Grid>
           {expanded && <>
+            {row.sessions.length > 0 && <ReportChart headingLevel="h3" compact exactValues="disclosure" spec={{ kind: "stacked", title: "Session participation", description: "Recorded outcomes and unrecorded roster entries are separate.", valueLabel: "Roster entries", population: "Represented class roster for each session", series: [{ id: "present", label: "Present or late" }, { id: "absent", label: "Absent" }, { id: "excused", label: "Excused" }, { id: "unrecorded", label: "Unrecorded" }], rows: row.sessions.map(session => ({ id: session.id, label: session.label, total: session.present + session.absent + session.excused + session.unrecorded, values: [session.present, session.absent, session.excused, session.unrecorded] })) }} />}
             {row.sessions.length > 0 && <ReportMatrix title="Attendance by session" columns={[
               { id: "present", label: "Present or late", format: "count" },
               { id: "absent", label: "Absent", format: "count" },
