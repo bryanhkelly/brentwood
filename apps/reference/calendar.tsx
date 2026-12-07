@@ -395,10 +395,10 @@ export function ReferenceCalendar({
   const rows = scopedEvents
     .filter(
       (event) =>
-      activeSources.includes(event.sourceLabel) &&
-      (event.title + " " + (event.description ?? "") + " " + event.sourceLabel)
-        .toLowerCase()
-        .includes(query.trim().toLowerCase()),
+        activeSources.includes(event.sourceLabel) &&
+        (event.title + " " + (event.description ?? "") + " " + event.sourceLabel)
+          .toLowerCase()
+          .includes(query.trim().toLowerCase()),
     )
     .map((entry) => ({ ...entry, recordHref: calendarDestination(entry, scope).href }));
   const first = date.slice(0, 7) + "-01";

@@ -53,7 +53,14 @@ export function CalendarEventPreview({
 }) {
   if (!preview && entry.recordHref)
     return (
-      <Link variant="entity" href={entry.recordHref} aria-label={button["aria-label"]} title={button.title}>
+      <Link
+        variant="entity"
+        href={entry.recordHref}
+        aria-label={button["aria-label"]}
+        title={button.title}
+        className={button.className}
+        style={button.style}
+      >
         {button.children}
       </Link>
     );
