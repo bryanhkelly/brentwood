@@ -498,6 +498,12 @@ export function classPath(id: string, context: { lesson?: string; tab?: string }
   return path + (params.size ? "?" + params.toString() : "");
 }
 
+export function personRecordPath(id: string) {
+  if (id === "teacher") return "/people/teacher";
+  if (id === "independent-educator") return routes.publicEducator.path;
+  return "/people/record/" + encodeURIComponent(id);
+}
+
 export function messageThreadPath() {
   return routes.messages.path + "?thread=welcome";
 }
