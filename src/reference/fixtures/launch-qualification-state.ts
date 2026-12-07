@@ -46,7 +46,7 @@ export type QualificationDraft = {
 };
 
 export function applicableQuestions(delivery: string) {
-  return qualificationDefinition.groups.flatMap((group) =>
+  return qualificationDefinition.groups.flatMap<{ id: string; label: string }>((group) =>
     group.physical && delivery === "digital" ? [] : [...group.questions],
   );
 }
