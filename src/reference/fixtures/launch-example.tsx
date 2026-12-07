@@ -81,7 +81,7 @@ export function LaunchExample({
       canEnroll={published && prepared && !enrollment}
       canSaveProfile={!!name.trim() && name.trim() !== savedName}
       canRecordOutreach={!!savedName && !outreach && outreachMaterialsReady}
-      canRequestGeneration={outreach}
+      canRequestGeneration={outreach && outreachMaterialsReady}
       canRecordReview={generation.kind === "succeeded" && checksReady && !review}
       onSaveProfile={() => setSavedName(name.trim())}
       onRecordOutreach={() => setOutreach(true)}

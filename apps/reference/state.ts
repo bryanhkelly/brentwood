@@ -341,6 +341,12 @@ export function recordLaunchPreparation(state: PilotState, id: LaunchPreparation
 }
 
 export function reconcileLaunchReadiness(state: PilotState): PilotState {
+  if (state.launch.outreach && !state.outreachPlans.some((item) => item.reviewed && !item.archived)) {
+    state = {
+      ...state,
+      launch: { ...state.launch, outreach: false, generation: "idle", review: false, enrollment: false },
+    };
+  }
   const rows = launchPreparationEvidence(state);
   const preparation = { ...state.launch.preparation };
   let changed = false;

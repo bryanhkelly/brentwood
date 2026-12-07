@@ -1,8 +1,15 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import type { LaunchReadinessItem } from "../index";
+import { OutreachWorkspace, type LaunchReadinessItem, type OutreachDraft, type OutreachRecord } from "../index";
 import { LaunchExample } from "./fixtures/launch-example";
+import {
+  composeOutreach,
+  initialOutreachDraft,
+  normalizeOutreachDraft,
+  saveOutreach,
+  validOutreachDraft,
+} from "./fixtures/outreach-state";
 
 const meta = {
   title: "07 Product pages/Administration/Launch Studio",
@@ -96,5 +103,59 @@ export const OperationalPreparation: Story = {
     await userEvent.click(navigation.getByRole("button", { name: "Open" }));
     await expect(canvas.getByRole("heading", { name: "Opening checklist" })).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Enable enrollment" })).toBeDisabled();
+  },
+};
+
+function OutreachStory() {
+  const [draft, setDraft] = useState<OutreachDraft>(initialOutreachDraft);
+  const [records, setRecords] = useState<OutreachRecord[]>([]);
+  const [id, setId] = useState<number>();
+  const selected = records.find((item) => item.id === id);
+  return (
+    <LaunchExample
+      initialStage="Introduce"
+      stageContent={{
+        Introduce: (
+          <OutreachWorkspace
+            draft={draft}
+            onDraftChange={setDraft}
+            records={records}
+            selected={selected}
+            onSelect={setId}
+            brand="Unbranded example preview"
+            onCompose={() => setDraft(composeOutreach(draft, "Example center", "adult learning"))}
+            canSave={validOutreachDraft(normalizeOutreachDraft(draft))}
+            onSave={() => {
+              const next = saveOutreach(records, draft, "Unbranded example preview");
+              setRecords(next);
+              setId(next.at(-1)?.id);
+            }}
+            onReview={(id) => setRecords(records.map((item) => (item.id === id ? { ...item, reviewed: true } : item)))}
+            onArchive={(id) => setRecords(records.map((item) => (item.id === id ? { ...item, archived: true } : item)))}
+            onDuplicate={(id) => {
+              const item = records.find((record) => record.id === id);
+              if (item) setDraft({ ...item.content, title: item.content.title + " copy" });
+            }}
+          />
+        ),
+      }}
+    />
+  );
+}
+
+export const OutreachMaterials: Story = {
+  render: () => <OutreachStory />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(canvas.getByLabelText(/Outreach plan name/), "Workshop invitation");
+    await userEvent.type(canvas.getByLabelText(/People to reach/), "Adult learners");
+    await userEvent.click(canvas.getByRole("button", { name: "Generate example message" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Save outreach materials" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Review outreach materials" }));
+    await expect(canvas.getByText("Materials reviewed", { exact: true })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Duplicate into draft" }));
+    await expect(canvas.getByLabelText(/Outreach plan name/)).toHaveValue("Workshop invitation copy");
+    await userEvent.click(canvas.getByRole("button", { name: "Archive plan" }));
+    await expect(canvas.getByText("Archived", { exact: true })).toBeVisible();
   },
 };

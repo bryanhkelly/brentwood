@@ -213,7 +213,18 @@ test("launch readiness consumes current site, planning, staffing and safety evid
     state = recordLaunchPreparation(state, item.id);
   }
   assert.ok(launchPreparationEvidence(state).every((item) => item.status === "reviewed"));
-  state = { ...state, launch: { ...state.launch, outreach: true, generation: "succeeded", review: true } };
+  const { composeOutreach, initialOutreachDraft, saveOutreach } =
+    await import("../../src/reference/fixtures/outreach-state.ts");
+  const materials = saveOutreach(
+    [],
+    composeOutreach({ ...initialOutreachDraft, title: "Invitation", audience: "Adults" }, "Example", "adult learning"),
+    "Unbranded example preview",
+  );
+  state = {
+    ...state,
+    outreachPlans: [{ ...materials[0]!, reviewed: true }],
+    launch: { ...state.launch, outreach: true, generation: "succeeded", review: true },
+  };
   assert.deepEqual(restoreState(JSON.stringify(state)), state);
   const changed = {
     ...state,
@@ -231,6 +242,13 @@ test("launch readiness consumes current site, planning, staffing and safety evid
   const unavailable = reconcileLaunchReadiness({ ...state, safeguardingReviewed: false });
   assert.equal(unavailable.launch.preparation.safety, undefined);
   assert.equal(unavailable.launch.review, false);
+  const archived = reconcileLaunchReadiness({
+    ...state,
+    outreachPlans: state.outreachPlans.map((item) => ({ ...item, archived: true })),
+  });
+  assert.equal(archived.launch.outreach, false);
+  assert.equal(archived.launch.generation, "idle");
+  assert.equal(archived.launch.review, false);
 });
 
 test("outreach snapshots survive reload and only reviewed active email materials can seed campaigns", async () => {
