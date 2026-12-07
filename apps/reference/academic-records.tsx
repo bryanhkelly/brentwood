@@ -112,7 +112,10 @@ export function AcademicRecordExperience({
                     items={[
                       { label: "Result", value: result === null ? "Not available" : result + "%" },
                       { label: "Grades", value: record.released ? "Released" : "Not released" },
-                      { label: "Official grade", value: record.officialGrade ? record.officialGrade.result + "%" : "Not adopted" },
+                      {
+                        label: "Official grade",
+                        value: record.officialGrade ? record.officialGrade.result + "%" : "Not adopted",
+                      },
                       { label: "Official credit", value: currentAcademicCredit(record) + " example credits" },
                       { label: "Report card", value: record.reportCard ? "Released" : "Not released" },
                       { label: "Transcript", value: record.transcript ? "Issued" : "Not issued" },

@@ -84,7 +84,12 @@ export function changeAcademicRecord(
       releasedGrade: { id: "grade-" + (record.history.length + 1), scores: { ...record.scores }, result },
     });
   }
-  if (action === "adopt" && record.released && record.releasedGrade && record.officialGrade?.id !== record.releasedGrade.id)
+  if (
+    action === "adopt" &&
+    record.released &&
+    record.releasedGrade &&
+    record.officialGrade?.id !== record.releasedGrade.id
+  )
     return commit({ officialGrade: record.releasedGrade });
   const grade = record.officialGrade;
   if (!grade) return record;

@@ -1579,8 +1579,15 @@ test("daily attendance corrections, notices and excuse approvals preserve indepe
 });
 
 test("classroom response receipts survive activity closure and device disconnect without implying attendance", async () => {
-  const { initialClassroomEvidence, connectDevice, heartbeatDevice, disconnectDevice, recordClassroomResponse,
-    recordParticipation, restoreClassroomEvidence } = await import("./classroom-evidence.ts");
+  const {
+    initialClassroomEvidence,
+    connectDevice,
+    heartbeatDevice,
+    disconnectDevice,
+    recordClassroomResponse,
+    recordParticipation,
+    restoreClassroomEvidence,
+  } = await import("./classroom-evidence.ts");
   const seed = initialState();
   const prompt = { text: "Which source?", choices: ["Primary", "Unknown"], releaseId: "release-1" };
   const connected = heartbeatDevice(connectDevice(initialClassroomEvidence()));
