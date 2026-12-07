@@ -226,12 +226,14 @@ function ClassExperience({
   lessonId,
   tab = "overview",
   storageFailed,
+  focused,
 }: {
   state: PilotState;
   update: (next: PilotState) => void;
   lessonId?: string;
   tab?: string;
   storageFailed: boolean;
+  focused: boolean;
 }) {
   const [initialLesson] = useState(
     () => pilotLessons.find((item) => !state.completed.includes(item.id))?.id ?? "intro",
@@ -242,6 +244,7 @@ function ClassExperience({
   const done = state.completed.includes(lesson.id);
   return (
     <LearnerClassPage
+      focused={focused}
       state={{
         kind: "ready",
         title: pilotClass.title,
@@ -373,8 +376,12 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       if (nextPath !== path) {
         setSearchOpen(false);
         const previousRoute = resolveRoute(path);
-        if (previousRoute.kind !== "class" || nextRoute.kind !== "class" || previousRoute.classId !== nextRoute.classId)
-          setFocusMode(false);
+        const sameLearningClass =
+          (previousRoute.kind === "class" || previousRoute.kind === "personalLearningClass") &&
+          (nextRoute.kind === "class" || nextRoute.kind === "personalLearningClass") &&
+          previousRoute.kind === nextRoute.kind &&
+          previousRoute.classId === nextRoute.classId;
+        if (!sameLearningClass) setFocusMode(false);
       }
       setPath(nextPath);
     };
@@ -1160,6 +1167,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     page = offering && Object.hasOwn(personalPlacements, offering.id) ? (
       <DemoOfferingClass
         key={activeRole + route.classId + epoch}
+        focused={focusMode}
         id={route.classId}
         lessonId={route.lesson}
         state={{ ...state, ecosystem: personalPlacements }}
@@ -1390,12 +1398,14 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         lessonId={route.lesson}
         tab={route.tab}
         storageFailed={storageFailed}
+        focused={focusMode}
       />
     );
   } else if (route.kind === "class" && demoOfferings.some((offering) => offering.id === route.classId)) {
     page = (
       <DemoOfferingClass
         key={route.classId + epoch}
+        focused={focusMode}
         id={route.classId}
         lessonId={route.lesson}
         state={state}

@@ -29,10 +29,12 @@ function PilotClass({
   mode = "recorded",
   workshop = false,
   initialTab = "overview",
+  focused = false,
 }: {
   mode?: Mode;
   workshop?: boolean;
   initialTab?: string;
+  focused?: boolean;
 }) {
   const [selected, setSelected] = useState(workshop ? "intro" : "practice");
   const [tab, setTab] = useState(initialTab);
@@ -155,6 +157,7 @@ function PilotClass({
   return (
     <LearnerClassPage
       state={state}
+      focused={focused}
       onTabChange={setTab}
       onSelectActivity={(id) => {
         setSelected(id);
@@ -239,5 +242,23 @@ export const DiscussionParticipation: Story = {
     await expect(c.getByText("Compare evidence from independent sources.")).toBeVisible();
     await userEvent.click(c.getByRole("button", { name: "Back to topics" }));
     await expect(c.getByRole("button", { name: "Responsible AI reflection" })).toBeVisible();
+  },
+};
+
+export const InstructionalFocus: Story = {
+  render: () => <PilotClass focused mode="independent" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("main")).toHaveAccessibleName("AI & Digital Skills");
+    await expect(canvas.queryByText("Jordan Williams")).not.toBeInTheDocument();
+    await expect(canvas.queryByRole("region", { name: "Class activities" })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Next activity" }));
+    await expect(canvas.getByRole("heading", { name: "Digital productivity", level: 2 })).toHaveFocus();
+    await userEvent.click(canvas.getByRole("button", { name: "Show class outline" }));
+    await expect(canvas.getByRole("region", { name: "Class activities" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Previous activity" }));
+    await expect(canvas.getByRole("heading", { name: "Working with AI", level: 2 })).toBeVisible();
+    await userEvent.click(canvas.getByRole("tab", { name: "My notes" }));
+    await expect(canvas.getByRole("textbox", { name: "Session notes" })).toBeVisible();
   },
 };

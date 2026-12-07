@@ -1,5 +1,5 @@
 import { Link } from "../ui/link";
-import { useId, useRef, useLayoutEffect, type ComponentProps, type ReactNode } from "react";
+import { useId, useRef, useLayoutEffect, useState, type ComponentProps, type ReactNode } from "react";
 import { Inline, Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { PageFrame, PageHeader } from "./page-frame";
@@ -56,6 +56,8 @@ export type LearnerClassPageProps = {
         sessionTabId?: string;
         actions?: ReactNode;
       };
+  /** Controlled by the workspace owner; retains all authorized Class tabs and activity access. */
+  focused?: boolean;
   onRetry?: () => void;
   onSelectActivity?: (id: string) => void;
   onOpenInstructor?: (id: string) => void;
@@ -100,12 +102,15 @@ function Delivery({ delivery }: { delivery: LearnerClassDelivery }) {
  * sources, observed progress, capability-gated actions and tab content. */
 export function LearnerClassPage({
   state,
+  focused = false,
   onRetry,
   onSelectActivity,
   onTabChange,
   onOpenInstructor,
 }: LearnerClassPageProps) {
   const titleId = useId();
+  const outlineId = useId();
+  const [outlineOpen, setOutlineOpen] = useState(false);
   const sessionHeading = useRef<HTMLHeadingElement>(null);
   const requestedActivity = useRef<string | undefined>(undefined);
   const selectedActivityId = state.kind === "ready" ? state.selectedActivityId : undefined;
@@ -115,6 +120,14 @@ export function LearnerClassPage({
       sessionHeading.current?.focus();
     }
   }, [selectedActivityId]);
+  const activities = state.kind === "ready" ? state.activities : [];
+  const selectedIndex = activities.findIndex((item) => item.id === selectedActivityId);
+  const previousActivity = selectedIndex > 0 ? activities[selectedIndex - 1] : undefined;
+  const nextActivity = selectedIndex >= 0 ? activities[selectedIndex + 1] : undefined;
+  function openActivity(id: string) {
+    if (id !== selectedActivityId) requestedActivity.current = id;
+    onSelectActivity?.(id);
+  }
   const sessionContent =
     state.kind === "ready" ? (
       <>
@@ -144,17 +157,21 @@ export function LearnerClassPage({
       </>
     ) : null;
   return (
-    <PageFrame id="main-content" width="wide" aria-labelledby={titleId}>
+    <PageFrame id="main-content" width={focused ? "reading" : "wide"} aria-labelledby={titleId}>
       {state.kind === "ready" ? (
-        <RecordHeader
-          titleId={titleId}
-          eyebrow="My learning / Class"
-          title={state.title}
-          subtitle={state.description}
-          identity={{ kind: "class", imageSrc: state.imageSrc }}
-          metadata={state.headerMetadata}
-          actions={state.actions}
-        />
+        focused ? (
+          <PageHeader titleId={titleId} eyebrow="Learning focus" title={state.title} actions={state.actions} />
+        ) : (
+          <RecordHeader
+            titleId={titleId}
+            eyebrow="My learning / Class"
+            title={state.title}
+            subtitle={state.description}
+            identity={{ kind: "class", imageSrc: state.imageSrc }}
+            metadata={state.headerMetadata}
+            actions={state.actions}
+          />
+        )
       ) : (
         <PageHeader titleId={titleId} eyebrow="My learning" title="Class" />
       )}
@@ -166,7 +183,7 @@ export function LearnerClassPage({
         <Notice tone="attention">{state.message}</Notice>
       ) : (
         <Stack gap="relaxed" className="mt-6">
-          {state.instructors.length > 0 && (
+          {!focused && state.instructors.length > 0 && (
             <Surface tone="panel" padding="standard">
               <Stack gap="compact">
                 <Typography as="h2" variant="subheading">
@@ -213,7 +230,50 @@ export function LearnerClassPage({
               </Stack>
             </Surface>
           )}
-          <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(14rem,18rem)]">
+          {focused && (
+            <Stack gap="compact">
+              {state.progress && <DashboardProgress {...state.progress} />}
+              <Inline justify="between">
+                <Typography as="p" variant="caption" tone="muted">
+                  {selectedIndex >= 0 ? "Activity " + (selectedIndex + 1) + " of " + activities.length : "Activities"}
+                </Typography>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  aria-expanded={outlineOpen}
+                  aria-controls={outlineId}
+                  onClick={() => setOutlineOpen(!outlineOpen)}
+                >
+                  {outlineOpen ? "Hide class outline" : "Show class outline"}
+                </Button>
+              </Inline>
+              {onSelectActivity && (
+                <Inline justify="between">
+                  <Button
+                    variant="outline"
+                    disabled={!previousActivity?.openAllowed || previousActivity.state === "locked"}
+                    onClick={() => previousActivity && openActivity(previousActivity.id)}
+                  >
+                    Previous activity
+                  </Button>
+                  <Button
+                    variant="outline"
+                    disabled={!nextActivity?.openAllowed || nextActivity.state === "locked"}
+                    onClick={() => nextActivity && openActivity(nextActivity.id)}
+                  >
+                    Next activity
+                  </Button>
+                </Inline>
+              )}
+            </Stack>
+          )}
+          <div
+            className={
+              focused
+                ? "grid min-w-0 gap-6"
+                : "grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(14rem,18rem)]"
+            }
+          >
             <Stack gap="relaxed">
               {(!state.sessionTabId || !state.tabs.some((tab) => tab.id === state.sessionTabId)) && sessionContent}
               {state.tabs.length > 0 && (
@@ -237,22 +297,17 @@ export function LearnerClassPage({
                 />
               )}
             </Stack>
-            <Stack gap="relaxed">
-              {state.progress && <DashboardProgress {...state.progress} />}
-              <LearningActivityList
-                label="Class activities"
-                items={state.activities}
-                selectedId={state.selectedActivityId}
-                onOpen={
-                  onSelectActivity
-                    ? (id) => {
-                        if (id !== selectedActivityId) requestedActivity.current = id;
-                        onSelectActivity(id);
-                      }
-                    : undefined
-                }
-              />
-            </Stack>
+            <div id={outlineId} hidden={focused && !outlineOpen}>
+              <Stack gap="relaxed">
+                {!focused && state.progress && <DashboardProgress {...state.progress} />}
+                <LearningActivityList
+                  label="Class activities"
+                  items={state.activities}
+                  selectedId={state.selectedActivityId}
+                  onOpen={onSelectActivity ? openActivity : undefined}
+                />
+              </Stack>
+            </div>
           </div>
         </Stack>
       )}

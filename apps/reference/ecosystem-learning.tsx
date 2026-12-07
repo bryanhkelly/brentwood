@@ -112,7 +112,14 @@ export function DemoOfferingRegistration({ id, state, update, go, guardian }: Pr
   );
 }
 
-export function DemoOfferingClass({ id, state, update, go, lessonId }: Props & { lessonId?: string }) {
+export function DemoOfferingClass({
+  id,
+  state,
+  update,
+  go,
+  lessonId,
+  focused = false,
+}: Props & { lessonId?: string; focused?: boolean }) {
   const offerings = ecosystemOfferings(state.networkDistribution, state.curriculum.versions);
   const offering = offerings.find((item) => item.id === id);
   const completed = state.ecosystem[id];
@@ -133,6 +140,7 @@ export function DemoOfferingClass({ id, state, update, go, lessonId }: Props & {
   }
   return (
     <LearnerClassPage
+      focused={focused}
       state={{
         kind: "ready",
         title: offering.title,
