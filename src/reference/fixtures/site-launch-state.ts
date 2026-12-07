@@ -222,7 +222,16 @@ export function saveAdditionalRoom(snapshot: LaunchSnapshot, draft: LaunchFacili
 
 export function removeAdditionalRoom(snapshot: LaunchSnapshot, id: string): LaunchSnapshot {
   if (!snapshot.additionalRooms?.some((room) => room.id === id)) return snapshot;
-  return { ...snapshot, additionalRooms: snapshot.additionalRooms.filter((room) => room.id !== id) };
+  const operations = snapshot.operationsPlan;
+  return {
+    ...snapshot,
+    additionalRooms: snapshot.additionalRooms.filter((room) => room.id !== id),
+    ...(operations?.sessionRooms && Object.values(operations.sessionRooms).includes(id)
+      ? { operationsPlan: { ...operations, scheduleConfirmed: false, sessionRooms: Object.fromEntries(
+          Object.entries(operations.sessionRooms).filter(([, room]) => room !== id),
+        ) } }
+      : {}),
+  };
 }
 
 export const launchTeamRoles = [
@@ -241,6 +250,7 @@ export type LaunchOperationsPlan = {
   team: readonly string[];
   scheduleConfirmed: boolean;
   scheduleNotes: string;
+  sessionRooms?: Record<string, string>;
   funding: "" | "free" | "sponsored";
   sponsor: string;
   registrationRequirements: string;
@@ -264,10 +274,19 @@ export function restoreOperationsPlan(raw: unknown): LaunchOperationsPlan {
       .map((role) => role.id),
     scheduleConfirmed: value.scheduleConfirmed === true,
     scheduleNotes: text(value.scheduleNotes),
+    ...(value.sessionRooms && typeof value.sessionRooms === "object" ? {
+      sessionRooms: Object.fromEntries(Object.entries(value.sessionRooms).filter(([id, room]) =>
+        ["m1", "m2", "m3"].includes(id) && typeof room === "string" && /^room(?:-[1-9]\d*)?$/.test(room))),
+    } : {}),
     funding: value.funding === "free" || value.funding === "sponsored" ? value.funding : "",
     sponsor: text(value.sponsor),
     registrationRequirements: text(value.registrationRequirements),
   };
+}
+
+export function launchSessionRoom(snapshot: LaunchSnapshot, meetingId: string) {
+  const id = snapshot.operationsPlan?.sessionRooms?.[meetingId] ?? "room";
+  return launchRooms(snapshot).find((room) => room.id === id);
 }
 
 export function validLaunchTeam(plan: LaunchOperationsPlan, delivery: string) {
