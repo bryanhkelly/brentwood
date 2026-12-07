@@ -383,6 +383,13 @@ test("launch readiness consumes current site, planning, staffing and safety evid
     registrationRequirements: "Complete learner registration",
   };
   state = { ...state, safeguardingReviewed: true, launch: { ...state.launch, facilityPlan, operationsPlan } };
+  assert.equal(recordLaunchPreparation(state, "safety"), state);
+  const { applicableQuestions, saveQualification, submitQualification, reviewQualification } =
+    await import("../../src/reference/fixtures/launch-qualification-state.ts");
+  const answers = Object.fromEntries(applicableQuestions("both").map((question) => [question.id, "yes" as const]));
+  const assessment = saveQualification(undefined, "both", answers, "Fictional evidence reviewed")!;
+  const qualification = reviewQualification(submitQualification(assessment), "ready", "Demo review completed");
+  state = { ...state, launch: { ...state.launch, qualification } };
   for (const item of launchPreparationEvidence(state)) {
     state = recordLaunchPreparation(state, item.id);
   }
@@ -488,6 +495,26 @@ test("launch readiness consumes current site, planning, staffing and safety evid
   assert.equal(archived.launch.outreach, false);
   assert.equal(archived.launch.generation, "idle");
   assert.equal(archived.launch.review, false);
+});
+
+test("versioned qualification assesses applicable questions and separates draft, submission and recommendation", async () => {
+  const { applicableQuestions, saveQualification, submitQualification, reviewQualification, restoreQualification } =
+    await import("../../src/reference/fixtures/launch-qualification-state.ts");
+  assert.equal(applicableQuestions("both").length, 20);
+  assert.equal(applicableQuestions("digital").length, 15);
+  const draft = saveQualification(undefined, "both", { room: "yes" }, "")!;
+  assert.equal(submitQualification(draft), draft);
+  const answers = Object.fromEntries(applicableQuestions("both").map((question) => [question.id, "yes" as const]));
+  const incomplete = submitQualification(saveQualification(draft, "both", { ...answers, devices: "no" }, "Device gap")!);
+  assert.equal(reviewQualification(incomplete, "ready", "Not ready"), incomplete);
+  const followup = reviewQualification(incomplete, "follow-up", "Supply devices");
+  assert.deepEqual(restoreQualification(JSON.parse(JSON.stringify(followup))), followup);
+  const revised = saveQualification(followup, "both", answers, "Gap resolved")!;
+  assert.equal(revised.submitted, false);
+  assert.equal(revised.review, undefined);
+  const ready = reviewQualification(submitQualification(revised), "ready", "Reviewed");
+  assert.equal(ready.review?.decision, "ready");
+  assert.deepEqual(restoreQualification(JSON.parse(JSON.stringify(ready))), ready);
 });
 
 test("audience preparation is revisioned and independent of placement and staff authority", async () => {
