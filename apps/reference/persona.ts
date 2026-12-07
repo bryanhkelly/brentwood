@@ -2,6 +2,8 @@ import { resolveRoute, routes } from "./routes.ts";
 
 export const personas = [
   "dashboard",
+  "adult",
+  "olderAdult",
   "family",
   "teaching",
   "practice",
@@ -37,12 +39,14 @@ export function routePersona(route: ReturnType<typeof resolveRoute>): Persona | 
   if (route.kind === "academicScoring") return "teaching";
   if (route.kind === "academicIssuance") return "registrar";
   if (route.kind === "records" || route.kind === "reportCards") return "family" in route ? "family" : "dashboard";
+  if (route.kind === "adult") return "adult";
+  if (route.kind === "olderAdult") return "olderAdult";
+  if (route.kind === "personalLearningClass") return undefined;
   if (route.kind === "credentials") return "dashboard";
   if (route.kind === "demoRegistration") return route.guardian ? "family" : "dashboard";
   if (
     route.kind === "dashboard" ||
     route.kind === "publicEvent" ||
-    route.kind === "learning" ||
     route.kind === "class" ||
     route.kind === "activity" ||
     route.kind === "studentCare" ||
