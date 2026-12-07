@@ -48,6 +48,8 @@ const buttonVariants = cva(
 
 export interface ButtonProps extends React.ComponentProps<"button">, VariantProps<typeof buttonVariants> {
   asChild?: boolean;
+  /** Stable semantic identifier for optional guidance; never used as authorization. */
+  guidanceId?: string;
   /** Native button pending state. Disables repeat submissions and announces busy. */
   loading?: boolean;
   loadingLabel?: string;
@@ -55,7 +57,7 @@ export interface ButtonProps extends React.ComponentProps<"button">, VariantProp
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   (
-    { className, variant, size, asChild = false, type, loading = false, loadingLabel, disabled, children, ...props },
+    { className, variant, size, asChild = false, type, loading = false, loadingLabel, disabled, children, guidanceId, ...props },
     ref,
   ) => {
     const nativeChild =
@@ -109,6 +111,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       return (
         <Slot
           ref={ref}
+          data-guidance-id={guidanceId}
           {...props}
           className={cn(classes, inactive && "pointer-events-none")}
           aria-busy={loading || props["aria-busy"] || undefined}
@@ -130,6 +133,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     return (
       <button
         ref={ref}
+        data-guidance-id={guidanceId}
         type={type ?? "button"}
         disabled={disabled || loading}
         {...props}
