@@ -19,6 +19,7 @@ export type TeachingDashboardPageProps = {
   quickActions?: ReactNode;
   roomSupervision?: boolean;
   contextRail?: ReactNode;
+  tasks?: ReactNode;
   mode: "instructor" | "facilitator";
   subtitle?: string;
   session?: {
@@ -57,6 +58,7 @@ export function TeachingDashboardPage({
   quickActions,
   roomSupervision = false,
   contextRail,
+  tasks,
   mode,
   subtitle,
   session,
@@ -92,7 +94,7 @@ export function TeachingDashboardPage({
       <QueryState loading={loading && "Loading assignments…"} error={error} onRetry={onRetry}>
         <DashboardLayout
           quickActions={quickActions}
-          wallpaper={
+          featured={
             session && (
               <ActivityHeroFrame
                 titleId={sessionTitleId}
@@ -222,6 +224,7 @@ export function TeachingDashboardPage({
               </DashboardPanel>
             </Stack>
           }
+          tasks={tasks}
           rail={
             <>
               {contextRail}
