@@ -774,7 +774,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       <LearnerDashboardPage
         classes={[item, ...ecosystemClasses]}
         resume={item.next ? item : undefined}
-        overallProgress={item.progress}
+        overallProgress={{
+          value: result.value + ecosystemClasses.reduce((sum, entry) => sum + entry.progress.value, 0),
+          max: result.max + ecosystemClasses.reduce((sum, entry) => sum + entry.progress.max, 0),
+        }}
         welcome={{
           title: "Welcome, " + identity.name.split(" ")[0] + ".",
           context: "Your learning day · December 2026",
@@ -1136,8 +1139,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   } else if (isAdmin) {
     page = (
       <AdminExperience
-        key={route.kind + epoch}
+        key={path + epoch}
         kind={route.kind as AdminKind}
+        recordId={"recordId" in route ? route.recordId : undefined}
         state={state}
         update={update}
         go={navigate}

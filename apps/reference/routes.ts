@@ -651,6 +651,8 @@ export function resolveRoute(path: string) {
   if (path === routes.siteHome.path) return { kind: "siteHome" } as const;
   if (path === routes.organizations.path) return { kind: "organizations" } as const;
   if (path === routes.organization.path) return { kind: "organization" } as const;
+  const demoOrganization = /^\/organizations\/(national-denomination|regional-jurisdiction|local-congregation|community-university|theological-institute|secondary-academy)$/.exec(path);
+  if (demoOrganization) return { kind: "organization", recordId: demoOrganization[1]! } as const;
   if (path === routes.people.path) return { kind: "people" } as const;
   if (path === routes.site.path) return { kind: "site" } as const;
   if (path === routes.programs.path) return { kind: "programs" } as const;
@@ -659,6 +661,8 @@ export function resolveRoute(path: string) {
   if (path === routes.deployment.path) return { kind: "deployment" } as const;
   if (path === routes.classes.path) return { kind: "classes" } as const;
   if (path === routes.classRecord.path) return { kind: "classRecord" } as const;
+  const demoClassRecord = /^\/classes\/(demo-finance|demo-technology|demo-after-school)$/.exec(path);
+  if (demoClassRecord) return { kind: "classRecord", recordId: demoClassRecord[1]! } as const;
   if (path === routes.enrollment.path) return { kind: "enrollment" } as const;
   if (path === routes.registration.path) return { kind: "registration" } as const;
   if (path === routes.assignments.path) return { kind: "assignments" } as const;

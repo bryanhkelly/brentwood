@@ -17,7 +17,7 @@ The static output is apps/reference/dist. Hash destinations preserve refresh and
 
 ## Permanent fictional ecosystem
 
-The existing Discover, registration, My Learning, Class, site class directory, registrar placements/capacity, website program projection and national home intelligence now consume shared fictional offering records. National Denomination is intentionally generic. Use grades 6–12, not K–12. Direct free noncredit enrollment is interactive; guardian consent, formal admission and certificate program admission remain explicit unavailable actions until their canonical journeys are wired. This initial extension does not replace the existing launch-controlled pilot, independent educator workflows or formal school experience. Do not infer institutional partnership, actual attendance, credential issuance or production authorization from local state.
+The existing organization directory/record, Discover, registration, My Learning, Class, site class directory/record, registrar placements/capacity, website program projection and national home intelligence now consume shared fictional records. The existing digital-skills Class is the Phase 2 initiative, not a duplicate offering. National Denomination is intentionally generic. Use grades 6–12, not K–12. Direct free noncredit enrollment is interactive; guardian consent, formal admission and certificate program admission remain explicit unavailable actions until their canonical journeys are wired. This initial extension does not replace the existing launch-controlled pilot, independent educator workflows or formal school experience. Do not infer institutional partnership, actual attendance, credential issuance or production authorization from local state.
 
 ## Initial reconciliation
 

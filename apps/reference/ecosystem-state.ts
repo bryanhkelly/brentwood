@@ -26,18 +26,6 @@ export const demoOfferings: readonly DemoOffering[] = [
     national: true,
   },
   {
-    id: "demo-ai",
-    title: "Community AI & Digital Skills",
-    organization: "National Denomination",
-    site: "Community Learning Center",
-    delivery: "In person",
-    capacity: 24,
-    admission: "direct",
-    description: "Four-session national curriculum delivered locally.",
-    lessons: ["Introduction to AI", "Working with AI", "Responsible AI", "Practical application"],
-    national: true,
-  },
-  {
     id: "demo-finance",
     title: "Financial Wellness",
     organization: "Community Learning Network",
@@ -104,6 +92,15 @@ export const demoOfferings: readonly DemoOffering[] = [
     lessons: ["Orientation", "Academic planning"],
   },
 ];
+
+export const demoOrganizations = [
+  { id: "national-denomination", name: "National Denomination", kind: "National education network" },
+  { id: "regional-jurisdiction", name: "Regional Jurisdiction", kind: "Affiliated regional network" },
+  { id: "local-congregation", name: "Local Congregation", kind: "Affiliated congregation" },
+  { id: "community-university", name: "Community University", kind: "Independent community education" },
+  { id: "theological-institute", name: "Theological Institute", kind: "Illustrative institutional education" },
+  { id: "secondary-academy", name: "Grades 6–12 Academy", kind: "Formal secondary education" },
+] as const;
 
 export type EcosystemState = Record<string, string[]>;
 

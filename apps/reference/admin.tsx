@@ -37,7 +37,7 @@ import {
   exampleSiteArtwork,
 } from "../../src/reference/fixtures/example-record-images";
 import { educatorClassPath, routes } from "./routes";
-import { demoOfferings, demoRegistrationPath } from "./ecosystem-state";
+import { demoOfferings, demoOrganizations } from "./ecosystem-state";
 import { ContextCalendar } from "./calendar";
 import { guideFor } from "./guidance";
 import { choosePeopleView, restorePeoplePreferences, savePeopleView, type PeoplePreferences } from "./people-view";
@@ -75,6 +75,7 @@ export type AdminKind =
 
 export function AdminExperience({
   kind,
+  recordId,
   state,
   update,
   go,
@@ -84,6 +85,7 @@ export function AdminExperience({
   onPeopleConfigurationChange,
 }: {
   kind: AdminKind;
+  recordId?: string;
   state: PilotState;
   update: (next: PilotState) => void;
   go: (path: string) => void;
@@ -294,7 +296,7 @@ export function AdminExperience({
     openAllowed: true,
   };
   const centerOfferings = demoOfferings.filter(
-    (offering) => offering.site === "Community Learning Center" && offering.id !== "demo-ai",
+    (offering) => offering.site === "Community Learning Center",
   );
   const queue: EnrollmentQueueRow = {
     id: applicant.id,
@@ -391,12 +393,41 @@ export function AdminExperience({
                 status: active,
                 openAllowed: true,
               },
+              ...demoOrganizations.map((item) => ({
+                id: item.id,
+                name: item.name,
+                legalName: item.name,
+                imageSrc: exampleOrganizationMark,
+                status: active,
+                openAllowed: true,
+              })),
             ]),
           }}
-          onOpen={to("organization")}
+          onOpen={(id) => go(id === "community" ? routes.organization.path : "/organizations/" + id)}
         />
       );
-    case "organization":
+    case "organization": {
+      const selectedOrganization = demoOrganizations.find((item) => item.id === recordId);
+      if (selectedOrganization) {
+        return (
+          <OrganizationRecordPage
+            {...tabProps}
+            state={{
+              kind: "ready",
+              record: {
+                name: selectedOrganization.name,
+                imageSrc: exampleOrganizationMark,
+                subtitle: selectedOrganization.kind,
+                status: active,
+                facts: [{ label: "Environment", value: "Fictional reference organization" }],
+                operations: { rows: [] },
+                sites: { rows: [] },
+              },
+            }}
+            actions={<Button onClick={to("organizations")}>All organizations</Button>}
+          />
+        );
+      }
       return (
         <OrganizationRecordPage
           {...tabProps}
@@ -448,6 +479,7 @@ export function AdminExperience({
           }
         />
       );
+    }
     case "people":
       return (
         <PeopleDirectoryPage
@@ -717,11 +749,40 @@ export function AdminExperience({
             ]),
           }}
           onOpen={(id) =>
-            go(id === pilotClass.id ? routes.classRecord.path : id.startsWith("demo-") ? demoRegistrationPath(id) : educatorClassPath(id, "record"))
+            go(id === pilotClass.id ? routes.classRecord.path : id.startsWith("demo-") ? "/classes/" + id : educatorClassPath(id, "record"))
           }
         />
       );
-    case "classRecord":
+    case "classRecord": {
+      const offering = centerOfferings.find((item) => item.id === recordId);
+      if (offering) {
+        const registered = Object.hasOwn(state.ecosystem, offering.id);
+        return (
+          <ClassAdministrationPage
+            {...tabProps}
+            state={{
+              kind: "ready",
+              record: {
+                name: offering.title,
+                imageSrc: exampleClassArtwork,
+                status: active,
+                facts: [
+                  { label: "Site", value: site },
+                  { label: "Delivery", value: offering.delivery },
+                  { label: "Capacity", value: String(offering.capacity) },
+                  { label: "Admission", value: offering.admission === "direct" ? "Direct" : "Guardian consent required" },
+                ],
+                summary: [{ id: "enrolled", label: "Enrolled", value: String(Number(registered)) }],
+                roster: { rows: registered ? [{ id: "alex", name: "Alex Morgan", mode: "Noncredit", status: enrolled }] : [] },
+                schedule: { rows: [] },
+                staff: { rows: [] },
+                curriculum: { rows: [] },
+              },
+            }}
+            actions={<Button onClick={to("enrollment")}>Manage enrollment</Button>}
+          />
+        );
+      }
       return (
         <ClassAdministrationPage
           {...tabProps}
@@ -800,6 +861,7 @@ export function AdminExperience({
           actions={<Button onClick={to("enrollment")}>Manage enrollment</Button>}
         />
       );
+    }
     case "enrollment": {
       const views: EnrollmentQueueView[] = [
         {

@@ -493,7 +493,7 @@ export function websiteProgramProjection(state: PilotState) {
       registered: offering.registered,
     }));
   const center = demoOfferings
-    .filter((offering) => offering.site === "Community Learning Center" && offering.id !== "demo-ai")
+    .filter((offering) => offering.site === "Community Learning Center")
     .map((offering) => ({
       id: offering.id,
       title: offering.title,
