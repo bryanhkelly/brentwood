@@ -273,7 +273,10 @@ function ClassExperience({
             content: (
               <Stack>
                 <Field label="Session notes">
-                  <Textarea value={draft} onChange={(event) => update(saveNote(state, lesson.id, event.target.value))} />
+                  <Textarea
+                    value={draft}
+                    onChange={(event) => update(saveNote(state, lesson.id, event.target.value))}
+                  />
                 </Field>
                 <Typography as="p" variant="caption" tone="muted">
                   Notes save automatically on this device.
@@ -348,11 +351,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       if (nextPath !== path) {
         setSearchOpen(false);
         const previousRoute = resolveRoute(path);
-        if (
-          previousRoute.kind !== "class" ||
-          nextRoute.kind !== "class" ||
-          previousRoute.classId !== nextRoute.classId
-        )
+        if (previousRoute.kind !== "class" || nextRoute.kind !== "class" || previousRoute.classId !== nextRoute.classId)
           setFocusMode(false);
       }
       setPath(nextPath);
@@ -512,7 +511,14 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             })),
         ]
       : activeRole === "family"
-        ? [routes.family, routes.familyRecords, routes.guardianGroups, routes.conferences, routes.calendar, routes.communityEvents]
+        ? [
+            routes.family,
+            routes.familyRecords,
+            routes.guardianGroups,
+            routes.conferences,
+            routes.calendar,
+            routes.communityEvents,
+          ]
         : activeRole === "registrar"
           ? [routes.registrar, routes.enrollment, routes.calendar]
           : activeRole === "siteHome"
@@ -557,7 +563,14 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   routes.calendar,
                 ]
               : activeRole === "teaching"
-                ? [routes.teaching, routes.staffAttendance, routes.scoring, routes.calendar, routes.messages, routes.communityEvents]
+                ? [
+                    routes.teaching,
+                    routes.staffAttendance,
+                    routes.scoring,
+                    routes.calendar,
+                    routes.messages,
+                    routes.communityEvents,
+                  ]
                 : activeRole === "practice"
                   ? [
                       routes.practice,
@@ -820,7 +833,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       id: group.id,
       label: group.label,
       items: searchQuery.trim()
-        ? group.items.filter(matchesSearch).map((entry) => ({ id: entry.path, label: entry.label, detail: entry.detail }))
+        ? group.items
+            .filter(matchesSearch)
+            .map((entry) => ({ id: entry.path, label: entry.label, detail: entry.detail }))
         : [],
     })),
   );
@@ -878,12 +893,17 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         description: offering.description,
         next: offering.lessons.find((lesson) => !completed.includes(lesson)),
         openAllowed: true,
-        progress: { value: completed.length, max: offering.lessons.length, description: completed.length + " of " + offering.lessons.length + " activities completed" },
+        progress: {
+          value: completed.length,
+          max: offering.lessons.length,
+          description: completed.length + " of " + offering.lessons.length + " activities completed",
+        },
         dates: "Demonstration schedule",
         delivery: offering.delivery,
-        status: completed.length === offering.lessons.length
-          ? { label: "Completed", tone: "success" as const }
-          : { label: "In progress", tone: "info" as const },
+        status:
+          completed.length === offering.lessons.length
+            ? { label: "Completed", tone: "success" as const }
+            : { label: "In progress", tone: "info" as const },
       };
     });
   const open = (id: string) => navigate(classPath(id));
@@ -1062,7 +1082,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       />
     );
   } else if (route.kind === "class" && demoOfferings.some((offering) => offering.id === route.classId)) {
-    page = <DemoOfferingClass key={route.classId + epoch} id={route.classId} state={state} update={update} go={navigate} />;
+    page = (
+      <DemoOfferingClass key={route.classId + epoch} id={route.classId} state={state} update={update} go={navigate} />
+    );
   } else if (route.kind === "demoRegistration") {
     page = <DemoOfferingRegistration id={route.offeringId} state={state} update={update} go={navigate} />;
   } else if (route.kind === "family") {
@@ -1470,8 +1492,24 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         onChange={(grantRegistry) => update({ ...state, grantRegistry })}
       />
     );
-  } else if (route.kind === "events" || route.kind === "communityEvents" || route.kind === "communityEvent" || route.kind === "publicEvent") {
-    page = <CommunityEventsExperience key={path + epoch} id={route.kind === "communityEvent" || route.kind === "publicEvent" ? route.id : undefined} publicOnly={route.kind === "publicEvent"} scope={route.kind === "communityEvent" && "scope" in route ? route.scope : undefined} state={state} persona={activeRole} update={update} go={navigate} />;
+  } else if (
+    route.kind === "events" ||
+    route.kind === "communityEvents" ||
+    route.kind === "communityEvent" ||
+    route.kind === "publicEvent"
+  ) {
+    page = (
+      <CommunityEventsExperience
+        key={path + epoch}
+        id={route.kind === "communityEvent" || route.kind === "publicEvent" ? route.id : undefined}
+        publicOnly={route.kind === "publicEvent"}
+        scope={route.kind === "communityEvent" && "scope" in route ? route.scope : undefined}
+        state={state}
+        persona={activeRole}
+        update={update}
+        go={navigate}
+      />
+    );
   } else if (isExtended) {
     const Experience = extendedPages[route.kind as keyof typeof extendedPages];
     page = <Experience key={route.kind + epoch} />;
@@ -1602,7 +1640,14 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         faculty={state.publicProfile.displayName}
         siteStory={state.launch.planning.site}
         programs={websiteProgramProjection(state)}
-        events={publicEvents(state.communityEvents).map((event) => ({ id: event.id, title: event.title, detail: event.description, schedule: event.date + " · " + event.start + "–" + event.end + " Pacific", location: event.location, registrationLabel: eventCounts(event).available ? "Registration available" : "Waitlist available" }))}
+        events={publicEvents(state.communityEvents).map((event) => ({
+          id: event.id,
+          title: event.title,
+          detail: event.description,
+          schedule: event.date + " · " + event.start + "–" + event.end + " Pacific",
+          location: event.location,
+          registrationLabel: eventCounts(event).available ? "Registration available" : "Waitlist available",
+        }))}
         onReturn={() => navigate(routes.launch.path)}
         onPublicPreview={() => navigate(routes.websitePreview.path)}
       />
@@ -1612,10 +1657,26 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       <PublishedWebsiteExample
         state={state.website}
         programs={websiteProgramProjection(state)}
-        events={publicEvents(state.communityEvents).map((event) => ({ id: event.id, title: event.title, detail: event.description, schedule: event.date + " · " + event.start + "–" + event.end + " Pacific", location: event.location, registrationLabel: eventCounts(event).available ? "Preview registration as learner" : "Preview waitlist as learner", href: "#" + publicEventPath(event.id) }))}
+        events={publicEvents(state.communityEvents).map((event) => ({
+          id: event.id,
+          title: event.title,
+          detail: event.description,
+          schedule: event.date + " · " + event.start + "–" + event.end + " Pacific",
+          location: event.location,
+          registrationLabel: eventCounts(event).available
+            ? "Preview registration as learner"
+            : "Preview waitlist as learner",
+          href: "#" + publicEventPath(event.id),
+        }))}
         onReturn={() => navigate(routes.websiteBrand.path)}
         onRegistration={(id) =>
-          navigate(id === "digital" ? routes.registration.path : id.startsWith("demo-") ? demoRegistrationPath(id) : educatorClassPath(id, "registration"))
+          navigate(
+            id === "digital"
+              ? routes.registration.path
+              : id.startsWith("demo-")
+                ? demoRegistrationPath(id)
+                : educatorClassPath(id, "registration"),
+          )
         }
       />
     );

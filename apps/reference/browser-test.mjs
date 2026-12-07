@@ -256,11 +256,17 @@ try {
   assert.equal(await page.getByRole("textbox", { name: "Session notes" }).inputValue(), "Check the original source.");
   await page.getByRole("button", { name: "Search workspace", exact: true }).click();
   await page.getByRole("combobox", { name: /search/i }).fill("Fact checking");
-  await page.getByRole("option", { name: /Fact checking/ }).first().click();
+  await page
+    .getByRole("option", { name: /Fact checking/ })
+    .first()
+    .click();
   await page.waitForURL("**/#/learning/assignments/a2");
   await page.getByRole("button", { name: "Search workspace", exact: true }).click();
   await page.getByRole("combobox", { name: /search/i }).fill("Working with AI notes");
-  await page.getByRole("option", { name: /Working with AI notes/ }).first().click();
+  await page
+    .getByRole("option", { name: /Working with AI notes/ })
+    .first()
+    .click();
   await page.getByRole("textbox", { name: "Session notes" }).waitFor();
   assert.equal(await page.getByRole("textbox", { name: "Session notes" }).inputValue(), "Check the original source.");
   await verifySurface("class-notes");

@@ -3,7 +3,15 @@ import { exampleClassArtwork, exampleOrganizationMark, exampleSiteArtwork } from
 import { enabledWebsitePages, websitePages, type WebsiteDraft } from "../fixtures/site-launch-state";
 import { websiteFonts, websitePalettes } from "../fixtures/website-template-catalog";
 
-export type WebsiteEvent = { id: string; title: string; detail: string; schedule: string; location: string; registrationLabel: string; href?: string };
+export type WebsiteEvent = {
+  id: string;
+  title: string;
+  detail: string;
+  schedule: string;
+  location: string;
+  registrationLabel: string;
+  href?: string;
+};
 
 type Props = {
   content: WebsiteDraft;
@@ -276,9 +284,17 @@ export function ReferenceWebsiteRenderer({ content, page, viewport, onPageChange
             {events.map((event) => (
               <article key={event.id} style={panel}>
                 {title(event.title)}
-                <p style={paragraph}>{event.schedule} · {event.location}</p>
+                <p style={paragraph}>
+                  {event.schedule} · {event.location}
+                </p>
                 <p style={paragraph}>{event.detail}</p>
-                {event.href ? <a href={event.href} style={{ ...paragraph, color: palette.ink, textDecoration: "underline" }}>{event.registrationLabel}</a> : <p style={paragraph}>{event.registrationLabel}</p>}
+                {event.href ? (
+                  <a href={event.href} style={{ ...paragraph, color: palette.ink, textDecoration: "underline" }}>
+                    {event.registrationLabel}
+                  </a>
+                ) : (
+                  <p style={paragraph}>{event.registrationLabel}</p>
+                )}
               </article>
             ))}
           </div>

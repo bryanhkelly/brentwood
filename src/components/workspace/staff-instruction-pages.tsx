@@ -411,7 +411,12 @@ export function AssessmentScoringPage({
                         >
                           Back to responses
                         </Button>
-                        <div ref={detailRef} tabIndex={-1} role="group" aria-label={"Selected response: " + item.label} />
+                        <div
+                          ref={detailRef}
+                          tabIndex={-1}
+                          role="group"
+                          aria-label={"Selected response: " + item.label}
+                        />
                         <Stack gap="relaxed">
                           <div>
                             <Typography as="h3" variant="subheading">

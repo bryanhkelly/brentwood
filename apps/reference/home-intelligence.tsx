@@ -195,14 +195,22 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
           m(
             "enrolled",
             "National initiative registrations",
-            site.enrolled + demoEnrollmentCount(state.ecosystem, demoOfferings.filter((offering) => offering.national)),
+            site.enrolled +
+              demoEnrollmentCount(
+                state.ecosystem,
+                demoOfferings.filter((offering) => offering.national),
+              ),
             "Existing local digital-skills pilot roster plus fictional leadership registrations; not unique people.",
             routes.intelligence.path,
           ),
           m(
             "available",
             "National initiative completions",
-            Number(state.completionAwarded) + demoCompletionCount(state.ecosystem, demoOfferings.filter((offering) => offering.national)),
+            Number(state.completionAwarded) +
+              demoCompletionCount(
+                state.ecosystem,
+                demoOfferings.filter((offering) => offering.national),
+              ),
             "Recorded digital-skills award plus completed leadership demonstration activities.",
             routes.geography.path,
           ),

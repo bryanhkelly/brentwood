@@ -295,9 +295,7 @@ export function AdminExperience({
     status: active,
     openAllowed: true,
   };
-  const centerOfferings = demoOfferings.filter(
-    (offering) => offering.site === "Community Learning Center",
-  );
+  const centerOfferings = demoOfferings.filter((offering) => offering.site === "Community Learning Center");
   const queue: EnrollmentQueueRow = {
     id: applicant.id,
     name: applicant.label,
@@ -337,7 +335,9 @@ export function AdminExperience({
                 />
               )}
               <Button onClick={to("site")}>Open site profile</Button>
-              <Button variant="outline" onClick={to("discovery")}>Explore community programs</Button>
+              <Button variant="outline" onClick={to("discovery")}>
+                Explore community programs
+              </Button>
             </Stack>
           }
         />
@@ -749,7 +749,13 @@ export function AdminExperience({
             ]),
           }}
           onOpen={(id) =>
-            go(id === pilotClass.id ? routes.classRecord.path : id.startsWith("demo-") ? "/classes/" + id : educatorClassPath(id, "record"))
+            go(
+              id === pilotClass.id
+                ? routes.classRecord.path
+                : id.startsWith("demo-")
+                  ? "/classes/" + id
+                  : educatorClassPath(id, "record"),
+            )
           }
         />
       );
@@ -770,10 +776,15 @@ export function AdminExperience({
                   { label: "Site", value: site },
                   { label: "Delivery", value: offering.delivery },
                   { label: "Capacity", value: String(offering.capacity) },
-                  { label: "Admission", value: offering.admission === "direct" ? "Direct" : "Guardian consent required" },
+                  {
+                    label: "Admission",
+                    value: offering.admission === "direct" ? "Direct" : "Guardian consent required",
+                  },
                 ],
                 summary: [{ id: "enrolled", label: "Enrolled", value: String(Number(registered)) }],
-                roster: { rows: registered ? [{ id: "alex", name: "Alex Morgan", mode: "Noncredit", status: enrolled }] : [] },
+                roster: {
+                  rows: registered ? [{ id: "alex", name: "Alex Morgan", mode: "Noncredit", status: enrolled }] : [],
+                },
                 schedule: { rows: [] },
                 staff: { rows: [] },
                 curriculum: { rows: [] },

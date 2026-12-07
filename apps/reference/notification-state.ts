@@ -96,10 +96,31 @@ export function notificationItems(
       const registration = event.registrations.find((r) => r.person === persona);
       if (!registration || registration.status === "cancelled") continue;
       const status = event.status === "cancelled" ? "cancelled" : registration.status;
-      const title = status === "cancelled" ? "Event cancelled" : status === "confirmed" ? "Event registration confirmed" : "Event waitlist";
+      const title =
+        status === "cancelled"
+          ? "Event cancelled"
+          : status === "confirmed"
+            ? "Event registration confirmed"
+            : "Event waitlist";
       rows.push(item("community-event:" + event.id + ":" + status, title, event.title, communityEventPath(event.id)));
-      if (event.status === "published" && event.scheduleRevision > 0) rows.push(item("community-event:" + event.id + ":schedule:" + event.scheduleRevision, "Event rescheduled", event.title + " · " + event.date + " " + event.start + " Pacific", communityEventPath(event.id)));
-      if (event.status === "completed" && registration.attendance === "present" && event.followup) rows.push(item("community-event:" + event.id + ":followup", "Event follow-up available", event.title, communityEventPath(event.id)));
+      if (event.status === "published" && event.scheduleRevision > 0)
+        rows.push(
+          item(
+            "community-event:" + event.id + ":schedule:" + event.scheduleRevision,
+            "Event rescheduled",
+            event.title + " · " + event.date + " " + event.start + " Pacific",
+            communityEventPath(event.id),
+          ),
+        );
+      if (event.status === "completed" && registration.attendance === "present" && event.followup)
+        rows.push(
+          item(
+            "community-event:" + event.id + ":followup",
+            "Event follow-up available",
+            event.title,
+            communityEventPath(event.id),
+          ),
+        );
     }
     for (const event of state.calendarEvents ?? []) {
       if (!event.invitees.includes(persona) || event.cancelled || event.responses?.[persona]) continue;

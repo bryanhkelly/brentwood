@@ -388,7 +388,12 @@ export const routes = {
   conferences: { path: "/conferences", catalogId: "shared.conferences", label: "Conferences", icon: "calendar" },
   groups: { path: "/study-groups", catalogId: "shared.study-groups", label: "Study groups", icon: "people" },
   events: { path: "/events", catalogId: "administration.interest-events", label: "Events", icon: "calendar" },
-  communityEvents: { path: "/community/events", catalogId: "administration.interest-events", label: "Community events", icon: "calendar" },
+  communityEvents: {
+    path: "/community/events",
+    catalogId: "administration.interest-events",
+    label: "Community events",
+    icon: "calendar",
+  },
   registrar: { path: "/registrar", catalogId: "administration.registrar", label: "Registrar", icon: "home" },
   siteHome: {
     path: "/site-overview",
@@ -568,7 +573,8 @@ export function resolveRoute(path: string) {
   if (path === messageThreadPath()) return { kind: "messages", threadId: "welcome" } as const;
   const recordScope = calendarScopes.find((item) => item === new URLSearchParams(recordQuery).get("scope"));
   const communityEvent = /^\/events\/(site-1|event-[a-z0-9-]{1,80})$/.exec(recordPath!);
-  if (communityEvent) return { kind: "communityEvent", id: communityEvent[1]!, ...(recordScope ? { scope: recordScope } : {}) } as const;
+  if (communityEvent)
+    return { kind: "communityEvent", id: communityEvent[1]!, ...(recordScope ? { scope: recordScope } : {}) } as const;
   if (path === routes.communityEvents.path) return { kind: "communityEvents" } as const;
   const publicEvent = /^\/community\/events\/(site-1|event-[a-z0-9-]{1,80})$/.exec(recordPath!);
   if (publicEvent) return { kind: "publicEvent", id: publicEvent[1]! } as const;
@@ -576,7 +582,8 @@ export function resolveRoute(path: string) {
   if (calendarRecord) {
     try {
       const eventId = decodeURIComponent(calendarRecord[1]!);
-      if (/^(site-1|event-[a-z0-9-]{1,80})$/.test(eventId)) return { kind: "communityEvent", id: eventId, ...(recordScope ? { scope: recordScope } : {}) } as const;
+      if (/^(site-1|event-[a-z0-9-]{1,80})$/.test(eventId))
+        return { kind: "communityEvent", id: eventId, ...(recordScope ? { scope: recordScope } : {}) } as const;
       if (eventId.length <= 250)
         return { kind: "event", eventId, ...(recordScope ? { scope: recordScope } : {}) } as const;
     } catch {
@@ -660,7 +667,10 @@ export function resolveRoute(path: string) {
   if (path === routes.siteHome.path) return { kind: "siteHome" } as const;
   if (path === routes.organizations.path) return { kind: "organizations" } as const;
   if (path === routes.organization.path) return { kind: "organization" } as const;
-  const demoOrganization = /^\/organizations\/(national-denomination|regional-jurisdiction|local-congregation|community-university|theological-institute|secondary-academy)$/.exec(path);
+  const demoOrganization =
+    /^\/organizations\/(national-denomination|regional-jurisdiction|local-congregation|community-university|theological-institute|secondary-academy)$/.exec(
+      path,
+    );
   if (demoOrganization) return { kind: "organization", recordId: demoOrganization[1]! } as const;
   if (path === routes.people.path) return { kind: "people" } as const;
   if (path === routes.site.path) return { kind: "site" } as const;

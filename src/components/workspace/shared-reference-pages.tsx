@@ -75,7 +75,10 @@ export function DiscoveryPage({ additionalOfferings = [], ...primary }: Discover
                 items={[
                   { label: "Program", value: item.offering },
                   { label: "Format", value: item.description },
-                  { label: "Registration", value: item.registrationLabel ?? (item.registrationOpen ? "Open" : "Closed") },
+                  {
+                    label: "Registration",
+                    value: item.registrationLabel ?? (item.registrationOpen ? "Open" : "Closed"),
+                  },
                 ]}
               />
               <Button onClick={item.onOpen}>View offering</Button>

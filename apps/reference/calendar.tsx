@@ -210,13 +210,26 @@ export function projectCalendar(state: PilotState, persona: Persona): Entry[] {
       },
     );
   }
-  rows.push(...state.communityEvents.filter((event) => event.publishedOnce && canViewEvent(event, persona)).map((event): Entry => ({
-    id: event.id, date: event.date, title: event.title + (event.status === "cancelled" ? " (Cancelled)" : ""), description: event.description,
-    blocksTime: event.owner === persona || event.registrations.some((r) => r.person === persona && r.status === "confirmed"),
-    location: event.location, organizer: event.owner === "siteHome" ? "Community Learning Center" : personaNames[event.owner],
-    timeLabel: event.start + "–" + event.end, startMinute: minute(event.start), endMinute: minute(event.end),
-    sourceLabel: "Site events", cancelled: event.status === "cancelled", destination: communityEventPath(event.id),
-  })));
+  rows.push(
+    ...state.communityEvents
+      .filter((event) => event.publishedOnce && canViewEvent(event, persona))
+      .map((event): Entry => ({
+        id: event.id,
+        date: event.date,
+        title: event.title + (event.status === "cancelled" ? " (Cancelled)" : ""),
+        description: event.description,
+        blocksTime:
+          event.owner === persona || event.registrations.some((r) => r.person === persona && r.status === "confirmed"),
+        location: event.location,
+        organizer: event.owner === "siteHome" ? "Community Learning Center" : personaNames[event.owner],
+        timeLabel: event.start + "–" + event.end,
+        startMinute: minute(event.start),
+        endMinute: minute(event.end),
+        sourceLabel: "Site events",
+        cancelled: event.status === "cancelled",
+        destination: communityEventPath(event.id),
+      })),
+  );
   if ((persona === "dashboard" || persona === "family" || persona === "teaching") && state.groupPermission) {
     rows.push({
       id: "group-1",
@@ -409,7 +422,8 @@ export function ReferenceCalendar({
     visibleDraft && !visibleDraft.allDay
       ? events.filter(
           (event) =>
-            !event.cancelled && event.blocksTime !== false &&
+            !event.cancelled &&
+            event.blocksTime !== false &&
             event.seriesId !== visibleDraft.id &&
             event.date === visibleDraft.date &&
             event.startMinute !== undefined &&
@@ -426,7 +440,8 @@ export function ReferenceCalendar({
           .filter(
             (entry) =>
               entry.date === visibleDraft.date &&
-              !entry.cancelled && entry.blocksTime !== false &&
+              !entry.cancelled &&
+              entry.blocksTime !== false &&
               entry.seriesId !== visibleDraft.id &&
               !entry.title.endsWith(" (Declined)") &&
               entry.sourceLabel !== "Observances",
@@ -547,7 +562,9 @@ export function ReferenceCalendar({
       preview={(item) => {
         const entry = scopedEvents.find((event) => event.id === item.id);
         const community = state.communityEvents.find((event) => event.id === entry?.id && canViewEvent(event, persona));
-        const registration = community?.registrations.find((row) => row.person === persona && row.status !== "cancelled");
+        const registration = community?.registrations.find(
+          (row) => row.person === persona && row.status !== "cancelled",
+        );
         const invitation = visiblePersonalEvents(state.calendarEvents ?? [], persona).find(
           (event) => event.id === entry?.seriesId,
         );
@@ -573,11 +590,27 @@ export function ReferenceCalendar({
               ))}
               {community && community.status === "published" && canRegisterEvent(community, persona) && (
                 <Stack gap="compact">
-                  {registration && <Typography variant="caption" tone="muted">{registration.status === "confirmed" ? "Registration confirmed" : "Waitlisted"}</Typography>}
-                  <Button variant="outline" onClick={() => {
-                    const result = changeEvent(state.communityEvents, persona, { kind: registration ? "withdraw" : "register", id: community.id });
-                    if (!result.error) update({ ...state, communityEvents: result.rows });
-                  }}>{registration ? "Withdraw registration" : eventCounts(community).available ? "Register" : "Join waitlist"}</Button>
+                  {registration && (
+                    <Typography variant="caption" tone="muted">
+                      {registration.status === "confirmed" ? "Registration confirmed" : "Waitlisted"}
+                    </Typography>
+                  )}
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      const result = changeEvent(state.communityEvents, persona, {
+                        kind: registration ? "withdraw" : "register",
+                        id: community.id,
+                      });
+                      if (!result.error) update({ ...state, communityEvents: result.rows });
+                    }}
+                  >
+                    {registration
+                      ? "Withdraw registration"
+                      : eventCounts(community).available
+                        ? "Register"
+                        : "Join waitlist"}
+                  </Button>
                 </Stack>
               )}
               {invitation && !invitation.cancelled && invitation.invitees.includes(persona) && (
@@ -976,7 +1009,8 @@ export function downloadCalendar(entries: Parameters<typeof exportCalendarIcs>[0
 }
 
 function calendarDestination(entry: Entry, scope?: CalendarScope) {
-  if (entry.sourceLabel === "Site events" && entry.destination) return { label: "Open event details", href: "#" + communityEventPath(entry.id, scope) };
+  if (entry.sourceLabel === "Site events" && entry.destination)
+    return { label: "Open event details", href: "#" + communityEventPath(entry.id, scope) };
   if (entry.assignmentId) return { label: "Open assignment", href: "#" + assignmentPath(entry.assignmentId, scope) };
   if (entry.sourceLabel === "Professional services" && entry.destination) {
     return { label: "Open appointment", href: "#" + entry.destination };
@@ -993,7 +1027,8 @@ function calendarDestination(entry: Entry, scope?: CalendarScope) {
 }
 
 function calendarRelatedLinks(entry: Entry) {
-  if (!entry.destination || entry.sourceLabel === "Professional services" || entry.sourceLabel === "Site events") return [];
+  if (!entry.destination || entry.sourceLabel === "Professional services" || entry.sourceLabel === "Site events")
+    return [];
   return [
     {
       href: "#" + entry.destination,

@@ -78,7 +78,14 @@ export const demoOfferings: readonly DemoOffering[] = [
     capacity: 25,
     admission: "application",
     description: "Illustrative six-course certificate; admission review required.",
-    lessons: ["Church history", "Biblical interpretation", "Theology", "Leadership", "Community development", "Capstone"],
+    lessons: [
+      "Church history",
+      "Biblical interpretation",
+      "Theology",
+      "Leadership",
+      "Community development",
+      "Capstone",
+    ],
   },
   {
     id: "demo-secondary",

@@ -1133,15 +1133,28 @@ test("community event lifecycle preserves identity, queue order, attendance and 
     assert.equal(result.error, undefined);
     rows = result.rows;
   };
-  apply("siteHome", { kind: "create", id: "event-test", draft: { ...blankEvent(), title: "Test workshop", location: "Online", capacity: 1 } });
-  assert.equal(canViewEvent(rows.find((r) => r.id === "event-test")!, "dashboard"), false);
+  apply("siteHome", {
+    kind: "create",
+    id: "event-test",
+    draft: { ...blankEvent(), title: "Test workshop", location: "Online", capacity: 1 },
+  });
+  assert.equal(
+    canViewEvent(
+      rows.find((r) => r.id === "event-test")!,
+      "dashboard",
+    ),
+    false,
+  );
   apply("siteHome", { kind: "publish", id: "event-test" });
   apply("dashboard", { kind: "register", id: "event-test" });
   apply("family", { kind: "register", id: "event-test" });
   assert.equal(eventCounts(rows.find((r) => r.id === "event-test")!).waitlisted, 1);
   assert.ok(changeEvent(rows, "dashboard", { kind: "start", id: "event-test" }).error);
   apply("dashboard", { kind: "withdraw", id: "event-test" });
-  assert.equal(rows.find((r) => r.id === "event-test")!.registrations.find((r) => r.person === "family")!.status, "confirmed");
+  assert.equal(
+    rows.find((r) => r.id === "event-test")!.registrations.find((r) => r.person === "family")!.status,
+    "confirmed",
+  );
   apply("siteHome", { kind: "start", id: "event-test" });
   assert.ok(changeEvent(rows, "siteHome", { kind: "complete", id: "event-test" }).error);
   apply("siteHome", { kind: "attendance", id: "event-test", person: "family", attendance: "present" });
@@ -1149,7 +1162,11 @@ test("community event lifecycle preserves identity, queue order, attendance and 
   apply("siteHome", { kind: "followup", id: "event-test", text: "Thanks for attending." });
   apply("family", { kind: "feedback", id: "event-test", text: "Useful workshop." });
   assert.deepEqual(restoreState(JSON.stringify({ ...initialState(), communityEvents: rows })).communityEvents, rows);
-  assert.deepEqual(resolveRoute(communityEventPath("event-test", "site")), { kind: "communityEvent", id: "event-test", scope: "site" });
+  assert.deepEqual(resolveRoute(communityEventPath("event-test", "site")), {
+    kind: "communityEvent",
+    id: "event-test",
+    scope: "site",
+  });
 });
 test("event room publishing rejects overlap and insufficient capacity", async () => {
   const { changeEvent, blankEvent } = await import("./event-state.ts");
@@ -1157,42 +1174,75 @@ test("event room publishing rejects overlap and insufficient capacity", async ()
   const { rows } = changeEvent([], "siteHome", { kind: "create", id: "event-room", draft });
   const command = { kind: "publish", id: "event-room" } as const;
   assert.ok(changeEvent(rows, "siteHome", command, { rooms: [{ id: "room", capacity: 8 }], bookings: [] }).error);
-  assert.ok(changeEvent(rows, "siteHome", command, { rooms: [{ id: "room", capacity: 20 }], bookings: [{ roomId: "room", date: draft.date, start: "09:30", end: "10:30" }] }).error);
-  assert.equal(changeEvent(rows, "siteHome", command, { rooms: [{ id: "room", capacity: 20 }], bookings: [{ roomId: "room", date: draft.date, start: "09:00", end: "10:00" }] }).rows[0]!.status, "published");
+  assert.ok(
+    changeEvent(rows, "siteHome", command, {
+      rooms: [{ id: "room", capacity: 20 }],
+      bookings: [{ roomId: "room", date: draft.date, start: "09:30", end: "10:30" }],
+    }).error,
+  );
+  assert.equal(
+    changeEvent(rows, "siteHome", command, {
+      rooms: [{ id: "room", capacity: 20 }],
+      bookings: [{ roomId: "room", date: draft.date, start: "09:00", end: "10:00" }],
+    }).rows[0]!.status,
+    "published",
+  );
 });
 
 test("cancelled drafts stay private and event notification follows registration state", async () => {
   const { changeEvent, blankEvent, canViewEvent } = await import("./event-state.ts");
-  let rows = changeEvent([], "siteHome", { kind: "create", id: "event-private", draft: { ...blankEvent(), title: "Private draft", location: "Online", audience: "public" } }).rows;
+  let rows = changeEvent([], "siteHome", {
+    kind: "create",
+    id: "event-private",
+    draft: { ...blankEvent(), title: "Private draft", location: "Online", audience: "public" },
+  }).rows;
   rows = changeEvent(rows, "siteHome", { kind: "cancel", id: "event-private" }).rows;
   assert.equal(canViewEvent(rows[0]!, "dashboard"), false);
-  assert.equal(canViewEvent(restoreState(JSON.stringify({ ...initialState(), communityEvents: rows })).communityEvents[0]!, "dashboard"), false);
+  assert.equal(
+    canViewEvent(
+      restoreState(JSON.stringify({ ...initialState(), communityEvents: rows })).communityEvents[0]!,
+      "dashboard",
+    ),
+    false,
+  );
   rows = changeEvent(initialState().communityEvents, "dashboard", { kind: "register", id: "site-1" }).rows;
   const state = { ...initialState(), communityEvents: rows };
-  assert.ok(notificationItems("dashboard",state).some((row) => row.id === "community-event:site-1:confirmed"));
-  assert.ok(!notificationItems("family",state).some((row) => row.id.startsWith("community-event:")));
+  assert.ok(notificationItems("dashboard", state).some((row) => row.id === "community-event:site-1:confirmed"));
+  assert.ok(!notificationItems("family", state).some((row) => row.id.startsWith("community-event:")));
   rows = changeEvent(rows, "siteHome", { kind: "cancel", id: "site-1" }).rows;
-  assert.ok(notificationItems("dashboard",{ ...state, communityEvents: rows }).some((row) => row.id === "community-event:site-1:cancelled"));
+  assert.ok(
+    notificationItems("dashboard", { ...state, communityEvents: rows }).some(
+      (row) => row.id === "community-event:site-1:cancelled",
+    ),
+  );
 });
 
 test("public site event projection excludes private, cancelled, completed and other organizers' events", async () => {
   const { initialEvents, publicEvents, changeEvent, blankEvent } = await import("./event-state.ts");
   const rows = initialEvents();
-  assert.equal(publicEvents(rows).length,1);
-  const next = changeEvent(rows,"siteHome",{ kind:"create", id:"event-draft", draft:{...blankEvent(), title:"Private planning",location:"Online",audience:"public"} }).rows;
-  assert.equal(publicEvents(next).length,1);
-  assert.equal(publicEvents(changeEvent(next,"siteHome",{kind:"cancel",id:"site-1"}).rows).length,0);
+  assert.equal(publicEvents(rows).length, 1);
+  const next = changeEvent(rows, "siteHome", {
+    kind: "create",
+    id: "event-draft",
+    draft: { ...blankEvent(), title: "Private planning", location: "Online", audience: "public" },
+  }).rows;
+  assert.equal(publicEvents(next).length, 1);
+  assert.equal(publicEvents(changeEvent(next, "siteHome", { kind: "cancel", id: "site-1" }).rows).length, 0);
 });
 
 test("published event rescheduling retains registrations and updates the schedule notification", async () => {
   const { initialEvents, changeEvent } = await import("./event-state.ts");
-  let rows = changeEvent(initialEvents(),"dashboard",{kind:"register",id:"site-1"}).rows;
-  const draft = { ...rows[0]!, date:"2026-12-13", start:"13:00", end:"14:00" };
-  assert.ok(changeEvent(rows,"dashboard",{kind:"reschedule",id:"site-1",draft}).error);
-  rows = changeEvent(rows,"siteHome",{kind:"reschedule",id:"site-1",draft}).rows;
-  assert.equal(rows[0]!.scheduleRevision,1);
-  assert.equal(rows[0]!.registrations[0]!.status,"confirmed");
-  assert.ok(notificationItems("dashboard",{...initialState(),communityEvents:rows}).some((row) => row.id === "community-event:site-1:schedule:1"));
+  let rows = changeEvent(initialEvents(), "dashboard", { kind: "register", id: "site-1" }).rows;
+  const draft = { ...rows[0]!, date: "2026-12-13", start: "13:00", end: "14:00" };
+  assert.ok(changeEvent(rows, "dashboard", { kind: "reschedule", id: "site-1", draft }).error);
+  rows = changeEvent(rows, "siteHome", { kind: "reschedule", id: "site-1", draft }).rows;
+  assert.equal(rows[0]!.scheduleRevision, 1);
+  assert.equal(rows[0]!.registrations[0]!.status, "confirmed");
+  assert.ok(
+    notificationItems("dashboard", { ...initialState(), communityEvents: rows }).some(
+      (row) => row.id === "community-event:site-1:schedule:1",
+    ),
+  );
   const { publicEventPath } = await import("./routes.ts");
-  assert.deepEqual(resolveRoute(publicEventPath("site-1")),{kind:"publicEvent",id:"site-1"});
+  assert.deepEqual(resolveRoute(publicEventPath("site-1")), { kind: "publicEvent", id: "site-1" });
 });

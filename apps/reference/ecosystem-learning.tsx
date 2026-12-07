@@ -15,13 +15,14 @@ export function DemoOfferingRegistration({ id, state, update, go }: Props) {
   const offering = demoOfferings.find((item) => item.id === id);
   if (!offering) return <NotFoundPage message="Offering not found." onReturn={() => go(routes.discovery.path)} />;
   const registered = Object.hasOwn(state.ecosystem, id);
-  const admission = offering.admission === "guardian"
-    ? "Guardian registration and consent required"
-    : offering.admission === "application"
-      ? "Admission review required"
-      : registered
-        ? "Enrolled"
-        : "Open";
+  const admission =
+    offering.admission === "guardian"
+      ? "Guardian registration and consent required"
+      : offering.admission === "application"
+        ? "Admission review required"
+        : registered
+          ? "Enrolled"
+          : "Open";
   return (
     <ClassRegistrationPage
       state={{
@@ -50,7 +51,11 @@ export function DemoOfferingRegistration({ id, state, update, go }: Props) {
           ),
         },
       }}
-      actions={<Button variant="outline" onClick={() => go(routes.discovery.path)}>Discover programs</Button>}
+      actions={
+        <Button variant="outline" onClick={() => go(routes.discovery.path)}>
+          Discover programs
+        </Button>
+      }
     />
   );
 }
@@ -58,10 +63,17 @@ export function DemoOfferingRegistration({ id, state, update, go }: Props) {
 export function DemoOfferingClass({ id, state, update, go }: Props) {
   const offering = demoOfferings.find((item) => item.id === id);
   const completed = state.ecosystem[id];
-  const [selected, setSelected] = useState(() => offering?.lessons.find((lesson) => !completed?.includes(lesson)) ?? offering?.lessons[0] ?? "");
+  const [selected, setSelected] = useState(
+    () => offering?.lessons.find((lesson) => !completed?.includes(lesson)) ?? offering?.lessons[0] ?? "",
+  );
   const [tab, setTab] = useState("overview");
   if (!offering || !completed) {
-    return <NotFoundPage message="Enroll in this offering before opening its learning activities." onReturn={() => go(demoRegistrationPath(id))} />;
+    return (
+      <NotFoundPage
+        message="Enroll in this offering before opening its learning activities."
+        onReturn={() => go(demoRegistrationPath(id))}
+      />
+    );
   }
   return (
     <LearnerClassPage
