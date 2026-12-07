@@ -1,3 +1,4 @@
+import { shcuParticipation } from "./organization-reporting.ts";
 import { demoOfferings, ecosystemOfferings, personalLearningOfferings } from "./ecosystem-state.ts";
 import type { Persona } from "./persona.ts";
 import { nextRoom, presenceChoices, roomLearners } from "./room-supervision.ts";
@@ -18,6 +19,25 @@ const count = (id: string, label: string) => ({ id, label, format: "count" as co
 /** Only the active role's existing browser-local projection is used. A breakdown
  * does not establish a new access grant, nor does a snapshot imply historical activity. */
 export function scopedBreakdown(persona: Persona, state: PilotState, organizationId?: string): ScopedBreakdown | undefined {
+  if (persona === "shcuExecutive" || organizationId === "shcu") {
+    const { owned, registrations, started, finished } = shcuParticipation(state);
+    return {
+      title: "SHCU class participation",
+      columns: [count("registrations", "Registrations"), count("started", "Started"), count("finished", "All activities completed"), count("capacity", "Capacity")],
+      rows: owned.map((offering) => ({
+        id: offering.id,
+        label: offering.title,
+        values: {
+          registrations: registrations.filter((row) => row.item.id === offering.id).length,
+          started: started.filter((row) => row.item.id === offering.id).length,
+          finished: finished.filter((row) => row.item.id === offering.id).length,
+          capacity: offering.capacity,
+        },
+      })),
+      definition: "SHCU-specific class placements and activity stages. Reviewed outcomes require separate evidence.",
+      source: "SHCU fictional catalog and placement records",
+    };
+  }
   if (organizationId) return undefined;
   if (persona === "adult" || persona === "olderAdult" || persona === "dashboard" || persona === "family") {
     const personal = persona === "adult" || persona === "olderAdult";

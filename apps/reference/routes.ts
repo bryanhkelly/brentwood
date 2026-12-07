@@ -295,6 +295,12 @@ export const routes = {
     label: "Published website preview",
     icon: "site",
   },
+  shcuExecutive: {
+    path: "/executive/shcu",
+    catalogId: "intelligence.intelligence",
+    label: "Home",
+    icon: "home",
+  },
   intelligence: {
     path: "/intelligence",
     catalogId: "intelligence.intelligence",
@@ -887,6 +893,7 @@ export function resolveRoute(path: string) {
   if (path === "/launch/staff") return { kind: "launchOnboarding", audience: "staff" } as const;
   if (path === "/launch/hub/school") return { kind: "launch" } as const;
   if (path === routes.launch.path) return { kind: "launch" } as const;
+  if (path === routes.shcuExecutive.path) return { kind: "shcuExecutive" } as const;
   if (path === routes.intelligence.path) return { kind: "intelligence" } as const;
   if (path === routes.geography.path) return { kind: "geography" } as const;
   if (path === routes.funding.path) return { kind: "funding" } as const;

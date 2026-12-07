@@ -113,7 +113,7 @@ test("teaching portfolio, queue and assignment links select their intended works
 test("primary navigation is bounded, stable, and resolves for every demo persona", () => {
   for (const persona of personas) {
     const entries = primaryNavigation(persona);
-    assert.ok(entries.length >= 3 && entries.length <= 6, persona);
+    assert.ok(entries.length >= (persona === "shcuExecutive" ? 2 : 3) && entries.length <= 6, persona);
     assert.equal(entries[0]?.label, "Home");
     assert.equal(entries[0]?.path, homeFor(persona));
     assert.equal(new Set(entries.map((entry) => entry.path)).size, entries.length);
@@ -173,4 +173,12 @@ test("administrative record sections can be bookmarked and reopened", () => {
   const person = resolveRoute(personRecordPath("alex") + "?from=class-roster");
   assert.deepEqual(person, { kind: "personRecord", personId: "alex", from: "class-roster" });
   assert.equal(routePersona(person), undefined);
+});
+
+test("SHCU executive has distinct institutional navigation", () => {
+  assert.equal(routePersona(resolveRoute("/executive/shcu")), "shcuExecutive");
+  assert.equal(routePersona(resolveRoute("/workspace/reporting/shcu")), "shcuExecutive");
+  assert.equal(resolveRoute("/personal-learning/classes/demo-shcu-digital").kind, "personalLearningClass");
+  assert.deepEqual(primaryNavigation("shcuExecutive").map((entry) => entry.path), ["/executive/shcu", "/workspace/reporting"]);
+  assert.equal(currentPrimaryPath("shcuExecutive", "/workspace/reporting/shcu"), routes.scopedReporting.path);
 });

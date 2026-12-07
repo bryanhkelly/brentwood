@@ -53,7 +53,7 @@ export const canViewEvent = (e: CommunityEvent, actor: Persona) =>
     (e.audience === "public" ||
       ["dashboard", "family", "teaching", "facilitation", "registrar", "siteHome"].includes(actor)));
 export const canRegisterEvent = (e: CommunityEvent, actor: Persona) =>
-  actor !== e.owner && canViewEvent(e, actor) && !["siteHome", "intelligence", "platform"].includes(actor);
+  actor !== e.owner && canViewEvent(e, actor) && !["siteHome", "intelligence", "shcuExecutive", "platform"].includes(actor);
 export function blankEvent(): EventDraft {
   return {
     title: "",

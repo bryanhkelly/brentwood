@@ -2,6 +2,8 @@ import { useState } from "react";
 import {
   DashboardPanel,
   DashboardPreviewList,
+  PageFrame,
+  PageHeader,
   Grid,
   Link,
   Drawer,
@@ -34,7 +36,7 @@ import {
   personalCredentialProjection,
   personalSkillEvidence,
 } from "./ecosystem-state";
-import { organizationReport, organizationReportLinks } from "./organization-reporting";
+import { organizationReport, organizationReportLinks, shcuParticipation } from "./organization-reporting";
 import { scopedBreakdown } from "./scoped-analytics";
 
 type Measure = { id: string; label: string; value: number | null; definition: string; path?: string };
@@ -128,6 +130,8 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
             routes.learning.path,
           ),
           m("credentials", "Credentials earned", personalCredentialProjection(persona, placements).length, "Issued fictional credentials, distinct from activity completion.", routes.learning.path),
+          m("goals", "Personal learning goals", state.participantIntelligence[persona]?.goals.length ?? 0, "Voluntarily selected goals.", routes.learning.path),
+          m("feedback", "Class reflections submitted", Object.keys(state.participantIntelligence[persona]?.reflections ?? {}).length, "Personal completed-class reflections.", routes.learning.path),
           m("skill-evidence", "Skills with activity evidence", personalSkillEvidence(placements).length, "Skills supported by completed activities; not verified competencies.", routes.learning.path),
         ],
       };
@@ -312,6 +316,8 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
           ),
         ],
       };
+    case "shcuExecutive":
+      return organizationReport(state, "shcu") ?? { title: "SHCU executive intelligence", scope: "SHCU reference", measures: [] };
     case "intelligence":
       return {
         title: "Network intelligence",
@@ -400,18 +406,21 @@ export function ScopedReporting({
   asOf: string;
   organizationId?: string;
 }) {
-  const scoped = organizationId ? organizationReport(state, organizationId) : undefined;
+  const effectiveOrganization = persona === "shcuExecutive" ? "shcu" : organizationId;
+  const isShcu = effectiveOrganization === "shcu";
+  const scoped = effectiveOrganization ? organizationReport(state, effectiveOrganization) : undefined;
   const scope = scoped ?? scopeMeasures(persona, state);
-  const drilldowns = organizationReportLinks(organizationId, persona === "intelligence");
+  const drilldowns = organizationReportLinks(effectiveOrganization, persona === "intelligence");
   const period = "Current reference snapshot";
-  const breakdown = scopedBreakdown(persona, state, organizationId);
+  const breakdown = scopedBreakdown(persona, state, effectiveOrganization);
+  const [reportSection, setReportSection] = useState("overview");
   const [selection, setSelection] = useState<string | null>(null);
   const [investigation, setInvestigation] = useState<string | null>(null);
   const focused = breakdown?.rows.find((row) => row.id === selection);
   const detail = breakdown?.rows.find((row) => row.id === investigation);
   function context(id: string, definition: string, source: string): ReportMeasureContext {
     return {
-      id: (organizationId ?? persona) + "." + id,
+      id: (effectiveOrganization ?? persona) + "." + id,
       definitionVersion: "reference-v1",
       definition,
       unit: "count",
@@ -449,6 +458,55 @@ export function ScopedReporting({
           },
         }))
       : [];
+  const shcuSections = [
+    { id: "overview", label: "Overview", ids: ["reach", "registrations", "classes", "available", "started"] },
+    { id: "participation", label: "Participation", ids: ["registrations", "started", "not-started", "in-progress", "activities", "activity-completions"] },
+    { id: "outcomes", label: "Outcomes", ids: ["activity-completions", "official-completion", "credentials", "attendance", "retention"] },
+    { id: "evidence", label: "Participant evidence", ids: ["feedback", "goals", "confidence"] },
+  ];
+  const visibleMeasures = isShcu
+    ? scope.measures.filter((item) => shcuSections.find((section) => section.id === reportSection)?.ids.includes(item.id))
+    : scope.measures;
+  if (isShcu && (reportSection === "overview" || reportSection === "participation")) {
+    const { registrations, started, finished } = shcuParticipation(state);
+    const measureContext = context("placement-stages", "Nested placement stages; activity completion is not official completion.", "SHCU reference placements and learning activity");
+    visuals.push({
+      id: "participation-funnel",
+      context: measureContext,
+      spec: {
+        kind: "funnel",
+        title: "Learning participation funnel",
+        description: "Each stage is a subset of the preceding stage.",
+        valueLabel: "Class placements",
+        population: "Current SHCU registrations",
+        nestedCohort: true,
+        points: [
+          { id: "registered", label: "Registered", value: registrations.length },
+          { id: "started", label: "Started", value: started.length },
+          { id: "finished", label: "All activities completed", value: finished.length },
+        ],
+      },
+    });
+    if (registrations.length > 0) {
+      visuals.push({
+        id: "participation-status",
+        context: context("participation-status", "Mutually exclusive current placement states.", "SHCU reference placements and learning activity"),
+        spec: {
+          kind: "distribution",
+          title: "Participation status",
+          description: "Every registration is counted once.",
+          valueLabel: "Class placements",
+          total: registrations.length,
+          population: "Current SHCU registrations",
+          points: [
+            { id: "not-started", label: "Not started", value: registrations.length - started.length },
+            { id: "in-progress", label: "In progress", value: started.length - finished.length },
+            { id: "finished", label: "All activities completed", value: finished.length },
+          ],
+        },
+      });
+    }
+  }
   return (
     <>
       <ReportWorkspace
@@ -457,18 +515,20 @@ export function ScopedReporting({
         scope={scope.scope}
         period={period}
         asOf={asOf}
-        measures={scope.measures.map((item) => ({
+        sections={isShcu ? shcuSections.map((section) => ({ id: section.id, label: section.label, onOpen: () => { setReportSection(section.id); setSelection(null); setInvestigation(null); } })) : undefined}
+        activeSection={isShcu ? reportSection : undefined}
+        measures={visibleMeasures.map((item) => ({
           ...item,
           context: context(item.id, item.definition, "Shared fictional ecosystem state"),
         }))}
-        visuals={visuals}
+        visuals={isShcu && reportSection !== "overview" && reportSection !== "participation" ? [] : visuals}
         filterSummary={focused ? "Focused: " + focused.label + " · headline totals unchanged" : undefined}
         onReset={focused ? () => setSelection(null) : undefined}
         actions={
-          organizationId ? <Link href={"#/organizations/" + organizationId}>Organization profile</Link> : undefined
+          isShcu ? <Link href={"#" + routes.shcuExecutive.path}>Executive home</Link> : organizationId ? <Link href={"#/organizations/" + organizationId}>Organization profile</Link> : undefined
         }
         matrix={
-          breakdown && (
+          breakdown && (!isShcu || reportSection === "overview" || reportSection === "participation") && (
             <ReportMatrix
               title={breakdown.title}
               columns={breakdown.columns}
@@ -478,7 +538,7 @@ export function ScopedReporting({
             />
           )
         }
-        notice={<Notice>Illustrative current evidence. No historical series or production outcomes are implied.</Notice>}
+        notice={<Notice>{isShcu ? "Fictional SHCU demonstration only. No real institutional activity, national history or funding data is included." : "Illustrative current evidence. No historical series or production outcomes are implied."}</Notice>}
         footer={
           <Stack gap="standard">
             {drilldowns.length > 0 && (
@@ -486,13 +546,13 @@ export function ScopedReporting({
                 <DashboardPreviewList items={drilldowns} />
               </DashboardPanel>
             )}
-            <DashboardPanel title="Related workspaces">
+            {isShcu ? <ShcuEvidenceReadiness /> : <DashboardPanel title="Related workspaces">
               <DashboardPreviewList
                 items={scope.measures.flatMap((item) =>
                   item.path ? [{ id: item.id, title: item.label, href: "#" + item.path }] : [],
                 )}
               />
-            </DashboardPanel>
+            </DashboardPanel>}
           </Stack>
         }
       />
@@ -512,5 +572,39 @@ export function ScopedReporting({
         )}
       </Drawer>
     </>
+  );
+}
+
+function ShcuEvidenceReadiness() {
+  return (
+    <DashboardPanel title="Evidence readiness">
+      <Stack gap="compact">
+        <Typography as="p">System-derived: registrations, capacity, class activity and distinct represented learners.</Typography>
+        <Typography as="p">Participant-provided: optional goals, class reflections and paired confidence ratings. Aggregates require at least five consenting contributors.</Typography>
+        <Typography as="p">Still needed from the site: recorded attendance, reviewed completions and issued credentials. Retention requires dated repeat-participation records.</Typography>
+        <Typography as="p" tone="muted">Funding, budgets and external outcomes are outside this first executive experience.</Typography>
+      </Stack>
+    </DashboardPanel>
+  );
+}
+
+export function ShcuExecutiveHome({ state }: { state: PilotState }) {
+  const projection = shcuParticipation(state);
+  return (
+    <PageFrame width="dashboard">
+      <PageHeader title="South Hayward Community University" subtitle="Executive sponsor · fictional reference experience" actions={<Link href={"#" + routes.scopedReporting.path}>Explore intelligence</Link>} />
+      <Stack>
+        <DashboardPanel title="Learning delivery">
+          <Stack gap="compact">
+            {projection.owned.map((offering) => (
+              <Typography key={offering.id} as="p">
+                {offering.title} · {projection.registrations.filter((row) => row.item.id === offering.id).length} fictional registrations
+              </Typography>
+            ))}
+          </Stack>
+        </DashboardPanel>
+        <ShcuEvidenceReadiness />
+      </Stack>
+    </PageFrame>
   );
 }

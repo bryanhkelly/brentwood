@@ -38,6 +38,7 @@ const roleSteps: Record<Persona, readonly [string, string]> = {
     "Prepare your learning site",
     "Open Launch Studio to establish your site, prepare your offerings and review launch readiness.",
   ],
+  shcuExecutive: ["Review SHCU activity", "Open Intelligence to review fictional participation and learning evidence."],
   intelligence: [
     "Explore community impact",
     "Use geography, funding, impact and reports to understand your network's outcomes.",
@@ -58,6 +59,7 @@ const destinations: Record<Persona, string> = {
   facilitation: routes.liveRoom.path,
   registrar: routes.enrollment.path,
   siteHome: routes.launch.path,
+  shcuExecutive: routes.scopedReporting.path,
   intelligence: routes.reports.path,
   platform: routes.platform.path,
 };

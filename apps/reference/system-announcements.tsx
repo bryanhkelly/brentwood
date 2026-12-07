@@ -39,6 +39,7 @@ const audiences = [
   ["registrar", "Registrars"],
   ["siteHome", "Site leaders"],
   ["intelligence", "National executives"],
+  ["shcuExecutive", "SHCU executive sponsors"],
   ["platform", "Platform administrators"],
 ];
 const tones: Record<Tone, string> = {

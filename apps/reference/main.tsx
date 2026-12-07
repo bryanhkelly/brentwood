@@ -1,3 +1,5 @@
+import { ParticipantLearningProfile } from "./participant-learning-profile";
+import { saveParticipantProfile } from "./participant-intelligence";
 import { clearWorkDraft, writeWorkDraft } from "./work-drafts";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -89,6 +91,7 @@ import {
   homeGreeting,
   scopeMeasures,
   ScopedReporting,
+  ShcuExecutiveHome,
   WorkspaceIntelligenceSummary,
 } from "./home-intelligence";
 import { extendedPages } from "./extended";
@@ -624,7 +627,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   }, []);
   const notifications = notificationItems(activeRole, state, accountValues, notificationClock);
   const navEntries =
-    activeRole === "dashboard"
+    activeRole === "shcuExecutive"
+      ? [routes.shcuExecutive]
+      : activeRole === "dashboard"
       ? [
           routes.dashboard,
           routes.learning,
@@ -745,7 +750,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     navEntries[0]!,
     routes.scopedReporting,
     ...navEntries.slice(1),
-    ...(navEntries.some((entry) => entry.path === routes.learning.path) ? [] : [routes.learning]),
+    ...(activeRole === "shcuExecutive" || navEntries.some((entry) => entry.path === routes.learning.path) ? [] : [routes.learning]),
     ...primary
       .filter((entry) => !navEntries.some((candidate) => candidate.path === entry.path) && entry.path !== routes.scopedReporting.path && entry.path !== routes.learning.path)
       .map((entry) => ({ ...routes[activeRole], ...entry })),
@@ -1188,9 +1193,12 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   let page: ReactNode;
   if (route.kind === "assistant") {
     page = <ReferenceAsk key={activeRole + ":workspace:" + epoch} {...askProps} mode="workspace" />;
+  } else if (route.kind === "shcuExecutive") {
+    page = <ShcuExecutiveHome state={state} />;
   } else if (route.kind === "scopedReporting") {
     page = (
       <ScopedReporting
+        key={activeRole + ":" + path + ":" + epoch}
         persona={activeRole}
         state={state}
         asOf={notificationClock}
@@ -1424,6 +1432,32 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           </Panel>
         }
         sections={[
+          ...(["adult", "olderAdult", "teaching"].includes(activeRole)
+            ? [
+                {
+                  id: "goals",
+                  label: "Goals & feedback",
+                  content: (
+                    <ParticipantLearningProfile
+                      key={activeRole}
+                      profile={state.participantIntelligence[activeRole]}
+                      placements={personalPlacements}
+                      onSave={(profile) =>
+                        update({
+                          ...state,
+                          participantIntelligence: saveParticipantProfile(
+                            state.participantIntelligence,
+                            state.personalLearning,
+                            activeRole,
+                            profile,
+                          ),
+                        })
+                      }
+                    />
+                  ),
+                },
+              ]
+            : []),
           {
             id: "programs",
             label: "Programs",
@@ -2605,6 +2639,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               { id: "facilitation", label: "Room facilitator", detail: "Facilitator" },
               { id: "registrar", label: "Registrar", detail: "Enrollment operations" },
               { id: "siteHome", label: "Site leader", detail: "Site administration" },
+              { id: "shcuExecutive", label: "Bishop Macklin (demo)", detail: "SHCU executive sponsor" },
               { id: "intelligence", label: "National executive", detail: "Intelligence and reporting" },
               { id: "platform", label: "Platform administrator", detail: "Platform operations" },
             ]}
@@ -2619,6 +2654,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 id === "facilitation" ||
                 id === "registrar" ||
                 id === "siteHome" ||
+                id === "shcuExecutive" ||
                 id === "intelligence" ||
                 id === "platform"
               ) {
@@ -2779,6 +2815,7 @@ const demoLabels: Record<Persona, string> = {
   facilitation: "Room facilitator",
   registrar: "Registrar",
   siteHome: "Site leader",
+  shcuExecutive: "Bishop Macklin (demo) · SHCU executive sponsor",
   intelligence: "National executive",
   platform: "Platform administrator",
 };

@@ -1,0 +1,3 @@
+# SHCU executive integration
+
+Reconciled PR 41's core participant and executive work onto current main without replacing the newer canonical reporting experience or simplified navigation. Added distinct executive home, scope, role and two-item navigation; report sections, class matrix, nested funnel and status distribution, evidence readiness, and private learner goals/reflections with opt-in aggregate suppression. No individual response data is shown to executives, no live partner data or funding assumptions, and no Ask changes. Added navigation tests. PR 41 remains open; unrelated old patches not merged. Latest revision requires build and browser verification.
