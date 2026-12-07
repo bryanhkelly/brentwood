@@ -378,7 +378,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   }, [accountValues.theme, accountValues.density, accountValues.motion]);
   const inAccount = path === routes.account.path || path.startsWith(routes.account.path + "/");
   useEffect(() => {
-    if (!inAccount && route.kind !== "notFound") setReturnPaths((previous) => previous[activeRole] === path ? previous : { ...previous, [activeRole]: path });
+    if (!inAccount && route.kind !== "missing") setReturnPaths((previous) => previous[activeRole] === path ? previous : { ...previous, [activeRole]: path });
   }, [inAccount, path, activeRole, route.kind]);
   const navEntries =
     activeRole === "dashboard"

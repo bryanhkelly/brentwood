@@ -279,6 +279,7 @@ export function AccountExperience({
   const [profileTab, setProfileTab] = useState("overview");
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoError, setPhotoError] = useState("");
+  const [photoPending, setPhotoPending] = useState(false);
   const photoRequest = useRef(0);
   const [confirmation, setConfirmation] = useState<{ title: string; description: string; action: () => void; destructive?: boolean } | null>(null);
   const dirty = JSON.stringify(draft) !== JSON.stringify(values);
@@ -296,18 +297,20 @@ export function AccountExperience({
     const request = ++photoRequest.current;
     setPhotoFile(file);
     setPhotoError("");
+    setPhotoPending(false);
     if (!file) return;
     if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 200 * 1024) {
       setPhotoError("Choose a PNG, JPEG or WebP image under 200 KiB.");
       return;
     }
+    setPhotoPending(true);
     const reader = new FileReader();
-    reader.onerror = () => { if (photoRequest.current === request) setPhotoError("Could not read the image."); };
+    reader.onerror = () => { if (photoRequest.current === request) { setPhotoPending(false); setPhotoError("Could not read the image."); } };
     reader.onload = () => {
       if (photoRequest.current !== request || typeof reader.result !== "string") return;
       const image = new Image();
-      image.onload = () => { if (photoRequest.current === request) set("photo", String(reader.result)); };
-      image.onerror = () => { if (photoRequest.current === request) setPhotoError("This image could not be opened."); };
+      image.onload = () => { if (photoRequest.current === request) { setPhotoPending(false); set("photo", String(reader.result)); } };
+      image.onerror = () => { if (photoRequest.current === request) { setPhotoPending(false); setPhotoError("This image could not be opened."); } };
       image.src = reader.result;
     };
     reader.readAsDataURL(file);
@@ -383,10 +386,15 @@ export function AccountExperience({
 
   const settings = fields[section];
   const discard = () => {
+    ++photoRequest.current;
+    setPhotoFile(null);
+    setPhotoError("");
+    setPhotoPending(false);
     setDraft(values);
     setSaved(false);
   };
   const save = () => {
+    if (photoPending) return;
     onSave(draft);
     setSaved(true);
   };
@@ -509,7 +517,7 @@ export function AccountExperience({
                   <Stack>
                     <Avatar name={identity.name} photoSrc={draft.photo || undefined} size="profile" />
                     <FileSelectionField label="Choose profile photo" accept="image/png,image/jpeg,image/webp" file={photoFile} onChange={changePhoto} error={photoError || undefined} description="PNG, JPEG or WebP, up to 200 KiB." />
-                    <Inline><Button variant="outline" disabled={!draft.photo} onClick={() => { ++photoRequest.current; setPhotoFile(null); setPhotoError(""); set("photo", ""); }}>Remove photo</Button></Inline>
+                    <Inline><Button variant="outline" disabled={!draft.photo} onClick={() => { ++photoRequest.current; setPhotoFile(null); setPhotoError(""); setPhotoPending(false); set("photo", ""); }}>Remove photo</Button></Inline>
                   </Stack>
                 </Panel>
               )}
@@ -601,7 +609,7 @@ export function AccountExperience({
                   </SettingsList>
                 </Panel>
               ))}
-              {section === "language" && <Panel title="Regional preview"><RecordFacts items={[{ label: "Date and time", value: new Intl.DateTimeFormat(draft.locale ?? "en-US", { dateStyle: "full", timeStyle: "short", timeZone: draft.timezone ?? "America/Los_Angeles" }).format(new Date("2026-12-07T17:00:00Z")) }, { label: "Number", value: new Intl.NumberFormat(draft.locale ?? "en-US").format(1234.56) }]} /></Panel>}
+              {section === "language" && <Panel title="Regional preview"><RecordFacts items={[{ label: "Date and time", value: new Intl.DateTimeFormat(["en-US", "en-GB", "es-US"].includes(draft.locale ?? "") ? draft.locale : "en-US", { dateStyle: "full", timeStyle: "short", timeZone: ["America/Los_Angeles", "America/Chicago", "America/New_York", "UTC"].includes(draft.timezone ?? "") ? draft.timezone : "America/Los_Angeles" }).format(new Date("2026-12-07T17:00:00Z")) }, { label: "Number", value: new Intl.NumberFormat(["en-US", "en-GB", "es-US"].includes(draft.locale ?? "") ? draft.locale : "en-US").format(1234.56) }]} /></Panel>}
               {section === "privacy" && <Panel title="Visibility preview"><RecordFacts items={[{ label: "Profile audience", value: draft.discoverability ?? "Only me" }, { label: "Contact audience", value: draft.contactVisibility ?? "Only me" }]} /></Panel>}
               {section === "accessibility" && (
                 <Typography as="p" tone="muted" variant="caption">
@@ -614,7 +622,7 @@ export function AccountExperience({
                   Discard changes
                 </Button>
                 {settings.some((setting) => setting.initial !== undefined) && <Button variant="outline" onClick={() => { setDraft((previous) => { const next = { ...previous }; for (const setting of settings) if (setting.initial !== undefined) next[setting.id] = setting.initial; return next; }); setSaved(false); }}>Restore defaults</Button>}
-                <Button type="submit">Save preferences</Button>
+                <Button type="submit" disabled={photoPending}>Save preferences</Button>
               </Inline>
               {saved && <Notice tone="success">Preferences saved.</Notice>}
             </Stack>
@@ -655,6 +663,7 @@ export function AccountExperience({
               <Button variant="outline" onClick={() => go(homeFor(persona))}>
                 Open current workspace
               </Button>
+              {persona === "practice" && <Panel title="Membership contexts" description="One demonstration identity can have different relationships with organizations. These context previews do not grant permissions or switch the operational workspace."><Stack><RecordFacts items={[{ label: "South Hayward University", value: "Faculty member" }, { label: "Independent practice", value: "Owner and educator" }]} /><Field label="Preview membership context"><Select value={values.membershipPreview ?? "Independent practice"} onChange={(event) => updateExample("membershipPreview", event.target.value)}><option>Independent practice</option><option>South Hayward University</option></Select></Field><Typography as="p" tone="muted">Account identity: {identity.name} · {identity.email}</Typography></Stack></Panel>}
               {persona === "practice" &&
                 destination("Manage faculty affiliations and invitations", routes.affiliations.path)}
               {persona === "siteHome" && destination("Manage organization settings", routes.settings.path)}
