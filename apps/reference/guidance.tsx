@@ -40,18 +40,19 @@ function guideFor(persona: Persona): GuideDefinition {
   };
 }
 
-function readState(key: string, steps: number): GuidedExperienceState {
+function readState(key: string, preferenceKey: string, announcementKey: string, steps: number): GuidedExperienceState {
   try {
     const value: unknown = JSON.parse(localStorage.getItem(key) ?? "null");
-    if (!value || typeof value !== "object") return { ...initialGuidedExperienceState };
-    const data = value as Partial<GuidedExperienceState>;
+    const preferences: unknown = JSON.parse(localStorage.getItem(preferenceKey) ?? "null");
+    const data = (value && typeof value === "object" ? value : {}) as Partial<GuidedExperienceState>;
+    const settings = (preferences && typeof preferences === "object" ? preferences : {}) as Partial<GuidedExperienceState>;
     return {
-      showTours: data.showTours !== false,
-      showAnnouncements: data.showAnnouncements !== false,
+      showTours: settings.showTours !== false,
+      showAnnouncements: settings.showAnnouncements !== false,
       step: typeof data.step === "number" && Number.isInteger(data.step) && data.step >= 0 && data.step < steps ? data.step : 0,
       completed: data.completed === true,
       dismissed: data.dismissed === true,
-      announcementRead: data.announcementRead === true,
+      announcementRead: localStorage.getItem(announcementKey) === "read",
     };
   } catch {
     return { ...initialGuidedExperienceState };
@@ -71,8 +72,10 @@ export function resetReferenceGuidance() {
 
 export function ReferenceGuidance({ persona, suggest }: { persona: Persona; suggest: boolean }) {
   const guide = guideFor(persona);
-  const key = prefix + guide.id + ":" + guide.version + ":" + announcement.id;
-  const [state, setState] = useState(() => readState(key, guide.steps.length));
+  const key = prefix + guide.id + ":" + guide.version;
+  const preferenceKey = prefix + persona + ":preferences";
+  const announcementKey = prefix + persona + ":announcement:" + announcement.id;
+  const [state, setState] = useState(() => readState(key, preferenceKey, announcementKey, guide.steps.length));
   return (
     <GuidedExperience
       guide={guide}
@@ -82,7 +85,9 @@ export function ReferenceGuidance({ persona, suggest }: { persona: Persona; sugg
       onChange={(next) => {
         setState(next);
         try {
-          localStorage.setItem(key, JSON.stringify(next));
+          localStorage.setItem(preferenceKey, JSON.stringify({ showTours: next.showTours, showAnnouncements: next.showAnnouncements }));
+          localStorage.setItem(key, JSON.stringify({ step: next.step, completed: next.completed, dismissed: next.dismissed }));
+          if (next.announcementRead) localStorage.setItem(announcementKey, "read");
         } catch {
           // Preferences still apply during this session.
         }
