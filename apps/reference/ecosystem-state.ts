@@ -301,3 +301,40 @@ export function ecosystemOfferings(
   const local = networkOffering(distribution, versions);
   return local ? [...demoOfferings, local] : demoOfferings;
 }
+
+/** Individual demo placements, deliberately separate from Alex's institutional records. */
+export const personalLearningOfferings = demoOfferings.filter((offering) =>
+  ["demo-finance", "demo-technology", "demo-community"].includes(offering.id),
+);
+
+export type PersonalLearningState = Record<string, EcosystemState>;
+
+export function initialPersonalLearning(): PersonalLearningState {
+  return {
+    adult: {
+      "demo-finance": ["Budgeting", "Saving", "Credit", "Financial goals"],
+      "demo-community": ["Healthy habits"],
+    },
+    olderAdult: {
+      "demo-technology": ["Devices", "Internet", "Email"],
+      "demo-finance": ["Budgeting"],
+    },
+    teaching: { "demo-community": ["Healthy habits", "Community resources", "Personal action plan"] },
+  };
+}
+
+export function restorePersonalLearning(raw: unknown): PersonalLearningState {
+  const initial = initialPersonalLearning();
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return initial;
+  const entries = raw as Record<string, unknown>;
+  return Object.fromEntries(
+    Object.entries(initial).map(([id, fallback]) => [
+      id,
+      entries[id] === undefined ? fallback : restoreEcosystem(entries[id], false, {}, personalLearningOfferings),
+    ]),
+  );
+}
+
+export function personalLearningPath(id: string) {
+  return "/personal-learning/classes/" + encodeURIComponent(id);
+}
