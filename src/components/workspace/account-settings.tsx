@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
-import { Inline, Stack } from "../ui/layout";
+import { Grid, Inline, Stack } from "../ui/layout";
 import { Link } from "../ui/link";
 import { Typography } from "../ui/typography";
 import { Avatar } from "./workspace-panel";
@@ -85,6 +85,80 @@ export function AccountSettingsDirectory({
   children?: ReactNode;
 }) {
   const visible = groups.filter((group) => group.items.length > 0);
+  if (!children) {
+    // Keep related groups intact and preserve column-major reading order at every width.
+    const weight = (group: AccountSettingsGroup) => group.items.length + 1;
+    const total = visible.reduce((sum, group) => sum + weight(group), 0);
+    let split = visible.length;
+    let bestDifference = Infinity;
+    let leftWeight = 0;
+    for (let index = 1; index < visible.length; index++) {
+      leftWeight += weight(visible[index - 1]);
+      const difference = Math.abs(total - 2 * leftWeight);
+      if (difference < bestDifference) {
+        bestDifference = difference;
+        split = index;
+      }
+    }
+    const columns = [visible.slice(0, split), visible.slice(split)].filter((column) => column.length);
+    return (
+      <nav aria-label="Settings categories">
+        <Stack gap="standard">
+          {search}
+          {columns.length ? (
+            <Grid columns={columns.length === 1 ? 1 : 2} align="start">
+              {columns.map((column) => (
+                <Stack key={column[0].title} data-account-settings-column>
+                  {column.map((group) => (
+                    <section key={group.title} className="min-w-0 border border-border bg-card">
+                      <div className="border-b border-border px-5 py-4">
+                        <Typography as="h2" variant="section">
+                          {group.title}
+                        </Typography>
+                        <Typography as="p" tone="muted" variant="caption">
+                          {group.description}
+                        </Typography>
+                      </div>
+                      <Stack gap="none" className="divide-y divide-border">
+                        {group.items.map((item) => (
+                          <Link
+                            key={item.id}
+                            href={item.href}
+                            aria-label={item.label}
+                            aria-description={item.description}
+                            variant="standalone"
+                            className="flex min-h-14 min-w-0 items-center gap-3 px-5 py-3 hover:bg-muted hover:no-underline"
+                          >
+                            <span aria-hidden="true" className="shrink-0 text-primary">
+                              {item.icon}
+                            </span>
+                            <span className="min-w-0 flex-1 break-words">
+                              <span className="block font-semibold">{item.label}</span>
+                              <span className="block text-xs font-normal leading-5 text-muted-foreground">
+                                {item.description}
+                              </span>
+                            </span>
+                            <ChevronRight
+                              aria-hidden="true"
+                              className="size-4 shrink-0 text-muted-foreground rtl:rotate-180"
+                            />
+                          </Link>
+                        ))}
+                      </Stack>
+                    </section>
+                  ))}
+                </Stack>
+              ))}
+            </Grid>
+          ) : (
+            <Typography as="p" role="status" tone="muted">
+              {emptyMessage}
+            </Typography>
+          )}
+        </Stack>
+      </nav>
+    );
+  }
   const navigation = (
     <nav aria-label="Settings categories" className="min-w-0 border border-border bg-card">
       {search && <div className="border-b border-border p-3">{search}</div>}
@@ -125,7 +199,6 @@ export function AccountSettingsDirectory({
       </div>
     </nav>
   );
-  if (!children) return navigation;
   return (
     <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
       {navigation}

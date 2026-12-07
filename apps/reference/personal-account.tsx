@@ -1197,6 +1197,7 @@ export function AccountExperience({
           />
         }
       />
+      {section === "overview" && content}
       <AccountSettingsDirectory
         currentId={section}
         emptyMessage="No settings match your search."
@@ -1212,7 +1213,7 @@ export function AccountExperience({
           </Field>
         }
       >
-        {content}
+        {section === "overview" ? undefined : content}
       </AccountSettingsDirectory>
       <ActionDialog
         open={confirmation !== null}

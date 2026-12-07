@@ -302,6 +302,32 @@ try {
   assert.equal(await page.locator("[data-product-shell] aside").count(), 0);
   await verifySurface("account-overview");
   const settingsNav = page.getByRole("navigation", { name: "Settings categories" });
+  const settingsColumns = settingsNav.locator("[data-account-settings-column]");
+  assert.equal(await settingsColumns.count(), 2);
+  const desktopColumns = await settingsColumns.evaluateAll((columns) =>
+    columns.map((column) => ({
+      x: column.getBoundingClientRect().x,
+      gaps: Array.from(column.children)
+        .slice(1)
+        .map((card) => card.getBoundingClientRect().top - card.previousElementSibling.getBoundingClientRect().bottom),
+    })),
+  );
+  assert.ok(desktopColumns[1].x > desktopColumns[0].x, "Settings groups use two independent desktop columns");
+  assert.ok(
+    desktopColumns.flatMap((column) => column.gaps).every((gap) => gap >= 0 && gap <= 32),
+    "Settings cards have consistent spacing without row-height gaps",
+  );
+  await page.setViewportSize({ width: 320, height: 900 });
+  const mobileColumns = await settingsColumns.evaluateAll((columns) =>
+    columns.map((column) => ({
+      x: column.getBoundingClientRect().x,
+      top: column.getBoundingClientRect().top,
+      bottom: column.getBoundingClientRect().bottom,
+    })),
+  );
+  assert.ok(Math.abs(mobileColumns[1].x - mobileColumns[0].x) < 1);
+  assert.ok(mobileColumns[1].top >= mobileColumns[0].bottom);
+  await page.setViewportSize({ width: 1440, height: 900 });
   await settingsNav.getByRole("link", { name: "Appearance", exact: true }).waitFor();
   await settingsNav.getByRole("link", { name: "Language & region", exact: true }).waitFor();
   await page.getByRole("searchbox", { name: "Find a setting" }).fill("time zone");
