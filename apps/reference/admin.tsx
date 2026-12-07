@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   Button,
+  Link,
   ActionDialog,
   Input,
   ColumnConfiguration,
@@ -287,7 +288,9 @@ export function AdminExperience({
         : state.deploymentPlan?.delivery === "both"
           ? "Hybrid"
           : pilotClass.delivery;
-  const record = { facts: [{ label: "Site", value: site }] };
+  const record = {
+    facts: [{ label: "Site", value: <Link variant="entity" href={"#" + routes.site.path}>{site}</Link> }],
+  };
   const adopted =
     state.deploymentCurriculumVersion === null ? "Original pilot" : "Version " + state.deploymentCurriculumVersion;
   const pinned = state.classCurriculumVersion === null ? "Original pilot" : "Version " + state.classCurriculumVersion;
@@ -443,6 +446,7 @@ export function AdminExperience({
               })),
             ]),
           }}
+          recordHref={(id) => "#" + (id === "community" ? routes.organization.path : "/organizations/" + id)}
           onOpen={(id) => go(id === "community" ? routes.organization.path : "/organizations/" + id)}
         />
       );
@@ -628,7 +632,11 @@ export function AdminExperience({
                   scope: site,
                   status: enrolled,
                 })),
-              ].filter(
+              ].map((person) => ({
+                ...person,
+                profileHref: person.id === "teacher" ? "#/people/teacher" : person.id === "independent-educator" ? "#" + routes.publicEducator.path : "#/people/record/" + encodeURIComponent(person.id),
+                scopeHref: "#" + routes.site.path,
+              })).filter(
                 (person) =>
                   person.name.toLowerCase().includes(people.query.toLowerCase()) &&
                   (peopleView === "learners"
@@ -814,6 +822,7 @@ export function AdminExperience({
               },
             ]),
           }}
+          recordHref={(id) => "#" + (id === "network-local" ? "/deployments/network-local" : routes.deployment.path)}
           onOpen={(id) => go(id === "network-local" ? "/deployments/network-local" : routes.deployment.path)}
         />
       );
@@ -873,7 +882,7 @@ export function AdminExperience({
                 { label: "Class curriculum pin", value: pinned },
                 { label: "Local delivery", value: delivery },
                 { label: "Capacity", value: String(projection.capacity) },
-                { label: "Lead instructor", value: instructorFor(state).name },
+                { label: "Lead instructor", value: <Link variant="entity" href="#/people/teacher">{instructorFor(state).name}</Link> },
                 { label: "Planning notes", value: state.deploymentPlan?.notes || "None recorded" },
               ],
               status: active,
@@ -918,6 +927,9 @@ export function AdminExperience({
                 })),
             ]),
           }}
+          recordHref={(id) =>
+            "#" + (id === pilotClass.id ? routes.classRecord.path : id.startsWith("demo-") || id === "network-local" ? "/classes/" + id : educatorClassPath(id, "record"))
+          }
           onOpen={(id) =>
             go(
               id === pilotClass.id
