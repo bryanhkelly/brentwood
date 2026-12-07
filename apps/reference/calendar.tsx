@@ -737,7 +737,12 @@ export function ReferenceCalendar({
                     <Link variant="entity" href={calendarDestination(entry, scope).href}>
                       {entry.title}
                     </Link>
-                    <Button variant="outline" size="sm" aria-label={"Preview " + entry.title} onClick={() => setOpened(entry.id)}>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      aria-label={"Preview " + entry.title}
+                      onClick={() => setOpened(entry.id)}
+                    >
                       Preview
                     </Button>
                   </Inline>
