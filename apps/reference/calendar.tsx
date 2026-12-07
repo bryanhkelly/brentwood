@@ -902,7 +902,7 @@ export function ReferenceCalendar({
             )}
             {selected && (
               <CalendarEventDetails
-                primaryLink={primaryLink}
+                primaryLink={previewOffering ? undefined : primaryLink}
                 relatedLinks={relatedLinks}
                 facts={[
                   { label: "Date", value: label(selected.date) },
@@ -963,13 +963,16 @@ export function ReferenceCalendar({
                     : []),
                 ]}
               >
-                {previewOffering && <LearningOfferingCard offering={previewOffering} href={primaryLink?.href} />}
-                {previewEvent && primaryLink && <CommunityEventCard event={previewEvent} href={primaryLink.href} />}
-                {selected.learningOfferingId && (
+                {previewOffering && primaryLink && (
+                  <LearningOfferingCard
+                    offering={previewOffering}
+                    href={primaryLink.href}
+                    headerActions={
                   <LearningActions
-                    id={selected.learningOfferingId}
+                    id={previewOffering.id}
+                    iconOnly
                     showDetails={false}
-                    saved={(state.savedLearning?.[persona] ?? []).includes(selected.learningOfferingId)}
+                    saved={(state.savedLearning?.[persona] ?? []).includes(previewOffering.id)}
                     onToggle={(id) =>
                       update({ ...state, savedLearning: toggleSavedLearning(state.savedLearning ?? {}, persona, id) })
                     }
@@ -991,7 +994,17 @@ export function ReferenceCalendar({
                       },
                     }}
                   />
+                    }
+                    actions={<Button asChild><a href={primaryLink.href}>{
+                      Object.hasOwn(state.personalLearning[persona] ?? {}, previewOffering.id)
+                        ? "Open class"
+                        : ["dashboard", "adult", "olderAdult", "teaching"].includes(persona)
+                          ? previewOffering.experienceProfile === "community-workshop" ? "Register" : "Enroll"
+                          : "View class details"
+                    }</a></Button>}
+                  />
                 )}
+                {previewEvent && primaryLink && <CommunityEventCard event={previewEvent} href={primaryLink.href} />}
                 {related && !related.cancelled && related.invitees.includes(persona) && (
                   <Panel title="Your invitation">
                     <Inline>
