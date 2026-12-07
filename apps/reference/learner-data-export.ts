@@ -1,6 +1,13 @@
 import { academicGradeRows, academicRecordRows } from "./academic-state.ts";
 import { releasedGrade } from "./assignment-state.ts";
-import { ecosystemOfferings } from "./ecosystem-state.ts";
+import {
+  ecosystemOfferings,
+  personalCredentialProjection,
+  personalLearningOfferings,
+  personalProgramProjection,
+  personalSkillEvidence,
+} from "./ecosystem-state.ts";
+import type { Persona } from "./persona.ts";
 import { credentialProjection, type PilotState } from "./state.ts";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning.ts";
 
@@ -51,5 +58,30 @@ export function learnerDataExport(state: PilotState) {
     reportCards: academicRecordRows(state.academicRecord, "reportCards"),
     transcripts: academicRecordRows(state.academicRecord, "records"),
     credentials: credentialProjection(state),
+  };
+}
+
+/** Non-student roles export their own personal portfolio, never Alex's institutional records. */
+export function personalLearnerDataExport(state: PilotState, persona: Persona) {
+  const placements = state.personalLearning[persona] ?? {};
+  return {
+    schemaVersion: 1,
+    environment: "Fictional demonstration — not an official academic record",
+    learnerId: persona,
+    classes: personalLearningOfferings
+      .filter((offering) => Object.hasOwn(placements, offering.id))
+      .map((offering) => ({
+        id: offering.id,
+        title: offering.title,
+        completed: placements[offering.id],
+      })),
+    credentials: personalCredentialProjection(persona, placements),
+    programs: personalProgramProjection(persona, placements).map(({ id, title, completed, classes }) => ({
+      id,
+      title,
+      completed,
+      required: classes.map((offering) => offering.id),
+    })),
+    skills: personalSkillEvidence(placements),
   };
 }

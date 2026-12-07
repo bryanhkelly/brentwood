@@ -35,7 +35,7 @@ import {
 import { accountSectionPath, accountSections, routes, type AccountSection } from "./routes";
 import { type Persona, homeFor } from "./persona";
 import type { PilotState } from "./state";
-import { learnerDataExport } from "./learner-data-export";
+import { learnerDataExport, personalLearnerDataExport } from "./learner-data-export";
 
 export type AccountValues = Record<string, string>;
 
@@ -1113,10 +1113,10 @@ export function AccountExperience({
                 Export demo preferences
               </Button>
             </Inline>
-            {persona === "dashboard" && (
+            {(persona === "dashboard" || Object.hasOwn(state.personalLearning, persona)) && (
               <Panel
                 title="My learning data"
-                description="Export your fictional learning history, notes, submitted work, released results and issued records."
+                description="Export your own fictional learning history and available personal learning evidence."
               >
                 <Stack>
                   <Notice>
@@ -1126,11 +1126,20 @@ export function AccountExperience({
                     variant="outline"
                     onClick={() => {
                       const url = URL.createObjectURL(
-                        new Blob([JSON.stringify(learnerDataExport(state), null, 2)], { type: "application/json" }),
+                        new Blob(
+                          [
+                            JSON.stringify(
+                              persona === "dashboard" ? learnerDataExport(state) : personalLearnerDataExport(state, persona),
+                              null,
+                              2,
+                            ),
+                          ],
+                          { type: "application/json" },
+                        ),
                       );
                       const link = document.createElement("a");
                       link.href = url;
-                      link.download = "demo-learning-records.json";
+                      link.download = "demo-learning-records-" + persona + ".json";
                       link.click();
                       setTimeout(() => URL.revokeObjectURL(url), 1000);
                     }}

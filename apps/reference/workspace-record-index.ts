@@ -1,6 +1,6 @@
 import { academicGradeRows, academicRecordRows } from "./academic-state.ts";
 import { canViewEvent } from "./event-state.ts";
-import { demoOrganizations } from "./ecosystem-state.ts";
+import { demoLessonId, demoOrganizations, personalLearningOfferings, personalLearningPath } from "./ecosystem-state.ts";
 import type { Persona } from "./persona.ts";
 import { lessonResources } from "./resource-state.ts";
 import {
@@ -82,6 +82,26 @@ export function additionalWorkspaceRecords(state: PilotState, persona: Persona):
         })),
     },
   ];
+  const placements = state.personalLearning[persona] ?? {};
+  groups.push({
+    id: "personal-learning-records",
+    label: "My personal learning",
+    items: personalLearningOfferings
+      .filter((offering) => Object.hasOwn(placements, offering.id))
+      .flatMap((offering) => [
+        {
+          path: personalLearningPath(offering.id),
+          label: offering.title,
+          detail: offering.organization + " · Personal Class",
+          keywords: offering.description,
+        },
+        ...offering.lessons.map((lesson) => ({
+          path: personalLearningPath(offering.id) + "?" + new URLSearchParams({ lesson: demoLessonId(lesson) }),
+          label: lesson,
+          detail: offering.title + " · Personal learning",
+        })),
+      ]),
+  });
   if (persona === "dashboard" || persona === "family") {
     const family = persona === "family";
     groups.push({

@@ -1,4 +1,4 @@
-import { learnerDataExport } from "./learner-data-export.ts";
+import { learnerDataExport, personalLearnerDataExport } from "./learner-data-export.ts";
 import { additionalWorkspaceRecords, conversationRecords, learnerResourceRecords } from "./workspace-record-index.ts";
 import { clearWorkDraft, restoreWorkDrafts, writeWorkDraft } from "./work-drafts.ts";
 import {
@@ -147,6 +147,25 @@ test("personal learning export includes own notes and released evidence only", (
   assert.equal(JSON.stringify(data).includes("scoringKey"), false);
   assert.equal(JSON.stringify(data).includes("workDrafts"), false);
   assert.equal(data.learnerId, "alex");
+});
+
+test("personal learning search and export are isolated from other learner portfolios", () => {
+  const state = initialState();
+  const group = (persona: "adult" | "olderAdult" | "teaching" | "family") =>
+    additionalWorkspaceRecords(state, persona).find((row) => row.id === "personal-learning-records");
+  assert.ok(group("adult")?.items.some((row) => row.label === "Financial Wellness"));
+  assert.equal(group("adult")?.items.some((row) => row.label === "Technology for Older Adults"), false);
+  assert.ok(group("olderAdult")?.items.some((row) => row.label === "Technology for Older Adults"));
+  assert.ok(group("teaching")?.items.some((row) => row.label === "Community Health Education"));
+  assert.equal(group("family"), undefined);
+  for (const row of group("adult")!.items) assert.equal(resolveRoute(row.path).kind, "personalLearningClass");
+  const adult = personalLearnerDataExport(state, "adult");
+  const older = personalLearnerDataExport(state, "olderAdult");
+  assert.equal(adult.classes.length, 2);
+  assert.equal(older.classes.length, 2);
+  assert.equal(adult.credentials.length, 2);
+  assert.equal(older.credentials.length, 0);
+  assert.equal(JSON.stringify(adult).includes("I compared independent sources"), false);
 });
 
 test("catalog destinations resolve; malformed and unknown routes do not", () => {
