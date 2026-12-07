@@ -406,7 +406,7 @@ try {
   await verifySurface("website-brand");
   await page.getByRole("button", { name: "View published website" }).click();
   await page.getByRole("heading", { name: "Community Learning Center", exact: true, level: 1 }).waitFor();
-  assert.equal(await page.getByRole("button", { name: "Register for AI & Digital Skills" }).isDisabled(), true);
+  assert.equal(await page.getByRole("button", { name: "Registered for AI & Digital Skills" }).isDisabled(), true);
   await page.reload();
   await page.getByRole("heading", { name: "Community Learning Center", exact: true, level: 1 }).waitFor();
   await verifySurface("published-website");
@@ -415,7 +415,9 @@ try {
   await page.getByRole("button", { name: "Enable enrollment" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Confirm enrollment activation" }).click();
   await page.goto(origin + "/#/website-preview/center");
-  await page.getByRole("button", { name: "Register for AI & Digital Skills" }).click();
+  // The earlier journey already enrolled this participant. The website must not offer duplicate registration.
+  assert.equal(await page.getByRole("button", { name: "Registered for AI & Digital Skills" }).isDisabled(), true);
+  await page.goto(origin + "/#/register/digital");
   await verifySurface("website-registration");
   await page.goto(origin + "/#/teaching/attendance");
   await page.getByRole("combobox", { name: "Attendance state" }).selectOption("Late");
