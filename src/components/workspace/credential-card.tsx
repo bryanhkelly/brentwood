@@ -1,7 +1,7 @@
 import { type ReactNode } from "react";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
-import { Grid, Stack } from "../ui/layout";
+import { Stack } from "../ui/layout";
 import { Link } from "../ui/link";
 import { Typography } from "../ui/typography";
 import { EmptyState } from "./empty-state";
@@ -106,7 +106,7 @@ export function CredentialCard({ record, href, onOpen }: {
   return (
     <article
       data-credential-card="compact"
-      className="flex w-full min-w-0 max-w-88 items-start gap-3 border border-border/70 bg-card p-3 transition-colors hover:border-border"
+      className="flex h-full w-full min-w-0 items-start gap-3 border border-border/70 bg-card p-3 transition-colors hover:border-border"
     >
       <div className="shrink-0">
         <CredentialArtwork kind={kind} motif={record.motif} imageSrc={record.artworkSrc} size="compact" />
@@ -124,8 +124,11 @@ export function CredentialCard({ record, href, onOpen }: {
             )}
           </div>
           <Typography as="p" variant="caption" tone="muted">
-            {record.detail || kindLabel} · {record.period}
+            {kindLabel} · {record.period}
           </Typography>
+          {record.detail && !["Skill badge", "Digital badge", "Certificate", "Certificate of completion"].includes(record.detail) && (
+            <Typography as="p" variant="caption">{record.detail}</Typography>
+          )}
           {record.result && <Typography as="p" variant="caption">{record.result}</Typography>}
           {record.status && <div><StatusBadge tone={record.status.tone}>{record.status.label}</StatusBadge></div>}
           {canOpen && <Button size="sm" variant="outline" onClick={onOpen}>View credential</Button>}
@@ -150,9 +153,12 @@ export function CredentialCollection({ records, recordHref, onOpen, empty }: {
   );
   return (
     <Stack gap="standard">
-      <Grid columns={4} gap="compact" align="start" aria-label="Badges and certificates">
+      <div
+        className="grid auto-rows-fr grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),18rem))] items-stretch gap-3"
+        aria-label="Badges and certificates"
+      >
         {ordered.map((record) => <CredentialCard key={record.id} record={record} href={recordHref?.(record.id)} onOpen={onOpen ? () => onOpen(record.id) : undefined} />)}
-      </Grid>
+      </div>
     </Stack>
   );
 }
