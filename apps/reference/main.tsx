@@ -41,7 +41,12 @@ import "../../src/library.css";
 import "../../src/fonts.css";
 import { restoreClassroomLearner } from "../../src/reference/fixtures/classroom-state";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
-import { activities } from "../../src/reference/fixtures/pilot-teaching";
+import { assignmentStatus, releasedGrade } from "./assignment-state";
+import { AssessmentExperience } from "./assessment-workflow";
+import { DailyAttendanceExperience } from "./daily-attendance";
+import { ClassroomEvidencePanel } from "./classroom-evidence-panel";
+import { disconnectDevice } from "./classroom-evidence";
+import { assessmentTitle } from "./assessment-state";
 import { launchSchedule } from "../../src/reference/fixtures/site-launch-state";
 import {
   accountSectionPath,
@@ -81,6 +86,9 @@ import {
   WorkspaceIntelligenceSummary,
 } from "./home-intelligence";
 import { extendedPages } from "./extended";
+import { CurrentIntelligence } from "./current-intelligence";
+import { LearnerResources } from "./resources";
+import { ConferenceExperience } from "./conferences";
 import { CommunityEventsExperience } from "./events";
 import { eventCounts, publicEvents } from "./event-state";
 import { publicEventPath } from "./routes";
@@ -275,7 +283,7 @@ function ClassExperience({
           {
             id: "resources",
             label: "Resources",
-            content: <Typography as="p">Session worksheet and practice guide.</Typography>,
+            content: <LearnerResources state={state} lesson={lesson.id} />,
           },
           {
             id: "notes",
@@ -498,6 +506,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           routes.dashboard,
           routes.learning,
           routes.assignments,
+          routes.assessmentAttempt,
           routes.grades,
           routes.attendance,
           routes.records,
@@ -636,11 +645,13 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           {
             id: "assignment-records",
             label: "Assignments",
-            items: activities.map((activity) => ({
-              path: assignmentPath(activity.id),
-              label: activity.label,
-              detail: pilotClass.title + " · " + activity.detail,
-            })),
+            items: state.assignments
+              .filter((record) => record.state === "published")
+              .map((record) => ({
+                path: assignmentPath(record.id),
+                label: record.title,
+                detail: pilotClass.title + " · " + record.max + " points",
+              })),
           },
           {
             id: "resource-records",
@@ -1000,25 +1011,43 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             href: "#/calendar/session/m3",
           },
         ]}
-        tasks={activities
-          .filter((activity) => activity.id !== "a1")
-          .map((activity) => ({
-            id: activity.id,
-            title: activity.label,
+        tasks={state.assignments
+          .filter((record) => record.state === "published" && !releasedGrade(record))
+          .map((record) => ({
+            id: record.id,
+            title: record.title,
             description: pilotClass.title,
-            status: "Assigned",
+            status: assignmentStatus(record),
             actionLabel: "View assignment",
             actionAllowed: true,
           }))}
         onTaskOpen={(id) => navigate(assignmentPath(id))}
         releasedGrades={[
-          {
-            id: "a1",
-            title: activities[0]!.label,
-            description: pilotClass.title,
-            meta: state.scores["alex:a1"] + " / " + activities[0]!.max,
-            href: "#" + routes.grades.path,
-          },
+          ...state.assignments.flatMap((record) => {
+            const grade = releasedGrade(record);
+            return grade
+              ? [
+                  {
+                    id: record.id,
+                    title: record.title,
+                    description: pilotClass.title,
+                    meta: grade.points + " / " + record.max,
+                    href: "#" + routes.grades.path,
+                  },
+                ]
+              : [];
+          }),
+          ...(state.assessment.released
+            ? [
+                {
+                  id: "assessment-pilot",
+                  title: assessmentTitle,
+                  description: pilotClass.title,
+                  meta: state.assessment.score + " / 5",
+                  href: "#" + routes.grades.path,
+                },
+              ]
+            : []),
         ]}
         community={[
           {
@@ -1508,7 +1537,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         onManageNotification={(item, action) =>
           saveAccountValues(manageNotification(accountValues, item, action, new Date().toISOString()))
         }
-        key={route.kind + activeRole + epoch + (route.kind === "messages" ? path : "")}
+        key={route.kind + activeRole + epoch + (route.kind === "messages" || route.kind === "assignments" ? path : "")}
         kind={route.kind as SharedKind}
         calendarDate={route.kind === "calendar" && "date" in route ? route.date : undefined}
         calendarScope={"scope" in route ? route.scope : undefined}
@@ -1614,8 +1643,22 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       <FacilitatorSessionExample
         key={epoch}
         projection={state.classroom}
-        onProjectionChange={(classroom) =>
-          update({ ...state, classroom, classroomLearner: restoreClassroomLearner(state.classroomLearner, classroom) })
+        onProjectionChange={(classroom) => {
+          const classroomLearner = restoreClassroomLearner(state.classroomLearner, classroom);
+          update({
+            ...state,
+            classroom,
+            classroomLearner,
+            classroomEvidence: classroomLearner.pairedCode
+              ? state.classroomEvidence
+              : disconnectDevice(state.classroomEvidence),
+          });
+        }}
+        participation={
+          <ClassroomEvidencePanel
+            state={state.classroomEvidence}
+            update={(classroomEvidence) => update({ ...state, classroomEvidence })}
+          />
         }
         onOpenDisplay={() => navigate(routes.display.path)}
       />
@@ -1692,6 +1735,36 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         go={navigate}
       />
     );
+  } else if (route.kind === "conferences") {
+    page = (
+      <ConferenceExperience
+        key={epoch + activeRole}
+        state={state.conferences}
+        persona={activeRole}
+        update={(conferences) => update({ ...state, conferences })}
+      />
+    );
+  } else if (route.kind === "scoring" || route.kind === "assessmentAttempt") {
+    page = (
+      <AssessmentExperience
+        key={route.kind + epoch}
+        learner={route.kind === "assessmentAttempt"}
+        state={state.assessment}
+        update={(assessment) => update({ ...state, assessment })}
+      />
+    );
+  } else if (route.kind === "staffAttendance") {
+    page = (
+      <DailyAttendanceExperience
+        key={epoch}
+        staff
+        state={state.dailyAttendance}
+        update={(dailyAttendance) => update({ ...state, dailyAttendance })}
+      />
+    );
+  } else if (route.kind === "intelligence" || route.kind === "geography" || route.kind === "funding" || route.kind === "impact" || route.kind === "reports" || route.kind === "analysis") {
+    const Example = extendedPages[route.kind];
+    page = <CurrentIntelligence key={route.kind + epoch} kind={route.kind} state={state} asOf={notificationClock} historicalExample={<Example />} go={navigate} />;
   } else if (isExtended) {
     const Experience = extendedPages[route.kind as keyof typeof extendedPages];
     page = <Experience key={route.kind + epoch} />;

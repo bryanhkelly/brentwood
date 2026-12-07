@@ -22,6 +22,8 @@ export type CurriculumSnapshot = {
   draft: CurriculumContent[];
   versions: CurriculumVersion[];
   published: number | null;
+  review?: { decision: "approved" | "rejected"; items: CurriculumContent[] };
+  withdrawals?: { version: number; reason: string }[];
 };
 
 export const initialCurriculumSnapshot: CurriculumSnapshot = {
@@ -47,6 +49,30 @@ export function validCurriculum(items: readonly CurriculumContent[]) {
   );
 }
 
+export function reviewCurriculum(state: CurriculumSnapshot, decision: "approved" | "rejected"): CurriculumSnapshot {
+  if (!validCurriculum(state.draft)) return state;
+  return { ...state, review: { decision, items: state.draft.map((item) => ({ ...item })) } };
+}
+
+export function curriculumReviewDecision(state: CurriculumSnapshot) {
+  return JSON.stringify(state.review?.items) === JSON.stringify(state.draft) ? state.review?.decision : undefined;
+}
+
+export function isCurriculumWithdrawn(state: CurriculumSnapshot, version: number) {
+  return state.withdrawals?.some((item) => item.version === version) ?? false;
+}
+
+export function withdrawCurriculum(state: CurriculumSnapshot, reason: string): CurriculumSnapshot {
+  const version = state.published;
+  if (version === null || !reason.trim() || isCurriculumWithdrawn(state, version)) return state;
+  return {
+    ...state,
+    published: null,
+    withdrawals: [...(state.withdrawals ?? []), { version, reason: reason.trim().slice(0, 1000) }],
+  };
+}
+
+/** Fixture helper for already reviewed seeded records. Interactive publication uses publishReviewedCurriculum. */
 export function publishCurriculum(state: CurriculumSnapshot): CurriculumSnapshot {
   if (!validCurriculum(state.draft)) return state;
   const latest = state.versions.at(-1);
@@ -57,6 +83,11 @@ export function publishCurriculum(state: CurriculumSnapshot): CurriculumSnapshot
     versions: [...state.versions, { id, items: state.draft.map((item) => ({ ...item })) }],
     published: id,
   };
+}
+
+export function publishReviewedCurriculum(state: CurriculumSnapshot): CurriculumSnapshot {
+  if (curriculumReviewDecision(state) !== "approved") return state;
+  return publishCurriculum(state);
 }
 
 function restoreContent(raw: unknown): CurriculumContent[] {
@@ -83,10 +114,35 @@ export function restoreCurriculum(raw: unknown): CurriculumSnapshot {
       if (items.length) versions.push({ id: version.id, items });
     }
   }
+  const reviewItems = restoreContent(value.review?.items);
+  const review =
+    reviewItems.length && (value.review?.decision === "approved" || value.review?.decision === "rejected")
+      ? { decision: value.review.decision, items: reviewItems }
+      : undefined;
+  const withdrawals: NonNullable<CurriculumSnapshot["withdrawals"]> = [];
+  if (Array.isArray(value.withdrawals)) {
+    for (const item of value.withdrawals) {
+      if (
+        item &&
+        versions.some((version) => version.id === item.version) &&
+        !withdrawals.some((entry) => entry.version === item.version) &&
+        typeof item.reason === "string" &&
+        item.reason.trim()
+      ) {
+        withdrawals.push({ version: item.version, reason: item.reason.trim().slice(0, 1000) });
+      }
+    }
+  }
   return {
     draft: draft.length ? draft : initialCurriculum,
     versions,
-    published: versions.some((version) => version.id === value.published) ? value.published! : null,
+    published:
+      versions.some((version) => version.id === value.published) &&
+      !withdrawals.some((item) => item.version === value.published)
+        ? value.published!
+        : null,
+    ...(review ? { review } : {}),
+    ...(withdrawals.length ? { withdrawals } : {}),
   };
 }
 

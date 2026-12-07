@@ -627,6 +627,7 @@ try {
   }
   await page.goto(origin + "/#/curriculum");
   await page.getByRole("link", { name: "AI & Digital Skills", exact: true }).click();
+  await page.getByRole("button", { name: "Approve saved draft" }).click();
   await page.getByRole("button", { name: "Publish saved curriculum" }).click();
   await page.getByText("Published version 1", { exact: true }).waitFor();
   await page.goto(origin + "/#/catalog");
@@ -638,6 +639,7 @@ try {
   await page.getByRole("textbox", { name: /Section title/ }).fill("Revised introduction");
   assert.equal(await page.getByRole("button", { name: "Publish saved curriculum" }).isDisabled(), true);
   await page.getByRole("button", { name: "Save draft" }).click();
+  await page.getByRole("button", { name: "Approve saved draft" }).click();
   await page.getByRole("button", { name: "Publish saved curriculum" }).click();
   await page.getByText("Published version 2", { exact: true }).waitFor();
   await page.goto(origin + "/#/catalog");
@@ -953,6 +955,9 @@ try {
   await verifySurface("published-website");
   await page.goto(origin + "/#/organizations/community/sites/center/launch");
   await stages.getByRole("button", { name: "Open", exact: true }).click();
+  assert.equal(await page.getByRole("button", { name: "Enable enrollment" }).isDisabled(), true);
+  await page.getByLabel("Authorization reason").fill("Independent fictional operating review");
+  await page.getByRole("button", { name: "Grant example operating authorization" }).click();
   await page.getByRole("button", { name: "Enable enrollment" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Confirm enrollment activation" }).click();
   await page.goto(origin + "/#/website-preview/center");
@@ -1030,6 +1035,26 @@ try {
   await page.goto(origin + "/#/learning/credentials");
   await page.getByText("Noncredit workshop completion", { exact: true }).waitFor();
   await verifySurface("confirmed-completion");
+  await page.goto(origin + "/#/completion");
+  await page.getByLabel("Simulated credential responsibility").selectOption("reference-author");
+  await page.getByLabel("Credential title").fill("Digital skills badge");
+  await page.getByLabel("Credential type").selectOption("digital_badge");
+  await page.getByRole("button", { name: "Create credential draft" }).click();
+  assert.equal(await page.getByRole("button", { name: "Approve and publish Digital skills badge" }).isDisabled(), true);
+  await page.getByLabel("Simulated credential responsibility").selectOption("reference-approver");
+  await page.getByRole("button", { name: "Approve and publish Digital skills badge" }).click();
+  await page.getByLabel("Credential version to issue").selectOption("definition-1-1");
+  await page.getByLabel("Simulated credential responsibility").selectOption("reference-issuer");
+  await page.getByRole("button", { name: "Issue completion achievement" }).click();
+  await page.goto(origin + "/#/learning/credentials");
+  await page.getByText("Digital skills badge", { exact: true }).waitFor();
+  await page.goto(origin + "/#/completion");
+  await page.getByLabel("Simulated credential responsibility").selectOption("reference-revoker");
+  await page.getByLabel("Revocation reason").fill("Issuer correction");
+  await page.getByRole("button", { name: "Revoke award 2" }).click();
+  await page.goto(origin + "/#/learning/credentials");
+  await page.getByRole("row").filter({ hasText: "Digital skills badge" }).getByText("Revoked").waitFor();
+
   await page.getByRole("button", { name: "Account menu" }).click();
   await page.getByRole("menuitem", { name: "Sign out", exact: true }).click();
   await page.getByRole("heading", { name: "Sign in to Becomuna" }).waitFor();
@@ -1052,6 +1077,7 @@ try {
   await verifySurface("independent-educator-practice");
   await page.goto(origin + "/#/teaching/curriculum");
   await page.getByRole("link", { name: "AI for Small Business", exact: true }).click();
+  await page.getByRole("button", { name: "Approve saved draft" }).click();
   await page.getByRole("button", { name: "Publish saved curriculum" }).click();
   await page.getByText("Published version 1", { exact: true }).waitFor();
   await verifySurface("independent-educator-curriculum");
@@ -1292,6 +1318,9 @@ try {
   await page.getByRole("button", { name: "Open registrar review" }).click();
   assert.equal(await page.getByRole("button", { name: "Issue academic transcript" }).isDisabled(), true);
   await page.getByRole("button", { name: "Release academic grades" }).click();
+  assert.equal(await page.getByRole("button", { name: "Issue academic transcript" }).isDisabled(), true);
+  await page.getByRole("button", { name: "Adopt official academic grade" }).click();
+  await page.getByRole("button", { name: "Award academic credit" }).click();
   await page.getByRole("button", { name: "Release report card" }).click();
   await page.getByRole("button", { name: "Issue academic transcript" }).click();
   await page.goto(origin + "/#/family/report-cards");
@@ -1314,6 +1343,107 @@ try {
   await page
     .getByText("Local Congregation · fictional records · Current reference snapshot", { exact: true })
     .waitFor();
+  // Conference actions are shared across guardian and teacher workspaces.
+  await page.goto(origin + "/#/family");
+  await page.goto(origin + "/#/conferences");
+  await page.getByRole("button", { name: "Dec 11 · 2:00 PM Pacific" }).click();
+  await page.getByRole("button", { name: "Reschedule booking" }).click();
+  await page.goto(origin + "/#/teaching");
+  await page.goto(origin + "/#/conferences");
+  await page.getByRole("button", { name: "Learning progress conference", exact: true }).last().click();
+  await page.getByRole("textbox", { name: "Conference note" }).fill("Private preparation");
+  await page.getByRole("button", { name: "Save preparation" }).click();
+  await page.goto(origin + "/#/family");
+  await page.goto(origin + "/#/conferences");
+  await page.getByRole("button", { name: "Learning progress conference", exact: true }).last().click();
+  assert.equal(await page.getByText("Private preparation", { exact: true }).count(), 0);
+  await page.goto(origin + "/#/teaching");
+  await page.goto(origin + "/#/conferences");
+  await page.getByRole("button", { name: "Learning progress conference", exact: true }).last().click();
+  await page.getByRole("textbox", { name: "Conference note" }).fill("Reviewed progress together");
+  await page.getByLabel("Note visibility").selectOption("authorized_participants");
+  await page.getByRole("button", { name: "Record held conference" }).click();
+  await page.goto(origin + "/#/family");
+  await page.goto(origin + "/#/conferences");
+  await page.reload();
+  await page.getByRole("button", { name: "Learning progress conference", exact: true }).last().click();
+  await page.getByText("Reviewed progress together", { exact: true }).waitFor();
+
+  // Author, publish, submit, finalize and release the same assignment across workspaces.
+  await page.goto(origin + "/#/teaching");
+  await page.goto(origin + "/#/learning/assignments");
+  await page.getByRole("button", { name: "Create assignment", exact: true }).click();
+  await page.getByLabel("Assignment title").fill("Evidence practice journey");
+  await page.getByLabel("Instructions").fill("Compare two independent sources.");
+  await page.getByLabel("Maximum points").fill("10");
+  await page.getByRole("button", { name: "Save assignment draft" }).click();
+  await page.waitForURL("**/#/learning/assignments/a4");
+  await page.goto(origin + "/#/");
+  await page.goto(origin + "/#/learning/assignments/a4");
+  await page.getByText("This assignment is unavailable in your workspace.").waitFor();
+  await page.goto(origin + "/#/teaching");
+  await page.goto(origin + "/#/learning/assignments/a4");
+  await page.getByRole("button", { name: "Publish assignment" }).click();
+  await page.goto(origin + "/#/");
+  await page.goto(origin + "/#/learning/assignments/a4");
+  await page.getByLabel("Your response").fill("I verified both sources.");
+  await page.getByRole("button", { name: "Submit assignment" }).click();
+  await page.goto(origin + "/#/teaching");
+  await page.goto(origin + "/#/learning/assignments/a4");
+  await page.getByLabel("Points awarded").fill("8");
+  await page.getByLabel("Feedback", { exact: true }).fill("Good independent comparison.");
+  await page.getByRole("button", { name: "Finalize grade" }).click();
+  await page.goto(origin + "/#/family");
+  await page.goto(origin + "/#/learning/assignments/a4");
+  assert.equal(await page.getByText("Good independent comparison.", { exact: true }).count(), 0);
+  await page.goto(origin + "/#/teaching");
+  await page.goto(origin + "/#/learning/assignments/a4");
+  await page.getByRole("button", { name: "Release grade" }).click();
+  await page.goto(origin + "/#/");
+  await page.goto(origin + "/#/learning/grades");
+  await page.getByRole("row", { name: /Evidence practice journey.*8 \/ 10/ }).waitFor();
+  await page.reload();
+  await page.getByRole("row", { name: /Evidence practice journey.*8 \/ 10/ }).waitFor();
+
+  // Assessment authoring, access, scoring and release all consume the same fictional record.
+  await page.goto(origin + "/#/learning/assessments/pilot");
+  assert.equal(await page.getByRole("button", { name: "Start assessment" }).isDisabled(), true);
+  await page.goto(origin + "/#/assessment-scoring/pilot");
+  for (const command of [
+    "Author assessment item",
+    "Publish item version",
+    "Author assessment form",
+    "Publish assessment form",
+    "Create administration",
+    "Open administration",
+    "Appoint scorer",
+    "Grant assessment access",
+  ]) {
+    await page.getByRole("button", { name: command, exact: true }).click();
+  }
+  await page.goto(origin + "/#/learning/assessments/pilot");
+  await page.getByRole("button", { name: "Start assessment" }).click();
+  await page.getByLabel("Assessment response").fill("Compare independent evidence and verify the original source.");
+  await page.getByRole("button", { name: "Save response" }).click();
+  await page.reload();
+  await page.getByRole("button", { name: "Review submission" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Submit assessment" }).click();
+  await page.goto(origin + "/#/assessment-scoring/pilot");
+  await page.getByLabel("Awarded points (maximum 5)").fill("4");
+  await page.getByRole("button", { name: "Record score" }).click();
+  await page.getByRole("button", { name: /Finalize attempt/ }).click();
+  await page.getByRole("button", { name: "Accept result" }).click();
+  await page.getByRole("button", { name: "Adopt into gradebook" }).click();
+  await page.goto(origin + "/#/learning/assessments/pilot");
+  await page.getByText("Your result has not been released.").waitFor();
+  await page.goto(origin + "/#/assessment-scoring/pilot");
+  await page.getByRole("button", { name: "Release assessment grade" }).click();
+  await page.goto(origin + "/#/");
+  await page.goto(origin + "/#/learning/grades");
+  await page.getByRole("row", { name: /Digital information skills assessment.*4 \/ 5/ }).waitFor();
+  await page.reload();
+  await page.getByRole("row", { name: /Digital information skills assessment.*4 \/ 5/ }).waitFor();
+
   // System broadcasts are separate from personal notification receipts.
   await page.goto(origin + "/#/platform/accounts");
   await page.getByRole("button", { name: "System announcements", exact: true }).click();
@@ -1341,6 +1471,27 @@ try {
   await announcements.getByRole("button", { name: "Close", exact: true }).click();
   await page.goto(origin + "/#/learning");
   assert.equal(await broadcasts.getByText("Learner service bulletin").count(), 0);
+  // A family notice, daily record and approved excuse are separate persistent operations.
+  await page.goto(origin + "/#/family/attendance");
+  await page.getByLabel("Absence notice reason").fill("Medical appointment");
+  await page.getByRole("button", { name: "Report absence for Dec 7" }).click();
+  await page.goto(origin + "/#/teaching/attendance");
+  await page.getByRole("button", { name: "Acknowledge absence notice" }).click();
+  await page.getByRole("button", { name: "Record daily attendance", exact: true }).click();
+  await page.getByLabel("New attendance state").selectOption("absent");
+  await page.getByLabel("Attendance evidence").fill("Staff observation");
+  await page.getByRole("button", { name: "Save attendance record" }).click();
+  await page.goto(origin + "/#/family/attendance");
+  await page.getByRole("button", { name: "Request excuse · Dec 7, 2026" }).click();
+  await page.getByLabel("Excuse reason").fill("Medical appointment");
+  await page.getByRole("button", { name: "Submit excuse request" }).click();
+  await page.goto(origin + "/#/teaching/attendance");
+  await page.getByLabel("Excuse review reason").fill("Verified explanation");
+  await page.getByRole("button", { name: "Approve excuse" }).click();
+  await page.goto(origin + "/#/family/attendance");
+  await page.reload();
+  await page.getByRole("row", { name: /Dec 7, 2026.*Excused/ }).waitFor();
+
   assert.deepEqual(external, [], "Reference app attempted external network access");
   assert.deepEqual(errors, [], "Reference app raised browser errors");
   console.log("Reference learner journey passed");

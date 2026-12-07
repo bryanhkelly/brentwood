@@ -51,12 +51,12 @@ import {
   type CalendarScope,
 } from "./routes";
 import { instructorFor, type PilotState } from "./state";
-import { activities } from "../../src/reference/fixtures/pilot-teaching";
 import { canViewEvent, canRegisterEvent, changeEvent, eventCounts } from "./event-state";
 import { communityEventPath } from "./routes";
 import { serviceSlots } from "./professional-state";
 import { roomAssignments, roomName } from "./room-supervision";
 import { liveRoomPath } from "./routes";
+import { conferenceSlots } from "./conference-state";
 
 const demoToday = "2026-12-06";
 const scopeLabels: Record<CalendarScope, string> = {
@@ -206,31 +206,39 @@ export function projectCalendar(state: PilotState, persona: Persona): Entry[] {
   }
   if (academic) {
     rows.push(
-      ...activities
-        .filter((activity) => activity.dueDate)
+      ...state.assignments
+        .filter((activity) => activity.state === "published" && activity.dueDate)
         .map((activity): Entry => ({
           id: "due-" + activity.id,
           date: activity.dueDate!,
-          title: activity.label,
+          title: activity.title,
           assignmentId: activity.id,
           timeLabel: "Due 5:00 PM",
           startMinute: 1020,
           sourceLabel: "Assignments",
-          description: pilotClass.title + " · " + activity.detail,
+          description: pilotClass.title + " · " + activity.max + " points",
           organizer: instructorFor(state).name,
         })),
-      {
-        id: "conf-1",
-        date: "2026-12-10",
+    );
+  }
+  if (persona === "family" || persona === "teaching") {
+    for (const booking of state.conferences.bookings) {
+      const slot = conferenceSlots.find((item) => item.id === booking.slotId);
+      if (!slot || booking.state === "cancelled") continue;
+      rows.push({
+        id: booking.id,
+        date: slot.date,
         title: "Learning progress conference",
-        timeLabel: "3:00–3:30 PM",
-        startMinute: 900,
-        endMinute: 930,
+        timeLabel: clock(slot.start) + "–" + clock(slot.end),
+        startMinute: slot.start,
+        endMinute: slot.end,
         sourceLabel: "Conferences",
         organizer: instructorFor(state).name,
         location: "Online appointment",
-      },
-    );
+        destination: routes.conferences.path,
+        blocksTime: booking.state === "booked",
+      });
+    }
   }
   rows.push(
     ...state.communityEvents

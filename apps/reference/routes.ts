@@ -363,6 +363,12 @@ export const routes = {
     label: "Classroom Connect",
     icon: "class",
   },
+  assessmentAttempt: {
+    path: "/learning/assessments/pilot",
+    catalogId: "learner.work",
+    label: "Assessment",
+    icon: "assessment",
+  },
   scoring: {
     path: "/assessment-scoring/pilot",
     catalogId: "instruction.scoring",
@@ -518,8 +524,8 @@ export function learnerRecordPath(kind: LearnerRecordKind, id?: string, family =
   return path + (id ? "?" + new URLSearchParams({ record: id }).toString() : "");
 }
 
-export function messageThreadPath() {
-  return routes.messages.path + "?thread=welcome";
+export function messageThreadPath(id = "welcome") {
+  return routes.messages.path + "?thread=" + encodeURIComponent(id);
 }
 
 export const accountSections = [
@@ -605,7 +611,9 @@ export function resolveRoute(path: string) {
     } as const;
   }
   const [recordPath, recordQuery] = path.split("?", 2);
-  if (path === messageThreadPath()) return { kind: "messages", threadId: "welcome" } as const;
+  const messageThread = new URLSearchParams(recordQuery).get("thread");
+  if (recordPath === routes.messages.path && messageThread && /^(welcome|thread-\d+)$/.test(messageThread))
+    return { kind: "messages", threadId: messageThread } as const;
   const selectedRecord = new URLSearchParams(recordQuery).get("record");
   if (selectedRecord && /^[a-zA-Z0-9_-]{1,180}$/.test(selectedRecord)) {
     if (recordPath === routes.grades.path) return { kind: "grades", learnerRecordId: selectedRecord } as const;
@@ -639,7 +647,7 @@ export function resolveRoute(path: string) {
     }
     return { kind: "missing" } as const;
   }
-  const assignment = /^\/learning\/assignments\/(a[1-3])$/.exec(recordPath!);
+  const assignment = /^\/learning\/assignments\/(a[1-9]\d*)$/.exec(recordPath!);
   if (assignment)
     return {
       kind: "assignments",
@@ -782,6 +790,7 @@ export function resolveRoute(path: string) {
   if (path === "/assessment-scoring/demo-secondary") return { kind: "academicScoring" } as const;
   if (path === "/academic-records/demo-secondary") return { kind: "academicIssuance" } as const;
   if (path === routes.scoring.path) return { kind: "scoring" } as const;
+  if (path === routes.assessmentAttempt.path) return { kind: "assessmentAttempt" } as const;
   if (path === routes.course.path) return { kind: "course" } as const;
   if (path === routes.studyGroup.path) return { kind: "studyGroup" } as const;
   if (path === routes.professional.path) return { kind: "professional" } as const;

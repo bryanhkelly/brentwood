@@ -3,6 +3,7 @@ import { ClassroomConnectPage, type AssessmentResponse, type PairingCommandState
 import { classroomPromptKey, restoreClassroomLearner } from "../../src/reference/fixtures/classroom-state";
 import type { PilotState } from "./state";
 import { classPath } from "./routes";
+import { connectDevice, disconnectDevice, heartbeatDevice, recordClassroomResponse } from "./classroom-evidence";
 
 export function ClassroomConnectExperience({
   state,
@@ -19,7 +20,9 @@ export function ClassroomConnectExperience({
   const learner = restoreClassroomLearner(state.classroomLearner, state.classroom);
   const prompt = state.classroom.prompt;
   const key = classroomPromptKey(prompt);
-  const answer = learner.response?.value ?? (draft.key === key ? draft.value : "");
+  const receipt = state.classroomEvidence.responses.find((item) => item.releaseKey === key);
+  const savedAnswer = learner.response?.value ?? receipt?.response;
+  const answer = savedAnswer ?? (draft.key === key ? draft.value : "");
   const valid =
     typeof answer === "string" &&
     !!answer.trim() &&
@@ -42,15 +45,28 @@ export function ClassroomConnectExperience({
             setCommand({ kind: "failed", detail: "The example code is not current." });
             return;
           }
-          update({ ...state, classroomLearner: { pairedCode: join.code, response: null } });
+          update({
+            ...state,
+            classroomLearner: { pairedCode: join.code, response: null },
+            classroomEvidence: connectDevice(state.classroomEvidence),
+          });
           setCommand({ kind: "accepted", detail: "Example device connected." });
         },
         onLeave: () => {
-          update({ ...state, classroomLearner: { pairedCode: null, response: null } });
+          update({
+            ...state,
+            classroomLearner: { pairedCode: null, response: null },
+            classroomEvidence: disconnectDevice(state.classroomEvidence),
+          });
           setCode("");
           setCommand({ kind: "idle" });
         },
-        onRecheck: () => setCommand({ kind: "idle" }),
+        onRecheck: () => {
+          if (learner.pairedCode) {
+            update({ ...state, classroomEvidence: heartbeatDevice(state.classroomEvidence) });
+            setCommand({ kind: "accepted", detail: "Connection heartbeat recorded." });
+          } else setCommand({ kind: "idle" });
+        },
       }}
       response={{
         state:
@@ -67,14 +83,17 @@ export function ClassroomConnectExperience({
             : { kind: "waiting", detail: "Pair with the facilitator and wait for a released question." },
         value: answer,
         onChange: (value) => setDraft({ key, value }),
-        command: learner.response ? { kind: "accepted", detail: "Response recorded privately." } : { kind: "idle" },
-        canSubmit: !!learner.pairedCode && !!prompt,
+        command: savedAnswer ? { kind: "accepted", detail: "Response recorded privately." } : { kind: "idle" },
+        canSubmit: !!learner.pairedCode && !!prompt && !savedAnswer,
         valid,
         onSubmit: () => {
-          if (!valid || typeof answer !== "string" || !learner.pairedCode || !prompt || learner.response) return;
+          if (!valid || typeof answer !== "string" || !learner.pairedCode || !prompt || savedAnswer) return;
+          const evidence = recordClassroomResponse(state.classroomEvidence, prompt, answer);
+          if (evidence === state.classroomEvidence) return;
           update({
             ...state,
             classroomLearner: { ...learner, response: { promptKey: key, value: answer.trim().slice(0, 1000) } },
+            classroomEvidence: evidence,
           });
         },
       }}

@@ -23,3 +23,22 @@ function Example() {
 }
 
 export const Reference: Story = { render: () => <Example /> };
+
+export const PublishedVersion: Story = {
+  render: () => (
+    <SurveyAdministrationPage
+      title="Workshop survey"
+      open={false}
+      responseCount={0}
+      onOpenChange={() => {}}
+      onPreview={() => {}}
+      workflow={{
+        status: "Published version",
+        question: "What helped you learn?",
+        action: "Create campaign",
+        invitationIssued: false,
+        onAdvance: () => {},
+      }}
+    />
+  ),
+};

@@ -71,6 +71,7 @@ export type WebsiteBrandPageProps = {
   onReturn?: () => void;
   onPublicPreview?: () => void;
   footnote?: string;
+  publicationControls?: ReactNode;
 };
 
 /** Controlled website editing presentation, not a public site renderer or publication service. */
@@ -106,6 +107,7 @@ export function WebsiteBrandPage({
   onReturn,
   onPublicPreview,
   footnote,
+  publicationControls,
 }: WebsiteBrandPageProps) {
   const titleId = useId();
   const steps = [
@@ -714,6 +716,7 @@ export function WebsiteBrandPage({
           </Button>
           {step < steps.length - 1 && <Button onClick={() => changeStep(step + 1)}>Continue</Button>}
         </ActionFooter>
+        {step === steps.length - 1 && publicationControls}
         {footnote && (
           <Typography as="p" variant="caption" tone="muted">
             {footnote}

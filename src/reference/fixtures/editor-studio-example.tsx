@@ -1,9 +1,21 @@
 import { useState } from "react";
-import { Button, CurriculumPage, Inline, StatusBadge, type CurriculumContent } from "../../index";
+import {
+  ActionDialog,
+  Button,
+  CurriculumPage,
+  Field,
+  Inline,
+  Input,
+  StatusBadge,
+  type CurriculumContent,
+} from "../../index";
 import {
   initialCurriculumSnapshot,
   invalidCurriculumPoints,
-  publishCurriculum,
+  curriculumReviewDecision,
+  publishReviewedCurriculum,
+  reviewCurriculum,
+  withdrawCurriculum,
   type CurriculumSnapshot,
 } from "./curriculum-state";
 
@@ -36,6 +48,10 @@ export function Editor({
   const dirty = JSON.stringify(items) !== JSON.stringify(saved);
   const [notice, setNotice] = useState("");
   const [invalid, setInvalid] = useState(false);
+  const [withdrawing, setWithdrawing] = useState(false);
+  const [withdrawalReason, setWithdrawalReason] = useState("");
+  const decision = curriculumReviewDecision(current);
+  const alreadyPublished = JSON.stringify(current.versions.at(-1)?.items) === JSON.stringify(saved);
   const [focusRequest, setFocusRequest] = useState<{ field: "title" | "body" | "points" } | null>(null);
   const setFocusField = (field: "title" | "body" | "points") => setFocusRequest({ field });
   function update(field: "title" | "body" | "points", value: string) {
@@ -62,7 +78,9 @@ export function Editor({
       setFocusField(!bad.title.trim() ? "title" : !bad.body.trim() ? "body" : "points");
       return;
     }
-    persist({ ...current, draft: items });
+    const next = { ...current, draft: items };
+    delete next.review;
+    persist(next);
     setInvalid(false);
     setNotice("Example content draft saved.");
   }
@@ -108,12 +126,66 @@ export function Editor({
           {current.published !== null && (
             <StatusBadge tone="success">Published version {current.published}</StatusBadge>
           )}
+          {decision && !alreadyPublished && (
+            <StatusBadge tone={decision === "approved" ? "success" : "attention"}>
+              {decision === "approved" ? "Review approved" : "Review rejected"}
+            </StatusBadge>
+          )}
+          {current.published === null && !!current.withdrawals?.length && (
+            <StatusBadge tone="attention">Withdrawn from new adoption</StatusBadge>
+          )}
           <Button
-            disabled={dirty || JSON.stringify(current.versions.at(-1)?.items) === JSON.stringify(saved)}
-            onClick={() => persist(publishCurriculum(current))}
+            variant="outline"
+            disabled={dirty || alreadyPublished || decision === "approved"}
+            onClick={() => persist(reviewCurriculum(current, "approved"))}
+          >
+            Approve saved draft
+          </Button>
+          <Button
+            variant="outline"
+            disabled={dirty || alreadyPublished || decision === "rejected"}
+            onClick={() => persist(reviewCurriculum(current, "rejected"))}
+          >
+            Reject saved draft
+          </Button>
+          <Button
+            disabled={dirty || alreadyPublished || decision !== "approved"}
+            onClick={() => persist(publishReviewedCurriculum(current))}
           >
             Publish saved curriculum
           </Button>
+          {current.published !== null && (
+            <Button
+              variant="outline"
+              onClick={() => {
+                setWithdrawalReason("");
+                setWithdrawing(true);
+              }}
+            >
+              Withdraw version
+            </Button>
+          )}
+          <ActionDialog
+            open={withdrawing}
+            onClose={() => setWithdrawing(false)}
+            title="Withdraw published curriculum?"
+            description="Prevent new adoption of this version. Existing pinned classes retain their published content."
+            confirmLabel="Confirm withdrawal"
+            confirmDisabled={!withdrawalReason.trim()}
+            destructive
+            onConfirm={() => {
+              persist(withdrawCurriculum(current, withdrawalReason));
+              setWithdrawing(false);
+            }}
+          >
+            <Field label="Withdrawal reason" required>
+              <Input
+                maxLength={1000}
+                value={withdrawalReason}
+                onChange={(event) => setWithdrawalReason(event.target.value)}
+              />
+            </Field>
+          </ActionDialog>
         </Inline>
       }
     />

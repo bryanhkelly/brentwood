@@ -429,6 +429,9 @@ export type PlatformAccountsPageProps = {
   onRevoke: () => void;
   onInspect: () => void;
   onDismissToast: (id: string) => void;
+  authorityControls?: ReactNode;
+  invitationAllowed?: boolean;
+  revokeAllowed?: boolean;
 };
 export function PlatformAccountsPage({
   subtitle,
@@ -453,6 +456,9 @@ export function PlatformAccountsPage({
   onRevoke,
   onInspect,
   onDismissToast,
+  authorityControls,
+  invitationAllowed,
+  revokeAllowed,
 }: PlatformAccountsPageProps) {
   const titleId = useId();
   return (
@@ -513,8 +519,8 @@ export function PlatformAccountsPage({
                 </Select>
               </Field>
               <Inline>
-                <Button disabled={!selected} onClick={onSave}>
-                  Save role grant
+                <Button disabled={invitationAllowed === undefined ? !selected : !invitationAllowed} onClick={onSave}>
+                  {invitationAllowed === undefined ? "Save role grant" : "Create role invitation"}
                 </Button>
                 <OverflowMenu
                   label="Grant actions"
@@ -524,7 +530,7 @@ export function PlatformAccountsPage({
                       id: "revoke",
                       label: "Revoke access",
                       destructive: true,
-                      disabled: !selected || selected.state === "Revoked",
+                      disabled: revokeAllowed === false || !selected || selected.state === "Revoked",
                     },
                   ]}
                   onSelect={(id) => {
@@ -555,6 +561,7 @@ export function PlatformAccountsPage({
             </Stack>
           </Panel>
         </Grid>
+        {authorityControls}
       </Stack>
       <ToastRegion toasts={toasts} onDismiss={onDismissToast} />
     </PageFrame>

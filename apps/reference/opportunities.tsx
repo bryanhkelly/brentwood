@@ -20,9 +20,13 @@ import {
   Textarea,
   Typography,
 } from "@becomuna/brentwood";
-import { practiceSiteName, practiceSites, type PracticeSite } from "./educator-state";
+import { money, practiceSiteName, practiceSites, type PracticeSite } from "./educator-state";
 import {
   advanceCandidate,
+  awardFunding,
+  fundingBalance,
+  submitFundingClaim,
+  reconcileFundingClaim,
   closeOpportunity,
   createOpportunity,
   deployCandidate,
@@ -65,6 +69,8 @@ export function OpportunityExperience({
   const [statement, setStatement] = useState("");
   const [review, setReview] = useState("");
   const [classId, setClassId] = useState("");
+  const [fundingAmount, setFundingAmount] = useState("1000");
+  const [fundingEvidence, setFundingEvidence] = useState("");
   const [confirm, setConfirm] = useState<"selected" | "not-selected" | "deployed" | "closed" | null>(null);
   const data = state.opportunities;
   const network = kind === "networkOpportunities";
@@ -590,6 +596,51 @@ export function OpportunityExperience({
             </Panel>
           </Grid>
         )}
+        {(network || operator) && opportunity?.method === "native" && candidate?.stage === "deployed" && (() => {
+          const award = data.fundingAwards?.find((row) => row.candidateId === candidate.id);
+          const amountCents = /^\d+(?:\.\d{1,2})?$/.test(fundingAmount) ? Math.round(Number(fundingAmount) * 100) : 0;
+          const balance = award ? fundingBalance(data, award.id) : undefined;
+          const next = network
+            ? awardFunding(data, candidate.id, amountCents, fundingEvidence, "sponsor")
+            : award ? submitFundingClaim(data, award.id, site, amountCents, fundingEvidence) : data;
+          return (
+            <Panel title="Sponsored funding" description="Fictional award, expense claims and reconciled disbursements are independent records. No external sponsor decision or cash transfer.">
+              <Stack>
+                {award && balance ? (
+                  <>
+                    <RecordFacts items={[
+                      { label: "Award", value: award.id },
+                      { label: "Committed funding", value: money(balance.awarded) },
+                      { label: "Claims submitted", value: money(balance.claimed) },
+                      { label: "Reconciled disbursements", value: money(balance.reconciled) },
+                      { label: "Unclaimed commitment", value: money(balance.available) },
+                    ]} />
+                    {(data.fundingClaims ?? []).filter((row) => row.awardId === award.id).map((row) => (
+                      <Stack key={row.id}>
+                        <RecordFacts items={[
+                          { label: "Claim", value: row.id },
+                          { label: "Amount", value: money(row.amountCents) },
+                          { label: "Evidence", value: row.evidence },
+                          { label: "Settlement", value: row.disbursement ? "Reconciled (simulated)" : "Unreconciled" },
+                        ]} />
+                        {network && !row.disbursement && (
+                          <Button variant="outline" onClick={() => set(reconcileFundingClaim(data, row.id, "sponsor", "demo-disbursement-" + row.id))}>Reconcile simulated disbursement {row.id}</Button>
+                        )}
+                      </Stack>
+                    ))}
+                  </>
+                ) : <Notice>No award has been recorded for this deployment.</Notice>}
+                {((network && !award) || (operator && award)) && (
+                  <>
+                    <Field label={network ? "Award amount (USD)" : "Claim amount (USD)"}><Input value={fundingAmount} onChange={(event) => setFundingAmount(event.target.value)} /></Field>
+                    <Field label={network ? "Award decision evidence" : "Expense evidence"}><Textarea value={fundingEvidence} maxLength={1000} onChange={(event) => setFundingEvidence(event.target.value)} /></Field>
+                    <Button disabled={next === data} onClick={() => { set(next); setFundingEvidence(""); }}>{network ? "Record simulated funding award" : "Submit funding claim"}</Button>
+                  </>
+                )}
+              </Stack>
+            </Panel>
+          );
+        })()}
         <Panel
           title={network ? "Network application pipeline" : operator ? "Local candidate pipeline" : "My applications"}
         >

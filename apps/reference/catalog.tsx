@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { CatalogPage } from "@becomuna/brentwood";
+import { isCurriculumWithdrawn } from "../../src/reference/fixtures/curriculum-state";
 import {
   adoptCurriculum,
   enrolledPeople,
@@ -7,6 +8,7 @@ import {
   pinClassCurriculum,
   restoreLocalDeploymentPlan,
   saveLocalDeploymentPlan,
+  siteProjection,
   type PilotState,
 } from "./state";
 import { curriculumPath, routes } from "./routes";
@@ -26,7 +28,7 @@ export function CatalogExperience({
   );
   const [capacity, setCapacity] = useState(String(state.deploymentPlan?.capacity ?? 24));
   const [notes, setNotes] = useState(state.deploymentPlan?.notes ?? "");
-  const minimumCapacity = enrolledPeople(state).length;
+  const minimumCapacity = enrolledPeople(state).length + siteProjection(state).held;
   const candidate = restoreLocalDeploymentPlan(
     { delivery, capacity: capacity.trim() ? Number(capacity) : NaN, facultyId: "teacher", notes },
     minimumCapacity,
@@ -63,6 +65,10 @@ export function CatalogExperience({
       onOpenProgram={() => go(routes.program.path)}
       onOpenDeployment={() => go(routes.deployment.path)}
       adoptedVersion={state.deploymentCurriculumVersion}
+      adoptionWithdrawn={
+        state.deploymentCurriculumVersion !== null &&
+        isCurriculumWithdrawn(state.curriculum, state.deploymentCurriculumVersion)
+      }
       classVersion={state.classCurriculumVersion}
       availableVersion={state.curriculum.published}
       onAdopt={() => update(adoptCurriculum(state))}

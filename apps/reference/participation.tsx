@@ -1,5 +1,16 @@
 import { StudyGroupGuardianPage, SurveyAdministrationPage, SurveyInvitationPage } from "@becomuna/brentwood";
 import type { PilotState } from "./state";
+import { advanceSurvey, submitSurvey, type SurveyStage } from "./survey-state";
+
+const surveyActions: Record<SurveyStage, { status: string; action?: string }> = {
+  none: { status: "Not created", action: "Create survey draft" },
+  draft: { status: "Draft version", action: "Add question" },
+  question: { status: "Question added", action: "Publish survey version" },
+  published: { status: "Published version", action: "Create campaign" },
+  campaign: { status: "Draft campaign", action: "Open campaign" },
+  open: { status: "Open campaign", action: "Invite Alex Morgan" },
+  invited: { status: "Invitation issued" },
+};
 
 type Props = {
   state: PilotState;
@@ -25,7 +36,15 @@ export function Participation({ state, update, go, kind }: Props) {
         title="AI & Digital Skills · Workshop survey"
         open={state.surveyOpen}
         responseCount={state.surveyResponse ? 1 : 0}
-        onOpenChange={(surveyOpen) => update({ ...state, surveyOpen })}
+        onOpenChange={() => {}}
+        workflow={{
+          ...surveyActions[state.surveyStage],
+          status: state.surveyResponse ? "Invitation redeemed" : surveyActions[state.surveyStage].status,
+          question: state.surveyQuestion,
+          editQuestion: state.surveyStage === "draft",
+          invitationIssued: state.surveyStage === "invited",
+          onAdvance: (question) => update(advanceSurvey(state, state.surveyStage, question)),
+        }}
         onPreview={() => go("/surveys/pilot/respond")}
       />
     );
@@ -33,12 +52,11 @@ export function Participation({ state, update, go, kind }: Props) {
   return (
     <SurveyInvitationPage
       title="Workshop feedback"
-      question="What helped you learn?"
-      open={state.surveyOpen}
+      question={state.surveyQuestion}
+      open={state.surveyStage === "invited"}
       savedResponse={state.surveyResponse}
-      onSubmit={(surveyResponse) => {
-        if (state.surveyOpen) update({ ...state, surveyResponse });
-      }}
+      singleSubmission
+      onSubmit={(response) => update(submitSurvey(state, response))}
     />
   );
 }

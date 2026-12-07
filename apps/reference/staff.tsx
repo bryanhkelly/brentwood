@@ -1,3 +1,4 @@
+import { StaffResources } from "./resources";
 import { useState } from "react";
 import {
   Button,
@@ -23,6 +24,7 @@ import { assignmentPath, calendarRecordPath, personRecordPath, routes, staffClas
 import { FacilitatorHome, InstructorRoomAwareness } from "./live-room";
 import { associatedRoom } from "./room-supervision";
 import { ContextCalendar } from "./calendar";
+import { assessmentTitle } from "./assessment-state";
 
 export type StaffMode = "instructor" | "facilitator";
 
@@ -135,18 +137,50 @@ export function StaffClass({
       ),
     ]),
   );
+  const gradeActivities = [
+    ...activities,
+    ...(state.assessment.adopted
+      ? [{ id: "assessment-pilot", label: assessmentTitle, max: 5, detail: "Reviewed assessment" }]
+      : []),
+    ...state.assignments
+      .filter((record) => record.state === "published" && !activities.some((item) => item.id === record.id))
+      .map((record) => ({ id: record.id, label: record.title, max: record.max, detail: record.instructions })),
+  ];
   const scoreRecords: Record<string, Record<string, ScoreRecord>> = Object.fromEntries(
     learners.map((row) => [
       row.id,
       Object.fromEntries(
-        activities.map((activity) => [
-          activity.id,
-          {
-            value: scores[row.id + ":" + activity.id] ?? "",
-            state: activity.id === "a1" ? "released" : activity.id === "a2" ? "recorded" : "draft",
-            editable: activity.id === "a3",
-          },
-        ]),
+        gradeActivities.map((activity) => {
+          if (activity.id === "assessment-pilot")
+            return [
+              activity.id,
+              {
+                value: row.id === "alex" ? state.assessment.score : "",
+                state: row.id === "alex" ? (state.assessment.released ? "released" : "recorded") : "draft",
+                editable: false,
+              },
+            ];
+          const record = row.id === "alex" ? state.assignments.find((item) => item.id === activity.id) : undefined;
+          const grade = record?.grades.at(-1);
+          return [
+            activity.id,
+            {
+              value: record ? (grade?.points ?? "") : (scores[row.id + ":" + activity.id] ?? ""),
+              state: record
+                ? grade?.released
+                  ? "released"
+                  : grade
+                    ? "recorded"
+                    : "draft"
+                : activity.id === "a1"
+                  ? "released"
+                  : activity.id === "a2"
+                    ? "recorded"
+                    : "draft",
+              editable: !record && activity.id === "a3",
+            },
+          ];
+        }),
       ),
     ]),
   );
@@ -233,12 +267,18 @@ export function StaffClass({
               <Link href={"#" + routes.session.path}>Open instructional controls</Link>
             </Panel>
           )}
+          {!facilitator && (
+            <Panel title="Assignments and submissions">
+              <Link href={"#" + routes.assignments.path}>Manage Class assignments</Link>
+            </Panel>
+          )}
           <ContextCalendar state={state} persona={facilitator ? "facilitation" : "teaching"} scope="class" />
         </Stack>
       }
       resources={
-        !facilitator && materials.length > 0 ? (
+        !facilitator ? (
           <Stack gap="relaxed">
+            <StaffResources state={state} update={update} />
             {materials.map(({ license, listing, items }) => (
               <Panel
                 key={license.id}
@@ -296,10 +336,7 @@ export function StaffClass({
           : {
               matrix: {
                 learners: linkedLearners,
-                activities: activities.map((activity) => ({
-                  ...activity,
-                  href: "#" + assignmentPath(activity.id, "class"),
-                })),
+                activities: gradeActivities.map((activity) => ({ ...activity, href: "#" + assignmentPath(activity.id, "class") })),
                 records: scoreRecords,
                 keyboardNavigation: true,
                 onChange: (learner, activity, value) => {

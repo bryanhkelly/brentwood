@@ -2,6 +2,19 @@ import { useState } from "react";
 import {
   advanceEngagement,
   changeGrant,
+  accountStatus,
+  effectiveGrants,
+  bindDemoIdentity,
+  acceptAssignment,
+  revokeAssignment,
+  suspendOrganizationAccess,
+  setDemoGlobalAccountStatus,
+  scopeOrganizations,
+  guardianPurposes,
+  establishGuardianAuthority,
+  revokeGuardianAuthority,
+  guardianCanRead,
+  type GuardianPurpose,
   grantRoles,
   grantScopes,
   initialEngagement,
@@ -24,6 +37,15 @@ import {
   ReportCenterPage,
   ProfessionalServicesPage,
   PlatformAccountsPage,
+  Button,
+  Field,
+  Inline,
+  Input,
+  Notice,
+  Panel,
+  RecordFacts,
+  Select,
+  Stack,
   type EngagementStatus,
   type EngagementView,
   type ReportChartSpec,
@@ -106,8 +128,12 @@ export function PlatformAdministration({
     { value: "avery", label: "Avery Chen", description: "avery@example.com" },
   ];
   const [personId, setPersonId] = useState("alex");
-  const [role, setRole] = useState("Site coordinator");
+  const [role, setRole] = useState("Registrar");
   const [scope, setScope] = useState("North site");
+  const [organization, setOrganization] = useState("Community Learning Network");
+  const [actor, setActor] = useState("organization");
+  const [email, setEmail] = useState("");
+  const [purpose, setPurpose] = useState<GuardianPurpose>("learning");
   const [page, setPage] = useState(1);
   const [inspect, setInspect] = useState(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -116,49 +142,232 @@ export function PlatformAdministration({
   const persist = onChange ?? setLocal;
   const { grants, history } = current;
   const person = people.find((item) => item.value === personId);
-  const selected = grants.find((grant) => grant.personId === personId);
+  const covered = grants.filter((grant) => scopeOrganizations[grant.scope] === organization);
+  const directory =
+    actor === "platform"
+      ? grants
+      : actor === "person"
+        ? grants.filter((grant) => grant.personId === personId)
+        : covered;
+  const assignments = directory.filter((grant) => grant.personId === personId);
+  const selected = assignments.find(
+    (grant) => grant.role === role && grant.scope === scope && grant.state !== "Revoked",
+  );
   const pageSize = 3;
-  const pageCount = Math.ceil(grants.length / pageSize);
-  const visible = grants.slice((page - 1) * pageSize, page * pageSize);
+  const pageCount = Math.max(1, Math.ceil(directory.length / pageSize));
+  const visible = directory.slice((Math.min(page, pageCount) - 1) * pageSize, Math.min(page, pageCount) * pageSize);
+  const invitation = changeGrant(current, personId, role, scope, false, organization);
+  const binding = bindDemoIdentity(current, personId, email, organization);
+  const suspension = suspendOrganizationAccess(current, personId, organization);
+  const status = accountStatus(current, personId);
+  const verifier = organization === "Community Learning Network" ? "community-admin" : "partner-admin";
+  const authority = establishGuardianAuthority(current, personId, purpose, organization, verifier);
   function save() {
-    if (!person) return;
-    const next = changeGrant(current, person.value, role, scope);
-    if (next === current) return;
-    persist(next);
-    setToasts([{ id: "saved", title: "Role grant saved", description: `${person.label} · ${role}`, tone: "success" }]);
+    if (!person || actor !== "organization" || invitation === current) return;
+    persist(invitation);
+    setToasts([
+      { id: "saved", title: "Role invitation created", description: person.label + " · " + role, tone: "success" },
+    ]);
     setInspect(true);
   }
   function revoke() {
-    if (!person || !selected || selected.state === "Revoked") return;
-    const next = changeGrant(current, person.value, role, scope, true);
+    if (!person || !selected || actor !== "organization") return;
+    const next = revokeAssignment(current, selected.id, organization);
     if (next === current) return;
     persist(next);
     setToasts([{ id: "revoked", title: "Access revoked", description: person.label, tone: "attention" }]);
   }
   return (
     <PlatformAccountsPage
-      subtitle="A role grant updates the selected person's fictional record and history."
+      subtitle="Fictional identity and authority simulation. Account status and organization assignments are separate."
       people={people}
       personId={personId}
       role={role}
       roles={grantRoles}
       scope={scope}
-      scopes={grantScopes}
+      scopes={grantScopes.filter((item) => scopeOrganizations[item] === organization)}
       grants={visible}
-      page={page}
+      page={Math.min(page, pageCount)}
       pageCount={pageCount}
       selected={selected}
       inspect={inspect}
       history={history}
       toasts={toasts}
-      onPersonChange={setPersonId}
+      invitationAllowed={actor === "organization" && invitation !== current}
+      revokeAllowed={actor === "organization"}
+      onPersonChange={(id) => {
+        setPersonId(id);
+        setEmail("");
+        setPage(1);
+      }}
       onRoleChange={setRole}
       onScopeChange={setScope}
       onPageChange={setPage}
       onSave={save}
       onRevoke={revoke}
       onInspect={() => setInspect(true)}
-      onDismissToast={(id) => setToasts((current) => current.filter((toast) => toast.id !== id))}
+      onDismissToast={(id) => setToasts((items) => items.filter((toast) => toast.id !== id))}
+      authorityControls={
+        <Panel title="Identity and scoped authority">
+          <Stack>
+            <Notice>
+              Choose a fictional acting responsibility. No real identity provider or authentication request is used.
+            </Notice>
+            <Field label="Acting responsibility">
+              <Select
+                value={actor}
+                onChange={(event) => {
+                  setActor(event.target.value);
+                  setPage(1);
+                }}
+              >
+                <option value="organization">Organization administrator</option>
+                <option value="person">Selected person</option>
+                <option value="platform">Platform account administrator</option>
+              </Select>
+            </Field>
+            <Field label="Organization context">
+              <Select
+                value={organization}
+                onChange={(event) => {
+                  setOrganization(event.target.value);
+                  setScope(event.target.value);
+                  setPage(1);
+                }}
+              >
+                <option>Community Learning Network</option>
+                <option>Partner Learning Network</option>
+              </Select>
+            </Field>
+            <RecordFacts
+              items={[
+                { label: "Selected person", value: person?.label ?? "Not selected" },
+                { label: "Global account status", value: status },
+                {
+                  label: "Effective workspaces",
+                  value:
+                    effectiveGrants(current, personId)
+                      .filter((grant) => actor !== "organization" || scopeOrganizations[grant.scope] === organization)
+                      .map((grant) => grant.role + " · " + grant.scope)
+                      .join(", ") || "None",
+                },
+              ]}
+            />
+            {actor === "organization" && (
+              <>
+                <Field label="Simulated verified invitation email">
+                  <Input value={email} onChange={(event) => setEmail(event.target.value)} />
+                </Field>
+                <Button disabled={binding === current} onClick={() => persist(binding)}>
+                  Bind verified demo identity
+                </Button>
+                <Button variant="outline" disabled={suspension === current} onClick={() => persist(suspension)}>
+                  Suspend organization access
+                </Button>
+                <Notice>
+                  Suspension revokes covered assignments, not the global account. New assignments are required to regain
+                  access.
+                </Notice>
+              </>
+            )}
+            {actor === "platform" && (
+              <Inline>
+                <Button
+                  variant="outline"
+                  disabled={status !== "active"}
+                  onClick={() => persist(setDemoGlobalAccountStatus(current, personId, "disabled", true))}
+                >
+                  Disable global account
+                </Button>
+                <Button
+                  variant="outline"
+                  disabled={status !== "disabled"}
+                  onClick={() => persist(setDemoGlobalAccountStatus(current, personId, "active", true))}
+                >
+                  Enable global account
+                </Button>
+              </Inline>
+            )}
+            {((actor === "organization" && organization === "Community Learning Network") || actor === "person") && (
+              <Panel
+                title="Guardian authority"
+                description="Separate verified permission for a named dependent and purpose."
+              >
+                <Stack>
+                  {actor === "organization" && (
+                    <>
+                      <Field label="Guardian authority purpose">
+                        <Select value={purpose} onChange={(event) => setPurpose(event.target.value as GuardianPurpose)}>
+                          {guardianPurposes.map((value) => (
+                            <option key={value} value={value}>
+                              {value.replaceAll("_", " ")}
+                            </option>
+                          ))}
+                        </Select>
+                      </Field>
+                      <Button disabled={authority === current} onClick={() => persist(authority)}>
+                        Establish guardian authority for Alex Morgan
+                      </Button>
+                    </>
+                  )}
+                  <Notice>Guardian role assignment alone does not authorize dependent records.</Notice>
+                  {(current.guardianAuthorities ?? [])
+                    .filter((row) => row.guardianId === personId)
+                    .map((row) => (
+                      <Stack key={row.id}>
+                        <RecordFacts
+                          items={[
+                            { label: "Dependent", value: "Alex Morgan" },
+                            { label: "Purpose", value: row.purpose.replaceAll("_", " ") },
+                            { label: "Authority status", value: row.revoked ? "Revoked" : "Verified" },
+                            {
+                              label: "Effective access",
+                              value: guardianCanRead(current, personId, row.dependentId, row.purpose)
+                                ? "Allowed"
+                                : "Unavailable",
+                            },
+                          ]}
+                        />
+                        {actor === "organization" && (
+                          <Button
+                            variant="outline"
+                            disabled={row.revoked || row.verifiedBy !== verifier}
+                            onClick={() => persist(revokeGuardianAuthority(current, row.id, verifier))}
+                          >
+                            Revoke {row.purpose.replaceAll("_", " ")} authority
+                          </Button>
+                        )}
+                      </Stack>
+                    ))}
+                </Stack>
+              </Panel>
+            )}
+            {assignments.map((grant) => (
+              <Stack key={grant.id}>
+                <RecordFacts
+                  items={[
+                    { label: "Assignment", value: grant.role + " · " + grant.scope },
+                    { label: "Assignment status", value: grant.state },
+                  ]}
+                />
+                {actor === "person" && grant.state === "Pending" && (
+                  <Button
+                    disabled={acceptAssignment(current, grant.id, personId) === current}
+                    onClick={() => persist(acceptAssignment(current, grant.id, personId))}
+                  >
+                    Accept {grant.role} invitation
+                  </Button>
+                )}
+                {actor === "organization" && grant.state !== "Revoked" && (
+                  <Button variant="outline" onClick={() => persist(revokeAssignment(current, grant.id, organization))}>
+                    Revoke {grant.role} · {grant.scope}
+                  </Button>
+                )}
+              </Stack>
+            ))}
+          </Stack>
+        </Panel>
+      }
     />
   );
 }

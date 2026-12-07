@@ -4,11 +4,24 @@ export const academicAssessments = [
   { id: "planning", title: "Academic planning portfolio", lesson: "Academic planning", max: 100 },
 ] as const;
 
+type Scores = Record<string, string>;
+type Grade = { id: string; scores: Scores; result: number };
+type Credit = { gradeId: string; amount: number };
+type Snapshot = { id: string; gradeId: string; result: number; credits: number; priorIssuanceId?: string };
+type Action = "save" | "release" | "reopen" | "adopt" | "credit" | "report" | "transcript";
+type Event = { action: Action; scores?: Scores };
+
 export type AcademicRecord = {
-  scores: Record<string, string>;
+  scores: Scores;
   released: boolean;
   reportCard: boolean;
   transcript: boolean;
+  releasedGrade: Grade | null;
+  officialGrade: Grade | null;
+  credit: Credit | null;
+  reports: Snapshot[];
+  transcripts: Snapshot[];
+  history: Event[];
 };
 
 export const initialAcademicRecord: AcademicRecord = {
@@ -16,6 +29,12 @@ export const initialAcademicRecord: AcademicRecord = {
   released: false,
   reportCard: false,
   transcript: false,
+  releasedGrade: null,
+  officialGrade: null,
+  credit: null,
+  reports: [],
+  transcripts: [],
+  history: [],
 };
 
 export function validAcademicScore(value: unknown): value is string {
@@ -35,65 +54,117 @@ export function academicResult(record: AcademicRecord) {
   );
 }
 
+export function currentAcademicCredit(record: AcademicRecord) {
+  return record.officialGrade && record.credit?.gradeId === record.officialGrade.id ? record.credit.amount : 0;
+}
+
 export function changeAcademicRecord(
   record: AcademicRecord,
   completed: readonly string[] | undefined,
-  action: "save" | "release" | "report" | "transcript",
-  scores: Record<string, string> = {},
+  action: Action,
+  scores: Scores = {},
 ): AcademicRecord {
   if (!completed) return record;
+  const commit = (patch: Partial<AcademicRecord>, event: Event = { action }): AcademicRecord => ({
+    ...record,
+    ...patch,
+    history: [...record.history, event],
+  });
   if (action === "save" && !record.released) {
     if (!academicAssessments.every((item) => !scores[item.id] || validAcademicScore(scores[item.id]))) return record;
-    return {
-      ...record,
-      scores: Object.fromEntries(academicAssessments.map((item) => [item.id, scores[item.id] ?? ""])),
-    };
+    const saved = Object.fromEntries(academicAssessments.map((item) => [item.id, scores[item.id] ?? ""]));
+    return commit({ scores: saved }, { action, scores: saved });
   }
-  if (!academicReady(record, completed)) return record;
-  if (action === "release" && !record.released) return { ...record, released: true };
-  if (action === "report" && record.released && !record.reportCard) return { ...record, reportCard: true };
-  if (action === "transcript" && record.reportCard && !record.transcript) return { ...record, transcript: true };
+  if (action === "reopen" && record.released) return commit({ released: false });
+  if (action === "release" && !record.released && academicReady(record, completed)) {
+    const result = academicResult(record);
+    if (result === null) return record;
+    return commit({
+      released: true,
+      releasedGrade: { id: "grade-" + (record.history.length + 1), scores: { ...record.scores }, result },
+    });
+  }
+  if (
+    action === "adopt" &&
+    record.released &&
+    record.releasedGrade &&
+    record.officialGrade?.id !== record.releasedGrade.id
+  )
+    return commit({ officialGrade: record.releasedGrade });
+  const grade = record.officialGrade;
+  if (!grade) return record;
+  if (action === "credit" && grade.result >= 60 && record.credit?.gradeId !== grade.id)
+    return commit({ credit: { gradeId: grade.id, amount: 0.5 } });
+  if (action === "report" || action === "transcript") {
+    const entries = action === "report" ? record.reports : record.transcripts;
+    const prior = entries.at(-1);
+    const credits = currentAcademicCredit(record);
+    if (prior?.gradeId === grade.id && prior.credits === credits) return record;
+    const snapshot: Snapshot = {
+      id: action + "-" + (record.history.length + 1),
+      gradeId: grade.id,
+      result: grade.result,
+      credits,
+      ...(prior ? { priorIssuanceId: prior.id } : {}),
+    };
+    return action === "report"
+      ? commit({ reportCard: true, reports: [...entries, snapshot] })
+      : commit({ transcript: true, transcripts: [...entries, snapshot] });
+  }
   return record;
 }
 
 export function restoreAcademicRecord(raw: unknown, completed?: readonly string[]): AcademicRecord {
   if (!completed || !raw || typeof raw !== "object") return initialAcademicRecord;
   const value = raw as Partial<AcademicRecord>;
+  if (Array.isArray(value.history)) {
+    return value.history.reduce((record, event) => {
+      if (!event || typeof event !== "object") return record;
+      if (event.action === "save" && (!event.scores || typeof event.scores !== "object")) return record;
+      return changeAcademicRecord(record, completed, event.action, event.scores);
+    }, initialAcademicRecord);
+  }
+  // Restore pre-alignment demo records, without inventing an independent credit award.
   const scores = Object.fromEntries(
     academicAssessments.flatMap((item) => {
       const score = value.scores?.[item.id];
       return validAcademicScore(score) || score === "" ? [[item.id, score]] : [];
     }),
   );
-  const record = { ...initialAcademicRecord, scores };
-  const released = value.released === true && academicReady(record, completed);
-  const reportCard = released && value.reportCard === true;
-  return { ...record, released, reportCard, transcript: reportCard && value.transcript === true };
+  let record = changeAcademicRecord(initialAcademicRecord, completed, "save", scores);
+  if (value.released === true) record = changeAcademicRecord(record, completed, "release");
+  if (record.released && (value.reportCard === true || value.transcript === true))
+    record = changeAcademicRecord(record, completed, "adopt");
+  if (value.reportCard === true) record = changeAcademicRecord(record, completed, "report");
+  if (value.transcript === true) record = changeAcademicRecord(record, completed, "transcript");
+  return record;
 }
 
 export function academicGradeRows(record: AcademicRecord) {
-  if (!record.released) return [];
+  if (!record.releasedGrade) return [];
+  const grade = record.releasedGrade;
   return academicAssessments.map((item) => ({
     id: "secondary-" + item.id,
     title: item.title,
     className: "Secondary Academy",
     detail: "Fictional academic assessment",
-    releasedResult: record.scores[item.id] + " / " + item.max,
+    releasedResult: grade.scores[item.id] + " / " + item.max,
   }));
 }
 
 export function academicRecordRows(record: AcademicRecord, kind: "records" | "reportCards") {
-  if (!(kind === "records" ? record.transcript : record.reportCard)) return [];
-  const result = academicResult(record);
-  if (result === null) return [];
-  return [
-    {
-      id: kind === "records" ? "secondary-transcript" : "secondary-report-card",
+  const entries = kind === "records" ? record.transcripts : record.reports;
+  return entries.map((snapshot, index) => {
+    const current = index === entries.length - 1;
+    return {
+      id: snapshot.id,
       title: kind === "records" ? "Secondary Academy transcript" : "Secondary Academy report card",
       period: "December 2026",
-      detail: "Academic planning · Fictional reference record",
-      result: result + "% · " + (result >= 60 ? "0.5 example credits earned" : "0 example credits earned"),
-      status: { label: kind === "records" ? "Issued" : "Released", tone: "success" as const },
-    },
-  ];
+      detail: "Academic planning · Fictional reference record · Revision " + (index + 1),
+      result: snapshot.result + "% · " + snapshot.credits + " example credits earned",
+      status: current
+        ? { label: kind === "records" ? "Issued" : "Released", tone: "success" as const }
+        : { label: "Superseded", tone: "neutral" as const },
+    };
+  });
 }

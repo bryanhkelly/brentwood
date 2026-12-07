@@ -176,12 +176,14 @@ export function FacilitatorSessionExample({
   projection,
   onProjectionChange,
   onOpenDisplay,
+  participation,
   operations,
 }: {
-  operations?: ReactNode;
   projection?: ClassroomProjection;
   onProjectionChange?: (value: ClassroomProjection) => void;
   onOpenDisplay?: () => void;
+  participation?: ReactNode;
+  operations?: ReactNode;
 } = {}) {
   const [localProjection, setLocalProjection] = useState(initialClassroom);
   const current = projection ?? localProjection;
@@ -209,10 +211,14 @@ export function FacilitatorSessionExample({
   return (
     <FacilitatorSessionPage
       subtitle="Digital skills workshop · local simulation"
+      participation={participation}
       feedback={operations}
       pairing={{
         offer,
-        onGenerate: () => change({ join: { code: "DEMO-FGHIJ", expiresLabel: "10:45 AM" } }),
+        onGenerate: () => {
+          const code = current.join?.code === "DEMO-FGHIJ" ? "DEMO-KLMNO" : "DEMO-FGHIJ";
+          change({ join: { code, expiresLabel: "10:45 AM" } });
+        },
       }}
       connection={{
         code,

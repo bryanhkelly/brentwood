@@ -1,12 +1,17 @@
 import { useState } from "react";
 import {
   Button,
+  Field,
+  Input,
+  Select,
+  Notice,
+  ActionDialog,
+  Textarea,
   CommunicationsPage,
   LearnerRecordsPage,
   LearnerWorkPage,
   PageFrame,
   PageHeader,
-  Notice,
   NotificationsPage,
   Link,
   Panel,
@@ -17,7 +22,10 @@ import {
   type NotificationItem,
 } from "@becomuna/brentwood";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning";
-import { activities } from "../../src/reference/fixtures/pilot-teaching";
+import { AssignmentAuthor, AssignmentDetail } from "./assignment-workflow";
+import { assignmentStatus, releasedGrade } from "./assignment-state";
+import { assessmentTitle } from "./assessment-state";
+import { DailyAttendanceExperience } from "./daily-attendance";
 import {
   routes,
   accountSectionPath,
@@ -41,6 +49,14 @@ import { CalendarRecordExperience, ReferenceCalendar } from "./calendar";
 import { instructorFor, credentialProjection, sendPilotMessage, type PilotState } from "./state";
 import { academicRecordRows, academicGradeRows, academicAssessments } from "./academic-state";
 import { demoLessonId } from "./ecosystem-state";
+import {
+  createThread,
+  postThread,
+  markThreadRead,
+  lockDiscussion,
+  hideDiscussionPost,
+  type ReferenceThread,
+} from "./message-state";
 
 export type SharedKind =
   | "assignments"
@@ -91,9 +107,15 @@ export function SharedExperience({
   onManageNotification?: (item: NotificationItem, action: "snooze" | "resume" | "mute" | "follow" | "unfollow") => void;
 }) {
   const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState(threadId === "welcome");
+  const [selected, setSelected] = useState(threadId ?? "");
+  const [newThread, setNewThread] = useState(false);
+  const [threadKind, setThreadKind] = useState<ReferenceThread["kind"]>("private");
+  const [newDraft, setNewDraft] = useState({ subject: "", body: "" });
+  const [view, setView] = useState("all");
+  const [moderationReason, setModerationReason] = useState("");
   const [draft, setDraft] = useState({ subject: "", body: "" });
   const [filter, setFilter] = useState<"all" | "unread">("all");
+  const [creatingAssignment, setCreatingAssignment] = useState(false);
 
   if (
     learnerRecordId &&
@@ -155,8 +177,11 @@ export function SharedExperience({
     );
   }
   if (kind === "assignments" || kind === "grades") {
-    const permitted = ["dashboard", "family", "teaching", "registrar", "siteHome"].includes(persona);
-    const assignment = assignmentId && permitted ? activities.find((item) => item.id === assignmentId) : undefined;
+    const staff = persona === "teaching";
+    const permitted =
+      staff || persona === "dashboard" || persona === "family" || persona === "registrar" || persona === "siteHome";
+    const visible = permitted ? state.assignments.filter((record) => staff || record.state === "published") : [];
+    const assignment = visible.find((record) => record.id === assignmentId);
     const dueDate = assignment?.dueDate;
     const pilotHref =
       persona === "dashboard"
@@ -166,23 +191,44 @@ export function SharedExperience({
           : persona === "registrar" || persona === "siteHome"
             ? "#" + routes.classRecord.path
             : undefined;
-    const rows = activities
+    const rows = visible
       .filter(
-        (a) =>
-          (!assignmentId || (permitted && a.id === assignmentId)) &&
-          (kind === "assignments" || a.id === "a1") &&
-          (assignmentId || a.label.toLowerCase().includes(query.toLowerCase())),
+        (record) =>
+          (!assignmentId || record.id === assignmentId) &&
+          (kind === "assignments" || !!releasedGrade(record)) &&
+          (assignmentId || record.title.toLowerCase().includes(query.toLowerCase())),
       )
-      .map((a) => ({
-        id: a.id,
-        title: a.label,
+      .map((record) => {
+        const result = releasedGrade(record);
+        return {
+          id: record.id,
+          title: record.title,
+          className: pilotClass.title,
+          detail: String(record.max) + " points",
+          due: record.dueDate ? record.dueDate + " · 5:00 PM Pacific" : undefined,
+          openAllowed: !assignmentId,
+          status: { label: assignmentStatus(record, staff), tone: "info" as const },
+          releasedResult: result ? result.points + " / " + record.max : undefined,
+          feedback: result?.feedback,
+        };
+      });
+    if (
+      kind === "grades" &&
+      permitted &&
+      state.assessment.released &&
+      assessmentTitle.toLowerCase().includes(query.toLowerCase())
+    )
+      rows.push({
+        id: "assessment-pilot",
+        title: assessmentTitle,
         className: pilotClass.title,
-        detail: a.detail,
-        due: a.dueDate ? a.dueDate + " · 5:00 PM Pacific" : undefined,
-        openAllowed: permitted && !assignmentId,
-        status: { label: a.id === "a1" ? "Released" : "Assigned", tone: "info" as const },
-        releasedResult: a.id === "a1" ? state.scores["alex:a1"] + " / " + a.max : undefined,
-      }));
+        detail: "Reviewed assessment result",
+        due: undefined,
+        openAllowed: false,
+        status: { label: "Released", tone: "info" },
+        releasedResult: state.assessment.score + " / 5",
+        feedback: undefined,
+      });
     if (kind === "grades" && (persona === "dashboard" || persona === "family"))
       rows.push(
         ...academicGradeRows(state.academicRecord)
@@ -190,6 +236,7 @@ export function SharedExperience({
           .map((row) => ({
             ...row,
             due: undefined,
+            feedback: undefined,
             openAllowed: true,
             status: { label: "Released", tone: "info" as const },
           })),
@@ -198,14 +245,14 @@ export function SharedExperience({
       <LearnerWorkPage
         view={kind}
         state={
-          assignmentId && !assignment
+          !permitted || (assignmentId && !assignment)
             ? { kind: "restricted", message: "This assignment is unavailable in your workspace." }
             : { kind: "ready", rows }
         }
         query={query}
         onQueryChange={setQuery}
         assignmentHref={(id) =>
-          permitted && activities.some((item) => item.id === id)
+          permitted && visible.some((item) => item.id === id)
             ? "#" + assignmentPath(id, calendarScope)
             : state.academicRecord.released &&
                 (persona === "dashboard" || persona === "family") &&
@@ -214,7 +261,7 @@ export function SharedExperience({
               : undefined
         }
         classHref={(id) =>
-          activities.some((item) => item.id === id)
+          visible.some((item) => item.id === id)
             ? pilotHref
             : persona === "dashboard" && id.startsWith("secondary-") && Object.hasOwn(state.ecosystem, "demo-secondary")
               ? "#" + classPath("demo-secondary")
@@ -228,28 +275,50 @@ export function SharedExperience({
             </Link>
           ) : undefined
         }
+        actions={
+          staff && kind === "assignments" && !assignmentId ? (
+            <Button onClick={() => setCreatingAssignment(!creatingAssignment)}>
+              {creatingAssignment ? "Cancel creation" : "Create assignment"}
+            </Button>
+          ) : undefined
+        }
         detail={
-          assignment && (
-            <Panel title={assignment.label} description={pilotClass.title}>
-              <RecordFacts
-                items={[
-                  { label: "Assignment", value: assignment.label },
-                  {
-                    label: "Class",
-                    value: pilotHref ? (
-                      <Link variant="entity" href={pilotHref}>
-                        {pilotClass.title}
-                      </Link>
-                    ) : (
-                      pilotClass.title
-                    ),
-                  },
-                  { label: "Points", value: String(assignment.max) },
-                  { label: "Deadline", value: dueDate ? dueDate + " · 5:00 PM Pacific" : "No deadline recorded" },
-                ]}
-              />
-            </Panel>
-          )
+          assignment ? (
+            <AssignmentDetail
+              key={assignment.id}
+              record={assignment}
+              records={state.assignments}
+              persona={persona}
+              update={(assignments) => update({ ...state, assignments })}
+            />
+          ) : staff && creatingAssignment ? (
+            <AssignmentAuthor
+              records={state.assignments}
+              onSave={(assignments) => {
+                update({ ...state, assignments });
+                setCreatingAssignment(false);
+                go(assignmentPath(assignments.at(-1)!.id));
+              }}
+            />
+          ) : undefined
+        }
+      />
+    );
+  }
+  if ((kind === "attendance" || kind === "familyRecords") && (persona === "dashboard" || persona === "family")) {
+    return (
+      <DailyAttendanceExperience
+        staff={false}
+        family={persona === "family"}
+        state={state.dailyAttendance}
+        update={(dailyAttendance) => update({ ...state, dailyAttendance })}
+        navigation={
+          <Button
+            variant="outline"
+            onClick={() => go(persona === "family" ? routes.family.path : routes.learning.path)}
+          >
+            Back to overview
+          </Button>
         }
       />
     );
@@ -309,7 +378,9 @@ export function SharedExperience({
     const authorized = persona === "dashboard" || persona === "teaching";
     const sender = persona === "teaching" ? "instructor" : "learner";
     const counterpart = sender === "instructor" ? "Alex Morgan" : instructorFor(state).name;
-    const messages: ConversationMessage[] = [
+    const name = (actor: "learner" | "instructor") => (actor === "learner" ? "Alex Morgan" : instructorFor(state).name);
+    const workspace = state.messageWorkspace;
+    const welcome: ConversationMessage[] = [
       {
         id: "welcome",
         author: instructorFor(state).name,
@@ -320,7 +391,7 @@ export function SharedExperience({
       },
       ...state.replies.map((reply, i) => ({
         id: "reply-" + i,
-        author: reply.sender === "learner" ? "Alex Morgan" : instructorFor(state).name,
+        author: name(reply.sender),
         authorHref:
           reply.sender === "learner"
             ? persona === "teaching"
@@ -332,64 +403,231 @@ export function SharedExperience({
         own: reply.sender === sender,
       })),
     ];
+    const thread = workspace.threads.find((row) => row.id === selected);
+    const active = selected === "welcome" || !!thread;
+    const messages: ConversationMessage[] =
+      selected === "welcome"
+        ? welcome
+        : (thread?.posts ?? []).map((post) => ({
+            id: post.id,
+            author: name(post.sender),
+            authorHref: post.sender === "instructor" ? "#/people/teacher" : persona === "teaching" ? "#" + personRecordPath("alex") : undefined,
+            body: post.hiddenReason ? "Message hidden by a moderator." : post.body,
+            timeLabel: "Demo session",
+            own: post.sender === sender,
+          }));
+    const unread = (row: ReferenceThread) =>
+      row.posts.slice(row.read[sender]).filter((post) => post.sender !== sender && !post.hiddenReason).length;
+    const welcomeUnread = welcome.slice(workspace.welcomeRead[sender]).filter((post) => !post.own).length;
+    const rows = [
+      {
+        id: "welcome",
+        title: counterpart,
+        subject,
+        context: pilotClass.title,
+        preview: welcome.at(-1)?.body,
+        time: "Dec 6",
+        unread: welcomeUnread ? String(welcomeUnread) + " unread" : undefined,
+        kind: "private",
+      },
+      ...workspace.threads.map((row) => ({
+        id: row.id,
+        title: row.kind === "private" ? counterpart : row.subject,
+        subject: row.subject,
+        context: pilotClass.title,
+        preview: row.posts.filter((post) => !post.hiddenReason).at(-1)?.body,
+        time: "Demo session",
+        unread: unread(row) ? String(unread(row)) + " unread" : undefined,
+        kind: row.kind,
+      })),
+    ];
+    const save = (next: typeof workspace) => update({ ...state, messageWorkspace: next });
+    const newState = authorized
+      ? createThread(
+          workspace,
+          sender,
+          threadKind,
+          newDraft.subject,
+          newDraft.body,
+          sender === "learner" ? "instructor" : "learner",
+        )
+      : workspace;
+    const open = (id: string) => {
+      if (!authorized || !rows.some((row) => row.id === id)) return;
+      setSelected(id);
+      setDraft({ subject: "", body: "" });
+      setModerationReason("");
+      save(markThreadRead(workspace, sender, id, welcome.length));
+    };
     return (
-      <CommunicationsPage
-        queueSize={queueSize}
-        onQueueSizeChange={onQueueSizeChange}
-        context={persona === "practice" ? "Independent educator practice" : "Community learning"}
-        threads={{
-          kind: "ready",
-          value:
-            authorized && (subject + counterpart).toLowerCase().includes(query.toLowerCase())
-              ? [
-                  {
-                    id: "welcome",
-                    title: counterpart,
-                    subject,
-                    context: pilotClass.title,
-                    preview: messages.at(-1)?.body,
-                    time: "Dec 6",
-                  },
-                ]
+      <>
+        <CommunicationsPage
+          queueSize={queueSize}
+          onQueueSizeChange={onQueueSizeChange}
+          context="Community learning"
+          threads={{
+            kind: "ready",
+            value: authorized
+              ? rows.filter(
+                  (row) =>
+                    (view === "all" || view === row.kind || (view === "unread" && row.unread)) &&
+                    (row.subject + row.title).toLowerCase().includes(query.toLowerCase()),
+                )
               : [],
-        }}
-        detail={
-          selected && authorized
-            ? {
-                kind: "ready",
-                value: {
-                  id: "welcome",
-                  title: counterpart,
-                  participant: {
-                    name: counterpart,
-                    href: "#" + personRecordPath(sender === "instructor" ? "alex" : "teacher"),
+          }}
+          detail={
+            selected && authorized && active
+              ? {
+                  kind: "ready",
+                  value: {
+                    id: selected,
+                    title: thread?.kind === "class_discussion" ? "Class discussion" : counterpart,
+                    subject: thread?.subject ?? subject,
+                    participant: thread?.kind === "class_discussion" ? undefined : { name: counterpart, href: "#" + personRecordPath(sender === "instructor" ? "alex" : "teacher") },
+                    context: pilotClass.title,
+                    contextHref: "#" + (persona === "teaching" ? staffClassPath(pilotClass.id, "instructor") : classPath(pilotClass.id)),
+                    messages,
+                    status: thread?.locked ? { label: "Locked", tone: "attention" } : undefined,
+                    actions: (
+                      <>
+                        <Button
+                          variant="outline"
+                          onClick={() => save(markThreadRead(workspace, sender, selected, welcome.length))}
+                        >
+                          Mark conversation read
+                        </Button>
+                        {sender === "instructor" && thread?.kind === "class_discussion" && (
+                          <Button
+                            variant="outline"
+                            onClick={() => save(lockDiscussion(workspace, sender, thread.id, !thread.locked))}
+                          >
+                            {thread.locked ? "Unlock discussion" : "Lock discussion"}
+                          </Button>
+                        )}
+                      </>
+                    ),
+                    messageControls:
+                      sender === "instructor" && thread?.kind === "class_discussion" ? (
+                        <Panel title="Discussion moderation">
+                          <Stack>
+                            <Field label="Moderation reason">
+                              <Input
+                                value={moderationReason}
+                                onChange={(event) => setModerationReason(event.target.value)}
+                                maxLength={1000}
+                              />
+                            </Field>
+                            {thread.posts
+                              .filter((post) => !post.hiddenReason)
+                              .map((post, index) => (
+                                <Button
+                                  key={post.id}
+                                  variant="outline"
+                                  disabled={!moderationReason.trim()}
+                                  onClick={() => {
+                                    save(hideDiscussionPost(workspace, sender, thread.id, post.id, moderationReason));
+                                    setModerationReason("");
+                                  }}
+                                >
+                                  Hide post {index + 1} · {name(post.sender)}
+                                </Button>
+                              ))}
+                          </Stack>
+                        </Panel>
+                      ) : undefined,
+                    composer: thread?.locked
+                      ? undefined
+                      : {
+                          value: draft,
+                          onChange: setDraft,
+                          state: { kind: "editing" },
+                          onSend: () => {
+                            if (!draft.body.trim()) return;
+                            if (selected === "welcome") update(sendPilotMessage(state, sender, draft.body));
+                            else save(postThread(workspace, sender, selected, draft.body));
+                            setDraft({ subject: "", body: "" });
+                          },
+                        },
                   },
-                  context: pilotClass.title,
-                  contextHref:
-                    "#" +
-                    (persona === "teaching" ? staffClassPath(pilotClass.id, "instructor") : classPath(pilotClass.id)),
-                  subject,
-                  messages,
-                  composer: {
-                    value: draft,
-                    onChange: setDraft,
-                    state: { kind: "editing" },
-                    onSend: () => {
-                      if (authorized && draft.body.trim()) update(sendPilotMessage(state, sender, draft.body));
-                      setDraft({ subject: "", body: "" });
-                    },
-                  },
-                },
-              }
-            : { kind: "none" }
-        }
-        selected={selected ? "welcome" : ""}
-        mobileMode={selected ? "detail" : "list"}
-        onSelect={() => setSelected(true)}
-        onBack={() => setSelected(false)}
-        query={query}
-        onQueryChange={setQuery}
-      />
+                }
+              : { kind: "none" }
+          }
+          selected={authorized && active ? selected : ""}
+          mobileMode={authorized && active && selected ? "detail" : "list"}
+          onSelect={open}
+          onBack={() => {
+            setSelected("");
+            setDraft({ subject: "", body: "" });
+          }}
+          query={query}
+          onQueryChange={setQuery}
+          navigation={
+            authorized
+              ? [
+                  { id: "all", label: "All conversations" },
+                  { id: "unread", label: "Unread" },
+                  { id: "private", label: "Private messages" },
+                  { id: "class_discussion", label: "Class discussions" },
+                ]
+              : undefined
+          }
+          activeView={view}
+          onViewChange={setView}
+          onCompose={
+            authorized
+              ? () => {
+                  setNewThread(true);
+                  setThreadKind("private");
+                }
+              : undefined
+          }
+        />
+        <ActionDialog
+          open={newThread && authorized}
+          title="Start a conversation"
+          description="Start a private class conversation or publish a class discussion."
+          confirmLabel="Create conversation"
+          confirmDisabled={newState === workspace}
+          onClose={() => setNewThread(false)}
+          onConfirm={() => {
+            if (newState === workspace) return;
+            save(newState);
+            setSelected(newState.threads.at(-1)!.id);
+            setNewDraft({ subject: "", body: "" });
+            setNewThread(false);
+          }}
+        >
+          <Stack>
+            <Field label="Conversation type">
+              <Select
+                value={threadKind}
+                onChange={(event) => setThreadKind(event.target.value as ReferenceThread["kind"])}
+              >
+                <option value="private">Private message</option>
+                {sender === "instructor" && <option value="class_discussion">Class discussion</option>}
+              </Select>
+            </Field>
+            <RecordFacts
+              items={[{ label: "Recipient", value: threadKind === "private" ? counterpart : pilotClass.title }]}
+            />
+            <Field label="Subject">
+              <Input
+                value={newDraft.subject}
+                maxLength={160}
+                onChange={(event) => setNewDraft({ ...newDraft, subject: event.target.value })}
+              />
+            </Field>
+            <Field label="Message">
+              <Textarea
+                value={newDraft.body}
+                maxLength={4000}
+                onChange={(event) => setNewDraft({ ...newDraft, body: event.target.value })}
+              />
+            </Field>
+            {newState === workspace && <Notice>Enter a subject and message of at least three characters.</Notice>}
+          </Stack>
+        </ActionDialog>
+      </>
     );
   }
   if (kind === "notifications") {

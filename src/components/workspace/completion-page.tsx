@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Grid, Inline, Stack } from "../ui/layout";
@@ -15,7 +15,16 @@ export type CompletionDecision = {
   reason: string;
   evidence: readonly string[];
 };
-export type CompletionAward = { id: number; decisionId: number };
+export type CompletionAward = {
+  id: number;
+  decisionId: number;
+  versionId?: string;
+  definitionId?: string;
+  title?: string;
+  kind?: "completion_certificate" | "digital_badge";
+  priorIssuanceId?: number;
+  revocationReason?: string;
+};
 export type CompletionCorrection = { decisionId: number; reason: string; approved: boolean };
 
 export type CompletionPageProps = {
@@ -34,6 +43,7 @@ export type CompletionPageProps = {
   onApproveCorrection: () => void;
   onApplyCorrection: () => void;
   onOpenWallet: () => void;
+  credentialControls?: ReactNode;
 };
 
 /** Controlled outcome presentation; eligibility, evidence and decisions are caller-owned. */
@@ -53,6 +63,7 @@ export function CompletionPage({
   onApproveCorrection,
   onApplyCorrection,
   onOpenWallet,
+  credentialControls,
 }: CompletionPageProps) {
   const titleId = useId();
   const [reason, setReason] = useState("");
@@ -83,6 +94,7 @@ export function CompletionPage({
             ]}
           />
         </Panel>
+        {credentialControls}
         <Grid columns={2} gap="relaxed">
           <Panel title="Completion evidence">
             <Stack>
@@ -112,16 +124,28 @@ export function CompletionPage({
                 rows={awards}
                 rowKey={(row) => String(row.id)}
                 columns={[
-                  { id: "id", title: "Award", render: (row) => "Achievement " + row.id },
+                  { id: "id", title: "Award", render: (row) => (row.title ?? "Achievement") + " " + row.id },
                   { id: "decision", title: "Decision", render: (row) => String(row.decisionId) },
                   {
                     id: "validity",
                     title: "Validity",
                     render: (row) => {
-                      const valid = complete && current?.id === row.decisionId && current.outcome === "completed";
+                      const replaced = awards.some((award) => award.priorIssuanceId === row.id);
+                      const valid =
+                        !replaced &&
+                        !row.revocationReason &&
+                        complete &&
+                        current?.id === row.decisionId &&
+                        current.outcome === "completed";
                       return (
                         <StatusBadge tone={valid ? "success" : "attention"}>
-                          {valid ? "Currently valid" : "Superseded"}
+                          {replaced
+                            ? "Superseded"
+                            : row.revocationReason
+                              ? "Revoked"
+                              : valid
+                                ? "Currently valid"
+                                : "Superseded"}
                         </StatusBadge>
                       );
                     },

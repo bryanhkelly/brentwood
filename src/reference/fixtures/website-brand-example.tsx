@@ -3,6 +3,10 @@ import {
   ArtifactPreview,
   Button,
   Field,
+  Input,
+  Notice,
+  Panel,
+  RecordFacts,
   Grid,
   PageFrame,
   PageHeader,
@@ -14,6 +18,10 @@ import {
 import {
   applySiteStorySuggestion,
   approveWebsiteRevision,
+  createWebsitePreview,
+  revokeWebsitePreview,
+  resolveWebsitePreview,
+  withdrawWebsiteRevision,
   enabledWebsitePages,
   initialWebsiteDraft,
   palettes,
@@ -58,6 +66,8 @@ export function WebsiteBrandExample({
   onReturn?: () => void;
   onPublicPreview?: () => void;
 }) {
+  const [previewToken, setPreviewToken] = useState("");
+  const [previewClock, setPreviewClock] = useState(() => Date.now());
   const latest = state.revisions.at(-1);
   const [draft, setDraft] = useState(() => latest?.content ?? initialWebsiteDraft(siteName, faculty));
   const [selectedId, setSelectedId] = useState(latest?.id ?? 0);
@@ -101,7 +111,88 @@ export function WebsiteBrandExample({
       onSave={save}
       onApprove={(id) => update(approveWebsiteRevision(state, id))}
       onPublish={(id) => update(publishWebsiteRevision(state, id))}
-      onWithdraw={() => update({ ...state, published: null })}
+      onWithdraw={() => update(withdrawWebsiteRevision(state))}
+      publicationControls={
+        <Stack gap="relaxed">
+          <Panel
+            title="Private revision preview"
+            description="Purpose-bound local preview grant. No internet-hosted link is created."
+          >
+            <Stack>
+              <Button
+                disabled={!selected}
+                onClick={() => {
+                  if (!selected) return;
+                  const token = crypto.randomUUID();
+                  const now = Date.now();
+                  update(createWebsitePreview(state, selected.id, token, now));
+                  setPreviewToken(token);
+                  setPreviewClock(now);
+                }}
+              >
+                Create one-hour preview grant
+              </Button>
+              {previewToken && (
+                <Field label="New preview token">
+                  <Input readOnly value={previewToken} />
+                </Field>
+              )}
+              <Field label="Resolve preview token">
+                <Input value={previewToken} onChange={(event) => setPreviewToken(event.target.value)} />
+              </Field>
+              <Button variant="outline" onClick={() => setPreviewClock(Date.now())}>
+                Check preview access
+              </Button>
+              {previewToken && (
+                <Notice>
+                  {resolveWebsitePreview(state, previewToken, previewClock)
+                    ? "Private preview available"
+                    : "Preview unavailable or expired"}
+                </Notice>
+              )}
+              {previewToken &&
+                (() => {
+                  const revision = resolveWebsitePreview(state, previewToken, previewClock);
+                  return revision ? <WebsitePreviewContent content={revision.content} /> : null;
+                })()}
+              {(state.previews ?? []).map((row) => (
+                <Stack key={row.id}>
+                  <RecordFacts
+                    items={[
+                      { label: "Preview revision", value: String(row.revisionId) },
+                      {
+                        label: "Status",
+                        value: row.revoked ? "Revoked" : row.expiresAt <= previewClock ? "Expired" : "Active",
+                      },
+                    ]}
+                  />
+                  <Button
+                    variant="outline"
+                    disabled={row.revoked}
+                    onClick={() => update(revokeWebsitePreview(state, row.id))}
+                  >
+                    Revoke preview {row.id}
+                  </Button>
+                </Stack>
+              ))}
+            </Stack>
+          </Panel>
+          <Panel title="Publication history">
+            <Stack>
+              {(state.publications ?? []).map((row) => (
+                <RecordFacts
+                  key={row.id}
+                  items={[
+                    { label: "Publication", value: String(row.id) },
+                    { label: "Revision", value: String(row.revisionId) },
+                    { label: "State", value: row.withdrawn ? "Withdrawn" : "Published" },
+                  ]}
+                />
+              ))}
+            </Stack>
+          </Panel>
+        </Stack>
+      }
       onReturn={onReturn}
       onPublicPreview={onPublicPreview}
       footnote="Saved fictional content rendered with the selected public-site design, palette, fonts and media. Not hosted or publicly accessible."

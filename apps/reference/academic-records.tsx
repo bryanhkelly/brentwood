@@ -14,6 +14,7 @@ import {
   academicAssessments,
   academicReady,
   academicResult,
+  currentAcademicCredit,
   changeAcademicRecord,
   validAcademicScore,
 } from "./academic-state";
@@ -36,7 +37,7 @@ export function AcademicRecordExperience({
   const [scores, setScores] = useState(record.scores);
   const ready = academicReady(record, completed);
   const result = academicResult(record);
-  const apply = (action: "save" | "release" | "report" | "transcript") => {
+  const apply = (action: "save" | "release" | "reopen" | "adopt" | "credit" | "report" | "transcript") => {
     const next = changeAcademicRecord(record, completed, action, scores);
     if (next !== record) update({ ...state, academicRecord: next });
   };
@@ -54,8 +55,8 @@ export function AcademicRecordExperience({
       />
       <Stack gap="relaxed">
         <Notice>
-          Fictional records only. Example policy: the average of two equally weighted scores determines 0.5 example
-          credits at 60% or above.
+          Fictional records only. A result of 60% or above is eligible for an explicit 0.5 example credit award.
+          Released learning results, official grades, credit awards and record issuance are separate decisions.
         </Notice>
         {!completed ? (
           <Notice tone="attention">Approved admission is required before creating academic records.</Notice>
@@ -94,6 +95,9 @@ export function AcademicRecordExperience({
                     >
                       Save academic scores
                     </Button>
+                    <Button disabled={!record.released} variant="outline" onClick={() => apply("reopen")}>
+                      Start grade correction
+                    </Button>
                     <Button variant="outline" onClick={() => go("/academic-records/demo-secondary")}>
                       Open registrar review
                     </Button>
@@ -108,6 +112,11 @@ export function AcademicRecordExperience({
                     items={[
                       { label: "Result", value: result === null ? "Not available" : result + "%" },
                       { label: "Grades", value: record.released ? "Released" : "Not released" },
+                      {
+                        label: "Official grade",
+                        value: record.officialGrade ? record.officialGrade.result + "%" : "Not adopted",
+                      },
+                      { label: "Official credit", value: currentAcademicCredit(record) + " example credits" },
                       { label: "Report card", value: record.reportCard ? "Released" : "Not released" },
                       { label: "Transcript", value: record.transcript ? "Issued" : "Not issued" },
                     ]}
@@ -116,13 +125,37 @@ export function AcademicRecordExperience({
                     <Button disabled={!ready || record.released} onClick={() => apply("release")}>
                       Release academic grades
                     </Button>
-                    <Button disabled={!record.released || record.reportCard} onClick={() => apply("report")}>
-                      Release report card
+                    <Button
+                      disabled={changeAcademicRecord(record, completed, "adopt") === record}
+                      onClick={() => apply("adopt")}
+                    >
+                      Adopt official academic grade
                     </Button>
-                    <Button disabled={!record.reportCard || record.transcript} onClick={() => apply("transcript")}>
-                      Issue academic transcript
+                    <Button
+                      disabled={changeAcademicRecord(record, completed, "credit") === record}
+                      onClick={() => apply("credit")}
+                    >
+                      Award academic credit
+                    </Button>
+                    <Button
+                      disabled={changeAcademicRecord(record, completed, "report") === record}
+                      onClick={() => apply("report")}
+                    >
+                      {record.reportCard ? "Correct report card" : "Release report card"}
+                    </Button>
+                    <Button
+                      disabled={changeAcademicRecord(record, completed, "transcript") === record}
+                      onClick={() => apply("transcript")}
+                    >
+                      {record.transcript ? "Issue corrected transcript" : "Issue academic transcript"}
                     </Button>
                   </Inline>
+                  <RecordFacts
+                    items={[
+                      { label: "Report card revisions", value: String(record.reports.length) },
+                      { label: "Transcript issuances", value: String(record.transcripts.length) },
+                    ]}
+                  />
                   <Button variant="outline" onClick={() => go(routes.learning.path)}>
                     Open learner workspace
                   </Button>

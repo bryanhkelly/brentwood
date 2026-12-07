@@ -1,3 +1,5 @@
+import { initialResources, restoreResources, type ResourceState } from "./resource-state.ts";
+import { initialMessages, restoreMessageWorkspace, type MessageWorkspace } from "./message-state.ts";
 import {
   demoOfferings,
   ecosystemOfferings,
@@ -14,6 +16,12 @@ import {
 import { restoreRoomSupervision, type RoomSupervision } from "./room-supervision.ts";
 import { initialAcademicRecord, restoreAcademicRecord, type AcademicRecord } from "./academic-state.ts";
 import { restoreCalendarEvents, type PersonalCalendarEvent } from "./calendar-state.ts";
+import { initialConferences, restoreConferences, type ConferenceState } from "./conference-state.ts";
+import { initialAssignments, restoreAssignments, type AssignmentRecord } from "./assignment-state.ts";
+import { initialAssessment, restoreAssessment, type AssessmentState } from "./assessment-state.ts";
+import { initialDailyAttendance, restoreDailyAttendance, type DailyAttendanceState } from "./daily-attendance-state.ts";
+import { initialClassroomEvidence, restoreClassroomEvidence, type ClassroomEvidence } from "./classroom-evidence.ts";
+import { defaultSurveyQuestion, restoreSurveyStage, surveyQuestionValue, type SurveyStage } from "./survey-state.ts";
 import { initialEvents, restoreEvents, type CommunityEvent } from "./event-state.ts";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning.ts";
 import { activities, learners, meetings } from "../../src/reference/fixtures/pilot-teaching.ts";
@@ -22,6 +30,7 @@ import { restoreNotificationEvents, type DemoNotificationEvent } from "./notific
 import { initialProfessionalProfile, type ProfileVersion } from "../../src/reference/fixtures/pilot-profile.ts";
 
 import {
+  currentOperatingAuthorization,
   initialLaunch,
   validLaunchSite,
   validLaunchTeam,
@@ -55,6 +64,7 @@ import { restoreCampaigns, type CampaignRecord } from "../../src/reference/fixtu
 
 import {
   initialCurriculumSnapshot,
+  isCurriculumWithdrawn,
   restoreAuthoredCourses,
   type AuthoredCourse,
   restoreCurriculum,
@@ -68,6 +78,7 @@ import { initialLicensing, licensingCourses, restoreLicensing, type LicensingSta
 
 import {
   completionConfirmed,
+  credentialAwardStatus,
   confirmCompletion,
   initialCompletion,
   issueCompletion,
@@ -153,6 +164,7 @@ export type PilotState = {
   academicRecord: AcademicRecord;
   networkDistribution: NetworkDistribution;
   calendarEvents?: PersonalCalendarEvent[];
+  conferences: ConferenceState;
   communityEvents: CommunityEvent[];
   commerce: CommerceSnapshot;
   engagement: EngagementRecord;
@@ -161,6 +173,7 @@ export type PilotState = {
   professional: ProfessionalState;
   opportunities: OpportunityState;
   licensing: LicensingState;
+  resources: ResourceState;
   educatorCurriculum: CurriculumSnapshot;
   educatorAuthoredCourses: AuthoredCourse[];
   educatorPrivateProfile: ProfileVersion;
@@ -176,9 +189,12 @@ export type PilotState = {
   outreachHandoff: number | null;
   classroom: ClassroomProjection;
   classroomLearner: ClassroomLearnerState;
+  classroomEvidence: ClassroomEvidence;
   settings: { email: string; timezone: string };
   groupPermission: boolean;
   surveyOpen: boolean;
+  surveyStage: SurveyStage;
+  surveyQuestion: string;
   surveyResponse: string;
   careStatus: "none" | "requested" | "reviewed";
   safeguardingReviewed: boolean;
@@ -197,8 +213,13 @@ export type PilotState = {
   roomOperations: RoomOperationsState; // Historical session-linked records.
   roomSupervision: RoomSupervision;
   scores: Record<string, string>;
+  assignments: AssignmentRecord[];
+  assessment: AssessmentState;
+  dailyAttendance: DailyAttendanceState;
   applicantEnrolled: boolean;
+  applicantSeat?: "held" | "waitlisted" | "released";
   replies: PilotMessage[];
+  messageWorkspace: MessageWorkspace;
   noticeRead: boolean;
   notificationStatuses: Record<string, "read" | "unread" | "dismissed">;
   notificationEvents: DemoNotificationEvent[];
@@ -276,6 +297,7 @@ export function initialState(): PilotState {
     academicRecord: initialAcademicRecord,
     networkDistribution: initialNetworkDistribution,
     calendarEvents: [],
+    conferences: initialConferences(),
     communityEvents: initialEvents(),
     commerce: initialCommerce(),
     engagement: initialEngagement(),
@@ -284,6 +306,7 @@ export function initialState(): PilotState {
     professional: initialProfessional(),
     opportunities: initialOpportunities(),
     licensing: initialLicensing(),
+    resources: initialResources(),
     educatorCurriculum: structuredClone(independentCurriculumSeed),
     educatorAuthoredCourses: [],
     educatorPrivateProfile: { ...independentProfile },
@@ -298,9 +321,12 @@ export function initialState(): PilotState {
     outreachHandoff: null,
     classroom: initialClassroom,
     classroomLearner: initialClassroomLearner,
+    classroomEvidence: initialClassroomEvidence(),
     settings: { email: "office@example.org", timezone: "America/Los_Angeles" },
     groupPermission: false,
     surveyOpen: false,
+    surveyStage: "none",
+    surveyQuestion: defaultSurveyQuestion,
     surveyResponse: "",
     careStatus: "none",
     safeguardingReviewed: false,
@@ -317,6 +343,7 @@ export function initialState(): PilotState {
     notes: {},
     applicantEnrolled: false,
     replies: [],
+    messageWorkspace: initialMessages,
     noticeRead: false,
     notificationStatuses: {},
     notificationEvents: [],
@@ -333,6 +360,9 @@ export function initialState(): PilotState {
         [row.id + ":m2", index === 3 ? "absent" : "present"],
       ]),
     ),
+    assignments: initialAssignments(),
+    assessment: initialAssessment(),
+    dailyAttendance: initialDailyAttendance(),
     scores: Object.fromEntries(
       learners.flatMap((row, index) => [
         [row.id + ":a1", String(18 - index)],
@@ -375,7 +405,10 @@ export function restoreState(raw: string | null): PilotState {
     const classCurriculumVersion = validVersion(value.classCurriculumVersion)
       ? Number(value.classCurriculumVersion)
       : null;
-    const deploymentPlan = restoreLocalDeploymentPlan(value.deploymentPlan, people.length);
+    const deploymentPlan = restoreLocalDeploymentPlan(
+      value.deploymentPlan,
+      people.length + Number(!value.applicantEnrolled && value.applicantSeat === "held"),
+    );
     const required = pilotLessons.map((lesson) => lesson.id);
     const completion =
       value.completion === undefined && value.completionAwarded === true
@@ -420,6 +453,7 @@ export function restoreState(raw: string | null): PilotState {
       academicRecord: restoreAcademicRecord(value.academicRecord, ecosystem["demo-secondary"]),
       networkDistribution,
       calendarEvents: restoreCalendarEvents(value.calendarEvents),
+      conferences: restoreConferences(value.conferences),
       communityEvents: restoreEvents(value.communityEvents),
       commerce: restoreCommerce(value.commerce),
       engagement: restoreEngagement(value.engagement),
@@ -428,6 +462,7 @@ export function restoreState(raw: string | null): PilotState {
       professional: restoreProfessional(value.professional),
       opportunities: restoreOpportunities(value.opportunities, practice),
       licensing: restoreLicensing(value.licensing, licensingCourses(educatorCurriculum, educatorAuthoredCourses)),
+      resources: restoreResources(value.resources),
       educatorCurriculum,
       educatorAuthoredCourses,
       educatorPrivateProfile: restoreProfile(value.educatorPrivateProfile, independentProfile),
@@ -448,6 +483,10 @@ export function restoreState(raw: string | null): PilotState {
       outreachHandoff: eligibleCampaign(outreachPlans, value.outreachHandoff)?.id ?? null,
       classroom: restoreClassroom(value.classroom),
       classroomLearner: restoreClassroomLearner(value.classroomLearner, restoreClassroom(value.classroom)),
+      classroomEvidence: restoreClassroomEvidence(
+        value.classroomEvidence,
+        !!restoreClassroomLearner(value.classroomLearner, restoreClassroom(value.classroom)).pairedCode,
+      ),
       settings: {
         email: typeof value.settings?.email === "string" ? value.settings.email : baseline.settings.email,
         timezone: ["America/Los_Angeles", "America/Chicago", "America/New_York"].includes(value.settings?.timezone)
@@ -455,8 +494,14 @@ export function restoreState(raw: string | null): PilotState {
           : baseline.settings.timezone,
       },
       groupPermission: value.groupPermission === true,
-      surveyOpen: value.surveyOpen === true,
-      surveyResponse: typeof value.surveyResponse === "string" ? value.surveyResponse.slice(0, 1000) : "",
+      surveyStage: restoreSurveyStage(value.surveyStage, value.surveyOpen === true),
+      surveyQuestion: surveyQuestionValue(value.surveyQuestion),
+      surveyOpen: ["open", "invited"].includes(restoreSurveyStage(value.surveyStage, value.surveyOpen === true)),
+      surveyResponse:
+        restoreSurveyStage(value.surveyStage, value.surveyOpen === true) === "invited" &&
+        typeof value.surveyResponse === "string"
+          ? value.surveyResponse.slice(0, 1000)
+          : "",
       careStatus: value.careStatus === "requested" || value.careStatus === "reviewed" ? value.careStatus : "none",
       safeguardingReviewed: value.safeguardingReviewed === true,
       completion,
@@ -473,8 +518,16 @@ export function restoreState(raw: string | null): PilotState {
       roomOperations: restoreRoomOperations(value.roomOperations),
       roomSupervision: restoreRoomSupervision(value.roomSupervision),
       scores,
+      assignments: restoreAssignments(value.assignments),
+      assessment: restoreAssessment(value.assessment),
+      dailyAttendance: restoreDailyAttendance(value.dailyAttendance),
       applicantEnrolled: value.applicantEnrolled === true,
+      ...(!value.applicantEnrolled &&
+      (value.applicantSeat === "held" || value.applicantSeat === "waitlisted" || value.applicantSeat === "released")
+        ? { applicantSeat: value.applicantSeat as NonNullable<PilotState["applicantSeat"]> }
+        : {}),
       replies: restorePilotMessages(value.replies),
+      messageWorkspace: restoreMessageWorkspace(value.messageWorkspace, restorePilotMessages(value.replies).length + 1),
       noticeRead: value.noticeRead === true,
       notificationStatuses: Object.fromEntries(
         Object.entries(value.notificationStatuses ?? {}).filter(
@@ -647,7 +700,8 @@ export function siteProjection(state: PilotState) {
     site: state.launch.savedName || "Community Learning Center",
     capacity,
     enrolled,
-    available: Math.max(0, capacity - enrolled),
+    held: Number(!state.applicantEnrolled && state.applicantSeat === "held"),
+    available: Math.max(0, capacity - enrolled - Number(!state.applicantEnrolled && state.applicantSeat === "held")),
     registrationOpen: state.launch.enrollment,
   };
 }
@@ -669,9 +723,35 @@ export function leadershipConfirmed(state: PilotState) {
 
 export function registerPilotApplicant(state: PilotState, source: "public" | "registrar"): PilotState {
   const projection = siteProjection(state);
-  if (state.applicantEnrolled || projection.available === 0 || (source === "public" && !projection.registrationOpen))
+  if (
+    state.applicantEnrolled ||
+    state.applicantSeat === "waitlisted" ||
+    (state.applicantSeat !== "held" && projection.available === 0) ||
+    (source === "public" && !projection.registrationOpen && state.applicantSeat !== "held")
+  )
     return state;
-  return { ...state, applicantEnrolled: true };
+  const next = { ...state, applicantEnrolled: true };
+  delete next.applicantSeat;
+  return next;
+}
+
+export function holdPilotSeat(state: PilotState, source: "public" | "registrar"): PilotState {
+  const projection = siteProjection(state);
+  if (
+    state.applicantEnrolled ||
+    state.applicantSeat === "held" ||
+    (source === "public" && (!projection.registrationOpen || state.applicantSeat === "waitlisted"))
+  )
+    return state;
+  if (!projection.available) {
+    return state.applicantSeat === "waitlisted" ? state : { ...state, applicantSeat: "waitlisted" };
+  }
+  return { ...state, applicantSeat: "held" };
+}
+
+export function releasePilotSeat(state: PilotState): PilotState {
+  if (state.applicantEnrolled || (state.applicantSeat !== "held" && state.applicantSeat !== "waitlisted")) return state;
+  return { ...state, applicantSeat: "released" };
 }
 
 export const reviewedOfferingIds = ["demo-ministry", "network-local"] as const;
@@ -704,51 +784,53 @@ export function offeringCompletion(state: PilotState, id: string) {
 }
 
 export function credentialProjection(state: PilotState) {
-  const current = state.completion.decisions.at(-1);
-  const confirmed = completionConfirmed(
-    state.completion,
-    pilotLessons.map((lesson) => lesson.id),
-    state.completed,
-  );
-  const digital = state.completion.awards.map((award) => ({
-    id: "digital-completion-" + award.id,
-    title: "AI & Digital Skills",
-    period: "December 2026",
-    detail: "Noncredit workshop completion",
-    status:
-      current?.id === award.decisionId && confirmed
-        ? { label: "Confirmed", tone: "success" as const }
-        : { label: "Superseded", tone: "attention" as const },
-  }));
-  const leadership = state.leadershipCompletion;
-  const decision = leadership.decisions.at(-1);
+  const project = (snapshot: CompletionSnapshot, confirmed: boolean, prefix: string, title: string, detail: string) =>
+    snapshot.awards.map((award) => {
+      const label = credentialAwardStatus(snapshot, award, confirmed);
+      const custom = award.definitionId && award.definitionId !== "completion";
+      return {
+        id: prefix + "-completion-" + award.id,
+        title: custom ? (award.title ?? title) : title,
+        period: "December 2026",
+        detail: custom
+          ? award.kind === "digital_badge"
+            ? "Noncredit digital badge"
+            : "Noncredit certificate"
+          : detail,
+        status: { label, tone: label === "Confirmed" ? ("success" as const) : ("attention" as const) },
+      };
+    });
   return [
     ...reviewedOfferingIds.flatMap((id) => {
       const { offering, current, confirmed } = offeringCompletion(state, id);
-      if (!offering) return [];
-      return current.awards.map((award) => ({
-        id: id + "-completion-" + award.id,
-        title: offering.title,
-        period: "December 2026",
-        detail:
-          id === "demo-ministry" ? "Fictional noncredit ministry certificate" : "Local digital-skills achievement",
-        status:
-          current.decisions.at(-1)?.id === award.decisionId && confirmed
-            ? { label: "Confirmed", tone: "success" as const }
-            : { label: "Superseded", tone: "attention" as const },
-      }));
+      return offering
+        ? project(
+            current,
+            confirmed,
+            id,
+            offering.title,
+            id === "demo-ministry" ? "Fictional noncredit ministry certificate" : "Local digital-skills achievement",
+          )
+        : [];
     }),
-    ...digital,
-    ...leadership.awards.map((award) => ({
-      id: "leadership-completion-" + award.id,
-      title: "National Leadership Initiative",
-      period: "December 2026",
-      detail: "National leadership training completion",
-      status:
-        decision?.id === award.decisionId && leadershipConfirmed(state)
-          ? { label: "Confirmed", tone: "success" as const }
-          : { label: "Superseded", tone: "attention" as const },
-    })),
+    ...project(
+      state.completion,
+      completionConfirmed(
+        state.completion,
+        pilotLessons.map((lesson) => lesson.id),
+        state.completed,
+      ),
+      "digital",
+      "AI & Digital Skills",
+      "Noncredit workshop completion",
+    ),
+    ...project(
+      state.leadershipCompletion,
+      leadershipConfirmed(state),
+      "leadership",
+      "National Leadership Initiative",
+      "National leadership training completion",
+    ),
   ];
 }
 
@@ -934,13 +1016,22 @@ export function reconcileLaunchReadiness(state: PilotState): PilotState {
     state.launch.outreach &&
     state.launch.generation === "succeeded" &&
     state.launch.review;
-  const enrollment = review && state.website.published !== null && state.launch.enrollment;
-  if (!changed && review === state.launch.review && enrollment === state.launch.enrollment) return state;
-  return { ...state, launch: { ...state.launch, preparation, review, enrollment } };
+  const candidate = { ...state.launch, preparation, review };
+  const currentAuthorization = currentOperatingAuthorization(candidate);
+  const authorizations = candidate.authorizations?.map((row, index, rows) =>
+    index === rows.length - 1 && !row.revoked && !currentAuthorization
+      ? { ...row, revoked: true, reason: row.reason + " · Evidence changed" }
+      : row,
+  );
+  const authorizationChanged = JSON.stringify(authorizations) !== JSON.stringify(candidate.authorizations);
+  const enrollment = review && !!currentAuthorization && state.website.published !== null && state.launch.enrollment;
+  if (!changed && !authorizationChanged && review === state.launch.review && enrollment === state.launch.enrollment)
+    return state;
+  return { ...state, launch: { ...candidate, ...(authorizations ? { authorizations } : {}), enrollment } };
 }
 
 export function saveLocalDeploymentPlan(state: PilotState, draft: LocalDeploymentPlan): PilotState {
-  const plan = restoreLocalDeploymentPlan(draft, enrolledPeople(state).length);
+  const plan = restoreLocalDeploymentPlan(draft, enrolledPeople(state).length + siteProjection(state).held);
   const preferred = state.launch.planning.site.delivery;
   if (
     !plan ||
@@ -963,7 +1054,11 @@ export function adoptCurriculum(state: PilotState): PilotState {
 
 export function pinClassCurriculum(state: PilotState): PilotState {
   if (state.classCurriculumVersion !== null || state.deploymentCurriculumVersion === null) return state;
-  if (!state.curriculum.versions.some((item) => item.id === state.deploymentCurriculumVersion)) return state;
+  if (
+    !state.curriculum.versions.some((item) => item.id === state.deploymentCurriculumVersion) ||
+    isCurriculumWithdrawn(state.curriculum, state.deploymentCurriculumVersion)
+  )
+    return state;
   return { ...state, classCurriculumVersion: state.deploymentCurriculumVersion };
 }
 

@@ -70,3 +70,22 @@ export const AssessmentVisualReview: Story = {
     await userEvent.click(within(canvasElement).getByRole("button", { name: "Practice activity" }));
   },
 };
+
+export const ReviewAndWithdrawal: Story = {
+  render: () => <Editor />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const publish = canvas.getByRole("button", { name: "Publish saved curriculum" });
+    await expect(publish).toBeDisabled();
+    await userEvent.click(canvas.getByRole("button", { name: "Reject saved draft" }));
+    await expect(publish).toBeDisabled();
+    await userEvent.click(canvas.getByRole("button", { name: "Approve saved draft" }));
+    await userEvent.click(publish);
+    await expect(canvas.getByText("Published version 1")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Withdraw version" }));
+    const dialog = within(canvas.getByRole("dialog", { name: "Withdraw published curriculum?" }));
+    await userEvent.type(dialog.getByLabelText("Withdrawal reason"), "Superseded source");
+    await userEvent.click(dialog.getByRole("button", { name: "Confirm withdrawal" }));
+    await expect(canvas.getByText("Withdrawn from new adoption")).toBeVisible();
+  },
+};

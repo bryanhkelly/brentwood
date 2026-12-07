@@ -110,19 +110,14 @@ export const PlatformAdministrationInteractive: Story = {
       c.getByRole("combobox", { name: "Scoped organization or site" }),
       "Central learning center",
     );
-    await userEvent.click(c.getByRole("button", { name: "Save role grant" }));
-    await expect(c.getByText("Registrar granted to Alex Morgan for Central learning center.")).toBeVisible();
-    await expect(c.getByRole("cell", { name: "Registrar" })).toBeVisible();
-    const alex = c.getByRole("row", { name: /Alex Morgan/ });
-    await expect(within(alex).getByText("Central learning center")).toBeVisible();
-    await expect(within(alex).getByText("Active")).toBeVisible();
-    await userEvent.click(c.getByRole("button", { name: "Grant actions" }));
-    await userEvent.click(await c.findByRole("menuitem", { name: "Revoke access" }));
-    await expect(c.getByText("Access revoked for Alex Morgan.")).toBeVisible();
-    await expect(within(c.getByRole("row", { name: /Alex Morgan/ })).getByText("Revoked")).toBeVisible();
-    await userEvent.click(c.getByRole("button", { name: "2" }));
-    await expect(c.getByRole("cell", { name: "Avery Chen" })).toBeVisible();
-    await expect(c.queryByRole("cell", { name: "Alex Morgan" })).not.toBeInTheDocument();
+    await userEvent.click(c.getByRole("button", { name: "Create role invitation" }));
+    await expect(c.getByText("Registrar invitation created for Alex Morgan · Central learning center.")).toBeVisible();
+    await userEvent.selectOptions(c.getByRole("combobox", { name: "Acting responsibility" }), "person");
+    await userEvent.click(c.getByRole("button", { name: "Accept Registrar invitation" }));
+    await expect(c.getByText("Alex Morgan accepted Registrar · Central learning center.")).toBeVisible();
+    await userEvent.selectOptions(c.getByRole("combobox", { name: "Acting responsibility" }), "organization");
+    await userEvent.click(c.getByRole("button", { name: "Revoke Registrar · Central learning center" }));
+    await expect(c.getByText("Assignment revoked: Alex Morgan · Registrar · Central learning center.")).toBeVisible();
   },
 };
 export const PlatformAdministrationVisualReview: Story = { render: () => <PlatformAdministration /> };

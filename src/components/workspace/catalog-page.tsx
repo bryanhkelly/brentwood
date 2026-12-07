@@ -34,6 +34,7 @@ export type CatalogPageProps = {
   availableVersion: number | null;
   onAdopt: () => void;
   onPinClass: () => void;
+  adoptionWithdrawn?: boolean;
   localConfiguration?: {
     delivery: string;
     capacity: string;
@@ -66,6 +67,7 @@ export function CatalogPage({
   availableVersion,
   onAdopt,
   onPinClass,
+  adoptionWithdrawn,
   localConfiguration,
   onOpenLicensing,
   onReturnToLaunch,
@@ -145,7 +147,10 @@ export function CatalogPage({
                 },
                 {
                   label: "Deployment adoption",
-                  value: adoptedVersion === null ? "Not adopted" : "Version " + adoptedVersion,
+                  value:
+                    adoptedVersion === null
+                      ? "Not adopted"
+                      : "Version " + adoptedVersion + (adoptionWithdrawn ? " · Withdrawn" : ""),
                 },
                 {
                   label: "Class curriculum pin",
@@ -160,7 +165,7 @@ export function CatalogPage({
               </Button>
               <Button
                 variant="outline"
-                disabled={adoptedVersion === null || classVersion !== null}
+                disabled={adoptedVersion === null || classVersion !== null || adoptionWithdrawn}
                 onClick={onPinClass}
               >
                 Pin adopted version to class

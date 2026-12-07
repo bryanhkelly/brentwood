@@ -20,3 +20,16 @@ function Example() {
 }
 
 export const Reference: Story = { render: () => <Example /> };
+
+export const RedeemedInvitation: Story = {
+  render: () => (
+    <SurveyInvitationPage
+      title="Workshop feedback"
+      question="What helped you learn?"
+      open
+      savedResponse="Useful practice."
+      singleSubmission
+      onSubmit={() => {}}
+    />
+  ),
+};

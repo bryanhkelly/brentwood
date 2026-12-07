@@ -41,6 +41,14 @@ export type SurveyAdministrationPageProps = {
   responseCount: number;
   onOpenChange: (open: boolean) => void;
   onPreview: () => void;
+  workflow?: {
+    status: string;
+    question: string;
+    editQuestion?: boolean;
+    action?: string;
+    onAdvance: (question: string) => void;
+    invitationIssued: boolean;
+  };
 };
 
 export function SurveyAdministrationPage({
@@ -49,7 +57,9 @@ export function SurveyAdministrationPage({
   responseCount,
   onOpenChange,
   onPreview,
+  workflow,
 }: SurveyAdministrationPageProps) {
+  const [question, setQuestion] = useState(workflow?.question ?? "");
   return (
     <PageFrame width="reading">
       <PageHeader title="Survey administration" subtitle={title} />
@@ -58,11 +68,37 @@ export function SurveyAdministrationPage({
           <RecordFacts
             label="Survey"
             items={[
-              { label: "Status", value: open ? "Open" : "Closed" },
+              { label: "Status", value: workflow?.status ?? (open ? "Open" : "Closed") },
+              ...(workflow
+                ? [
+                    { label: "Response mode", value: "Identified" },
+                    { label: "Recipient invitation", value: workflow.invitationIssued ? "Issued" : "Not issued" },
+                    { label: "Question", value: workflow.question },
+                  ]
+                : []),
               { label: "Responses", value: String(responseCount) },
             ]}
           />
-          <Button onClick={() => onOpenChange(!open)}>{open ? "Close survey" : "Open survey"}</Button>
+          {workflow ? (
+            <>
+              {workflow.editQuestion && (
+                <Field label="Survey question" required>
+                  <Input maxLength={800} value={question} onChange={(event) => setQuestion(event.target.value)} />
+                </Field>
+              )}
+              {workflow.action && (
+                <Button
+                  disabled={workflow.editQuestion && !question.trim()}
+                  onClick={() => workflow.onAdvance(question)}
+                >
+                  {workflow.action}
+                </Button>
+              )}
+              <Notice>Published questions are fixed for this campaign. Invitations are required for responses.</Notice>
+            </>
+          ) : (
+            <Button onClick={() => onOpenChange(!open)}>{open ? "Close survey" : "Open survey"}</Button>
+          )}
           <Button variant="outline" onClick={onPreview}>
             Preview respondent experience
           </Button>
@@ -78,15 +114,25 @@ export type SurveyInvitationPageProps = {
   open: boolean;
   savedResponse: string;
   onSubmit: (response: string) => void;
+  singleSubmission?: boolean;
 };
 
-export function SurveyInvitationPage({ title, question, open, savedResponse, onSubmit }: SurveyInvitationPageProps) {
+export function SurveyInvitationPage({
+  title,
+  question,
+  open,
+  savedResponse,
+  onSubmit,
+  singleSubmission = false,
+}: SurveyInvitationPageProps) {
   const [response, setResponse] = useState(savedResponse);
   return (
     <PageFrame width="reading">
       <PageHeader title={title} />
       <Surface tone="panel" padding="standard">
-        {open ? (
+        {singleSubmission && savedResponse ? (
+          <Notice tone="success">Feedback submitted. This invitation has been redeemed.</Notice>
+        ) : open ? (
           <form
             onSubmit={(event) => {
               event.preventDefault();
@@ -111,7 +157,7 @@ export function SurveyInvitationPage({ title, question, open, savedResponse, onS
             </Stack>
           </form>
         ) : (
-          <Notice>Feedback is not currently open.</Notice>
+          <Notice>{singleSubmission ? "An active invitation is required." : "Feedback is not currently open."}</Notice>
         )}
       </Surface>
     </PageFrame>
