@@ -1,5 +1,5 @@
 import { Link } from "../ui/link";
-import { useId, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Grid, Inline, Stack, Surface } from "../ui/layout";
 import { ProductIcon } from "../ui/product-icon";
@@ -31,6 +31,7 @@ export type MyLearningPageProps = {
   partial?: boolean;
   actions?: ReactNode;
   relatedNavigation?: ReactNode;
+  overview?: ReactNode;
   onRetry?: () => void;
   onOpen: (id: string) => void;
 };
@@ -43,33 +44,55 @@ export function MyLearningPage({
   partial,
   actions,
   relatedNavigation,
+  overview,
   onRetry,
   onOpen,
 }: MyLearningPageProps) {
   const titleId = useId();
+  const [filter, setFilter] = useState<"all" | "active" | "completed">("all");
+  const completed = classes.filter((item) => item.status.label === "Completed");
+  const active = classes.filter((item) => item.status.label !== "Completed");
+  const visible = filter === "all" ? classes : filter === "active" ? active : completed;
   return (
     <PageFrame width="wide" id="main-content" aria-labelledby={titleId}>
       <PageHeader
         titleId={titleId}
         eyebrow="Learning"
-        title="My learning"
-        subtitle="Find your classes and continue learning."
+        title="My Learning"
+        subtitle="Your learning journey, progress and accomplishments."
         actions={actions}
       />
       <Stack gap="relaxed" className="mt-6">
         {relatedNavigation}
+        {overview}
+        {!loading && !error && (
+          <Grid columns={3}>
+            {[{ label: "Total classes", value: classes.length }, { label: "In progress", value: active.length }, { label: "Completed", value: completed.length }].map((metric) => (
+              <Surface key={metric.label} tone="panel" padding="relaxed">
+                <Stack><Typography as="h2" variant="subheading">{metric.value}</Typography><Typography as="p" tone="muted">{metric.label}</Typography></Stack>
+              </Surface>
+            ))}
+          </Grid>
+        )}
+        <Inline>
+          {(["all", "active", "completed"] as const).map((value) => (
+            <Button key={value} variant={filter === value ? undefined : "outline"} aria-pressed={filter === value} onClick={() => setFilter(value)}>
+              {value === "all" ? "All classes" : value === "active" ? "In progress" : "Completed"}
+            </Button>
+          ))}
+        </Inline>
         <QueryState
           loading={loading && "Loading your classes…"}
           error={error}
           onRetry={onRetry}
-          isEmpty={classes.length === 0}
-          empty={<EmptyState title="No classes yet" description="Confirmed enrollments will appear here." />}
+          isEmpty={visible.length === 0}
+          empty={<EmptyState title="No matching classes" description="Confirmed enrollments will appear here." />}
         >
           {partial && (
             <Notice tone="attention">Additional classes are available. Refine your workspace or load more.</Notice>
           )}
           <Grid columns={3}>
-            {classes.map((item) => (
+            {visible.map((item) => (
               <Surface key={item.id} tone="panel" padding="relaxed">
                 <Stack>
                   <Inline justify="between" align="start">
