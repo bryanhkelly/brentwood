@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { academicRecordRows, changeAcademicRecord, initialAcademicRecord, restoreAcademicRecord } from "./academic-state.ts";
+import { organizationReport, organizationReportLinks } from "./organization-reporting.ts";
+import {
+  academicRecordRows,
+  changeAcademicRecord,
+  initialAcademicRecord,
+  restoreAcademicRecord,
+} from "./academic-state.ts";
 import { restorePeoplePreferences, choosePeopleView, savePeopleView } from "./people-view.ts";
 import {
   calendarOccurrences,
@@ -1327,4 +1333,23 @@ test("academic records require approved enrollment, saved scores, release and se
   assert.deepEqual(restoreAcademicRecord(issued, lessons), issued);
   assert.deepEqual(restoreAcademicRecord(issued), seed);
   assert.equal(changeAcademicRecord(issued, lessons, "save", { orientation: "0" }), issued);
+});
+
+test("organization reporting reconciles local evidence without including independent institutions", () => {
+  const seed = initialState();
+  const state = {
+    ...seed,
+    ecosystem: { "demo-ministry": ["Church history"], "demo-secondary": ["Orientation"] },
+  };
+  const national = organizationReport(state, "national-denomination");
+  const academy = organizationReport(state, "secondary-academy");
+  assert.equal(national?.measures[0]?.value, enrolledPeople(seed).length);
+  assert.equal(academy?.measures[0]?.value, 1);
+  assert.equal(academy?.measures[1]?.value, 1);
+  assert.equal(organizationReport(state, "regional-jurisdiction")?.measures[0]?.value, 0);
+  assert.equal(organizationReport(state, "unknown"), undefined);
+  assert.deepEqual(
+    organizationReportLinks("regional-jurisdiction", true).map((link) => link.id),
+    ["local-congregation"],
+  );
 });

@@ -476,6 +476,9 @@ export function AdminExperience({
             actions={
               <Inline>
                 <Button onClick={to("organizations")}>All organizations</Button>
+                <Button variant="outline" onClick={() => go("/workspace/reporting/" + selectedOrganization.id)}>
+                  Organization reporting
+                </Button>
                 {selectedOrganization.id === "national-denomination" && (
                   <>
                     <Button variant="outline" onClick={() => go("/completion/demo-leadership")}>

@@ -939,7 +939,14 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   if (route.kind === "assistant") {
     page = <ReferenceAsk key={activeRole + ":workspace:" + epoch} {...askProps} mode="workspace" />;
   } else if (route.kind === "scopedReporting") {
-    page = <ScopedReporting persona={activeRole} state={state} asOf={notificationClock} />;
+    page = (
+      <ScopedReporting
+        persona={activeRole}
+        state={state}
+        asOf={notificationClock}
+        organizationId={"organizationId" in route ? route.organizationId : undefined}
+      />
+    );
   } else if (route.kind === "personalAccount") {
     page = (
       <AccountExperience
