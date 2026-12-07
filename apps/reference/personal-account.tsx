@@ -1117,7 +1117,9 @@ export function AccountExperience({
                 description="Export your fictional learning history, notes, submitted work, released results and issued records."
               >
                 <Stack>
-                  <Notice>For personal reference only. This export is not an official transcript or verified credential.</Notice>
+                  <Notice>
+                    For personal reference only. This export is not an official transcript or verified credential.
+                  </Notice>
                   <Button
                     variant="outline"
                     onClick={() => {

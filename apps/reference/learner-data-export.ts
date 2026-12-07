@@ -38,12 +38,15 @@ export function learnerDataExport(state: PilotState) {
           ...(grade ? { releasedResult: { points: grade.points, max: record.max, feedback: grade.feedback } } : {}),
         };
       }),
-    assessments: state.assessment.attempt === "submitted"
-      ? [{
-        response: state.assessment.response,
-        ...(state.assessment.released ? { releasedResult: state.assessment.score } : {}),
-      }]
-      : [],
+    assessments:
+      state.assessment.attempt === "submitted"
+        ? [
+            {
+              response: state.assessment.response,
+              ...(state.assessment.released ? { releasedResult: state.assessment.score } : {}),
+            },
+          ]
+        : [],
     academicGrades: academicGradeRows(state.academicRecord),
     reportCards: academicRecordRows(state.academicRecord, "reportCards"),
     transcripts: academicRecordRows(state.academicRecord, "records"),

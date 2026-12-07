@@ -22,7 +22,14 @@ import { launchSchedule } from "../../src/reference/fixtures/site-launch-state";
 import { exampleClassArtwork } from "../../src/reference/fixtures/example-record-images";
 import { enrolledPeople, instructorFor, type PilotState } from "./state";
 import { licensedMaterials, licensingCourses } from "./licensing-state";
-import { calendarRecordPath, personRecordPath, routes, staffClassPath, liveRoomPath, teacherAssignmentPath } from "./routes";
+import {
+  calendarRecordPath,
+  personRecordPath,
+  routes,
+  staffClassPath,
+  liveRoomPath,
+  teacherAssignmentPath,
+} from "./routes";
 import { FacilitatorHome, InstructorRoomAwareness } from "./live-room";
 import { associatedRoom } from "./room-supervision";
 import { ContextCalendar } from "./calendar";
@@ -378,7 +385,9 @@ export function StaffClass({
                 learners: linkedLearners,
                 activities: gradeActivities.map((activity) => ({
                   ...activity,
-                  href: "#" + (activity.id === "assessment-pilot" ? routes.scoring.path : teacherAssignmentPath(activity.id)),
+                  href:
+                    "#" +
+                    (activity.id === "assessment-pilot" ? routes.scoring.path : teacherAssignmentPath(activity.id)),
                 })),
                 records: scoreRecords,
                 keyboardNavigation: true,
@@ -388,7 +397,9 @@ export function StaffClass({
                   Review submissions
                 </Button>
               ),
-              notice: <Notice>Grade changes are recorded and released through the selected learner's submission.</Notice>,
+              notice: (
+                <Notice>Grade changes are recorded and released through the selected learner's submission.</Notice>
+              ),
             }
       }
     />

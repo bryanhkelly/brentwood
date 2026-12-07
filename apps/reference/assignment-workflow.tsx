@@ -156,7 +156,9 @@ export function AssignmentDetail({
           <Typography>{record.instructions}</Typography>
           {staff && record.state === "draft" && (
             <>
-              <Notice>Publication makes the saved revision available to enrolled learners in this fictional Class.</Notice>
+              <Notice>
+                Publication makes the saved revision available to enrolled learners in this fictional Class.
+              </Notice>
               <Button onClick={() => update(publishAssignment(records, record.id, record.revision))}>
                 Publish assignment
               </Button>

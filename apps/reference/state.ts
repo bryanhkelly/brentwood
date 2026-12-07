@@ -522,7 +522,10 @@ export function restoreState(raw: string | null): PilotState {
       roomOperations: restoreRoomOperations(value.roomOperations),
       roomSupervision: restoreRoomSupervision(value.roomSupervision),
       scores,
-      assignments: restoreAssignments(value.assignments, people.map((person) => person.id)),
+      assignments: restoreAssignments(
+        value.assignments,
+        people.map((person) => person.id),
+      ),
       assessment: restoreAssessment(value.assessment),
       dailyAttendance: restoreDailyAttendance(value.dailyAttendance),
       applicantEnrolled: value.applicantEnrolled === true,

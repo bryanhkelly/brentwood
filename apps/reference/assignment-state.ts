@@ -64,7 +64,9 @@ export function assignmentSubmission(record: AssignmentRecord, learnerId = "alex
 }
 
 export function releasedGrade(record: AssignmentRecord, learnerId = "alex") {
-  return assignmentSubmission(record, learnerId).grades.filter((grade) => grade.released).at(-1);
+  return assignmentSubmission(record, learnerId)
+    .grades.filter((grade) => grade.released)
+    .at(-1);
 }
 
 export function assignmentStatus(record: AssignmentRecord, staff = false, learnerId = "alex") {
@@ -147,9 +149,7 @@ export function submitAssignment(
   allowedLearners: readonly string[] = ["alex"],
 ) {
   return changeSubmission(records, id, learnerId, allowedLearners, (submission) =>
-    !submission.response && response.trim()
-      ? { ...submission, response: response.trim().slice(0, 12000) }
-      : submission,
+    !submission.response && response.trim() ? { ...submission, response: response.trim().slice(0, 12000) } : submission,
   );
 }
 

@@ -402,7 +402,10 @@ try {
   await verifySurface("instructor-dashboard");
   await page.goto(origin + "/#/teaching/portfolio");
   await page.getByRole("heading", { name: "My Teaching", exact: true }).waitFor();
-  await page.getByRole("link", { name: /Secondary Academy/ }).first().click();
+  await page
+    .getByRole("link", { name: /Secondary Academy/ })
+    .first()
+    .click();
   await page.getByRole("link", { name: "Open Secondary Academy gradebook" }).waitFor();
   await page.getByLabel("Switch class").selectOption("digital");
   await page.getByRole("heading", { name: "AI & Digital Skills", exact: true }).waitFor();

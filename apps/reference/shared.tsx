@@ -201,7 +201,7 @@ export function SharedExperience({
       staff || persona === "dashboard" || persona === "family" || persona === "registrar" || persona === "siteHome";
     const visible = permitted ? state.assignments.filter((record) => staff || record.state === "published") : [];
     const assignment = visible.find((record) => record.id === assignmentId);
-    const workPath = (id: string) => staff ? teacherAssignmentPath(id) : assignmentPath(id, calendarScope);
+    const workPath = (id: string) => (staff ? teacherAssignmentPath(id) : assignmentPath(id, calendarScope));
     const dueDate = assignment?.dueDate;
     const pilotHref =
       persona === "dashboard"

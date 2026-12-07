@@ -2049,7 +2049,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   current:
                     entry.path === path ||
                     (entry === routes.calendar && (route.kind === "calendar" || route.kind === "event")) ||
-                    ((entry === routes.assignments || entry === routes.teacherAssignments) && route.kind === "assignments") ||
+                    ((entry === routes.assignments || entry === routes.teacherAssignments) &&
+                      route.kind === "assignments") ||
                     (entry === routes.learning && (route.kind === "class" || route.kind === "teacher")) ||
                     (route.kind === "staffClass" && entry === routes[activeRole]),
                 })),

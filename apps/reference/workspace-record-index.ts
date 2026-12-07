@@ -11,7 +11,14 @@ import {
   personRecordPath,
   routes,
 } from "./routes.ts";
-import { credentialProjection, enrolledPeople, instructorFor, launchTeamProjection, siteProjection, type PilotState } from "./state.ts";
+import {
+  credentialProjection,
+  enrolledPeople,
+  instructorFor,
+  launchTeamProjection,
+  siteProjection,
+  type PilotState,
+} from "./state.ts";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning.ts";
 
 export type WorkspaceRecord = { path: string; label: string; detail: string; keywords?: string };
@@ -32,7 +39,10 @@ export function conversationRecords(state: PilotState, persona: Persona): Worksp
       path: messageThreadPath(thread.id),
       label: thread.subject,
       detail: thread.kind === "private" ? counterpart : pilotClass.title + " · Class discussion",
-      keywords: thread.posts.filter((post) => !post.hiddenReason).map((post) => post.body).join(" "),
+      keywords: thread.posts
+        .filter((post) => !post.hiddenReason)
+        .map((post) => post.body)
+        .join(" "),
     })),
   ];
 }
@@ -62,12 +72,14 @@ export function additionalWorkspaceRecords(state: PilotState, persona: Persona):
     {
       id: "event-records",
       label: "Events",
-      items: state.communityEvents.filter((event) => canViewEvent(event, persona)).map((event) => ({
-        path: communityEventPath(event.id),
-        label: event.title,
-        detail: event.date + " · " + event.location,
-        keywords: event.description,
-      })),
+      items: state.communityEvents
+        .filter((event) => canViewEvent(event, persona))
+        .map((event) => ({
+          path: communityEventPath(event.id),
+          label: event.title,
+          detail: event.date + " · " + event.location,
+          keywords: event.description,
+        })),
     },
   ];
   if (persona === "dashboard" || persona === "family") {
@@ -88,11 +100,13 @@ export function additionalWorkspaceRecords(state: PilotState, persona: Persona):
           label: record.title,
           detail: record.className + " · Released grade",
         })),
-        ...(family ? [] : credentialProjection(state).map((record) => ({
-          path: learnerRecordPath("credentials", record.id),
-          label: record.title,
-          detail: record.detail,
-        }))),
+        ...(family
+          ? []
+          : credentialProjection(state).map((record) => ({
+              path: learnerRecordPath("credentials", record.id),
+              label: record.title,
+              detail: record.detail,
+            }))),
       ],
     });
   }
@@ -125,11 +139,13 @@ export function additionalWorkspaceRecords(state: PilotState, persona: Persona):
           label: person.label,
           detail: person.detail,
         })),
-        ...(persona === "siteHome" ? launchTeamProjection(state).map((person) => ({
-          path: personRecordPath(person.id),
-          label: person.name,
-          detail: person.role,
-        })) : []),
+        ...(persona === "siteHome"
+          ? launchTeamProjection(state).map((person) => ({
+              path: personRecordPath(person.id),
+              label: person.name,
+              detail: person.role,
+            }))
+          : []),
       ],
     });
   }
