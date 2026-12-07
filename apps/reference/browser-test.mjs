@@ -75,6 +75,10 @@ try {
   // Ask uses the same fictional state in the panel, full workspace, and registrar.
   await page.goto(origin + "/#/registrar");
   await page.getByRole("button", { name: "Ask", exact: true }).click();
+  assert.equal(await page.getByRole("searchbox", { name: "Search conversations" }).count(), 0);
+  await page.getByRole("button", { name: "Conversation history", exact: true }).click();
+  await page.getByRole("searchbox", { name: "Search conversations" }).waitFor();
+  await page.getByRole("button", { name: "Conversation history", exact: true }).click();
   await page.getByRole("textbox", { name: "Message Ask" }).fill("Summarize my workspace.");
   await page.getByRole("button", { name: "Send message", exact: true }).click();
   await page.getByRole("link", { name: "Current workspace reporting", exact: true }).waitFor();
@@ -89,6 +93,18 @@ try {
     .click();
   await page.getByText(/Morgan Chen was enrolled in the fictional pilot/).waitFor();
   await verifySurface("ask-panel");
+  await page.setViewportSize({ width: 320, height: 900 });
+  await verifySurface("ask-panel-mobile");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.getByRole("button", { name: "Add attachments", exact: true }).click();
+  await page.getByLabel("Attach files", { exact: true }).setInputFiles({
+    name: "example.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("Demo"),
+  });
+  await page.getByText("1 selected", { exact: true }).waitFor();
+  await page.getByRole("button", { name: "Remove example.txt", exact: true }).click();
+  await page.getByRole("button", { name: "Add attachments", exact: true }).click();
   await page.getByRole("textbox", { name: "Message Ask" }).fill("Monitor enrollment capacity.");
   await page.getByRole("button", { name: "Send message", exact: true }).click();
   await page.getByRole("button", { name: "Review action", exact: true }).click();
@@ -96,13 +112,21 @@ try {
     .getByRole("dialog", { name: "Confirm proposed action" })
     .getByRole("button", { name: "Confirm action" })
     .click();
-  await page.getByRole("button", { name: "My activities", exact: true }).click();
+  await page.getByRole("button", { name: "Ask options", exact: true }).click();
+  await page.getByRole("menuitem", { name: "My activities", exact: true }).click();
   await page.getByText("Pilot enrollment capacity", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Stop monitoring", exact: true }).click();
   await page.getByText(/No active watches/).waitFor();
-  await page.getByRole("button", { name: "Ask preferences", exact: true }).click();
+  await page.getByRole("button", { name: "Back to conversation", exact: true }).click();
+  await page.getByRole("button", { name: "Ask options", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Ask preferences", exact: true }).click();
   await page.getByRole("textbox", { name: "Saved personal preference" }).fill("Use concise explanations.");
-  await page.getByRole("button", { name: "Save preference", exact: true }).click();
+  await page.getByRole("button", { name: "Save preferences", exact: true }).click();
+  await page.getByText("Preferences saved.", { exact: true }).waitFor();
+  await page.getByRole("button", { name: "Discard changes", exact: true }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Discard changes", exact: true }).isDisabled(), true);
+  await page.goto(origin + "/#/registrar");
+  await page.getByRole("button", { name: "Ask", exact: true }).click();
   await page.getByRole("textbox", { name: "Message Ask" }).fill("What is my saved preference?");
   await page.getByRole("button", { name: "Send message", exact: true }).click();
   await page.getByText(/Your saved Ask preference is: Use concise explanations/).waitFor();
@@ -113,7 +137,10 @@ try {
     .getByRole("dialog", { name: "Confirm proposed action" })
     .getByRole("button", { name: "Confirm action" })
     .click();
+  await page.getByRole("button", { name: "Ask options", exact: true }).click();
+  await page.getByRole("menuitem", { name: "My activities", exact: true }).click();
   await page.getByRole("button", { name: "Run report now", exact: true }).click();
+  await page.getByRole("button", { name: "Back to conversation", exact: true }).click();
   await page.getByText(/Manual weekly report/).waitFor();
   await page.getByRole("button", { name: "Open full Ask workspace", exact: true }).click();
   await page.getByRole("heading", { name: "Ask", exact: true, level: 1 }).waitFor();
