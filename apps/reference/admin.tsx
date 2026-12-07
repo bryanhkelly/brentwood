@@ -329,6 +329,7 @@ export function AdminExperience({
   const networkClass = {
     ...classRow,
     id: "network-local",
+    href: "#/classes/network-local",
     name: "AI & Digital Skills · Local Congregation",
     deployment: "Local Congregation",
     capacity: Number(Object.hasOwn(state.ecosystem, "network-local")) + " / 24",
