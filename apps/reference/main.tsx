@@ -1193,7 +1193,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         }
         actions={
           <Inline>
-            <ReferenceGuidance key={activeRole + ":" + epoch} persona={activeRole} suggest={!inAccount && path === homeFor(activeRole)} />
+            <ReferenceGuidance
+              key={activeRole + ":" + epoch}
+              persona={activeRole}
+              suggest={!inAccount && path === homeFor(activeRole)}
+            />
             <ProductNotificationLink
               href={"#" + routes.notifications.path}
               label="Notification inbox"
