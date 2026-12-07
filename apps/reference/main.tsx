@@ -1,5 +1,5 @@
 import { institutionAttribution, offeringProfileBrand, siteAttribution } from "./profile-brand";
-import { publicCommunitySearch } from "./public-community";
+import { publicCommunitySearch, publicOfferingRelationships } from "./public-community";
 import { ParticipantLearningProfile } from "./participant-learning-profile";
 import { saveParticipantProfile, type ParticipantProfile } from "./participant-intelligence";
 import { LearningPreferenceRegistration } from "./learning-preference-fields";
@@ -1447,6 +1447,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         next: offering.lessons.find((lesson) => !completed.includes(lesson)),
         dates: offering.schedule ? learningScheduleLabel(offering) : "December 2026",
         delivery: offering.delivery,
+        scheduledDate: offering.schedule ? learningScheduleLabel(offering) : undefined,
+        instructors: publicOfferingRelationships(offering.id).faculty.map((person) => person.name),
         progress: { value: completed.length, max: offering.lessons.length },
         status:
           completed.length === offering.lessons.length
@@ -1856,16 +1858,31 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   {personalClasses.filter((entry) => entry.next).map((entry) => (
                     <EntityCard
                       key={entry.id}
-                      presentation="compact"
+                      presentation="rich"
+                      navigation="card"
                       title={entry.title}
                       openLabel="Continue"
                       href={entry.href + "?" + new URLSearchParams({ lesson: demoLessonId(entry.next!) })}
                       leading={<Avatar name={entry.title} photoSrc={entry.imageSrc} shape="square" fallbackIcon="class" />}
                       subtitle={entry.organization}
+                      meta={[entry.delivery, entry.scheduledDate].filter(Boolean).join(" · ")}
                     >
-                      <Stack gap="compact">
-                        <Typography as="p" variant="caption" tone="muted">Next: {entry.next}</Typography>
-                        <DashboardProgress label={entry.title + " progress"} showLabel={false} {...entry.progress} />
+                      <Stack gap="standard">
+                        {entry.instructors.length > 0 && (
+                          <Typography as="p" variant="caption" tone="muted">
+                            {entry.instructors.length === 1 ? "Instructor" : "Instructors"}: {entry.instructors.join(", ")}
+                          </Typography>
+                        )}
+                        <Stack gap="compact">
+                          <Typography as="p" variant="caption" tone="muted">Next activity</Typography>
+                          <Typography as="p" variant="subheading">{entry.next}</Typography>
+                        </Stack>
+                        <DashboardProgress
+                          label={entry.title + " progress"}
+                          showLabel={false}
+                          {...entry.progress}
+                          description={entry.progress.value + " of " + entry.progress.max + " activities completed"}
+                        />
                       </Stack>
                     </EntityCard>
                   ))}
