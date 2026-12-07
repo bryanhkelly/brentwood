@@ -732,7 +732,7 @@ export function resolveRoute(path: string) {
       ...(recordScope ? { scope: recordScope } : {}),
     } as const;
   const organizationReport =
-    /^\/workspace\/reporting\/(national-denomination|regional-jurisdiction|local-congregation|community-university|theological-institute|secondary-academy)$/.exec(
+    /^\/workspace\/reporting\/(national-denomination|regional-jurisdiction|local-congregation|community-university|shcu|theological-institute|secondary-academy)$/.exec(
       path,
     );
   if (organizationReport) return { kind: "scopedReporting", organizationId: organizationReport[1]! } as const;
@@ -800,7 +800,7 @@ export function resolveRoute(path: string) {
   if (path === routes.dashboard.path) return { kind: "dashboard" } as const;
   if (path === routes.adult.path) return { kind: "adult" } as const;
   if (path === routes.olderAdult.path) return { kind: "olderAdult" } as const;
-  const personalClass = /^\/personal-learning\/classes\/(demo-finance|demo-technology|demo-community)(?:\?(.*))?$/.exec(
+  const personalClass = /^\/personal-learning\/classes\/(demo-finance|demo-technology|demo-community|demo-shcu-digital)(?:\?(.*))?$/.exec(
     path,
   );
   if (personalClass)
@@ -827,7 +827,7 @@ export function resolveRoute(path: string) {
   if (recordPath === routes.organization.path)
     return { kind: "organization", ...recordTab(recordQuery, ["overview", "operations", "sites", "calendar"]) } as const;
   const demoOrganization =
-    /^\/organizations\/(national-denomination|regional-jurisdiction|local-congregation|community-university|theological-institute|secondary-academy)$/.exec(
+    /^\/organizations\/(national-denomination|regional-jurisdiction|local-congregation|community-university|shcu|theological-institute|secondary-academy)$/.exec(
       path,
     );
   if (demoOrganization) return { kind: "organization", recordId: demoOrganization[1]! } as const;

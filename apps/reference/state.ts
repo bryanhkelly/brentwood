@@ -1,3 +1,4 @@
+import { restoreParticipantIntelligence, type ParticipantIntelligenceState } from "./participant-intelligence.ts";
 import { restoreWorkDrafts, type WorkDrafts } from "./work-drafts.ts";
 import { initialResources, restoreResources, type ResourceState } from "./resource-state.ts";
 import { initialMessages, restoreMessageWorkspace, type MessageWorkspace } from "./message-state.ts";
@@ -164,6 +165,7 @@ export function restoreLocalDeploymentPlan(raw: unknown, enrolled: number): Loca
 export type PilotState = {
   ecosystem: EcosystemState;
   personalLearning: PersonalLearningState;
+  participantIntelligence: ParticipantIntelligenceState;
   afterSchoolAdmission: AfterSchoolAdmission;
   academicAdmissions: AcademicAdmissions;
   academicRecord: AcademicRecord;
@@ -299,6 +301,7 @@ export function initialState(): PilotState {
   return {
     ecosystem: {},
     personalLearning: initialPersonalLearning(),
+    participantIntelligence: {},
     afterSchoolAdmission: "not-started",
     academicAdmissions: {},
     academicRecord: initialAcademicRecord,
@@ -449,6 +452,10 @@ export function restoreState(raw: string | null): PilotState {
     return reconcileLaunchReadiness({
       ecosystem,
       personalLearning: restorePersonalLearning(value.personalLearning),
+      participantIntelligence: restoreParticipantIntelligence(
+        value.participantIntelligence,
+        restorePersonalLearning(value.personalLearning),
+      ),
       leadershipAssessmentPassed:
         Object.hasOwn(ecosystem, "demo-leadership") && value.leadershipAssessmentPassed === true,
       leadershipCompletion: restoreCompletion(value.leadershipCompletion, leadershipRequirements),

@@ -1,3 +1,5 @@
+import { aggregateParticipantEvidence, saveParticipantProfile, emptyParticipantProfile } from "./participant-intelligence.ts";
+import { shcuParticipation } from "./organization-reporting.ts";
 import { learnerDataExport, personalLearnerDataExport } from "./learner-data-export.ts";
 import { additionalWorkspaceRecords, conversationRecords, learnerResourceRecords } from "./workspace-record-index.ts";
 import { clearWorkDraft, restoreWorkDrafts, writeWorkDraft } from "./work-drafts.ts";
@@ -2382,4 +2384,32 @@ test("historical intelligence uses internally consistent closed fictional cohort
   assert.deepEqual(recent.programs.map((row) => row.id), ["pilot"]);
   assert.equal(recent.current.registrations, recent.programs[0]!.current.registrations);
   assert.equal(historyTotals(historyRegistrations.slice(0, 4)).rate, null);
+});
+
+test("SHCU reports reconcile placements without including unrelated activity", () => {
+  const state = initialState();
+  const projection = shcuParticipation(state);
+  assert.equal(projection.registrations.length, 2);
+  assert.equal(projection.started.length, 2);
+  assert.equal(projection.finished.length, 0);
+  const report = organizationReport(state, "shcu")!;
+  const metric = (id: string) => report.measures.find((row) => row.id === id)?.value;
+  assert.equal(metric("reach"), 2);
+  assert.equal(metric("activities"), 3);
+  assert.equal(metric("official-completion"), null);
+  assert.equal(metric("feedback"), null);
+  const changed = { ...state, ecosystem: { ...state.ecosystem, "demo-leadership": ["Leadership foundations"] } };
+  assert.deepEqual(organizationReport(changed, "shcu"), report);
+});
+test("participant evidence requires eligible completed placements, consent and group size", () => {
+  const state = initialState();
+  const profile = { ...emptyParticipantProfile(), shareAggregate: true, goals: ["Digital confidence" as const], reflections: {
+    "demo-shcu-digital": { satisfaction: 5, confidenceBefore: 1, confidenceAfter: 5 },
+    "demo-finance": { satisfaction: 4 },
+  } };
+  const saved = saveParticipantProfile(state.participantIntelligence, state.personalLearning, "adult", profile);
+  assert.equal(saved.adult?.reflections["demo-shcu-digital"], undefined);
+  assert.equal(saved.adult?.reflections["demo-finance"]?.satisfaction, 4);
+  assert.deepEqual(aggregateParticipantEvidence(saved, state.personalLearning, ["demo-shcu-digital"]), { goals: null, feedback: null, confidence: null });
+  assert.deepEqual(restoreState(JSON.stringify({ ...state, participantIntelligence: saved })).participantIntelligence, saved);
 });

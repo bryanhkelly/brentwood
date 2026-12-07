@@ -86,6 +86,18 @@ export const demoOfferings: readonly DemoOffering[] = [
     lessons: ["Healthy habits", "Community resources", "Personal action plan"],
   },
   {
+    id: "demo-shcu-digital",
+    experienceProfile: "community-workshop",
+    title: "Digital Skills & AI Foundations",
+    organization: "South Hayward Community University",
+    site: "SHCU reference site",
+    delivery: "Hybrid",
+    capacity: 24,
+    admission: "direct",
+    description: "Fictional SHCU demonstration offering; not an announced or actual class.",
+    lessons: ["Digital foundations", "AI basics", "Practical application", "Review"],
+  },
+  {
     id: "demo-ministry",
     experienceProfile: "certificate-program",
     title: "Ministry & Theology Certificate",
@@ -122,6 +134,7 @@ export const demoOrganizations = [
   { id: "national-denomination", name: "National Denomination", kind: "National education network" },
   { id: "regional-jurisdiction", name: "Regional Jurisdiction", kind: "Affiliated regional network" },
   { id: "local-congregation", name: "Local Congregation", kind: "Affiliated congregation" },
+  { id: "shcu", name: "South Hayward Community University", kind: "Illustrative community education" },
   { id: "community-university", name: "Community University", kind: "Independent community education" },
   { id: "theological-institute", name: "Theological Institute", kind: "Illustrative institutional education" },
   { id: "secondary-academy", name: "Grades 6–12 Academy", kind: "Formal secondary education" },
@@ -320,7 +333,7 @@ export function ecosystemOfferings(
 
 /** Individual demo placements, deliberately separate from Alex's institutional records. */
 export const personalLearningOfferings = demoOfferings.filter((offering) =>
-  ["demo-finance", "demo-technology", "demo-community"].includes(offering.id),
+  ["demo-finance", "demo-technology", "demo-community", "demo-shcu-digital"].includes(offering.id),
 );
 
 export type PersonalLearningState = Record<string, EcosystemState>;
@@ -330,9 +343,11 @@ export function initialPersonalLearning(): PersonalLearningState {
     adult: {
       "demo-finance": ["Budgeting", "Saving", "Credit", "Financial goals"],
       "demo-community": ["Healthy habits"],
+      "demo-shcu-digital": ["Digital foundations", "AI basics"],
     },
     olderAdult: {
       "demo-technology": ["Devices", "Internet", "Email"],
+      "demo-shcu-digital": ["Digital foundations"],
       "demo-finance": ["Budgeting"],
     },
     teaching: { "demo-community": ["Healthy habits", "Community resources", "Personal action plan"] },

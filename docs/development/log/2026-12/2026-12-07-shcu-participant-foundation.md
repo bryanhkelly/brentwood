@@ -1,0 +1,3 @@
+# SHCU participant evidence foundation
+
+Reconciled relevant PR 41 data and learner profile work with main. Added fictional SHCU class and placement seeds for new sessions only, validated private participant goals and completed-class reflections, consent-gated aggregate evidence and institutional projection. Added scope and restoration tests. No real SHCU activity or funding is represented. Executive navigation and shared report integration are separate follow-on work. Prior CI reference state tests and design check passed; unrelated registrar typing, shell accessibility, format and size gates were open. This revision needs its own verification.

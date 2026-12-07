@@ -1,3 +1,4 @@
+import { aggregateParticipantEvidence } from "./participant-intelligence.ts";
 import { academicInstitutionMeasures } from "./reporting-state.ts";
 import { demoOrganizations, ecosystemOfferings } from "./ecosystem-state.ts";
 import { leadershipConfirmed, offeringCompletion, siteProjection, type PilotState } from "./state.ts";
@@ -29,7 +30,7 @@ export function organizationReport(state: PilotState, id: string) {
   const local = offerings.find((item) => item.id === "network-local");
   const localRegistrations = Number(!!local && Object.hasOwn(state.ecosystem, local.id));
   const localCompletion = Number(offeringCompletion(state, "network-local").confirmed);
-  const m = (id: string, label: string, value: number, definition: string, path?: string) => ({
+  const m = (id: string, label: string, value: number | null, definition: string, path?: string) => ({
     id,
     label,
     value,
@@ -37,6 +38,97 @@ export function organizationReport(state: PilotState, id: string) {
     path,
   });
   const base = { title: "Organization intelligence", scope: organization.name + " · fictional records" };
+  if (id === "shcu") {
+    const { owned, participants, registrations, started, finished, capacity } = shcuParticipation(state);
+    const evidence = aggregateParticipantEvidence(
+      state.participantIntelligence,
+      state.personalLearning,
+      owned.map((item) => item.id),
+    );
+    return {
+      title: "SHCU executive intelligence",
+      scope: organization.name + " · synthetic demonstration only",
+      measures: [
+        m(
+          "reach",
+          "Distinct learners enrolled",
+          participants.length,
+          "Distinct represented fictional learner identities with an SHCU placement.",
+        ),
+        m(
+          "registrations",
+          "Class registrations",
+          registrations.length,
+          "Confirmed synthetic placements in SHCU offerings only.",
+        ),
+        m(
+          "activities",
+          "Learning activities completed",
+          registrations.reduce((sum, row) => sum + row.lessons.length, 0),
+          "Completed activities in SHCU classes; not official outcomes.",
+        ),
+        m("classes", "Classes offered", owned.length, "SHCU offerings in the reference catalog."),
+        m(
+          "activity-completions",
+          "Classes with all activities completed",
+          finished.length,
+          "Activity completion only; not an official completion decision or credential.",
+        ),
+        m(
+          "started",
+          "Registrations with learning activity",
+          started.length,
+          "Class placements with at least one completed activity.",
+        ),
+        m(
+          "not-started",
+          "Registrations not yet started",
+          registrations.length - started.length,
+          "Class placements without completed activities; not a measure of disengagement.",
+        ),
+        m(
+          "in-progress",
+          "Registrations in progress",
+          started.length - finished.length,
+          "Started placements with required activities remaining.",
+        ),
+        m("capacity", "Published class capacity", capacity, "Total seats in SHCU reference offerings."),
+        m(
+          "available",
+          "Available class places",
+          Math.max(0, capacity - registrations.length),
+          "Published capacity less confirmed placements in the synthetic snapshot.",
+        ),
+        m("attendance", "Recorded attendance", null, "No SHCU-specific attendance records are available."),
+        m(
+          "official-completion",
+          "Reviewed completions",
+          null,
+          "No SHCU-specific official completion decisions are available.",
+        ),
+        m("credentials", "Issued credentials", null, "No SHCU-specific credential issuance evidence is available."),
+        m(
+          "feedback",
+          "Participants providing feedback",
+          evidence.feedback,
+          "Consenting participants with class feedback; unavailable below five contributors.",
+        ),
+        m(
+          "goals",
+          "Participants sharing learning goals",
+          evidence.goals,
+          "Consenting enrolled participants with goals; unavailable below five contributors.",
+        ),
+        m(
+          "confidence",
+          "Participants reporting confidence change",
+          evidence.confidence,
+          "Consenting participants with paired self-reported confidence ratings; not assessed proficiency.",
+        ),
+        m("retention", "Returning learners", null, "Longitudinal participation history is not available."),
+      ],
+    };
+  }
   if (id === "national-denomination") {
     const pilot = siteProjection(state);
     return {
@@ -162,4 +254,21 @@ export function organizationReport(state: PilotState, id: string) {
           : []),
     ],
   };
+}
+
+/** Only SHCU-owned offerings; placement owners represent distinct fictional identities. */
+export function shcuParticipation(state: PilotState) {
+  const owned = ecosystemOfferings(state.networkDistribution, state.curriculum.versions).filter(
+    (item) => item.organization === "South Hayward Community University",
+  );
+  const placements = [state.ecosystem, ...Object.values(state.personalLearning)];
+  const participants = placements.filter((placement) => owned.some((item) => Object.hasOwn(placement, item.id)));
+  const registrations = participants.flatMap((placement) =>
+    owned
+      .filter((item) => Object.hasOwn(placement, item.id))
+      .map((item) => ({ item, lessons: item.lessons.filter((lesson) => placement[item.id]?.includes(lesson)) })),
+  );
+  const started = registrations.filter((row) => row.lessons.length > 0);
+  const finished = registrations.filter(({ item, lessons }) => item.lessons.length > 0 && item.lessons.length === lessons.length);
+  return { owned, participants, registrations, started, finished, capacity: owned.reduce((sum, item) => sum + item.capacity, 0) };
 }
