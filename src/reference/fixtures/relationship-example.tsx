@@ -6,6 +6,7 @@ import {
   TagCollection,
   RelationshipPicker,
   Stack,
+  Typography,
   InstitutionalRelationshipsPage,
   InstitutionalTagsPage,
   type SelectedEntity,
@@ -27,8 +28,8 @@ export function PeopleAndTags() {
   const [selected, setSelected] = useState<readonly string[]>(["1"]),
     [selectedTags, setSelectedTags] = useState<readonly string[]>(["a"]);
   return (
-    <Stack className="max-w-xl">
-      <h2 className="text-lg font-semibold">Entity and tag selection</h2>
+    <Stack>
+      <Typography as="h2" variant="section">Entity and tag selection</Typography>
       <EntityPicker
         label="People"
         options={people

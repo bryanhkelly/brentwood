@@ -88,7 +88,7 @@ export function ReportExample() {
         title="Participation report"
         subtitle="Explore supplied evidence by reporting period and region."
       />
-      <Stack gap="relaxed" className="mt-6">
+      <Stack gap="relaxed">
         <Inline align="end" gap="standard">
           <Field label="Period">
             <Select value={period} onChange={(event) => setPeriod(event.target.value as typeof period)}>

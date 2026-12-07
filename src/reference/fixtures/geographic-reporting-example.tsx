@@ -72,7 +72,7 @@ export function GeographicExample() {
         eyebrow="Example national reporting"
         subtitle="Explore fictional market-level delivery evidence, not participant residence."
       />
-      <Stack gap="relaxed" className="mt-6">
+      <Stack gap="relaxed">
         <Grid columns={2} align="start" gap="standard">
           <ReportGeographyFilter
             value={scope}

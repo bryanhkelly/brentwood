@@ -2,6 +2,7 @@ import { useState } from "react";
 import { initialClassroom, type ClassroomProjection } from "./classroom-state";
 import {
   Button,
+  Typography,
   FacilitatorSessionPage,
   ClassroomDisplayPage,
   Stack,
@@ -34,7 +35,7 @@ export function Pairing() {
     [command, setCommand] = useState<PairingCommandState>({ kind: "idle" });
   return (
     <Stack>
-      <h2>Facilitated learning example</h2>
+      <Typography as="h2" variant="section">Facilitated learning example</Typography>
       <PairingCodePanel
         offer={offer}
         onGenerate={() =>
@@ -109,7 +110,7 @@ export function Display() {
   return (
     <Stack>
       <PresentationDisplay title="Classroom presentation" state={state} onActivate={() => setState({ kind: "ready" })}>
-        <h3>Public lesson prompt</h3>
+        <Typography as="h3" variant="subheading">Public lesson prompt</Typography>
       </PresentationDisplay>
       <Button onClick={() => setState({ kind: "unavailable", detail: "Authorization could not be rechecked." })}>
         Observe permission loss

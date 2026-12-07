@@ -1,6 +1,8 @@
 import { useState } from "react";
 import {
   ProductIcon,
+  Stack,
+  Typography,
   IntelligencePage,
   ProductShell,
   Button,
@@ -185,10 +187,12 @@ export function ExecutiveDashboard({ embedded = false }: { embedded?: boolean } 
         },
       ]}
       context={
-        <div>
-          <p className="text-xs font-semibold">National workspace</p>
-          <p className="text-xs text-muted-foreground">Executive reporting</p>
-        </div>
+        <Stack gap="none">
+          <Typography as="p" variant="caption">National workspace</Typography>
+          <Typography as="p" variant="caption" tone="muted">
+            Executive reporting
+          </Typography>
+        </Stack>
       }
       actions={
         <Button size="icon" variant="ghost" aria-label="Reporting notifications" onClick={() => setNotice(!notice)}>
