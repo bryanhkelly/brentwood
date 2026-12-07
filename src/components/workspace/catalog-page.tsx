@@ -2,7 +2,9 @@ import { useId } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
-import { Inline, Stack } from "../ui/layout";
+import { Grid, Inline, Stack } from "../ui/layout";
+import { Select } from "../ui/select";
+import { Textarea } from "../ui/textarea";
 import { DirectoryTable } from "./directory-table";
 import { PageFrame, PageHeader } from "./page-frame";
 import { Panel, StatusBadge } from "./workspace-panel";
@@ -30,6 +32,21 @@ export type CatalogPageProps = {
   availableVersion: number | null;
   onAdopt: () => void;
   onPinClass: () => void;
+  localConfiguration?: {
+    delivery: string;
+    capacity: string;
+    faculty: string;
+    notes: string;
+    minimumCapacity: number;
+    canSave: boolean;
+    saved: boolean;
+    onDeliveryChange: (value: string) => void;
+    onCapacityChange: (value: string) => void;
+    onNotesChange: (value: string) => void;
+    onSave: () => void;
+  };
+  onOpenLicensing?: () => void;
+  onReturnToLaunch?: () => void;
 };
 
 /** Catalog presentation with explicit adoption and class-version commands owned by the caller. */
@@ -46,6 +63,9 @@ export function CatalogPage({
   availableVersion,
   onAdopt,
   onPinClass,
+  localConfiguration,
+  onOpenLicensing,
+  onReturnToLaunch,
 }: CatalogPageProps) {
   const titleId = useId();
   return (
@@ -55,7 +75,13 @@ export function CatalogPage({
         title="Program Catalog"
         eyebrow="Academic operations"
         subtitle="Review published learning content and configure the local pilot offering."
-        actions={<Button onClick={onOpenLibrary}>Curriculum library</Button>}
+        actions={
+          <Inline>
+            <Button onClick={onOpenLibrary}>Curriculum library</Button>
+            {onOpenLicensing && <Button variant="outline" onClick={onOpenLicensing}>Site curriculum licensing</Button>}
+            {onReturnToLaunch && <Button variant="outline" onClick={onReturnToLaunch}>Return to Launch Studio</Button>}
+          </Inline>
+        }
       />
       <Stack gap="relaxed">
         <Field label="Search catalog">
@@ -130,6 +156,52 @@ export function CatalogPage({
             </Inline>
           </Stack>
         </Panel>
+        {localConfiguration && (
+          <Panel
+            title="Local delivery configuration"
+            description="Configure the existing Class placement. This does not create another Class or open registration."
+          >
+            <Stack>
+              <Grid columns={2}>
+                <Field label="Local delivery method" required>
+                  <Select
+                    value={localConfiguration.delivery}
+                    onChange={(event) => localConfiguration.onDeliveryChange(event.target.value)}
+                  >
+                    <option value="">Select a method</option>
+                    <option value="physical">In person</option>
+                    <option value="digital">Online</option>
+                    <option value="both">Hybrid</option>
+                  </Select>
+                </Field>
+                <Field label="Local class capacity" required>
+                  <Input
+                    type="number"
+                    min={localConfiguration.minimumCapacity}
+                    max={24}
+                    value={localConfiguration.capacity}
+                    onChange={(event) => localConfiguration.onCapacityChange(event.target.value)}
+                  />
+                </Field>
+              </Grid>
+              <RecordFacts items={[{ label: "Assigned lead instructor", value: localConfiguration.faculty }]} />
+              <Field label="Local delivery notes">
+                <Textarea
+                  rows={3}
+                  maxLength={1000}
+                  value={localConfiguration.notes}
+                  onChange={(event) => localConfiguration.onNotesChange(event.target.value)}
+                />
+              </Field>
+              <StatusBadge tone={localConfiguration.saved ? "success" : "neutral"}>
+                {localConfiguration.saved ? "Local deployment saved" : "Local deployment requires review"}
+              </StatusBadge>
+              <Button disabled={!localConfiguration.canSave} onClick={localConfiguration.onSave}>
+                Save local deployment
+              </Button>
+            </Stack>
+          </Panel>
+        )}
       </Stack>
     </PageFrame>
   );
