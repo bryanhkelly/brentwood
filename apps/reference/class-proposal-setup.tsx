@@ -1,0 +1,114 @@
+import {
+  ActionFooter, Button, Field, Grid, GuidedSetupShell, Input, Link, Notice, RecordFacts, Select, Stack, Typography,
+} from "@becomuna/brentwood";
+import { educatorCourses, primaryEducatorCourse } from "./curriculum";
+import { activeAgreement, agreementTerms, money, permitsTuition, practiceSites, practiceSiteName, submitOffering, validOffering } from "./educator-state";
+import { isCurriculumWithdrawn } from "../../src/reference/fixtures/curriculum-state";
+import { siteProjection, type PilotState } from "./state";
+import { routes } from "./routes";
+import { clearWorkDraft, writeWorkDraft } from "./work-drafts";
+
+const key = "practice:class-setup:proposal";
+const labels = ["Class and curriculum", "Schedule and capacity", "Review proposal"] as const;
+
+export function ClassProposalSetup({ state, update, go, onSubmitted }: {
+  state: PilotState;
+  update: (next: PilotState) => void;
+  go: (path: string) => void;
+  onSubmitted: (id: string) => void;
+}) {
+  const saved = state.workDrafts[key];
+  const title = saved?.title ?? "AI for Small Business";
+  const site = saved?.site === "east-bay" ? "east-bay" : "center";
+  const courseId = saved?.course ?? primaryEducatorCourse;
+  const start = saved?.start ?? "2027-01-09";
+  const capacity = saved?.capacity ?? "20";
+  const tuition = saved?.tuition ?? "0";
+  const course = educatorCourses(state).find((item) => item.id === courseId);
+  const terms = activeAgreement(state.practice, site);
+  const version = course?.curriculum.published ?? null;
+  const eligible = !!course && version !== null && course.curriculum.versions.some((item) => item.id === version) &&
+    !isCurriculumWithdrawn(course.curriculum, version) && state.practice.affiliations[site] === "active";
+  const draft = { site, course: courseId, title, start, capacity: Number(capacity), tuition: Number(tuition) } as const;
+  const detailsReady = eligible && !!title.trim() && title.trim().length <= 120;
+  const ready = detailsReady && !!capacity.trim() && !!tuition.trim() && validOffering(draft) && permitsTuition(terms, draft.tuition);
+  const currentVersion = String(version);
+  const reviewed = saved?.version === currentVersion;
+  const step = !detailsReady || !reviewed ? 0 : saved?.step === "2" && ready ? 2 : saved?.step === "1" || saved?.step === "2" ? 1 : 0;
+  const siteLabel = (id: typeof site) => practiceSiteName(id, siteProjection(state).site);
+  function save(fields: Record<string, string>) {
+    update({ ...state, workDrafts: writeWorkDraft(state.workDrafts, key, { title, site, course: courseId, start, capacity, tuition, ...fields }) });
+  }
+  function submit() {
+    if (!course || !ready || !reviewed) return;
+    const next = submitOffering(state.practice, course.curriculum, draft);
+    if (next === state.practice) return;
+    update({ ...state, practice: next, workDrafts: clearWorkDraft(state.workDrafts, key) });
+    onSubmitted(next.offerings.at(-1)!.id);
+  }
+  return (
+    <GuidedSetupShell title="Propose a class" description="Prepare a noncredit class for host-site review." steps={labels.map((label, index) => ({
+      id: String(index), title: label, status: index === step ? "current" : index < step ? "complete" : "upcoming",
+    }))}>
+      <Stack gap="relaxed">
+        <Typography as="h3" variant="section">{labels[step]}</Typography>
+        {step === 0 && (
+          <Stack>
+            <Grid columns={2}>
+              <Field label="Class title" required><Input maxLength={120} value={title} onChange={(event) => save({ title: event.target.value })} /></Field>
+              <Field label="Host site" required>
+                <Select value={site} onChange={(event) => save({ site: event.target.value, step: "0", version: "" })}>
+                  {practiceSites.map((id) => <option key={id} value={id}>{siteLabel(id)}</option>)}
+                </Select>
+              </Field>
+              <Field label="Curriculum" required>
+                <Select value={courseId} onChange={(event) => save({ course: event.target.value, step: "0", version: "" })}>
+                  {educatorCourses(state).map((item) => <option key={item.id} value={item.id}>{item.title} · {item.curriculum.published === null ? "Draft" : "Version " + item.curriculum.published}</option>)}
+                </Select>
+              </Field>
+            </Grid>
+            {!eligible && <Notice tone="attention">An active faculty relationship and eligible published curriculum are required.</Notice>}
+            <Link href={"#" + routes.affiliations.path}>Review faculty affiliation</Link>
+            <Link href={"#" + routes.educatorCurriculum.path}>Review curriculum</Link>
+          </Stack>
+        )}
+        {step === 1 && (
+          <Stack>
+            <Grid columns={2}>
+              <Field label="First session" required><Input type="date" value={start} onChange={(event) => save({ start: event.target.value })} /></Field>
+              <Field label="Capacity" required><Input type="number" min={1} max={24} value={capacity} onChange={(event) => save({ capacity: event.target.value })} /></Field>
+              <Field label="Tuition (USD)" required><Input type="number" min={0} max={10000} value={tuition} onChange={(event) => save({ tuition: event.target.value })} /></Field>
+            </Grid>
+            <RecordFacts items={[
+              { label: "Delivery", value: "Four weekly sessions · In person" },
+              { label: "Accepted commercial terms", value: terms ? agreementTerms(terms) : "Free community classes only" },
+              { label: "Estimated gross at capacity", value: money(Math.max(0, Number(capacity) * Number(tuition) * 100) || 0) },
+            ]} />
+            {!permitsTuition(terms, draft.tuition) && <Notice tone="attention">Tuition must match the accepted site agreement.</Notice>}
+            <Link href={"#" + routes.educatorAgreements.path}>Review agreements</Link>
+          </Stack>
+        )}
+        {step === 2 && (
+          <Stack>
+            <RecordFacts items={[
+              { label: "Class", value: title }, { label: "Host site", value: siteLabel(site) },
+              { label: "Curriculum", value: (course?.title ?? "") + " · Version " + version },
+              { label: "First session", value: start }, { label: "Capacity", value: capacity },
+              { label: "Tuition", value: money(Number(tuition) * 100) },
+              { label: "Commercial terms", value: terms ? agreementTerms(terms) : "Free community classes only" },
+            ]} />
+            <Notice>Submitting creates a proposal for host-site approval. It does not publish the class or open registration.</Notice>
+          </Stack>
+        )}
+        <ActionFooter layout="step">
+          {step > 0 && <Button variant="outline" onClick={() => save({ step: String(step - 1) })}>Back</Button>}
+          {saved && <Button variant="outline" onClick={() => update({ ...state, workDrafts: clearWorkDraft(state.workDrafts, key) })}>Discard draft</Button>}
+          <Button disabled={step === 0 ? !detailsReady : !ready} onClick={() => step === 2 ? submit() : save({ step: String(step + 1), version: currentVersion })}>
+            {step === 2 ? "Submit class proposal" : "Continue"}
+          </Button>
+        </ActionFooter>
+        <Typography as="p" tone="muted" variant="caption">Your draft is saved in this browser as you work.</Typography>
+      </Stack>
+    </GuidedSetupShell>
+  );
+}

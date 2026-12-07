@@ -15,7 +15,6 @@ import {
   PeopleDirectoryPage,
   StatusBadge,
   Field,
-  Input,
   Notice,
   PageFrame,
   PageHeader,
@@ -30,7 +29,6 @@ import {
   agreementLabel,
   agreementTerms,
   money,
-  permitsTuition,
   pinnedAgreement,
   approveOffering,
   inviteFaculty,
@@ -38,13 +36,12 @@ import {
   practiceSites,
   practiceSiteName,
   tuitionLabel,
-  validOffering,
   type PracticeSite,
   publishOffering,
-  submitOffering,
 } from "./educator-state";
 import { educatorClassPath, educatorCoursePath, routes } from "./routes";
-import { educatorCourses, primaryEducatorCourse } from "./curriculum";
+import { educatorCourses } from "./curriculum";
+import { ClassProposalSetup } from "./class-proposal-setup";
 import { licensingTotals } from "./licensing-state";
 import { engagementLabels, professionalTotals } from "./professional-state";
 import { serviceEngagementPath } from "./routes";
@@ -67,20 +64,13 @@ export function EducatorExperience({
   update: (next: PilotState) => void;
   go: (path: string) => void;
 }) {
-  const [title, setTitle] = useState("AI for Small Business");
   const [tab, setTab] = useState("overview");
   const [query, setQuery] = useState("");
   const [siteId, setSiteId] = useState<PracticeSite>("center");
-  const [courseId, setCourseId] = useState(primaryEducatorCourse);
-  const [start, setStart] = useState("2027-01-09");
-  const [capacity, setCapacity] = useState("20");
-  const [tuition, setTuition] = useState("0");
   const [selectedId, setSelectedId] = useState("");
   const [facultyEvidenceOpen, setFacultyEvidenceOpen] = useState(false);
   const practice = state.practice;
   const courses = educatorCourses(state);
-  const course = courses.find((item) => item.id === courseId);
-  const terms = activeAgreement(practice, siteId);
   const visible = practice.offerings.filter((item) => kind !== "facultyReview" || item.site === siteId);
   const proposal = visible.find((item) => item.id === (id ?? selectedId)) ?? (!id ? visible.at(-1) : undefined);
   const published = practice.offerings.filter((item) => item.status === "published");
@@ -588,112 +578,7 @@ export function EducatorExperience({
               </Panel>
             )}
             {kind === "offerings" && (
-              <Panel
-                title="Propose a class"
-                description="Choose the host site, published curriculum, schedule and tuition."
-              >
-                <Stack>
-                  <Grid columns={2}>
-                    <Field label="Class title">
-                      <Input value={title} onChange={(event) => setTitle(event.target.value)} />
-                    </Field>
-                    {siteSelect}
-                    <Field label="Curriculum">
-                      <Select value={courseId} onChange={(event) => setCourseId(event.target.value)}>
-                        {courses.map((item) => (
-                          <option key={item.id} value={item.id}>
-                            {item.title} ·{" "}
-                            {item.curriculum.published === null ? "Draft" : "Version " + item.curriculum.published}
-                          </option>
-                        ))}
-                      </Select>
-                    </Field>
-                    <Field label="First session">
-                      <Input type="date" value={start} onChange={(event) => setStart(event.target.value)} />
-                    </Field>
-                    <Field label="Capacity">
-                      <Input
-                        type="number"
-                        min={1}
-                        max={24}
-                        value={capacity}
-                        onChange={(event) => setCapacity(event.target.value)}
-                      />
-                    </Field>
-                    <Field label="Tuition (USD)">
-                      <Input
-                        type="number"
-                        min={0}
-                        max={10000}
-                        value={tuition}
-                        onChange={(event) => setTuition(event.target.value)}
-                      />
-                    </Field>
-                  </Grid>
-                  <RecordFacts
-                    items={[
-                      {
-                        label: "Accepted commercial terms",
-                        value: terms ? agreementTerms(terms) : "Free community classes only",
-                      },
-                      {
-                        label: "Estimated gross at capacity",
-                        value: money(Math.max(0, Number(capacity) * Number(tuition) * 100) || 0),
-                      },
-                    ]}
-                  />
-                  {!permitsTuition(terms, Number(tuition)) && (
-                    <Notice>
-                      Tuition must match the accepted site agreement. Review commercial terms before submitting.
-                    </Notice>
-                  )}
-                  <Inline>
-                    <Button
-                      disabled={
-                        !course ||
-                        course.curriculum.published === null ||
-                        practice.affiliations[siteId] !== "active" ||
-                        !tuition.trim() ||
-                        !permitsTuition(terms, Number(tuition)) ||
-                        !validOffering({
-                          site: siteId,
-                          course: courseId,
-                          title,
-                          start,
-                          capacity: Number(capacity),
-                          tuition: Number(tuition),
-                        })
-                      }
-                      onClick={() => {
-                        if (!course) return;
-                        const next = submitOffering(practice, course.curriculum, {
-                          site: siteId,
-                          course: courseId,
-                          title,
-                          start,
-                          capacity: Number(capacity),
-                          tuition: Number(tuition),
-                        });
-                        if (next !== practice) {
-                          set(next);
-                          setSelectedId(next.offerings.at(-1)!.id);
-                        }
-                      }}
-                    >
-                      Submit class proposal
-                    </Button>
-                    <Button variant="outline" onClick={open("affiliations")}>
-                      Review faculty affiliation
-                    </Button>
-                    <Button variant="outline" onClick={open("educatorAgreements")}>
-                      Review agreements
-                    </Button>
-                    <Button variant="outline" onClick={open("educatorCurriculum")}>
-                      Publish curriculum first
-                    </Button>
-                  </Inline>
-                </Stack>
-              </Panel>
+              <ClassProposalSetup state={state} update={update} go={go} onSubmitted={setSelectedId} />
             )}
             <Button variant="outline" onClick={open(kind === "offerings" ? "facultyReview" : "offerings")}>
               {kind === "offerings" ? "Open site review" : "Open educator offerings"}

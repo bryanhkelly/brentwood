@@ -192,3 +192,9 @@ test("SHCU executive has distinct institutional navigation", () => {
   assert.deepEqual(primaryNavigation("shcuExecutive").map((entry) => entry.path), ["/executive/shcu", "/workspace/reporting"]);
   assert.equal(currentPrimaryPath("shcuExecutive", "/workspace/reporting/shcu"), routes.scopedReporting.path);
 });
+
+test("guided program setup retains the Programs workspace", () => {
+  assert.equal(resolveRoute("/catalog/setup").kind, "catalog");
+  assert.equal(routePersona(resolveRoute("/catalog/setup")), "siteHome");
+  assert.equal(currentPrimaryPath("siteHome", "/catalog/setup"), routes.programs.path);
+});

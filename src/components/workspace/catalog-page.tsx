@@ -49,6 +49,7 @@ export type CatalogPageProps = {
     onNotesChange: (value: string) => void;
     onSave: () => void;
   };
+  onOpenSetup?: () => void;
   onOpenLicensing?: () => void;
   onReturnToLaunch?: () => void;
 };
@@ -69,6 +70,7 @@ export function CatalogPage({
   onPinClass,
   adoptionWithdrawn,
   localConfiguration,
+  onOpenSetup,
   onOpenLicensing,
   onReturnToLaunch,
 }: CatalogPageProps) {
@@ -82,7 +84,8 @@ export function CatalogPage({
         subtitle="Review published learning content and configure the local pilot offering."
         actions={
           <Inline>
-            <Button onClick={onOpenLibrary}>Curriculum library</Button>
+            {onOpenSetup && <Button onClick={onOpenSetup}>Set up local program and class</Button>}
+            <Button variant={onOpenSetup ? "outline" : "default"} onClick={onOpenLibrary}>Curriculum library</Button>
             {onOpenLicensing && (
               <Button variant="outline" onClick={onOpenLicensing}>
                 Site curriculum licensing

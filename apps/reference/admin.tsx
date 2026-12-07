@@ -898,7 +898,14 @@ export function AdminExperience({
           }
           query={query}
           onQueryChange={setQuery}
-          related={<Button onClick={to("program")}>Open program profile</Button>}
+          related={
+            <Inline>
+              <Button onClick={to("program")}>Open program profile</Button>
+              <Button variant="outline" onClick={() => go(state.deploymentPlan ? routes.catalog.path : "/catalog/setup")}>
+                {state.deploymentPlan ? "Program delivery settings" : "Set up local program"}
+              </Button>
+            </Inline>
+          }
         />
       );
     case "program":
@@ -955,6 +962,9 @@ export function AdminExperience({
                 <Link href={"#" + routes.registration.path}>View registration</Link>
                 <Link href={"#" + routes.deployment.path}>Local deployment</Link>
                 <Link href={"#" + routes.classRecord.path}>Class record</Link>
+                <Link href={"#" + (state.deploymentPlan ? routes.catalog.path : "/catalog/setup")}>
+                  {state.deploymentPlan ? "Program delivery settings" : "Set up program and class"}
+                </Link>
               </Stack>
             </Panel>
           }
@@ -1069,7 +1079,11 @@ export function AdminExperience({
               classes: { rows: [classRow], onOpen: to("classRecord") },
             },
           }}
-          actions={<Button onClick={to("catalog")}>Configure local deployment</Button>}
+          actions={
+            <Button onClick={() => go(state.deploymentPlan ? routes.catalog.path : "/catalog/setup")}>
+              Configure local deployment
+            </Button>
+          }
         />
       );
     case "classes":
@@ -1314,6 +1328,9 @@ export function AdminExperience({
               <Stack>
                 <Link href={"#" + routes.program.path}>Program</Link>
                 <Link href={"#" + routes.deployment.path}>Deployment</Link>
+                <Link href={"#" + (state.deploymentPlan ? routes.catalog.path : "/catalog/setup")}>
+                  {state.deploymentPlan ? "Class delivery settings" : "Set up local class"}
+                </Link>
                 <Link href={"#" + routes.registration.path}>View registration</Link>
               </Stack>
             </Panel>

@@ -1,0 +1,6 @@
+# Guided program and class setup — 2026-12-07
+
+- Added role-owned guided local deployment setup to Programs, Program Catalog, deployment and class records. Curriculum selection, delivery/capacity and review lead to one update composed from existing adoption, pinning and local configuration commands. Existing class pins are retained and no registration or operating approval is implied.
+- Converted the independent educator class proposal to three guided steps. Drafts retain class details, site, curriculum, schedule, capacity, tuition and reviewed version; submission still requires active affiliation, eligible curriculum and accepted commercial terms. Existing host approval and publication remain separate.
+- Reuse Brentwood guided shell, action footer, forms and record facts without reference-level styling overrides. Existing operational catalog remains available for settings and version maintenance. This slice configures the existing local reference program rather than introducing an unrestricted program-authoring model or a generic class creation API.
+- Extended route and browser assertions for ownership, reload, validation and handoff. Build and browser results must be verified by CI.

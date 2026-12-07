@@ -118,6 +118,7 @@ import { OpportunityExperience } from "./opportunities";
 import { LicensingExperience, CurriculumPurchase } from "./licensing";
 import { EducatorDelivery, EducatorLearnerClass, EducatorRegistration } from "./educator-delivery";
 import { CatalogExperience } from "./catalog";
+import { ProgramClassSetup } from "./program-class-setup";
 import { OutreachExperience } from "./outreach";
 import { CampaignExperience } from "./campaigns";
 import {
@@ -2357,7 +2358,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   ) {
     page = <SiteOperations key={route.kind + epoch} kind={route.kind} state={state} update={update} go={navigate} />;
   } else if (route.kind === "catalog") {
-    page = <CatalogExperience key={epoch} state={state} update={update} go={navigate} />;
+    page = route.setup ? (
+      <ProgramClassSetup key={epoch} state={state} update={update} go={navigate} />
+    ) : (
+      <CatalogExperience key={epoch} state={state} update={update} go={navigate} />
+    );
   } else if (route.kind === "completion" || route.kind === "activity" || route.kind === "discovery") {
     page = (
       <LearningOperations

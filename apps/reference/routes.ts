@@ -953,7 +953,8 @@ export function resolveRoute(path: string) {
   if (path === routes.studentServices.path) return { kind: "studentServices" } as const;
   if (path === routes.safeguarding.path) return { kind: "safeguarding" } as const;
   if (path === routes.studentCare.path) return { kind: "studentCare" } as const;
-  if (path === routes.catalog.path) return { kind: "catalog" } as const;
+  if (path === "/catalog/setup") return { kind: "catalog", setup: true } as const;
+  if (path === routes.catalog.path) return { kind: "catalog", setup: false } as const;
   if (path === routes.completion.path) return { kind: "completion" } as const;
   if (path === "/completion/demo-leadership") return { kind: "completion", leadership: true } as const;
   const offeringCompletion = /^\/completion\/(demo-ministry|network-local)$/.exec(path);
