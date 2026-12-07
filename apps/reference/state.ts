@@ -74,6 +74,7 @@ import { initialLicensing, licensingCourses, restoreLicensing, type LicensingSta
 
 import {
   completionConfirmed,
+  credentialAwardStatus,
   confirmCompletion,
   initialCompletion,
   issueCompletion,
@@ -708,51 +709,46 @@ export function offeringCompletion(state: PilotState, id: string) {
 }
 
 export function credentialProjection(state: PilotState) {
-  const current = state.completion.decisions.at(-1);
-  const confirmed = completionConfirmed(
-    state.completion,
-    pilotLessons.map((lesson) => lesson.id),
-    state.completed,
-  );
-  const digital = state.completion.awards.map((award) => ({
-    id: "digital-completion-" + award.id,
-    title: "AI & Digital Skills",
-    period: "December 2026",
-    detail: "Noncredit workshop completion",
-    status:
-      current?.id === award.decisionId && confirmed
-        ? { label: "Confirmed", tone: "success" as const }
-        : { label: "Superseded", tone: "attention" as const },
-  }));
-  const leadership = state.leadershipCompletion;
-  const decision = leadership.decisions.at(-1);
+  const project = (
+    snapshot: CompletionSnapshot,
+    confirmed: boolean,
+    prefix: string,
+    title: string,
+    detail: string,
+  ) =>
+    snapshot.awards.map((award) => {
+      const label = credentialAwardStatus(snapshot, award, confirmed);
+      const custom = award.definitionId && award.definitionId !== "completion";
+      return {
+        id: prefix + "-completion-" + award.id,
+        title: custom ? (award.title ?? title) : title,
+        period: "December 2026",
+        detail: custom ? (award.kind === "digital_badge" ? "Noncredit digital badge" : "Noncredit certificate") : detail,
+        status: { label, tone: label === "Confirmed" ? ("success" as const) : ("attention" as const) },
+      };
+    });
   return [
     ...reviewedOfferingIds.flatMap((id) => {
       const { offering, current, confirmed } = offeringCompletion(state, id);
-      if (!offering) return [];
-      return current.awards.map((award) => ({
-        id: id + "-completion-" + award.id,
-        title: offering.title,
-        period: "December 2026",
-        detail:
-          id === "demo-ministry" ? "Fictional noncredit ministry certificate" : "Local digital-skills achievement",
-        status:
-          current.decisions.at(-1)?.id === award.decisionId && confirmed
-            ? { label: "Confirmed", tone: "success" as const }
-            : { label: "Superseded", tone: "attention" as const },
-      }));
+      return offering
+        ? project(current, confirmed, id, offering.title,
+            id === "demo-ministry" ? "Fictional noncredit ministry certificate" : "Local digital-skills achievement")
+        : [];
     }),
-    ...digital,
-    ...leadership.awards.map((award) => ({
-      id: "leadership-completion-" + award.id,
-      title: "National Leadership Initiative",
-      period: "December 2026",
-      detail: "National leadership training completion",
-      status:
-        decision?.id === award.decisionId && leadershipConfirmed(state)
-          ? { label: "Confirmed", tone: "success" as const }
-          : { label: "Superseded", tone: "attention" as const },
-    })),
+    ...project(
+      state.completion,
+      completionConfirmed(state.completion, pilotLessons.map((lesson) => lesson.id), state.completed),
+      "digital",
+      "AI & Digital Skills",
+      "Noncredit workshop completion",
+    ),
+    ...project(
+      state.leadershipCompletion,
+      leadershipConfirmed(state),
+      "leadership",
+      "National Leadership Initiative",
+      "National leadership training completion",
+    ),
   ];
 }
 

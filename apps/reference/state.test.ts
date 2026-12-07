@@ -1604,3 +1604,34 @@ test("classroom response receipts survive activity closure and device disconnect
   assert.deepEqual(restored.attendance, seed.attendance);
   assert.deepEqual(restored.dailyAttendance, seed.dailyAttendance);
 });
+
+
+test("credential version governance, issuance, replacement and revocation preserve evidence", async () => {
+  const {
+    initialCompletion, createCredentialDraft, credentialVersions, transitionCredential,
+    confirmCompletion, issueCompletion, revokeCredential, credentialAwardStatus, restoreCompletion,
+  } = await import("../../src/reference/fixtures/completion-state.ts");
+  const required = ["intro"];
+  const draft = createCredentialDraft(initialCompletion, "Digital skills badge", "digital_badge", "author");
+  const first = credentialVersions(draft).at(-1)!;
+  assert.equal(transitionCredential(draft, first.id, "published", "author"), draft);
+  assert.equal(issueCompletion(draft, required, required, first.id), draft);
+  const published = transitionCredential(draft, first.id, "published", "approver");
+  assert.equal(issueCompletion(published, required, required, first.id), published);
+  const confirmed = confirmCompletion(published, required, required);
+  const issued = issueCompletion(confirmed, required, required, first.id);
+  assert.equal(issued.awards.length, 1);
+  assert.equal(issueCompletion(issued, required, required, first.id), issued);
+  const retired = transitionCredential(issued, first.id, "retired", "approver");
+  assert.equal(credentialAwardStatus(retired, retired.awards[0]!, true), "Confirmed");
+  assert.equal(issueCompletion(retired, required, required, first.id, 1), retired);
+  const revision = createCredentialDraft(retired, "Digital skills badge v2", "digital_badge", "author", first.definitionId);
+  const second = credentialVersions(revision).at(-1)!;
+  const ready = transitionCredential(revision, second.id, "published", "approver");
+  const replaced = issueCompletion(ready, required, required, second.id, 1);
+  assert.equal(credentialAwardStatus(replaced, replaced.awards[0]!, true), "Superseded");
+  assert.equal(replaced.awards[1]?.priorIssuanceId, 1);
+  const revoked = revokeCredential(replaced, 2, "Issuer correction");
+  assert.equal(credentialAwardStatus(revoked, revoked.awards[1]!, true), "Revoked");
+  assert.deepEqual(restoreCompletion(revoked, required), revoked);
+});
