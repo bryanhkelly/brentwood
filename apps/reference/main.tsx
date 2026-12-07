@@ -1620,6 +1620,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             actionAllowed: true,
           }))}
         onTaskOpen={(id) => navigate(assignmentPath(id))}
+        tasksHref={"#" + routes.assignments.path}
         releasedGrades={[
           ...state.assignments.flatMap((record) => {
             const grade = releasedGrade(record);
@@ -2167,7 +2168,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           context: "Family workspace · December 2026",
         }}
         onViewDetails={() => navigate(routes.familyRecords.path)}
-        related={
+        tasks={
           <DashboardPanel title="Supporting your learner">
             <DashboardPreviewList
               items={[
