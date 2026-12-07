@@ -63,3 +63,5 @@ Jordan Williams remains the classroom instructor. Marcus Johnson is a separate i
 The independent practice dashboard now uses the shared dashboard layout, shortcuts, preview list and timeline. The faculty directory uses the canonical people directory. A published class exposes native registration, class administration and instructor workspace views, with independent browser-local enrollment and attendance. No custom styling or external UI components are used.
 
 Marcus has a separate curriculum library and can create, search, edit and publish additional courses with the same Brentwood page and authoring composition used by institutional operators. His authored courses and versions are independent of the institutional library.
+
+Independent educator offerings now form a portfolio with separate host site, curriculum version, schedule, capacity, tuition, registration and attendance per Class. The site leader can switch between two fictional host sites and review proposals independently. Paid checkout and production settlements are not yet implemented.

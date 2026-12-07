@@ -26,7 +26,8 @@ import "../../src/library.css";
 import "../../src/fonts.css";
 import { restoreClassroomLearner } from "../../src/reference/fixtures/classroom-state";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
-import { classPath, resolveRoute, routes, staffClassPath } from "./routes";
+import { classPath, educatorClassPath, resolveRoute, routes, staffClassPath } from "./routes";
+import { practiceSiteName } from "./educator-state";
 import { StaffClass, StaffHome } from "./staff";
 import { extendedPages } from "./extended";
 import { CurriculumExperience } from "./curriculum";
@@ -289,7 +290,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           routes.studentCare,
           routes.activity,
           routes.discovery,
-          ...(state.practice.proposal?.status === "published" ? [routes.educatorRegistration] : []),
+          ...state.practice.offerings.filter((item) => item.status === "published").map((item) => ({
+            ...routes.educatorRegistration,
+            path: educatorClassPath(item.id, "registration"),
+            label: item.title,
+          })),
         ]
       : activeRole === "family"
         ? [routes.family, routes.familyRecords, routes.guardianGroups, routes.conferences]
@@ -344,7 +349,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                       routes.affiliations,
                       routes.educatorCurriculum,
                       routes.offerings,
-                      ...(state.practice.proposal?.status === "published" ? [routes.educatorDelivery] : []),
+
                       routes.educatorEarnings,
                       routes.educatorProfile,
                       routes.calendar,
@@ -415,9 +420,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   } else if (route.kind === "staffClass" && route.classId === pilotClass.id) {
     page = <StaffClass key={route.mode + epoch} mode={route.mode} state={state} update={update} />;
   } else if (route.kind === "educatorDelivery") {
-    page = <EducatorDelivery key={epoch} state={state} update={update} go={navigate} />;
+    page = <EducatorDelivery key={route.offeringId + epoch} id={route.offeringId} state={state} update={update} go={navigate} />;
   } else if (route.kind === "educatorRegistration") {
-    page = <EducatorRegistration state={state} update={update} go={navigate} />;
+    page = <EducatorRegistration id={route.offeringId} state={state} update={update} go={navigate} />;
   } else if (route.kind === "educatorCurriculum" || route.kind === "educatorCurriculumDetail") {
     page = (
       <CurriculumExperience
@@ -438,7 +443,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     route.kind === "entrepreneurClass" ||
     route.kind === "educatorEarnings"
   ) {
-    page = <EducatorExperience key={route.kind + epoch} kind={route.kind} state={state} update={update} go={navigate} />;
+    page = <EducatorExperience key={path + epoch} kind={route.kind} id={route.kind === "entrepreneurClass" ? route.offeringId : undefined} state={state} update={update} go={navigate} />;
   } else if (route.kind === "teacher") {
     page = (
       <PersonProfilePage
@@ -471,16 +476,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               { label: "Practice", value: "Independent educator" },
               {
                 label: "Faculty affiliation",
-                value: state.practice.affiliation === "active" ? siteProjection(state).site : "Not active",
+                value: Object.entries(state.practice.affiliations).filter(([, status]) => status === "active").map(([id]) => practiceSiteName(id === "center" ? "center" : "east-bay", siteProjection(state).site)).join(", ") || "Not active",
               },
             ],
-            portfolio:
-              state.practice.proposal?.status === "published"
-                ? [{ id: "ai-business", title: state.practice.proposal.title, openAllowed: true }]
-                : [],
+            portfolio: state.practice.offerings.filter((item) => item.status === "published").map((item) => ({
+              id: item.id, title: item.title, detail: practiceSiteName(item.site, siteProjection(state).site), openAllowed: true,
+            })),
           },
         }}
-        onOpenPortfolioItem={() => navigate(routes.entrepreneurClass.path)}
+        onOpenPortfolioItem={(id) => navigate(educatorClassPath(id, "registration"))}
       />
     );
   } else if (isAdmin) {

@@ -216,10 +216,11 @@ export function restoreState(raw: string | null): PilotState {
     const educatorCurriculum = value.educatorCurriculum
       ? restoreCurriculum(value.educatorCurriculum)
       : structuredClone(independentCurriculumSeed);
+    const educatorAuthoredCourses = restoreAuthoredCourses(value.educatorAuthoredCourses);
     return reconcileLaunchReadiness({
-      practice: restorePractice(value.practice, educatorCurriculum),
+      practice: restorePractice(value.practice, educatorCurriculum, educatorAuthoredCourses),
       educatorCurriculum,
-      educatorAuthoredCourses: restoreAuthoredCourses(value.educatorAuthoredCourses),
+      educatorAuthoredCourses,
       educatorPrivateProfile: restoreProfile(value.educatorPrivateProfile, independentProfile),
       educatorPublicProfile: restoreProfile(value.educatorPublicProfile, independentProfile),
       educatorProfileRevision:

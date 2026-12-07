@@ -427,10 +427,13 @@ export function resolveRoute(path: string) {
   if (path === routes.offerings.path) return { kind: "offerings" } as const;
   if (path === routes.faculty.path) return { kind: "faculty" } as const;
   if (path === routes.facultyReview.path) return { kind: "facultyReview" } as const;
-  if (path === routes.entrepreneurClass.path) return { kind: "entrepreneurClass" } as const;
+  const entrepreneurClass = /^\/classes\/(ai-business|offering-[1-9]\d*)$/.exec(path);
+  if (entrepreneurClass) return { kind: "entrepreneurClass", offeringId: entrepreneurClass[1]! } as const;
   if (path === routes.educatorEarnings.path) return { kind: "educatorEarnings" } as const;
-  if (path === routes.educatorDelivery.path) return { kind: "educatorDelivery" } as const;
-  if (path === routes.educatorRegistration.path) return { kind: "educatorRegistration" } as const;
+  const educatorDelivery = /^\/teaching\/practice\/classes\/(ai-business|offering-[1-9]\d*)$/.exec(path);
+  if (educatorDelivery) return { kind: "educatorDelivery", offeringId: educatorDelivery[1]! } as const;
+  const educatorRegistration = /^\/register\/(ai-business|offering-[1-9]\d*)$/.exec(path);
+  if (educatorRegistration) return { kind: "educatorRegistration", offeringId: educatorRegistration[1]! } as const;
   if (path === routes.dashboard.path) return { kind: "dashboard" } as const;
   if (path === routes.learning.path) return { kind: "learning" } as const;
   if (path === routes.family.path) return { kind: "family" } as const;
@@ -556,4 +559,9 @@ export function curriculumPath(id: string) {
 
 export function educatorCoursePath(id: string) {
   return routes.educatorCurriculum.path + "/" + encodeURIComponent(id);
+}
+
+export function educatorClassPath(id: string, view: "record" | "delivery" | "registration") {
+  const prefix = view === "record" ? "/classes/" : view === "delivery" ? "/teaching/practice/classes/" : "/register/";
+  return prefix + encodeURIComponent(id);
 }

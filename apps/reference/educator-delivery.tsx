@@ -7,14 +7,17 @@ import {
   PageHeader,
   Panel,
   StaffClassWorkspacePage,
+  Stack,
+  Typography,
   type AttendanceRecord,
 } from "@becomuna/brentwood";
 import { exampleClassArtwork } from "../../src/reference/fixtures/example-record-images";
-import { practiceMeetings, registerPracticeLearner } from "./educator-state";
-import { routes } from "./routes";
+import { practiceMeetings, practiceSiteName, registerPracticeLearner, savePracticeAttendance, tuitionLabel } from "./educator-state";
+import { educatorCourses } from "./curriculum";
+import { educatorCoursePath, routes } from "./routes";
 import { siteProjection, type PilotState } from "./state";
 
-type Props = { state: PilotState; update: (next: PilotState) => void; go: (path: string) => void };
+type Props = { id: string; state: PilotState; update: (next: PilotState) => void; go: (path: string) => void };
 const learner = { id: "alex", label: "Alex Morgan", detail: "Community learner" };
 
 function Unpublished({ go }: Pick<Props, "go">) {
@@ -27,31 +30,31 @@ function Unpublished({ go }: Pick<Props, "go">) {
   );
 }
 
-export function EducatorRegistration({ state, update, go }: Props) {
-  const practice = state.practice;
-  if (practice.proposal?.status !== "published") return <Unpublished go={go} />;
+export function EducatorRegistration({ id, state, update, go }: Props) {
+  const practice = state.practice.offerings.find((item) => item.id === id);
+  if (practice?.status !== "published") return <Unpublished go={go} />;
   return (
     <ClassRegistrationPage
       state={{
         kind: "ready",
         data: {
-          title: practice.proposal.title,
+          title: practice.title,
           imageSrc: exampleClassArtwork,
-          subtitle: siteProjection(state).site + " · " + state.educatorPublicProfile.displayName,
+          subtitle: practiceSiteName(practice.site, siteProjection(state).site) + " · " + state.educatorPublicProfile.displayName,
           status: practice.registered ? { label: "Enrolled", tone: "success" } : { label: "Open", tone: "info" },
           availability: [
-            { label: "Available seats", value: practice.registered ? "19" : "20" },
-            { label: "Schedule", value: "Four Saturdays · January 2027" },
+            { label: "Available seats", value: String(practice.capacity - Number(practice.registered)) },
+            { label: "Schedule", value: "Four weekly sessions from " + practice.start },
           ],
           participant: learner.label,
           registrationStatus: practice.registered ? "Enrolled" : "Not registered",
-          participation: "Noncredit · No tuition",
+          participation: "Noncredit · " + tuitionLabel(practice.tuition),
           commands: (
             <Button
-              disabled={practice.registered}
-              onClick={() => update({ ...state, practice: registerPracticeLearner(practice) })}
+              disabled={practice.registered || practice.tuition > 0}
+              onClick={() => update({ ...state, practice: registerPracticeLearner(state.practice, id) })}
             >
-              {practice.registered ? "Registration confirmed" : "Confirm registration"}
+              {practice.registered ? "Registration confirmed" : practice.tuition > 0 ? "Paid checkout not available" : "Confirm registration"}
             </Button>
           ),
         },
@@ -61,36 +64,39 @@ export function EducatorRegistration({ state, update, go }: Props) {
   );
 }
 
-export function EducatorDelivery({ state, update, go }: Props) {
+export function EducatorDelivery({ id, state, update, go }: Props) {
+  const selected = state.practice.offerings.find((item) => item.id === id);
   const [tab, setTab] = useState("overview");
-  const [attendance, setAttendance] = useState(state.practice.attendance);
+  const [attendance, setAttendance] = useState(selected?.attendance ?? {});
   const [saved, setSaved] = useState(false);
-  const practice = state.practice;
-  if (practice.proposal?.status !== "published") return <Unpublished go={go} />;
+  const practice = state.practice.offerings.find((item) => item.id === id);
+  if (practice?.status !== "published") return <Unpublished go={go} />;
   const learners = practice.registered ? [learner] : [];
+  const meetings = practiceMeetings(practice.start);
+  const pinned = educatorCourses(state).find((item) => item.id === practice.course)?.curriculum.versions.find((item) => item.id === practice.version);
   const records: Record<string, Record<string, AttendanceRecord>> = {
     [learner.id]: Object.fromEntries(
-      practiceMeetings.map((meeting) => [meeting.id, { value: attendance[meeting.id] ?? "", editable: true }]),
+      meetings.map((meeting) => [meeting.id, { value: attendance[meeting.id] ?? "", editable: true }]),
     ),
   };
-  const site = siteProjection(state).site;
+  const site = practiceSiteName(practice.site, siteProjection(state).site);
   return (
     <StaffClassWorkspacePage
       state={{
         kind: "ready",
         record: {
-          name: practice.proposal.title,
+          name: practice.title,
           imageSrc: exampleClassArtwork,
           subtitle: "Independent educator · " + site,
           status: { label: "Published", tone: "success" },
           facts: [
             { label: "Instructor", value: state.educatorPublicProfile.displayName },
             { label: "Delivery", value: "In person · Room A" },
-            { label: "Curriculum version", value: String(practice.proposal.version) },
+            { label: "Curriculum version", value: String(practice.version) },
           ],
           summary: [
             { id: "enrolled", label: "Enrolled", value: String(learners.length) },
-            { id: "sessions", label: "Sessions", value: String(practiceMeetings.length) },
+            { id: "sessions", label: "Sessions", value: String(meetings.length) },
           ],
           roster: { rows: learners.map((row) => ({
             id: row.id,
@@ -100,7 +106,7 @@ export function EducatorDelivery({ state, update, go }: Props) {
             status: { label: "Enrolled", tone: "success" as const },
           })) },
           schedule: {
-            rows: practiceMeetings.map((meeting) => ({
+            rows: meetings.map((meeting) => ({
               id: meeting.id,
               name: meeting.detail,
               planned: meeting.label,
@@ -113,13 +119,18 @@ export function EducatorDelivery({ state, update, go }: Props) {
       onTabChange={setTab}
       overviewContent={
         <Panel title="Class preparation" description="Review the pinned curriculum and roster before instruction.">
-          <Button variant="outline" onClick={() => go(routes.educatorCurriculum.path)}>Open curriculum editor</Button>
+          <Stack>
+            {(pinned?.items ?? []).map((item) => (
+              <Panel key={item.id} title={item.title}><Typography as="p">{item.body}</Typography></Panel>
+            ))}
+            <Button variant="outline" onClick={() => go(educatorCoursePath(practice.course))}>Open curriculum editor</Button>
+          </Stack>
         </Panel>
       }
       attendance={{
         matrix: {
           learners,
-          meetings: practiceMeetings,
+          meetings,
           records,
           options: [
             { id: "present", label: "Present" },
@@ -133,7 +144,7 @@ export function EducatorDelivery({ state, update, go }: Props) {
         },
         actions: (
           <Button disabled={!practice.registered} onClick={() => {
-            update({ ...state, practice: { ...practice, attendance } });
+            update({ ...state, practice: savePracticeAttendance(state.practice, id, attendance) });
             setSaved(true);
           }}>
             Save attendance

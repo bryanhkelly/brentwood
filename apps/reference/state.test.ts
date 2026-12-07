@@ -368,21 +368,20 @@ test("deployment adoption does not overwrite the existing class curriculum pin",
 test("independent educator invitation, pinned curriculum and publication survive reload", () => {
   const seed = initialState();
   const curriculum = publishCurriculum(seed.educatorCurriculum);
-  assert.equal(submitOffering(seed.practice, curriculum, "AI workshop"), seed.practice);
+  const draft = { title: "AI workshop", site: "center" as const, course: "ai-business-curriculum", start: "2027-01-09", capacity: 20, tuition: 0 };
+  assert.equal(submitOffering(seed.practice, curriculum, draft), seed.practice);
   const invited = inviteFaculty(seed.practice);
   assert.equal(inviteFaculty(invited), invited);
   const active = acceptFaculty(invited);
-  assert.equal(submitOffering(active, seed.educatorCurriculum, "AI workshop"), active);
-  const submitted = submitOffering(active, curriculum, "AI workshop");
-  assert.equal(publishOffering(submitted), submitted);
-  const published = publishOffering(approveOffering(submitted));
-  assert.equal(published.proposal?.status, "published");
-  assert.equal(published.proposal?.version, curriculum.published);
-  assert.deepEqual(
-    restoreState(JSON.stringify({ ...seed, educatorCurriculum: curriculum, practice: published })).practice,
-    published,
-  );
-  assert.equal(restoreState(JSON.stringify({ ...seed, practice: published })).practice.proposal, null);
+  assert.equal(submitOffering(active, seed.educatorCurriculum, draft), active);
+  const submitted = submitOffering(active, curriculum, draft);
+  const id = submitted.offerings[0]!.id;
+  assert.equal(publishOffering(submitted, id), submitted);
+  const published = publishOffering(approveOffering(submitted, id), id);
+  assert.equal(published.offerings[0]?.status, "published");
+  assert.equal(published.offerings[0]?.version, curriculum.published);
+  assert.deepEqual(restoreState(JSON.stringify({ ...seed, educatorCurriculum: curriculum, practice: published })).practice, published);
+  assert.equal(restoreState(JSON.stringify({ ...seed, practice: published })).practice.offerings.length, 0);
 });
 
 test("completion and separate issuance survive approved correction without deleting history", async () => {

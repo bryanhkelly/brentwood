@@ -25,7 +25,8 @@ import {
   exampleOrganizationMark,
   exampleSiteArtwork,
 } from "../../src/reference/fixtures/example-record-images";
-import { routes } from "./routes";
+import { educatorClassPath, routes } from "./routes";
+import { practiceSiteName } from "./educator-state";
 import { applicant, enrolledPeople, instructorFor, siteProjection, type PilotState } from "./state";
 
 const program = pilotClass.title;
@@ -223,7 +224,7 @@ export function AdminExperience({
             caption: "People in the reference organization",
             rows: [
               { id: "teacher", name: instructorFor(state).name, role: "Instructor", scope: site, status: active },
-              ...(state.practice.affiliation === "none"
+              ...(state.practice.affiliations.center === "none"
                 ? []
                 : [
                     {
@@ -231,7 +232,7 @@ export function AdminExperience({
                       name: state.educatorPublicProfile.displayName,
                       role: "Independent faculty",
                       scope: site,
-                      status: state.practice.affiliation === "active" ? active : pending,
+                      status: state.practice.affiliations.center === "active" ? active : pending,
                     },
                   ]),
               ...roster.map((person) => ({
@@ -282,7 +283,7 @@ export function AdminExperience({
               staff: {
                 rows: [
                   { id: "teacher", name: instructorFor(state).name, role: "Instructor", openAllowed: true },
-                  ...(state.practice.affiliation === "active"
+                  ...(state.practice.affiliations.center === "active"
                     ? [
                         {
                           id: "independent-educator",
@@ -411,22 +412,13 @@ export function AdminExperience({
             caption: "Native Classes",
             rows: [
               classRow,
-              ...(state.practice.proposal?.status === "published"
-                ? [
-                    {
-                      ...classRow,
-                      id: "ai-business",
-                      name: state.practice.proposal.title,
-                      delivery: "In person",
-                      sessions: "4",
-                      capacity: (state.practice.registered ? "1" : "0") + " / 20",
-                      deployment: "Independent faculty",
-                    },
-                  ]
-                : []),
+              ...state.practice.offerings.filter((item) => item.status === "published").map((item) => ({
+                ...classRow, id: item.id, name: item.title, delivery: "In person", sessions: "4",
+                capacity: Number(item.registered) + " / " + item.capacity, deployment: practiceSiteName(item.site, site),
+              })),
             ].filter((row) => matches(row.name)),
           }}
-          onOpen={(id) => go(id === "ai-business" ? routes.entrepreneurClass.path : routes.classRecord.path)}
+          onOpen={(id) => go(id === pilotClass.id ? routes.classRecord.path : educatorClassPath(id, "record"))}
         />
       );
     case "classRecord":
