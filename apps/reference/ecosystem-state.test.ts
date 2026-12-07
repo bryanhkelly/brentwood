@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { participationStreak } from "./participation-streak.ts";
+import { bestParticipationStreak, participationStreak } from "./participation-streak.ts";
 import {
   approveAcademicAdmission,
   distributeCurriculum,
@@ -336,4 +336,13 @@ test("participation streaks work across scheduled after-school, Saturday and sum
   assert.equal(participationStreak(["present", "absent"]), 0);
   assert.equal(participationStreak([undefined, "cancelled"]), null);
   assert.equal(participationStreak(undefined), null);
+});
+
+test("personal best remains distinct from current participation streak", () => {
+  const history = ["present", "late", "cancelled", "present", "absent", "present"];
+  assert.equal(participationStreak(history), 1);
+  assert.equal(bestParticipationStreak(history), 3);
+  assert.equal(bestParticipationStreak(["present", undefined, "present"]), 1);
+  assert.equal(bestParticipationStreak(["absent"]), 0);
+  assert.equal(bestParticipationStreak(undefined), null);
 });
