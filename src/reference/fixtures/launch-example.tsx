@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { meetings } from "./pilot-teaching";
 import {
   initialLaunch,
   initialFacilityPlan,
@@ -157,7 +158,8 @@ export function LaunchExample({
             {roomId !== "room" && roomId !== "new" && (
               <Button variant="outline" onClick={() => {
                 const next = removeAdditionalRoom(current, roomId);
-                change({ additionalRooms: next.additionalRooms });
+                change({ additionalRooms: next.additionalRooms, operationsPlan: next.operationsPlan });
+                if (next.operationsPlan !== current.operationsPlan) setOperations(next.operationsPlan ?? initialOperationsPlan);
                 selectRoom("room");
               }}>Remove selected space</Button>
             )}
@@ -204,6 +206,26 @@ export function LaunchExample({
             </Panel>
             <Panel title="Schedules & Capacity" description={scheduleSummary ?? "Review the existing class schedule and available seats."}>
               <Stack>
+                {current.planning.site.delivery !== "digital" && launchRooms(current).length > 0 && (
+                  <Grid columns={2}>
+                    {meetings.map((meeting) => (
+                      <Field key={meeting.id} label={meeting.label + " · " + meeting.detail + " space"}>
+                        <Select
+                          value={operations.sessionRooms?.[meeting.id] ?? "room"}
+                          onChange={(event) => setOperations({
+                            ...operations,
+                            scheduleConfirmed: false,
+                            sessionRooms: { ...operations.sessionRooms, [meeting.id]: event.target.value },
+                          })}
+                        >
+                          {launchRooms(current).map((room) => (
+                            <option key={room.id} value={room.id}>{room.room} · {room.occupancy} seats</option>
+                          ))}
+                        </Select>
+                      </Field>
+                    ))}
+                  </Grid>
+                )}
                 <SelectionCard
                   kind="checkbox"
                   title="Confirm existing class dates, time, room and capacity"
