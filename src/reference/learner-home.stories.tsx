@@ -68,6 +68,8 @@ function LearnerHome() {
       }
     >
       <LearnerDashboardPage
+        welcome={{ title: "Good morning, Alex.", context: "Your learning day · December 7" }}
+        tasks={[{ id: "reflection", title: "Reflection activity", description: "Digital information skills" }]}
         classes={classes.map((item) => ({
           ...item,
           progress: {
@@ -143,7 +145,8 @@ export const Interactive: Story = {
   render: () => <LearnerHome />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("main")).toHaveAccessibleName("Your learning");
+    await expect(canvas.getByRole("main")).toHaveAccessibleName("Good morning, Alex.");
+    await expect(canvas.getByRole("heading", { name: "Your next steps" })).toBeVisible();
     const next = canvas.getByRole("button", { name: "Continue learning" });
     await expect(canvas.getByRole("progressbar", { name: "Digital information skills progress" })).toHaveAttribute(
       "aria-valuenow",

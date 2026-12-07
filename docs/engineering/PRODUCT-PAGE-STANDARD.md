@@ -95,3 +95,7 @@ Global private correspondence owns Messages, inbox/read/compose states. Academic
 ## Static reference application
 
 The owner-authorized reference app in `apps/reference` assembles the existing public page exports without production routes, network services or backend business logic in the library. Its routes are demonstration adapters to the existing product catalog, not a competing production route authority. Before adding a route or experience, inspect the current catalog, CAN OS, CAN OS Demo (when accessible), Launch Studio, Becomuna, Brentwood and active branches/PRs; record exact source paths and disposition. Reuse or promote before creating. Use shared synthetic entities, browser-local state and explicit reset. No new component, CSS override, private production import, or standalone contextual page to fill an assembly gap. Report missing contracts rather than fabricating backend support. Keep existing Storybook sections and release gates unchanged. Reference acceptance does not imply live API, authorization, database or production acceptance.
+
+## Role home and intelligence
+
+Follow the [dashboard experience standard](../product/DASHBOARD-EXPERIENCE-STANDARD.md). Home prioritizes current action, schedule, continuation and relevant context; analytical reporting remains a separate archetype. No reference-only dashboard styling or invented access and completion.

@@ -23,6 +23,9 @@ export type GuardianDashboardSnapshot = {
 };
 
 export type GuardianDashboardPageProps = {
+  welcome?: { title: string; context: string };
+  quickActions?: ReactNode;
+  contextRail?: ReactNode;
   state:
     | { kind: "loading" }
     | { kind: "restricted" | "error"; message: string }
@@ -35,6 +38,9 @@ export type GuardianDashboardPageProps = {
 
 /** The owner selects and authorizes the represented learner before supplying a snapshot. */
 export function GuardianDashboardPage({
+  welcome,
+  quickActions,
+  contextRail,
   state,
   onViewDetails,
   onRetry,
@@ -47,7 +53,9 @@ export function GuardianDashboardPage({
     <PageFrame width="wide" aria-labelledby={titleId} id="overview">
       <PageHeader
         titleId={titleId}
-        title="Family overview"
+        appearance={welcome ? "dashboard" : "standard"}
+        eyebrow={welcome?.context}
+        title={welcome?.title ?? "Family overview"}
         subtitle="See learning progress, upcoming activities and updates for your selected learner."
       />
       {state.kind === "restricted" ? (
@@ -60,6 +68,7 @@ export function GuardianDashboardPage({
         >
           {learner && (
             <DashboardLayout
+              quickActions={quickActions}
               wallpaper={
                 <Surface tone="editorial" padding="relaxed">
                   <Stack gap="standard">
@@ -126,9 +135,12 @@ export function GuardianDashboardPage({
                 </Stack>
               }
               rail={
-                <DashboardPanel id="schedule" title="Upcoming session">
-                  <DashboardTimeline entries={learner.upcoming} />
-                </DashboardPanel>
+                <>
+                  {contextRail}
+                  <DashboardPanel id="schedule" title="Upcoming session">
+                    <DashboardTimeline entries={learner.upcoming} />
+                  </DashboardPanel>
+                </>
               }
             />
           )}

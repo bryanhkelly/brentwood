@@ -1,6 +1,9 @@
 import { useState } from "react";
 import {
   Button,
+  DashboardShortcut,
+  Link,
+  ProductIcon,
   Notice,
   Panel,
   StaffClassWorkspacePage,
@@ -15,6 +18,7 @@ import { activities, meetings } from "../../src/reference/fixtures/pilot-teachin
 import { exampleClassArtwork } from "../../src/reference/fixtures/example-record-images";
 import { enrolledPeople, instructorFor, type PilotState } from "./state";
 import { licensedMaterials, licensingCourses } from "./licensing-state";
+import { routes, staffClassPath } from "./routes";
 
 export type StaffMode = "instructor" | "facilitator";
 
@@ -24,6 +28,30 @@ export function StaffHome({ state, mode, open }: { state: PilotState; mode: Staf
   return (
     <TeachingDashboardPage
       mode={mode}
+      welcome={{
+        title: mode === "instructor" ? "Welcome, " + instructorFor(state).name.split(" ")[0] + "." : "Your facilitation day",
+        context: "Community learning · December 2026",
+      }}
+      quickActions={
+        <>
+          <DashboardShortcut title="Class workspace" icon={<ProductIcon name="class" />}>
+            <Link href={"#" + staffClassPath(pilotClass.id, mode)} />
+          </DashboardShortcut>
+          <DashboardShortcut title="Attendance" icon={<ProductIcon name="calendar" />}>
+            <Button onClick={open} />
+          </DashboardShortcut>
+          {mode === "instructor" && (
+            <DashboardShortcut title="Assessment scoring" icon={<ProductIcon name="assessment" />}>
+              <Link href={"#" + routes.scoring.path} />
+            </DashboardShortcut>
+          )}
+          {mode === "instructor" && (
+            <DashboardShortcut title="Messages" icon={<ProductIcon name="communication" />}>
+              <Link href={"#" + routes.messages.path} />
+            </DashboardShortcut>
+          )}
+        </>
+      }
       subtitle="Community learning · AI & Digital Skills"
       session={{
         title: pilotClass.title,

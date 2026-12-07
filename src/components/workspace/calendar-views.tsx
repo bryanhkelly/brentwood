@@ -26,11 +26,69 @@ export function MonthCalendar({
   selectedDate,
   onDateChange,
   onEntryOpen,
+  density = "standard",
 }: CalendarProps & {
+  density?: "standard" | "compact";
   weekdays: readonly string[];
   cells: readonly (ScheduleDay | null)[];
 }) {
   const heading = useId();
+  if (density === "compact") {
+    return (
+      <section aria-labelledby={heading} className="min-w-0">
+        <Typography as="h2" variant="subheading" id={heading} className="mb-3">
+          {label}
+        </Typography>
+        <table className="w-full table-fixed border-collapse" aria-label={label}>
+          <thead>
+            <tr>
+              {weekdays.map((day, i) => (
+                <th key={i} scope="col" className="pb-2 text-center text-xs font-medium text-muted-foreground">
+                  {day.slice(0, 1)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {Array.from({ length: Math.ceil(cells.length / 7) }, (_, week) => (
+              <tr key={week}>
+                {Array.from({ length: 7 }, (_, index) => {
+                  const day = cells[week * 7 + index];
+                  const count = day ? entries.filter((item) => item.date === day.date).length : 0;
+                  return (
+                    <td key={index} className="p-0 text-center">
+                      {day && (
+                        <Button
+                          size="sm"
+                          variant={day.date === selectedDate ? "outline-selected" : "ghost"}
+                          aria-label={day.label + (count ? `, ${count} scheduled` : "")}
+                          aria-pressed={day.date === selectedDate}
+                          aria-current={day.today ? "date" : undefined}
+                          className={cn("min-h-8 w-full min-w-0 px-0 tabular-nums", count > 0 && "font-bold underline")}
+                          onClick={() => onDateChange(day.date)}
+                        >
+                          {day.shortLabel}
+                        </Button>
+                      )}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <ul className="mt-3 space-y-2 border-t border-border pt-3">
+          {entries.filter((entry) => entry.date === selectedDate).map((entry) => (
+            <li key={entry.id}>
+              <Button variant="outline" size="sm" className="h-auto w-full justify-start" onClick={() => onEntryOpen(entry)}>
+                {entry.timeLabel} · {entry.title}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  }
   return (
     <section aria-labelledby={heading} className="min-w-0">
       <Typography as="h2" variant="section" id={heading} className="mb-3">

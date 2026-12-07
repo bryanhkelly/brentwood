@@ -2,6 +2,7 @@
 
 The [page catalog](page-catalog.json) is the single structured inventory for the page consolidation initiative. It records source revisions, current application route mappings, legacy route-file candidates and navigation metadata, proposed page identities, generation classifications and unresolved coverage. It is not a claim of production readiness or an alternate business capability registry.
 
+- [Dashboard experience standard](DASHBOARD-EXPERIENCE-STANDARD.md) governs role home composition and acceptance.
 - [Page archetypes](../PAGE-ARCHETYPES.md) and [component guidance](../COMPONENT-GUIDANCE.md) remain the existing design authority.
 - [Product page standard](../engineering/PRODUCT-PAGE-STANDARD.md) defines the permanent page boundary.
 - [Development state](../development/STATE.json) identifies active work and acceptance.

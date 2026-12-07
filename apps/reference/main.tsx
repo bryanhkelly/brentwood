@@ -8,6 +8,11 @@ import {
   Button,
   Field,
   GuardianDashboardPage,
+  DashboardPanel,
+  DashboardShortcut,
+  DashboardPreviewList,
+  MonthCalendar,
+  RotatingDashboardBanner,
   LearnerClassPage,
   LearnerDashboardPage,
   Link,
@@ -29,6 +34,7 @@ import "../../src/library.css";
 import "../../src/fonts.css";
 import { restoreClassroomLearner } from "../../src/reference/fixtures/classroom-state";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
+import { activities, meetings } from "../../src/reference/fixtures/pilot-teaching";
 import {
   accountSectionPath,
   classPath,
@@ -112,6 +118,41 @@ function currentPath() {
 
 function navigate(path: string) {
   window.location.hash = path;
+}
+
+function DemoCalendar() {
+  const [date, setDate] = useState("2026-12-07");
+  const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const cells = [
+    null,
+    ...Array.from({ length: 31 }, (_, i) => ({
+      date: "2026-12-" + String(i + 1).padStart(2, "0"),
+      label: "December " + (i + 1),
+      shortLabel: String(i + 1),
+    })),
+  ];
+  return (
+    <DashboardPanel title="Calendar" action={<Link href={"#" + routes.calendar.path}>View all</Link>}>
+      <MonthCalendar
+        density="compact"
+        label="December 2026"
+        weekdays={weekdays}
+        cells={cells}
+        entries={[
+          {
+            id: "m3",
+            date: "2026-12-07",
+            title: pilotClass.title,
+            timeLabel: "9:00 AM",
+            description: meetings[2]?.detail,
+          },
+        ]}
+        selectedDate={date}
+        onDateChange={setDate}
+        onEntryOpen={(entry) => navigate(routes.calendar.path + "/session/" + entry.id)}
+      />
+    </DashboardPanel>
+  );
 }
 
 function LaunchDestinations({ items }: { items: readonly { label: string; path: string; detail: string }[] }) {
@@ -452,7 +493,56 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         classes={[item]}
         resume={item.next ? item : undefined}
         overallProgress={item.progress}
-        upcoming={[]}
+        welcome={{ title: "Welcome, " + identity.name.split(" ")[0] + ".", context: "Your learning day · December 2026" }}
+        upcoming={[
+          { id: "m3", time: "Dec 7 · 9 AM", title: pilotClass.title, description: meetings[2]?.detail, href: "#/calendar/session/m3" },
+        ]}
+        tasks={activities.filter((activity) => activity.id !== "a1").map((activity) => ({
+          id: activity.id,
+          title: activity.label,
+          description: pilotClass.title,
+          status: "Assigned",
+          actionLabel: "View assignment",
+          actionAllowed: true,
+        }))}
+        onTaskOpen={() => navigate(routes.assignments.path)}
+        releasedGrades={[
+          { id: "a1", title: activities[0]!.label, description: pilotClass.title, meta: state.scores["alex:a1"] + " / " + activities[0]!.max, href: "#" + routes.grades.path },
+        ]}
+        community={[
+          { id: "groups", title: "Study groups", description: "Learn with your community", href: "#" + routes.groups.path },
+          { id: "discover", title: "Discover learning", description: "Explore more opportunities", href: "#" + routes.discovery.path },
+        ]}
+        quickActions={
+          <>
+            <DashboardShortcut title="My classes" description="Open your learning" icon={<ProductIcon name="class" />}>
+              <Link href={"#" + routes.learning.path} />
+            </DashboardShortcut>
+            <DashboardShortcut title="Assignments" description="Review assigned work" icon={<ProductIcon name="assessment" />}>
+              <Link href={"#" + routes.assignments.path} />
+            </DashboardShortcut>
+            <DashboardShortcut title="Calendar" description="See your next session" icon={<ProductIcon name="calendar" />}>
+              <Link href={"#" + routes.calendar.path} />
+            </DashboardShortcut>
+            <DashboardShortcut title="Messages" description="Connect with your instructor" icon={<ProductIcon name="communication" />}>
+              <Link href={"#" + routes.messages.path} />
+            </DashboardShortcut>
+          </>
+        }
+        contextRail={
+          <>
+            <DemoCalendar />
+            <DashboardPanel title="Announcements">
+              <DashboardPreviewList items={[
+                { id: "welcome", title: "Next class session", description: pilotClass.title, meta: state.noticeRead ? "Read" : "New", href: "#" + routes.notifications.path },
+              ]} />
+            </DashboardPanel>
+          </>
+        }
+        highlights={<RotatingDashboardBanner items={[
+          { id: "study", title: "Learn together", subtitle: "Find your study group", href: "#" + routes.groups.path },
+          { id: "discover", title: "Keep growing", subtitle: "Explore learning opportunities", href: "#" + routes.discovery.path },
+        ]} />}
         onOpen={open}
       />
     );
@@ -478,6 +568,20 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   } else if (route.kind === "family") {
     page = (
       <GuardianDashboardPage
+        welcome={{ title: "Welcome, " + identity.name.split(" ")[0] + ".", context: "Family workspace · December 2026" }}
+        quickActions={
+          <>
+            <DashboardShortcut title="Attendance" icon={<ProductIcon name="calendar" />}>
+              <Link href={"#" + routes.familyRecords.path} />
+            </DashboardShortcut>
+            <DashboardShortcut title="Study groups" icon={<ProductIcon name="people" />}>
+              <Link href={"#" + routes.guardianGroups.path} />
+            </DashboardShortcut>
+            <DashboardShortcut title="Conferences" icon={<ProductIcon name="communication" />}>
+              <Link href={"#" + routes.conferences.path} />
+            </DashboardShortcut>
+          </>
+        }
         state={{
           kind: "ready",
           learner: {

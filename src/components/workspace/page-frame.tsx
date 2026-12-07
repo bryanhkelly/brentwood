@@ -49,7 +49,9 @@ export function PageHeader({
   breadcrumbs,
   className,
   children,
+  appearance = "standard",
 }: {
+  appearance?: "standard" | "dashboard";
   eyebrow?: React.ReactNode;
   title: React.ReactNode;
   titleId?: string;
@@ -70,15 +72,30 @@ export function PageHeader({
           {breadcrumbs}
         </nav>
       )}
-      <header className={cn("can-workspace-header border-b border-border/60", className)}>
+      <header
+        className={cn(
+          "can-workspace-header border-b border-border/60",
+          appearance === "dashboard" && "bg-primary p-6 text-primary-foreground sm:p-8",
+          className,
+        )}
+      >
         <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 [overflow-wrap:anywhere]">
-            {eyebrow && <PageEyebrow>{eyebrow}</PageEyebrow>}
-            <PageTitle id={titleId} className="mt-2">
+            {eyebrow && (
+              <PageEyebrow className={appearance === "dashboard" ? "text-primary-foreground" : undefined}>
+                {eyebrow}
+              </PageEyebrow>
+            )}
+            <PageTitle id={titleId} className={cn("mt-2", appearance === "dashboard" && "text-primary-foreground")}>
               {title}
             </PageTitle>
             {subtitle && (
-              <Typography as="div" variant="body" tone="muted" className="mt-2 max-w-3xl">
+              <Typography
+                as="div"
+                variant="body"
+                tone={appearance === "dashboard" ? undefined : "muted"}
+                className={cn("mt-2 max-w-3xl", appearance === "dashboard" && "text-primary-foreground")}
+              >
                 {subtitle}
               </Typography>
             )}

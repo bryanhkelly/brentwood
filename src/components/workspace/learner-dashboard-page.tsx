@@ -4,7 +4,14 @@ import { Grid, Inline, Stack, Surface } from "../ui/layout";
 import { ProductIcon } from "../ui/product-icon";
 import { Typography } from "../ui/typography";
 import { DashboardLayout, DashboardPanel } from "./dashboard-layout";
-import { DashboardProgress, DashboardTimeline, type TimelineEntry } from "./dashboard-widgets";
+import {
+  DashboardPreviewList,
+  DashboardProgress,
+  DashboardTimeline,
+  type DashboardPreviewItem,
+  type TimelineEntry,
+} from "./dashboard-widgets";
+import { DashboardTaskQueue, type DashboardTask } from "./dashboard-actions";
 import { EmptyState } from "./empty-state";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
@@ -22,6 +29,13 @@ export type LearnerDashboardClass = {
 };
 
 export type LearnerDashboardPageProps = {
+  welcome?: { title: string; context: string };
+  tasks?: readonly DashboardTask[];
+  onTaskOpen?: (id: string) => void;
+  releasedGrades?: readonly DashboardPreviewItem[];
+  community?: readonly DashboardPreviewItem[];
+  contextRail?: ReactNode;
+  highlights?: ReactNode;
   classes: readonly LearnerDashboardClass[];
   resume?: LearnerDashboardClass;
   overallProgress?: Progress & { status?: { label: string; tone: StatusTone } };
@@ -37,6 +51,13 @@ export type LearnerDashboardPageProps = {
 
 /** Learner home uses only caller-confirmed class, resume and progress projections. */
 export function LearnerDashboardPage({
+  welcome,
+  tasks,
+  onTaskOpen,
+  releasedGrades,
+  community,
+  contextRail,
+  highlights,
   classes,
   resume,
   overallProgress,
@@ -56,7 +77,9 @@ export function LearnerDashboardPage({
       {announcement && <div className="mb-6">{announcement}</div>}
       <PageHeader
         titleId={titleId}
-        title="Your learning"
+        appearance={welcome ? "dashboard" : "standard"}
+        eyebrow={welcome?.context}
+        title={welcome?.title ?? "Your learning"}
         subtitle="Make progress at your pace. Find your next step and stay connected."
       />
       <QueryState loading={loading && "Loading your learning…"} error={error} onRetry={onRetry}>
@@ -93,6 +116,22 @@ export function LearnerDashboardPage({
           }
           primary={
             <Stack gap="relaxed">
+              {tasks && <DashboardTaskQueue title="Your next steps" items={tasks} onOpen={onTaskOpen} />}
+              {(releasedGrades || community) && (
+                <Grid columns={2}>
+                  {releasedGrades && (
+                    <DashboardPanel title="Released grades">
+                      <DashboardPreviewList items={releasedGrades} />
+                    </DashboardPanel>
+                  )}
+                  {community && (
+                    <DashboardPanel title="Community life">
+                      <DashboardPreviewList items={community} />
+                    </DashboardPanel>
+                  )}
+                </Grid>
+              )}
+              {highlights}
               <section id="classes" aria-labelledby={classesId}>
                 <Stack>
                   <Typography id={classesId} as="h2" variant="section">
@@ -151,9 +190,12 @@ export function LearnerDashboardPage({
             </Stack>
           }
           rail={
-            <DashboardPanel id="schedule" title="Coming up">
-              <DashboardTimeline entries={upcoming} />
-            </DashboardPanel>
+            <>
+              {contextRail}
+              <DashboardPanel id="schedule" title="Coming up">
+                <DashboardTimeline entries={upcoming} />
+              </DashboardPanel>
+            </>
           }
         />
       </QueryState>

@@ -13,6 +13,9 @@ import { StatusBadge, type StatusTone } from "./workspace-panel";
 type LabelStatus = { label: string; tone: StatusTone };
 
 export type TeachingDashboardPageProps = {
+  welcome?: { title: string; context: string };
+  quickActions?: ReactNode;
+  contextRail?: ReactNode;
   mode: "instructor" | "facilitator";
   subtitle?: string;
   session?: {
@@ -43,6 +46,9 @@ export type TeachingDashboardPageProps = {
 /** Role variants share the same page. The owner supplies authorized assignments
  * and independent attendance, session, review and scoring permissions. */
 export function TeachingDashboardPage({
+  welcome,
+  quickActions,
+  contextRail,
   mode,
   subtitle,
   session,
@@ -68,12 +74,15 @@ export function TeachingDashboardPage({
     <PageFrame ref={frameRef} id="staff-home" width="wide" aria-labelledby={titleId}>
       <PageHeader
         titleId={titleId}
-        title={facilitator ? "Facilitator command center" : "Teaching command center"}
+        appearance={welcome ? "dashboard" : "standard"}
+        eyebrow={welcome?.context}
+        title={welcome?.title ?? (facilitator ? "Facilitator command center" : "Teaching command center")}
         subtitle={subtitle}
         actions={profileAction}
       />
       <QueryState loading={loading && "Loading assignments…"} error={error} onRetry={onRetry}>
         <DashboardLayout
+          quickActions={quickActions}
           wallpaper={
             session && (
               <Surface tone="panel" padding="relaxed">
@@ -181,9 +190,12 @@ export function TeachingDashboardPage({
             </Stack>
           }
           rail={
-            <DashboardPanel title="Today's schedule">
-              <DashboardTimeline entries={schedule} />
-            </DashboardPanel>
+            <>
+              {contextRail}
+              <DashboardPanel title="Today's schedule">
+                <DashboardTimeline entries={schedule} />
+              </DashboardPanel>
+            </>
           }
         />
         {overlays}
