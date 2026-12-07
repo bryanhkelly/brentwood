@@ -311,6 +311,8 @@ type EntityCardBaseProps = {
   eyebrow?: string;
   facts?: readonly RecordFact[];
   actions?: React.ReactNode;
+  /** Secondary commands, separate from the primary action in the footer. */
+  headerActions?: React.ReactNode;
   coverImageSrc?: string;
   /** Entity-specific visual artwork, independent of the surrounding card chrome. */
   visual?: React.ReactNode;
@@ -370,10 +372,16 @@ export function EntityCard(props: EntityCardProps) {
         )}
         {props.visual && <div className="flex justify-center border-b border-border/70 bg-muted/30 px-4 py-5">{props.visual}</div>}
         <div className="flex min-w-0 flex-1 flex-col gap-3 p-4 sm:p-5">
+          {!cardNavigation && props.headerActions && (
+            <div className="flex min-w-0 flex-wrap items-center justify-between gap-1">
+              {props.eyebrow ? <Typography as="p" variant="caption" tone="muted">{props.eyebrow}</Typography> : <span />}
+              <div className="ml-auto flex items-center gap-1">{props.headerActions}</div>
+            </div>
+          )}
           <div className="flex min-w-0 items-start gap-3">
             {leading && <div className="shrink-0">{leading}</div>}
             <div className="min-w-0 flex-1 wrap-break-word">
-              {props.eyebrow && <Typography as="p" variant="caption" tone="muted">{props.eyebrow}</Typography>}
+              {props.eyebrow && (cardNavigation || !props.headerActions) && <Typography as="p" variant="caption" tone="muted">{props.eyebrow}</Typography>}
               <Typography as={Heading} variant="subheading">
                 {props.href && !cardNavigation ? <Link variant="entity" href={props.href}>{title}</Link> : title}
               </Typography>
@@ -387,7 +395,7 @@ export function EntityCard(props: EntityCardProps) {
           {children && <div className="min-w-0 wrap-break-word text-sm leading-6">{children}</div>}
           {props.facts && props.facts.length > 0 && <RecordFacts items={props.facts} columns={1} density="compact" />}
           {meta && <div className="mt-auto min-w-0 wrap-break-word text-xs text-muted-foreground">{meta}</div>}
-          {!cardNavigation && props.actions && <div className="flex min-w-0 flex-wrap items-center gap-2 border-t border-border/70 pt-3">{props.actions}</div>}
+          {!cardNavigation && props.actions && <div className="mt-auto flex min-w-0 flex-wrap items-center gap-2 border-t border-border/70 pt-3">{props.actions}</div>}
         </div>
       </>
     );
