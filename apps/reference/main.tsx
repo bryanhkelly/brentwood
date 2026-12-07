@@ -2356,7 +2356,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     route.kind === "enrichment" ||
     route.kind === "workflows"
   ) {
-    page = <SiteOperations key={route.kind + epoch} kind={route.kind} state={state} update={update} go={navigate} />;
+    page = <SiteOperations key={path + epoch} kind={route.kind} setup={route.kind === "schoolYears" && route.setup} state={state} update={update} go={navigate} />;
   } else if (route.kind === "catalog") {
     page = route.setup ? (
       <ProgramClassSetup key={epoch} state={state} update={update} go={navigate} />
@@ -2419,6 +2419,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         update={update}
         go={navigate}
         id={route.kind === "campaignDetail" ? route.campaignId : undefined}
+        setup={route.kind === "campaigns" && route.setup}
       />
     );
   } else if (route.kind === "curriculum" || route.kind === "curriculumDetail") {

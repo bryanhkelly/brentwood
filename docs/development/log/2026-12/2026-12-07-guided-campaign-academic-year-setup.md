@@ -1,0 +1,5 @@
+# Guided campaign and academic year setup — 2026-12-07
+
+- Manual campaign creation now uses guided message/channel, audience/schedule and review steps. Persisted private drafts become campaign records only on confirmation; scheduling, frozen recipient evidence, cancellation and reconciliation remain in Campaign operations. Outreach-generated campaign records retain their existing direct handoff. Email and dashboard hero use their existing channel-specific eligibility rules.
+- Academic operations now owns a resumable, validated academic-year setup with editable name and first/last instructional dates. Confirmation retains the existing school-year flag and a normalized planning record. Existing confirmed legacy examples retain the default dates. Calendar events, attendance and class schedules are not automatically rewritten.
+- Both experiences use existing Brentwood primitives and owning navigation, preserving the operational pages. Regression assertions cover invalid dates, draft restoration and operational handoff. Build/browser execution remains subject to CI.

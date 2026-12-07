@@ -4,6 +4,7 @@ import { learnerDataExport, personalLearnerDataExport } from "./learner-data-exp
 import { additionalWorkspaceRecords, conversationRecords, learnerResourceRecords } from "./workspace-record-index.ts";
 import { clearWorkDraft, restoreWorkDrafts, writeWorkDraft } from "./work-drafts.ts";
 import { intakeRecord, intakeSpecifications } from "./intake-records.ts";
+import { restoreSchoolYear, defaultSchoolYear } from "./school-year-state.ts";
 import {
   personalProgramProjection,
   personalSkillEvidence,
@@ -485,6 +486,18 @@ test("site operations persist and unpublished links cannot be active", () => {
   const next = { ...seed, tripApproved: true, schoolYearConfirmed: true, enrichmentReviewed: true };
   assert.deepEqual(restoreState(JSON.stringify(next)), next);
   assert.equal(restoreState(JSON.stringify({ ...next, goLinkActive: true })).goLinkActive, false);
+});
+
+test("academic year planning validates dates and restores only confirmed plans", () => {
+  assert.equal(restoreSchoolYear({ ...defaultSchoolYear, firstDay: "2027-02-30" }), undefined);
+  assert.equal(restoreSchoolYear({ ...defaultSchoolYear, lastDay: "2027-01-01" }), undefined);
+  const plan = { ...defaultSchoolYear, year: "2028–2029", firstDay: "2028-08-21", lastDay: "2029-06-01" };
+  const seed = initialState();
+  assert.equal(restoreState(JSON.stringify({ ...seed, schoolYearPlan: plan })).schoolYearPlan, undefined);
+  const confirmed = { ...seed, schoolYearConfirmed: true, schoolYearPlan: plan };
+  assert.deepEqual(restoreState(JSON.stringify(confirmed)), confirmed);
+  const draft = writeWorkDraft(seed.workDrafts, "siteHome:school-year-setup:community", { ...plan, step: "2" });
+  assert.deepEqual(restoreState(JSON.stringify({ ...seed, workDrafts: draft })).workDrafts, draft);
 });
 
 test("site capacity and completion records derive from shared evidence", async () => {

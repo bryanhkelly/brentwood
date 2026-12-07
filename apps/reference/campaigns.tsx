@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button, CampaignsPage, PageFrame, PageHeader, Notice } from "@becomuna/brentwood";
 import { CampaignOperations } from "../../src/reference/fixtures/operational-examples";
-import { newCampaign } from "../../src/reference/fixtures/campaign-state";
+import { CampaignSetup } from "./campaign-setup";
 import type { PilotState } from "./state";
 import { campaignPath, routes } from "./routes";
 
@@ -10,13 +10,16 @@ export function CampaignExperience({
   update,
   go,
   id,
+  setup = false,
 }: {
   state: PilotState;
   update: (next: PilotState) => void;
   go: (path: string) => void;
   id?: number;
+  setup?: boolean;
 }) {
   const [query, setQuery] = useState("");
+  if (setup) return <CampaignSetup state={state} update={update} go={go} />;
   if (id !== undefined) {
     const record = state.campaigns.find((item) => item.id === id);
     return record ? (
@@ -58,11 +61,7 @@ export function CampaignExperience({
       query={query}
       onQueryChange={setQuery}
       onOpen={(value) => go(campaignPath(Number(value)))}
-      onCreate={() => {
-        const record = newCampaign((state.campaigns.at(-1)?.id ?? 0) + 1);
-        update({ ...state, campaigns: [...state.campaigns, record] });
-        go(campaignPath(record.id));
-      }}
+      onCreate={() => go(routes.campaigns.path + "/setup")}
     />
   );
 }

@@ -1,5 +1,6 @@
 import { restoreParticipantIntelligence, type ParticipantIntelligenceState } from "./participant-intelligence.ts";
 import { restoreWorkDrafts, type WorkDrafts } from "./work-drafts.ts";
+import { restoreSchoolYear, type SchoolYearPlan } from "./school-year-state.ts";
 import { restoreIntakeRecords, type IntakeRecords } from "./intake-records.ts";
 import { initialResources, restoreResources, type ResourceState } from "./resource-state.ts";
 import { initialMessages, restoreMessageWorkspace, type MessageWorkspace } from "./message-state.ts";
@@ -219,6 +220,7 @@ export type PilotState = {
   leadershipAssessmentPassed: boolean;
   tripApproved: boolean;
   schoolYearConfirmed: boolean;
+  schoolYearPlan?: SchoolYearPlan;
   goLinkActive: boolean;
   enrichmentReviewed: boolean;
   completed: string[];
@@ -537,6 +539,7 @@ export function restoreState(raw: string | null): PilotState {
       completionAwarded: completionConfirmed(completion, required, completed),
       tripApproved: value.tripApproved === true,
       schoolYearConfirmed: value.schoolYearConfirmed === true,
+      ...(value.schoolYearConfirmed === true && restoreSchoolYear(value.schoolYearPlan) ? { schoolYearPlan: restoreSchoolYear(value.schoolYearPlan)! } : {}),
       goLinkActive: value.goLinkActive === true && website.published !== null,
       enrichmentReviewed: value.enrichmentReviewed === true,
       completed,

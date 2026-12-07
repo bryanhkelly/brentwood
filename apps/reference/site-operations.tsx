@@ -6,12 +6,14 @@ import {
   SchoolYearSetupPage,
 } from "@becomuna/brentwood";
 import { routes } from "./routes";
+import { SchoolYearSetup } from "./school-year-setup";
+import { defaultSchoolYear, schoolDateLabel } from "./school-year-state";
 import type { PilotState } from "./state";
 
 type Kind = "fieldTrips" | "schoolYears" | "goLinks" | "enrichment" | "workflows";
-type Props = { kind: Kind; state: PilotState; update: (next: PilotState) => void; go: (path: string) => void };
+type Props = { kind: Kind; setup?: boolean; state: PilotState; update: (next: PilotState) => void; go: (path: string) => void };
 
-export function SiteOperations({ kind, state, update, go }: Props) {
+export function SiteOperations({ kind, setup, state, update, go }: Props) {
   const site = "Community Learning Center · synthetic scenario";
   const published = state.website.published !== null;
   switch (kind) {
@@ -25,17 +27,21 @@ export function SiteOperations({ kind, state, update, go }: Props) {
           onApprove={() => update({ ...state, tripApproved: true })}
         />
       );
-    case "schoolYears":
+    case "schoolYears": {
+      if (setup) return <SchoolYearSetup state={state} update={update} go={go} />;
+      const plan = state.schoolYearPlan ?? defaultSchoolYear;
       return (
         <SchoolYearSetupPage
           site={site}
-          year="2027–2028"
-          firstDay="August 23, 2027"
-          lastDay="June 2, 2028"
+          year={plan.year}
+          firstDay={schoolDateLabel(plan.firstDay)}
+          lastDay={schoolDateLabel(plan.lastDay)}
           confirmed={state.schoolYearConfirmed}
-          onConfirm={() => update({ ...state, schoolYearConfirmed: true })}
+          onConfirm={() => go(routes.schoolYears.path + "/setup")}
+          onEdit={() => go(routes.schoolYears.path + "/setup")}
         />
       );
+    }
     case "goLinks":
       return (
         <ManagedGoLinksPage

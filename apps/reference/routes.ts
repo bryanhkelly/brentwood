@@ -916,7 +916,8 @@ export function resolveRoute(path: string) {
   if (path === routes.reports.path) return { kind: "reports" } as const;
   if (path === routes.analysis.path) return { kind: "analysis" } as const;
   if (path === routes.platform.path) return { kind: "platform" } as const;
-  if (path === routes.campaigns.path) return { kind: "campaigns" } as const;
+  if (path === routes.campaigns.path + "/setup") return { kind: "campaigns", setup: true } as const;
+  if (path === routes.campaigns.path) return { kind: "campaigns", setup: false } as const;
   const campaign = /^\/organizations\/community\/campaigns\/([1-9]\d*)$/.exec(path);
   if (campaign) return { kind: "campaignDetail", campaignId: Number(campaign[1]) } as const;
   if (path === routes.services.path) return { kind: "services" } as const;
@@ -962,7 +963,8 @@ export function resolveRoute(path: string) {
   if (path === routes.activity.path) return { kind: "activity" } as const;
   if (path === routes.discovery.path) return { kind: "discovery" } as const;
   if (path === routes.fieldTrips.path) return { kind: "fieldTrips" } as const;
-  if (path === routes.schoolYears.path) return { kind: "schoolYears" } as const;
+  if (path === routes.schoolYears.path + "/setup") return { kind: "schoolYears", setup: true } as const;
+  if (path === routes.schoolYears.path) return { kind: "schoolYears", setup: false } as const;
   if (path === routes.goLinks.path) return { kind: "goLinks" } as const;
   if (path === routes.enrichment.path) return { kind: "enrichment" } as const;
   if (path === routes.workflows.path) return { kind: "workflows" } as const;

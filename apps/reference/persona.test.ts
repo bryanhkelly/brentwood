@@ -198,3 +198,14 @@ test("guided program setup retains the Programs workspace", () => {
   assert.equal(routePersona(resolveRoute("/catalog/setup")), "siteHome");
   assert.equal(currentPrimaryPath("siteHome", "/catalog/setup"), routes.programs.path);
 });
+
+test("campaign and academic year setup retain their owning workspaces", () => {
+  const campaign = routes.campaigns.path + "/setup";
+  const year = routes.schoolYears.path + "/setup";
+  assert.equal(resolveRoute(campaign).kind, "campaigns");
+  assert.equal(resolveRoute(year).kind, "schoolYears");
+  assert.equal(routePersona(resolveRoute(campaign)), "siteHome");
+  assert.equal(routePersona(resolveRoute(year)), "siteHome");
+  assert.equal(currentPrimaryPath("siteHome", campaign), routes.campaigns.path);
+  assert.equal(currentPrimaryPath("siteHome", year), siteTabPath());
+});
