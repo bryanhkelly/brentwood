@@ -157,6 +157,25 @@ try {
     await discover.getByRole("link", { name: "Explore", exact: true }).click();
     await page.getByRole("heading", { name: "My Learning", exact: true }).waitFor();
     if (route === "/adult") {
+      const recommendations = page.getByRole("region", { name: "Recommended for you", exact: true });
+      const workshop = recommendations.getByRole("article").filter({ has: page.getByRole("heading", { name: "Understanding IRA Rollovers", exact: true }) });
+      await workshop.waitFor();
+      const save = workshop.getByRole("button", { name: "Save for later", exact: true });
+      const share = workshop.getByRole("button", { name: "Share class", exact: true });
+      await save.waitFor();
+      await share.waitFor();
+      assert.equal((await save.textContent()).trim(), "");
+      assert.equal((await share.textContent()).trim(), "");
+      assert.equal(await workshop.getByRole("link", { name: "Register", exact: true }).getAttribute("href"), await workshop.getByRole("link", { name: "Understanding IRA Rollovers", exact: true }).getAttribute("href"));
+      await save.click();
+      const unsave = workshop.getByRole("button", { name: "Remove saved class", exact: true });
+      await unsave.waitFor();
+      assert.equal(await unsave.getAttribute("aria-pressed"), "true");
+      await unsave.click();
+      await share.click();
+      await page.getByRole("dialog", { name: "Share class", exact: true }).waitFor();
+      await page.getByRole("button", { name: "Close share dialog", exact: true }).click();
+      await verifySurface("learning-discovery-cards");
       const badge = page.getByRole("link", { name: "Budgeting and saving", exact: true });
       await badge.waitFor();
       await verifySurface("my-learning-achievements");
