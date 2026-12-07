@@ -8,7 +8,9 @@ import { DashboardProgress, DashboardTimeline, type TimelineEntry } from "./dash
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
 import { OperationalMetricCard } from "./metric-card-layout";
-import { StatusBadge, type StatusTone } from "./workspace-panel";
+import { Avatar, StatusBadge, type StatusTone } from "./workspace-panel";
+import { ActivityHeroFrame } from "./activity-hero-frame";
+import { Link } from "../ui/link";
 
 type LabelStatus = { label: string; tone: StatusTone };
 
@@ -23,6 +25,10 @@ export type TeachingDashboardPageProps = {
     title: string;
     detail: string;
     objective?: string;
+    organization?: string;
+    imageSrc?: string;
+    metrics?: readonly { label: string; value: number | string }[];
+    detailsHref?: string;
     heading: string;
     status: LabelStatus;
     actionLabel: string;
@@ -71,6 +77,7 @@ export function TeachingDashboardPage({
   frameRef,
 }: TeachingDashboardPageProps) {
   const titleId = useId();
+  const sessionTitleId = useId();
   const facilitator = mode === "facilitator";
   return (
     <PageFrame ref={frameRef} id="staff-home" width="dashboard" aria-labelledby={titleId}>
@@ -87,34 +94,56 @@ export function TeachingDashboardPage({
           quickActions={quickActions}
           wallpaper={
             session && (
-              <Surface tone="panel" padding="relaxed">
-                <Stack gap="standard">
-                  <Inline justify="between">
-                    <Typography as="p" variant="caption" tone="muted">
-                      {session.heading}
-                    </Typography>
-                    <StatusBadge tone={session.status.tone}>{session.status.label}</StatusBadge>
-                  </Inline>
-                  <Typography as="h2" variant="section">
-                    {session.title}
-                  </Typography>
-                  <Typography as="p" variant="reading">
-                    {session.detail}
-                  </Typography>
-                  {session.objective && (
-                    <Typography as="p" tone="muted">
-                      {session.objective}
-                    </Typography>
-                  )}
-                  {onOpenSession && (
-                    <Inline>
-                      <Button size="lg" onClick={onOpenSession}>
-                        {session.actionLabel} <ProductIcon name="session" />
-                      </Button>
+              <ActivityHeroFrame
+                titleId={sessionTitleId}
+                kind="teaching"
+                primary={
+                  <>
+                    <Stack gap="standard">
+                      <Inline justify="between" align="start">
+                        <Typography as="p" variant="caption" className="font-semibold uppercase tracking-widest text-primary">
+                          {session.heading}
+                        </Typography>
+                        {session.status.label !== "Scheduled" && <StatusBadge tone={session.status.tone}>{session.status.label}</StatusBadge>}
+                      </Inline>
+                      <Inline align="center">
+                        {session.imageSrc && <Avatar name={session.title} photoSrc={session.imageSrc} shape="square" size="profile" photoFit="contain" />}
+                        <Stack gap="compact">
+                          <Typography id={sessionTitleId} as="h2" variant="page">{session.title}</Typography>
+                          {session.organization && <Typography as="p" tone="muted">{session.organization}</Typography>}
+                        </Stack>
+                      </Inline>
+                    </Stack>
+                    {session.objective && (
+                      <div className="border-l-2 border-primary pl-4">
+                        <Typography as="p" variant="caption" tone="muted">Session focus</Typography>
+                        <Typography as="p" variant="subheading">{session.objective}</Typography>
+                      </div>
+                    )}
+                    <Inline align="start" wrap={false}>
+                      <ProductIcon name="calendar" />
+                      <Typography as="p" variant="body">{session.detail}</Typography>
                     </Inline>
-                  )}
-                </Stack>
-              </Surface>
+                    <Inline gap="standard">
+                      {onOpenSession && (
+                        <Button size="lg" onClick={onOpenSession}>{session.actionLabel} <span aria-hidden="true">→</span></Button>
+                      )}
+                      {session.detailsHref && <Link href={session.detailsHref} variant="standalone">View session details</Link>}
+                    </Inline>
+                  </>
+                }
+                context={session.metrics?.length ? (
+                  <Stack gap="standard">
+                    <Typography as="h3" variant="caption" tone="muted">{facilitator ? "Room at a glance" : "Class at a glance"}</Typography>
+                    {session.metrics.map((metric, index) => (
+                      <div key={metric.label} className={index ? "border-t border-border pt-3" : undefined}>
+                        <Typography as="p" variant={index ? "subheading" : "metric"}>{metric.value}</Typography>
+                        <Typography as="p" variant="caption" tone="muted">{metric.label}</Typography>
+                      </div>
+                    ))}
+                  </Stack>
+                ) : undefined}
+              />
             )
           }
           primary={
@@ -146,6 +175,8 @@ export function TeachingDashboardPage({
                         label="Attendance recording progress"
                         value={attendance.value}
                         max={attendance.max}
+                        showLabel={false}
+                        description={attendance.value + " of " + attendance.max + " attendance outcomes recorded"}
                       />
                       {onOpenAttendance && (
                         <Inline>
