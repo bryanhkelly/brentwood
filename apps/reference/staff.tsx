@@ -24,7 +24,7 @@ import { launchSchedule } from "../../src/reference/fixtures/site-launch-state";
 import { exampleClassArtwork } from "../../src/reference/fixtures/example-record-images";
 import { enrolledPeople, instructorFor, type PilotState, type RoomOperationsState } from "./state";
 import { licensedMaterials, licensingCourses } from "./licensing-state";
-import { routes, staffClassPath } from "./routes";
+import { assignmentPath, calendarRecordPath, personRecordPath, routes, staffClassPath } from "./routes";
 import { ContextCalendar } from "./calendar";
 
 export type StaffMode = "instructor" | "facilitator";
@@ -155,6 +155,7 @@ export function StaffClass({
     ]),
   );
   const facilitator = mode === "facilitator";
+  const linkedLearners = learners.map((row) => ({ ...row, href: "#" + personRecordPath(row.id) }));
   const materials = licensedMaterials(
     state.licensing,
     licensingCourses(state.educatorCurriculum, state.educatorAuthoredCourses),
@@ -169,7 +170,14 @@ export function StaffClass({
           subtitle: (facilitator ? "Room facilitator" : "Instructor") + " · Community learning",
           status: { label: "In progress", tone: "info" },
           facts: [
-            { label: "Instructor", value: instructorFor(state).name },
+            {
+              label: "Instructor",
+              value: (
+                <Link variant="entity" href="#/people/teacher">
+                  {instructorFor(state).name}
+                </Link>
+              ),
+            },
             { label: "Delivery", value: pilotClass.delivery },
             { label: "Schedule", value: scheduleRange },
           ],
@@ -181,6 +189,8 @@ export function StaffClass({
             rows: learners.map((row) => ({
               id: row.id,
               name: row.label,
+              href: "#" + personRecordPath(row.id),
+              openAllowed: true,
               detail: row.detail,
               mode: "Noncredit",
               status: { label: "Enrolled", tone: "success" as const },
@@ -190,6 +200,8 @@ export function StaffClass({
             rows: sessions.map((meeting) => ({
               id: meeting.id,
               name: meeting.detail,
+              href: "#" + calendarRecordPath(meeting.id, "class"),
+              openAllowed: true,
               planned: meeting.label + " · " + meeting.timeLabel + (meeting.room ? " · " + meeting.room : ""),
               actual:
                 meeting.id === "m3"
@@ -242,8 +254,8 @@ export function StaffClass({
       }
       attendance={{
         matrix: {
-          learners,
-          meetings: sessions,
+          learners: linkedLearners,
+          meetings: sessions.map((meeting) => ({ ...meeting, href: "#" + calendarRecordPath(meeting.id, "class") })),
           records,
           options: [
             { id: "present", label: "Present" },
@@ -273,8 +285,8 @@ export function StaffClass({
           ? undefined
           : {
               matrix: {
-                learners,
-                activities,
+                learners: linkedLearners,
+                activities: activities.map((activity) => ({ ...activity, href: "#" + assignmentPath(activity.id, "class") })),
                 records: scoreRecords,
                 keyboardNavigation: true,
                 onChange: (learner, activity, value) => {
