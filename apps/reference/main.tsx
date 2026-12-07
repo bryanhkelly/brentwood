@@ -1420,6 +1420,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     },
   };
   const discoveryProps = {
+    registrationAllowed: ["adult", "olderAdult", "teaching", "dashboard"].includes(activeRole),
     placements: personalPlacements,
     saved: savedLearning,
     onToggle: toggleSaved,
