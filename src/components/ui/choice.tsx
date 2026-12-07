@@ -3,10 +3,7 @@ import { cn } from "../../lib/utils";
 import { disabledControlClasses } from "./control-styles";
 
 type ChoiceProps = Omit<ComponentProps<"input">, "type">;
-const choiceClass = cn(
-  "v7-focus-native size-4 shrink-0 accent-primary",
-  disabledControlClasses,
-);
+const choiceClass = cn("v7-focus-native size-4 shrink-0 accent-primary", disabledControlClasses);
 
 export const Checkbox = forwardRef<HTMLInputElement, ChoiceProps>(({ className, ...props }, ref) => (
   <input {...props} ref={ref} type="checkbox" className={cn(choiceClass, className)} />

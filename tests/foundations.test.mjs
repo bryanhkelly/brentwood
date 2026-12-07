@@ -120,11 +120,19 @@ test("Brentwood components do not stack focus rings on their visual boundaries",
   const root = new URL("../src/components/", import.meta.url);
   const violations = readdirSync(root, { recursive: true })
     .filter((path) => /\.(tsx|ts)$/.test(path) && !path.endsWith(".stories.tsx"))
-    .filter((path) => /(?:focus-visible|focus-within):ring-(?:\d|offset|inset)/.test(readFileSync(new URL(path, root), "utf8")));
+    .filter((path) =>
+      /(?:focus-visible|focus-within):ring-(?:\d|offset|inset)/.test(readFileSync(new URL(path, root), "utf8")),
+    );
   assert.deepEqual(violations, [], "Use the shared single-boundary focus treatment");
 });
 test("focus uses one contiguous outline and preserves forced-colors visibility", () => {
-  assert.match(css, /\.v7-focus-boundary:focus-visible,[\s\S]*?outline: 2px solid var\(--ring\);\s*outline-offset: -2px;/);
-  assert.match(css, /\.v7-focus-unbordered:focus-visible,[\s\S]*?outline: 2px solid var\(--ring\);\s*outline-offset: 0;/);
+  assert.match(
+    css,
+    /\.v7-focus-boundary:focus-visible,[\s\S]*?outline: 2px solid var\(--ring\);\s*outline-offset: -2px;/,
+  );
+  assert.match(
+    css,
+    /\.v7-focus-unbordered:focus-visible,[\s\S]*?outline: 2px solid var\(--ring\);\s*outline-offset: 0;/,
+  );
   assert.match(css, /@media \(forced-colors: active\) \{[\s\S]*?outline: 2px solid Highlight !important;/);
 });

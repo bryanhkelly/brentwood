@@ -59,8 +59,7 @@ export function MetricCardLayout({
         surface === "panel"
           ? cn("border border-border bg-card", emphasis === "compact" ? "p-3" : "p-5")
           : "border-t border-border py-3",
-        asChild &&
-          "transition-colors hover:border-primary v7-focus-boundary",
+        asChild && "transition-colors hover:border-primary v7-focus-boundary",
         className,
       )}
     >

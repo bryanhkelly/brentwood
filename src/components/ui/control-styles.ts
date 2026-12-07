@@ -5,8 +5,7 @@
  * Input, Select, Textarea and Choice from quietly diverging on focus, disabled
  * or invalid states. Keep every utility as a static string for Tailwind's scanner.
  */
-export const focusRingClasses =
-  "v7-focus-boundary";
+export const focusRingClasses = "v7-focus-boundary";
 
 export const disabledControlClasses = "disabled:cursor-not-allowed disabled:opacity-50";
 

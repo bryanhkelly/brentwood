@@ -145,6 +145,12 @@ export const SelectionInteractive: Story = {
     await expect(notifications).not.toBeChecked();
     await userEvent.keyboard(" ");
     await expect(notifications).toBeChecked();
+    const track = notifications.nextElementSibling!;
+    const style = canvasElement.ownerDocument.defaultView!.getComputedStyle(track);
+    await expect(style.outlineStyle).toBe("solid");
+    await expect(style.outlineWidth).toBe("2px");
+    await expect(style.outlineOffset).toBe("-2px");
+    await expect(style.boxShadow).toBe("none");
     await expect(canvas.getByText("Notifications: On")).toBeVisible();
   },
 };
