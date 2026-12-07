@@ -15,7 +15,15 @@ import {
 } from "@becomuna/brentwood";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning";
 import { activities } from "../../src/reference/fixtures/pilot-teaching";
-import { routes, accountSectionPath, assignmentPath, calendarPath, classPath, staffClassPath, type CalendarScope } from "./routes";
+import {
+  routes,
+  accountSectionPath,
+  assignmentPath,
+  calendarPath,
+  classPath,
+  staffClassPath,
+  type CalendarScope,
+} from "./routes";
 import {
   notificationItems,
   changeNotificationStatus,
@@ -83,7 +91,14 @@ export function SharedExperience({
     const permitted = ["dashboard", "family", "teaching", "registrar", "siteHome"].includes(persona);
     const assignment = assignmentId && permitted ? activities.find((item) => item.id === assignmentId) : undefined;
     const dueDate = assignment?.dueDate;
-    const pilotHref = persona === "dashboard" ? "#" + classPath(pilotClass.id) : persona === "teaching" ? "#" + staffClassPath(pilotClass.id, "instructor") : persona === "registrar" || persona === "siteHome" ? "#" + routes.classRecord.path : undefined;
+    const pilotHref =
+      persona === "dashboard"
+        ? "#" + classPath(pilotClass.id)
+        : persona === "teaching"
+          ? "#" + staffClassPath(pilotClass.id, "instructor")
+          : persona === "registrar" || persona === "siteHome"
+            ? "#" + routes.classRecord.path
+            : undefined;
     const rows = activities
       .filter(
         (a) =>
@@ -122,7 +137,9 @@ export function SharedExperience({
         }
         query={query}
         onQueryChange={setQuery}
-        assignmentHref={(id) => permitted && activities.some((item) => item.id === id) ? "#" + assignmentPath(id, calendarScope) : undefined}
+        assignmentHref={(id) =>
+          permitted && activities.some((item) => item.id === id) ? "#" + assignmentPath(id, calendarScope) : undefined
+        }
         classHref={(id) => activities.some((item) => item.id === id) ? pilotHref : undefined}
         onOpen={(id) => go(assignmentPath(id, calendarScope))}
         navigation={
@@ -138,7 +155,16 @@ export function SharedExperience({
               <RecordFacts
                 items={[
                   { label: "Assignment", value: assignment.label },
-                  { label: "Class", value: pilotHref ? <Link variant="entity" href={pilotHref}>{pilotClass.title}</Link> : pilotClass.title },
+                  {
+                    label: "Class",
+                    value: pilotHref ? (
+                      <Link variant="entity" href={pilotHref}>
+                        {pilotClass.title}
+                      </Link>
+                    ) : (
+                      pilotClass.title
+                    ),
+                  },
                   { label: "Points", value: String(assignment.max) },
                   { label: "Deadline", value: dueDate ? dueDate + " · 5:00 PM Pacific" : "No deadline recorded" },
                 ]}
