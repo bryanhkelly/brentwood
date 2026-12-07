@@ -225,6 +225,115 @@ function Establishment({
   );
 }
 
+type FacilityPlanningValues = {
+  room: string;
+  occupancy: string;
+  internet: string;
+  wifi: string;
+  downloadMbps: string;
+  devices: string;
+  stepFree: string;
+  accessibleRestroom: string;
+  equipment: string;
+  notes: string;
+};
+
+type FacilityPlanningProps = {
+  draft: FacilityPlanningValues;
+  onChange: (draft: FacilityPlanningValues) => void;
+  onSave: () => void;
+  saved: boolean;
+  canSave: boolean;
+};
+
+function FacilityPlanning({ draft, onChange, onSave, saved, canSave }: FacilityPlanningProps) {
+  const choice = (key: "internet" | "wifi" | "stepFree" | "accessibleRestroom", label: string) => (
+    <Field label={label} required>
+      <Select value={draft[key]} onChange={(event) => onChange({ ...draft, [key]: event.target.value })}>
+        <option value="">Select an answer</option>
+        <option value="yes">Yes</option>
+        <option value="no">No</option>
+        <option value="unknown">Not yet assessed</option>
+      </Select>
+    </Field>
+  );
+  return (
+    <Panel
+      title="Facilities & Resources planning"
+      description="Record the room and self-reported resources. This is not an inspection, qualification or permission to operate."
+    >
+      <Stack>
+        <Grid columns={2}>
+          <Field label="Room or learning space" required>
+            <Input
+              value={draft.room}
+              maxLength={120}
+              onChange={(event) => onChange({ ...draft, room: event.target.value })}
+            />
+          </Field>
+          <Field label="Maximum occupancy" required>
+            <Input
+              type="number"
+              min={1}
+              max={1000}
+              value={draft.occupancy}
+              onChange={(event) => onChange({ ...draft, occupancy: event.target.value })}
+            />
+          </Field>
+          {choice("internet", "Internet access")}
+          {choice("wifi", "Wi-Fi access")}
+          <Field label="Measured download speed (Mbps)">
+            <Input
+              type="number"
+              min={0}
+              max={100000}
+              step="any"
+              value={draft.downloadMbps}
+              onChange={(event) => onChange({ ...draft, downloadMbps: event.target.value })}
+            />
+          </Field>
+          <Field label="Available learner devices" required>
+            <Input
+              type="number"
+              min={0}
+              max={10000}
+              value={draft.devices}
+              onChange={(event) => onChange({ ...draft, devices: event.target.value })}
+            />
+          </Field>
+          {choice("stepFree", "Step-free access")}
+          {choice("accessibleRestroom", "Accessible restroom")}
+        </Grid>
+        <Field label="Available equipment" description="List the display, audio, furniture and other resources.">
+          <Textarea
+            rows={3}
+            maxLength={1000}
+            value={draft.equipment}
+            onChange={(event) => onChange({ ...draft, equipment: event.target.value })}
+          />
+        </Field>
+        <Field
+          label="Facility planning notes"
+          description="Record gaps and follow-up actions; do not include private participant information."
+        >
+          <Textarea
+            rows={3}
+            maxLength={2000}
+            value={draft.notes}
+            onChange={(event) => onChange({ ...draft, notes: event.target.value })}
+          />
+        </Field>
+        <StatusBadge tone={saved ? "success" : "neutral"}>
+          {saved ? "Facility plan saved" : "Facility plan not saved"}
+        </StatusBadge>
+        <Button className="self-start" disabled={!canSave} onClick={onSave}>
+          Save facility plan
+        </Button>
+      </Stack>
+    </Panel>
+  );
+}
+
 export type LaunchReadinessItem = {
   id: string;
   title: string;
@@ -301,6 +410,7 @@ export type LaunchWorkspacePageProps = {
   onEnroll: () => void;
   onOpenWebsite?: () => void;
   establishment?: EstablishmentProps;
+  facilities?: FacilityPlanningProps;
   readiness?: readonly LaunchReadinessItem[];
   stageContent?: Partial<Record<LaunchStage, ReactNode>>;
   footnote?: string;
@@ -336,6 +446,7 @@ export function LaunchWorkspacePage({
   onEnroll,
   onOpenWebsite,
   establishment,
+  facilities,
   readiness,
   stageContent,
   footnote,
@@ -343,7 +454,11 @@ export function LaunchWorkspacePage({
   const titleId = useId();
   const [confirm, setConfirm] = useState<"publish" | "enroll" | null>(null);
   const stageState = [
-    { label: "Establish", detail: "Site profile and program intent", done: !!savedName },
+    {
+      label: "Establish",
+      detail: "Site profile and program intent",
+      done: !!savedName && (!establishment || (establishment.siteSaved && establishment.programSaved)),
+    },
     { label: "Introduce", detail: "Outreach preparation", done: outreach },
     { label: "Prepare", detail: "Readiness and generated content", done: prepared },
     { label: "Open", detail: "Publication and enrollment", done: published && enrollment },
@@ -543,6 +658,7 @@ export function LaunchWorkspacePage({
           </Stack>
         )}
         {stage === "Establish" && establishment && <Establishment {...establishment} />}
+        {facilities && stage === "Prepare" && <FacilityPlanning {...facilities} />}
         {readiness && stage === "Prepare" && <LaunchReadiness items={readiness} opening={false} />}
         {readiness && stage === "Open" && <LaunchReadiness items={readiness} opening />}
         {stageContent?.[stage]}
