@@ -1,8 +1,9 @@
-import { DashboardPanel, DashboardPreviewList, Link, Stack } from "@becomuna/brentwood";
+import { Avatar, DashboardPanel, DashboardPreviewList, Link, Stack } from "@becomuna/brentwood";
 import { projectCalendar } from "./calendar";
 import { discoverCommunityEvents } from "./community-discovery";
 import { learningRecommendationReason, personalLearningRecommendations, publicLearningPath } from "./ecosystem-state";
 import type { Persona } from "./persona";
+import { offeringProfileBrand } from "./profile-brand";
 import { accountSectionPath, calendarPath, communityEventPath, routes } from "./routes";
 import type { PilotState } from "./state";
 
@@ -40,7 +41,8 @@ export function AdultLearningRail({ state, persona }: { state: PilotState; perso
     .map((offering) => ({
       id: offering.id,
       title: offering.title,
-      description: shortDate(offering.schedule!.date) + " · " + offering.schedule!.start + " · " + offering.delivery,
+      leading: <Avatar name={offering.title} photoSrc={offeringProfileBrand(offering).imageSrc} shape="square" fallbackIcon="class" />,
+      description: offering.organization + " · " + shortDate(offering.schedule!.date) + " · " + offering.schedule!.start + " · " + offering.delivery,
       meta: learningRecommendationReason(offering, placements, profile?.goals, profile),
       href: "#" + publicLearningPath(offering.id),
     }));
@@ -49,6 +51,7 @@ export function AdultLearningRail({ state, persona }: { state: PilotState; perso
     .map(({ event, reason }) => ({
       id: event.id,
       title: event.title,
+      leading: <Avatar name={event.title} shape="square" fallbackIcon="calendar" />,
       description: shortDate(event.date) + " · " + event.start + " · Community event",
       meta: reason,
       href: "#" + communityEventPath(event.id),

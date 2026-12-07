@@ -31,6 +31,10 @@ import {
   Link,
   MyLearningPage,
   CredentialCollection,
+  EntityCard,
+  Avatar,
+  Grid,
+  DashboardProgress,
   PageFrame,
   PageHeader,
   Notice,
@@ -1479,6 +1483,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         values={accountValues}
         onSave={saveAccountValues}
         institutionRelationships={<InstitutionRelationships follows={institutionFollows} onChange={changeFollow} />}
+        achievements={achievementCollection}
         onSaveLearningProfile={(profile) =>
           update({
             ...state,
@@ -1847,29 +1852,27 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                       No program memberships recorded.
                     </Typography>
                   )}
-                  {personalPrograms.map((program) => (
-                    <Stack key={program.id}>
-                      <Typography as="h3" variant="subheading">
-                        {program.title}
-                      </Typography>
-                      <Typography as="p">
-                        {program.completed} of {program.classes.length} required classes completed
-                      </Typography>
-                      {program.classes.map((offering) => (
-                        <Link
-                          key={offering.id}
-                          href={
-                            "#" +
-                            (Object.hasOwn(personalPlacements, offering.id)
-                              ? personalLearningPath(offering.id)
-                              : publicLearningPath(offering.id))
-                          }
-                        >
-                          {offering.title}
-                        </Link>
-                      ))}
-                    </Stack>
-                  ))}
+                  <Grid columns={2}>
+                    {personalPrograms.map((program) => (
+                      <EntityCard
+                        key={program.id}
+                        presentation="rich"
+                        eyebrow="Learning pathway"
+                        title={program.title}
+                        leading={<Avatar name={program.title} shape="square" fallbackIcon="program" />}
+                        meta={program.completed + " of " + program.classes.length + " required classes completed"}
+                      >
+                        <Stack>
+                          <DashboardProgress label={program.title + " progress"} value={program.completed} max={program.classes.length} />
+                          {program.classes.map((offering) => (
+                            <Link key={offering.id} href={"#" + (Object.hasOwn(personalPlacements, offering.id) ? personalLearningPath(offering.id) : publicLearningPath(offering.id))}>
+                              {offering.title}
+                            </Link>
+                          ))}
+                        </Stack>
+                      </EntityCard>
+                    ))}
+                  </Grid>
                 </Stack>
               </Panel>
             ),

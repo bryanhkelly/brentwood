@@ -2,7 +2,8 @@ import { personalCredentialProjection } from "./ecosystem-state.ts";
 import type { Persona } from "./persona.ts";
 import { credentialProjection, type PilotState } from "./state.ts";
 
-type CredentialRecord = ReturnType<typeof credentialProjection>[number] & {
+type CredentialRecord = Omit<ReturnType<typeof credentialProjection>[number], "motif"> & {
+  motif: "finance" | "technology" | "community" | "learning";
   issuer?: string;
   issuerHref?: string;
   openAllowed: true;

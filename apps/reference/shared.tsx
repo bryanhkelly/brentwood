@@ -57,7 +57,7 @@ import type { Persona } from "./persona";
 import { CalendarRecordExperience, ReferenceCalendar } from "./calendar";
 import { enrolledPeople, instructorFor, sendPilotMessage, type PilotState } from "./state";
 import { academicRecordRows, academicGradeRows, academicAssessments } from "./academic-state";
-import { demoLessonId } from "./ecosystem-state";
+import { demoLessonId, personalLearningOfferings, personalLearningPath } from "./ecosystem-state";
 import {
   createThread,
   postThread,
@@ -168,6 +168,9 @@ export function SharedExperience({
             ).find((row) => row.id === learnerRecordId)
           : undefined;
     const assessment = academicAssessments.find((item) => "secondary-" + item.id === learnerRecordId);
+    const sourceOffering = record && "offeringId" in record && typeof record.offeringId === "string"
+      ? personalLearningOfferings.find((offering) => offering.id === record.offeringId && Object.hasOwn(state.personalLearning[persona] ?? {}, offering.id))
+      : undefined;
     const back = learnerRecordPath(kind, undefined, family);
     return (
       <PageFrame width="wide" id="main-content">
@@ -192,6 +195,8 @@ export function SharedExperience({
                   { label: "Period", value: record.period },
                   { label: "Description", value: record.detail ?? "Fictional reference record" },
                   { label: "Status", value: record.status.label },
+                  ...(kind === "credentials" && "kind" in record ? [{ label: "Credential type", value: record.kind === "digital_badge" ? "Digital badge" : "Certificate" }] : []),
+                  ...(sourceOffering ? [{ label: "Supporting class", value: <Link variant="entity" href={"#" + personalLearningPath(sourceOffering.id)}>{sourceOffering.title}</Link> }] : []),
                   ...("issuer" in record && typeof record.issuer === "string"
                     ? [{ label: "Issued by", value: <RecordAttribution {...institutionAttribution(record.issuer)} /> }]
                     : []),

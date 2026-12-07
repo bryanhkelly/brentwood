@@ -108,6 +108,8 @@ export function DashboardTimeline({
 
 export interface DashboardPreviewItem {
   id: string;
+  /** Decorative entity identity; the enclosing link owns the accessible name. */
+  leading?: ReactNode;
   title: string;
   description?: string;
   meta?: string;
@@ -140,6 +142,7 @@ export function DashboardPreviewList({
             href={item.href}
             className="flex min-w-0 items-center justify-between gap-4 py-3 transition-colors hover:bg-muted/30"
           >
+            {item.leading && <span className="shrink-0">{item.leading}</span>}
             <span className="min-w-0 flex-1">
               <span className="block text-xs font-semibold">{item.title}</span>
               {item.description && <span className="mt-1 block text-xs text-muted-foreground">{item.description}</span>}

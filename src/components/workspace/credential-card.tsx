@@ -44,7 +44,7 @@ export function CredentialArtwork({
   imageSrc?: string;
   size?: "card" | "record" | "hero";
 }) {
-  const palette = palettes[motif];
+  const palette = palettes[motif] ?? palettes.learning;
   const sizing = size === "hero" ? "h-48 w-full max-w-72" : size === "record" ? "size-28" : "h-32 w-full max-w-48";
   if (imageSrc) return <img src={imageSrc} alt="" className={cn("object-contain", sizing)} />;
   const symbol = motif === "finance" ? (

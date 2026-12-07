@@ -349,6 +349,7 @@ export function AccountExperience({
   onSave,
   onSaveLearningProfile,
   institutionRelationships,
+  achievements,
   go,
   onSignOut,
   onDirtyChange,
@@ -361,6 +362,7 @@ export function AccountExperience({
   onSave: (values: AccountValues) => void;
   onSaveLearningProfile?: (profile: ParticipantProfile) => void;
   institutionRelationships?: React.ReactNode;
+  achievements?: React.ReactNode;
   go: (path: string) => void;
   onSignOut: () => void;
   onDirtyChange: (dirty: boolean) => void;
@@ -465,15 +467,6 @@ export function AccountExperience({
                   content: <Panel title="My learning">{destination("View my classes", routes.learning.path)}</Panel>,
                 },
                 {
-                  id: "credentials",
-                  label: "Credentials",
-                  content: (
-                    <Panel title="Achievements">
-                      {destination("View certificates and badges", routes.credentials.path)}
-                    </Panel>
-                  ),
-                },
-                {
                   id: "activity",
                   label: "Activity",
                   content: (
@@ -482,6 +475,7 @@ export function AccountExperience({
                 },
               ]
             : []),
+          ...(["dashboard", "adult", "olderAdult", "teaching"].includes(persona) && achievements ? [{ id: "credentials", label: "Achievements", content: achievements }] : []),
           {
             id: "organizations",
             label: "Organizations",

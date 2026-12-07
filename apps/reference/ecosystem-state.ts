@@ -469,7 +469,8 @@ export function personalCredentialProjection(owner: string, placements: Ecosyste
         offering.lessons.every((lesson) => placements[offering.id]?.includes(lesson))
       );
     })
-    .map(({ id, title, detail, issuer, period, kind, motif }) => ({
+    .map(({ id, title, detail, issuer, period, kind, motif, offering }) => ({
+      offeringId: offering,
       kind,
       motif,
       id,
