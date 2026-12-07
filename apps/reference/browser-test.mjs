@@ -426,6 +426,24 @@ try {
   await stages.getByRole("button", { name: "Open", exact: true }).click();
   await page.getByRole("heading", { name: "Opening checklist", exact: true }).waitFor();
   await verifySurface("launch-opening-checklist");
+  for (const [audience, label, check, submit] of [
+    ["family", "Student application preparation", "Review application and required documents", "Submit family preparation"],
+    ["student", "Learning goals and course choices", "Review profile and approved course choices", "Submit learning preparation"],
+    ["staff", "Qualifications and preparation notes", "Review role responsibilities and qualification requirements", "Submit staff preparation"],
+  ]) {
+    await page.goto(origin + "/#/launch/" + audience);
+    await page.getByRole("textbox", { name: label }).fill("Fictional " + audience + " preparation");
+    await page.getByRole("checkbox", { name: check }).check();
+    await page.getByRole("button", { name: "Save private draft" }).click();
+    await page.reload();
+    assert.equal(await page.getByRole("textbox", { name: label }).inputValue(), "Fictional " + audience + " preparation");
+    await page.getByRole("button", { name: submit }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Confirm submission" }).click();
+    await page.getByText("Preparation submitted", { exact: true }).waitFor();
+    await verifySurface("launch-onboarding-" + audience);
+  }
+  await page.goto(origin + "/#/organizations/community/sites/center/launch");
+  await stages.getByRole("button", { name: "Open", exact: true }).click();
   await page.getByRole("button", { name: "Open Website & Brand" }).click();
   await page.getByRole("radio", { name: "Modern Learning", exact: true }).check();
   await page.getByRole("combobox", { name: "Website template" }).selectOption("learning-program");
