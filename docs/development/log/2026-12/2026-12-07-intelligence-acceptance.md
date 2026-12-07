@@ -1,0 +1,3 @@
+# Intelligence acceptance
+
+Added focused role and executive/reporting acceptance to the beginning of the existing browser suite, with desktop and narrow-screen screenshots. Checks role boundaries, learner isolation, SHCU scope and unavailable outcomes, archive filters and visual focus, and program-scoped source record inspection. Simplified read-only matrices, distinguished owner-supplied totals, closed stale expanded visual state on report section changes and aligned archive count scale with declared cohort capacity. Previous main revision passed reference design, state tests and application build; formatting/size gates remain open. Latest browser result and visual review not yet confirmed. No new features, dependencies, Ask changes or reference styling overrides.

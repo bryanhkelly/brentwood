@@ -129,3 +129,7 @@ The canonical workspace uses compact chart panels with one contextual overflow m
 ### Comparative report views
 
 Historical reports group trends, program comparison and repeat participation into controlled report sections. Program completion small multiples share a fixed 0–100 percent axis and identical period IDs. Program/month decomposition supplies separately computed parent and period totals; never sum distinct counts. Program-month evidence investigation restricts source records and the drawer subtotal to that program. Matrix conditional bands use the existing fixed analytical color scale, retain exact numbers, include a legend and do not color totals. SHCU executive home reads the same current institutional projection as Intelligence and exposes evidence availability without treating missing values as zero.
+
+### Reference acceptance
+
+The existing reference browser suite exercises Intelligence before unrelated mutable workflow scenarios. It verifies role-preserved scopes, learner isolation, SHCU executive home and unavailable evidence, archive period selection, chart/table focus retention, program-scoped record investigation and responsive screenshots. Matrix totals are visually separated and read-only matrices omit an empty action column. Section navigation closes expanded visual/evidence presentation without changing report-owned filters. These checks are browser acceptance coverage, not production authorization or a visual approval until screenshots and CI have been reviewed.

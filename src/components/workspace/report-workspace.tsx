@@ -69,6 +69,7 @@ export function ReportMatrix({ title, columns, rows, total, selectedId, onSelect
   const formatting = useReportFormatting();
   const descendants = (items: readonly ReportMatrixRow[]): ReportMatrixRow[] => items.flatMap(row => [row, ...descendants(row.children ?? [])]);
   const allRows = descendants(rows);
+  const hasDetails = allRows.some(row => !!row.onOpen) || !!total?.onOpen;
   const scales = new Map(columns.flatMap(col => {
     const scale = col.colorScale;
     return scale && scale.format === col.format && scale.currency === col.currency && validReportColorScale(scale, allRows.map(row => row.values[col.id] ?? null)) ? [[col.id, scale] as const] : [];
@@ -77,7 +78,7 @@ export function ReportMatrix({ title, columns, rows, total, selectedId, onSelect
     const open = expanded.includes(row.id);
     const group = !!row.children?.length;
     return <ReportMatrixBranch key={row.id}>
-      <TableRow data-state={selectedId === row.id ? "selected" : undefined}>
+      <TableRow data-state={selectedId === row.id ? "selected" : undefined} className={row===total?"border-t-2 border-border font-semibold bg-muted/40":undefined}>
         <TableRowHead>
           <div className="flex min-w-0 items-center gap-2" style={{paddingInlineStart: depth * 16}}>
             {group && <Button size="sm" variant="ghost" aria-expanded={open} aria-label={(open ? "Collapse " : "Expand ") + row.label}
@@ -100,7 +101,7 @@ export function ReportMatrix({ title, columns, rows, total, selectedId, onSelect
             {bar&&<div aria-hidden="true" className="mt-1 h-1.5 min-w-16 bg-muted"><div className="h-full bg-[var(--report-series-1)]" style={{width:(value/maximum)*100+"%"}}/></div>}
           </TableCell>;
         })}
-        <TableCell>{row.onOpen && <Button size="sm" variant="ghost" aria-label={"Investigate " + row.label} onClick={row.onOpen}>Investigate</Button>}</TableCell>
+        {hasDetails && <TableCell>{row.onOpen && <Button size="sm" variant="ghost" aria-label={"Investigate " + row.label} onClick={row.onOpen}>Investigate</Button>}</TableCell>}
       </TableRow>
       {open && row.children && ordered(row.children).map(child => renderRow(child, depth + 1))}
     </ReportMatrixBranch>;
@@ -120,7 +121,7 @@ export function ReportMatrix({ title, columns, rows, total, selectedId, onSelect
     </Stack>}
     <Table aria-label={title} scrollLabel={title + " scroll area"} density="compact" freezeRowHeader>
       <TableCaption>Values are supplied by the report. Unavailable is not zero.</TableCaption>
-      <TableHeader><TableRow><TableHead>Group</TableHead>{columns.map(col => <TableHead key={col.id} className="text-end" aria-sort={sort?.id===col.id?sort.direction:undefined}><Button size="sm" variant="ghost" onClick={()=>setSort(old=>({id:col.id,direction:old?.id===col.id&&old.direction==="ascending"?"descending":"ascending"}))}>{col.label}{sort?.id===col.id&&<span aria-hidden="true">{sort.direction==="ascending"?"↑":"↓"}</span>}</Button></TableHead>)}<TableHead>Details</TableHead></TableRow></TableHeader>
+      <TableHeader><TableRow><TableHead>Group</TableHead>{columns.map(col => <TableHead key={col.id} className="text-end" aria-sort={sort?.id===col.id?sort.direction:undefined}><Button size="sm" variant="ghost" onClick={()=>setSort(old=>({id:col.id,direction:old?.id===col.id&&old.direction==="ascending"?"descending":"ascending"}))}>{col.label}{sort?.id===col.id&&<span aria-hidden="true">{sort.direction==="ascending"?"↑":"↓"}</span>}</Button></TableHead>)}{hasDetails && <TableHead>Details</TableHead>}</TableRow></TableHeader>
       <TableBody>{ordered(rows).map(row => renderRow(row))}{total && renderRow(total)}</TableBody>
     </Table>
   </DashboardPanel>;
@@ -186,7 +187,7 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
     <PageHeader titleId={titleId} eyebrow={eyebrow} title={title} subtitle={scope + " · " + period} actions={actions}/>
     <Stack gap="standard">
       {sections.length > 0 && <nav aria-label="Intelligence reports"><Inline>
-        {sections.map(section => <Button key={section.id} size="tab" variant={activeSection === section.id ? "local-tab-selected" : "local-tab"} aria-current={activeSection === section.id ? "page" : undefined} onClick={section.onOpen}>{section.label}</Button>)}
+        {sections.map(section => <Button key={section.id} size="tab" variant={activeSection === section.id ? "local-tab-selected" : "local-tab"} aria-current={activeSection === section.id ? "page" : undefined} onClick={()=>{setFocused(null);lastExpanded.current=null;setEvidence(null);section.onOpen();}}>{section.label}</Button>)}
       </Inline></nav>}
       <Surface tone="subtle" padding="compact">
         <Stack gap="compact">

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
+import { verifyIntelligence } from "./intelligence-browser.mjs";
 
 const origin = "http://127.0.0.1:4174";
 const server = spawn(
@@ -82,6 +83,8 @@ try {
   await page.getByLabel("Access code").fill("000000");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.getByRole("heading", { name: /^Welcome,/, level: 1 }).waitFor();
+  await verifyIntelligence(page, origin, verifySurface);
+  await resetFixture();
   // Ask uses the same fictional state in the panel, full workspace, and registrar.
   await page.goto(origin + "/#/registrar");
   await page.getByRole("button", { name: "Ask", exact: true }).click();

@@ -159,7 +159,7 @@ export function HistoricalIntelligence({ onReturn }: { onReturn: () => void }) {
   }));
   const bridge = visuals.find(visual => visual.id === "registration-bridge");
   const columns = [
-    { id: "registrations", label: "Registrations", format: "count" as const, barMaximum: 120 },
+    { id: "registrations", label: "Registrations", format: "count" as const, barMaximum: 124 },
     { id: "participants", label: "Participants", format: "count" as const },
     { id: "reviewed", label: "Reviewed completions", format: "count" as const },
     { id: "rate", label: "Completion rate", format: "percent" as const, barMaximum: 100 },

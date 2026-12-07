@@ -1,0 +1,100 @@
+import assert from "node:assert/strict";
+
+/** Runs after reference sign-in, before unrelated end-to-end mutations. */
+export async function verifyIntelligence(page, origin, verifySurface) {
+  const go = async (path) => {
+    await page.goto(origin + "/#" + path);
+    await page.getByRole("main").waitFor();
+  };
+  const report = page.getByRole("main");
+  const heading = (name) => report.getByRole("heading", { name, exact: true });
+  const table = (name) => report.getByRole("table", { name, exact: true });
+
+  // Each role owns its own report, even though the reporting route is shared.
+  for (const [path, scope, matrix] of [
+    ["/", "Alex Morgan · own learning", "Learning activity by class"],
+    ["/adult", "Danielle Mitchell · own learning", "Learning activity by class"],
+    ["/older-adult", "Evelyn Brooks · own learning", "Learning activity by class"],
+    ["/family", "Alex Morgan · represented learner", "Learning activity by class"],
+    ["/teaching", "Assigned teaching portfolio", "Teaching portfolio by class"],
+    ["/teaching/practice", "Independent educator · own offerings", "Teaching portfolio by class"],
+    ["/facilitation", "Assigned physical room", "Current room presence"],
+    ["/registrar", "pilot enrollment", "Class placement and capacity"],
+    ["/site-overview", "local learning", "Class placement and capacity"],
+    ["/platform/accounts", "Reference role-grant registry", "Role grants by state"],
+  ]) {
+    await go(path);
+    await report.getByRole("link", { name: "View reporting", exact: true }).click();
+    await heading("Reporting & Intelligence").waitFor();
+    await report.getByText(scope, { exact: false }).first().waitFor();
+    await table(matrix).waitFor();
+    if (path === "/adult") {
+      assert.equal(await table(matrix).getByText("Technology for Older Adults", { exact: true }).count(), 0);
+    }
+    if (path === "/family") {
+      assert.equal(await table(matrix).getByRole("rowheader").count(), 1);
+    }
+    await verifySurface("intelligence-role-" + (path === "/" ? "student" : path.slice(1).replaceAll("/", "-")));
+  }
+
+  // SHCU is deliberately not the national reporting workspace.
+  await go("/executive/shcu");
+  await heading("South Hayward Community University").waitFor();
+  await table("SHCU class participation").waitFor();
+  await verifySurface("intelligence-shcu-home");
+  await report.getByRole("link", { name: "Explore intelligence", exact: true }).click();
+  await heading("Reporting & Intelligence").waitFor();
+  await heading("Learning participation funnel").waitFor();
+  await table("SHCU class participation").waitFor();
+  assert.equal(await report.getByText("National Leadership Initiative", { exact: true }).count(), 0);
+  await verifySurface("intelligence-shcu-overview");
+  await report.getByRole("button", { name: "Outcomes", exact: true }).click();
+  await report.getByRole("button", { name: /Reviewed completions.*Unavailable/ }).waitFor();
+  await verifySurface("intelligence-shcu-outcomes");
+  await report.getByRole("button", { name: "Participant evidence", exact: true }).click();
+  await report.getByRole("button", { name: /Participants providing feedback.*Unavailable/ }).waitFor();
+  await verifySurface("intelligence-shcu-participant-evidence");
+  await page.reload();
+  await heading("Reporting & Intelligence").waitFor();
+  await table("SHCU class participation").waitFor();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await verifySurface("intelligence-shcu-mobile");
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  // National archive: view mode and expansion are local; filters survive.
+  await go("/reports/participation");
+  await report.getByRole("button", { name: "Historical cohort analysis", exact: true }).click();
+  await heading("Participation trends").waitFor();
+  await report.getByRole("combobox", { name: "Reporting period" }).selectOption("3");
+  await table("Monthly cohort performance").waitFor();
+  await verifySurface("intelligence-history-trends");
+  const menu = report.getByRole("button", { name: "Actions for Registrations by month", exact: true });
+  await menu.click();
+  await page.getByRole("menuitem", { name: "Show as table", exact: true }).click();
+  const exact = table("Registrations by month exact values");
+  await exact.waitFor();
+  await exact.getByRole("button", { name: "Focus 2026-11", exact: true }).click();
+  await report.getByText("Focused month: 2026-11 · period totals unchanged", { exact: true }).waitFor();
+  await menu.click();
+  await page.getByRole("menuitem", { name: "Expand visual", exact: true }).click();
+  await report.getByRole("button", { name: "Return to report", exact: true }).click();
+  assert.equal(await report.getByRole("combobox", { name: "Reporting period" }).inputValue(), "3");
+  assert.equal(await exact.getByRole("button", { name: "Focus 2026-11", exact: true }).getAttribute("aria-pressed"), "true");
+  await report.getByRole("button", { name: "Program comparison", exact: true }).click();
+  const decomposition = table("Program and month decomposition");
+  await decomposition.getByRole("button", { name: "Expand Digital skills initiative", exact: true }).click();
+  await decomposition.getByRole("button", { name: "Investigate 2026-11", exact: true }).click();
+  const drawer = page.getByRole("dialog", { name: "2026-11", exact: true });
+  await drawer.getByRole("table", { name: "Archived registration evidence", exact: true }).waitFor();
+  assert.equal(await drawer.getByText("National Leadership Initiative", { exact: true }).count(), 0);
+  await verifySurface("intelligence-history-source-records");
+  await drawer.getByRole("button", { name: "Close 2026-11", exact: true }).click();
+  await verifySurface("intelligence-history-programs");
+  await report.getByRole("button", { name: "Repeat participation", exact: true }).click();
+  await table("Repeat registration by first observed cohort exact values").waitFor();
+  await verifySurface("intelligence-history-cohorts");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await verifySurface("intelligence-history-mobile");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  console.log("Intelligence acceptance: role scopes, SHCU, archive controls, evidence and responsive surfaces passed");
+}
