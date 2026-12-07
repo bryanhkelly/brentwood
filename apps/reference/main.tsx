@@ -82,6 +82,7 @@ import { LearningOperations } from "./learning-operations";
 import { SiteOperations } from "./site-operations";
 import { homeFor, personas, readPersona, routePersona, type Persona } from "./persona";
 import { LaunchAudienceReview, LaunchOnboarding } from "./launch-onboarding";
+import { LaunchQualification } from "./launch-qualification";
 import { ProfessionalExample } from "../../src/reference/fixtures/professional-profile-page-example";
 import { AdminExperience, type AdminKind } from "./admin";
 import { SharedExperience, type SharedKind } from "./shared";
@@ -1121,6 +1122,14 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             />
           ),
           Introduce: <OutreachExperience state={state} update={update} go={navigate} />,
+          Prepare: (
+            <LaunchQualification
+              key={state.deploymentPlan?.delivery ?? state.launch.planning.site.delivery}
+              delivery={state.deploymentPlan?.delivery ?? state.launch.planning.site.delivery}
+              saved={state.launch.qualification}
+              update={(qualification) => update({ ...state, launch: { ...state.launch, qualification } })}
+            />
+          ),
           Open: (
             <LaunchDestinations
               items={[
