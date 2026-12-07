@@ -299,7 +299,10 @@ try {
   await page.getByRole("button", { name: "Record checklist review" }).click();
   await page.goBack();
   await stages.getByRole("button", { name: "Prepare", exact: true }).click();
-  assert.equal(await page.getByRole("button", { name: "Review Facilities & Resources", exact: true }).isDisabled(), true);
+  assert.equal(
+    await page.getByRole("button", { name: "Review Facilities & Resources", exact: true }).isDisabled(),
+    true,
+  );
   await page.getByRole("textbox", { name: "Room or learning space" }).fill("Room A");
   await page.getByRole("spinbutton", { name: "Maximum occupancy" }).fill("24");
   await page.getByRole("combobox", { name: "Internet access", exact: true }).selectOption("yes");
@@ -330,7 +333,18 @@ try {
   await page.getByRole("button", { name: "Open Website & Brand" }).click();
   await page.getByRole("radio", { name: "Modern Learning", exact: true }).check();
   await page.getByRole("combobox", { name: "Website template" }).selectOption("learning-program");
+  await page.getByRole("textbox", { name: "Homepage headline" }).fill("Learn together");
+  await page.getByRole("combobox", { name: "Website content page" }).selectOption("about");
+  await page.getByRole("textbox", { name: "Our vision" }).fill("Accessible education");
+  await page.getByRole("combobox", { name: "Website content page" }).selectOption("leadership");
+  await page.getByRole("textbox", { name: "Leadership welcome" }).fill("Welcome from our team");
   await page.getByRole("button", { name: "Save website revision" }).click();
+  const websitePreview = page.getByRole("region", { name: "Private preview" });
+  await websitePreview.getByText("Learn together", { exact: true }).waitFor();
+  await websitePreview.getByRole("combobox", { name: "Preview page" }).selectOption("leadership");
+  await websitePreview.getByRole("combobox", { name: "Preview viewport" }).selectOption("mobile");
+  await websitePreview.getByText("Welcome from our team", { exact: true }).waitFor();
+  await websitePreview.getByRole("combobox", { name: "Preview page" }).selectOption("home");
   await page.getByRole("region", { name: "Private preview" }).getByText("Modern Learning", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Approve revision" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Confirm", exact: true }).click();
