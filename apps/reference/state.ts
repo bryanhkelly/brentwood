@@ -437,7 +437,11 @@ export function websiteProgramProjection(state: PilotState) {
   const pilot = {
     title: pilotClass.title,
     faculty: state.publicProfile.displayName,
-    detail: pilotClass.description,
+    detail: state.deploymentPlan
+      ? pilotClass.description + " · " +
+        ({ physical: "In person", digital: "Online", both: "Hybrid" }[state.deploymentPlan.delivery]) +
+        " · " + state.deploymentPlan.capacity + " places"
+      : pilotClass.description,
   };
   const independent = state.practice.offerings
     .filter((offering) => offering.site === "center" && offering.status === "published")
