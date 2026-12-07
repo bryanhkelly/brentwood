@@ -182,7 +182,13 @@ export function ConversationThread({
               >
                 <Stack gap="compact">
                   <div className="flex min-w-0 items-start gap-3">
-                    <Avatar name={message.author} />
+                    {message.authorHref ? (
+                      <Link variant="entity" href={message.authorHref} aria-label={"View profile for " + message.author}>
+                        <Avatar name={message.author} />
+                      </Link>
+                    ) : (
+                      <Avatar name={message.author} />
+                    )}
                     <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                       <Typography as="p" variant="subheading">
                         {message.authorHref ? (
