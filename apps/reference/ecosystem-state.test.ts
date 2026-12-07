@@ -12,6 +12,11 @@ import {
   demoCompletionCount,
   demoEnrollmentCount,
   demoOfferings,
+  learningRecommendationReason,
+  personalLearningRecommendations,
+  publicLearningOffering,
+  restoreSavedLearning,
+  toggleSavedLearning,
   enrollDemo,
   restoreAcademicAdmissions,
   restoreEcosystem,
@@ -96,4 +101,26 @@ test("local class uses only its pinned version and restores its own enrollment a
   assert.deepEqual(restoreEcosystem(completed, false, {}, offerings), completed);
   assert.deepEqual(restoreEcosystem(completed), {});
   assert.equal(completeDemoLesson(completed, "network-local", "Revised lesson", offerings), completed);
+});
+
+test("adult discovery explains related classes and excludes existing placements", () => {
+  const placements = { "demo-finance": ["Budgeting", "Saving", "Credit", "Financial goals"] };
+  const recommended = personalLearningRecommendations(placements);
+  assert.equal(recommended.some((offering) => offering.id === "demo-finance"), false);
+  assert.equal(recommended[0]?.id, "demo-ira-rollovers");
+  assert.equal(learningRecommendationReason(recommended[0]!, placements), "Because you completed Financial Wellness");
+  assert.equal(publicLearningOffering("demo-secondary"), undefined);
+  assert.equal(publicLearningOffering("demo-after-school"), undefined);
+  assert.ok(publicLearningOffering("demo-ira-rollovers"));
+});
+
+test("saved learning is independent per learner and rejects restricted offerings", () => {
+  const saved = toggleSavedLearning({}, "adult", "demo-ira-rollovers");
+  assert.deepEqual(saved, { adult: ["demo-ira-rollovers"] });
+  assert.equal(toggleSavedLearning(saved, "adult", "demo-secondary"), saved);
+  assert.deepEqual(restoreSavedLearning({ ...saved, olderAdult: ["demo-secondary", "demo-online-safety"] }), {
+    adult: ["demo-ira-rollovers"],
+    olderAdult: ["demo-online-safety"],
+  });
+  assert.deepEqual(toggleSavedLearning(saved, "adult", "demo-ira-rollovers"), { adult: [] });
 });

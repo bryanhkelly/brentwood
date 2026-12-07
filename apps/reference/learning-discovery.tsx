@@ -1,0 +1,206 @@
+import { useState, type ReactNode } from "react";
+import {
+  Button,
+  Field,
+  Inline,
+  Input,
+  Link,
+  Notice,
+  Panel,
+  PageFrame,
+  PageHeader,
+  Stack,
+  Typography,
+} from "@becomuna/brentwood";
+import {
+  learningRecommendationReason,
+  personalLearningOfferings,
+  publicLearningOffering,
+  publicLearningPath,
+  type DemoOffering,
+  type EcosystemState,
+} from "./ecosystem-state";
+
+export function learningScheduleLabel(offering: DemoOffering) {
+  const schedule = offering.schedule;
+  if (!schedule) return "Schedule not published";
+  const date = new Intl.DateTimeFormat("en-US", {
+    dateStyle: "medium",
+    timeZone: "UTC",
+  }).format(new Date(schedule.date + "T12:00:00Z"));
+  return date + " · " + schedule.start + "–" + schedule.end + " Pacific";
+}
+
+/** Shares only public offering information, never the learner's enrollment, activity or identity. */
+export function ShareLearning({ id }: { id: string }) {
+  const [open, setOpen] = useState(false);
+  const [status, setStatus] = useState("");
+  const offering = publicLearningOffering(id);
+  if (!offering) return null;
+  const title = offering.title;
+  const organization = offering.organization;
+  const url = window.location.origin + window.location.pathname + "#" + publicLearningPath(id);
+  const message = offering.title + " · " + offering.organization + "\n" + url;
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(url);
+      setStatus("Link copied.");
+    } catch {
+      setStatus("Copy the link from the field below.");
+    }
+  }
+  async function share() {
+    try {
+      if (navigator.share) {
+        await navigator.share({ title, text: organization, url });
+        setStatus("Share completed.");
+      } else {
+        await copy();
+      }
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === "AbortError")) {
+        setStatus("Sharing unavailable. Copy the link or use email.");
+      }
+    }
+  }
+  return (
+    <Stack gap="compact">
+      <Button variant="outline" size="sm" aria-expanded={open} onClick={() => setOpen(!open)}>
+        Share class
+      </Button>
+      {open && (
+        <Panel title="Share class">
+          <Stack gap="compact">
+            <Typography as="p" tone="muted">
+              Anyone with the link can view this fictional public offering. Your learning record is not shared.
+            </Typography>
+            <Field label="Public class link">
+              <Input value={url} readOnly onFocus={(event) => event.currentTarget.select()} />
+            </Field>
+            <Inline>
+              <Button variant="outline" size="sm" onClick={() => void copy()}>Copy link</Button>
+              {typeof navigator.share === "function" && (
+                <Button variant="outline" size="sm" onClick={() => void share()}>Share using device</Button>
+              )}
+              <Link href={"mailto:?subject=" + encodeURIComponent(offering.title) + "&body=" + encodeURIComponent(message)}>
+                Email
+              </Link>
+              <Link href={"sms:?body=" + encodeURIComponent(message)}>Text message</Link>
+            </Inline>
+            <Typography as="p" role="status">
+              {status}
+            </Typography>
+          </Stack>
+        </Panel>
+      )}
+    </Stack>
+  );
+}
+
+export function LearningActions({
+  id,
+  saved,
+  onToggle,
+}: {
+  id: string;
+  saved: boolean;
+  onToggle: (id: string) => void;
+}) {
+  if (!publicLearningOffering(id)) return null;
+  return (
+    <Stack gap="compact">
+      <Inline>
+        <Button variant="outline" size="sm" aria-pressed={saved} onClick={() => onToggle(id)}>
+          {saved ? "Saved" : "Save for later"}
+        </Button>
+        <Link href={"#" + publicLearningPath(id)}>View class details</Link>
+      </Inline>
+      <ShareLearning id={id} />
+    </Stack>
+  );
+}
+
+export function LearningDiscovery({
+  placements,
+  saved,
+  onToggle,
+  offerings,
+  title = "Discover your next class",
+  empty = "No matching learning opportunities.",
+}: {
+  placements: EcosystemState;
+  saved: readonly string[];
+  onToggle: (id: string) => void;
+  offerings: readonly DemoOffering[];
+  title?: string;
+  empty?: string;
+}) {
+  return (
+    <Panel title={title}>
+      <Stack>
+        {offerings.length === 0 && <Typography as="p" tone="muted">{empty}</Typography>}
+        {offerings.map((offering) => {
+          const registered = Object.hasOwn(placements, offering.id);
+          const reason = learningRecommendationReason(offering, placements);
+          return (
+            <Stack key={offering.id} gap="compact">
+              <Typography as="h3" variant="subheading">
+                <Link href={"#" + publicLearningPath(offering.id)}>{offering.title}</Link>
+              </Typography>
+              <Typography as="p" tone="muted">
+                {offering.organization} · {offering.delivery} · {learningScheduleLabel(offering)}
+              </Typography>
+              <Typography as="p">{offering.description}</Typography>
+              <Typography as="p" tone="muted">
+                {registered ? "Registered" : reason ?? "Available to explore"} · Free
+              </Typography>
+              <LearningActions id={offering.id} saved={saved.includes(offering.id)} onToggle={onToggle} />
+            </Stack>
+          );
+        })}
+      </Stack>
+    </Panel>
+  );
+}
+
+/** Public, presentation-only reference landing page. No identity or participation records are exposed to guests. */
+export function PublicLearningDetails({
+  offering,
+  onContinue,
+  actionLabel,
+  actions,
+}: {
+  offering: DemoOffering;
+  onContinue: () => void;
+  actionLabel: string;
+  actions?: ReactNode;
+}) {
+  return (
+    <PageFrame width="reading">
+      <Stack gap="relaxed">
+      <PageHeader title={offering.title} eyebrow="Community learning" subtitle={offering.organization} />
+      <Panel title="Class details">
+        <Stack>
+          <Notice>Fictional reference offering. This is not an actual announced class.</Notice>
+          <Typography as="p">{offering.description}</Typography>
+          <Typography as="p" tone="muted">{offering.organization} · {offering.site}</Typography>
+          <Typography as="p">{learningScheduleLabel(offering)} · {offering.delivery} · Free</Typography>
+          <Button onClick={onContinue}>{actionLabel}</Button>
+          {actions ?? <ShareLearning id={offering.id} />}
+        </Stack>
+      </Panel>
+      {personalLearningOfferings.filter((item) => item.id !== offering.id &&
+        (item.relatedTo?.includes(offering.id) || offering.relatedTo?.includes(item.id))).length > 0 && (
+        <Panel title="Related classes">
+          <Stack>
+            {personalLearningOfferings.filter((item) => item.id !== offering.id &&
+              (item.relatedTo?.includes(offering.id) || offering.relatedTo?.includes(item.id))).map((item) => (
+                <Link key={item.id} href={"#" + publicLearningPath(item.id)}>{item.title}</Link>
+              ))}
+          </Stack>
+        </Panel>
+      )}
+      </Stack>
+    </PageFrame>
+  );
+}

@@ -6,6 +6,8 @@ import {
   demoOfferings,
   initialPersonalLearning,
   restorePersonalLearning,
+  restoreSavedLearning,
+  type SavedLearning,
   type PersonalLearningState,
   ecosystemOfferings,
   initialNetworkDistribution,
@@ -165,6 +167,7 @@ export function restoreLocalDeploymentPlan(raw: unknown, enrolled: number): Loca
 export type PilotState = {
   ecosystem: EcosystemState;
   personalLearning: PersonalLearningState;
+  savedLearning?: SavedLearning;
   participantIntelligence: ParticipantIntelligenceState;
   afterSchoolAdmission: AfterSchoolAdmission;
   academicAdmissions: AcademicAdmissions;
@@ -301,6 +304,7 @@ export function initialState(): PilotState {
   return {
     ecosystem: {},
     personalLearning: initialPersonalLearning(),
+    savedLearning: {},
     participantIntelligence: {},
     afterSchoolAdmission: "not-started",
     academicAdmissions: {},
@@ -452,6 +456,7 @@ export function restoreState(raw: string | null): PilotState {
     return reconcileLaunchReadiness({
       ecosystem,
       personalLearning: restorePersonalLearning(value.personalLearning),
+      savedLearning: restoreSavedLearning(value.savedLearning),
       participantIntelligence: restoreParticipantIntelligence(
         value.participantIntelligence,
         restorePersonalLearning(value.personalLearning),

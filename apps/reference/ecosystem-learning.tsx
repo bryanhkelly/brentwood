@@ -23,6 +23,8 @@ import {
 import { classPath, routes } from "./routes";
 import type { PilotState } from "./state";
 import { GuidedDecision } from "./guided-decision";
+import { ShareLearning, learningScheduleLabel } from "./learning-discovery";
+import type { ReactNode } from "react";
 
 type Props = {
   id: string;
@@ -139,9 +141,12 @@ export function DemoOfferingRegistration({ id, state, update, go, guardian }: Pr
         },
       }}
       actions={
-        <Link href={"#" + (guardian ? routes.familyRecords.path : routes.discovery.path)}>
-          {guardian ? "Return to family" : "Discover programs"}
-        </Link>
+        <Stack>
+          <ShareLearning id={id} />
+          <Link href={"#" + (guardian ? routes.familyRecords.path : routes.discovery.path)}>
+            {guardian ? "Return to family" : "Discover programs"}
+          </Link>
+        </Stack>
       }
     />
   );
@@ -154,7 +159,8 @@ export function DemoOfferingClass({
   go,
   lessonId,
   focused = false,
-}: Props & { lessonId?: string; focused?: boolean }) {
+  learningActions,
+}: Props & { lessonId?: string; focused?: boolean; learningActions?: ReactNode }) {
   const offerings = ecosystemOfferings(state.networkDistribution, state.curriculum.versions);
   const offering = offerings.find((item) => item.id === id);
   const completed = state.ecosystem[id];
@@ -211,7 +217,7 @@ export function DemoOfferingClass({
                   {offering.lessons.map((session) => (
                     <Typography key={session} as="p">{session}</Typography>
                   ))}
-                  <Typography as="p" tone="muted">Session dates have not been published in this demonstration.</Typography>
+                  <Typography as="p" tone="muted">{learningScheduleLabel(offering)}</Typography>
                 </Stack>
               ),
             },
@@ -221,7 +227,12 @@ export function DemoOfferingClass({
               content: <Typography as="p">Workshop materials will appear here when the instructor shares them.</Typography>,
             },
           ],
-          actions: <Button variant="outline" onClick={() => go(routes.discovery.path)}>Discover more learning</Button>,
+          actions: (
+            <Stack>
+              {learningActions ?? <ShareLearning id={id} />}
+              <Button variant="outline" onClick={() => go(routes.discovery.path)}>Discover more learning</Button>
+            </Stack>
+          ),
         }}
         onTabChange={setTab}
       />
@@ -241,6 +252,7 @@ export function DemoOfferingClass({
             ? []
             : [{ label: "Pinned curriculum", value: "Version " + offering.curriculumVersion }]),
         ],
+        actions: learningActions ?? <ShareLearning id={id} />,
         session: { title: selected, detail: offering.organization, description: offering.lessonBodies?.[selected] },
         delivery: {
           kind: "independent",

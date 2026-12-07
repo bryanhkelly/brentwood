@@ -806,7 +806,9 @@ export function resolveRoute(path: string) {
   if (path === routes.dashboard.path) return { kind: "dashboard" } as const;
   if (path === routes.adult.path) return { kind: "adult" } as const;
   if (path === routes.olderAdult.path) return { kind: "olderAdult" } as const;
-  const personalClass = /^\/personal-learning\/classes\/(demo-finance|demo-technology|demo-community|demo-shcu-digital)(?:\?(.*))?$/.exec(
+  const publicLearning = /^\/community\/classes\/(demo-[a-z-]+)$/.exec(path);
+  if (publicLearning) return { kind: "publicLearning", offeringId: publicLearning[1]! } as const;
+  const personalClass = /^\/personal-learning\/classes\/(demo-finance|demo-technology|demo-community|demo-shcu-digital|demo-ira-rollovers|demo-social-security|demo-online-safety)(?:\?(.*))?$/.exec(
     path,
   );
   if (personalClass)

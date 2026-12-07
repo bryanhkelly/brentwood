@@ -21,6 +21,8 @@ export type DemoOffering = {
   national?: boolean;
   curriculumVersion?: number;
   lessonBodies?: Readonly<Record<string, string>>;
+  schedule?: { date: string; start: string; end: string };
+  relatedTo?: readonly string[];
 };
 
 export const demoOfferings: readonly DemoOffering[] = [
@@ -96,6 +98,48 @@ export const demoOfferings: readonly DemoOffering[] = [
     admission: "direct",
     description: "Fictional SHCU demonstration offering; not an announced or actual class.",
     lessons: ["Digital foundations", "AI basics", "Practical application", "Review"],
+  },
+  {
+    id: "demo-ira-rollovers",
+    experienceProfile: "community-workshop",
+    title: "Understanding IRA Rollovers",
+    organization: "Community Learning Network",
+    site: "Community Learning Center",
+    delivery: "In person",
+    capacity: 20,
+    admission: "direct",
+    description: "A free introductory workshop about retirement account rollover options.",
+    lessons: ["Understanding rollover options"],
+    schedule: { date: "2026-12-09", start: "10:00", end: "11:00" },
+    relatedTo: ["demo-finance"],
+  },
+  {
+    id: "demo-social-security",
+    experienceProfile: "community-workshop",
+    title: "Making Sense of Social Security",
+    organization: "Community Learning Network",
+    site: "Community Learning Center",
+    delivery: "In person",
+    capacity: 20,
+    admission: "direct",
+    description: "Learn about Social Security basics and questions to consider when planning retirement.",
+    lessons: ["Social Security basics"],
+    schedule: { date: "2026-12-16", start: "10:00", end: "11:30" },
+    relatedTo: ["demo-finance", "demo-ira-rollovers"],
+  },
+  {
+    id: "demo-online-safety",
+    experienceProfile: "community-workshop",
+    title: "Recognizing Online Scams",
+    organization: "Community Learning Network",
+    site: "Community Learning Center",
+    delivery: "In person",
+    capacity: 16,
+    admission: "direct",
+    description: "Practice recognizing suspicious messages and protecting personal information.",
+    lessons: ["Recognizing suspicious messages"],
+    schedule: { date: "2026-12-12", start: "11:00", end: "12:00" },
+    relatedTo: ["demo-technology", "demo-shcu-digital"],
   },
   {
     id: "demo-ministry",
@@ -333,7 +377,15 @@ export function ecosystemOfferings(
 
 /** Individual demo placements, deliberately separate from Alex's institutional records. */
 export const personalLearningOfferings = demoOfferings.filter((offering) =>
-  ["demo-finance", "demo-technology", "demo-community", "demo-shcu-digital"].includes(offering.id),
+  [
+    "demo-finance",
+    "demo-technology",
+    "demo-community",
+    "demo-shcu-digital",
+    "demo-ira-rollovers",
+    "demo-social-security",
+    "demo-online-safety",
+  ].includes(offering.id),
 );
 
 export type PersonalLearningState = Record<string, EcosystemState>;
@@ -461,5 +513,50 @@ export function personalSkillEvidence(placements: EcosystemState) {
 }
 
 export function personalLearningRecommendations(placements: EcosystemState) {
-  return personalLearningOfferings.filter((offering) => !Object.hasOwn(placements, offering.id));
+  return personalLearningOfferings
+    .filter((offering) => !Object.hasOwn(placements, offering.id))
+    .sort(
+      (a, b) =>
+        Number(!!learningRecommendationReason(b, placements)) - Number(!!learningRecommendationReason(a, placements)) ||
+        (a.schedule?.date ?? "9999").localeCompare(b.schedule?.date ?? "9999"),
+    );
+}
+
+export function learningRecommendationReason(offering: DemoOffering, placements: EcosystemState) {
+  const related = personalLearningOfferings.find(
+    (entry) => offering.relatedTo?.includes(entry.id) && Object.hasOwn(placements, entry.id),
+  );
+  if (!related) return undefined;
+  return related.lessons.every((lesson) => placements[related.id]?.includes(lesson))
+    ? "Because you completed " + related.title
+    : "Related to " + related.title;
+}
+
+export function publicLearningPath(id: string) {
+  return "/community/classes/" + encodeURIComponent(id);
+}
+
+export function publicLearningOffering(id: string) {
+  return personalLearningOfferings.find((offering) => offering.id === id && offering.admission === "direct");
+}
+
+export type SavedLearning = Record<string, string[]>;
+
+export function restoreSavedLearning(raw: unknown): SavedLearning {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const entries = raw as Record<string, unknown>;
+  return Object.fromEntries(
+    ["adult", "olderAdult", "teaching", "dashboard"].flatMap((owner) => {
+      const ids = entries[owner];
+      return Array.isArray(ids)
+        ? [[owner, personalLearningOfferings.filter((offering) => ids.includes(offering.id)).map((offering) => offering.id)]]
+        : [];
+    }),
+  );
+}
+
+export function toggleSavedLearning(saved: SavedLearning, owner: string, id: string): SavedLearning {
+  if (!["adult", "olderAdult", "teaching", "dashboard"].includes(owner) || !publicLearningOffering(id)) return saved;
+  const ids = saved[owner] ?? [];
+  return { ...saved, [owner]: ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id] };
 }

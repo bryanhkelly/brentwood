@@ -57,6 +57,8 @@ import { serviceSlots } from "./professional-state";
 import { roomAssignments, roomName } from "./room-supervision";
 import { liveRoomPath } from "./routes";
 import { conferenceSlots } from "./conference-state";
+import { personalLearningOfferings, learningRecommendationReason, publicLearningPath, toggleSavedLearning } from "./ecosystem-state";
+import { LearningActions } from "./learning-discovery";
 
 const demoToday = "2026-12-06";
 const scopeLabels: Record<CalendarScope, string> = {
@@ -71,6 +73,7 @@ const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const sources = [
   "Room assignments",
   "Classes",
+  "Discover classes",
   "Assignments",
   "Site events",
   "Study groups",
@@ -91,10 +94,12 @@ type Entry = ScheduleEntry & {
   location?: string;
   organizer?: string;
   blocksTime?: boolean;
+  learningOfferingId?: string;
 };
 const sourceColors: Record<Source, ScheduleColor> = {
   "Room assignments": "community",
   Classes: "learning",
+  "Discover classes": "study",
   Assignments: "assessment",
   "Site events": "community",
   "Study groups": "study",
@@ -159,10 +164,36 @@ function newDraft(owner: Persona, date: string): PersonalCalendarEvent {
   };
 }
 
-export function projectCalendar(state: PilotState, persona: Persona): Entry[] {
+export function projectCalendar(state: PilotState, persona: Persona, includeDiscovery = false): Entry[] {
   const learning = ["dashboard", "family", "teaching", "registrar", "siteHome"].includes(persona);
   const academic = ["dashboard", "family", "teaching", "registrar", "siteHome"].includes(persona);
   const rows: Entry[] = [];
+  if (persona === "adult" || persona === "olderAdult") {
+    const placements = state.personalLearning[persona] ?? {};
+    for (const offering of personalLearningOfferings) {
+      if (!offering.schedule) continue;
+      const registered = Object.hasOwn(placements, offering.id);
+      if (!registered && !includeDiscovery) continue;
+      const reason = learningRecommendationReason(offering, placements);
+      const { date, start, end } = offering.schedule;
+      rows.push({
+        id: "learning-" + offering.id,
+        date,
+        title: offering.title + (registered ? " (Registered)" : reason ? " (Recommended)" : " (Available)"),
+        description: registered ? "Registered class" : (reason ?? "Available class") + " · Not registered",
+        timeLabel: start + "–" + end,
+        startMinute: minute(start),
+        endMinute: minute(end),
+        sourceLabel: registered ? "Classes" : "Discover classes",
+        color: registered ? "learning" : "study",
+        destination: publicLearningPath(offering.id),
+        location: offering.site,
+        organizer: offering.organization,
+        blocksTime: registered,
+        learningOfferingId: offering.id,
+      });
+    }
+  }
   if (persona === "facilitation")
     rows.push(
       ...roomAssignments.map((a): Entry => ({
@@ -344,7 +375,7 @@ export function projectCalendar(state: PilotState, persona: Persona): Entry[] {
                       ? "personal"
                       : "event";
       const scopes: CalendarScope[] =
-        kind === "session" || kind === "assignment" || kind === "study-group"
+        entry.learningOfferingId ? [] : kind === "session" || kind === "assignment" || kind === "study-group"
           ? ["class", "program", "site", "organization", "faculty", "family"]
           : kind === "conference"
             ? ["site", "faculty", "family"]
@@ -391,18 +422,23 @@ export function ReferenceCalendar({
   const date = initialDate && validCalendarDate(initialDate) ? initialDate : demoToday;
   const setDate = (value: string) => go(calendarPath(value, undefined, scope));
   const preferenceKey = "brentwood-reference:calendar:" + persona;
+  const adult = persona === "adult" || persona === "olderAdult";
+  const defaultSources = sources.filter((source) => source !== "Discover classes");
+  const [discoveryMode, setDiscoveryMode] = useState<"schedule" | "recommended" | "all">("schedule");
   const [preferences] = useState(() => {
     try {
       const raw = JSON.parse(localStorage.getItem(preferenceKey) ?? "{}");
       const view: CalendarPageProps["view"] = ["month", "week", "day", "agenda"].includes(raw.view)
         ? raw.view
-        : "month";
+        : adult
+          ? "agenda"
+          : "month";
       const active: Source[] = Array.isArray(raw.sources)
         ? sources.filter((source) => raw.sources.includes(source))
-        : [...sources];
+        : [...defaultSources];
       return { view, active, query: typeof raw.query === "string" ? raw.query.slice(0, 200) : "" };
     } catch {
-      return { view: "month" as const, active: [...sources], query: "" };
+      return { view: adult ? ("agenda" as const) : ("month" as const), active: [...defaultSources], query: "" };
     }
   });
   const [view, setView] = useState<CalendarPageProps["view"]>(preferences.view);
@@ -420,7 +456,7 @@ export function ReferenceCalendar({
   const [draft, setDraft] = useState<PersonalCalendarEvent>();
   const [error, setError] = useState("");
   const [showAvailability, setShowAvailability] = useState(false);
-  const events = projectCalendar(state, persona);
+  const events = projectCalendar(state, persona, adult && !scope);
   const scopedEvents = scope ? events.filter((entry) => entry.scopes?.includes(scope)) : events;
   const availableScopes = calendarScopes.filter(
     (item) => item === scope || events.some((entry) => entry.scopes?.includes(item)),
@@ -428,7 +464,9 @@ export function ReferenceCalendar({
   const rows = scopedEvents
     .filter(
       (event) =>
-        activeSources.includes(event.sourceLabel) &&
+        (event.sourceLabel === "Discover classes"
+          ? discoveryMode === "all" || (discoveryMode === "recommended" && event.title.endsWith(" (Recommended)"))
+          : activeSources.includes(event.sourceLabel)) &&
         (event.title + " " + (event.description ?? "") + " " + event.sourceLabel)
           .toLowerCase()
           .includes(query.trim().toLowerCase()),
@@ -563,7 +601,7 @@ export function ReferenceCalendar({
         : view === "day"
           ? [date]
           : week.map((day) => day.date);
-    downloadCalendar(rows.filter((entry) => dates.includes(entry.date)));
+    downloadCalendar(rows.filter((entry) => dates.includes(entry.date) && entry.sourceLabel !== "Discover classes"));
   }
   function cancelEvent() {
     if (!personal) return;
@@ -622,6 +660,13 @@ export function ReferenceCalendar({
                 {entry.title}
               </Link>
               <Link href={calendarDestination(entry, scope).href}>{calendarDestination(entry, scope).label}</Link>
+              {entry.learningOfferingId && (
+                <LearningActions
+                  id={entry.learningOfferingId}
+                  saved={(state.savedLearning?.[persona] ?? []).includes(entry.learningOfferingId)}
+                  onToggle={(id) => update({ ...state, savedLearning: toggleSavedLearning(state.savedLearning ?? {}, persona, id) })}
+                />
+              )}
               {calendarRelatedLinks(entry).map((link) => (
                 <Link key={link.href} href={link.href}>
                   {link.label}
@@ -724,6 +769,21 @@ export function ReferenceCalendar({
               ))}
             </Select>
           </Field>
+          {adult && !scope && (
+            <Field label="Learning opportunities">
+              <Select
+                value={discoveryMode}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  if (value === "schedule" || value === "recommended" || value === "all") setDiscoveryMode(value);
+                }}
+              >
+                <option value="schedule">My schedule</option>
+                <option value="recommended">My schedule + recommended classes</option>
+                <option value="all">My schedule + all classes</option>
+              </Select>
+            </Field>
+          )}
           <Field label="Search events">
             <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search calendar" />
           </Field>
@@ -747,7 +807,7 @@ export function ReferenceCalendar({
           <Panel title="My calendars">
             <Stack gap="compact">
               <CalendarSourceFilter
-                sources={sources.map((source) => ({
+                sources={defaultSources.map((source) => ({
                   id: source,
                   label: source,
                   color: sourceColors[source],
@@ -840,6 +900,13 @@ export function ReferenceCalendar({
                     : []),
                 ]}
               >
+                {selected.learningOfferingId && (
+                  <LearningActions
+                    id={selected.learningOfferingId}
+                    saved={(state.savedLearning?.[persona] ?? []).includes(selected.learningOfferingId)}
+                    onToggle={(id) => update({ ...state, savedLearning: toggleSavedLearning(state.savedLearning ?? {}, persona, id) })}
+                  />
+                )}
                 {related && !related.cancelled && related.invitees.includes(persona) && (
                   <Panel title="Your invitation">
                     <Inline>
@@ -1058,6 +1125,7 @@ export function downloadCalendar(entries: Parameters<typeof exportCalendarIcs>[0
 }
 
 function calendarDestination(entry: Entry, scope?: CalendarScope) {
+  if (entry.learningOfferingId) return { label: "View class details", href: "#" + publicLearningPath(entry.learningOfferingId) };
   if (entry.sourceLabel === "Room assignments" && entry.destination)
     return { label: "Open room assignment", href: "#" + entry.destination };
   if (entry.sourceLabel === "Site events" && entry.destination)
@@ -1080,6 +1148,7 @@ function calendarDestination(entry: Entry, scope?: CalendarScope) {
 function calendarRelatedLinks(entry: Entry) {
   if (
     !entry.destination ||
+    !!entry.learningOfferingId ||
     entry.sourceLabel === "Professional services" ||
     entry.sourceLabel === "Site events" ||
     entry.sourceLabel === "Room assignments"

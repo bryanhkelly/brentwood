@@ -127,6 +127,7 @@ import { StudentCare } from "./student-care";
 import { LearningOperations } from "./learning-operations";
 import { AcademicRecordExperience } from "./academic-records";
 import { DemoOfferingClass, DemoOfferingRegistration } from "./ecosystem-learning";
+import { LearningActions, LearningDiscovery, PublicLearningDetails, learningScheduleLabel } from "./learning-discovery";
 import {
   demoLessonId,
   ecosystemOfferings,
@@ -137,6 +138,9 @@ import {
   personalProgramProjection,
   personalSkillEvidence,
   personalLearningRecommendations,
+  publicLearningOffering,
+  learningRecommendationReason,
+  toggleSavedLearning,
   enrollDemo,
 } from "./ecosystem-state";
 import { SiteOperations } from "./site-operations";
@@ -1216,6 +1220,16 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const personalPrograms = personalProgramProjection(activeRole, personalPlacements);
   const personalSkills = personalSkillEvidence(personalPlacements);
   const recommendations = personalLearningRecommendations(personalPlacements);
+  const personalizedRecommendations = recommendations.filter((offering) =>
+    learningRecommendationReason(offering, personalPlacements),
+  );
+  const savedLearning = state.savedLearning?.[activeRole] ?? [];
+  const toggleSaved = (id: string) =>
+    update({ ...state, savedLearning: toggleSavedLearning(state.savedLearning ?? {}, activeRole, id) });
+  const discoveryProps = { placements: personalPlacements, saved: savedLearning, onToggle: toggleSaved };
+  const upcomingLearning = personalLearningOfferings
+    .filter((offering) => offering.schedule && offering.schedule.date >= "2026-12-06")
+    .sort((a, b) => a.schedule!.date.localeCompare(b.schedule!.date));
   const personalClasses = personalLearningOfferings
     .filter((offering) => Object.hasOwn(personalPlacements, offering.id))
     .map((offering) => {
@@ -1227,7 +1241,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         participation: "Noncredit learning",
         description: offering.description,
         next: offering.lessons.find((lesson) => !completed.includes(lesson)),
-        dates: "December 2026",
+        dates: offering.schedule ? learningScheduleLabel(offering) : "December 2026",
         delivery: offering.delivery,
         progress: { value: completed.length, max: offering.lessons.length },
         status:
@@ -1235,6 +1249,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             ? { label: "Completed", tone: "success" as const }
             : { label: "In progress", tone: "info" as const },
         openAllowed: true,
+        relatedActions: (
+          <LearningActions id={offering.id} saved={savedLearning.includes(offering.id)} onToggle={toggleSaved} />
+        ),
       };
     });
   let page: ReactNode;
@@ -1391,6 +1408,37 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         onOpen={open}
       />
     );
+  } else if (route.kind === "publicLearning") {
+    const offering = publicLearningOffering(route.offeringId);
+    const personal = ["adult", "olderAdult", "teaching"].includes(activeRole);
+    const registered = personal && Object.hasOwn(personalPlacements, route.offeringId);
+    page = offering ? (
+      <PublicLearningDetails
+        offering={offering}
+        actionLabel={registered ? "Open my class" : personal ? "Confirm free registration" : "View registration"}
+        onContinue={() => {
+          if (personal) {
+            if (!registered) {
+              update({
+                ...state,
+                personalLearning: {
+                  ...state.personalLearning,
+                  [activeRole]: enrollDemo(personalPlacements, offering.id, personalLearningOfferings),
+                },
+              });
+            }
+            navigate(personalLearningPath(offering.id));
+          } else {
+            navigate(demoRegistrationPath(offering.id));
+          }
+        }}
+        actions={
+          personal || activeRole === "dashboard" ? (
+            <LearningActions id={offering.id} saved={savedLearning.includes(offering.id)} onToggle={toggleSaved} />
+          ) : undefined
+        }
+      />
+    ) : <NotFoundPage message="Public offering unavailable." onReturn={() => navigate(routes.learning.path)} />;
   } else if (route.kind === "personalLearningClass") {
     const offering = personalLearningOfferings.find((entry) => entry.id === route.classId);
     page =
@@ -1400,6 +1448,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           focused={focusMode}
           id={route.classId}
           lessonId={route.lesson}
+          learningActions={
+            <LearningActions id={offering.id} saved={savedLearning.includes(offering.id)} onToggle={toggleSaved} />
+          }
           state={{ ...state, ecosystem: personalPlacements }}
           update={(candidate) =>
             update({
@@ -1430,6 +1481,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         }}
         upcoming={[]}
         contextRail={
+          <Stack>
+          <LearningDiscovery {...discoveryProps} title="Upcoming learning" offerings={upcomingLearning.slice(0, 3)} />
           <DashboardPanel title="Learning history" action={<Link href={"#" + routes.learning.path}>My Learning</Link>}>
             <DashboardPreviewList
               items={personalClasses
@@ -1444,6 +1497,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               emptyMessage="Your completed learning will appear here."
             />
           </DashboardPanel>
+          </Stack>
         }
         onOpen={(id) => navigate(personalLearningPath(id))}
       />
@@ -1456,6 +1510,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         classes={personalClasses}
         onOpen={(id) => navigate(personalLearningPath(id))}
         overview={
+          <Stack gap="relaxed">
           <Panel title="Continue your learning">
             <Stack>
               {personalClasses
@@ -1477,6 +1532,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               </Typography>
             </Stack>
           </Panel>
+          <LearningDiscovery {...discoveryProps} title="Upcoming classes" offerings={upcomingLearning} />
+          <Link href={"#" + routes.calendar.path}>View learning opportunities on your calendar</Link>
+          <LearningDiscovery
+            {...discoveryProps}
+            title="Recommended for you"
+            offerings={personalizedRecommendations.slice(0, 3)}
+            empty="Explore upcoming classes to discover something new."
+          />
+          </Stack>
         }
         sections={[
           ...(["adult", "olderAdult", "teaching"].includes(activeRole)
@@ -1626,40 +1690,18 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           {
             id: "discover",
             label: "Explore",
+            content: <LearningDiscovery {...discoveryProps} offerings={recommendations} />,
+          },
+          {
+            id: "saved",
+            label: "Saved",
             content: (
-              <Panel title="Explore your next class">
-                <Stack>
-                  {recommendations.length === 0 && (
-                    <Typography as="p">You have explored all available personal demo offerings.</Typography>
-                  )}
-                  {recommendations.map((offering) => (
-                    <Stack key={offering.id}>
-                      <Typography as="h3" variant="subheading">
-                        {offering.title}
-                      </Typography>
-                      <Typography as="p" tone="muted">
-                        {offering.organization} · {offering.description}
-                      </Typography>
-                      <Inline>
-                        <Button
-                          variant="outline"
-                          onClick={() =>
-                            update({
-                              ...state,
-                              personalLearning: {
-                                ...state.personalLearning,
-                                [activeRole]: enrollDemo(personalPlacements, offering.id, personalLearningOfferings),
-                              },
-                            })
-                          }
-                        >
-                          Enroll in {offering.title}
-                        </Button>
-                      </Inline>
-                    </Stack>
-                  ))}
-                </Stack>
-              </Panel>
+              <LearningDiscovery
+                {...discoveryProps}
+                title="Saved for later"
+                offerings={personalLearningOfferings.filter((item) => savedLearning.includes(item.id))}
+                empty="Save a class to return to it later."
+              />
             ),
           },
         ]}
@@ -2882,6 +2924,16 @@ function ReferenceGate() {
       return false;
     }
   });
+  const [publicPath, setPublicPath] = useState(currentPath);
+  const [showSignIn, setShowSignIn] = useState(false);
+  useEffect(() => {
+    function onHashChange() {
+      setPublicPath(currentPath());
+      setShowSignIn(false);
+    }
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
   const [email, setEmail] = useState(demoEmail("dashboard"));
   const [code, setCode] = useState("");
   const [invalid, setInvalid] = useState(false);
@@ -2922,6 +2974,22 @@ function ReferenceGate() {
     setInvalid(false);
   }
   if (signedIn) return <ReferenceApp onSignOut={signOut} />;
+  const publicRoute = resolveRoute(publicPath);
+  if (publicRoute.kind === "publicLearning" && !showSignIn) {
+    const offering = publicLearningOffering(publicRoute.offeringId);
+    return offering ? (
+      <PublicLearningDetails
+        offering={offering}
+        actionLabel="Sign in to register"
+        onContinue={() => {
+          updateEmail(demoEmail("adult"));
+          setShowSignIn(true);
+        }}
+      />
+    ) : (
+      <NotFoundPage message="Public offering unavailable." onReturn={() => navigate("/")} />
+    );
+  }
   return (
     <AccountAccessPage
       title="Sign in to Becomuna"
