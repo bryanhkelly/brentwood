@@ -1,6 +1,12 @@
 import { useState } from "react";
 import {
   Button,
+  Field,
+  Input,
+  Select,
+  Notice,
+  ActionDialog,
+  Textarea,
   CommunicationsPage,
   LearnerRecordsPage,
   LearnerWorkPage,
@@ -30,6 +36,7 @@ import type { Persona } from "./persona";
 import { CalendarRecordExperience, ReferenceCalendar } from "./calendar";
 import { instructorFor, credentialProjection, sendPilotMessage, type PilotState } from "./state";
 import { academicRecordRows, academicGradeRows } from "./academic-state";
+import { createThread, postThread, markThreadRead, lockDiscussion, hideDiscussionPost, type ReferenceThread } from "./message-state";
 
 export type SharedKind =
   | "assignments"
@@ -78,7 +85,12 @@ export function SharedExperience({
   onManageNotification?: (item: NotificationItem, action: "snooze" | "resume" | "mute" | "follow" | "unfollow") => void;
 }) {
   const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState(threadId === "welcome");
+  const [selected, setSelected] = useState(threadId ?? "");
+  const [newThread, setNewThread] = useState(false);
+  const [threadKind, setThreadKind] = useState<ReferenceThread["kind"]>("private");
+  const [newDraft, setNewDraft] = useState({ subject: "", body: "" });
+  const [view, setView] = useState("all");
+  const [moderationReason, setModerationReason] = useState("");
   const [draft, setDraft] = useState({ subject: "", body: "" });
   const [filter, setFilter] = useState<"all" | "unread">("all");
   const [creatingAssignment, setCreatingAssignment] = useState(false);
@@ -256,73 +268,101 @@ export function SharedExperience({
     const authorized = persona === "dashboard" || persona === "teaching";
     const sender = persona === "teaching" ? "instructor" : "learner";
     const counterpart = sender === "instructor" ? "Alex Morgan" : instructorFor(state).name;
-    const messages: ConversationMessage[] = [
-      {
-        id: "welcome",
-        author: instructorFor(state).name,
-        body: "Welcome, Alex. Bring your questions to our next session.",
-        timeLabel: "Dec 6",
-        own: sender === "instructor",
-      },
-      ...state.replies.map((reply, i) => ({
-        id: "reply-" + i,
-        author: reply.sender === "learner" ? "Alex Morgan" : instructorFor(state).name,
-        body: reply.body,
-        timeLabel: "Demo session",
-        own: reply.sender === sender,
+    const name = (actor: "learner" | "instructor") => actor === "learner" ? "Alex Morgan" : instructorFor(state).name;
+    const workspace = state.messageWorkspace;
+    const welcome: ConversationMessage[] = [
+      { id: "welcome", author: instructorFor(state).name, body: "Welcome, Alex. Bring your questions to our next session.", timeLabel: "Dec 6", own: sender === "instructor" },
+      ...state.replies.map((reply, i) => ({ id: "reply-" + i, author: name(reply.sender), body: reply.body, timeLabel: "Demo session", own: reply.sender === sender })),
+    ];
+    const thread = workspace.threads.find((row) => row.id === selected);
+    const active = selected === "welcome" || !!thread;
+    const messages: ConversationMessage[] = selected === "welcome" ? welcome : (thread?.posts ?? []).map((post) => ({
+      id: post.id, author: name(post.sender), body: post.hiddenReason ? "Message hidden by a moderator." : post.body,
+      timeLabel: "Demo session", own: post.sender === sender,
+    }));
+    const unread = (row: ReferenceThread) => row.posts.slice(row.read[sender]).filter((post) => post.sender !== sender && !post.hiddenReason).length;
+    const welcomeUnread = welcome.slice(workspace.welcomeRead[sender]).filter((post) => !post.own).length;
+    const rows = [
+      { id: "welcome", title: counterpart, subject, context: pilotClass.title, preview: welcome.at(-1)?.body, time: "Dec 6", unread: welcomeUnread ? String(welcomeUnread) + " unread" : undefined, kind: "private" },
+      ...workspace.threads.map((row) => ({
+        id: row.id, title: row.kind === "private" ? counterpart : row.subject, subject: row.subject, context: pilotClass.title,
+        preview: row.posts.filter((post) => !post.hiddenReason).at(-1)?.body, time: "Demo session",
+        unread: unread(row) ? String(unread(row)) + " unread" : undefined, kind: row.kind,
       })),
     ];
+    const save = (next: typeof workspace) => update({ ...state, messageWorkspace: next });
+    const newState = authorized ? createThread(workspace, sender, threadKind, newDraft.subject, newDraft.body, sender === "learner" ? "instructor" : "learner") : workspace;
+    const open = (id: string) => {
+      if (!authorized || !rows.some((row) => row.id === id)) return;
+      setSelected(id);
+      setDraft({ subject: "", body: "" });
+      setModerationReason("");
+      save(markThreadRead(workspace, sender, id, welcome.length));
+    };
     return (
-      <CommunicationsPage
-        queueSize={queueSize}
-        onQueueSizeChange={onQueueSizeChange}
-        context={persona === "practice" ? "Independent educator practice" : "Community learning"}
-        threads={{
-          kind: "ready",
-          value:
-            authorized && (subject + counterpart).toLowerCase().includes(query.toLowerCase())
-              ? [
-                  {
-                    id: "welcome",
-                    title: counterpart,
-                    subject,
-                    context: pilotClass.title,
-                    preview: messages.at(-1)?.body,
-                    time: "Dec 6",
-                  },
-                ]
-              : [],
-        }}
-        detail={
-          selected && authorized
-            ? {
-                kind: "ready",
-                value: {
-                  id: "welcome",
-                  title: counterpart,
-                  context: pilotClass.title,
-                  subject,
-                  messages,
-                  composer: {
-                    value: draft,
-                    onChange: setDraft,
-                    state: { kind: "editing" },
-                    onSend: () => {
-                      if (authorized && draft.body.trim()) update(sendPilotMessage(state, sender, draft.body));
-                      setDraft({ subject: "", body: "" });
-                    },
-                  },
-                },
-              }
-            : { kind: "none" }
-        }
-        selected={selected ? "welcome" : ""}
-        mobileMode={selected ? "detail" : "list"}
-        onSelect={() => setSelected(true)}
-        onBack={() => setSelected(false)}
-        query={query}
-        onQueryChange={setQuery}
-      />
+      <>
+        <CommunicationsPage
+          queueSize={queueSize}
+          onQueueSizeChange={onQueueSizeChange}
+          context="Community learning"
+          threads={{ kind: "ready", value: authorized ? rows.filter((row) => (view === "all" || view === row.kind || view === "unread" && row.unread) && (row.subject + row.title).toLowerCase().includes(query.toLowerCase())) : [] }}
+          detail={selected && authorized && active ? { kind: "ready", value: {
+            id: selected,
+            title: thread?.kind === "class_discussion" ? "Class discussion" : counterpart,
+            subject: thread?.subject ?? subject,
+            context: pilotClass.title,
+            messages,
+            status: thread?.locked ? { label: "Locked", tone: "attention" } : undefined,
+            actions: <>
+              <Button variant="outline" onClick={() => save(markThreadRead(workspace, sender, selected, welcome.length))}>Mark conversation read</Button>
+              {sender === "instructor" && thread?.kind === "class_discussion" && <Button variant="outline" onClick={() => save(lockDiscussion(workspace, sender, thread.id, !thread.locked))}>{thread.locked ? "Unlock discussion" : "Lock discussion"}</Button>}
+            </>,
+            messageControls: sender === "instructor" && thread?.kind === "class_discussion" ? <Panel title="Discussion moderation">
+              <Stack>
+                <Field label="Moderation reason"><Input value={moderationReason} onChange={(event) => setModerationReason(event.target.value)} maxLength={1000} /></Field>
+                {thread.posts.filter((post) => !post.hiddenReason).map((post, index) => <Button key={post.id} variant="outline" disabled={!moderationReason.trim()} onClick={() => { save(hideDiscussionPost(workspace, sender, thread.id, post.id, moderationReason)); setModerationReason(""); }}>Hide post {index + 1} · {name(post.sender)}</Button>)}
+              </Stack>
+            </Panel> : undefined,
+            composer: thread?.locked ? undefined : {
+              value: draft, onChange: setDraft, state: { kind: "editing" },
+              onSend: () => {
+                if (!draft.body.trim()) return;
+                if (selected === "welcome") update(sendPilotMessage(state, sender, draft.body));
+                else save(postThread(workspace, sender, selected, draft.body));
+                setDraft({ subject: "", body: "" });
+              },
+            },
+          }} : { kind: "none" }}
+          selected={authorized && active ? selected : ""}
+          mobileMode={authorized && active && selected ? "detail" : "list"}
+          onSelect={open}
+          onBack={() => { setSelected(""); setDraft({ subject: "", body: "" }); }}
+          query={query}
+          onQueryChange={setQuery}
+          navigation={authorized ? [{ id: "all", label: "All conversations" }, { id: "unread", label: "Unread" }, { id: "private", label: "Private messages" }, { id: "class_discussion", label: "Class discussions" }] : undefined}
+          activeView={view}
+          onViewChange={setView}
+          onCompose={authorized ? () => { setNewThread(true); setThreadKind("private"); } : undefined}
+        />
+        <ActionDialog open={newThread && authorized} title="Start a conversation" confirmLabel="Create conversation" onClose={() => setNewThread(false)} onConfirm={() => {
+          if (newState === workspace) return;
+          save(newState);
+          setSelected(newState.threads.at(-1)!.id);
+          setNewDraft({ subject: "", body: "" });
+          setNewThread(false);
+        }}>
+          <Stack>
+            <Field label="Conversation type"><Select value={threadKind} onChange={(event) => setThreadKind(event.target.value as ReferenceThread["kind"])}>
+              <option value="private">Private message</option>
+              {sender === "instructor" && <option value="class_discussion">Class discussion</option>}
+            </Select></Field>
+            <RecordFacts items={[{ label: "Recipient", value: threadKind === "private" ? counterpart : pilotClass.title }]} />
+            <Field label="Subject"><Input value={newDraft.subject} maxLength={160} onChange={(event) => setNewDraft({ ...newDraft, subject: event.target.value })} /></Field>
+            <Field label="Message"><Textarea value={newDraft.body} maxLength={4000} onChange={(event) => setNewDraft({ ...newDraft, body: event.target.value })} /></Field>
+            {newState === workspace && <Notice>Enter a subject and message of at least three characters.</Notice>}
+          </Stack>
+        </ActionDialog>
+      </>
     );
   }
   if (kind === "notifications") {

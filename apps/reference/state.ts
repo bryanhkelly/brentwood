@@ -1,3 +1,4 @@
+import { initialMessages, restoreMessageWorkspace, type MessageWorkspace } from "./message-state.ts";
 import {
   demoOfferings,
   ecosystemOfferings,
@@ -213,6 +214,7 @@ export type PilotState = {
   applicantEnrolled: boolean;
   applicantSeat?: "held" | "waitlisted" | "released";
   replies: PilotMessage[];
+  messageWorkspace: MessageWorkspace;
   noticeRead: boolean;
   notificationStatuses: Record<string, "read" | "unread" | "dismissed">;
   notificationEvents: DemoNotificationEvent[];
@@ -335,6 +337,7 @@ export function initialState(): PilotState {
     notes: {},
     applicantEnrolled: false,
     replies: [],
+    messageWorkspace: initialMessages,
     noticeRead: false,
     notificationStatuses: {},
     notificationEvents: [],
@@ -515,6 +518,7 @@ export function restoreState(raw: string | null): PilotState {
         ? { applicantSeat: value.applicantSeat as NonNullable<PilotState["applicantSeat"]> }
         : {}),
       replies: restorePilotMessages(value.replies),
+      messageWorkspace: restoreMessageWorkspace(value.messageWorkspace, restorePilotMessages(value.replies).length + 1),
       noticeRead: value.noticeRead === true,
       notificationStatuses: Object.fromEntries(
         Object.entries(value.notificationStatuses ?? {}).filter(

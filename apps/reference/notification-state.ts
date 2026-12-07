@@ -287,6 +287,12 @@ export function reconcileNotificationEvents(
     const reply = next.replies[index]!;
     add("event:reply:" + index, reply.sender === "learner" ? "learnerMessage" : "instructorMessage");
   }
+  for (const thread of next.messageWorkspace.threads) {
+    const previousCount = previous.messageWorkspace.threads.find((item) => item.id === thread.id)?.posts.length ?? 0;
+    for (const post of thread.posts.slice(previousCount)) {
+      add("event:message:" + post.id, post.sender === "learner" ? "learnerMessage" : "instructorMessage");
+    }
+  }
   for (const award of next.completion.awards) {
     if (!previous.completion.awards.some((old) => old.id === award.id)) add("event:award:" + award.id, "credential");
   }

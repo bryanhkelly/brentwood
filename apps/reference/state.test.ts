@@ -1707,3 +1707,23 @@ test("guardian authority is purpose-bound, scoped, and independently revocable",
   assert.equal(guardianCanRead(revoked, "sam", "alex", "learning"), false);
   assert.deepEqual(restoreRegistry(revoked), revoked);
 });
+
+test("private threads and class discussion commands preserve author, read state, and moderation", async () => {
+  const { initialMessages, createThread, postThread, markThreadRead, lockDiscussion, hideDiscussionPost, restoreMessageWorkspace } = await import("./message-state.ts");
+  assert.equal(createThread(initialMessages, "learner", "private", "Question", "Help please", "unrelated"), initialMessages);
+  assert.equal(createThread(initialMessages, "learner", "class_discussion", "Question", "Help please", ""), initialMessages);
+  const privateThread = createThread(initialMessages, "learner", "private", "Question", "Help please", "instructor");
+  assert.equal(privateThread.threads[0]?.read.instructor, 0);
+  const read = markThreadRead(privateThread, "instructor", "thread-1", 1);
+  assert.equal(read.threads[0]?.read.instructor, 1);
+  assert.equal(hideDiscussionPost(read, "instructor", "thread-1", "thread-1-1", "reason"), read);
+  const discussion = createThread(read, "instructor", "class_discussion", "Sources", "Evaluate the evidence", "");
+  const replied = postThread(discussion, "learner", "thread-2", "Compare sources");
+  assert.equal(lockDiscussion(replied, "learner", "thread-2", true), replied);
+  const locked = lockDiscussion(replied, "instructor", "thread-2", true);
+  assert.equal(postThread(locked, "learner", "thread-2", "Another reply"), locked);
+  const moderated = hideDiscussionPost(locked, "instructor", "thread-2", "thread-2-2", "Moderation review");
+  assert.equal(moderated.threads[1]?.posts[1]?.hiddenReason, "Moderation review");
+  assert.equal(moderated.threads[1]?.posts[1]?.body, "Compare sources");
+  assert.deepEqual(restoreMessageWorkspace(moderated, 1), moderated);
+});
