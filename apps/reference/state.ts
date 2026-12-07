@@ -97,6 +97,28 @@ export const storageKey = "brentwood-reference:pilot:v1";
 
 export type PilotMessage = { sender: "learner" | "instructor"; body: string };
 
+export type LocalDeploymentPlan = {
+  delivery: "physical" | "digital" | "both";
+  capacity: number;
+  facultyId: "teacher";
+  notes: string;
+};
+
+export function restoreLocalDeploymentPlan(raw: unknown, enrolled: number): LocalDeploymentPlan | null {
+  if (!raw || typeof raw !== "object") return null;
+  const value = raw as Partial<LocalDeploymentPlan>;
+  if (
+    (value.delivery !== "physical" && value.delivery !== "digital" && value.delivery !== "both") ||
+    !Number.isSafeInteger(value.capacity) ||
+    value.capacity! < Math.max(1, enrolled) ||
+    value.capacity! > 24 ||
+    value.facultyId !== "teacher" ||
+    typeof value.notes !== "string" ||
+    value.notes.length > 1000
+  ) return null;
+  return { delivery: value.delivery, capacity: value.capacity!, facultyId: "teacher", notes: value.notes.trim() };
+}
+
 export type PilotState = {
   commerce: CommerceSnapshot;
   engagement: EngagementRecord;
@@ -113,6 +135,7 @@ export type PilotState = {
   curriculum: CurriculumSnapshot;
   authoredCourses: AuthoredCourse[];
   deploymentCurriculumVersion: number | null;
+  deploymentPlan?: LocalDeploymentPlan;
   classCurriculumVersion: number | null;
   campaigns: CampaignRecord[];
   outreachPlans: OutreachRecord[];
@@ -268,6 +291,9 @@ export function restoreState(raw: string | null): PilotState {
           : 1,
       curriculum,
       deploymentCurriculumVersion,
+      ...(restoreLocalDeploymentPlan(value.deploymentPlan, people.length)
+        ? { deploymentPlan: restoreLocalDeploymentPlan(value.deploymentPlan, people.length)! }
+        : {}),
       classCurriculumVersion,
       authoredCourses: restoreAuthoredCourses(value.authoredCourses),
       campaigns: restoreCampaigns(value.campaigns),
@@ -422,12 +448,13 @@ export function websiteProgramProjection(state: PilotState) {
 
 export function siteProjection(state: PilotState) {
   const enrolled = enrolledPeople(state).length;
+  const capacity = state.deploymentPlan?.capacity ?? 24;
   return {
     organization: "Community Learning Network",
     site: state.launch.savedName || "Community Learning Center",
-    capacity: 24,
+    capacity,
     enrolled,
-    available: Math.max(0, 24 - enrolled),
+    available: Math.max(0, capacity - enrolled),
     registrationOpen: state.launch.enrollment,
   };
 }
@@ -468,6 +495,7 @@ export function launchPreparationEvidence(state: PilotState) {
   const site = siteProjection(state);
   const faculty = instructorFor(state);
   const delivery = plan.site.delivery || "Not selected";
+  const localDelivery = state.deploymentPlan?.delivery ?? delivery;
   const rows: {
     id: LaunchPreparationId;
     title: string;
@@ -478,15 +506,29 @@ export function launchPreparationEvidence(state: PilotState) {
     {
       id: "catalog",
       title: "Program Catalog",
-      evidence: "AI & Digital Skills · four-session noncredit workshop",
-      fingerprint: JSON.stringify(plan.program),
-      available: plan.program.interests.length > 0,
+      evidence: state.deploymentPlan
+        ? "AI & Digital Skills · deployment version " + state.deploymentCurriculumVersion +
+          " · class pin " + state.classCurriculumVersion +
+          " · " + state.deploymentPlan.capacity + " seats"
+        : "Adopt published curriculum, pin the existing Class and save its local delivery plan.",
+      fingerprint: JSON.stringify([
+        plan.program.interests,
+        state.deploymentCurriculumVersion,
+        state.classCurriculumVersion,
+        state.deploymentPlan ?? null,
+      ]),
+      available:
+        plan.program.interests.length > 0 &&
+        state.deploymentCurriculumVersion !== null &&
+        state.classCurriculumVersion !== null &&
+        !!state.deploymentPlan &&
+        (delivery === "both" || state.deploymentPlan.delivery === delivery),
     },
     {
       id: "facilities",
       title: "Facilities & Resources",
       evidence:
-        delivery === "digital"
+        localDelivery === "digital"
           ? "Online delivery selected; physical room planning is not applicable."
           : state.launch.facilityPlan
             ? state.launch.facilityPlan.room +
@@ -496,10 +538,10 @@ export function launchPreparationEvidence(state: PilotState) {
               state.launch.facilityPlan.devices +
               " learner devices. Self-reported planning evidence."
             : "Save the facility plan before reviewing physical delivery readiness.",
-      fingerprint: JSON.stringify([site.site, plan.site, site.capacity, state.launch.facilityPlan ?? null]),
+      fingerprint: JSON.stringify([site.site, plan.site, localDelivery, site.capacity, state.launch.facilityPlan ?? null]),
       available:
         validLaunchSite(plan.site) &&
-        (delivery === "digital" ||
+        (localDelivery === "digital" ||
           (!!state.launch.facilityPlan && Number(state.launch.facilityPlan.occupancy) >= site.capacity)),
     },
     {
@@ -513,7 +555,7 @@ export function launchPreparationEvidence(state: PilotState) {
       id: "schedule",
       title: "Schedules & Capacity",
       evidence: meetings.length + " recorded meetings · " + site.capacity + " seats · " + site.available + " available",
-      fingerprint: JSON.stringify([meetings, site.capacity, plan.program.timing]),
+      fingerprint: JSON.stringify([meetings, site.capacity, localDelivery, plan.program.timing]),
       available: meetings.length > 0 && site.capacity > 0,
     },
     {
@@ -576,6 +618,13 @@ export function reconcileLaunchReadiness(state: PilotState): PilotState {
   const enrollment = review && state.website.published !== null && state.launch.enrollment;
   if (!changed && review === state.launch.review && enrollment === state.launch.enrollment) return state;
   return { ...state, launch: { ...state.launch, preparation, review, enrollment } };
+}
+
+export function saveLocalDeploymentPlan(state: PilotState, draft: LocalDeploymentPlan): PilotState {
+  const plan = restoreLocalDeploymentPlan(draft, enrolledPeople(state).length);
+  if (!plan || state.deploymentCurriculumVersion === null || state.classCurriculumVersion === null) return state;
+  if (JSON.stringify(state.deploymentPlan) === JSON.stringify(plan)) return state;
+  return { ...state, deploymentPlan: plan };
 }
 
 export function adoptCurriculum(state: PilotState): PilotState {
