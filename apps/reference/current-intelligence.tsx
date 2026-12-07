@@ -93,6 +93,7 @@ export function CurrentIntelligence({
   const detail = isLearning ? cohorts.find((row) => row.id === inspected) : undefined;
   const fundingDetail = kind === "funding" ? sites.find((row) => row.id === inspected) : undefined;
   const inspect = (id: string) => setInvestigation({ kind, id });
+  const focusOffering = (id: string | null) => { setInvestigation(null); setGroup(id); };
   const scope =
     kind === "funding"
       ? site === "all"
@@ -155,7 +156,7 @@ export function CurrentIntelligence({
           scope: "National initiative reference scope",
           population: "Pilot and national offerings",
         },
-        interaction: { selectedId: active?.id ?? null, onSelectionChange: setGroup, onInvestigate: inspect },
+        interaction: { selectedId: active?.id ?? null, onSelectionChange: focusOffering, onInvestigate: inspect },
       });
     }
   }
@@ -184,7 +185,7 @@ export function CurrentIntelligence({
         },
         interaction: {
           selectedId: site === "all" ? null : site,
-          onSelectionChange: (id) => setSite(id === "center" || id === "east-bay" ? id : "all"),
+          onSelectionChange: (id) => { setInvestigation(null); setSite(id === "center" || id === "east-bay" ? id : "all"); },
           onInvestigate: inspect,
         },
       });
@@ -384,6 +385,7 @@ export function CurrentIntelligence({
         visuals={visuals}
         detail={detail||active||fundingDetail?{
           id:detail?.id??active?.id??fundingDetail!.id,
+          activate:!!detail||!!fundingDetail,
           title:detail?.label??active?.label??fundingDetail!.label,
           content:<Stack gap="compact">
             <Typography as="p" tone="muted">{period}</Typography>
@@ -413,11 +415,12 @@ export function CurrentIntelligence({
             <Field label="Reporting site">
               <Select
                 value={site}
-                onChange={(event) =>
+                onChange={(event) => {
+                  setInvestigation(null);
                   setSite(
                     event.target.value === "center" || event.target.value === "east-bay" ? event.target.value : "all",
-                  )
-                }
+                  );
+                }}
               >
                 <option value="all">All fictional practice sites</option>
                 {sites.map((item) => (
@@ -429,7 +432,7 @@ export function CurrentIntelligence({
             </Field>
           ) : isLearning ? (
             <Field label="Offering">
-              <Select value={active?.id ?? ""} onChange={(event) => setGroup(event.target.value || null)}>
+              <Select value={active?.id ?? ""} onChange={(event) => focusOffering(event.target.value || null)}>
                 <option value="">All offerings</option>
                 {cohorts.map((item) => (
                   <option key={item.id} value={item.id}>
@@ -455,7 +458,7 @@ export function CurrentIntelligence({
                 onOpen: () => inspect(item.id),
               }))}
               selectedId={active?.id ?? null}
-              onSelectionChange={setGroup}
+              onSelectionChange={focusOffering}
             />
           ) : undefined
         }

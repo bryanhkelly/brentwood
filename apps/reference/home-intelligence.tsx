@@ -452,6 +452,7 @@ export function ScopedReporting({
   const [reportSection, setReportSection] = useState("overview");
   const [selection, setSelection] = useState<string | null>(null);
   const [investigation, setInvestigation] = useState<string | null>(null);
+  const focusGroup = (id: string | null) => { setInvestigation(null); setSelection(id); };
   const focused = breakdown?.rows.find((row) => row.id === selection);
   const detail = breakdown?.rows.find((row) => row.id === investigation);
   function context(id: string, definition: string, source: string): ReportMeasureContext {
@@ -489,7 +490,7 @@ export function ScopedReporting({
           context: context(column.id, breakdown.definition, breakdown.source),
           interaction: {
             selectedId: focused?.id ?? null,
-            onSelectionChange: setSelection,
+            onSelectionChange: focusGroup,
             onInvestigate: setInvestigation,
           },
         }))
@@ -616,7 +617,7 @@ export function ScopedReporting({
               columns={breakdown.columns}
               rows={breakdown.rows.map((row) => ({ ...row, onOpen: () => setInvestigation(row.id) }))}
               selectedId={focused?.id ?? null}
-              onSelectionChange={setSelection}
+              onSelectionChange={focusGroup}
             />
           )
         }

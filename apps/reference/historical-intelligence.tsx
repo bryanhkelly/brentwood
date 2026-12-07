@@ -94,6 +94,12 @@ export function HistoricalIntelligence({
   const evidenceTotals = historyTotals(sourceRecords);
   const pageSize = 15;
   const currentPage = Math.min(recordPage, Math.max(0, Math.ceil(sourceRecords.length / pageSize) - 1));
+  const focusMonth = (id: string | null) => {
+    setMonth(id);
+    setInvestigate(null);
+    setEvidenceProgram(null);
+    setRecordsOpen(false);
+  };
   const inspectMonth = (id: string, programId: string | null = null) => {
     setRecordPage(0);
     setRecordsOpen(false);
@@ -167,7 +173,7 @@ export function HistoricalIntelligence({
         : {}),
     },
     context: context(metric),
-    interaction: { selectedId: selected?.id ?? null, onSelectionChange: setMonth, onInvestigate: inspectMonth },
+    interaction: { selectedId: selected?.id ?? null, onSelectionChange: focusMonth, onInvestigate: inspectMonth },
   }));
   visuals.push({
     id: "volume-rate",
@@ -185,7 +191,7 @@ export function HistoricalIntelligence({
       points: report.monthly.map((row) => ({ id: row.id, label: row.label, x: row.registrations, value: row.rate })),
     },
     context: context(metrics[4]),
-    interaction: { selectedId: selected?.id ?? null, onSelectionChange: setMonth, onInvestigate: inspectMonth },
+    interaction: { selectedId: selected?.id ?? null, onSelectionChange: focusMonth, onInvestigate: inspectMonth },
   });
   if (report.prior) {
     visuals.push({
@@ -222,7 +228,7 @@ export function HistoricalIntelligence({
     context: { ...context(metrics[4]), scope: program.label },
     interaction: {
       selectedId: selected?.id ?? null,
-      onSelectionChange: setMonth,
+      onSelectionChange: focusMonth,
       onInvestigate: (id) => inspectMonth(id, program.id),
     },
   }));
@@ -253,7 +259,7 @@ export function HistoricalIntelligence({
             { id: "trends", label: "Participation trends" },
             { id: "programs", label: "Program comparison" },
             { id: "cohorts", label: "Repeat participation" },
-          ].map(item=>({...item,onOpen:()=>{setSection(item.id);setInvestigate(null);setRecordsOpen(false);}})),
+          ].map(item=>({...item,onOpen:()=>{setSection(item.id);setInvestigate(null);setEvidenceProgram(null);setRecordsOpen(false);}})),
           {id:"operations",label:"Operational performance",onOpen:()=>onNavigate(routes.reports.path)},
           {id:"outcomes",label:"Learning outcomes",onOpen:()=>onNavigate(routes.impact.path)},
           {id:"geography",label:"Geographic reach",onOpen:()=>onNavigate(routes.geography.path)},
@@ -273,15 +279,15 @@ export function HistoricalIntelligence({
           {id:"outcomes",label:report.current.reviewed.toLocaleString()+" reviewed completions",detail:report.current.rate===null?"Completion rate unavailable.":report.current.rate.toFixed(1)+"% of registrations have reviewed completion decisions."},
         ]}
         detail={inspected||selected?{
-          id:(evidenceProgram??"all")+":"+(inspected??selected)!.id,
+          id:(inspected?evidenceProgram??"all":"all")+":"+(inspected??selected)!.id,
           title:(inspected??selected)!.label,
           content:<Stack gap="compact">
-            <Typography as="p" tone="muted">{evidenceProgram?historyPrograms.find(program=>program.id===evidenceProgram)?.label:scope}</Typography>
+            <Typography as="p" tone="muted">{inspected&&evidenceProgram?historyPrograms.find(program=>program.id===evidenceProgram)?.label:scope}</Typography>
             <Typography as="p">Registrations: {(inspected?evidenceTotals:selected!).registrations}</Typography>
             <Typography as="p">Reviewed completions: {(inspected?evidenceTotals:selected!).reviewed}</Typography>
             <Typography as="p" tone="muted">Fictional closed cohort records. Period totals remain unchanged.</Typography>
           </Stack>,
-          onClear:()=>{setInvestigate(null);setMonth(null);setRecordsOpen(false);},
+          onClear:()=>focusMonth(null),
           onOpenRecords:()=>{if(!inspected&&selected)inspectMonth(selected.id);setRecordsOpen(true);},
         }:undefined}
         notice={
@@ -315,6 +321,7 @@ export function HistoricalIntelligence({
                 onValueChange={(ids) => {
                   setRecordsOpen(false);
                   setPrograms(ids);
+                  setEvidenceProgram(null);
                   setCohortCell(null);
                   setRecordPage(0);
                   setInvestigate(null);
@@ -348,7 +355,7 @@ export function HistoricalIntelligence({
                 }))}
                 total={{ id: "total", label: "Selected period", values: values(report.current) }}
                 selectedId={selected?.id ?? null}
-                onSelectionChange={setMonth}
+                onSelectionChange={focusMonth}
               />
             )}
             {section === "programs" && (

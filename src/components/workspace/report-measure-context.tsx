@@ -27,7 +27,7 @@ export function measureContextSummary(context:ReportMeasureContext){
  return context.scope+" · "+context.period+" · As of "+context.asOf;
 }
 /** Internal renderer shared by chart, geography and document compositions. */
-export function ReportMeasureDetails({context}:{context:ReportMeasureContext}){
+export function ReportMeasureDetails({context,columns=2}:{context:ReportMeasureContext;columns?:1|2}){
  const items:RecordFact[]=[
   {label:"Measure ID",value:context.id},{label:"Definition",value:context.definition},
   {label:"Unit",value:context.unit},{label:"Population",value:context.population},
@@ -40,7 +40,7 @@ export function ReportMeasureDetails({context}:{context:ReportMeasureContext}){
  if(context.definitionVersion)items.splice(1,0,{label:"Definition version",value:context.definitionVersion});
  if(context.comparison)items.push({label:"Comparison basis",value:context.comparison});
  if(context.target)items.push({label:"Target basis",value:context.target});
- return <RecordFacts label="Measure context" items={items} columns={2} className="v7-measure-facts"/>;
+ return <RecordFacts label="Measure context" items={items} columns={columns} className="v7-measure-facts"/>;
 }
 
 /** Compact screen disclosure, with independently visible print definitions. */

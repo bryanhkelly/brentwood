@@ -147,7 +147,7 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
   footer?: ReactNode;
   notice?: ReactNode;
   /** Caller-owned selected evidence, containing only already authorized information. */
-  detail?: { id: string; title: string; content: ReactNode; onClear?: () => void; onOpenRecords?: () => void };
+  detail?: { id: string; title: string; content: ReactNode; onClear?: () => void; onOpenRecords?: () => void; activate?: boolean };
   /** Concise observations derived by the owning report, not inferred by the layout. */
   highlights?: readonly { id: string; label: string; detail: string }[];
 }) {
@@ -178,7 +178,7 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
     return () => observer.disconnect();
   }, []);
   useEffect(() => {
-    if (detail && detail.id !== priorDetail.current) {
+    if (detail && detail.activate !== false && detail.id !== priorDetail.current) {
       setMode("details"); setPanePreference(true); setEvidence(null); setVisualEvidence(null);
     }
     priorDetail.current = detail?.id;
@@ -215,7 +215,7 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
     ]} onSelect={id => {
       if (id === "expand") { if (expanded) setFocused(null); else expand(item.id); }
       if (id === "table") toggleTable(item.id);
-      if (id === "details") inspectVisual(item.id);
+      if (id === "details") { if (expanded) setFocused(null); inspectVisual(item.id); }
       if (id === "clear") item.interaction?.onSelectionChange(null);
     }}/>
   );
@@ -227,7 +227,7 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
     ? inspectedVisual.spec.points.find(row => row.id === inspectedVisual.interaction?.selectedId)
     : undefined;
   const openSection = (section: ReportWorkspaceSection) => {
-    setFocused(null); lastExpanded.current=null; clearDetails(); section.onOpen();
+    setFocused(null); lastExpanded.current=null; setEvidence(null); setVisualEvidence(null); section.onOpen();
   };
   return <PageFrame width="dashboard" aria-labelledby={titleId}>
     <PageHeader titleId={titleId} eyebrow={eyebrow} title={title} subtitle={scope + " · " + period} actions={actions}/>
@@ -240,7 +240,7 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
         </div>
         <Inline>
           {onReset && <Button size="sm" variant="ghost" onClick={()=>{clearDetails();onReset();}}>Reset filters</Button>}
-          <Button ref={paneToggle} size="sm" variant="outline" aria-expanded={paneOpen} aria-controls={paneId} onClick={()=>setPanePreference(!paneOpen)}>{paneOpen?"Hide explore pane":"Show explore pane"}</Button>
+          {!visual&&<Button ref={paneToggle} size="sm" variant="outline" aria-expanded={paneOpen} aria-controls={paneId} onClick={()=>setPanePreference(!paneOpen)}>{paneOpen?"Hide explore pane":"Show explore pane"}</Button>}
         </Inline>
       </div>
       <div className={wide&&paneOpen&&!visual?"grid min-w-0 grid-cols-[minmax(0,1fr)_18rem] items-start gap-4":"grid min-w-0 grid-cols-1 gap-3"}>
@@ -262,9 +262,9 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
               {sections.length?sections.map(section=><Button key={section.id} variant={activeSection===section.id?"secondary":"ghost"} aria-current={activeSection===section.id?"page":undefined} className="w-full justify-start whitespace-normal text-start" onClick={()=>openSection(section)}>{section.label}</Button>):<p className="text-sm text-muted-foreground">This workspace has one report.</p>}
             </Stack></nav>}
             {mode==="details"&&<Stack gap="standard">
-              {measure?<><MetricCard surface="plain" label={measure.label} value={value(measure)}/><ReportMeasureDetails context={measure.context}/>{measure.onOpen&&!measure.suppressed&&measure.value!==null&&<Button onClick={measure.onOpen}>Open related records</Button>}</>
+              {measure?<><MetricCard surface="plain" label={measure.label} value={value(measure)}/><ReportMeasureDetails context={measure.context} columns={1}/>{measure.onOpen&&!measure.suppressed&&measure.value!==null&&<Button onClick={measure.onOpen}>Open related records</Button>}</>
               :detail?<><h3 className="break-words text-base font-semibold">{detail.title}</h3>{detail.content}{detail.onOpenRecords&&<Button variant="outline" onClick={detail.onOpenRecords}>Open source records</Button>}</>
-              :inspectedVisual?<><h3 className="text-base font-semibold">{inspectedVisual.spec.title}</h3>{selectedPoint&&<MetricCard surface="plain" label={selectedPoint.label} value={formatReportValue(selectedPoint.value,inspectedVisual.spec.format??"count",{...formatting,currency:inspectedVisual.spec.currency})}/>}<p className="text-sm text-muted-foreground">{inspectedVisual.spec.description}</p>{inspectedVisual.context&&<ReportMeasureDetails context={inspectedVisual.context}/>}</>
+              :inspectedVisual?<><h3 className="text-base font-semibold">{inspectedVisual.spec.title}</h3>{selectedPoint&&<MetricCard surface="plain" label={selectedPoint.label} value={formatReportValue(selectedPoint.value,inspectedVisual.spec.format??"count",{...formatting,currency:inspectedVisual.spec.currency})}/>}<p className="text-sm text-muted-foreground">{inspectedVisual.spec.description}</p>{inspectedVisual.context&&<ReportMeasureDetails context={inspectedVisual.context} columns={1}/>}</>
               :<><p className="text-sm text-muted-foreground">Select a headline measure or visual to inspect its evidence.</p><div className="space-y-1">{measures.map(row=><Button key={row.id} variant="ghost" size="sm" className="w-full justify-start whitespace-normal text-start" aria-label={"Inspect evidence for "+row.label} onClick={()=>inspectMeasure(row.id)}>{row.label}</Button>)}</div></>}
               {(measure||detail||inspectedVisual)&&<Button size="sm" variant="ghost" onClick={clearDetails}>Clear details</Button>}
               {notice&&<details className="border-t border-border pt-3 text-xs text-muted-foreground"><summary className="cursor-pointer py-1 font-medium">About this data</summary><div className="mt-2">{notice}</div></details>}
@@ -273,10 +273,10 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
         </aside>
         <div className={wide&&paneOpen&&!visual?"min-w-0 col-start-1 row-start-1":"min-w-0"}>
           <Stack gap="standard">
-            {notice&&<div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground"><span>Illustrative reference evidence</span><Button size="sm" variant="ghost" onClick={()=>{setEvidence(null);setVisualEvidence(null);showPane("details");}}>View evidence</Button></div>}
-            <Grid columns={4} gap="compact">
+            {!visual&&notice&&<div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground"><span>Illustrative reference evidence</span><Button size="sm" variant="ghost" onClick={()=>{setEvidence(null);setVisualEvidence(null);showPane("details");}}>View evidence</Button></div>}
+            {!visual&&<Grid columns={4} gap="compact">
               {measures.map(row=><MetricCard key={row.id} emphasis={row.suppressed||row.value===null?"compact":"hero"} asChild label={row.label} value={value(row)} comparison={row.suppressed?undefined:row.comparison} trend={row.suppressed?undefined:row.trend}><button type="button" onClick={()=>inspectMeasure(row.id)}/></MetricCard>)}
-            </Grid>
+            </Grid>}
             {!visual&&highlights.length>0&&<div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-3 border-y border-border py-3">
               {highlights.map(item=><div key={item.id} className="min-w-0 border-s-2 border-primary ps-3"><p className="text-sm font-semibold">{item.label}</p><p className="mt-1 text-xs text-muted-foreground">{item.detail}</p></div>)}
             </div>}
