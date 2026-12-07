@@ -337,3 +337,21 @@ test("course creation isolates drafts and rejects duplicate course codes", async
   assert.deepEqual(restoreState(JSON.stringify({ ...seed, authoredCourses: [course] })).authoredCourses, [course]);
   assert.equal(seed.curriculum.published, null);
 });
+
+test("deployment adoption does not overwrite the existing class curriculum pin", async () => {
+  const { adoptCurriculum, pinClassCurriculum } = await import("./state.ts");
+  const { publishCurriculum } = await import("../../src/reference/fixtures/curriculum-state.ts");
+  const seed = initialState();
+  assert.equal(adoptCurriculum(seed), seed);
+  const first = pinClassCurriculum(adoptCurriculum({ ...seed, curriculum: publishCurriculum(seed.curriculum) }));
+  assert.equal(first.classCurriculumVersion, 1);
+  const revised = first.curriculum.draft.map((item) => ({ ...item, title: item.title + " revised" }));
+  const second = adoptCurriculum({
+    ...first,
+    curriculum: publishCurriculum({ ...first.curriculum, draft: revised }),
+  });
+  assert.equal(second.deploymentCurriculumVersion, 2);
+  assert.equal(second.classCurriculumVersion, 1);
+  assert.equal(pinClassCurriculum(second), second);
+  assert.deepEqual(restoreState(JSON.stringify(second)), second);
+});

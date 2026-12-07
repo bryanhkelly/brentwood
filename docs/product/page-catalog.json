@@ -610,7 +610,9 @@
       "components": ["CatalogPage"],
       "legacySources": ["src/routes/canonical.blueprints.tsx"],
       "requirements": "Catalog and blueprint management.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
+      "productionExport": "CatalogPage",
+      "productionSource": "src/components/workspace/catalog-page.tsx",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [

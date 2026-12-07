@@ -113,7 +113,7 @@ export function createAuthoredCourse(
     courses.some((course) => course.code.toLowerCase() === code.toLowerCase())
   )
     return undefined;
-  const id = "course-" + ((courses.at(-1) ? Number(courses.at(-1)!.id.slice(7)) : 0) + 1);
+  const id = "course-" + (Math.max(0, ...courses.map((course) => Number(course.id.slice(7)))) + 1);
   return {
     id,
     code,

@@ -30,6 +30,7 @@ import { classPath, resolveRoute, routes, staffClassPath } from "./routes";
 import { StaffClass, StaffHome } from "./staff";
 import { extendedPages } from "./extended";
 import { CurriculumExperience } from "./curriculum";
+import { CatalogExperience } from "./catalog";
 import { OutreachExperience } from "./outreach";
 import { CampaignExperience } from "./campaigns";
 import {
@@ -467,8 +468,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     route.kind === "workflows"
   ) {
     page = <SiteOperations key={route.kind + epoch} kind={route.kind} state={state} update={update} go={navigate} />;
+  } else if (route.kind === "catalog") {
+    page = <CatalogExperience key={epoch} state={state} update={update} go={navigate} />;
   } else if (
-    route.kind === "catalog" ||
     route.kind === "completion" ||
     route.kind === "activity" ||
     route.kind === "discovery"

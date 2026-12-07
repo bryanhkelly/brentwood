@@ -11,7 +11,7 @@ import { MasterDetailListItem } from "./master-detail-workspace";
 import { PageFrame, PageHeader } from "./page-frame";
 import { Notice } from "./notice";
 import { StudioLayout } from "./studio-layout";
-import { Panel, StatusBadge } from "./workspace-panel";
+import { StatusBadge } from "./workspace-panel";
 import { DirectoryTable } from "./directory-table";
 
 export type CurriculumContent = {

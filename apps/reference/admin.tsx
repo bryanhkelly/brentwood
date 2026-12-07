@@ -70,6 +70,9 @@ export function AdminExperience({
   const matches = (name: string) => name.toLowerCase().includes(query.toLowerCase());
   const capacity = projection.enrolled + " / " + projection.capacity;
   const record = { facts: [{ label: "Site", value: site }] };
+  const adopted =
+    state.deploymentCurriculumVersion === null ? "Original pilot" : "Version " + state.deploymentCurriculumVersion;
+  const pinned = state.classCurriculumVersion === null ? "Original pilot" : "Version " + state.classCurriculumVersion;
   const classRow = {
     id: pilotClass.id,
     name: pilotClass.title,
@@ -317,10 +320,10 @@ export function AdminExperience({
                 onOpen: () => go("/people/teacher"),
               },
               deployments: {
-                rows: [{ id: "pilot", name: program, operation: site, version: "1", openAllowed: true }],
+                rows: [{ id: "pilot", name: program, operation: site, version: adopted, openAllowed: true }],
                 onOpen: to("deployment"),
               },
-              offerings: { rows: [{ id: "digital", name: program, version: "1", participation: "Noncredit" }] },
+              offerings: { rows: [{ id: "digital", name: program, version: adopted, participation: "Noncredit" }] },
             },
           }}
           actions={<Button onClick={to("registration")}>Registration</Button>}
@@ -339,7 +342,7 @@ export function AdminExperience({
                   {
                     id: "pilot",
                     name: program,
-                    offering: "Version 1",
+                    offering: adopted,
                     operation: site,
                     classes: "1",
                     status: active,
@@ -360,6 +363,7 @@ export function AdminExperience({
             record: {
               ...record,
               name: program + " deployment",
+              facts: [...record.facts, { label: "Adopted curriculum", value: adopted }],
               status: active,
               classes: { rows: [classRow], onOpen: to("classRecord") },
             },
@@ -384,6 +388,11 @@ export function AdminExperience({
             record: {
               ...record,
               name: pilotClass.title,
+              facts: [...record.facts, { label: "Pinned curriculum", value: pinned }],
+              curriculum: {
+                rows: [{ id: "digital", name: program, version: pinned, adoption: "Pinned", openAllowed: true }],
+                onOpen: () => go("/curriculum/digital"),
+              },
               imageSrc: exampleClassArtwork,
               status: active,
               summary: [{ id: "enrolled", label: "Enrolled", value: String(roster.length) }],

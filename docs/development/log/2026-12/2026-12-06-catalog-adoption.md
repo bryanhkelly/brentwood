@@ -1,0 +1,3 @@
+# Catalog and curriculum adoption
+
+Promoted the catalog into a controlled canonical page. The reference application displays course publications, independent local pilot adoption and the existing class pin. The pilot deployment can adopt the latest saved published version; an already pinned class remains on its first version. Existing program, deployment and class administration surfaces project those records. This is a version-selection demonstration, not replacement of the pilot instructional content or a full native blueprint configuration and approval engine. Additional authored courses remain unadopted. Added persisted readback and browser assertions; exact-revision verification pending.

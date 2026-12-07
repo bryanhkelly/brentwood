@@ -38,6 +38,8 @@ export const storageKey = "brentwood-reference:pilot:v1";
 export type PilotState = {
   curriculum: CurriculumSnapshot;
   authoredCourses: AuthoredCourse[];
+  deploymentCurriculumVersion: number | null;
+  classCurriculumVersion: number | null;
   campaigns: CampaignRecord[];
   outreachPlans: OutreachRecord[];
   outreachHandoff: number | null;
@@ -71,6 +73,8 @@ export function initialState(): PilotState {
   return {
     curriculum: initialCurriculumSnapshot,
     authoredCourses: [],
+    deploymentCurriculumVersion: null,
+    classCurriculumVersion: null,
     campaigns: [],
     outreachPlans: [],
     outreachHandoff: null,
@@ -136,10 +140,20 @@ export function restoreState(raw: string | null): PilotState {
       activities,
       (v) => v === "" || (/^\d+(\.\d+)?$/.test(v) && Number(v) <= 20),
     );
+    const curriculum = restoreCurriculum(value.curriculum);
+    const validVersion = (id: unknown) => curriculum.versions.some((version) => version.id === id);
+    const deploymentCurriculumVersion = validVersion(value.deploymentCurriculumVersion)
+      ? Number(value.deploymentCurriculumVersion)
+      : null;
+    const classCurriculumVersion = validVersion(value.classCurriculumVersion)
+      ? Number(value.classCurriculumVersion)
+      : null;
     const website = restoreWebsite(value.website);
     const outreachPlans = restoreOutreach(value.outreachPlans);
     return reconcileLaunchReadiness({
-      curriculum: restoreCurriculum(value.curriculum),
+      curriculum,
+      deploymentCurriculumVersion,
+      classCurriculumVersion,
       authoredCourses: restoreAuthoredCourses(value.authoredCourses),
       campaigns: restoreCampaigns(value.campaigns),
       outreachPlans,
@@ -385,4 +399,17 @@ export function reconcileLaunchReadiness(state: PilotState): PilotState {
   const enrollment = review && state.website.published !== null && state.launch.enrollment;
   if (!changed && review === state.launch.review && enrollment === state.launch.enrollment) return state;
   return { ...state, launch: { ...state.launch, preparation, review, enrollment } };
+}
+
+export function adoptCurriculum(state: PilotState): PilotState {
+  const version = state.curriculum.published;
+  if (version === null || !state.curriculum.versions.some((item) => item.id === version)) return state;
+  if (state.deploymentCurriculumVersion === version) return state;
+  return { ...state, deploymentCurriculumVersion: version };
+}
+
+export function pinClassCurriculum(state: PilotState): PilotState {
+  if (state.classCurriculumVersion !== null || state.deploymentCurriculumVersion === null) return state;
+  if (!state.curriculum.versions.some((item) => item.id === state.deploymentCurriculumVersion)) return state;
+  return { ...state, classCurriculumVersion: state.deploymentCurriculumVersion };
 }

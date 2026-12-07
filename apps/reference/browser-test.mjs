@@ -193,6 +193,10 @@ try {
   await page.getByRole("button", { name: "AI & Digital Skills", exact: true }).click();
   await page.getByRole("button", { name: "Publish saved curriculum" }).click();
   await page.getByText("Published version 1", { exact: true }).waitFor();
+  await page.goto(origin + "/#/catalog");
+  await page.getByRole("button", { name: "Adopt published version" }).click();
+  await page.getByRole("button", { name: "Pin adopted version to class" }).click();
+  await page.goto(origin + "/#/curriculum/digital");
   await page.reload();
   await page.getByText("Published version 1", { exact: true }).waitFor();
   await page.getByRole("textbox", { name: /Section title/ }).fill("Revised introduction");
@@ -200,6 +204,12 @@ try {
   await page.getByRole("button", { name: "Save draft" }).click();
   await page.getByRole("button", { name: "Publish saved curriculum" }).click();
   await page.getByText("Published version 2", { exact: true }).waitFor();
+  await page.goto(origin + "/#/catalog");
+  await page.getByRole("button", { name: "Adopt published version" }).click();
+  await page.reload();
+  assert.equal(await page.getByRole("button", { name: "Pin adopted version to class" }).isDisabled(), true);
+  await verifySurface("catalog-adoption");
+  await page.goto(origin + "/#/curriculum/digital");
   await page.getByRole("button", { name: "Curriculum library", exact: true }).click();
   await page.getByRole("button", { name: "Create course", exact: true }).click();
   const createCourse = page.getByRole("dialog", { name: "Create course" });
