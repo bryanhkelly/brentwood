@@ -141,6 +141,7 @@ export type LearnerDashboardPageProps = {
   welcome?: { title: string; context: string };
   tasks?: readonly DashboardTask[];
   onTaskOpen?: (id: string) => void;
+  tasksHref?: string;
   releasedGrades?: readonly DashboardPreviewItem[];
   community?: readonly DashboardPreviewItem[];
   contextRail?: ReactNode;
@@ -164,6 +165,7 @@ export function LearnerDashboardPage({
   welcome,
   tasks,
   onTaskOpen,
+  tasksHref,
   releasedGrades,
   community,
   contextRail,
@@ -198,11 +200,11 @@ export function LearnerDashboardPage({
       <QueryState loading={loading && "Loading your learning…"} error={error} onRetry={onRetry}>
         <DashboardLayout
           quickActions={quickActions}
+          featured={featured && <LearnerResumeHero item={featured} onOpen={onOpen} />}
+          tasks={tasks && <DashboardTaskQueue title="Your next steps" items={tasksHref ? tasks.slice(0, 5) : tasks} onOpen={onTaskOpen} action={tasksHref && <Link href={tasksHref}>View all</Link>} />}
           primary={
             <Stack gap="relaxed">
-              {featured && <LearnerResumeHero item={featured} onOpen={onOpen} />}
               {momentum && <LearningMomentum momentum={momentum} />}
-              {tasks && <DashboardTaskQueue title="Your next steps" items={tasks} onOpen={onTaskOpen} />}
               {(releasedGrades || community) && (
                 <Grid columns={2}>
                   {releasedGrades && (
@@ -255,7 +257,7 @@ export function LearnerDashboardPage({
               )}
             </Stack>
           }
-          rail={
+          rail={(contextRail || upcoming) ? (
             <>
               {contextRail}
               {upcoming && (
@@ -264,7 +266,7 @@ export function LearnerDashboardPage({
                 </DashboardPanel>
               )}
             </>
-          }
+          ) : undefined}
         />
       </QueryState>
       {overlays}
