@@ -954,8 +954,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     label,
     items: destinations.filter((entry) => navCategory(entry) === label),
   }));
-  const matchesSearch = (entry: { label: string; detail?: string; keywords?: string }) => {
-    const haystack = [entry.label, entry.detail, entry.keywords].filter(Boolean).join(" ").toLocaleLowerCase();
+  const matchesSearch = (entry: { path?: string; label: string; detail?: string; keywords?: string }) => {
+    const aliases = entry.path === routes.learning.path ? "my classes courses learning portfolio" : "";
+    const haystack = [entry.label, entry.detail, entry.keywords, aliases].filter(Boolean).join(" ").toLocaleLowerCase();
     return searchQuery
       .trim()
       .toLocaleLowerCase()

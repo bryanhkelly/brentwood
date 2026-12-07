@@ -186,7 +186,7 @@ try {
   await page.keyboard.press("Control+k");
   await page.getByRole("combobox", { name: /search/i }).fill("My classes");
   await page
-    .getByRole("option", { name: /My classes/ })
+    .getByRole("option", { name: /My Learning/ })
     .first()
     .waitFor();
   await page.keyboard.press("Enter");
@@ -354,7 +354,7 @@ try {
   await page.getByRole("heading", { name: "Alex", exact: true }).waitFor();
   await verifySurface("account-profile");
   await page.getByRole("link", { name: "Return to workspace", exact: true }).click();
-  await page.getByRole("link", { name: "My classes", exact: true }).click();
+  await page.getByRole("link", { name: "My Learning", exact: true }).click();
   await page.getByRole("heading", { name: "My Learning", exact: true }).waitFor();
   await verifySurface("my-learning");
   await page.getByRole("button", { name: "Open class AI & Digital Skills" }).click();
@@ -591,8 +591,9 @@ try {
   const lifecycleEventUrl = page.url();
   await page.getByRole("button", { name: "Publish event" }).click();
   await page.getByRole("link", { name: "Show in calendar" }).waitFor();
+  await page.goto(origin + "/#/");
   await page.goto(origin + "/#/learning");
-  await page.getByRole("link", { name: "My classes", exact: true }).waitFor();
+  await page.getByRole("link", { name: "My Learning", exact: true }).waitFor();
   await page.goto(lifecycleEventUrl);
   await page.getByRole("button", { name: "Register", exact: true }).click();
   await page.getByText("Your place is confirmed.", { exact: true }).waitFor();
@@ -601,8 +602,9 @@ try {
   await page.goto(lifecycleEventUrl);
   await page.getByRole("button", { name: "Join waitlist" }).click();
   await page.getByText("You are on the waitlist. Vacancies are promoted in queue order.").waitFor();
+  await page.goto(origin + "/#/");
   await page.goto(origin + "/#/learning");
-  await page.getByRole("link", { name: "My classes", exact: true }).waitFor();
+  await page.getByRole("link", { name: "My Learning", exact: true }).waitFor();
   await page.goto(lifecycleEventUrl);
   await page.getByRole("button", { name: "Withdraw registration" }).click();
   await page.goto(origin + "/#/family");
