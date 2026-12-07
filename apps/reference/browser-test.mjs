@@ -1077,6 +1077,7 @@ try {
   await page.getByRole("button", { name: "Issue completion achievement" }).click();
   await page.reload();
   await page.getByRole("table", { name: "Achievement issuance history" }).waitFor();
+  await page.goto(origin + "/#/");
   await page.goto(origin + "/#/learning/credentials");
   await page.getByText("Noncredit workshop completion", { exact: true }).waitFor();
   await verifySurface("confirmed-completion");
@@ -1091,12 +1092,14 @@ try {
   await page.getByLabel("Credential version to issue").selectOption("definition-1-1");
   await page.getByLabel("Simulated credential responsibility").selectOption("reference-issuer");
   await page.getByRole("button", { name: "Issue completion achievement" }).click();
+  await page.goto(origin + "/#/");
   await page.goto(origin + "/#/learning/credentials");
   await page.getByText("Digital skills badge", { exact: true }).waitFor();
   await page.goto(origin + "/#/completion");
   await page.getByLabel("Simulated credential responsibility").selectOption("reference-revoker");
   await page.getByLabel("Revocation reason").fill("Issuer correction");
   await page.getByRole("button", { name: "Revoke award 2" }).click();
+  await page.goto(origin + "/#/");
   await page.goto(origin + "/#/learning/credentials");
   await page.getByRole("row").filter({ hasText: "Digital skills badge" }).getByText("Revoked").waitFor();
 
@@ -1191,6 +1194,7 @@ try {
     ["/registrar", "Enrollment intelligence"],
     ["/site-overview", "Site intelligence"],
     ["/intelligence", "Network intelligence"],
+    ["/executive/shcu", "SHCU executive intelligence"],
     ["/platform/accounts", "Platform intelligence"],
   ]) {
     await page.goto(origin + "/#" + home);
@@ -1228,6 +1232,7 @@ try {
   await page.goto(origin + "/#/completion/demo-leadership");
   await page.getByRole("button", { name: "Confirm noncredit completion" }).click();
   await page.getByRole("button", { name: "Issue completion achievement" }).click();
+  await page.goto(origin + "/#/");
   await page.goto(origin + "/#/learning/credentials");
   await page.getByText("National leadership training completion", { exact: true }).waitFor();
   await page.reload();
@@ -1339,6 +1344,7 @@ try {
   await page.goto(origin + "/#/completion/demo-ministry");
   await page.getByRole("button", { name: "Confirm noncredit completion" }).click();
   await page.getByRole("button", { name: "Issue completion achievement" }).click();
+  await page.goto(origin + "/#/");
   await page.goto(origin + "/#/learning/credentials");
   await page.getByText("Fictional noncredit ministry certificate", { exact: true }).waitFor();
   await page.reload();
@@ -1353,6 +1359,7 @@ try {
   await page.goto(origin + "/#/completion/network-local");
   await page.getByRole("button", { name: "Confirm noncredit completion" }).click();
   await page.getByRole("button", { name: "Issue completion achievement" }).click();
+  await page.goto(origin + "/#/");
   await page.goto(origin + "/#/learning/credentials");
   await page.getByText("Local digital-skills achievement", { exact: true }).waitFor();
   await page.goto(origin + "/#/intelligence");
