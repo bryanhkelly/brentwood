@@ -102,7 +102,11 @@ export function ConferenceExperience({
           ) : undefined
         }
       />
-      <Drawer open={allowed && !!selected} title={booking ? title : "Available appointment"} onClose={() => setSelected("")}>
+      <Drawer
+        open={allowed && !!selected}
+        title={booking ? title : "Available appointment"}
+        onClose={() => setSelected("")}
+      >
         <Stack gap="relaxed">
           {booking && (
             <>
@@ -145,7 +149,10 @@ export function ConferenceExperience({
                       <option value="authorized_participants">Authorized participants</option>
                     </Select>
                   </Field>
-                  <Button disabled={!note.trim()} onClick={() => update(prepareConference(state, booking.id, note, visibility))}>
+                  <Button
+                    disabled={!note.trim()}
+                    onClick={() => update(prepareConference(state, booking.id, note, visibility))}
+                  >
                     Save preparation
                   </Button>
                   <Button

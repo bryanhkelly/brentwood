@@ -32,7 +32,11 @@ export function initialConferences(): ConferenceState {
 export function restoreConferences(raw: unknown): ConferenceState {
   if (!raw || typeof raw !== "object") return initialConferences();
   const value = raw as Partial<ConferenceState>;
-  if (!["none", "draft", "published"].includes(value.series ?? "") || !Array.isArray(value.bookings) || !Array.isArray(value.slots))
+  if (
+    !["none", "draft", "published"].includes(value.series ?? "") ||
+    !Array.isArray(value.bookings) ||
+    !Array.isArray(value.slots)
+  )
     return initialConferences();
   const slots = conferenceSlots.filter((slot) => value.slots?.includes(slot.id)).map((slot) => slot.id);
   const ids = new Set<string>();
