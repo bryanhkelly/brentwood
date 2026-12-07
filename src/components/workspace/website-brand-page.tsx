@@ -164,7 +164,10 @@ export function WebsiteBrandPage({
                 </Select>
               </Field>
               <Field label="Typography">
-                <Select value={draft.typography} onChange={(e) => onDraftChange({ ...draft, typography: e.target.value })}>
+                <Select
+                  value={draft.typography}
+                  onChange={(e) => onDraftChange({ ...draft, typography: e.target.value })}
+                >
                   {typographyOptions.map((item) => (
                     <option key={item} value={item}>
                       {item}
@@ -192,7 +195,10 @@ export function WebsiteBrandPage({
             <Stack>
               {revisions.length > 0 && (
                 <Field label="Revision">
-                  <Select value={String(selected?.id ?? 0)} onChange={(e) => onSelectedIdChange(Number(e.target.value))}>
+                  <Select
+                    value={String(selected?.id ?? 0)}
+                    onChange={(e) => onSelectedIdChange(Number(e.target.value))}
+                  >
                     {revisions.map((revision) => (
                       <option key={revision.id} value={revision.id}>
                         Revision {revision.id}

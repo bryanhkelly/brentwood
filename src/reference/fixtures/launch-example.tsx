@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { initialLaunch, type LaunchSnapshot } from "./site-launch-state";
+import {
+  initialLaunch,
+  launchInterests,
+  launchSiteTypes,
+  launchTiming,
+  restorePlanning,
+  type LaunchSnapshot,
+} from "./site-launch-state";
 import { LaunchWorkspacePage, type LaunchStage, type LaunchWorkspacePageProps, type OperationState } from "../../index";
 
 export function LaunchExample({
@@ -20,6 +27,7 @@ export function LaunchExample({
   const [stage, setStage] = useState<LaunchStage>(initialStage);
   const [local, setLocal] = useState(initialLaunch);
   const current = snapshot ?? local;
+  const [planning, setPlanning] = useState(current.planning);
   const [name, setName] = useState(current.savedName || "Community Learning Center");
   const [localPublished, setPublished] = useState(false);
   const published = websitePublished ?? localPublished;
@@ -39,6 +47,12 @@ export function LaunchExample({
   const setEnrollment = (enrollment: boolean) => change({ enrollment });
   const setGeneration = (next: { kind: LaunchSnapshot["generation"]; detail?: string }) =>
     change({ generation: next.kind });
+  const normalized = restorePlanning(planning);
+  const siteSaved =
+    !!current.planning.site.siteType && JSON.stringify(planning.site) === JSON.stringify(current.planning.site);
+  const programSaved =
+    current.planning.program.interests.length > 0 &&
+    JSON.stringify(planning.program) === JSON.stringify(current.planning.program);
   const prepared = review && generation.kind === "succeeded";
   const canPublish = !!savedName && outreach && prepared;
   return (
@@ -70,6 +84,26 @@ export function LaunchExample({
       onPublish={() => setPublished(true)}
       onEnroll={() => setEnrollment(true)}
       onOpenWebsite={onOpenWebsite}
+      establishment={{
+        draft: planning,
+        onSiteChange: (site) => setPlanning((previous) => ({ ...previous, site })),
+        onProgramChange: (program) => setPlanning((previous) => ({ ...previous, program })),
+        siteTypes: launchSiteTypes,
+        interests: launchInterests,
+        timing: launchTiming,
+        siteSaved,
+        programSaved,
+        canSaveSite: !!normalized.site.siteType && !!normalized.site.host && !!normalized.site.delivery && !siteSaved,
+        canSaveProgram: normalized.program.interests.length > 0 && !programSaved,
+        onSaveSite: () => {
+          change({ planning: { ...current.planning, site: normalized.site } });
+          setPlanning((previous) => ({ ...previous, site: normalized.site }));
+        },
+        onSaveProgram: () => {
+          change({ planning: { ...current.planning, program: normalized.program } });
+          setPlanning((previous) => ({ ...previous, program: normalized.program }));
+        },
+      }}
       stageContent={stageContent}
       footnote="Illustrative local state only. No site, website, approval or enrollment record is created."
     />

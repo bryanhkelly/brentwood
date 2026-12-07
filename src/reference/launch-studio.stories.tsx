@@ -47,4 +47,18 @@ export const Interactive: Story = {
   },
 };
 export const Overview: Story = { render: () => <LaunchExample /> };
+export const Establish: Story = {
+  render: () => <LaunchExample initialStage="Establish" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.selectOptions(canvas.getByLabelText("Site type"), "community-center");
+    await userEvent.type(canvas.getByLabelText("Hosting organization"), "Community Network");
+    await userEvent.selectOptions(canvas.getByLabelText("Delivery preference"), "physical");
+    await userEvent.click(canvas.getByRole("button", { name: "Save site information" }));
+    await expect(canvas.getByText("Site information saved", { exact: true })).toBeVisible();
+    await userEvent.click(canvas.getByRole("checkbox", { name: "Adult Learning", exact: true }));
+    await userEvent.click(canvas.getByRole("button", { name: "Save program intent" }));
+    await expect(canvas.getByText("Program intent saved", { exact: true })).toBeVisible();
+  },
+};
 export const Prepare: Story = { render: () => <LaunchExample initialStage="Prepare" /> };

@@ -5,6 +5,9 @@ import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Grid, Stack } from "../ui/layout";
 import { Input } from "../ui/input";
+import { Select } from "../ui/select";
+import { Textarea } from "../ui/textarea";
+import { SelectionCard } from "./selection-card";
 import { PageFrame, PageHeader } from "./page-frame";
 import { RecordFacts } from "./record-layout";
 import { StatusBadge, Panel } from "./workspace-panel";
@@ -12,6 +15,179 @@ import { Typography } from "../ui/typography";
 
 const stages = ["Overview", "Establish", "Introduce", "Prepare", "Open"] as const;
 export type LaunchStage = (typeof stages)[number];
+
+export type LaunchSiteInformation = {
+  siteType: string;
+  host: string;
+  delivery: string;
+  affiliation: string;
+  purpose: string;
+};
+
+export type LaunchProgramIntent = {
+  interests: readonly string[];
+  audiences: string;
+  timing: readonly string[];
+  experiences: string;
+};
+
+export type LaunchPlanning = {
+  site: LaunchSiteInformation;
+  program: LaunchProgramIntent;
+};
+
+type PlanningOption = { id: string; label: string };
+
+type EstablishmentProps = {
+  draft: LaunchPlanning;
+  onSiteChange: (site: LaunchSiteInformation) => void;
+  onProgramChange: (program: LaunchProgramIntent) => void;
+  siteTypes: readonly PlanningOption[];
+  interests: readonly PlanningOption[];
+  timing: readonly PlanningOption[];
+  canSaveSite: boolean;
+  canSaveProgram: boolean;
+  siteSaved: boolean;
+  programSaved: boolean;
+  onSaveSite: () => void;
+  onSaveProgram: () => void;
+};
+
+function Establishment({
+  draft,
+  onSiteChange,
+  onProgramChange,
+  siteTypes,
+  interests,
+  timing,
+  canSaveSite,
+  canSaveProgram,
+  siteSaved,
+  programSaved,
+  onSaveSite,
+  onSaveProgram,
+}: EstablishmentProps) {
+  const { site, program } = draft;
+  function toggle(values: readonly string[], value: string, checked: boolean) {
+    return checked ? [...new Set([...values, value])] : values.filter((item) => item !== value);
+  }
+  return (
+    <Stack gap="relaxed">
+      <Panel title="Site Information" description="Describe the host, participation model, network and purpose.">
+        <Stack>
+          <Grid columns={2}>
+            <Field label="Site type" required>
+              <Select value={site.siteType} onChange={(e) => onSiteChange({ ...site, siteType: e.target.value })}>
+                <option value="">Select site type</option>
+                {siteTypes.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.label}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Hosting organization" required>
+              <Input
+                value={site.host}
+                maxLength={160}
+                onChange={(e) => onSiteChange({ ...site, host: e.target.value })}
+              />
+            </Field>
+            <Field label="Delivery preference" required>
+              <Select value={site.delivery} onChange={(e) => onSiteChange({ ...site, delivery: e.target.value })}>
+                <option value="">Select delivery preference</option>
+                <option value="physical">In person</option>
+                <option value="digital">Online</option>
+                <option value="both">Both</option>
+              </Select>
+            </Field>
+            <Field label="Network affiliation">
+              <Select value={site.affiliation} onChange={(e) => onSiteChange({ ...site, affiliation: e.target.value })}>
+                <option value="">Not decided</option>
+                <option value="independent">Continue independently</option>
+                <option value="explore">Explore affiliation</option>
+              </Select>
+            </Field>
+          </Grid>
+          <Field label="Purpose and site story" description="Describe the community need, without private participant data.">
+            <Textarea
+              value={site.purpose}
+              rows={4}
+              maxLength={2000}
+              onChange={(e) => onSiteChange({ ...site, purpose: e.target.value })}
+            />
+          </Field>
+          <StatusBadge tone={siteSaved ? "success" : "neutral"}>
+            {siteSaved ? "Site information saved" : "Unsaved site information"}
+          </StatusBadge>
+          <Button className="self-start" disabled={!canSaveSite} onClick={onSaveSite}>
+            Save site information
+          </Button>
+        </Stack>
+      </Panel>
+      <Panel title="Programs & Audiences" description="Capture planning interests, not approved offerings or enrollments.">
+        <Stack>
+          <fieldset>
+            <legend>Program interests</legend>
+            <Grid columns={2} gap="compact">
+              {interests.map((option) => (
+                <SelectionCard
+                  key={option.id}
+                  kind="checkbox"
+                  compact
+                  title={option.label}
+                  checked={program.interests.includes(option.id)}
+                  onChange={(checked) =>
+                    onProgramChange({ ...program, interests: toggle(program.interests, option.id, checked) })
+                  }
+                />
+              ))}
+            </Grid>
+          </fieldset>
+          <Field label="Intended audiences" description="Who do you hope to serve?">
+            <Textarea
+              value={program.audiences}
+              rows={3}
+              maxLength={1000}
+              onChange={(e) => onProgramChange({ ...program, audiences: e.target.value })}
+            />
+          </Field>
+          <fieldset>
+            <legend>Preferred days and times</legend>
+            <Grid columns={2} gap="compact">
+              {timing.map((option) => (
+                <SelectionCard
+                  key={option.id}
+                  kind="checkbox"
+                  compact
+                  title={option.label}
+                  checked={program.timing.includes(option.id)}
+                  onChange={(checked) =>
+                    onProgramChange({ ...program, timing: toggle(program.timing, option.id, checked) })
+                  }
+                />
+              ))}
+            </Grid>
+          </fieldset>
+          <Field label="Experience ideas">
+            <Textarea
+              value={program.experiences}
+              rows={3}
+              maxLength={1000}
+              onChange={(e) => onProgramChange({ ...program, experiences: e.target.value })}
+            />
+          </Field>
+          <StatusBadge tone={programSaved ? "success" : "neutral"}>
+            {programSaved ? "Program intent saved" : "Unsaved program intent"}
+          </StatusBadge>
+          <Button className="self-start" disabled={!canSaveProgram} onClick={onSaveProgram}>
+            Save program intent
+          </Button>
+        </Stack>
+      </Panel>
+    </Stack>
+  );
+}
 
 export type LaunchWorkspacePageProps = {
   stage: LaunchStage;
@@ -41,6 +217,7 @@ export type LaunchWorkspacePageProps = {
   onPublish: () => void;
   onEnroll: () => void;
   onOpenWebsite?: () => void;
+  establishment?: EstablishmentProps;
   stageContent?: Partial<Record<LaunchStage, ReactNode>>;
   footnote?: string;
 };
@@ -74,6 +251,7 @@ export function LaunchWorkspacePage({
   onPublish,
   onEnroll,
   onOpenWebsite,
+  establishment,
   stageContent,
   footnote,
 }: LaunchWorkspacePageProps) {
@@ -166,11 +344,7 @@ export function LaunchWorkspacePage({
                       : { kind: "ready" }
                 }
               />
-              <Button
-                className="self-start"
-                disabled={!canSaveProfile}
-                onClick={onSaveProfile}
-              >
+              <Button className="self-start" disabled={!canSaveProfile} onClick={onSaveProfile}>
                 Save site profile
               </Button>
             </Stack>
@@ -223,11 +397,7 @@ export function LaunchWorkspacePage({
                   </Button>
                 )}
                 {generation.kind === "running" && (
-                  <Button
-                    className="self-start"
-                    variant="outline"
-                    onClick={onObserveResult}
-                  >
+                  <Button className="self-start" variant="outline" onClick={onObserveResult}>
                     Observe example result
                   </Button>
                 )}
@@ -238,11 +408,7 @@ export function LaunchWorkspacePage({
                 <StatusBadge tone={review ? "success" : "attention"}>
                   {review ? "Example review recorded" : "Review required"}
                 </StatusBadge>
-                <Button
-                  className="self-start"
-                  disabled={!canRecordReview}
-                  onClick={onRecordReview}
-                >
+                <Button className="self-start" disabled={!canRecordReview} onClick={onRecordReview}>
                   Record example review
                 </Button>
               </Stack>
@@ -284,17 +450,14 @@ export function LaunchWorkspacePage({
                 <StatusBadge tone={enrollment ? "success" : "neutral"}>
                   {enrollment ? "Enrollment enabled" : "Enrollment not enabled"}
                 </StatusBadge>
-                <Button
-                  className="self-start"
-                  disabled={!canEnroll}
-                  onClick={() => setConfirm("enroll")}
-                >
+                <Button className="self-start" disabled={!canEnroll} onClick={() => setConfirm("enroll")}>
                   Enable enrollment
                 </Button>
               </Stack>
             </Panel>
           </Stack>
         )}
+        {stage === "Establish" && establishment && <Establishment {...establishment} />}
         {stageContent?.[stage]}
         {footnote && (
           <Typography as="p" variant="caption" tone="muted">

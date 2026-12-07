@@ -1,10 +1,63 @@
+import type { LaunchPlanning } from "../../components/workspace/launch-workspace-page";
 import { siteDesigns, siteTemplateContracts } from "./website-template-catalog.ts";
 
 // Synthetic reference projections of the existing CAN OS launch and Becomuna website revision workflows.
 export const palettes = ["signature", "heritage", "forest", "copper", "coastal", "harbor"] as const;
 export const typography = ["editorial", "traditional", "contemporary"] as const;
 
+export const launchSiteTypes = [
+  { id: "community-center", label: "Community center" },
+  { id: "faith-based", label: "Faith-based site" },
+  { id: "school", label: "School" },
+  { id: "virtual", label: "Virtual site" },
+  { id: "other", label: "Other" },
+] as const;
+export const launchInterests = [
+  { id: "grades-6-8", label: "Grades 6–8" },
+  { id: "grades-9-12", label: "Grades 9–12" },
+  { id: "afterschool", label: "After-school" },
+  { id: "summer", label: "Summer & Breaks" },
+  { id: "adult", label: "Adult Learning" },
+  { id: "senior", label: "Older Adult Learning" },
+] as const;
+export const launchTiming = [
+  { id: "weekdays", label: "Weekdays" },
+  { id: "weekends", label: "Weekends" },
+  { id: "daytime", label: "Daytime" },
+  { id: "evenings", label: "Evenings" },
+] as const;
+
+export const initialPlanning: LaunchPlanning = {
+  site: { siteType: "", host: "", delivery: "", affiliation: "", purpose: "" },
+  program: { interests: [], audiences: "", timing: [], experiences: "" },
+};
+
+export function restorePlanning(raw: unknown): LaunchPlanning {
+  const value = raw && typeof raw === "object" ? (raw as Partial<LaunchPlanning>) : {};
+  const text = (input: unknown, max: number) => (typeof input === "string" ? input.trim().slice(0, max) : "");
+  const option = (input: unknown, allowed: readonly string[]) =>
+    typeof input === "string" && allowed.includes(input) ? input : "";
+  const options = (input: unknown, allowed: readonly string[]) =>
+    Array.isArray(input) ? [...new Set(input.filter((item): item is string => allowed.includes(item)))] : [];
+  return {
+    site: {
+      siteType: option(value.site?.siteType, launchSiteTypes.map((item) => item.id)),
+      host: text(value.site?.host, 160),
+      delivery: option(value.site?.delivery, ["physical", "digital", "both"]),
+      affiliation: option(value.site?.affiliation, ["independent", "explore"]),
+      purpose: text(value.site?.purpose, 2000),
+    },
+    program: {
+      interests: options(value.program?.interests, launchInterests.map((item) => item.id)),
+      audiences: text(value.program?.audiences, 1000),
+      timing: options(value.program?.timing, launchTiming.map((item) => item.id)),
+      experiences: text(value.program?.experiences, 1000),
+    },
+  };
+}
+
 export type LaunchSnapshot = {
+  planning: LaunchPlanning;
   savedName: string;
   outreach: boolean;
   review: boolean;
@@ -13,6 +66,7 @@ export type LaunchSnapshot = {
 };
 
 export const initialLaunch: LaunchSnapshot = {
+  planning: initialPlanning,
   savedName: "",
   outreach: false,
   review: false,
@@ -130,5 +184,12 @@ export function restoreLaunch(raw: unknown, websitePublished: boolean): LaunchSn
   const generation =
     outreach && ["queued", "running", "partial", "succeeded"].includes(v.generation ?? "") ? v.generation! : "idle";
   const review = generation === "succeeded" && v.review === true;
-  return { savedName, outreach, generation, review, enrollment: websitePublished && review && v.enrollment === true };
+  return {
+    planning: restorePlanning(v.planning),
+    savedName,
+    outreach,
+    generation,
+    review,
+    enrollment: websitePublished && review && v.enrollment === true,
+  };
 }

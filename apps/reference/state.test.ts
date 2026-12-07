@@ -159,3 +159,18 @@ test("public classroom projection survives reload without private data", () => {
   const invalid = restoreState(JSON.stringify({ ...state, classroom: { join: { code: "real-code" }, prompt: 42 } }));
   assert.deepEqual(invalid.classroom, { join: null, prompt: null });
 });
+
+test("launch site information and program intent survive reload independently", () => {
+  const seed = initialState();
+  const planning = {
+    site: { siteType: "faith-based", host: "Example Church", delivery: "both", affiliation: "explore", purpose: "Skills" },
+    program: { interests: ["adult", "senior"], audiences: "Adult learners", timing: ["evenings"], experiences: "Workshop" },
+  };
+  const restored = restoreState(JSON.stringify({ ...seed, launch: { ...seed.launch, planning } }));
+  assert.deepEqual(restored.launch.planning, planning);
+  assert.equal(restored.launch.enrollment, false);
+  const invalid = restoreState(
+    JSON.stringify({ ...seed, launch: { ...seed.launch, planning: { program: { interests: ["adult", "unknown", "adult"] } } } }),
+  );
+  assert.deepEqual(invalid.launch.planning.program.interests, ["adult"]);
+});
