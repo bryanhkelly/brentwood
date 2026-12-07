@@ -1087,6 +1087,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           Open: (
             <LaunchDestinations
               items={[
+                ...(state.launch.enrollment
+                  ? [{ label: "Continue to site operations", path: routes.siteHome.path, detail: "Run the operating site using the existing site leader dashboard." }]
+                  : []),
                 {
                   label: "Published website preview",
                   path: routes.websitePreview.path,
