@@ -116,6 +116,7 @@ export const FROZEN_FOUNDATION_VALUES = [
   "Grid",
   "GroupRecipientPicker",
   "GuardianDashboardPage",
+  "GuidedExperience",
   "GuidedSetupProgress",
   "GuidedSetupShell",
   "HelpPopover",
@@ -293,6 +294,7 @@ export const FROZEN_FOUNDATION_VALUES = [
   "defaultStrings",
   "formatRecordedTime",
   "formatTimestamp",
+  "initialGuidedExperienceState",
   "useBrentwood",
 ];
 
@@ -409,6 +411,9 @@ export const FROZEN_FOUNDATION_TYPES = [
   "GrantState",
   "GuardianDashboardPageProps",
   "GuardianDashboardSnapshot",
+  "GuideAnnouncement",
+  "GuideDefinition",
+  "GuidedExperienceState",
   "GuidedSetupStep",
   "HierarchyLevel",
   "IdentityReconciliationRecord",
