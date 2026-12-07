@@ -515,10 +515,14 @@ export function accountSectionPath(section: AccountSection) {
   return section === "overview" ? routes.account.path : routes.account.path + "/" + section;
 }
 
-export function calendarPath(date?: string, eventId?: string) {
+export const calendarScopes = ["class", "program", "site", "organization", "faculty", "family"] as const;
+export type CalendarScope = (typeof calendarScopes)[number];
+
+export function calendarPath(date?: string, eventId?: string, scope?: CalendarScope) {
   const params = new URLSearchParams();
   if (date) params.set("date", date);
   if (eventId) params.set("event", eventId);
+  if (scope) params.set("scope", scope);
   return routes.calendar.path + (params.size ? "?" + params.toString() : "");
 }
 
@@ -535,10 +539,12 @@ export function resolveRoute(path: string) {
     const params = new URLSearchParams(path.slice(path.indexOf("?") + 1));
     const date = params.get("date") ?? undefined;
     const eventId = params.get("event") ?? undefined;
+    const scope = calendarScopes.find((item) => item === params.get("scope"));
     return {
       kind: "calendar",
       date: date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined,
       eventId: eventId && eventId.length <= 250 ? eventId : undefined,
+      ...(scope ? { scope } : {}),
     } as const;
   }
   const calendarRecord = /^\/calendar\/(?:events|session)\/([^/?]+)$/.exec(path);

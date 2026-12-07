@@ -3,6 +3,8 @@ import {
   Button,
   CalendarPage,
   CalendarEventDetails,
+  UpcomingEvents,
+  type CalendarRecordReference,
   EventProfilePage,
   Link,
   CalendarSourceFilter,
@@ -43,11 +45,15 @@ import {
   routes,
   serviceEngagementPath,
   staffClassPath,
+  calendarScopes,
+  type CalendarScope,
 } from "./routes";
-import type { PilotState } from "./state";
+import { instructorFor, type PilotState } from "./state";
+import { activities } from "../../src/reference/fixtures/pilot-teaching";
 import { serviceSlots } from "./professional-state";
 
 const demoToday = "2026-12-06";
+const scopeLabels: Record<CalendarScope, string> = { class: "Class calendar", program: "Program schedule", site: "Site calendar", organization: "Organization calendar", faculty: "Faculty schedule", family: "Family calendar" };
 const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const sources = [
   "Classes",
@@ -67,6 +73,9 @@ type Entry = ScheduleEntry & {
   seriesId?: string;
   occurrenceStart?: string;
   cancelled?: boolean;
+  scopes?: readonly CalendarScope[];
+  location?: string;
+  organizer?: string;
 };
 const sourceColors: Record<Source, ScheduleColor> = {
   Classes: "learning",
@@ -131,7 +140,7 @@ function newDraft(owner: Persona, date: string): PersonalCalendarEvent {
   };
 }
 
-function projection(state: PilotState, persona: Persona): Entry[] {
+export function projectCalendar(state: PilotState, persona: Persona): Entry[] {
   const learning = ["dashboard", "family", "teaching", "facilitation", "registrar", "siteHome"].includes(persona);
   const academic = ["dashboard", "family", "teaching", "registrar", "siteHome"].includes(persona);
   const local = ["dashboard", "family", "teaching", "facilitation", "registrar", "siteHome"].includes(persona);
@@ -145,7 +154,9 @@ function projection(state: PilotState, persona: Persona): Entry[] {
         timeLabel: session.timeLabel,
         startMinute: minute(session.start),
         endMinute: minute(session.end),
-        description: session.detail + (session.room ? " · " + session.room : ""),
+        description: session.detail,
+        location: session.room ?? "Community learning center",
+        organizer: instructorFor(state).name,
         sourceLabel: "Classes",
         destination:
           persona === "dashboard"
@@ -162,24 +173,17 @@ function projection(state: PilotState, persona: Persona): Entry[] {
   }
   if (academic) {
     rows.push(
-      {
-        id: "due-a2",
-        date: "2026-12-09",
-        title: "Fact checking",
-        assignmentId: "a2",
+      ...activities.filter((activity) => activity.id === "a2" || activity.id === "a3").map((activity): Entry => ({
+        id: "due-" + activity.id,
+        date: activity.id === "a2" ? "2026-12-09" : "2026-12-14",
+        title: activity.label,
+        assignmentId: activity.id,
         timeLabel: "Due 5:00 PM",
         startMinute: 1020,
         sourceLabel: "Assignments",
-      },
-      {
-        id: "due-a3",
-        date: "2026-12-14",
-        title: "Evidence reflection",
-        assignmentId: "a3",
-        timeLabel: "Due 5:00 PM",
-        startMinute: 1020,
-        sourceLabel: "Assignments",
-      },
+        description: pilotClass.title + " · " + activity.detail,
+        organizer: instructorFor(state).name,
+      })),
       {
         id: "conf-1",
         date: "2026-12-10",
@@ -188,6 +192,8 @@ function projection(state: PilotState, persona: Persona): Entry[] {
         startMinute: 900,
         endMinute: 930,
         sourceLabel: "Conferences",
+        organizer: instructorFor(state).name,
+        location: "Online appointment",
       },
     );
   }
@@ -196,7 +202,9 @@ function projection(state: PilotState, persona: Persona): Entry[] {
       id: "site-1",
       date: "2026-12-12",
       title: "Community learning open house",
-      description: "Main hall",
+      description: "Meet instructors and explore upcoming programs.",
+      location: "Main hall",
+      organizer: "Community Learning Center",
       timeLabel: "10:00 AM–noon",
       startMinute: 600,
       endMinute: 720,
@@ -208,7 +216,9 @@ function projection(state: PilotState, persona: Persona): Entry[] {
       id: "group-1",
       date: "2026-12-09",
       title: "Digital skills study circle",
-      description: "Weekly practice · Room 2",
+      description: "Weekly practice",
+      location: "Room 2",
+      organizer: instructorFor(state).name,
       destination: persona === "family" ? routes.guardianGroups.path : routes.studyGroup.path,
       timeLabel: "4:00–5:00 PM",
       startMinute: 960,
@@ -264,7 +274,28 @@ function projection(state: PilotState, persona: Persona): Entry[] {
     ),
   );
   return rows
-    .map((entry) => ({ ...entry, color: sourceColors[entry.sourceLabel] }))
+    .map((entry): Entry => {
+      const kind: CalendarRecordReference["kind"] =
+        entry.sourceLabel === "Classes" ? "session" :
+        entry.sourceLabel === "Assignments" ? "assignment" :
+        entry.sourceLabel === "Study groups" ? "study-group" :
+        entry.sourceLabel === "Conferences" ? "conference" :
+        entry.sourceLabel === "Professional services" ? "appointment" :
+        entry.sourceLabel === "Observances" ? "observance" :
+        entry.sourceLabel === "Personal" ? "personal" : "event";
+      const scopes: CalendarScope[] =
+        kind === "session" || kind === "assignment" || kind === "study-group"
+          ? ["class", "program", "site", "organization", "faculty", "family"]
+          : kind === "conference" ? ["site", "faculty", "family"]
+          : kind === "event" ? ["site", "organization", "family"]
+          : kind === "appointment" ? ["faculty"] : [];
+      return {
+        ...entry,
+        color: sourceColors[entry.sourceLabel],
+        record: { kind, id: entry.assignmentId ?? entry.seriesId ?? (kind === "appointment" ? entry.id.replace(/^professional-/, "") : entry.id), occurrenceId: entry.id },
+        scopes,
+      };
+    })
     .sort((a, b) => a.date.localeCompare(b.date) || (a.startMinute ?? -1) - (b.startMinute ?? -1));
 }
 
@@ -275,6 +306,7 @@ export function ReferenceCalendar({
   go,
   initialDate,
   eventId,
+  scope,
 }: {
   persona: Persona;
   state: PilotState;
@@ -282,9 +314,10 @@ export function ReferenceCalendar({
   go: (path: string) => void;
   initialDate?: string;
   eventId?: string;
+  scope?: CalendarScope;
 }) {
   const date = initialDate && validCalendarDate(initialDate) ? initialDate : demoToday;
-  const setDate = (value: string) => go(calendarPath(value));
+  const setDate = (value: string) => go(calendarPath(value, undefined, scope));
   const preferenceKey = "brentwood-reference:calendar:" + persona;
   const [preferences] = useState(() => {
     try {
@@ -311,11 +344,12 @@ export function ReferenceCalendar({
     }
   }, [preferenceKey, view, activeSources]);
   const opened = eventId;
-  const setOpened = (id?: string) => go(calendarPath(date, id));
+  const setOpened = (id?: string) => go(calendarPath(date, id, scope));
   const [draft, setDraft] = useState<PersonalCalendarEvent>();
   const [error, setError] = useState("");
-  const events = projection(state, persona);
-  const rows = events.filter(
+  const events = projectCalendar(state, persona);
+  const scopedEvents = scope ? events.filter((entry) => entry.scopes?.includes(scope)) : events;
+  const rows = scopedEvents.filter(
     (event) =>
       activeSources.includes(event.sourceLabel) &&
       (event.title + " " + (event.description ?? "") + " " + event.sourceLabel)
@@ -334,7 +368,7 @@ export function ReferenceCalendar({
     const cell = dateCell(shift(weekStart, i));
     return { ...cell, shortLabel: weekdays[i] + " " + cell.shortLabel };
   });
-  const selected = events.find((event) => event.id === opened);
+  const selected = scopedEvents.find((event) => event.id === opened);
   const primaryLink = selected ? calendarDestination(selected) : undefined;
   const relatedLinks = selected ? calendarRelatedLinks(selected) : [];
   const visibleDraft = draft?.owner === persona ? draft : undefined;
@@ -452,7 +486,7 @@ export function ReferenceCalendar({
         : label(weekStart) + " – " + label(shift(weekStart, 6));
   return (
     <CalendarPage
-      context={personaNames[persona] + " · Community learning and personal schedule"}
+      context={personaNames[persona] + " · " + (scope ? scopeLabels[scope] : "Community learning and personal schedule")}
       state={{ kind: "ready", rows }}
       period={period}
       timezone="Pacific time · Fictional pilot"
@@ -463,7 +497,7 @@ export function ReferenceCalendar({
       view={view}
       onViewChange={setView}
       onDateChange={setDate}
-      onEntryOpen={(entry) => go(calendarPath(entry.date, entry.id))}
+      onEntryOpen={(entry) => go(calendarPath(entry.date, entry.id, scope))}
       onPrevious={() => navigate(-1)}
       onNext={() => navigate(1)}
       onToday={() => setDate(demoToday)}
@@ -480,9 +514,17 @@ export function ReferenceCalendar({
         </Inline>
       }
       filters={
-        <Field label="Search events">
-          <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search calendar" />
-        </Field>
+        <Inline align="end">
+          <Field label="Calendar scope">
+            <Select value={scope ?? ""} onChange={(event) => go(calendarPath(date, undefined, calendarScopes.find((item) => item === event.target.value)))}>
+              <option value="">My calendars</option>
+              {calendarScopes.map((item) => <option key={item} value={item}>{scopeLabels[item]}</option>)}
+            </Select>
+          </Field>
+          <Field label="Search events">
+            <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search calendar" />
+          </Field>
+        </Inline>
       }
       sidebar={
         <Stack>
@@ -496,7 +538,7 @@ export function ReferenceCalendar({
               entries={rows}
               selectedDate={date}
               onDateChange={setDate}
-              onEntryOpen={(entry) => go(calendarPath(entry.date, entry.id))}
+              onEntryOpen={(entry) => go(calendarPath(entry.date, entry.id, scope))}
             />
           </Panel>
           <Panel title="My calendars">
@@ -790,7 +832,7 @@ function calendarRelatedLinks(entry: Entry) {
 /** Full record experience uses the same role-filtered projection as calendar previews. */
 export function CalendarRecordExperience({ id, persona, state }: { id: string; persona: Persona; state: PilotState }) {
   const [tab, setTab] = useState("overview");
-  const entry = projection(state, persona).find((item) => item.id === id);
+  const entry = projectCalendar(state, persona).find((item) => item.id === id);
   const personal = visiblePersonalEvents(state.calendarEvents ?? [], persona).find(
     (event) => event.id === entry?.seriesId,
   );
@@ -815,6 +857,8 @@ export function CalendarRecordExperience({ id, persona, state }: { id: string; p
                   { label: "Date", value: label(entry.date) },
                   { label: "Time", value: entry.timeLabel + " · Pacific time" },
                   { label: "Calendar", value: entry.sourceLabel },
+                  ...(entry.organizer ? [{ label: "Organizer", value: entry.organizer }] : []),
+                  ...(entry.location ? [{ label: "Location", value: entry.location }] : []),
                   ...(personal
                     ? [
                         { label: "Organizer", value: personaNames[personal.owner] },
@@ -828,7 +872,8 @@ export function CalendarRecordExperience({ id, persona, state }: { id: string; p
                       ]
                     : []),
                 ],
-                ...(entry.cancelled ? { status: { label: "Cancelled", tone: "neutral" as const } } : {}),
+                status: { label: entry.cancelled ? "Cancelled" : "Scheduled", tone: entry.cancelled ? "neutral" as const : "info" as const },
+                ...(entry.description ? { agenda: <Typography as="p">{entry.description}</Typography> } : {}),
               },
             }
           : { kind: "restricted", message: "This event is unavailable in your current workspace." }
@@ -855,4 +900,10 @@ export function CalendarRecordExperience({ id, persona, state }: { id: string; p
       }
     />
   );
+}
+
+/** Contextual schedule uses the same projection and authorization as the global workspace. */
+export function ContextCalendar({ state, persona, scope }: { state: PilotState; persona: Persona; scope?: CalendarScope }) {
+  const entries = projectCalendar(state, persona).filter((entry) => entry.date >= demoToday && !entry.cancelled && (!scope || entry.scopes?.includes(scope))).slice(0, 6);
+  return <UpcomingEvents title={scope ? scopeLabels[scope] : "Upcoming events"} entries={entries} calendarHref={"#" + calendarPath(undefined, undefined, scope)} onEntryOpen={(entry) => { window.location.hash = calendarPath(entry.date, entry.id, scope); }} />;
 }

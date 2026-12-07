@@ -40,7 +40,8 @@ import { restoreClassroomLearner } from "../../src/reference/fixtures/classroom-
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
 import { activities } from "../../src/reference/fixtures/pilot-teaching";
 import { launchSchedule } from "../../src/reference/fixtures/site-launch-state";
-import { accountSectionPath, classPath, educatorClassPath, resolveRoute, routes, staffClassPath } from "./routes";
+import { accountSectionPath, calendarPath, classPath, educatorClassPath, resolveRoute, routes, staffClassPath } from "./routes";
+import { ContextCalendar, projectCalendar } from "./calendar";
 import {
   AccountExperience,
   accountIdentity,
@@ -160,18 +161,10 @@ function DemoCalendar({ state }: { state: PilotState }) {
         label={monthLabel}
         weekdays={weekdays}
         cells={cells}
-        entries={[
-          {
-            id: "m3",
-            date: session.date,
-            title: pilotClass.title,
-            timeLabel: session.timeLabel,
-            description: session.detail,
-          },
-        ]}
+        entries={projectCalendar(state, "dashboard")}
         selectedDate={date}
         onDateChange={setDate}
-        onEntryOpen={(entry) => navigate(routes.calendar.path + "/session/" + entry.id)}
+        onEntryOpen={(entry) => navigate(calendarPath(entry.date, entry.id))}
       />
     </DashboardPanel>
   );
@@ -232,6 +225,7 @@ function ClassExperience({ state, update }: { state: PilotState; update: (next: 
         sessionTabId: "overview",
         selectedTab: tab,
         tabs: [
+          { id: "calendar", label: "Calendar", content: <ContextCalendar state={state} persona="dashboard" scope="class" /> },
           {
             id: "overview",
             label: "Overview",
@@ -1085,6 +1079,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         key={route.kind + activeRole + epoch}
         kind={route.kind as SharedKind}
         calendarDate={route.kind === "calendar" && "date" in route ? route.date : undefined}
+        calendarScope={route.kind === "calendar" && "scope" in route ? route.scope : undefined}
         eventId={
           (route.kind === "calendar" || route.kind === "event") && "eventId" in route ? route.eventId : undefined
         }

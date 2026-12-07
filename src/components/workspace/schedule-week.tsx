@@ -15,6 +15,13 @@ export type ScheduleDay = {
 export type ScheduleColor =
   "learning" | "assessment" | "community" | "study" | "conference" | "personal" | "observance" | "service";
 
+/** Source identity is independent of the calendar occurrence and presentation. */
+export type CalendarRecordReference = {
+  kind: "session" | "assignment" | "event" | "study-group" | "conference" | "appointment" | "personal" | "observance";
+  id: string;
+  occurrenceId: string;
+};
+
 export type ScheduleEntry = {
   id: string;
   date: string;
@@ -22,6 +29,7 @@ export type ScheduleEntry = {
   timeLabel: string;
   description?: string;
   sourceLabel?: string;
+  record?: CalendarRecordReference;
   color?: ScheduleColor;
   startMinute?: number;
   endMinute?: number;

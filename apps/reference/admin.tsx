@@ -36,6 +36,7 @@ import {
   exampleSiteArtwork,
 } from "../../src/reference/fixtures/example-record-images";
 import { educatorClassPath, routes } from "./routes";
+import { ContextCalendar } from "./calendar";
 import { guideFor } from "./guidance";
 import { choosePeopleView, restorePeoplePreferences, savePeopleView, type PeoplePreferences } from "./people-view";
 import { practiceSiteName } from "./educator-state";
@@ -246,6 +247,7 @@ export function AdminExperience({
       return (
         <OrganizationRecordPage
           {...tabProps}
+          additionalTabs={[{ id: "calendar", label: "Calendar", content: <ContextCalendar state={state} persona="siteHome" scope="organization" /> }]}
           state={{
             kind: "ready",
             record: {
@@ -436,6 +438,7 @@ export function AdminExperience({
       return (
         <SiteProfilePage
           {...tabProps}
+          additionalTabs={[{ id: "calendar", label: "Calendar", content: <ContextCalendar state={state} persona="siteHome" scope="site" /> }]}
           state={{
             kind: "ready",
             record: {
@@ -525,6 +528,7 @@ export function AdminExperience({
       return (
         <ProgramProfilePage
           {...tabProps}
+          additionalTabs={[{ id: "calendar", label: "Calendar", content: <ContextCalendar state={state} persona="siteHome" scope="program" /> }]}
           state={{
             kind: "ready",
             record: {
@@ -626,6 +630,7 @@ export function AdminExperience({
       return (
         <ClassAdministrationPage
           {...tabProps}
+          additionalTabs={[{ id: "calendar", label: "Calendar", content: <ContextCalendar state={state} persona="siteHome" scope="class" /> }]}
           state={{
             kind: "ready",
             record: {

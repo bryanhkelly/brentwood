@@ -20,6 +20,7 @@ import { exampleClassArtwork } from "../../src/reference/fixtures/example-record
 import { enrolledPeople, instructorFor, type PilotState } from "./state";
 import { licensedMaterials, licensingCourses } from "./licensing-state";
 import { routes, staffClassPath } from "./routes";
+import { ContextCalendar } from "./calendar";
 
 export type StaffMode = "instructor" | "facilitator";
 
@@ -185,11 +186,12 @@ export function StaffClass({
         setNotice("");
       }}
       overviewContent={
-        <Panel title="Next session" description="Digital evidence">
-          <Button variant="outline" onClick={() => setTab("attendance")}>
-            Open attendance
-          </Button>
-        </Panel>
+        <Stack>
+          <Panel title="Next session" description="Digital evidence">
+            <Button variant="outline" onClick={() => setTab("attendance")}>Open attendance</Button>
+          </Panel>
+          <ContextCalendar state={state} persona={facilitator ? "facilitation" : "teaching"} scope="class" />
+        </Stack>
       }
       resources={
         !facilitator && materials.length > 0 ? (

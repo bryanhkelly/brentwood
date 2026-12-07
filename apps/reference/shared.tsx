@@ -15,7 +15,7 @@ import {
 } from "@becomuna/brentwood";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning";
 import { activities } from "../../src/reference/fixtures/pilot-teaching";
-import { routes, accountSectionPath, assignmentPath, calendarPath } from "./routes";
+import { routes, accountSectionPath, assignmentPath, calendarPath, type CalendarScope } from "./routes";
 import {
   notificationItems,
   changeNotificationStatus,
@@ -47,6 +47,7 @@ export function SharedExperience({
   update,
   go,
   calendarDate,
+  calendarScope,
   eventId,
   assignmentId,
   notificationValues = {},
@@ -61,6 +62,7 @@ export function SharedExperience({
   update: (next: PilotState) => void;
   go: (path: string) => void;
   calendarDate?: string;
+  calendarScope?: CalendarScope;
   eventId?: string;
   assignmentId?: string;
   notificationValues?: Record<string, string>;
@@ -289,6 +291,7 @@ export function SharedExperience({
         update={update}
         go={go}
         initialDate={calendarDate}
+        scope={calendarScope}
         eventId={eventId}
       />
     );

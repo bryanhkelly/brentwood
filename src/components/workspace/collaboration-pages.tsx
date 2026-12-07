@@ -13,7 +13,7 @@ import { Notice } from "./notice";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
 import { RecordFacts, type RecordFact } from "./record-layout";
-import { WeeklyAgenda } from "./schedule-week";
+import { WeeklyAgenda, type ScheduleEntry } from "./schedule-week";
 import { Avatar, Panel, StatusBadge, type StatusTone } from "./workspace-panel";
 
 type Status = { label: string; tone: StatusTone };
@@ -214,6 +214,37 @@ function SurfaceLink({ href, label }: { href: string; label: string }) {
     <div className="border border-border bg-muted/30 p-3">
       <Link href={href}>{label}</Link>
     </div>
+  );
+}
+
+/** Compact schedule surface shared by dashboards and contextual record tabs. */
+export function UpcomingEvents({
+  entries,
+  title = "Upcoming events",
+  calendarHref,
+  onEntryOpen,
+}: {
+  entries: readonly ScheduleEntry[];
+  title?: string;
+  calendarHref: string;
+  onEntryOpen: (entry: ScheduleEntry) => void;
+}) {
+  return (
+    <Panel title={title} actions={<Link href={calendarHref}>View calendar</Link>}>
+      {entries.length ? (
+        <ul className="divide-y divide-border">
+          {entries.map((entry) => (
+            <li key={entry.id} className="py-2">
+              <Stack gap="compact">
+                <Typography variant="caption" tone="muted">{entry.date} · {entry.timeLabel} · {entry.sourceLabel}</Typography>
+                <Button variant="ghost" className="h-auto justify-start px-0 text-start whitespace-normal" onClick={() => onEntryOpen(entry)}>{entry.title}</Button>
+                {entry.description && <Typography variant="caption" tone="muted">{entry.description}</Typography>}
+              </Stack>
+            </li>
+          ))}
+        </ul>
+      ) : <EmptyState title="No upcoming events" />}
+    </Panel>
   );
 }
 
