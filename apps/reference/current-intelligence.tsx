@@ -3,7 +3,7 @@ import {
   Button, DirectoryTable, Grid, MetricCard, Notice, PageFrame, PageHeader,
   RecordFacts, ReportChart, Select, Field, Stack, type ReportMeasureContext,
 } from "@becomuna/brentwood";
-import { formatReportValue } from "../../src/components/workspace/report-value-format";
+import { formatReportValue } from "@becomuna/brentwood";
 import { currentIntelligence, type IntelligenceKind } from "./reporting-state";
 import type { PilotState } from "./state";
 import { routes } from "./routes";

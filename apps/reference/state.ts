@@ -1,3 +1,4 @@
+import { initialResources, restoreResources, type ResourceState } from "./resource-state.ts";
 import { initialMessages, restoreMessageWorkspace, type MessageWorkspace } from "./message-state.ts";
 import {
   demoOfferings,
@@ -171,6 +172,7 @@ export type PilotState = {
   professional: ProfessionalState;
   opportunities: OpportunityState;
   licensing: LicensingState;
+  resources: ResourceState;
   educatorCurriculum: CurriculumSnapshot;
   educatorAuthoredCourses: AuthoredCourse[];
   educatorPrivateProfile: ProfileVersion;
@@ -302,6 +304,7 @@ export function initialState(): PilotState {
     professional: initialProfessional(),
     opportunities: initialOpportunities(),
     licensing: initialLicensing(),
+    resources: initialResources(),
     educatorCurriculum: structuredClone(independentCurriculumSeed),
     educatorAuthoredCourses: [],
     educatorPrivateProfile: { ...independentProfile },
@@ -456,6 +459,7 @@ export function restoreState(raw: string | null): PilotState {
       professional: restoreProfessional(value.professional),
       opportunities: restoreOpportunities(value.opportunities, practice),
       licensing: restoreLicensing(value.licensing, licensingCourses(educatorCurriculum, educatorAuthoredCourses)),
+      resources: restoreResources(value.resources),
       educatorCurriculum,
       educatorAuthoredCourses,
       educatorPrivateProfile: restoreProfile(value.educatorPrivateProfile, independentProfile),

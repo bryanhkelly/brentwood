@@ -1,0 +1,62 @@
+import { useState } from "react";
+import { Button, Field, Input, Notice, Panel, RecordFacts, Select, Stack, Textarea, Typography } from "@becomuna/brentwood";
+import { pilotLessons } from "../../src/reference/fixtures/pilot-learning";
+import { beginResourceUpload, resolveResourceUpload, createDocumentVersion, pinResourceVersion, lessonResources, registerExternalResource, issueResourceGrant, revokeResourceGrant, resourceGrantActive, type ResourcePurpose } from "./resource-state";
+import type { PilotState } from "./state";
+
+export function LearnerResources({ state, lesson }: { state: PilotState; lesson: string }) {
+  const rows = lessonResources(state.resources, lesson);
+  return <Stack gap="relaxed">{rows.length ? rows.map((row) => <Panel key={row.id} title={row.title} description={"Pinned revision " + row.revision}><Typography as="p">{row.body}</Typography></Panel>) : <Notice>No resources have been attached to this lesson.</Notice>}</Stack>;
+}
+
+export function StaffResources({ state, update }: { state: PilotState; update: (next: PilotState) => void }) {
+  const resources = state.resources;
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [documentId, setDocumentId] = useState("");
+  const [lesson, setLesson] = useState("intro");
+  const [url, setUrl] = useState("");
+  const [externalTitle, setExternalTitle] = useState("");
+  const [purpose, setPurpose] = useState<ResourcePurpose>("instruction");
+  const [now, setNow] = useState(() => Date.now());
+  const set = (next: typeof resources) => update({ ...state, resources: next });
+  const documents = resources.documents.filter((row) => row.owner === "community");
+  const selected = documents.find((row) => row.id === documentId);
+  return <Stack gap="relaxed">
+    <Notice>Fictional resource management. Enter only example text or example links. Verification is simulated; no files are uploaded, provider access checked, or secrets retained.</Notice>
+    <Panel title="Document preparation" description="Stage example content, verify the upload and create an immutable version.">
+      <Stack>
+        <Field label="Document title"><Input value={title} maxLength={200} onChange={(event) => setTitle(event.target.value)} /></Field>
+        <Field label="Example document content"><Textarea value={body} maxLength={12000} onChange={(event) => setBody(event.target.value)} /></Field>
+        <Button disabled={!title.trim() || !body.trim()} onClick={() => { set(beginResourceUpload(resources, "community", title, body)); setTitle(""); setBody(""); }}>Stage example upload</Button>
+        <Field label="Version destination"><Select value={documentId} onChange={(event) => setDocumentId(event.target.value)}><option value="">New document</option>{documents.map((row) => <option key={row.id} value={row.id}>{row.versions.at(-1)?.title}</option>)}</Select></Field>
+        {resources.uploads.filter((row) => row.owner === "community" && !resources.documents.some((doc) => doc.versions.some((version) => version.uploadId === row.id))).map((row) => <Panel key={row.id} title={row.title}>
+          <Stack><RecordFacts items={[{ label: "Upload", value: row.id }, { label: "State", value: row.state }]} />
+            {row.state === "pending" && <><Button onClick={() => set(resolveResourceUpload(resources, "community", row.id, "verified"))}>Record simulated verification</Button><Button variant="outline" onClick={() => set(resolveResourceUpload(resources, "community", row.id, "cancelled"))}>Cancel upload</Button></>}
+            {row.state === "verified" && <Button onClick={() => set(createDocumentVersion(resources, "community", row.id, documentId || null, selected?.versions.length ?? 0))}>Create document version</Button>}
+          </Stack>
+        </Panel>)}
+      </Stack>
+    </Panel>
+    <Panel title="Class resource versions">
+      <Stack>
+        <Field label="Attach to lesson"><Select value={lesson} onChange={(event) => setLesson(event.target.value)}>{pilotLessons.map((row) => <option key={row.id} value={row.id}>{row.title}</option>)}</Select></Field>
+        {documents.map((doc) => <Panel key={doc.id} title={doc.versions.at(-1)?.title ?? doc.id}><Stack>{doc.versions.map((version) => <Stack key={version.id}><RecordFacts items={[{ label: "Revision", value: String(version.revision) }, { label: "Resource", value: version.title }, { label: "Attachment", value: resources.pins.some((pin) => pin.lesson === lesson && pin.versionId === version.id) ? "Pinned" : "Not pinned" }]} /><Button variant="outline" onClick={() => set(pinResourceVersion(resources, "community", lesson, doc.id, version.id))}>Attach revision {version.revision}</Button></Stack>)}</Stack></Panel>)}
+      </Stack>
+    </Panel>
+    <Panel title="External resource registry" description="Simulate organization-owned registration and cross-organization purpose grants.">
+      <Stack>
+        <Field label="External resource title"><Input value={externalTitle} maxLength={200} onChange={(event) => setExternalTitle(event.target.value)} /></Field>
+        <Field label="Example HTTPS URL"><Input value={url} onChange={(event) => setUrl(event.target.value)} /></Field>
+        <Button disabled={registerExternalResource(resources, "community", externalTitle, url) === resources} onClick={() => { set(registerExternalResource(resources, "community", externalTitle, url)); setUrl(""); setExternalTitle(""); }}>Register external resource</Button>
+        <Field label="Partner grant purpose"><Select value={purpose} onChange={(event) => setPurpose(event.target.value as ResourcePurpose)}>{["instruction", "meeting", "website", "distribution"].map((item) => <option key={item}>{item}</option>)}</Select></Field>
+        <Button variant="outline" onClick={() => setNow(Date.now())}>Refresh grant status</Button>
+        {resources.external.filter((row) => row.owner === "community").map((row) => <Panel key={row.id} title={row.title}><Stack>
+          <RecordFacts items={[{ label: "Provider", value: row.provider }, { label: "Kind", value: row.kind }, { label: "Canonical descriptor", value: row.canonicalUrl }, { label: "Provider access", value: "Unknown — not verified" }]} />
+          <Button disabled={issueResourceGrant(resources, "community", row.id, "partner", purpose, now, now + 86400000) === resources} onClick={() => set(issueResourceGrant(resources, "community", row.id, "partner", purpose, now, now + 86400000))}>Issue one-day partner grant</Button>
+          {resources.grants.filter((grant) => grant.resourceId === row.id).map((grant) => <Stack key={grant.id}><RecordFacts items={[{ label: "Purpose", value: grant.purpose }, { label: "Grantee", value: grant.grantee }, { label: "State", value: grant.revoked ? "Revoked" : resourceGrantActive(grant, now) ? "Active" : "Expired or not yet active" }]} /><Button variant="outline" disabled={grant.revoked} onClick={() => set(revokeResourceGrant(resources, "community", grant.id))}>Revoke {grant.id}</Button></Stack>)}
+        </Stack></Panel>)}
+      </Stack>
+    </Panel>
+  </Stack>;
+}

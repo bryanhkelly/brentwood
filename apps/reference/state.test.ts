@@ -1879,3 +1879,30 @@ test("current intelligence uses funding and enrollment evidence without inventin
   assert.equal(sensitive.find((row) => row.id === "survey_response_records")?.value, null);
   assert.equal(sensitive.find((row) => row.id === "attendance_present_or_late_rate")?.value, null);
 });
+
+test("resources require verification, pin immutable revisions and revoke purpose grants", async () => {
+  const { initialResources, beginResourceUpload, resolveResourceUpload, createDocumentVersion, pinResourceVersion, lessonResources, registerExternalResource, issueResourceGrant, revokeResourceGrant, resourceGrantActive, restoreResources } = await import("./resource-state.ts");
+  const seed = initialResources();
+  const staged = beginResourceUpload(seed, "community", "New checklist", "New fictional content");
+  assert.equal(createDocumentVersion(staged, "community", "upload-2", "document-1", 1), staged);
+  assert.equal(resolveResourceUpload(staged, "partner", "upload-2", "verified"), staged);
+  const verified = resolveResourceUpload(staged, "community", "upload-2", "verified");
+  assert.equal(createDocumentVersion(verified, "community", "upload-2", "document-1", 0), verified);
+  const saved = createDocumentVersion(verified, "community", "upload-2", "document-1", 1);
+  assert.equal(lessonResources(saved, "intro")[0]?.revision, 1);
+  assert.equal(pinResourceVersion(saved, "partner", "intro", "document-1", "document-1-v2"), saved);
+  const pinned = pinResourceVersion(saved, "community", "intro", "document-1", "document-1-v2");
+  assert.equal(lessonResources(pinned, "intro")[0]?.body, "New fictional content");
+  assert.equal(registerExternalResource(pinned, "community", "Bad", "http://localhost"), pinned);
+  const registered = registerExternalResource(pinned, "community", "Example meeting", "https://zoom.us/j/123456789?pwd=SECRET");
+  assert.equal(registered.external[0]?.canonicalUrl, "https://zoom.us/j/123456789");
+  assert.equal(JSON.stringify(registered).includes("SECRET"), false);
+  assert.equal(issueResourceGrant(registered, "partner", "external-1", "community", "meeting", 0, 100), registered);
+  const granted = issueResourceGrant(registered, "community", "external-1", "partner", "meeting", 0, 100);
+  assert.equal(resourceGrantActive(granted.grants[0]!, 99), true);
+  assert.equal(resourceGrantActive(granted.grants[0]!, 100), false);
+  assert.equal(revokeResourceGrant(granted, "partner", "grant-1"), granted);
+  const revoked = revokeResourceGrant(granted, "community", "grant-1");
+  assert.equal(resourceGrantActive(revoked.grants[0]!, 99), false);
+  assert.deepEqual(restoreResources(revoked), revoked);
+});

@@ -1,3 +1,4 @@
+import { StaffResources } from "./resources";
 import { useState } from "react";
 import {
   Button,
@@ -253,8 +254,9 @@ export function StaffClass({
         </Stack>
       }
       resources={
-        !facilitator && materials.length > 0 ? (
+        !facilitator ? (
           <Stack gap="relaxed">
+            <StaffResources state={state} update={update} />
             {materials.map(({ license, listing, items }) => (
               <Panel
                 key={license.id}

@@ -86,6 +86,7 @@ import {
 } from "./home-intelligence";
 import { extendedPages } from "./extended";
 import { CurrentIntelligence } from "./current-intelligence";
+import { LearnerResources } from "./resources";
 import { ConferenceExperience } from "./conferences";
 import { CommunityEventsExperience } from "./events";
 import { eventCounts, publicEvents } from "./event-state";
@@ -276,7 +277,7 @@ function ClassExperience({
           {
             id: "resources",
             label: "Resources",
-            content: <Typography as="p">Session worksheet and practice guide.</Typography>,
+            content: <LearnerResources state={state} lesson={lesson.id} />,
           },
           {
             id: "notes",
