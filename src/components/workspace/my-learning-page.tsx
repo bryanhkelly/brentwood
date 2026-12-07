@@ -14,6 +14,8 @@ export type MyLearningClass = {
   id: string;
   title: string;
   description?: string;
+  organization?: string;
+  participation?: string;
   dates: string;
   delivery: string;
   status: { label: string; tone: StatusTone };
@@ -30,6 +32,8 @@ export type MyLearningPageProps = {
   actions?: ReactNode;
   relatedNavigation?: ReactNode;
   overview?: ReactNode;
+  achievements?: ReactNode;
+  learnerName?: string;
   onRetry?: () => void;
   onOpen: (id: string) => void;
 };
@@ -43,13 +47,15 @@ export function MyLearningPage({
   actions,
   relatedNavigation,
   overview,
+  achievements,
+  learnerName,
   onRetry,
   onOpen,
 }: MyLearningPageProps) {
   const titleId = useId();
   const [filter, setFilter] = useState<"all" | "active" | "completed">("all");
   const completed = classes.filter((item) => item.status.label === "Completed");
-  const active = classes.filter((item) => item.status.label !== "Completed");
+  const active = classes.filter((item) => item.status.label === "In progress");
   const visible = filter === "all" ? classes : filter === "active" ? active : completed;
   return (
     <PageFrame width="wide" id="main-content" aria-labelledby={titleId}>
@@ -57,24 +63,37 @@ export function MyLearningPage({
         titleId={titleId}
         eyebrow="Learning"
         title="My Learning"
-        subtitle="Your learning journey, progress and accomplishments."
+        subtitle={learnerName ? `${learnerName} · Your learning journey, progress and accomplishments.` : "Your learning journey, progress and accomplishments."}
         actions={actions}
       />
       <Stack gap="relaxed" className="mt-6">
         {relatedNavigation}
         {overview}
+        {!loading && !error && achievements}
         {!loading && !error && (
           <Grid columns={3}>
-            {[{ label: "Total classes", value: classes.length }, { label: "In progress", value: active.length }, { label: "Completed", value: completed.length }].map((metric) => (
+            {[
+              { label: "Total classes", value: classes.length },
+              { label: "In progress", value: active.length },
+              { label: "Completed", value: completed.length },
+            ].map((metric) => (
               <Surface key={metric.label} tone="panel" padding="relaxed">
-                <Stack><Typography as="h2" variant="subheading">{metric.value}</Typography><Typography as="p" tone="muted">{metric.label}</Typography></Stack>
+                <Stack>
+                  <Typography as="h2" variant="subheading">{metric.value}</Typography>
+                  <Typography as="p" tone="muted">{metric.label}</Typography>
+                </Stack>
               </Surface>
             ))}
           </Grid>
         )}
         <Inline>
           {(["all", "active", "completed"] as const).map((value) => (
-            <Button key={value} variant={filter === value ? undefined : "outline"} aria-pressed={filter === value} onClick={() => setFilter(value)}>
+            <Button
+              key={value}
+              variant={filter === value ? undefined : "outline"}
+              aria-pressed={filter === value}
+              onClick={() => setFilter(value)}
+            >
               {value === "all" ? "All classes" : value === "active" ? "In progress" : "Completed"}
             </Button>
           ))}
@@ -100,6 +119,8 @@ export function MyLearningPage({
                   <Typography as="h2" variant="subheading">
                     {item.title}
                   </Typography>
+                  {item.organization && <Typography as="p" tone="muted">{item.organization}</Typography>}
+                  {item.participation && <Typography as="p" variant="caption">{item.participation}</Typography>}
                   {item.description && <Typography as="p">{item.description}</Typography>}
                   <Typography as="p" variant="caption" tone="muted">
                     {item.delivery} · {item.dates}
