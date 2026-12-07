@@ -2,9 +2,12 @@ import { useState } from "react";
 import {
   ArtifactPreview,
   Button,
+  Field,
+  Grid,
   PageFrame,
   PageHeader,
   RecordFacts,
+  Select,
   Stack,
   Typography,
   WebsiteBrandPage,
@@ -70,7 +73,7 @@ export function WebsiteBrandExample({
       onWithdraw={() => update({ ...state, published: null })}
       onReturn={onReturn}
       onPublicPreview={onPublicPreview}
-      footnote="Fictional site content and palette selections only. This is a local content preview, not a hosted branded template or public website."
+      footnote="Fictional saved content with page and viewport previews. Template and palette labels are not a hosted branded renderer."
     />
   );
 }
@@ -98,26 +101,85 @@ function TemplateWireframe({ design }: { design: string }) {
 }
 
 function WebsitePreviewContent({ content }: { content: ReturnType<typeof initialWebsiteDraft> }) {
+  const [page, setPage] = useState("home");
+  const [viewport, setViewport] = useState("desktop");
   return (
     <Stack gap="standard">
-      <Typography as="h3" variant="section">
-        {content.identity}
-      </Typography>
-      <Typography as="p">{content.about}</Typography>
-      <RecordFacts
-        items={[
-          { label: "Program", value: "AI & Digital Skills" },
-          { label: "Featured faculty", value: content.faculty },
-          { label: "Contact", value: content.contact },
-          {
-            label: "Template contract",
-            value: siteTemplateContracts.find((item) => item.code === content.templateCode)?.name,
-          },
-          { label: "Structural design", value: siteDesigns.find((item) => item.id === content.designId)?.name },
-          { label: "Palette", value: content.palette },
-          { label: "Typography", value: content.typography },
-        ]}
-      />
+      <Grid columns={2}>
+        <Field label="Preview page">
+          <Select value={page} onChange={(event) => setPage(event.target.value)}>
+            <option value="home">Home</option>
+            <option value="about">About us</option>
+            <option value="leadership">Leadership</option>
+            <option value="programs">Programs</option>
+            <option value="contact">Contact</option>
+          </Select>
+        </Field>
+        <Field label="Preview viewport">
+          <Select value={viewport} onChange={(event) => setViewport(event.target.value)}>
+            <option value="desktop">Desktop</option>
+            <option value="mobile">Mobile</option>
+          </Select>
+        </Field>
+      </Grid>
+      <div className={viewport === "mobile" ? "mx-auto w-full max-w-80" : "w-full"}>
+        <Stack gap="standard">
+          <Typography as="h3" variant="section">
+            {content.identity}
+          </Typography>
+          <Stack gap="compact">
+            <Typography as="span" tone="muted" variant="caption">
+              {siteDesigns.find((item) => item.id === content.designId)?.name}
+            </Typography>
+            <Typography as="span" tone="muted" variant="caption">
+              {content.palette} · {content.typography}
+            </Typography>
+          </Stack>
+          {page === "home" && (
+            <Stack>
+              <Typography as="h4" variant="subheading">
+                {content.heroHeadline || "Welcome"}
+              </Typography>
+              <Typography as="p">{content.welcomeMessage || content.about}</Typography>
+              {content.vision && <Typography as="p">{content.vision}</Typography>}
+              <RecordFacts
+                items={[
+                  { label: "Program", value: "AI & Digital Skills" },
+                  { label: "Featured faculty", value: content.faculty },
+                  { label: "Contact", value: content.contact },
+                  {
+                    label: "Template contract",
+                    value: siteTemplateContracts.find((item) => item.code === content.templateCode)?.name,
+                  },
+                ]}
+              />
+            </Stack>
+          )}
+          {page === "about" && (
+            <Stack>
+              <Typography as="h4" variant="subheading">
+                About us
+              </Typography>
+              <Typography as="p">{content.about}</Typography>
+              {content.communityStory && <Typography as="p">{content.communityStory}</Typography>}
+              {content.vision && <Typography as="p">{content.vision}</Typography>}
+            </Stack>
+          )}
+          {page === "leadership" && (
+            <Stack>
+              <Typography as="h4" variant="subheading">
+                Leadership
+              </Typography>
+              <RecordFacts items={[{ label: "Featured faculty", value: content.faculty }]} />
+              {content.leadershipWelcome && <Typography as="p">{content.leadershipWelcome}</Typography>}
+            </Stack>
+          )}
+          {page === "programs" && (
+            <RecordFacts items={[{ label: "Reference program", value: "AI & Digital Skills" }]} />
+          )}
+          {page === "contact" && <RecordFacts items={[{ label: "Public contact", value: content.contact }]} />}
+        </Stack>
+      </div>
     </Stack>
   );
 }
