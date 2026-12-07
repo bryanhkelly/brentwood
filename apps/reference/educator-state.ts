@@ -156,6 +156,7 @@ export type PracticeOffering = {
   agreementId: string | null;
   payment: "none" | "collected" | "settled";
   attendance: Record<string, string>;
+  completedActivityIds?: string[];
 };
 export type PracticeState = {
   affiliations: Record<PracticeSite, Affiliation>;
@@ -260,7 +261,8 @@ export function restorePractice(
       item.course === "ai-business-curriculum"
         ? curriculum
         : authored.find((course) => course.id === item.course)?.curriculum;
-    if (!snapshot?.versions.some((version) => version.id === item.version)) continue;
+    const pinned = snapshot?.versions.find((version) => version.id === item.version);
+    if (!pinned) continue;
     const agreement = agreements.find(
       (entry) => entry.id === item.agreementId && entry.site === item.site && entry.status === "accepted",
     );
@@ -276,6 +278,12 @@ export function restorePractice(
         : "none";
     const registered =
       item.status === "published" && item.registered === true && (item.tuition === 0 || payment !== "none");
+    const completedActivityIds =
+      registered && Array.isArray(item.completedActivityIds)
+        ? pinned.items
+            .filter((activity) => item.completedActivityIds?.includes(activity.id))
+            .map((activity) => activity.id)
+        : [];
     offerings.push({
       id: item.id,
       site: item.site,
@@ -289,6 +297,7 @@ export function restorePractice(
       registered,
       agreementId: agreement?.id ?? null,
       payment,
+      ...(completedActivityIds.length ? { completedActivityIds } : {}),
       attendance:
         registered && item.attendance
           ? Object.fromEntries(
@@ -381,6 +390,42 @@ export function registerPracticeLearner(state: PracticeState, id: string): Pract
   return {
     ...state,
     offerings: state.offerings.map((offering) => (offering.id === id ? { ...offering, registered: true } : offering)),
+  };
+}
+
+export function practiceCurriculumVersion(
+  offering: PracticeOffering,
+  curriculum: CurriculumSnapshot,
+  authored: readonly AuthoredCourse[] = [],
+) {
+  const snapshot =
+    offering.course === "ai-business-curriculum"
+      ? curriculum
+      : authored.find((course) => course.id === offering.course)?.curriculum;
+  return snapshot?.versions.find((version) => version.id === offering.version);
+}
+
+export function completePracticeActivity(
+  state: PracticeState,
+  offeringId: string,
+  activityId: string,
+  curriculum: CurriculumSnapshot,
+  authored: readonly AuthoredCourse[] = [],
+): PracticeState {
+  const offering = state.offerings.find((item) => item.id === offeringId);
+  if (!offering?.registered || offering.status !== "published") return state;
+  const pinned = practiceCurriculumVersion(offering, curriculum, authored);
+  if (!pinned?.items.some((item) => item.id === activityId)) return state;
+  const completed = new Set(offering.completedActivityIds ?? []);
+  if (completed.has(activityId)) return state;
+  completed.add(activityId);
+  return {
+    ...state,
+    offerings: state.offerings.map((item) =>
+      item.id === offeringId
+        ? { ...item, completedActivityIds: pinned.items.filter((row) => completed.has(row.id)).map((row) => row.id) }
+        : item,
+    ),
   };
 }
 

@@ -1,9 +1,12 @@
 import { useState } from "react";
 import { TeachingClassSwitcher } from "./teaching";
+import { PinnedCurriculum } from "./class-materials";
 import {
   ActionDialog,
   Button,
   ClassRegistrationPage,
+  LearnerClassPage,
+  NotFoundPage,
   Notice,
   PageFrame,
   PageHeader,
@@ -16,7 +19,9 @@ import {
 import { exampleClassArtwork } from "../../src/reference/fixtures/example-record-images";
 import {
   canSimulatePayment,
+  completePracticeActivity,
   money,
+  practiceCurriculumVersion,
   practiceMeetings,
   practiceSiteName,
   registerPracticeLearner,
@@ -24,8 +29,7 @@ import {
   simulatePayment,
   tuitionLabel,
 } from "./educator-state";
-import { educatorCourses } from "./curriculum";
-import { educatorCoursePath, routes } from "./routes";
+import { classPath, educatorClassPath, educatorCoursePath, routes } from "./routes";
 import { siteProjection, type PilotState } from "./state";
 
 type Props = { id: string; state: PilotState; update: (next: PilotState) => void; go: (path: string) => void };
@@ -86,9 +90,12 @@ export function EducatorRegistration({ id, state, update, go }: Props) {
           },
         }}
         actions={
-          <Button variant="outline" onClick={() => go(routes.publicEducator.path)}>
-            View instructor
-          </Button>
+          <Stack gap="compact">
+            {practice.registered && <Button onClick={() => go(classPath(id))}>Open my class</Button>}
+            <Button variant="outline" onClick={() => go(routes.publicEducator.path)}>
+              View instructor
+            </Button>
+          </Stack>
         }
         notice={
           practice.tuition > 0 ? (
@@ -124,9 +131,7 @@ export function EducatorDelivery({ id, state, update, go }: Props) {
   if (practice?.status !== "published") return <Unpublished go={go} />;
   const learners = practice.registered ? [learner] : [];
   const meetings = practiceMeetings(practice.start);
-  const pinned = educatorCourses(state)
-    .find((item) => item.id === practice.course)
-    ?.curriculum.versions.find((item) => item.id === practice.version);
+  const pinned = practiceCurriculumVersion(practice, state.educatorCurriculum, state.educatorAuthoredCourses);
   const records: Record<string, Record<string, AttendanceRecord>> = {
     [learner.id]: Object.fromEntries(
       meetings.map((meeting) => [meeting.id, { value: attendance[meeting.id] ?? "", editable: true }]),
@@ -150,6 +155,11 @@ export function EducatorDelivery({ id, state, update, go }: Props) {
           summary: [
             { id: "enrolled", label: "Enrolled", value: String(learners.length) },
             { id: "sessions", label: "Sessions", value: String(meetings.length) },
+            {
+              id: "activity",
+              label: "Recorded learner activities",
+              value: (practice.completedActivityIds?.length ?? 0) + " / " + (pinned?.items.length ?? 0),
+            },
           ],
           roster: {
             rows: learners.map((row) => ({
@@ -176,11 +186,23 @@ export function EducatorDelivery({ id, state, update, go }: Props) {
       overviewContent={
         <Panel title="Class preparation" description="Review the pinned curriculum and roster before instruction.">
           <Stack>
-            {(pinned?.items ?? []).map((item) => (
-              <Panel key={item.id} title={item.title}>
-                <Typography as="p">{item.body}</Typography>
+            {pinned ? (
+              <PinnedCurriculum title={practice.title} version={pinned} />
+            ) : (
+              <Notice>No pinned curriculum is available.</Notice>
+            )}
+            {practice.registered && (
+              <Panel title="Learner participation">
+                <Stack gap="compact">
+                  {pinned?.items.map((item) => (
+                    <Typography key={item.id} as="p">
+                      {item.title + " · " + (practice.completedActivityIds?.includes(item.id) ? "Completed" : "Not completed")}
+                    </Typography>
+                  ))}
+                </Stack>
               </Panel>
-            ))}
+            )}
+            <Notice>Changes in the curriculum editor do not change this published Class version.</Notice>
             <Button variant="outline" onClick={() => go(educatorCoursePath(practice.course))}>
               Open curriculum editor
             </Button>
@@ -215,6 +237,113 @@ export function EducatorDelivery({ id, state, update, go }: Props) {
         ),
         notice: saved && <Notice tone="success">Attendance saved.</Notice>,
       }}
+    />
+  );
+}
+
+/** The enrolled learner consumes the same immutable course version as the instructor. */
+export function EducatorLearnerClass({
+  id,
+  state,
+  update,
+  go,
+  lessonId,
+  focused = false,
+}: Props & { lessonId?: string; focused?: boolean }) {
+  const offering = state.practice.offerings.find((item) => item.id === id);
+  const pinned = offering && practiceCurriculumVersion(offering, state.educatorCurriculum, state.educatorAuthoredCourses);
+  const items = pinned?.items ?? [];
+  const completed = offering?.completedActivityIds ?? [];
+  // Position is stable within an immutable pinned version, even for legacy content IDs.
+  const activityPath = (index: number) => "activity-" + (index + 1);
+  const selectedIndex = lessonId
+    ? items.findIndex((_, index) => activityPath(index) === lessonId)
+    : Math.max(0, items.findIndex((item) => !completed.includes(item.id)));
+  const selected = items[selectedIndex];
+  if (!offering || offering.status !== "published" || !offering.registered || !pinned || !selected) {
+    return (
+      <NotFoundPage
+        message="Enroll in this published Class before opening its pinned learning activities."
+        onReturn={() => go(educatorClassPath(id, "registration"))}
+      />
+    );
+  }
+  const done = completed.includes(selected.id);
+  return (
+    <LearnerClassPage
+      focused={focused}
+      state={{
+        kind: "ready",
+        title: offering.title,
+        description: "Teacher-authored curriculum · " + practiceSiteName(offering.site, siteProjection(state).site),
+        imageSrc: exampleClassArtwork,
+        instructors: [
+          {
+            id: "independent-educator",
+            name: state.educatorPublicProfile.displayName,
+            detail: "Independent educator",
+            profileAllowed: true,
+            profileHref: "#/people/independent-educator",
+          },
+        ],
+        headerMetadata: [{ label: "Pinned curriculum", value: "Version " + pinned.id }],
+        session: { title: selected.title, detail: "Activity " + (selectedIndex + 1) },
+        delivery: {
+          kind: "independent",
+          title: "Independent study",
+          detail: "Record explicit activity participation. This does not award a grade, credit or attendance.",
+          actions: (
+            <Button
+              disabled={done}
+              onClick={() =>
+                update({
+                  ...state,
+                  practice: completePracticeActivity(
+                    state.practice,
+                    id,
+                    selected.id,
+                    state.educatorCurriculum,
+                    state.educatorAuthoredCourses,
+                  ),
+                })
+              }
+            >
+              {done ? "Activity completed" : "Mark activity complete"}
+            </Button>
+          ),
+        },
+        activities: items.map((item, index) => ({
+          id: activityPath(index),
+          title: item.title,
+          detail: item.kind === "assessment" ? "Assessment activity" : "Instructional content",
+          href: "#" + classPath(id, { lesson: activityPath(index), tab: "overview" }),
+          state: completed.includes(item.id) ? "complete" : "available",
+          openAllowed: true,
+        })),
+        selectedActivityId: activityPath(selectedIndex),
+        progress: { label: "Class progress", value: completed.length, max: items.length },
+        sessionTabId: "overview",
+        selectedTab: "overview",
+        tabs: [
+          {
+            id: "overview",
+            label: "Overview",
+            content: (
+              <Panel title={selected.title}>
+                <Stack>
+                  <Typography as="p">{selected.body}</Typography>
+                  {selected.kind === "assessment" && (
+                    <Notice>Assessment participation is not an official scored result.</Notice>
+                  )}
+                </Stack>
+              </Panel>
+            ),
+          },
+        ],
+      }}
+      onSelectActivity={(lesson) => go(classPath(id, { lesson, tab: "overview" }))}
+      onTabChange={() => undefined}
+      onOpenInstructor={() => go(routes.publicEducator.path)}
     />
   );
 }

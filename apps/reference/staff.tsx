@@ -1,4 +1,5 @@
 import { StaffResources } from "./resources";
+import { InstitutionalCurriculum } from "./class-materials";
 import { TeachingClassSwitcher, TeachingQueuePreview } from "./teaching";
 import { teachingPortfolio, teachingWork } from "./teaching-state";
 import { useState } from "react";
@@ -11,7 +12,6 @@ import {
   Panel,
   StaffClassWorkspacePage,
   Stack,
-  Typography,
   TeachingDashboardPage,
   type AttendanceRecord,
   type ScoreRecord,
@@ -21,7 +21,6 @@ import { activities, meetings } from "../../src/reference/fixtures/pilot-teachin
 import { launchSchedule } from "../../src/reference/fixtures/site-launch-state";
 import { exampleClassArtwork } from "../../src/reference/fixtures/example-record-images";
 import { enrolledPeople, instructorFor, type PilotState } from "./state";
-import { licensedMaterials, licensingCourses } from "./licensing-state";
 import {
   calendarRecordPath,
   personRecordPath,
@@ -225,10 +224,6 @@ export function StaffClass({
     );
   const facilitator = mode === "facilitator";
   const linkedLearners = learners.map((row) => ({ ...row, href: "#" + personRecordPath(row.id) }));
-  const materials = licensedMaterials(
-    state.licensing,
-    licensingCourses(state.educatorCurriculum, state.educatorAuthoredCourses),
-  );
   return (
     <StaffClassWorkspacePage
       state={{
@@ -310,6 +305,16 @@ export function StaffClass({
             </Panel>
           )}
           {!facilitator && (
+            <Panel title="Instructional preparation">
+              <Stack>
+                <Link href={"#" + staffClassPath(pilotClass.id, "instructor", "resources")}>
+                  Curriculum and teacher add-ons
+                </Link>
+                <Link href={"#/learning/classes/" + pilotClass.id + "?tab=resources"}>Preview learner materials</Link>
+              </Stack>
+            </Panel>
+          )}
+          {!facilitator && (
             <Panel title="Assignments and submissions">
               <Link href={"#" + routes.teacherAssignments.path}>Manage Class assignments</Link>
             </Panel>
@@ -320,27 +325,8 @@ export function StaffClass({
       resources={
         !facilitator ? (
           <Stack gap="relaxed">
+            <InstitutionalCurriculum state={state} instructor />
             <StaffResources state={state} update={update} />
-            {materials.map(({ license, listing, items }) => (
-              <Panel
-                key={license.id}
-                title={listing.title}
-                description={
-                  "Licensed supplemental curriculum · Version " +
-                  listing.version +
-                  " · " +
-                  state.educatorPublicProfile.displayName
-                }
-              >
-                <Stack>
-                  {items.map((item) => (
-                    <Panel key={item.id} title={item.title}>
-                      <Typography as="p">{item.body}</Typography>
-                    </Panel>
-                  ))}
-                </Stack>
-              </Panel>
-            ))}
           </Stack>
         ) : undefined
       }

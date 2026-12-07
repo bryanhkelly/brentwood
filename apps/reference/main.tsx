@@ -70,7 +70,7 @@ import {
   readAccountPreferences,
   type AccountValues,
 } from "./personal-account";
-import { practiceSiteName } from "./educator-state";
+import { practiceCurriculumVersion, practiceSiteName } from "./educator-state";
 import {
   notificationItems,
   changeNotificationStatus,
@@ -93,6 +93,7 @@ import {
 import { extendedPages } from "./extended";
 import { CurrentIntelligence } from "./current-intelligence";
 import { LearnerResources } from "./resources";
+import { InstitutionalCurriculum } from "./class-materials";
 import { ConferenceExperience } from "./conferences";
 import { CommunityEventsExperience } from "./events";
 import { eventCounts, publicEvents } from "./event-state";
@@ -107,7 +108,7 @@ import { EducatorCommerce } from "./educator-commerce";
 import { ProfessionalPractice } from "./professional-practice";
 import { OpportunityExperience } from "./opportunities";
 import { LicensingExperience, CurriculumPurchase } from "./licensing";
-import { EducatorDelivery, EducatorRegistration } from "./educator-delivery";
+import { EducatorDelivery, EducatorLearnerClass, EducatorRegistration } from "./educator-delivery";
 import { CatalogExperience } from "./catalog";
 import { OutreachExperience } from "./outreach";
 import { CampaignExperience } from "./campaigns";
@@ -383,7 +384,12 @@ function ClassExperience({
           {
             id: "resources",
             label: "Resources",
-            content: <LearnerResources state={state} lesson={lesson.id} />,
+            content: (
+              <Stack gap="relaxed">
+                <LearnerResources state={state} lesson={lesson.id} />
+                <InstitutionalCurriculum state={state} />
+              </Stack>
+            ),
           },
           {
             id: "notes",
@@ -740,6 +746,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     ...(navEntries.some((entry) => entry.path === routes.learning.path) ? [] : [routes.learning]),
   ];
   const demoOfferings = ecosystemOfferings(state.networkDistribution, state.curriculum.versions);
+  const enrolledPracticeClasses = state.practice.offerings.flatMap((offering) => {
+    const pinned = practiceCurriculumVersion(offering, state.educatorCurriculum, state.educatorAuthoredCourses);
+    return offering.status === "published" && offering.registered && pinned ? [{ offering, pinned }] : [];
+  });
   const roleRecordGroups =
     activeRole === "dashboard"
       ? [
@@ -748,6 +758,18 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             label: "Classes and lessons",
             items: [
               { path: classPath(pilotClass.id), label: pilotClass.title, detail: pilotClass.description },
+              ...enrolledPracticeClasses.flatMap(({ offering, pinned }) => [
+                {
+                  path: classPath(offering.id),
+                  label: offering.title,
+                  detail: "Teacher-authored curriculum · Version " + pinned.id,
+                },
+                ...pinned.items.map((activity, index) => ({
+                  path: classPath(offering.id, { lesson: "activity-" + (index + 1), tab: "overview" }),
+                  label: activity.title,
+                  detail: offering.title,
+                })),
+              ]),
               ...demoOfferings
                 .filter((offering) => Object.hasOwn(state.ecosystem, offering.id))
                 .flatMap((offering) => [
@@ -1083,6 +1105,30 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             : { label: "In progress", tone: "info" as const },
       };
     });
+  const practiceClasses = enrolledPracticeClasses.map(({ offering, pinned }) => {
+    const completed = offering.completedActivityIds ?? [];
+    const next = pinned.items.find((activity) => !completed.includes(activity.id));
+    return {
+      id: offering.id,
+      href: "#" + classPath(offering.id),
+      title: offering.title,
+      description: "Teacher-authored curriculum · Version " + pinned.id,
+      organization: practiceSiteName(offering.site, siteProjection(state).site),
+      participation: "Noncredit learning",
+      dates: "Starts " + offering.start,
+      delivery: "Independent study",
+      next: next?.title,
+      openAllowed: true,
+      progress: {
+        value: completed.length,
+        max: pinned.items.length,
+        description: completed.length + " of " + pinned.items.length + " activities completed",
+      },
+      status: next
+        ? { label: "In progress", tone: "info" as const }
+        : { label: "Completed", tone: "success" as const },
+    };
+  });
   const open = (id: string) => navigate(classPath(id));
   const askProps = {
     persona: activeRole,
@@ -1160,11 +1206,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   } else if (route.kind === "dashboard") {
     page = (
       <LearnerDashboardPage
-        classes={[item, ...ecosystemClasses]}
+        classes={[item, ...ecosystemClasses, ...practiceClasses]}
         resume={item.next ? item : undefined}
         overallProgress={{
-          value: result.value + ecosystemClasses.reduce((sum, entry) => sum + entry.progress.value, 0),
-          max: result.max + ecosystemClasses.reduce((sum, entry) => sum + entry.progress.max, 0),
+          value: result.value + [...ecosystemClasses, ...practiceClasses].reduce((sum, entry) => sum + entry.progress.value, 0),
+          max: result.max + [...ecosystemClasses, ...practiceClasses].reduce((sum, entry) => sum + entry.progress.max, 0),
         }}
         welcome={{
           title: "Welcome, " + identity.name.split(" ")[0] + ".",
@@ -1576,6 +1622,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 : { label: "In progress", tone: "info" },
           },
           ...ecosystemClasses,
+          ...practiceClasses,
         ]}
         onOpen={open}
       />
@@ -1599,6 +1646,18 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   } else if (route.kind === "class" && demoOfferings.some((offering) => offering.id === route.classId)) {
     page = (
       <DemoOfferingClass
+        key={route.classId + epoch}
+        focused={focusMode}
+        id={route.classId}
+        lessonId={route.lesson}
+        state={state}
+        update={update}
+        go={navigate}
+      />
+    );
+  } else if (route.kind === "class" && state.practice.offerings.some((offering) => offering.id === route.classId)) {
+    page = (
+      <EducatorLearnerClass
         key={route.classId + epoch}
         focused={focusMode}
         id={route.classId}

@@ -1140,6 +1140,14 @@ try {
   await page.getByRole("heading", { name: "AI for Small Business", exact: true, level: 1 }).waitFor();
   await page.getByRole("button", { name: "Confirm registration", exact: true }).click();
   await page.getByRole("button", { name: "Registration confirmed", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Open my class", exact: true }).click();
+  await page.getByRole("button", { name: "Mark activity complete", exact: true }).click();
+  await page.getByRole("button", { name: "Activity completed", exact: true }).waitFor();
+  await page.reload();
+  await page.getByRole("heading", { name: "AI for Small Business", exact: true, level: 1 }).waitFor();
+  await page.goto(origin + "/#/learning");
+  await page.getByRole("main").getByRole("link", { name: "AI for Small Business", exact: true }).waitFor();
+  await verifySurface("independent-learner-portfolio");
   await page.goto(origin + "/#/website-preview/center");
   assert.equal(
     await page.getByRole("button", { name: "Registered for AI for Small Business", exact: true }).isDisabled(),

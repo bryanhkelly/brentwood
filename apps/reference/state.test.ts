@@ -2276,3 +2276,35 @@ test("revision requests preserve released results and isolate subsequent attempt
   assert.equal(releasedGrade(records[0]!)?.points, "10");
   assert.deepEqual(restoreAssignments(JSON.parse(JSON.stringify(records)), roster), records);
 });
+
+test("teacher-authored Class participation requires enrollment and uses only pinned activity IDs", async () => {
+  const { completePracticeActivity, practiceCurriculumVersion, restorePractice } = await import("./educator-state.ts");
+  const { publishCurriculum } = await import("../../src/reference/fixtures/curriculum-state.ts");
+  const seed = initialState();
+  const first = publishCurriculum(seed.educatorCurriculum);
+  const later = publishCurriculum({
+    ...first,
+    draft: [...first.draft, { id: "future", kind: "content", title: "Future content", body: "Later version", points: "" }],
+  });
+  const affiliated = acceptFaculty(inviteFaculty(seed.practice));
+  const proposed = submitOffering(affiliated, first, {
+    site: "center",
+    course: "ai-business-curriculum",
+    title: "Pinned teacher-authored Class",
+    start: "2027-01-09",
+    capacity: 20,
+    tuition: 0,
+  });
+  const id = proposed.offerings[0]!.id;
+  const published = publishOffering(approveOffering(proposed, id), id);
+  const { registerPracticeLearner } = await import("./educator-state.ts");
+  assert.equal(completePracticeActivity(published, id, "intro", later), published);
+  const registered = registerPracticeLearner(published, id);
+  assert.equal(practiceCurriculumVersion(registered.offerings[0]!, later)?.id, 1);
+  assert.equal(completePracticeActivity(registered, id, "future", later), registered);
+  const completed = completePracticeActivity(registered, id, "intro", later);
+  assert.deepEqual(completed.offerings[0]!.completedActivityIds, ["intro"]);
+  assert.equal(completePracticeActivity(completed, id, "intro", later), completed);
+  assert.deepEqual(restorePractice(completed, later), completed);
+  assert.deepEqual(completed.offerings[0]!.attendance, {});
+});

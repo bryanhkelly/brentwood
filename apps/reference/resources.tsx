@@ -143,7 +143,7 @@ export function StaffResources({ state, update }: { state: PilotState; update: (
             ))}
         </Stack>
       </Panel>
-      <Panel title="Class resource versions">
+      <Panel title="Teacher add-ons" description="Attach an existing immutable document revision to a lesson.">
         <Stack>
           <Field label="Attach to lesson">
             <Select value={lesson} onChange={(event) => setLesson(event.target.value)}>
