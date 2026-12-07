@@ -445,6 +445,22 @@ test("launch readiness consumes current site, planning, staffing and safety evid
   const removed = removeAdditionalRoom(assigned, "room-1");
   assert.equal(removed.operationsPlan?.scheduleConfirmed, false);
   assert.equal(launchSessionRoom(removed, "m1")?.room, "Room A");
+  const { launchSchedule, validLaunchSchedule, validSessionTime } =
+    await import("../../src/reference/fixtures/site-launch-state.ts");
+  assert.equal(validSessionTime({ date: "2026-02-30", start: "09:00", end: "10:00" }), false);
+  assert.equal(validSessionTime({ date: "2026-12-07", start: "11:00", end: "10:00" }), false);
+  const movedPlan = {
+    ...operationsPlan,
+    sessionTimes: { m3: { date: "2026-12-09", start: "14:30", end: "15:30" } },
+  };
+  assert.equal(validLaunchSchedule(movedPlan), true);
+  assert.equal(validLaunchSchedule({ ...movedPlan, sessionTimes: { m3: { date: "2026-12-03", start: "09:30", end: "10:30" } } }), false);
+  const moved = reconcileLaunchReadiness({ ...state, launch: { ...state.launch, operationsPlan: movedPlan } });
+  assert.equal(moved.launch.preparation.schedule, undefined);
+  assert.equal(moved.launch.review, false);
+  const restoredSchedule = launchSchedule(restoreState(JSON.stringify(moved)).launch);
+  assert.equal(restoredSchedule.find((item) => item.id === "m3")?.date, "2026-12-09");
+  assert.equal(restoredSchedule.find((item) => item.id === "m3")?.timeLabel, "2:30 PM");
   const incompleteTeam = reconcileLaunchReadiness({
     ...state,
     launch: { ...state.launch, operationsPlan: { ...operationsPlan, team: ["leader", "instructor"] } },
