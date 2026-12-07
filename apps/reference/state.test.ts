@@ -8,6 +8,7 @@ import {
   personalSkillEvidence,
   personalCredentialProjection,
   personalLearningRecommendations,
+  sendLearningShare,
   personalLearningOfferings,
   enrollDemo,
 } from "./ecosystem-state.ts";
@@ -2446,4 +2447,17 @@ test("cohort repeat registrations preserve first-observed identity and unobserve
   assert.ok(evidence.every((row) => row.programId === "pilot" && row.registeredAt.startsWith("2026-11")));
   assert.equal(evidence.length, historicalReport(3, ["pilot"]).monthly.at(-1)?.registrations);
   assert.deepEqual(historyMonthEvidence("invalid", []), []);
+});
+
+test("class recommendations persist and notify only the selected recipient", () => {
+  const state = initialState();
+  const shareId = "learning-share-demo-test";
+  const learningShares = sendLearningShare([], "adult", "olderAdult", "demo-ira-rollovers", shareId, "2026-12-07T18:00:00Z");
+  const restored = restoreState(JSON.stringify({ ...state, learningShares }));
+  assert.deepEqual(restored.learningShares, learningShares);
+  const received = notificationItems("olderAdult", restored).find((row) => row.id === shareId);
+  assert.equal(received?.href, "#/community/classes/demo-ira-rollovers");
+  assert.equal(notificationItems("adult", restored).some((row) => row.id === shareId), false);
+  assert.equal(notificationItems("family", restored).some((row) => row.id === shareId), false);
+  assert.equal(Object.hasOwn(restored.personalLearning.olderAdult ?? {}, "demo-ira-rollovers"), false);
 });

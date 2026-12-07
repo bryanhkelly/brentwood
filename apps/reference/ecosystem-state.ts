@@ -512,24 +512,43 @@ export function personalSkillEvidence(placements: EcosystemState) {
   return evidence.filter((item) => item.lessons.every((lesson) => placements[item.classId]?.includes(lesson)));
 }
 
-export function personalLearningRecommendations(placements: EcosystemState) {
+const offeringGoals: Readonly<Record<string, readonly string[]>> = {
+  "demo-finance": ["Financial literacy", "Personal enrichment"],
+  "demo-ira-rollovers": ["Financial literacy"],
+  "demo-social-security": ["Financial literacy"],
+  "demo-technology": ["Digital confidence", "Personal enrichment"],
+  "demo-shcu-digital": ["Digital confidence", "Career development"],
+  "demo-online-safety": ["Digital confidence"],
+  "demo-community": ["Community involvement", "Personal enrichment"],
+};
+
+export function personalLearningRecommendations(placements: EcosystemState, goals: readonly string[] = []) {
+  const rank = (offering: DemoOffering) => {
+    const reason = learningRecommendationReason(offering, placements, goals);
+    return reason?.startsWith("Because you completed") ? 3 : reason?.startsWith("Related to") ? 2 : reason ? 1 : 0;
+  };
   return personalLearningOfferings
     .filter((offering) => !Object.hasOwn(placements, offering.id))
-    .sort(
-      (a, b) =>
-        Number(!!learningRecommendationReason(b, placements)) - Number(!!learningRecommendationReason(a, placements)) ||
-        (a.schedule?.date ?? "9999").localeCompare(b.schedule?.date ?? "9999"),
-    );
+    .sort((a, b) => rank(b) - rank(a) || (a.schedule?.date ?? "9999").localeCompare(b.schedule?.date ?? "9999"));
 }
 
-export function learningRecommendationReason(offering: DemoOffering, placements: EcosystemState) {
-  const related = personalLearningOfferings.find(
+export function learningRecommendationReason(
+  offering: DemoOffering,
+  placements: EcosystemState,
+  goals: readonly string[] = [],
+) {
+  const related = personalLearningOfferings.filter(
     (entry) => offering.relatedTo?.includes(entry.id) && Object.hasOwn(placements, entry.id),
   );
-  if (!related) return undefined;
-  return related.lessons.every((lesson) => placements[related.id]?.includes(lesson))
-    ? "Because you completed " + related.title
-    : "Related to " + related.title;
+  const completed = related.find((entry) => entry.lessons.every((lesson) => placements[entry.id]?.includes(lesson)));
+  if (completed) return "Because you completed " + completed.title;
+  if (related[0]) return "Related to " + related[0].title;
+  const goal = offeringGoals[offering.id]?.find((item) => goals.includes(item));
+  return goal ? "Matches your goal: " + goal : undefined;
+}
+
+export function nextLearningAfterClass(id: string, placements: EcosystemState, goals: readonly string[] = []) {
+  return personalLearningRecommendations(placements, goals).filter((offering) => offering.relatedTo?.includes(id));
 }
 
 export function publicLearningPath(id: string) {
@@ -559,4 +578,70 @@ export function toggleSavedLearning(saved: SavedLearning, owner: string, id: str
   if (!["adult", "olderAdult", "teaching", "dashboard"].includes(owner) || !publicLearningOffering(id)) return saved;
   const ids = saved[owner] ?? [];
   return { ...saved, [owner]: ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id] };
+}
+
+export const learningSharePeople = [
+  { id: "adult", label: "Adult learner" },
+  { id: "olderAdult", label: "Older adult learner" },
+  { id: "teaching", label: "Teacher" },
+] as const;
+type LearningSharePerson = (typeof learningSharePeople)[number]["id"];
+export type LearningShare = {
+  id: string;
+  sender: LearningSharePerson;
+  recipient: LearningSharePerson;
+  offeringId: string;
+  occurredAt: string;
+};
+
+function isLearningSharePerson(value: unknown): value is LearningSharePerson {
+  return learningSharePeople.some((person) => person.id === value);
+}
+
+export function restoreLearningShares(raw: unknown): LearningShare[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  return raw.flatMap((value): LearningShare[] => {
+    if (
+      !value ||
+      typeof value.id !== "string" ||
+      !/^learning-share-[a-z0-9-]{1,100}$/.test(value.id) ||
+      seen.has(value.id) ||
+      !isLearningSharePerson(value.sender) ||
+      !isLearningSharePerson(value.recipient) ||
+      value.sender === value.recipient ||
+      typeof value.offeringId !== "string" ||
+      !publicLearningOffering(value.offeringId) ||
+      typeof value.occurredAt !== "string" ||
+      !Number.isFinite(Date.parse(value.occurredAt))
+    )
+      return [];
+    seen.add(value.id);
+    return [
+      {
+        id: value.id,
+        sender: value.sender,
+        recipient: value.recipient,
+        offeringId: value.offeringId,
+        occurredAt: value.occurredAt,
+      },
+    ];
+  });
+}
+
+export function sendLearningShare(
+  shares: readonly LearningShare[],
+  sender: string,
+  recipient: string,
+  offeringId: string,
+  id: string,
+  occurredAt: string,
+): LearningShare[] {
+  const next = restoreLearningShares([{ id, sender, recipient, offeringId, occurredAt }])[0];
+  if (!next || shares.some((share) => share.id === id)) return [...shares];
+  return [...shares, next];
+}
+
+export function receivedLearningShares(shares: readonly LearningShare[], recipient: string) {
+  return shares.filter((share) => share.recipient === recipient);
 }

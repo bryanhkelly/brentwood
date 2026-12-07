@@ -26,8 +26,8 @@ export function ParticipantLearningProfile({
     <Panel title="My learning goals and feedback">
       <Stack>
         <Typography as="p">
-          Optional: choose your goals and reflect on completed classes. Your personal answers are private. You may opt
-          in to aggregate reporting; small groups are not reported.
+          Optional: choose your goals to personalize class recommendations and reflect on completed classes. Your personal
+          answers are private. You may opt in to aggregate reporting; small groups are not reported.
         </Typography>
         {participantGoals.map((goal) => (
           <Field key={goal} label={goal}>

@@ -167,6 +167,7 @@ export function LearningDiscovery({
   offerings,
   internal,
   searchable = false,
+  goals = [],
   title = "Discover your next class",
   empty = "No matching learning opportunities.",
 }: {
@@ -176,6 +177,7 @@ export function LearningDiscovery({
   offerings: readonly DemoOffering[];
   internal?: InternalLearningShare;
   searchable?: boolean;
+  goals?: readonly string[];
   title?: string;
   empty?: string;
 }) {
@@ -205,7 +207,7 @@ export function LearningDiscovery({
         {visible.length === 0 && <Typography as="p" tone="muted">{empty}</Typography>}
         {visible.map((offering) => {
           const registered = Object.hasOwn(placements, offering.id);
-          const reason = learningRecommendationReason(offering, placements);
+          const reason = learningRecommendationReason(offering, placements, goals);
           return (
             <Stack key={offering.id} gap="compact">
               <Typography as="h3" variant="subheading">
@@ -216,7 +218,11 @@ export function LearningDiscovery({
               </Typography>
               <Typography as="p">{offering.description}</Typography>
               <Typography as="p" tone="muted">
-                {registered ? "Registered" : reason ?? "Available to explore"} · Free
+                {registered
+                  ? offering.lessons.every((lesson) => placements[offering.id]?.includes(lesson))
+                    ? "Completed"
+                    : "Registered"
+                  : reason ?? "Available to explore"} · Free
               </Typography>
               <LearningActions id={offering.id} saved={saved.includes(offering.id)} onToggle={onToggle} internal={internal} />
             </Stack>

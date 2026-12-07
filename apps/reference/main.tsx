@@ -138,6 +138,7 @@ import {
   personalProgramProjection,
   personalSkillEvidence,
   personalLearningRecommendations,
+  nextLearningAfterClass,
   publicLearningOffering,
   learningRecommendationReason,
   toggleSavedLearning,
@@ -1222,9 +1223,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const personalCredentials = personalCredentialProjection(activeRole, personalPlacements);
   const personalPrograms = personalProgramProjection(activeRole, personalPlacements);
   const personalSkills = personalSkillEvidence(personalPlacements);
-  const recommendations = personalLearningRecommendations(personalPlacements);
+  const learningGoals = state.participantIntelligence[activeRole]?.goals ?? [];
+  const recommendations = personalLearningRecommendations(personalPlacements, learningGoals);
   const personalizedRecommendations = recommendations.filter((offering) =>
-    learningRecommendationReason(offering, personalPlacements),
+    learningRecommendationReason(offering, personalPlacements, learningGoals),
   );
   const savedLearning = state.savedLearning?.[activeRole] ?? [];
   const toggleSaved = (id: string) =>
@@ -1246,6 +1248,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     saved: savedLearning,
     onToggle: toggleSaved,
     internal: internalShare,
+    goals: learningGoals,
   };
   const upcomingLearning = personalLearningOfferings
     .filter((offering) => offering.schedule && offering.schedule.date >= "2026-12-06")
@@ -1470,6 +1473,16 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           lessonId={route.lesson}
           learningActions={
             <LearningActions id={offering.id} saved={savedLearning.includes(offering.id)} onToggle={toggleSaved} internal={internalShare} />
+          }
+          nextLearning={
+            <LearningDiscovery
+              {...discoveryProps}
+              title={offering.lessons.every((lesson) => personalPlacements[offering.id]?.includes(lesson))
+                ? "Continue your learning journey"
+                : "Related classes"}
+              offerings={nextLearningAfterClass(offering.id, personalPlacements, learningGoals)}
+              empty="No additional related classes are available yet."
+            />
           }
           state={{ ...state, ecosystem: personalPlacements }}
           update={(candidate) =>

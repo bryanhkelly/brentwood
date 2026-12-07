@@ -13,6 +13,7 @@ import {
   demoEnrollmentCount,
   demoOfferings,
   learningRecommendationReason,
+  nextLearningAfterClass,
   personalLearningRecommendations,
   publicLearningOffering,
   restoreSavedLearning,
@@ -138,4 +139,21 @@ test("internal recommendations only contain public class metadata and are recipi
   assert.deepEqual(sendLearningShare(shares, "adult", "adult", "demo-finance", "learning-share-2", date), shares);
   assert.deepEqual(sendLearningShare(shares, "adult", "olderAdult", "demo-secondary", "learning-share-2", date), shares);
   assert.deepEqual(sendLearningShare(shares, "adult", "olderAdult", "demo-finance", "learning-share-1", date), shares);
+});
+
+test("learner goals personalize discovery without replacing completion-based evidence", () => {
+  const goals = ["Digital confidence"];
+  const suggested = personalLearningRecommendations({}, goals);
+  assert.ok(suggested[0]);
+  assert.equal(learningRecommendationReason(suggested[0]!, {}, goals), "Matches your goal: Digital confidence");
+  const completed = { "demo-finance": ["Budgeting", "Saving", "Credit", "Financial goals"] };
+  const ranked = personalLearningRecommendations(completed, goals);
+  assert.equal(ranked[0]?.id, "demo-ira-rollovers");
+  assert.deepEqual(
+    nextLearningAfterClass("demo-finance", completed, goals).map((offering) => offering.id),
+    ["demo-ira-rollovers", "demo-social-security"],
+  );
+  assert.equal(learningRecommendationReason(ranked[0]!, completed, goals), "Because you completed Financial Wellness");
+  const enrolled = enrollDemo(completed, "demo-ira-rollovers");
+  assert.deepEqual(nextLearningAfterClass("demo-finance", enrolled).map((offering) => offering.id), ["demo-social-security"]);
 });

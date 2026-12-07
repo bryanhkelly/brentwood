@@ -174,7 +174,7 @@ export function projectCalendar(state: PilotState, persona: Persona, includeDisc
       if (!offering.schedule) continue;
       const registered = Object.hasOwn(placements, offering.id);
       if (!registered && !includeDiscovery) continue;
-      const reason = learningRecommendationReason(offering, placements);
+      const reason = learningRecommendationReason(offering, placements, state.participantIntelligence[persona]?.goals);
       const { date, start, end } = offering.schedule;
       rows.push({
         id: "learning-" + offering.id,

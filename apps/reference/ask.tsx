@@ -1,4 +1,10 @@
-import { personalLearningOfferings, personalCredentialProjection } from "./ecosystem-state";
+import {
+  personalLearningOfferings,
+  personalCredentialProjection,
+  personalLearningRecommendations,
+  learningRecommendationReason,
+  publicLearningPath,
+} from "./ecosystem-state";
 import { nextRoom, roomAssignments, roomName, roomLearners, roomLearningPlan } from "./room-supervision";
 import { liveRoomPath } from "./routes";
 import { useState, type ReactNode } from "react";
@@ -187,6 +193,26 @@ function response(question: string, id: string, props: AskProps, previous: reado
           )
           .join("\n"),
       evidence,
+    );
+  }
+  if (
+    ["adult", "olderAdult", "teaching"].includes(persona) &&
+    /recommend|what should i learn|what.*learn next|upcoming class|find.*class|related class/.test(query)
+  ) {
+    const placements = state.personalLearning[persona] ?? {};
+    const goals = state.participantIntelligence[persona]?.goals ?? [];
+    const offerings = personalLearningRecommendations(placements, goals).slice(0, 4);
+    return reply(
+      offerings.length
+        ? offerings.map((offering) => offering.title + " — " +
+            (learningRecommendationReason(offering, placements, goals) ?? "Available to explore") +
+            (offering.schedule ? " · " + offering.schedule.date : "")).join("\n")
+        : "No additional public classes are available in this reference catalog.",
+      offerings.map((offering) => ({
+        id: offering.id,
+        label: offering.title,
+        href: "#" + publicLearningPath(offering.id),
+      })),
     );
   }
   if (

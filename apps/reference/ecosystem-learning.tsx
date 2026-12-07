@@ -160,7 +160,8 @@ export function DemoOfferingClass({
   lessonId,
   focused = false,
   learningActions,
-}: Props & { lessonId?: string; focused?: boolean; learningActions?: ReactNode }) {
+  nextLearning,
+}: Props & { lessonId?: string; focused?: boolean; learningActions?: ReactNode; nextLearning?: ReactNode }) {
   const offerings = ecosystemOfferings(state.networkDistribution, state.curriculum.versions);
   const offering = offerings.find((item) => item.id === id);
   const completed = state.ecosystem[id];
@@ -207,7 +208,14 @@ export function DemoOfferingClass({
             {
               id: "overview",
               label: "Overview",
-              content: <Typography as="p">No assignments or grades are required. Attend the sessions that interest you.</Typography>,
+              content: (
+                <Stack>
+                  <Typography as="p">
+                    No assignments or grades are required. Attend the sessions that interest you.
+                  </Typography>
+                  {nextLearning}
+                </Stack>
+              ),
             },
             {
               id: "schedule",
@@ -287,6 +295,7 @@ export function DemoOfferingClass({
             content: (
               <Stack>
                 <Typography as="p">{offering.description}</Typography>
+                {nextLearning}
                 {id === "demo-leadership" && selected === "Knowledge review" && (
                   <>
                     <Field label="Knowledge assessment: How should leaders evaluate community learning needs?">
