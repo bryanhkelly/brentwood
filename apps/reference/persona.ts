@@ -41,6 +41,7 @@ export function routePersona(route: ReturnType<typeof resolveRoute>): Persona | 
   if (route.kind === "demoRegistration") return route.guardian ? "family" : "dashboard";
   if (
     route.kind === "dashboard" ||
+    route.kind === "assessmentAttempt" ||
     route.kind === "publicEvent" ||
     route.kind === "learning" ||
     route.kind === "class" ||

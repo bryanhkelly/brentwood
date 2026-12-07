@@ -41,6 +41,7 @@ import "../../src/fonts.css";
 import { restoreClassroomLearner } from "../../src/reference/fixtures/classroom-state";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
 import { assignmentStatus, releasedGrade } from "./assignment-state";
+import { AssessmentExperience } from "./assessment-workflow";
 import { launchSchedule } from "../../src/reference/fixtures/site-launch-state";
 import {
   accountSectionPath,
@@ -491,6 +492,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           routes.dashboard,
           routes.learning,
           routes.assignments,
+          routes.assessmentAttempt,
           routes.grades,
           routes.attendance,
           routes.records,
@@ -1593,6 +1595,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         state={state.conferences}
         persona={activeRole}
         update={(conferences) => update({ ...state, conferences })}
+      />
+    );
+  } else if (route.kind === "scoring" || route.kind === "assessmentAttempt") {
+    page = (
+      <AssessmentExperience
+        key={route.kind + epoch}
+        learner={route.kind === "assessmentAttempt"}
+        state={state.assessment}
+        update={(assessment) => update({ ...state, assessment })}
       />
     );
   } else if (isExtended) {

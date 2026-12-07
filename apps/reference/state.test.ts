@@ -1497,3 +1497,43 @@ test("assignment draft, submission, finalization and release are separate persis
   assert.equal(releasedGrade(second.at(-1)!)?.points, "9");
   assert.deepEqual(restoreState(JSON.stringify({ ...seed, assignments: second })).assignments, second);
 });
+
+test("assessment gates access, exact response, score, review, adoption and release", async () => {
+  const {
+    initialAssessment,
+    advanceAssessment,
+    configureAssessment,
+    startAssessment,
+    saveAssessmentResponse,
+    submitAssessment,
+    scoreAssessment,
+    finalizeAssessment,
+    reviewAssessment,
+    adoptAssessment,
+    releaseAssessment,
+  } = await import("./assessment-state.ts");
+  let record = initialAssessment();
+  assert.equal(startAssessment(record), record);
+  for (const stage of ["none", "item", "itemPublished", "form", "formPublished", "administration"] as const)
+    record = advanceAssessment(record, stage, "Prompt", "Key");
+  assert.equal(startAssessment(record), record);
+  record = configureAssessment(configureAssessment(record, "access"), "scorer");
+  record = startAssessment(record);
+  assert.equal(submitAssessment(record), record);
+  record = saveAssessmentResponse(record, 0, "Response");
+  assert.equal(saveAssessmentResponse(record, 0, "Stale"), record);
+  record = submitAssessment(record);
+  assert.equal(saveAssessmentResponse(record, 1, "Late"), record);
+  assert.equal(finalizeAssessment(record), record);
+  record = scoreAssessment(record, 0, "4");
+  record = finalizeAssessment(record);
+  assert.equal(adoptAssessment(record), record);
+  record = reviewAssessment(record, "returned", "Check score");
+  assert.equal(adoptAssessment(record), record);
+  record = scoreAssessment(record, 1, "5");
+  record = reviewAssessment(finalizeAssessment(record), "accepted", "");
+  assert.equal(releaseAssessment(record), record);
+  record = releaseAssessment(adoptAssessment(record));
+  assert.equal(record.released, true);
+  assert.deepEqual(restoreState(JSON.stringify({ ...initialState(), assessment: record })).assessment, record);
+});

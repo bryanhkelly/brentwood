@@ -21,6 +21,7 @@ import { enrolledPeople, instructorFor, type PilotState } from "./state";
 import { licensedMaterials, licensingCourses } from "./licensing-state";
 import { routes, staffClassPath } from "./routes";
 import { ContextCalendar } from "./calendar";
+import { assessmentTitle } from "./assessment-state";
 
 export type StaffMode = "instructor" | "facilitator";
 
@@ -122,6 +123,7 @@ export function StaffClass({
   );
   const gradeActivities = [
     ...activities,
+    ...(state.assessment.adopted ? [{ id: "assessment-pilot", label: assessmentTitle, max: 5, detail: "Reviewed assessment" }] : []),
     ...state.assignments
       .filter((record) => record.state === "published" && !activities.some((item) => item.id === record.id))
       .map((record) => ({ id: record.id, label: record.title, max: record.max, detail: record.instructions })),
@@ -131,6 +133,15 @@ export function StaffClass({
       row.id,
       Object.fromEntries(
         gradeActivities.map((activity) => {
+          if (activity.id === "assessment-pilot")
+            return [
+              activity.id,
+              {
+                value: row.id === "alex" ? state.assessment.score : "",
+                state: row.id === "alex" ? (state.assessment.released ? "released" : "recorded") : "draft",
+                editable: false,
+              },
+            ];
           const record = row.id === "alex" ? state.assignments.find((item) => item.id === activity.id) : undefined;
           const grade = record?.grades.at(-1);
           return [

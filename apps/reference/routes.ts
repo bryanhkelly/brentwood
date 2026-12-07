@@ -361,6 +361,12 @@ export const routes = {
     label: "Classroom Connect",
     icon: "class",
   },
+  assessmentAttempt: {
+    path: "/learning/assessments/pilot",
+    catalogId: "instruction.scoring",
+    label: "Assessment",
+    icon: "assessment",
+  },
   scoring: {
     path: "/assessment-scoring/pilot",
     catalogId: "instruction.scoring",
@@ -732,6 +738,7 @@ export function resolveRoute(path: string) {
   if (path === "/assessment-scoring/demo-secondary") return { kind: "academicScoring" } as const;
   if (path === "/academic-records/demo-secondary") return { kind: "academicIssuance" } as const;
   if (path === routes.scoring.path) return { kind: "scoring" } as const;
+  if (path === routes.assessmentAttempt.path) return { kind: "assessmentAttempt" } as const;
   if (path === routes.course.path) return { kind: "course" } as const;
   if (path === routes.studyGroup.path) return { kind: "studyGroup" } as const;
   if (path === routes.professional.path) return { kind: "professional" } as const;

@@ -16,6 +16,7 @@ import {
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning";
 import { AssignmentAuthor, AssignmentDetail } from "./assignment-workflow";
 import { assignmentStatus, releasedGrade } from "./assignment-state";
+import { assessmentTitle } from "./assessment-state";
 import { routes, accountSectionPath, assignmentPath, calendarPath, type CalendarScope } from "./routes";
 import {
   notificationItems,
@@ -107,6 +108,18 @@ export function SharedExperience({
           releasedResult: result ? result.points + " / " + record.max : undefined,
           feedback: result?.feedback,
         };
+      });
+    if (kind === "grades" && permitted && state.assessment.released && assessmentTitle.toLowerCase().includes(query.toLowerCase()))
+      rows.push({
+        id: "assessment-pilot",
+        title: assessmentTitle,
+        className: pilotClass.title,
+        detail: "Reviewed assessment result",
+        due: undefined,
+        openAllowed: false,
+        status: { label: "Released", tone: "info" },
+        releasedResult: state.assessment.score + " / 5",
+        feedback: undefined,
       });
     if (kind === "grades" && (persona === "dashboard" || persona === "family"))
       rows.push(
