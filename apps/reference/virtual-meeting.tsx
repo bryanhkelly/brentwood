@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   Avatar, Button, Field, Grid, Inline, Input, Notice, PageFrame, PageHeader,
   Panel, Stack, StatusBadge, Surface, Typography,
@@ -15,9 +15,9 @@ type Message = { id: number; author: string; body: string };
 
 /** Reference-only composition. No media capture, network transport, permission or attendance inference. */
 export function VirtualMeeting({
-  title, host, name, onReturn,
+  title, host, name, onReturn, classroomConnect,
 }: {
-  title: string; host: boolean; name: string; onReturn: () => void;
+  title: string; host: boolean; name: string; onReturn: () => void; classroomConnect?: ReactNode;
 }) {
   const [phase, setPhase] = useState<"lobby" | "joined" | "left" | "ended">("lobby");
   const [mic, setMic] = useState(false);
@@ -25,7 +25,7 @@ export function VirtualMeeting({
   const [hand, setHand] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [view, setView] = useState<"gallery" | "speaker">("gallery");
-  const [side, setSide] = useState<"people" | "chat" | null>(null);
+  const [side, setSide] = useState<"people" | "chat" | "classroom" | null>(null);
   const [admitted, setAdmitted] = useState(false);
   const [muted, setMuted] = useState<string[]>([]);
   const [draft, setDraft] = useState("");
@@ -126,6 +126,11 @@ export function VirtualMeeting({
                 <Button variant="outline" aria-pressed={reaction === "Applause"} onClick={() => setReaction(reaction ? "" : "Applause")}>Applause</Button>
                 <Button variant="outline" aria-pressed={side === "people"} onClick={() => setSide(side === "people" ? null : "people")}>People</Button>
                 <Button variant="outline" aria-pressed={side === "chat"} onClick={() => setSide(side === "chat" ? null : "chat")}>Chat</Button>
+                {classroomConnect && (
+                  <Button variant="outline" aria-pressed={side === "classroom"} onClick={() => setSide(side === "classroom" ? null : "classroom")}>
+                    Classroom Connect
+                  </Button>
+                )}
                 <Button variant="destructive" onClick={() => leave()}>Leave meeting</Button>
                 {host && <Button variant="outline" onClick={() => setConfirmEnd(true)}>End meeting</Button>}
               </Inline>
@@ -167,6 +172,11 @@ export function VirtualMeeting({
                 ))}
               </Stack>
             </Panel>
+          )}
+          {classroomConnect && side === "classroom" && (
+              <Panel title="Classroom Connect" description="Use the same pairing, instructional questions and participation evidence as the classroom experience.">
+                {classroomConnect}
+              </Panel>
           )}
           {side === "chat" && (
             <Panel title="Meeting chat" description="Local messages for this simulated meeting.">
