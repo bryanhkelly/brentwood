@@ -115,7 +115,9 @@ export function restoreLocalDeploymentPlan(raw: unknown, enrolled: number): Loca
     value.facultyId !== "teacher" ||
     typeof value.notes !== "string" ||
     value.notes.length > 1000
-  ) return null;
+  ) {
+    return null;
+  }
   return { delivery: value.delivery, capacity: value.capacity!, facultyId: "teacher", notes: value.notes.trim() };
 }
 
@@ -261,6 +263,7 @@ export function restoreState(raw: string | null): PilotState {
     const classCurriculumVersion = validVersion(value.classCurriculumVersion)
       ? Number(value.classCurriculumVersion)
       : null;
+    const deploymentPlan = restoreLocalDeploymentPlan(value.deploymentPlan, people.length);
     const required = pilotLessons.map((lesson) => lesson.id);
     const completion =
       value.completion === undefined && value.completionAwarded === true
@@ -291,8 +294,8 @@ export function restoreState(raw: string | null): PilotState {
           : 1,
       curriculum,
       deploymentCurriculumVersion,
-      ...(restoreLocalDeploymentPlan(value.deploymentPlan, people.length)
-        ? { deploymentPlan: restoreLocalDeploymentPlan(value.deploymentPlan, people.length)! }
+      ...(deploymentPlan && deploymentCurriculumVersion !== null && classCurriculumVersion !== null
+        ? { deploymentPlan }
         : {}),
       classCurriculumVersion,
       authoredCourses: restoreAuthoredCourses(value.authoredCourses),
@@ -622,7 +625,15 @@ export function reconcileLaunchReadiness(state: PilotState): PilotState {
 
 export function saveLocalDeploymentPlan(state: PilotState, draft: LocalDeploymentPlan): PilotState {
   const plan = restoreLocalDeploymentPlan(draft, enrolledPeople(state).length);
-  if (!plan || state.deploymentCurriculumVersion === null || state.classCurriculumVersion === null) return state;
+  const preferred = state.launch.planning.site.delivery;
+  if (
+    !plan ||
+    (preferred && preferred !== "both" && preferred !== plan.delivery) ||
+    state.deploymentCurriculumVersion === null ||
+    state.classCurriculumVersion === null
+  ) {
+    return state;
+  }
   if (JSON.stringify(state.deploymentPlan) === JSON.stringify(plan)) return state;
   return { ...state, deploymentPlan: plan };
 }
