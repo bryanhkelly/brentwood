@@ -1,6 +1,7 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import {
+  AccountAccessPage,
   BrentwoodProvider,
   Button,
   Field,
@@ -16,6 +17,7 @@ import {
   ProductContextSwitcher,
   ProductIcon,
   ProductShell,
+  Select,
   Stack,
   Textarea,
   Typography,
@@ -31,7 +33,7 @@ import { Participation } from "./participation";
 import { StudentCare } from "./student-care";
 import { LearningOperations } from "./learning-operations";
 import { SiteOperations } from "./site-operations";
-import { homeFor, readPersona, routePersona, type Persona } from "./persona";
+import { homeFor, personas, readPersona, routePersona, type Persona } from "./persona";
 import { ProfessionalExample } from "../../src/reference/fixtures/professional-profile-page-example";
 import { AdminExperience, type AdminKind } from "./admin";
 import { SharedExperience, type SharedKind } from "./shared";
@@ -150,7 +152,7 @@ function ClassExperience({ state, update }: { state: PilotState; update: (next: 
   );
 }
 
-function ReferenceApp() {
+function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const missingTitleId = useId();
   const [path, setPath] = useState(currentPath);
   const [persona, setPersona] = useState<Persona>(() => {
@@ -552,17 +554,22 @@ function ReferenceApp() {
         />
       }
       actions={
-        <Button
-          variant="outline"
-          onClick={() => {
-            setPersona("dashboard");
-            update(initialState());
-            setEpoch((value) => value + 1);
-            navigate(routes.dashboard.path);
-          }}
-        >
-          Reset scenario
-        </Button>
+        <>
+          <Button
+            variant="outline"
+            onClick={() => {
+              setPersona("dashboard");
+              update(initialState());
+              setEpoch((value) => value + 1);
+              navigate(routes.dashboard.path);
+            }}
+          >
+            Reset scenario
+          </Button>
+          <Button variant="outline" onClick={onSignOut}>
+            Sign out
+          </Button>
+        </>
       }
     >
       {storageFailed && <Notice tone="attention">Browser storage unavailable. Changes last only until reload.</Notice>}
@@ -571,8 +578,112 @@ function ReferenceApp() {
   );
 }
 
+const sessionKey = "brentwood-reference:active-session";
+const demoLabels: Record<Persona, string> = {
+  dashboard: "Learner",
+  family: "Guardian",
+  teaching: "Instructor",
+  facilitation: "Room facilitator",
+  registrar: "Registrar",
+  siteHome: "Site leader",
+  intelligence: "National executive",
+  platform: "Platform administrator",
+};
+
+function demoEmail(persona: Persona) {
+  return persona.toLowerCase() + "@example.test";
+}
+
+function ReferenceGate() {
+  const [signedIn, setSignedIn] = useState(() => {
+    try {
+      return sessionStorage.getItem(sessionKey) === "active";
+    } catch {
+      return false;
+    }
+  });
+  const [email, setEmail] = useState(demoEmail("dashboard"));
+  const [code, setCode] = useState("");
+  const [invalid, setInvalid] = useState(false);
+  const identity = personas.find((item) => demoEmail(item) === email.trim().toLowerCase());
+  function signIn() {
+    if (!identity || code !== "000000") {
+      setInvalid(true);
+      return;
+    }
+    const intended = currentPath();
+    try {
+      sessionStorage.setItem(sessionKey, "active");
+      sessionStorage.setItem("brentwood-reference:persona", identity);
+    } catch {
+      // The fictional session works until refresh.
+    }
+    if (intended === "/") navigate(homeFor(identity));
+    setCode("");
+    setInvalid(false);
+    setSignedIn(true);
+  }
+  function signOut() {
+    try {
+      sessionStorage.removeItem(sessionKey);
+      sessionStorage.removeItem("brentwood-reference:persona");
+    } catch {
+      // In-memory session still ends.
+    }
+    navigate("/");
+    setEmail(demoEmail("dashboard"));
+    setCode("");
+    setInvalid(false);
+    setSignedIn(false);
+  }
+  function updateEmail(value: string) {
+    setEmail(value);
+    setCode("");
+    setInvalid(false);
+  }
+  if (signedIn) return <ReferenceApp onSignOut={signOut} />;
+  return (
+    <AccountAccessPage
+      title="Sign in to Becomuna"
+      subtitle="Reference demonstration. Choose a fictional identity and use the displayed demo code."
+      method="access-code"
+      email={email}
+      onEmailChange={updateEmail}
+      credential={code}
+      onCredentialChange={(value) => {
+        setCode(value);
+        setInvalid(false);
+      }}
+      emailError={invalid && !identity ? "Select a fictional demo identity." : undefined}
+      credentialError={invalid && code !== "000000" ? "Use the fictional access code 000000." : undefined}
+      onSubmit={signIn}
+      feedback={<Notice>Demo access code: 000000. Do not enter real credentials.</Notice>}
+      secondaryActions={
+        <Field label="Demo identity">
+          <Select
+            value={identity ?? ""}
+            onChange={(event) => {
+              const next = personas.find((item) => item === event.target.value);
+              if (next) updateEmail(demoEmail(next));
+            }}
+          >
+            <option value="" disabled>
+              Select a fictional identity
+            </option>
+            {personas.map((item) => (
+              <option key={item} value={item}>
+                {demoLabels[item]}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      }
+    />
+  );
+}
+
 createRoot(document.getElementById("root")!).render(
   <BrentwoodProvider timeZone="America/Los_Angeles">
-    <ReferenceApp />
+    <ReferenceGate />
   </BrentwoodProvider>,
 );

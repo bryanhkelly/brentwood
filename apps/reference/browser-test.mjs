@@ -58,6 +58,19 @@ try {
     await page.screenshot({ path: "artifacts/reference-application/" + name + ".png", fullPage: true });
   }
   await page.goto(origin);
+  await page.getByRole("heading", { name: "Sign in to Becomuna", exact: true }).waitFor();
+  assert.equal(await page.locator("[data-product-shell]").count(), 0);
+  assert.equal(await page.getByRole("main").count(), 1);
+  await page.screenshot({ path: "artifacts/reference-application/login.png", fullPage: true });
+  await page.setViewportSize({ width: 320, height: 900 });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  await page.screenshot({ path: "artifacts/reference-application/login-mobile.png", fullPage: true });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.getByLabel("Access code").fill("111111");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByText("Use the fictional access code 000000.", { exact: true }).waitFor();
+  await page.getByLabel("Access code").fill("000000");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.getByRole("heading", { name: "Your learning", exact: true }).waitFor();
   await verifySurface("dashboard");
   await page.getByRole("link", { name: "My classes", exact: true }).click();
@@ -279,6 +292,16 @@ try {
   await page.goto(origin + "/#/learning/credentials");
   await page.getByText("Noncredit workshop completion", { exact: true }).waitFor();
   await verifySurface("confirmed-completion");
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
+  await page.getByRole("heading", { name: "Sign in to Becomuna" }).waitFor();
+  await page.reload();
+  await page.getByRole("heading", { name: "Sign in to Becomuna" }).waitFor();
+  await page.goto(origin + "/#/teaching");
+  await page.getByRole("heading", { name: "Sign in to Becomuna" }).waitFor();
+  await page.getByLabel("Demo identity").selectOption("teaching");
+  await page.getByLabel("Access code").fill("000000");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByRole("heading", { name: "Teaching command center" }).waitFor();
   assert.deepEqual(external, [], "Reference app attempted external network access");
   assert.deepEqual(errors, [], "Reference app raised browser errors");
   console.log("Reference learner journey passed");

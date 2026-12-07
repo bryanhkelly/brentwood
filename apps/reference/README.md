@@ -51,3 +51,7 @@ Recovered source: CAN OS deployed revision `04a9361`, `src/routes/site-website.t
 The same WebsiteBrandExample is now a Storybook story, preserving the single implementation and making the editor independently inspectable. The browser journey exercises Launch Studio readiness, saved website approval, publication, reload, separate enrollment activation and registration navigation.
 
 The template picker recovers the seven structural layouts from CAN OS `src/domain/public-site-templates.ts` and `src/components/launch-studio/WebsiteTemplateGallery.tsx`. The separate seven site-type template contracts are from Becomuna `packages/database/schema/forward/0015-ws06-launch.sql`. Both selections are pinned in each local revision; the existing Brentwood SelectionCard renders the recovered geometry. This is a structural selection and saved content preview, not yet the production themed renderer.
+
+## Level 0 login entry
+
+A fresh tab begins at the canonical account page. Select a fictional persona and use the displayed demo access code. Session storage preserves the simulation on reload; sign-out clears the simulated session. Deep destinations remain behind the entry gate. The persona switcher continues to permit all fictional projections; this is not an authorization mechanism. Browser assertions cover entry, invalid code, mobile layout, sign-out and deep-link reentry. No execution or deployment is claimed until verified.
