@@ -170,6 +170,11 @@ export const Interactive: Story = {
     ).toBeVisible();
     await userEvent.keyboard("{Escape}");
     await expect(month.getByRole("button", { name: "Family conference" })).toHaveFocus();
+    const event = month.getByRole("button", { name: "Family conference" });
+    const style = canvasElement.ownerDocument.defaultView!.getComputedStyle(event);
+    await expect(style.outlineWidth).toBe("2px");
+    await expect(style.outlineOffset).toBe("-2px");
+    await expect(style.boxShadow).toBe("none");
     await userEvent.click(month.getByRole("button", { name: /^9 — Wednesday, December 9, 2026$/ }));
     await expect(month.getByRole("button", { name: /^9 — Wednesday, December 9, 2026$/ })).toHaveAttribute(
       "aria-pressed",

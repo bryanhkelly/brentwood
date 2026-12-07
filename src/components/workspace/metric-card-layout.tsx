@@ -60,7 +60,7 @@ export function MetricCardLayout({
           ? cn("border border-border bg-card", emphasis === "compact" ? "p-3" : "p-5")
           : "border-t border-border py-3",
         asChild &&
-          "transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          "transition-colors hover:border-primary v7-focus-boundary",
         className,
       )}
     >

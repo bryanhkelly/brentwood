@@ -288,7 +288,7 @@ export function EntityCard(props: EntityCardProps) {
     </>
   );
   const cardClassName = cn(
-    "can-entity-card flex min-h-40 min-w-0 flex-col overflow-hidden border border-border/70 bg-card shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+    "can-entity-card flex min-h-40 min-w-0 flex-col overflow-hidden border border-border/70 bg-card shadow-sm v7-focus-boundary",
     className,
   );
   if ("renderLink" in props && props.renderLink) {

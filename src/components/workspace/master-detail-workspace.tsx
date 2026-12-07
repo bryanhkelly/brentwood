@@ -119,7 +119,7 @@ export function MasterDetailListItem({
   className,
 }: ListItemProps) {
   const classes = cn(
-    "block w-full min-w-0 border-b border-border border-s-[3px] px-4 py-3 text-start transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+    "block w-full min-w-0 border-b border-border border-s-[3px] px-4 py-3 text-start transition-colors hover:bg-muted/40 v7-focus-boundary",
     selected ? "border-s-primary bg-accent/60" : "border-s-transparent",
     className,
   );

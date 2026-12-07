@@ -66,7 +66,7 @@ export function DashboardShortcut({
   return (
     <Slot
       className={cn(
-        "group flex min-h-16 min-w-0 items-center gap-3 border border-border bg-card p-3 text-start text-foreground no-underline transition-colors hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+        "group flex min-h-16 min-w-0 items-center gap-3 border border-border bg-card p-3 text-start text-foreground no-underline transition-colors hover:border-primary/60 v7-focus-boundary",
         className,
       )}
     >

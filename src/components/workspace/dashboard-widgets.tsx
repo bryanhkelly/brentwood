@@ -139,7 +139,7 @@ export function DashboardPreviewList({
         <li key={item.id}>
           <a
             href={item.href}
-            className="flex min-w-0 items-center justify-between gap-4 py-3 transition-colors hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex min-w-0 items-center justify-between gap-4 py-3 transition-colors hover:bg-muted/30 v7-focus-boundary"
           >
             <span className="min-w-0 flex-1">
               <span className="block text-xs font-semibold">{item.title}</span>
@@ -177,7 +177,7 @@ export function DashboardMediaTile({
       href={href}
       aria-label={label ? [title, subtitle, label].filter(Boolean).join(" ") : undefined}
       className={cn(
-        "group relative isolate flex min-h-40 flex-col justify-end overflow-hidden border border-border bg-ink p-4 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+        "group relative isolate flex min-h-40 flex-col justify-end overflow-hidden border border-border bg-ink p-4 text-white v7-focus-boundary",
         className,
       )}
     >

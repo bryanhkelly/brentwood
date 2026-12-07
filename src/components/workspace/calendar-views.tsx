@@ -168,7 +168,7 @@ export function MonthCalendar({
       </Typography>
       {/* A scrollable region must be focusable so keyboard users can scroll it (WCAG 2.1.1). */}
       <div
-        className="min-w-0 overflow-x-auto border border-border bg-card focus-visible:outline-2 focus-visible:outline-ring"
+        className="min-w-0 overflow-x-auto border border-border bg-card v7-focus-boundary"
         role="region"
         aria-label={label + " scroll area"}
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
@@ -329,7 +329,7 @@ function CalendarTimeGrid({
         aria-label={label + " scroll area"}
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
-        className="max-h-[72vh] overflow-auto border border-border bg-card focus-visible:outline-2 focus-visible:outline-ring"
+        className="max-h-[72vh] overflow-auto border border-border bg-card v7-focus-boundary"
       >
         <div className="grid" style={{ gridTemplateColumns: "4rem repeat(" + days.length + ", minmax(8rem, 1fr))" }}>
           <div className="sticky top-0 z-20 border-b border-e border-border bg-card p-2 text-xs text-muted-foreground">

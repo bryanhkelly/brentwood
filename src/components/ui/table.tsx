@@ -75,7 +75,7 @@ const Table = React.forwardRef<
       data-freeze-row-header={freezeRowHeader || undefined}
       data-overflow-x={scrollable ? overflowX : undefined}
       data-overflow-y={scrollable ? overflowY : undefined}
-      className="v7-table-scroll relative min-w-0 w-full max-w-full overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      className="v7-table-scroll relative min-w-0 w-full max-w-full overflow-auto v7-focus-boundary"
     >
       <table
         ref={ref}
