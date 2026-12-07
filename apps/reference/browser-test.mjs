@@ -493,6 +493,12 @@ try {
   ]) {
     await page.goto(origin + "/#/launch/" + audience);
     await page.getByRole("textbox", { name: label }).fill("Fictional " + audience + " preparation");
+    const evidenceLabels = {
+      family: ["Example guardian relationship record", "Example student application", "Example participation consent"],
+      student: ["Review my fictional learner profile", "Request AI & Digital Skills"],
+      staff: ["Example orientation completion", "Example teaching qualification", "Example safeguarding training record"],
+    }[audience];
+    for (const evidence of evidenceLabels) await page.getByRole("checkbox", { name: evidence }).check();
     await page.getByRole("checkbox", { name: check }).check();
     await page.getByRole("button", { name: "Save private draft" }).click();
     await page.reload();
@@ -505,6 +511,14 @@ try {
     await page.getByText("Preparation submitted", { exact: true }).waitFor();
     await verifySurface("launch-onboarding-" + audience);
   }
+  await page.goto(origin + "/#/organizations/community/sites/center/launch");
+  await page.getByRole("textbox", { name: /^Family onboarding review note/ }).fill("Reference application evidence reviewed.");
+  await page.getByRole("button", { name: "Accept family preparation" }).click();
+  await page.getByRole("textbox", { name: /^Staff onboarding review note/ }).fill("Please clarify teaching experience.");
+  await page.getByRole("button", { name: "Return staff preparation" }).click();
+  await page.goto(origin + "/#/launch/staff");
+  await page.getByText("Changes requested", { exact: true }).waitFor();
+  await page.getByText("Please clarify teaching experience.", { exact: true }).waitFor();
   await page.goto(origin + "/#/organizations/community/sites/center/launch");
   await stages.getByRole("button", { name: "Open", exact: true }).click();
   await page.getByRole("button", { name: "Open Website & Brand" }).click();
