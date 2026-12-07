@@ -26,6 +26,7 @@ export type GuardianDashboardPageProps = {
   welcome?: { title: string; context: string };
   quickActions?: ReactNode;
   contextRail?: ReactNode;
+  tasks?: ReactNode;
   state:
     | { kind: "loading" }
     | { kind: "restricted" | "error"; message: string }
@@ -41,6 +42,7 @@ export function GuardianDashboardPage({
   welcome,
   quickActions,
   contextRail,
+  tasks,
   state,
   onViewDetails,
   onRetry,
@@ -69,7 +71,7 @@ export function GuardianDashboardPage({
           {learner && (
             <DashboardLayout
               quickActions={quickActions}
-              wallpaper={
+              featured={
                 <Surface tone="editorial" padding="relaxed">
                   <Stack gap="standard">
                     <Inline wrap={false}>
@@ -134,6 +136,7 @@ export function GuardianDashboardPage({
                   {related}
                 </Stack>
               }
+              tasks={tasks}
               rail={
                 <>
                   {contextRail}
