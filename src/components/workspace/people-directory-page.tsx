@@ -55,10 +55,11 @@ export function PeopleDirectoryPage({ table, overlays, ...page }: PeopleDirector
             ),
           },
           { id: "role", title: "Role", sortable: true, render: (row) => row.role },
-          { id: "scope", title: "Scope", render: (row) => row.scope },
+          { id: "scope", title: "Scope", sortable: true, render: (row) => row.scope },
           {
             id: "status",
             title: "Status",
+            sortable: true,
             render: (row) => row.status && <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>,
           },
         ]}

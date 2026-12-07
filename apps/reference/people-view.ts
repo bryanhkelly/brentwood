@@ -1,6 +1,6 @@
 import type { DirectorySort } from "@becomuna/brentwood";
 
-const ids = ["name", "role", "scope", "status"];
+const defaultIds = ["name", "role", "scope", "status"];
 type Width = "compact" | "standard" | "wide";
 type Filter = "" | "all" | "learners" | "staff";
 type View = {
@@ -9,6 +9,7 @@ type View = {
   columns: readonly string[];
   widths: Readonly<Record<string, Width>>;
   sort: readonly DirectorySort[];
+  pinned?: string;
 };
 type NamedView = { id: string; label: string; view: View };
 export type PeoplePreferences = View & { selected: string; saved: readonly NamedView[] };
@@ -16,7 +17,7 @@ export type PeoplePreferences = View & { selected: string; saved: readonly Named
 function object(value: unknown): Record<string, unknown> {
   return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
 }
-function restoreView(raw: unknown): View {
+function restoreView(raw: unknown, ids: readonly string[]): View {
   const value = object(raw);
   const columns = Array.isArray(value.columns)
     ? [...new Set(value.columns.filter((id): id is string => typeof id === "string" && ids.includes(id)))]
@@ -31,7 +32,7 @@ function restoreView(raw: unknown): View {
     for (const candidate of value.sort) {
       const { column, direction } = object(candidate);
       if (
-        (column === "name" || column === "role") &&
+        typeof column === "string" && ids.includes(column) &&
         (direction === "ascending" || direction === "descending") &&
         !sort.some((item) => item.column === column)
       ) {
@@ -45,10 +46,11 @@ function restoreView(raw: unknown): View {
     filter,
     columns,
     widths,
+    ...(typeof value.pinned === "string" && columns.includes(value.pinned) ? { pinned: value.pinned } : {}),
     sort: sort.length ? sort : [{ column: "name", direction: "ascending" }],
   };
 }
-export function restorePeoplePreferences(raw: string | undefined): PeoplePreferences {
+export function restorePeoplePreferences(raw: string | undefined, ids: readonly string[] = defaultIds): PeoplePreferences {
   let value: Record<string, unknown> = {};
   try {
     value = object(JSON.parse(raw ?? "{}"));
@@ -66,11 +68,11 @@ export function restorePeoplePreferences(raw: string | undefined): PeoplePrefere
         item.label.trim() &&
         !saved.some((view) => view.id === item.id)
       ) {
-        saved.push({ id: item.id, label: item.label.trim().slice(0, 60), view: restoreView(item.view) });
+        saved.push({ id: item.id, label: item.label.trim().slice(0, 60), view: restoreView(item.view, ids) });
       }
     }
   }
-  const view = restoreView(value);
+  const view = restoreView(value, ids);
   const selected =
     typeof value.selected === "string" && saved.some((item) => item.id === value.selected)
       ? value.selected
@@ -85,11 +87,16 @@ export function choosePeopleView(previous: PeoplePreferences, id: string): Peopl
   }
   return previous;
 }
-export function savePeopleView(previous: PeoplePreferences, id: string, label: string): PeoplePreferences {
+export function savePeopleView(
+  previous: PeoplePreferences,
+  id: string,
+  label: string,
+  ids: readonly string[] = defaultIds,
+): PeoplePreferences {
   if (!/^view-[a-z0-9-]{1,80}$/.test(id) || !label.trim() || previous.saved.some((item) => item.id === id)) {
     return previous;
   }
-  const view = restoreView(previous);
+  const view = restoreView(previous, ids);
   return {
     ...previous,
     selected: id,

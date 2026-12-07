@@ -98,7 +98,19 @@ export function AdminExperience({
   const [localPeopleConfig, setLocalPeopleConfig] = useState<string | undefined>(undefined);
   const [nameViewOpen, setNameViewOpen] = useState(false);
   const [viewName, setViewName] = useState("");
-  const people = restorePeoplePreferences(peopleConfiguration ?? localPeopleConfig);
+  const peopleFields = [
+    { id: "name", label: kind === "people" ? "Person" : "Name", required: true },
+    ...(kind === "organizations"
+      ? [{ id: "legalName", label: "Legal name" }]
+      : kind === "deployments"
+        ? [{ id: "offering", label: "Offering version" }, { id: "operation", label: "Operation" }, { id: "classes", label: "Classes" }]
+        : kind === "classes"
+          ? [{ id: "delivery", label: "Delivery" }, { id: "sessions", label: "Sessions" }, { id: "capacity", label: "Capacity" }, { id: "deployment", label: "Deployment" }]
+          : [{ id: "role", label: "Role" }, { id: "scope", label: "Scope" }]),
+    { id: "status", label: "Status" },
+  ];
+  const fieldIds = peopleFields.map((field) => field.id);
+  const people = restorePeoplePreferences(peopleConfiguration ?? localPeopleConfig, fieldIds);
   const peopleColumns = people.columns;
   const peopleView = people.filter;
   const peopleSort = people.sort;
@@ -111,12 +123,112 @@ export function AdminExperience({
   function patchPeople(patch: Partial<PeoplePreferences>) {
     setPeople({ ...people, ...patch, selected: "" });
   }
-  const peopleFields = [
-    { id: "name", label: "Person", required: true },
-    { id: "role", label: "Role" },
-    { id: "scope", label: "Scope" },
-    { id: "status", label: "Status" },
-  ];
+  function directoryRows<T extends { name: string; status?: { label: string } }>(rows: readonly T[]) {
+    const cell = (row: T, column: string) => column === "status"
+      ? row.status?.label ?? ""
+      : String((row as Record<string, unknown>)[column] ?? "");
+    return rows.filter((row) => row.name.toLowerCase().includes(people.query.toLowerCase())).sort((a, b) => {
+      for (const criterion of peopleSort) {
+        const order = cell(a, criterion.column).localeCompare(cell(b, criterion.column), undefined, { numeric: true });
+        if (order) return criterion.direction === "ascending" ? order : -order;
+      }
+      return 0;
+    });
+  }
+  const directoryConfiguration = {
+visibleColumns: peopleColumns,
+            pinnedColumn: people.pinned,
+            columnWidths: peopleWidths,
+            sortOrder: peopleSort,
+            onSortOrderChange: (sort) => patchPeople({ sort }),
+            configuration: (
+              <Inline align="end">
+                <SavedViewPicker
+                  views={[
+                    { id: "all", label: "All records" },
+                    ...(kind === "people" ? [{ id: "learners", label: "Learners" }, { id: "staff", label: "Staff" }] : []),
+                    ...people.saved.map(({ id, label }) => ({ id, label })),
+                  ]}
+                  value={people.selected}
+                  onChange={(id) => setPeople(choosePeopleView(people, id))}
+                  onSave={() => {
+                    setViewName("");
+                    setNameViewOpen(true);
+                  }}
+                />
+                <Button variant="outline" onClick={() => setPeopleConfigOpen(true)}>
+                  Configure columns
+                </Button>
+              </Inline>
+            ),
+  };
+  const directoryOverlays = (
+            <>
+              <Drawer
+                title="Configure columns"
+                open={peopleConfigOpen}
+                onClose={() => setPeopleConfigOpen(false)}
+              >
+                <Stack>
+                  <ColumnConfiguration
+                    columns={peopleFields}
+                    visible={peopleColumns}
+                    onChange={(columns) => patchPeople({ columns, pinned: people.pinned && columns.includes(people.pinned) ? people.pinned : undefined })}
+                  />
+                  {peopleFields
+                    .filter((column) => peopleColumns.includes(column.id))
+                    .map((column) => (
+                      <Field key={column.id} label={column.label + " column width"}>
+                        <Select
+                          value={peopleWidths[column.id] ?? "standard"}
+                          onChange={(event) => {
+                            const width = event.target.value;
+                            if (width === "compact" || width === "standard" || width === "wide")
+                              patchPeople({ widths: { ...peopleWidths, [column.id]: width } });
+                          }}
+                        >
+                          <option value="compact">Compact</option>
+                          <option value="standard">Standard</option>
+                          <option value="wide">Wide</option>
+                        </Select>
+                      </Field>
+                    ))}
+                  <Field label="Pin leading column">
+                    <Select value={people.pinned ?? ""} onChange={(event) => patchPeople({ pinned: event.target.value || undefined })}>
+                      <option value="">None</option>
+                      {peopleFields.filter((column) => peopleColumns.includes(column.id)).map((column) => (
+                        <option key={column.id} value={column.id}>{column.label}</option>
+                      ))}
+                    </Select>
+                  </Field>
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      patchPeople({ columns: fieldIds, widths: {}, pinned: undefined });
+                    }}
+                  >
+                    Restore columns
+                  </Button>
+                </Stack>
+              </Drawer>
+              <ActionDialog
+                open={nameViewOpen}
+                title="Save directory view"
+                description="Save the current search, filter, sort and column settings for this fictional account."
+                confirmLabel="Save view"
+                confirmDisabled={!viewName.trim()}
+                onClose={() => setNameViewOpen(false)}
+                onConfirm={() => {
+                  setPeople(savePeopleView(people, "view-" + crypto.randomUUID(), viewName, fieldIds));
+                  setNameViewOpen(false);
+                }}
+              >
+                <Field label="View name">
+                  <Input value={viewName} maxLength={60} onChange={(event) => setViewName(event.target.value)} />
+                </Field>
+              </ActionDialog>
+            </>
+  );
   const projection = siteProjection(state);
   const sessions = launchSchedule(state.launch);
   const nextSession = sessions.find((meeting) => meeting.id === "m3")!;
@@ -222,13 +334,14 @@ export function AdminExperience({
     case "organizations":
       return (
         <OrganizationDirectoryPage
-          query={query}
-          onQueryChange={setQuery}
+          query={people.query}
+          onQueryChange={(query) => patchPeople({ query })}
+          overlays={directoryOverlays}
           table={{
+            ...directoryConfiguration,
             label: "Organizations",
             caption: "Reference network",
-            rows: matches(organization)
-              ? [
+            rows: directoryRows([
                   {
                     id: "community",
                     name: organization,
@@ -237,8 +350,7 @@ export function AdminExperience({
                     status: active,
                     openAllowed: true,
                   },
-                ]
-              : [],
+                ]),
           }}
           onOpen={to("organization")}
         />
@@ -299,32 +411,8 @@ export function AdminExperience({
           table={{
             label: "People",
             caption: "People in the reference organization",
-            visibleColumns: peopleColumns,
-            columnWidths: peopleWidths,
-            sortOrder: peopleSort,
-            onSortOrderChange: (sort) => patchPeople({ sort }),
-            configuration: (
-              <Inline align="end">
-                <SavedViewPicker
-                  views={[
-                    { id: "all", label: "All people" },
-                    { id: "learners", label: "Learners" },
-                    { id: "staff", label: "Staff" },
-                    ...people.saved.map(({ id, label }) => ({ id, label })),
-                  ]}
-                  value={people.selected}
-                  onChange={(id) => setPeople(choosePeopleView(people, id))}
-                  onSave={() => {
-                    setViewName("");
-                    setNameViewOpen(true);
-                  }}
-                />
-                <Button variant="outline" onClick={() => setPeopleConfigOpen(true)}>
-                  Configure columns
-                </Button>
-              </Inline>
-            ),
-            rows: [
+            ...directoryConfiguration,
+            rows: directoryRows([
               { id: "teacher", name: instructorFor(state).name, role: "Instructor", scope: site, status: active },
               ...launchTeamProjection(state).map((person) => ({ ...person, scope: site, status: active })),
               ...(state.practice.affiliations.center === "none"
@@ -355,14 +443,7 @@ export function AdminExperience({
                       ? person.role !== "Learner"
                       : true),
               )
-              .sort((a, b) => {
-                for (const criterion of peopleSort) {
-                  const order =
-                    criterion.column === "role" ? a.role.localeCompare(b.role) : a.name.localeCompare(b.name);
-                  if (order) return criterion.direction === "ascending" ? order : -order;
-                }
-                return 0;
-              }),
+              ),
             rowActions: [
               {
                 id: "profile",
@@ -373,65 +454,7 @@ export function AdminExperience({
               },
             ],
           }}
-          overlays={
-            <>
-              <Drawer
-                title="Configure people columns"
-                open={peopleConfigOpen}
-                onClose={() => setPeopleConfigOpen(false)}
-              >
-                <Stack>
-                  <ColumnConfiguration
-                    columns={peopleFields}
-                    visible={peopleColumns}
-                    onChange={(columns) => patchPeople({ columns })}
-                  />
-                  {peopleFields
-                    .filter((column) => peopleColumns.includes(column.id))
-                    .map((column) => (
-                      <Field key={column.id} label={column.label + " column width"}>
-                        <Select
-                          value={peopleWidths[column.id] ?? "standard"}
-                          onChange={(event) => {
-                            const width = event.target.value;
-                            if (width === "compact" || width === "standard" || width === "wide")
-                              patchPeople({ widths: { ...peopleWidths, [column.id]: width } });
-                          }}
-                        >
-                          <option value="compact">Compact</option>
-                          <option value="standard">Standard</option>
-                          <option value="wide">Wide</option>
-                        </Select>
-                      </Field>
-                    ))}
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      patchPeople({ columns: ["name", "role", "scope", "status"], widths: {} });
-                    }}
-                  >
-                    Restore columns
-                  </Button>
-                </Stack>
-              </Drawer>
-              <ActionDialog
-                open={nameViewOpen}
-                title="Save people view"
-                description="Save the current search, filter, sort and column settings for this fictional account."
-                confirmLabel="Save view"
-                confirmDisabled={!viewName.trim()}
-                onClose={() => setNameViewOpen(false)}
-                onConfirm={() => {
-                  setPeople(savePeopleView(people, "view-" + crypto.randomUUID(), viewName));
-                  setNameViewOpen(false);
-                }}
-              >
-                <Field label="View name">
-                  <Input value={viewName} maxLength={60} onChange={(event) => setViewName(event.target.value)} />
-                </Field>
-              </ActionDialog>
-            </>
-          }
+          overlays={directoryOverlays}
         />
       );
     case "site":
@@ -553,13 +576,14 @@ export function AdminExperience({
     case "deployments":
       return (
         <DeploymentDirectoryPage
-          query={query}
-          onQueryChange={setQuery}
+          query={people.query}
+          onQueryChange={(query) => patchPeople({ query })}
+          overlays={directoryOverlays}
           table={{
+            ...directoryConfiguration,
             label: "Deployments",
             caption: "Site offerings",
-            rows: matches(program)
-              ? [
+            rows: directoryRows([
                   {
                     id: "pilot",
                     name: program,
@@ -569,8 +593,7 @@ export function AdminExperience({
                     status: active,
                     openAllowed: true,
                   },
-                ]
-              : [],
+                ]),
           }}
           onOpen={to("deployment")}
         />
@@ -603,12 +626,14 @@ export function AdminExperience({
     case "classes":
       return (
         <ClassDirectoryPage
-          query={query}
-          onQueryChange={setQuery}
+          query={people.query}
+          onQueryChange={(query) => patchPeople({ query })}
+          overlays={directoryOverlays}
           table={{
+            ...directoryConfiguration,
             label: "Classes",
             caption: "Native Classes",
-            rows: [
+            rows: directoryRows([
               classRow,
               ...state.practice.offerings
                 .filter((item) => item.status === "published")
@@ -621,7 +646,7 @@ export function AdminExperience({
                   capacity: Number(item.registered) + " / " + item.capacity,
                   deployment: practiceSiteName(item.site, site),
                 })),
-            ].filter((row) => matches(row.name)),
+            ]),
           }}
           onOpen={(id) => go(id === pilotClass.id ? routes.classRecord.path : educatorClassPath(id, "record"))}
         />

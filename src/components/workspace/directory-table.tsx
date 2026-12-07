@@ -89,6 +89,7 @@ export function DirectoryTable<T>({
   onSortOrderChange,
   visibleColumns,
   columnWidths,
+  pinnedColumn,
   configuration,
   loading,
   error,
@@ -117,6 +118,8 @@ export function DirectoryTable<T>({
   /** Caller-selected column order and visibility. */
   visibleColumns?: readonly string[];
   columnWidths?: Readonly<Record<string, "compact" | "standard" | "wide">>;
+  /** One leading pinned column; ignored for tables with bulk selection. */
+  pinnedColumn?: string;
   configuration?: ReactNode;
   loading?: string | false;
   error?: string;
@@ -133,12 +136,14 @@ export function DirectoryTable<T>({
   density?: TableDensity;
 }) {
   const { strings } = useBrentwood();
-  const displayed = visibleColumns
+  const visible = visibleColumns
     ? Array.from(new Set(visibleColumns)).flatMap((id) => columns.filter((column) => column.id === id))
     : columns;
   const criteria = sortOrder ?? (sort ? [sort] : []);
   const [additiveSort, setAdditiveSort] = useState(false);
   const selectable = !!selectedKeys && !!onSelectionChange;
+  const pinned = !selectable && visible.find((column) => column.id === pinnedColumn);
+  const displayed = pinned ? [pinned, ...visible.filter((column) => column !== pinned)] : visible;
   function sortBy(column: string, additive: boolean) {
     const previous = criteria.find((item) => item.column === column);
     const next: DirectorySort = { column, direction: previous?.direction === "ascending" ? "descending" : "ascending" };
@@ -230,6 +235,7 @@ export function DirectoryTable<T>({
                       scope="col"
                       aria-sort={rank === 0 ? direction : undefined}
                       data-directory-width={columnWidths?.[column.id]}
+                      data-directory-pinned={pinned && column.id === pinned.id ? "" : undefined}
                       className="px-4"
                     >
                       {sortable ? (
@@ -286,6 +292,7 @@ export function DirectoryTable<T>({
                       <TableCell
                         key={column.id}
                         data-directory-width={columnWidths?.[column.id]}
+                      data-directory-pinned={pinned && column.id === pinned.id ? "" : undefined}
                         className="px-4 align-top"
                       >
                         {column.render(row)}

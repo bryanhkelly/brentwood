@@ -79,6 +79,7 @@ function EntityDirectory<T extends EntityRow>({
           {
             id: "status",
             title: "Status",
+            sortable: true,
             render: (row) => row.status && <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>,
           },
         ]}
@@ -104,10 +105,10 @@ export function ClassDirectoryPage(props: ProductDirectoryProps<ClassDirectoryRo
       identity="Class"
       icon="class"
       columns={[
-        { id: "delivery", title: "Delivery", render: (row) => row.delivery },
-        { id: "sessions", title: "Sessions", render: (row) => row.sessions },
-        { id: "capacity", title: "Capacity", render: (row) => row.capacity },
-        { id: "deployment", title: "Deployment", render: (row) => row.deployment },
+        { id: "delivery", title: "Delivery", sortable: true, render: (row) => row.delivery },
+        { id: "sessions", title: "Sessions", sortable: true, render: (row) => row.sessions },
+        { id: "capacity", title: "Capacity", sortable: true, render: (row) => row.capacity },
+        { id: "deployment", title: "Deployment", sortable: true, render: (row) => row.deployment },
       ]}
     />
   );
@@ -125,7 +126,7 @@ export function OrganizationDirectoryPage(props: ProductDirectoryProps<Organizat
       title="Organizations"
       identity="Organization"
       icon="organization"
-      columns={[{ id: "legalName", title: "Legal name", render: (row) => row.legalName }]}
+      columns={[{ id: "legalName", title: "Legal name", sortable: true, render: (row) => row.legalName }]}
     />
   );
 }
@@ -145,9 +146,9 @@ export function DeploymentDirectoryPage(props: ProductDirectoryProps<DeploymentD
       identity="Deployment"
       icon="program"
       columns={[
-        { id: "offering", title: "Offering version", render: (row) => row.offering },
-        { id: "operation", title: "Operation", render: (row) => row.operation },
-        { id: "classes", title: "Classes", render: (row) => row.classes },
+        { id: "offering", title: "Offering version", sortable: true, render: (row) => row.offering },
+        { id: "operation", title: "Operation", sortable: true, render: (row) => row.operation },
+        { id: "classes", title: "Classes", sortable: true, render: (row) => row.classes },
       ]}
     />
   );

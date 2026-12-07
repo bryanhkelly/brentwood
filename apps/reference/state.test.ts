@@ -1083,3 +1083,13 @@ test("scoped calendar routes preserve return context and availability excludes o
   assert.deepEqual(commonAvailability([{ busy: [{ start: 0, end: 1440 }] }], 30), []);
   assert.deepEqual(commonAvailability([], 0), []);
 });
+
+test("directory configuration validates pinned columns and custom schemas", () => {
+  const ids = ["name", "capacity", "status"];
+  const restored = restorePeoplePreferences('{"columns":["capacity","name"],"pinned":"capacity","sort":[{"column":"capacity","direction":"descending"}]}', ids);
+  assert.equal(restored.pinned, "capacity");
+  assert.equal(restored.sort[0]?.column, "capacity");
+  const saved = savePeopleView(restored, "view-capacity", "Capacity", ids);
+  assert.equal(restorePeoplePreferences(JSON.stringify(saved), ids).saved[0]?.view.pinned, "capacity");
+  assert.equal(restorePeoplePreferences('{"columns":["name"],"pinned":"capacity"}', ids).pinned, undefined);
+});

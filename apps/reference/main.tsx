@@ -1066,8 +1066,13 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         go={navigate}
         showGuidanceChecklist={accountValues.guidanceLevel === "Enhanced" && accountValues.guidanceChecklist !== "Hide"}
         onDismissGuidance={() => saveAccountValues({ ...accountValues, guidanceChecklist: "Hide" })}
-        peopleConfiguration={accountValues.peopleConfiguration}
-        onPeopleConfigurationChange={(value) => saveAccountValues({ ...accountValues, peopleConfiguration: value })}
+        peopleConfiguration={accountValues[route.kind === "people" ? "peopleConfiguration" : route.kind + "DirectoryConfiguration"]}
+        onPeopleConfigurationChange={(value) =>
+          saveAccountValues({
+            ...accountValues,
+            [route.kind === "people" ? "peopleConfiguration" : route.kind + "DirectoryConfiguration"]: value,
+          })
+        }
       />
     );
   } else if (isShared) {

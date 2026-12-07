@@ -1164,6 +1164,20 @@ dialog[data-v7-modal-active] {
   --table-cell-y: var(--table-cell-standard);
 }
 /* Controlled directory column widths. Content may grow; do not clip record identity. */
+/* A single leading identity column stays visible during horizontal table scrolling.
+   The pin is disabled at narrow widths so the remaining columns remain reachable. */
+@media (min-width: 768px) {
+  .v7-table [data-directory-pinned] {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    background: var(--card);
+    border-inline-end: 1px solid var(--border);
+    max-width: 20rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
 .v7-table [data-directory-width="compact"] {
   min-width: 8rem;
 }
