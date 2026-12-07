@@ -340,6 +340,12 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --no-audit --no-fund
+      - run: npm run audit:utilization
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: component-utilization
+          path: artifacts/component-utilization.json
       - run: npm run reference:design
       - uses: actions/upload-artifact@v4
         if: always()
