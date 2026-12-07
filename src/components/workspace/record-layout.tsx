@@ -250,6 +250,7 @@ export function RecordFacts({
   items,
   columns = 2,
   variant = "plain",
+  density = "standard",
   label,
   className,
 }: {
@@ -257,6 +258,7 @@ export function RecordFacts({
   columns?: 1 | 2 | 3;
   /** Tile presentation for concise record evidence states, not dashboard metrics. */
   variant?: "plain" | "tiles";
+  density?: "standard" | "compact";
   label?: string;
   className?: string;
 }) {
@@ -265,7 +267,8 @@ export function RecordFacts({
     <dl
       aria-label={label}
       className={cn(
-        "grid min-w-0 gap-4 text-sm",
+        "grid min-w-0 text-sm",
+        density === "compact" ? "gap-2" : "gap-4",
         columns === 2 && "sm:grid-cols-2",
         columns === 3 && "sm:grid-cols-3",
         className,
@@ -345,7 +348,7 @@ export function EntityCard(props: EntityCardProps) {
           </div>
           {status && <div className="flex flex-wrap gap-2">{status}</div>}
           {children && <div className="min-w-0 wrap-break-word text-sm leading-6">{children}</div>}
-          {props.facts && props.facts.length > 0 && <RecordFacts items={props.facts} columns={1} />}
+          {props.facts && props.facts.length > 0 && <RecordFacts items={props.facts} columns={1} density="compact" />}
           {meta && <div className="mt-auto min-w-0 wrap-break-word text-xs text-muted-foreground">{meta}</div>}
           {props.actions && <div className="flex min-w-0 flex-wrap items-center gap-2 border-t border-border/70 pt-3">{props.actions}</div>}
         </div>

@@ -72,7 +72,7 @@ try {
   await page.getByRole("heading", { name: "Digital Skills & AI Foundations", exact: true }).waitFor();
   await verifySurface("public-shcu-class", false);
   await page.getByRole("region", { name: "Your instructor" }).getByRole("link", { name: "Maya Thompson", exact: true }).waitFor();
-  await page.getByRole("region", { name: "About the provider" }).getByRole("link", { name: "South Hayward Community University", exact: true }).waitFor();
+  await page.getByRole("region", { name: "About the provider" }).getByRole("heading", { name: "South Hayward Community University", exact: true }).waitFor();
   assert.equal(await page.locator('[data-entity-card="rich"] a a').count(), 0);
   await page.getByRole("button", { name: "Back", exact: true }).waitFor();
   await page.getByRole("heading", { name: "About this class", exact: true }).waitFor();

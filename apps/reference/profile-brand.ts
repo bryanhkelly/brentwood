@@ -56,7 +56,7 @@ export function institutionProfileBrand(id: string): ProfileBrand {
   return id === "shcu" ? { imageSrc: exampleShcuMark, coverImageSrc: exampleShcuCover } : {};
 }
 
-export function offeringProfileBrand(offering: Pick<DemoOffering, "organization" | "site">, website?: WebsiteSnapshot) {
+export function offeringProfileBrand(offering: Pick<DemoOffering, "organization" | "site"> & Partial<Pick<DemoOffering, "id">>, website?: WebsiteSnapshot) {
   const institutionHref = publicInstitutionHref(offering.organization);
   const siteHref = publicLearningSiteHref(offering);
   const institution = institutionProfileBrand(institutionHref?.split("/").at(-1) ?? "");
@@ -64,7 +64,7 @@ export function offeringProfileBrand(offering: Pick<DemoOffering, "organization"
   return {
     institutionImageSrc: institution.imageSrc,
     siteImageSrc: site.imageSrc,
-    imageSrc: exampleClassArtwork,
+    imageSrc: offering.id && ["demo-shcu-digital", "demo-technology", "demo-online-safety"].includes(offering.id) ? exampleClassArtwork : undefined,
     coverImageSrc: institution.coverImageSrc ?? site.coverImageSrc,
     coverImageFit: institution.coverImageSrc ? ("cover" as const) : site.coverImageFit,
   };

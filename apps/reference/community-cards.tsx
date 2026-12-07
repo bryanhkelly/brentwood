@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { Avatar, EntityCard, RecordAttribution } from "@becomuna/brentwood";
+import { Avatar, EntityCard, RecordAttribution, Inline, StatusBadge } from "@becomuna/brentwood";
 import { publicInstitution, publicInstitutionHref, publicLearningSite, publicLearningPath, type DemoOffering } from "./ecosystem-state";
 import { publicFaculty, publicFacultyHref, publicProgram, publicProgramHref, publicOfferingRelationships, publicInstitutionEditorial } from "./public-community";
-import { institutionAttribution, institutionProfileBrand, siteAttribution, siteProfileBrand } from "./profile-brand";
+import { institutionAttribution, institutionProfileBrand, offeringAttribution, offeringProfileBrand, siteAttribution, siteProfileBrand } from "./profile-brand";
 import type { WebsiteSnapshot } from "../../src/reference/fixtures/site-launch-state";
 
 export function learningScheduleLabel(offering: DemoOffering) {
@@ -23,6 +23,8 @@ export function LearningOfferingCard({ offering, status, actions, reason }: {
   reason?: string;
 }) {
   const faculty = publicOfferingRelationships(offering.id).faculty;
+  const attribution = offeringAttribution(offering);
+  const brand = offeringProfileBrand(offering);
   return (
     <EntityCard
       presentation="rich"
@@ -30,12 +32,13 @@ export function LearningOfferingCard({ offering, status, actions, reason }: {
       title={offering.title}
       href={"#" + publicLearningPath(offering.id)}
       subtitle={<RecordAttribution {...institutionAttribution(offering.organization)} />}
-      leading={<Avatar name={offering.title} shape="square" fallbackIcon="class" />}
+      leading={<Avatar name={offering.title} photoSrc={brand.imageSrc} shape="square" fallbackIcon="class" />}
       status={status}
       facts={[
         { label: "When", value: learningScheduleLabel(offering) },
         { label: "Format", value: offering.delivery + " · Free" },
-        ...(faculty.length ? [{ label: "Instructor", value: faculty.map((person) => person.name).join(", ") }] : []),
+        { label: "Location", value: <RecordAttribution {...attribution.site} /> },
+        ...(faculty.length ? [{ label: "Instructor", value: <Inline>{faculty.map((person) => <RecordAttribution key={person.id} name={person.name} href={publicFacultyHref(person.id)} />)}</Inline> }] : []),
       ]}
       meta={reason}
       actions={actions}
@@ -137,6 +140,7 @@ export function CommunityEventCard({ event, href, reason }: {
       href={href}
       leading={<Avatar name={event.title} shape="square" fallbackIcon="calendar" />}
       subtitle={site && <RecordAttribution {...site} />}
+      status={<StatusBadge tone="info">Published</StatusBadge>}
       facts={[
         { label: "When", value: event.date + " · " + event.start + "–" + event.end + " Pacific" },
         { label: "Where", value: event.location },

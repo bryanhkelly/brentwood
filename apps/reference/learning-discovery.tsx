@@ -21,8 +21,8 @@ import {
   Grid,
   PersonProfilePage,
   ProgramProfilePage,
-  EventProfilePage,
   EmptyState,
+  StatusBadge,
   RecordAttribution,
   NotFoundPage,
   Stack,
@@ -75,7 +75,6 @@ import type { Persona } from "./persona";
 
 export { learningScheduleLabel } from "./community-cards";
 import {
-  learningScheduleLabel,
   LearningOfferingCard,
   CommunityFacultyCard,
   CommunityProgramCard,
@@ -332,11 +331,14 @@ export function LearningDiscovery({
               <LearningOfferingCard
                 key={offering.id}
                 offering={offering}
-                reason={registered
-                  ? offering.lessons.every((lesson) => placements[offering.id]?.includes(lesson))
-                    ? "Completed"
-                    : "Registered"
-                  : reason ?? "Available to explore"}
+                status={
+                  registered ? (
+                    <StatusBadge tone={offering.lessons.every((lesson) => placements[offering.id]?.includes(lesson)) ? "success" : "info"}>
+                      {offering.lessons.every((lesson) => placements[offering.id]?.includes(lesson)) ? "Completed" : "Registered"}
+                    </StatusBadge>
+                  ) : undefined
+                }
+                reason={registered ? undefined : reason ?? "Available to explore"}
                 actions={<LearningActions id={offering.id} saved={saved.includes(offering.id)} onToggle={onToggle} internal={internal} showDetails={false} />}
               />
             );
@@ -427,26 +429,6 @@ export function PublicLearningDetails({
                   </Typography>
                 </Stack>
               </Panel>
-              <Panel title="Your instructor">
-                {relationships.faculty.length ? (
-                  <Grid columns={2}>
-                    {relationships.faculty.map((person) => <CommunityFacultyCard key={person.id} id={person.id} />)}
-                  </Grid>
-                ) : <Typography as="p" tone="muted">Instructor details have not been published.</Typography>}
-              </Panel>
-              <Panel title="About the provider">
-                <Grid columns={2}>
-                  {attribution.provider.href && <CommunityInstitutionCard id={attribution.provider.href.split("/").at(-1)!} />}
-                  {attribution.site.href && <CommunitySiteCard id={attribution.site.href.split("/").at(-1)!} website={website} />}
-                </Grid>
-              </Panel>
-              {relationships.programs.length > 0 && (
-                <Panel title="Part of a program">
-                  <Grid columns={2}>
-                    {relationships.programs.map((program) => <CommunityProgramCard key={program.id} id={program.id} />)}
-                  </Grid>
-                </Panel>
-              )}
             </Stack>
           }
           rail={
@@ -475,6 +457,26 @@ export function PublicLearningDetails({
           }
           railLabel="Registration and schedule"
         />
+        <Panel title="Your instructor">
+          {relationships.faculty.length ? (
+            <Grid columns={relationships.faculty.length > 1 ? 2 : 1}>
+              {relationships.faculty.map((person) => <CommunityFacultyCard key={person.id} id={person.id} />)}
+            </Grid>
+          ) : <Typography as="p" tone="muted">Instructor details have not been published.</Typography>}
+        </Panel>
+        <Panel title="About the provider">
+          <Grid columns={2}>
+            {attribution.provider.href && <CommunityInstitutionCard id={attribution.provider.href.split("/").at(-1)!} />}
+            {attribution.site.href && <CommunitySiteCard id={attribution.site.href.split("/").at(-1)!} website={website} />}
+          </Grid>
+        </Panel>
+        {relationships.programs.length > 0 && (
+          <Panel title="Part of a program">
+            <Grid columns={2}>
+              {relationships.programs.map((program) => <CommunityProgramCard key={program.id} id={program.id} />)}
+            </Grid>
+          </Panel>
+        )}
         {related.length > 0 && (
           <Panel title="You might also like">
             <Grid columns={2}>
@@ -941,38 +943,55 @@ export function PublicEventDetails({
   onContinue: () => void;
   onReturn: () => void;
 }) {
-  const [tab, setTab] = useState("overview");
   const event = publicEvents(events).find((item) => item.id === id);
   if (!event) return <NotFoundPage message="Public event unavailable." onReturn={onReturn} />;
   const site = event.publicSiteId ? publicLearningSite(event.publicSiteId) : undefined;
+  const host = site ? institutionAttribution(site.institution.name) : undefined;
   return (
-    <EventProfilePage
-      selectedTab={tab}
-      onTabChange={setTab}
-      state={{
-        kind: "ready",
-        record: {
-          name: event.title,
-          subtitle: event.type,
-          description: event.description,
-          headerMetadata: site
-            ? [
-                {
-                  label: "Hosting site",
-                  value: <RecordAttribution name={site.name} href={"#/community/sites/" + site.id} />,
-                },
-              ]
-            : [],
-          facts: [
-            { label: "Date", value: event.date },
-            { label: "Time", value: event.start + "–" + event.end + " Pacific" },
-            { label: "Location", value: event.location },
-          ],
-        },
-      }}
-      breadcrumbs={<BackNavigation onBack={onReturn} />}
-      actions={<Button onClick={onContinue}>Sign in to register</Button>}
-    />
+    <PageFrame width="wide" id="main-content">
+      <Stack gap="relaxed">
+        <RecordLayout
+          header={
+            <RecordHeader
+              title={event.title}
+              eyebrow="Community / Event"
+              presentation="profile"
+              identity={{ kind: "event" }}
+              breadcrumbs={<BackNavigation onBack={onReturn} />}
+              subtitle={host ? <>Hosted by <RecordAttribution {...host} /></> : event.type}
+              metadata={[{ label: "Event type", value: event.type }]}
+            />
+          }
+          main={
+            <Panel title="About this event">
+              <Typography as="p" variant="reading">{event.description || "Event details have not been published."}</Typography>
+            </Panel>
+          }
+          rail={
+            <Panel title="Event registration">
+              <Stack>
+                <RecordFacts columns={1} items={[
+                  { label: "Date", value: event.date },
+                  { label: "Time", value: event.start + "–" + event.end + " Pacific" },
+                  { label: "Location", value: event.location },
+                ]} />
+                <Inline><Button onClick={onContinue}>Sign in to register</Button></Inline>
+                <Typography as="p" variant="caption" tone="muted">Reference event. Sign in to see registration availability.</Typography>
+              </Stack>
+            </Panel>
+          }
+          railLabel="Event registration and schedule"
+        />
+        {site && (
+          <Panel title="About the host">
+            <Grid columns={2}>
+              <CommunityInstitutionCard id={site.institution.id} />
+              <CommunitySiteCard id={site.id} />
+            </Grid>
+          </Panel>
+        )}
+      </Stack>
+    </PageFrame>
   );
 }
 
