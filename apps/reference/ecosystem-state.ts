@@ -338,3 +338,20 @@ export function restorePersonalLearning(raw: unknown): PersonalLearningState {
 export function personalLearningPath(id: string) {
   return "/personal-learning/classes/" + encodeURIComponent(id);
 }
+
+/** Seeded historical awards, distinct from activity completion and explicitly fictional. */
+const personalAwards = [
+  { owner: "adult", offering: "demo-finance", id: "danielle-finance-certificate", title: "Financial Wellness", detail: "Certificate of completion · Community Learning Network", period: "November 2026" },
+  { owner: "adult", offering: "demo-finance", id: "danielle-budgeting-badge", title: "Budgeting and saving", detail: "Skill badge · Community Learning Network", period: "November 2026" },
+  { owner: "teaching", offering: "demo-community", id: "jordan-community-certificate", title: "Community Health Education", detail: "Professional development certificate · Community University", period: "November 2026" },
+] as const;
+
+export function personalCredentialProjection(owner: string, placements: EcosystemState) {
+  return personalAwards.filter((award) => {
+    const offering = personalLearningOfferings.find((entry) => entry.id === award.offering);
+    return award.owner === owner && offering && offering.lessons.every((lesson) => placements[offering.id]?.includes(lesson));
+  }).map(({ id, title, detail, period }) => ({
+    id, title, detail, period,
+    status: { label: "Confirmed", tone: "success" as const },
+  }));
+}
