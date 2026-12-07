@@ -1,6 +1,6 @@
 import { useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { PanelRight, X } from "lucide-react";
+import { ArrowLeft, PanelRight, X } from "lucide-react";
 import { SupplementalPanelContext } from "./supplemental-panel-context";
 import { OverflowMenu } from "../ui/menu";
 import { Button } from "../ui/button";
@@ -237,7 +237,7 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
   };
   const explorer = <aside id={paneId} aria-label="Analytical explorer" className="flex min-h-0 min-w-0 flex-col bg-card xl:h-[calc(100dvh-var(--product-header-height))]">
           <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3">
-            <h2 className="text-base font-semibold">Explore</h2>
+            <h2 className="text-base font-semibold">Report explorer</h2>
             <Button size="icon" variant="ghost" aria-label="Collapse analytical explorer" onClick={()=>{setPanePreference(false);paneToggle.current?.focus();}}><X aria-hidden="true"/></Button>
           </div>
           <nav aria-label="Explorer modes" className="flex shrink-0 flex-wrap gap-1 border-b border-border px-3">
@@ -250,8 +250,6 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
               {onReset&&<Button size="sm" variant="ghost" onClick={()=>{clearDetails();onReset();}}>Reset filters</Button>}
               <div className="border-t border-border pt-3"><p className="text-sm font-semibold">Active selection</p><p className="mt-1 break-words text-xs text-muted-foreground">{filterSummary??"No additional selection"}</p></div>
             </Stack>}
-              {sections.length?sections.map(section=><Button key={section.id} variant={activeSection===section.id?"secondary":"ghost"} aria-current={activeSection===section.id?"page":undefined} className="w-full justify-start whitespace-normal text-start" onClick={()=>openSection(section)}>{section.label}</Button>):<p className="text-sm text-muted-foreground">This workspace has one report.</p>}
-            </Stack></nav>}
             {mode==="details"&&<Stack gap="standard">
               {measure?<><MetricCard surface="plain" label={measure.label} value={value(measure)}/><ReportMeasureDetails context={measure.context} columns={1}/>{measure.onOpen&&!measure.suppressed&&measure.value!==null&&<Button onClick={measure.onOpen}>Open related records</Button>}</>
               :detail&&!inspectedVisual?<><h3 className="break-words text-base font-semibold">{detail.title}</h3>{detail.content}{detail.onOpenRecords&&<Button variant="outline" onClick={detail.onOpenRecords}>Open source records</Button>}</>
@@ -263,17 +261,17 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
           </div>
         </aside>;
   return <PageFrame width="dashboard" aria-labelledby={titleId}>
-    <PageHeader titleId={titleId} eyebrow={eyebrow} title={title} subtitle={scope + " · " + period} actions={<Inline>{actions}{!visual&&<Button ref={paneToggle} variant="outline" size="sm" aria-expanded={paneOpen} aria-controls={paneOpen?paneId:undefined} onClick={()=>{if(paneOpen)setPanePreference(false);else{dock?.request();setPanePreference(true);}}}><PanelRight aria-hidden="true"/>Explore</Button>}</Inline>}/>
+    <PageHeader titleId={titleId} eyebrow={eyebrow} title={title} subtitle={scope + " · " + period}/>
     <div className="min-w-0">
       {!visual && sections.length > 0 && <nav aria-label="Intelligence reports" className="mb-3 flex min-w-0 flex-wrap gap-x-2 gap-y-1 border-b border-border">
         {sections.map(section => <Button key={section.id} size="tab" variant={activeSection===section.id?"local-tab-selected":"local-tab"} aria-current={activeSection===section.id?"page":undefined} onClick={()=>openSection(section)}>{section.label}</Button>)}
       </nav>}
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+      <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-border pb-2">
         <div className="min-w-0">
           <p className="text-xs text-muted-foreground">{dataLabel ? dataLabel + " · " : ""}As of {dateLabel}</p>
           {filterSummary && <p role="status" className="mt-1 text-xs text-muted-foreground">{filterSummary}</p>}
         </div>
-
+        {!visual && <Button ref={paneToggle} variant="ghost" size="sm" aria-expanded={paneOpen} aria-controls={paneOpen?paneId:undefined} onClick={()=>{if(paneOpen)setPanePreference(false);else{showPane(filters || onReset ? "filters" : "details");}}}><PanelRight aria-hidden="true"/>Filters &amp; details</Button>}
       </div>
       {paneOpen&&!visual&&(dock?dock.target&&createPortal(explorer,dock.target):explorer)}
       <div className="min-w-0">
@@ -287,7 +285,7 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
               {highlights.map(item=><div key={item.id} className="min-w-0 border-s-2 border-primary ps-3"><p className="text-sm font-semibold">{item.label}</p><p className="mt-1 text-xs text-muted-foreground">{item.detail}</p></div>)}
             </div></DashboardPanel>}
             {visual?<Stack gap="compact">
-              <Inline justify="between"><span className="text-sm font-medium">Visual focus</span><Button ref={focusReturn} variant="outline" size="sm" onClick={()=>setFocused(null)}>Return to report</Button></Inline>
+              <Inline><Button ref={focusReturn} variant="ghost" size="sm" onClick={()=>setFocused(null)}><ArrowLeft aria-hidden="true"/>Return to report</Button></Inline>
               <ReportChart headingLevel="h2" spec={visual.spec} measureContext={visual.context} interaction={interactionFor(visual)} visualization={tableViews.includes(visual.id)?"table":"chart"} exactValues="visible" headerAction={visualMenu(visual,true)}/>
             </Stack>:<>
               {visuals.length>0&&<div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] gap-3">
@@ -295,6 +293,7 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
               </div>}
               {matrix}
               {footer}
+              {actions && <div className="border-t border-border pt-3"><Inline>{actions}</Inline></div>}
             </>}
           </Stack>
         </div>

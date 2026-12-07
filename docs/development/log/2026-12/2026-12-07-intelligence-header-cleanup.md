@@ -1,0 +1,3 @@
+# Intelligence header cleanup
+
+Removed report action clusters from the page header. A single in-context Filters & details control sits beside report provenance, while report navigation remains in the canvas. Existing related navigation remains available below the report. Expanded visuals use a left-arrow return. SHCU executive home uses the existing evidence panel link instead of duplicate header actions. Global Ask, notifications and account controls are untouched. Corrected orphaned JSX from the earlier report-navigation migration and updated browser/Storybook expectations. No new data, dependencies, application overrides or backend changes. Rendered acceptance remains pending CI and deployment.

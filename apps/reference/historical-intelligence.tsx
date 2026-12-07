@@ -270,10 +270,10 @@ export function HistoricalIntelligence({
             },
           })),
           { id: "current", label: "Current participation", onOpen: onReturn },
-          { id: "operations", label: "Operational performance", onOpen: () => onNavigate(routes.reports.path) },
-          { id: "outcomes", label: "Learning outcomes", onOpen: () => onNavigate(routes.impact.path) },
-          { id: "geography", label: "Geographic reach", onOpen: () => onNavigate(routes.geography.path) },
-          { id: "funding", label: "Partnerships & funding", onOpen: () => onNavigate(routes.funding.path) },
+          { id: "operations", label: "Operations", onOpen: () => onNavigate(routes.reports.path) },
+          { id: "outcomes", label: "Outcomes", onOpen: () => onNavigate(routes.impact.path) },
+          { id: "geography", label: "Geography", onOpen: () => onNavigate(routes.geography.path) },
+          { id: "funding", label: "Funding", onOpen: () => onNavigate(routes.funding.path) },
         ]}
         activeSection={section}
         visuals={

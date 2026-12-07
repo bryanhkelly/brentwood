@@ -87,7 +87,7 @@ export const ConnectedWorkspace:Story={render:()=> <ProductShell groups={[]} nav
  await expect(explorer.getByText("Fictional registration records.",{exact:true})).toBeVisible();
  await expect(canvas.queryByRole("dialog")).not.toBeInTheDocument();
  await userEvent.click(explorer.getByRole("button",{name:"Collapse analytical explorer"}));
- await expect(canvas.getByRole("button",{name:"Explore"})).toBeVisible();
+ await expect(canvas.getByRole("button",{name:"Filters & details"})).toBeVisible();
  const menu=canvas.getByRole("button",{name:"Actions for Registrations by program"});
  await userEvent.click(menu);
  await userEvent.click(canvas.getByRole("menuitem",{name:"Show as table"}));
@@ -98,7 +98,7 @@ export const ConnectedWorkspace:Story={render:()=> <ProductShell groups={[]} nav
  await userEvent.click(canvas.getByRole("button",{name:"Return to report"}));
  await expect(canvas.getByRole("button",{name:"Actions for Registrations by program"})).toHaveFocus();
  await expect(canvas.getByRole("table",{name:"Registrations by program exact values"})).toBeVisible();
- await userEvent.click(canvas.getByRole("button",{name:"Explore"}));
+ await userEvent.click(canvas.getByRole("button",{name:"Filters & details"}));
  await userEvent.click(explorer.getByRole("button",{name:"Filters",exact:true}));
  await userEvent.click(explorer.getByRole("button",{name:"Reset filters"}));
  await expect(canvas.getByRole("button",{name:"Digital skills",exact:true})).toHaveAttribute("aria-pressed","false");

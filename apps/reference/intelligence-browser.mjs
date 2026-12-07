@@ -63,6 +63,7 @@ export async function verifyIntelligence(page, origin, verifySurface) {
 
   await go("/intelligence");
   await heading("National executive overview").waitFor();
+  assert.equal(await report.locator("header").filter({ has: heading("National executive overview") }).getByRole("button").count(), 0);
   await heading("Participation and reviewed outcomes").waitFor();
   await heading("Current participation").waitFor();
   const nationalNav = report.getByRole("navigation", { name: "Intelligence reports" });
@@ -121,9 +122,9 @@ export async function verifyIntelligence(page, origin, verifySurface) {
   await table("Repeat registration by first observed cohort exact values").waitFor();
   await verifySurface("intelligence-history-cohorts");
   await page.setViewportSize({ width: 390, height: 844 });
-  await report.getByRole("button", { name: "Explore", exact: true }).click();
+  await report.getByRole("button", { name: "Filters & details", exact: true }).click();
   await verifySurface("intelligence-history-mobile");
-  await report.getByRole("button", { name: "Explore", exact: true }).click();
+  await report.getByRole("button", { name: "Filters & details", exact: true }).click();
   await explorer.getByRole("button", { name: "Filters", exact: true }).click();
   await verifySurface("intelligence-history-mobile-filters");
   await page.setViewportSize({ width: 1440, height: 900 });

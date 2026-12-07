@@ -718,7 +718,6 @@ export function ShcuExecutiveHome({ state }: { state: PilotState }) {
       <PageHeader
         title="South Hayward Community University"
         subtitle="Executive sponsor · fictional reference experience"
-        actions={<Link href={"#" + routes.scopedReporting.path}>Explore intelligence</Link>}
       />
       <Stack gap="standard">
         <Notice>
@@ -754,7 +753,7 @@ export function ShcuExecutiveHome({ state }: { state: PilotState }) {
           />
           <DashboardPanel
             title="Evidence available for decisions"
-            action={<Link href={"#" + routes.scopedReporting.path}>View intelligence</Link>}
+            action={<Link href={"#" + routes.scopedReporting.path}>Explore intelligence</Link>}
           >
             <Stack gap="compact">
               <Typography as="p">
