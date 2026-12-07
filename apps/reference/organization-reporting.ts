@@ -63,10 +63,33 @@ export function organizationReport(state: PilotState, id: string) {
     return {
       ...base,
       measures: [
-        m("registrations", "Local program registrations", localRegistrations, "Confirmed local congregation registrations.", "/classes/network-local"),
-        m("completions", "Local reviewed completions", localCompletion, "Reviewed local outcomes, not activity clicks.", "/completion/network-local"),
-        m("classes", "Distributed local classes", Number(!!local), "Local classes with pinned curriculum.", "/deployments/network-local"),
-        m("capacity", "Available local places", local ? local.capacity - localRegistrations : 0, "Unoccupied local class places."),
+        m(
+          "registrations",
+          "Local program registrations",
+          localRegistrations,
+          "Confirmed local congregation registrations.",
+          "/classes/network-local",
+        ),
+        m(
+          "completions",
+          "Local reviewed completions",
+          localCompletion,
+          "Reviewed local outcomes, not activity clicks.",
+          "/completion/network-local",
+        ),
+        m(
+          "classes",
+          "Distributed local classes",
+          Number(!!local),
+          "Local classes with pinned curriculum.",
+          "/deployments/network-local",
+        ),
+        m(
+          "capacity",
+          "Available local places",
+          local ? local.capacity - localRegistrations : 0,
+          "Unoccupied local class places.",
+        ),
       ],
     };
   }
@@ -75,7 +98,12 @@ export function organizationReport(state: PilotState, id: string) {
   return {
     ...base,
     measures: [
-      m("registrations", "Institutional registrations", enrolled.length, "Confirmed registrations at this institution only."),
+      m(
+        "registrations",
+        "Institutional registrations",
+        enrolled.length,
+        "Confirmed registrations at this institution only.",
+      ),
       m(
         "activities",
         "Institutional activities completed",
@@ -84,14 +112,44 @@ export function organizationReport(state: PilotState, id: string) {
       ),
       ...(id === "secondary-academy"
         ? [
-            m("pending", "Pending applications", Number(state.academicAdmissions["demo-secondary"] === "submitted"), "Applications awaiting institutional review.", "/enrollments/demo-secondary"),
-            m("report-cards", "Released report cards", Number(state.academicRecord.reportCard), "Released fictional academic report cards.", "/academic-records/demo-secondary"),
-            m("transcripts", "Issued transcripts", Number(state.academicRecord.transcript), "Separately issued fictional academic transcripts.", "/academic-records/demo-secondary"),
+            m(
+              "pending",
+              "Pending applications",
+              Number(state.academicAdmissions["demo-secondary"] === "submitted"),
+              "Applications awaiting institutional review.",
+              "/enrollments/demo-secondary",
+            ),
+            m(
+              "report-cards",
+              "Released report cards",
+              Number(state.academicRecord.reportCard),
+              "Released fictional academic report cards.",
+              "/academic-records/demo-secondary",
+            ),
+            m(
+              "transcripts",
+              "Issued transcripts",
+              Number(state.academicRecord.transcript),
+              "Separately issued fictional academic transcripts.",
+              "/academic-records/demo-secondary",
+            ),
           ]
         : id === "theological-institute"
           ? [
-              m("pending", "Pending applications", Number(state.academicAdmissions["demo-ministry"] === "submitted"), "Applications awaiting institutional review.", "/enrollments/demo-ministry"),
-              m("completions", "Reviewed completions", Number(offeringCompletion(state, "demo-ministry").confirmed), "Reviewed noncredit ministry completions.", "/completion/demo-ministry"),
+              m(
+                "pending",
+                "Pending applications",
+                Number(state.academicAdmissions["demo-ministry"] === "submitted"),
+                "Applications awaiting institutional review.",
+                "/enrollments/demo-ministry",
+              ),
+              m(
+                "completions",
+                "Reviewed completions",
+                Number(offeringCompletion(state, "demo-ministry").confirmed),
+                "Reviewed noncredit ministry completions.",
+                "/completion/demo-ministry",
+              ),
             ]
           : []),
     ],
