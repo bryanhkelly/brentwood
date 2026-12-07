@@ -1,4 +1,5 @@
 import { restoreCalendarEvents, type PersonalCalendarEvent } from "./calendar-state.ts";
+import { initialEvents, restoreEvents, type CommunityEvent } from "./event-state.ts";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning.ts";
 import { activities, learners, meetings } from "../../src/reference/fixtures/pilot-teaching.ts";
 import { restoreNotificationEvents, type DemoNotificationEvent } from "./notification-state.ts";
@@ -132,6 +133,7 @@ export function restoreLocalDeploymentPlan(raw: unknown, enrolled: number): Loca
 
 export type PilotState = {
   calendarEvents?: PersonalCalendarEvent[];
+  communityEvents: CommunityEvent[];
   commerce: CommerceSnapshot;
   engagement: EngagementRecord;
   grantRegistry: GrantRegistry;
@@ -185,6 +187,7 @@ export type PilotState = {
 export function initialState(): PilotState {
   return {
     calendarEvents: [],
+    communityEvents: initialEvents(),
     commerce: initialCommerce(),
     engagement: initialEngagement(),
     grantRegistry: initialRegistry(),
@@ -293,6 +296,7 @@ export function restoreState(raw: string | null): PilotState {
     const practice = restorePractice(value.practice, educatorCurriculum, educatorAuthoredCourses);
     return reconcileLaunchReadiness({
       calendarEvents: restoreCalendarEvents(value.calendarEvents),
+      communityEvents: restoreEvents(value.communityEvents),
       commerce: restoreCommerce(value.commerce),
       engagement: restoreEngagement(value.engagement),
       grantRegistry: restoreRegistry(value.grantRegistry),
