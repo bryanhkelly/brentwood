@@ -863,7 +863,7 @@ test("pilot messages retain sender identity and migrate legacy snapshots", async
 });
 
 test("engagement and scoped grant history survive refresh with guarded transitions", async () => {
-  const { advanceEngagement, changeGrant } = await import("../../src/reference/fixtures/engagement-state.ts");
+  const { advanceEngagement, changeGrant, acceptAssignment } = await import("../../src/reference/fixtures/engagement-state.ts");
   const seed = initialState();
   assert.equal(advanceEngagement(seed.engagement, "settled"), seed.engagement);
   const engagement = (["requested", "accepted", "scheduled", "delivered", "reviewed", "settled"] as const).reduce(
@@ -873,8 +873,9 @@ test("engagement and scoped grant history survive refresh with guarded transitio
   assert.equal(engagement.status, "settled");
   assert.equal(engagement.agreedSlot, seed.engagement.slot);
   const granted = changeGrant(seed.grantRegistry, "alex", "Registrar", "North site");
-  const grantRegistry = changeGrant(granted, "alex", "Registrar", "North site", true);
-  assert.equal(grantRegistry.grants.find((grant) => grant.personId === "alex")?.state, "Revoked");
+  const accepted = acceptAssignment(granted, granted.grants.at(-1)!.id, "alex");
+  const grantRegistry = changeGrant(accepted, "alex", "Registrar", "North site", true);
+  assert.equal(grantRegistry.grants.at(-1)?.state, "Revoked");
   assert.equal(changeGrant(grantRegistry, "alex", "Registrar", "North site", true), grantRegistry);
   assert.equal(changeGrant(seed.grantRegistry, "unknown", "Registrar", "North site"), seed.grantRegistry);
   const state = { ...seed, engagement, grantRegistry };
@@ -1634,4 +1635,41 @@ test("credential version governance, issuance, replacement and revocation preser
   const revoked = revokeCredential(replaced, 2, "Issuer correction");
   assert.equal(credentialAwardStatus(revoked, revoked.awards[1]!, true), "Revoked");
   assert.deepEqual(restoreCompletion(revoked, required), revoked);
+});
+
+test("identity binding, scoped assignment acceptance and suspension are distinct", async () => {
+  const {
+    initialRegistry,
+    changeGrant,
+    bindDemoIdentity,
+    acceptAssignment,
+    effectiveGrants,
+    suspendOrganizationAccess,
+    setDemoGlobalAccountStatus,
+    accountStatus,
+    restoreRegistry,
+  } = await import("../../src/reference/fixtures/engagement-state.ts");
+  const seed = initialRegistry();
+  const organization = "Community Learning Network";
+  const partner = "Partner Learning Network";
+  assert.equal(acceptAssignment(seed, "sam", "sam"), seed);
+  assert.equal(bindDemoIdentity(seed, "sam", "wrong@example.com", organization), seed);
+  assert.equal(bindDemoIdentity(seed, "sam", "sam@example.com", partner), seed);
+  const bound = bindDemoIdentity(seed, "sam", "sam@example.com", organization);
+  assert.equal(acceptAssignment(bound, "sam", "alex"), bound);
+  const active = acceptAssignment(bound, "sam", "sam");
+  assert.equal(accountStatus(active, "sam"), "active");
+  assert.equal(changeGrant(active, "sam", "Registrar", partner), active);
+  const invited = changeGrant(active, "sam", "Registrar", partner, false, partner);
+  const accepted = acceptAssignment(invited, invited.grants.at(-1)!.id, "sam");
+  const suspended = suspendOrganizationAccess(accepted, "sam", organization);
+  assert.equal(accountStatus(suspended, "sam"), "active");
+  assert.equal(effectiveGrants(suspended, "sam").length, 1);
+  assert.equal(effectiveGrants(suspended, "sam")[0]?.scope, partner);
+  assert.equal(setDemoGlobalAccountStatus(suspended, "sam", "disabled", false), suspended);
+  const disabled = setDemoGlobalAccountStatus(suspended, "sam", "disabled", true);
+  assert.equal(effectiveGrants(disabled, "sam").length, 0);
+  const enabled = setDemoGlobalAccountStatus(disabled, "sam", "active", true);
+  assert.equal(effectiveGrants(enabled, "sam").length, 1);
+  assert.deepEqual(restoreRegistry(enabled), enabled);
 });
