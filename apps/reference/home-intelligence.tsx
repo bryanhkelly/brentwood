@@ -29,6 +29,8 @@ import {
   demoCompletionCount,
   ecosystemOfferings,
   personalLearningOfferings,
+  personalCredentialProjection,
+  personalSkillEvidence,
 } from "./ecosystem-state";
 import { organizationReport, organizationReportLinks } from "./organization-reporting";
 
@@ -122,6 +124,8 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
             "All activities completed.",
             routes.learning.path,
           ),
+          m("credentials", "Credentials earned", personalCredentialProjection(persona, placements).length, "Issued fictional credentials, distinct from activity completion.", routes.learning.path),
+          m("skill-evidence", "Skills with activity evidence", personalSkillEvidence(placements).length, "Skills supported by completed activities; not verified competencies.", routes.learning.path),
         ],
       };
     }
@@ -271,7 +275,8 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
             "Unresolved pilot and after-school applications.",
             routes.enrollment.path,
           ),
-          m("enrolled", "Enrolled learners", site.enrolled, "Confirmed pilot roster."),
+          m("enrolled", "Enrolled learners", site.enrolled, "Confirmed pilot roster.", routes.enrollment.path),
+          m("attendance-coverage", "Learners with recorded attendance", roster.filter((row) => attendanceFor(state, row.id).recorded > 0).length, "Distinct pilot learners with at least one recorded attendance outcome."),
           m("capacity", "Available places", site.available, "Unoccupied pilot seats."),
         ],
       };
@@ -415,7 +420,7 @@ export function ScopedReporting({
             <MetricCard key={item.id} label={item.label} value={item.value ?? "Unavailable"} hint={item.definition} />
           ))}
         </Grid>
-        {scope.measures.map((item) => {
+        {scope.measures.filter((item) => item.value !== null).map((item) => {
           const context: ReportMeasureContext = {
             id: (organizationId ?? persona) + "." + item.id,
             definition: item.definition,
