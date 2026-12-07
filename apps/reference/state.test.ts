@@ -15,6 +15,7 @@ import { advanceSurvey, submitSurvey } from "./survey-state.ts";
 import { bookConference, cancelConference, completeConference, prepareConference } from "./conference-state.ts";
 import { organizationReport, organizationReportLinks } from "./organization-reporting.ts";
 import { scopedBreakdown } from "./scoped-analytics.ts";
+import { historicalReport, historyDeliveries, historyRegistrations, historyTotals } from "./intelligence-history.ts";
 import {
   academicRecordRows,
   changeAcademicRecord,
@@ -2348,4 +2349,37 @@ test("scoped intelligence breakdowns preserve learner and institutional boundari
   assert.ok(registrar.rows.every((row) => (row.values.available ?? -1) >= 0));
   const room = scopedBreakdown("facilitation", state)!;
   assert.equal(room.rows.reduce((sum, row) => sum + (row.values.people ?? 0), 0), 4);
+});
+
+test("historical intelligence uses internally consistent closed fictional cohort records", () => {
+  assert.equal(historyDeliveries.length, 24);
+  assert.equal(new Set(historyRegistrations.map((row) => row.id)).size, historyRegistrations.length);
+  for (const delivery of historyDeliveries) {
+    const records = historyRegistrations.filter((row) => row.deliveryId === delivery.id);
+    assert.equal(records.length, delivery.count);
+    assert.ok(records.length <= delivery.capacity);
+    for (const record of records) {
+      assert.equal(record.programId, delivery.programId);
+      assert.ok(record.registeredAt.startsWith(delivery.month));
+      assert.ok(record.activities.every((activity) => activity.at >= record.registeredAt));
+      if (record.reviewedAt) {
+        assert.ok(record.activities.length > 0);
+        assert.ok(record.activities.every((activity) => activity.at <= record.reviewedAt!));
+      }
+    }
+  }
+  const full = historicalReport(12, []);
+  assert.equal(full.months.length, 12);
+  assert.equal(full.prior, null);
+  assert.equal(full.current.registrations, historyRegistrations.length);
+  assert.equal(full.current.registrations, full.monthly.reduce((sum, row) => sum + row.registrations, 0));
+  assert.ok(full.current.participants < full.monthly.reduce((sum, row) => sum + row.participants, 0));
+  assert.ok(full.current.reviewed <= full.current.started);
+  assert.ok(full.current.started <= full.current.registrations);
+  const recent = historicalReport(3, ["pilot"]);
+  assert.equal(recent.previous.length, 3);
+  assert.ok(recent.prior);
+  assert.deepEqual(recent.programs.map((row) => row.id), ["pilot"]);
+  assert.equal(recent.current.registrations, recent.programs[0]!.current.registrations);
+  assert.equal(historyTotals(historyRegistrations.slice(0, 4)).rate, null);
 });

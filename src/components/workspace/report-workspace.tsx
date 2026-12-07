@@ -5,7 +5,7 @@ import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, Tabl
 import { PageFrame, PageHeader } from "./page-frame";
 import { DashboardPanel } from "./dashboard-layout";
 import { Drawer } from "./context-tray";
-import { MetricCard } from "./stat-card";
+import { MetricCard, type MetricCardProps } from "./stat-card";
 import { ReportChart, type ReportChartInteraction } from "./report-chart";
 import type { ReportChartSpec } from "./report-chart-data";
 import { ReportMeasureDetails, type ReportMeasureContext } from "./report-measure-context";
@@ -18,6 +18,8 @@ export type ReportWorkspaceMeasure = {
   value: number | null;
   context: ReportMeasureContext;
   suppressed?: boolean;
+  comparison?: MetricCardProps["comparison"];
+  trend?: MetricCardProps["trend"];
   onOpen?: () => void;
 };
 export type ReportWorkspaceVisual = {
@@ -27,7 +29,7 @@ export type ReportWorkspaceVisual = {
   interaction?: ReportChartInteraction;
 };
 export type ReportWorkspaceSection = { id: string; label: string; onOpen: () => void };
-export type ReportMatrixColumn = { id: string; label: string; format: ReportValueFormat; currency?: string };
+export type ReportMatrixColumn = { id: string; label: string; format: ReportValueFormat; currency?: string; /** Explicit zero-based domain; omit for totals outside the domain. */ barMaximum?: number };
 export type ReportMatrixRow = {
   id: string;
   label: string;
@@ -73,7 +75,15 @@ export function ReportMatrix({ title, columns, rows, total, selectedId, onSelect
               onClick={() => onSelectionChange(selectedId === row.id ? null : row.id)}>{row.label}</Button> : <span>{row.label}</span>}
           </div>
         </TableRowHead>
-        {columns.map(col => <TableCell key={col.id} className="text-end tabular-nums">{formatReportValue(row.values[col.id] ?? null, col.format, {...formatting,currency:col.currency})}</TableCell>)}
+        {columns.map(col => {
+          const value=row.values[col.id]??null;
+          const maximum=col.barMaximum;
+          const bar=row!==total&&typeof maximum==="number"&&Number.isFinite(maximum)&&maximum>0&&isReportValue(value,col.format)&&value>=0&&value<=maximum;
+          return <TableCell key={col.id} className="text-end tabular-nums">
+            {formatReportValue(value, col.format, {...formatting,currency:col.currency})}
+            {bar&&<div aria-hidden="true" className="mt-1 h-1.5 min-w-16 bg-muted"><div className="h-full bg-[var(--report-series-1)]" style={{width:(value/maximum)*100+"%"}}/></div>}
+          </TableCell>;
+        })}
         <TableCell>{row.onOpen && <Button size="sm" variant="ghost" aria-label={"Investigate " + row.label} onClick={row.onOpen}>Investigate</Button>}</TableCell>
       </TableRow>
       {open && row.children && ordered(row.children).map(child => renderRow(child, depth + 1))}
@@ -134,7 +144,7 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
       </Surface>
       {notice}
       <Grid columns={4} gap="compact">
-        {measures.map(row => <MetricCard key={row.id} emphasis="compact" asChild label={row.label} value={value(row)}>
+        {measures.map(row => <MetricCard key={row.id} emphasis="compact" asChild label={row.label} value={value(row)} comparison={row.suppressed?undefined:row.comparison} trend={row.suppressed?undefined:row.trend}>
           <button type="button" aria-haspopup="dialog" onClick={() => setEvidence(row.id)}/>
         </MetricCard>)}
       </Grid>

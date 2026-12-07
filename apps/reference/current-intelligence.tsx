@@ -3,6 +3,7 @@ import {
   Button,
   Drawer,
   Field,
+  Inline,
   Notice,
   ReportMatrix,
   ReportWorkspace,
@@ -16,6 +17,7 @@ import { currentIntelligence, type IntelligenceKind, type ReportingMeasure } fro
 import { ecosystemOfferings } from "./ecosystem-state";
 import { enrolledPeople, leadershipConfirmed, offeringCompletion, type PilotState } from "./state";
 import { routes } from "./routes";
+import { HistoricalIntelligence } from "./historical-intelligence";
 
 const titles: Record<IntelligenceKind, string> = {
   intelligence: "National executive intelligence",
@@ -53,6 +55,7 @@ export function CurrentIntelligence({
   go: (path: string) => void;
 }) {
   const [exampleKind, setExampleKind] = useState<IntelligenceKind | null>(null);
+  const [historyKind, setHistoryKind] = useState<IntelligenceKind | null>(null);
   const [site, setSite] = useState<"all" | "center" | "east-bay">("all");
   const [group, setGroup] = useState<string | null>(null);
   const [investigation, setInvestigation] = useState<{ kind: IntelligenceKind; id: string } | null>(null);
@@ -181,6 +184,9 @@ export function CurrentIntelligence({
       });
     }
   }
+  if (historyKind === kind && isLearning && kind !== "intelligence") {
+    return <HistoricalIntelligence onReturn={() => setHistoryKind(null)} />;
+  }
   if (exampleKind === kind && historicalExample)
     return (
       <Stack gap="relaxed">
@@ -205,6 +211,7 @@ export function CurrentIntelligence({
           ...section,
           onOpen: () => {
             setExampleKind(null);
+            setHistoryKind(null);
             setInvestigation(null);
             go(section.path);
           },
@@ -275,16 +282,23 @@ export function CurrentIntelligence({
           ) : undefined
         }
         actions={
-          historicalExample && (
-            <Button variant="outline" onClick={() => setExampleKind(kind)}>
-              Historical design example
-            </Button>
-          )
+          <Inline>
+            {isLearning && (
+              <Button variant="outline" onClick={() => kind === "intelligence" ? go(routes.analysis.path) : setHistoryKind(kind)}>
+                {kind === "intelligence" ? "Explore participation" : "Historical cohort analysis"}
+              </Button>
+            )}
+            {historicalExample && (
+              <Button variant="ghost" onClick={() => setExampleKind(kind)}>
+                Historical design example
+              </Button>
+            )}
+          </Inline>
         }
         notice={
           <Notice>
-            Fictional operational evidence. Historical series, verified geography and production outcomes require separate
-            source records.
+            Fictional current operational evidence. Archived cohorts are a separate report; verified geography and
+            production outcomes require additional source records.
           </Notice>
         }
         footer={
