@@ -428,6 +428,8 @@ const personalAwards = [
     owner: "adult",
     offering: "demo-finance",
     id: "danielle-finance-certificate",
+    kind: "completion_certificate",
+    motif: "finance",
     title: "Financial Wellness",
     detail: "Certificate of completion",
     issuer: "Community Learning Network",
@@ -437,6 +439,8 @@ const personalAwards = [
     owner: "adult",
     offering: "demo-finance",
     id: "danielle-budgeting-badge",
+    kind: "digital_badge",
+    motif: "finance",
     title: "Budgeting and saving",
     detail: "Skill badge",
     issuer: "Community Learning Network",
@@ -446,6 +450,8 @@ const personalAwards = [
     owner: "teaching",
     offering: "demo-community",
     id: "jordan-community-certificate",
+    kind: "completion_certificate",
+    motif: "community",
     title: "Community Health Education",
     detail: "Professional development certificate",
     issuer: "Community University",
@@ -463,7 +469,9 @@ export function personalCredentialProjection(owner: string, placements: Ecosyste
         offering.lessons.every((lesson) => placements[offering.id]?.includes(lesson))
       );
     })
-    .map(({ id, title, detail, issuer, period }) => ({
+    .map(({ id, title, detail, issuer, period, kind, motif }) => ({
+      kind,
+      motif,
       id,
       title,
       detail,

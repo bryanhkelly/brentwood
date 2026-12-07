@@ -141,8 +141,8 @@ export function MyLearningPage({
           ))}
         </Grid>
       )}
-      {overview}
       {!loading && !error && achievements}
+      {overview}
     </Stack>
   );
   return (

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { Button, Drawer, MyLearningPage, type MyLearningClass } from "../index";
+import { Button, CredentialCollection, Drawer, MyLearningPage, type MyLearningClass } from "../index";
 
 const meta = { title: "07 Product pages/Learner/My learning", parameters: { layout: "fullscreen" } } satisfies Meta;
 export default meta;
@@ -40,7 +40,11 @@ function Example() {
     <>
       <MyLearningPage
         classes={classes}
-        achievements={<p>Issued credentials and learning records</p>}
+        achievements={<CredentialCollection records={[
+          { id: "budget", title: "Budgeting and saving", kind: "digital_badge", motif: "finance", issuer: "Community Learning Network", period: "December 2026", status: { label: "Confirmed", tone: "success" }, openAllowed: true },
+          { id: "digital", title: "Digital confidence", kind: "digital_badge", motif: "technology", issuer: "Community Learning Network", period: "December 2026", status: { label: "Confirmed", tone: "success" }, openAllowed: true },
+          { id: "wellness", title: "Community wellness", kind: "completion_certificate", motif: "community", issuer: "Community University", period: "December 2026", status: { label: "Confirmed", tone: "success" }, openAllowed: true },
+        ]} recordHref={(id) => "#" + id} />}
         onOpen={setOpen}
         relatedNavigation={
           <Button variant="outline" asChild>
@@ -66,7 +70,7 @@ export const Interactive: Story = {
     await expect(canvas.queryByRole("progressbar", { name: "Introduction to AI progress" })).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "In progress" }));
     await expect(canvas.queryByRole("button", { name: "Open class Introduction to AI" })).not.toBeInTheDocument();
-    await expect(canvas.getByText("Issued credentials and learning records")).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Budgeting and saving", exact: true })).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Open class AI & Digital Skills" }));
     await expect(canvas.getByRole("dialog", { name: "AI & Digital Skills" })).toBeVisible();
   },

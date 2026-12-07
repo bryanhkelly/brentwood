@@ -309,6 +309,8 @@ type EntityCardBaseProps = {
   facts?: readonly RecordFact[];
   actions?: React.ReactNode;
   coverImageSrc?: string;
+  /** Entity-specific visual artwork, independent of the surrounding card chrome. */
+  visual?: React.ReactNode;
   headingLevel?: "h2" | "h3" | "h4";
 };
 
@@ -335,6 +337,7 @@ export function EntityCard(props: EntityCardProps) {
         {props.coverImageSrc && (
           <img src={props.coverImageSrc} alt="" className="aspect-[3/1] w-full border-b border-border object-cover" />
         )}
+        {props.visual && <div className="flex justify-center border-b border-border/70 bg-muted/30 px-4 py-5">{props.visual}</div>}
         <div className="flex min-w-0 flex-1 flex-col gap-3 p-4 sm:p-5">
           <div className="flex min-w-0 items-start gap-3">
             {leading && <div className="shrink-0">{leading}</div>}

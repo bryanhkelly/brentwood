@@ -156,6 +156,16 @@ try {
     await page.setViewportSize({ width: 1440, height: 900 });
     await discover.getByRole("link", { name: "Explore", exact: true }).click();
     await page.getByRole("heading", { name: "My Learning", exact: true }).waitFor();
+    if (route === "/adult") {
+      const badge = page.getByRole("link", { name: "Budgeting and saving", exact: true });
+      await badge.waitFor();
+      await verifySurface("my-learning-achievements");
+      await badge.click();
+      await page.getByRole("heading", { name: "Budgeting and saving", exact: true, level: 1 }).waitFor();
+      await verifySurface("digital-badge-profile");
+      await page.getByRole("button", { name: "Back to My Learning", exact: true }).click();
+      await badge.waitFor();
+    }
   }
   await resetFixture();
   // Ask uses the same fictional state in the panel, full workspace, and registrar.

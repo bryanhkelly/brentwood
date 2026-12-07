@@ -22,7 +22,8 @@ import {
   RecordFacts,
   RecordAttribution,
   RecordHeader,
-  Avatar,
+  CredentialArtwork,
+  BackNavigation,
   type ConversationMessage,
   type NotificationItem,
 } from "@becomuna/brentwood";
@@ -175,14 +176,15 @@ export function SharedExperience({
             title={record.title}
             eyebrow="My learning / Credential"
             presentation="profile"
-            leading={<Avatar name={record.title} shape="square" size="record" fallbackIcon="evidence" />}
+            leading={<CredentialArtwork kind={"kind" in record ? record.kind : undefined} motif={"motif" in record ? record.motif : undefined} size="record" />}
+            breadcrumbs={<BackNavigation onBack={() => go(family ? back : routes.learning.path)} label={family ? "Back to records" : "Back to My Learning"} />}
             subtitle={"issuer" in record && typeof record.issuer === "string" ? <RecordAttribution {...institutionAttribution(record.issuer)} /> : undefined}
           />
         ) : (
           <PageHeader title={record?.title ?? "Record unavailable"} eyebrow={family ? "Family" : "My learning"} />
         )}
         <Stack gap="relaxed">
-          <Link href={"#" + back}>Back to records</Link>
+          {!(record && kind === "credentials") && <Link href={"#" + back}>Back to records</Link>}
           {record ? (
             <Panel title="Record details">
               <RecordFacts

@@ -257,6 +257,9 @@ test("historical credential retains its explicit issuer and only the owner's aut
   const placements = { [finance.id]: [...finance.lessons] };
   const credentials = personalCredentialProjection("adult", placements);
   assert.equal(credentials.length, 2);
+  assert.equal(credentials.find((item) => item.id === "danielle-budgeting-badge")?.kind, "digital_badge");
+  assert.equal(credentials.find((item) => item.id === "danielle-finance-certificate")?.kind, "completion_certificate");
+  assert.ok(credentials.every((item) => item.motif === "finance"));
   assert.ok(credentials.every((item) => item.issuer === "Community Learning Network"));
   assert.ok(credentials.every((item) => item.issuerHref === "#/community/institutions/community-learning-network"));
   assert.deepEqual(personalCredentialProjection("olderAdult", placements), []);

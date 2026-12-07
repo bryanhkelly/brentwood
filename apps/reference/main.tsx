@@ -30,6 +30,7 @@ import {
   LearnerDashboardPage,
   Link,
   MyLearningPage,
+  CredentialCollection,
   PageFrame,
   PageHeader,
   Notice,
@@ -69,6 +70,7 @@ import {
   messageThreadPath,
   educatorClassPath,
   enrollmentPath,
+  learnerRecordPath,
   onboardingPaths,
   resolveRoute,
   routes,
@@ -95,6 +97,7 @@ import { StaffClass, StaffHome } from "./staff";
 import { SecondaryTeachingClass, TeachingWorkspace } from "./teaching";
 import { teachingSearch } from "./teaching-state";
 import { additionalWorkspaceRecords, conversationRecords, learnerResourceRecords } from "./workspace-record-index";
+import { visibleCredentialRecords } from "./record-access";
 import { ActiveRoomContext, LearnerRoomHelp, LiveRoom } from "./live-room";
 import {
   homeEditorial,
@@ -157,7 +160,6 @@ import {
   demoRegistrationPath,
   personalLearningOfferings,
   personalLearningPath,
-  personalCredentialProjection,
   personalProgramProjection,
   personalSkillEvidence,
   personalLearningRecommendations,
@@ -1308,7 +1310,16 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     notifications,
   };
   const personalPlacements = state.personalLearning[activeRole] ?? {};
-  const personalCredentials = personalCredentialProjection(activeRole, personalPlacements);
+  const personalCredentials = visibleCredentialRecords(state, activeRole).map((credential) => ({
+    ...credential,
+    issuerImageSrc: credential.issuer ? institutionAttribution(credential.issuer).imageSrc : undefined,
+  }));
+  const credentialHref = (id: string) => "#" + learnerRecordPath("credentials", id, activeRole === "family");
+  const achievementCollection = (
+    <Panel title="Badges and certificates" description="Your issued learning achievements, across institutions.">
+      <CredentialCollection records={personalCredentials} recordHref={credentialHref} />
+    </Panel>
+  );
   const personalPrograms = personalProgramProjection(activeRole, personalPlacements);
   const personalSkills = personalSkillEvidence(personalPlacements);
   const learningPreferences = state.participantIntelligence[activeRole];
@@ -1760,6 +1771,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         key={activeRole}
         learnerName={identity.name}
         classes={personalClasses}
+        achievements={achievementCollection}
         onOpen={(id) => navigate(personalLearningPath(id))}
         overview={
           <Stack gap="relaxed">
@@ -1782,7 +1794,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   <Typography as="p">No unfinished classes.</Typography>
                 )}
                 <Typography as="p">
-                  {personalCredentials.length} issued credentials · {personalPrograms.length} pathways
+                  {personalPrograms.length} learning pathways
                 </Typography>
               </Stack>
             </Panel>
@@ -1857,24 +1869,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                         </Link>
                       ))}
                     </Stack>
-                  ))}
-                </Stack>
-              </Panel>
-            ),
-          },
-          {
-            id: "credentials",
-            label: "Credentials",
-            content: (
-              <Panel title="Learning achievements">
-                <Stack>
-                  <Typography as="p">{personalCredentials.length} issued credentials</Typography>
-                  <Link href={"#" + routes.credentials.path}>Open credential wallet</Link>
-                  {personalCredentials.map((credential) => (
-                    <Typography key={credential.id} as="p">
-                      {credential.title} · {credential.detail} · Issued by{" "}
-                      <RecordAttribution {...institutionAttribution(credential.issuer)} />
-                    </Typography>
                   ))}
                 </Stack>
               </Panel>
@@ -2005,18 +1999,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       <MyLearningPage
         learnerName={identity.name}
         achievements={
-          <Panel title="Learning records and achievements">
-            <Stack>
-              <Typography as="p" tone="muted">
-                Explore issued credentials and academic records across your learning experiences.
-              </Typography>
+          <Stack gap="relaxed">
+            {achievementCollection}
+            <Panel title="Academic records">
               <Inline>
-                <Link href={"#" + routes.credentials.path}>Open credential wallet</Link>
                 <Link href={"#" + routes.records.path}>Open transcripts</Link>
                 <Link href={"#" + routes.reportCards.path}>Open report cards</Link>
               </Inline>
-            </Stack>
-          </Panel>
+            </Panel>
+          </Stack>
         }
         relatedNavigation={
           <Inline>

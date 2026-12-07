@@ -846,6 +846,8 @@ export function credentialProjection(state: PilotState) {
       const custom = award.definitionId && award.definitionId !== "completion";
       return {
         id: prefix + "-completion-" + award.id,
+        kind: award.kind ?? ("completion_certificate" as const),
+        motif: prefix === "digital" || prefix === "demo-technology" || prefix === "network-local" ? ("technology" as const) : ("learning" as const),
         title: custom ? (award.title ?? title) : title,
         period: "December 2026",
         detail: custom

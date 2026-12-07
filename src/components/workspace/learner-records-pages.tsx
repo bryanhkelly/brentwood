@@ -9,9 +9,10 @@ import { DirectoryTable } from "./directory-table";
 import { EmptyState } from "./empty-state";
 import { Notice } from "./notice";
 import { PageFrame, PageHeader } from "./page-frame";
-import { EntityCard, RecordAttribution, RecordHeader, type RecordFact } from "./record-layout";
+import { RecordAttribution, RecordHeader, type RecordFact } from "./record-layout";
 import { QueryState } from "./query-state";
-import { Avatar, StatusBadge, type StatusTone } from "./workspace-panel";
+import { CredentialCollection, type AchievementKind, type AchievementMotif } from "./credential-card";
+import { StatusBadge, type StatusTone } from "./workspace-panel";
 
 type SummaryItem = { id: string; label: string; value: string; detail?: string };
 type Status = { label: string; tone: StatusTone };
@@ -40,6 +41,8 @@ type RecordRow = {
   issuer?: string;
   issuerHref?: string;
   issuerImageSrc?: string;
+  kind?: AchievementKind;
+  motif?: AchievementMotif;
   status?: Status;
   result?: string;
   openAllowed?: boolean;
@@ -295,25 +298,7 @@ export function LearnerRecordsPage({
           </Typography>
           {view === "credentials" ? (
             <Stack>
-              <Grid columns={3} aria-label="Credential collection">
-                {rows.map((row) => (
-                  <EntityCard
-                    key={row.id}
-                    presentation="rich"
-                    headingLevel="h3"
-                    eyebrow="Credential"
-                    title={row.title}
-                    href={row.openAllowed ? recordHref?.(row.id) : undefined}
-                    leading={<Avatar name={row.title} shape="square" fallbackIcon="evidence" />}
-                    subtitle={row.issuer && <RecordAttribution name={row.issuer} href={row.issuerHref} imageSrc={row.issuerImageSrc} />}
-                    status={row.status && <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>}
-                    facts={[{ label: "Period / issued", value: row.period }, ...(row.result ? [{ label: "Achievement", value: row.result }] : [])]}
-                    actions={row.openAllowed && onOpen && !recordHref?.(row.id) ? <Button variant="outline" size="sm" onClick={() => onOpen(row.id)}>View credential</Button> : undefined}
-                  >
-                    {row.detail}
-                  </EntityCard>
-                ))}
-              </Grid>
+              <CredentialCollection records={rows} recordHref={recordHref} onOpen={onOpen} />
               {pagination}
             </Stack>
           ) : (
