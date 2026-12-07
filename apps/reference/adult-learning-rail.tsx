@@ -1,5 +1,6 @@
-import { Avatar, DashboardPanel, DashboardPreviewList, Link, Stack } from "@becomuna/brentwood";
+import { Avatar, Button, DashboardPanel, DashboardPreviewList, Link, Stack } from "@becomuna/brentwood";
 import { projectCalendar } from "./calendar";
+import { LearningActions, type InternalLearningShare } from "./learning-discovery";
 import { discoverCommunityEvents } from "./community-discovery";
 import { learningRecommendationReason, personalLearningRecommendations, publicLearningPath } from "./ecosystem-state";
 import type { Persona } from "./persona";
@@ -16,10 +17,11 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
 });
 const shortDate = (date: string) => dateFormat.format(new Date(date + "T12:00:00Z"));
 
-/** Home is a glanceable summary, not another catalog. Detailed actions live on the linked records. */
-export function AdultLearningRail({ state, persona }: { state: PilotState; persona: Persona }) {
+/** Home is a bounded, actionable preview of learning opportunities. Registration remains on the linked record. */
+export function AdultLearningRail({ state, persona, onToggle, internal }: { state: PilotState; persona: Persona; onToggle: (id: string) => void; internal?: InternalLearningShare }) {
   const placements = state.personalLearning[persona] ?? {};
   const profile = state.participantIntelligence[persona];
+  const saved = state.savedLearning?.[persona] ?? [];
   const scheduled = projectCalendar(state, persona)
     .filter(
       (entry) =>
@@ -35,6 +37,10 @@ export function AdultLearningRail({ state, persona }: { state: PilotState; perso
       description: shortDate(entry.date) + " · " + entry.timeLabel,
       href: "#" + calendarPath(entry.date, entry.id),
     }));
+  const time = (value: string) => {
+    const [hour, minute] = value.split(":").map(Number);
+    return (hour! % 12 || 12) + ":" + String(minute).padStart(2, "0") + (hour! < 12 ? " AM" : " PM");
+  };
   const classes = personalLearningRecommendations(placements, profile?.goals, profile)
     .filter((offering) => offering.schedule && offering.schedule.date >= referenceDate)
     .slice(0, 3)
@@ -42,9 +48,16 @@ export function AdultLearningRail({ state, persona }: { state: PilotState; perso
       id: offering.id,
       title: offering.title,
       leading: <Avatar name={offering.title} photoSrc={offeringProfileBrand(offering).imageSrc} shape="square" fallbackIcon="class" />,
-      description: offering.organization + " · " + shortDate(offering.schedule!.date) + " · " + offering.schedule!.start + " · " + offering.delivery,
+      subtitle: offering.organization,
+      description: shortDate(offering.schedule!.date) + " · " + time(offering.schedule!.start) + " Pacific · " + offering.delivery,
       meta: learningRecommendationReason(offering, placements, profile?.goals, profile),
       href: "#" + publicLearningPath(offering.id),
+      primaryAction: (
+        <Button asChild size="sm">
+          <a href={"#" + publicLearningPath(offering.id)}>{offering.admission === "application" ? "Apply" : offering.experienceProfile === "community-workshop" || offering.admission === "guardian" ? "Register" : "Enroll"}</a>
+        </Button>
+      ),
+      actions: <LearningActions id={offering.id} saved={saved.includes(offering.id)} onToggle={onToggle} internal={internal} iconOnly showDetails={false} />,
     }));
   const events = discoverCommunityEvents(state.communityEvents, persona, referenceDate, profile)
     .slice(0, 1)
@@ -52,9 +65,11 @@ export function AdultLearningRail({ state, persona }: { state: PilotState; perso
       id: event.id,
       title: event.title,
       leading: <Avatar name={event.title} shape="square" fallbackIcon="calendar" />,
-      description: shortDate(event.date) + " · " + event.start + " · Community event",
+      subtitle: "Community event",
+      description: shortDate(event.date) + " · " + time(event.start) + " Pacific",
       meta: reason,
       href: "#" + communityEventPath(event.id),
+      primaryAction: <Button asChild size="sm" variant="outline"><a href={"#" + communityEventPath(event.id)}>View event</a></Button>,
     }));
   return (
     <>
@@ -63,7 +78,7 @@ export function AdultLearningRail({ state, persona }: { state: PilotState; perso
       </DashboardPanel>
       <DashboardPanel title="Discover learning" action={<Link href={"#" + routes.learning.path}>Explore</Link>}>
         <Stack gap="compact">
-          <DashboardPreviewList items={[...classes, ...events]} emptyMessage="No upcoming opportunities to explore." />
+          <DashboardPreviewList presentation="cards" items={[...classes, ...events]} emptyMessage="No upcoming opportunities to explore." />
           <Link href={"#" + accountSectionPath("learning")}>
             {profile?.preferenceSetup ? "Edit learning interests" : "Personalize recommendations"}
           </Link>
