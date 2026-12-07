@@ -453,7 +453,16 @@ export function InstitutionalReport({
       onSelect={(row) => setSelected(rows.find((item) => item.id === row?.id) ?? null)}
       partnerContent={funding && <PartnerPerformance rows={rows} period={period} context={context} document={document} />}
       additionalContent={
-        <AdditionalMeasures key={period + ":" + scope} kind={kind} period={period} scope={scope} context={context} document={document} />
+        scope !== "unavailable" && (
+          <AdditionalMeasures
+            key={period + ":" + scope}
+            kind={kind}
+            period={period}
+            scope={scope}
+            context={context}
+            document={document}
+          />
+        )
       }
       boundary="Fictional reference report · Not a published institutional statement."
     />

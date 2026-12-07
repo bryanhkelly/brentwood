@@ -6,7 +6,7 @@ import { Select } from "../ui/select";
 import { Typography } from "../ui/typography";
 import { DashboardPanel } from "./dashboard-layout";
 import { DirectoryTable } from "./directory-table";
-import { Drawer } from "../ui/modal";
+import { Drawer } from "./context-tray";
 import { Notice } from "./notice";
 import { PageFrame, PageHeader } from "./page-frame";
 import { RecordFacts } from "./record-layout";
