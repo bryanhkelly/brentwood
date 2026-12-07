@@ -50,7 +50,7 @@ export function GuardianDashboardPage({
   const titleId = useId();
   const learner = state.kind === "ready" ? state.learner : undefined;
   return (
-    <PageFrame width="wide" aria-labelledby={titleId} id="overview">
+    <PageFrame width="dashboard" aria-labelledby={titleId} id="overview">
       <PageHeader
         titleId={titleId}
         appearance={welcome ? "dashboard" : "standard"}

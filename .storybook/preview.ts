@@ -88,6 +88,7 @@ const preview: Preview = {
         items: [
           { value: "standard", title: "Standard" },
           { value: "compact", title: "Compact" },
+          { value: "comfortable", title: "Comfortable" },
         ],
       },
     },

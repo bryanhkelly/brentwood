@@ -166,8 +166,12 @@
   --page-pad-bottom: 3rem;
   --content-reading: 48rem;
   --content-standard: 64rem;
-  --content-wide: 80rem;
-  --content-dashboard: 94.375rem;
+  --content-centered: 80rem;
+  --content-wide: 112rem;
+  --content-dashboard: 128rem;
+  --workspace-rail-min: 17rem;
+  --workspace-rail-max: 24rem;
+  --workspace-shortcut-min: 13rem;
   --eyebrow-color: var(--workspace-accent-ink);
   --workspace-accent: var(--primary);
   --workspace-accent-soft: #eaf1ff;
@@ -553,7 +557,16 @@
   --space-relaxed: 1rem;
   --space-section: 1.5rem;
 }
-/* Standard density inside a compact page restores the :root values. */
+[data-density="comfortable"]:not(.v7-table) {
+  --control-height-standard: 2.75rem;
+  --control-height-comfortable: 3rem;
+  --table-cell-standard: 0.75rem;
+  --table-cell-comfortable: 1rem;
+  --space-standard: 1.25rem;
+  --space-relaxed: 1.75rem;
+  --space-section: 2.5rem;
+}
+/* Standard density inside another density scope restores the :root values. */
 [data-density="standard"]:not(.v7-table) {
   --control-height-standard: 2.5rem;
   --control-height-comfortable: 2.75rem;
@@ -621,6 +634,9 @@ body {
   max-width: var(--can-page-width, var(--content-standard));
   margin-inline: 0;
 }
+.can-page-frame[data-alignment="center"] {
+  margin-inline: auto;
+}
 .can-page-frame[data-width="reading"] {
   --can-page-width: var(--content-reading);
 }
@@ -629,6 +645,14 @@ body {
 }
 .can-page-frame[data-width="dashboard"] {
   --can-page-width: var(--content-dashboard);
+}
+/* Preferences change workspace geometry only; focused reading and forms retain their limits. */
+[data-workspace-width="centered"] .can-page-frame:is([data-width="wide"], [data-width="dashboard"]) {
+  --can-page-width: var(--content-centered);
+  margin-inline: auto;
+}
+[data-workspace-width="full"] .can-page-frame:is([data-width="wide"], [data-width="dashboard"]) {
+  --can-page-width: none;
 }
 /* A page inside the product shell fills the remaining viewport, not a second full viewport. */
 [data-product-shell] .can-page {
@@ -665,6 +689,39 @@ body {
 }
 .can-dashboard {
   font-family: var(--font-sans);
+  container: workspace-dashboard / inline-size;
+}
+.can-dashboard-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, max(var(--workspace-shortcut-min), calc((100% - 2.25rem) / 4))), 1fr)
+  );
+}
+.can-record-layout {
+  container: workspace-record / inline-size;
+}
+/* A rail is a companion to the primary content, not a viewport breakpoint.
+   It follows primary content in reading order until both panes have room. */
+@container workspace-dashboard (min-width: 56rem) {
+  .can-dashboard-grid[data-rail="true"] {
+    grid-template-columns: minmax(0, 1fr) minmax(var(--workspace-rail-min), 26%);
+  }
+}
+@container workspace-dashboard (min-width: 80rem) {
+  .can-dashboard-grid[data-rail="true"] {
+    grid-template-columns: minmax(0, 1fr) minmax(var(--workspace-rail-min), var(--workspace-rail-max));
+  }
+}
+@container workspace-record (min-width: 56rem) {
+  .can-record-grid[data-rail="true"] {
+    grid-template-columns: minmax(0, 1fr) minmax(var(--workspace-rail-min), 26%);
+  }
+}
+@container workspace-record (min-width: 80rem) {
+  .can-record-grid[data-rail="true"] {
+    grid-template-columns: minmax(0, 1fr) minmax(var(--workspace-rail-min), var(--workspace-rail-max));
+  }
 }
 .can-dashboard :is(h1, h2, h3) {
   text-wrap: balance;

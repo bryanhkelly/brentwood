@@ -71,7 +71,7 @@ export function TeachingDashboardPage({
   const titleId = useId();
   const facilitator = mode === "facilitator";
   return (
-    <PageFrame ref={frameRef} id="staff-home" width="wide" aria-labelledby={titleId}>
+    <PageFrame ref={frameRef} id="staff-home" width="dashboard" aria-labelledby={titleId}>
       <PageHeader
         titleId={titleId}
         appearance={welcome ? "dashboard" : "standard"}

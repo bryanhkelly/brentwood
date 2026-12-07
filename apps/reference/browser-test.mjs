@@ -81,6 +81,41 @@ try {
   );
   await page.getByRole("button", { name: "December 7, 1 scheduled", exact: true }).click();
   await verifySurface("dashboard");
+  // Real viewport and allocated-content checks for the shared workspace primitives.
+  for (const width of [390, 768, 1366, 1920, 2560, 3440, 3840]) {
+    await page.setViewportSize({ width, height: 1080 });
+    const geometry = await page.evaluate(() => {
+      const frame = document.querySelector(".can-page-frame");
+      const main = document.querySelector("main");
+      const grid = document.querySelector(".can-dashboard-grid");
+      const rail = grid?.querySelector("aside");
+      const primary = grid?.firstElementChild;
+      if (!frame || !main || !grid || !rail || !primary) throw new Error("Dashboard geometry missing");
+      const f = frame.getBoundingClientRect();
+      const m = main.getBoundingClientRect();
+      const r = rail.getBoundingClientRect();
+      const p = primary.getBoundingClientRect();
+      const style = getComputedStyle(main);
+      return {
+        overflow: document.documentElement.scrollWidth > window.innerWidth,
+        frame: f.width,
+        available: m.width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+        railDocked: Math.abs(r.top - p.top) < 2 && r.left >= p.right,
+        rootFont: parseFloat(getComputedStyle(document.documentElement).fontSize),
+        start: f.left - m.left,
+        end: m.right - f.right,
+      };
+    });
+    assert.ok(!geometry.overflow, `Dashboard overflow at ${width}px`);
+    assert.ok(
+      Math.abs(geometry.frame - Math.min(geometry.available, 128 * geometry.rootFont)) < 2,
+      `Dashboard failed to use its allocated workspace at ${width}px`,
+    );
+    assert.ok(Math.abs(geometry.start - geometry.end) < 2, `Asymmetric dashboard gutters at ${width}px`);
+    assert.equal(geometry.railDocked, geometry.frame >= 56 * geometry.rootFont);
+    if ([1920, 2560, 3440].includes(width)) await verifySurface(`dashboard-${width}`);
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.getByRole("button", { name: "Notification inbox, 3 unread" }).click();
   const tray = page.getByRole("dialog", { name: "Notifications" });
   await tray.getByRole("button", { name: "Actions: Next class session" }).click();
@@ -134,6 +169,24 @@ try {
   await page.reload();
   assert.equal(await page.getByLabel("Preferred name").inputValue(), "Alex");
   await verifySurface("account-personal-information");
+  await page.getByRole("link", { name: "Account overview", exact: true }).click();
+  await page.getByRole("link", { name: /^Appearance/ }).click();
+  await page.getByRole("combobox", { name: "Workspace width" }).selectOption("Full width");
+  await page.getByRole("combobox", { name: "Navigation" }).selectOption("Icons only");
+  await page.getByRole("radio", { name: "Comfortable", exact: true }).check();
+  await page.getByRole("button", { name: "Save preferences" }).click();
+  await page.reload();
+  await page.getByRole("combobox", { name: "Workspace width" }).waitFor();
+  assert.equal(await page.locator("html").getAttribute("data-workspace-width"), "full");
+  assert.equal(await page.locator("html").getAttribute("data-density"), "comfortable");
+  assert.equal(await page.getByRole("combobox", { name: "Navigation" }).inputValue(), "Icons only");
+  await verifySurface("account-appearance-layout");
+  await page.getByRole("button", { name: "Restore defaults" }).click();
+  await page.getByRole("button", { name: "Save preferences" }).click();
+  await page.reload();
+  await page.getByRole("combobox", { name: "Workspace width" }).waitFor();
+  assert.equal(await page.locator("html").getAttribute("data-workspace-width"), "adaptive");
+  assert.equal(await page.locator("html").getAttribute("data-density"), "standard");
   await page.getByRole("link", { name: "Account overview", exact: true }).click();
   await page.getByRole("link", { name: /^Notifications/ }).click();
   await page.getByRole("heading", { name: "Notifications", exact: true }).waitFor();

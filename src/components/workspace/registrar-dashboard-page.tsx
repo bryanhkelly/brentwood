@@ -64,7 +64,7 @@ export function RegistrarDashboardPage({
   const titleId = useId();
   const queueId = useId();
   return (
-    <PageFrame id="registrar-overview" width="wide" aria-labelledby={titleId}>
+    <PageFrame id="registrar-overview" width="dashboard" aria-labelledby={titleId}>
       <PageHeader
         titleId={titleId}
         title="Registrar command center"

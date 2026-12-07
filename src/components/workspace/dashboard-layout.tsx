@@ -28,16 +28,11 @@ export function DashboardLayout({
     <div className={cn("can-dashboard space-y-5", className)}>
       {wallpaper}
       {quickActions && (
-        <nav aria-label={strings.dashboard.shortcuts} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <nav aria-label={strings.dashboard.shortcuts} className="can-dashboard-shortcuts gap-3">
           {quickActions}
         </nav>
       )}
-      <div
-        className={cn(
-          "grid min-w-0 items-start gap-5",
-          rail && "xl:grid-cols-[minmax(0,1fr)_17rem] 2xl:grid-cols-[minmax(0,1fr)_19rem]",
-        )}
-      >
+      <div className="can-dashboard-grid grid min-w-0 items-start gap-5" data-rail={!!rail}>
         <div className="min-w-0 space-y-5">{primary}</div>
         {rail && (
           <aside aria-label={strings.dashboard.calendarAndUpdates} className="min-w-0 space-y-4">
@@ -71,7 +66,7 @@ export function DashboardShortcut({
   return (
     <Slot
       className={cn(
-        "group flex min-h-16 min-w-0 items-center gap-3 border border-border bg-card p-3 text-start text-foreground transition-colors hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+        "group flex min-h-16 min-w-0 items-center gap-3 border border-border bg-card p-3 text-start text-foreground no-underline transition-colors hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
         className,
       )}
     >

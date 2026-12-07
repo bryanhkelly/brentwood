@@ -128,7 +128,7 @@ export function AccountAppearancePreview({
   density = "standard",
 }: {
   theme?: "light" | "dark" | "system";
-  density?: "standard" | "compact";
+  density?: "standard" | "compact" | "comfortable";
 }) {
   return (
     <div aria-hidden="true" data-theme={theme} data-density={density} className="border bg-background text-foreground">
