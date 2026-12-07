@@ -6,6 +6,7 @@ import {
   markNotificationsRead,
   reconcileNotificationEvents,
   notificationDeliveryHistory,
+  manageNotification,
 } from "./notification-state.ts";
 import { classPath, resolveRoute, staffClassPath } from "./routes.ts";
 import { acceptFaculty, approveOffering, inviteFaculty, publishOffering, submitOffering } from "./educator-state.ts";
@@ -382,6 +383,13 @@ test("launch readiness consumes current site, planning, staffing and safety evid
     registrationRequirements: "Complete learner registration",
   };
   state = { ...state, safeguardingReviewed: true, launch: { ...state.launch, facilityPlan, operationsPlan } };
+  assert.equal(recordLaunchPreparation(state, "safety"), state);
+  const { applicableQuestions, saveQualification, submitQualification, reviewQualification } =
+    await import("../../src/reference/fixtures/launch-qualification-state.ts");
+  const answers = Object.fromEntries(applicableQuestions("both").map((question) => [question.id, "yes" as const]));
+  const assessment = saveQualification(undefined, "both", answers, "Fictional evidence reviewed")!;
+  const qualification = reviewQualification(submitQualification(assessment), "ready", "Demo review completed");
+  state = { ...state, launch: { ...state.launch, qualification } };
   for (const item of launchPreparationEvidence(state)) {
     state = recordLaunchPreparation(state, item.id);
   }
@@ -444,6 +452,22 @@ test("launch readiness consumes current site, planning, staffing and safety evid
   const removed = removeAdditionalRoom(assigned, "room-1");
   assert.equal(removed.operationsPlan?.scheduleConfirmed, false);
   assert.equal(launchSessionRoom(removed, "m1")?.room, "Room A");
+  const { launchSchedule, validLaunchSchedule, validSessionTime } =
+    await import("../../src/reference/fixtures/site-launch-state.ts");
+  assert.equal(validSessionTime({ date: "2026-02-30", start: "09:00", end: "10:00" }), false);
+  assert.equal(validSessionTime({ date: "2026-12-07", start: "11:00", end: "10:00" }), false);
+  const movedPlan = {
+    ...operationsPlan,
+    sessionTimes: { m3: { date: "2026-12-09", start: "14:30", end: "15:30" } },
+  };
+  assert.equal(validLaunchSchedule(movedPlan), true);
+  assert.equal(validLaunchSchedule({ ...movedPlan, sessionTimes: { m3: { date: "2026-12-03", start: "09:30", end: "10:30" } } }), false);
+  const moved = reconcileLaunchReadiness({ ...state, launch: { ...state.launch, operationsPlan: movedPlan } });
+  assert.equal(moved.launch.preparation.schedule, undefined);
+  assert.equal(moved.launch.review, false);
+  const restoredSchedule = launchSchedule(restoreState(JSON.stringify(moved)).launch);
+  assert.equal(restoredSchedule.find((item) => item.id === "m3")?.date, "2026-12-09");
+  assert.equal(restoredSchedule.find((item) => item.id === "m3")?.timeLabel, "2:30 PM");
   const incompleteTeam = reconcileLaunchReadiness({
     ...state,
     launch: { ...state.launch, operationsPlan: { ...operationsPlan, team: ["leader", "instructor"] } },
@@ -473,6 +497,26 @@ test("launch readiness consumes current site, planning, staffing and safety evid
   assert.equal(archived.launch.review, false);
 });
 
+test("versioned qualification assesses applicable questions and separates draft, submission and recommendation", async () => {
+  const { applicableQuestions, saveQualification, submitQualification, reviewQualification, restoreQualification } =
+    await import("../../src/reference/fixtures/launch-qualification-state.ts");
+  assert.equal(applicableQuestions("both").length, 20);
+  assert.equal(applicableQuestions("digital").length, 15);
+  const draft = saveQualification(undefined, "both", { room: "yes" }, "")!;
+  assert.equal(submitQualification(draft), draft);
+  const answers = Object.fromEntries(applicableQuestions("both").map((question) => [question.id, "yes" as const]));
+  const incomplete = submitQualification(saveQualification(draft, "both", { ...answers, devices: "no" }, "Device gap")!);
+  assert.equal(reviewQualification(incomplete, "ready", "Not ready"), incomplete);
+  const followup = reviewQualification(incomplete, "follow-up", "Supply devices");
+  assert.deepEqual(restoreQualification(JSON.parse(JSON.stringify(followup))), followup);
+  const revised = saveQualification(followup, "both", answers, "Gap resolved")!;
+  assert.equal(revised.submitted, false);
+  assert.equal(revised.review, undefined);
+  const ready = reviewQualification(submitQualification(revised), "ready", "Reviewed");
+  assert.equal(ready.review?.decision, "ready");
+  assert.deepEqual(restoreQualification(JSON.parse(JSON.stringify(ready))), ready);
+});
+
 test("audience preparation is revisioned and independent of placement and staff authority", async () => {
   const { saveAudienceDraft, submitAudienceDraft } = await import("../../src/reference/fixtures/site-launch-state.ts");
   const seed = initialState();
@@ -490,6 +534,30 @@ test("audience preparation is revisioned and independent of placement and staff 
   assert.equal(state.applicantEnrolled, false);
   assert.equal(state.launch.enrollment, false);
   assert.equal(saveAudienceDraft(staff, "family", "New application notes", true).family?.submittedRevision, null);
+});
+
+test("audience evidence requires a complete submission and pins operator review to the submitted revision", async () => {
+  const { saveAudienceDraft, submitAudienceDraft, reviewAudienceDraft, launchAudienceEvidence } =
+    await import("../../src/reference/fixtures/site-launch-state.ts");
+  const seed = initialState();
+  const incomplete = saveAudienceDraft({}, "family", "Application notes", true, ["guardian", "unknown"]);
+  assert.deepEqual(incomplete.family?.evidence, ["guardian"]);
+  assert.equal(submitAudienceDraft(incomplete, "family"), incomplete);
+  assert.equal(reviewAudienceDraft(incomplete, "family", "accepted", "Reviewed"), incomplete);
+  const ready = saveAudienceDraft(incomplete, "family", "Application notes", true,
+    launchAudienceEvidence.family.map((item) => item.id));
+  const submitted = submitAudienceDraft(ready, "family");
+  assert.equal(reviewAudienceDraft(submitted, "family", "accepted", ""), submitted);
+  const reviewed = reviewAudienceDraft(submitted, "family", "returned", "Clarify application");
+  assert.equal(reviewed.family?.review?.decision, "returned");
+  assert.equal(reviewAudienceDraft(reviewed, "family", "accepted", "Reviewed"), reviewed);
+  const restored = restoreState(JSON.stringify({ ...seed, launch: { ...seed.launch, audienceDrafts: reviewed } }));
+  assert.deepEqual(restored.launch.audienceDrafts, reviewed);
+  assert.equal(restored.applicantEnrolled, false);
+  const revised = saveAudienceDraft(reviewed, "family", "Updated application notes", true);
+  assert.equal(revised.family?.review, undefined);
+  assert.equal(revised.family?.submittedRevision, null);
+  assert.equal(revised.family?.revision, 3);
 });
 
 test("outreach snapshots survive reload and only reviewed active email materials can seed campaigns", async () => {
@@ -797,4 +865,44 @@ test("notification events follow recipient scope, delivery preferences and persi
     false,
   );
   assert.equal(notificationDeliveryHistory("dashboard", optedOut)[0]?.detail, "Email: simulation only");
+});
+
+test("notification topic rules and snooze persist independently from read status", () => {
+  const state = initialState();
+  const now = "2026-12-07T04:00:00.000Z";
+  const message = notificationItems("dashboard", state, {}, now).find((row) => row.id === "message")!;
+  const snoozed = manageNotification({}, message, "snooze", now);
+  assert.equal(
+    notificationItems("dashboard", state, snoozed, now).find((row) => row.id === message.id)?.snoozedUntil,
+    "2026-12-07T05:00:00.000Z",
+  );
+  assert.equal(
+    notificationItems("dashboard", state, snoozed, "2026-12-07T05:01:00.000Z").find((row) => row.id === message.id)
+      ?.snoozedUntil,
+    undefined,
+  );
+  assert.equal(
+    notificationItems("dashboard", markNotificationsRead(state, "dashboard", snoozed, now)).find(
+      (row) => row.id === message.id,
+    )?.status,
+    "unread",
+  );
+  const muted = manageNotification({}, message, "mute", now);
+  const sent = sendPilotMessage(state, "instructor", "A new message");
+  const next = reconcileNotificationEvents(state, sent, { dashboard: muted }, now);
+  assert.equal(
+    notificationItems("dashboard", next).some((row) => row.id === "event:reply:0"),
+    false,
+  );
+  const followed = manageNotification(muted, message, "follow", now);
+  assert.equal(
+    notificationItems("dashboard", state, followed, now).find((row) => row.id === message.id)?.topicState,
+    "followed",
+  );
+  assert.equal(
+    notificationItems("dashboard", reconcileNotificationEvents(state, sent, { dashboard: followed }, now)).some(
+      (row) => row.id === "event:reply:0",
+    ),
+    true,
+  );
 });

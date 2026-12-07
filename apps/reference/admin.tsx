@@ -22,8 +22,7 @@ import {
   type EnrollmentQueueView,
 } from "@becomuna/brentwood";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
-import { meetings } from "../../src/reference/fixtures/pilot-teaching";
-import { launchRooms, launchSessionRoom } from "../../src/reference/fixtures/site-launch-state";
+import { launchRooms, launchSchedule } from "../../src/reference/fixtures/site-launch-state";
 import {
   exampleClassArtwork,
   exampleOrganizationMark,
@@ -83,6 +82,9 @@ export function AdminExperience({
   const [view, setView] = useState<EnrollmentQueueView["id"]>("applications");
   const [review, setReview] = useState(false);
   const projection = siteProjection(state);
+  const sessions = launchSchedule(state.launch);
+  const nextSession = sessions.find((meeting) => meeting.id === "m3")!;
+  const scheduleRange = sessions[0]!.label + " – " + sessions.at(-1)!.label;
   const { organization, site } = projection;
   const roster = enrolledPeople(state);
   const matches = (name: string) => name.toLowerCase().includes(query.toLowerCase());
@@ -137,7 +139,7 @@ export function AdminExperience({
             enrollment: projection.registrationOpen
               ? { label: "Enrollment open", tone: "success" }
               : { label: "Enrollment closed", tone: "attention" },
-            schedule: [{ id: "m3", title: program, time: "Dec 7" }],
+            schedule: [{ id: nextSession.id, title: program, time: nextSession.label + " · " + nextSession.timeLabel }],
           }}
           related={
             <Stack>
@@ -527,15 +529,15 @@ export function AdminExperience({
                 })),
               },
               schedule: {
-                rows: meetings.map((meeting) => ({
+                rows: sessions.map((meeting) => ({
                   id: meeting.id,
                   name: meeting.detail,
                   planned:
-                    meeting.label +
+                    meeting.label + " · " + meeting.timeLabel +
                     " · " +
                     (delivery === "Online"
                       ? "Online"
-                      : (launchSessionRoom(state.launch, meeting.id)?.room ?? "Room not assigned")),
+                      : (meeting.room ?? "Room not assigned")),
                   actual: "Not recorded",
                 })),
               },
@@ -545,7 +547,7 @@ export function AdminExperience({
                     id: "teacher",
                     name: instructorFor(state).name,
                     role: "Instructor",
-                    interval: pilotClass.dates,
+                    interval: scheduleRange,
                     openAllowed: true,
                   },
                 ],

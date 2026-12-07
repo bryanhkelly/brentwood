@@ -1,3 +1,5 @@
+import { meetings } from "./pilot-teaching.ts";
+import { restoreQualification, type QualificationDraft } from "./launch-qualification-state.ts";
 import type { LaunchPlanning } from "../../components/workspace/launch-workspace-page";
 import {
   siteDesigns,
@@ -279,11 +281,51 @@ export const launchTeamRoles = [
   },
 ] as const;
 
+export type LaunchSessionTime = { date: string; start: string; end: string };
+
+export function validSessionTime(value: LaunchSessionTime) {
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(value.date) ||
+    !/^([01]\d|2[0-3]):[0-5]\d$/.test(value.start) ||
+    !/^([01]\d|2[0-3]):[0-5]\d$/.test(value.end) ||
+    value.start >= value.end
+  ) return false;
+  const date = new Date(value.date + "T00:00:00Z");
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value.date;
+}
+
+export function launchSessionTime(plan: LaunchOperationsPlan | undefined, meetingId: string): LaunchSessionTime {
+  return plan?.sessionTimes?.[meetingId] ?? {
+    date: ({ m1: "2026-12-01", m2: "2026-12-03", m3: "2026-12-07" } as Record<string, string>)[meetingId] ?? "2026-12-07",
+    start: "09:00",
+    end: "10:00",
+  };
+}
+
+export function validLaunchSchedule(plan: LaunchOperationsPlan | undefined) {
+  if (!plan?.scheduleConfirmed) return false;
+  const times = meetings.map((meeting) => launchSessionTime(plan, meeting.id));
+  return times.every(validSessionTime) && times.every((time, index) =>
+    index === 0 || times[index - 1]!.date < time.date ||
+    (times[index - 1]!.date === time.date && times[index - 1]!.end <= time.start));
+}
+
+export function launchSchedule(snapshot: LaunchSnapshot) {
+  return meetings.map((meeting) => {
+    const time = launchSessionTime(snapshot.operationsPlan, meeting.id);
+    const dateLabel = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(time.date + "T00:00:00Z"));
+    const [hour, minute] = time.start.split(":").map(Number);
+    const timeLabel = (hour! % 12 || 12) + ":" + String(minute).padStart(2, "0") + (hour! < 12 ? " AM" : " PM");
+    return { ...meeting, ...time, label: dateLabel, timeLabel, room: launchSessionRoom(snapshot, meeting.id)?.room };
+  });
+}
+
 export type LaunchOperationsPlan = {
   team: readonly string[];
   scheduleConfirmed: boolean;
   scheduleNotes: string;
   sessionRooms?: Record<string, string>;
+  sessionTimes?: Record<string, LaunchSessionTime>;
   funding: "" | "free" | "sponsored";
   sponsor: string;
   registrationRequirements: string;
@@ -305,7 +347,7 @@ export function restoreOperationsPlan(raw: unknown): LaunchOperationsPlan {
     team: launchTeamRoles
       .filter((role) => Array.isArray(value.team) && value.team.includes(role.id))
       .map((role) => role.id),
-    scheduleConfirmed: value.scheduleConfirmed === true,
+    scheduleConfirmed: value.scheduleConfirmed === true && (!value.sessionTimes || Object.values(value.sessionTimes).every((time) => !!time && validSessionTime(time))),
     scheduleNotes: text(value.scheduleNotes),
     ...(value.sessionRooms && typeof value.sessionRooms === "object"
       ? {
@@ -317,6 +359,10 @@ export function restoreOperationsPlan(raw: unknown): LaunchOperationsPlan {
           ),
         }
       : {}),
+    ...(value.sessionTimes && typeof value.sessionTimes === "object" ? {
+      sessionTimes: Object.fromEntries(Object.entries(value.sessionTimes).filter(([id, time]) =>
+        meetings.some((meeting) => meeting.id === id) && !!time && typeof time === "object" && validSessionTime(time))),
+    } : {}),
     funding: value.funding === "free" || value.funding === "sponsored" ? value.funding : "",
     sponsor: text(value.sponsor),
     registrationRequirements: text(value.registrationRequirements),
@@ -342,11 +388,40 @@ export function validLaunchFunding(plan: LaunchOperationsPlan) {
 
 export const launchAudiences = ["family", "student", "staff"] as const;
 export type LaunchAudience = (typeof launchAudiences)[number];
+export const launchAudienceEvidence = {
+  family: [
+    { id: "guardian", label: "Example guardian relationship record" },
+    { id: "application", label: "Example student application" },
+    { id: "consent", label: "Example participation consent" },
+  ],
+  student: [
+    { id: "profile", label: "Review my fictional learner profile" },
+    { id: "digital", label: "Request AI & Digital Skills" },
+  ],
+  staff: [
+    { id: "orientation", label: "Example orientation completion" },
+    { id: "qualification", label: "Example teaching qualification" },
+    { id: "safety", label: "Example safeguarding training record" },
+  ],
+} as const;
+
+export function normalizeAudienceEvidence(audience: LaunchAudience, raw: unknown): string[] {
+  return launchAudienceEvidence[audience].filter((item) => Array.isArray(raw) && raw.includes(item.id)).map((item) => item.id);
+}
+
+export function audienceEvidenceComplete(audience: LaunchAudience, evidence: readonly string[] | undefined) {
+  return normalizeAudienceEvidence(audience, evidence).length === launchAudienceEvidence[audience].length;
+}
+
+export type AudienceReview = { revision: number; decision: "accepted" | "returned"; note: string };
+
 export type AudiencePreparation = {
   revision: number;
   detail: string;
   requirements: boolean;
   submittedRevision: number | null;
+  evidence?: string[];
+  review?: AudienceReview;
 };
 export type LaunchAudienceDrafts = Partial<Record<LaunchAudience, AudiencePreparation>>;
 
@@ -358,14 +433,22 @@ export function restoreAudienceDrafts(raw: unknown): LaunchAudienceDrafts {
     const value = values[audience];
     if (!value || !Number.isSafeInteger(value.revision) || value.revision < 1 || typeof value.detail !== "string")
       continue;
+    const evidence = value.evidence === undefined ? undefined : normalizeAudienceEvidence(audience, value.evidence);
+    const submittedRevision =
+      value.submittedRevision === value.revision && value.requirements === true && !!value.detail.trim() &&
+      (evidence === undefined || audienceEvidenceComplete(audience, evidence)) ? value.revision : null;
+    const review = value.review;
     result[audience] = {
       revision: value.revision,
       detail: value.detail.slice(0, 1000),
       requirements: value.requirements === true,
-      submittedRevision:
-        value.submittedRevision === value.revision && value.requirements === true && !!value.detail.trim()
-          ? value.revision
-          : null,
+      submittedRevision,
+      ...(evidence !== undefined ? { evidence } : {}),
+      ...(review && submittedRevision !== null && review.revision === submittedRevision &&
+        audienceEvidenceComplete(audience, evidence) &&
+        (review.decision === "accepted" || review.decision === "returned") &&
+        typeof review.note === "string" && review.note.trim()
+        ? { review: { revision: review.revision, decision: review.decision, note: review.note.trim().slice(0, 1000) } } : {}),
     };
   }
   return result;
@@ -376,21 +459,29 @@ export function saveAudienceDraft(
   audience: LaunchAudience,
   detail: string,
   requirements: boolean,
+  evidence?: readonly string[],
 ): LaunchAudienceDrafts {
   const old = drafts[audience];
   const text = detail.trim().slice(0, 1000);
-  if (old?.detail === text && old.requirements === requirements) return drafts;
+  const normalized = evidence === undefined ? old?.evidence : normalizeAudienceEvidence(audience, evidence);
+  if (old?.detail === text && old.requirements === requirements && JSON.stringify(old.evidence) === JSON.stringify(normalized)) return drafts;
   return {
     ...drafts,
-    [audience]: { revision: (old?.revision ?? 0) + 1, detail: text, requirements, submittedRevision: null },
+    [audience]: { revision: (old?.revision ?? 0) + 1, detail: text, requirements, submittedRevision: null, ...(normalized !== undefined ? { evidence: normalized } : {}) },
   };
 }
 
 export function submitAudienceDraft(drafts: LaunchAudienceDrafts, audience: LaunchAudience): LaunchAudienceDrafts {
   const value = drafts[audience];
-  if (!value || !value.detail.trim() || !value.requirements || value.submittedRevision === value.revision)
+  if (!value || !value.detail.trim() || !value.requirements || value.submittedRevision === value.revision || (value.evidence !== undefined && !audienceEvidenceComplete(audience, value.evidence)))
     return drafts;
   return { ...drafts, [audience]: { ...value, submittedRevision: value.revision } };
+}
+
+export function reviewAudienceDraft(drafts: LaunchAudienceDrafts, audience: LaunchAudience, decision: AudienceReview["decision"], note: string): LaunchAudienceDrafts {
+  const value = drafts[audience];
+  if (!value || value.submittedRevision !== value.revision || value.review || !audienceEvidenceComplete(audience, value.evidence) || !note.trim()) return drafts;
+  return { ...drafts, [audience]: { ...value, review: { revision: value.revision, decision, note: note.trim().slice(0, 1000) } } };
 }
 
 export type LaunchSnapshot = {
@@ -398,6 +489,7 @@ export type LaunchSnapshot = {
   additionalRooms?: LaunchRoom[];
   operationsPlan?: LaunchOperationsPlan;
   audienceDrafts?: LaunchAudienceDrafts;
+  qualification?: QualificationDraft;
   planning: LaunchPlanning;
   preparation: LaunchPreparationReviews;
   savedName: string;
@@ -591,6 +683,7 @@ export function restoreWebsite(raw: unknown): WebsiteSnapshot {
 export function restoreLaunch(raw: unknown, websitePublished: boolean): LaunchSnapshot {
   if (!raw || typeof raw !== "object") return { ...initialLaunch };
   const v = raw as Partial<LaunchSnapshot>;
+  const qualification = restoreQualification(v.qualification);
   const savedName = typeof v.savedName === "string" ? v.savedName.trim().slice(0, 200) : "";
   const outreach = !!savedName && v.outreach === true;
   const generation =
@@ -609,6 +702,7 @@ export function restoreLaunch(raw: unknown, websitePublished: boolean): LaunchSn
       : {}),
     ...(v.operationsPlan ? { operationsPlan: restoreOperationsPlan(v.operationsPlan) } : {}),
     ...(v.audienceDrafts ? { audienceDrafts: restoreAudienceDrafts(v.audienceDrafts) } : {}),
+    ...(qualification ? { qualification } : {}),
     planning: restorePlanning(v.planning),
     preparation: restorePreparation(v.preparation),
     savedName,

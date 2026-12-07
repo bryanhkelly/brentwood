@@ -36,7 +36,8 @@ import "../../src/library.css";
 import "../../src/fonts.css";
 import { restoreClassroomLearner } from "../../src/reference/fixtures/classroom-state";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
-import { activities, meetings } from "../../src/reference/fixtures/pilot-teaching";
+import { activities } from "../../src/reference/fixtures/pilot-teaching";
+import { launchSchedule } from "../../src/reference/fixtures/site-launch-state";
 import { accountSectionPath, classPath, educatorClassPath, resolveRoute, routes, staffClassPath } from "./routes";
 import {
   AccountExperience,
@@ -51,6 +52,7 @@ import {
   changeNotificationStatus,
   markNotificationsRead,
   reconcileNotificationEvents,
+  manageNotification,
 } from "./notification-state";
 import { StaffClass, StaffHome } from "./staff";
 import { extendedPages } from "./extended";
@@ -79,7 +81,8 @@ import { StudentCare } from "./student-care";
 import { LearningOperations } from "./learning-operations";
 import { SiteOperations } from "./site-operations";
 import { homeFor, personas, readPersona, routePersona, type Persona } from "./persona";
-import { LaunchOnboarding } from "./launch-onboarding";
+import { LaunchAudienceReview, LaunchOnboarding } from "./launch-onboarding";
+import { LaunchQualification } from "./launch-qualification";
 import { ProfessionalExample } from "../../src/reference/fixtures/professional-profile-page-example";
 import { AdminExperience, type AdminKind } from "./admin";
 import { SharedExperience, type SharedKind } from "./shared";
@@ -123,14 +126,18 @@ function navigate(path: string) {
   window.location.hash = path;
 }
 
-function DemoCalendar() {
-  const [date, setDate] = useState("2026-12-07");
+function DemoCalendar({ state }: { state: PilotState }) {
+  const session = launchSchedule(state.launch).find((item) => item.id === "m3")!;
+  const [date, setDate] = useState(session.date);
   const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const month = new Date(session.date.slice(0, 7) + "-01T00:00:00Z");
+  const monthLabel = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" }).format(month);
+  const count = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + 1, 0)).getUTCDate();
   const cells = [
-    null,
-    ...Array.from({ length: 31 }, (_, i) => ({
-      date: "2026-12-" + String(i + 1).padStart(2, "0"),
-      label: "December " + (i + 1),
+    ...Array.from({ length: (month.getUTCDay() + 6) % 7 }, () => null),
+    ...Array.from({ length: count }, (_, i) => ({
+      date: session.date.slice(0, 7) + "-" + String(i + 1).padStart(2, "0"),
+      label: monthLabel.split(" ")[0] + " " + (i + 1),
       shortLabel: String(i + 1),
     })),
   ];
@@ -138,16 +145,16 @@ function DemoCalendar() {
     <DashboardPanel title="Calendar" action={<Link href={"#" + routes.calendar.path}>View all</Link>}>
       <MonthCalendar
         density="compact"
-        label="December 2026"
+        label={monthLabel}
         weekdays={weekdays}
         cells={cells}
         entries={[
           {
             id: "m3",
-            date: "2026-12-07",
+            date: session.date,
             title: pilotClass.title,
-            timeLabel: "9:00 AM",
-            description: meetings[2]?.detail,
+            timeLabel: session.timeLabel,
+            description: session.detail,
           },
         ]}
         selectedDate={date}
@@ -326,6 +333,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
 
   const route = resolveRoute(path);
   const result = progress(state);
+  const sessions = launchSchedule(state.launch);
+  const nextSession = sessions.find((meeting) => meeting.id === "m3")!;
+  const scheduleRange = sessions[0]!.label + " – " + sessions.at(-1)!.label;
   useEffect(() => {
     try {
       sessionStorage.setItem("brentwood-reference:persona", persona);
@@ -399,7 +409,12 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     };
   }, [accountValues.theme, accountValues.density, accountValues.motion]);
   const inAccount = path === routes.account.path || path.startsWith(routes.account.path + "/");
-  const notifications = notificationItems(activeRole, state);
+  const [notificationClock, setNotificationClock] = useState(() => new Date().toISOString());
+  useEffect(() => {
+    const timer = setInterval(() => setNotificationClock(new Date().toISOString()), 60000);
+    return () => clearInterval(timer);
+  }, []);
+  const notifications = notificationItems(activeRole, state, accountValues, notificationClock);
   const navEntries =
     activeRole === "dashboard"
       ? [
@@ -530,9 +545,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         upcoming={[
           {
             id: "m3",
-            time: "Dec 7 · 9 AM",
+            time: nextSession.label + " · " + nextSession.timeLabel,
             title: pilotClass.title,
-            description: meetings[2]?.detail,
+            description: nextSession.detail,
             href: "#/calendar/session/m3",
           },
         ]}
@@ -600,11 +615,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         }
         contextRail={
           <>
-            <DemoCalendar />
+            <DemoCalendar state={state} />
             <DashboardPanel title="Announcements">
               <DashboardPreviewList
                 items={notifications
-                  .filter((item) => item.status !== "dismissed")
+                  .filter((item) => item.status !== "dismissed" && !item.snoozedUntil)
                   .map((item) => ({
                     id: item.id,
                     title: item.title,
@@ -643,7 +658,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         classes={[
           {
             ...item,
-            dates: pilotClass.dates,
+            dates: scheduleRange,
             delivery: pilotClass.delivery,
             status:
               result.value === result.max
@@ -696,7 +711,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             progress: item.progress,
             currentLearning: pilotClass.title,
             attendance: attendance.attended + " of " + attendance.recorded,
-            upcoming: [{ id: "m3", time: "Dec 7", title: pilotClass.title }],
+            upcoming: [{ id: "m3", time: nextSession.label + " · " + nextSession.timeLabel, title: pilotClass.title }],
           },
         }}
       />
@@ -882,6 +897,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   } else if (isShared) {
     page = (
       <SharedExperience
+        notificationValues={accountValues}
+        notificationClock={notificationClock}
+        onManageNotification={(item, action) =>
+          saveAccountValues(manageNotification(accountValues, item, action, new Date().toISOString()))
+        }
         key={route.kind + activeRole + epoch}
         kind={route.kind as SharedKind}
         persona={activeRole}
@@ -1071,6 +1091,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         onReadinessReview={() => update({ ...state, launch: { ...state.launch, review: true } })}
         stageContent={{
           Overview: (
+            <Stack gap="relaxed">
             <LaunchDestinations
               items={[
                 { label: "Family onboarding", path: "/launch/family", detail: "Application and document preparation." },
@@ -1078,6 +1099,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 { label: "Staff onboarding", path: "/launch/staff", detail: "Responsibilities and qualifications." },
               ]}
             />
+            <LaunchAudienceReview
+              drafts={state.launch.audienceDrafts ?? {}}
+              update={(audienceDrafts) => update({ ...state, launch: { ...state.launch, audienceDrafts } })}
+            />
+            </Stack>
           ),
           Establish: (
             <LaunchDestinations
@@ -1097,6 +1123,14 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             />
           ),
           Introduce: <OutreachExperience state={state} update={update} go={navigate} />,
+          Prepare: (
+            <LaunchQualification
+              key={state.deploymentPlan?.delivery ?? state.launch.planning.site.delivery}
+              delivery={state.deploymentPlan?.delivery ?? state.launch.planning.site.delivery}
+              saved={state.launch.qualification}
+              update={(qualification) => update({ ...state, launch: { ...state.launch, qualification } })}
+            />
+          ),
           Open: (
             <LaunchDestinations
               items={[
@@ -1260,12 +1294,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               href={"#" + routes.notifications.path}
               label="Notification inbox"
               key={activeRole}
-              unread={notifications.filter((item) => item.status === "unread").length}
+              unread={notifications.filter((item) => item.status === "unread" && !item.snoozedUntil).length}
               preferencesHref={"#" + accountSectionPath("notifications")}
               feed={{
                 items: notifications,
+                now: notificationClock,
+                onManage: (item, action) =>
+                  saveAccountValues(manageNotification(accountValues, item, action, new Date().toISOString())),
                 onStatusChange: (id, status) => update(changeNotificationStatus(state, activeRole, id, status)),
-                onReadAll: () => update(markNotificationsRead(state, activeRole)),
+                onReadAll: () => update(markNotificationsRead(state, activeRole, accountValues, notificationClock)),
               }}
             />
             <DropdownMenu

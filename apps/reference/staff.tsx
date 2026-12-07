@@ -15,6 +15,7 @@ import {
 } from "@becomuna/brentwood";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
 import { activities, meetings } from "../../src/reference/fixtures/pilot-teaching";
+import { launchSchedule } from "../../src/reference/fixtures/site-launch-state";
 import { exampleClassArtwork } from "../../src/reference/fixtures/example-record-images";
 import { enrolledPeople, instructorFor, type PilotState } from "./state";
 import { licensedMaterials, licensingCourses } from "./licensing-state";
@@ -24,6 +25,7 @@ export type StaffMode = "instructor" | "facilitator";
 
 export function StaffHome({ state, mode, open }: { state: PilotState; mode: StaffMode; open: () => void }) {
   const learners = enrolledPeople(state);
+  const nextSession = launchSchedule(state.launch).find((meeting) => meeting.id === "m3")!;
   const recorded = learners.filter((row) => state.attendance[row.id + ":m3"]).length;
   return (
     <TeachingDashboardPage
@@ -60,7 +62,7 @@ export function StaffHome({ state, mode, open }: { state: PilotState; mode: Staf
       subtitle="Community learning · AI & Digital Skills"
       session={{
         title: pilotClass.title,
-        detail: "Dec 7 · Community learning center",
+        detail: nextSession.label + " · " + nextSession.timeLabel + " · " + (nextSession.room ?? "Community learning center"),
         heading: "NEXT SESSION",
         status: { label: "Scheduled", tone: "neutral" },
         actionLabel: "Open class",
@@ -75,7 +77,7 @@ export function StaffHome({ state, mode, open }: { state: PilotState; mode: Staf
         max: learners.length,
         status: { label: recorded === learners.length ? "Recorded" : "Pending", tone: "info" },
       }}
-      schedule={[{ id: "m3", time: "Dec 7", title: pilotClass.title, description: "Community learning center" }]}
+      schedule={[{ id: nextSession.id, time: nextSession.label + " · " + nextSession.timeLabel, title: pilotClass.title, description: nextSession.room ?? "Community learning center" }]}
       onOpenSession={open}
       onOpenAttendance={open}
     />
@@ -92,6 +94,8 @@ export function StaffClass({
   update: (state: PilotState) => void;
 }) {
   const learners = enrolledPeople(state);
+  const sessions = launchSchedule(state.launch);
+  const scheduleRange = sessions[0]!.label + " – " + sessions.at(-1)!.label;
   const [tab, setTab] = useState("overview");
   const [attendance, setAttendance] = useState(state.attendance);
   const [scores, setScores] = useState(state.scores);
@@ -139,7 +143,7 @@ export function StaffClass({
           facts: [
             { label: "Instructor", value: instructorFor(state).name },
             { label: "Delivery", value: pilotClass.delivery },
-            { label: "Schedule", value: pilotClass.dates },
+            { label: "Schedule", value: scheduleRange },
           ],
           summary: [
             { id: "enrolled", label: "Enrolled", value: String(learners.length) },
@@ -155,11 +159,11 @@ export function StaffClass({
             })),
           },
           schedule: {
-            rows: meetings.map((meeting) => ({
+            rows: sessions.map((meeting) => ({
               id: meeting.id,
               name: meeting.detail,
-              planned: meeting.label,
-              actual: meeting.id === "m3" ? "Not recorded" : meeting.label,
+              planned: meeting.label + " · " + meeting.timeLabel + (meeting.room ? " · " + meeting.room : ""),
+              actual: meeting.id === "m3" ? "Not recorded" : (meetings.find((item) => item.id === meeting.id)?.label ?? "Recorded"),
             })),
           },
         },
@@ -205,7 +209,7 @@ export function StaffClass({
       attendance={{
         matrix: {
           learners,
-          meetings,
+          meetings: sessions,
           records,
           options: [
             { id: "present", label: "Present" },

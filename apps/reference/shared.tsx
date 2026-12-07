@@ -14,15 +14,18 @@ import {
   RecordFacts,
   type CalendarPageProps,
   type ConversationMessage,
+  type NotificationItem,
 } from "@becomuna/brentwood";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning";
-import { activities, meetings } from "../../src/reference/fixtures/pilot-teaching";
+import { activities } from "../../src/reference/fixtures/pilot-teaching";
+import { launchSchedule } from "../../src/reference/fixtures/site-launch-state";
 import { routes, accountSectionPath } from "./routes";
 import {
   notificationItems,
   changeNotificationStatus,
   markNotificationsRead,
   notificationDeliveryHistory,
+  changeNotificationStatuses,
 } from "./notification-state";
 import type { Persona } from "./persona";
 import { instructorFor, progress, credentialProjection, sendPilotMessage, type PilotState } from "./state";
@@ -46,18 +49,25 @@ export function SharedExperience({
   state,
   update,
   go,
+  notificationValues = {},
+  notificationClock,
+  onManageNotification,
 }: {
   kind: SharedKind;
   persona: Persona;
   state: PilotState;
   update: (next: PilotState) => void;
   go: (path: string) => void;
+  notificationValues?: Record<string, string>;
+  notificationClock?: string;
+  onManageNotification?: (item: NotificationItem, action: "snooze" | "resume" | "mute" | "follow" | "unfollow") => void;
 }) {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(false);
   const [draft, setDraft] = useState({ subject: "", body: "" });
   const [filter, setFilter] = useState<"all" | "unread">("all");
-  const [date, setDate] = useState("2026-12-07");
+  const session = launchSchedule(state.launch).find((item) => item.id === "m3")!;
+  const [date, setDate] = useState(session.date);
   const [view, setView] = useState<CalendarPageProps["view"]>("week");
   const [tab, setTab] = useState("overview");
   if (kind === "assignments" || kind === "grades") {
@@ -182,12 +192,15 @@ export function SharedExperience({
     return (
       <NotificationsPage
         feed={{
-          items: notificationItems(persona, state),
+          items: notificationItems(persona, state, notificationValues, notificationClock),
+          now: notificationClock,
+          onManage: onManageNotification,
           filter,
           onFilterChange: setFilter,
           includeDismissed: true,
           onStatusChange: (id, status) => update(changeNotificationStatus(state, persona, id, status)),
-          onReadAll: () => update(markNotificationsRead(state, persona)),
+          onBulkStatusChange: (ids, status) => update(changeNotificationStatuses(state, persona, ids, status)),
+          onReadAll: () => update(markNotificationsRead(state, persona, notificationValues, notificationClock)),
         }}
         preferences={<Link href={"#" + accountSectionPath("notifications")}>Notification preferences</Link>}
         deliveryHistory={
@@ -220,16 +233,26 @@ export function SharedExperience({
   }
   if (kind === "calendar") {
     const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-    const days = Array.from({ length: 7 }, (_, i) => ({
-      date: "2026-12-" + String(i + 7).padStart(2, "0"),
-      label: weekdays[i] + ", December " + (i + 7),
-      shortLabel: String(i + 7),
-    }));
+    const selected = new Date(date + "T00:00:00Z");
+    const weekStart = new Date(selected);
+    weekStart.setUTCDate(selected.getUTCDate() - (selected.getUTCDay() + 6) % 7);
+    const month = new Date(date.slice(0, 7) + "-01T00:00:00Z");
+    const monthLabel = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" }).format(month);
+    const count = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + 1, 0)).getUTCDate();
+    const days = Array.from({ length: 7 }, (_, i) => {
+      const day = new Date(weekStart);
+      day.setUTCDate(weekStart.getUTCDate() + i);
+      return {
+        date: day.toISOString().slice(0, 10),
+        label: weekdays[i] + ", " + new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", timeZone: "UTC" }).format(day),
+        shortLabel: String(day.getUTCDate()),
+      };
+    });
     const cells = [
-      null,
-      ...Array.from({ length: 31 }, (_, i) => ({
-        date: "2026-12-" + String(i + 1).padStart(2, "0"),
-        label: "December " + (i + 1),
+      ...Array.from({ length: (month.getUTCDay() + 6) % 7 }, () => null),
+      ...Array.from({ length: count }, (_, i) => ({
+        date: date.slice(0, 7) + "-" + String(i + 1).padStart(2, "0"),
+        label: monthLabel.split(" ")[0] + " " + (i + 1),
         shortLabel: String(i + 1),
       })),
     ];
@@ -240,15 +263,15 @@ export function SharedExperience({
           rows: [
             {
               id: "m3",
-              date: "2026-12-07",
+              date: session.date,
               title: pilotClass.title,
-              timeLabel: "9:00 AM",
-              description: meetings[2]?.detail,
+              timeLabel: session.timeLabel,
+              description: session.detail,
             },
           ],
         }}
         context="Community learning"
-        period="December 2026"
+        period={monthLabel}
         timezone="Pacific time"
         weekdays={weekdays}
         cells={cells}
@@ -268,7 +291,7 @@ export function SharedExperience({
         kind: "ready",
         record: {
           name: pilotClass.title + " · Digital evidence",
-          subtitle: "Dec 7 · 9:00 AM · Community learning center",
+          subtitle: session.label + " · " + session.timeLabel + " · " + (session.room ?? "Community learning center"),
           facts: [
             { label: "Host", value: instructorFor(state).name },
             { label: "Class progress", value: result.value + " / " + result.max },

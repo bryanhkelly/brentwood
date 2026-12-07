@@ -14,6 +14,9 @@ const seed: NotificationItem[] = [
     body: "Record attendance for Digital information skills.",
     occurredAt: "2026-12-01T16:00:00Z",
     status: "unread",
+    category: "Operations",
+    context: "Community Learning Center",
+    priority: "action-required",
   },
   {
     id: "n2",
@@ -21,6 +24,8 @@ const seed: NotificationItem[] = [
     body: "December independent learning remains a draft.",
     occurredAt: "2026-11-30T12:00:00Z",
     status: "read",
+    category: "Learning",
+    context: "Independent educator practice",
   },
 ];
 
@@ -36,6 +41,9 @@ function Example() {
         onReadAll={() =>
           setItems((prev) => prev.map((item) => (item.status === "unread" ? { ...item, status: "read" } : item)))
         }
+        onBulkStatusChange={(ids, status) =>
+          setItems((prev) => prev.map((item) => (ids.includes(item.id) ? { ...item, status } : item)))
+        }
         onStatusChange={(id, status) =>
           setItems((prev) => prev.map((item) => (item.id === id ? { ...item, status } : item)))
         }
@@ -48,13 +56,15 @@ export const ReadAndDismiss: Story = {
   render: () => <Example />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("1 unread update")).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Mark as read: Attendance reminder" }));
+    await expect(await canvas.findByText("1 unread update")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Actions: Attendance reminder" }));
+    await userEvent.click(canvas.getByRole("menuitem", { name: "Mark as read", exact: true }));
     await expect(canvas.getByText("0 unread updates")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Unread" }));
     await expect(canvas.getByText("No unread updates")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "All updates" }));
-    await userEvent.click(canvas.getByRole("button", { name: "Dismiss Attendance reminder" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Actions: Attendance reminder" }));
+    await userEvent.click(canvas.getByRole("menuitem", { name: "Dismiss", exact: true }));
     await expect(canvas.queryByText("Attendance reminder")).not.toBeInTheDocument();
   },
 };
