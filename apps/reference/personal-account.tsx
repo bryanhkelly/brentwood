@@ -176,9 +176,17 @@ const fields: Partial<Record<AccountSection, readonly Setting[]>> = {
     {
       id: "guidanceLevel",
       label: "Product guidance",
-      description: "Enhanced offers more tips; Standard offers occasional guidance; Minimal offers feature updates only; Off disables proactive guidance. Manual help is always available.",
+      description:
+        "Enhanced also shows a getting-started checklist where available. Standard offers occasional guidance. Minimal offers feature updates only. Off disables proactive guidance; manual help remains available.",
       options: ["Enhanced", "Standard", "Minimal", "Off"],
       initial: "Standard",
+    },
+    {
+      id: "guidanceChecklist",
+      label: "Getting-started checklist",
+      description: "Show the optional checklist when Enhanced guidance is selected.",
+      options: ["Show", "Hide"],
+      initial: "Show",
     },
     { id: "goals", label: "Learning goals" },
     { id: "interests", label: "Learning interests" },
