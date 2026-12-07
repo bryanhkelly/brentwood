@@ -1,68 +1,36 @@
-import { useLayoutEffect, useRef, useState } from "react";
-import {
-  ActionDialog,
-  ActionFooter,
-  Button,
-  Field,
-  Inline,
-  Input,
-  MasterDetailListItem,
-  PageFrame,
-  PageHeader,
-  Stack,
-  StatusBadge,
-  StudioLayout,
-  Surface,
-  Textarea,
-  Typography,
-  Notice,
-} from "../../index";
+import { useState } from "react";
+import { Button, CurriculumPage, Inline, StatusBadge, type CurriculumContent } from "../../index";
+import { initialCurriculumSnapshot, invalidCurriculumPoints, publishCurriculum, type CurriculumSnapshot } from "./curriculum-state";
 
-type Section = { id: string; kind: "content" | "assessment"; title: string; body: string; points: string };
-const initial: Section[] = [
-  {
-    id: "intro",
-    kind: "content",
-    title: "Introduction",
-    body: "Review the source before sharing a claim.",
-    points: "",
-  },
-  {
-    id: "activity",
-    kind: "assessment",
-    title: "Practice activity",
-    body: "Explain how to check supporting evidence.",
-    points: "10",
-  },
-];
-export function Editor() {
-  const [items, setItems] = useState(initial);
-  const [selected, setSelected] = useState("intro");
+export function Editor({
+  snapshot,
+  onSnapshotChange,
+}: {
+  snapshot?: CurriculumSnapshot;
+  onSnapshotChange?: (next: CurriculumSnapshot) => void;
+} = {}) {
+  const [local, setLocal] = useState(initialCurriculumSnapshot);
+  const current = snapshot ?? local;
+  function persist(next: CurriculumSnapshot) {
+    if (onSnapshotChange) onSnapshotChange(next);
+    else setLocal(next);
+  }
+  const [items, setItems] = useState(current.draft);
+  const [selected, setSelected] = useState(current.draft[0]!.id);
   const [saved, setSaved] = useState(initial);
   const item = items.find((value) => value.id === selected)!;
   const index = items.indexOf(item);
   const dirty = JSON.stringify(items) !== JSON.stringify(saved);
   const [notice, setNotice] = useState("");
   const [invalid, setInvalid] = useState(false);
-  const [discard, setDiscard] = useState(false);
   const [focusRequest, setFocusRequest] = useState<{ field: "title" | "body" | "points" } | null>(null);
-  const handledFocus = useRef<typeof focusRequest>(null);
   const setFocusField = (field: "title" | "body" | "points") => setFocusRequest({ field });
-  const titleRef = useRef<HTMLInputElement>(null),
-    bodyRef = useRef<HTMLTextAreaElement>(null),
-    pointsRef = useRef<HTMLInputElement>(null);
-  useLayoutEffect(() => {
-    if (!focusRequest || handledFocus.current === focusRequest) return;
-    handledFocus.current = focusRequest;
-    const field = focusRequest.field;
-    (field === "title" ? titleRef.current : field === "body" ? bodyRef.current : pointsRef.current)?.focus();
-  }, [focusRequest, selected]);
   function update(field: "title" | "body" | "points", value: string) {
     setItems((previous) => previous.map((entry) => (entry.id === selected ? { ...entry, [field]: value } : entry)));
     setNotice("");
     setInvalid(false);
   }
-  function add(kind: Section["kind"]) {
+  function add(kind: CurriculumContent["kind"]) {
     const id = crypto.randomUUID();
     setItems((previous) => [...previous, { id, kind, title: "", body: "", points: "" }]);
     setSelected(id);
@@ -70,10 +38,7 @@ export function Editor() {
     setNotice("");
     setFocusField("title");
   }
-  const invalidPoints = (section: Section) =>
-    section.kind === "assessment" &&
-    section.points !== "" &&
-    (!Number.isSafeInteger(Number(section.points)) || Number(section.points) <= 0);
+  const invalidPoints = invalidCurriculumPoints;
   function save() {
     const bad = items.find(
       (entry) => !entry.title.trim() || (entry.kind === "assessment" && !entry.body.trim()) || invalidPoints(entry),
@@ -84,7 +49,7 @@ export function Editor() {
       setFocusField(!bad.title.trim() ? "title" : !bad.body.trim() ? "body" : "points");
       return;
     }
-    setSaved(items);
+    persist({ ...current, draft: items });
     setInvalid(false);
     setNotice("Example content draft saved.");
   }
@@ -98,167 +63,37 @@ export function Editor() {
     setNotice("");
   }
   return (
-    <PageFrame width="wide" aria-labelledby="editor-title">
-      <PageHeader
-        titleId="editor-title"
-        title="Learning content editor"
-        eyebrow="Example authoring"
-        subtitle="Build and order class content and assessments. Saving a draft does not publish it."
-        actions={<StatusBadge tone="neutral">Draft</StatusBadge>}
-      />
-      <div className="mt-6">
-        <StudioLayout
-          toolbar={
-            <>
-              <Button variant="outline" onClick={() => add("content")}>
-                Add content
-              </Button>
-              <Button variant="outline" onClick={() => add("assessment")}>
-                Add assessment
-              </Button>
-            </>
-          }
-          navigationLabel="Content sections"
-          canvasLabel="Content editor"
-          inspectorLabel="Content preview"
-          navigation={
-            <Stack>
-              <Typography as="h2" variant="subheading">
-                Content sections
-              </Typography>
-              <ul>
-                {items.map((entry) => (
-                  <li key={entry.id}>
-                    <MasterDetailListItem
-                      title={entry.title || "Untitled section"}
-                      selected={entry.id === selected}
-                      onSelect={() => {
-                        setSelected(entry.id);
-                        setInvalid(false);
-                      }}
-                    />
-                  </li>
-                ))}
-              </ul>
-              <Inline>
-                <Button variant="outline" size="sm" disabled={index === 0} onClick={() => move(-1)}>
-                  Move up
-                </Button>
-                <Button variant="outline" size="sm" disabled={index === items.length - 1} onClick={() => move(1)}>
-                  Move down
-                </Button>
-              </Inline>
-            </Stack>
-          }
-          canvas={
-            <Stack gap="relaxed">
-              <Inline justify="between">
-                <Typography as="h2" variant="section">
-                  Edit section
-                </Typography>
-                <StatusBadge tone="neutral">
-                  {item.kind === "assessment" ? "Assessment" : "Learning content"}
-                </StatusBadge>
-              </Inline>
-              <Field
-                label="Section title"
-                required
-                error={invalid && !item.title.trim() ? "Enter a section title." : undefined}
-              >
-                <Input ref={titleRef} value={item.title} onChange={(event) => update("title", event.target.value)} />
-              </Field>
-              <Field
-                label={item.kind === "assessment" ? "Assessment prompt" : "Learning content"}
-                required={item.kind === "assessment"}
-                error={
-                  invalid && item.kind === "assessment" && !item.body.trim() ? "Enter an assessment prompt." : undefined
-                }
-              >
-                <Textarea
-                  ref={bodyRef}
-                  rows={6}
-                  value={item.body}
-                  onChange={(event) => update("body", event.target.value)}
-                />
-              </Field>
-              {item.kind === "assessment" && (
-                <Field
-                  label="Possible points"
-                  description="Optional. Non-credit learning can still use assessment scores."
-                  error={invalid && invalidPoints(item) ? "Enter a positive whole number or leave blank." : undefined}
-                >
-                  <Input
-                    ref={pointsRef}
-                    type="number"
-                    min={1}
-                    value={item.points}
-                    onChange={(event) => update("points", event.target.value)}
-                  />
-                </Field>
-              )}
-              <div className="border-t border-border pt-4">
-                <Stack>
-                  {notice && <Notice tone="success">{notice}</Notice>}
-                  <Typography as="p" variant="caption" tone="muted">
-                    {dirty ? "Unsaved changes" : "Draft up to date"} · Applies to all content sections
-                  </Typography>
-                  <ActionFooter layout="inline">
-                    <Button disabled={!dirty} onClick={save}>
-                      Save draft
-                    </Button>
-                    <Button variant="outline" disabled={!dirty} onClick={() => setDiscard(true)}>
-                      Discard changes
-                    </Button>
-                  </ActionFooter>
-                </Stack>
-              </div>
-            </Stack>
-          }
-          inspector={
-            <Stack>
-              <Typography as="h2" variant="subheading">
-                Learner preview
-              </Typography>
-              <Surface tone="editorial" padding="standard">
-                <Stack>
-                  <Typography as="h3" variant="section">
-                    {item.title || "Untitled section"}
-                  </Typography>
-                  <Typography as="p" variant="reading">
-                    {item.body || "Content preview appears here."}
-                  </Typography>
-                  {item.kind === "assessment" && (
-                    <>
-                      <Typography as="p" variant="caption" tone="muted">
-                        {item.points && !invalidPoints(item) ? item.points + " possible points" : "Unscored reflection"}
-                      </Typography>
-                      <Field label="Example response">
-                        <Textarea readOnly placeholder="Learner response appears here" />
-                      </Field>
-                    </>
-                  )}
-                </Stack>
-              </Surface>
-            </Stack>
-          }
-        />
-        <ActionDialog
-          title="Discard draft changes?"
-          description="Restore the last saved example draft, including its section order."
-          confirmLabel="Discard changes"
-          destructive
-          open={discard}
-          onClose={() => setDiscard(false)}
-          onConfirm={() => {
-            setItems(saved);
-            if (!saved.some((entry) => entry.id === selected)) setSelected(saved[0]!.id);
-            setNotice("");
-            setInvalid(false);
-            setDiscard(false);
-            setFocusField("title");
-          }}
-        />
-      </div>
-    </PageFrame>
+    <CurriculumPage
+      items={items}
+      selected={selected}
+      dirty={dirty}
+      notice={notice}
+      invalid={invalid}
+      invalidPoints={invalidPoints}
+      focusRequest={focusRequest}
+      onSelect={(id) => {
+        setSelected(id);
+        setInvalid(false);
+      }}
+      onAdd={add}
+      onMove={move}
+      onChange={update}
+      onSave={save}
+      onDiscard={() => {
+        setItems(saved);
+        if (!saved.some((entry) => entry.id === selected)) setSelected(saved[0]!.id);
+        setNotice("");
+        setInvalid(false);
+        setFocusField("title");
+      }}
+      publication={
+        <Inline>
+          {current.published !== null && <StatusBadge tone="success">Published version {current.published}</StatusBadge>}
+          <Button disabled={dirty || JSON.stringify(current.versions.at(-1)?.items) === JSON.stringify(saved)} onClick={() => persist(publishCurriculum(current))}>
+            Publish saved curriculum
+          </Button>
+        </Inline>
+      }
+    />
   );
 }

@@ -313,3 +313,17 @@ test("campaign lifecycle preserves the frozen audience and delivery outcomes acr
   assert.equal(changeCampaign(sent, "cancel"), sent);
   assert.equal(changeCampaign(newCampaign(2), "schedule").status, "draft");
 });
+
+test("curriculum publishes immutable saved content versions independently of draft edits", async () => {
+  const { initialCurriculumSnapshot, publishCurriculum } =
+    await import("../../src/reference/fixtures/curriculum-state.ts");
+  const seed = initialState();
+  const first = publishCurriculum(initialCurriculumSnapshot);
+  assert.equal(first.published, 1);
+  const draft = first.draft.map((item) => ({ ...item, title: item.title + " revised" }));
+  const second = publishCurriculum({ ...first, draft });
+  assert.equal(second.published, 2);
+  assert.notEqual(second.versions[0]!.items[0]!.title, second.draft[0]!.title);
+  assert.deepEqual(restoreState(JSON.stringify({ ...seed, curriculum: second })).curriculum, second);
+  assert.equal(publishCurriculum(second), second);
+});

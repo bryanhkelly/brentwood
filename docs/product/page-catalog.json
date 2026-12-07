@@ -643,7 +643,9 @@
         "src/routes/canonical.blueprint-reviews.tsx"
       ],
       "requirements": "Authoring and publishing; verify editor states.",
-      "status": "inventory-candidate",
+      "status": "implementation-candidate",
+      "productionExport": "CurriculumPage",
+      "productionSource": "src/components/workspace/curriculum-page.tsx",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [

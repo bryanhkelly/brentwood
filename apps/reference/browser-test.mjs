@@ -189,6 +189,16 @@ try {
     assert.equal(await page.getByRole("heading", { name: "Experience unavailable" }).count(), 0, path);
     await verifySurface("extended-" + name);
   }
+  await page.goto(origin + "/#/curriculum");
+  await page.getByRole("button", { name: "Publish saved curriculum" }).click();
+  await page.getByText("Published version 1", { exact: true }).waitFor();
+  await page.reload();
+  await page.getByText("Published version 1", { exact: true }).waitFor();
+  await page.getByRole("textbox", { name: /Section title/ }).fill("Revised introduction");
+  assert.equal(await page.getByRole("button", { name: "Publish saved curriculum" }).isDisabled(), true);
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await page.getByRole("button", { name: "Publish saved curriculum" }).click();
+  await page.getByText("Published version 2", { exact: true }).waitFor();
   await page.goto(origin + "/#/me/professional-profile");
   await page.getByRole("button", { name: "Edit profile" }).click();
   await page.getByRole("textbox", { name: /Professional name/ }).fill("Jordan M. Williams");

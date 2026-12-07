@@ -1,0 +1,3 @@
+# Curriculum authoring page promotion
+
+Reviewed the pinned CAN OS curriculum library and publishing routes. Promoted the existing editor to a controlled CurriculumPage, retaining content and assessment authoring, ordering, validation, focus recovery, preview and draft discard. The reference adapter persists saved content and immutable published versions, separate from unsaved edits. The existing Storybook editor consumes the same page. This slice is the authoring candidate, not full curriculum parity: course library, create-course route, publisher packs, adoption and class version consumption remain outstanding. Exact revision CI pending.
