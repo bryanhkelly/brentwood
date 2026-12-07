@@ -363,7 +363,7 @@ export const routes = {
   },
   assessmentAttempt: {
     path: "/learning/assessments/pilot",
-    catalogId: "instruction.scoring",
+    catalogId: "learner.work",
     label: "Assessment",
     icon: "assessment",
   },

@@ -42,6 +42,7 @@ import { restoreClassroomLearner } from "../../src/reference/fixtures/classroom-
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
 import { assignmentStatus, releasedGrade } from "./assignment-state";
 import { AssessmentExperience } from "./assessment-workflow";
+import { assessmentTitle } from "./assessment-state";
 import { launchSchedule } from "../../src/reference/fixtures/site-launch-state";
 import {
   accountSectionPath,
@@ -1000,18 +1001,33 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             actionAllowed: true,
           }))}
         onTaskOpen={(id) => navigate(assignmentPath(id))}
-        releasedGrades={state.assignments.flatMap((record) => {
-          const grade = releasedGrade(record);
-          return grade
-            ? [{
-                id: record.id,
-                title: record.title,
-                description: pilotClass.title,
-                meta: grade.points + " / " + record.max,
-                href: "#" + routes.grades.path,
-              }]
-            : [];
-        })}
+        releasedGrades={[
+          ...state.assignments.flatMap((record) => {
+            const grade = releasedGrade(record);
+            return grade
+              ? [
+                  {
+                    id: record.id,
+                    title: record.title,
+                    description: pilotClass.title,
+                    meta: grade.points + " / " + record.max,
+                    href: "#" + routes.grades.path,
+                  },
+                ]
+              : [];
+          }),
+          ...(state.assessment.released
+            ? [
+                {
+                  id: "assessment-pilot",
+                  title: assessmentTitle,
+                  description: pilotClass.title,
+                  meta: state.assessment.score + " / 5",
+                  href: "#" + routes.grades.path,
+                },
+              ]
+            : []),
+        ]}
         community={[
           {
             id: "groups",

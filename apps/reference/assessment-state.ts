@@ -118,14 +118,14 @@ export function restoreAssessment(raw: unknown): AssessmentState {
   const scorer = open && value.scorer === true;
   const response =
     access && typeof value.response === "string" && value.response.trim() ? value.response.trim().slice(0, 12000) : "";
+  const responseRevision =
+    response && Number.isSafeInteger(value.responseRevision) && value.responseRevision! > 0 ? value.responseRevision! : 0;
   const attempt =
-    access && value.attempt === "submitted" && response
+    access && value.attempt === "submitted" && responseRevision
       ? "submitted"
       : access && value.attempt === "in_progress"
         ? "in_progress"
         : "none";
-  const responseRevision =
-    response && Number.isSafeInteger(value.responseRevision) && value.responseRevision! > 0 ? value.responseRevision! : 0;
   const score =
     attempt === "submitted" && scorer && typeof value.score === "string" && validPoints(value.score, 5) ? value.score : "";
   const scoreRevision =
@@ -146,8 +146,8 @@ export function restoreAssessment(raw: unknown): AssessmentState {
     access,
     scorer,
     attempt,
-    response: responseRevision ? response : "",
-    responseRevision,
+    response: attempt !== "none" && responseRevision ? response : "",
+    responseRevision: attempt !== "none" ? responseRevision : 0,
     score: scoreRevision ? score : "",
     scoreRevision,
     finalized,

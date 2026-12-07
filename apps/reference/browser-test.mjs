@@ -1276,6 +1276,45 @@ try {
   await page.reload();
   await page.getByRole("row", { name: /Evidence practice journey.*8 \/ 10/ }).waitFor();
 
+  // Assessment authoring, access, scoring and release all consume the same fictional record.
+  await page.goto(origin + "/#/learning/assessments/pilot");
+  assert.equal(await page.getByRole("button", { name: "Start assessment" }).isDisabled(), true);
+  await page.goto(origin + "/#/assessment-scoring/pilot");
+  for (const command of [
+    "Author assessment item",
+    "Publish item version",
+    "Author assessment form",
+    "Publish assessment form",
+    "Create administration",
+    "Open administration",
+    "Appoint scorer",
+    "Grant assessment access",
+  ]) {
+    await page.getByRole("button", { name: command, exact: true }).click();
+  }
+  await page.goto(origin + "/#/learning/assessments/pilot");
+  await page.getByRole("button", { name: "Start assessment" }).click();
+  await page.getByLabel("Assessment response").fill("Compare independent evidence and verify the original source.");
+  await page.getByRole("button", { name: "Save response" }).click();
+  await page.reload();
+  await page.getByRole("button", { name: "Review submission" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Submit assessment" }).click();
+  await page.goto(origin + "/#/assessment-scoring/pilot");
+  await page.getByLabel("Awarded points (maximum 5)").fill("4");
+  await page.getByRole("button", { name: "Record score" }).click();
+  await page.getByRole("button", { name: /Finalize attempt/ }).click();
+  await page.getByRole("button", { name: "Accept result" }).click();
+  await page.getByRole("button", { name: "Adopt into gradebook" }).click();
+  await page.goto(origin + "/#/learning/assessments/pilot");
+  await page.getByText("Your result has not been released.").waitFor();
+  await page.goto(origin + "/#/assessment-scoring/pilot");
+  await page.getByRole("button", { name: "Release assessment grade" }).click();
+  await page.goto(origin + "/#/");
+  await page.goto(origin + "/#/learning/grades");
+  await page.getByRole("row", { name: /Digital information skills assessment.*4 \/ 5/ }).waitFor();
+  await page.reload();
+  await page.getByRole("row", { name: /Digital information skills assessment.*4 \/ 5/ }).waitFor();
+
   assert.deepEqual(external, [], "Reference app attempted external network access");
   assert.deepEqual(errors, [], "Reference app raised browser errors");
   console.log("Reference learner journey passed");
