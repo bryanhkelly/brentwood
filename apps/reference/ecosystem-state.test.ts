@@ -273,7 +273,10 @@ test("public institution relationships expose only explicitly published and scop
   assert.equal(shcu.events.length, 0);
   assert.equal(publicFaculty("shcu-maya-thompson")?.offerings[0]?.id, "demo-shcu-digital");
   assert.equal(publicProgram("shcu-digital-confidence")?.institution.id, "shcu");
-  assert.equal(publicOfferingRelationships("demo-finance").faculty.length, 0);
+  assert.equal(publicOfferingRelationships("demo-finance").faculty[0]?.id, "cln-jordan-reed");
+  assert.equal(publicOfferingRelationships("demo-social-security").faculty[0]?.id, "cln-jordan-reed");
+  assert.equal(publicFaculty("cln-jordan-reed")?.offerings.length, 3);
+  assert.equal(publicOfferingRelationships("demo-secondary").faculty.length, 0);
   assert.equal(publicCommunityProfile("shcu", "community-learning-center", events), undefined);
   const center = publicCommunityProfile("community-learning-network", "community-learning-center", events)!;
   assert.equal(center.events.length, 1);

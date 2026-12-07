@@ -1,8 +1,6 @@
-import { Link } from "../ui/link";
 import { useId, useState, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Grid, Inline, Stack, Surface } from "../ui/layout";
-import { ProductIcon } from "../ui/product-icon";
 import { Typography } from "../ui/typography";
 import { ContentTabs, type ContentTab } from "./content-tabs";
 import { DashboardProgress } from "./dashboard-widgets";
@@ -11,7 +9,7 @@ import { Notice } from "./notice";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
 import { Avatar, StatusBadge, type StatusTone } from "./workspace-panel";
-import { RecordAttribution } from "./record-layout";
+import { EntityCard, RecordAttribution } from "./record-layout";
 
 export type MyLearningClass = {
   id: string;
@@ -93,52 +91,29 @@ export function MyLearningPage({
         )}
         <Grid columns={3}>
           {visible.map((item) => (
-            <Surface key={item.id} tone="panel" padding="relaxed">
-              <Stack>
-                <Inline justify="between" align="start">
-                  {item.imageSrc ? (
-                    <Avatar name={item.title} photoSrc={item.imageSrc} shape="square" fallbackIcon="class" />
-                  ) : (
-                    <ProductIcon name="class" size="prominent" />
-                  )}
-                  <StatusBadge tone={item.status.tone}>{item.status.label}</StatusBadge>
-                </Inline>
-                <Typography as="h2" variant="subheading">
-                  {item.openAllowed && item.href ? (
-                    <Link variant="entity" href={item.href}>
-                      {item.title}
-                    </Link>
-                  ) : (
-                    item.title
-                  )}
-                </Typography>
-                {item.organization && (
-                  <Typography as="p" tone="muted">
-                    <RecordAttribution
-                      name={item.organization}
-                      href={item.organizationHref}
-                      imageSrc={item.organizationImageSrc}
-                    />
-                  </Typography>
-                )}
-                {item.participation && (
-                  <Typography as="p" variant="caption">
-                    {item.participation}
-                  </Typography>
-                )}
+            <EntityCard
+              key={item.id}
+              presentation="rich"
+              headingLevel="h2"
+              title={item.title}
+              href={item.openAllowed ? item.href : undefined}
+              leading={<Avatar name={item.title} photoSrc={item.imageSrc} shape="square" fallbackIcon="class" />}
+              subtitle={item.organization && <RecordAttribution name={item.organization} href={item.organizationHref} imageSrc={item.organizationImageSrc} />}
+              status={<StatusBadge tone={item.status.tone}>{item.status.label}</StatusBadge>}
+              meta={item.delivery + " · " + item.dates}
+              actions={item.openAllowed || item.relatedActions ? (
+                <>
+                  {item.openAllowed && <Button onClick={() => onOpen(item.id)}>Open class<span className="sr-only"> {item.title}</span></Button>}
+                  {item.relatedActions}
+                </>
+              ) : undefined}
+            >
+              <Stack gap="compact">
+                {item.participation && <Typography as="p" variant="caption">{item.participation}</Typography>}
                 {item.description && <Typography as="p">{item.description}</Typography>}
-                <Typography as="p" variant="caption" tone="muted">
-                  {item.delivery} · {item.dates}
-                </Typography>
                 {item.progress && <DashboardProgress label={item.title + " progress"} {...item.progress} />}
-                {item.openAllowed && (
-                  <Button onClick={() => onOpen(item.id)}>
-                    Open class<span className="sr-only"> {item.title}</span>
-                  </Button>
-                )}
-                {item.relatedActions && <Inline>{item.relatedActions}</Inline>}
               </Stack>
-            </Surface>
+            </EntityCard>
           ))}
         </Grid>
       </QueryState>

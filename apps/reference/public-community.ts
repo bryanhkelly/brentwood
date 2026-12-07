@@ -21,6 +21,36 @@ const faculty = [
     expertise: ["Digital literacy", "AI foundations"],
     offeringIds: ["demo-shcu-digital"],
   },
+  {
+    id: "cln-jordan-reed",
+    institutionId: "community-learning-network",
+    siteId: "community-learning-center",
+    name: "Jordan Reed",
+    role: "Financial wellness educator",
+    biography: "Fictional reference educator who introduces adults to everyday financial concepts and questions to consider when planning retirement.",
+    expertise: ["Financial literacy", "Retirement education"],
+    offeringIds: ["demo-finance", "demo-ira-rollovers", "demo-social-security"],
+  },
+  {
+    id: "cln-casey-morgan",
+    institutionId: "community-learning-network",
+    siteId: "community-learning-center",
+    name: "Casey Morgan",
+    role: "Digital literacy educator",
+    biography: "Fictional reference educator focused on approachable technology learning and online safety for adults.",
+    expertise: ["Digital literacy", "Online safety"],
+    offeringIds: ["demo-technology", "demo-online-safety"],
+  },
+  {
+    id: "cu-riley-james",
+    institutionId: "community-university",
+    siteId: "community-university",
+    name: "Riley James",
+    role: "Community health educator",
+    biography: "Fictional reference educator who helps adults explore general health education and community resources.",
+    expertise: ["Community health education", "Community resources"],
+    offeringIds: ["demo-community"],
+  },
 ] as const;
 const programs = [
   {
@@ -122,6 +152,10 @@ export function publicCommunityEvents(rows: readonly CommunityEvent[], instituti
     })
     .sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start));
 }
+export function publicInstitutionEditorial(id: string) {
+  return publicInstitution(id) ? editorial[id as keyof typeof editorial] : undefined;
+}
+
 export function publicCommunityProfile(
   institutionId: string,
   siteId: string | undefined,
@@ -133,7 +167,7 @@ export function publicCommunityProfile(
   const matches = (item: { institutionId: string; siteId: string }) =>
     item.institutionId === institutionId && (!siteId || item.siteId === siteId);
   return {
-    editorial: editorial[institutionId as keyof typeof editorial],
+    editorial: publicInstitutionEditorial(institutionId),
     faculty: faculty.filter(matches),
     programs: programs.filter(matches),
     events: publicCommunityEvents(events, institutionId, siteId),

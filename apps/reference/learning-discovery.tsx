@@ -19,8 +19,6 @@ import {
   Surface,
   ContentTabs,
   Grid,
-  Avatar,
-  EntityCard,
   PersonProfilePage,
   ProgramProfilePage,
   EventProfilePage,
@@ -60,7 +58,6 @@ import {
   publicFaculty,
   publicFacultyHref,
   publicProgram,
-  publicProgramHref,
   publicOfferingRelationships,
 } from "./public-community";
 import { publicEvents } from "./event-state";
@@ -76,15 +73,16 @@ import type { ParticipantProfile } from "./participant-intelligence";
 import type { CommunityEvent } from "./event-state";
 import type { Persona } from "./persona";
 
-export function learningScheduleLabel(offering: DemoOffering) {
-  const schedule = offering.schedule;
-  if (!schedule) return "Schedule not published";
-  const date = new Intl.DateTimeFormat("en-US", {
-    dateStyle: "medium",
-    timeZone: "UTC",
-  }).format(new Date(schedule.date + "T12:00:00Z"));
-  return date + " · " + schedule.start + "–" + schedule.end + " Pacific";
-}
+export { learningScheduleLabel } from "./community-cards";
+import {
+  learningScheduleLabel,
+  LearningOfferingCard,
+  CommunityFacultyCard,
+  CommunityProgramCard,
+  CommunityInstitutionCard,
+  CommunitySiteCard,
+  CommunityEventCard,
+} from "./community-cards";
 
 /** Shares only public offering information, never the learner's enrollment, activity or identity. */
 export type InternalLearningShare = {
@@ -326,36 +324,24 @@ export function LearningDiscovery({
             {empty}
           </Typography>
         )}
-        {visible.map((offering) => {
-          const registered = Object.hasOwn(placements, offering.id);
-          const reason = learningRecommendationReason(offering, placements, goals, preferences);
-          return (
-            <Stack key={offering.id} gap="compact">
-              <Typography as="h3" variant="subheading">
-                <Link href={"#" + publicLearningPath(offering.id)}>{offering.title}</Link>
-              </Typography>
-              <Typography as="p" tone="muted">
-                <RecordAttribution {...institutionAttribution(offering.organization)} /> · {offering.delivery} ·{" "}
-                {learningScheduleLabel(offering)}
-              </Typography>
-              <Typography as="p">{offering.description}</Typography>
-              <Typography as="p" tone="muted">
-                {registered
+        <Grid columns={3}>
+          {visible.map((offering) => {
+            const registered = Object.hasOwn(placements, offering.id);
+            const reason = learningRecommendationReason(offering, placements, goals, preferences);
+            return (
+              <LearningOfferingCard
+                key={offering.id}
+                offering={offering}
+                reason={registered
                   ? offering.lessons.every((lesson) => placements[offering.id]?.includes(lesson))
                     ? "Completed"
                     : "Registered"
-                  : (reason ?? "Available to explore")}{" "}
-                · Free
-              </Typography>
-              <LearningActions
-                id={offering.id}
-                saved={saved.includes(offering.id)}
-                onToggle={onToggle}
-                internal={internal}
+                  : reason ?? "Available to explore"}
+                actions={<LearningActions id={offering.id} saved={saved.includes(offering.id)} onToggle={onToggle} internal={internal} showDetails={false} />}
               />
-            </Stack>
-          );
-        })}
+            );
+          })}
+        </Grid>
       </Stack>
     </Panel>
   );
@@ -441,32 +427,24 @@ export function PublicLearningDetails({
                   </Typography>
                 </Stack>
               </Panel>
-              {relationships.faculty.length > 0 && (
-                <Panel title="Meet your instructor">
-                  <Stack>
-                    {relationships.faculty.map((person) => (
-                      <Inline key={person.id} align="start">
-                        <Avatar name={person.name} />
-                        <Stack gap="none">
-                          <Typography as="p" variant="subheading"><RecordAttribution name={person.name} href={publicFacultyHref(person.id)} /></Typography>
-                          <Typography as="p" tone="muted">{person.role}</Typography>
-                          <Typography as="p">{person.biography}</Typography>
-                        </Stack>
-                      </Inline>
-                    ))}
-                  </Stack>
-                </Panel>
-              )}
+              <Panel title="Your instructor">
+                {relationships.faculty.length ? (
+                  <Grid columns={2}>
+                    {relationships.faculty.map((person) => <CommunityFacultyCard key={person.id} id={person.id} />)}
+                  </Grid>
+                ) : <Typography as="p" tone="muted">Instructor details have not been published.</Typography>}
+              </Panel>
+              <Panel title="About the provider">
+                <Grid columns={2}>
+                  {attribution.provider.href && <CommunityInstitutionCard id={attribution.provider.href.split("/").at(-1)!} />}
+                  {attribution.site.href && <CommunitySiteCard id={attribution.site.href.split("/").at(-1)!} website={website} />}
+                </Grid>
+              </Panel>
               {relationships.programs.length > 0 && (
                 <Panel title="Part of a program">
-                  <Stack>
-                    {relationships.programs.map((program) => (
-                      <Stack key={program.id} gap="compact">
-                        <Typography as="h3" variant="subheading"><RecordAttribution name={program.name} href={publicProgramHref(program.id)} /></Typography>
-                        <Typography as="p">{program.description}</Typography>
-                      </Stack>
-                    ))}
-                  </Stack>
+                  <Grid columns={2}>
+                    {relationships.programs.map((program) => <CommunityProgramCard key={program.id} id={program.id} />)}
+                  </Grid>
                 </Panel>
               )}
             </Stack>
@@ -500,19 +478,7 @@ export function PublicLearningDetails({
         {related.length > 0 && (
           <Panel title="You might also like">
             <Grid columns={2}>
-              {related.map((item) => (
-                <EntityCard
-                  key={item.id}
-                  title={item.title}
-                  subtitle={item.organization}
-                  meta={item.delivery + " · Free"}
-                  href={"#" + publicLearningPath(item.id)}
-                  leading={<Avatar name={item.title} shape="square" fallbackIcon="class" />}
-                  openLabel="Explore class"
-                >
-                  {item.description}
-                </EntityCard>
-              ))}
+              {related.map((item) => <LearningOfferingCard key={item.id} offering={item} />)}
             </Grid>
           </Panel>
         )}
@@ -608,15 +574,11 @@ export function CommunityDiscovery({
             No additional published events are available.
           </Typography>
         )}
-        {suggestions.map(({ event, reason }) => (
-          <Stack key={event.id} gap="compact">
-            <Link href={"#" + communityEventPath(event.id)}>{event.title}</Link>
-            <Typography as="p" tone="muted">
-              {event.date} · {event.start} Pacific · {event.location}
-            </Typography>
-            <Typography as="p">{reason ?? "Available to explore"}</Typography>
-          </Stack>
-        ))}
+        <Grid columns={3}>
+          {suggestions.map(({ event, reason }) => (
+            <CommunityEventCard key={event.id} event={event} href={"#" + communityEventPath(event.id)} reason={reason} />
+          ))}
+        </Grid>
       </Stack>
     </Panel>
   );
@@ -664,45 +626,16 @@ export function PublicInstitutionProfile({
   ];
   const learning = (
     <Panel title="Explore classes">
-      <Stack gap="relaxed">
-        {offerings.map((offering) => (
-          <Stack key={offering.id} gap="compact">
-            <Typography as="h3" variant="subheading">
-              <Link variant="entity" href={"#" + publicLearningPath(offering.id)}>
-                {offering.title}
-              </Link>
-            </Typography>
-            <Typography as="p">{offering.description}</Typography>
-            <Typography as="p" tone="muted">
-              {site ? (
-                offering.site
-              ) : (
-                <RecordAttribution name={offering.site} href={publicLearningSiteHref(offering)} />
-              )}
-              {" · "}
-              {learningScheduleLabel(offering)} · {offering.delivery}
-            </Typography>
-          </Stack>
-        ))}
-      </Stack>
+      <Grid columns={3}>
+        {offerings.map((offering) => <LearningOfferingCard key={offering.id} offering={offering} />)}
+      </Grid>
     </Panel>
   );
   const facultyPanel = (
     <Panel title="Faculty and educators">
       {profile.faculty.length ? (
         <Grid columns={profile.faculty.length > 1 ? 2 : 1}>
-          {profile.faculty.map((person) => (
-            <EntityCard
-              key={person.id}
-              title={person.name}
-              subtitle={person.role}
-              href={publicFacultyHref(person.id)}
-              leading={<Avatar name={person.name} />}
-              openLabel="View profile"
-            >
-              {person.biography}
-            </EntityCard>
-          ))}
+          {profile.faculty.map((person) => <CommunityFacultyCard key={person.id} id={person.id} />)}
         </Grid>
       ) : (
         <EmptyState
@@ -716,17 +649,7 @@ export function PublicInstitutionProfile({
     <Panel title="Programs">
       {profile.programs.length ? (
         <Grid columns={profile.programs.length > 1 ? 2 : 1}>
-          {profile.programs.map((program) => (
-            <EntityCard
-              key={program.id}
-              title={program.name}
-              subtitle="Community learning program"
-              href={publicProgramHref(program.id)}
-              openLabel="Explore program"
-            >
-              {program.description}
-            </EntityCard>
-          ))}
+          {profile.programs.map((program) => <CommunityProgramCard key={program.id} id={program.id} />)}
         </Grid>
       ) : (
         <EmptyState title="No published programs" description="Individual classes may still be available." />
@@ -736,37 +659,20 @@ export function PublicInstitutionProfile({
   const sitesPanel =
     !site && sites.length > 0 ? (
       <Panel title="Learning sites">
-        <Stack>
-          {sites.map(([href, name]) => (
-            <Typography key={href} as="p">
-              <RecordAttribution name={name} href={href} />
-            </Typography>
-          ))}
-        </Stack>
+        <Grid columns={2}>
+          {sites.map(([href]) => <CommunitySiteCard key={href} id={href.split("/").at(-1)!} website={website} />)}
+        </Grid>
       </Panel>
     ) : undefined;
   const eventsPanel = (
     <Panel title="Public events">
-      <Stack>
-        {profile.events.length ? (
-          profile.events.map((event) => (
-            <Stack key={event.id} gap="compact">
-              <Link variant="entity" href={"#" + publicEventPath(event.id)}>
-                {event.title}
-              </Link>
-              <Typography as="p" tone="muted">
-                {event.date} · {event.start}–{event.end} Pacific · {event.location}
-              </Typography>
-              <Typography as="p">{event.description}</Typography>
-            </Stack>
-          ))
-        ) : (
-          <EmptyState
-            title="No public events listed"
-            description="Explore classes or return when new events are published."
-          />
-        )}
-      </Stack>
+      {profile.events.length ? (
+        <Grid columns={3}>
+          {profile.events.map((event) => <CommunityEventCard key={event.id} event={event} href={"#" + publicEventPath(event.id)} />)}
+        </Grid>
+      ) : (
+        <EmptyState title="No public events listed" description="Explore classes or return when new events are published." />
+      )}
     </Panel>
   );
   const about = (

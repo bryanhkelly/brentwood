@@ -300,16 +300,58 @@ type EntityCardBaseProps = {
   children?: React.ReactNode;
   openLabel?: string;
   className?: string;
+  /** Rich previews expose independently navigable relationships and commands. */
+  presentation?: "summary" | "rich";
+  eyebrow?: string;
+  facts?: readonly RecordFact[];
+  actions?: React.ReactNode;
+  coverImageSrc?: string;
+  headingLevel?: "h2" | "h3" | "h4";
 };
 
 type EntityCardProps = EntityCardBaseProps &
   (
-    { href: string; renderLink?: never } | { href?: never; renderLink: (props: EntityCardLinkProps) => React.ReactNode }
+    | { href: string; renderLink?: never }
+    | { href?: never; renderLink: (props: EntityCardLinkProps) => React.ReactNode }
+    | { presentation: "rich"; href?: string; renderLink?: never }
   );
 
 export function EntityCard(props: EntityCardProps) {
   const { strings } = useBrentwood();
   const { title, subtitle, meta, status, leading, children, openLabel = strings.records.open, className } = props;
+  if (props.presentation === "rich" && !props.renderLink) {
+    const Heading = props.headingLevel ?? "h3";
+    return (
+      <article
+        data-entity-card="rich"
+        className={cn(
+          "flex min-w-0 flex-col overflow-hidden border border-border/70 bg-card transition-colors hover:border-border",
+          className,
+        )}
+      >
+        {props.coverImageSrc && (
+          <img src={props.coverImageSrc} alt="" className="aspect-[3/1] w-full border-b border-border object-cover" />
+        )}
+        <div className="flex min-w-0 flex-1 flex-col gap-3 p-4 sm:p-5">
+          <div className="flex min-w-0 items-start gap-3">
+            {leading && <div className="shrink-0">{leading}</div>}
+            <div className="min-w-0 flex-1 wrap-break-word">
+              {props.eyebrow && <Typography as="p" variant="caption" tone="muted">{props.eyebrow}</Typography>}
+              <Typography as={Heading} variant="subheading">
+                {props.href ? <Link variant="entity" href={props.href}>{title}</Link> : title}
+              </Typography>
+              {subtitle && <div className="mt-1 text-sm leading-5 text-muted-foreground">{subtitle}</div>}
+            </div>
+          </div>
+          {status && <div className="flex flex-wrap gap-2">{status}</div>}
+          {children && <div className="min-w-0 wrap-break-word text-sm leading-6">{children}</div>}
+          {props.facts && props.facts.length > 0 && <RecordFacts items={props.facts} columns={1} />}
+          {meta && <div className="mt-auto min-w-0 wrap-break-word text-xs text-muted-foreground">{meta}</div>}
+          {props.actions && <div className="flex min-w-0 flex-wrap items-center gap-2 border-t border-border/70 pt-3">{props.actions}</div>}
+        </div>
+      </article>
+    );
+  }
   const body = (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/70 px-5 py-5">

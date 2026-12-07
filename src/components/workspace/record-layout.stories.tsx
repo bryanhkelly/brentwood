@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 import { EntityCard, RecordAttribution, RecordHeader, RecordLayout, RecordFacts } from "./record-layout";
 import { DashboardPanel } from "./dashboard-layout";
-import { StatusBadge } from "./workspace-panel";
+import { Avatar, StatusBadge } from "./workspace-panel";
 import { Button } from "../ui/button";
 import { BackNavigation } from "./page-navigation";
 import {
@@ -329,5 +329,39 @@ export const BrandedClassProfile: Story = {
     await expect(back).toBeVisible();
     await expect(back.closest("nav")).toBeInTheDocument();
     await expect(back.closest('[role="group"]')).toBeNull();
+  },
+};
+
+export const RichEntityCards: Story = {
+  render: () => (
+    <div className="grid gap-4 bg-background p-5 sm:grid-cols-2">
+      <EntityCard
+        presentation="rich"
+        title="Wellness 101"
+        eyebrow="Class"
+        href="#wellness"
+        leading={<Avatar name="Wellness 101" shape="square" fallbackIcon="class" />}
+        subtitle={<RecordAttribution name="South Hayward Community University" href="#institution" imageSrc={exampleOrganizationMark} />}
+        facts={[{ label: "When", value: "December 16 · 10 AM" }, { label: "Format", value: "In person · Free" }]}
+        actions={<Button variant="outline" size="sm">Save class</Button>}
+      >
+        Explore practical approaches to everyday wellness.
+      </EntityCard>
+      <EntityCard presentation="rich" title="Jordan Williams" eyebrow="Instructor" href="#teacher" leading={<Avatar name="Jordan Williams" photoSrc={examplePortrait} />} subtitle="Community educator" meta="3 public classes">
+        Explore this educator's teaching portfolio and areas of expertise.
+      </EntityCard>
+      <EntityCard presentation="rich" title="Community open house" eyebrow="Event" href="#event" leading={<Avatar name="Community open house" shape="square" fallbackIcon="calendar" />} facts={[{ label: "When", value: "December 12 · 10 AM" }, { label: "Where", value: "Main hall" }]}>
+        Meet instructors and explore upcoming programs.
+      </EntityCard>
+      <EntityCard presentation="rich" title="Community Learning Center" eyebrow="Learning site" href="#site" leading={<Avatar name="Community Learning Center" shape="square" photoSrc={exampleSiteArtwork} />} meta="5 public classes">
+        A local community learning destination.
+      </EntityCard>
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByRole("link", { name: "Wellness 101", exact: true })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "South Hayward Community University", exact: true })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Save class" })).toBeVisible();
+    await expect(canvasElement.querySelector("a a, a button")).toBeNull();
   },
 };
