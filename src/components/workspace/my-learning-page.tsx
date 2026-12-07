@@ -4,6 +4,7 @@ import { Button } from "../ui/button";
 import { Grid, Inline, Stack, Surface } from "../ui/layout";
 import { ProductIcon } from "../ui/product-icon";
 import { Typography } from "../ui/typography";
+import { ContentTabs, type ContentTab } from "./content-tabs";
 import { DashboardProgress } from "./dashboard-widgets";
 import { EmptyState } from "./empty-state";
 import { Notice } from "./notice";
@@ -15,6 +16,8 @@ export type MyLearningClass = {
   id: string;
   title: string;
   description?: string;
+  organization?: string;
+  participation?: string;
   dates: string;
   delivery: string;
   status: { label: string; tone: StatusTone };
@@ -32,6 +35,9 @@ export type MyLearningPageProps = {
   actions?: ReactNode;
   relatedNavigation?: ReactNode;
   overview?: ReactNode;
+  achievements?: ReactNode;
+  sections?: readonly ContentTab[];
+  learnerName?: string;
   onRetry?: () => void;
   onOpen: (id: string) => void;
 };
@@ -45,46 +51,20 @@ export function MyLearningPage({
   actions,
   relatedNavigation,
   overview,
+  achievements,
+  sections,
+  learnerName,
   onRetry,
   onOpen,
 }: MyLearningPageProps) {
   const titleId = useId();
+  const [selected, setSelected] = useState("overview");
   const [filter, setFilter] = useState<"all" | "active" | "completed">("all");
   const completed = classes.filter((item) => item.status.label === "Completed");
-  const active = classes.filter((item) => item.status.label !== "Completed");
+  const active = classes.filter((item) => item.status.label === "In progress");
   const visible = filter === "all" ? classes : filter === "active" ? active : completed;
-  return (
-    <PageFrame width="wide" id="main-content" aria-labelledby={titleId}>
-      <PageHeader
-        titleId={titleId}
-        eyebrow="Learning"
-        title="My Learning"
-        subtitle="Your learning journey, progress and accomplishments."
-        actions={actions}
-      />
-      <Stack gap="relaxed" className="mt-6">
-        {relatedNavigation}
-        {overview}
-        {!loading && !error && (
-          <Grid columns={3}>
-            {[
-              { label: "Total classes", value: classes.length },
-              { label: "In progress", value: active.length },
-              { label: "Completed", value: completed.length },
-            ].map((metric) => (
-              <Surface key={metric.label} tone="panel" padding="relaxed">
-                <Stack>
-                  <Typography as="h2" variant="subheading">
-                    {metric.value}
-                  </Typography>
-                  <Typography as="p" tone="muted">
-                    {metric.label}
-                  </Typography>
-                </Stack>
-              </Surface>
-            ))}
-          </Grid>
-        )}
+  const collection = (
+    <Stack gap="relaxed">
         <Inline>
           {(["all", "active", "completed"] as const).map((value) => (
             <Button
@@ -117,13 +97,11 @@ export function MyLearningPage({
                   </Inline>
                   <Typography as="h2" variant="subheading">
                     {item.openAllowed && item.href ? (
-                      <Link variant="entity" href={item.href}>
-                        {item.title}
-                      </Link>
-                    ) : (
-                      item.title
-                    )}
+                      <Link variant="entity" href={item.href}>{item.title}</Link>
+                    ) : item.title}
                   </Typography>
+                  {item.organization && <Typography as="p" tone="muted">{item.organization}</Typography>}
+                  {item.participation && <Typography as="p" variant="caption">{item.participation}</Typography>}
                   {item.description && <Typography as="p">{item.description}</Typography>}
                   <Typography as="p" variant="caption" tone="muted">
                     {item.delivery} · {item.dates}
@@ -140,6 +118,58 @@ export function MyLearningPage({
             ))}
           </Grid>
         </QueryState>
+    </Stack>
+  );
+  const summary = (
+    <Stack gap="relaxed">
+        {!loading && !error && (
+          <Grid columns={3}>
+            {[
+              { label: "Total classes", value: classes.length },
+              { label: "In progress", value: active.length },
+              { label: "Completed", value: completed.length },
+            ].map((metric) => (
+              <Surface key={metric.label} tone="panel" padding="relaxed">
+                <Stack>
+                  <Typography as="h2" variant="subheading">{metric.value}</Typography>
+                  <Typography as="p" tone="muted">{metric.label}</Typography>
+                </Stack>
+              </Surface>
+            ))}
+          </Grid>
+        )}
+      {overview}
+      {!loading && !error && achievements}
+    </Stack>
+  );
+  return (
+    <PageFrame width="wide" id="main-content" aria-labelledby={titleId}>
+      <PageHeader
+        titleId={titleId}
+        eyebrow="Learning"
+        title="My Learning"
+        subtitle={learnerName ? `${learnerName} · Your learning journey, progress and accomplishments.` : "Your learning journey, progress and accomplishments."}
+        actions={actions}
+      />
+      <Stack gap="relaxed" className="mt-6">
+        {relatedNavigation}
+        {sections && !loading && !error ? (
+          <ContentTabs
+            label="My Learning sections"
+            selected={selected}
+            onChange={setSelected}
+            tabs={[
+              { id: "overview", label: "Overview", content: summary },
+              { id: "classes", label: "Classes", content: collection },
+              ...sections,
+            ]}
+          />
+        ) : (
+          <>
+            {summary}
+            {collection}
+          </>
+        )}
       </Stack>
     </PageFrame>
   );
