@@ -23,6 +23,8 @@ import {
 import { classPath, routes } from "./routes";
 import type { PilotState } from "./state";
 import { GuidedDecision } from "./guided-decision";
+import { intakeFacts, type IntakeKey } from "./intake-records";
+import { RecordFacts } from "@becomuna/brentwood";
 import { ShareLearning, learningScheduleLabel } from "./learning-discovery";
 import type { ReactNode } from "react";
 
@@ -105,10 +107,16 @@ export function DemoOfferingRegistration({ id, state, update, go, guardian }: Pr
                 />
               )}
               {offering.admission === "application" && state.academicAdmissions[id] === "submitted" && (
-                <Notice tone="info">The institution will review your application before confirming placement.</Notice>
+                <Stack>
+                  <Notice tone="info">The institution will review your application before confirming placement.</Notice>
+                  <RecordFacts items={intakeFacts(state.intakeRecords, ("dashboard:registration:" + id) as IntakeKey)} />
+                </Stack>
               )}
               {offering.admission === "guardian" && state.afterSchoolAdmission === "consented" && (
-                <Notice tone="info">Guardian consent is recorded. Placement is awaiting registrar review.</Notice>
+                <Stack>
+                  <Notice tone="info">Guardian consent is recorded. Placement is awaiting registrar review.</Notice>
+                  {guardian && <RecordFacts items={intakeFacts(state.intakeRecords, "family:registration:demo-after-school")} />}
+                </Stack>
               )}
               {offering.admission === "guardian" &&
                 state.afterSchoolAdmission === "not-started" &&

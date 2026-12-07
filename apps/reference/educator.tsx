@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  ActionDialog,
   Button,
   ClassAdministrationPage,
   DirectoryTable,
@@ -49,6 +50,7 @@ import { engagementLabels, professionalTotals } from "./professional-state";
 import { serviceEngagementPath } from "./routes";
 import { instructorFor, siteProjection, type PilotState } from "./state";
 import { GuidedDecision } from "./guided-decision";
+import { intakeFacts } from "./intake-records";
 
 type Kind = "practice" | "affiliations" | "offerings" | "faculty" | "facultyReview" | "entrepreneurClass";
 
@@ -74,6 +76,7 @@ export function EducatorExperience({
   const [capacity, setCapacity] = useState("20");
   const [tuition, setTuition] = useState("0");
   const [selectedId, setSelectedId] = useState("");
+  const [facultyEvidenceOpen, setFacultyEvidenceOpen] = useState(false);
   const practice = state.practice;
   const courses = educatorCourses(state);
   const course = courses.find((item) => item.id === courseId);
@@ -355,6 +358,26 @@ export function EducatorExperience({
         query={query}
         onQueryChange={setQuery}
         filters={siteSelect}
+        overlays={
+          <ActionDialog
+            open={facultyEvidenceOpen}
+            title="Faculty recruitment record"
+            description="Submitted fictional selection and orientation evidence for this site. It does not constitute employment, clearance or credential verification."
+            confirmLabel="Close record"
+            onConfirm={() => setFacultyEvidenceOpen(false)}
+            onClose={() => setFacultyEvidenceOpen(false)}
+          >
+            <Stack>
+              <RecordFacts items={[
+                { label: "Educator", value: instructor },
+                { label: "Host site", value: siteLabel(siteId) },
+                { label: "Relationship", value: practice.affiliations[siteId] },
+                ...intakeFacts(state.intakeRecords, `siteHome:faculty-invite:${siteId}`),
+              ]} />
+              {practice.affiliations[siteId] === "active" && <RecordFacts items={intakeFacts(state.intakeRecords, `practice:faculty-onboarding:${siteId}`)} />}
+            </Stack>
+          </ActionDialog>
+        }
         actions={
           <Inline>
             <GuidedDecision
@@ -374,6 +397,9 @@ export function EducatorExperience({
               consequence="Invite this educator to establish a faculty relationship. They must accept before it becomes active; commercial agreements remain separate."
               apply={(current) => ({ ...current, practice: inviteFaculty(current.practice, siteId) })}
             />
+            {practice.affiliations[siteId] !== "none" && (
+              <Button variant="outline" onClick={() => setFacultyEvidenceOpen(true)}>Review recruitment record</Button>
+            )}
             <Button variant="outline" onClick={open("affiliations")}>
               Open educator view
             </Button>
@@ -406,7 +432,7 @@ export function EducatorExperience({
               role: "Independent educator",
               scope: siteLabel(siteId),
               status: {
-                label: practice.affiliations[siteId] === "none" ? "Prospective" : practice.affiliations[siteId],
+                label: practice.affiliations[siteId] === "none" ? "Prospective" : practice.affiliations[siteId] === "invited" ? "Invitation pending" : "Active faculty",
                 tone: practice.affiliations[siteId] === "active" ? ("success" as const) : ("neutral" as const),
               },
             },

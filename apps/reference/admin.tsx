@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { intakeFacts, type IntakeKey } from "./intake-records";
 import {
   Button,
   Link,
@@ -1373,7 +1374,11 @@ export function AdminExperience({
                     title: row.name,
                     subtitle: institutional.title,
                     status: row.status,
-                    facts: [{ label: "Institution", value: institutional.organization }],
+                    facts: [
+                      { label: "Institution", value: institutional.organization },
+                      { label: "Available places", value: String(institutional.capacity - Number(approved)) },
+                      ...intakeFacts(state.intakeRecords, ("dashboard:registration:" + institutional.id) as IntakeKey),
+                    ],
                     actions: (
                       <Button
                         onClick={() => {
@@ -1501,6 +1506,7 @@ export function AdminExperience({
               <Button variant="outline" onClick={() => go(policyPath)}>
                 {policyPath.endsWith("/setup") ? "Set up enrollment" : "Enrollment settings"}
               </Button>
+              <Button variant="outline" onClick={() => go(onboardingPaths.enrollmentReview)}>Review onboarding</Button>
               {demoOfferings
                 .filter((offering) => offering.admission === "application")
                 .map((offering) => (
@@ -1576,6 +1582,7 @@ export function AdminExperience({
                   facts: [
                     { label: "Guardian consent", value: "Recorded in the fictional family workspace" },
                     { label: "Site", value: site },
+                    ...intakeFacts(state.intakeRecords, "family:registration:demo-after-school"),
                   ],
                   actions: (
                     <Button

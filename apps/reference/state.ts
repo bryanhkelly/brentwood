@@ -1,5 +1,6 @@
 import { restoreParticipantIntelligence, type ParticipantIntelligenceState } from "./participant-intelligence.ts";
 import { restoreWorkDrafts, type WorkDrafts } from "./work-drafts.ts";
+import { restoreIntakeRecords, type IntakeRecords } from "./intake-records.ts";
 import { initialResources, restoreResources, type ResourceState } from "./resource-state.ts";
 import { initialMessages, restoreMessageWorkspace, type MessageWorkspace } from "./message-state.ts";
 import {
@@ -223,6 +224,7 @@ export type PilotState = {
   completed: string[];
   notes: Record<string, string>;
   workDrafts: WorkDrafts;
+  intakeRecords: IntakeRecords;
   attendance: Record<string, string>;
   roomOperations: RoomOperationsState; // Historical session-linked records.
   roomSupervision: RoomSupervision;
@@ -360,6 +362,7 @@ export function initialState(): PilotState {
     completed: ["intro"],
     notes: {},
     workDrafts: {},
+    intakeRecords: {},
     applicantEnrolled: false,
     replies: [],
     messageWorkspace: initialMessages,
@@ -541,6 +544,13 @@ export function restoreState(raw: string | null): PilotState {
       launch: restoreLaunch(value.launch, website.published !== null),
       notes,
       workDrafts: restoreWorkDrafts(value.workDrafts),
+      intakeRecords: restoreIntakeRecords(value.intakeRecords, (key) => {
+        if (key === "family:registration:demo-after-school") return afterSchoolAdmission !== "not-started";
+        if (key === "dashboard:registration:demo-ministry") return !!academicAdmissions["demo-ministry"];
+        if (key === "dashboard:registration:demo-secondary") return !!academicAdmissions["demo-secondary"];
+        const site = key.endsWith(":east-bay") ? "east-bay" : "center";
+        return key.startsWith("siteHome:") ? practice.affiliations[site] !== "none" : practice.affiliations[site] === "active";
+      }),
       attendance,
       roomOperations: restoreRoomOperations(value.roomOperations),
       roomSupervision: restoreRoomSupervision(value.roomSupervision),

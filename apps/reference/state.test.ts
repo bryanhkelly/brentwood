@@ -3,6 +3,7 @@ import { shcuParticipation } from "./organization-reporting.ts";
 import { learnerDataExport, personalLearnerDataExport } from "./learner-data-export.ts";
 import { additionalWorkspaceRecords, conversationRecords, learnerResourceRecords } from "./workspace-record-index.ts";
 import { clearWorkDraft, restoreWorkDrafts, writeWorkDraft } from "./work-drafts.ts";
+import { intakeRecord, intakeSpecifications } from "./intake-records.ts";
 import {
   personalProgramProjection,
   personalSkillEvidence,
@@ -102,6 +103,28 @@ test("working copies survive reload and remain separate by actor, record and rev
   });
   assert.deepEqual(restoreWorkDrafts({ "unknown:assignment-response:a3": { response: "invalid" } }), {});
   assert.deepEqual(initialState().workDrafts, {});
+});
+
+test("structured intake evidence is complete, scoped and restored only with its domain record", () => {
+  const key = "dashboard:registration:demo-ministry";
+  const spec = intakeSpecifications[key];
+  assert.equal(intakeRecord(key, "Fictional goal", [spec.checks[0]]), undefined);
+  assert.equal(intakeRecord(key, " ", [...spec.checks]), undefined);
+  assert.equal(intakeRecord("unknown", "Fictional goal", [...spec.checks]), undefined);
+  const record = intakeRecord(key, "  Fictional goal  ", [...spec.checks, "unrecognized"]);
+  assert.deepEqual(record, { note: "Fictional goal", checks: [...spec.checks] });
+  const seed = initialState();
+  const draft = { ...seed, intakeRecords: { [key]: record } };
+  assert.deepEqual(restoreState(JSON.stringify(draft)).intakeRecords, {});
+  const submitted = { ...draft, academicAdmissions: { "demo-ministry": "submitted" as const } };
+  assert.deepEqual(restoreState(JSON.stringify(submitted)).intakeRecords, { [key]: record });
+  assert.equal(Object.hasOwn(restoreState(JSON.stringify(submitted)).ecosystem, "demo-ministry"), false);
+  const facultyKey = "siteHome:faculty-invite:east-bay";
+  const selection = intakeRecord(facultyKey, "Fictional interview", [...intakeSpecifications[facultyKey].checks]);
+  const invited = { ...seed, practice: inviteFaculty(seed.practice, "east-bay"), intakeRecords: { [facultyKey]: selection } };
+  assert.deepEqual(restoreState(JSON.stringify(invited)).intakeRecords, { [facultyKey]: selection });
+  assert.equal(restoreState(JSON.stringify(invited)).practice.affiliations["east-bay"], "invited");
+  assert.equal(restoreState(JSON.stringify(invited)).practice.affiliations.center, "none");
 });
 
 test("workspace search indexes visible resources and conversations, not hidden posts or unauthorized drafts", () => {
