@@ -1,4 +1,13 @@
-import { useEffect, useId, useRef, useState, type ReactNode, type ComponentProps, type FocusEvent, type MouseEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+  type ComponentProps,
+  type FocusEvent,
+  type MouseEvent,
+} from "react";
 import { Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { Button } from "../ui/button";
 import { DropdownMenu, type MenuItem } from "../ui/menu";
@@ -579,10 +588,24 @@ export function ProductNotificationLink({
       >
         {(close) => (
           <Stack>
-            <NotificationFeed {...feed} filter={filter} onFilterChange={setFilter} compact limit={6} includeDismissed={false} onNavigate={close} />
+            <NotificationFeed
+              {...feed}
+              filter={filter}
+              onFilterChange={setFilter}
+              compact
+              limit={6}
+              includeDismissed={false}
+              onNavigate={close}
+            />
             <Inline justify="between">
-              <Link href={href} onClick={close}>View all notifications</Link>
-              {preferencesHref && <Link href={preferencesHref} onClick={close}>Preferences</Link>}
+              <Link href={href} onClick={close}>
+                View all notifications
+              </Link>
+              {preferencesHref && (
+                <Link href={preferencesHref} onClick={close}>
+                  Preferences
+                </Link>
+              )}
             </Inline>
           </Stack>
         )}

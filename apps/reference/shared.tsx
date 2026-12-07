@@ -183,7 +183,13 @@ export function SharedExperience({
           onReadAll: () => update(markNotificationsRead(state, persona)),
         }}
         preferences={<Link href={"#" + accountSectionPath("notifications")}>Notification preferences</Link>}
-        deliveryHistory={<Panel title="Delivery history" description="Delivery attempts are separate from notification read status."><Typography as="p" tone="muted">No external messages are sent by this browser-only demonstration.</Typography></Panel>}
+        deliveryHistory={
+          <Panel title="Delivery history" description="Delivery attempts are separate from notification read status.">
+            <Typography as="p" tone="muted">
+              No external messages are sent by this browser-only demonstration.
+            </Typography>
+          </Panel>
+        }
       />
     );
   }

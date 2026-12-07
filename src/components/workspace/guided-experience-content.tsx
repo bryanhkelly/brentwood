@@ -101,12 +101,12 @@ export default function GuidedExperienceContent({
                     </Typography>
                     <Typography as="p" tone="muted" variant="caption">
                       {state.completed
-                      ? "Completed"
-                      : state.dismissed
-                        ? "Dismissed"
-                        : step > 0
-                          ? "In progress"
-                          : "Not started"}
+                        ? "Completed"
+                        : state.dismissed
+                          ? "Dismissed"
+                          : step > 0
+                            ? "In progress"
+                            : "Not started"}
                       {" · "}
                       {guide.steps.length} steps
                     </Typography>
@@ -201,7 +201,11 @@ export default function GuidedExperienceContent({
                   </Link>
                 )}
                 <Inline justify="between">
-                  <Button variant="outline" disabled={step === 0} onClick={() => onChange({ ...state, step: step - 1 })}>
+                  <Button
+                    variant="outline"
+                    disabled={step === 0}
+                    onClick={() => onChange({ ...state, step: step - 1 })}
+                  >
                     Back
                   </Button>
                   <Button

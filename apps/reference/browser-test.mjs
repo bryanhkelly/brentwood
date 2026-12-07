@@ -88,7 +88,7 @@ try {
   await verifySurface("notification-tray");
   await tray.getByRole("link", { name: "View all notifications" }).click();
   await page.getByRole("heading", { name: "Notifications", exact: true }).waitFor();
-  await page.getByText("2 unread updates").waitFor();
+  await page.getByRole("region", { name: "Activity feed" }).getByText("2 unread updates").waitFor();
   await page.getByRole("button", { name: "Dismiss Instructor message" }).click();
   await page.reload();
   await page.getByText("1 unread update", { exact: true }).waitFor();

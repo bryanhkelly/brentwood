@@ -15,7 +15,15 @@ export type NotificationsPageProps = {
 };
 
 /** Caller supplies the authorized notification window and permitted commands. */
-export function NotificationsPage({ feed, loading, error, onRetry, pagination, preferences, deliveryHistory }: NotificationsPageProps) {
+export function NotificationsPage({
+  feed,
+  loading,
+  error,
+  onRetry,
+  pagination,
+  preferences,
+  deliveryHistory,
+}: NotificationsPageProps) {
   const titleId = useId();
   return (
     <PageFrame width="wide" id="main-content" aria-labelledby={titleId}>

@@ -420,8 +420,37 @@ export const AccountSettings: Story = {
 };
 
 function NotificationTrayExample() {
-    const [status, setStatus] = useState<"read" | "unread" | "dismissed">("unread");
-    return <ProductShell groups={[]} actions={<ProductNotificationLink label="Notification inbox" href="#notification-center" preferencesHref="#preferences" unread={status === "unread" ? 1 : 0} feed={{ items: [{ id: "next", title: "Next class", body: "Class starts tomorrow.", occurredAt: "2026-12-07T17:00:00Z", status }], onStatusChange: (_id, next) => setStatus(next), onReadAll: () => setStatus("read") }} />}><PageFrame><PageHeader title="Workspace" /></PageFrame></ProductShell>;
+  const [status, setStatus] = useState<"read" | "unread" | "dismissed">("unread");
+  return (
+    <ProductShell
+      groups={[]}
+      actions={
+        <ProductNotificationLink
+          label="Notification inbox"
+          href="#notification-center"
+          preferencesHref="#preferences"
+          unread={status === "unread" ? 1 : 0}
+          feed={{
+            items: [
+              {
+                id: "next",
+                title: "Next class",
+                body: "Class starts tomorrow.",
+                occurredAt: "2026-12-07T17:00:00Z",
+                status,
+              },
+            ],
+            onStatusChange: (_id, next) => setStatus(next),
+            onReadAll: () => setStatus("read"),
+          }}
+        />
+      }
+    >
+      <PageFrame>
+        <PageHeader title="Workspace" />
+      </PageFrame>
+    </ProductShell>
+  );
 }
 
 export const NotificationTray: Story = {

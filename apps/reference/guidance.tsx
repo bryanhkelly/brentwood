@@ -21,14 +21,29 @@ const announcement = {
 
 const roleSteps: Record<Persona, readonly [string, string]> = {
   dashboard: ["Find your classes", "Open My learning to resume a class, review sessions and track your progress."],
-  family: ["Review family progress", "Open family records to review learning progress and available student information."],
+  family: [
+    "Review family progress",
+    "Open family records to review learning progress and available student information.",
+  ],
   teaching: ["Manage your class", "Open your teaching workspace to review assignments, attendance and class activity."],
-  practice: ["Build your educator practice", "Use curriculum and offerings to prepare learning content and publish your classes."],
+  practice: [
+    "Build your educator practice",
+    "Use curriculum and offerings to prepare learning content and publish your classes.",
+  ],
   facilitation: ["Prepare a session", "Open the session workspace to support classroom delivery and participation."],
   registrar: ["Manage enrollment", "Open enrollment to review applications and register eligible learners."],
-  siteHome: ["Prepare your learning site", "Open Launch Studio to establish your site, prepare your offerings and review launch readiness."],
-  intelligence: ["Explore community impact", "Use geography, funding, impact and reports to understand your network's outcomes."],
-  platform: ["Manage the platform", "Use the platform workspace to review organizations and operational administration."],
+  siteHome: [
+    "Prepare your learning site",
+    "Open Launch Studio to establish your site, prepare your offerings and review launch readiness.",
+  ],
+  intelligence: [
+    "Explore community impact",
+    "Use geography, funding, impact and reports to understand your network's outcomes.",
+  ],
+  platform: [
+    "Manage the platform",
+    "Use the platform workspace to review organizations and operational administration.",
+  ],
 };
 
 const destinations: Record<Persona, string> = {
@@ -104,7 +119,9 @@ function readState(key: string, preferenceKey: string, announcementKey: string, 
     const value: unknown = JSON.parse(localStorage.getItem(key) ?? "null");
     const preferences: unknown = JSON.parse(localStorage.getItem(preferenceKey) ?? "null");
     const data = (value && typeof value === "object" ? value : {}) as Partial<GuidedExperienceState>;
-    const settings = (preferences && typeof preferences === "object" ? preferences : {}) as Partial<GuidedExperienceState>;
+    const settings = (
+      preferences && typeof preferences === "object" ? preferences : {}
+    ) as Partial<GuidedExperienceState>;
     return {
       showTours: settings.showTours !== false,
       showAnnouncements: settings.showAnnouncements !== false,
