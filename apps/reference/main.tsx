@@ -50,6 +50,9 @@ import {
   completeActivity,
   initialState,
   instructorFor,
+  launchPreparationEvidence,
+  recordLaunchPreparation,
+  reconcileLaunchReadiness,
   publishProfile,
   saveProfile,
   progress,
@@ -201,7 +204,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     return () => window.removeEventListener("hashchange", sync);
   }, []);
 
-  function update(next: PilotState) {
+  function update(candidate: PilotState) {
+    const next = reconcileLaunchReadiness(candidate);
     setState(next);
     try {
       localStorage.setItem(storageKey, JSON.stringify(next));
@@ -495,6 +499,21 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         onSnapshotChange={(launch) => update({ ...state, launch })}
         websitePublished={state.website.published !== null}
         onOpenWebsite={() => navigate(routes.websiteBrand.path)}
+        readiness={launchPreparationEvidence(state).map((item) => ({
+          ...item,
+          href:
+            "#" +
+            {
+              catalog: routes.catalog.path,
+              facilities: routes.site.path,
+              team: routes.people.path,
+              schedule: routes.classes.path,
+              funding: routes.enrollment.path,
+              safety: routes.safeguarding.path,
+            }[item.id],
+          onReview: () => update(recordLaunchPreparation(state, item.id)),
+        }))}
+        onReadinessReview={() => update({ ...state, launch: { ...state.launch, review: true } })}
         stageContent={{
           Establish: (
             <LaunchDestinations
@@ -521,42 +540,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   label: "Interest events",
                   path: routes.events.path,
                   detail: "Review events for prospective learners.",
-                },
-              ]}
-            />
-          ),
-          Prepare: (
-            <LaunchDestinations
-              items={[
-                {
-                  label: "Program Catalog",
-                  path: routes.catalog.path,
-                  detail: "Review the available learning offering.",
-                },
-                {
-                  label: "Facilities and resources",
-                  path: routes.site.path,
-                  detail: "Review existing site and room records.",
-                },
-                {
-                  label: "Team and responsibilities",
-                  path: routes.people.path,
-                  detail: "Review the organization roster.",
-                },
-                {
-                  label: "Schedules and capacity",
-                  path: routes.classes.path,
-                  detail: "Review planned classes and capacity.",
-                },
-                {
-                  label: "Funding and registration",
-                  path: routes.enrollment.path,
-                  detail: "Review enrollment operations.",
-                },
-                {
-                  label: "Safety and readiness",
-                  path: routes.safeguarding.path,
-                  detail: "Review safeguarding operations.",
                 },
               ]}
             />

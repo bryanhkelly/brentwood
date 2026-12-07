@@ -172,13 +172,56 @@ test("launch site information and program intent survive reload independently", 
       affiliation: "explore",
       purpose: "Skills",
     },
-    program: { interests: ["adult", "senior"], audiences: "Adult learners", timing: ["evenings"], experiences: "Workshop" },
+    program: {
+      interests: ["adult", "senior"],
+      audiences: "Adult learners",
+      timing: ["evenings"],
+      experiences: "Workshop",
+    },
   };
   const restored = restoreState(JSON.stringify({ ...seed, launch: { ...seed.launch, planning } }));
   assert.deepEqual(restored.launch.planning, planning);
   assert.equal(restored.launch.enrollment, false);
   const invalid = restoreState(
-    JSON.stringify({ ...seed, launch: { ...seed.launch, planning: { program: { interests: ["adult", "unknown", "adult"] } } } }),
+    JSON.stringify({
+      ...seed,
+      launch: { ...seed.launch, planning: { program: { interests: ["adult", "unknown", "adult"] } } },
+    }),
   );
   assert.deepEqual(invalid.launch.planning.program.interests, ["adult"]);
+});
+
+test("launch readiness consumes current site, planning, staffing and safety evidence", async () => {
+  const { launchPreparationEvidence, recordLaunchPreparation, reconcileLaunchReadiness } = await import("./state.ts");
+  const seed = initialState();
+  const planning = {
+    site: {
+      siteType: "church_community",
+      faithOrientation: "faith_based",
+      faithTradition: "christian",
+      host: "Example Church",
+      delivery: "both",
+      affiliation: "independent",
+      purpose: "Digital learning",
+    },
+    program: { interests: ["adult"], audiences: "Adults", timing: ["evenings"], experiences: "Workshop" },
+  };
+  let state: ReturnType<typeof initialState> = { ...seed, launch: { ...seed.launch, savedName: "Example", planning } };
+  assert.equal(recordLaunchPreparation(state, "safety"), state);
+  state = { ...state, safeguardingReviewed: true };
+  for (const item of launchPreparationEvidence(state)) {
+    state = recordLaunchPreparation(state, item.id);
+  }
+  assert.ok(launchPreparationEvidence(state).every((item) => item.status === "reviewed"));
+  state = { ...state, launch: { ...state.launch, outreach: true, generation: "succeeded", review: true } };
+  assert.deepEqual(restoreState(JSON.stringify(state)), state);
+  const changed = {
+    ...state,
+    launch: {
+      ...state.launch,
+      planning: { ...planning, program: { ...planning.program, timing: ["weekends"] } },
+    },
+  };
+  assert.equal(reconcileLaunchReadiness(changed).launch.review, false);
+  assert.equal(launchPreparationEvidence(changed).find((item) => item.id === "schedule")?.status, "pending");
 });

@@ -5,6 +5,8 @@ import { initialProfessionalProfile, type ProfileVersion } from "../../src/refer
 
 import {
   initialLaunch,
+  validLaunchSite,
+  type LaunchPreparationId,
   initialWebsite,
   restoreLaunch,
   restoreWebsite,
@@ -112,7 +114,7 @@ export function restoreState(raw: string | null): PilotState {
       (v) => v === "" || (/^\d+(\.\d+)?$/.test(v) && Number(v) <= 20),
     );
     const website = restoreWebsite(value.website);
-    return {
+    return reconcileLaunchReadiness({
       classroom: restoreClassroom(value.classroom),
       settings: {
         email: typeof value.settings?.email === "string" ? value.settings.email : baseline.settings.email,
@@ -143,7 +145,7 @@ export function restoreState(raw: string | null): PilotState {
       publicProfile: restoreProfile(value.publicProfile),
       profileRevision:
         Number.isSafeInteger(value.profileRevision) && value.profileRevision > 0 ? value.profileRevision : 1,
-    };
+    });
   } catch {
     return initialState();
   }
@@ -252,4 +254,84 @@ export function credentialProjection(state: PilotState) {
         },
       ]
     : [];
+}
+
+export function launchPreparationEvidence(state: PilotState) {
+  const plan = state.launch.planning;
+  const site = siteProjection(state);
+  const faculty = instructorFor(state);
+  const delivery = plan.site.delivery || "Not selected";
+  const rows: {
+    id: LaunchPreparationId;
+    title: string;
+    evidence: string;
+    fingerprint: string;
+    available: boolean;
+  }[] = [
+    {
+      id: "catalog",
+      title: "Program Catalog",
+      evidence: "AI & Digital Skills · four-session noncredit workshop",
+      fingerprint: JSON.stringify(plan.program),
+      available: plan.program.interests.length > 0,
+    },
+    {
+      id: "facilities",
+      title: "Facilities & Resources",
+      evidence: "Delivery: " + delivery + " · Room A · 24 seats. Review the existing site record.",
+      fingerprint: JSON.stringify([site.site, plan.site, site.capacity]),
+      available: validLaunchSite(plan.site),
+    },
+    {
+      id: "team",
+      title: "Team & Responsibilities",
+      evidence: "Lead instructor: " + faculty.name + ". Review the organization roster.",
+      fingerprint: JSON.stringify([faculty.name, state.profileRevision]),
+      available: !!faculty.name,
+    },
+    {
+      id: "schedule",
+      title: "Schedules & Capacity",
+      evidence: meetings.length + " recorded meetings · " + site.capacity + " seats · " + site.available + " available",
+      fingerprint: JSON.stringify([meetings, site.capacity, plan.program.timing]),
+      available: meetings.length > 0 && site.capacity > 0,
+    },
+    {
+      id: "funding",
+      title: "Funding & Registration",
+      evidence: "Example noncredit offering · no payment collected. Review enrollment operations.",
+      fingerprint: JSON.stringify([plan.program.interests, "noncredit-no-payment"]),
+      available: plan.program.interests.length > 0,
+    },
+    {
+      id: "safety",
+      title: "Safety & Readiness",
+      evidence: state.safeguardingReviewed ? "Safeguarding checklist reviewed." : "Safeguarding review required.",
+      fingerprint: "safeguarding-reviewed",
+      available: state.safeguardingReviewed,
+    },
+  ];
+  return rows.map((row) => ({
+    ...row,
+    status: !row.available
+      ? ("blocked" as const)
+      : state.launch.preparation[row.id] === row.fingerprint
+        ? ("reviewed" as const)
+        : ("pending" as const),
+  }));
+}
+
+export function recordLaunchPreparation(state: PilotState, id: LaunchPreparationId): PilotState {
+  const item = launchPreparationEvidence(state).find((row) => row.id === id);
+  if (!item || item.status !== "pending") return state;
+  return {
+    ...state,
+    launch: { ...state.launch, preparation: { ...state.launch.preparation, [id]: item.fingerprint } },
+  };
+}
+
+export function reconcileLaunchReadiness(state: PilotState): PilotState {
+  const ready = launchPreparationEvidence(state).every((item) => item.status === "reviewed");
+  if (ready || (!state.launch.review && !state.launch.enrollment)) return state;
+  return { ...state, launch: { ...state.launch, review: false, enrollment: false } };
 }

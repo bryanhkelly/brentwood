@@ -18,6 +18,8 @@ export function LaunchExample({
   websitePublished,
   onOpenWebsite,
   stageContent,
+  readiness,
+  onReadinessReview,
 }: {
   initialStage?: LaunchStage;
   snapshot?: LaunchSnapshot;
@@ -25,6 +27,8 @@ export function LaunchExample({
   websitePublished?: boolean;
   onOpenWebsite?: () => void;
   stageContent?: LaunchWorkspacePageProps["stageContent"];
+  readiness?: LaunchWorkspacePageProps["readiness"];
+  onReadinessReview?: () => void;
 }) {
   const [stage, setStage] = useState<LaunchStage>(initialStage);
   const [local, setLocal] = useState(initialLaunch);
@@ -55,7 +59,8 @@ export function LaunchExample({
   const programSaved =
     current.planning.program.interests.length > 0 &&
     JSON.stringify(planning.program) === JSON.stringify(current.planning.program);
-  const prepared = review && generation.kind === "succeeded";
+  const checksReady = !readiness || readiness.every((item) => item.status === "reviewed");
+  const prepared = review && generation.kind === "succeeded" && checksReady;
   const canPublish = !!savedName && outreach && prepared;
   return (
     <LaunchWorkspacePage
@@ -75,14 +80,14 @@ export function LaunchExample({
       canSaveProfile={!!name.trim() && name.trim() !== savedName}
       canRecordOutreach={!!savedName && !outreach}
       canRequestGeneration={outreach}
-      canRecordReview={generation.kind === "succeeded" && !review}
+      canRecordReview={generation.kind === "succeeded" && checksReady && !review}
       onSaveProfile={() => setSavedName(name.trim())}
       onRecordOutreach={() => setOutreach(true)}
       onRequestGeneration={() => setGeneration({ kind: "queued" })}
       onObserveProcessing={() => setGeneration({ kind: "running" })}
       onObserveResult={() => setGeneration({ kind: "partial" })}
       onRefreshGeneration={() => setGeneration({ kind: "succeeded" })}
-      onRecordReview={() => setReview(true)}
+      onRecordReview={onReadinessReview ?? (() => setReview(true))}
       onPublish={() => setPublished(true)}
       onEnroll={() => setEnrollment(true)}
       onOpenWebsite={onOpenWebsite}
@@ -107,6 +112,7 @@ export function LaunchExample({
           setPlanning((previous) => ({ ...previous, program: normalized.program }));
         },
       }}
+      readiness={readiness}
       stageContent={stageContent}
       footnote="Illustrative local state only. No site, website, approval or enrollment record is created."
     />

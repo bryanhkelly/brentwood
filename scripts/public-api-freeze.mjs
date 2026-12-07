@@ -362,6 +362,7 @@ export const FROZEN_FOUNDATION_TYPES = [
   "IntegrationConnectionState",
   "LaunchPlanning",
   "LaunchProgramIntent",
+  "LaunchReadinessItem",
   "LaunchSiteInformation",
   "LaunchStage",
   "LaunchWorkspacePageProps",

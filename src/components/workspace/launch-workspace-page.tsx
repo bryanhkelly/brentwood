@@ -3,8 +3,9 @@ import { ActionDialog } from "./action-dialog";
 import { SaveStatus, AsyncOperationStatus, type OperationState } from "./action-state";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
-import { Grid, Stack } from "../ui/layout";
+import { Grid, Inline, Stack } from "../ui/layout";
 import { Input } from "../ui/input";
+import { Link } from "../ui/link";
 import { Select } from "../ui/select";
 import { Textarea } from "../ui/textarea";
 import { SelectionCard } from "./selection-card";
@@ -138,7 +139,10 @@ function Establishment({
               </Select>
             </Field>
           </Grid>
-          <Field label="Purpose and site story" description="Describe the community need, without private participant data.">
+          <Field
+            label="Purpose and site story"
+            description="Describe the community need, without private participant data."
+          >
             <Textarea
               value={site.purpose}
               rows={4}
@@ -154,7 +158,10 @@ function Establishment({
           </Button>
         </Stack>
       </Panel>
-      <Panel title="Programs & Audiences" description="Capture planning interests, not approved offerings or enrollments.">
+      <Panel
+        title="Programs & Audiences"
+        description="Capture planning interests, not approved offerings or enrollments."
+      >
         <Stack>
           <fieldset>
             <legend>Program interests</legend>
@@ -218,6 +225,51 @@ function Establishment({
   );
 }
 
+export type LaunchReadinessItem = {
+  id: string;
+  title: string;
+  evidence: string;
+  status: "pending" | "reviewed" | "blocked";
+  href?: string;
+  onReview?: () => void;
+};
+
+function LaunchReadiness({ items, opening }: { items: readonly LaunchReadinessItem[]; opening: boolean }) {
+  const reviewed = items.filter((item) => item.status === "reviewed").length;
+  return (
+    <Panel
+      title={opening ? "Opening checklist" : "Operational preparation"}
+      description={reviewed + " of " + items.length + " checks reviewed. These are planning checks, not legal approval."}
+    >
+      <Stack gap="relaxed">
+        {items.map((item) => (
+          <Stack key={item.id} gap="compact">
+            <Inline justify="between">
+              <Typography as="h3" variant="subheading">
+                {item.title}
+              </Typography>
+              <StatusBadge tone={item.status === "reviewed" ? "success" : "attention"}>
+                {item.status === "reviewed" ? "Reviewed" : item.status === "blocked" ? "Blocked" : "Review required"}
+              </StatusBadge>
+            </Inline>
+            <Typography as="p" tone="muted">
+              {item.evidence}
+            </Typography>
+            <Inline>
+              {item.href && <Link href={item.href}>Open {item.title}</Link>}
+              {!opening && item.onReview && (
+                <Button variant="outline" size="sm" disabled={item.status !== "pending"} onClick={item.onReview}>
+                  Review {item.title}
+                </Button>
+              )}
+            </Inline>
+          </Stack>
+        ))}
+      </Stack>
+    </Panel>
+  );
+}
+
 export type LaunchWorkspacePageProps = {
   stage: LaunchStage;
   onStageChange: (stage: LaunchStage) => void;
@@ -247,6 +299,7 @@ export type LaunchWorkspacePageProps = {
   onEnroll: () => void;
   onOpenWebsite?: () => void;
   establishment?: EstablishmentProps;
+  readiness?: readonly LaunchReadinessItem[];
   stageContent?: Partial<Record<LaunchStage, ReactNode>>;
   footnote?: string;
 };
@@ -281,6 +334,7 @@ export function LaunchWorkspacePage({
   onEnroll,
   onOpenWebsite,
   establishment,
+  readiness,
   stageContent,
   footnote,
 }: LaunchWorkspacePageProps) {
@@ -487,6 +541,8 @@ export function LaunchWorkspacePage({
           </Stack>
         )}
         {stage === "Establish" && establishment && <Establishment {...establishment} />}
+        {readiness && stage === "Prepare" && <LaunchReadiness items={readiness} opening={false} />}
+        {readiness && stage === "Open" && <LaunchReadiness items={readiness} opening />}
         {stageContent?.[stage]}
         {footnote && (
           <Typography as="p" variant="caption" tone="muted">

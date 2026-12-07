@@ -61,12 +61,18 @@ export function restorePlanning(raw: unknown): LaunchPlanning {
     Array.isArray(input) ? [...new Set(input.filter((item): item is string => allowed.includes(item)))] : [];
   return {
     site: {
-      siteType: option(value.site?.siteType, launchSiteTypes.map((item) => item.id)),
+      siteType: option(
+        value.site?.siteType,
+        launchSiteTypes.map((item) => item.id),
+      ),
       faithOrientation:
         option(value.site?.faithOrientation, ["faith_based", "not_faith_based", "undecided"]) || "undecided",
       faithTradition:
         value.site?.faithOrientation === "faith_based"
-          ? option(value.site.faithTradition, launchFaithTraditions.map((item) => item.id))
+          ? option(
+              value.site.faithTradition,
+              launchFaithTraditions.map((item) => item.id),
+            )
           : "",
       host: text(value.site?.host, 160),
       delivery: option(value.site?.delivery, ["physical", "digital", "both"]),
@@ -74,9 +80,15 @@ export function restorePlanning(raw: unknown): LaunchPlanning {
       purpose: text(value.site?.purpose, 2000),
     },
     program: {
-      interests: options(value.program?.interests, launchInterests.map((item) => item.id)),
+      interests: options(
+        value.program?.interests,
+        launchInterests.map((item) => item.id),
+      ),
       audiences: text(value.program?.audiences, 1000),
-      timing: options(value.program?.timing, launchTiming.map((item) => item.id)),
+      timing: options(
+        value.program?.timing,
+        launchTiming.map((item) => item.id),
+      ),
       experiences: text(value.program?.experiences, 1000),
     },
   };
@@ -91,8 +103,22 @@ export function validLaunchSite(site: LaunchPlanning["site"]) {
   );
 }
 
+export const launchPreparationIds = ["catalog", "facilities", "team", "schedule", "funding", "safety"] as const;
+export type LaunchPreparationId = (typeof launchPreparationIds)[number];
+export type LaunchPreparationReviews = Partial<Record<LaunchPreparationId, string>>;
+
+function restorePreparation(raw: unknown): LaunchPreparationReviews {
+  const value = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const result: LaunchPreparationReviews = {};
+  for (const id of launchPreparationIds) {
+    if (typeof value[id] === "string" && value[id].length <= 4000) result[id] = value[id];
+  }
+  return result;
+}
+
 export type LaunchSnapshot = {
   planning: LaunchPlanning;
+  preparation: LaunchPreparationReviews;
   savedName: string;
   outreach: boolean;
   review: boolean;
@@ -102,6 +128,7 @@ export type LaunchSnapshot = {
 
 export const initialLaunch: LaunchSnapshot = {
   planning: initialPlanning,
+  preparation: {},
   savedName: "",
   outreach: false,
   review: false,
@@ -221,6 +248,7 @@ export function restoreLaunch(raw: unknown, websitePublished: boolean): LaunchSn
   const review = generation === "succeeded" && v.review === true;
   return {
     planning: restorePlanning(v.planning),
+    preparation: restorePreparation(v.preparation),
     savedName,
     outreach,
     generation,

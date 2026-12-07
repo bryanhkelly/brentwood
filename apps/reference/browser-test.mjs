@@ -232,7 +232,23 @@ try {
   await page.getByRole("button", { name: "Observe example processing" }).click();
   await page.getByRole("button", { name: "Observe example result" }).click();
   await page.getByRole("button", { name: "Refresh operation status" }).click();
+  assert.equal(await page.getByRole("button", { name: "Record example review" }).isDisabled(), true);
+  await page.getByRole("link", { name: "Open Safety & Readiness", exact: true }).click();
+  await page.getByRole("button", { name: "Record checklist review" }).click();
+  await page.goBack();
+  await stages.getByRole("button", { name: "Prepare", exact: true }).click();
+  for (const title of [
+    "Program Catalog",
+    "Facilities & Resources",
+    "Team & Responsibilities",
+    "Schedules & Capacity",
+    "Funding & Registration",
+    "Safety & Readiness",
+  ]) {
+    await page.getByRole("button", { name: "Review " + title, exact: true }).click();
+  }
   await page.getByRole("button", { name: "Record example review" }).click();
+  await verifySurface("launch-operational-preparation");
   await stages.getByRole("button", { name: "Open", exact: true }).click();
   await page.getByRole("button", { name: "Open Website & Brand" }).click();
   await page.getByRole("radio", { name: "Modern Learning", exact: true }).check();
