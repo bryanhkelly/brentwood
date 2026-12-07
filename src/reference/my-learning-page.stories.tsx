@@ -40,6 +40,7 @@ function Example() {
     <>
       <MyLearningPage
         classes={classes}
+        achievements={<p>Issued credentials and learning records</p>}
         onOpen={setOpen}
         relatedNavigation={
           <Button variant="outline" asChild>
@@ -57,12 +58,15 @@ export const Interactive: Story = {
   render: () => <Example />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("main")).toHaveAccessibleName("My learning");
+    await expect(canvas.getByRole("main")).toHaveAccessibleName("My Learning");
     await expect(canvas.getByRole("progressbar", { name: "AI & Digital Skills progress" })).toHaveAttribute(
       "aria-valuenow",
       "1",
     );
     await expect(canvas.queryByRole("progressbar", { name: "Introduction to AI progress" })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "In progress" }));
+    await expect(canvas.queryByRole("button", { name: "Open class Introduction to AI" })).not.toBeInTheDocument();
+    await expect(canvas.getByText("Issued credentials and learning records")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Open class AI & Digital Skills" }));
     await expect(canvas.getByRole("dialog", { name: "AI & Digital Skills" })).toBeVisible();
   },
