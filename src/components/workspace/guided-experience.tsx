@@ -37,7 +37,10 @@ export const initialGuidedExperienceState: GuidedExperienceState = {
 export type GuidanceLevel = "Enhanced" | "Standard" | "Minimal" | "Off";
 
 /** Select a single optional suggestion. The host owns safe-route and session eligibility. */
-export function selectGuidanceSuggestion(state: GuidedExperienceState, level: GuidanceLevel) {
+export function selectGuidanceSuggestion(
+  state: GuidedExperienceState,
+  level: GuidanceLevel,
+): "tour" | "announcement" | "none" {
   if (level === "Off") return "none";
   if (level !== "Minimal" && state.showTours && !state.completed && !state.dismissed) return "tour";
   if (state.showAnnouncements && !state.announcementRead) return "announcement";
