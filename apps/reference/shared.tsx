@@ -344,7 +344,7 @@ export function SharedExperience({
           onViewChange={setView}
           onCompose={authorized ? () => { setNewThread(true); setThreadKind("private"); } : undefined}
         />
-        <ActionDialog open={newThread && authorized} title="Start a conversation" confirmLabel="Create conversation" onClose={() => setNewThread(false)} onConfirm={() => {
+        <ActionDialog open={newThread && authorized} title="Start a conversation" description="Start a private class conversation or publish a class discussion." confirmLabel="Create conversation" confirmDisabled={newState === workspace} onClose={() => setNewThread(false)} onConfirm={() => {
           if (newState === workspace) return;
           save(newState);
           setSelected(newState.threads.at(-1)!.id);

@@ -84,7 +84,7 @@ export const ReviewAndWithdrawal: Story = {
     await expect(canvas.getByText("Published version 1")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Withdraw version" }));
     const dialog = within(canvas.getByRole("dialog", { name: "Withdraw published curriculum?" }));
-    await userEvent.type(dialog.getByLabel("Withdrawal reason"), "Superseded source");
+    await userEvent.type(dialog.getByLabelText("Withdrawal reason"), "Superseded source");
     await userEvent.click(dialog.getByRole("button", { name: "Confirm withdrawal" }));
     await expect(canvas.getByText("Withdrawn from new adoption")).toBeVisible();
   },

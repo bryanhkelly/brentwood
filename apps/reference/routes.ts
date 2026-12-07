@@ -504,8 +504,8 @@ export function classPath(id: string, context: { lesson?: string; tab?: string }
   return path + (params.size ? "?" + params.toString() : "");
 }
 
-export function messageThreadPath() {
-  return routes.messages.path + "?thread=welcome";
+export function messageThreadPath(id = "welcome") {
+  return routes.messages.path + "?thread=" + encodeURIComponent(id);
 }
 
 export const accountSections = [
@@ -576,7 +576,9 @@ export function resolveRoute(path: string) {
     } as const;
   }
   const [recordPath, recordQuery] = path.split("?", 2);
-  if (path === messageThreadPath()) return { kind: "messages", threadId: "welcome" } as const;
+  const messageThread = new URLSearchParams(recordQuery).get("thread");
+  if (recordPath === routes.messages.path && messageThread && /^(welcome|thread-\d+)$/.test(messageThread))
+    return { kind: "messages", threadId: messageThread } as const;
   const recordScope = calendarScopes.find((item) => item === new URLSearchParams(recordQuery).get("scope"));
   const communityEvent = /^\/events\/(site-1|event-[a-z0-9-]{1,80})$/.exec(recordPath!);
   if (communityEvent)
