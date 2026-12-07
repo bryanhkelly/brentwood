@@ -1,13 +1,28 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
 import { Inline, Stack } from "../ui/layout";
+import { Input } from "../ui/input";
+import { Select } from "../ui/select";
+import { OverflowMenu, type MenuItem } from "../ui/menu";
+import { ProductIcon, type ProductIconName } from "../ui/product-icon";
 import { Typography } from "../ui/typography";
 import { Timestamp } from "../workflow/recorded-time";
 import { EmptyState } from "./empty-state";
-import { StatusBadge, Panel } from "./workspace-panel";
+import { Avatar } from "./workspace-panel";
 import { Link } from "../ui/link";
 import { useBrentwood } from "../ui/provider";
+
+const categoryIcons = {
+  Learning: "program",
+  Communications: "communication",
+  Schedule: "calendar",
+  Community: "people",
+  Operations: "assessment",
+  Commercial: "billing",
+  "Account & security": "security",
+  "Product updates": "ai",
+} satisfies Record<string, ProductIconName>;
 
 export type NotificationItem = {
   id: string;
@@ -16,8 +31,93 @@ export type NotificationItem = {
   occurredAt: string;
   status: "read" | "unread" | "dismissed";
   href?: string;
+  category?: keyof typeof categoryIcons;
+  context?: string;
+  sender?: { name: string; photoSrc?: string };
+  topic?: string;
+  groupKey?: string;
+  priority?: "routine" | "action-required";
+  actionLabel?: string;
+  snoozedUntil?: string;
+  topicState?: "muted" | "followed";
 };
-/** Controlled activity feed; state changes and authorized destinations are owner-owned. */
+
+type ManagementAction = "snooze" | "resume" | "mute" | "follow" | "unfollow";
+
+/** One row composition for both the tray and history. Only the supplied destination grants navigation. */
+function NotificationRow({
+  item,
+  busy,
+  onStatus,
+  onNavigate,
+  canChangeStatus,
+  onManage,
+  now,
+  timeZone,
+}: {
+  item: NotificationItem;
+  busy: boolean;
+  onStatus: (status: NotificationItem["status"]) => void;
+  onNavigate?: () => void;
+  canChangeStatus?: (item: NotificationItem, next: NotificationItem["status"]) => boolean;
+  onManage?: (item: NotificationItem, action: ManagementAction) => void;
+  now?: string;
+  timeZone?: string;
+}) {
+  const { strings } = useBrentwood();
+  const unread = item.status === "unread";
+  const next = unread ? "read" : "unread";
+  const mayChange = !canChangeStatus || canChangeStatus(item, next);
+  const menu: MenuItem[] = [];
+  if (mayChange) menu.push({ id: next, label: unread ? strings.feed.markRead : strings.feed.markUnread });
+  if (item.status !== "dismissed" && (!canChangeStatus || canChangeStatus(item, "dismissed"))) {
+    menu.push({ id: "dismissed", label: strings.common.dismiss });
+  }
+  if (onManage && item.status !== "dismissed") {
+    menu.push({ id: item.snoozedUntil ? "resume" : "snooze", label: item.snoozedUntil ? "Show now" : "Remind me in 1 hour", separatorBefore: true });
+    if (item.topic) {
+      menu.push({ id: item.topicState === "followed" ? "unfollow" : "follow", label: item.topicState === "followed" ? "Unfollow topic" : "Follow topic" });
+      if (item.topicState !== "muted") menu.push({ id: "mute", label: "Mute topic" });
+    }
+  }
+  const navigate = () => {
+    if (unread && !busy && mayChange) onStatus("read");
+    onNavigate?.();
+  };
+  return (
+    <li className={cn("flex min-w-0 items-start gap-3 px-3 py-3", unread ? "bg-selection-surface/40" : "bg-card")}>
+      {item.sender ? (
+        <Avatar name={item.sender.name} photoSrc={item.sender.photoSrc} />
+      ) : (
+        <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
+          <ProductIcon name={item.category ? categoryIcons[item.category] : "notifications"} size="emphasis" />
+        </span>
+      )}
+      <div className="min-w-0 flex-1">
+        {item.context && <p className="mb-0.5 text-xs text-muted-foreground [overflow-wrap:anywhere]">{item.context}</p>}
+        <h3 className={cn("text-sm leading-5 [overflow-wrap:anywhere]", unread ? "font-semibold" : "font-medium")}>
+          {item.href ? <Link href={item.href} variant="standalone" onClick={navigate}>{item.title}</Link> : item.title}
+          <span className="sr-only"> · {unread ? strings.feed.unread : item.status === "dismissed" ? "Dismissed" : strings.feed.read}</span>
+        </h3>
+        <p className="mt-0.5 whitespace-pre-wrap text-sm leading-5 text-muted-foreground [overflow-wrap:anywhere]">{item.body}</p>
+        <Inline gap="compact" className="mt-1">
+          <Timestamp value={item.occurredAt} relativeTo={now} timeZone={timeZone} className="text-xs text-muted-foreground" />
+          {item.status === "dismissed" && <Typography as="span" variant="caption" tone="muted">Dismissed</Typography>}
+          {item.snoozedUntil && <Typography as="span" variant="caption" tone="muted">Snoozed</Typography>}
+          {item.priority === "action-required" && <Typography as="span" variant="caption">Action required</Typography>}
+        </Inline>
+        {item.actionLabel && item.href && <Link href={item.href} onClick={navigate} className="mt-1 inline-block text-sm">{item.actionLabel}</Link>}
+      </div>
+      {unread && <span aria-hidden="true" className="mt-4 size-2 shrink-0 rounded-full bg-primary" />}
+      {menu.length > 0 && <OverflowMenu label={"Actions: " + item.title} appearance="ghost" items={menu} disabled={busy} onSelect={(id) => {
+        if (id === "read" || id === "unread" || id === "dismissed") onStatus(id);
+        else onManage?.(item, id as ManagementAction);
+      }} />}
+    </li>
+  );
+}
+
+/** Controlled activity feed. Recipient, permissions, destinations and mutations are owner-owned. */
 export function NotificationFeed({
   items,
   filter,
@@ -26,11 +126,13 @@ export function NotificationFeed({
   onStatusChange,
   onReadAll,
   canChangeStatus,
-  timeZone = "UTC",
+  timeZone,
   compact = false,
   limit,
   includeDismissed = false,
   onNavigate,
+  onManage,
+  now,
 }: {
   items: readonly NotificationItem[];
   filter: "all" | "unread";
@@ -44,141 +146,88 @@ export function NotificationFeed({
   limit?: number;
   includeDismissed?: boolean;
   onNavigate?: () => void;
+  onManage?: (item: NotificationItem, action: ManagementAction) => void;
+  /** Owner-supplied clock keeps relative times and groups stable across rendering. */
+  now?: string;
 }) {
-  const { strings } = useBrentwood();
-  const filterButton = useRef<HTMLButtonElement>(null);
-  const unread = items.filter((item) => item.status === "unread").length;
-  const visible = items
-    .filter(
-      (item) => (includeDismissed || item.status !== "dismissed") && (filter === "all" || item.status === "unread"),
-    )
+  const { strings, locale, timeZone: defaultZone } = useBrentwood();
+  const firstFilter = useRef<HTMLButtonElement>(null);
+  const [archive, setArchive] = useState(false);
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("");
+  const [context, setContext] = useState("");
+  const active = items.filter((item) => item.status !== "dismissed" && !item.snoozedUntil);
+  const unread = active.filter((item) => item.status === "unread").length;
+  const visible = (archive ? items.filter((item) => item.status === "dismissed" || item.snoozedUntil) : active)
+    .filter((item) => archive || filter === "all" || item.status === "unread")
+    .filter((item) => compact || ((!category || item.category === category) && (!context || item.context === context) && [item.title, item.body, item.sender?.name, item.context].join(" ").toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())))
     .sort((a, b) => b.occurredAt.localeCompare(a.occurredAt))
     .slice(0, limit);
-  const readAll = onReadAll && (
-    <Button
-      variant="ghost"
-      size="sm"
-      disabled={busy || unread === 0}
-      onClick={() => {
-        filterButton.current?.focus();
-        onReadAll();
+  const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: timeZone ?? defaultZone });
+  const day = (value: string) => Number.isFinite(Date.parse(value)) ? dateFormat.format(new Date(value)) : "Earlier";
+  const today = now ? day(now) : "";
+  const yesterday = now ? day(new Date(Date.parse(now) - 86400000).toISOString()) : "";
+  const days = new Map<string, NotificationItem[]>();
+  for (const item of visible) {
+    const key = day(item.occurredAt);
+    const rows = days.get(key) ?? [];
+    rows.push(item);
+    days.set(key, rows);
+  }
+  const renderRow = (item: NotificationItem) => (
+    <NotificationRow key={item.id} item={item} busy={busy} canChangeStatus={canChangeStatus} now={now} timeZone={timeZone}
+      onNavigate={onNavigate}
+      onStatus={(status) => {
+        if (status === "dismissed" || archive || filter === "unread") firstFilter.current?.focus();
+        onStatusChange(item.id, status);
       }}
-    >
-      {strings.feed.markAllRead}
-    </Button>
+      onManage={onManage && ((item, action) => {
+        firstFilter.current?.focus();
+        onManage(item, action);
+      })}
+    />
   );
-  const content = (
-    <Stack>
-      {compact && (
-        <Inline justify="between">
-          <Typography as="p" variant="caption" tone="muted">
-            {strings.feed.unreadCount(unread)}
-          </Typography>
-          {readAll}
+  return (
+    <section aria-label={strings.feed.feed} className="min-w-0 bg-card">
+      <Inline justify="between" className="border-b border-border px-3 py-2">
+        <Inline role="group" aria-label={strings.feed.filter} gap="none">
+          <Button ref={firstFilter} size="tab" variant={!archive && filter === "all" ? "local-tab-selected" : "local-tab"} aria-pressed={!archive && filter === "all"} onClick={() => { setArchive(false); onFilterChange("all"); }}>{strings.feed.all}</Button>
+          <Button size="tab" variant={!archive && filter === "unread" ? "local-tab-selected" : "local-tab"} aria-pressed={!archive && filter === "unread"} onClick={() => { setArchive(false); onFilterChange("unread"); }}>{strings.feed.unread}</Button>
+          {includeDismissed && !compact && <Button size="tab" variant={archive ? "local-tab-selected" : "local-tab"} aria-pressed={archive} onClick={() => setArchive(true)}>Archived & snoozed</Button>}
         </Inline>
-      )}
-      <Inline role="group" aria-label={strings.feed.filter}>
-        <Button
-          ref={filterButton}
-          size="sm"
-          variant={filter === "all" ? "outline-selected" : "outline"}
-          aria-pressed={filter === "all"}
-          onClick={() => onFilterChange("all")}
-        >
-          {strings.feed.all}
-        </Button>
-        <Button
-          size="sm"
-          variant={filter === "unread" ? "outline-selected" : "outline"}
-          aria-pressed={filter === "unread"}
-          onClick={() => onFilterChange("unread")}
-        >
-          {strings.feed.unread}
-        </Button>
+        {onReadAll && <Button variant="ghost" size="sm" disabled={busy || unread === 0} onClick={() => { firstFilter.current?.focus(); onReadAll(); }}>{strings.feed.markAllRead}</Button>}
       </Inline>
-      {visible.length ? (
-        <ul className="divide-y divide-border border border-border bg-card">
-          {visible.map((item) => (
-            <li
-              key={item.id}
-              className={cn(
-                "min-w-0 border-s-2 p-3",
-                item.status === "unread" ? "border-s-primary bg-accent/20" : "border-s-transparent",
-                !compact && "p-4",
-              )}
-            >
-              <Stack gap="compact">
-                <Inline justify="between" align="start">
-                  <Typography as="h3" variant="subheading" className="min-w-0 [overflow-wrap:anywhere]">
-                    {item.href ? (
-                      <Link href={item.href} onClick={onNavigate}>
-                        {item.title}
-                      </Link>
-                    ) : (
-                      item.title
-                    )}
-                  </Typography>
-                  <StatusBadge tone={item.status === "unread" ? "info" : "neutral"}>
-                    {item.status === "unread"
-                      ? strings.feed.unread
-                      : item.status === "dismissed"
-                        ? "Dismissed"
-                        : strings.feed.read}
-                  </StatusBadge>
-                </Inline>
-                <Typography as="p" variant="body" className="whitespace-pre-wrap [overflow-wrap:anywhere]">
-                  {item.body}
-                </Typography>
-                <Timestamp value={item.occurredAt} timeZone={timeZone} className="text-xs text-muted-foreground" />
-                <Inline>
-                  {(!canChangeStatus || canChangeStatus(item, item.status === "unread" ? "read" : "unread")) && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={busy}
-                      onClick={() => {
-                        if (filter === "unread") filterButton.current?.focus();
-                        onStatusChange(item.id, item.status === "unread" ? "read" : "unread");
-                      }}
-                      aria-label={
-                        (item.status === "unread" ? strings.feed.markRead : strings.feed.markUnread) + ": " + item.title
-                      }
-                    >
-                      {item.status === "unread" ? strings.feed.markRead : strings.feed.markUnread}
-                    </Button>
-                  )}
-                  {item.status !== "dismissed" && (!canChangeStatus || canChangeStatus(item, "dismissed")) && (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      disabled={busy}
-                      onClick={() => {
-                        filterButton.current?.focus();
-                        onStatusChange(item.id, "dismissed");
-                      }}
-                      aria-label={strings.dismiss(item.title)}
-                    >
-                      {strings.common.dismiss}
-                    </Button>
-                  )}
-                </Inline>
-              </Stack>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <EmptyState
-          title={filter === "unread" ? strings.feed.noUnread : strings.feed.none}
-          description={strings.feed.noneHint}
-        />
-      )}
-    </Stack>
-  );
-  return compact ? (
-    content
-  ) : (
-    <Panel title={strings.feed.feed} description={strings.feed.unreadCount(unread)} actions={readAll}>
-      {content}
-    </Panel>
+      <div className="px-3 py-2">
+        <Typography as="p" variant="caption" tone="muted" role="status">{strings.feed.unreadCount(unread)}</Typography>
+        {!compact && <Inline className="mt-2">
+          <Input aria-label="Search notifications" placeholder="Search notifications" value={query} onChange={(event) => setQuery(event.target.value)} />
+          <Select aria-label="Notification category" value={category} onChange={(event) => setCategory(event.target.value)}>
+            <option value="">All categories</option>
+            {Object.keys(categoryIcons).map((key) => <option key={key}>{key}</option>)}
+          </Select>
+          {new Set(items.map((item) => item.context).filter(Boolean)).size > 1 && <Select aria-label="Notification context" value={context} onChange={(event) => setContext(event.target.value)}>
+            <option value="">All contexts</option>
+            {[...new Set(items.map((item) => item.context).filter(Boolean))].map((key) => <option key={key}>{key}</option>)}
+          </Select>}
+        </Inline>}
+      </div>
+      {visible.length ? [...days].map(([key, rows]) => (
+        <div key={key}>
+          <p className="border-y border-border bg-muted/30 px-3 py-1.5 text-xs font-semibold text-muted-foreground">{key === today ? "Today" : key === yesterday ? "Yesterday" : key}</p>
+          <ul className="divide-y divide-border">
+            {rows.map((item, index) => {
+              if (!item.groupKey) return renderRow(item);
+              const group = rows.filter((row) => row.groupKey === item.groupKey);
+              if (group.length < 2) return renderRow(item);
+              if (rows.findIndex((row) => row.groupKey === item.groupKey) !== index) return null;
+              return <li key={item.id}><details className="min-w-0">
+                <summary className="cursor-pointer px-3 py-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring">{group.length} related updates · {item.title}</summary>
+                <ul className="divide-y divide-border">{group.map(renderRow)}</ul>
+              </details></li>;
+            })}
+          </ul>
+        </div>
+      )) : <div className="p-4"><EmptyState title={query || category || context ? "No matching notifications" : archive ? "Nothing archived or snoozed" : filter === "unread" ? strings.feed.noUnread : strings.feed.none} description={strings.feed.noneHint} /></div>}
+    </section>
   );
 }

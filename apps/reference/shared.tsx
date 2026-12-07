@@ -14,6 +14,7 @@ import {
   RecordFacts,
   type CalendarPageProps,
   type ConversationMessage,
+  type NotificationItem,
 } from "@becomuna/brentwood";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning";
 import { activities, meetings } from "../../src/reference/fixtures/pilot-teaching";
@@ -41,12 +42,18 @@ export function SharedExperience({
   state,
   update,
   go,
+  notificationValues = {},
+  notificationClock,
+  onManageNotification,
 }: {
   kind: SharedKind;
   persona: Persona;
   state: PilotState;
   update: (next: PilotState) => void;
   go: (path: string) => void;
+  notificationValues?: Record<string, string>;
+  notificationClock?: string;
+  onManageNotification?: (item: NotificationItem, action: "snooze" | "resume" | "mute" | "follow" | "unfollow") => void;
 }) {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(false);
@@ -177,7 +184,9 @@ export function SharedExperience({
     return (
       <NotificationsPage
         feed={{
-          items: notificationItems(persona, state),
+          items: notificationItems(persona, state, notificationValues, notificationClock),
+          now: notificationClock,
+          onManage: onManageNotification,
           filter,
           onFilterChange: setFilter,
           includeDismissed: true,

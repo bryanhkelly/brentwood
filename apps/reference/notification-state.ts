@@ -20,7 +20,7 @@ const item = (
 });
 
 /** Synthetic, role-scoped projections. Destinations are existing reference routes, not access grants. */
-export function notificationItems(persona: Persona, state: PilotState): NotificationItem[] {
+export function notificationItems(persona: Persona, state: PilotState, values: Record<string, string> = {}, now = new Date().toISOString()): NotificationItem[] {
   const rows =
     persona === "dashboard"
       ? [
@@ -83,6 +83,7 @@ export function notificationItems(persona: Persona, state: PilotState): Notifica
   }
   return rows.map((row) => ({
     ...row,
+    ...notificationMetadata(row, persona, values, now),
     status:
       state.notificationStatuses[persona + ":" + row.id] ??
       (row.id === "welcome" && state.noticeRead ? "read" : row.status),
@@ -162,11 +163,13 @@ export function reconcileNotificationEvents(
     if (events.some((event) => event.id === id)) return;
     const definition = eventDefinitions[kind];
     const values = preferences[definition.persona] ?? {};
+    const topic = kind.endsWith("Message") ? "digital:messages" : kind === "credential" ? "digital:learning" : "digital:operations";
+    const muted = values["notification:topic:" + topic] === "muted";
     events.push({
       id,
       kind,
       occurredAt,
-      channels: channels.filter((channel) => (values[definition.category + ":" + channel] ?? (channel === "In-app" ? "on" : "off")) === "on"),
+      channels: muted ? [] : channels.filter((channel) => (values[definition.category + ":" + channel] ?? (channel === "In-app" ? "on" : "off")) === "on"),
       digest: values.digest ?? "Daily",
       quietHours: values.quietHours === "on",
     });
@@ -197,4 +200,35 @@ export function notificationDeliveryHistory(persona: Persona, state: PilotState)
       detail: event.channels.length ? event.channels.map((channel) => channel === "In-app" ? "In-app: available" : channel + ": simulation only").join(" · ") : "No channels enabled at creation",
       policy: "Email digest: " + event.digest + " · Quiet hours: " + (event.quietHours ? "enabled" : "disabled"),
     })).reverse();
+}
+
+function notificationMetadata(row: NotificationItem, persona: Persona, values: Record<string, string>, now: string): Partial<NotificationItem> {
+  const kind = row.id;
+  const message = kind.includes("message") || kind.startsWith("event:reply:");
+  const category = message ? "Communications" : kind.includes("attendance") || kind.includes("enrollment") ? "Operations" : kind.includes("grade") || kind.startsWith("event:award:") ? "Learning" : "Schedule";
+  const topic = message ? "digital:messages" : category === "Operations" ? "digital:operations" : category === "Learning" ? "digital:learning" : "digital:schedule";
+  const until = values["notification:snooze:" + row.id];
+  const topicState = values["notification:topic:" + topic];
+  return {
+    category,
+    context: "Community Learning Center · " + pilotClass.title,
+    topic,
+    topicState: topicState === "muted" || topicState === "followed" ? topicState : undefined,
+    snoozedUntil: until && Date.parse(until) > Date.parse(now) ? until : undefined,
+    sender: message ? { name: persona === "teaching" ? "Alex Morgan" : "Jordan Williams" } : undefined,
+    groupKey: kind.startsWith("event:reply:") ? topic : undefined,
+    priority: kind === "attendance" || kind === "enrollment" ? "action-required" : "routine",
+    actionLabel: kind === "attendance" ? "Review attendance" : kind === "enrollment" ? "Review enrollment" : undefined,
+  };
+}
+
+export function manageNotification(values: Record<string, string>, item: NotificationItem, action: string, now: string) {
+  const next = { ...values };
+  if (action === "snooze") next["notification:snooze:" + item.id] = new Date(Date.parse(now) + 3600000).toISOString();
+  if (action === "resume") delete next["notification:snooze:" + item.id];
+  if (item.topic) {
+    if (action === "mute" || action === "follow") next["notification:topic:" + item.topic] = action === "mute" ? "muted" : "followed";
+    if (action === "unfollow") delete next["notification:topic:" + item.topic];
+  }
+  return next;
 }

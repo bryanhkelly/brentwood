@@ -205,8 +205,8 @@ export function DropdownMenu({
                 item.destructive ? "text-destructive" : "text-foreground",
               )}
               onClick={() => {
-                onSelect(item.id);
                 hide();
+                onSelect(item.id);
               }}
             >
               {item.icon && (

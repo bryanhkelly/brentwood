@@ -17,7 +17,7 @@ import { Input } from "../ui/input";
 import { Tooltip } from "../ui/tooltip";
 import { Modal } from "../ui/modal";
 import { Popover } from "../ui/popover";
-import { Stack, Inline } from "../ui/layout";
+import { Inline } from "../ui/layout";
 import { Link } from "../ui/link";
 import { NotificationFeed } from "./notification-feed";
 import { cn } from "../../lib/utils";
@@ -580,35 +580,19 @@ export function ProductNotificationLink({
       <Popover
         wide
         label="Notifications"
+        footer={(close) => (
+          <Inline justify="between">
+            <Link href={href} onClick={close}>View all notifications</Link>
+            {preferencesHref && <Link href={preferencesHref} onClick={close}>Preferences</Link>}
+          </Inline>
+        )}
         trigger={(props) => (
           <Button {...props} variant="ghost" size="icon" aria-label={name} className="relative">
             {bell}
           </Button>
         )}
       >
-        {(close) => (
-          <Stack>
-            <NotificationFeed
-              {...feed}
-              filter={filter}
-              onFilterChange={setFilter}
-              compact
-              limit={6}
-              includeDismissed={false}
-              onNavigate={close}
-            />
-            <Inline justify="between">
-              <Link href={href} onClick={close}>
-                View all notifications
-              </Link>
-              {preferencesHref && (
-                <Link href={preferencesHref} onClick={close}>
-                  Preferences
-                </Link>
-              )}
-            </Inline>
-          </Stack>
-        )}
+        {(close) => <NotificationFeed {...feed} filter={filter} onFilterChange={setFilter} compact limit={6} includeDismissed={false} onNavigate={close} />}
       </Popover>
     );
   }

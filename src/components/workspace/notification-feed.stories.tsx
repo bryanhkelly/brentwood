@@ -49,12 +49,14 @@ export const ReadAndDismiss: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText("1 unread update")).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Mark as read: Attendance reminder" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Actions: Attendance reminder" }));
+    await userEvent.click(canvas.getByRole("menuitem", { name: "Mark as read", exact: true }));
     await expect(canvas.getByText("0 unread updates")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Unread" }));
     await expect(canvas.getByText("No unread updates")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "All updates" }));
-    await userEvent.click(canvas.getByRole("button", { name: "Dismiss Attendance reminder" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Actions: Attendance reminder" }));
+    await userEvent.click(canvas.getByRole("menuitem", { name: "Dismiss", exact: true }));
     await expect(canvas.queryByText("Attendance reminder")).not.toBeInTheDocument();
   },
 };

@@ -51,6 +51,7 @@ import {
   changeNotificationStatus,
   markNotificationsRead,
   reconcileNotificationEvents,
+  manageNotification,
 } from "./notification-state";
 import { StaffClass, StaffHome } from "./staff";
 import { extendedPages } from "./extended";
@@ -398,7 +399,12 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     };
   }, [accountValues.theme, accountValues.density, accountValues.motion]);
   const inAccount = path === routes.account.path || path.startsWith(routes.account.path + "/");
-  const notifications = notificationItems(activeRole, state);
+  const [notificationClock, setNotificationClock] = useState(() => new Date().toISOString());
+  useEffect(() => {
+    const timer = setInterval(() => setNotificationClock(new Date().toISOString()), 60000);
+    return () => clearInterval(timer);
+  }, []);
+  const notifications = notificationItems(activeRole, state, accountValues, notificationClock);
   const navEntries =
     activeRole === "dashboard"
       ? [
@@ -881,6 +887,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   } else if (isShared) {
     page = (
       <SharedExperience
+        notificationValues={accountValues}
+        notificationClock={notificationClock}
+        onManageNotification={(item, action) => saveAccountValues(manageNotification(accountValues, item, action, new Date().toISOString()))}
         key={route.kind + activeRole + epoch}
         kind={route.kind as SharedKind}
         persona={activeRole}
@@ -1244,10 +1253,12 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               href={"#" + routes.notifications.path}
               label="Notification inbox"
               key={activeRole}
-              unread={notifications.filter((item) => item.status === "unread").length}
+              unread={notifications.filter((item) => item.status === "unread" && !item.snoozedUntil).length}
               preferencesHref={"#" + accountSectionPath("notifications")}
               feed={{
                 items: notifications,
+                now: notificationClock,
+                onManage: (item, action) => saveAccountValues(manageNotification(accountValues, item, action, new Date().toISOString())),
                 onStatusChange: (id, status) => update(changeNotificationStatus(state, activeRole, id, status)),
                 onReadAll: () => update(markNotificationsRead(state, activeRole)),
               }}

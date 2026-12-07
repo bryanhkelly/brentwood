@@ -37,18 +37,25 @@ export function Timestamp({
   fallback,
   className,
   children,
+  relativeTo,
 }: {
   value: string;
   timeZone?: string;
   fallback?: string;
   className?: string;
   children?: ReactNode;
+  relativeTo?: string;
 }) {
   const settings = useCoreBrentwood();
+  const exact = formatTimestamp(value, timeZone ?? settings.timeZone, settings.locale);
+  const minutes = relativeTo ? Math.round((Date.parse(value) - Date.parse(relativeTo)) / 60000) : NaN;
+  const relative = exact && Number.isFinite(minutes) && Math.abs(minutes) < 1440
+    ? new Intl.RelativeTimeFormat(settings.locale, { numeric: "auto", style: "short" }).format(Math.abs(minutes) < 60 ? minutes : Math.round(minutes / 60), Math.abs(minutes) < 60 ? "minute" : "hour")
+    : null;
   return (
-    <time dateTime={value} className={cn("tabular-nums", className)}>
+    <time dateTime={value} title={relative ? exact ?? undefined : undefined} className={cn("tabular-nums", className)}>
       {children}
-      {formatTimestamp(value, timeZone ?? settings.timeZone, settings.locale) ??
+      {relative ?? exact ??
         fallback ??
         settings.strings.recordedTimeUnavailable}
     </time>
