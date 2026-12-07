@@ -1,7 +1,7 @@
 import type { NotificationItem } from "@becomuna/brentwood";
 import type { Persona } from "./persona.ts";
 import type { PilotState } from "./state.ts";
-import { routes } from "./routes.ts";
+import { calendarPath, routes } from "./routes.ts";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning.ts";
 import { homeEditorial } from "./home-editorial.ts";
 
@@ -86,6 +86,13 @@ export function notificationItems(
       rows.push(
         item("editorial:" + editorial.id, editorial.title, editorial.subtitle ?? "", routes[persona].path, now),
       );
+    }
+  }
+  // In-app invitation projection; no external delivery is implied.
+  if (values["Calendar & scheduling:In-app"] !== "off") {
+    for (const event of state.calendarEvents ?? []) {
+      if (!event.invitees.includes(persona) || event.cancelled || event.responses?.[persona]) continue;
+      rows.push(item("calendar-invite:" + event.id, "Calendar invitation", event.title, calendarPath(event.date, event.id)));
     }
   }
   for (const event of state.notificationEvents) {

@@ -11,6 +11,7 @@ import {
   Checkbox,
   Select,
   ScheduleConflictList,
+  SchedulingAssistant,
   Drawer,
   Field,
   Input,
@@ -29,6 +30,7 @@ import { launchSchedule } from "../../src/reference/fixtures/site-launch-state";
 import { personas, type Persona } from "./persona";
 import {
   calendarOccurrences,
+  commonAvailability,
   exportCalendarIcs,
   respondToCalendarEvent,
   restoreCalendarEvents,
@@ -347,6 +349,7 @@ export function ReferenceCalendar({
   const setOpened = (id?: string) => go(calendarPath(date, id, scope));
   const [draft, setDraft] = useState<PersonalCalendarEvent>();
   const [error, setError] = useState("");
+  const [showAvailability, setShowAvailability] = useState(false);
   const events = projectCalendar(state, persona);
   const scopedEvents = scope ? events.filter((entry) => entry.scopes?.includes(scope)) : events;
   const rows = scopedEvents.filter(
@@ -389,6 +392,17 @@ export function ReferenceCalendar({
             minute(visibleDraft.end) > event.startMinute,
         )
       : [];
+  const participants = visibleDraft ? [persona, ...visibleDraft.invitees].map((participant) => ({
+    id: participant,
+    name: personaNames[participant],
+    busy: projectCalendar(state, participant)
+      .filter((entry) => entry.date === visibleDraft.date && !entry.cancelled && entry.seriesId !== visibleDraft.id &&
+        !entry.title.endsWith(" (Declined)") && entry.sourceLabel !== "Observances")
+      .flatMap((entry) => entry.allDay ? [{ start: 0, end: 1440 }] :
+        entry.startMinute !== undefined && entry.endMinute !== undefined ? [{ start: entry.startMinute, end: entry.endMinute }] : []),
+  })) : [];
+  const duration = visibleDraft ? minute(visibleDraft.end) - minute(visibleDraft.start) : 0;
+  const suggestions = commonAvailability(participants, duration).slice(0, 8);
   function navigate(delta: number) {
     if (view === "month") {
       const next = day(first);
@@ -401,6 +415,7 @@ export function ReferenceCalendar({
   function edit(value: PersonalCalendarEvent) {
     setOpened(undefined);
     setError("");
+    setShowAvailability(false);
     setDraft(value);
   }
   function save() {
@@ -458,15 +473,7 @@ export function ReferenceCalendar({
         : view === "day"
           ? [date]
           : week.map((day) => day.date);
-    const blob = new Blob([exportCalendarIcs(rows.filter((entry) => dates.includes(entry.date)))], {
-      type: "text/calendar;charset=utf-8",
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "brentwood-calendar.ics";
-    link.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadCalendar(rows.filter((entry) => dates.includes(entry.date)));
   }
   function cancelEvent() {
     if (!personal) return;
@@ -795,6 +802,21 @@ export function ReferenceCalendar({
                       ))}
                   </Stack>
                 </Panel>
+                {!draft.allDay && (
+                  <Panel title="Scheduling assistant" description="Check fictional participants' recorded availability from 8 AM–6 PM Pacific. No room reservation is made.">
+                    <Stack>
+                      <Button variant="outline" aria-expanded={showAvailability} onClick={() => setShowAvailability((value) => !value)}>{showAvailability ? "Hide availability" : "Find a time"}</Button>
+                      {showAvailability && (
+                        <SchedulingAssistant participants={participants}
+                          slots={Array.from({ length: 20 }, (_, index) => ({ minute: 480 + index * 30, label: clock(480 + index * 30) }))}
+                          suggestions={suggestions.map((start) => ({ minute: start, label: clock(start) + "–" + clock(start + duration) }))}
+                          selected={minute(draft.start)} timezone="Pacific time"
+                          onSelect={(start) => setDraft({ ...draft, start: clock(start), end: clock(start + duration) })}
+                        />
+                      )}
+                    </Stack>
+                  </Panel>
+                )}
                 {error && (
                   <Typography as="p" tone="muted">
                     {error}
@@ -813,6 +835,16 @@ export function ReferenceCalendar({
       }
     />
   );
+}
+
+function downloadCalendar(entries: readonly Entry[]) {
+  const blob = new Blob([exportCalendarIcs(entries)], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "brentwood-calendar.ics";
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function calendarDestination(entry: Entry, scope?: CalendarScope) {
@@ -849,7 +881,7 @@ function calendarRelatedLinks(entry: Entry) {
 /** Full record experience uses the same role-filtered projection as calendar previews. */
 export function CalendarRecordExperience({ id, persona, state, scope }: { id: string; persona: Persona; state: PilotState; scope?: CalendarScope }) {
   const [tab, setTab] = useState("overview");
-  const entry = projectCalendar(state, persona).find((item) => item.id === id);
+  const entry = projectCalendar(state, persona).find((item) => item.id === id && (!scope || item.scopes?.includes(scope)));
   const personal = visiblePersonalEvents(state.calendarEvents ?? [], persona).find(
     (event) => event.id === entry?.seriesId,
   );
@@ -891,23 +923,19 @@ export function CalendarRecordExperience({ id, persona, state, scope }: { id: st
                 ],
                 status: { label: entry.cancelled ? "Cancelled" : "Scheduled", tone: entry.cancelled ? "neutral" as const : "info" as const },
                 ...(entry.description ? { agenda: <Typography as="p">{entry.description}</Typography> } : {}),
+                ...(entry.organizer ? { hosts: { rows: [{ id: "organizer", name: entry.organizer, role: "Organizer" }] } } : {}),
               },
             }
           : { kind: "restricted", message: "This event is unavailable in your current workspace." }
       }
-      actions={
-        entry?.destination ? (
-          <Link href={"#" + entry.destination}>
-            {entry.sourceLabel === "Classes"
-              ? "Open class"
-              : entry.sourceLabel === "Study groups"
-                ? entry.destination === routes.studyGroup.path
-                  ? "Open study group"
-                  : "Study group permissions"
-                : "Open appointment"}
-          </Link>
-        ) : undefined
-      }
+      actions={entry && (
+        <Inline>
+          {calendarRelatedLinks(entry).map((link) => <Link key={link.href} href={link.href}>{link.label}</Link>)}
+          {entry.sourceLabel === "Professional services" && entry.destination && <Link href={"#" + entry.destination}>Open appointment</Link>}
+          {!entry.cancelled && <Button variant="outline" onClick={() => downloadCalendar([entry])}>Add to calendar (.ics)</Button>}
+          {personal && !personal.cancelled && <Link href={"#" + back}>Manage invitation or event</Link>}
+        </Inline>
+      )}
       overviewContent={
         entry && (
           <Panel title="Calendar context">

@@ -215,3 +215,11 @@ export function exportCalendarIcs(
       .join("\r\n") + "\r\n"
   );
 }
+
+/** Free/busy computation carries no private event titles or identifiers. */
+export type BusyInterval = { start: number; end: number };
+export function commonAvailability(participants: readonly { busy: readonly BusyInterval[] }[], duration: number, start = 480, end = 1080) {
+  if (!Number.isInteger(duration) || duration <= 0 || duration > end - start) return [];
+  return Array.from({ length: Math.max(0, Math.floor((end - start - duration) / 30) + 1) }, (_, i) => start + i * 30)
+    .filter((minute) => participants.every((participant) => participant.busy.every((busy) => minute >= busy.end || minute + duration <= busy.start)));
+}

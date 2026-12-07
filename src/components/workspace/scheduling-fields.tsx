@@ -376,3 +376,42 @@ export const TimezoneField = TimeZoneField;
 
 /** @deprecated Use TimeZoneOption. Same canonical type; retained for V1 migration. */
 export type TimezoneOption = TimeZoneOption;
+
+/** Owner-provided free/busy matrix; never discloses the contents of another person's calendar. */
+export function SchedulingAssistant({
+  participants, slots, suggestions, selected, onSelect, timezone,
+}: {
+  participants: readonly { id: string; name: string; busy: readonly { start: number; end: number }[] }[];
+  slots: readonly { minute: number; label: string }[];
+  suggestions: readonly { minute: number; label: string }[];
+  selected?: number;
+  onSelect: (minute: number) => void;
+  timezone: string;
+}) {
+  return (
+    <Stack>
+      <Typography variant="caption" tone="muted">{timezone} · Free/busy only</Typography>
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
+      <div className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring" role="region" aria-label="Participant availability" tabIndex={0}>
+        <table className="w-full min-w-max border-collapse text-xs">
+          <thead><tr><th scope="col" className="border border-border p-2 text-start">Participant</th>
+            {slots.map((slot) => <th key={slot.minute} scope="col" className="border border-border p-2">{slot.label}</th>)}
+          </tr></thead>
+          <tbody>{participants.map((person) => (
+            <tr key={person.id}>
+              <th scope="row" className="border border-border p-2 text-start">{person.name}</th>
+              {slots.map((slot) => {
+                const busy = person.busy.some((interval) => interval.start < slot.minute + 30 && interval.end > slot.minute);
+                return <td key={slot.minute} className={busy ? "border border-border bg-muted p-2 text-muted-foreground" : "border border-border bg-card p-2"}>{busy ? "Busy" : "Free"}</td>;
+              })}
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
+      <Typography as="h3" variant="subheading">Suggested times</Typography>
+      {suggestions.length ? <Inline>{suggestions.map((slot) => (
+        <Button key={slot.minute} variant={selected === slot.minute ? "outline-selected" : "outline"} aria-pressed={selected === slot.minute} onClick={() => onSelect(slot.minute)}>{slot.label}</Button>
+      ))}</Inline> : <EmptyState title="No common available times" description="Try another date or shorter duration." />}
+    </Stack>
+  );
+}
