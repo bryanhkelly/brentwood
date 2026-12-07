@@ -1,0 +1,3 @@
+# Program creation and guided workflow discoverability — 2026-12-07
+
+Programs now exposes Create program, a resumable purpose/audience, experience/delivery and review flow. Confirmation creates a persisted internal planning record with profile-derived admission defaults and returns to the Programs workspace with that record selected. It does not create a live offering, enrollment or class. Existing pilot deployment configuration is retained. Academic year and Program Catalog now have links from site Operations. No additional primary navigation entries or reference-level styling overrides. Route, state and browser assertions added; CI remains the execution gate.

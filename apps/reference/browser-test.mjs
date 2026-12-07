@@ -852,6 +852,23 @@ try {
   await page.getByRole("link", { name: "Operations", exact: true }).click();
   await page.waitForURL("**/#/organizations/community/sites/center?tab=operations");
   await page.getByRole("heading", { name: "Public presence", exact: true }).waitFor();
+  await page.getByRole("link", { name: "Programs and classes", exact: true }).click();
+  await page.getByRole("button", { name: "Create program", exact: true }).click();
+  assert.equal(await page.getByRole("button", { name: "Continue", exact: true }).isDisabled(), true);
+  await page.getByLabel("Program name").fill("Community digital confidence");
+  await page.getByLabel("Purpose and learning outcomes").fill("Practice safe and confident digital participation.");
+  await page.getByLabel("Intended audience").fill("Adult learners");
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByLabel("Learning experience").selectOption("workshop");
+  await page.reload();
+  assert.equal(await page.getByLabel("Learning experience").inputValue(), "workshop");
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("button", { name: "Create program", exact: true }).click();
+  await page.getByText("Planning · not published", { exact: true }).waitFor();
+  await page.reload();
+  await page.getByText("Planning · not published", { exact: true }).waitFor();
+  await page.goto(origin + "/#/organizations/community/sites/center?tab=operations");
+
   await page.reload();
   await page.getByRole("heading", { name: "Site administration", exact: true }).waitFor();
   await page.getByRole("link", { name: "Enrollment operations", exact: true }).click();

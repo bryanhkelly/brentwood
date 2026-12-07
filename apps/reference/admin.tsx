@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { intakeFacts, type IntakeKey } from "./intake-records";
+import { programProfiles } from "./program-plan-state";
 import {
   Button,
   Link,
@@ -120,6 +121,7 @@ export function AdminExperience({
   onPeopleConfigurationChange?: (value: string) => void;
 }) {
   const [query, setQuery] = useState("");
+  const [selectedProgram, setSelectedProgram] = useState(recordId ?? "digital");
   const [tab, setTab] = useState(siteTab ?? "overview");
   const [view, setView] = useState<EnrollmentQueueView["id"]>("applications");
   const [review, setReview] = useState<string | null>(initialReview ?? null);
@@ -766,6 +768,8 @@ export function AdminExperience({
                   <Panel title="Learning and participants" description="Manage the learning offered at this site and the people who participate.">
                     <Stack>
                       <Link href={"#" + routes.programs.path}>Programs and classes</Link>
+                      <Link href={"#" + routes.schoolYears.path}>Academic year</Link>
+                      <Link href={"#" + routes.catalog.path}>Program Catalog</Link>
                       <Link href={"#" + enrollmentPath("siteHome")}>Enrollment operations</Link>
                       <Link href={"#" + policyPath}>{policyPath.endsWith("/setup") ? "Set up enrollment" : "Enrollment settings"}</Link>
                       <Link href={"#" + routes.faculty.path}>Faculty and onboarding</Link>
@@ -873,15 +877,23 @@ export function AdminExperience({
           }
         />
       );
-    case "programs":
+    case "programs": {
+      const planned = state.programPlans.find((item) => item.id === selectedProgram);
       return (
         <ProgramAdministrationPage
-          programs={[{ id: "digital", name: program }]}
-          selectedProgramId="digital"
-          onProgramChange={() => undefined}
-          program={{ name: program, description: pilotClass.description, facts: record.facts }}
+          programs={[{ id: "digital", name: program }, ...state.programPlans.map((item) => ({ id: item.id, name: item.title }))]}
+          selectedProgramId={planned?.id ?? "digital"}
+          onProgramChange={setSelectedProgram}
+          program={planned ? { name: planned.title, description: planned.description, facts: [
+            { label: "Status", value: "Planning · not published" },
+            { label: "Experience", value: programProfiles[planned.profile].label },
+            { label: "Admission", value: planned.admission },
+            { label: "Delivery", value: planned.delivery },
+            { label: "Intended audience", value: planned.audience },
+            { label: "Planning notes", value: planned.notes || "None recorded" },
+          ] } : { name: program, description: pilotClass.description, facts: record.facts }}
           offerings={
-            matches(program)
+            !planned && matches(program)
               ? [
                   {
                     id: "pilot",
@@ -898,16 +910,21 @@ export function AdminExperience({
           }
           query={query}
           onQueryChange={setQuery}
+          onCreateProgram={() => go("/programs/create")}
+          notice={planned ? <Notice>This program is a planning record. Curriculum adoption, delivery authorization and class creation are not yet configured.</Notice> : undefined}
           related={
             <Inline>
-              <Button onClick={to("program")}>Open program profile</Button>
-              <Button variant="outline" onClick={() => go(state.deploymentPlan ? routes.catalog.path : "/catalog/setup")}>
-                {state.deploymentPlan ? "Program delivery settings" : "Set up local program"}
-              </Button>
+              {planned ? <Button variant="outline" onClick={() => go(routes.catalog.path)}>Explore curriculum</Button> : <>
+                <Button onClick={to("program")}>Open program profile</Button>
+                <Button variant="outline" onClick={() => go(state.deploymentPlan ? routes.catalog.path : "/catalog/setup")}>
+                  {state.deploymentPlan ? "Program delivery settings" : "Set up local program"}
+                </Button>
+              </>}
             </Inline>
           }
         />
       );
+    }
     case "program":
       return (
         <ProgramProfilePage

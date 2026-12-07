@@ -33,6 +33,7 @@ export type ProgramAdministrationPageProps = {
   onQueryChange: (query: string) => void;
   filters?: ReactNode;
   onClear?: () => void;
+  onCreateProgram?: () => void;
   onAdd?: () => void;
   onEdit?: (id: string) => void;
   overlays?: ReactNode;
@@ -55,6 +56,7 @@ export function ProgramAdministrationPage({
   onQueryChange,
   filters,
   onClear,
+  onCreateProgram,
   onAdd,
   onEdit,
   overlays,
@@ -73,6 +75,7 @@ export function ProgramAdministrationPage({
         titleId={titleId}
         title="Program administration"
         subtitle="Manage the program portfolio and its site-specific offerings."
+        actions={onCreateProgram && <Button onClick={onCreateProgram}>Create program</Button>}
       />
       <QueryState loading={loading && "Loading programs…"} error={error} onRetry={onRetry}>
         <Stack gap="relaxed">

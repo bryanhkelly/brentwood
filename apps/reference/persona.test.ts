@@ -217,3 +217,10 @@ test("virtual meeting preserves persona and class navigation context", () => {
   assert.equal(currentPrimaryPath("dashboard", routes.virtualMeeting.path), routes.learning.path);
   assert.equal(currentPrimaryPath("teaching", routes.virtualMeeting.path), routes.myTeaching.path);
 });
+
+test("program creation and planned record selection belong to Programs", () => {
+  assert.equal(resolveRoute("/programs/create").kind, "programs");
+  assert.equal(routePersona(resolveRoute("/programs/create")), "siteHome");
+  assert.equal(currentPrimaryPath("siteHome", "/programs/create"), routes.programs.path);
+  assert.deepEqual(resolveRoute("/programs?program=program-1"), { kind: "programs", create: false, recordId: "program-1" });
+});

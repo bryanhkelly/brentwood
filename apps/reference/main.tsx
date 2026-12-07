@@ -120,6 +120,7 @@ import { LicensingExperience, CurriculumPurchase } from "./licensing";
 import { EducatorDelivery, EducatorLearnerClass, EducatorRegistration } from "./educator-delivery";
 import { CatalogExperience } from "./catalog";
 import { ProgramClassSetup } from "./program-class-setup";
+import { ProgramCreateSetup } from "./program-create-setup";
 import { OutreachExperience } from "./outreach";
 import { CampaignExperience } from "./campaigns";
 import {
@@ -2292,6 +2293,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         onOpenPortfolioItem={(id) => navigate(educatorClassPath(id, "registration"))}
       />
     );
+  } else if (route.kind === "programs" && route.create) {
+    page = <ProgramCreateSetup state={state} update={update} go={navigate} />;
   } else if (isAdmin) {
     page = (
       <AdminExperience

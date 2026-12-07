@@ -1,5 +1,6 @@
 import { restoreParticipantIntelligence, type ParticipantIntelligenceState } from "./participant-intelligence.ts";
 import { restoreWorkDrafts, type WorkDrafts } from "./work-drafts.ts";
+import { restoreProgramPlans, type ProgramPlan } from "./program-plan-state.ts";
 import { restoreSchoolYear, type SchoolYearPlan } from "./school-year-state.ts";
 import { restoreIntakeRecords, type IntakeRecords } from "./intake-records.ts";
 import { initialResources, restoreResources, type ResourceState } from "./resource-state.ts";
@@ -200,6 +201,7 @@ export type PilotState = {
   deploymentPlan?: LocalDeploymentPlan;
   classCurriculumVersion: number | null;
   campaigns: CampaignRecord[];
+  programPlans: ProgramPlan[];
   outreachPlans: OutreachRecord[];
   outreachHandoff: number | null;
   classroom: ClassroomProjection;
@@ -339,6 +341,7 @@ export function initialState(): PilotState {
     deploymentCurriculumVersion: null,
     classCurriculumVersion: null,
     campaigns: [],
+    programPlans: [],
     outreachPlans: [],
     outreachHandoff: null,
     classroom: initialClassroom,
@@ -510,6 +513,7 @@ export function restoreState(raw: string | null): PilotState {
       classCurriculumVersion,
       authoredCourses: restoreAuthoredCourses(value.authoredCourses),
       campaigns: restoreCampaigns(value.campaigns),
+      programPlans: restoreProgramPlans(value.programPlans),
       outreachPlans,
       outreachHandoff: eligibleCampaign(outreachPlans, value.outreachHandoff)?.id ?? null,
       classroom: restoreClassroom(value.classroom),

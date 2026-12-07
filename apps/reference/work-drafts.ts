@@ -3,7 +3,7 @@ export type WorkDraft = Record<string, string>;
 export type WorkDrafts = Record<string, WorkDraft>;
 
 const keyPattern =
-  /^(?:siteHome:campaign-setup:community|siteHome:school-year-setup:community|siteHome:program-setup:community|practice:class-setup:proposal|registrar:enrollment-policy:community|(?:dashboard|family):registration:demo-(?:after-school|secondary|ministry)|siteHome:faculty-invite:(?:center|east-bay)|practice:faculty-onboarding:(?:center|east-bay)|(?:dashboard|teaching):(?:assignment-author|assignment-response|assignment-grade|assignment-revision|assessment-response|message-reply|message-compose):[a-zA-Z0-9:-]{1,120})$/;
+  /^(?:siteHome:program-create:community|siteHome:campaign-setup:community|siteHome:school-year-setup:community|siteHome:program-setup:community|practice:class-setup:proposal|registrar:enrollment-policy:community|(?:dashboard|family):registration:demo-(?:after-school|secondary|ministry)|siteHome:faculty-invite:(?:center|east-bay)|practice:faculty-onboarding:(?:center|east-bay)|(?:dashboard|teaching):(?:assignment-author|assignment-response|assignment-grade|assignment-revision|assessment-response|message-reply|message-compose):[a-zA-Z0-9:-]{1,120})$/;
 const fieldsAllowed = new Set([
   "title",
   "instructions",
@@ -30,6 +30,9 @@ const fieldsAllowed = new Set([
   "tuition",
   "notes",
   "version",
+  "profile",
+  "description",
+  "admission",
   "placement",
   "audience",
   "sender",

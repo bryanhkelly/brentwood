@@ -856,7 +856,11 @@ export function resolveRoute(path: string) {
     if (siteTabs.some((item) => item === tab)) return { kind: "site", tab } as const;
     return { kind: "missing" } as const;
   }
-  if (path === routes.programs.path) return { kind: "programs" } as const;
+  if (path === "/programs/create") return { kind: "programs", create: true } as const;
+  if (recordPath === routes.programs.path) {
+    const id = new URLSearchParams(recordQuery).get("program");
+    return { kind: "programs", create: false, ...(id && /^program-[1-9]\d*$/.test(id) ? { recordId: id } : {}) } as const;
+  }
   if (recordPath === routes.program.path)
     return { kind: "program", ...recordTab(recordQuery, ["overview", "offerings", "deployments", "faculty", "calendar"]) } as const;
   if (path === routes.deployments.path) return { kind: "deployments" } as const;

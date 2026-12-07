@@ -2551,3 +2551,15 @@ test("community demand is opt-in, scoped and suppressed below five topic contrib
   assert.ok(!JSON.stringify(demand).includes("private text"));
   assert.ok(aggregateLearningDemand({ ...profiles, p4: { ...emptyParticipantProfile(), shareAggregate: false } }, placements, ["demo-finance"]).every((row) => row.value === null));
 });
+
+test("program planning records validate, retain profile defaults and restore without creating classes", async () => {
+  const { restoreProgramPlan } = await import("./program-plan-state.ts");
+  const plan = restoreProgramPlan({ id: "program-1", title: "Workshop", description: "Practice digital skills", audience: "Adults", profile: "workshop", delivery: "Online", notes: "" });
+  assert.ok(plan);
+  assert.equal(plan.admission, "Direct registration");
+  assert.equal(restoreProgramPlan({ ...plan, profile: "unknown" }), undefined);
+  const seed = initialState();
+  const restored = restoreState(JSON.stringify({ ...seed, programPlans: [plan, plan] }));
+  assert.deepEqual(restored.programPlans, [plan]);
+  assert.deepEqual(restored.ecosystem, seed.ecosystem);
+});
