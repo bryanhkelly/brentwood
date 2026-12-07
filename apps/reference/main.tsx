@@ -847,7 +847,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         enrollmentOpen={state.launch.enrollment}
         programs={websiteProgramProjection(state)}
         onReturn={() => navigate(routes.websiteBrand.path)}
-        onRegistration={() => navigate(routes.registration.path)}
+        onRegistration={(id) =>
+          navigate(id === "digital" ? routes.registration.path : educatorClassPath(id, "registration"))
+        }
       />
     );
   } else {
