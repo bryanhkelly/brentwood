@@ -1,8 +1,10 @@
-import { useId, useState, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { ArrowUp, History } from "lucide-react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
-import { Inline, Stack, Surface } from "../ui/layout";
-import { Select } from "../ui/select";
+import { Inline, Stack } from "../ui/layout";
+import { DropdownMenu } from "../ui/menu";
+import { Tooltip } from "../ui/tooltip";
 import { Input } from "../ui/input";
 import { ProductIcon } from "../ui/product-icon";
 import { Textarea } from "../ui/textarea";
@@ -163,6 +165,8 @@ type ConversationProps = {
   messages: readonly (ComponentProps<typeof AssistantMessage> & { id: string; content?: ReactNode })[];
   activities?: ReactNode;
   preferences?: ReactNode;
+  onOpenPreferences?: () => void;
+  attachmentCount?: number;
   attachments?: ReactNode;
   draft: string;
   suggestions: readonly string[];
@@ -195,7 +199,9 @@ function AssistantConversation({
   messages,
   activities,
   preferences,
+  onOpenPreferences,
   attachments,
+  attachmentCount = 0,
   draft,
   suggestions,
   onDraftChange,
@@ -209,125 +215,300 @@ function AssistantConversation({
   onClose,
 }: ConversationProps) {
   const titleId = useId();
+  const historyId = useId();
   const [confirm, setConfirm] = useState<string | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [showActivities, setShowActivities] = useState(false);
-  const [showPreferences, setShowPreferences] = useState(false);
-  const [showAttachments, setShowAttachments] = useState(false);
-  const visibleThreads = threads.filter(
-    (thread) => thread.id === activeId || thread.title.toLowerCase().includes(query.trim().toLowerCase()),
+  const [historyOpen, setHistoryOpen] = useState(
+    () => mode === "workspace" && typeof window !== "undefined" && window.matchMedia("(min-width: 1280px)").matches,
   );
+  const [view, setView] = useState<"conversation" | "activities" | "preferences">("conversation");
+  const [showAttachments, setShowAttachments] = useState(false);
+  const stream = useRef<HTMLDivElement>(null);
+  const composer = useRef<HTMLTextAreaElement>(null);
+  const visibleThreads = threads.filter((thread) => thread.title.toLowerCase().includes(query.trim().toLowerCase()));
   const pending = messages.find((message) => message.proposal?.id === confirm)?.proposal;
-  const body = (
-    <Stack gap="relaxed">
-      <Typography as="p" variant="caption" tone="muted">
-        {context}
-      </Typography>
-      <Inline justify="between">
-        <Button variant="outline" size="sm" onClick={onNew}>
-          <ProductIcon name="add" /> New conversation
-        </Button>
-        {threads.length > 0 && (
-          <Button variant="ghost" size="sm" onClick={() => setDeleteOpen(true)}>
-            <ProductIcon name="remove" /> Delete conversation
-          </Button>
-        )}
-      </Inline>
-      {threads.length > 0 && (
+  const current = threads.find((thread) => thread.id === activeId);
+  const lastMessageId = messages.at(-1)?.id;
+  useEffect(() => {
+    if (view === "conversation" && stream.current) stream.current.scrollTop = stream.current.scrollHeight;
+  }, [activeId, lastMessageId, view]);
+  function choose(id: string) {
+    onChoose(id);
+    setView("conversation");
+    setShowAttachments(false);
+    if (mode === "panel" || !window.matchMedia("(min-width: 1280px)").matches) setHistoryOpen(false);
+  }
+  function newConversation() {
+    onNew();
+    setView("conversation");
+    setShowAttachments(false);
+    if (mode === "panel" || !window.matchMedia("(min-width: 1280px)").matches) setHistoryOpen(false);
+  }
+  const history = (
+    <section
+      id={historyId}
+      aria-label="Conversation history"
+      className="min-h-0 min-w-0 overflow-y-auto border-border p-3"
+    >
+      <Stack gap="compact">
+        <Typography as="h2" variant="subheading">
+          Conversations
+        </Typography>
         <Field label="Search conversations">
-          <Input value={query} onChange={(event) => setQuery(event.target.value)} />
+          <Input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search history"
+          />
         </Field>
-      )}
-      {threads.length > 0 && (
-        <Field label="Conversation history">
-          <Select value={activeId} onChange={(event) => onChoose(event.target.value)}>
-            {visibleThreads.map((thread) => (
-              <option key={thread.id} value={thread.id}>
-                {thread.title}
-              </option>
-            ))}
-          </Select>
-        </Field>
-      )}
-      {enabled && activities && (
-        <>
-          <Button variant="outline" aria-expanded={showActivities} onClick={() => setShowActivities(!showActivities)}>
-            My activities
-          </Button>
-          {showActivities && activities}
-        </>
-      )}
-      {preferences && (
-        <>
-          <Button
-            variant="outline"
-            aria-expanded={showPreferences}
-            onClick={() => setShowPreferences(!showPreferences)}
-          >
-            Ask preferences
-          </Button>
-          {showPreferences && preferences}
-        </>
-      )}
-      {!enabled ? (
-        <Notice tone="info">Ask is turned off in your AI assistance preferences.</Notice>
-      ) : (
-        <>
-          {messages.length === 0 && (
-            <Stack>
-              <Typography as="h2" variant="section">
-                What can I help you with?
-              </Typography>
-              {suggestions.map((suggestion) => (
-                <Button key={suggestion} variant="outline" onClick={() => onDraftChange(suggestion)}>
-                  {suggestion}
-                </Button>
-              ))}
-            </Stack>
-          )}
-          <section aria-label="Conversation" aria-live="polite">
-            <Stack>
-              {messages.map(({ id, content, ...message }) => (
-                <Stack key={id}>
-                  <AssistantMessage {...message} onReview={setConfirm} onDecline={onDecline} />
-                  {content}
-                </Stack>
-              ))}
-            </Stack>
-          </section>
-          {attachments && (
-            <>
+        {visibleThreads.length === 0 && (
+          <Typography as="p" variant="caption" tone="muted">
+            {threads.length ? "No conversations match your search." : "Your conversations will appear here."}
+          </Typography>
+        )}
+        <ul className="space-y-1">
+          {visibleThreads.map((thread) => (
+            <li key={thread.id}>
               <Button
-                variant="outline"
-                aria-expanded={showAttachments}
-                onClick={() => setShowAttachments(!showAttachments)}
+                variant={thread.id === activeId ? "secondary" : "ghost"}
+                aria-current={thread.id === activeId ? "true" : undefined}
+                className="w-full justify-start text-start font-normal"
+                onClick={() => choose(thread.id)}
               >
-                Add attachments
+                {thread.title}
               </Button>
-              {showAttachments && attachments}
+            </li>
+          ))}
+        </ul>
+      </Stack>
+    </section>
+  );
+  const toolbar = (
+    <header className="shrink-0 border-b border-border px-3 py-2">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-1">
+        <Typography as={mode === "panel" ? "h2" : "h1"} id={titleId} variant="section">
+          {title}
+        </Typography>
+        <Inline gap="none">
+          <Tooltip content="New conversation" describe={false}>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="New conversation"
+              onClick={newConversation}
+              disabled={!enabled}
+            >
+              <ProductIcon name="edit" />
+            </Button>
+          </Tooltip>
+          <Tooltip content="Conversation history" describe={false}>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Conversation history"
+              aria-expanded={historyOpen}
+              aria-controls={historyOpen ? historyId : undefined}
+              onClick={() => setHistoryOpen(!historyOpen)}
+            >
+              <History aria-hidden="true" />
+            </Button>
+          </Tooltip>
+          <DropdownMenu
+            label="Ask options"
+            iconOnly
+            appearance="ghost"
+            items={[
+              ...(enabled && activities ? [{ id: "activities", label: "My activities" }] : []),
+              ...(onOpenPreferences || preferences ? [{ id: "preferences", label: "Ask preferences" }] : []),
+              ...(current
+                ? [{ id: "delete", label: "Delete conversation", destructive: true, separatorBefore: true }]
+                : []),
+            ]}
+            onSelect={(id) => {
+              if (id === "activities") setView("activities");
+              if (id === "preferences") {
+                if (onOpenPreferences) onOpenPreferences();
+                else setView("preferences");
+              }
+              if (id === "delete") setDeleteOpen(true);
+            }}
+          />
+          {mode === "panel" && (
+            <>
+              <Tooltip content="Open full Ask workspace" describe={false}>
+                <Button variant="ghost" size="icon" aria-label="Open full Ask workspace" onClick={onExpand}>
+                  <ProductIcon name="focus" />
+                </Button>
+              </Tooltip>
+              <Tooltip content="Close Ask" describe={false}>
+                <Button variant="ghost" size="icon" aria-label="Close Ask" onClick={onClose}>
+                  <ProductIcon name="close" />
+                </Button>
+              </Tooltip>
             </>
           )}
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (draft.trim()) onSubmit();
-            }}
-          >
-            <Field label="Message Ask">
-              <Textarea value={draft} onChange={(event) => onDraftChange(event.target.value)} maxLength={4000} />
-            </Field>
-            <ActionFooter>
-              <Button type="submit" disabled={!draft.trim()}>
-                Send message
-              </Button>
-            </ActionFooter>
-          </form>
+        </Inline>
+      </div>
+      <Typography as="p" variant="caption" tone="muted" className="break-words">
+        {context}
+      </Typography>
+    </header>
+  );
+  const conversation = (
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+      {view !== "conversation" ? (
+        <div className="min-h-0 flex-1 overflow-y-auto p-3">
+          <Stack>
+            <Button variant="ghost" onClick={() => setView("conversation")}>
+              <ProductIcon name="back" /> Back to conversation
+            </Button>
+            {view === "activities" ? activities : preferences}
+          </Stack>
+        </div>
+      ) : !enabled ? (
+        <div className="p-3">
+          <Notice tone="info">Ask is turned off in your AI assistance preferences.</Notice>
+        </div>
+      ) : (
+        <>
+          <div ref={stream} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4">
+            <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col">
+              {messages.length === 0 ? (
+                <div className="my-auto py-6">
+                  <Stack align="center" gap="relaxed">
+                    <ProductIcon name="ai" size="display" className="text-muted-foreground" />
+                    <Typography as="h2" variant="section" className="text-center">
+                      What can I help you with?
+                    </Typography>
+                    <Typography as="p" variant="caption" tone="muted" className="text-center">
+                      Explore, learn and get things done.
+                    </Typography>
+                    <Stack gap="compact" className="w-full max-w-md">
+                      {suggestions.slice(0, 3).map((suggestion) => (
+                        <Button
+                          key={suggestion}
+                          variant="ghost"
+                          className="w-full justify-between text-start font-normal"
+                          onClick={() => {
+                            onDraftChange(suggestion);
+                            composer.current?.focus();
+                          }}
+                        >
+                          <span className="min-w-0">{suggestion}</span>
+                          <ArrowUp aria-hidden="true" />
+                        </Button>
+                      ))}
+                    </Stack>
+                  </Stack>
+                </div>
+              ) : (
+                <section aria-label="Conversation" aria-live="polite">
+                  <Stack gap="relaxed">
+                    {messages.map(({ id, content, ...message }) => (
+                      <Stack key={id} gap="compact">
+                        <AssistantMessage {...message} onReview={setConfirm} onDecline={onDecline} />
+                        {content}
+                      </Stack>
+                    ))}
+                  </Stack>
+                </section>
+              )}
+            </div>
+          </div>
+          <div className="shrink-0 px-3 pb-3">
+            <div className="mx-auto max-w-3xl">
+              <form
+                className="border border-input bg-card"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  if (draft.trim()) {
+                    onSubmit();
+                    setShowAttachments(false);
+                    composer.current?.focus();
+                  }
+                }}
+              >
+                {showAttachments && attachments && (
+                  <div className="max-h-44 overflow-y-auto border-b border-border p-3">{attachments}</div>
+                )}
+                <Textarea
+                  ref={composer}
+                  aria-label="Message Ask"
+                  placeholder="Ask anything..."
+                  rows={2}
+                  value={draft}
+                  onChange={(event) => onDraftChange(event.target.value)}
+                  maxLength={4000}
+                  className="min-h-16 resize-none border-0"
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                      event.preventDefault();
+                      if (draft.trim()) event.currentTarget.form?.requestSubmit();
+                    }
+                  }}
+                />
+                <div className="flex flex-wrap items-center justify-between gap-1 p-2">
+                  <Inline gap="compact">
+                    {attachments && (
+                      <Tooltip content="Add attachments" describe={false}>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label="Add attachments"
+                          aria-expanded={showAttachments}
+                          onClick={() => setShowAttachments(!showAttachments)}
+                        >
+                          <ProductIcon name="add" />
+                        </Button>
+                      </Tooltip>
+                    )}
+                    {attachmentCount > 0 && (
+                      <Typography as="span" variant="caption" tone="muted">
+                        {attachmentCount} selected
+                      </Typography>
+                    )}
+                  </Inline>
+                  <Tooltip content="Send message" describe={false}>
+                    <Button type="submit" size="icon" aria-label="Send message" disabled={!draft.trim()}>
+                      <ArrowUp aria-hidden="true" />
+                    </Button>
+                  </Tooltip>
+                </div>
+              </form>
+              <Typography as="p" variant="caption" tone="muted" className="mt-2 text-center">
+                {boundary}
+              </Typography>
+            </div>
+          </div>
         </>
       )}
-      <Typography as="p" variant="caption" tone="muted">
-        {boundary}
-      </Typography>
+    </div>
+  );
+  const body = (
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-card">
+      {toolbar}
+      <div
+        className={
+          mode === "workspace"
+            ? "flex min-h-0 min-w-0 flex-1 flex-col xl:flex-row"
+            : "flex min-h-0 min-w-0 flex-1 flex-col"
+        }
+      >
+        {historyOpen && (
+          <div
+            className={
+              mode === "workspace"
+                ? "max-h-56 shrink-0 overflow-y-auto border-b border-border xl:max-h-none xl:w-56 xl:border-b-0 xl:border-e"
+                : "max-h-48 shrink-0 overflow-y-auto border-b border-border"
+            }
+          >
+            {history}
+          </div>
+        )}
+        {conversation}
+      </div>
       <ActionDialog
         title="Confirm proposed action"
         description={pending?.details}
@@ -355,36 +536,21 @@ function AssistantConversation({
           onDelete();
         }}
       />
-    </Stack>
+    </div>
   );
   if (mode === "panel") {
     return (
-      <section aria-labelledby={titleId}>
-        <Surface padding="standard">
-          <Stack>
-            <Inline justify="between">
-              <Typography as="h2" id={titleId} variant="section">
-                {title}
-              </Typography>
-              <Inline>
-                <Button variant="ghost" size="icon" aria-label="Open full Ask workspace" onClick={onExpand}>
-                  <ProductIcon name="focus" />
-                </Button>
-                <Button variant="ghost" size="icon" aria-label="Close Ask" onClick={onClose}>
-                  <ProductIcon name="close" />
-                </Button>
-              </Inline>
-            </Inline>
-            {body}
-          </Stack>
-        </Surface>
+      <section
+        aria-labelledby={titleId}
+        className="flex h-[75dvh] min-h-80 min-w-0 flex-col xl:h-[calc(100dvh-var(--product-header-height))] xl:min-h-0"
+      >
+        {body}
       </section>
     );
   }
   return (
-    <PageFrame width="reading" aria-labelledby={titleId}>
-      <PageHeader titleId={titleId} title={title} subtitle="Find information and work with your current workspace." />
-      {body}
+    <PageFrame width="wide" aria-labelledby={titleId}>
+      <div className="flex h-[75dvh] min-h-96 min-w-0 flex-col border border-border">{body}</div>
     </PageFrame>
   );
 }
