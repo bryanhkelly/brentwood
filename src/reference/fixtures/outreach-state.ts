@@ -1,7 +1,16 @@
 import type { OutreachDraft, OutreachRecord } from "../../components/workspace/outreach-workspace";
 
 const purposes = ["site-announcement", "program-interest", "interest-invitation", "event-invitation"];
-const recipients = ["Families", "Students", "Adult learners", "Older adults", "Congregation", "Community", "Partners", "Volunteers"];
+const recipients = [
+  "Families",
+  "Students",
+  "Adult learners",
+  "Older adults",
+  "Congregation",
+  "Community",
+  "Partners",
+  "Volunteers",
+];
 const channels = ["Email", "Social", "Print", "Text", "Share link", "Conversation kit"];
 const formats = ["email", "flyer", "social", "handout", "qr-card"];
 
@@ -36,7 +45,12 @@ export function normalizeOutreachDraft(raw: unknown): OutreachDraft {
     recipients: choices(value.recipients, recipients, initialOutreachDraft.recipients),
     focus: choice(value.focus, ["coming-soon", "feedback", "invitation", "recruiting", "update"], "coming-soon"),
     primaryHighlight: clean(value.primaryHighlight ?? initialOutreachDraft.primaryHighlight, 100),
-    supportingHighlights: clean(value.supportingHighlights, 201).split("\n").map((item) => item.trim().slice(0, 100)).filter(Boolean).slice(0, 2).join("\n"),
+    supportingHighlights: clean(value.supportingHighlights, 201)
+      .split("\n")
+      .map((item) => item.trim().slice(0, 100))
+      .filter(Boolean)
+      .slice(0, 2)
+      .join("\n"),
     channels: choices(value.channels, channels, initialOutreachDraft.channels),
     headline: clean(value.headline, 160),
     message: clean(value.message, 1600),
@@ -62,13 +76,15 @@ export function validOutreachDraft(draft: OutreachDraft) {
 export function composeOutreach(draft: OutreachDraft, site: string, interests: string): OutreachDraft {
   return {
     ...draft,
-    headline: ({
-      "coming-soon": "New learning possibilities at ",
-      feedback: "Help shape learning at ",
-      invitation: "An invitation from ",
-      recruiting: "Help build something at ",
-      update: "A learning update from ",
-    }[draft.focus as "coming-soon" | "feedback" | "invitation" | "recruiting" | "update"] + site).slice(0, 160),
+    headline: (
+      {
+        "coming-soon": "New learning possibilities at ",
+        feedback: "Help shape learning at ",
+        invitation: "An invitation from ",
+        recruiting: "Help build something at ",
+        update: "A learning update from ",
+      }[draft.focus as "coming-soon" | "feedback" | "invitation" | "recruiting" | "update"] + site
+    ).slice(0, 160),
     message: (
       "We are exploring " +
       (draft.primaryHighlight || interests || "community learning opportunities") +

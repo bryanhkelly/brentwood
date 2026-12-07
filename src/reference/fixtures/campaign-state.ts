@@ -1,4 +1,8 @@
-import type { CampaignDraft, CampaignProjection, CampaignStatus } from "../../components/workspace/campaign-detail-page";
+import type {
+  CampaignDraft,
+  CampaignProjection,
+  CampaignStatus,
+} from "../../components/workspace/campaign-detail-page";
 
 export const audienceCatalog = {
   "Interested families": {
@@ -154,13 +158,12 @@ export function restoreCampaigns(raw: unknown): CampaignRecord[] {
               ...next.snapshot,
               consented: next.snapshot.consented.map((person) => ({
                 ...person,
-                outcome:
-                  item.snapshot.consented.some(
-                    (saved: { name?: string; outcome?: string } | null) =>
-                      saved?.name === person.name && saved?.outcome === "Delivered",
-                  )
-                    ? "Delivered"
-                    : person.outcome,
+                outcome: item.snapshot.consented.some(
+                  (saved: { name?: string; outcome?: string } | null) =>
+                    saved?.name === person.name && saved?.outcome === "Delivered",
+                )
+                  ? "Delivered"
+                  : person.outcome,
               })),
             };
           }

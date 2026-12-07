@@ -30,7 +30,10 @@ export function CampaignExperience({
       />
     ) : (
       <PageFrame>
-        <PageHeader title="Campaign unavailable" actions={<Button onClick={() => go(routes.campaigns.path)}>All campaigns</Button>} />
+        <PageHeader
+          title="Campaign unavailable"
+          actions={<Button onClick={() => go(routes.campaigns.path)}>All campaigns</Button>}
+        />
         <Notice>That fictional campaign does not exist.</Notice>
       </PageFrame>
     );
@@ -40,12 +43,16 @@ export function CampaignExperience({
     name: record.draft.name || "Untitled campaign",
     audience: record.draft.audience,
     status: record.status,
-    schedule: record.snapshot ? record.snapshot.date + " " + record.snapshot.time + " " + record.snapshot.zone : "Not scheduled",
+    schedule: record.snapshot
+      ? record.snapshot.date + " " + record.snapshot.time + " " + record.snapshot.zone
+      : "Not scheduled",
     source: record.sourcePlanId ? "Outreach plan " + record.sourcePlanId : "Manual",
   }));
   return (
     <CampaignsPage
-      rows={rows.filter((row) => (row.name + " " + row.audience + " " + row.status).toLowerCase().includes(query.toLowerCase()))}
+      rows={rows.filter((row) =>
+        (row.name + " " + row.audience + " " + row.status).toLowerCase().includes(query.toLowerCase()),
+      )}
       query={query}
       onQueryChange={setQuery}
       onOpen={(value) => go(campaignPath(Number(value)))}

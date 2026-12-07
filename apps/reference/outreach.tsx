@@ -70,7 +70,8 @@ export function OutreachExperience({
         const plan = eligibleCampaign(state.outreachPlans, id);
         if (!plan) return;
         const existing = state.campaigns.find((record) => record.sourcePlanId === id);
-        const record = existing ?? newCampaign((state.campaigns.at(-1)?.id ?? 0) + 1, id, plan.content.title, plan.content.message);
+        const record =
+          existing ?? newCampaign((state.campaigns.at(-1)?.id ?? 0) + 1, id, plan.content.title, plan.content.message);
         update({ ...state, outreachHandoff: id, campaigns: existing ? state.campaigns : [...state.campaigns, record] });
         go(campaignPath(record.id));
       }}

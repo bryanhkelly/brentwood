@@ -89,20 +89,24 @@ export function CampaignDetailPage({
         subtitle="Scheduling freezes the audience, content, sender and delivery window."
         actions={
           <Inline>
-            {onBack && <Button variant="outline" onClick={onBack}>All campaigns</Button>}
-          <StatusBadge
-            tone={
-              state === "sent"
-                ? "success"
-                : state === "scheduled"
-                  ? "info"
-                  : state === "cancelled"
-                    ? "danger"
-                    : "neutral"
-            }
-          >
-            {state}
-          </StatusBadge>
+            {onBack && (
+              <Button variant="outline" onClick={onBack}>
+                All campaigns
+              </Button>
+            )}
+            <StatusBadge
+              tone={
+                state === "sent"
+                  ? "success"
+                  : state === "scheduled"
+                    ? "info"
+                    : state === "cancelled"
+                      ? "danger"
+                      : "neutral"
+              }
+            >
+              {state}
+            </StatusBadge>
           </Inline>
         }
       />
@@ -131,21 +135,27 @@ export function CampaignDetailPage({
               </Select>
             </Field>
             <Field label="Authorized audience">
-              <Select
-                value={audience}
-                disabled={locked}
-                onChange={(event) => onAudienceChange(event.target.value)}
-              >
+              <Select value={audience} disabled={locked} onChange={(event) => onAudienceChange(event.target.value)}>
                 {audiences.map((value) => (
                   <option key={value}>{value}</option>
                 ))}
               </Select>
             </Field>
             <Field label="Send date">
-              <Input type="date" value={date} disabled={locked} onChange={(event) => onDateChange(event.target.value)} />
+              <Input
+                type="date"
+                value={date}
+                disabled={locked}
+                onChange={(event) => onDateChange(event.target.value)}
+              />
             </Field>
             <Field label="Send time">
-              <Input type="time" value={time} disabled={locked} onChange={(event) => onTimeChange(event.target.value)} />
+              <Input
+                type="time"
+                value={time}
+                disabled={locked}
+                onChange={(event) => onTimeChange(event.target.value)}
+              />
             </Field>
             <Field label="Send timezone">
               <Select value={zone} disabled={locked} onChange={(event) => onZoneChange(event.target.value)}>
@@ -162,10 +172,7 @@ export function CampaignDetailPage({
             {state === "scheduled" && (
               <Inline>
                 <Button onClick={onReconcile}>Record delivery results</Button>
-                <Button
-                  variant="outline"
-                  onClick={onCancel}
-                >
+                <Button variant="outline" onClick={onCancel}>
                   Cancel scheduled campaign
                 </Button>
               </Inline>
@@ -234,10 +241,7 @@ export function CampaignDetailPage({
           </Stack>
         </Panel>
       </Grid>
-      <ToastRegion
-        toasts={toasts}
-        onDismiss={onDismissToast}
-      />
+      <ToastRegion toasts={toasts} onDismiss={onDismissToast} />
     </PageFrame>
   );
 }
@@ -283,16 +287,24 @@ export function CampaignsPage({ rows, query, onQueryChange, onOpen, onCreate }: 
             {
               id: "name",
               title: "Campaign",
-              render: (row) => <Button variant="ghost" onClick={() => onOpen(row.id)}>{row.name}</Button>,
+              render: (row) => (
+                <Button variant="ghost" onClick={() => onOpen(row.id)}>
+                  {row.name}
+                </Button>
+              ),
             },
             { id: "audience", title: "Audience", render: (row) => row.audience },
-            { id: "status", title: "Status", render: (row) => <StatusBadge tone={row.status === "sent" ? "success" : "neutral"}>{row.status}</StatusBadge> },
+            {
+              id: "status",
+              title: "Status",
+              render: (row) => (
+                <StatusBadge tone={row.status === "sent" ? "success" : "neutral"}>{row.status}</StatusBadge>
+              ),
+            },
             { id: "schedule", title: "Schedule", render: (row) => row.schedule },
             { id: "source", title: "Source", render: (row) => row.source },
           ]}
-          rowActions={[
-            { id: "open", label: "Open campaign", allowed: () => true, onClick: (row) => onOpen(row.id) },
-          ]}
+          rowActions={[{ id: "open", label: "Open campaign", allowed: () => true, onClick: (row) => onOpen(row.id) }]}
           rowActionsPresentation="menu"
         />
       </Stack>

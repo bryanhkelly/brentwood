@@ -79,7 +79,16 @@ export function OutreachWorkspace({
     draft.channels.length > 0 && draft.formats.length > 0,
     canSave,
   ];
-  const recipients = ["Families", "Students", "Adult learners", "Older adults", "Congregation", "Community", "Partners", "Volunteers"];
+  const recipients = [
+    "Families",
+    "Students",
+    "Adult learners",
+    "Older adults",
+    "Congregation",
+    "Community",
+    "Partners",
+    "Volunteers",
+  ];
   const channels = ["Email", "Social", "Print", "Text", "Share link", "Conversation kit"];
   function toggle(values: readonly string[], value: string, checked: boolean) {
     return checked ? [...new Set([...values, value])] : values.filter((item) => item !== value);
@@ -116,50 +125,55 @@ export function OutreachWorkspace({
           </Typography>
           {step === 0 && (
             <Stack>
-          <Field label="Outreach plan name" required>
-            <Input
-              value={draft.title}
-              maxLength={160}
-              onChange={(e) => onDraftChange({ ...draft, title: e.target.value })}
-            />
-          </Field>
-          <Field label="Outreach purpose">
-            <Select value={draft.purpose} onChange={(e) => onDraftChange({ ...draft, purpose: e.target.value })}>
-              <option value="site-announcement">Introduce our site</option>
-              <option value="program-interest">Share a program idea</option>
-              <option value="interest-invitation">Invite interest</option>
-              <option value="event-invitation">Invite people to an event</option>
-            </Select>
-          </Field>
-          <Field label="People to reach" required>
-            <Input
-              value={draft.audience}
-              maxLength={200}
-              onChange={(e) => onDraftChange({ ...draft, audience: e.target.value })}
-            />
-          </Field>
-          <Field label="Relationship">
-            <Select value={draft.relationship} onChange={(e) => onDraftChange({ ...draft, relationship: e.target.value })}>
-              <option value="known">Known people</option>
-              <option value="new">New people</option>
-              <option value="both">Both</option>
-            </Select>
-          </Field>
-          <fieldset>
-            <legend>Recipient groups</legend>
-            <Grid columns={2} gap="compact">
-              {recipients.map((value) => (
-                <SelectionCard
-                  key={value}
-                  kind="checkbox"
-                  compact
-                  title={value}
-                  checked={draft.recipients.includes(value)}
-                  onChange={(checked) => onDraftChange({ ...draft, recipients: toggle(draft.recipients, value, checked) })}
+              <Field label="Outreach plan name" required>
+                <Input
+                  value={draft.title}
+                  maxLength={160}
+                  onChange={(e) => onDraftChange({ ...draft, title: e.target.value })}
                 />
-              ))}
-            </Grid>
-          </fieldset>
+              </Field>
+              <Field label="Outreach purpose">
+                <Select value={draft.purpose} onChange={(e) => onDraftChange({ ...draft, purpose: e.target.value })}>
+                  <option value="site-announcement">Introduce our site</option>
+                  <option value="program-interest">Share a program idea</option>
+                  <option value="interest-invitation">Invite interest</option>
+                  <option value="event-invitation">Invite people to an event</option>
+                </Select>
+              </Field>
+              <Field label="People to reach" required>
+                <Input
+                  value={draft.audience}
+                  maxLength={200}
+                  onChange={(e) => onDraftChange({ ...draft, audience: e.target.value })}
+                />
+              </Field>
+              <Field label="Relationship">
+                <Select
+                  value={draft.relationship}
+                  onChange={(e) => onDraftChange({ ...draft, relationship: e.target.value })}
+                >
+                  <option value="known">Known people</option>
+                  <option value="new">New people</option>
+                  <option value="both">Both</option>
+                </Select>
+              </Field>
+              <fieldset>
+                <legend>Recipient groups</legend>
+                <Grid columns={2} gap="compact">
+                  {recipients.map((value) => (
+                    <SelectionCard
+                      key={value}
+                      kind="checkbox"
+                      compact
+                      title={value}
+                      checked={draft.recipients.includes(value)}
+                      onChange={(checked) =>
+                        onDraftChange({ ...draft, recipients: toggle(draft.recipients, value, checked) })
+                      }
+                    />
+                  ))}
+                </Grid>
+              </fieldset>
             </Stack>
           )}
           {step === 1 && (
@@ -194,34 +208,34 @@ export function OutreachWorkspace({
           )}
           {step === 5 && (
             <Stack>
-          <Button variant="outline" onClick={onCompose}>
-            Generate example message
-          </Button>
-          <Field label="Outreach headline" required>
-            <Input
-              value={draft.headline}
-              maxLength={160}
-              onChange={(e) => onDraftChange({ ...draft, headline: e.target.value })}
-            />
-          </Field>
-          <Field label="Outreach message" required>
-            <Textarea
-              rows={5}
-              value={draft.message}
-              maxLength={1600}
-              onChange={(e) => onDraftChange({ ...draft, message: e.target.value })}
-            />
-          </Field>
+              <Button variant="outline" onClick={onCompose}>
+                Generate example message
+              </Button>
+              <Field label="Outreach headline" required>
+                <Input
+                  value={draft.headline}
+                  maxLength={160}
+                  onChange={(e) => onDraftChange({ ...draft, headline: e.target.value })}
+                />
+              </Field>
+              <Field label="Outreach message" required>
+                <Textarea
+                  rows={5}
+                  value={draft.message}
+                  maxLength={1600}
+                  onChange={(e) => onDraftChange({ ...draft, message: e.target.value })}
+                />
+              </Field>
             </Stack>
           )}
           {step === 3 && (
-          <Field label="Call to action" required>
-            <Input
-              value={draft.action}
-              maxLength={100}
-              onChange={(e) => onDraftChange({ ...draft, action: e.target.value })}
-            />
-          </Field>
+            <Field label="Call to action" required>
+              <Input
+                value={draft.action}
+                maxLength={100}
+                onChange={(e) => onDraftChange({ ...draft, action: e.target.value })}
+              />
+            </Field>
           )}
           {step === 4 && (
             <Stack>
@@ -242,29 +256,29 @@ export function OutreachWorkspace({
                   ))}
                 </Grid>
               </fieldset>
-          <fieldset>
-            <legend>Material formats</legend>
-            <Grid columns={2} gap="compact">
-              {formats.map(([value, label]) => (
-                <SelectionCard
-                  key={value}
-                  kind="checkbox"
-                  name={id + "-format"}
-                  compact
-                  title={label}
-                  checked={draft.formats.includes(value)}
-                  onChange={(checked) =>
-                    onDraftChange({
-                      ...draft,
-                      formats: checked
-                        ? [...new Set([...draft.formats, value])]
-                        : draft.formats.filter((format) => format !== value),
-                    })
-                  }
-                />
-              ))}
-            </Grid>
-          </fieldset>
+              <fieldset>
+                <legend>Material formats</legend>
+                <Grid columns={2} gap="compact">
+                  {formats.map(([value, label]) => (
+                    <SelectionCard
+                      key={value}
+                      kind="checkbox"
+                      name={id + "-format"}
+                      compact
+                      title={label}
+                      checked={draft.formats.includes(value)}
+                      onChange={(checked) =>
+                        onDraftChange({
+                          ...draft,
+                          formats: checked
+                            ? [...new Set([...draft.formats, value])]
+                            : draft.formats.filter((format) => format !== value),
+                        })
+                      }
+                    />
+                  ))}
+                </Grid>
+              </fieldset>
             </Stack>
           )}
           <Inline justify="between">
@@ -279,12 +293,12 @@ export function OutreachWorkspace({
           </Inline>
           {step === 5 && (
             <Stack>
-          <Typography as="p" variant="caption" tone="muted">
-            Brand source: {brand}
-          </Typography>
-          <Button disabled={!canSave} onClick={onSave}>
-            Save outreach materials
-          </Button>
+              <Typography as="p" variant="caption" tone="muted">
+                Brand source: {brand}
+              </Typography>
+              <Button disabled={!canSave} onClick={onSave}>
+                Save outreach materials
+              </Button>
             </Stack>
           )}
         </Stack>
@@ -348,10 +362,13 @@ export function OutreachWorkspace({
                 >
                   Review outreach materials
                 </Button>
-                <Button variant="outline" onClick={() => {
+                <Button
+                  variant="outline"
+                  onClick={() => {
                     onDuplicate(selected.id);
                     setStep(0);
-                  }}>
+                  }}
+                >
                   Duplicate into draft
                 </Button>
                 <Button variant="outline" disabled={selected.archived} onClick={() => onArchive(selected.id)}>
