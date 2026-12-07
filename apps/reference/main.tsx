@@ -1162,22 +1162,31 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         learnerName={identity.name}
         classes={personalClasses}
         onOpen={(id) => navigate(personalLearningPath(id))}
-        achievements={
-          <Panel title="Learning achievements">
+        overview={
+          <Panel title="Continue your learning">
             <Stack>
-              <Typography as="p">{personalCredentials.length} issued credentials</Typography>
-              <Link href={"#" + routes.credentials.path}>Open credential wallet</Link>
-              {personalCredentials.map((credential) => (
-                <Typography key={credential.id} as="p">{credential.title} · {credential.detail}</Typography>
+              {personalClasses.filter((entry) => entry.next).map((entry) => (
+                <Inline key={entry.id} justify="between">
+                  <Stack>
+                    <Link href={"#" + personalLearningPath(entry.id)}>{entry.title}</Link>
+                    <Typography as="p" tone="muted">Next: {entry.next}</Typography>
+                  </Stack>
+                  <Button onClick={() => navigate(personalLearningPath(entry.id))}>Continue</Button>
+                </Inline>
               ))}
+              {personalClasses.every((entry) => !entry.next) && <Typography as="p">No unfinished classes.</Typography>}
+              <Typography as="p">{personalCredentials.length} issued credentials · {personalPrograms.length} pathways</Typography>
             </Stack>
           </Panel>
         }
-        overview={
-          <Stack gap="relaxed">
-            {personalPrograms.length > 0 && (
+        sections={[
+          {
+            id: "programs",
+            label: "Programs",
+            content: (
               <Panel title="My programs">
                 <Stack>
+                  {personalPrograms.length === 0 && <Typography as="p" tone="muted">No program memberships recorded.</Typography>}
                   {personalPrograms.map((program) => (
                     <Stack key={program.id}>
                       <Typography as="h3" variant="subheading">{program.title}</Typography>
@@ -1189,41 +1198,104 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   ))}
                 </Stack>
               </Panel>
-            )}
-            <Panel title="Skills and learning evidence">
-              <Stack>
-                {personalSkills.length === 0 && <Typography as="p" tone="muted">No mapped learning evidence yet.</Typography>}
-                {personalSkills.map((skill) => (
-                  <Stack key={skill.skill}>
-                    <Typography as="h3" variant="subheading">{skill.skill}</Typography>
-                    <Link href={"#" + personalLearningPath(skill.classId)}>View supporting class</Link>
-                  </Stack>
-                ))}
-                <Typography as="p" tone="muted">Completed activities provide learning evidence, not independent competency certification.</Typography>
-              </Stack>
-            </Panel>
-            <Panel title="Explore your next class">
-              <Stack>
-                {recommendations.length === 0 && <Typography as="p">You have explored all available personal demo offerings.</Typography>}
-                {recommendations.map((offering) => (
-                  <Stack key={offering.id}>
-                    <Typography as="h3" variant="subheading">{offering.title}</Typography>
-                    <Typography as="p" tone="muted">{offering.organization} · {offering.description}</Typography>
-                    <Inline>
-                      <Button variant="outline" onClick={() => update({
-                        ...state,
-                        personalLearning: {
-                          ...state.personalLearning,
-                          [activeRole]: enrollDemo(personalPlacements, offering.id, personalLearningOfferings),
-                        },
-                      })}>Enroll in {offering.title}</Button>
-                    </Inline>
-                  </Stack>
-                ))}
-              </Stack>
-            </Panel>
-          </Stack>
-        }
+            ),
+          },
+          {
+            id: "credentials",
+            label: "Credentials",
+            content: (
+              <Panel title="Learning achievements">
+                <Stack>
+                  <Typography as="p">{personalCredentials.length} issued credentials</Typography>
+                  <Link href={"#" + routes.credentials.path}>Open credential wallet</Link>
+                  {personalCredentials.map((credential) => (
+                    <Typography key={credential.id} as="p">{credential.title} · {credential.detail}</Typography>
+                  ))}
+                </Stack>
+              </Panel>
+            ),
+          },
+          {
+            id: "skills",
+            label: "Skills",
+            content: (
+              <Panel title="Skills and learning evidence">
+                <Stack>
+                  {personalSkills.length === 0 && <Typography as="p" tone="muted">No mapped learning evidence yet.</Typography>}
+                  {personalSkills.map((skill) => (
+                    <Stack key={skill.skill}>
+                      <Typography as="h3" variant="subheading">{skill.skill}</Typography>
+                      <Link href={"#" + personalLearningPath(skill.classId)}>View supporting class</Link>
+                    </Stack>
+                  ))}
+                  <Typography as="p" tone="muted">Completed activities provide learning evidence, not independent competency certification.</Typography>
+                </Stack>
+              </Panel>
+            ),
+          },
+          {
+            id: "portfolio",
+            label: "Portfolio",
+            content: (
+              <Panel title="Learning portfolio">
+                <Stack>
+                  <Typography as="p" tone="muted">Private collection of completed learning evidence. No public sharing is enabled in this demo.</Typography>
+                  {personalSkills.map((skill) => (
+                    <Stack key={skill.skill}>
+                      <Typography as="h3" variant="subheading">{skill.skill}</Typography>
+                      <Typography as="p">{skill.lessons.join(" · ")}</Typography>
+                      <Link href={"#" + personalLearningPath(skill.classId)}>Open source evidence</Link>
+                    </Stack>
+                  ))}
+                  {!personalSkills.length && <Typography as="p">No portfolio evidence recorded.</Typography>}
+                </Stack>
+              </Panel>
+            ),
+          },
+          {
+            id: "history",
+            label: "History",
+            content: (
+              <Panel title="Learning record">
+                <Stack>
+                  <Typography as="p" tone="muted">Records grouped by class. Individual activity completion dates are not recorded in this demo.</Typography>
+                  {personalClasses.map((entry) => (
+                    <Stack key={entry.id}>
+                      <Link href={"#" + personalLearningPath(entry.id)}>{entry.title}</Link>
+                      <Typography as="p">{entry.organization} · {entry.status.label} · {entry.progress.value} of {entry.progress.max} activities</Typography>
+                    </Stack>
+                  ))}
+                </Stack>
+              </Panel>
+            ),
+          },
+          {
+            id: "discover",
+            label: "Explore",
+            content: (
+              <Panel title="Explore your next class">
+                <Stack>
+                  {recommendations.length === 0 && <Typography as="p">You have explored all available personal demo offerings.</Typography>}
+                  {recommendations.map((offering) => (
+                    <Stack key={offering.id}>
+                      <Typography as="h3" variant="subheading">{offering.title}</Typography>
+                      <Typography as="p" tone="muted">{offering.organization} · {offering.description}</Typography>
+                      <Inline>
+                        <Button variant="outline" onClick={() => update({
+                          ...state,
+                          personalLearning: {
+                            ...state.personalLearning,
+                            [activeRole]: enrollDemo(personalPlacements, offering.id, personalLearningOfferings),
+                          },
+                        })}>Enroll in {offering.title}</Button>
+                      </Inline>
+                    </Stack>
+                  ))}
+                </Stack>
+              </Panel>
+            ),
+          },
+        ]}
       />
     );
   } else if (route.kind === "learning") {
