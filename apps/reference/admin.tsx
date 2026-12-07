@@ -148,7 +148,11 @@ export function AdminExperience({
                     const href = guideFor("siteHome", state).steps[Number(id)]?.href;
                     if (href) go(href.slice(1));
                   }}
-                  action={<Button variant="ghost" size="sm" onClick={onDismissGuidance}>Hide checklist</Button>}
+                  action={
+                    <Button variant="ghost" size="sm" onClick={onDismissGuidance}>
+                      Hide checklist
+                    </Button>
+                  }
                 />
               )}
               <Button onClick={to("site")}>Open site profile</Button>
