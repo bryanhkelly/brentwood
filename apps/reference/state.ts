@@ -17,6 +17,7 @@ import { initialConferences, restoreConferences, type ConferenceState } from "./
 import { initialAssignments, restoreAssignments, type AssignmentRecord } from "./assignment-state.ts";
 import { initialAssessment, restoreAssessment, type AssessmentState } from "./assessment-state.ts";
 import { initialDailyAttendance, restoreDailyAttendance, type DailyAttendanceState } from "./daily-attendance-state.ts";
+import { initialClassroomEvidence, restoreClassroomEvidence, type ClassroomEvidence } from "./classroom-evidence.ts";
 import { defaultSurveyQuestion, restoreSurveyStage, surveyQuestionValue, type SurveyStage } from "./survey-state.ts";
 import { initialEvents, restoreEvents, type CommunityEvent } from "./event-state.ts";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning.ts";
@@ -182,6 +183,7 @@ export type PilotState = {
   outreachHandoff: number | null;
   classroom: ClassroomProjection;
   classroomLearner: ClassroomLearnerState;
+  classroomEvidence: ClassroomEvidence;
   settings: { email: string; timezone: string };
   groupPermission: boolean;
   surveyOpen: boolean;
@@ -250,6 +252,7 @@ export function initialState(): PilotState {
     outreachHandoff: null,
     classroom: initialClassroom,
     classroomLearner: initialClassroomLearner,
+    classroomEvidence: initialClassroomEvidence(),
     settings: { email: "office@example.org", timezone: "America/Los_Angeles" },
     groupPermission: false,
     surveyOpen: false,
@@ -407,6 +410,10 @@ export function restoreState(raw: string | null): PilotState {
       outreachHandoff: eligibleCampaign(outreachPlans, value.outreachHandoff)?.id ?? null,
       classroom: restoreClassroom(value.classroom),
       classroomLearner: restoreClassroomLearner(value.classroomLearner, restoreClassroom(value.classroom)),
+      classroomEvidence: restoreClassroomEvidence(
+        value.classroomEvidence,
+        !!restoreClassroomLearner(value.classroomLearner, restoreClassroom(value.classroom)).pairedCode,
+      ),
       settings: {
         email: typeof value.settings?.email === "string" ? value.settings.email : baseline.settings.email,
         timezone: ["America/Los_Angeles", "America/Chicago", "America/New_York"].includes(value.settings?.timezone)

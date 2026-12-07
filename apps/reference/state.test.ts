@@ -1557,3 +1557,23 @@ test("daily attendance corrections, notices and excuse approvals preserve indepe
   assert.deepEqual(restoreState(JSON.stringify({ ...seed, dailyAttendance: approved })).dailyAttendance, approved);
   assert.deepEqual(seed.attendance, initialState().attendance);
 });
+
+test("classroom response receipts survive activity closure and device disconnect without implying attendance", async () => {
+  const { initialClassroomEvidence, connectDevice, heartbeatDevice, disconnectDevice, recordClassroomResponse,
+    recordParticipation, restoreClassroomEvidence } = await import("./classroom-evidence.ts");
+  const seed = initialState();
+  const prompt = { text: "Which source?", choices: ["Primary", "Unknown"], releaseId: "release-1" };
+  const connected = heartbeatDevice(connectDevice(initialClassroomEvidence()));
+  const responded = recordClassroomResponse(connected, prompt, "0");
+  assert.equal(recordClassroomResponse(responded, prompt, "1"), responded);
+  const disconnected = disconnectDevice(responded);
+  assert.equal(recordClassroomResponse(disconnected, { ...prompt, releaseId: "release-2" }, "1"), disconnected);
+  const checkedIn = recordParticipation(disconnected, "check_in");
+  const checkedOut = recordParticipation(checkedIn, "check_out");
+  assert.equal(checkedOut.responses.length, 1);
+  assert.deepEqual(restoreClassroomEvidence(checkedOut, false), checkedOut);
+  const restored = restoreState(JSON.stringify({ ...seed, classroomEvidence: checkedOut }));
+  assert.deepEqual(restored.classroomEvidence, checkedOut);
+  assert.deepEqual(restored.attendance, seed.attendance);
+  assert.deepEqual(restored.dailyAttendance, seed.dailyAttendance);
+});

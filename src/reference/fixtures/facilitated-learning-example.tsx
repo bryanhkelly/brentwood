@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { initialClassroom, type ClassroomProjection } from "./classroom-state";
 import {
   Button,
@@ -176,10 +176,12 @@ export function FacilitatorSessionExample({
   projection,
   onProjectionChange,
   onOpenDisplay,
+  participation,
 }: {
   projection?: ClassroomProjection;
   onProjectionChange?: (value: ClassroomProjection) => void;
   onOpenDisplay?: () => void;
+  participation?: ReactNode;
 } = {}) {
   const [localProjection, setLocalProjection] = useState(initialClassroom);
   const current = projection ?? localProjection;
@@ -207,9 +209,13 @@ export function FacilitatorSessionExample({
   return (
     <FacilitatorSessionPage
       subtitle="Digital skills workshop · local simulation"
+      participation={participation}
       pairing={{
         offer,
-        onGenerate: () => change({ join: { code: "DEMO-FGHIJ", expiresLabel: "10:45 AM" } }),
+        onGenerate: () => {
+          const code = current.join?.code === "DEMO-FGHIJ" ? "DEMO-KLMNO" : "DEMO-FGHIJ";
+          change({ join: { code, expiresLabel: "10:45 AM" } });
+        },
       }}
       connection={{
         code,

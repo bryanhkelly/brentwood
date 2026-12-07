@@ -44,6 +44,8 @@ import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-lea
 import { assignmentStatus, releasedGrade } from "./assignment-state";
 import { AssessmentExperience } from "./assessment-workflow";
 import { DailyAttendanceExperience } from "./daily-attendance";
+import { ClassroomEvidencePanel } from "./classroom-evidence-panel";
+import { disconnectDevice } from "./classroom-evidence";
 import { assessmentTitle } from "./assessment-state";
 import { launchSchedule } from "../../src/reference/fixtures/site-launch-state";
 import {
@@ -1529,8 +1531,22 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       <FacilitatorSessionExample
         key={epoch}
         projection={state.classroom}
-        onProjectionChange={(classroom) =>
-          update({ ...state, classroom, classroomLearner: restoreClassroomLearner(state.classroomLearner, classroom) })
+        onProjectionChange={(classroom) => {
+          const classroomLearner = restoreClassroomLearner(state.classroomLearner, classroom);
+          update({
+            ...state,
+            classroom,
+            classroomLearner,
+            classroomEvidence: classroomLearner.pairedCode
+              ? state.classroomEvidence
+              : disconnectDevice(state.classroomEvidence),
+          });
+        }}
+        participation={
+          <ClassroomEvidencePanel
+            state={state.classroomEvidence}
+            update={(classroomEvidence) => update({ ...state, classroomEvidence })}
+          />
         }
         onOpenDisplay={() => navigate(routes.display.path)}
       />
