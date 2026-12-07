@@ -450,12 +450,23 @@ try {
   await page.getByRole("combobox", { name: /^Pilot funding model/ }).selectOption("free");
   await page.getByRole("textbox", { name: /^Registration requirements/ }).fill("Complete learner registration");
   await page.getByRole("button", { name: "Save operational plan" }).click();
+  const qualification = page.getByRole("region", { name: "Site readiness questionnaire" });
+  const qualificationFields = qualification.getByRole("combobox");
+  assert.equal(await qualificationFields.count(), 20);
+  for (const field of await qualificationFields.all()) await field.selectOption("yes");
+  await page.getByRole("textbox", { name: "Qualification observations and follow-up" }).fill("Reference site evidence reviewed.");
+  await page.getByRole("button", { name: "Save qualification draft" }).click();
+  await page.getByRole("button", { name: "Submit qualification assessment" }).click();
+  await page.getByRole("textbox", { name: /^Qualification review note/ }).fill("Fictional evidence verified for this demonstration.");
+  await page.getByRole("button", { name: "Record demo readiness recommendation" }).click();
+  await page.getByText("Demo review ready", { exact: true }).waitFor();
   await page.reload();
   await stages.getByRole("button", { name: "Prepare", exact: true }).click();
   assert.equal(await page.getByRole("textbox", { name: "Room or learning space" }).inputValue(), "Room A");
   assert.equal(await page.getByRole("combobox", { name: /Dec 1 · Source evaluation space/ }).inputValue(), "room-1");
   assert.equal(await page.getByLabel(/^Digital evidence date/).inputValue(), "2026-12-09");
   assert.equal(await page.getByLabel(/^Digital evidence start time/).inputValue(), "14:30");
+  await page.getByText("Demo review ready", { exact: true }).waitFor();
   for (const title of [
     "Program Catalog",
     "Facilities & Resources",
