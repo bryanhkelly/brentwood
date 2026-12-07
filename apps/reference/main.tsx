@@ -67,6 +67,7 @@ import {
   FacilitatorSessionExample,
 } from "../../src/reference/fixtures/facilitated-learning-example";
 import { InstitutionalSettings } from "./settings";
+import { ReferenceGuidance, resetReferenceGuidance } from "./guidance";
 import { Participation } from "./participation";
 import { StudentCare } from "./student-care";
 import { LearningOperations } from "./learning-operations";
@@ -1192,6 +1193,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         }
         actions={
           <Inline>
+            <ReferenceGuidance key={activeRole + ":" + epoch} persona={activeRole} suggest={!inAccount && path === homeFor(activeRole)} />
             <ProductNotificationLink
               href={"#" + routes.notifications.path}
               label="Notification inbox"
@@ -1206,6 +1208,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   setPersona("dashboard");
                   update(initialState());
                   setAccountPreferences({});
+                  resetReferenceGuidance();
                   setReturnPaths({});
                   try {
                     localStorage.removeItem(accountStorageKey);
