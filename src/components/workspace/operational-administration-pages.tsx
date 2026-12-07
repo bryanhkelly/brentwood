@@ -9,7 +9,7 @@ import { ToastRegion, type ToastMessage } from "../ui/toast";
 import { Typography } from "../ui/typography";
 import { ActionDialog } from "./action-dialog";
 import { DirectoryTable } from "./directory-table";
-import { OverflowMenu } from "./overflow-menu";
+import { OverflowMenu } from "../ui/menu";
 import { PageFrame, PageHeader } from "./page-frame";
 import { RecordFacts } from "./record-layout";
 import { Panel, StatusBadge } from "./workspace-panel";

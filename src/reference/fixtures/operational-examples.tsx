@@ -10,26 +10,12 @@ import {
 } from "./campaign-state";
 import {
   CampaignDetailPage,
+  ReportCenterPage,
   ProfessionalServicesPage,
   PlatformAccountsPage,
   type EngagementStatus,
   type EngagementView,
   type PlatformGrant,
-  Breadcrumbs,
-  Button,
-  DateRangeField,
-  DirectoryTable,
-  Field,
-  Grid,
-  PageFrame,
-  PageHeader,
-  RecordFacts,
-  ReportChart,
-  Select,
-  Stack,
-  Typography,
-  Notice,
-  Panel,
   type ReportChartSpec,
   type ToastMessage,
 } from "../../index";
@@ -445,110 +431,23 @@ export function OperationalReporting() {
       }
     : undefined;
   return (
-    <PageFrame width="wide" aria-labelledby="operational-reporting-title">
-      <PageHeader
-        titleId="operational-reporting-title"
-        title="Operational reporting"
-        eyebrow="Role-based evidence"
-        subtitle="Each reporting scope has its own metrics, chart, table, definition and evidence."
-        breadcrumbs={
-          <Breadcrumbs
-            items={[
-              { id: "home", label: "Home", href: "#home" },
-              { id: "reporting", label: "Operational reporting", current: true },
-            ]}
-          />
-        }
-      />
-      <Stack gap="relaxed">
-        <Field label="Reporting scope">
-          <Select value={scope} onChange={(event) => setScope(event.target.value as ReportingScope)}>
-            <option>Site</option>
-            <option>Region</option>
-            <option>Program</option>
-            <option>Teacher</option>
-            <option>Registrar</option>
-            <option>Sponsor</option>
-            <option>Platform</option>
-          </Select>
-        </Field>
-        <DateRangeField
-          groupLabel="Evidence window"
-          start={start}
-          end={end}
-          onStartChange={setStart}
-          onEndChange={setEnd}
-          timezone="Pacific Time"
-          presets={[
-            { id: "november", label: "November 2026", start: "2026-11-01", end: "2026-11-30" },
-            { id: "october", label: "October 2026", start: "2026-10-01", end: "2026-10-31" },
-            { id: "september", label: "September 2026", start: "2026-09-01", end: "2026-09-30" },
-          ]}
-        />
-        {projection && spec ? (
-          <>
-            <Grid columns={3}>
-              <Panel title="Participation">
-                <Typography as="p" variant="metric">
-                  {projection.participation}
-                </Typography>
-              </Panel>
-              <Panel title="Completion">
-                <Typography as="p" variant="metric">
-                  {projection.completion}%
-                </Typography>
-              </Panel>
-              <Panel title="Attendance">
-                <Typography as="p" variant="metric">
-                  {projection.attendance}%
-                </Typography>
-              </Panel>
-            </Grid>
-            <RecordFacts
-              items={[
-                { label: "Definition", value: projection.definition },
-                { label: "Population", value: projection.population },
-                { label: "Evidence", value: `${projection.evidence} · ${start} to ${end}` },
-                { label: "Source", value: projection.source },
-              ]}
-            />
-            <ReportChart
-              headingLevel="h2"
-              measureContext={{
-                id: "operations.participation",
-                definition: projection.definition,
-                unit: "count",
-                population: projection.population,
-                aggregation: "Distinct count",
-                scope,
-                period: `${start} to ${end}`,
-                timeBasis: "Selected evidence window · Pacific time",
-                asOf: end,
-                source: projection.source,
-                verification: "Fictional only",
-                missingValues: "Unavailable is not zero",
-              }}
-              spec={spec}
-            />
-            <DirectoryTable
-              label="Scope report records"
-              caption={`${scope} projection`}
-              rows={projection.rows}
-              rowKey={(row) => row.id}
-              columns={[
-                { id: "scope", title: "Scope", render: (row) => row.label },
-                { id: "participation", title: "Participation", render: (row) => row.participation },
-                { id: "completion", title: "Completion", render: (row) => row.completion + "%" },
-                { id: "attendance", title: "Attendance", render: (row) => row.attendance + "%" },
-              ]}
-            />
-          </>
-        ) : (
-          <Notice tone="attention">
-            No observations for this evidence window. November 2026 and October 2026 are the only fictional periods.
-          </Notice>
-        )}
-      </Stack>
-    </PageFrame>
+    <ReportCenterPage
+      scope={scope}
+      scopes={["Site", "Region", "Program", "Teacher", "Registrar", "Sponsor", "Platform"]}
+      start={start}
+      end={end}
+      presets={[
+        { id: "november", label: "November 2026", start: "2026-11-01", end: "2026-11-30" },
+        { id: "october", label: "October 2026", start: "2026-10-01", end: "2026-10-31" },
+        { id: "september", label: "September 2026", start: "2026-09-01", end: "2026-09-30" },
+      ]}
+      projection={projection}
+      spec={spec}
+      verification="Fictional only"
+      emptyMessage="No observations for this evidence window. November 2026 and October 2026 are the only fictional periods."
+      onScopeChange={(value) => setScope(value as ReportingScope)}
+      onStartChange={setStart}
+      onEndChange={setEnd}
+    />
   );
 }

@@ -127,7 +127,7 @@ const groups = [
     "Use a named group and maintain meaningful focus order.",
   ],
   [
-    "workspace/report-chart workspace/report-heatmap workspace/report-chart-marks workspace/report-geography-filter workspace/geographic-evidence workspace/stat-card workspace/report-document",
+    "workspace/intelligence-pages workspace/report-center-page workspace/report-chart workspace/report-heatmap workspace/report-chart-marks workspace/report-geography-filter workspace/geographic-evidence workspace/stat-card workspace/report-document",
     "Analytics",
     "Present caller-supplied measures, definitions, comparisons and exact values.",
     "Computing authoritative metrics, inferring currency, or granting data access.",

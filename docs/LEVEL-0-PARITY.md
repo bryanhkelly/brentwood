@@ -29,3 +29,7 @@ Run `npm run test:level-zero` for the immutable inventory contract. Run `npm run
 2. Assemble the login-first reference consumer using canonical pages.
 3. Reconcile the remaining catalog and complete the retained Class, SIS, Launch Studio, communications, commerce and intelligence journeys with connected synthetic records.
 4. Verify every retained disposition and record exact-revision evidence before enrichment.
+
+## Page inventory recovery
+
+All 69 canonical identities are now accounted for in the page catalog: 68 implementation candidates and one contextual consolidation (workspace home role dispatch). This is not Level 0 acceptance. The candidate contracts and synthetic scenarios still require complete route-by-route functional comparisons, interaction, accessibility, visual and lifecycle verification. The catalog must not mark acceptance verified simply because a presentation export exists.

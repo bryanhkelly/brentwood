@@ -1,18 +1,9 @@
 import { useState } from "react";
 import {
   ProductIcon,
+  IntelligencePage,
   ProductShell,
-  PageFrame,
-  PageHeader,
-  Stack,
-  Grid,
-  DashboardPanel,
-  MetricCard,
-  ReportChart,
-  Field,
-  Select,
   Button,
-  Notice,
   type ReportChartSpec,
   type ReportMeasureContext,
 } from "../../index";
@@ -117,80 +108,53 @@ export function ExecutiveDashboard({ embedded = false }: { embedded?: boolean } 
     points: ["Completed", "In progress", "Not started"].map((label, i) => ({ id: label, label, value: d.outcomes[i] })),
   };
   const content = (
-    <PageFrame width="wide" aria-labelledby="report-title">
-      <PageHeader
-        titleId="report-title"
-        eyebrow="National executive dashboard"
-        title="Community learning overview"
-        subtitle="Illustrative performance indicators across participating locations."
-        actions={
-          <Field label="Reporting period">
-            <Select value={period} onChange={(e) => setPeriod(e.target.value as Period)}>
-              <option value="quarter">Sep–Nov 2026</option>
-              <option value="prior">Jun–Aug 2026</option>
-            </Select>
-          </Field>
-        }
-      />
-      <Stack gap="relaxed">
-        {notice && <Notice onDismiss={() => setNotice(false)}>No new reporting notifications.</Notice>}
-
-        <Grid columns={3} gap="standard">
-          <MetricCard
-            surface="plain"
-            emphasis="hero"
-            label="Active learners"
-            value={d.learners.toLocaleString("en-US")}
-            trend={{
-              label: "Monthly participation",
-              points: d.months.map((label, i) => ({ label, value: d.trend[i]! })),
-            }}
-            hint="Selected period"
-            measureContext={measureContext}
-            comparison={
-              hasPrior
-                ? { current: d.learners, prior: periods.prior.learners, basis: "prior quarter", tone: "success" }
-                : undefined
-            }
-          />
-          <MetricCard
-            surface="plain"
-            label="Participating sites"
-            value={d.sites}
-            comparison={hasPrior ? { current: d.sites, prior: periods.prior.sites, basis: "prior quarter" } : undefined}
-          />
-          <MetricCard
-            surface="plain"
-            label="Completion rate"
-            value={d.completion + "%"}
-            target={{ current: d.completion, value: 85, format: "percent", bullet: { maximum: 100 } }}
-            hint="Selected cohort"
-            comparison={
-              hasPrior
-                ? {
-                    current: d.completion,
-                    prior: periods.prior.completion,
-                    basis: "prior quarter",
-                    format: "percent",
-                    tone: "success",
-                  }
-                : undefined
-            }
-          />
-        </Grid>
-        <ReportChart spec={trend} headingLevel="h2" exactValues="disclosure" measureContext={measureContext} />
-        <ReportChart spec={completionTrend} headingLevel="h2" exactValues="disclosure" />
-        <Grid columns={2} gap="relaxed">
-          <ReportChart spec={regions} headingLevel="h2" exactValues="disclosure" />
-          <ReportChart spec={outcomes} headingLevel="h2" exactValues="disclosure" />
-        </Grid>
-        <DashboardPanel title="About this report">
-          <p className="text-sm text-muted-foreground">
-            All values are fictional and intended to demonstrate dashboard composition, not real impact.
-          </p>
-        </DashboardPanel>
-      </Stack>
-    </PageFrame>
+    <IntelligencePage
+      title="Community learning overview"
+      subtitle="Illustrative performance indicators across participating locations."
+      period={period}
+      periods={[{ id: "quarter", label: "Sep–Nov 2026" }, { id: "prior", label: "Jun–Aug 2026" }]}
+      onPeriodChange={(id) => setPeriod(id === "prior" ? "prior" : "quarter")}
+      metrics={[
+        {
+          surface: "plain",
+          emphasis: "hero",
+          label: "Active learners",
+          value: d.learners.toLocaleString("en-US"),
+          trend: { label: "Monthly participation", points: d.months.map((label, i) => ({ label, value: d.trend[i]! })) },
+          hint: "Selected period",
+          measureContext,
+          comparison: hasPrior ? { current: d.learners, prior: periods.prior.learners, basis: "prior quarter", tone: "success" } : undefined,
+        },
+        {
+          surface: "plain",
+          label: "Participating sites",
+          value: d.sites,
+          comparison: hasPrior ? { current: d.sites, prior: periods.prior.sites, basis: "prior quarter" } : undefined,
+        },
+        {
+          surface: "plain",
+          label: "Completion rate",
+          value: d.completion + "%",
+          target: { current: d.completion, value: 85, format: "percent", bullet: { maximum: 100 } },
+          hint: "Selected cohort",
+          comparison: hasPrior ? {
+            current: d.completion,
+            prior: periods.prior.completion,
+            basis: "prior quarter",
+            format: "percent",
+            tone: "success",
+          } : undefined,
+        },
+      ]}
+      trend={trend}
+      completionTrend={completionTrend}
+      regions={regions}
+      outcomes={outcomes}
+      measureContext={measureContext}
+      notice={notice ? "No new reporting notifications." : undefined}
+      onDismissNotice={() => setNotice(false)}
+      boundary="All values are fictional and intended to demonstrate dashboard composition, not real impact."
+    />
   );
   return embedded ? (
     content

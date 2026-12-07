@@ -1,0 +1,3 @@
+# Intelligence and reporting page recovery
+
+Promoted existing executive dashboard, institutional funding and impact evidence presentation, and operational report center to canonical controlled contracts. Existing reference data and computation remain in fixtures; source measures, report scope and evidence windows are preserved. The shared workspace home is explicitly consolidated into the existing role-dispatched home pages rather than creating another dashboard. 68 canonical candidates plus one contextual consolidation account for all 69 identities; acceptance remains open. Geographic, analytical and print variants and all production integration still require further verification. Fixed the menu import from the preceding commerce promotion.

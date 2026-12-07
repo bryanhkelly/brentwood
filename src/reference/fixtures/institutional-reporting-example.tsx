@@ -1,22 +1,14 @@
 import { useState } from "react";
 import {
+  FundingWorkspacePage,
   Button,
   Drawer,
-  DashboardPanel,
   DirectoryTable,
-  Field,
-  Grid,
-  Inline,
-  PageFrame,
-  PageHeader,
   ProductIcon,
   ProductShell,
   RecordFacts,
   ReportChart,
-  Select,
   Stack,
-  MetricCard,
-  StatusBadge,
   Typography,
   type ReportChartSpec,
   type ReportMeasureContext,
@@ -436,214 +428,35 @@ export function InstitutionalReport({
       })),
   };
   const content = (
-    <PageFrame
-      width="wide"
-      aria-labelledby="institutional-title"
-      className={document ? "v7-report-document" : undefined}
-    >
-      <PageHeader
-        titleId="institutional-title"
-        title={title}
-        eyebrow={document ? "Report document · Example" : "Institutional intelligence"}
-        subtitle={context.definition}
-      />
-      <Stack gap="relaxed">
-        <div className="print:hidden">
-          <Inline align="end">
-            <Field label="Reporting period">
-              <Select
-                value={period}
-                onChange={(e) => {
-                  setPeriod(e.target.value as Period);
-                  setSelected(null);
-                }}
-              >
-                <option value="current">{periods.current.label}</option>
-                <option value="prior">{periods.prior.label}</option>
-              </Select>
-            </Field>
-            <Field label="Reporting scope">
-              <Select
-                value={scope}
-                onChange={(e) => {
-                  setScope(e.target.value as typeof scope);
-                  setSelected(null);
-                }}
-              >
-                <option value="all">All example regions</option>
-                <option>West</option>
-                <option>Central</option>
-                <option value="unavailable">Previously selected scope (unavailable)</option>
-              </Select>
-            </Field>
-          </Inline>
-        </div>
-        {scope === "unavailable" ? (
-          <DashboardPanel title="Reporting scope unavailable">
-            <Typography as="p" variant="body">
-              The selected scope cannot be verified. No report results are shown. Select another scope or explicitly
-              return to all authorized example regions.
-            </Typography>
-            <Inline>
-              <Button variant="outline" onClick={() => setScope("all")}>
-                Clear reporting scope
-              </Button>
-            </Inline>
-          </DashboardPanel>
-        ) : (
-          <>
-            <div className="v7-report-metadata">
-              <RecordFacts
-                items={[
-                  { label: "Scope", value: context.scope },
-                  { label: "Reporting period", value: context.period },
-                  { label: "Evidence as of", value: context.asOf },
-                  { label: "Verification", value: context.verification },
-                ]}
-              />
-            </div>
-            <Grid columns={3}>
-              <MetricCard
-                label={funding ? "Committed funding" : "Completed engagements"}
-                value={formatReportValue(total, context.unit)}
-                measureContext={context}
-                surface="plain"
-                emphasis="hero"
-              />
-              <MetricCard
-                label={funding ? "Commitment records" : "Reporting sites"}
-                value={rows.length}
-                surface="plain"
-              />
-              <MetricCard label="Regions represented" value={new Set(rows.map((r) => r.region)).size} surface="plain" />
-            </Grid>
-            <ReportChart
-              spec={breakdown}
-              headingLevel="h2"
-              measureContext={context}
-              presentation={document ? "print" : "interactive"}
-            />
-            {funding && (
-              <ReportChart
-                headingLevel="h2"
-                spec={{
-                  kind: "comparison",
-                  title: "Partner commitments",
-                  description: "Signed commitments by partner record; not a measure of partner effectiveness",
-                  valueLabel: "Committed USD",
-                  format: "usd",
-                  points: rows.map((r) => ({ id: r.id, label: r.name, value: r.value })),
-                }}
-                measureContext={context}
-                presentation={document ? "print" : "interactive"}
-              />
-            )}
-            {funding && <PartnerPerformance rows={rows} period={period} context={context} document={document} />}
-            <AdditionalMeasures
-              key={period + ":" + scope}
-              kind={kind}
-              period={period}
-              scope={scope}
-              context={context}
-              document={document}
-            />
-            <section aria-labelledby="evidence-title" id="institutional-evidence">
-              <Stack>
-                <Typography as="h2" id="evidence-title" variant="section">
-                  Underlying evidence records
-                </Typography>
-                <Typography as="p" variant="body" tone="muted">
-                  Each included row contributes to the selected headline measure and regional breakdown.
-                </Typography>
-                <DirectoryTable
-                  density="compact"
-                  label="Evidence records"
-                  caption={rows.length + " source records"}
-                  rows={rows}
-                  rowKey={(r) => r.id}
-                  columns={[
-                    {
-                      id: "record",
-                      title: "Record",
-                      render: (r) => (
-                        <Stack gap="none">
-                          <span className="font-semibold">{r.name}</span>
-                          <Typography variant="caption" tone="muted">
-                            {r.id}
-                          </Typography>
-                        </Stack>
-                      ),
-                    },
-                    { id: "region", title: "Region", render: (r) => r.region },
-                    {
-                      id: "value",
-                      title: breakdown.valueLabel,
-                      render: (r) => <span className="tabular-nums">{formatReportValue(r.value, context.unit)}</span>,
-                    },
-                    { id: "source", title: "Source reference", render: (r) => r.source },
-                    {
-                      id: "status",
-                      title: "State",
-                      render: (r) => <StatusBadge tone="neutral">{r.status}</StatusBadge>,
-                    },
-                  ]}
-                  rowActions={
-                    document
-                      ? undefined
-                      : [
-                          {
-                            id: "source",
-                            label: (r) => "Inspect " + r.id,
-                            allowed: () => true,
-                            onClick: (r) => setSelected(r),
-                          },
-                        ]
-                  }
-                />
-              </Stack>
-            </section>
-            <DashboardPanel title="Interpretation and limits">
-              <Typography as="p" variant="body">
-                {funding
-                  ? "Signed commitments are not disbursements or recognized revenue. No pipeline estimates are included."
-                  : "Completed engagements are not unique people or proof of mastery. No causal or financial impact is inferred."}
-              </Typography>
-            </DashboardPanel>
-            {!document && (
-              <Drawer title="Source record" open={!!selected} onClose={() => setSelected(null)}>
-                {selected && (
-                  <Stack>
-                    <Typography as="h3" variant="subheading">
-                      {selected.name}
-                    </Typography>
-                    <RecordFacts
-                      columns={1}
-                      items={[
-                        { label: "Record ID", value: selected.id },
-                        { label: "Region", value: selected.region },
-                        { label: "Measure", value: context.id },
-                        { label: "Value", value: formatReportValue(selected.value, context.unit) },
-                        { label: "Source", value: selected.source },
-                        { label: "Period", value: context.period },
-                        { label: "Verification", value: context.verification },
-                      ]}
-                    />
-                    <Inline>
-                      <Button variant="outline" onClick={() => setSelected(null)}>
-                        Return to report
-                      </Button>
-                    </Inline>
-                  </Stack>
-                )}
-              </Drawer>
-            )}
-          </>
-        )}
-        <Typography as="p" variant="caption" tone="muted">
-          Fictional reference report · Not a published institutional statement.
-        </Typography>
-      </Stack>
-    </PageFrame>
+    <FundingWorkspacePage
+      title={title}
+      funding={funding}
+      document={document}
+      period={period}
+      scope={scope}
+      periodOptions={[{ id: "current", label: periods.current.label }, { id: "prior", label: periods.prior.label }]}
+      scopeOptions={[
+        { id: "all", label: "All example regions" },
+        { id: "West", label: "West" },
+        { id: "Central", label: "Central" },
+        { id: "unavailable", label: "Previously selected scope (unavailable)" },
+      ]}
+      rows={rows}
+      total={total}
+      context={context}
+      breakdown={breakdown}
+      selected={selected}
+      onPeriodChange={(id) => setPeriod(id === "prior" ? "prior" : "current")}
+      onScopeChange={(id) => {
+        if (id === "all" || id === "West" || id === "Central" || id === "unavailable") setScope(id);
+      }}
+      onSelect={(row) => setSelected(rows.find((item) => item.id === row?.id) ?? null)}
+      partnerContent={funding && <PartnerPerformance rows={rows} period={period} context={context} document={document} />}
+      additionalContent={
+        <AdditionalMeasures key={period + ":" + scope} kind={kind} period={period} scope={scope} context={context} document={document} />
+      }
+      boundary="Fictional reference report · Not a published institutional statement."
+    />
   );
   return document || embedded ? (
     content
