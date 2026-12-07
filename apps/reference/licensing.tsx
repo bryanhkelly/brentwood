@@ -22,7 +22,10 @@ import {
 } from "@becomuna/brentwood";
 import { money, practiceSiteName, practiceSites, type PracticeSite } from "./educator-state";
 import {
-  acquireLicense,
+  submitLicenseOrder,
+  allocateLicensePayment,
+  fulfillLicenseOrder,
+  licenseOrderFor,
   licenseForListing,
   licensingCourses,
   licensingTotals,
@@ -85,6 +88,7 @@ export function LicensingExperience({
   const licenseRows = licensing.licenses.filter((item) => publisher || item.site === site);
   const lookup = (listingId: string) => licensing.listings.find((item) => item.id === listingId);
   const canList =
+    course?.curriculum.published === chosenVersion &&
     !!course?.curriculum.versions.some((item) => item.id === chosenVersion) &&
     !!description.trim() &&
     !!price.trim() &&
@@ -513,7 +517,8 @@ export function CurriculumPurchase({
 }) {
   const listing = state.licensing.listings.find((item) => item.id === id);
   const license = listing && licenseForListing(state.licensing, listing, site);
-  if (!listing || (listing.status !== "listed" && !license)) {
+  const order = licenseOrderFor(state.licensing, id, site);
+  if (!listing || (listing.status !== "listed" && !license && !order)) {
     return (
       <PageFrame>
         <PageHeader title="Curriculum unavailable" />
@@ -533,15 +538,37 @@ export function CurriculumPurchase({
         offering={listing.title}
         release={"Version " + listing.version}
         delivery="Site-specific instructional use; no redistribution"
-        subtitle="Fictional purchase — no real payment or legal license. Acquisition and entitlement are simulated together."
+        subtitle="Fictional purchase. Order, seller payment allocation and license fulfillment are independent records. No real payment or legal license."
         beneficiary={site}
         beneficiaries={[{ id: site, label: name }]}
-        state={license ? "fulfilled" : "review"}
+        state={license ? "fulfilled" : order?.status === "fulfilled" ? "fulfilled" : order?.status ?? "review"}
         onBeneficiaryChange={() => {}}
-        onSubmitPayment={() => update({ ...state, licensing: acquireLicense(state.licensing, id, site) })}
+        onSubmitPayment={() => update({ ...state, licensing: submitLicenseOrder(state.licensing, id, site) })}
         onRefreshPayment={() => {}}
-        onRefreshAccess={() => {}}
+        onRefreshAccess={() => { if (order) update({ ...state, licensing: fulfillLicenseOrder(state.licensing, order.id, site) }); }}
       />
+      {order && (
+        <Panel title="Purchase and fulfillment record">
+          <Stack>
+            <RecordFacts items={[
+              { label: "Order", value: order.id },
+              { label: "Buyer and beneficiary", value: name },
+              { label: "Pinned curriculum version", value: String(order.version) },
+              { label: "Amount", value: money(order.amountCents) },
+              { label: "Payment", value: order.status === "pending" ? "Awaiting seller allocation" : order.amountCents === 0 ? "Not required" : "Allocated (simulated)" },
+              { label: "License", value: order.licenseId ?? "Not fulfilled" },
+            ]} />
+            {order.status === "pending" && (
+              <>
+                <Notice>Buyer refresh does not allocate money. The next action simulates the separate seller finance responsibility.</Notice>
+                <Button onClick={() => update({ ...state, licensing: allocateLicensePayment(state.licensing, order.id, "seller-finance", order.amountCents, "demo-payment-" + order.id) })}>
+                  Record simulated seller payment allocation
+                </Button>
+              </>
+            )}
+          </Stack>
+        </Panel>
+      )}
       <Inline>
         <Button variant="outline" onClick={() => go(curriculumListingPath(id))}>
           Return to listing

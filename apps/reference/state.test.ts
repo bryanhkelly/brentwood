@@ -1812,3 +1812,34 @@ test("website previews are revision-bound, expiring and independently revocable"
   assert.equal(resolveWebsitePreview(revoked, token, 1001), undefined);
   assert.deepEqual(restoreWebsite(revoked), revoked);
 });
+
+test("curriculum order, seller payment allocation, license fulfillment and adoption are separate", async () => {
+  const {
+    initialLicensing, listCurriculum, submitLicenseOrder, allocateLicensePayment,
+    fulfillLicenseOrder, pinLicensedCurriculum, withdrawListing, restoreLicensing,
+  } = await import("./licensing-state.ts");
+  const { publishCurriculum } = await import("../../src/reference/fixtures/curriculum-state.ts");
+  const curriculum = publishCurriculum(initialState().educatorCurriculum);
+  const courses = [{ id: "course", title: "Example", subject: "Technology", curriculum }];
+  const version = curriculum.published!;
+  const listed = listCurriculum(initialLicensing(), courses, "course", version, 250, "Published example");
+  assert.equal(listed.listings.length, 1);
+  const ordered = submitLicenseOrder(listed, "listing-1", "center");
+  assert.equal(ordered.orders?.[0]?.status, "pending");
+  assert.equal(ordered.licenses.length, 0);
+  assert.equal(submitLicenseOrder(ordered, "listing-1", "center"), ordered);
+  assert.equal(fulfillLicenseOrder(ordered, "order-1", "center"), ordered);
+  assert.equal(allocateLicensePayment(ordered, "order-1", "buyer", 25000, "payment-1"), ordered);
+  assert.equal(allocateLicensePayment(ordered, "order-1", "seller-finance", 24999, "payment-1"), ordered);
+  const paid = allocateLicensePayment(ordered, "order-1", "seller-finance", 25000, "payment-1");
+  assert.equal(paid.licenses.length, 0);
+  const withdrawn = withdrawListing(paid, "listing-1");
+  assert.equal(fulfillLicenseOrder(withdrawn, "order-1", "east-bay"), withdrawn);
+  const fulfilled = fulfillLicenseOrder(withdrawn, "order-1", "center");
+  assert.equal(fulfilled.orders?.[0]?.licenseId, "license-1");
+  assert.equal(fulfilled.listings[0]?.status, "withdrawn");
+  assert.equal(fulfillLicenseOrder(fulfilled, "order-1", "center"), fulfilled);
+  const adopted = pinLicensedCurriculum(fulfilled, "license-1");
+  assert.deepEqual(adopted.classPins, ["license-1"]);
+  assert.deepEqual(restoreLicensing(adopted, courses), adopted);
+});

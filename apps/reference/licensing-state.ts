@@ -18,7 +18,19 @@ export type License = {
   price: number;
   status: "acquired" | "settled";
 };
+export type LicenseOrder = {
+  id: string;
+  listingId: string;
+  site: PracticeSite;
+  version: number;
+  currency: "USD";
+  amountCents: number;
+  status: "pending" | "settled" | "fulfilled";
+  paymentReference?: string;
+  licenseId?: string;
+};
 export type LicensingState = {
+  orders?: LicenseOrder[];
   listings: Listing[];
   licenses: License[];
   classPins: string[];
@@ -55,6 +67,7 @@ export function listCurriculum(
   const course = courses.find((item) => item.id === courseId);
   if (
     !course ||
+    course.curriculum.published !== version ||
     !course.curriculum.versions.some((item) => item.id === version) ||
     !validPrice(price) ||
     !description.trim() ||
@@ -81,7 +94,7 @@ export function withdrawListing(state: LicensingState, id: string): LicensingSta
   };
 }
 
-export function acquireLicense(state: LicensingState, id: string, site: PracticeSite): LicensingState {
+function acquireLicense(state: LicensingState, id: string, site: PracticeSite): LicensingState {
   const listing = state.listings.find((item) => item.id === id && item.status === "listed");
   if (
     !listing ||
@@ -108,6 +121,69 @@ export function acquireLicense(state: LicensingState, id: string, site: Practice
         status: "acquired",
       },
     ],
+  };
+}
+
+export function licenseOrderFor(state: LicensingState, listingId: string, site: PracticeSite) {
+  return state.orders?.find((order) => order.listingId === listingId && order.site === site);
+}
+
+export function submitLicenseOrder(state: LicensingState, listingId: string, site: PracticeSite): LicensingState {
+  const listing = state.listings.find((row) => row.id === listingId && row.status === "listed");
+  if (
+    !listing ||
+    (site !== "center" && site !== "east-bay") ||
+    licenseForListing(state, listing, site) ||
+    licenseOrderFor(state, listingId, site) ||
+    state.orders?.some((order) =>
+      order.site === site &&
+      state.listings.some((row) => row.id === order.listingId && row.courseId === listing.courseId && row.version === listing.version)
+    )
+  ) return state;
+  const orders = state.orders ?? [];
+  const order: LicenseOrder = {
+    id: nextId("order-", orders),
+    listingId,
+    site,
+    version: listing.version,
+    currency: "USD",
+    amountCents: listing.price * 100,
+    status: listing.price === 0 ? "settled" : "pending",
+  };
+  return { ...state, orders: [...orders, order] };
+}
+
+export function allocateLicensePayment(
+  state: LicensingState,
+  orderId: string,
+  actor: "seller-finance" | "buyer",
+  amountCents: number,
+  reference: string,
+): LicensingState {
+  const order = state.orders?.find((row) => row.id === orderId);
+  if (actor !== "seller-finance" || !order || order.status !== "pending" || !reference.trim() ||
+    reference.length > 100 || amountCents !== order.amountCents ||
+    state.orders?.some((row) => row.paymentReference === reference)) return state;
+  return {
+    ...state,
+    orders: state.orders!.map((row) => row.id === orderId ? { ...row, status: "settled", paymentReference: reference } : row),
+  };
+}
+
+export function fulfillLicenseOrder(state: LicensingState, orderId: string, site: PracticeSite): LicensingState {
+  const order = state.orders?.find((row) => row.id === orderId);
+  const listing = state.listings.find((row) => row.id === order?.listingId);
+  if (!order || order.site !== site || order.status !== "settled" || !listing ||
+    listing.version !== order.version || listing.price * 100 !== order.amountCents ||
+    (order.amountCents > 0 && !order.paymentReference) || licenseForListing(state, listing, site)) return state;
+  // A submitted order pins the offer; withdrawal prevents new orders, not fulfillment of this commitment.
+  const acquired = acquireLicense({ ...state, listings: state.listings.map((row) => row.id === listing.id ? { ...row, status: "listed" } : row) }, listing.id, site);
+  if (acquired.licenses.length === state.licenses.length) return state;
+  const license = acquired.licenses.at(-1)!;
+  return {
+    ...state,
+    licenses: acquired.licenses,
+    orders: state.orders!.map((row) => row.id === orderId ? { ...row, status: "fulfilled", licenseId: license.id } : row),
   };
 }
 
@@ -219,5 +295,20 @@ export function restoreLicensing(raw: unknown, courses: Courses): LicensingState
   const classPins = Array.isArray(value.classPins)
     ? [...new Set(value.classPins.filter((id) => licenses.some((item) => item.id === id && item.site === "center")))]
     : [];
-  return { listings, licenses, classPins };
+  const orders: LicenseOrder[] = [];
+  for (const row of Array.isArray(value.orders) ? value.orders : []) {
+    const listing = listings.find((item) => item.id === row?.listingId);
+    if (!row || !listing || !/^order-[1-9]\d*$/.test(row.id) || (row.site !== "center" && row.site !== "east-bay") ||
+      row.version !== listing.version || row.currency !== "USD" || row.amountCents !== listing.price * 100 ||
+      !["pending", "settled", "fulfilled"].includes(row.status) ||
+      orders.some((old) => old.id === row.id || (old.listingId === row.listingId && old.site === row.site) || (!!row.paymentReference && old.paymentReference === row.paymentReference)) ||
+      (row.status !== "pending" && row.amountCents > 0 && (typeof row.paymentReference !== "string" || !row.paymentReference.trim())) ||
+      (row.status === "fulfilled" && !licenses.some((license) => license.id === row.licenseId && license.listingId === row.listingId && license.site === row.site))
+    ) continue;
+    orders.push({ id: row.id, listingId: row.listingId, site: row.site, version: row.version, currency: "USD", amountCents: row.amountCents, status: row.status,
+      ...(row.status !== "pending" && typeof row.paymentReference === "string" ? { paymentReference: row.paymentReference } : {}),
+      ...(row.status === "fulfilled" && row.licenseId ? { licenseId: row.licenseId } : {}),
+    });
+  }
+  return { listings, licenses, classPins, ...(Array.isArray(value.orders) ? { orders } : {}) };
 }
