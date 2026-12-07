@@ -243,10 +243,11 @@ export const routes = {
     label: "Classification",
     icon: "settings",
   },
+  liveRoom: { path: "/facilitation/room", catalogId: "instruction.session", label: "Live Room", icon: "site" },
   session: {
     path: "/facilitation/session",
     catalogId: "instruction.session",
-    label: "Facilitator session",
+    label: "Classroom Connect",
     icon: "class",
   },
   display: {
@@ -556,7 +557,17 @@ export function assignmentPath(id: string, scope?: CalendarScope) {
   return routes.assignments.path + "/" + encodeURIComponent(id) + (scope ? "?scope=" + scope : "");
 }
 
+export function liveRoomPath(id?: string, mode: "facilitator" | "instructor" = "facilitator") {
+  const params = new URLSearchParams();
+  if (id) params.set("assignment", id);
+  if (mode === "instructor") params.set("mode", mode);
+  return routes.liveRoom.path + (params.size ? "?" + params.toString() : "");
+}
 export function resolveRoute(path: string) {
+  if (path === routes.liveRoom.path || path.startsWith(routes.liveRoom.path + "?")) {
+    const params = new URLSearchParams(path.split("?")[1]);
+    return { kind: "liveRoom", id: params.get("assignment") ?? undefined, mode: params.get("mode") === "instructor" ? "instructor" as const : "facilitator" as const } as const;
+  }
   if (path.startsWith(routes.calendar.path + "?")) {
     const params = new URLSearchParams(path.slice(path.indexOf("?") + 1));
     const date = params.get("date") ?? undefined;

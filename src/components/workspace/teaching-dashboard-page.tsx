@@ -15,6 +15,7 @@ type LabelStatus = { label: string; tone: StatusTone };
 export type TeachingDashboardPageProps = {
   welcome?: { title: string; context: string };
   quickActions?: ReactNode;
+  roomSupervision?: boolean;
   contextRail?: ReactNode;
   mode: "instructor" | "facilitator";
   subtitle?: string;
@@ -48,6 +49,7 @@ export type TeachingDashboardPageProps = {
 export function TeachingDashboardPage({
   welcome,
   quickActions,
+  roomSupervision = false,
   contextRail,
   mode,
   subtitle,
@@ -174,7 +176,7 @@ export function TeachingDashboardPage({
                       </Inline>
                     </Surface>
                   )}
-                  {facilitator && session && (
+                  {facilitator && session && !roomSupervision && (
                     <Stack gap="compact">
                       <Typography as="h3" variant="subheading">
                         Shared-screen instruction
@@ -192,7 +194,7 @@ export function TeachingDashboardPage({
           rail={
             <>
               {contextRail}
-              <DashboardPanel title="Today's schedule">
+              <DashboardPanel title={roomSupervision ? "Room schedule" : "Today's schedule"}>
                 <DashboardTimeline entries={schedule} />
               </DashboardPanel>
             </>
