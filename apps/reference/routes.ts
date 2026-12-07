@@ -669,8 +669,7 @@ export function resolveRoute(path: string) {
   const messageThread = new URLSearchParams(recordQuery).get("thread");
   if (recordPath === routes.messages.path && messageThread && /^(welcome|thread-\d+)$/.test(messageThread))
     return { kind: "messages", threadId: messageThread, ...classContext } as const;
-  if (recordPath === routes.assessmentAttempt.path)
-    return { kind: "assessmentAttempt", ...classContext } as const;
+  if (recordPath === routes.assessmentAttempt.path) return { kind: "assessmentAttempt", ...classContext } as const;
   const selectedRecord = new URLSearchParams(recordQuery).get("record");
   if (selectedRecord && /^[a-zA-Z0-9_-]{1,180}$/.test(selectedRecord)) {
     if (recordPath === routes.grades.path) return { kind: "grades", learnerRecordId: selectedRecord } as const;
@@ -781,9 +780,10 @@ export function resolveRoute(path: string) {
   if (path === routes.dashboard.path) return { kind: "dashboard" } as const;
   if (path === routes.adult.path) return { kind: "adult" } as const;
   if (path === routes.olderAdult.path) return { kind: "olderAdult" } as const;
-  const personalClass = /^\/personal-learning\/classes\/(demo-finance|demo-technology|demo-community|demo-shcu-digital)(?:\?(.*))?$/.exec(
-    path,
-  );
+  const personalClass =
+    /^\/personal-learning\/classes\/(demo-finance|demo-technology|demo-community|demo-shcu-digital)(?:\?(.*))?$/.exec(
+      path,
+    );
   if (personalClass)
     return {
       kind: "personalLearningClass",
