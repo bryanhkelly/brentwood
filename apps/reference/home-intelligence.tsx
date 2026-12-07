@@ -309,6 +309,8 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
           ),
         ],
       };
+    case "shcuExecutive":
+      return organizationReport(state, "shcu") ?? { title: "SHCU executive intelligence", scope: "SHCU reference", measures: [] };
     case "intelligence":
       return {
         title: "Network intelligence",
@@ -397,9 +399,10 @@ export function ScopedReporting({
   asOf: string;
   organizationId?: string;
 }) {
-  const scoped = organizationId ? organizationReport(state, organizationId) : undefined;
+  const effectiveOrganization = persona === "shcuExecutive" ? "shcu" : organizationId;
+  const scoped = effectiveOrganization ? organizationReport(state, effectiveOrganization) : undefined;
   const scope = scoped ?? scopeMeasures(persona, state);
-  const drilldowns = organizationReportLinks(organizationId, persona === "intelligence");
+  const drilldowns = organizationReportLinks(effectiveOrganization, persona === "intelligence");
   const period = "Current reference snapshot";
   return (
     <PageFrame width="dashboard">
@@ -408,7 +411,7 @@ export function ScopedReporting({
         eyebrow={scope.title}
         subtitle={scope.scope + " · " + period}
         actions={
-          organizationId ? <Link href={"#/organizations/" + organizationId}>Organization profile</Link> : undefined
+          effectiveOrganization && persona !== "shcuExecutive" ? <Link href={"#/organizations/" + effectiveOrganization}>Organization profile</Link> : undefined
         }
       />
       <Stack gap="relaxed">
@@ -422,7 +425,7 @@ export function ScopedReporting({
         </Grid>
         {scope.measures.filter((item) => item.value !== null).map((item) => {
           const context: ReportMeasureContext = {
-            id: (organizationId ?? persona) + "." + item.id,
+            id: (effectiveOrganization ?? persona) + "." + item.id,
             definition: item.definition,
             unit: "count",
             population: scope.scope,
@@ -461,6 +464,33 @@ export function ScopedReporting({
               item.path ? [{ id: item.id, title: item.label, href: "#" + item.path }] : [],
             )}
           />
+        </DashboardPanel>
+      </Stack>
+    </PageFrame>
+  );
+}
+
+export function ShcuExecutiveHome({ state }: { state: PilotState }) {
+  const scope = scopeMeasures("shcuExecutive", state);
+  return (
+    <PageFrame width="dashboard">
+      <PageHeader title="South Hayward Community University" subtitle="Executive sponsor · synthetic demonstration" />
+      <Stack gap="relaxed">
+        <DashboardPanel title="Community participation" action={<Link href={"#" + routes.scopedReporting.path}>Explore intelligence</Link>}>
+          <Grid columns={3}>
+            {scope.measures.map((item) => (
+              <MetricCard key={item.id} label={item.label} value={item.value ?? "Unavailable"} hint={item.definition} />
+            ))}
+          </Grid>
+        </DashboardPanel>
+        <DashboardPanel title="Participant outcomes">
+          <Typography as="p" tone="muted">
+            Attendance, assessment improvement, official completion, credentials and participant feedback require SHCU-specific evidence. Unavailable is not zero.
+          </Typography>
+        </DashboardPanel>
+        <DashboardPanel title="Reporting scope">
+          <Typography as="p">Only fictional SHCU class activity is included. National, jurisdictional and unrelated institutional records are excluded. Funding and budgets are deferred.</Typography>
+          <Link href={"#" + routes.scopedReporting.path}>Open Reporting &amp; Intelligence</Link>
         </DashboardPanel>
       </Stack>
     </PageFrame>
