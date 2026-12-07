@@ -152,7 +152,10 @@ const specific = {
     "RichContentViewer, DocumentRevisionComparison",
   ],
   MetricCard: ["Present a labeled measure and optional trend, comparison or target.", "ReportChart, ReportHeatmap"],
-  ReportWorkspace: ["Compose a scoped analytical report with coordinated selection and evidence.", "ReportChart, ReportMatrix, MetricCard"],
+  ReportWorkspace: [
+    "Compose a scoped analytical report with coordinated selection and evidence.",
+    "ReportChart, ReportMatrix, MetricCard",
+  ],
   ReportMatrix: ["Present caller-supplied hierarchical analytical values and totals.", "RecordMatrix, ReportChart"],
   ReportDocumentViewer: ["Render a versioned caller-supplied analytical document.", "ReportChart, MetricCard"],
   GeographicReport: [

@@ -480,7 +480,7 @@ export function AdminExperience({
             received: row.updated,
             status: row.status.label,
             tone: row.status.tone,
-            openAllowed: row.reviewAllowed,
+            openAllowed: row.reviewAllowed === true,
           }))}
           onClear={() => setQuery("")}
           queueActions={<Link href={"#" + routes.enrollment.path}>Open enrollment operations</Link>}

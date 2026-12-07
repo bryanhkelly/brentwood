@@ -1,15 +1,17 @@
+import { useState } from "react";
 import {
   DashboardPanel,
   DashboardPreviewList,
   Grid,
   Link,
-  MetricCard,
-  PageFrame,
-  PageHeader,
-  ReportChart,
+  Drawer,
+  Notice,
+  ReportMatrix,
+  ReportWorkspace,
   Stack,
   Typography,
   type ReportMeasureContext,
+  type ReportWorkspaceVisual,
 } from "@becomuna/brentwood";
 import { teachingPortfolio, teachingWork } from "./teaching-state";
 import {
@@ -33,6 +35,7 @@ import {
   personalSkillEvidence,
 } from "./ecosystem-state";
 import { organizationReport, organizationReportLinks } from "./organization-reporting";
+import { scopedBreakdown } from "./scoped-analytics";
 
 type Measure = { id: string; label: string; value: number | null; definition: string; path?: string };
 type Scope = { title: string; scope: string; measures: Measure[] };
@@ -401,68 +404,113 @@ export function ScopedReporting({
   const scope = scoped ?? scopeMeasures(persona, state);
   const drilldowns = organizationReportLinks(organizationId, persona === "intelligence");
   const period = "Current reference snapshot";
+  const breakdown = scopedBreakdown(persona, state, organizationId);
+  const [selection, setSelection] = useState<string | null>(null);
+  const [investigation, setInvestigation] = useState<string | null>(null);
+  const focused = breakdown?.rows.find((row) => row.id === selection);
+  const detail = breakdown?.rows.find((row) => row.id === investigation);
+  function context(id: string, definition: string, source: string): ReportMeasureContext {
+    return {
+      id: (organizationId ?? persona) + "." + id,
+      definitionVersion: "reference-v1",
+      definition,
+      unit: "count",
+      population: scope.scope,
+      aggregation: definition,
+      scope: scope.scope,
+      period,
+      timeBasis: "Current browser-local state",
+      asOf,
+      source,
+      verification: "Illustrative; not production evidence",
+      missingValues: "Unavailable is not zero",
+    };
+  }
+  const visuals: ReportWorkspaceVisual[] =
+    breakdown && breakdown.rows.length > 1
+      ? breakdown.columns.slice(0, 2).map((column) => ({
+          id: column.id,
+          spec: {
+            kind: "comparison",
+            title: column.label + " by group",
+            description: "Select a group to highlight related visuals. Headline measures retain their full scope.",
+            valueLabel: column.label,
+            points: breakdown.rows.map((row) => ({
+              id: row.id,
+              label: row.label,
+              value: row.values[column.id] ?? null,
+            })),
+          },
+          context: context(column.id, breakdown.definition, breakdown.source),
+          interaction: {
+            selectedId: focused?.id ?? null,
+            onSelectionChange: setSelection,
+            onInvestigate: setInvestigation,
+          },
+        }))
+      : [];
   return (
-    <PageFrame width="dashboard">
-      <PageHeader
+    <>
+      <ReportWorkspace
         title="Reporting & Intelligence"
         eyebrow={scope.title}
-        subtitle={scope.scope + " · " + period}
+        scope={scope.scope}
+        period={period}
+        asOf={asOf}
+        measures={scope.measures.map((item) => ({
+          ...item,
+          context: context(item.id, item.definition, "Shared fictional ecosystem state"),
+        }))}
+        visuals={visuals}
+        filterSummary={focused ? "Focused: " + focused.label + " · headline totals unchanged" : undefined}
+        onReset={focused ? () => setSelection(null) : undefined}
         actions={
           organizationId ? <Link href={"#/organizations/" + organizationId}>Organization profile</Link> : undefined
         }
-      />
-      <Stack gap="relaxed">
-        <Typography as="p" tone="muted">
-          Illustrative, browser-local evidence. Captured for this view at {asOf}.
-        </Typography>
-        <Grid columns={3}>
-          {scope.measures.map((item) => (
-            <MetricCard key={item.id} label={item.label} value={item.value ?? "Unavailable"} hint={item.definition} />
-          ))}
-        </Grid>
-        {scope.measures.filter((item) => item.value !== null).map((item) => {
-          const context: ReportMeasureContext = {
-            id: (organizationId ?? persona) + "." + item.id,
-            definition: item.definition,
-            unit: "count",
-            population: scope.scope,
-            aggregation: "Count of supplied records or recorded points as defined above",
-            scope: scope.scope,
-            period,
-            timeBasis: "Current browser-local state",
-            asOf,
-            source: "Shared fictional ecosystem state",
-            verification: "Illustrative; not production evidence",
-            missingValues: "Unavailable is not zero",
-          };
-          return (
-            <ReportChart
-              key={item.id}
-              headingLevel="h2"
-              measureContext={context}
-              spec={{
-                kind: "comparison",
-                title: item.label,
-                description: item.definition,
-                valueLabel: item.label,
-                points: [{ id: item.id, label: "Current snapshot", value: item.value }],
-              }}
+        matrix={
+          breakdown && (
+            <ReportMatrix
+              title={breakdown.title}
+              columns={breakdown.columns}
+              rows={breakdown.rows.map((row) => ({ ...row, onOpen: () => setInvestigation(row.id) }))}
+              selectedId={focused?.id ?? null}
+              onSelectionChange={setSelection}
             />
-          );
-        })}
-        {drilldowns.length > 0 && (
-          <DashboardPanel title="Organization drill-down">
-            <DashboardPreviewList items={drilldowns} />
-          </DashboardPanel>
-        )}
-        <DashboardPanel title="Related workspaces">
-          <DashboardPreviewList
-            items={scope.measures.flatMap((item) =>
-              item.path ? [{ id: item.id, title: item.label, href: "#" + item.path }] : [],
+          )
+        }
+        notice={<Notice>Illustrative current evidence. No historical series or production outcomes are implied.</Notice>}
+        footer={
+          <Stack gap="standard">
+            {drilldowns.length > 0 && (
+              <DashboardPanel title="Organization drill-down">
+                <DashboardPreviewList items={drilldowns} />
+              </DashboardPanel>
             )}
-          />
-        </DashboardPanel>
-      </Stack>
-    </PageFrame>
+            <DashboardPanel title="Related workspaces">
+              <DashboardPreviewList
+                items={scope.measures.flatMap((item) =>
+                  item.path ? [{ id: item.id, title: item.label, href: "#" + item.path }] : [],
+                )}
+              />
+            </DashboardPanel>
+          </Stack>
+        }
+      />
+      <Drawer title={detail?.label ?? "Group details"} open={!!detail} onClose={() => setInvestigation(null)}>
+        {detail && breakdown && (
+          <Stack>
+            <Typography as="p" tone="muted">
+              {scope.scope + " · " + period}
+            </Typography>
+            <Typography as="p">{breakdown.definition}</Typography>
+            <ReportMatrix title="Selected group evidence" columns={breakdown.columns} rows={[detail]} />
+            <Typography as="p" tone="muted">
+              {"Source: " + breakdown.source + " · As of " + asOf}
+            </Typography>
+            {detail.path && <Link href={"#" + detail.path}>Open related workspace</Link>}
+          </Stack>
+        )}
+      </Drawer>
+    </>
   );
 }

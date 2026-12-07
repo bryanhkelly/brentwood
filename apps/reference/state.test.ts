@@ -14,6 +14,7 @@ import { test } from "node:test";
 import { advanceSurvey, submitSurvey } from "./survey-state.ts";
 import { bookConference, cancelConference, completeConference, prepareConference } from "./conference-state.ts";
 import { organizationReport, organizationReportLinks } from "./organization-reporting.ts";
+import { scopedBreakdown } from "./scoped-analytics.ts";
 import {
   academicRecordRows,
   changeAcademicRecord,
@@ -2322,4 +2323,29 @@ test("opening history persists separately from current enrollment and policy dra
   const drafts = writeWorkDraft({}, "registrar:enrollment-policy:community", { funding: "free", requirements: "Consent", step: "1" });
   assert.deepEqual(restoreWorkDrafts(drafts), drafts);
   assert.deepEqual(clearWorkDraft(drafts, "registrar:enrollment-policy:community"), {});
+});
+
+
+test("scoped intelligence breakdowns preserve learner and institutional boundaries", () => {
+  const state = initialState();
+  const adult = scopedBreakdown("adult", state)!;
+  const older = scopedBreakdown("olderAdult", state)!;
+  assert.ok(adult.rows.some((row) => row.id === "demo-finance"));
+  assert.ok(older.rows.some((row) => row.id === "demo-technology"));
+  assert.ok(!adult.rows.some((row) => row.id === "demo-technology"));
+  assert.deepEqual(
+    scopedBreakdown("family", state)?.rows.map((row) => row.id),
+    ["pilot"],
+  );
+  assert.equal(scopedBreakdown("siteHome", state, "secondary-academy"), undefined);
+  const site = scopedBreakdown("siteHome", state)!;
+  assert.ok(!site.rows.some((row) => row.id === "demo-secondary" || row.id === "demo-ministry"));
+  const registrar = scopedBreakdown("registrar", state)!;
+  assert.deepEqual(
+    registrar.rows.map((row) => row.id),
+    ["pilot"],
+  );
+  assert.ok(registrar.rows.every((row) => (row.values.available ?? -1) >= 0));
+  const room = scopedBreakdown("facilitation", state)!;
+  assert.equal(room.rows.reduce((sum, row) => sum + (row.values.people ?? 0), 0), 4);
 });

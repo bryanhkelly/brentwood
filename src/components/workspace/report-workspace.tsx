@@ -79,8 +79,9 @@ function ReportMatrixBranch({ children }: { children: ReactNode }) { return <>{c
 
 /** Presentation-only analytical shell. The caller owns filtering, access, aggregation,
  * navigation and persistence. Focus and evidence disclosure are local presentation state. */
-export function ReportWorkspace({ title, scope, period, asOf, sections = [], activeSection, measures, visuals = [], filters, filterSummary, onReset, matrix, actions, footer, notice }: {
+export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period, asOf, sections = [], activeSection, measures, visuals = [], filters, filterSummary, onReset, matrix, actions, footer, notice }: {
   title: string;
+  eyebrow?: string;
   scope: string;
   period: string;
   asOf: string;
@@ -105,7 +106,7 @@ export function ReportWorkspace({ title, scope, period, asOf, sections = [], act
   const visual = visuals.find(row => row.id === focused);
   const value = (row: ReportWorkspaceMeasure) => row.suppressed ? "Suppressed" : formatReportValue(row.value, row.context.unit, {...formatting,currency:row.context.currency});
   return <PageFrame width="dashboard" aria-labelledby={titleId}>
-    <PageHeader titleId={titleId} eyebrow="Intelligence" title={title} subtitle={scope + " · " + period} actions={actions}/>
+    <PageHeader titleId={titleId} eyebrow={eyebrow} title={title} subtitle={scope + " · " + period} actions={actions}/>
     <Stack gap="standard">
       {sections.length > 0 && <nav aria-label="Intelligence reports"><Inline>
         {sections.map(section => <Button key={section.id} size="tab" variant={activeSection === section.id ? "local-tab-selected" : "local-tab"} aria-current={activeSection === section.id ? "page" : undefined} onClick={section.onOpen}>{section.label}</Button>)}
@@ -122,7 +123,7 @@ export function ReportWorkspace({ title, scope, period, asOf, sections = [], act
       {notice}
       <Grid columns={4} gap="compact">
         {measures.map(row => <MetricCard key={row.id} emphasis="compact" asChild label={row.label} value={value(row)}>
-          <button type="button" aria-label={"Inspect " + row.label} onClick={() => setEvidence(row.id)}/>
+          <button type="button" aria-haspopup="dialog" onClick={() => setEvidence(row.id)}/>
         </MetricCard>)}
       </Grid>
       {visual ? <Stack gap="compact">
