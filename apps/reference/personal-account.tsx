@@ -348,6 +348,7 @@ export function AccountExperience({
   values,
   onSave,
   onSaveLearningProfile,
+  institutionRelationships,
   go,
   onSignOut,
   onDirtyChange,
@@ -359,6 +360,7 @@ export function AccountExperience({
   values: AccountValues;
   onSave: (values: AccountValues) => void;
   onSaveLearningProfile?: (profile: ParticipantProfile) => void;
+  institutionRelationships?: React.ReactNode;
   go: (path: string) => void;
   onSignOut: () => void;
   onDirtyChange: (dirty: boolean) => void;
@@ -483,9 +485,9 @@ export function AccountExperience({
             id: "organizations",
             label: "Organizations",
             content: (
-              <Panel title="Organization relationships">
+              <Stack>{institutionRelationships}<Panel title="Organization relationships">
                 {destination("My organizations", accountSectionPath("organizations"))}
-              </Panel>
+              </Panel></Stack>
             ),
           },
         ]}
@@ -991,6 +993,7 @@ export function AccountExperience({
           </Panel>
         </>
       ) : section === "organizations" ? (
+        <Stack gap="relaxed">{institutionRelationships}
         <Panel title="Current workspace">
           <Stack>
             <RecordFacts
@@ -1034,7 +1037,7 @@ export function AccountExperience({
               destination("Manage faculty affiliations and invitations", routes.affiliations.path)}
             {persona === "siteHome" && destination("Manage organization settings", routes.settings.path)}
           </Stack>
-        </Panel>
+        </Panel></Stack>
       ) : section === "family" ? (
         <Panel title="Authorized family relationships">
           <Stack>

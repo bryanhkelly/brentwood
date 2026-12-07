@@ -2583,3 +2583,19 @@ test("profile branding reads only the published revision for the explicitly scop
   assert.notEqual(institutionProfileBrand("shcu").imageSrc, brand.imageSrc);
   assert.equal(offeringProfileBrand({ organization: "South Hayward Community University", site: "SHCU reference site" }, published).siteImageSrc, undefined);
 });
+
+test("institution follows survive restoration and announcements respect owner and opt-in", async () => {
+  const { updateInstitutionFollow } = await import("./ecosystem-state.ts");
+  const { notificationItems, changeNotificationStatus } = await import("./notification-state.ts");
+  const seed = initialState();
+  const follows = updateInstitutionFollow(updateInstitutionFollow({}, "adult", "shcu", "follow"), "adult", "shcu", "enable-announcements");
+  const next = restoreState(JSON.stringify({ ...seed, institutionFollows: follows }));
+  assert.deepEqual(next.institutionFollows, follows);
+  assert.deepEqual(next.personalLearning, seed.personalLearning);
+  const row = notificationItems("adult", next).find((item) => item.id === "institution-announcement:shcu-digital-welcome");
+  assert.equal(row?.sender?.name, "South Hayward Community University");
+  assert.ok(!notificationItems("olderAdult", next).some((item) => item.id.startsWith("institution-announcement:")));
+  assert.ok(!notificationItems("adult", next, { "Announcements:In-app": "off" }).some((item) => item.id.startsWith("institution-announcement:")));
+  const read = changeNotificationStatus(next, "adult", row!.id, "read");
+  assert.equal(notificationItems("adult", read).find((item) => item.id === row!.id)?.status, "read");
+});

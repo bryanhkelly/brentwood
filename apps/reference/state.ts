@@ -10,6 +10,8 @@ import {
   initialPersonalLearning,
   restorePersonalLearning,
   restoreSavedLearning,
+  restoreInstitutionFollows,
+  type InstitutionFollows,
   restoreLearningShares,
   type LearningShare,
   type SavedLearning,
@@ -173,6 +175,7 @@ export type PilotState = {
   ecosystem: EcosystemState;
   personalLearning: PersonalLearningState;
   savedLearning?: SavedLearning;
+  institutionFollows?: InstitutionFollows;
   learningShares?: LearningShare[];
   participantIntelligence: ParticipantIntelligenceState;
   afterSchoolAdmission: AfterSchoolAdmission;
@@ -314,6 +317,7 @@ export function initialState(): PilotState {
     ecosystem: {},
     personalLearning: initialPersonalLearning(),
     savedLearning: {},
+    institutionFollows: {},
     learningShares: [],
     participantIntelligence: {},
     afterSchoolAdmission: "not-started",
@@ -469,6 +473,7 @@ export function restoreState(raw: string | null): PilotState {
       ecosystem,
       personalLearning: restorePersonalLearning(value.personalLearning),
       savedLearning: restoreSavedLearning(value.savedLearning),
+      institutionFollows: restoreInstitutionFollows(value.institutionFollows),
       learningShares: restoreLearningShares(value.learningShares),
       participantIntelligence: restoreParticipantIntelligence(
         value.participantIntelligence,

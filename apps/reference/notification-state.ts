@@ -5,7 +5,8 @@ import { calendarPath, communityEventPath, personRecordPath, routes } from "./ro
 import { canViewEvent } from "./event-state.ts";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning.ts";
 import { homeEditorial } from "./home-editorial.ts";
-import { learningSharePeople, publicLearningOffering, publicLearningPath, receivedLearningShares } from "./ecosystem-state.ts";
+import { followedAnnouncements } from "./public-community.ts";
+import { learningSharePeople, publicInstitution, publicLearningOffering, publicLearningPath, receivedLearningShares } from "./ecosystem-state.ts";
 
 const item = (
   id: string,
@@ -90,6 +91,12 @@ export function notificationItems(
       );
     }
   }
+  if (values["Announcements:In-app"] !== "off") {
+    for (const announcement of followedAnnouncements(state.institutionFollows?.[persona] ?? [])) {
+      const institution = publicInstitution(announcement.institutionId);
+      if (institution) rows.push({ ...item("institution-announcement:" + announcement.id, announcement.title, announcement.body, announcement.path, announcement.publishedAt), sender: { name: institution.name, href: "#" + announcement.path }, context: institution.name });
+    }
+  }
   // In-app invitation projection; no external delivery is implied.
   if (values["Calendar & scheduling:In-app"] !== "off") {
     for (const event of state.communityEvents) {
@@ -135,7 +142,7 @@ export function notificationItems(
       const offering = publicLearningOffering(share.offeringId);
       const sender = learningSharePeople.find((person) => person.id === share.sender);
       if (offering && sender) {
-        rows.push(item(share.id, "Class recommended to you", sender.label + " · " + offering.title, publicLearningPath(offering.id), share.occurredAt));
+        rows.push(item(share.id, "Class recommended to you", sender.label + " · " + offering.title + " · " + offering.organization, publicLearningPath(offering.id), share.occurredAt));
       }
     }
   }
@@ -341,16 +348,17 @@ function notificationMetadata(
   instructorName: string,
 ): Partial<NotificationItem> {
   const kind = row.id;
+  const institutionAnnouncement = kind.startsWith("institution-announcement:");
   const learningShare = kind.startsWith("learning-share-");
   const message = kind.includes("message") || kind.startsWith("event:reply:");
-  const category = learningShare ? "Learning" : message
+  const category = institutionAnnouncement ? "Communications" : learningShare ? "Learning" : message
     ? "Communications"
     : kind.includes("attendance") || kind.includes("enrollment")
       ? "Operations"
       : kind.includes("grade") || kind.startsWith("event:award:")
         ? "Learning"
         : "Schedule";
-  const topic = message
+  const topic = institutionAnnouncement ? "institution:" + row.href : message
     ? "digital:messages"
     : category === "Operations"
       ? "digital:operations"
@@ -361,11 +369,11 @@ function notificationMetadata(
   const topicState = values["notification:topic:" + topic];
   return {
     category,
-    context: learningShare ? "Community learning · Shared class" : "Community Learning Center · " + pilotClass.title,
+    context: institutionAnnouncement ? row.context : learningShare ? "Community learning · Shared class" : "Community Learning Center · " + pilotClass.title,
     topic,
     topicState: topicState === "muted" || topicState === "followed" ? topicState : undefined,
     snoozedUntil: until && Date.parse(until) > Date.parse(now) ? until : undefined,
-    sender: message
+    sender: institutionAnnouncement ? row.sender : message
       ? {
           name: persona === "teaching" ? "Alex Morgan" : instructorName,
           href: "#" + personRecordPath(persona === "teaching" ? "alex" : "teacher"),
@@ -373,7 +381,7 @@ function notificationMetadata(
       : undefined,
     groupKey: kind.startsWith("event:reply:") ? topic : undefined,
     priority: kind === "attendance" || kind === "enrollment" ? "action-required" : "routine",
-    actionLabel: learningShare ? "View class" : kind === "attendance" ? "Review attendance" : kind === "enrollment" ? "Review enrollment" : undefined,
+    actionLabel: institutionAnnouncement ? "View institution" : learningShare ? "View class" : kind === "attendance" ? "Review attendance" : kind === "enrollment" ? "Review enrollment" : undefined,
   };
 }
 

@@ -113,6 +113,15 @@ try {
   await page.getByLabel("Access code").fill("000000");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.getByRole("heading", { name: /^Welcome,/, level: 1 }).waitFor();
+  await page.goto(origin + "/#/community/institutions/shcu");
+  await page.getByRole("button", { name: "Follow institution", exact: true }).click();
+  await page.getByRole("checkbox", { name: "Receive institutional announcements in-app" }).check();
+  await page.reload();
+  await page.getByRole("button", { name: "Unfollow institution", exact: true }).waitFor();
+  assert.equal(await page.getByRole("checkbox", { name: "Receive institutional announcements in-app" }).isChecked(), true);
+  await verifySurface("institution-follow-preferences");
+  await page.getByRole("button", { name: "Unfollow institution", exact: true }).click();
+  await page.getByRole("button", { name: "Follow institution", exact: true }).waitFor();
   await verifyIntelligence(page, origin, verifySurface);
   await resetFixture();
   // Ask uses the same fictional state in the panel, full workspace, and registrar.

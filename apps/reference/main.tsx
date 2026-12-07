@@ -1,4 +1,5 @@
 import { offeringProfileBrand } from "./profile-brand";
+import { publicCommunitySearch } from "./public-community";
 import { ParticipantLearningProfile } from "./participant-learning-profile";
 import { saveParticipantProfile, type ParticipantProfile } from "./participant-intelligence";
 import { LearningPreferenceRegistration } from "./learning-preference-fields";
@@ -136,7 +137,7 @@ import { StudentCare } from "./student-care";
 import { LearningOperations } from "./learning-operations";
 import { AcademicRecordExperience } from "./academic-records";
 import { DemoOfferingClass, DemoOfferingRegistration } from "./ecosystem-learning";
-import { CommunityDiscovery, LearningCollections, LearningActions, LearningDiscovery, PublicLearningDetails, PublicInstitutionProfile, PublicCommunityRelatedProfile, PublicEventDetails, learningScheduleLabel } from "./learning-discovery";
+import { CommunityDiscovery, LearningCollections, LearningActions, LearningDiscovery, PublicLearningDetails, PublicInstitutionProfile, PublicCommunityRelatedProfile, PublicEventDetails, InstitutionRelationships, learningScheduleLabel } from "./learning-discovery";
 import {
   demoLessonId,
   ecosystemOfferings,
@@ -151,6 +152,7 @@ import {
   publicLearningOffering,
   learningRecommendationReason,
   toggleSavedLearning,
+  updateInstitutionFollow,
   sendLearningShare,
   receivedLearningShares,
   publicLearningPath,
@@ -864,7 +866,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       : activeRole === "teaching" || activeRole === "practice"
         ? teachingSearch(state, activeRole)
         : [];
-  const recordGroups = [...roleRecordGroups, ...additionalWorkspaceRecords(state, activeRole)];
+  const recordGroups = [...roleRecordGroups, ...additionalWorkspaceRecords(state, activeRole), { id: "public-community-records", label: "Community profiles", items: publicCommunitySearch() }];
   const recordDestinations = recordGroups.flatMap((group) => group.items);
   const searchable = [
     ...destinations.map((entry) => ({ path: entry.path, label: entry.label, detail: "Workspace page" })),
@@ -1244,10 +1246,14 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const personalPrograms = personalProgramProjection(activeRole, personalPlacements);
   const personalSkills = personalSkillEvidence(personalPlacements);
   const learningPreferences = state.participantIntelligence[activeRole];
+  const institutionFollows = state.institutionFollows?.[activeRole] ?? [];
+  const changeFollow = (id: string, action: "follow" | "unfollow" | "enable-announcements" | "disable-announcements") =>
+    update({ ...state, institutionFollows: updateInstitutionFollow(state.institutionFollows ?? {}, activeRole, id, action) });
+  const discoveryPreferences = { ...learningPreferences, followedInstitutionIds: institutionFollows.map((item) => item.id) };
   const learningGoals = learningPreferences?.goals ?? [];
-  const recommendations = personalLearningRecommendations(personalPlacements, learningGoals, learningPreferences);
+  const recommendations = personalLearningRecommendations(personalPlacements, learningGoals, discoveryPreferences);
   const personalizedRecommendations = recommendations.filter((offering) =>
-    learningRecommendationReason(offering, personalPlacements, learningGoals, learningPreferences),
+    learningRecommendationReason(offering, personalPlacements, learningGoals, discoveryPreferences),
   );
   const savedLearning = state.savedLearning?.[activeRole] ?? [];
   const toggleSaved = (id: string) =>
@@ -1270,7 +1276,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     onToggle: toggleSaved,
     internal: internalShare,
     goals: learningGoals,
-    preferences: learningPreferences,
+    preferences: discoveryPreferences,
   };
   const upcomingLearning = personalLearningOfferings
     .filter((offering) => offering.schedule && offering.schedule.date >= "2026-12-06")
@@ -1368,6 +1374,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         state={state}
         values={accountValues}
         onSave={saveAccountValues}
+        institutionRelationships={<InstitutionRelationships follows={institutionFollows} onChange={changeFollow} />}
         onSaveLearningProfile={(profile) => update({
           ...state,
           participantIntelligence: saveParticipantProfile(state.participantIntelligence, state.personalLearning, activeRole, profile),
@@ -1503,7 +1510,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       />
     );
   } else if (route.kind === "publicInstitution" || route.kind === "publicLearningSite") {
-    page = <PublicInstitutionProfile key={route.kind + route.id} id={route.id} events={state.communityEvents} website={state.website} kind={route.kind === "publicLearningSite" ? "site" : "institution"} onReturn={() => navigate(homeFor(activeRole))} />;
+    page = <PublicInstitutionProfile key={route.kind + route.id} id={route.id} events={state.communityEvents} website={state.website} follows={institutionFollows} onFollowChange={changeFollow} kind={route.kind === "publicLearningSite" ? "site" : "institution"} onReturn={() => navigate(homeFor(activeRole))} />;
   } else if (route.kind === "publicFaculty" || route.kind === "publicProgram") {
     page = <PublicCommunityRelatedProfile key={route.kind + route.id} id={route.id} kind={route.kind === "publicFaculty" ? "faculty" : "program"} onReturn={() => navigate(homeFor(activeRole))} />;
   } else if (route.kind === "publicLearning") {
@@ -1569,7 +1576,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               title={offering.lessons.every((lesson) => personalPlacements[offering.id]?.includes(lesson))
                 ? "Continue your learning journey"
                 : "Related classes"}
-              offerings={nextLearningAfterClass(offering.id, personalPlacements, learningGoals, learningPreferences)}
+              offerings={nextLearningAfterClass(offering.id, personalPlacements, learningGoals, discoveryPreferences)}
               empty="No additional related classes are available yet."
             />
           }

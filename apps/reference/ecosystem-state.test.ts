@@ -249,3 +249,23 @@ test("public institution relationships expose only explicitly published and scop
   assert.equal("followup" in center.events[0]!, false);
   assert.equal(publicCommunityProfile("community-learning-network", undefined, events.map((event) => ({ ...event, status: "draft" as const })))?.events.length, 0);
 });
+
+test("institution follows are independent, owner-scoped and a nonexclusive recommendation signal", async () => {
+  const { updateInstitutionFollow, restoreInstitutionFollows, personalLearningRecommendations, learningRecommendationReason, publicLearningOffering } = await import("./ecosystem-state.ts");
+  const { followedAnnouncements, publicCommunitySearch } = await import("./public-community.ts");
+  const following = updateInstitutionFollow({}, "adult", "shcu", "follow");
+  assert.deepEqual(following.adult, [{ id: "shcu", announcements: false }]);
+  assert.equal(followedAnnouncements(following.adult!).length, 0);
+  const enabled = updateInstitutionFollow(following, "adult", "shcu", "enable-announcements");
+  assert.equal(followedAnnouncements(enabled.adult!).length, 1);
+  assert.equal(followedAnnouncements(enabled.olderAdult ?? []).length, 0);
+  assert.equal(updateInstitutionFollow(enabled, "adult", "secondary-academy", "follow"), enabled);
+  const ranked = personalLearningRecommendations({}, [], { followedInstitutionIds: ["shcu"] });
+  assert.equal(ranked[0]?.id, "demo-shcu-digital");
+  assert.ok(ranked.some((item) => item.organization !== "South Hayward Community University"));
+  assert.match(learningRecommendationReason(publicLearningOffering("demo-shcu-digital")!, {}, [], { followedInstitutionIds: ["shcu"] }) ?? "", /institution you follow/);
+  assert.deepEqual(restoreInstitutionFollows({ ...enabled, unknown: enabled.adult }), enabled);
+  assert.deepEqual(updateInstitutionFollow(enabled, "adult", "shcu", "unfollow").adult, []);
+  assert.ok(publicCommunitySearch().some((item) => item.path === "/community/institutions/shcu"));
+  assert.ok(!publicCommunitySearch().some((item) => item.path.includes("demo-secondary")));
+});

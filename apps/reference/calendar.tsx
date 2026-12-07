@@ -290,7 +290,8 @@ export function projectCalendar(state: PilotState, persona: Persona, includeDisc
         blocksTime:
           event.owner === persona || event.registrations.some((r) => r.person === persona && r.status === "confirmed"),
         location: event.location,
-        organizer: event.owner === "siteHome" ? "Community Learning Center" : personaNames[event.owner],
+        organizer: event.publicSiteId ? "Community Learning Center" : personaNames[event.owner],
+        organizerHref: event.publicSiteId ? "#/community/sites/" + event.publicSiteId : undefined,
         timeLabel: event.start + "–" + event.end,
         startMinute: minute(event.start),
         endMinute: minute(event.end),

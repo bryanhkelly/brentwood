@@ -530,6 +530,7 @@ const offeringGoals: Readonly<Record<string, readonly string[]>> = {
 export type LearningPreferenceSignals = {
   interests?: readonly string[];
   hobbies?: readonly string[];
+  followedInstitutionIds?: readonly string[];
 };
 const offeringInterests: Readonly<Record<string, readonly string[]>> = {
   "demo-finance": ["Personal finance"],
@@ -574,7 +575,10 @@ export function learningRecommendationReason(
   const interest = offeringInterests[offering.id]?.find((item) => preferences.interests?.includes(item));
   if (interest) return "Matches your interest: " + interest;
   const hobby = offeringHobbies[offering.id]?.find((item) => preferences.hobbies?.includes(item));
-  return hobby ? "Related to your hobby: " + hobby : undefined;
+  if (hobby) return "Related to your hobby: " + hobby;
+  const institution = publicInstitutions().find((item) => item.name === offering.organization);
+  return institution && preferences.followedInstitutionIds?.includes(institution.id)
+    ? "From an institution you follow: " + institution.name : undefined;
 }
 
 export function nextLearningAfterClass(id: string, placements: EcosystemState, goals: readonly string[] = [], preferences: LearningPreferenceSignals = {}) {
@@ -634,6 +638,36 @@ export function publicLearningSiteHref(offering: Pick<DemoOffering, "organizatio
   return site && publicLearningSite(site.id) ? "#/community/sites/" + site.id : undefined;
 }
 
+export function publicInstitutions() {
+  return [...demoOrganizations.map((item) => item.id), "community-learning-network"]
+    .flatMap((id) => { const institution = publicInstitution(id); return institution ? [institution] : []; });
+}
+
+export type InstitutionFollow = { id: string; announcements: boolean };
+export type InstitutionFollows = Record<string, InstitutionFollow[]>;
+const followOwners = ["dashboard", "adult", "olderAdult", "family", "teaching", "practice", "facilitation", "registrar", "siteHome", "intelligence", "shcuExecutive", "platform"];
+export function restoreInstitutionFollows(raw: unknown): InstitutionFollows {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  return Object.fromEntries(Object.entries(raw).flatMap(([owner, value]) => {
+    if (!followOwners.includes(owner) || !Array.isArray(value)) return [];
+    const seen = new Set<string>();
+    const rows = value.flatMap((row): InstitutionFollow[] => {
+      if (!row || typeof row.id !== "string" || seen.has(row.id) || !publicInstitution(row.id)) return [];
+      seen.add(row.id);
+      return [{ id: row.id, announcements: row.announcements === true }];
+    });
+    return [[owner, rows]];
+  }));
+}
+export function updateInstitutionFollow(state: InstitutionFollows, owner: string, id: string, action: "follow" | "unfollow" | "enable-announcements" | "disable-announcements"): InstitutionFollows {
+  if (!followOwners.includes(owner) || !publicInstitution(id)) return state;
+  const rows = state[owner] ?? [];
+  const current = rows.find((row) => row.id === id);
+  if (action === "follow") return current ? state : { ...state, [owner]: [...rows, { id, announcements: false }] };
+  if (!current) return state;
+  return { ...state, [owner]: action === "unfollow" ? rows.filter((row) => row.id !== id) :
+    rows.map((row) => row.id === id ? { ...row, announcements: action === "enable-announcements" } : row) };
+}
 export type SavedLearning = Record<string, string[]>;
 
 export function restoreSavedLearning(raw: unknown): SavedLearning {

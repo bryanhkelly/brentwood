@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import {
   Button,
+  Checkbox,
   Field,
   Inline,
   Input,
@@ -37,11 +38,13 @@ import {
   type DemoOffering,
   type EcosystemState,
   type LearningPreferenceSignals,
+  publicInstitutions,
+  type InstitutionFollow,
 } from "./ecosystem-state";
 import { publicLinkQrImage } from "./public-link-qr";
 import { collectionOfferings, collectionSuggestions, collectionProgress, discoverCommunityEvents } from "./community-discovery";
 import { communityEventPath, publicEventPath } from "./routes";
-import { publicCommunityProfile, publicFaculty, publicFacultyHref, publicProgram, publicProgramHref, publicOfferingRelationships } from "./public-community";
+import { publicInstitutionAnnouncements, publicCommunityProfile, publicFaculty, publicFacultyHref, publicProgram, publicProgramHref, publicOfferingRelationships } from "./public-community";
 import { publicEvents } from "./event-state";
 import { institutionProfileBrand, offeringProfileBrand, siteProfileBrand } from "./profile-brand";
 import type { WebsiteSnapshot } from "../../src/reference/fixtures/site-launch-state";
@@ -226,9 +229,12 @@ export function LearningDiscovery({
 }) {
   const [query, setQuery] = useState("");
   const [site, setSite] = useState("");
+  const [institution, setInstitution] = useState("");
+  const institutions = publicInstitutions().filter((item) => offerings.some((offering) => offering.organization === item.name));
   const sites = [...new Set(offerings.map((offering) => offering.site))].sort();
   const visible = offerings.filter((offering) =>
     (!site || offering.site === site) &&
+    (!institution || publicInstitutions().some((item) => item.id === institution && item.name === offering.organization)) &&
     [offering.title, offering.description, offering.organization, offering.site].join(" ").toLowerCase().includes(query.trim().toLowerCase()),
   );
   return (
@@ -238,6 +244,12 @@ export function LearningDiscovery({
           <Inline align="end">
             <Field label="Find a class">
               <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search classes" />
+            </Field>
+            <Field label="Providing institution">
+              <Select value={institution} onChange={(event) => setInstitution(event.target.value)}>
+                <option value="">All institutions</option>
+                {institutions.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+              </Select>
             </Field>
             <Field label="Learning site">
               <Select value={site} onChange={(event) => setSite(event.target.value)}>
@@ -407,10 +419,12 @@ export function CommunityDiscovery({ events, persona, profile, date }: {
 
 /** Public profile navigation never changes the signed-in persona or grants operational access. */
 export function PublicInstitutionProfile({
-  id, onReturn, kind = "institution", website, events = [],
+  id, onReturn, kind = "institution", website, events = [], follows, onFollowChange,
 }: {
   id: string; onReturn: () => void; kind?: "institution" | "site";
   website?: WebsiteSnapshot; events?: readonly CommunityEvent[];
+  follows?: readonly InstitutionFollow[];
+  onFollowChange?: (id: string, action: "follow" | "unfollow" | "enable-announcements" | "disable-announcements") => void;
 }) {
   const [tab, setTab] = useState("overview");
   const site = kind === "site" ? publicLearningSite(id) : undefined;
@@ -418,6 +432,8 @@ export function PublicInstitutionProfile({
   const profile = institution && publicCommunityProfile(institution.id, site?.id, events);
   if (!institution || !profile || (kind === "site" && !site))
     return <NotFoundPage message="Public community profile unavailable." onReturn={onReturn} />;
+  const follow = follows?.find((row) => row.id === institution.id);
+  const announcements = publicInstitutionAnnouncements(institution.id);
   const brand = site ? siteProfileBrand(site.id, website) : institutionProfileBrand(institution.id);
   const institutionBrand = institutionProfileBrand(institution.id);
   const offerings = site?.offerings ?? institution.offerings;
@@ -504,10 +520,15 @@ export function PublicInstitutionProfile({
           identity={{ kind: site ? "site" : "organization", imageSrc: brand.imageSrc }}
           coverImageSrc={brand.coverImageSrc} coverImageFit={brand.coverImageFit} presentation="profile"
           metadata={[{ label: "Public classes", value: String(offerings.length) }, { label: "Public programs", value: String(profile.programs.length) }]}
-          actions={<Button variant="outline" onClick={onReturn}>Return</Button>} />
+          actions={<Inline>
+            {!site && onFollowChange && <Button variant={follow ? "outline" : undefined} onClick={() => onFollowChange(institution.id, follow ? "unfollow" : "follow")}>{follow ? "Unfollow institution" : "Follow institution"}</Button>}
+            <Button variant="outline" onClick={onReturn}>Return</Button>
+          </Inline>} />
       } main={
         <Stack gap="relaxed">
-          <Notice>Fictional reference profile and offerings. No affiliation or enrollment is implied.</Notice>
+          <Notice>Fictional reference profile and offerings. Following does not imply affiliation, enrollment or access.</Notice>
+          {!site && follow && onFollowChange && <Panel title="Your relationship"><Stack><Typography as="p">Following · Recommendations may include this institution.</Typography><Checkbox checked={follow.announcements} onChange={(event) => onFollowChange(institution.id, event.target.checked ? "enable-announcements" : "disable-announcements")}>Receive institutional announcements in-app</Checkbox></Stack></Panel>}
+          {!site && announcements.length > 0 && <Panel title="Announcements"><Stack>{announcements.map((item) => <Stack key={item.id} gap="compact"><Typography as="h3" variant="subheading">{item.title}</Typography><Typography as="p">{item.body}</Typography></Stack>)}</Stack></Panel>
           <ContentTabs label="Community profile sections" selected={tab} onChange={setTab} tabs={[
             { id: "overview", label: "Overview", content: <Stack gap="relaxed">{about}{learning}{programsPanel}{facultyPanel}{sitesPanel}{eventsPanel}</Stack> },
             { id: "learning", label: "Learning", content: <Stack gap="relaxed">{learning}{programsPanel}</Stack> },
@@ -562,4 +583,22 @@ export function PublicEventDetails({ id, events, onContinue, onReturn }: { id: s
       facts: [{ label: "Date", value: event.date }, { label: "Time", value: event.start + "–" + event.end + " Pacific" }, { label: "Location", value: event.location }],
     } }}
     actions={<Inline><Button onClick={onContinue}>Sign in to register</Button><Button variant="outline" onClick={onReturn}>Return</Button></Inline>} />;
+}
+
+/** Personal relationship management, not an organization workspace selector. */
+export function InstitutionRelationships({ follows, onChange }: { follows: readonly InstitutionFollow[]; onChange: (id: string, action: "follow" | "unfollow" | "enable-announcements" | "disable-announcements") => void }) {
+  return <Panel title="Institutions you follow" description="Following helps personalize discovery. It does not confer membership, enrollment or access.">
+    <Stack gap="relaxed">
+      {publicInstitutions().map((institution) => {
+        const follow = follows.find((item) => item.id === institution.id);
+        return <Stack key={institution.id} gap="compact">
+          <Inline justify="between">
+            <RecordAttribution name={institution.name} href={publicInstitutionHref(institution.name)} imageSrc={institutionProfileBrand(institution.id).imageSrc} />
+            <Button variant="outline" onClick={() => onChange(institution.id, follow ? "unfollow" : "follow")}>{follow ? "Unfollow" : "Follow"}<span className="sr-only"> {institution.name}</span></Button>
+          </Inline>
+          {follow && <Checkbox checked={follow.announcements} onChange={(event) => onChange(institution.id, event.target.checked ? "enable-announcements" : "disable-announcements")}>In-app announcements from {institution.name}</Checkbox>}
+        </Stack>;
+      })}
+    </Stack>
+  </Panel>;
 }

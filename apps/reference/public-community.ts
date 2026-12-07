@@ -1,4 +1,4 @@
-import { publicInstitution, publicLearningSite, publicLearningOffering } from "./ecosystem-state.ts";
+import { publicInstitution, publicInstitutions, publicLearningSite, publicLearningOffering, type InstitutionFollow } from "./ecosystem-state.ts";
 import { type CommunityEvent } from "./event-state.ts";
 
 /** Explicitly fictional, public editorial records. No staff or participant directory is consulted. */
@@ -82,3 +82,31 @@ export function publicCommunityProfile(institutionId: string, siteId: string | u
 }
 export function publicFacultyHref(id: string) { return "#/community/faculty/" + encodeURIComponent(id); }
 export function publicProgramHref(id: string) { return "#/community/programs/" + encodeURIComponent(id); }
+
+/** Public announcements are editorial fixtures, not generated from private membership or enrollment. */
+const announcements = [
+  { id: "shcu-digital-welcome", institutionId: "shcu", title: "Explore digital confidence",
+    body: "Discover the illustrative Digital Skills & AI Foundations class and the Digital Confidence program.",
+    publishedAt: "2026-12-06T18:00:00Z", path: "/community/institutions/shcu" },
+  { id: "center-financial-wellness", institutionId: "community-learning-network", title: "Explore financial wellness",
+    body: "Explore the reference catalog of practical financial wellness workshops.",
+    publishedAt: "2026-12-06T18:00:00Z", path: "/community/institutions/community-learning-network" },
+] as const;
+export function publicInstitutionAnnouncements(id: string) {
+  return publicInstitution(id) ? announcements.filter((item) => item.institutionId === id) : [];
+}
+export function followedAnnouncements(follows: readonly InstitutionFollow[]) {
+  return announcements.filter((item) => follows.some((row) => row.id === item.institutionId && row.announcements));
+}
+export function publicCommunitySearch() {
+  return publicInstitutions().flatMap((institution) => {
+    const profile = publicCommunityProfile(institution.id, undefined, []);
+    const sites = [...new Set(institution.offerings.map((item) => item.site))];
+    return [
+      { path: "/community/institutions/" + institution.id, label: institution.name, detail: "Institution · " + institution.kind, keywords: institution.id + " " + sites.join(" ") },
+      ...institution.offerings.map((item) => ({ path: "/community/classes/" + item.id, label: item.title, detail: "Class · " + institution.name, keywords: item.description + " " + item.site })),
+      ...(profile?.faculty ?? []).map((item) => ({ path: "/community/faculty/" + item.id, label: item.name, detail: "Faculty · " + institution.name, keywords: item.role })),
+      ...(profile?.programs ?? []).map((item) => ({ path: "/community/programs/" + item.id, label: item.name, detail: "Program · " + institution.name, keywords: item.description })),
+    ];
+  });
+}
