@@ -1,8 +1,9 @@
-import { useId, useState, type ComponentProps } from "react";
+import { useId, useState, type ComponentProps, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Inline, Stack, Surface } from "../ui/layout";
 import { Select } from "../ui/select";
+import { Input } from "../ui/input";
 import { ProductIcon } from "../ui/product-icon";
 import { Textarea } from "../ui/textarea";
 import { Typography } from "../ui/typography";
@@ -159,7 +160,8 @@ type ConversationProps = {
   enabled: boolean;
   threads: readonly { id: string; title: string }[];
   activeId: string;
-  messages: readonly (ComponentProps<typeof AssistantMessage> & { id: string })[];
+  messages: readonly (ComponentProps<typeof AssistantMessage> & { id: string; content?: ReactNode })[];
+  activities?: ReactNode;
   draft: string;
   suggestions: readonly string[];
   onDraftChange: (value: string) => void;
@@ -189,6 +191,7 @@ function AssistantConversation({
   threads,
   activeId,
   messages,
+  activities,
   draft,
   suggestions,
   onDraftChange,
@@ -204,6 +207,11 @@ function AssistantConversation({
   const titleId = useId();
   const [confirm, setConfirm] = useState<string | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [showActivities, setShowActivities] = useState(false);
+  const visibleThreads = threads.filter(
+    (thread) => thread.id === activeId || thread.title.toLowerCase().includes(query.trim().toLowerCase()),
+  );
   const pending = messages.find((message) => message.proposal?.id === confirm)?.proposal;
   const body = (
     <Stack gap="relaxed">
@@ -221,15 +229,28 @@ function AssistantConversation({
         )}
       </Inline>
       {threads.length > 0 && (
+        <Field label="Search conversations">
+          <Input value={query} onChange={(event) => setQuery(event.target.value)} />
+        </Field>
+      )}
+      {threads.length > 0 && (
         <Field label="Conversation history">
           <Select value={activeId} onChange={(event) => onChoose(event.target.value)}>
-            {threads.map((thread) => (
+            {visibleThreads.map((thread) => (
               <option key={thread.id} value={thread.id}>
                 {thread.title}
               </option>
             ))}
           </Select>
         </Field>
+      )}
+      {enabled && activities && (
+        <>
+          <Button variant="outline" aria-expanded={showActivities} onClick={() => setShowActivities(!showActivities)}>
+            My activities
+          </Button>
+          {showActivities && activities}
+        </>
       )}
       {!enabled ? (
         <Notice tone="info">Ask is turned off in your AI assistance preferences.</Notice>
@@ -249,8 +270,11 @@ function AssistantConversation({
           )}
           <section aria-label="Conversation" aria-live="polite">
             <Stack>
-              {messages.map(({ id, ...message }) => (
-                <AssistantMessage key={id} {...message} onReview={setConfirm} onDecline={onDecline} />
+              {messages.map(({ id, content, ...message }) => (
+                <Stack key={id}>
+                  <AssistantMessage {...message} onReview={setConfirm} onDecline={onDecline} />
+                  {content}
+                </Stack>
               ))}
             </Stack>
           </section>
@@ -294,6 +318,7 @@ function AssistantConversation({
         description="This removes the saved conversation from this fictional account. It does not reverse any completed actions."
         open={deleteOpen}
         confirmLabel="Delete conversation"
+        destructive
         onClose={() => setDeleteOpen(false)}
         onConfirm={() => {
           setDeleteOpen(false);

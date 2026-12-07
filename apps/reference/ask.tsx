@@ -1,22 +1,49 @@
 import { useState } from "react";
-import { AssistantWorkspacePage, type NotificationItem } from "@becomuna/brentwood";
+import {
+  AssistantWorkspacePage,
+  Button,
+  DashboardPanel,
+  Grid,
+  Link,
+  MetricCard,
+  Stack,
+  Typography,
+  type NotificationItem,
+} from "@becomuna/brentwood";
+import { createAuthoredCourse } from "../../src/reference/fixtures/curriculum-state";
 import type { AccountValues } from "./personal-account";
 import type { Persona } from "./persona";
 import type { scopeMeasures } from "./home-intelligence";
 import { approvePilotApplicant, applicant, siteProjection, type PilotState } from "./state";
-import { routes } from "./routes";
+import { curriculumPath, educatorCoursePath, routes } from "./routes";
 
 type Evidence = { id: string; label: string; href?: string };
-type Proposal = { id: string; summary: string; details: string; state: "proposed" | "confirmed" | "declined" };
+type Proposal = {
+  id: string;
+  summary: string;
+  details: string;
+  state: "proposed" | "confirmed" | "declined";
+  kind?: "enrollment" | "curriculum" | "watch";
+};
+type Snapshot = { id: string; label: string; value: number | null; definition: string };
+type Watch = { id: string; threshold: number };
+const courseTitle = "AI for Everyday Life";
+const courseLessons = [
+  ["Getting comfortable with AI", "Explore what AI can and cannot do; discuss one everyday example."],
+  ["Asking effective questions", "Practice writing clear questions and refining a response."],
+  ["Practical everyday applications", "Try planning a meal, organizing a schedule, or drafting a message."],
+  ["Using AI safely and confidently", "Check information, protect personal data, and recognize misleading output."],
+] as const;
 type Message = {
   id: string;
   author: "user" | "assistant" | "system";
   body: string;
   evidence?: Evidence[];
   proposal?: Proposal;
+  snapshot?: Snapshot[];
 };
 type Thread = { id: string; title: string; messages: Message[] };
-type History = { active: string; threads: Thread[] };
+type History = { active: string; threads: Thread[]; watch?: Watch };
 type Destination = { path: string; label: string; detail?: string };
 type AskProps = {
   persona: Persona;
@@ -71,6 +98,48 @@ function response(question: string, id: string, props: AskProps, previous: reado
     evidence,
     proposal,
   });
+  if (
+    (persona === "siteHome" || persona === "practice") &&
+    /create|draft|prepare/.test(query) &&
+    /\bai\b|digital/.test(query) &&
+    /older adults|everyday life/.test(query)
+  ) {
+    return reply(
+      "Here is a four-session example curriculum for older adults. It is an editable draft, not published instruction.\n" +
+        courseLessons.map(([title, body], i) => (i + 1) + ". " + title + " — " + body).join("\n"),
+      undefined,
+      {
+        id,
+        kind: "curriculum",
+        summary: "Create " + courseTitle + " in Curriculum Studio",
+        details: "Creates a new unpublished fictional course in your own curriculum library. Review before publishing.",
+        state: "proposed",
+      },
+    );
+  }
+  if (
+    (persona === "siteHome" || persona === "registrar") &&
+    /watch|monitor|alert/.test(query) &&
+    /capacity|enrollment/.test(query)
+  ) {
+    return reply(
+      "I can track the pilot's enrollment against 90% capacity while you use this demo. No background service or external alert is available.",
+      undefined,
+      {
+        id,
+        kind: "watch",
+        summary: "Monitor pilot enrollment at 90% capacity",
+        details: "Saves a local watch in My activities and compares it to the current pilot roster whenever Ask is open.",
+        state: "proposed",
+      },
+    );
+  }
+  if (persona === "dashboard" && /quiz|tutor|study|help me understand/.test(query)) {
+    return reply(
+      "Let's practice evaluating information. What evidence would you look for before sharing an unfamiliar claim? Explain your reasoning first, then use your lesson resources to check it.",
+      [{ id: "learning", label: "My learning", href: "#" + routes.learning.path }],
+    );
+  }
   if (persona === "registrar" && /\b(approve|enroll|accept)\b/.test(query) && /morgan|applic|pending/.test(query)) {
     if (state.applicantEnrolled) return reply(applicant.label + " is already enrolled.");
     if (siteProjection(state).available <= 0) return reply("No pilot seats are available. No change has been made.");
@@ -79,6 +148,7 @@ function response(question: string, id: string, props: AskProps, previous: reado
       [{ id: "queue", label: "Enrollment queue", href: "#" + routes.enrollment.path }],
       {
         id,
+        kind: "enrollment",
         summary: "Enroll " + applicant.label,
         details:
           "Adds Morgan to the pilot roster using the same local transition as the registrar. No external communication is sent.",
@@ -96,14 +166,12 @@ function response(question: string, id: string, props: AskProps, previous: reado
     );
   }
   if (/summari[sz]e|progress|report|metric|how many|status|overview|more detail|explain/.test(query)) {
-    return reply(
-      scope.scope +
-        "\n" +
-        scope.measures
-          .map((item) => item.label + ": " + (item.value ?? "Unavailable") + ". " + item.definition)
-          .join("\n"),
-      [{ id: "report", label: "Current workspace reporting", href: "#" + routes.scopedReporting.path }],
-    );
+    return {
+      ...reply("Here is a snapshot of your current workspace.", [
+        { id: "report", label: "Current workspace reporting", href: "#" + routes.scopedReporting.path },
+      ]),
+      snapshot: scope.measures.map(({ id, label, value, definition }) => ({ id, label, value, definition })),
+    };
   }
   if (/context|current page|where am i/.test(query))
     return reply("Your current page is " + context + ". Your active scope is " + scope.scope + ".");
@@ -139,7 +207,7 @@ export function ReferenceAsk(props: AskProps) {
   const persist = (next: History) => props.onSave({ ...props.values, askHistory: JSON.stringify(next) });
   const newThread = () => {
     const id = crypto.randomUUID();
-    persist({ active: id, threads: [{ id, title: "New conversation", messages: [] }, ...history.threads] });
+    persist({ ...history, active: id, threads: [{ id, title: "New conversation", messages: [] }, ...history.threads] });
     setDraft("");
   };
   const submit = () => {
@@ -156,7 +224,7 @@ export function ReferenceAsk(props: AskProps) {
         response(question, id, props, thread.messages),
       ],
     };
-    persist({ active: next.id, threads: [next, ...history.threads.filter((entry) => entry.id !== next.id)] });
+    persist({ ...history, active: next.id, threads: [next, ...history.threads.filter((entry) => entry.id !== next.id)] });
     setDraft("");
   };
   const decide = (id: string, confirm: boolean) => {
@@ -165,7 +233,56 @@ export function ReferenceAsk(props: AskProps) {
     if (message?.proposal?.state !== "proposed") return;
     let receipt = "Proposal declined. No change was made.";
     let outcome: Proposal["state"] = "declined";
-    if (confirm) {
+    let watch = history.watch;
+    let evidence: Evidence[] | undefined;
+    if (confirm && message.proposal.kind === "watch") {
+      if (props.persona === "registrar" || props.persona === "siteHome") {
+        watch = { id, threshold: 90 };
+        outcome = "confirmed";
+        receipt = "Capacity watch saved. Open My activities to inspect its current status.";
+      }
+    } else if (confirm && message.proposal.kind === "curriculum") {
+      const educator = props.persona === "practice";
+      if (educator || props.persona === "siteHome") {
+        const owned = educator ? props.state.educatorAuthoredCourses : props.state.authoredCourses;
+        const created = createAuthoredCourse(owned, {
+          code: "AI-EVERYDAY-" + (owned.length + 1),
+          title: courseTitle,
+          subject: "Digital literacy",
+        });
+        if (created) {
+          const course = {
+            ...created,
+            curriculum: {
+              ...created.curriculum,
+              draft: courseLessons.map(([title, body], i) => ({
+                id: "session-" + (i + 1),
+                kind: "content" as const,
+                title,
+                body,
+                points: "",
+              })),
+            },
+          };
+          props.onUpdate(
+            educator
+              ? { ...props.state, educatorAuthoredCourses: [...owned, course] }
+              : { ...props.state, authoredCourses: [...owned, course] },
+          );
+          outcome = "confirmed";
+          receipt = "Unpublished curriculum created. Review and edit the four sessions in Curriculum Studio.";
+          evidence = [
+            {
+              id: course.id,
+              label: "Open curriculum draft",
+              href: "#" + (educator ? educatorCoursePath(course.id) : curriculumPath(course.id)),
+            },
+          ];
+        } else {
+          receipt = "The curriculum code is already in use. No new course was created.";
+        }
+      }
+    } else if (confirm && (message.proposal.kind === "enrollment" || message.proposal.kind === undefined)) {
       const next = props.persona === "registrar" ? approvePilotApplicant(props.state) : props.state;
       if (next !== props.state) {
         props.onUpdate(next);
@@ -185,12 +302,25 @@ export function ReferenceAsk(props: AskProps) {
           }
         : entry,
     );
-    messages.push({ id: crypto.randomUUID(), author: "system", body: receipt });
+    messages.push({ id: crypto.randomUUID(), author: "system", body: receipt, evidence });
     persist({
       ...history,
+      watch,
       threads: history.threads.map((thread) => (thread.id === active.id ? { ...thread, messages } : thread)),
     });
   };
+  const site = siteProjection(props.state);
+  const utilization = site.capacity ? Math.round((site.enrolled / site.capacity) * 100) : 0;
+  const roleSuggestions = [
+    ...suggestions,
+    "Explain my current page.",
+    ...(props.persona === "registrar" ? ["Approve the pending application for Morgan Chen."] : []),
+    ...(props.persona === "registrar" || props.persona === "siteHome" ? ["Monitor enrollment capacity."] : []),
+    ...(props.persona === "practice" || props.persona === "siteHome"
+      ? ["Create an AI course for older adults."]
+      : []),
+    ...(props.persona === "dashboard" ? ["Help me study and practice."] : []),
+  ];
   return (
     <AssistantWorkspacePage
       conversation={{
@@ -202,12 +332,52 @@ export function ReferenceAsk(props: AskProps) {
         enabled,
         threads: history.threads,
         activeId: active?.id ?? "",
-        messages: active?.messages ?? [],
+        messages: (active?.messages ?? []).map(({ snapshot, ...message }) => ({
+          ...message,
+          content: snapshot && (
+            <Grid columns={props.mode === "panel" ? 1 : 2}>
+              {snapshot.map((metric) => (
+                <MetricCard
+                  key={metric.id}
+                  label={metric.label}
+                  value={metric.value ?? "Unavailable"}
+                  hint={metric.definition}
+                />
+              ))}
+            </Grid>
+          ),
+        })),
+        activities: (
+          <DashboardPanel title="My activities">
+            <Stack>
+              {history.watch && (props.persona === "registrar" || props.persona === "siteHome") ? (
+                <>
+                  <MetricCard
+                    label="Pilot enrollment capacity"
+                    value={utilization + "%"}
+                    hint={site.enrolled + " of " + site.capacity + " places"}
+                  />
+                  <Typography as="p">
+                    {utilization >= history.watch.threshold ? "Threshold reached" : "Watching"} · 90% capacity
+                  </Typography>
+                  <Link href={"#" + routes.scopedReporting.path}>View current reporting</Link>
+                  <Button variant="outline" onClick={() => persist({ ...history, watch: undefined })}>
+                    Stop monitoring
+                  </Button>
+                </>
+              ) : (
+                <Typography as="p" tone="muted">
+                  No active watches. Ask to monitor a supported workspace measure.
+                </Typography>
+              )}
+              <Typography as="p" variant="caption" tone="muted">
+                Local simulation only. Watches are evaluated when you open Ask; no background jobs or external alerts.
+              </Typography>
+            </Stack>
+          </DashboardPanel>
+        ),
         draft,
-        suggestions:
-          props.persona === "registrar"
-            ? [...suggestions, "Approve the pending application for Morgan Chen."]
-            : suggestions,
+        suggestions: roleSuggestions,
         onDraftChange: setDraft,
         onSubmit: submit,
         onChoose: (id) => {
@@ -217,7 +387,7 @@ export function ReferenceAsk(props: AskProps) {
         onNew: newThread,
         onDelete: () => {
           const threads = history.threads.filter((thread) => thread.id !== active?.id);
-          persist({ active: threads[0]?.id ?? "", threads });
+          persist({ ...history, active: threads[0]?.id ?? "", threads });
           setDraft("");
         },
         onReview: (id) => decide(id, true),
