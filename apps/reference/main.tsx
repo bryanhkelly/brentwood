@@ -1839,7 +1839,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           max: personalClasses.reduce((sum, entry) => sum + entry.progress.max, 0),
         }}
         momentum={learnerMomentum({ credentials: personalCredentials, credentialHref, classes: personalClasses })}
-        contextRail={<AdultLearningRail state={state} persona={activeRole} />}
+        contextRail={<AdultLearningRail state={state} persona={activeRole} onToggle={toggleSaved} internal={internalShare} />}
         onOpen={(id) => navigate(personalLearningPath(id))}
       />
     );
