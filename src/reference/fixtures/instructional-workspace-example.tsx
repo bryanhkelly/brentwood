@@ -120,7 +120,7 @@ export function LearningWorkspace({ recorded = false }: { recorded?: boolean }) 
               <h2
                 ref={lessonHeading}
                 tabIndex={-1}
-                className="v7-type text-balance focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
+                className="v7-type text-balance v7-focus-unbordered"
                 data-type="section"
               >
                 {lesson.title}

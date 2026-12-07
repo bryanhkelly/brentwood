@@ -440,7 +440,7 @@ export default function NotificationFeedContent({
                 return (
                   <li key={item.id}>
                     <details className="min-w-0">
-                      <summary className="cursor-pointer px-3 py-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring">
+                      <summary className="cursor-pointer px-3 py-3 text-sm font-medium v7-focus-unbordered">
                         {group.length} related updates · {item.title}
                       </summary>
                       <ul className="divide-y divide-border">{group.map(renderRow)}</ul>

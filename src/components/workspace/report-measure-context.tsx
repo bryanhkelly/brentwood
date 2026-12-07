@@ -47,7 +47,7 @@ export function ReportMeasureDetails({context}:{context:ReportMeasureContext}){
 export function ReportMeasureDisclosure({context}:{context:ReportMeasureContext}){
  return <div className="border-t border-border pt-3">
   <details className="print:hidden">
-   <summary className="min-h-10 cursor-pointer py-2 text-sm font-medium text-primary focus-visible:outline-2 focus-visible:outline-ring">Measure definitions and evidence</summary>
+   <summary className="min-h-10 cursor-pointer py-2 text-sm font-medium text-primary v7-focus-unbordered">Measure definitions and evidence</summary>
    <ReportMeasureDetails context={context}/>
   </details>
   <div className="hidden print:block"><ReportMeasureDetails context={context}/></div>

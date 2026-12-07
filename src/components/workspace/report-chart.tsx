@@ -173,7 +173,7 @@ export function ReportChart({spec:inputSpec,presentation="interactive",headingLe
           </ol>}
           {presentation==="interactive"&&visualization==="chart"&&exactValues==="disclosure"&&hasReportChartValues(spec)?
             <><details className="border-t border-border pt-3 print:hidden">
-              <summary className="min-h-10 cursor-pointer py-2 text-sm font-medium text-primary focus-visible:outline-2 focus-visible:outline-ring">View exact values for {spec.title}</summary>
+              <summary className="min-h-10 cursor-pointer py-2 text-sm font-medium text-primary v7-focus-unbordered">View exact values for {spec.title}</summary>
               <ReportExactValues spec={spec} interaction={controls}/>
             </details><div className="hidden print:block"><ReportExactValues spec={spec}/></div></>:<ReportExactValues spec={spec} interaction={controls}/>}
           {measureContext&&(presentation==="print"?<div className="border-t border-border pt-4"><ReportMeasureDetails context={measureContext}/></div>:<ReportMeasureDisclosure context={measureContext}/>)}

@@ -126,7 +126,7 @@ export function RichContentViewer({
           case "disclosure":
             return (
               <details key={block.id} className="border border-border p-3">
-                <summary className="min-h-11 cursor-pointer font-semibold focus-visible:outline-2 focus-visible:outline-ring">
+                <summary className="min-h-11 cursor-pointer font-semibold v7-focus-unbordered">
                   {block.title || strings.common.details}
                 </summary>
                 <p className="whitespace-pre-wrap">{text}</p>

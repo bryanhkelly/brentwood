@@ -224,7 +224,7 @@ export function AttachmentCollection({
                   </Inline>
                   {!!item.versions?.length && (
                     <details className="min-w-0 text-sm">
-                      <summary className="min-h-11 cursor-pointer py-3 font-medium focus-visible:outline-2 focus-visible:outline-ring">
+                      <summary className="min-h-11 cursor-pointer py-3 font-medium v7-focus-unbordered">
                         {strings.files.versionHistory(item.versions.length)}
                       </summary>
                       <ul className="space-y-2">
