@@ -1,9 +1,12 @@
 import {
   demoOfferings,
+  initialNetworkDistribution,
   restoreAcademicAdmissions,
   restoreAfterSchoolAdmission,
   restoreEcosystem,
+  restoreNetworkDistribution,
   type AcademicAdmissions,
+  type NetworkDistribution,
   type AfterSchoolAdmission,
   type EcosystemState,
 } from "./ecosystem-state.ts";
@@ -144,6 +147,7 @@ export type PilotState = {
   ecosystem: EcosystemState;
   afterSchoolAdmission: AfterSchoolAdmission;
   academicAdmissions: AcademicAdmissions;
+  networkDistribution: NetworkDistribution;
   calendarEvents?: PersonalCalendarEvent[];
   communityEvents: CommunityEvent[];
   commerce: CommerceSnapshot;
@@ -201,6 +205,7 @@ export function initialState(): PilotState {
     ecosystem: {},
     afterSchoolAdmission: "not-started",
     academicAdmissions: {},
+    networkDistribution: initialNetworkDistribution,
     calendarEvents: [],
     communityEvents: initialEvents(),
     commerce: initialCommerce(),
@@ -321,6 +326,7 @@ export function restoreState(raw: string | null): PilotState {
       ecosystem,
       afterSchoolAdmission,
       academicAdmissions,
+      networkDistribution: restoreNetworkDistribution(value.networkDistribution, curriculum.versions.map((v) => v.id)),
       calendarEvents: restoreCalendarEvents(value.calendarEvents),
       communityEvents: restoreEvents(value.communityEvents),
       commerce: restoreCommerce(value.commerce),

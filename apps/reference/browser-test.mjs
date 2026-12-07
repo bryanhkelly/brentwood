@@ -1012,6 +1012,18 @@ try {
     await page.goto(origin + "/#/learning");
     await page.getByRole("button", { name: "Open class " + title }).waitFor();
   }
+  await page.goto(origin + "/#/organizations/national-denomination");
+  await page.getByRole("button", { name: "Regional distribution" }).click();
+  await page.getByRole("button", { name: "Release published curriculum to region" }).click();
+  await page.getByRole("button", { name: "Local congregation" }).click();
+  await page.getByRole("button", { name: "Open local deployment" }).click();
+  await page.getByRole("button", { name: "Adopt regional curriculum" }).click();
+  await page.getByRole("button", { name: "Pin local version to class" }).click();
+  await page.reload();
+  assert.equal(await page.getByRole("button", { name: "Pin local version to class" }).isDisabled(), true);
+  await page.goto(origin + "/#/classes/network-local");
+  await page.getByRole("heading", { name: "AI & Digital Skills · Local Congregation", exact: true, level: 1 }).waitFor();
+  await page.getByText("Version 2", { exact: true }).first().waitFor();
   // Ask uses the same fictional state in the panel, full workspace, and registrar.
   await page.getByRole("button", { name: "Demo controls", exact: true }).click();
   await page.getByRole("menuitem", { name: "Reset scenario" }).click();
@@ -1031,6 +1043,17 @@ try {
     .click();
   await page.getByText(/Morgan Chen was enrolled in the fictional pilot/).waitFor();
   await verifySurface("ask-panel");
+  await page.getByRole("textbox", { name: "Message Ask" }).fill("Monitor enrollment capacity.");
+  await page.getByRole("button", { name: "Send message", exact: true }).click();
+  await page.getByRole("button", { name: "Review action", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Confirm proposed action" })
+    .getByRole("button", { name: "Confirm action" })
+    .click();
+  await page.getByRole("button", { name: "My activities", exact: true }).click();
+  await page.getByText("Pilot enrollment capacity", { exact: true }).waitFor();
+  await page.getByRole("button", { name: "Stop monitoring", exact: true }).click();
+  await page.getByText(/No active watches/).waitFor();
   await page.getByRole("button", { name: "Open full Ask workspace", exact: true }).click();
   await page.getByRole("heading", { name: "Ask", exact: true, level: 1 }).waitFor();
   await page.reload();
@@ -1042,6 +1065,18 @@ try {
   await page.getByRole("button", { name: "Ask", exact: true }).click();
   await page.getByRole("heading", { name: "What can I help you with?", exact: true }).waitFor();
   assert.equal(await page.getByText(/Morgan Chen was enrolled in the fictional pilot/).count(), 0);
+  await page.getByRole("button", { name: "Close Ask", exact: true }).click();
+  await page.goto(origin + "/#/teaching/practice");
+  await page.getByRole("button", { name: "Ask", exact: true }).click();
+  await page.getByRole("textbox", { name: "Message Ask" }).fill("Create an AI course for older adults.");
+  await page.getByRole("button", { name: "Send message", exact: true }).click();
+  await page.getByRole("button", { name: "Review action", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Confirm proposed action" })
+    .getByRole("button", { name: "Confirm action" })
+    .click();
+  await page.getByRole("link", { name: "Open curriculum draft", exact: true }).click();
+  await page.getByText("Getting comfortable with AI", { exact: true }).first().waitFor();
   await page.getByRole("button", { name: "Close Ask", exact: true }).click();
   assert.deepEqual(external, [], "Reference app attempted external network access");
   assert.deepEqual(errors, [], "Reference app raised browser errors");

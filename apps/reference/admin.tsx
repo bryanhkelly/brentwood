@@ -38,7 +38,13 @@ import {
   exampleSiteArtwork,
 } from "../../src/reference/fixtures/example-record-images";
 import { educatorClassPath, routes } from "./routes";
-import { approveAcademicAdmission, approveAfterSchool, demoOfferings, demoOrganizations } from "./ecosystem-state";
+import {
+  approveAcademicAdmission,
+  approveAfterSchool,
+  demoOfferings,
+  demoOrganizations,
+  distributeCurriculum,
+} from "./ecosystem-state";
 import { ContextCalendar } from "./calendar";
 import { guideFor } from "./guidance";
 import { choosePeopleView, restorePeoplePreferences, savePeopleView, type PeoplePreferences } from "./people-view";
@@ -296,6 +302,24 @@ export function AdminExperience({
     status: active,
     openAllowed: true,
   };
+  const distribution = state.networkDistribution;
+  const versionLabel = (id: number | null) => (id === null ? "Not yet assigned" : "Version " + id);
+  const distribute = (action: "release" | "adopt" | "pin") => {
+    const next = distributeCurriculum(
+      distribution,
+      action,
+      state.curriculum.published,
+      state.curriculum.versions.map((v) => v.id),
+    );
+    if (next !== distribution) update({ ...state, networkDistribution: next });
+  };
+  const networkClass = {
+    ...classRow,
+    id: "network-local",
+    name: "AI & Digital Skills · Local Congregation",
+    deployment: "Local Congregation",
+    capacity: "0 / 24",
+  };
   const centerOfferings = demoOfferings.filter((offering) => offering.site === "Community Learning Center");
   const queue: EnrollmentQueueRow = {
     id: applicant.id,
@@ -430,7 +454,16 @@ export function AdminExperience({
                 imageSrc: exampleOrganizationMark,
                 subtitle: selectedOrganization.kind,
                 status: active,
-                facts: [{ label: "Environment", value: "Fictional reference organization" }],
+                facts: [
+                  { label: "Environment", value: "Fictional reference organization" },
+                  ...(selectedOrganization.id === "national-denomination"
+                    ? [{ label: "Published curriculum", value: versionLabel(state.curriculum.published) }]
+                    : selectedOrganization.id === "regional-jurisdiction"
+                      ? [{ label: "Regional release", value: versionLabel(distribution.regionalVersion) }]
+                      : selectedOrganization.id === "local-congregation"
+                        ? [{ label: "Local adoption", value: versionLabel(distribution.localVersion) }]
+                        : []),
+                ],
                 operations: { rows: [] },
                 sites: { rows: [] },
               },
@@ -438,6 +471,37 @@ export function AdminExperience({
             actions={
               <Inline>
                 <Button onClick={to("organizations")}>All organizations</Button>
+                {selectedOrganization.id === "national-denomination" && (
+                  <>
+                    <Button variant="outline" onClick={() => go("/curriculum/digital")}>
+                      Open national curriculum
+                    </Button>
+                    <Button variant="outline" onClick={() => go("/organizations/regional-jurisdiction")}>
+                      Regional distribution
+                    </Button>
+                  </>
+                )}
+                {selectedOrganization.id === "regional-jurisdiction" && (
+                  <>
+                    <Button
+                      disabled={
+                        state.curriculum.published === null ||
+                        state.curriculum.published <= (distribution.regionalVersion ?? 0)
+                      }
+                      onClick={() => distribute("release")}
+                    >
+                      Release published curriculum to region
+                    </Button>
+                    <Button variant="outline" onClick={() => go("/organizations/local-congregation")}>
+                      Local congregation
+                    </Button>
+                  </>
+                )}
+                {selectedOrganization.id === "local-congregation" && (
+                  <Button variant="outline" onClick={() => go("/deployments/network-local")}>
+                    Open local deployment
+                  </Button>
+                )}
                 {demoOfferings
                   .filter(
                     (offering) =>
@@ -700,6 +764,19 @@ export function AdminExperience({
             label: "Deployments",
             caption: "Site offerings",
             rows: directoryRows([
+              ...(distribution.localVersion === null
+                ? []
+                : [
+                    {
+                      id: "network-local",
+                      name: "Local Congregation deployment",
+                      offering: versionLabel(distribution.localVersion),
+                      operation: "Local Congregation",
+                      classes: distribution.classVersion === null ? "0" : "1",
+                      status: active,
+                      openAllowed: true,
+                    },
+                  ]),
               {
                 id: "pilot",
                 name: program,
@@ -711,10 +788,52 @@ export function AdminExperience({
               },
             ]),
           }}
-          onOpen={to("deployment")}
+          onOpen={(id) => go(id === "network-local" ? "/deployments/network-local" : routes.deployment.path)}
         />
       );
     case "deployment":
+      if (recordId === "network-local") {
+        return (
+          <DeploymentRecordPage
+            {...tabProps}
+            state={{
+              kind: "ready",
+              record: {
+                name: "Local Congregation deployment",
+                status: active,
+                facts: [
+                  { label: "Regional release", value: versionLabel(distribution.regionalVersion) },
+                  { label: "Local adoption", value: versionLabel(distribution.localVersion) },
+                  { label: "Class curriculum pin", value: versionLabel(distribution.classVersion) },
+                ],
+                classes: {
+                  rows: distribution.classVersion === null ? [] : [networkClass],
+                  onOpen: () => go("/classes/network-local"),
+                },
+              },
+            }}
+            actions={
+              <Inline>
+                <Button
+                  disabled={
+                    distribution.regionalVersion === null ||
+                    distribution.regionalVersion === distribution.localVersion
+                  }
+                  onClick={() => distribute("adopt")}
+                >
+                  Adopt regional curriculum
+                </Button>
+                <Button
+                  disabled={distribution.localVersion === null || distribution.classVersion !== null}
+                  onClick={() => distribute("pin")}
+                >
+                  Pin local version to class
+                </Button>
+              </Inline>
+            }
+          />
+        );
+      }
       return (
         <DeploymentRecordPage
           {...tabProps}
@@ -751,6 +870,7 @@ export function AdminExperience({
             caption: "Native Classes",
             rows: directoryRows([
               classRow,
+              ...(distribution.classVersion === null ? [] : [networkClass]),
               ...centerOfferings.map((offering) => ({
                 ...classRow,
                 id: offering.id,
@@ -777,7 +897,7 @@ export function AdminExperience({
             go(
               id === pilotClass.id
                 ? routes.classRecord.path
-                : id.startsWith("demo-")
+                : id.startsWith("demo-") || id === "network-local"
                   ? "/classes/" + id
                   : educatorClassPath(id, "record"),
             )
@@ -785,6 +905,39 @@ export function AdminExperience({
         />
       );
     case "classRecord": {
+      if (recordId === "network-local") {
+        const version = state.curriculum.versions.find((v) => v.id === distribution.classVersion);
+        return (
+          <ClassAdministrationPage
+            {...tabProps}
+            state={{
+              kind: "ready",
+              record: {
+                name: networkClass.name,
+                status: active,
+                facts: [
+                  { label: "Site", value: "Local Congregation" },
+                  { label: "Pinned curriculum", value: versionLabel(distribution.classVersion) },
+                  { label: "Capacity", value: "24" },
+                ],
+                summary: [{ id: "enrolled", label: "Enrolled", value: "0" }],
+                roster: { rows: [] },
+                schedule: { rows: [] },
+                staff: { rows: [] },
+                curriculum: {
+                  rows: (version?.items ?? []).map((item) => ({
+                    id: item.id,
+                    name: item.title,
+                    version: versionLabel(distribution.classVersion),
+                    adoption: "Pinned",
+                  })),
+                },
+              },
+            }}
+            actions={<Button onClick={() => go("/deployments/network-local")}>Open deployment</Button>}
+          />
+        );
+      }
       const offering = centerOfferings.find((item) => item.id === recordId);
       if (offering) {
         const registered = Object.hasOwn(state.ecosystem, offering.id);

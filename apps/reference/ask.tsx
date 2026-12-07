@@ -358,7 +358,7 @@ export function ReferenceAsk(props: AskProps) {
                     hint={site.enrolled + " of " + site.capacity + " places"}
                   />
                   <Typography as="p">
-                    {utilization >= history.watch.threshold ? "Threshold reached" : "Watching"} · 90% capacity
+                    {site.enrolled * 100 >= history.watch.threshold * site.capacity ? "Threshold reached" : "Watching"} · 90% capacity
                   </Typography>
                   <Link href={"#" + routes.scopedReporting.path}>View current reporting</Link>
                   <Button variant="outline" onClick={() => persist({ ...history, watch: undefined })}>

@@ -204,3 +204,49 @@ export function demoEnrollmentCount(state: EcosystemState, offerings: readonly D
 export function demoCompletionCount(state: EcosystemState, offerings: readonly DemoOffering[]) {
   return offerings.filter((offering) => state[offering.id]?.length === offering.lessons.length).length;
 }
+
+export type NetworkDistribution = {
+  regionalVersion: number | null;
+  localVersion: number | null;
+  classVersion: number | null;
+};
+
+export const initialNetworkDistribution: NetworkDistribution = {
+  regionalVersion: null,
+  localVersion: null,
+  classVersion: null,
+};
+
+export function restoreNetworkDistribution(raw: unknown, versions: readonly number[]): NetworkDistribution {
+  if (!raw || typeof raw !== "object") return initialNetworkDistribution;
+  const value = raw as Partial<NetworkDistribution>;
+  const valid = (id: unknown): id is number => typeof id === "number" && versions.includes(id);
+  const regionalVersion = valid(value.regionalVersion) ? value.regionalVersion : null;
+  const localVersion =
+    regionalVersion !== null && valid(value.localVersion) && value.localVersion <= regionalVersion
+      ? value.localVersion
+      : null;
+  const classVersion =
+    localVersion !== null && valid(value.classVersion) && value.classVersion <= localVersion ? value.classVersion : null;
+  return { regionalVersion, localVersion, classVersion };
+}
+
+export function distributeCurriculum(
+  state: NetworkDistribution,
+  action: "release" | "adopt" | "pin",
+  published: number | null,
+  versions: readonly number[],
+): NetworkDistribution {
+  if (
+    action === "release" &&
+    published !== null &&
+    versions.includes(published) &&
+    published > (state.regionalVersion ?? 0)
+  )
+    return { ...state, regionalVersion: published };
+  if (action === "adopt" && state.regionalVersion !== null && state.regionalVersion !== state.localVersion)
+    return { ...state, localVersion: state.regionalVersion };
+  if (action === "pin" && state.localVersion !== null && state.classVersion === null)
+    return { ...state, classVersion: state.localVersion };
+  return state;
+}
