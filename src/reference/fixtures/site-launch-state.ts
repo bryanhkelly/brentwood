@@ -235,9 +235,56 @@ export function validLaunchFunding(plan: LaunchOperationsPlan) {
   return (plan.funding === "free" || (plan.funding === "sponsored" && !!plan.sponsor)) && !!plan.registrationRequirements;
 }
 
+export const launchAudiences = ["family", "student", "staff"] as const;
+export type LaunchAudience = (typeof launchAudiences)[number];
+export type AudiencePreparation = {
+  revision: number;
+  detail: string;
+  requirements: boolean;
+  submittedRevision: number | null;
+};
+export type LaunchAudienceDrafts = Partial<Record<LaunchAudience, AudiencePreparation>>;
+
+export function restoreAudienceDrafts(raw: unknown): LaunchAudienceDrafts {
+  const result: LaunchAudienceDrafts = {};
+  if (!raw || typeof raw !== "object") return result;
+  const values = raw as LaunchAudienceDrafts;
+  for (const audience of launchAudiences) {
+    const value = values[audience];
+    if (!value || !Number.isSafeInteger(value.revision) || value.revision < 1 || typeof value.detail !== "string") continue;
+    result[audience] = {
+      revision: value.revision,
+      detail: value.detail.slice(0, 1000),
+      requirements: value.requirements === true,
+      submittedRevision: value.submittedRevision === value.revision && value.requirements === true && !!value.detail.trim()
+        ? value.revision : null,
+    };
+  }
+  return result;
+}
+
+export function saveAudienceDraft(
+  drafts: LaunchAudienceDrafts,
+  audience: LaunchAudience,
+  detail: string,
+  requirements: boolean,
+): LaunchAudienceDrafts {
+  const old = drafts[audience];
+  const text = detail.trim().slice(0, 1000);
+  if (old?.detail === text && old.requirements === requirements) return drafts;
+  return { ...drafts, [audience]: { revision: (old?.revision ?? 0) + 1, detail: text, requirements, submittedRevision: null } };
+}
+
+export function submitAudienceDraft(drafts: LaunchAudienceDrafts, audience: LaunchAudience): LaunchAudienceDrafts {
+  const value = drafts[audience];
+  if (!value || !value.detail.trim() || !value.requirements || value.submittedRevision === value.revision) return drafts;
+  return { ...drafts, [audience]: { ...value, submittedRevision: value.revision } };
+}
+
 export type LaunchSnapshot = {
   facilityPlan?: LaunchFacilityPlan;
   operationsPlan?: LaunchOperationsPlan;
+  audienceDrafts?: LaunchAudienceDrafts;
   planning: LaunchPlanning;
   preparation: LaunchPreparationReviews;
   savedName: string;
@@ -441,6 +488,7 @@ export function restoreLaunch(raw: unknown, websitePublished: boolean): LaunchSn
       ? { facilityPlan: restoreFacilityPlan(v.facilityPlan) }
       : {}),
     ...(v.operationsPlan ? { operationsPlan: restoreOperationsPlan(v.operationsPlan) } : {}),
+    ...(v.audienceDrafts ? { audienceDrafts: restoreAudienceDrafts(v.audienceDrafts) } : {}),
     planning: restorePlanning(v.planning),
     preparation: restorePreparation(v.preparation),
     savedName,
