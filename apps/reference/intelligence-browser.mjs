@@ -24,6 +24,40 @@ export async function verifyIntelligence(page, origin, verifySurface) {
     ["/platform/accounts", "Reference role-grant registry", "Role grants by state"],
   ]) {
     await go(path);
+    if (["/", "/adult", "/older-adult", "/family", "/teaching", "/teaching/practice", "/facilitation", "/registrar", "/site-overview"].includes(path)) {
+      const grid = report.locator(".can-dashboard-grid[data-composition=primary]").first();
+      await grid.waitFor();
+      const primary = grid.locator("[data-dashboard-primary]");
+      const rail = grid.locator("[data-dashboard-rail]");
+      await rail.waitFor();
+      const original = page.viewportSize();
+      await page.setViewportSize({ width: 1920, height: 1080 });
+      const desktop = await grid.evaluate((element) => {
+        const main = element.querySelector("[data-dashboard-primary]").getBoundingClientRect();
+        const side = element.querySelector("[data-dashboard-rail]").getBoundingClientRect();
+        return { main: main.width, side: side.width, aligned: Math.abs(main.top - side.top) < 2, separate: side.left >= main.right };
+      });
+      assert.ok(desktop.aligned && desktop.separate, path + " desktop columns");
+      assert.ok(desktop.main / (desktop.main + desktop.side) >= 0.65 && desktop.main / (desktop.main + desktop.side) <= 0.76, path + " primary width");
+      if (["/", "/family", "/teaching", "/teaching/practice", "/facilitation", "/registrar", "/site-overview"].includes(path)) {
+        await rail.locator("[data-dashboard-tasks]").waitFor();
+        assert.ok(await rail.evaluate((element) => element.firstElementChild.hasAttribute("data-dashboard-tasks")), path + " tasks first");
+      }
+      if (path === "/teaching") await primary.locator("[data-teaching-session-hero]").waitFor();
+      if (["/", "/adult", "/older-adult"].includes(path)) await primary.locator("[data-learner-resume-hero]").waitFor();
+      if (path === "/teaching") {
+        await page.setViewportSize({ width: 390, height: 844 });
+        const stacked = await grid.evaluate((element) => {
+          const main = element.querySelector("[data-dashboard-primary]").getBoundingClientRect();
+          const side = element.querySelector("[data-dashboard-rail]").getBoundingClientRect();
+          return side.top >= main.bottom && Math.abs(main.left - side.left) < 2;
+        });
+        assert.ok(stacked, "Teaching dashboard stacks on narrow screens");
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await verifySurface("teaching-dashboard-narrow");
+      }
+      if (original) await page.setViewportSize(original);
+    }
     if (["/", "/adult", "/older-adult", "/teaching"].includes(path)) {
       assert.equal(await report.getByRole("link", { name: "View reporting", exact: true }).count(), 0);
       if (path === "/teaching") {
