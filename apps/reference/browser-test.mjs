@@ -1013,6 +1013,18 @@ try {
   await page.goto(origin + "/#/people/teacher");
   await page.getByRole("heading", { name: "Jordan M. Williams", exact: true }).waitFor();
   assert.equal(await page.getByText("AI for Small Business", { exact: true }).count(), 0);
+  // Entity names are native, underlined links; their canonical records survive refresh.
+  await page.goto(origin + "/#/organizations/community/people");
+  const learnerLink = page.getByRole("main").getByRole("link", { name: "Alex Morgan", exact: true });
+  assert.equal(await learnerLink.getAttribute("href"), "#/people/record/alex");
+  assert.equal(await learnerLink.evaluate((element) => getComputedStyle(element).textDecorationLine), "underline");
+  await learnerLink.click();
+  await page.getByRole("heading", { name: "Alex Morgan", exact: true, level: 1 }).waitFor();
+  await page.reload();
+  await page.getByRole("heading", { name: "Alex Morgan", exact: true, level: 1 }).waitFor();
+  await page.goto(origin + "/#/");
+  await page.goto(origin + "/#/people/record/alex");
+  await page.getByText("This person profile is unavailable in your workspace.").waitFor();
   // A shared report route must preserve the home persona rather than redirecting to an executive scope.
   for (const [home, scope] of [
     ["/", "My learning intelligence"],
