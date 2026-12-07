@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { ClassroomConnectPage, type AssessmentResponse, type PairingCommandState } from "@becomuna/brentwood";
+import { useState, type ComponentProps } from "react";
+import { ClassroomConnectPage, ClassroomPromptResponse, DevicePairingPanel, Stack, type AssessmentResponse, type PairingCommandState } from "@becomuna/brentwood";
 import { classroomPromptKey, restoreClassroomLearner } from "../../src/reference/fixtures/classroom-state";
 import type { PilotState } from "./state";
 import { classPath } from "./routes";
@@ -9,10 +9,12 @@ export function ClassroomConnectExperience({
   state,
   update,
   go,
+  embedded = false,
 }: {
   state: PilotState;
   update: (next: PilotState) => void;
   go: (path: string) => void;
+  embedded?: boolean;
 }) {
   const [code, setCode] = useState("");
   const [command, setCommand] = useState<PairingCommandState>({ kind: "idle" });
@@ -27,10 +29,7 @@ export function ClassroomConnectExperience({
     typeof answer === "string" &&
     !!answer.trim() &&
     (!prompt?.choices?.length || prompt.choices.some((_, index) => String(index) === answer));
-  return (
-    <ClassroomConnectPage
-      title="AI & Digital Skills · fictional session"
-      connection={{
+  const connection: ComponentProps<typeof DevicePairingPanel> = {
         code,
         onCodeChange: setCode,
         connection: learner.pairedCode
@@ -67,8 +66,8 @@ export function ClassroomConnectExperience({
             setCommand({ kind: "accepted", detail: "Connection heartbeat recorded." });
           } else setCommand({ kind: "idle" });
         },
-      }}
-      response={{
+  };
+  const response: ComponentProps<typeof ClassroomPromptResponse> = {
         state:
           prompt && learner.pairedCode
             ? {
@@ -96,7 +95,20 @@ export function ClassroomConnectExperience({
             classroomEvidence: evidence,
           });
         },
-      }}
+  };
+  if (embedded) {
+    return (
+      <Stack>
+        <DevicePairingPanel {...connection} />
+        <ClassroomPromptResponse {...response} />
+      </Stack>
+    );
+  }
+  return (
+    <ClassroomConnectPage
+      title="AI & Digital Skills · fictional session"
+      connection={connection}
+      response={response}
       onOpenClass={() => go(classPath("digital"))}
     />
   );
