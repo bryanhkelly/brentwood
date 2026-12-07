@@ -1475,6 +1475,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             saved={savedLearning.includes(offering.id)}
             onToggle={toggleSaved}
             internal={internalShare}
+            iconOnly
+            showDetails={false}
           />
         ),
       };
@@ -1788,7 +1790,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               saved={savedLearning.includes(offering.id)}
               onToggle={toggleSaved}
               internal={internalShare}
-              showDetails={false}
+            iconOnly
+            showDetails={false}
             />
           ) : undefined
         }
@@ -1811,6 +1814,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               saved={savedLearning.includes(offering.id)}
               onToggle={toggleSaved}
               internal={internalShare}
+            iconOnly
+            showDetails={false}
             />
           }
           nextLearning={
