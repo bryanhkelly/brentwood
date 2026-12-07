@@ -111,6 +111,9 @@ function LearnerHome() {
         }))}
         resume={{
           ...classes[0]!,
+          organization: "Community Learning Network",
+          instructors: ["Jordan Williams"],
+          delivery: "Independent learning",
           progress: { value: 2, max: 4, description: "2 of 4 lessons completed" },
           openAllowed: true,
         }}
@@ -181,7 +184,13 @@ export const Interactive: Story = {
     await expect(canvas.getByRole("link", { name: "Digital Fluency" })).toHaveAttribute("href", "#classes");
     await expect(canvas.getByRole("progressbar", { name: "Applied AI progress" })).toHaveAttribute("aria-valuenow", "3");
     await expect(canvas.getByText("Badge · not issued")).toBeVisible();
-    const next = canvas.getByRole("button", { name: "Continue learning" });
+    const hero = within(canvas.getByRole("region", { name: "Digital information skills", exact: true }));
+    await expect(hero.getByRole("heading", { name: "Digital information skills", level: 2 })).toBeVisible();
+    await expect(hero.getByText("Community Learning Network · Jordan Williams · Independent learning")).toBeVisible();
+    await expect(hero.getByText("Evaluate information sources")).toBeVisible();
+    await expect(hero.queryByText("Digital information skills progress")).not.toBeInTheDocument();
+    await expect(hero.getByText("50%")).toBeVisible();
+    const next = hero.getByRole("button", { name: "Continue learning" });
     await expect(canvas.getByRole("progressbar", { name: "Digital information skills progress" })).toHaveAttribute(
       "aria-valuenow",
       "2",
@@ -206,4 +215,32 @@ export const NoEnrollment: Story = {
 };
 export const Loading: Story = {
   render: () => <LearnerDashboardPage classes={[]} upcoming={[]} loading onOpen={() => undefined} />,
+};
+
+export const DirectResume: Story = {
+  render: () => (
+    <LearnerDashboardPage
+      classes={[]}
+      resume={{
+        id: "health",
+        title: "Community Health Education",
+        description: "Community health learning",
+        organization: "Community University",
+        instructors: ["Riley James"],
+        delivery: "Hybrid",
+        next: "Community resources",
+        href: "#class",
+        resumeHref: "#lesson",
+        progress: { value: 1, max: 3, description: "1 of 3 activities completed" },
+        openAllowed: true,
+      }}
+      onOpen={() => undefined}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const hero = within(within(canvasElement).getByRole("region", { name: "Community Health Education" }));
+    await expect(hero.getByRole("link", { name: "Continue learning" })).toHaveAttribute("href", "#lesson");
+    await expect(hero.getByRole("link", { name: "View class details" })).toHaveAttribute("href", "#class");
+    await expect(hero.getByText("33%")).toBeVisible();
+  },
 };
