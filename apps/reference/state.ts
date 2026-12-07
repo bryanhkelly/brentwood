@@ -1,4 +1,4 @@
-import { pilotLessons } from "../../src/reference/fixtures/pilot-learning.ts";
+import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning.ts";
 import { activities, learners, meetings } from "../../src/reference/fixtures/pilot-teaching.ts";
 
 import { initialProfessionalProfile, type ProfileVersion } from "../../src/reference/fixtures/pilot-profile.ts";
@@ -400,6 +400,24 @@ export function publishEducatorProfile(state: PilotState): PilotState {
 
 export function instructorFor(state: PilotState) {
   return { id: "teacher", name: state.publicProfile.displayName, detail: state.publicProfile.title };
+}
+
+// The website consumes only public profile fields and published center offerings.
+// The institutional pilot is an existing Class; registration remains a separate gate.
+export function websiteProgramProjection(state: PilotState) {
+  const pilot = {
+    title: pilotClass.title,
+    faculty: state.publicProfile.displayName,
+    detail: pilotClass.description,
+  };
+  const independent = state.practice.offerings
+    .filter((offering) => offering.site === "center" && offering.status === "published")
+    .map((offering) => ({
+      title: offering.title,
+      faculty: state.educatorPublicProfile.displayName,
+      detail: "Starts " + offering.start + " · " + offering.capacity + " places",
+    }));
+  return [pilot, ...independent];
 }
 
 export function siteProjection(state: PilotState) {
