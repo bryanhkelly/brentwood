@@ -51,7 +51,7 @@ const destinations: Record<Persona, string> = {
   family: routes.familyRecords.path,
   teaching: routes.staffAttendance.path,
   practice: routes.educatorCurriculum.path,
-  facilitation: routes.session.path,
+  facilitation: routes.liveRoom.path,
   registrar: routes.enrollment.path,
   siteHome: routes.launch.path,
   intelligence: routes.reports.path,

@@ -71,7 +71,8 @@ import {
   reconcileNotificationEvents,
   manageNotification,
 } from "./notification-state";
-import { RoomOperationsPanel, StaffClass, StaffHome } from "./staff";
+import { StaffClass, StaffHome } from "./staff";
+import { ActiveRoomContext, LearnerRoomHelp, LiveRoom } from "./live-room";
 import {
   homeEditorial,
   homeGreeting,
@@ -599,7 +600,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                       routes.messages,
                     ]
                   : activeRole === "facilitation"
-                    ? [routes.facilitation, routes.session, routes.display, routes.calendar]
+                    ? [routes.facilitation, routes.liveRoom, routes.calendar, routes.messages]
                     : [routes[activeRole], routes.calendar];
   const destinations = [navEntries[0]!, routes.scopedReporting, ...navEntries.slice(1)];
   const demoOfferings = ecosystemOfferings(state.networkDistribution, state.curriculum.versions);
@@ -793,6 +794,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         routes.curriculum.path,
         routes.educatorCurriculum.path,
         routes.offerings.path,
+        routes.liveRoom.path,
         routes.session.path,
         routes.display.path,
       ],
@@ -1231,13 +1233,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   } else if (route.kind === "teaching" || route.kind === "facilitation") {
     const mode = route.kind === "teaching" ? "instructor" : "facilitator";
     page = (
-      <StaffHome
-        state={state}
-        mode={mode}
-        open={() => navigate(staffClassPath(pilotClass.id, mode))}
-        openRoom={() => navigate(routes.session.path)}
-        update={update}
-      />
+      <StaffHome state={state} mode={mode} open={() => navigate(staffClassPath(pilotClass.id, mode))} go={navigate} />
     );
   } else if (route.kind === "staffClass" && route.classId === pilotClass.id) {
     page = <StaffClass key={route.mode + epoch} mode={route.mode} state={state} update={update} />;
@@ -1609,12 +1605,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     page = <InstitutionalSettings key={epoch} state={state} update={update} />;
   } else if (route.kind === "connect") {
     page = <ClassroomConnectExperience key={epoch} state={state} update={update} go={navigate} />;
+  } else if (route.kind === "roomHelp") {
+    page = <LearnerRoomHelp state={state} update={update} />;
+  } else if (route.kind === "liveRoom") {
+    page = <LiveRoom id={route.id} mode={route.mode} state={state} update={update} />;
   } else if (route.kind === "session") {
     page = (
       <FacilitatorSessionExample
         key={epoch}
         projection={state.classroom}
-        operations={<RoomOperationsPanel state={state} update={update} />}
         onProjectionChange={(classroom) =>
           update({ ...state, classroom, classroomLearner: restoreClassroomLearner(state.classroomLearner, classroom) })
         }
@@ -2123,6 +2122,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         {accountStorageFailed && (
           <Notice tone="attention">Account preferences cannot be stored. Changes last until reload.</Notice>
         )}
+        <ActiveRoomContext state={state} persona={activeRole} />
         {page}
         {askOpen &&
           route.kind !== "assistant" &&

@@ -55,6 +55,8 @@ import { activities } from "../../src/reference/fixtures/pilot-teaching";
 import { canViewEvent, canRegisterEvent, changeEvent, eventCounts } from "./event-state";
 import { communityEventPath } from "./routes";
 import { serviceSlots } from "./professional-state";
+import { roomAssignments, roomName } from "./room-supervision";
+import { liveRoomPath } from "./routes";
 
 const demoToday = "2026-12-06";
 const scopeLabels: Record<CalendarScope, string> = {
@@ -67,6 +69,7 @@ const scopeLabels: Record<CalendarScope, string> = {
 };
 const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const sources = [
+  "Room assignments",
   "Classes",
   "Assignments",
   "Site events",
@@ -90,6 +93,7 @@ type Entry = ScheduleEntry & {
   blocksTime?: boolean;
 };
 const sourceColors: Record<Source, ScheduleColor> = {
+  "Room assignments": "community",
   Classes: "learning",
   Assignments: "assessment",
   "Site events": "community",
@@ -153,9 +157,27 @@ function newDraft(owner: Persona, date: string): PersonalCalendarEvent {
 }
 
 export function projectCalendar(state: PilotState, persona: Persona): Entry[] {
-  const learning = ["dashboard", "family", "teaching", "facilitation", "registrar", "siteHome"].includes(persona);
+  const learning = ["dashboard", "family", "teaching", "registrar", "siteHome"].includes(persona);
   const academic = ["dashboard", "family", "teaching", "registrar", "siteHome"].includes(persona);
   const rows: Entry[] = [];
+  if (persona === "facilitation")
+    rows.push(
+      ...roomAssignments.map((a): Entry => ({
+        id: a.id,
+        date: a.date,
+        title: a.label,
+        timeLabel: a.start + "–" + a.end,
+        startMinute: minute(a.start),
+        endMinute: minute(a.end),
+        description: "Physical supervision · " + a.learnerIds.length + " expected learners",
+        location: roomName(state, a),
+        organizer: "Room facilitator",
+        sourceLabel: "Room assignments",
+        destination: liveRoomPath(a.id),
+        blocksTime: true,
+        color: "community",
+      })),
+    );
   if (learning) {
     rows.push(
       ...launchSchedule(state.launch).map((session): Entry => ({
@@ -1025,6 +1047,8 @@ export function downloadCalendar(entries: Parameters<typeof exportCalendarIcs>[0
 }
 
 function calendarDestination(entry: Entry, scope?: CalendarScope) {
+  if (entry.sourceLabel === "Room assignments" && entry.destination)
+    return { label: "Open room assignment", href: "#" + entry.destination };
   if (entry.sourceLabel === "Site events" && entry.destination)
     return { label: "Open event details", href: "#" + communityEventPath(entry.id, scope) };
   if (entry.assignmentId) return { label: "Open assignment", href: "#" + assignmentPath(entry.assignmentId, scope) };
@@ -1043,7 +1067,12 @@ function calendarDestination(entry: Entry, scope?: CalendarScope) {
 }
 
 function calendarRelatedLinks(entry: Entry) {
-  if (!entry.destination || entry.sourceLabel === "Professional services" || entry.sourceLabel === "Site events")
+  if (
+    !entry.destination ||
+    entry.sourceLabel === "Professional services" ||
+    entry.sourceLabel === "Site events" ||
+    entry.sourceLabel === "Room assignments"
+  )
     return [];
   return [
     {

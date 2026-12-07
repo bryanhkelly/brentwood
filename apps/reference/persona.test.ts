@@ -86,3 +86,9 @@ test("issued learner records use stable deep links and retain guardian context",
   });
   assert.equal(resolveRoute(learnerRecordPath("records", "../unknown")).kind, "missing");
 });
+
+test("room supervision and instructional controls choose distinct personas", () => {
+  assert.equal(routePersona(resolveRoute("/facilitation/room?assignment=morning-lab")), "facilitation");
+  assert.equal(routePersona(resolveRoute("/facilitation/room?assignment=afternoon-lab&mode=instructor")), "teaching");
+  assert.equal(routePersona(resolveRoute("/facilitation/session")), "teaching");
+});

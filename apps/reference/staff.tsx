@@ -1,12 +1,7 @@
 import { useState } from "react";
 import {
   Button,
-  ClassAttendanceMatrix,
   DashboardShortcut,
-  Field,
-  Inline,
-  Select,
-  Textarea,
   Link,
   ProductIcon,
   Notice,
@@ -22,9 +17,11 @@ import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-lea
 import { activities, meetings } from "../../src/reference/fixtures/pilot-teaching";
 import { launchSchedule } from "../../src/reference/fixtures/site-launch-state";
 import { exampleClassArtwork } from "../../src/reference/fixtures/example-record-images";
-import { enrolledPeople, instructorFor, type PilotState, type RoomOperationsState } from "./state";
+import { enrolledPeople, instructorFor, type PilotState } from "./state";
 import { licensedMaterials, licensingCourses } from "./licensing-state";
-import { assignmentPath, calendarRecordPath, personRecordPath, routes, staffClassPath } from "./routes";
+import { assignmentPath, calendarRecordPath, personRecordPath, routes, staffClassPath, liveRoomPath } from "./routes";
+import { FacilitatorHome, InstructorRoomAwareness } from "./live-room";
+import { associatedRoom } from "./room-supervision";
 import { ContextCalendar } from "./calendar";
 
 export type StaffMode = "instructor" | "facilitator";
@@ -33,17 +30,14 @@ export function StaffHome({
   state,
   mode,
   open,
-  openRoom,
-  update,
+  go,
 }: {
   state: PilotState;
   mode: StaffMode;
   open: () => void;
-  openRoom?: () => void;
-  update?: (state: PilotState) => void;
+  go: (path: string) => void;
 }) {
-  if (mode === "facilitator" && openRoom && update)
-    return <FacilitatorHome state={state} openClass={open} openRoom={openRoom} update={update} />;
+  if (mode === "facilitator") return <FacilitatorHome state={state} go={go} />;
   const learners = enrolledPeople(state);
   const nextSession = launchSchedule(state.launch).find((meeting) => meeting.id === "m3")!;
   const recorded = learners.filter((row) => state.attendance[row.id + ":m3"]).length;
@@ -51,8 +45,7 @@ export function StaffHome({
     <TeachingDashboardPage
       mode={mode}
       welcome={{
-        title:
-          mode === "instructor" ? "Welcome, " + instructorFor(state).name.split(" ")[0] + "." : "Your facilitation day",
+        title: "Welcome, " + instructorFor(state).name.split(" ")[0] + ".",
         context: "Community learning · December 2026",
       }}
       quickActions={
@@ -134,7 +127,10 @@ export function StaffClass({
       Object.fromEntries(
         meetings.map((meeting) => [
           meeting.id,
-          { value: attendance[row.id + ":" + meeting.id] ?? "", editable: meeting.id === "m3" },
+          {
+            value: attendance[row.id + ":" + meeting.id] ?? "",
+            editable: mode === "instructor" && meeting.id === "m3",
+          },
         ]),
       ),
     ]),
@@ -223,6 +219,20 @@ export function StaffClass({
               Open attendance
             </Button>
           </Panel>
+          {!facilitator && <InstructorRoomAwareness state={state} />}
+          {!facilitator && associatedRoom(state) && (
+            <Panel
+              title="Associated learning room"
+              description="Room authority is assigned separately from instruction."
+            >
+              <Link href={"#" + liveRoomPath(associatedRoom(state)!.id, "instructor")}>View associated room</Link>
+            </Panel>
+          )}
+          {!facilitator && (
+            <Panel title="Classroom Connect">
+              <Link href={"#" + routes.session.path}>Open instructional controls</Link>
+            </Panel>
+          )}
           <ContextCalendar state={state} persona={facilitator ? "facilitation" : "teaching"} scope="class" />
         </Stack>
       }
@@ -268,7 +278,7 @@ export function StaffClass({
             setNotice("");
           },
         },
-        actions: (
+        actions: facilitator ? undefined : (
           <Button
             onClick={() => {
               update({ ...state, attendance });
@@ -315,394 +325,5 @@ export function StaffClass({
             }
       }
     />
-  );
-}
-
-const readinessChecks = [
-  { id: "safety", label: "Room and safety checked" },
-  { id: "equipment", label: "Equipment and connectivity ready" },
-  { id: "materials", label: "Learning materials available" },
-] as const;
-const attendanceChoices = [
-  { id: "present", label: "Present" },
-  { id: "late", label: "Late" },
-  { id: "absent", label: "Absent" },
-  { id: "excused", label: "Excused" },
-];
-const demoDate = "2026-12-06"; // Same fixed scenario clock as the reference calendar.
-export function selectedFacilitatorSession(state: PilotState) {
-  const sessions = launchSchedule(state.launch);
-  const operations = state.roomOperations;
-  return (
-    sessions.find((s) => operations.sessions[s.id] === "active") ??
-    sessions.find((s) => s.id === operations.selected) ??
-    sessions.find((s) => s.date >= demoDate && operations.sessions[s.id] !== "complete") ??
-    sessions.find((s) => operations.sessions[s.id] !== "complete" && s.date >= demoDate) ??
-    sessions[sessions.length - 1]!
-  );
-}
-
-function roomKey(session: ReturnType<typeof selectedFacilitatorSession>) {
-  return session.date + ":" + (session.room ?? "Community learning center");
-}
-
-function FacilitatorHome({
-  state,
-  openClass,
-  openRoom,
-  update,
-}: {
-  state: PilotState;
-  openClass: () => void;
-  openRoom: () => void;
-  update: (state: PilotState) => void;
-}) {
-  const session = selectedFacilitatorSession(state);
-  const operations = state.roomOperations;
-  const phase = operations.sessions[session.id];
-  const open = operations.rooms[roomKey(session)];
-  const learners = enrolledPeople(state);
-  const recorded = learners.filter((learner) => !!state.attendance[learner.id + ":" + session.id]).length;
-  const upcoming = launchSchedule(state.launch).filter(
-    (s) => s.date >= demoDate || operations.sessions[s.id] === "active",
-  );
-  return (
-    <TeachingDashboardPage
-      mode="facilitator"
-      welcome={{ title: "Your facilitation day", context: "Community learning · Assigned room operations" }}
-      subtitle="Prepare the room, support learners and finish each session."
-      session={{
-        title: pilotClass.title,
-        detail: session.label + " · " + session.timeLabel + " · " + (session.room ?? "Community learning center"),
-        heading: phase === "active" ? "LIVE SESSION" : phase === "complete" ? "COMPLETED SESSION" : "NEXT ASSIGNMENT",
-        status: {
-          label:
-            phase === "active" ? "In session" : phase === "complete" ? "Complete" : open ? "Room open" : "Room closed",
-          tone: phase === "active" || phase === "complete" ? "success" : "neutral",
-        },
-        actionLabel:
-          phase === "active"
-            ? "Return to live session"
-            : phase === "complete"
-              ? "Review session"
-              : open
-                ? "Prepare session"
-                : "Open room",
-        objective: session.detail,
-      }}
-      onOpenSession={openRoom}
-      onOpenAttendance={openRoom}
-      metrics={[
-        { label: "Expected learners", value: learners.length },
-        { label: "Attendance recorded", value: recorded },
-        { label: "Session records", value: operations.records.filter((r) => r.sessionId === session.id).length },
-      ]}
-      attendance={{
-        value: recorded,
-        max: learners.length,
-        status: {
-          label: recorded === learners.length ? "Recorded" : "Pending",
-          tone: recorded === learners.length ? "success" : "info",
-        },
-      }}
-      schedule={upcoming.map((s) => ({
-        id: s.id,
-        title: pilotClass.title,
-        time: s.label + " · " + s.timeLabel,
-        description: (s.room ?? "Community learning center") + " · " + (operations.sessions[s.id] ?? "Scheduled"),
-      }))}
-      related={
-        <Stack>
-          <Panel title="Calendar assignments">
-            <Stack>
-              {upcoming.map((s) => (
-                <Inline key={s.id} justify="between">
-                  <Stack gap="compact">
-                    <Typography as="p">{s.detail}</Typography>
-                    <Typography as="p" tone="muted" variant="caption">
-                      {s.label + " · " + s.timeLabel + " · " + (s.room ?? "Community learning center")}
-                    </Typography>
-                  </Stack>
-                  <Button
-                    variant="outline"
-                    disabled={phase === "active" && session.id !== s.id}
-                    onClick={() => {
-                      update({ ...state, roomOperations: { ...operations, selected: s.id } });
-                      openRoom();
-                    }}
-                  >
-                    {" "}
-                    {operations.sessions[s.id] === "complete" ? "Review" : "Open session"}{" "}
-                  </Button>
-                </Inline>
-              ))}
-              {!upcoming.length && (
-                <Typography as="p" tone="muted">
-                  No upcoming assignments.
-                </Typography>
-              )}
-            </Stack>
-          </Panel>
-          <Inline>
-            <Button variant="outline" onClick={openClass}>
-              Open class
-            </Button>
-            <Link href={"#" + routes.calendar.path}>View calendar</Link>
-          </Inline>
-        </Stack>
-      }
-    />
-  );
-}
-
-export function RoomOperationsPanel({ state, update }: { state: PilotState; update: (state: PilotState) => void }) {
-  const session = selectedFacilitatorSession(state);
-  const operations = state.roomOperations;
-  const key = roomKey(session);
-  const open = operations.rooms[key] === true;
-  const checks = operations.readiness[key] ?? [];
-  const phase = operations.sessions[session.id];
-  const active = phase === "active";
-  const complete = phase === "complete";
-  const learners = enrolledPeople(state);
-  const remaining = learners.filter((learner) => !state.attendance[learner.id + ":" + session.id]);
-  const [kind, setKind] = useState<RoomOperationsState["records"][number]["kind"]>("observation");
-  const [learnerId, setLearnerId] = useState("");
-  const [detail, setDetail] = useState("");
-  const [notice, setNotice] = useState("");
-  const room = session.room ?? "Community learning center";
-  const roomHasActive = launchSchedule(state.launch).some(
-    (s) => roomKey(s) === key && operations.sessions[s.id] === "active",
-  );
-  function patch(p: Partial<RoomOperationsState>) {
-    update({ ...state, roomOperations: { ...operations, ...p } });
-  }
-  function changeAttendance(learner: string, meeting: string, value: string) {
-    if (!active) return;
-    update({ ...state, attendance: { ...state.attendance, [learner + ":" + meeting]: value } });
-  }
-  return (
-    <Stack gap="relaxed">
-      <Panel title="Room operations" description={session.label + " · " + session.timeLabel + " · " + room}>
-        <Stack>
-          <Typography as="p">
-            {complete
-              ? "Session complete"
-              : active
-                ? "Session in progress"
-                : open
-                  ? "Room open · prepare for instruction"
-                  : "Room closed"}
-          </Typography>
-          {!open && !complete && (
-            <Button onClick={() => patch({ rooms: { ...operations.rooms, [key]: true } })}>Open room</Button>
-          )}
-          {open && !active && !complete && (
-            <>
-              <Typography as="h3" variant="subheading">
-                Room readiness
-              </Typography>
-              {readinessChecks.map((check) => (
-                <Button
-                  key={check.id}
-                  variant={checks.includes(check.id) ? "outline-selected" : "outline"}
-                  aria-pressed={checks.includes(check.id)}
-                  onClick={() =>
-                    patch({
-                      readiness: {
-                        ...operations.readiness,
-                        [key]: checks.includes(check.id)
-                          ? checks.filter((id) => id !== check.id)
-                          : [...checks, check.id],
-                      },
-                    })
-                  }
-                >
-                  {check.label}
-                </Button>
-              ))}
-              <Button
-                disabled={
-                  checks.length !== readinessChecks.length || Object.values(operations.sessions).includes("active")
-                }
-                onClick={() =>
-                  patch({ selected: session.id, sessions: { ...operations.sessions, [session.id]: "active" } })
-                }
-              >
-                Start session
-              </Button>
-            </>
-          )}
-          {active && (
-            <Notice tone="info">
-              Record attendance and support learners. Classroom connection is not proof of attendance.
-            </Notice>
-          )}
-          {complete && <Notice tone="success">Session completed. Attendance remains available for review.</Notice>}
-          {open && !roomHasActive && (
-            <Inline>
-              <Button
-                variant="outline"
-                onClick={() =>
-                  patch({
-                    rooms: { ...operations.rooms, [key]: false },
-                    readiness: { ...operations.readiness, [key]: [] },
-                  })
-                }
-              >
-                Close room
-              </Button>
-            </Inline>
-          )}
-          <Link href={"#" + routes.facilitation.path}>Return to your day</Link>
-        </Stack>
-      </Panel>
-      <Panel
-        title="Session attendance"
-        description={learners.length - remaining.length + " of " + learners.length + " recorded"}
-      >
-        <Stack>
-          {active && (
-            <Inline>
-              <Button
-                variant="outline"
-                disabled={!remaining.length}
-                onClick={() =>
-                  update({
-                    ...state,
-                    attendance: {
-                      ...state.attendance,
-                      ...Object.fromEntries(remaining.map((learner) => [learner.id + ":" + session.id, "present"])),
-                    },
-                  })
-                }
-              >
-                Mark remaining present
-              </Button>
-            </Inline>
-          )}
-          <ClassAttendanceMatrix
-            learners={learners}
-            meetings={[session]}
-            options={attendanceChoices}
-            records={Object.fromEntries(
-              learners.map((learner) => [
-                learner.id,
-                { [session.id]: { value: state.attendance[learner.id + ":" + session.id] ?? "", editable: active } },
-              ]),
-            )}
-            onChange={changeAttendance}
-          />
-          {active && (
-            <Typography as="p" variant="caption" tone="muted">
-              Changes save immediately to the shared reference scenario.
-            </Typography>
-          )}
-        </Stack>
-      </Panel>
-      <Panel
-        title="Observations and room issues"
-        description="Record factual observations or request local follow-up. Demo records do not notify emergency services."
-      >
-        <Stack>
-          <Field label="Record type">
-            <Select
-              value={kind}
-              onChange={(event) => {
-                setKind(event.target.value as typeof kind);
-                setLearnerId("");
-                setNotice("");
-              }}
-            >
-              <option value="observation">Positive observation</option>
-              <option value="learner-support">Learner support</option>
-              <option value="facility">Facility issue</option>
-              <option value="technology">Technology issue</option>
-            </Select>
-          </Field>
-          {(kind === "observation" || kind === "learner-support") && (
-            <Field label="Learner">
-              <Select value={learnerId} onChange={(event) => setLearnerId(event.target.value)}>
-                <option value="">Choose learner</option>
-                {learners.map((learner) => (
-                  <option key={learner.id} value={learner.id}>
-                    {learner.label}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-          )}
-          <Field label="Factual description">
-            <Textarea value={detail} onChange={(event) => setDetail(event.target.value)} />
-          </Field>
-          <Inline>
-            <Button
-              disabled={
-                !open ||
-                !detail.trim() ||
-                ((kind === "observation" || kind === "learner-support") && (!active || !learnerId))
-              }
-              onClick={() => {
-                patch({
-                  records: [
-                    ...operations.records,
-                    {
-                      id: crypto.randomUUID(),
-                      sessionId: session.id,
-                      room,
-                      learnerId,
-                      kind,
-                      detail: detail.trim().slice(0, 2000),
-                      recordedAt: new Date().toISOString(),
-                    },
-                  ],
-                });
-                setDetail("");
-                setNotice("Record saved in the reference scenario.");
-              }}
-            >
-              Save record
-            </Button>
-          </Inline>
-          {notice && <Notice tone="success">{notice}</Notice>}
-          {operations.records
-            .filter((record) => record.sessionId === session.id)
-            .map((record) => (
-              <Panel
-                key={record.id}
-                title={
-                  record.kind === "observation"
-                    ? "Positive observation"
-                    : record.kind === "learner-support"
-                      ? "Learner support"
-                      : record.kind === "facility"
-                        ? "Facility issue"
-                        : "Technology issue"
-                }
-                description={learners.find((learner) => learner.id === record.learnerId)?.label ?? record.room}
-              >
-                <Typography as="p">{record.detail}</Typography>
-              </Panel>
-            ))}
-        </Stack>
-      </Panel>
-      {active && (
-        <Panel
-          title="Complete session"
-          description={
-            remaining.length
-              ? remaining.length + " learners still need an attendance status."
-              : "All attendance is recorded."
-          }
-        >
-          <Button
-            disabled={remaining.length > 0}
-            onClick={() => patch({ sessions: { ...operations.sessions, [session.id]: "complete" } })}
-          >
-            Complete session
-          </Button>
-        </Panel>
-      )}
-    </Stack>
   );
 }

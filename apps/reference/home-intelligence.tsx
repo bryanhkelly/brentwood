@@ -45,6 +45,7 @@ export function homeGreeting(name: string, values: Record<string, string>, now: 
   };
 }
 
+import { nextRoom, roomLearners, roomLearningPlan } from "./room-supervision";
 export { homeEditorial } from "./home-editorial";
 
 export function scopeMeasures(persona: Persona, state: PilotState): Scope {
@@ -136,27 +137,56 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
           ),
         ],
       };
-    case "facilitation":
+    case "facilitation": {
+      const a = nextRoom(state),
+        p = state.roomSupervision[a.id],
+        people = roomLearners(a);
       return {
-        title: "Session intelligence",
-        scope: "Assigned pilot room and session m3",
+        title: "Room intelligence",
+        scope: "Assigned physical room · " + a.label,
         measures: [
-          m("roster", "Assigned learners", roster.length, "Assigned pilot session roster."),
+          m("roster", "Expected learners", people.length, "Physical room roster.", routes.liveRoom.path),
           m(
-            "recorded",
-            "Attendance records submitted",
-            recorded,
-            "Learners with a recorded attendance outcome for m3.",
-            routes.session.path,
+            "here",
+            "Learners here",
+            people.filter((x) => p?.presence[x.id]?.status === "here").length,
+            "Physical presence, not class attendance.",
+            routes.liveRoom.path,
+          ),
+          m(
+            "classes",
+            "Scheduled classes",
+            new Set(roomLearningPlan(state, a).map((x) => x.classId)).size,
+            "Distinct classes represented in the room.",
           ),
           m(
             "missing",
-            "Attendance still unrecorded",
-            roster.length - recorded,
-            "Assigned learners without an attendance outcome for m3.",
+            "Presence unrecorded",
+            people.filter((x) => !p?.presence[x.id]).length,
+            "Expected learners without a presence record.",
+          ),
+          m(
+            "support",
+            "Open assistance requests",
+            p?.assistance.filter((x) => x.status !== "resolved").length ?? 0,
+            "Explicit learner requests still open.",
+            routes.liveRoom.path,
+          ),
+          m(
+            "resolved",
+            "Resolved requests",
+            p?.assistance.filter((x) => x.status === "resolved").length ?? 0,
+            "Learner requests marked resolved.",
+          ),
+          m(
+            "handoffs",
+            "Completed handoffs",
+            p?.handoffs.filter((x) => x.acceptedAt).length ?? 0,
+            "Accepted room responsibility transfers.",
           ),
         ],
       };
+    }
     case "practice":
       return {
         title: "Practice intelligence",
