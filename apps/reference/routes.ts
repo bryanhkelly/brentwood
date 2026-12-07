@@ -598,6 +598,11 @@ export function resolveRoute(path: string) {
       assignmentId: assignment[1]!,
       ...(recordScope ? { scope: recordScope } : {}),
     } as const;
+  const organizationReport =
+    /^\/workspace\/reporting\/(national-denomination|regional-jurisdiction|local-congregation|community-university|theological-institute|secondary-academy)$/.exec(
+      path,
+    );
+  if (organizationReport) return { kind: "scopedReporting", organizationId: organizationReport[1]! } as const;
   if (path === routes.scopedReporting.path) return { kind: "scopedReporting" } as const;
   const accountSection = accountSections.find((section) => accountSectionPath(section.id) === path);
   if (accountSection) return { kind: "personalAccount", section: accountSection.id } as const;

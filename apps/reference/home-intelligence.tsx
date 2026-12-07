@@ -24,6 +24,7 @@ import {
 import { routes } from "./routes";
 import type { Persona } from "./persona";
 import { demoOfferings, demoEnrollmentCount, demoCompletionCount, ecosystemOfferings } from "./ecosystem-state";
+import { organizationReport, organizationReportLinks } from "./organization-reporting";
 
 type Measure = { id: string; label: string; value: number | null; definition: string; path?: string };
 type Scope = { title: string; scope: string; measures: Measure[] };
@@ -305,12 +306,31 @@ export function WorkspaceIntelligenceSummary({ scope }: { scope: Scope }) {
   );
 }
 
-export function ScopedReporting({ persona, state, asOf }: { persona: Persona; state: PilotState; asOf: string }) {
-  const scope = scopeMeasures(persona, state);
+export function ScopedReporting({
+  persona,
+  state,
+  asOf,
+  organizationId,
+}: {
+  persona: Persona;
+  state: PilotState;
+  asOf: string;
+  organizationId?: string;
+}) {
+  const scoped = organizationId ? organizationReport(state, organizationId) : undefined;
+  const scope = scoped ?? scopeMeasures(persona, state);
+  const drilldowns = organizationReportLinks(organizationId, persona === "intelligence");
   const period = "Current reference snapshot";
   return (
     <PageFrame width="dashboard">
-      <PageHeader title="Reporting & Intelligence" eyebrow={scope.title} subtitle={scope.scope + " · " + period} />
+      <PageHeader
+        title="Reporting & Intelligence"
+        eyebrow={scope.title}
+        subtitle={scope.scope + " · " + period}
+        actions={
+          organizationId ? <Link href={"#/organizations/" + organizationId}>Organization profile</Link> : undefined
+        }
+      />
       <Stack gap="relaxed">
         <Typography as="p" tone="muted">
           Illustrative, browser-local evidence. Captured for this view at {asOf}.
@@ -322,7 +342,7 @@ export function ScopedReporting({ persona, state, asOf }: { persona: Persona; st
         </Grid>
         {scope.measures.map((item) => {
           const context: ReportMeasureContext = {
-            id: persona + "." + item.id,
+            id: (organizationId ?? persona) + "." + item.id,
             definition: item.definition,
             unit: "count",
             population: scope.scope,
@@ -331,7 +351,7 @@ export function ScopedReporting({ persona, state, asOf }: { persona: Persona; st
             period,
             timeBasis: "Current browser-local state",
             asOf,
-            source: "Shared fictional pilot state",
+            source: "Shared fictional ecosystem state",
             verification: "Illustrative; not production evidence",
             missingValues: "Unavailable is not zero",
           };
@@ -350,6 +370,11 @@ export function ScopedReporting({ persona, state, asOf }: { persona: Persona; st
             />
           );
         })}
+        {drilldowns.length > 0 && (
+          <DashboardPanel title="Organization drill-down">
+            <DashboardPreviewList items={drilldowns} />
+          </DashboardPanel>
+        )}
         <DashboardPanel title="Related workspaces">
           <DashboardPreviewList
             items={scope.measures.flatMap((item) =>

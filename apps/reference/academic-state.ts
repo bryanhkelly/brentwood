@@ -30,7 +30,9 @@ export function academicReady(record: AcademicRecord, completed?: readonly strin
 
 export function academicResult(record: AcademicRecord) {
   if (!academicAssessments.every((item) => validAcademicScore(record.scores[item.id]))) return null;
-  return academicAssessments.reduce((sum, item) => sum + Number(record.scores[item.id]), 0) / academicAssessments.length;
+  return (
+    academicAssessments.reduce((sum, item) => sum + Number(record.scores[item.id]), 0) / academicAssessments.length
+  );
 }
 
 export function changeAcademicRecord(
@@ -42,7 +44,10 @@ export function changeAcademicRecord(
   if (!completed) return record;
   if (action === "save" && !record.released) {
     if (!academicAssessments.every((item) => !scores[item.id] || validAcademicScore(scores[item.id]))) return record;
-    return { ...record, scores: Object.fromEntries(academicAssessments.map((item) => [item.id, scores[item.id] ?? ""])) };
+    return {
+      ...record,
+      scores: Object.fromEntries(academicAssessments.map((item) => [item.id, scores[item.id] ?? ""])),
+    };
   }
   if (!academicReady(record, completed)) return record;
   if (action === "release" && !record.released) return { ...record, released: true };

@@ -1,0 +1,99 @@
+import { demoOrganizations, ecosystemOfferings } from "./ecosystem-state.ts";
+import { leadershipConfirmed, offeringCompletion, siteProjection, type PilotState } from "./state.ts";
+
+const networkIds = ["national-denomination", "regional-jurisdiction", "local-congregation"];
+const reportPath = (id: string) => "/workspace/reporting/" + id;
+
+export function organizationReportLinks(organizationId: string | undefined, executive: boolean) {
+  const ids =
+    organizationId === "national-denomination"
+      ? networkIds.slice(1)
+      : organizationId === "regional-jurisdiction"
+        ? ["local-congregation"]
+        : organizationId === "local-congregation"
+          ? ["regional-jurisdiction", "national-denomination"]
+          : !organizationId && executive
+            ? networkIds
+            : [];
+  return ids.flatMap((id) => {
+    const organization = demoOrganizations.find((item) => item.id === id);
+    return organization ? [{ id, title: organization.name, href: "#" + reportPath(id) }] : [];
+  });
+}
+
+export function organizationReport(state: PilotState, id: string) {
+  const organization = demoOrganizations.find((item) => item.id === id);
+  if (!organization) return undefined;
+  const offerings = ecosystemOfferings(state.networkDistribution, state.curriculum.versions);
+  const local = offerings.find((item) => item.id === "network-local");
+  const localRegistrations = Number(!!local && Object.hasOwn(state.ecosystem, local.id));
+  const localCompletion = Number(offeringCompletion(state, "network-local").confirmed);
+  const m = (id: string, label: string, value: number, definition: string, path?: string) => ({
+    id,
+    label,
+    value,
+    definition,
+    path,
+  });
+  const base = { title: "Organization intelligence", scope: organization.name + " · fictional records" };
+  if (id === "national-denomination") {
+    const pilot = siteProjection(state);
+    return {
+      ...base,
+      measures: [
+        m(
+          "registrations",
+          "Network program registrations",
+          pilot.enrolled + Number(Object.hasOwn(state.ecosystem, "demo-leadership")) + localRegistrations,
+          "Pilot, leadership and local congregation registration records; not unique people.",
+          reportPath("regional-jurisdiction"),
+        ),
+        m(
+          "completions",
+          "Network reviewed completions",
+          Number(state.completionAwarded) + Number(leadershipConfirmed(state)) + localCompletion,
+          "Reviewed outcomes; independent institutions are excluded.",
+          "/completion/demo-leadership",
+        ),
+        m("deliveries", "Distributed local classes", Number(!!local), "Classes with a pinned distributed curriculum."),
+      ],
+    };
+  }
+  if (id === "regional-jurisdiction" || id === "local-congregation") {
+    return {
+      ...base,
+      measures: [
+        m("registrations", "Local program registrations", localRegistrations, "Confirmed local congregation registrations.", "/classes/network-local"),
+        m("completions", "Local reviewed completions", localCompletion, "Reviewed local outcomes, not activity clicks.", "/completion/network-local"),
+        m("classes", "Distributed local classes", Number(!!local), "Local classes with pinned curriculum.", "/deployments/network-local"),
+        m("capacity", "Available local places", local ? local.capacity - localRegistrations : 0, "Unoccupied local class places."),
+      ],
+    };
+  }
+  const owned = offerings.filter((item) => item.organization === organization.name);
+  const enrolled = owned.filter((item) => Object.hasOwn(state.ecosystem, item.id));
+  return {
+    ...base,
+    measures: [
+      m("registrations", "Institutional registrations", enrolled.length, "Confirmed registrations at this institution only."),
+      m(
+        "activities",
+        "Institutional activities completed",
+        enrolled.reduce((sum, item) => sum + (state.ecosystem[item.id]?.length ?? 0), 0),
+        "Completed activities; does not imply official completion or credit.",
+      ),
+      ...(id === "secondary-academy"
+        ? [
+            m("pending", "Pending applications", Number(state.academicAdmissions["demo-secondary"] === "submitted"), "Applications awaiting institutional review.", "/enrollments/demo-secondary"),
+            m("report-cards", "Released report cards", Number(state.academicRecord.reportCard), "Released fictional academic report cards.", "/academic-records/demo-secondary"),
+            m("transcripts", "Issued transcripts", Number(state.academicRecord.transcript), "Separately issued fictional academic transcripts.", "/academic-records/demo-secondary"),
+          ]
+        : id === "theological-institute"
+          ? [
+              m("pending", "Pending applications", Number(state.academicAdmissions["demo-ministry"] === "submitted"), "Applications awaiting institutional review.", "/enrollments/demo-ministry"),
+              m("completions", "Reviewed completions", Number(offeringCompletion(state, "demo-ministry").confirmed), "Reviewed noncredit ministry completions.", "/completion/demo-ministry"),
+            ]
+          : []),
+    ],
+  };
+}

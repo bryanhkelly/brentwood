@@ -920,7 +920,14 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const open = (id: string) => navigate(classPath(id));
   let page: ReactNode;
   if (route.kind === "scopedReporting") {
-    page = <ScopedReporting persona={activeRole} state={state} asOf={notificationClock} />;
+    page = (
+      <ScopedReporting
+        persona={activeRole}
+        state={state}
+        asOf={notificationClock}
+        organizationId={"organizationId" in route ? route.organizationId : undefined}
+      />
+    );
   } else if (route.kind === "personalAccount") {
     page = (
       <AccountExperience
