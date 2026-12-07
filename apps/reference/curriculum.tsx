@@ -1,32 +1,62 @@
 import { useState } from "react";
 import { Button, CurriculumLibraryPage, Notice, PageFrame, PageHeader } from "@becomuna/brentwood";
 import { Editor } from "../../src/reference/fixtures/editor-studio-example";
-import { createAuthoredCourse } from "../../src/reference/fixtures/curriculum-state";
-import { curriculumPath, routes } from "./routes";
+import { createAuthoredCourse, type CurriculumSnapshot } from "../../src/reference/fixtures/curriculum-state";
+import { curriculumPath, educatorCoursePath, routes } from "./routes";
 import type { PilotState } from "./state";
+
+export const primaryEducatorCourse = "ai-business-curriculum";
+
+export function educatorCourses(state: PilotState) {
+  return [
+    {
+      id: primaryEducatorCourse,
+      code: "AI-BUSINESS",
+      title: "AI for Small Business",
+      subject: "Technology",
+      curriculum: state.educatorCurriculum,
+    },
+    ...state.educatorAuthoredCourses,
+  ];
+}
 
 export function CurriculumExperience({
   state,
   update,
   go,
   id,
+  educator = false,
 }: {
   state: PilotState;
   update: (next: PilotState) => void;
   go: (path: string) => void;
   id?: string;
+  educator?: boolean;
 }) {
   const [query, setQuery] = useState("");
-  const courses = [
-    {
-      id: "digital",
-      code: "DIGITAL",
-      title: "AI & Digital Skills",
-      subject: "Digital literacy",
-      curriculum: state.curriculum,
-    },
-    ...state.authoredCourses,
-  ];
+  const libraryPath = educator ? routes.educatorCurriculum.path : routes.curriculum.path;
+  const detailPath = educator ? educatorCoursePath : curriculumPath;
+  const owned = educator ? state.educatorAuthoredCourses : state.authoredCourses;
+  const courses = educator
+    ? educatorCourses(state)
+    : [
+        {
+          id: "digital",
+          code: "DIGITAL",
+          title: "AI & Digital Skills",
+          subject: "Digital literacy",
+          curriculum: state.curriculum,
+        },
+        ...owned,
+      ];
+  function save(curriculum: CurriculumSnapshot) {
+    if (educator && id === primaryEducatorCourse) update({ ...state, educatorCurriculum: curriculum });
+    else if (!educator && id === "digital") update({ ...state, curriculum });
+    else {
+      const next = owned.map((item) => (item.id === id ? { ...item, curriculum } : item));
+      update(educator ? { ...state, educatorAuthoredCourses: next } : { ...state, authoredCourses: next });
+    }
+  }
   if (id) {
     const course = courses.find((item) => item.id === id);
     if (!course)
@@ -34,7 +64,7 @@ export function CurriculumExperience({
         <PageFrame>
           <PageHeader
             title="Course unavailable"
-            actions={<Button onClick={() => go(routes.curriculum.path)}>Curriculum library</Button>}
+            actions={<Button onClick={() => go(libraryPath)}>Curriculum library</Button>}
           />
           <Notice>That fictional course does not exist.</Notice>
         </PageFrame>
@@ -44,19 +74,8 @@ export function CurriculumExperience({
         key={course.id}
         snapshot={course.curriculum}
         courseTitle={course.title}
-        onBack={() => go(routes.curriculum.path)}
-        onSnapshotChange={(curriculum) =>
-          update(
-            id === "digital"
-              ? { ...state, curriculum }
-              : {
-                  ...state,
-                  authoredCourses: state.authoredCourses.map((item) =>
-                    item.id === id ? { ...item, curriculum } : item,
-                  ),
-                },
-          )
-        }
+        onBack={() => go(libraryPath)}
+        onSnapshotChange={save}
       />
     );
   }
@@ -77,12 +96,17 @@ export function CurriculumExperience({
       existingCodes={courses.map((item) => item.code)}
       query={query}
       onQueryChange={setQuery}
-      onOpen={(id) => go(curriculumPath(id))}
+      onOpen={(id) => go(detailPath(id))}
       onCreate={(details) => {
-        const course = createAuthoredCourse(state.authoredCourses, details);
+        if (courses.some((item) => item.code.toLowerCase() === details.code.trim().toLowerCase())) return;
+        const course = createAuthoredCourse(owned, details);
         if (!course) return;
-        update({ ...state, authoredCourses: [...state.authoredCourses, course] });
-        go(curriculumPath(course.id));
+        update(
+          educator
+            ? { ...state, educatorAuthoredCourses: [...owned, course] }
+            : { ...state, authoredCourses: [...owned, course] },
+        );
+        go(detailPath(course.id));
       }}
     />
   );

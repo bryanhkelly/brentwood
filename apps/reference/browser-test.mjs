@@ -424,6 +424,7 @@ try {
   await page.getByRole("heading", { name: "My practice", exact: true }).waitFor();
   await verifySurface("independent-educator-practice");
   await page.goto(origin + "/#/teaching/curriculum");
+  await page.getByRole("button", { name: "AI for Small Business", exact: true }).click();
   await page.getByRole("button", { name: "Publish saved curriculum" }).click();
   await page.getByText("Published version 1", { exact: true }).waitFor();
   await verifySurface("independent-educator-curriculum");

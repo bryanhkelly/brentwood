@@ -33,7 +33,6 @@ import { CurriculumExperience } from "./curriculum";
 import { ClassroomConnectExperience } from "./classroom-connect";
 import { EducatorExperience } from "./educator";
 import { EducatorDelivery, EducatorRegistration } from "./educator-delivery";
-import { Editor } from "../../src/reference/fixtures/editor-studio-example";
 import { CatalogExperience } from "./catalog";
 import { OutreachExperience } from "./outreach";
 import { CampaignExperience } from "./campaigns";
@@ -419,14 +418,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     page = <EducatorDelivery key={epoch} state={state} update={update} go={navigate} />;
   } else if (route.kind === "educatorRegistration") {
     page = <EducatorRegistration state={state} update={update} go={navigate} />;
-  } else if (route.kind === "educatorCurriculum") {
+  } else if (route.kind === "educatorCurriculum" || route.kind === "educatorCurriculumDetail") {
     page = (
-      <Editor
-        key={"educator-curriculum-" + epoch}
-        snapshot={state.educatorCurriculum}
-        courseTitle="AI for Small Business"
-        onBack={() => navigate(routes.practice.path)}
-        onSnapshotChange={(educatorCurriculum) => update({ ...state, educatorCurriculum })}
+      <CurriculumExperience
+        key={route.kind + epoch}
+        educator
+        id={route.kind === "educatorCurriculumDetail" ? route.courseId : undefined}
+        state={state}
+        update={update}
+        go={navigate}
       />
     );
   } else if (

@@ -422,6 +422,8 @@ export function resolveRoute(path: string) {
   if (path === routes.publicEducator.path) return { kind: "publicEducator" } as const;
   if (path === routes.affiliations.path) return { kind: "affiliations" } as const;
   if (path === routes.educatorCurriculum.path) return { kind: "educatorCurriculum" } as const;
+  const educatorCourse = /^\/teaching\/curriculum\/(ai-business-curriculum|course-[1-9]\d*)$/.exec(path);
+  if (educatorCourse) return { kind: "educatorCurriculumDetail", courseId: educatorCourse[1]! } as const;
   if (path === routes.offerings.path) return { kind: "offerings" } as const;
   if (path === routes.faculty.path) return { kind: "faculty" } as const;
   if (path === routes.facultyReview.path) return { kind: "facultyReview" } as const;
@@ -550,4 +552,8 @@ export function campaignPath(id: number) {
 
 export function curriculumPath(id: string) {
   return routes.curriculum.path + "/" + encodeURIComponent(id);
+}
+
+export function educatorCoursePath(id: string) {
+  return routes.educatorCurriculum.path + "/" + encodeURIComponent(id);
 }

@@ -80,6 +80,7 @@ export const storageKey = "brentwood-reference:pilot:v1";
 export type PilotState = {
   practice: PracticeState;
   educatorCurriculum: CurriculumSnapshot;
+  educatorAuthoredCourses: AuthoredCourse[];
   educatorPrivateProfile: ProfileVersion;
   educatorPublicProfile: ProfileVersion;
   educatorProfileRevision: number;
@@ -122,6 +123,7 @@ export function initialState(): PilotState {
   return {
     practice: initialPractice(),
     educatorCurriculum: structuredClone(independentCurriculumSeed),
+    educatorAuthoredCourses: [],
     educatorPrivateProfile: { ...independentProfile },
     educatorPublicProfile: { ...independentProfile },
     educatorProfileRevision: 1,
@@ -217,6 +219,7 @@ export function restoreState(raw: string | null): PilotState {
     return reconcileLaunchReadiness({
       practice: restorePractice(value.practice, educatorCurriculum),
       educatorCurriculum,
+      educatorAuthoredCourses: restoreAuthoredCourses(value.educatorAuthoredCourses),
       educatorPrivateProfile: restoreProfile(value.educatorPrivateProfile, independentProfile),
       educatorPublicProfile: restoreProfile(value.educatorPublicProfile, independentProfile),
       educatorProfileRevision:
