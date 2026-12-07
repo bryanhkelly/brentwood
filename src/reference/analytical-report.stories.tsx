@@ -58,3 +58,28 @@ export const ComparableRegionalTrends:Story={render:()=> <PageFrame width="wide"
   await expect(east.getByRole("cell",{name:"Unavailable"})).toBeVisible();
   await expect(east.getByRole("cell",{name:"95"})).toBeVisible();
 }};
+
+
+// Workspace composition uses caller-controlled categories, not a second reporting engine.
+import { useState } from "react";
+import { ReportWorkspace, ReportMatrix, type ReportMeasureContext } from "../index";
+function ConnectedWorkspaceExample(){
+ const [selected,setSelected]=useState<string|null>(null);
+ const rows=[{id:"a",label:"Digital skills",value:24},{id:"b",label:"Financial wellness",value:16}];
+ const context:ReportMeasureContext={id:"registrations",definitionVersion:"fixture-v1",definition:"Fictional registration records.",unit:"count",population:"Example programs",aggregation:"Count",scope:"Example institution",period:"Current snapshot",timeBasis:"Fixture",asOf:"2026-12-07",source:"Synthetic registrations",verification:"Illustrative only",missingValues:"Unavailable is not zero"};
+ return <ReportWorkspace title="Institution intelligence" scope={context.scope} period={context.period} asOf={context.asOf}
+  measures={[{id:"registrations",label:"Registrations",value:rows.filter(row=>!selected||row.id===selected).reduce((sum,row)=>sum+row.value,0),context}]}
+  onReset={()=>setSelected(null)} filterSummary={rows.find(row=>row.id===selected)?.label??"All programs"}
+  visuals={[{id:"programs",spec:{kind:"comparison",title:"Registrations by program",description:"Select a program.",valueLabel:"Registrations",points:rows},context,interaction:{selectedId:selected,onSelectionChange:setSelected}}]}
+  matrix={<ReportMatrix title="Program performance" columns={[{id:"count",label:"Registrations",format:"count"}]} rows={rows.map(row=>({id:row.id,label:row.label,values:{count:row.value}}))} selectedId={selected} onSelectionChange={setSelected}/>}/>;
+}
+export const ConnectedWorkspace:Story={render:()=> <ConnectedWorkspaceExample/>,play:async({canvasElement})=>{
+ const canvas=within(canvasElement);
+ await userEvent.click(canvas.getByRole("button",{name:"Digital skills",exact:true}));
+ await expect(canvas.getByRole("button",{name:"Digital skills",exact:true})).toHaveAttribute("aria-pressed","true");
+ await userEvent.click(canvas.getByRole("button",{name:"Expand Registrations by program"}));
+ await expect(canvas.getByRole("button",{name:"Return to report"})).toBeVisible();
+ await userEvent.click(canvas.getByRole("button",{name:"Return to report"}));
+ await userEvent.click(canvas.getByRole("button",{name:"Reset filters"}));
+ await expect(canvas.getByRole("button",{name:"Digital skills",exact:true})).toHaveAttribute("aria-pressed","false");
+}};

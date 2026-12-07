@@ -158,7 +158,7 @@ export function ReportChart({spec:inputSpec,presentation="interactive",headingLe
               {(hasNonzeroReportChartValues(spec)||references.some(r=>r.value!==0)||spec.kind!=="distribution"&&!(spec.kind==="stacked"&&spec.normalization==="share"))?<>
                 <PlotBoundary key={spec.kind+":"+spec.title}>
                   <Suspense fallback={<QueryState loading="Loading chart… Exact values are below."/>}>
-                    <ReportChartPlot spec={spec} focusedId={focused?.id} prefix={plotPrefix} services={reportPlotServices(formatting)}/>
+                    <ReportChartPlot spec={spec} focusedId={focused?.id} onSelect={controls ? (id) => {if(rows.some(row=>row.id===id)&&(!controls.selectableIds||controls.selectableIds.includes(id)))controls.onSelectionChange(controls.selectedId===id?null:id);}:undefined} prefix={plotPrefix} services={reportPlotServices(formatting)}/>
                   </Suspense>
                 </PlotBoundary>
                 {spec.kind!=="distribution"&&<p className="text-xs text-muted-foreground">Axis labels may be abbreviated. See full labels and values below.</p>}

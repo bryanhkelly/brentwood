@@ -1,0 +1,154 @@
+import { useId, useState, type ReactNode } from "react";
+import { Button } from "../ui/button";
+import { Grid, Inline, Stack, Surface } from "../ui/layout";
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow, TableRowHead } from "../ui/table";
+import { PageFrame, PageHeader } from "./page-frame";
+import { DashboardPanel } from "./dashboard-layout";
+import { Drawer } from "./context-tray";
+import { MetricCard } from "./stat-card";
+import { ReportChart, type ReportChartInteraction } from "./report-chart";
+import type { ReportChartSpec } from "./report-chart-data";
+import { ReportMeasureDetails, type ReportMeasureContext } from "./report-measure-context";
+import { useReportFormatting } from "./report-format-context";
+import { formatReportValue, type ReportValueFormat } from "./report-value-format";
+
+export type ReportWorkspaceMeasure = {
+  id: string;
+  label: string;
+  value: number | null;
+  context: ReportMeasureContext;
+  suppressed?: boolean;
+  onOpen?: () => void;
+};
+export type ReportWorkspaceVisual = {
+  id: string;
+  spec: ReportChartSpec;
+  context?: ReportMeasureContext;
+  interaction?: ReportChartInteraction;
+};
+export type ReportWorkspaceSection = { id: string; label: string; onOpen: () => void };
+export type ReportMatrixColumn = { id: string; label: string; format: ReportValueFormat };
+export type ReportMatrixRow = {
+  id: string;
+  label: string;
+  values: Readonly<Record<string, number | null>>;
+  children?: readonly ReportMatrixRow[];
+  onOpen?: () => void;
+};
+
+/** Read-only analytical matrix. Parents and totals are supplied by the owning query,
+ * never inferred by adding rates or distinct counts. Null is not a measured zero. */
+export function ReportMatrix({ title, columns, rows, total, selectedId, onSelectionChange }: {
+  title: string;
+  columns: readonly ReportMatrixColumn[];
+  rows: readonly ReportMatrixRow[];
+  total?: ReportMatrixRow;
+  selectedId?: string | null;
+  onSelectionChange?: (id: string | null) => void;
+}) {
+  const [expanded, setExpanded] = useState<readonly string[]>([]);
+  const formatting = useReportFormatting();
+  function renderRow(row: ReportMatrixRow, depth = 0): ReactNode {
+    const open = expanded.includes(row.id);
+    const group = !!row.children?.length;
+    return <ReportMatrixBranch key={row.id}>
+      <TableRow data-state={selectedId === row.id ? "selected" : undefined}>
+        <TableRowHead>
+          <div className="flex min-w-0 items-center gap-2" style={{paddingInlineStart: depth * 16}}>
+            {group && <Button size="sm" variant="ghost" aria-expanded={open} aria-label={(open ? "Collapse " : "Expand ") + row.label}
+              onClick={() => setExpanded(old => open ? old.filter(id => id !== row.id) : [...old, row.id])}>{open ? "−" : "+"}</Button>}
+            {onSelectionChange && !depth && row !== total ? <Button variant="ghost" size="sm" aria-pressed={selectedId === row.id}
+              onClick={() => onSelectionChange(selectedId === row.id ? null : row.id)}>{row.label}</Button> : <span>{row.label}</span>}
+          </div>
+        </TableRowHead>
+        {columns.map(col => <TableCell key={col.id} className="text-end tabular-nums">{formatReportValue(row.values[col.id] ?? null, col.format, formatting)}</TableCell>)}
+        <TableCell>{row.onOpen && <Button size="sm" variant="ghost" aria-label={"Investigate " + row.label} onClick={row.onOpen}>Investigate</Button>}</TableCell>
+      </TableRow>
+      {open && row.children?.map(child => renderRow(child, depth + 1))}
+    </ReportMatrixBranch>;
+  }
+  return <DashboardPanel title={title} headingLevel="h2">
+    <Table aria-label={title} scrollLabel={title + " scroll area"} density="compact" freezeRowHeader>
+      <TableCaption>Values are supplied by the report. Unavailable is not zero.</TableCaption>
+      <TableHeader><TableRow><TableHead>Group</TableHead>{columns.map(col => <TableHead key={col.id} className="text-end">{col.label}</TableHead>)}<TableHead>Details</TableHead></TableRow></TableHeader>
+      <TableBody>{rows.map(row => renderRow(row))}{total && renderRow(total)}</TableBody>
+    </Table>
+  </DashboardPanel>;
+}
+function ReportMatrixBranch({ children }: { children: ReactNode }) { return <>{children}</>; }
+
+/** Presentation-only analytical shell. The caller owns filtering, access, aggregation,
+ * navigation and persistence. Focus and evidence disclosure are local presentation state. */
+export function ReportWorkspace({ title, scope, period, asOf, sections = [], activeSection, measures, visuals = [], filters, filterSummary, onReset, matrix, actions, footer, notice }: {
+  title: string;
+  scope: string;
+  period: string;
+  asOf: string;
+  sections?: readonly ReportWorkspaceSection[];
+  activeSection?: string;
+  measures: readonly ReportWorkspaceMeasure[];
+  visuals?: readonly ReportWorkspaceVisual[];
+  filters?: ReactNode;
+  filterSummary?: string;
+  onReset?: () => void;
+  matrix?: ReactNode;
+  actions?: ReactNode;
+  footer?: ReactNode;
+  notice?: ReactNode;
+}) {
+  const titleId = useId();
+  const [focused, setFocused] = useState<string | null>(null);
+  const [evidence, setEvidence] = useState<string | null>(null);
+  const [showEvidence, setShowEvidence] = useState(false);
+  const formatting = useReportFormatting();
+  const measure = measures.find(row => row.id === evidence);
+  const visual = visuals.find(row => row.id === focused);
+  const value = (row: ReportWorkspaceMeasure) => row.suppressed ? "Suppressed" : formatReportValue(row.value, row.context.unit, formatting);
+  return <PageFrame width="dashboard" aria-labelledby={titleId}>
+    <PageHeader titleId={titleId} eyebrow="Intelligence" title={title} subtitle={scope + " · " + period} actions={actions}/>
+    <Stack gap="standard">
+      {sections.length > 0 && <nav aria-label="Intelligence reports"><Inline>
+        {sections.map(section => <Button key={section.id} size="tab" variant={activeSection === section.id ? "local-tab-selected" : "local-tab"} aria-current={activeSection === section.id ? "page" : undefined} onClick={section.onOpen}>{section.label}</Button>)}
+      </Inline></nav>}
+      <Surface tone="subtle" padding="compact">
+        <Inline justify="between">
+          <Inline>{filters}{filterSummary && <span role="status" className="text-sm text-muted-foreground">{filterSummary}</span>}</Inline>
+          <Inline>{onReset && <Button size="sm" variant="outline" onClick={onReset}>Reset filters</Button>}
+            <Button size="sm" variant="ghost" aria-expanded={showEvidence} onClick={() => setShowEvidence(!showEvidence)}>{showEvidence ? "Hide evidence" : "View evidence"}</Button>
+          </Inline>
+        </Inline>
+        <p className="mt-2 text-xs text-muted-foreground">Evidence as of {asOf} · {period}</p>
+      </Surface>
+      {notice}
+      <Grid columns={4} gap="compact">
+        {measures.map(row => <MetricCard key={row.id} emphasis="compact" asChild label={row.label} value={value(row)}>
+          <button type="button" aria-label={"Inspect " + row.label} onClick={() => setEvidence(row.id)}/>
+        </MetricCard>)}
+      </Grid>
+      {visual ? <Stack gap="compact">
+        <Inline justify="between"><span className="text-sm font-medium">Visual focus</span><Button variant="outline" size="sm" onClick={() => setFocused(null)}>Return to report</Button></Inline>
+        <ReportChart headingLevel="h2" spec={visual.spec} measureContext={visual.context} interaction={visual.interaction} exactValues="disclosure"/>
+      </Stack> : <>
+        {visuals.length > 0 && <Grid columns={2} gap="compact">
+          {visuals.map(item => <Stack key={item.id} gap="compact">
+            <Inline justify="end"><Button variant="ghost" size="sm" aria-label={"Expand " + item.spec.title} onClick={() => setFocused(item.id)}>Expand</Button></Inline>
+            <ReportChart headingLevel="h2" spec={item.spec} measureContext={item.context} interaction={item.interaction} exactValues="disclosure"/>
+          </Stack>)}
+        </Grid>}
+        {matrix}
+      </>}
+      {showEvidence && <DashboardPanel title="Measure evidence" headingLevel="h2">
+        <Table aria-label="Measure evidence" scrollLabel="Measure evidence" density="compact">
+          <TableHeader><TableRow><TableHead>Measure</TableHead><TableHead>Value</TableHead><TableHead>Source</TableHead><TableHead>Details</TableHead></TableRow></TableHeader>
+          <TableBody>{measures.map(row => <TableRow key={row.id}><TableRowHead>{row.label}</TableRowHead><TableCell className="tabular-nums">{value(row)}</TableCell><TableCell>{row.context.source}</TableCell><TableCell><Button variant="ghost" size="sm" aria-label={"Inspect evidence for " + row.label} onClick={() => setEvidence(row.id)}>Inspect</Button></TableCell></TableRow>)}</TableBody>
+        </Table>
+      </DashboardPanel>}
+      {footer}
+    </Stack>
+    <Drawer title={measure?.label ?? "Measure evidence"} open={!!measure} onClose={() => setEvidence(null)}>
+      {measure && <Stack><MetricCard label={measure.label} value={value(measure)}/><ReportMeasureDetails context={measure.context}/>
+        {measure.onOpen && !measure.suppressed && measure.value !== null && <Button onClick={measure.onOpen}>Open related records</Button>}
+      </Stack>}
+    </Drawer>
+  </PageFrame>;
+}

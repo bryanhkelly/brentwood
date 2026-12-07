@@ -10,7 +10,7 @@ const margin={top:8,right:12,bottom:8,left:0};
 /** The ONLY Recharts runtime adapter. Domain data is already authorized and validated.
  * Plot geometry is not a feature option; exact values live in ReportChart's table.
  */
-export default function ReportChartPlot({spec,focusedId,prefix,services}: {spec: ReportChartSpec;focusedId?:string;prefix:string;services:ReportPlotServices}){
+export default function ReportChartPlot({spec,focusedId,onSelect,prefix,services}: {spec: ReportChartSpec;focusedId?:string;onSelect?:(id:string)=>void;prefix:string;services:ReportPlotServices}){
   const {hasNonzeroReportChartValues,formatAxis,formatValue,reportChartDomain,reportChartReferences,reportPartitionShare,reportSeriesSlot,isIntegerReportFormat,isSignedReportFormat,reportMilestoneStyle,reportReferenceStyle,reportSeriesColors,reportPlotStyle,ReportPatternDefinition,reportSeriesPaint}=services;
   const axis={fill:reportPlotStyle.axisInk,fontSize:reportPlotStyle.axisFontSize,fontFamily:reportPlotStyle.axisFontFamily};
   const axisGeometry={tick:axis,axisLine:false,tickLine:false,tickMargin:8};
@@ -29,6 +29,7 @@ export default function ReportChartPlot({spec,focusedId,prefix,services}: {spec:
   const references=reportChartReferences(spec);
   const columns=spec.kind==="comparison"&&spec.orientation==="vertical";
   const referenceLines=(axis:"x"|"y")=>references.map(r=><ReferenceLine key={r.id} {...(axis==="x"?{x:r.value}:{y:r.value})} stroke={reportReferenceStyle[r.kind].stroke} strokeDasharray={reportReferenceStyle[r.kind].dash} strokeWidth={1.5} ifOverflow="extendDomain"/>);
+  const selectLabel=(event:{activeLabel?:unknown}|null|undefined)=>{const id=String(event?.activeLabel??"");if(labels.has(id))onSelect?.(id);};
   const focusOpacity=(id:string)=>!focusedId||id===focusedId?1:.28;
   const labelFor=(id:unknown)=>labels.get(String(id))??String(id??"");
   const categoryAxis={...axisGeometry,dataKey:"id",width:layout.categoryWidth,interval:0,
@@ -51,7 +52,7 @@ export default function ReportChartPlot({spec,focusedId,prefix,services}: {spec:
     const rows=spec.rows.map(row=>({id:row.id,...Object.fromEntries(row.values.map((v,i)=>["s"+i,normalized?reportPartitionShare(v,row.total):v]))}));
     return <div aria-hidden="true" className="w-full min-w-0" data-report-chart-plot="stacked">
       <ResponsiveContainer {...container} height={Math.max(reportPlotStyle.minimumHeight,rows.length*reportPlotStyle.rowHeight+48)}>
-        <BarChart data={rows} layout="vertical" accessibilityLayer={false} margin={margin}>
+        <BarChart onClick={onSelect?selectLabel:undefined} data={rows} layout="vertical" accessibilityLayer={false} margin={margin}>
           <defs>{spec.series.map((s,i)=><ReportPatternDefinition key={s.id} prefix={prefix} index={reportSeriesSlot(spec,s.id,i)}/>)}</defs>
           <CartesianGrid {...grid} horizontal={false}/>
           <XAxis type="number" domain={domain} {...numberAxis}/>
@@ -87,7 +88,7 @@ export default function ReportChartPlot({spec,focusedId,prefix,services}: {spec:
   return <div aria-hidden="true" className="w-full min-w-0" data-report-chart-plot={spec.kind}>
     <ResponsiveContainer {...container} height={spec.kind==="trend"||columns?reportPlotStyle.trendHeight:Math.max(reportPlotStyle.minimumHeight,points.length*(spec.kind==="comparison"&&spec.comparisonSeries?.length?Math.max(reportPlotStyle.rowHeight,(spec.comparisonSeries.length+1)*16):reportPlotStyle.rowHeight)+48)}>
       {spec.kind!=="trend"
-        ? <BarChart data={alignedRows} layout={columns?"horizontal":"vertical"} accessibilityLayer={false} margin={margin}>
+        ? <BarChart onClick={onSelect?selectLabel:undefined} data={alignedRows} layout={columns?"horizontal":"vertical"} accessibilityLayer={false} margin={margin}>
             <CartesianGrid {...grid} horizontal={columns} vertical={!columns}/>
             {columns?<><XAxis dataKey="id" {...axisGeometry} minTickGap={12} tickFormatter={(id:unknown)=>truncateReportLabel(labelFor(id),layout.trendLabelChars)}/>
               <YAxis type="number" domain={domain} width={layout.numberWidth} {...numberAxis}/></>:<>
@@ -100,7 +101,7 @@ export default function ReportChartPlot({spec,focusedId,prefix,services}: {spec:
             {(spec.kind==="comparison"?spec.comparisonSeries??[]:[]).map((s,i)=><Bar key={s.id} dataKey={"comparison"+i} name={s.label} fill={reportSeriesPaint(prefix,reportSeriesSlot(spec,s.id,i+1))} stroke={reportPlotStyle.separator} strokeWidth={1} {...bar}>{points.map(p=><Cell key={p.id} fillOpacity={focusOpacity(p.id)}/>)}</Bar>)}
             {referenceLines(columns?"y":"x")}
           </BarChart>
-        : <LineChart data={alignedRows} accessibilityLayer={false} margin={margin}>
+        : <LineChart onClick={onSelect?selectLabel:undefined} data={alignedRows} accessibilityLayer={false} margin={margin}>
             <CartesianGrid {...grid} vertical={false}/>
             <XAxis dataKey="id" {...axisGeometry} minTickGap={20} tickFormatter={(id:unknown)=>truncateReportLabel(labelFor(id),layout.trendLabelChars)}/>
             <YAxis domain={domain} width={layout.numberWidth} {...numberAxis}/>
