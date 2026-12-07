@@ -29,6 +29,13 @@ export type LearnerDashboardClass = {
   progress?: Progress;
   openAllowed: boolean;
   href?: string;
+  /** Owner-supplied destination for the next activity, distinct from class details. */
+  resumeHref?: string;
+  organization?: string;
+  instructors?: readonly string[];
+  delivery?: string;
+  scheduledDate?: string;
+  imageSrc?: string;
 };
 
 type LearnerMomentumProps = {
@@ -162,6 +169,71 @@ export type LearnerDashboardPageProps = {
   onOpen: (id: string) => void;
 };
 
+/** Featured current class. The owning route supplies all learning context and navigation. */
+function LearnerResumeHero({ item, onOpen }: { item: LearnerDashboardClass; onOpen: (id: string) => void }) {
+  const titleId = useId();
+  const context = [item.organization, item.instructors?.join(", "), item.delivery].filter(Boolean).join(" · ");
+  return (
+    <section
+      aria-labelledby={titleId}
+      data-learner-resume-hero=""
+      className="relative isolate min-w-0 overflow-hidden border border-editorial-border border-t-4 border-t-primary bg-editorial-surface p-5 sm:p-8"
+    >
+      <div className="flex min-w-0 flex-wrap items-stretch gap-6">
+        <div className="flex min-w-0 flex-[2_1_20rem] flex-col gap-5">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-primary">
+              <ProductIcon name="class" size="standard" />
+              Continue your class
+            </div>
+            <Typography id={titleId} as="h2" variant="page">{item.title}</Typography>
+            {context && <Typography as="p" variant="body" tone="muted">{context}</Typography>}
+          </div>
+          {item.next && (
+            <div className="border-l-2 border-primary pl-4">
+              <Typography as="p" variant="caption" tone="muted">Next activity</Typography>
+              <Typography as="p" variant="subheading" className="mt-1">{item.next}</Typography>
+            </div>
+          )}
+          {item.scheduledDate && (
+            <Inline align="start" wrap={false}>
+              <ProductIcon name="calendar" />
+              <Typography as="p" variant="caption">Scheduled class: {item.scheduledDate}</Typography>
+            </Inline>
+          )}
+          <Inline gap="standard">
+            {item.resumeHref ? (
+              <Button size="lg" asChild>
+                <a href={item.resumeHref}>Continue learning <span aria-hidden="true">→</span></a>
+              </Button>
+            ) : (
+              <Button size="lg" onClick={() => onOpen(item.id)}>Continue learning <span aria-hidden="true">→</span></Button>
+            )}
+            {item.href && <Link href={item.href} variant="standalone">View class details</Link>}
+          </Inline>
+        </div>
+        {(item.progress || item.imageSrc) && (
+          <div className="flex min-w-0 flex-[1_1_13rem] flex-col justify-center gap-4 border border-editorial-border bg-card p-4 sm:p-5">
+            {item.imageSrc ? (
+              <img src={item.imageSrc} alt="" className="h-24 w-full object-contain" />
+            ) : (
+              <div aria-hidden="true" className="flex size-12 items-center justify-center border border-editorial-border bg-editorial-surface text-primary">
+                <ProductIcon name="class" size="prominent" />
+              </div>
+            )}
+            {item.progress && (
+              <Stack gap="compact">
+                <Typography as="h3" variant="subheading">Your progress</Typography>
+                <DashboardProgress label={item.title + " progress"} {...item.progress} showLabel={false} />
+              </Stack>
+            )}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
 /** Learner home uses only caller-confirmed class, resume and progress projections. */
 export function LearnerDashboardPage({
   welcome,
@@ -201,39 +273,7 @@ export function LearnerDashboardPage({
           quickActions={quickActions}
           primary={
             <Stack gap="relaxed">
-              {resume?.openAllowed && (
-                <Surface tone="editorial" padding="relaxed">
-                  <Stack gap="standard">
-                    <Typography as="p" variant="caption" tone="muted">
-                      CONTINUE YOUR CLASS
-                    </Typography>
-                    <Typography as="h2" variant="section">
-                      {resume.href ? (
-                        <Link variant="entity" href={resume.href}>
-                          {resume.title}
-                        </Link>
-                      ) : (
-                        resume.title
-                      )}
-                    </Typography>
-                    {resume.next && (
-                      <Typography as="p" variant="reading">
-                        Next lesson: {resume.next}
-                      </Typography>
-                    )}
-                    {resume.progress && (
-                      <div className="max-w-xl">
-                        <DashboardProgress label={resume.title + " progress"} {...resume.progress} />
-                      </div>
-                    )}
-                    <Inline>
-                      <Button size="lg" onClick={() => onOpen(resume.id)}>
-                        Continue learning <ProductIcon name="class" />
-                      </Button>
-                    </Inline>
-                  </Stack>
-                </Surface>
-              )}
+              {resume?.openAllowed && <LearnerResumeHero item={resume} onOpen={onOpen} />}
               {momentum && <LearningMomentum momentum={momentum} />}
               {tasks && <DashboardTaskQueue title="Your next steps" items={tasks} onOpen={onTaskOpen} />}
               {(releasedGrades || community) && (
