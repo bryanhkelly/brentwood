@@ -290,6 +290,7 @@ export function HistoricalIntelligence({
           onClear:()=>focusMonth(null),
           onOpenRecords:()=>{if(!inspected&&selected)inspectMonth(selected.id);setRecordsOpen(true);},
         }:undefined}
+        dataLabel="Fictional historical archive"
         notice={
           <Notice>
             Separate fictional historical cohorts, December 2025 through November 2026. These records are not live pilot

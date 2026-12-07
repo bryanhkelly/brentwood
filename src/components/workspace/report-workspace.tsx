@@ -129,7 +129,7 @@ function ReportMatrixBranch({ children }: { children: ReactNode }) { return <>{c
 
 /** Presentation-only analytical shell. The caller owns filtering, access, aggregation,
  * navigation and persistence. Focus and evidence disclosure are local presentation state. */
-export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period, asOf, sections = [], activeSection, measures, visuals = [], filters, filterSummary, onReset, matrix, actions, footer, notice, detail, highlights = [] }: {
+export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period, asOf, sections = [], activeSection, measures, visuals = [], filters, filterSummary, onReset, matrix, actions, footer, notice, dataLabel, detail, highlights = [] }: {
   title: string;
   eyebrow?: string;
   scope: string;
@@ -146,6 +146,8 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
   actions?: ReactNode;
   footer?: ReactNode;
   notice?: ReactNode;
+  /** Explicit provenance label from the report owner; never inferred by Brentwood. */
+  dataLabel?: string;
   /** Caller-owned selected evidence, containing only already authorized information. */
   detail?: { id: string; title: string; content: ReactNode; onClear?: () => void; onOpenRecords?: () => void; activate?: boolean };
   /** Concise observations derived by the owning report, not inferred by the layout. */
@@ -192,7 +194,7 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
   const interactionFor = (item: ReportWorkspaceVisual): ReportChartInteraction | undefined => item.interaction && ({
     ...item.interaction,
     onSelectionChange: id => { item.interaction?.onSelectionChange(id); if (id !== null) inspectVisual(item.id); },
-    onInvestigate: item.interaction.onInvestigate ? id => { inspectVisual(item.id); item.interaction?.onInvestigate?.(id); } : undefined,
+    onInvestigate: item.interaction.onInvestigate ? id => { setVisualEvidence(null); setEvidence(null); showPane("details"); item.interaction?.onInvestigate?.(id); } : undefined,
   });
   useEffect(() => {
     if (visual) {
@@ -220,7 +222,7 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
     }}/>
   );
   const parsedAsOf = new Date(asOf);
-  const dateLabel = Number.isNaN(parsedAsOf.getTime()) ? asOf : new Intl.DateTimeFormat(undefined,{dateStyle:"medium",timeZone:"UTC"}).format(parsedAsOf);
+  const dateLabel = Number.isNaN(parsedAsOf.getTime()) ? asOf : new Intl.DateTimeFormat(formatting.locale,{dateStyle:"medium",timeZone:"UTC"}).format(parsedAsOf);
   const value = (row: ReportWorkspaceMeasure) => row.suppressed ? "Suppressed" : formatReportValue(row.value, row.context.unit, {...formatting,currency:row.context.currency});
   const clearDetails = () => { setEvidence(null); setVisualEvidence(null); detail?.onClear?.(); };
   const selectedPoint = inspectedVisual && inspectedVisual.spec.kind !== "stacked"
@@ -263,7 +265,7 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
             </Stack></nav>}
             {mode==="details"&&<Stack gap="standard">
               {measure?<><MetricCard surface="plain" label={measure.label} value={value(measure)}/><ReportMeasureDetails context={measure.context} columns={1}/>{measure.onOpen&&!measure.suppressed&&measure.value!==null&&<Button onClick={measure.onOpen}>Open related records</Button>}</>
-              :detail?<><h3 className="break-words text-base font-semibold">{detail.title}</h3>{detail.content}{detail.onOpenRecords&&<Button variant="outline" onClick={detail.onOpenRecords}>Open source records</Button>}</>
+              :detail&&!inspectedVisual?<><h3 className="break-words text-base font-semibold">{detail.title}</h3>{detail.content}{detail.onOpenRecords&&<Button variant="outline" onClick={detail.onOpenRecords}>Open source records</Button>}</>
               :inspectedVisual?<><h3 className="text-base font-semibold">{inspectedVisual.spec.title}</h3>{selectedPoint&&<MetricCard surface="plain" label={selectedPoint.label} value={formatReportValue(selectedPoint.value,inspectedVisual.spec.format??"count",{...formatting,currency:inspectedVisual.spec.currency})}/>}<p className="text-sm text-muted-foreground">{inspectedVisual.spec.description}</p>{inspectedVisual.context&&<ReportMeasureDetails context={inspectedVisual.context} columns={1}/>}</>
               :<><p className="text-sm text-muted-foreground">Select a headline measure or visual to inspect its evidence.</p><div className="space-y-1">{measures.map(row=><Button key={row.id} variant="ghost" size="sm" className="w-full justify-start whitespace-normal text-start" aria-label={"Inspect evidence for "+row.label} onClick={()=>inspectMeasure(row.id)}>{row.label}</Button>)}</div></>}
               {(measure||detail||inspectedVisual)&&<Button size="sm" variant="ghost" onClick={clearDetails}>Clear details</Button>}
@@ -273,7 +275,7 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
         </aside>
         <div className={wide&&paneOpen&&!visual?"min-w-0 col-start-1 row-start-1":"min-w-0"}>
           <Stack gap="standard">
-            {!visual&&notice&&<div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground"><span>Illustrative reference evidence</span><Button size="sm" variant="ghost" onClick={()=>{setEvidence(null);setVisualEvidence(null);showPane("details");}}>View evidence</Button></div>}
+            {!visual&&notice&&<div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground"><span>{dataLabel??"Report evidence"}</span><Button size="sm" variant="ghost" onClick={()=>{setEvidence(null);setVisualEvidence(null);showPane("details");}}>View evidence</Button></div>}
             {!visual&&<Grid columns={4} gap="compact">
               {measures.map(row=><MetricCard key={row.id} emphasis={row.suppressed||row.value===null?"compact":"hero"} asChild label={row.label} value={value(row)} comparison={row.suppressed?undefined:row.comparison} trend={row.suppressed?undefined:row.trend}><button type="button" onClick={()=>inspectMeasure(row.id)}/></MetricCard>)}
             </Grid>}

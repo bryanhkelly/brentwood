@@ -139,6 +139,7 @@ export function ReportChart({spec:inputSpec,presentation="interactive",headingLe
   const controls=presentation==="interactive"?interaction:undefined;
   const focused=controls?.selectedId?rows.find(r=>r.id===controls.selectedId&&(!controls.selectableIds||controls.selectableIds.includes(r.id))):undefined;
   const categorical=spec.kind==="stacked"?spec.series:spec.kind==="distribution"?spec.points:null;
+  const compactComparison=compact&&spec.kind==="comparison"&&spec.points.length<=4&&!spec.comparisonSeries?.length&&!references.length&&!isSignedReportFormat(spec.format)&&!spec.axisDomain&&spec.orientation!=="vertical";
   const compactZero=compact&&hasReportChartValues(spec)&&!hasNonzeroReportChartValues(spec)&&!references.some(r=>r.value!==0)&&spec.kind!=="scatter";
   return <div data-report-chart={spec.kind} className="min-w-0">
     <DashboardPanel title={spec.title} description={spec.description} headingLevel={headingLevel} action={presentation==="interactive"?headerAction:undefined}>
@@ -166,7 +167,19 @@ export function ReportChart({spec:inputSpec,presentation="interactive",headingLe
           </ul>}
           {(hasReportChartValues(spec)&&!hasNonzeroReportChartValues(spec)&&!references.some(r=>r.value!==0))&&<p className="text-xs text-muted-foreground">{spec.kind==="scatter"?"All plotted vertical values are zero.":"All reported values are zero."}{spec.kind==="distribution"||spec.kind==="stacked"&&spec.normalization==="share"?" No population share is available.":""}</p>}
           {hasReportChartValues(spec)?<>
-            {presentation==="interactive"&&visualization==="chart"&&!compactZero&&<div className="min-w-0 space-y-3 print:hidden">
+            {presentation==="interactive"&&visualization==="chart"&&compactComparison&&spec.kind==="comparison"&&!compactZero&&(()=>{
+              const maximum=spec.axisMax??(spec.format==="percent"?100:Math.max(1,...spec.points.map(point=>point.value??0)));
+              return <div data-report-chart-plot="compact-comparison" className="min-w-0 space-y-3 print:hidden">
+                {spec.points.map(point=>{
+                  const selectable=!!controls&&(!controls.selectableIds||controls.selectableIds.includes(point.id));
+                  const content=<><div className="flex items-baseline justify-between gap-3 text-sm"><span className="min-w-0 break-words">{point.label}</span><span className="shrink-0 font-semibold tabular-nums">{formatReportChartValue(point.value,spec.format,formatting)}</span></div>
+                    {point.value!==null&&<div aria-hidden="true" className="mt-2 h-2.5 overflow-hidden bg-muted"><div className="h-full" style={{width:Math.min(100,100*point.value/maximum)+"%",background:reportSeriesColors[0],opacity:focused&&focused.id!==point.id?0.45:1}}/></div>}</>;
+                  return selectable?<button key={point.id} type="button" aria-pressed={focused?.id===point.id} className="block w-full min-w-0 border border-transparent p-2 text-start hover:border-border v7-focus-boundary" onClick={()=>controls?.onSelectionChange(focused?.id===point.id?null:point.id)}>{content}</button>:<div key={point.id} className="min-w-0 px-2 py-1">{content}</div>;
+                })}
+                <p className="px-2 text-xs text-muted-foreground">Scale: 0–{formatReportChartValue(maximum,spec.format,formatting)} · {spec.valueLabel}</p>
+              </div>;
+            })()}
+            {presentation==="interactive"&&visualization==="chart"&&!compactZero&&!compactComparison&&<div className="min-w-0 space-y-3 print:hidden">
               {spec.kind==="trend"&&!!spec.comparisonSeries?.length&&<TrendLegend spec={spec}/>}
               {spec.kind==="comparison"&&!!spec.comparisonSeries?.length&&<ReportSeriesLegend items={[{id:"primary",label:spec.valueLabel,slot:0},...spec.comparisonSeries.map((s,i)=>({...s,slot:reportSeriesSlot(spec,s.id,i+1)}))]}/>}
               {categorical&&<ReportSeriesLegend items={categorical.map((item,index)=>({...item,slot:reportSeriesSlot(spec,item.id,index)}))}/>}

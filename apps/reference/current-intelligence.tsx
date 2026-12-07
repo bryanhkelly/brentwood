@@ -482,6 +482,7 @@ export function CurrentIntelligence({
             )}
           </Inline>
         }
+        dataLabel="Fictional current snapshot"
         notice={
           <Notice>
             Fictional current operational evidence. Archived cohorts are a separate report; verified geography and

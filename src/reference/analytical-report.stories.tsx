@@ -117,3 +117,12 @@ export const HierarchicalEvidence:Story={render:()=> <ReportMatrix title="Progra
  await userEvent.click(matrix.getByRole("button",{name:"Collapse Digital skills"}));
  await expect(matrix.queryByRole("rowheader",{name:"November"})).not.toBeInTheDocument();
 }};
+
+export const SparseComparison:Story={render:()=> <ReportChart compact headingLevel="h2" exactValues="disclosure" spec={{kind:"comparison",title:"Current pilot participation",description:"Small fictional groups",valueLabel:"Registrations",points:[{id:"a",label:"Digital skills",value:4},{id:"b",label:"National Leadership Initiative",value:0},{id:"c",label:"Community learning",value:null}]}}/>,play:async({canvasElement})=>{
+ const canvas=within(canvasElement);
+ const plot=canvasElement.querySelector('[data-report-chart-plot="compact-comparison"]');
+ await expect(plot).toBeInTheDocument();
+ await expect(canvas.getByText("National Leadership Initiative",{exact:true})).toBeVisible();
+ await expect(within(plot as HTMLElement).getByText("0",{exact:true})).toBeVisible();
+ await expect(within(plot as HTMLElement).getByText("Unavailable",{exact:true})).toBeVisible();
+}};

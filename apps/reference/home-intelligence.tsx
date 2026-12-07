@@ -621,6 +621,7 @@ export function ScopedReporting({
             />
           )
         }
+        dataLabel="Fictional current snapshot"
         notice={
           <Notice>
             {isShcu
