@@ -63,7 +63,6 @@ export async function verifyIntelligence(page, origin, verifySurface) {
 
   // National archive: view mode and expansion are local; filters survive.
   await go("/reports/participation");
-  await report.getByRole("button", { name: "Historical cohort analysis", exact: true }).click();
   await heading("Participation trends").waitFor();
   await report.getByRole("combobox", { name: "Reporting period" }).selectOption("3");
   await table("Monthly cohort performance").waitFor();

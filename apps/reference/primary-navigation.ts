@@ -36,7 +36,7 @@ export function primaryNavigation(role: Persona): readonly NavigationEntry[] {
     case "shcuExecutive":
       return [home, named(routes.scopedReporting, "Intelligence")];
     case "intelligence":
-      return [home, named(routes.scopedReporting, "Intelligence"), routes.geography, routes.impact, routes.calendar];
+      return [home, named(routes.analysis, "Intelligence"), routes.calendar];
     case "platform":
       return [home, routes.calendar, named(routes.scopedReporting, "Intelligence")];
   }
@@ -77,7 +77,9 @@ export function currentPrimaryPath(role: Persona, path: string): string | undefi
     else if (owns("program", "programs", "classes", "classRecord", "deployment", "deployments", "catalog", "curriculum", "curriculumDetail", "course", "siteLicensing", "curriculumMarketplace", "curriculumListing", "curriculumPurchase")) target = routes.programs.path;
     else if (owns("campaignDetail", "campaigns", "surveys")) target = routes.campaigns.path;
     else if (owns("site", "organization", "organizations", "websiteBrand", "websitePreview", "goLinks", "launch", "fieldTrips", "schoolYears", "enrichment", "workflows", "safeguarding", "settings", "enrollment", "enrollmentPolicy", "studentServices", "completion", "services", "procurement", "billing", "siteOpportunities")) target = siteTabPath();
-  } else if ((role === "intelligence" || role === "platform" || role === "shcuExecutive") && owns("scopedReporting", "reports", "analysis", "funding", "networkOpportunities")) {
+  } else if (role === "intelligence" && owns("scopedReporting", "reports", "analysis", "funding", "geography", "impact", "networkOpportunities")) {
+    target = routes.analysis.path;
+  } else if ((role === "platform" || role === "shcuExecutive") && owns("scopedReporting", "reports", "analysis", "funding", "networkOpportunities")) {
     target = routes.scopedReporting.path;
   }
   return entries.some((entry) => entry.path === target) ? target : undefined;

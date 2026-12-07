@@ -35,7 +35,7 @@ export function MetricCardLayout({
       <Typography variant="body" className="block font-medium">
         {label}
       </Typography>
-      <Typography variant="metric" className="mt-2 block">
+      <Typography variant="metric" className={cn("mt-2 block tabular-nums", emphasis === "hero" && "text-3xl sm:text-4xl")}>
         {value}
       </Typography>
       {details}
@@ -55,9 +55,9 @@ export function MetricCardLayout({
     <Comp
       data-metric-emphasis={emphasis}
       className={cn(
-        "block min-w-0 [overflow-wrap:anywhere]",
+        "block min-w-0 text-start [overflow-wrap:anywhere]",
         surface === "panel"
-          ? cn("border border-border bg-card", emphasis === "compact" ? "p-3" : "p-5")
+          ? cn("border border-border bg-card", emphasis === "compact" ? "p-3" : emphasis === "hero" ? "p-4 sm:p-5" : "p-5")
           : "border-t border-border py-3",
         asChild && "transition-colors hover:border-primary v7-focus-boundary",
         className,

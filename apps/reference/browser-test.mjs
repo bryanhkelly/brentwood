@@ -1439,7 +1439,6 @@ try {
     ["/facilitation", "Room intelligence"],
     ["/registrar", "Enrollment intelligence"],
     ["/site-overview", "Site intelligence"],
-    ["/intelligence", "Network intelligence"],
     ["/platform/accounts", "Platform intelligence"],
   ]) {
     await page.goto(origin + "/#" + home);

@@ -139,6 +139,7 @@ export function ReportChart({spec:inputSpec,presentation="interactive",headingLe
   const controls=presentation==="interactive"?interaction:undefined;
   const focused=controls?.selectedId?rows.find(r=>r.id===controls.selectedId&&(!controls.selectableIds||controls.selectableIds.includes(r.id))):undefined;
   const categorical=spec.kind==="stacked"?spec.series:spec.kind==="distribution"?spec.points:null;
+  const compactZero=compact&&hasReportChartValues(spec)&&!hasNonzeroReportChartValues(spec)&&!references.some(r=>r.value!==0)&&spec.kind!=="scatter";
   return <div data-report-chart={spec.kind} className="min-w-0">
     <DashboardPanel title={spec.title} description={spec.description} headingLevel={headingLevel} action={presentation==="interactive"?headerAction:undefined}>
       <div className={compact?"min-w-0 space-y-3":"min-w-0 space-y-4"}>
@@ -165,7 +166,7 @@ export function ReportChart({spec:inputSpec,presentation="interactive",headingLe
           </ul>}
           {(hasReportChartValues(spec)&&!hasNonzeroReportChartValues(spec)&&!references.some(r=>r.value!==0))&&<p className="text-xs text-muted-foreground">{spec.kind==="scatter"?"All plotted vertical values are zero.":"All reported values are zero."}{spec.kind==="distribution"||spec.kind==="stacked"&&spec.normalization==="share"?" No population share is available.":""}</p>}
           {hasReportChartValues(spec)?<>
-            {presentation==="interactive"&&visualization==="chart"&&<div className="min-w-0 space-y-3 print:hidden">
+            {presentation==="interactive"&&visualization==="chart"&&!compactZero&&<div className="min-w-0 space-y-3 print:hidden">
               {spec.kind==="trend"&&!!spec.comparisonSeries?.length&&<TrendLegend spec={spec}/>}
               {spec.kind==="comparison"&&!!spec.comparisonSeries?.length&&<ReportSeriesLegend items={[{id:"primary",label:spec.valueLabel,slot:0},...spec.comparisonSeries.map((s,i)=>({...s,slot:reportSeriesSlot(spec,s.id,i+1)}))]}/>}
               {categorical&&<ReportSeriesLegend items={categorical.map((item,index)=>({...item,slot:reportSeriesSlot(spec,item.id,index)}))}/>}

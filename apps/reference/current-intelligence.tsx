@@ -3,6 +3,12 @@ import {
   Button,
   Drawer,
   Field,
+  Grid,
+  MetricCard,
+  DashboardPanel,
+  PageFrame,
+  PageHeader,
+  ReportChart,
   Inline,
   Notice,
   ReportMatrix,
@@ -18,6 +24,7 @@ import { ecosystemOfferings } from "./ecosystem-state";
 import { enrolledPeople, leadershipConfirmed, offeringCompletion, type PilotState } from "./state";
 import { routes } from "./routes";
 import { HistoricalIntelligence } from "./historical-intelligence";
+import { historicalReport } from "./intelligence-history";
 
 const titles: Record<IntelligenceKind, string> = {
   intelligence: "National executive intelligence",
@@ -56,6 +63,7 @@ export function CurrentIntelligence({
 }) {
   const [exampleKind, setExampleKind] = useState<IntelligenceKind | null>(null);
   const [historyKind, setHistoryKind] = useState<IntelligenceKind | null>(null);
+  const [pilotAnalysis, setPilotAnalysis] = useState(false);
   const [site, setSite] = useState<"all" | "center" | "east-bay">("all");
   const [group, setGroup] = useState<string | null>(null);
   const [investigation, setInvestigation] = useState<{ kind: IntelligenceKind; id: string } | null>(null);
@@ -184,8 +192,41 @@ export function CurrentIntelligence({
       });
     }
   }
+  if (kind === "intelligence" && exampleKind !== kind) {
+    const archive = historicalReport(6, []);
+    const rate = archive.current.rate;
+    const prior = archive.prior;
+    const periodLabel = "Jun–Nov 2026 · fictional historical cohorts";
+    return <PageFrame width="dashboard">
+      <PageHeader title="National executive overview" subtitle={periodLabel} actions={<Button onClick={()=>{setPilotAnalysis(false);go(routes.analysis.path);}}>Open Intelligence</Button>}/>
+      <Stack gap="standard">
+        <Grid columns={4} gap="compact">
+          <MetricCard emphasis="hero" label="Registrations" value={archive.current.registrations} comparison={{current:archive.current.registrations,prior:prior?.registrations??null,basis:"Dec–May",format:"count"}}/>
+          <MetricCard emphasis="hero" label="Distinct learners" value={archive.current.participants} comparison={{current:archive.current.participants,prior:prior?.participants??null,basis:"Dec–May",format:"count"}}/>
+          <MetricCard emphasis="hero" label="Reviewed completions" value={archive.current.reviewed} comparison={{current:archive.current.reviewed,prior:prior?.reviewed??null,basis:"Dec–May",format:"count"}}/>
+          <MetricCard emphasis="hero" label="Completion rate" value={rate===null?"Unavailable":rate.toFixed(1)+"%"} comparison={{current:rate,prior:prior?.rate??null,basis:"Dec–May",format:"percent"}}/>
+        </Grid>
+        <Grid columns={2} gap="compact">
+          <ReportChart compact headingLevel="h2" exactValues="disclosure" spec={{kind:"trend",title:"Participation and reviewed outcomes",description:"Monthly registrations and reviewed completions",valueLabel:"Registrations",points:archive.monthly.map(row=>({id:row.id,label:row.label,value:row.registrations})),comparisonSeries:[{id:"reviewed",label:"Reviewed completions",points:archive.monthly.map(row=>({id:row.id,label:row.label,value:row.reviewed}))}]}}/>
+          <ReportChart compact headingLevel="h2" exactValues="disclosure" spec={{kind:"comparison",title:"Registrations by program",description:"Selected six-month archive",valueLabel:"Registrations",points:archive.programs.map(row=>({id:row.id,label:row.label,value:row.current.registrations}))}}/>
+        </Grid>
+        <ReportMatrix title="Program outcomes" columns={[{id:"registrations",label:"Registrations",format:"count"},{id:"reviewed",label:"Reviewed completions",format:"count"},{id:"rate",label:"Completion rate",format:"percent",barMaximum:100}]} rows={archive.programs.map(row=>({id:row.id,label:row.label,values:{registrations:row.current.registrations,reviewed:row.current.reviewed,rate:row.current.rate}}))}/>
+        <DashboardPanel title="Current pilot activity" description="Separate browser-local operational snapshot; not included in historical results." action={<Button variant="outline" onClick={()=>{setPilotAnalysis(true);go(routes.analysis.path);}}>Open current pilot</Button>}>
+          <Grid columns={3} gap="compact">
+            <Typography as="p">National initiative registrations: {cohorts.reduce((sum,row)=>sum+row.registrations,0)}</Typography>
+            <Typography as="p">National initiative completions: {cohorts.reduce((sum,row)=>sum+(row.completions??0),0)}</Typography>
+            <Typography as="p">National initiatives: {cohorts.length}</Typography>
+          </Grid>
+          <Button variant="ghost" onClick={()=>go(routes.scopedReporting.path)}>View reporting</Button>
+        </DashboardPanel>
+      </Stack>
+    </PageFrame>;
+  }
+  if (kind === "analysis" && !pilotAnalysis && exampleKind !== kind) {
+    return <HistoricalIntelligence onReturn={()=>setPilotAnalysis(true)} onNavigate={path=>{setPilotAnalysis(false);go(path);}}/>;
+  }
   if (historyKind === kind && isLearning && kind !== "intelligence") {
-    return <HistoricalIntelligence onReturn={() => setHistoryKind(null)} />;
+    return <HistoricalIntelligence onReturn={() => setHistoryKind(null)} onNavigate={go} />;
   }
   if (exampleKind === kind && historicalExample)
     return (
@@ -203,7 +244,7 @@ export function CurrentIntelligence({
     <>
       <ReportWorkspace
         key={kind}
-        title={titles[kind]}
+        title={kind==="analysis"?"Current pilot activity":titles[kind]}
         scope={scope}
         period={period}
         asOf={asOf}
@@ -212,6 +253,7 @@ export function CurrentIntelligence({
           onOpen: () => {
             setExampleKind(null);
             setHistoryKind(null);
+            setPilotAnalysis(false);
             setInvestigation(null);
             go(section.path);
           },
@@ -220,7 +262,7 @@ export function CurrentIntelligence({
         measures={measures.map((row) => ({ ...row, context: context(row) }))}
         visuals={visuals}
         filterSummary={
-          kind === "funding" ? "Site: " + scope : active && isLearning ? "Offering: " + active.label : "All offerings"
+          kind === "funding" && site !== "all" ? "Site: " + scope : active && isLearning ? "Offering: " + active.label : undefined
         }
         onReset={
           kind === "funding" || isLearning
@@ -284,13 +326,13 @@ export function CurrentIntelligence({
         actions={
           <Inline>
             {isLearning && (
-              <Button variant="outline" onClick={() => kind === "intelligence" ? go(routes.analysis.path) : setHistoryKind(kind)}>
-                {kind === "intelligence" ? "Explore participation" : "Historical cohort analysis"}
+              <Button variant="outline" onClick={() => {setPilotAnalysis(false); if(kind!=="analysis")go(routes.analysis.path);}}>
+                Historical cohort analysis
               </Button>
             )}
             {historicalExample && (
               <Button variant="ghost" onClick={() => setExampleKind(kind)}>
-                Historical design example
+                Design reference
               </Button>
             )}
           </Inline>

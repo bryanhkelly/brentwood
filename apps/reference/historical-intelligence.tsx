@@ -23,6 +23,7 @@ import {
   type ReportWorkspaceMeasure,
   type ReportWorkspaceVisual,
 } from "@becomuna/brentwood";
+import { routes } from "./routes";
 import { historicalReport, historyPrograms, historyCohorts, historyMonthEvidence, historyTotals, type HistoryTotals } from "./intelligence-history";
 
 const metrics = [
@@ -37,7 +38,7 @@ function rangeLabel(months: readonly string[]) {
   return months.length ? months[0] + " to " + months[months.length - 1] : "Unavailable";
 }
 
-export function HistoricalIntelligence({ onReturn }: { onReturn: () => void }) {
+export function HistoricalIntelligence({ onReturn, onNavigate }: { onReturn: () => void; onNavigate: (path:string)=>void }) {
   const [window, setWindow] = useState<3 | 6 | 12>(6);
   const [programs, setPrograms] = useState<string[]>([]);
   const [month, setMonth] = useState<string | null>(null);
@@ -79,7 +80,7 @@ export function HistoricalIntelligence({ onReturn }: { onReturn: () => void }) {
       comparison: report.prior ? rangeLabel(report.previous) : "No equally long prior period in archive",
     };
   }
-  const measures: ReportWorkspaceMeasure[] = metrics.map((metric) => ({
+  const measures: ReportWorkspaceMeasure[] = metrics.filter(metric=>metric.id!=="started").map((metric) => ({
     id: metric.id,
     label: metric.label,
     value: report.current[metric.id],
@@ -96,7 +97,7 @@ export function HistoricalIntelligence({ onReturn }: { onReturn: () => void }) {
       format: metric.unit,
     },
   }));
-  const visuals: ReportWorkspaceVisual[] = [metrics[0], metrics[3], metrics[4]].map((metric) => ({
+  const visuals: ReportWorkspaceVisual[] = [metrics[0], metrics[4]].map((metric) => ({
     id: metric.id,
     spec: {
       kind: "trend",
@@ -105,12 +106,14 @@ export function HistoricalIntelligence({ onReturn }: { onReturn: () => void }) {
       valueLabel: metric.label,
       format: metric.unit,
       points: report.monthly.map((row) => ({ id: row.id, label: row.label, value: row[metric.id] })),
+      ...(metric.id==="registrations"?{comparisonSeries:[{id:"reviewed",label:"Reviewed completions",points:report.monthly.map(row=>({id:row.id,label:row.label,value:row.reviewed}))}]}:{}),
     },
     context: context(metric),
     interaction: { selectedId: selected?.id ?? null, onSelectionChange: setMonth, onInvestigate: inspectMonth },
   }));
   visuals.push({
     id: "volume-rate",
+    span:"full",
     spec: {
       kind: "scatter",
       title: "Registration volume and completion rate",
@@ -174,6 +177,7 @@ export function HistoricalIntelligence({ onReturn }: { onReturn: () => void }) {
     <>
       <ReportWorkspace
         title="Participation trends"
+        eyebrow="Intelligence · fictional archive"
         scope={scope}
         period={period}
         asOf={archiveAsOf}
@@ -183,7 +187,7 @@ export function HistoricalIntelligence({ onReturn }: { onReturn: () => void }) {
         ].map(item=>({...item,onOpen:()=>{setSection(item.id);setInvestigate(null);}}))}
         activeSection={section}
         visuals={section==="trends"?visuals.filter(visual=>visual.id!=="registration-bridge"):section==="programs"?[...programVisuals,...(bridge?[{...bridge,span:"full" as const}]:[])]:[]}
-        actions={<Button variant="outline" onClick={onReturn}>Return to current snapshot</Button>}
+        actions={<Inline><Button variant="outline" onClick={onReturn}>Current pilot</Button><Button variant="ghost" onClick={()=>onNavigate(routes.reports.path)}>Operations</Button><Button variant="ghost" onClick={()=>onNavigate(routes.geography.path)}>Geography</Button><Button variant="ghost" onClick={()=>onNavigate(routes.funding.path)}>Funding</Button></Inline>}
         notice={
           <Notice>
             Separate fictional historical cohorts, December 2025 through November 2026. These records are not live
@@ -217,7 +221,7 @@ export function HistoricalIntelligence({ onReturn }: { onReturn: () => void }) {
             </Field>
           </Inline>
         }
-        filterSummary={selected ? "Focused month: " + selected.label + " · period totals unchanged" : "All selected months"}
+        filterSummary={selected ? "Focused month: " + selected.label + " · period totals unchanged" : undefined}
         onReset={() => {
           setWindow(6);
           setPrograms([]);

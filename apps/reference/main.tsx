@@ -2822,7 +2822,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       <ProductShell
         systemAnnouncements={systemAnnouncements.channel}
         homePresentation={
-          isHome
+          isHome && activeRole !== "intelligence"
             ? {
                 ...greeting,
                 wallpaper: accountValues.homeWallpaper !== "Hide",

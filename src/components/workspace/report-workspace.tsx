@@ -182,6 +182,8 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
       if (id === "clear") item.interaction?.onSelectionChange(null);
     }}/>
   );
+  const parsedAsOf = new Date(asOf);
+  const dateLabel = Number.isNaN(parsedAsOf.getTime()) ? asOf : new Intl.DateTimeFormat(undefined,{dateStyle:"medium",timeZone:"UTC"}).format(parsedAsOf);
   const value = (row: ReportWorkspaceMeasure) => row.suppressed ? "Suppressed" : formatReportValue(row.value, row.context.unit, {...formatting,currency:row.context.currency});
   return <PageFrame width="dashboard" aria-labelledby={titleId}>
     <PageHeader titleId={titleId} eyebrow={eyebrow} title={title} subtitle={scope + " · " + period} actions={actions}/>
@@ -189,27 +191,25 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
       {sections.length > 0 && <nav aria-label="Intelligence reports"><Inline>
         {sections.map(section => <Button key={section.id} size="tab" variant={activeSection === section.id ? "local-tab-selected" : "local-tab"} aria-current={activeSection === section.id ? "page" : undefined} onClick={()=>{setFocused(null);lastExpanded.current=null;setEvidence(null);section.onOpen();}}>{section.label}</Button>)}
       </Inline></nav>}
-      <Surface tone="subtle" padding="compact">
+      <Surface tone="plain" padding="none" className="border-b border-border pb-3">
         <Stack gap="compact">
-          <Inline justify="between" align="start">
-            <div className="min-w-0">
-              <p className="text-sm font-medium">Report context</p>
-              <p className="text-xs text-muted-foreground">{scope} · {period} · Evidence as of {asOf}</p>
-            </div>
-            <Inline>{onReset && <Button size="sm" variant="outline" onClick={onReset}>Reset filters</Button>}
+          <div className="flex flex-wrap items-end gap-x-5 gap-y-3">
+            {filters && <div className="min-w-0 max-w-full flex flex-wrap items-end gap-3 [&>*]:max-w-full [&>*]:min-w-0 [&>[data-field]]:w-56 [&>[data-field]]:max-w-full [&_.v7-field]:w-56 [&_.v7-field]:max-w-full [&_select]:min-w-0">{filters}</div>}
+            {onReset && <Button size="sm" variant="ghost" onClick={onReset}>Reset filters</Button>}
+            <div className="ms-auto flex flex-wrap items-center gap-3">
+              <span className="text-xs text-muted-foreground">As of {dateLabel}</span>
               <Button size="sm" variant="ghost" aria-expanded={showEvidence} onClick={() => setShowEvidence(!showEvidence)}>{showEvidence ? "Hide evidence" : "View evidence"}</Button>
-            </Inline>
-          </Inline>
-          {filters && <div className="border-t border-border pt-3">{filters}</div>}
-          {filterSummary && <p role="status" className="text-sm text-muted-foreground">{filterSummary}</p>}
+            </div>
+          </div>
+          {filterSummary && <p role="status" className="text-xs text-muted-foreground">{filterSummary}</p>}
         </Stack>
       </Surface>
-      {notice}
       <Grid columns={4} gap="compact">
-        {measures.map(row => <MetricCard key={row.id} emphasis="compact" asChild label={row.label} value={value(row)} comparison={row.suppressed?undefined:row.comparison} trend={row.suppressed?undefined:row.trend}>
+        {measures.map(row => <MetricCard key={row.id} emphasis="hero" asChild label={row.label} value={value(row)} comparison={row.suppressed?undefined:row.comparison} trend={row.suppressed?undefined:row.trend}>
           <button type="button" aria-haspopup="dialog" onClick={() => setEvidence(row.id)}/>
         </MetricCard>)}
       </Grid>
+      {notice && <details className="text-xs text-muted-foreground"><summary className="cursor-pointer py-1 font-medium">About this data</summary><div className="mt-2">{notice}</div></details>}
       {visual ? <Stack gap="compact">
         <Inline justify="between"><span className="text-sm font-medium">Visual focus</span><Button ref={focusReturn} variant="outline" size="sm" onClick={() => setFocused(null)}>Return to report</Button></Inline>
         <ReportChart headingLevel="h2" spec={visual.spec} measureContext={visual.context} interaction={visual.interaction} visualization={tableViews.includes(visual.id)?"table":"chart"} exactValues="visible" headerAction={visualMenu(visual,true)}/>

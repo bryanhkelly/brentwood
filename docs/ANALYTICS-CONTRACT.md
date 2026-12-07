@@ -133,3 +133,7 @@ Historical reports group trends, program comparison and repeat participation int
 ### Reference acceptance
 
 The existing reference browser suite exercises Intelligence before unrelated mutable workflow scenarios. It verifies role-preserved scopes, learner isolation, SHCU executive home and unavailable evidence, archive period selection, chart/table focus retention, program-scoped record investigation and responsive screenshots. Matrix totals are visually separated and read-only matrices omit an empty action column. Section navigation closes expanded visual/evidence presentation without changing report-owned filters. These checks are browser acceptance coverage, not production authorization or a visual approval until screenshots and CI have been reviewed.
+
+### Executive information hierarchy
+
+National executive home now summarizes the explicitly fictional closed-cohort archive, with the current pilot isolated as a separate operational panel. The primary Intelligence destination opens longitudinal reporting directly. Current pilot values are still derived from unchanged browser-local state. Canonical report controls use a bounded inline toolbar, left-aligned prominent KPI values, collapsed data provenance and no empty zero-only comparison plots in compact views. Geography, funding and operations remain accessible within Intelligence; legacy routes are retained. This is a source implementation, not a rendered visual sign-off.
