@@ -1,3 +1,4 @@
+import { Link } from "../ui/link";
 import { useId, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
@@ -55,6 +56,8 @@ export type LearnerWorkPageProps = CommonProps & {
   state: WindowState<WorkRow>;
   query: string;
   onQueryChange: (query: string) => void;
+  assignmentHref?: (id: string) => string | undefined;
+  classHref?: (id: string) => string | undefined;
   context?: string;
   detail?: ReactNode;
 };
@@ -123,6 +126,8 @@ export function LearnerWorkPage({
   state,
   query,
   onQueryChange,
+  assignmentHref,
+  classHref,
   context,
   detail,
   summary,
@@ -172,7 +177,11 @@ export function LearnerWorkPage({
                 title: "Activity",
                 render: (row) => (
                   <Stack gap="none">
-                    {row.openAllowed && onOpen ? (
+                    {row.openAllowed && assignmentHref?.(row.id) ? (
+                      <Link variant="entity" href={assignmentHref(row.id)}>
+                        {row.title}
+                      </Link>
+                    ) : row.openAllowed && onOpen ? (
                       <Button variant="ghost" size="sm" onClick={() => onOpen(row.id)}>
                         {row.title}
                       </Button>
@@ -187,7 +196,18 @@ export function LearnerWorkPage({
                   </Stack>
                 ),
               },
-              { id: "class", title: "Class", render: (row) => row.className },
+              {
+                id: "class",
+                title: "Class",
+                render: (row) =>
+                  classHref?.(row.id) ? (
+                    <Link variant="entity" href={classHref(row.id)}>
+                      {row.className}
+                    </Link>
+                  ) : (
+                    row.className
+                  ),
+              },
               ...(view === "assignments"
                 ? [{ id: "due", title: "Due", render: (row: WorkRow) => row.due ?? "—" }]
                 : [{ id: "result", title: "Released result", render: (row: WorkRow) => row.releasedResult ?? "—" }]),
