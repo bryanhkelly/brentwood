@@ -1,8 +1,14 @@
 import { useState } from "react";
 import { OrganizationInvoicePage, type BillingStatus } from "../../index";
+import { changeBilling } from "./commerce-state";
 
-export function Billing() {
-  const [state, setState] = useState<BillingStatus>("partial");
+export function Billing({
+  status,
+  onChange,
+}: { status?: BillingStatus; onChange?: (status: BillingStatus) => void } = {}) {
+  const [local, setLocal] = useState<BillingStatus>("partial");
+  const state = status ?? local;
+  const persist = onChange ?? setLocal;
   const settled = state === "settled" || state === "refundPending";
   return (
     <OrganizationInvoicePage
@@ -18,10 +24,10 @@ export function Billing() {
       refundDescription="Request a USD 30.00 refund against the settled payment. This does not itself revoke access."
       paymentDescription="Submit USD 60.00 against the outstanding invoice balance."
       state={state}
-      onPay={() => { if (state === "partial") setState("pending"); }}
-      onRefund={() => { if (state === "settled") setState("refundPending"); }}
-      onRefreshPayment={() => { if (state === "pending") setState("settled"); }}
-      onRefreshRefund={() => { if (state === "refundPending") setState("refunded"); }}
+      onPay={() => persist(changeBilling(state, "pay"))}
+      onRefund={() => persist(changeBilling(state, "refund"))}
+      onRefreshPayment={() => persist(changeBilling(state, "payment"))}
+      onRefreshRefund={() => persist(changeBilling(state, "refund-status"))}
     />
   );
 }

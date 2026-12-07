@@ -47,6 +47,12 @@ import {
   type CompletionSnapshot,
 } from "../../src/reference/fixtures/completion-state.ts";
 
+import {
+  initialCommerce,
+  restoreCommerce,
+  type CommerceSnapshot,
+} from "../../src/reference/fixtures/commerce-state.ts";
+
 export const independentProfile: ProfileVersion = {
   displayName: "Marcus Johnson",
   title: "AI educator and small business consultant",
@@ -78,6 +84,7 @@ const independentCurriculumSeed: CurriculumSnapshot = {
 export const storageKey = "brentwood-reference:pilot:v1";
 
 export type PilotState = {
+  commerce: CommerceSnapshot;
   practice: PracticeState;
   educatorCurriculum: CurriculumSnapshot;
   educatorAuthoredCourses: AuthoredCourse[];
@@ -121,6 +128,7 @@ export type PilotState = {
 
 export function initialState(): PilotState {
   return {
+    commerce: initialCommerce(),
     practice: initialPractice(),
     educatorCurriculum: structuredClone(independentCurriculumSeed),
     educatorAuthoredCourses: [],
@@ -218,6 +226,7 @@ export function restoreState(raw: string | null): PilotState {
       : structuredClone(independentCurriculumSeed);
     const educatorAuthoredCourses = restoreAuthoredCourses(value.educatorAuthoredCourses);
     return reconcileLaunchReadiness({
+      commerce: restoreCommerce(value.commerce),
       practice: restorePractice(value.practice, educatorCurriculum, educatorAuthoredCourses),
       educatorCurriculum,
       educatorAuthoredCourses,

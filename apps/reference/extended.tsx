@@ -20,8 +20,6 @@ import { CollaborationExample } from "../../src/reference/fixtures/collaboration
 import { AttendanceExample } from "../../src/reference/fixtures/attendance-example";
 import { AccountLifecycle } from "../../src/reference/fixtures/account-example";
 
-import { Billing } from "../../src/reference/fixtures/billing-example";
-import { Purchase } from "../../src/reference/fixtures/purchase-example";
 
 import {
   FacilitatorSessionExample,
@@ -35,9 +33,6 @@ export const extendedPages = {
   classification: () => <ClassificationExample />,
   session: () => <FacilitatorSessionExample />,
   display: () => <ClassroomDisplayExample />,
-  purchase: () => <Purchase />,
-  procurement: () => <Purchase organization />,
-  billing: () => <Billing />,
   staffAttendance: () => <AttendanceExample />,
   account: () => <AccountLifecycle />,
   intelligence: () => <ExecutiveDashboard embedded />,

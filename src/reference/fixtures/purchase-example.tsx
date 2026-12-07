@@ -1,9 +1,20 @@
 import { useState } from "react";
-import { InstitutionalPurchasingPage, type PurchaseStatus } from "../../index";
+import { InstitutionalPurchasingPage } from "../../index";
+import { changePurchase, type PurchaseRecord } from "./commerce-state";
 
-export function Purchase({ organization = false }: { organization?: boolean }) {
-  const [beneficiary, setBeneficiary] = useState("self");
-  const [state, setState] = useState<PurchaseStatus>("review");
+export function Purchase({
+  organization = false,
+  record,
+  onChange,
+}: {
+  organization?: boolean;
+  record?: PurchaseRecord;
+  onChange?: (record: PurchaseRecord) => void;
+}) {
+  const [local, setLocal] = useState<PurchaseRecord>({ beneficiary: "self", status: "review" });
+  const current = record ?? local;
+  const { beneficiary, status: state } = current;
+  const persist = onChange ?? setLocal;
   const payer = organization ? "Cedar Learning Center" : "Jordan Lee";
   return (
     <InstitutionalPurchasingPage
@@ -23,12 +34,12 @@ export function Purchase({ organization = false }: { organization?: boolean }) {
       state={state}
       onBeneficiaryChange={(id) => {
         if (state !== "review" && state !== "failed") return;
-        setBeneficiary(id);
-        setState("review");
+        if (organization || (id !== "self" && id !== "dependent")) return;
+        persist({ beneficiary: id, status: "review" });
       }}
-      onSubmitPayment={() => setState(state === "failed" ? "pending" : "failed")}
-      onRefreshPayment={() => { if (state === "pending") setState("settled"); }}
-      onRefreshAccess={() => { if (state === "settled") setState("fulfilled"); }}
+      onSubmitPayment={() => persist(changePurchase(current, "submit"))}
+      onRefreshPayment={() => persist(changePurchase(current, "payment"))}
+      onRefreshAccess={() => persist(changePurchase(current, "access"))}
     />
   );
 }

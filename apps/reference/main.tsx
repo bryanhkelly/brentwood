@@ -30,6 +30,8 @@ import { classPath, educatorClassPath, resolveRoute, routes, staffClassPath } fr
 import { practiceSiteName } from "./educator-state";
 import { StaffClass, StaffHome } from "./staff";
 import { extendedPages } from "./extended";
+import { Billing } from "../../src/reference/fixtures/billing-example";
+import { Purchase } from "../../src/reference/fixtures/purchase-example";
 import { CurriculumExperience } from "./curriculum";
 import { ClassroomConnectExperience } from "./classroom-connect";
 import { EducatorExperience } from "./educator";
@@ -613,6 +615,24 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         update={update}
         go={navigate}
         id={route.kind === "curriculumDetail" ? route.courseId : undefined}
+      />
+    );
+  } else if (route.kind === "purchase" || route.kind === "procurement") {
+    const kind = route.kind;
+    page = (
+      <Purchase
+        key={kind + epoch}
+        organization={kind === "procurement"}
+        record={state.commerce[kind]}
+        onChange={(record) => update({ ...state, commerce: { ...state.commerce, [kind]: record } })}
+      />
+    );
+  } else if (route.kind === "billing") {
+    page = (
+      <Billing
+        key={epoch}
+        status={state.commerce.billing}
+        onChange={(billing) => update({ ...state, commerce: { ...state.commerce, billing } })}
       />
     );
   } else if (isExtended) {

@@ -445,3 +445,23 @@ test("private classroom response is bound to the released prompt and current pai
     null,
   );
 });
+
+test("purchase, organization procurement and invoice status survive reload independently", async () => {
+  const { changePurchase, changeBilling } = await import("../../src/reference/fixtures/commerce-state.ts");
+  const seed = initialState();
+  const purchase = { ...seed.commerce.purchase, beneficiary: "dependent" as const };
+  assert.equal(changePurchase(purchase, "access"), purchase);
+  const failed = changePurchase(purchase, "submit");
+  const pending = changePurchase(failed, "submit");
+  const settled = changePurchase(pending, "payment");
+  const fulfilled = changePurchase(settled, "access");
+  assert.equal(fulfilled.status, "fulfilled");
+  assert.equal(changePurchase(fulfilled, "submit"), fulfilled);
+  const billing = changeBilling(changeBilling(changeBilling(changeBilling("partial", "pay"), "payment"), "refund"), "refund-status");
+  assert.equal(billing, "refunded");
+  const state = { ...seed, commerce: { ...seed.commerce, purchase: fulfilled, billing } };
+  assert.deepEqual(restoreState(JSON.stringify(state)), state);
+  assert.equal(state.commerce.procurement.status, "review");
+  const invalid = restoreState(JSON.stringify({ ...seed, commerce: { billing: "invalid", procurement: { beneficiary: "dependent", status: "unknown" } } }));
+  assert.deepEqual(invalid.commerce, seed.commerce);
+});

@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
 import { Stack } from "../ui/layout";
+import { Panel } from "./workspace-panel";
 import { EntityPicker } from "./entity-picker";
 import { RelationshipPicker, SelectedEntityCollection, TagPicker, TagCollection } from "./entity-relationships";
 import { PageFrame, PageHeader } from "./page-frame";
@@ -29,10 +30,14 @@ export function InstitutionalTagsPage({ organization, people, selectedPeople, ta
     <PageFrame>
       <PageHeader title="Classification" subtitle={organization} />
       <Stack gap="relaxed">
-        <EntityPicker {...people} />
-        <SelectedEntityCollection {...selectedPeople} />
-        <TagPicker {...tags} />
-        <TagCollection {...assignedTags} />
+        <Panel title="People and classification">
+          <Stack gap="relaxed">
+            <EntityPicker {...people} />
+            <SelectedEntityCollection {...selectedPeople} />
+            <TagPicker {...tags} />
+            <TagCollection {...assignedTags} />
+          </Stack>
+        </Panel>
       </Stack>
     </PageFrame>
   );
