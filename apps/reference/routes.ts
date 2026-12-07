@@ -481,7 +481,7 @@ export const routes = {
     icon: "settings",
   },
   dashboard: { path: "/", catalogId: "learner.dashboard", label: "Home", icon: "home" },
-  learning: { path: "/learning", catalogId: "learner.my-learning", label: "My classes", icon: "class" },
+  learning: { path: "/learning", catalogId: "learner.my-learning", label: "My Learning", icon: "class" },
   family: { path: "/family", catalogId: "guardian.dashboard", label: "Family overview", icon: "people" },
   teaching: { path: "/teaching", catalogId: "instruction.dashboard", label: "Teaching", icon: "home" },
   facilitation: { path: "/facilitation", catalogId: "instruction.dashboard", label: "Facilitation", icon: "home" },
