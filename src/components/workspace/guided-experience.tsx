@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "../ui/button";
 import { Switch } from "../ui/choice";
 import { Inline, SettingsList, Stack } from "../ui/layout";
@@ -50,6 +50,18 @@ export function GuidedExperience({
 }) {
   const [view, setView] = useState<"help" | "tour" | "announcement" | null>(null);
   const titleId = useId();
+  const helpRef = useRef<HTMLButtonElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (view !== null) {
+      wasOpen.current = true;
+      titleRef.current?.focus();
+    } else if (wasOpen.current) {
+      wasOpen.current = false;
+      if (document.activeElement === document.body) helpRef.current?.focus();
+    }
+  }, [view]);
   const toursId = useId();
   const announcementsId = useId();
   const step = Math.min(Math.max(0, state.step), Math.max(0, guide.steps.length - 1));
@@ -85,7 +97,7 @@ export function GuidedExperience({
             What's new
           </Button>
         ) : null}
-        <Button variant="ghost" onClick={() => setView("help")}>
+        <Button ref={helpRef} variant="ghost" onClick={() => setView("help")}>
           <ProductIcon name="class" />
           Help &amp; learning
         </Button>
@@ -93,9 +105,9 @@ export function GuidedExperience({
       <Modal open={view !== null} label={title} labelledBy={titleId} onClose={close} dismissOnBackdrop={false}>
         <Stack gap="relaxed" className="p-6">
           <Inline justify="between">
-            <Typography as="h2" variant="section" id={titleId}>
+            <h2 ref={titleRef} tabIndex={-1} id={titleId} className="v7-type" data-type="section">
               {title}
-            </Typography>
+            </h2>
             <Button variant="ghost" size="sm" onClick={close}>
               Close
             </Button>
@@ -186,11 +198,7 @@ export function GuidedExperience({
                 <Typography as="p">{current.description}</Typography>
               </Stack>
               <Inline justify="between">
-                <Button
-                  variant="outline"
-                  disabled={step === 0}
-                  onClick={() => onChange({ ...state, step: step - 1 })}
-                >
+                <Button variant="outline" disabled={step === 0} onClick={() => onChange({ ...state, step: step - 1 })}>
                   Back
                 </Button>
                 <Button
