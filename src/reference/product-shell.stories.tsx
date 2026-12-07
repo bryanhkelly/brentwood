@@ -3,6 +3,9 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
   Button,
+  AccountIdentityCard,
+  AccountSettingsDirectory,
+  AccountPageNavigation,
   Field,
   PageFrame,
   PageHeader,
@@ -359,6 +362,12 @@ function AccountSettingsExample() {
           eyebrow="My account"
           title="Accessibility"
           subtitle="Personalize your learning experience."
+          breadcrumbs={<AccountPageNavigation workspaceHref="#workspace" overviewHref="#account" />}
+        />
+        <AccountIdentityCard name="Alex Morgan" detail="Learner" profileHref="#profile" profileLabel="View profile" />
+        <AccountSettingsDirectory
+          emptyMessage="No matching settings."
+          groups={[{ title: "Preferences", description: "Personalize your experience", items: [{ id: "appearance", label: "Appearance", description: "Choose a theme", href: "#appearance", icon: <ProductIcon name="appearance" /> }] }]}
         />
         <Panel title="Display & motion" description="Choose your preferred movement in the workspace.">
           <SettingsList>

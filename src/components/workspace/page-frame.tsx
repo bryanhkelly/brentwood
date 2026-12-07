@@ -13,15 +13,16 @@ export type PageWidth = "reading" | "standard" | "wide" | "dashboard";
  */
 export function PageFrame({
   width = "standard",
+  alignment = "start",
   className,
   frameClassName,
   children,
   tabIndex = -1,
   ...props
-}: React.ComponentProps<"main"> & { width?: PageWidth; frameClassName?: string }) {
+}: React.ComponentProps<"main"> & { width?: PageWidth; alignment?: "start" | "center"; frameClassName?: string }) {
   return (
     <main {...props} tabIndex={tabIndex} className={cn("can-page", className)}>
-      <div data-width={width} className={cn("can-page-frame", frameClassName)}>
+      <div data-width={width} className={cn("can-page-frame", alignment === "center" && "mx-auto", frameClassName)}>
         {children}
       </div>
     </main>

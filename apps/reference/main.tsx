@@ -23,6 +23,7 @@ import {
   Stack,
   Textarea,
   Typography,
+  UnsavedChangesDialog,
 } from "@becomuna/brentwood";
 import "../../src/library.css";
 import "../../src/fonts.css";
@@ -225,19 +226,31 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const [state, setState] = useState(readState);
   const [accountPreferences, setAccountPreferences] = useState(readAccountPreferences);
   const [accountStorageFailed, setAccountStorageFailed] = useState(false);
+  const [accountDirty, setAccountDirty] = useState(false);
+  const [pendingAccountAction, setPendingAccountAction] = useState<(() => void) | null>(null);
   const [epoch, setEpoch] = useState(0);
   const [storageFailed, setStorageFailed] = useState(false);
 
   useEffect(() => {
     const sync = () => {
       const nextPath = currentPath();
+      if (accountDirty && nextPath !== path) {
+        window.history.replaceState(null, "", "#" + path);
+        setPendingAccountAction(() => () => navigate(nextPath));
+        return;
+      }
       const nextPersona = routePersona(resolveRoute(nextPath));
       if (nextPersona) setPersona(nextPersona);
       setPath(nextPath);
     };
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
-  }, []);
+  }, [accountDirty, path]);
+
+  function guardAccountAction(action: () => void) {
+    if (accountDirty) setPendingAccountAction(() => action);
+    else action();
+  }
 
   function update(candidate: PilotState) {
     const next = reconcileLaunchReadiness(candidate);
@@ -429,7 +442,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         values={accountValues}
         onSave={saveAccountValues}
         go={navigate}
-        onSignOut={onSignOut}
+        onSignOut={() => guardAccountAction(onSignOut)}
+        onDirtyChange={setAccountDirty}
       />
     );
   } else if (route.kind === "dashboard") {
@@ -918,8 +932,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 id === "intelligence" ||
                 id === "platform"
               ) {
-                setPersona(id);
-                navigate(homeFor(id));
+                guardAccountAction(() => {
+                  setPersona(id);
+                  navigate(homeFor(id));
+                });
               }
             }}
           />
@@ -943,7 +959,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               { id: "reset", label: "Reset scenario", icon: <ProductIcon name="reset" />, separatorBefore: true },
               { id: "signout", label: "Sign out", icon: <ProductIcon name="signOut" /> },
             ]}
-            onSelect={(id) => {
+            onSelect={(id) => guardAccountAction(() => {
               if (id === "signout") onSignOut();
               else if (id === "reset") {
                 setPersona("dashboard");
@@ -961,7 +977,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               else if (id === "settings") navigate(routes.account.path);
               else if (id === "profile" || id === "organizations" || id === "appearance" || id === "language")
                 navigate(accountSectionPath(id));
-            }}
+            })}
           />
         }
       >
@@ -972,6 +988,16 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           <Notice tone="attention">Account preferences cannot be stored. Changes last until reload.</Notice>
         )}
         {page}
+        <UnsavedChangesDialog
+          open={pendingAccountAction !== null}
+          onStay={() => setPendingAccountAction(null)}
+          onDiscard={() => {
+            const action = pendingAccountAction;
+            setPendingAccountAction(null);
+            setAccountDirty(false);
+            action?.();
+          }}
+        />
       </ProductShell>
     </BrentwoodProvider>
   );

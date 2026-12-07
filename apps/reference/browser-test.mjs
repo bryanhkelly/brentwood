@@ -78,15 +78,18 @@ try {
   await page.getByRole("heading", { name: "Account overview", exact: true }).waitFor();
   assert.equal(await page.locator("[data-product-shell] aside").count(), 0);
   await verifySurface("account-overview");
-  await page.getByRole("link", { name: "Personal information", exact: true }).click();
+  await page.getByRole("link", { name: /^Personal information/ }).click();
   await page.getByLabel("Preferred name").fill("Alex");
+  await page.getByRole("link", { name: "Account overview", exact: true }).click();
+  await page.getByRole("button", { name: "Stay on page" }).click();
+  assert.equal(await page.getByLabel("Preferred name").inputValue(), "Alex");
   await page.getByRole("button", { name: "Save preferences" }).click();
   await page.getByText("Preferences saved.", { exact: true }).waitFor();
   await page.reload();
   assert.equal(await page.getByLabel("Preferred name").inputValue(), "Alex");
   await verifySurface("account-personal-information");
   await page.getByRole("link", { name: "Account overview", exact: true }).click();
-  await page.getByRole("link", { name: "Notifications", exact: true }).click();
+  await page.getByRole("link", { name: /^Notifications/ }).click();
   await page.getByRole("heading", { name: "Notifications", exact: true }).waitFor();
   await page.getByRole("checkbox", { name: "Announcements — Email" }).check();
   await page.getByRole("button", { name: "Save preferences" }).click();
@@ -94,7 +97,7 @@ try {
   assert.equal(await page.getByRole("checkbox", { name: "Announcements — Email" }).isChecked(), true);
   await verifySurface("account-notification-preferences");
   await page.getByRole("link", { name: "Account overview", exact: true }).click();
-  await page.getByRole("link", { name: "Accessibility", exact: true }).click();
+  await page.getByRole("link", { name: /^Accessibility/ }).click();
   await page.getByRole("combobox", { name: "Motion preference" }).selectOption("Prefer reduced motion");
   await page.getByRole("button", { name: "Save preferences" }).click();
   await page.reload();
@@ -102,7 +105,7 @@ try {
   assert.equal(await page.locator("html").getAttribute("data-motion"), "reduce");
   await verifySurface("account-accessibility");
   await page.getByRole("link", { name: "Account overview", exact: true }).click();
-  await page.getByRole("link", { name: "My profile", exact: true }).click();
+  await page.getByRole("link", { name: /^My profile/ }).click();
   await page.getByRole("heading", { name: "Alex", exact: true }).waitFor();
   await verifySurface("account-profile");
   await page.getByRole("link", { name: "Return to workspace", exact: true }).click();

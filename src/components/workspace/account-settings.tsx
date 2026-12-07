@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
-import { Grid, Stack } from "../ui/layout";
+import { Grid, Inline, Stack } from "../ui/layout";
 import { Link } from "../ui/link";
-import { ProductIcon } from "../ui/product-icon";
 import { Typography } from "../ui/typography";
 import { Avatar } from "./workspace-panel";
 
@@ -15,12 +14,12 @@ export function AccountPageNavigation({
   workspaceHref: string;
 }) {
   return (
-    <>
+    <Inline gap="standard">
       <Link href={workspaceHref} variant="standalone">
-        <ProductIcon name="back" size="compact" /> Return to workspace
+        Return to workspace
       </Link>
       {overviewHref && <Link href={overviewHref}>Account overview</Link>}
-    </>
+    </Inline>
   );
 }
 
@@ -78,7 +77,7 @@ export function AccountSettingsDirectory({
           </div>
           <Stack gap="none" className="divide-y divide-border">
             {group.items.map((item) => (
-              <Link key={item.id} href={item.href} variant="standalone" aria-label={item.label}
+              <Link key={item.id} href={item.href} variant="standalone"
                 className="flex min-h-14 min-w-0 items-center gap-3 px-5 py-3 hover:bg-muted hover:no-underline">
                 <span aria-hidden="true" className="shrink-0 text-primary">{item.icon}</span>
                 <span className="min-w-0 flex-1">

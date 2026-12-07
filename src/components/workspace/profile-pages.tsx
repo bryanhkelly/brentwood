@@ -40,6 +40,7 @@ export type PersonProfilePageProps = {
   rail?: ReactNode;
   breadcrumbs?: ReactNode;
   eyebrow?: string;
+  alignment?: "start" | "center";
   onRetry?: () => void;
   onOpenPortfolioItem?: (id: string) => void;
 };
@@ -55,13 +56,14 @@ export function PersonProfilePage({
   rail,
   breadcrumbs,
   eyebrow = "People",
+  alignment = "start",
   onRetry,
   onOpenPortfolioItem,
 }: PersonProfilePageProps) {
   const titleId = useId();
   if (state.kind !== "ready") {
     return (
-      <PageFrame width="wide" id="main-content" aria-labelledby={titleId}>
+      <PageFrame width="wide" alignment={alignment} id="main-content" aria-labelledby={titleId}>
         <PageHeader title="Person profile" titleId={titleId} eyebrow="People" />
         {state.kind === "restricted" ? (
           <Notice tone="attention">{state.message}</Notice>
@@ -151,7 +153,7 @@ export function PersonProfilePage({
     </Stack>
   );
   return (
-    <PageFrame width="wide" id="main-content" aria-labelledby={titleId}>
+    <PageFrame width="wide" alignment={alignment} id="main-content" aria-labelledby={titleId}>
       <RecordLayout
         header={
           <RecordHeader

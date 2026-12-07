@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   AccountIdentityCard,
   AccountSettingsDirectory,
@@ -251,6 +251,7 @@ export function AccountExperience({
   onSave,
   go,
   onSignOut,
+  onDirtyChange,
 }: {
   section: AccountSection;
   persona: Persona;
@@ -259,11 +260,17 @@ export function AccountExperience({
   onSave: (values: AccountValues) => void;
   go: (path: string) => void;
   onSignOut: () => void;
+  onDirtyChange: (dirty: boolean) => void;
 }) {
   const [draft, setDraft] = useState(values);
   const [saved, setSaved] = useState(false);
   const [query, setQuery] = useState("");
   const [profileTab, setProfileTab] = useState("overview");
+  const dirty = JSON.stringify(draft) !== JSON.stringify(values);
+  useEffect(() => {
+    onDirtyChange(dirty);
+    return () => onDirtyChange(false);
+  }, [dirty, onDirtyChange]);
   const identity = accountIdentity(persona, state, values);
   const label = accountSections.find((item) => item.id === section)!.label;
   const set = (id: string, value: string) => {
@@ -279,6 +286,7 @@ export function AccountExperience({
     return (
       <PersonProfilePage
         eyebrow="My account"
+        alignment="center"
         breadcrumbs={<AccountPageNavigation overviewHref={"#" + routes.account.path} workspaceHref={"#" + homeFor(persona)} />}
         selectedTab={profileTab}
         onTabChange={setProfileTab}
@@ -331,7 +339,6 @@ export function AccountExperience({
   }
 
   const settings = fields[section];
-  const dirty = JSON.stringify(draft) !== JSON.stringify(values);
   const discard = () => {
     setDraft(values);
     setSaved(false);
@@ -342,7 +349,7 @@ export function AccountExperience({
   };
 
   return (
-    <PageFrame width="standard">
+    <PageFrame width="standard" alignment="center">
       <PageHeader
         eyebrow="My account"
         title={label}
