@@ -4,8 +4,11 @@ import {
   initialGuidedExperienceState,
   type GuideDefinition,
   type GuidedExperienceState,
+  type GuidanceLevel,
 } from "@becomuna/brentwood";
 import type { Persona } from "./persona";
+import { routes } from "./routes";
+import type { PilotState } from "./state";
 
 const prefix = "brentwood-reference:guidance:";
 const announcement = {
@@ -26,7 +29,49 @@ const roleSteps: Record<Persona, readonly [string, string]> = {
   platform: ["Manage the platform", "Use the platform workspace to review organizations and operational administration."],
 };
 
-function guideFor(persona: Persona): GuideDefinition {
+const destinations: Record<Persona, string> = {
+  dashboard: routes.learning.path,
+  family: routes.familyRecords.path,
+  teaching: routes.staffAttendance.path,
+  practice: routes.educatorCurriculum.path,
+  facilitation: routes.session.path,
+  registrar: routes.enrollment.path,
+  siteHome: routes.launch.path,
+  intelligence: routes.reports.path,
+  platform: routes.platform.path,
+};
+
+function guideFor(persona: Persona, pilot: PilotState): GuideDefinition {
+  if (persona === "siteHome") {
+    return {
+      id: "site-launch-workflow",
+      version: 1,
+      title: "Launch your learning center",
+      steps: [
+        {
+          title: "Establish your site",
+          description: "Save the learning center name in Launch Studio.",
+          anchorId: "navigation:" + routes.launch.path,
+          href: "#" + routes.launch.path,
+          completed: Boolean(pilot.launch.savedName.trim()),
+        },
+        {
+          title: "Publish the public website",
+          description: "Prepare, approve and publish the website through Launch Studio.",
+          anchorId: "navigation:" + routes.launch.path,
+          href: "#" + routes.launch.path,
+          completed: pilot.website.published !== null,
+        },
+        {
+          title: "Open registration",
+          description: "Complete launch readiness and open enrollment. The guide checks the recorded scenario state.",
+          anchorId: "navigation:" + routes.launch.path,
+          href: "#" + routes.launch.path,
+          completed: pilot.launch.enrollment,
+        },
+      ],
+    };
+  }
   const [title, description] = roleSteps[persona];
   return {
     id: persona + "-welcome",
@@ -34,7 +79,12 @@ function guideFor(persona: Persona): GuideDefinition {
     title: "Explore your workspace",
     steps: [
       { title: "Welcome", description: "The workspace navigation provides access to the tools available for your current role." },
-      { title, description },
+      {
+        title,
+        description,
+        anchorId: "navigation:" + destinations[persona],
+        href: "#" + destinations[persona],
+      },
       { title: "Make it yours", description: "Open your account menu to manage personal preferences. Return to Help & learning whenever you want to replay a tour or read an update." },
     ],
   };
@@ -61,6 +111,12 @@ function readState(key: string, preferenceKey: string, announcementKey: string, 
 
 /** A demo reset affects synthetic guide history and preferences, not other browser data. */
 export function resetReferenceGuidance() {
+  sessionFallback = null;
+  try {
+    sessionStorage.removeItem(prefix + "session");
+  } catch {
+    // The in-memory suggestion is reset independently.
+  }
   try {
     for (const key of Object.keys(localStorage)) {
       if (key.startsWith(prefix)) localStorage.removeItem(key);
@@ -70,18 +126,64 @@ export function resetReferenceGuidance() {
   }
 }
 
-export function ReferenceGuidance({ persona, suggest }: { persona: Persona; suggest: boolean }) {
-  const guide = guideFor(persona);
+let sessionFallback: string | null = null;
+
+function claimSuggestion(persona: Persona, state: GuidedExperienceState, level: GuidanceLevel) {
+  const candidate = level === "Off"
+    ? null
+    : level !== "Minimal" && state.showTours && !state.completed && !state.dismissed
+      ? "tour"
+      : state.showAnnouncements && !state.announcementRead
+        ? "announcement"
+        : null;
+  if (!candidate) return "none";
+  const requested = persona + ":" + candidate;
+  let claimed = sessionFallback;
+  try {
+    claimed = sessionStorage.getItem(prefix + "session") ?? claimed;
+    if (!claimed) sessionStorage.setItem(prefix + "session", requested);
+  } catch {
+    // A single in-memory suggestion remains available.
+  }
+  sessionFallback = claimed ?? requested;
+  return sessionFallback === requested ? candidate : "none";
+}
+
+export function ReferenceGuidance({
+  persona,
+  suggest,
+  path,
+  pilot,
+  level: savedLevel,
+  onLevelChange,
+  settingsHref,
+}: {
+  persona: Persona;
+  suggest: boolean;
+  path: string;
+  pilot: PilotState;
+  level?: string;
+  onLevelChange: (level: GuidanceLevel) => void;
+  settingsHref: string;
+}) {
+  const guide = guideFor(persona, pilot);
   const key = prefix + guide.id + ":" + guide.version;
   const preferenceKey = prefix + persona + ":preferences";
   const announcementKey = prefix + persona + ":announcement:" + announcement.id;
   const [state, setState] = useState(() => readState(key, preferenceKey, announcementKey, guide.steps.length));
+  const level = savedLevel === "Off" || savedLevel === "Minimal" || savedLevel === "Enhanced" ? savedLevel : "Standard";
+  const [suggestion] = useState(() => claimSuggestion(persona, state, level));
   return (
     <GuidedExperience
+      key={path}
       guide={guide}
       announcement={announcement}
       state={state}
       suggest={suggest}
+      suggestion={suggestion}
+      level={level}
+      onLevelChange={onLevelChange}
+      settingsHref={settingsHref}
       onChange={(next) => {
         setState(next);
         try {
