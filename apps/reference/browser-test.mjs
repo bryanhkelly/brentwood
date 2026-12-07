@@ -329,12 +329,12 @@ try {
   );
   await page.getByRole("textbox", { name: "Room or learning space" }).fill("Room A");
   await page.getByRole("spinbutton", { name: "Maximum occupancy" }).fill("24");
-  await page.getByRole("combobox", { name: "Internet access", exact: true }).selectOption("yes");
-  await page.getByRole("combobox", { name: "Wi-Fi access", exact: true }).selectOption("yes");
+  await page.getByRole("combobox", { name: /^Internet access/ }).selectOption("yes");
+  await page.getByRole("combobox", { name: /^Wi-Fi access/ }).selectOption("yes");
   await page.getByRole("spinbutton", { name: "Measured download speed (Mbps)" }).fill("100");
   await page.getByRole("spinbutton", { name: "Available learner devices" }).fill("24");
-  await page.getByRole("combobox", { name: "Step-free access", exact: true }).selectOption("yes");
-  await page.getByRole("combobox", { name: "Accessible restroom", exact: true }).selectOption("yes");
+  await page.getByRole("combobox", { name: /^Step-free access/ }).selectOption("yes");
+  await page.getByRole("combobox", { name: /^Accessible restroom/ }).selectOption("yes");
   await page.getByRole("button", { name: "Save facility plan" }).click();
   await page.reload();
   await stages.getByRole("button", { name: "Prepare", exact: true }).click();
