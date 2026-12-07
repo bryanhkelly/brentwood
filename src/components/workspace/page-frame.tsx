@@ -50,8 +50,10 @@ export function PageHeader({
   className,
   children,
   appearance = "standard",
+  guidanceId,
 }: {
   appearance?: "standard" | "dashboard";
+  guidanceId?: string;
   eyebrow?: React.ReactNode;
   title: React.ReactNode;
   titleId?: string;
@@ -74,6 +76,7 @@ export function PageHeader({
       )}
       <header
         data-appearance={appearance}
+        data-guidance-id={guidanceId}
         className={cn(
           "can-workspace-header border-b border-border/60",
           appearance === "dashboard" && "bg-primary p-6 text-primary-foreground sm:p-8",
