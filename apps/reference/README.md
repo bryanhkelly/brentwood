@@ -55,3 +55,7 @@ The template picker recovers the seven structural layouts from CAN OS `src/domai
 ## Level 0 login entry
 
 A fresh tab begins at the canonical account page. Select a fictional persona and use the displayed demo access code. Session storage preserves the simulation on reload; sign-out clears the simulated session. Deep destinations remain behind the entry gate. The persona switcher continues to permit all fictional projections; this is not an authorization mechanism. Browser assertions cover entry, invalid code, mobile layout, sign-out and deep-link reentry. No execution or deployment is claimed until verified.
+
+## Independent educator reference journey
+
+The teaching workspace now links to practice, affiliations, curriculum, offerings and earnings. The site leader can invite the existing fictional instructor to an independent faculty agreement; the educator accepts, publishes curriculum using the existing editor, submits a Class proposal, obtains site approval and publishes the Class. The version is pinned, and the published Class is projected into the existing directory and instructor profile. All state is fictional and browser-local; the existing pilot teaching assignment remains separate. This is an initial fixed-site, fixed-curriculum scenario, not a commercial marketplace, payment integration or sponsor application.

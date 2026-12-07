@@ -1,4 +1,52 @@
 export const routes = {
+  practice: {
+    path: "/teaching/practice",
+    catalogId: "instruction.dashboard",
+    label: "My practice",
+    icon: "home",
+  },
+  affiliations: {
+    path: "/teaching/affiliations",
+    catalogId: "shared.profile",
+    label: "My affiliations",
+    icon: "site",
+  },
+  educatorCurriculum: {
+    path: "/teaching/curriculum",
+    catalogId: "administration.curriculum",
+    label: "My curriculum",
+    icon: "class",
+  },
+  offerings: {
+    path: "/teaching/offerings",
+    catalogId: "administration.classes",
+    label: "My offerings",
+    icon: "class",
+  },
+  faculty: {
+    path: "/organizations/community/sites/center/faculty",
+    catalogId: "administration.people",
+    label: "Faculty",
+    icon: "people",
+  },
+  facultyReview: {
+    path: "/organizations/community/sites/center/class-review",
+    catalogId: "administration.class-record",
+    label: "Class proposals",
+    icon: "class",
+  },
+  entrepreneurClass: {
+    path: "/classes/ai-business",
+    catalogId: "administration.class-record",
+    label: "AI business class",
+    icon: "class",
+  },
+  educatorEarnings: {
+    path: "/teaching/earnings",
+    catalogId: "commerce.billing",
+    label: "Earnings",
+    icon: "evidence",
+  },
   fieldTrips: {
     path: "/operations/field-trips",
     catalogId: "administration.field-trips",
@@ -345,6 +393,14 @@ export function classPath(id: string) {
 }
 
 export function resolveRoute(path: string) {
+  if (path === routes.practice.path) return { kind: "practice" } as const;
+  if (path === routes.affiliations.path) return { kind: "affiliations" } as const;
+  if (path === routes.educatorCurriculum.path) return { kind: "educatorCurriculum" } as const;
+  if (path === routes.offerings.path) return { kind: "offerings" } as const;
+  if (path === routes.faculty.path) return { kind: "faculty" } as const;
+  if (path === routes.facultyReview.path) return { kind: "facultyReview" } as const;
+  if (path === routes.entrepreneurClass.path) return { kind: "entrepreneurClass" } as const;
+  if (path === routes.educatorEarnings.path) return { kind: "educatorEarnings" } as const;
   if (path === routes.dashboard.path) return { kind: "dashboard" } as const;
   if (path === routes.learning.path) return { kind: "learning" } as const;
   if (path === routes.family.path) return { kind: "family" } as const;

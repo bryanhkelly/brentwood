@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { classPath, resolveRoute, staffClassPath } from "./routes.ts";
+import { acceptFaculty, approveOffering, inviteFaculty, publishOffering, submitOffering } from "./educator-state.ts";
+import { publishCurriculum } from "../../src/reference/fixtures/curriculum-state.ts";
 import {
   attendanceFor,
   completeActivity,
@@ -354,4 +356,21 @@ test("deployment adoption does not overwrite the existing class curriculum pin",
   assert.equal(second.classCurriculumVersion, 1);
   assert.equal(pinClassCurriculum(second), second);
   assert.deepEqual(restoreState(JSON.stringify(second)), second);
+});
+
+test("independent educator invitation, pinned curriculum and publication survive reload", () => {
+  const seed = initialState();
+  const curriculum = publishCurriculum(seed.curriculum);
+  assert.equal(submitOffering(seed.practice, curriculum, "AI workshop"), seed.practice);
+  const invited = inviteFaculty(seed.practice);
+  assert.equal(inviteFaculty(invited), invited);
+  const active = acceptFaculty(invited);
+  assert.equal(submitOffering(active, seed.curriculum, "AI workshop"), active);
+  const submitted = submitOffering(active, curriculum, "AI workshop");
+  assert.equal(publishOffering(submitted), submitted);
+  const published = publishOffering(approveOffering(submitted));
+  assert.equal(published.proposal?.status, "published");
+  assert.equal(published.proposal?.version, curriculum.published);
+  assert.deepEqual(restoreState(JSON.stringify({ ...seed, curriculum, practice: published })).practice, published);
+  assert.equal(restoreState(JSON.stringify({ ...seed, practice: published })).practice.proposal, null);
 });

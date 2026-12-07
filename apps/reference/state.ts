@@ -33,9 +33,12 @@ import {
   type CurriculumSnapshot,
 } from "../../src/reference/fixtures/curriculum-state.ts";
 
+import { initialPractice, restorePractice, type PracticeState } from "./educator-state.ts";
+
 export const storageKey = "brentwood-reference:pilot:v1";
 
 export type PilotState = {
+  practice: PracticeState;
   curriculum: CurriculumSnapshot;
   authoredCourses: AuthoredCourse[];
   deploymentCurriculumVersion: number | null;
@@ -71,6 +74,7 @@ export type PilotState = {
 
 export function initialState(): PilotState {
   return {
+    practice: initialPractice(),
     curriculum: initialCurriculumSnapshot,
     authoredCourses: [],
     deploymentCurriculumVersion: null,
@@ -151,6 +155,7 @@ export function restoreState(raw: string | null): PilotState {
     const website = restoreWebsite(value.website);
     const outreachPlans = restoreOutreach(value.outreachPlans);
     return reconcileLaunchReadiness({
+      practice: restorePractice(value.practice, curriculum),
       curriculum,
       deploymentCurriculumVersion,
       classCurriculumVersion,

@@ -36,6 +36,9 @@ export function routePersona(route: ReturnType<typeof resolveRoute>): Persona | 
     route.kind === "discovery"
   )
     return "dashboard";
+  if (["practice", "affiliations", "educatorCurriculum", "offerings", "educatorEarnings"].includes(route.kind))
+    return "teaching";
+  if (["faculty", "facultyReview", "entrepreneurClass"].includes(route.kind)) return "siteHome";
   const executive = ["intelligence", "geography", "funding", "impact", "reports", "analysis"].includes(route.kind);
   const platform = route.kind === "platform";
   return executive

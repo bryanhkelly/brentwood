@@ -30,6 +30,7 @@ import { classPath, resolveRoute, routes, staffClassPath } from "./routes";
 import { StaffClass, StaffHome } from "./staff";
 import { extendedPages } from "./extended";
 import { CurriculumExperience } from "./curriculum";
+import { EducatorExperience } from "./educator";
 import { CatalogExperience } from "./catalog";
 import { OutreachExperience } from "./outreach";
 import { CampaignExperience } from "./campaigns";
@@ -296,6 +297,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 routes.organizations,
                 routes.people,
                 routes.site,
+                routes.faculty,
+                routes.facultyReview,
                 routes.programs,
                 routes.deployments,
                 routes.classes,
@@ -325,6 +328,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               : activeRole === "teaching"
                 ? [
                     routes.teaching,
+                    routes.practice,
+                    routes.affiliations,
+                    routes.educatorCurriculum,
+                    routes.offerings,
+                    routes.educatorEarnings,
                     routes.staffAttendance,
                     routes.scoring,
                     routes.professional,
@@ -395,6 +403,18 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     page = <StaffHome state={state} mode={mode} open={() => navigate(staffClassPath(pilotClass.id, mode))} />;
   } else if (route.kind === "staffClass" && route.classId === pilotClass.id) {
     page = <StaffClass key={route.mode + epoch} mode={route.mode} state={state} update={update} />;
+  } else if (route.kind === "educatorCurriculum") {
+    page = <CurriculumExperience state={state} update={update} go={navigate} />;
+  } else if (
+    route.kind === "practice" ||
+    route.kind === "affiliations" ||
+    route.kind === "offerings" ||
+    route.kind === "faculty" ||
+    route.kind === "facultyReview" ||
+    route.kind === "entrepreneurClass" ||
+    route.kind === "educatorEarnings"
+  ) {
+    page = <EducatorExperience kind={route.kind} state={state} update={update} go={navigate} />;
   } else if (route.kind === "teacher") {
     page = (
       <PersonProfilePage
@@ -407,10 +427,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             biography: state.publicProfile.biography,
             expertise: state.publicProfile.expertise.split("\n").filter(Boolean),
             facts: [{ label: "Current class", value: pilotClass.title }],
-            portfolio: [{ id: pilotClass.id, title: pilotClass.title, openAllowed: true }],
+            portfolio: [
+              { id: pilotClass.id, title: pilotClass.title, openAllowed: true },
+              ...(state.practice.proposal?.status === "published"
+                ? [{ id: "ai-business", title: state.practice.proposal.title, openAllowed: true }]
+                : []),
+            ],
           },
         }}
-        onOpenPortfolioItem={open}
+        onOpenPortfolioItem={(id) => (id === "ai-business" ? navigate(routes.entrepreneurClass.path) : open(id))}
       />
     );
   } else if (isAdmin) {

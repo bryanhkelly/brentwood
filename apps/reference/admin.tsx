@@ -273,7 +273,14 @@ export function AdminExperience({
               },
             },
           }}
-          actions={<Button onClick={to("launch")}>Launch Studio</Button>}
+          actions={
+            <Inline>
+              <Button variant="outline" onClick={to("faculty")}>
+                Manage faculty
+              </Button>
+              <Button onClick={to("launch")}>Launch Studio</Button>
+            </Inline>
+          }
         />
       );
     case "programs":
@@ -375,8 +382,25 @@ export function AdminExperience({
         <ClassDirectoryPage
           query={query}
           onQueryChange={setQuery}
-          table={{ label: "Classes", caption: "Native Classes", rows: matches(program) ? [classRow] : [] }}
-          onOpen={to("classRecord")}
+          table={{
+            label: "Classes",
+            caption: "Native Classes",
+            rows: [
+              classRow,
+              ...(state.practice.proposal?.status === "published"
+                ? [{
+                    ...classRow,
+                    id: "ai-business",
+                    name: state.practice.proposal.title,
+                    delivery: "In person",
+                    sessions: "4",
+                    capacity: "0 / 20",
+                    deployment: "Independent faculty",
+                  }]
+                : []),
+            ].filter((row) => matches(row.name)),
+          }}
+          onOpen={(id) => go(id === "ai-business" ? routes.entrepreneurClass.path : routes.classRecord.path)}
         />
       );
     case "classRecord":
