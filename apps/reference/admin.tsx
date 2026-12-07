@@ -22,6 +22,8 @@ import {
   type EnrollmentQueueView,
 } from "@becomuna/brentwood";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
+import { meetings } from "../../src/reference/fixtures/pilot-teaching";
+import { launchRooms, launchSessionRoom } from "../../src/reference/fixtures/site-launch-state";
 import {
   exampleClassArtwork,
   exampleOrganizationMark,
@@ -310,12 +312,12 @@ export function AdminExperience({
                 onOpen: to("program"),
               },
               spaces: {
-                rows: [{
-                  id: "room",
-                  name: state.launch.facilityPlan?.room ?? "Room A",
+                rows: launchRooms(state.launch).map((room) => ({
+                  id: room.id,
+                  name: room.room,
                   kind: "Classroom",
-                  capacity: state.launch.facilityPlan?.occupancy ?? "24",
-                }],
+                  capacity: room.occupancy,
+                })),
               },
               staff: {
                 rows: [
@@ -518,10 +520,10 @@ export function AdminExperience({
                 })),
               },
               schedule: {
-                rows: pilotLessons.map((lesson) => ({
-                  id: lesson.id,
-                  name: lesson.title,
-                  planned: lesson.detail,
+                rows: meetings.map((meeting) => ({
+                  id: meeting.id,
+                  name: meeting.detail,
+                  planned: meeting.label + " · " + (delivery === "Online" ? "Online" : launchSessionRoom(state.launch, meeting.id)?.room ?? "Room not assigned"),
                   actual: "Not recorded",
                 })),
               },

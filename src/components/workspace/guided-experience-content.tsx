@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
@@ -33,7 +33,6 @@ export default function GuidedExperienceContent({
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<"library" | "tour" | "preferences">("library");
   const [query, setQuery] = useState("");
-  const [tipOpen, setTipOpen] = useState(false);
   const launcher = useRef<HTMLButtonElement>(null);
   const panelId = useId();
   const step = Math.min(Math.max(0, state.step), Math.max(0, guide.steps.length - 1));
@@ -57,12 +56,7 @@ export default function GuidedExperienceContent({
     !state.announcementRead &&
     !!announcement;
 
-  useEffect(() => {
-    setTipOpen(false);
-  }, [path, step]);
-
   function close() {
-    setTipOpen(false);
     setOpen(false);
     launcher.current?.focus();
   }
@@ -88,11 +82,12 @@ export default function GuidedExperienceContent({
 
   const term = query.trim().toLocaleLowerCase();
   const results = guide.steps.filter((item) => (item.title + " " + item.description).toLocaleLowerCase().includes(term));
+  const announcementMatches = announcement && (announcement.title + " " + announcement.description).toLocaleLowerCase().includes(term);
   const panel = open ? (
     <GuidancePanel id={panelId} onClose={close}>
       {view !== "library" && (
         <Inline>
-          <Button variant="ghost" size="sm" onClick={() => { setTipOpen(false); setView("library"); }}>
+          <Button variant="ghost" size="sm" onClick={() => setView("library")}>
             All help
           </Button>
         </Inline>
@@ -105,7 +100,7 @@ export default function GuidedExperienceContent({
           {term ? (
             <Stack gap="standard">
               <Typography as="h3" variant="subheading">Search results</Typography>
-              {results.length === 0 && <Typography as="p" tone="muted">No matching help in this workspace.</Typography>}
+              {results.length === 0 && !announcementMatches && <Typography as="p" tone="muted">No matching help in this workspace.</Typography>}
               {results.map((item, index) => (
                 <Stack key={index} gap="compact">
                   <Typography as="h3" variant="subheading">{item.title}</Typography>
@@ -113,7 +108,7 @@ export default function GuidedExperienceContent({
                   {item.href && <Link href={item.href}>Open workspace</Link>}
                 </Stack>
               ))}
-              {announcement && (announcement.title + " " + announcement.description).toLocaleLowerCase().includes(term) && (
+              {announcement && announcementMatches && (
                 <FeatureAnnouncement announcement={announcement} read={state.announcementRead} onRead={() => onChange({ ...state, announcementRead: true })} />
               )}
             </Stack>
@@ -163,8 +158,7 @@ export default function GuidedExperienceContent({
                   label="Find this feature"
                   anchorId={current.anchorId}
                   highlightAnchor
-                  open={tipOpen}
-                  onOpenChange={setTipOpen}
+                  key={(path ?? "") + ":" + step}
                   trigger={(props) => <Button {...props} variant="outline" size="sm">Show me</Button>}
                 >
                   <TeachingCallout title={current.title} description={current.description}>

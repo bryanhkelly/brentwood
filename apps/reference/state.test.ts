@@ -419,6 +419,28 @@ test("launch readiness consumes current site, planning, staffing and safety evid
   assert.equal(reducedCapacity.launch.preparation.facilities, undefined);
   assert.equal(reducedCapacity.launch.review, false);
   assert.equal(launchPreparationEvidence(reducedCapacity).find((item) => item.id === "facilities")?.status, "blocked");
+  const { saveAdditionalRoom, removeAdditionalRoom, launchSessionRoom, validFacilityPlan } =
+    await import("../../src/reference/fixtures/site-launch-state.ts");
+  assert.equal(saveAdditionalRoom(state.launch, facilityPlan), state.launch);
+  assert.equal(validFacilityPlan({ ...facilityPlan, deviceCategories: [{ category: "Laptop", quantity: "23" }] }), false);
+  const withRoom = saveAdditionalRoom(state.launch, {
+    ...facilityPlan,
+    room: "Room B",
+    occupancy: "12",
+    deviceCategories: [{ category: "Laptop", quantity: "24" }],
+  });
+  const assigned = {
+    ...withRoom,
+    operationsPlan: { ...operationsPlan, sessionRooms: { m1: "room-1" } },
+  };
+  assert.equal(launchSessionRoom(assigned, "m1")?.room, "Room B");
+  const undersized = reconcileLaunchReadiness({ ...state, launch: assigned });
+  assert.equal(launchPreparationEvidence(undersized).find((item) => item.id === "facilities")?.status, "blocked");
+  assert.equal(launchPreparationEvidence(undersized).find((item) => item.id === "schedule")?.status, "blocked");
+  assert.equal(restoreState(JSON.stringify(undersized)).launch.additionalRooms?.[0]?.room, "Room B");
+  const removed = removeAdditionalRoom(assigned, "room-1");
+  assert.equal(removed.operationsPlan?.scheduleConfirmed, false);
+  assert.equal(launchSessionRoom(removed, "m1")?.room, "Room A");
   const incompleteTeam = reconcileLaunchReadiness({
     ...state,
     launch: { ...state.launch, operationsPlan: { ...operationsPlan, team: ["leader", "instructor"] } },

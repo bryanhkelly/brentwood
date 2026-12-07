@@ -1,4 +1,4 @@
-import { useId, type ReactNode, type Ref } from "react";
+import { useEffect, useId, useRef, type ReactNode, type Ref } from "react";
 import { Button } from "../ui/button";
 import { Switch } from "../ui/choice";
 import { Inline, SettingsList, Stack } from "../ui/layout";
@@ -41,6 +41,7 @@ export function HelpLauncher({
         variant="ghost"
         size="icon"
         aria-label="Help & learning"
+        aria-description={suggested ? "Guidance available" : undefined}
         aria-expanded={open}
         aria-controls={open ? controls : undefined}
         onClick={onClick}
@@ -68,8 +69,24 @@ export function GuidancePanel({
   children: ReactNode;
 }) {
   const title = useId();
+  const panel = useRef<HTMLElement>(null);
+  useEffect(() => {
+    panel.current?.focus();
+  }, []);
+  useEffect(() => {
+    const element = panel.current;
+    if (!element) return;
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !event.defaultPrevented) {
+        event.preventDefault();
+        onClose();
+      }
+    };
+    element.addEventListener("keydown", escape);
+    return () => element.removeEventListener("keydown", escape);
+  }, [onClose]);
   return (
-    <aside id={id} aria-labelledby={title} className="min-w-0 bg-card text-foreground">
+    <aside ref={panel} tabIndex={-1} id={id} aria-labelledby={title} className="min-w-0 bg-card text-foreground">
       <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-border bg-card px-4 py-2">
         <Typography as="h2" variant="subheading" id={title}>
           Help &amp; learning
@@ -88,7 +105,7 @@ export function GuidancePanel({
 export function TourProgress({ step, total }: { step: number; total: number }) {
   if (!Number.isInteger(step) || !Number.isInteger(total) || step < 0 || step >= total) return null;
   return (
-    <Stack gap="compact">
+    <Stack gap="compact" role="status">
       <Typography as="p" tone="muted" variant="caption">
         Step {step + 1} of {total}
       </Typography>

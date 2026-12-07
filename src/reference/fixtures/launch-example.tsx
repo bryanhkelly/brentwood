@@ -1,10 +1,14 @@
 import { useState } from "react";
+import { meetings } from "./pilot-teaching";
 import {
   initialLaunch,
   initialFacilityPlan,
   initialOperationsPlan,
   restoreOperationsPlan,
   launchTeamRoles,
+  launchRooms,
+  saveAdditionalRoom,
+  removeAdditionalRoom,
   restoreFacilityPlan,
   validFacilityPlan,
   launchFaithTraditions,
@@ -50,6 +54,7 @@ export function LaunchExample({
   const current = snapshot ?? local;
   const [planning, setPlanning] = useState(current.planning);
   const [facilityDraft, setFacilityDraft] = useState(current.facilityPlan ?? initialFacilityPlan);
+  const [roomId, setRoomId] = useState("room");
   const [operations, setOperations] = useState(current.operationsPlan ?? initialOperationsPlan);
   const [name, setName] = useState(current.savedName || "Community Learning Center");
   const [localPublished, setPublished] = useState(false);
@@ -77,8 +82,16 @@ export function LaunchExample({
     current.planning.program.interests.length > 0 &&
     JSON.stringify(planning.program) === JSON.stringify(current.planning.program);
   const normalizedFacility = restoreFacilityPlan(facilityDraft);
-  const facilitySaved =
-    !!current.facilityPlan && JSON.stringify(facilityDraft) === JSON.stringify(current.facilityPlan);
+  const completeDeviceRows = (facilityDraft.deviceCategories?.length ?? 0) === (normalizedFacility.deviceCategories?.length ?? 0);
+  const selectedRoom = launchRooms(current).find((room) => room.id === roomId);
+  const facilitySaved = !!selectedRoom && JSON.stringify(normalizedFacility) === JSON.stringify(restoreFacilityPlan(selectedRoom));
+  const duplicateRoom = launchRooms(current).some(
+    (room) => room.id !== roomId && room.room.toLowerCase() === normalizedFacility.room.toLowerCase(),
+  );
+  function selectRoom(id: string) {
+    setRoomId(id);
+    setFacilityDraft(restoreFacilityPlan(launchRooms(current).find((room) => room.id === id)));
+  }
   const checksReady = !readiness || readiness.every((item) => item.status === "reviewed");
   const prepared = review && generation.kind === "succeeded" && checksReady;
   const canPublish = !!savedName && outreach && prepared;
@@ -134,13 +147,39 @@ export function LaunchExample({
         },
       }}
       facilities={{
+        roomSelection: (
+          <Stack gap="compact">
+            <Field label="Learning space to edit">
+              <Select value={roomId} onChange={(event) => selectRoom(event.target.value)}>
+                <option value="room">{current.facilityPlan?.room ?? "First learning space"}</option>
+                {(current.additionalRooms ?? []).map((room) => <option key={room.id} value={room.id}>{room.room}</option>)}
+                <option value="new">Add another learning space</option>
+              </Select>
+            </Field>
+            {roomId !== "room" && roomId !== "new" && (
+              <Button variant="outline" onClick={() => {
+                const next = removeAdditionalRoom(current, roomId);
+                change({ additionalRooms: next.additionalRooms, operationsPlan: next.operationsPlan });
+                if (next.operationsPlan !== current.operationsPlan) setOperations(next.operationsPlan ?? initialOperationsPlan);
+                selectRoom("room");
+              }}>Remove selected space</Button>
+            )}
+            {duplicateRoom && <StatusBadge tone="attention">A learning space with this name already exists</StatusBadge>}
+          </Stack>
+        ),
         draft: facilityDraft,
         onChange: setFacilityDraft,
         saved: facilitySaved,
-        canSave: validFacilityPlan(normalizedFacility) && !facilitySaved,
+        canSave: completeDeviceRows && validFacilityPlan(normalizedFacility) && !facilitySaved && !duplicateRoom,
         onSave: () => {
-          if (!validFacilityPlan(normalizedFacility)) return;
-          change({ facilityPlan: normalizedFacility });
+          if (!completeDeviceRows || !validFacilityPlan(normalizedFacility) || duplicateRoom) return;
+          if (roomId === "room") change({ facilityPlan: normalizedFacility });
+          else {
+            const next = saveAdditionalRoom(current, normalizedFacility, roomId === "new" ? undefined : roomId);
+            if (next === current) return;
+            change({ additionalRooms: next.additionalRooms });
+            if (roomId === "new") setRoomId(next.additionalRooms!.at(-1)!.id);
+          }
           setFacilityDraft(normalizedFacility);
         },
       }}
@@ -168,6 +207,26 @@ export function LaunchExample({
             </Panel>
             <Panel title="Schedules & Capacity" description={scheduleSummary ?? "Review the existing class schedule and available seats."}>
               <Stack>
+                {current.planning.site.delivery !== "digital" && launchRooms(current).length > 0 && (
+                  <Grid columns={2}>
+                    {meetings.map((meeting) => (
+                      <Field key={meeting.id} label={meeting.label + " · " + meeting.detail + " space"}>
+                        <Select
+                          value={operations.sessionRooms?.[meeting.id] ?? "room"}
+                          onChange={(event) => setOperations({
+                            ...operations,
+                            scheduleConfirmed: false,
+                            sessionRooms: { ...operations.sessionRooms, [meeting.id]: event.target.value },
+                          })}
+                        >
+                          {launchRooms(current).map((room) => (
+                            <option key={room.id} value={room.id}>{room.room} · {room.occupancy} seats</option>
+                          ))}
+                        </Select>
+                      </Field>
+                    ))}
+                  </Grid>
+                )}
                 <SelectionCard
                   kind="checkbox"
                   title="Confirm existing class dates, time, room and capacity"

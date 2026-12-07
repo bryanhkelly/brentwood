@@ -244,9 +244,13 @@ type FacilityPlanningValues = {
   accessibleRestroom: string;
   equipment: string;
   notes: string;
+  connectivityNotes?: string;
+  accessibilityNotes?: string;
+  deviceCategories?: { category: string; quantity: string }[];
 };
 
 type FacilityPlanningProps = {
+  roomSelection?: ReactNode;
   draft: FacilityPlanningValues;
   onChange: (draft: FacilityPlanningValues) => void;
   onSave: () => void;
@@ -254,7 +258,7 @@ type FacilityPlanningProps = {
   canSave: boolean;
 };
 
-function FacilityPlanning({ draft, onChange, onSave, saved, canSave }: FacilityPlanningProps) {
+function FacilityPlanning({ roomSelection, draft, onChange, onSave, saved, canSave }: FacilityPlanningProps) {
   const choice = (key: "internet" | "wifi" | "stepFree" | "accessibleRestroom", label: string) => (
     <Field label={label} required>
       <Select value={draft[key]} onChange={(event) => onChange({ ...draft, [key]: event.target.value })}>
@@ -271,6 +275,7 @@ function FacilityPlanning({ draft, onChange, onSave, saved, canSave }: FacilityP
       description="Record the room and self-reported resources. This is not an inspection, qualification or permission to operate."
     >
       <Stack>
+        {roomSelection}
         <Grid columns={2}>
           <Field label="Room or learning space" required>
             <Input
@@ -312,6 +317,41 @@ function FacilityPlanning({ draft, onChange, onSave, saved, canSave }: FacilityP
           {choice("stepFree", "Step-free access")}
           {choice("accessibleRestroom", "Accessible restroom")}
         </Grid>
+        <Field label="Connectivity notes">
+          <Textarea rows={2} maxLength={1000} value={draft.connectivityNotes ?? ""}
+            onChange={(event) => onChange({ ...draft, connectivityNotes: event.target.value })} />
+        </Field>
+        <Panel title="Learner device inventory" description="Optional breakdown of the total device count. Categories must be unique and their quantities must match the total.">
+          <Stack gap="compact">
+            {(draft.deviceCategories ?? []).map((item, index) => (
+              <Stack key={index} gap="compact">
+                <Grid columns={2}>
+                  <Field label={"Device category " + (index + 1)}>
+                    <Input value={item.category} maxLength={64} placeholder="Laptop, tablet or Chromebook"
+                      onChange={(event) => onChange({ ...draft, deviceCategories: draft.deviceCategories!.map((entry, position) =>
+                        position === index ? { ...entry, category: event.target.value } : entry) })} />
+                  </Field>
+                  <Field label={"Device quantity " + (index + 1)}>
+                    <Input type="number" min={0} max={10000} value={item.quantity}
+                      onChange={(event) => onChange({ ...draft, deviceCategories: draft.deviceCategories!.map((entry, position) =>
+                        position === index ? { ...entry, quantity: event.target.value } : entry) })} />
+                  </Field>
+                </Grid>
+                <Button variant="outline" size="sm" onClick={() => onChange({ ...draft,
+                  deviceCategories: draft.deviceCategories!.filter((_, position) => position !== index),
+                })}>Remove device category {index + 1}</Button>
+              </Stack>
+            ))}
+            <Button variant="outline" disabled={(draft.deviceCategories?.length ?? 0) >= 30}
+              onClick={() => onChange({ ...draft, deviceCategories: [...(draft.deviceCategories ?? []), { category: "", quantity: "0" }] })}>
+              Add device category
+            </Button>
+          </Stack>
+        </Panel>
+        <Field label="Accessibility and accommodation notes">
+          <Textarea rows={2} maxLength={1000} value={draft.accessibilityNotes ?? ""}
+            onChange={(event) => onChange({ ...draft, accessibilityNotes: event.target.value })} />
+        </Field>
         <Field label="Available equipment" description="List the display, audio, furniture and other resources.">
           <Textarea
             rows={3}

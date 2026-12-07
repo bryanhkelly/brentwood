@@ -472,13 +472,13 @@ export function ProductShell({
             />
           )}
           <div
-          ref={contentRef}
-          id={contentId}
-          onFocusCapture={revealContentFocus}
-          tabIndex={-1}
-          className="min-w-0 flex-1 focus:outline-none"
-        >
-          {children}
+            ref={contentRef}
+            id={contentId}
+            onFocusCapture={revealContentFocus}
+            tabIndex={-1}
+            className="min-w-0 flex-1 focus:outline-none"
+          >
+            {children}
           </div>
         </div>
       </div>

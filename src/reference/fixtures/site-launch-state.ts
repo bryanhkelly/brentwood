@@ -137,6 +137,9 @@ export type LaunchFacilityPlan = {
   accessibleRestroom: string;
   equipment: string;
   notes: string;
+  connectivityNotes?: string;
+  accessibilityNotes?: string;
+  deviceCategories?: { category: string; quantity: string }[];
 };
 
 export const initialFacilityPlan: LaunchFacilityPlan = {
@@ -169,6 +172,15 @@ export function restoreFacilityPlan(raw: unknown): LaunchFacilityPlan {
     wifi: choice(value.wifi),
     downloadMbps: number(value.downloadMbps, 100000, false),
     devices: number(value.devices, 10000, true),
+    ...(Array.isArray(value.deviceCategories) ? {
+      deviceCategories: value.deviceCategories.slice(0, 30).flatMap((item) => {
+        const category = text(item?.category, 64);
+        const quantity = number(item?.quantity, 10000, true);
+        return category && quantity !== "" ? [{ category, quantity }] : [];
+      }),
+    } : {}),
+    ...(typeof value.connectivityNotes === "string" ? { connectivityNotes: text(value.connectivityNotes, 1000) } : {}),
+    ...(typeof value.accessibilityNotes === "string" ? { accessibilityNotes: text(value.accessibilityNotes, 1000) } : {}),
     stepFree: choice(value.stepFree),
     accessibleRestroom: choice(value.accessibleRestroom),
     equipment: text(value.equipment, 1000),
@@ -185,7 +197,8 @@ export function validFacilityPlan(value: LaunchFacilityPlan) {
     !!value.wifi &&
     !!value.devices &&
     !!value.stepFree &&
-    !!value.accessibleRestroom
+    !!value.accessibleRestroom &&
+    (!value.deviceCategories?.length || (new Set(value.deviceCategories.map((item) => item.category.toLowerCase())).size === value.deviceCategories.length && value.deviceCategories.reduce((total, item) => total + Number(item.quantity), 0) === Number(value.devices)))
   );
 }
 
@@ -202,7 +215,7 @@ export function restoreAdditionalRooms(raw: unknown): LaunchRoom[] {
   if (!Array.isArray(raw)) return [];
   const rooms: LaunchRoom[] = [];
   for (const input of raw.slice(0, 20)) {
-    if (!input || typeof input !== "object" || typeof input.id !== "string" || !/^room-[1-9]\\d*$/.test(input.id)) continue;
+    if (!input || typeof input !== "object" || typeof input.id !== "string" || !/^room-[1-9]\d*$/.test(input.id)) continue;
     const plan = restoreFacilityPlan(input);
     if (!validFacilityPlan(plan) || rooms.some((room) => room.id === input.id || room.room.toLowerCase() === plan.room.toLowerCase())) continue;
     rooms.push({ ...plan, id: input.id });
@@ -222,7 +235,16 @@ export function saveAdditionalRoom(snapshot: LaunchSnapshot, draft: LaunchFacili
 
 export function removeAdditionalRoom(snapshot: LaunchSnapshot, id: string): LaunchSnapshot {
   if (!snapshot.additionalRooms?.some((room) => room.id === id)) return snapshot;
-  return { ...snapshot, additionalRooms: snapshot.additionalRooms.filter((room) => room.id !== id) };
+  const operations = snapshot.operationsPlan;
+  return {
+    ...snapshot,
+    additionalRooms: snapshot.additionalRooms.filter((room) => room.id !== id),
+    ...(operations?.sessionRooms && Object.values(operations.sessionRooms).includes(id)
+      ? { operationsPlan: { ...operations, scheduleConfirmed: false, sessionRooms: Object.fromEntries(
+          Object.entries(operations.sessionRooms).filter(([, room]) => room !== id),
+        ) } }
+      : {}),
+  };
 }
 
 export const launchTeamRoles = [
@@ -241,6 +263,7 @@ export type LaunchOperationsPlan = {
   team: readonly string[];
   scheduleConfirmed: boolean;
   scheduleNotes: string;
+  sessionRooms?: Record<string, string>;
   funding: "" | "free" | "sponsored";
   sponsor: string;
   registrationRequirements: string;
@@ -264,10 +287,19 @@ export function restoreOperationsPlan(raw: unknown): LaunchOperationsPlan {
       .map((role) => role.id),
     scheduleConfirmed: value.scheduleConfirmed === true,
     scheduleNotes: text(value.scheduleNotes),
+    ...(value.sessionRooms && typeof value.sessionRooms === "object" ? {
+      sessionRooms: Object.fromEntries(Object.entries(value.sessionRooms).filter(([id, room]) =>
+        ["m1", "m2", "m3"].includes(id) && typeof room === "string" && /^room(?:-[1-9]\d*)?$/.test(room))),
+    } : {}),
     funding: value.funding === "free" || value.funding === "sponsored" ? value.funding : "",
     sponsor: text(value.sponsor),
     registrationRequirements: text(value.registrationRequirements),
   };
+}
+
+export function launchSessionRoom(snapshot: LaunchSnapshot, meetingId: string) {
+  const id = snapshot.operationsPlan?.sessionRooms?.[meetingId] ?? "room";
+  return launchRooms(snapshot).find((room) => room.id === id);
 }
 
 export function validLaunchTeam(plan: LaunchOperationsPlan, delivery: string) {

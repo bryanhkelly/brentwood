@@ -1103,5 +1103,7 @@ dialog[data-v7-modal-active] {
   outline-color: var(--ring);
 }
 @media (forced-colors: active) {
-  [data-guidance-highlight] { outline-color: Highlight; }
+  [data-guidance-highlight] {
+    outline-color: Highlight;
+  }
 }
