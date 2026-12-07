@@ -27,6 +27,7 @@ import type { Persona } from "./persona";
 import { CalendarRecordExperience, ReferenceCalendar } from "./calendar";
 import { instructorFor, credentialProjection, sendPilotMessage, type PilotState } from "./state";
 import { academicRecordRows, academicGradeRows } from "./academic-state";
+import { personalCredentialProjection } from "./ecosystem-state";
 
 export type SharedKind =
   | "assignments"
@@ -168,7 +169,9 @@ export function SharedExperience({
         view={view}
         family={kind === "familyRecords" || persona === "family"}
         state={
-          persona === "dashboard" || persona === "family"
+          kind === "credentials" && persona !== "dashboard" && persona !== "family"
+            ? { kind: "ready", rows: personalCredentialProjection(persona, state.personalLearning[persona] ?? {}) }
+            : persona === "dashboard" || persona === "family"
             ? {
                 kind: "ready",
                 rows:
