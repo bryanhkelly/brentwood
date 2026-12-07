@@ -22,7 +22,7 @@ import {
   validWebsiteDraft,
   type WebsiteSnapshot,
 } from "./site-launch-state";
-import { siteDesigns, siteTemplateContracts, structuralLayouts } from "./website-template-catalog";
+import { siteDesigns, sitePaletteChoices, siteTemplateContracts, structuralLayouts } from "./website-template-catalog";
 
 export function WebsiteBrandExample({
   state,
@@ -58,6 +58,7 @@ export function WebsiteBrandExample({
       templates={siteTemplateContracts.map((item) => ({ ...item, name: item.name + " · v1" }))}
       designs={siteDesigns.map((item) => ({ ...item, media: <TemplateWireframe design={item.id} /> }))}
       palettes={palettes}
+      paletteChoices={sitePaletteChoices}
       typographyOptions={typography}
       faculty={faculty}
       revisions={state.revisions}
