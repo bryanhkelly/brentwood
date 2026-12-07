@@ -17,3 +17,16 @@ export function participationStreak(history: readonly (string | undefined)[] | u
   }
   return streak;
 }
+
+/** Best demonstrated run within the same ordered history. Unknown records break a run. */
+export function bestParticipationStreak(history: readonly (string | undefined)[] | undefined): number | null {
+  if (participationStreak(history) === null) return null;
+  let current = 0;
+  let best = 0;
+  for (const status of history ?? []) {
+    if (status === "excused" || status === "cancelled" || status === "not-scheduled") continue;
+    current = status === "present" || status === "late" ? current + 1 : 0;
+    best = Math.max(best, current);
+  }
+  return best;
+}
