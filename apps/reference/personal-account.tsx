@@ -204,14 +204,15 @@ export function AccountExperience({
             facts: [
               { label: "Account context", value: identity.role },
               { label: "Profile view", value: "Private self view" },
+              ...(values.location ? [{ label: "Location", value: values.location }] : []),
+              ...(values.pronouns ? [{ label: "Pronouns", value: values.pronouns }] : []),
             ],
           },
         }}
         actions={
           <Inline>
-            <Button onClick={() => go(professional ? professionalPath : accountSectionPath("personal"))}>
-              Edit profile
-            </Button>
+            <Button onClick={() => go(accountSectionPath("personal"))}>Edit personal information</Button>
+            {professional && <Button variant="outline" onClick={() => go(professionalPath)}>Edit professional profile</Button>}
             {professional && (
               <Button variant="outline" onClick={() => go(publicPath)}>
                 View published profile

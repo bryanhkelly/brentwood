@@ -15,3 +15,7 @@ Browser assertions cover account navigation, local save/reload, notification pre
 ## Reconciliation
 
 The initial reference application test, TypeScript/Vite build and Chromium journey passed in workflow run 47729910582, as did documentation checks and lint. Overall verification stopped at formatting (including preexisting drift). Reconciled concurrent licensing, procurement, shared communication and reference design changes against current main and applied the matching formatter hunks without overwriting those changes. Catalog consolidation paths reflect the new account-owned destinations. Reverification is required for the reconciled revision.
+
+## Follow-up review
+
+Preserved sponsored-opportunity and facility-readiness work on main, removed obsolete fixture imports, separated private personal edits from professional publishing, made the notification inbox discoverable across personas while withholding learner-only feed entries from other personas, and moved site commercial agreements under faculty management. Verification pending for the new revision.

@@ -37,6 +37,7 @@ import {
 } from "../../src/reference/fixtures/curriculum-state.ts";
 
 import { initialPractice, restorePractice, type PracticeState } from "./educator-state.ts";
+import { initialOpportunities, restoreOpportunities, type OpportunityState } from "./opportunity-state.ts";
 import { initialLicensing, licensingCourses, restoreLicensing, type LicensingState } from "./licensing-state.ts";
 
 import {
@@ -100,6 +101,7 @@ export type PilotState = {
   engagement: EngagementRecord;
   grantRegistry: GrantRegistry;
   practice: PracticeState;
+  opportunities: OpportunityState;
   licensing: LicensingState;
   educatorCurriculum: CurriculumSnapshot;
   educatorAuthoredCourses: AuthoredCourse[];
@@ -147,6 +149,7 @@ export function initialState(): PilotState {
     engagement: initialEngagement(),
     grantRegistry: initialRegistry(),
     practice: initialPractice(),
+    opportunities: initialOpportunities(),
     licensing: initialLicensing(),
     educatorCurriculum: structuredClone(independentCurriculumSeed),
     educatorAuthoredCourses: [],
@@ -243,11 +246,13 @@ export function restoreState(raw: string | null): PilotState {
       ? restoreCurriculum(value.educatorCurriculum)
       : structuredClone(independentCurriculumSeed);
     const educatorAuthoredCourses = restoreAuthoredCourses(value.educatorAuthoredCourses);
+    const practice = restorePractice(value.practice, educatorCurriculum, educatorAuthoredCourses);
     return reconcileLaunchReadiness({
       commerce: restoreCommerce(value.commerce),
       engagement: restoreEngagement(value.engagement),
       grantRegistry: restoreRegistry(value.grantRegistry),
-      practice: restorePractice(value.practice, educatorCurriculum, educatorAuthoredCourses),
+      practice,
+      opportunities: restoreOpportunities(value.opportunities, practice),
       licensing: restoreLicensing(value.licensing, licensingCourses(educatorCurriculum, educatorAuthoredCourses)),
       educatorCurriculum,
       educatorAuthoredCourses,
@@ -458,9 +463,22 @@ export function launchPreparationEvidence(state: PilotState) {
     {
       id: "facilities",
       title: "Facilities & Resources",
-      evidence: "Delivery: " + delivery + " · Room A · 24 seats. Review the existing site record.",
-      fingerprint: JSON.stringify([site.site, plan.site, site.capacity]),
-      available: validLaunchSite(plan.site),
+      evidence:
+        delivery === "digital"
+          ? "Online delivery selected; physical room planning is not applicable."
+          : state.launch.facilityPlan
+            ? state.launch.facilityPlan.room +
+              " · " +
+              state.launch.facilityPlan.occupancy +
+              " maximum occupancy · " +
+              state.launch.facilityPlan.devices +
+              " learner devices. Self-reported planning evidence."
+            : "Save the facility plan before reviewing physical delivery readiness.",
+      fingerprint: JSON.stringify([site.site, plan.site, site.capacity, state.launch.facilityPlan ?? null]),
+      available:
+        validLaunchSite(plan.site) &&
+        (delivery === "digital" ||
+          (!!state.launch.facilityPlan && Number(state.launch.facilityPlan.occupancy) >= site.capacity)),
     },
     {
       id: "team",

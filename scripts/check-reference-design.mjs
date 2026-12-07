@@ -86,4 +86,4 @@ writeFileSync(
 );
 console.log("Reference design:", direct.length, "direct violations;", inherited.length, "inherited fixture findings.");
 for (const finding of [...direct, ...inherited]) console.log(finding.file + ":" + finding.line + " " + finding.reason);
-if (direct.length || (process.argv.includes("--strict") && inherited.length)) process.exitCode = 1;
+if (direct.length || inherited.length) process.exitCode = 1;

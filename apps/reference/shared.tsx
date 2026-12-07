@@ -170,7 +170,7 @@ export function SharedExperience({
     return (
       <NotificationsPage
         feed={{
-          items: state.noticeRead
+          items: persona !== "dashboard" ? [] : state.noticeRead
             ? [
                 {
                   id: "welcome",
@@ -195,7 +195,7 @@ export function SharedExperience({
           onFilterChange: setFilter,
           onStatusChange: (_id, status) => update({ ...state, noticeRead: status !== "unread" }),
           canChangeStatus: (_item, status) => status !== "dismissed",
-          onReadAll: () => update({ ...state, noticeRead: true }),
+          onReadAll: persona === "dashboard" ? () => update({ ...state, noticeRead: true }) : undefined,
         }}
       />
     );

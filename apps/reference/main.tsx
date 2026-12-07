@@ -55,6 +55,7 @@ import { CurriculumExperience } from "./curriculum";
 import { ClassroomConnectExperience } from "./classroom-connect";
 import { EducatorExperience } from "./educator";
 import { EducatorCommerce } from "./educator-commerce";
+import { OpportunityExperience } from "./opportunities";
 import { LicensingExperience, CurriculumPurchase } from "./licensing";
 import { EducatorDelivery, EducatorRegistration } from "./educator-delivery";
 import { CatalogExperience } from "./catalog";
@@ -310,7 +311,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         accountValues.theme === "Dark" || ((accountValues.theme ?? "System") === "System" && media.matches)
           ? "dark"
           : "light";
-      document.documentElement.dataset.density = accountValues.density === "Compact" ? "compact" : "comfortable";
+      document.documentElement.dataset.density = accountValues.density === "Compact" ? "compact" : "standard";
     };
     apply();
     media.addEventListener("change", apply);
@@ -358,7 +359,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 routes.siteHome,
                 routes.organizations,
                 routes.people,
-                routes.siteAgreements,
+                routes.siteOpportunities,
                 routes.programs,
                 routes.deployments,
                 routes.classes,
@@ -383,7 +384,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 routes.billing,
               ]
             : activeRole === "intelligence"
-              ? [routes.intelligence, routes.geography, routes.funding, routes.impact, routes.reports, routes.analysis]
+              ? [routes.intelligence, routes.geography, routes.funding, routes.networkOpportunities, routes.impact, routes.reports, routes.analysis]
               : activeRole === "teaching"
                 ? [routes.teaching, routes.staffAttendance, routes.scoring, routes.calendar, routes.messages]
                 : activeRole === "practice"
@@ -394,6 +395,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                       routes.offerings,
 
                       routes.educatorAgreements,
+                      routes.educatorOpportunities,
                       routes.educatorEarnings,
                       routes.calendar,
                       routes.messages,
@@ -496,6 +498,17 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         state={state}
         update={update}
         go={navigate}
+      />
+    );
+  } else if (
+    route.kind === "networkOpportunities" || route.kind === "siteOpportunities" ||
+    route.kind === "educatorOpportunities" || route.kind === "opportunityDetail"
+  ) {
+    page = (
+      <OpportunityExperience key={path + epoch} kind={route.kind}
+        id={route.kind === "opportunityDetail" ? route.opportunityId : undefined}
+        initialSite={route.kind === "opportunityDetail" ? route.siteId : undefined}
+        state={state} update={update} go={navigate}
       />
     );
   } else if (route.kind === "curriculumPurchase") {
@@ -949,7 +962,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           />
         }
         actions={
-          activeRole === "dashboard" ? <Link href={"#" + routes.notifications.path}>Notification inbox</Link> : undefined
+          <Link href={"#" + routes.notifications.path}>Notification inbox</Link>
         }
         account={
           <Inline wrap={false}>
