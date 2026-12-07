@@ -1353,3 +1353,26 @@ test("organization reporting reconciles local evidence without including indepen
     ["local-congregation"],
   );
 });
+
+test("personal learning records survive reload without changing another learner's record", () => {
+  const seed = initialState();
+  assert.equal(seed.personalLearning.adult?.["demo-finance"]?.length, 4);
+  assert.equal(seed.personalLearning.olderAdult?.["demo-finance"]?.length, 1);
+  assert.deepEqual(seed.ecosystem, {});
+  const next = {
+    ...seed,
+    personalLearning: {
+      ...seed.personalLearning,
+      adult: { ...seed.personalLearning.adult, "demo-community": ["Healthy habits", "Community resources"] },
+    },
+  };
+  const restored = restoreState(JSON.stringify(next));
+  assert.deepEqual(restored.personalLearning, next.personalLearning);
+  assert.deepEqual(restored.ecosystem, seed.ecosystem);
+  assert.deepEqual(restored.personalLearning.olderAdult, seed.personalLearning.olderAdult);
+  assert.deepEqual(resolveRoute("/personal-learning/classes/demo-finance?lesson=budgeting"), {
+    kind: "personalLearningClass",
+    classId: "demo-finance",
+    lesson: "budgeting",
+  });
+});
