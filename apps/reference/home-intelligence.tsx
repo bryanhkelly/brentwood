@@ -8,7 +8,6 @@ import {
   PageHeader,
   Grid,
   Link,
-  Drawer,
   Notice,
   ReportMatrix,
   ReportWorkspace,
@@ -589,6 +588,17 @@ export function ScopedReporting({
           context: context(item.id, item.definition, "Shared fictional ecosystem state"),
         }))}
         visuals={isShcu && reportSection !== "overview" && reportSection !== "participation" ? [] : visuals}
+        detail={(detail??focused)&&breakdown?{
+          id:(detail??focused)!.id,
+          title:(detail??focused)!.label,
+          content:<Stack gap="compact">
+            <Typography as="p" tone="muted">{scope.scope}</Typography>
+            {breakdown.columns.map(column=><Typography key={column.id} as="p">{column.label}: {(detail??focused)!.values[column.id]??"Unavailable"}</Typography>)}
+            <Typography as="p" tone="muted">{breakdown.definition}</Typography>
+            {(detail??focused)!.path&&<Link href={"#"+(detail??focused)!.path}>Open related workspace</Link>}
+          </Stack>,
+          onClear:()=>{setInvestigation(null);setSelection(null);},
+        }:undefined}
         filterSummary={focused ? "Focused: " + focused.label + " · headline totals unchanged" : undefined}
         onReset={focused ? () => setSelection(null) : undefined}
         actions={
@@ -638,21 +648,6 @@ export function ScopedReporting({
           </Stack>
         }
       />
-      <Drawer title={detail?.label ?? "Group details"} open={!!detail} onClose={() => setInvestigation(null)}>
-        {detail && breakdown && (
-          <Stack>
-            <Typography as="p" tone="muted">
-              {scope.scope + " · " + period}
-            </Typography>
-            <Typography as="p">{breakdown.definition}</Typography>
-            <ReportMatrix title="Selected group evidence" columns={breakdown.columns} rows={[detail]} />
-            <Typography as="p" tone="muted">
-              {"Source: " + breakdown.source + " · As of " + asOf}
-            </Typography>
-            {detail.path && <Link href={"#" + detail.path}>Open related workspace</Link>}
-          </Stack>
-        )}
-      </Drawer>
     </>
   );
 }

@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from "react";
 import {
   Button,
-  Drawer,
   Field,
   Grid,
   MetricCard,
@@ -383,6 +382,17 @@ export function CurrentIntelligence({
         activeSection={kind}
         measures={measures.map((row) => ({ ...row, context: context(row) }))}
         visuals={visuals}
+        detail={detail||active||fundingDetail?{
+          id:detail?.id??active?.id??fundingDetail!.id,
+          title:detail?.label??active?.label??fundingDetail!.label,
+          content:<Stack gap="compact">
+            <Typography as="p" tone="muted">{period}</Typography>
+            {(detail??active)&&<><Typography as="p">Registrations: {(detail??active)!.registrations}</Typography><Typography as="p">Reviewed outcomes: {(detail??active)!.completions??"Unavailable"}</Typography></>}
+            {fundingDetail&&currentIntelligence(state,"funding",fundingDetail.id).filter(row=>row.unit==="usd"&&!row.suppressed).map(row=><Typography key={row.id} as="p">{row.label}: {row.value===null?"Unavailable":row.value.toLocaleString("en-US",{style:"currency",currency:"USD"})}</Typography>)}
+            <Typography as="p" tone="muted">Current fictional operational evidence.</Typography>
+          </Stack>,
+          onClear:()=>{setInvestigation(null);setGroup(null);},
+        }:undefined}
         filterSummary={
           kind === "funding" && site !== "all"
             ? "Site: " + scope
@@ -484,57 +494,6 @@ export function CurrentIntelligence({
           </Button>
         }
       />
-      <Drawer
-        title={detail?.label ?? fundingDetail?.label ?? "Reporting evidence"}
-        open={!!detail || !!fundingDetail}
-        onClose={() => setInvestigation(null)}
-      >
-        <Stack>
-          <Typography as="p" tone="muted">
-            {period + " · As of " + asOf}
-          </Typography>
-          {detail && (
-            <>
-              <Typography as="p">
-                Confirmed registration records and reviewed outcomes for this offering. Neither is a distinct
-                network-wide learner count.
-              </Typography>
-              <ReportMatrix
-                title="Selected offering evidence"
-                columns={[
-                  { id: "registrations", label: "Registrations", format: "count" },
-                  { id: "completions", label: "Reviewed outcomes", format: "count" },
-                ]}
-                rows={[
-                  {
-                    id: detail.id,
-                    label: detail.label,
-                    values: { registrations: detail.registrations, completions: detail.completions },
-                  },
-                ]}
-              />
-              <Typography as="p" tone="muted">
-                Source: pilot roster, national offering registration and completion records.
-              </Typography>
-            </>
-          )}
-          {fundingDetail && (
-            <>
-              <Typography as="p">
-                Simulated site-level funding evidence. Commitments, claims and reconciled receipts are separate
-                measures.
-              </Typography>
-              <ReportMatrix
-                title="Selected site evidence"
-                columns={[{ id: "amount", label: "Amount", format: "usd" }]}
-                rows={currentIntelligence(state, "funding", fundingDetail.id)
-                  .filter((row) => row.unit === "usd" && !row.suppressed)
-                  .map((row) => ({ id: row.id, label: row.label, values: { amount: row.value } }))}
-              />
-            </>
-          )}
-        </Stack>
-      </Drawer>
     </>
   );
 }

@@ -82,6 +82,12 @@ export const ConnectedWorkspace:Story={render:()=> <ConnectedWorkspaceExample/>,
  await expect(matrix.getAllByRole("rowheader").map(cell=>cell.textContent)).toEqual(["Digital skills","Financial wellness"]);
  await userEvent.click(canvas.getByRole("button",{name:"Digital skills",exact:true}));
  await expect(canvas.getByRole("button",{name:"Digital skills",exact:true})).toHaveAttribute("aria-pressed","true");
+ await userEvent.click(canvas.getByRole("button",{name:/Registrations 24/}));
+ const explorer=within(canvas.getByRole("complementary",{name:"Analytical explorer"}));
+ await expect(explorer.getByText("Fictional registration records.",{exact:true})).toBeVisible();
+ await expect(canvas.queryByRole("dialog")).not.toBeInTheDocument();
+ await userEvent.click(explorer.getByRole("button",{name:"Collapse analytical explorer"}));
+ await expect(canvas.getByRole("button",{name:"Show explore pane"})).toBeVisible();
  const menu=canvas.getByRole("button",{name:"Actions for Registrations by program"});
  await userEvent.click(menu);
  await userEvent.click(canvas.getByRole("menuitem",{name:"Show as table"}));

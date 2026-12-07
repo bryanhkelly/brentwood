@@ -1,0 +1,3 @@
+# Analytical explorer
+
+Reorganized ReportWorkspace around a responsive contextual explorer with Filters, Reports and Details modes, responsive canvas and nonmodal measure and record inspection. National historical reports consolidate related destinations in Reports, emphasize the primary participation visual and show source-derived observations; explicit source-record drawer remains for wide record tables. Current pilot and scoped role reporting, including SHCU, reuse the same explorer. Existing permanent ecosystem, historical archive, enrollment and other records remain unchanged. Updated interaction and browser acceptance expectations. Source-only revision pending CI and visual review; no new dependency, API or application styling override.

@@ -1,11 +1,10 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { OverflowMenu } from "../ui/menu";
 import { Button } from "../ui/button";
-import { Grid, Inline, Stack, Surface } from "../ui/layout";
+import { Grid, Inline, Stack } from "../ui/layout";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow, TableRowHead } from "../ui/table";
 import { PageFrame, PageHeader } from "./page-frame";
 import { DashboardPanel } from "./dashboard-layout";
-import { Drawer } from "./context-tray";
 import { MetricCard, type MetricCardProps } from "./stat-card";
 import { ReportChart, type ReportChartInteraction } from "./report-chart";
 import type { ReportChartSpec } from "./report-chart-data";
@@ -130,7 +129,7 @@ function ReportMatrixBranch({ children }: { children: ReactNode }) { return <>{c
 
 /** Presentation-only analytical shell. The caller owns filtering, access, aggregation,
  * navigation and persistence. Focus and evidence disclosure are local presentation state. */
-export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period, asOf, sections = [], activeSection, measures, visuals = [], filters, filterSummary, onReset, matrix, actions, footer, notice }: {
+export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period, asOf, sections = [], activeSection, measures, visuals = [], filters, filterSummary, onReset, matrix, actions, footer, notice, detail, highlights = [] }: {
   title: string;
   eyebrow?: string;
   scope: string;
@@ -147,6 +146,10 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
   actions?: ReactNode;
   footer?: ReactNode;
   notice?: ReactNode;
+  /** Caller-owned selected evidence, containing only already authorized information. */
+  detail?: { id: string; title: string; content: ReactNode; onClear?: () => void; onOpenRecords?: () => void };
+  /** Concise observations derived by the owning report, not inferred by the layout. */
+  highlights?: readonly { id: string; label: string; detail: string }[];
 }) {
   const titleId = useId();
   const [focused, setFocused] = useState<string | null>(null);
@@ -155,10 +158,42 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
   const visualHosts = useRef(new Map<string, HTMLDivElement>());
   const focusReturn = useRef<HTMLButtonElement>(null);
   const [evidence, setEvidence] = useState<string | null>(null);
-  const [showEvidence, setShowEvidence] = useState(false);
+  const [visualEvidence, setVisualEvidence] = useState<string | null>(null);
+  const [mode, setMode] = useState<"filters"|"reports"|"details">(filters ? "filters" : sections.length ? "reports" : "details");
+  const [panePreference, setPanePreference] = useState<boolean | null>(null);
+  const [wide, setWide] = useState(false);
+  const workspaceRef = useRef<HTMLDivElement>(null);
+  const paneToggle = useRef<HTMLButtonElement>(null);
+  const paneId = useId();
+  const priorDetail = useRef<string | undefined>(undefined);
+  const paneOpen = panePreference ?? wide;
+  const showPane = (next: "filters"|"reports"|"details") => { setMode(next); setPanePreference(true); };
+  useEffect(() => {
+    const element = workspaceRef.current;
+    if (!element) return;
+    const update = () => setWide(element.getBoundingClientRect().width >= 1000);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    if (detail && detail.id !== priorDetail.current) {
+      setMode("details"); setPanePreference(true); setEvidence(null); setVisualEvidence(null);
+    }
+    priorDetail.current = detail?.id;
+  }, [detail?.id]);
   const formatting = useReportFormatting();
   const measure = measures.find(row => row.id === evidence);
   const visual = visuals.find(row => row.id === focused);
+  const inspectedVisual = visuals.find(row => row.id === visualEvidence);
+  const inspectMeasure = (id: string) => { setEvidence(id); setVisualEvidence(null); showPane("details"); };
+  const inspectVisual = (id: string) => { setVisualEvidence(id); setEvidence(null); showPane("details"); };
+  const interactionFor = (item: ReportWorkspaceVisual): ReportChartInteraction | undefined => item.interaction && ({
+    ...item.interaction,
+    onSelectionChange: id => { item.interaction?.onSelectionChange(id); if (id !== null) inspectVisual(item.id); },
+    onInvestigate: item.interaction.onInvestigate ? id => { inspectVisual(item.id); item.interaction?.onInvestigate?.(id); } : undefined,
+  });
   useEffect(() => {
     if (visual) {
       focusReturn.current?.focus();
@@ -175,64 +210,89 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
     <OverflowMenu label={"Actions for " + item.spec.title} appearance="ghost" items={[
       { id: "expand", label: expanded ? "Return to report" : "Expand visual" },
       { id: "table", label: tableViews.includes(item.id) ? "Show chart" : "Show as table" },
+      { id: "details", label: "Inspect visual" },
       ...(item.interaction?.selectedId ? [{ id: "clear", label: "Clear visual focus" }] : []),
     ]} onSelect={id => {
       if (id === "expand") { if (expanded) setFocused(null); else expand(item.id); }
       if (id === "table") toggleTable(item.id);
+      if (id === "details") inspectVisual(item.id);
       if (id === "clear") item.interaction?.onSelectionChange(null);
     }}/>
   );
   const parsedAsOf = new Date(asOf);
   const dateLabel = Number.isNaN(parsedAsOf.getTime()) ? asOf : new Intl.DateTimeFormat(undefined,{dateStyle:"medium",timeZone:"UTC"}).format(parsedAsOf);
   const value = (row: ReportWorkspaceMeasure) => row.suppressed ? "Suppressed" : formatReportValue(row.value, row.context.unit, {...formatting,currency:row.context.currency});
+  const clearDetails = () => { setEvidence(null); setVisualEvidence(null); detail?.onClear?.(); };
+  const selectedPoint = inspectedVisual && inspectedVisual.spec.kind !== "stacked"
+    ? inspectedVisual.spec.points.find(row => row.id === inspectedVisual.interaction?.selectedId)
+    : undefined;
+  const openSection = (section: ReportWorkspaceSection) => {
+    setFocused(null); lastExpanded.current=null; clearDetails(); section.onOpen();
+  };
   return <PageFrame width="dashboard" aria-labelledby={titleId}>
     <PageHeader titleId={titleId} eyebrow={eyebrow} title={title} subtitle={scope + " · " + period} actions={actions}/>
-    <Stack gap="standard">
-      {sections.length > 0 && <nav aria-label="Intelligence reports"><Inline>
-        {sections.map(section => <Button key={section.id} size="tab" variant={activeSection === section.id ? "local-tab-selected" : "local-tab"} aria-current={activeSection === section.id ? "page" : undefined} onClick={()=>{setFocused(null);lastExpanded.current=null;setEvidence(null);section.onOpen();}}>{section.label}</Button>)}
-      </Inline></nav>}
-      <Surface tone="plain" padding="none" className="border-b border-border pb-3">
-        <Stack gap="compact">
-          <div className="flex flex-wrap items-end gap-x-5 gap-y-3">
-            {filters && <div className="min-w-0 max-w-full flex flex-wrap items-end gap-3 [&>*]:max-w-full [&>*]:min-w-0 [&>.v7-stack]:w-56 [&>.v7-inline>.v7-stack]:w-56 [&>.v7-inline>.v7-stack]:max-w-full [&_select]:min-w-0">{filters}</div>}
-            {onReset && <Button size="sm" variant="ghost" onClick={onReset}>Reset filters</Button>}
-            <div className="ms-auto flex flex-wrap items-center gap-3">
-              <span className="text-xs text-muted-foreground">As of {dateLabel}</span>
-              <Button size="sm" variant="ghost" aria-expanded={showEvidence} onClick={() => setShowEvidence(!showEvidence)}>{showEvidence ? "Hide evidence" : "View evidence"}</Button>
-            </div>
+    <div ref={workspaceRef} className="min-w-0">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+        <div className="min-w-0">
+          <p className="text-sm font-medium">{sections.find(section => section.id === activeSection)?.label ?? "Report"}</p>
+          <p className="text-xs text-muted-foreground">As of {dateLabel}</p>
+          {filterSummary && <p role="status" className="mt-1 text-xs text-muted-foreground">{filterSummary}</p>}
+        </div>
+        <Inline>
+          {onReset && <Button size="sm" variant="ghost" onClick={()=>{clearDetails();onReset();}}>Reset filters</Button>}
+          <Button ref={paneToggle} size="sm" variant="outline" aria-expanded={paneOpen} aria-controls={paneId} onClick={()=>setPanePreference(!paneOpen)}>{paneOpen?"Hide explore pane":"Show explore pane"}</Button>
+        </Inline>
+      </div>
+      <div className={wide&&paneOpen&&!visual?"grid min-w-0 grid-cols-[minmax(0,1fr)_18rem] items-start gap-4":"grid min-w-0 grid-cols-1 gap-3"}>
+        <aside id={paneId} aria-label="Analytical explorer" hidden={!paneOpen||!!visual} className={wide?"min-w-0 col-start-2 row-start-1 sticky top-4 max-h-[calc(100dvh-8rem)] overflow-y-auto border border-border bg-card":"min-w-0 border border-border bg-card"}>
+          <div className="flex items-center justify-between border-b border-border px-3 py-2">
+            <h2 className="text-sm font-semibold">Explore</h2>
+            <Button size="sm" variant="ghost" aria-label="Collapse analytical explorer" onClick={()=>{setPanePreference(false);paneToggle.current?.focus();}}>Close</Button>
           </div>
-          {filterSummary && <p role="status" className="text-xs text-muted-foreground">{filterSummary}</p>}
-        </Stack>
-      </Surface>
-      <Grid columns={4} gap="compact">
-        {measures.map(row => <MetricCard key={row.id} emphasis="hero" asChild label={row.label} value={value(row)} comparison={row.suppressed?undefined:row.comparison} trend={row.suppressed?undefined:row.trend}>
-          <button type="button" aria-haspopup="dialog" onClick={() => setEvidence(row.id)}/>
-        </MetricCard>)}
-      </Grid>
-      {notice && <details className="text-xs text-muted-foreground"><summary className="cursor-pointer py-1 font-medium">About this data</summary><div className="mt-2">{notice}</div></details>}
-      {visual ? <Stack gap="compact">
-        <Inline justify="between"><span className="text-sm font-medium">Visual focus</span><Button ref={focusReturn} variant="outline" size="sm" onClick={() => setFocused(null)}>Return to report</Button></Inline>
-        <ReportChart headingLevel="h2" spec={visual.spec} measureContext={visual.context} interaction={visual.interaction} visualization={tableViews.includes(visual.id)?"table":"chart"} exactValues="visible" headerAction={visualMenu(visual,true)}/>
-      </Stack> : <>
-        {visuals.length > 0 && <Grid columns={2} gap="compact">
-          {visuals.map(item => <div key={item.id} ref={node => { if (node) visualHosts.current.set(item.id,node); else visualHosts.current.delete(item.id); }} className={item.span === "full" ? "min-w-0 col-span-full" : "min-w-0"}>
-            <ReportChart headingLevel="h2" spec={item.spec} measureContext={item.context} interaction={item.interaction} visualization={tableViews.includes(item.id)?"table":"chart"} exactValues="disclosure" compact headerAction={visualMenu(item)}/>
-          </div>)}
-        </Grid>}
-        {matrix}
-      </>}
-      {showEvidence && <DashboardPanel title="Measure evidence" headingLevel="h2">
-        <Table aria-label="Measure evidence" scrollLabel="Measure evidence" density="compact">
-          <TableHeader><TableRow><TableHead>Measure</TableHead><TableHead>Value</TableHead><TableHead>Source</TableHead><TableHead>Details</TableHead></TableRow></TableHeader>
-          <TableBody>{measures.map(row => <TableRow key={row.id}><TableRowHead>{row.label}</TableRowHead><TableCell className="tabular-nums">{value(row)}</TableCell><TableCell>{row.context.source}</TableCell><TableCell><Button variant="ghost" size="sm" aria-label={"Inspect evidence for " + row.label} onClick={() => setEvidence(row.id)}>Inspect</Button></TableCell></TableRow>)}</TableBody>
-        </Table>
-      </DashboardPanel>}
-      {footer}
-    </Stack>
-    <Drawer title={measure?.label ?? "Measure evidence"} open={!!measure} onClose={() => setEvidence(null)}>
-      {measure && <Stack><MetricCard label={measure.label} value={value(measure)}/><ReportMeasureDetails context={measure.context}/>
-        {measure.onOpen && !measure.suppressed && measure.value !== null && <Button onClick={measure.onOpen}>Open related records</Button>}
-      </Stack>}
-    </Drawer>
+          <nav aria-label="Explorer modes" className="flex flex-wrap gap-1 border-b border-border px-2">
+            {(["filters","reports","details"] as const).map(item=><Button key={item} size="tab" variant={mode===item?"local-tab-selected":"local-tab"} aria-pressed={mode===item} onClick={()=>setMode(item)}>{item==="filters"?"Filters":item==="reports"?"Reports":"Details"}</Button>)}
+          </nav>
+          <div className="min-w-0 p-3">
+            {mode==="filters"&&<Stack gap="standard">
+              <div><p className="text-sm font-semibold">Report scope</p><p className="mt-1 break-words text-xs text-muted-foreground">{scope}</p><p className="text-xs text-muted-foreground">{period}</p></div>
+              {filters?<div className="min-w-0 [&_.v7-inline]:flex-col [&_.v7-inline]:items-stretch [&_.v7-stack]:min-w-0 [&_select]:min-w-0">{filters}</div>:<p className="text-sm text-muted-foreground">This report uses its assigned scope. Select a visual or record to explore its evidence.</p>}
+              <div className="border-t border-border pt-3"><p className="text-sm font-semibold">Active selection</p><p className="mt-1 break-words text-xs text-muted-foreground">{filterSummary??"No additional selection"}</p></div>
+            </Stack>}
+            {mode==="reports"&&<nav aria-label="Intelligence reports"><Stack gap="compact">
+              {sections.length?sections.map(section=><Button key={section.id} variant={activeSection===section.id?"secondary":"ghost"} aria-current={activeSection===section.id?"page":undefined} className="w-full justify-start whitespace-normal text-start" onClick={()=>openSection(section)}>{section.label}</Button>):<p className="text-sm text-muted-foreground">This workspace has one report.</p>}
+            </Stack></nav>}
+            {mode==="details"&&<Stack gap="standard">
+              {measure?<><MetricCard surface="plain" label={measure.label} value={value(measure)}/><ReportMeasureDetails context={measure.context}/>{measure.onOpen&&!measure.suppressed&&measure.value!==null&&<Button onClick={measure.onOpen}>Open related records</Button>}</>
+              :detail?<><h3 className="break-words text-base font-semibold">{detail.title}</h3>{detail.content}{detail.onOpenRecords&&<Button variant="outline" onClick={detail.onOpenRecords}>Open source records</Button>}</>
+              :inspectedVisual?<><h3 className="text-base font-semibold">{inspectedVisual.spec.title}</h3>{selectedPoint&&<MetricCard surface="plain" label={selectedPoint.label} value={formatReportValue(selectedPoint.value,inspectedVisual.spec.format??"count",{...formatting,currency:inspectedVisual.spec.currency})}/>}<p className="text-sm text-muted-foreground">{inspectedVisual.spec.description}</p>{inspectedVisual.context&&<ReportMeasureDetails context={inspectedVisual.context}/>}</>
+              :<><p className="text-sm text-muted-foreground">Select a headline measure or visual to inspect its evidence.</p><div className="space-y-1">{measures.map(row=><Button key={row.id} variant="ghost" size="sm" className="w-full justify-start whitespace-normal text-start" aria-label={"Inspect evidence for "+row.label} onClick={()=>inspectMeasure(row.id)}>{row.label}</Button>)}</div></>}
+              {(measure||detail||inspectedVisual)&&<Button size="sm" variant="ghost" onClick={clearDetails}>Clear details</Button>}
+              {notice&&<details className="border-t border-border pt-3 text-xs text-muted-foreground"><summary className="cursor-pointer py-1 font-medium">About this data</summary><div className="mt-2">{notice}</div></details>}
+            </Stack>}
+          </div>
+        </aside>
+        <div className={wide&&paneOpen&&!visual?"min-w-0 col-start-1 row-start-1":"min-w-0"}>
+          <Stack gap="standard">
+            {notice&&<div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground"><span>Illustrative reference evidence</span><Button size="sm" variant="ghost" onClick={()=>{setEvidence(null);setVisualEvidence(null);showPane("details");}}>View evidence</Button></div>}
+            <Grid columns={4} gap="compact">
+              {measures.map(row=><MetricCard key={row.id} emphasis={row.suppressed||row.value===null?"compact":"hero"} asChild label={row.label} value={value(row)} comparison={row.suppressed?undefined:row.comparison} trend={row.suppressed?undefined:row.trend}><button type="button" onClick={()=>inspectMeasure(row.id)}/></MetricCard>)}
+            </Grid>
+            {!visual&&highlights.length>0&&<div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-3 border-y border-border py-3">
+              {highlights.map(item=><div key={item.id} className="min-w-0 border-s-2 border-primary ps-3"><p className="text-sm font-semibold">{item.label}</p><p className="mt-1 text-xs text-muted-foreground">{item.detail}</p></div>)}
+            </div>}
+            {visual?<Stack gap="compact">
+              <Inline justify="between"><span className="text-sm font-medium">Visual focus</span><Button ref={focusReturn} variant="outline" size="sm" onClick={()=>setFocused(null)}>Return to report</Button></Inline>
+              <ReportChart headingLevel="h2" spec={visual.spec} measureContext={visual.context} interaction={interactionFor(visual)} visualization={tableViews.includes(visual.id)?"table":"chart"} exactValues="visible" headerAction={visualMenu(visual,true)}/>
+            </Stack>:<>
+              {visuals.length>0&&<div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] gap-3">
+                {visuals.map(item=><div key={item.id} ref={node=>{if(node)visualHosts.current.set(item.id,node);else visualHosts.current.delete(item.id);}} className={item.span==="full"?"min-w-0 col-span-full":"min-w-0"}><ReportChart headingLevel="h2" spec={item.spec} measureContext={item.context} interaction={interactionFor(item)} visualization={tableViews.includes(item.id)?"table":"chart"} exactValues="disclosure" compact headerAction={visualMenu(item)}/></div>)}
+              </div>}
+              {matrix}
+              {footer}
+            </>}
+          </Stack>
+        </div>
+      </div>
+    </div>
   </PageFrame>;
 }

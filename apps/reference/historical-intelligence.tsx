@@ -81,6 +81,7 @@ export function HistoricalIntelligence({
   const [section, setSection] = useState("trends");
   const [cohortCell, setCohortCell] = useState<{ rowId: string; columnId: string } | null>(null);
   const [recordPage, setRecordPage] = useState(0);
+  const [recordsOpen, setRecordsOpen] = useState(false);
   const report = historicalReport(window, programs);
   const cohorts = historyCohorts(window, programs);
   const cohort = cohorts.find((row) => row.id === cohortCell?.rowId);
@@ -95,6 +96,7 @@ export function HistoricalIntelligence({
   const currentPage = Math.min(recordPage, Math.max(0, Math.ceil(sourceRecords.length / pageSize) - 1));
   const inspectMonth = (id: string, programId: string | null = null) => {
     setRecordPage(0);
+    setRecordsOpen(false);
     setEvidenceProgram(programId);
     setInvestigate(id);
   };
@@ -144,6 +146,7 @@ export function HistoricalIntelligence({
     }));
   const visuals: ReportWorkspaceVisual[] = [metrics[0], metrics[4]].map((metric) => ({
     id: metric.id,
+    span: metric.id === "registrations" ? "full" : "half",
     spec: {
       kind: "trend",
       title: metric.label + " by month",
@@ -168,7 +171,7 @@ export function HistoricalIntelligence({
   }));
   visuals.push({
     id: "volume-rate",
-    span: "full",
+    span: "half",
     spec: {
       kind: "scatter",
       title: "Registration volume and completion rate",
@@ -246,16 +249,16 @@ export function HistoricalIntelligence({
         asOf={archiveAsOf}
         measures={measures}
         sections={[
-          { id: "trends", label: "Trends" },
-          { id: "programs", label: "Program comparison" },
-          { id: "cohorts", label: "Repeat participation" },
-        ].map((item) => ({
-          ...item,
-          onOpen: () => {
-            setSection(item.id);
-            setInvestigate(null);
-          },
-        }))}
+          ...[
+            { id: "trends", label: "Participation trends" },
+            { id: "programs", label: "Program comparison" },
+            { id: "cohorts", label: "Repeat participation" },
+          ].map(item=>({...item,onOpen:()=>{setSection(item.id);setInvestigate(null);setRecordsOpen(false);}})),
+          {id:"operations",label:"Operational performance",onOpen:()=>onNavigate(routes.reports.path)},
+          {id:"outcomes",label:"Learning outcomes",onOpen:()=>onNavigate(routes.impact.path)},
+          {id:"geography",label:"Geographic reach",onOpen:()=>onNavigate(routes.geography.path)},
+          {id:"funding",label:"Partnerships & funding",onOpen:()=>onNavigate(routes.funding.path)},
+        ]}
         activeSection={section}
         visuals={
           section === "trends"
@@ -264,25 +267,23 @@ export function HistoricalIntelligence({
               ? [...programVisuals, ...(bridge ? [{ ...bridge, span: "full" as const }] : [])]
               : []
         }
-        actions={
-          <Inline>
-            <Button variant="outline" onClick={onReturn}>
-              Current pilot
-            </Button>
-            <Button variant="ghost" onClick={() => onNavigate(routes.reports.path)}>
-              Operations
-            </Button>
-            <Button variant="ghost" onClick={() => onNavigate(routes.impact.path)}>
-              Outcomes
-            </Button>
-            <Button variant="ghost" onClick={() => onNavigate(routes.geography.path)}>
-              Geography
-            </Button>
-            <Button variant="ghost" onClick={() => onNavigate(routes.funding.path)}>
-              Funding
-            </Button>
-          </Inline>
-        }
+        actions={<Button variant="outline" onClick={onReturn}>Current pilot</Button>}
+        highlights={[
+          {id:"participation",label:report.current.registrations.toLocaleString()+" registrations",detail:report.prior ? (report.current.registrations-report.prior.registrations).toLocaleString()+" net change versus the preceding equal period." : "No equal-length preceding period is available."},
+          {id:"outcomes",label:report.current.reviewed.toLocaleString()+" reviewed completions",detail:report.current.rate===null?"Completion rate unavailable.":report.current.rate.toFixed(1)+"% of registrations have reviewed completion decisions."},
+        ]}
+        detail={inspected||selected?{
+          id:(evidenceProgram??"all")+":"+(inspected??selected)!.id,
+          title:(inspected??selected)!.label,
+          content:<Stack gap="compact">
+            <Typography as="p" tone="muted">{evidenceProgram?historyPrograms.find(program=>program.id===evidenceProgram)?.label:scope}</Typography>
+            <Typography as="p">Registrations: {(inspected?evidenceTotals:selected!).registrations}</Typography>
+            <Typography as="p">Reviewed completions: {(inspected?evidenceTotals:selected!).reviewed}</Typography>
+            <Typography as="p" tone="muted">Fictional closed cohort records. Period totals remain unchanged.</Typography>
+          </Stack>,
+          onClear:()=>{setInvestigate(null);setMonth(null);setRecordsOpen(false);},
+          onOpenRecords:()=>{if(!inspected&&selected)inspectMonth(selected.id);setRecordsOpen(true);},
+        }:undefined}
         notice={
           <Notice>
             Separate fictional historical cohorts, December 2025 through November 2026. These records are not live pilot
@@ -295,6 +296,7 @@ export function HistoricalIntelligence({
               <Select
                 value={String(window)}
                 onChange={(event) => {
+                  setRecordsOpen(false);
                   setWindow(event.target.value === "3" ? 3 : event.target.value === "12" ? 12 : 6);
                   setMonth(null);
                   setInvestigate(null);
@@ -311,6 +313,7 @@ export function HistoricalIntelligence({
                 options={historyPrograms.map((program) => ({ value: program.id, label: program.label }))}
                 value={programs}
                 onValueChange={(ids) => {
+                  setRecordsOpen(false);
                   setPrograms(ids);
                   setCohortCell(null);
                   setRecordPage(0);
@@ -323,6 +326,7 @@ export function HistoricalIntelligence({
         }
         filterSummary={selected ? "Focused month: " + selected.label + " · period totals unchanged" : undefined}
         onReset={() => {
+          setRecordsOpen(false);
           setWindow(6);
           setPrograms([]);
           setMonth(null);
@@ -469,7 +473,7 @@ export function HistoricalIntelligence({
           </Stack>
         }
       />
-      <Drawer title={inspected?.label ?? "Monthly evidence"} open={!!inspected} onClose={() => setInvestigate(null)}>
+      <Drawer title={inspected?.label ?? "Monthly evidence"} open={!!inspected && recordsOpen} onClose={() => setRecordsOpen(false)}>
         {inspected && (
           <Stack>
             <Typography as="p">
