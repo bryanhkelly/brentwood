@@ -32,6 +32,8 @@ import { personas, type Persona } from "./persona";
 import {
   calendarOccurrences,
   commonAvailability,
+  calendarBusyInterval,
+  overlappingCalendarEntries,
   exportCalendarIcs,
   respondToCalendarEvent,
   restoreCalendarEvents,
@@ -181,7 +183,7 @@ export function projectCalendar(state: PilotState, persona: Persona, includeDisc
   const learning = ["dashboard", "family", "teaching", "registrar", "siteHome"].includes(persona);
   const academic = ["dashboard", "family", "teaching", "registrar", "siteHome"].includes(persona);
   const rows: Entry[] = [];
-  if (persona === "adult" || persona === "olderAdult") {
+  if (persona === "adult" || persona === "olderAdult" || persona === "teaching") {
     const placements = state.personalLearning[persona] ?? {};
     for (const offering of personalLearningOfferings) {
       if (!offering.schedule) continue;
@@ -377,6 +379,7 @@ export function projectCalendar(state: PilotState, persona: Persona, includeDisc
         endMinute: event.allDay ? undefined : minute(event.end),
         allDay: event.allDay,
         cancelled: event.cancelled,
+        blocksTime: !event.cancelled && (event.owner === persona || event.responses?.[persona] === "accepted"),
         sourceLabel: "Personal",
       })),
     ),
@@ -518,41 +521,16 @@ export function ReferenceCalendar({
     (event) => event.id === selected?.seriesId,
   );
   const personal = related?.owner === persona ? related : undefined;
-  const conflicts =
-    visibleDraft && !visibleDraft.allDay
-      ? events.filter(
-          (event) =>
-            !event.cancelled &&
-            event.blocksTime !== false &&
-            event.seriesId !== visibleDraft.id &&
-            event.date === visibleDraft.date &&
-            event.startMinute !== undefined &&
-            event.endMinute !== undefined &&
-            minute(visibleDraft.start) < event.endMinute &&
-            minute(visibleDraft.end) > event.startMinute,
-        )
-      : [];
+  const conflicts = visibleDraft ? overlappingCalendarEntries(events, visibleDraft) : [];
   const participants = visibleDraft
     ? [persona, ...visibleDraft.invitees].map((participant) => ({
         id: participant,
         name: personaNames[participant],
         busy: projectCalendar(state, participant)
-          .filter(
-            (entry) =>
-              entry.date === visibleDraft.date &&
-              !entry.cancelled &&
-              entry.blocksTime !== false &&
-              entry.seriesId !== visibleDraft.id &&
-              !entry.title.endsWith(" (Declined)") &&
-              entry.sourceLabel !== "Observances",
-          )
-          .flatMap((entry) =>
-            entry.allDay
-              ? [{ start: 0, end: 1440 }]
-              : entry.startMinute !== undefined && entry.endMinute !== undefined
-                ? [{ start: entry.startMinute, end: entry.endMinute }]
-                : [],
-          ),
+          .flatMap((entry) => {
+            const interval = calendarBusyInterval(entry, visibleDraft.date, visibleDraft.id);
+            return interval ? [interval] : [];
+          }),
       }))
     : [];
   const duration = visibleDraft ? minute(visibleDraft.end) - minute(visibleDraft.start) : 0;

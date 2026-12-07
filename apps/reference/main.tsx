@@ -1231,7 +1231,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         event.isComposing ||
         searchOpen ||
         pendingAccountAction ||
-        document.querySelector('dialog[open], [role="dialog"][aria-modal="true"], [role="menu"]')
+        document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]:not([hidden]), [role="menu"]:popover-open')
       )
         return;
       event.preventDefault();
@@ -1633,10 +1633,12 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         actionLabel={registered ? "Open my class" : personal ? "Confirm free registration" : "View registration"}
         onContinue={() => {
           if (personal) registerPersonal();
-          else navigate(demoRegistrationPath(offering.id));
+          else if (activeRole === "dashboard") navigate(demoRegistrationPath(offering.id));
         }}
         registrationAction={
-          personal && !registered ? (
+          !personal && activeRole !== "dashboard" ? (
+            <Notice>Registration is unavailable for this demonstration identity.</Notice>
+          ) : personal && !registered ? (
             <LearningPreferenceRegistration
               key={activeRole + offering.id}
               profile={learningPreferences}

@@ -234,3 +234,43 @@ export function commonAvailability(
     ),
   );
 }
+
+/** Shared busy-time rules for conflict warnings and participant availability. */
+type CalendarBusyEntry = {
+  date: string;
+  seriesId?: string;
+  cancelled?: boolean;
+  blocksTime?: boolean;
+  allDay?: boolean;
+  startMinute?: number;
+  endMinute?: number;
+  sourceLabel?: string;
+};
+
+export function calendarBusyInterval(entry: CalendarBusyEntry, date: string, excludeSeriesId?: string) {
+  if (
+    entry.date !== date ||
+    entry.cancelled ||
+    entry.blocksTime === false ||
+    (excludeSeriesId !== undefined && entry.seriesId === excludeSeriesId) ||
+    entry.sourceLabel === "Observances"
+  )
+    return undefined;
+  if (entry.allDay) return { start: 0, end: 1440 };
+  if (entry.startMinute === undefined || entry.endMinute === undefined || entry.endMinute <= entry.startMinute)
+    return undefined;
+  return { start: entry.startMinute, end: entry.endMinute };
+}
+
+export function overlappingCalendarEntries<T extends CalendarBusyEntry>(entries: readonly T[], draft: PersonalCalendarEvent) {
+  const clockMinute = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
+  const start = draft.allDay ? 0 : clockMinute(draft.start);
+  const end = draft.allDay ? 1440 : clockMinute(draft.end);
+  const dates = calendarOccurrences(draft).map((occurrence) => occurrence.date);
+  if (end <= start) return [];
+  return entries.filter((entry) => {
+    if (!dates.includes(entry.date)) return false;
+    const interval = calendarBusyInterval(entry, entry.date, draft.id);
+    return interval !== undefined && start < interval.end && end > interval.start;
+  });
+}

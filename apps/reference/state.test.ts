@@ -2765,3 +2765,36 @@ test("public attribution and shared-class notifications use the same institution
     ),
   );
 });
+
+test("calendar conflicts use commitment status, all-day blocks and recurrence consistently", async () => {
+  const { calendarBusyInterval, overlappingCalendarEntries } = await import("./calendar-state.ts");
+  const day = "2026-12-07";
+  const draft = {
+    id: "personal-1",
+    owner: "adult" as const,
+    title: "New commitment",
+    description: "",
+    date: day,
+    start: "10:00",
+    end: "11:00",
+    invitees: [],
+    cancelled: false,
+    repeat: "weekly" as const,
+    count: 2,
+  };
+  const entries = [
+    { id: "confirmed", date: day, startMinute: 600, endMinute: 660 },
+    { id: "available-class", date: day, startMinute: 600, endMinute: 660, blocksTime: false },
+    { id: "declined", date: day, startMinute: 600, endMinute: 660, blocksTime: false },
+    { id: "own-series", date: day, allDay: true, seriesId: draft.id },
+    { id: "holiday", date: day, allDay: true, sourceLabel: "Observances" },
+    { id: "later-in-series", date: "2026-12-14", allDay: true },
+    { id: "adjacent", date: day, startMinute: 660, endMinute: 720 },
+  ];
+  assert.deepEqual(
+    overlappingCalendarEntries(entries, draft).map((entry) => entry.id),
+    ["confirmed", "later-in-series"],
+  );
+  assert.equal(calendarBusyInterval(entries[1]!, day), undefined);
+  assert.deepEqual(calendarBusyInterval(entries[5]!, "2026-12-14"), { start: 0, end: 1440 });
+});
