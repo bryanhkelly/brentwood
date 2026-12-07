@@ -1228,6 +1228,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     title: pilotClass.title,
     description: pilotClass.description,
     next: pilotLessons.find((lesson) => !state.completed.includes(lesson.id))?.title,
+    resumeHref: "#" + classPath(pilotClass.id, { lesson: pilotLessons.find((lesson) => !state.completed.includes(lesson.id))?.id }),
+    instructors: [pilotClass.instructor.name],
+    delivery: pilotClass.delivery,
     openAllowed: true,
     progress: { ...result, description: result.value + " of " + result.max + " sessions completed" },
   };
@@ -1235,6 +1238,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     .filter((offering) => Object.hasOwn(state.ecosystem, offering.id))
     .map((offering) => {
       const completed = state.ecosystem[offering.id] ?? [];
+      const next = offering.lessons.find((lesson) => !completed.includes(lesson));
       return {
         id: offering.id,
         href: "#" + classPath(offering.id),
@@ -1245,7 +1249,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         organizationImageSrc: offeringProfileBrand(offering).institutionImageSrc,
         imageSrc: offeringProfileBrand(offering).imageSrc,
         participation: offering.id === "demo-secondary" ? "Academic learning" : "Noncredit learning",
-        next: offering.lessons.find((lesson) => !completed.includes(lesson)),
+        next,
+        resumeHref: next ? "#" + classPath(offering.id, { lesson: demoLessonId(next) }) : undefined,
+        instructors: publicOfferingRelationships(offering.id).faculty.map((person) => person.name),
+        scheduledDate: offering.schedule ? learningScheduleLabel(offering) : undefined,
         openAllowed: true,
         progress: {
           value: completed.length,
@@ -1273,6 +1280,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       dates: "Starts " + offering.start,
       delivery: "Independent study",
       next: next?.title,
+      resumeHref: next ? "#" + classPath(offering.id, { lesson: next.id }) : undefined,
       openAllowed: true,
       progress: {
         value: completed.length,
@@ -1435,6 +1443,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     .filter((offering) => Object.hasOwn(personalPlacements, offering.id))
     .map((offering) => {
       const completed = personalPlacements[offering.id] ?? [];
+      const next = offering.lessons.find((lesson) => !completed.includes(lesson));
       return {
         id: offering.id,
         title: offering.title,
@@ -1445,12 +1454,13 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         imageSrc: offeringProfileBrand(offering).imageSrc,
         participation: "Noncredit learning",
         description: offering.description,
-        next: offering.lessons.find((lesson) => !completed.includes(lesson)),
+        next,
+        resumeHref: next ? "#" + personalLearningPath(offering.id) + "?" + new URLSearchParams({ lesson: demoLessonId(next) }) : undefined,
         dates: offering.schedule ? learningScheduleLabel(offering) : "December 2026",
         delivery: offering.delivery,
         scheduledDate: offering.schedule ? learningScheduleLabel(offering) : undefined,
         instructors: publicOfferingRelationships(offering.id).faculty.map((person) => person.name),
-        progress: { value: completed.length, max: offering.lessons.length },
+        progress: { value: completed.length, max: offering.lessons.length, description: completed.length + " of " + offering.lessons.length + " activities completed" },
         status:
           completed.length === offering.lessons.length
             ? { label: "Completed", tone: "success" as const }
