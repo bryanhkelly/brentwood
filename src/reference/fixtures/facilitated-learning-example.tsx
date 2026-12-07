@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { initialClassroom, type ClassroomProjection } from "./classroom-state";
 import {
   Button,
   FacilitatorSessionPage,
@@ -166,13 +167,29 @@ export function Prompt() {
     </Stack>
   );
 }
-export function FacilitatorSessionExample() {
-  const [offer, setOffer] = useState<PairingOffer>({
-    kind: "active",
-    code: "DEMO-ABCDE",
-    expiresLabel: "10:30 AM",
-    qr: { kind: "failed", detail: "QR rendering unavailable. Enter the code manually." },
-  });
+export function FacilitatorSessionExample({
+  projection,
+  onProjectionChange,
+  onOpenDisplay,
+}: {
+  projection?: ClassroomProjection;
+  onProjectionChange?: (value: ClassroomProjection) => void;
+  onOpenDisplay?: () => void;
+} = {}) {
+  const [localProjection, setLocalProjection] = useState(initialClassroom);
+  const current = projection ?? localProjection;
+  function change(patch: Partial<ClassroomProjection>) {
+    const next = { ...current, ...patch };
+    if (onProjectionChange) onProjectionChange(next);
+    else setLocalProjection(next);
+  }
+  const offer: PairingOffer = current.join
+    ? {
+        kind: "active",
+        ...current.join,
+        qr: { kind: "failed", detail: "QR rendering unavailable. Enter the code manually." },
+      }
+    : { kind: "expired", detail: "Pairing code expired." };
   const [code, setCode] = useState("");
   const [connection, setConnection] = useState<ClassroomConnectionState>({ kind: "not-connected" });
   const [command, setCommand] = useState<PairingCommandState>({ kind: "idle" });
@@ -187,8 +204,7 @@ export function FacilitatorSessionExample() {
       subtitle="Digital skills workshop · local simulation"
       pairing={{
         offer,
-        onGenerate: () =>
-          setOffer({ kind: "active", code: "DEMO-FGHIJ", expiresLabel: "10:45 AM", qr: { kind: "idle" } }),
+        onGenerate: () => change({ join: { code: "DEMO-FGHIJ", expiresLabel: "10:45 AM" } }),
       }}
       connection={{
         code,
@@ -232,18 +248,39 @@ export function FacilitatorSessionExample() {
         command: release,
         canRelease: true,
         valid: draft.prompt.trim().length >= 5,
-        onRelease: () => setRelease({ kind: "accepted", detail: "Prompt release accepted." }),
+        onRelease: () => {
+          setRelease({ kind: "accepted", detail: "Prompt release accepted." });
+          change({
+            prompt: {
+              text: draft.prompt.trim(),
+              ...(draft.kind === "single"
+                ? { choices: draft.choices.split("\n").map((choice) => choice.trim()).filter(Boolean) }
+                : {}),
+            },
+          });
+        },
       }}
       actions={
-        <Button variant="outline" onClick={() => setOffer({ kind: "expired", detail: "Pairing code expired." })}>
-          Observe expiry
-        </Button>
+        <>
+          <Button variant="outline" onClick={() => change({ join: null })}>
+            Observe expiry
+          </Button>
+          {current.prompt && (
+            <Button variant="outline" onClick={() => change({ prompt: null })}>
+              Close question
+            </Button>
+          )}
+          {onOpenDisplay && <Button onClick={onOpenDisplay}>Open classroom display</Button>}
+        </>
       }
     />
   );
 }
 
-export function ClassroomDisplayExample({ onExit }: { onExit?: () => void } = {}) {
+export function ClassroomDisplayExample({
+  onExit,
+  projection,
+}: { onExit?: () => void; projection?: ClassroomProjection } = {}) {
   const [state, setState] = useState<PresentationDisplayState>({
     kind: "activation-required",
     detail: "A local gesture is needed to open this display.",
@@ -251,8 +288,8 @@ export function ClassroomDisplayExample({ onExit }: { onExit?: () => void } = {}
   return (
     <ClassroomDisplayPage
       state={state}
-      join={{ code: "DEMO-ABCDE", expiresLabel: "10:30 AM" }}
-      prompt={{ text: "Public lesson prompt", choices: ["Yes", "No"] }}
+      join={projection ? (projection.join ?? undefined) : { code: "DEMO-ABCDE", expiresLabel: "10:30 AM" }}
+      prompt={projection ? (projection.prompt ?? undefined) : { text: "Public lesson prompt", choices: ["Yes", "No"] }}
       onActivate={() => setState({ kind: "ready" })}
       onRecheck={() => setState({ kind: "activation-required", detail: "Reopen the display." })}
       onExit={onExit}

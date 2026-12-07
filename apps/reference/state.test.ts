@@ -146,3 +146,16 @@ test("site capacity and completion records derive from shared evidence", async (
   const complete = ["practice", "apply", "review"].reduce(completeActivity, seed);
   assert.equal(credentialProjection({ ...complete, completionAwarded: true }).length, 1);
 });
+
+test("public classroom projection survives reload without private data", () => {
+  const state = initialState();
+  const classroom = {
+    join: null,
+    prompt: { text: "Which source is reliable?", choices: ["First", "Second"] },
+  };
+  const restored = restoreState(JSON.stringify({ ...state, classroom: { ...classroom, answers: ["private"] } }));
+  assert.deepEqual(restored.classroom, classroom);
+  assert.deepEqual(restoreState(JSON.stringify(state)), state);
+  const invalid = restoreState(JSON.stringify({ ...state, classroom: { join: { code: "real-code" }, prompt: 42 } }));
+  assert.deepEqual(invalid.classroom, { join: null, prompt: null });
+});

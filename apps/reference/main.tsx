@@ -28,7 +28,10 @@ import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-lea
 import { classPath, resolveRoute, routes, staffClassPath } from "./routes";
 import { StaffClass, StaffHome } from "./staff";
 import { extendedPages } from "./extended";
-import { ClassroomDisplayExample } from "../../src/reference/fixtures/facilitated-learning-example";
+import {
+  ClassroomDisplayExample,
+  FacilitatorSessionExample,
+} from "../../src/reference/fixtures/facilitated-learning-example";
 import { InstitutionalSettings } from "./settings";
 import { Participation } from "./participation";
 import { StudentCare } from "./student-care";
@@ -454,6 +457,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     page = <Participation key={route.kind + epoch} kind={route.kind} state={state} update={update} go={navigate} />;
   } else if (route.kind === "settings") {
     page = <InstitutionalSettings key={epoch} state={state} update={update} />;
+  } else if (route.kind === "session") {
+    page = (
+      <FacilitatorSessionExample
+        key={epoch}
+        projection={state.classroom}
+        onProjectionChange={(classroom) => update({ ...state, classroom })}
+        onOpenDisplay={() => navigate(routes.display.path)}
+      />
+    );
   } else if (isExtended) {
     const Experience = extendedPages[route.kind as keyof typeof extendedPages];
     page = <Experience key={route.kind + epoch} />;
@@ -505,7 +517,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     );
   }
 
-  if (route.kind === "display") return <ClassroomDisplayExample onExit={() => navigate(routes.session.path)} />;
+  if (route.kind === "display")
+    return <ClassroomDisplayExample projection={state.classroom} onExit={() => navigate(routes.session.path)} />;
 
   return (
     <ProductShell

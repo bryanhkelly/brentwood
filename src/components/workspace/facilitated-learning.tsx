@@ -7,9 +7,8 @@ import { Textarea } from "../ui/textarea";
 import { AssessmentResponseField, type AssessmentQuestion, type AssessmentResponse } from "./education-records";
 import { Grid, Stack, Inline, Surface } from "../ui/layout";
 import { PageFrame, PageHeader } from "./page-frame";
-import { Panel } from "./workspace-panel";
 import { Typography } from "../ui/typography";
-import { StatusBadge, type StatusTone } from "./workspace-panel";
+import { Panel, StatusBadge, type StatusTone } from "./workspace-panel";
 import { Notice } from "./notice";
 import { QRCodePanel, type QRCodeState } from "./link-sharing";
 import { useBrentwood } from "../ui/provider";
@@ -514,7 +513,6 @@ export function ClassroomPromptResponse({
     </Surface>
   );
 }
-
 
 export type FacilitatorSessionPageProps = {
   title?: string;
