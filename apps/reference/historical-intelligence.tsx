@@ -248,13 +248,14 @@ export function HistoricalIntelligence({
   return (
     <>
       <ReportWorkspace
-        title="Participation trends"
+        title={section === "programs" ? "Program comparison" : section === "cohorts" ? "Repeat participation" : "Participation trends"}
         eyebrow="Intelligence · fictional archive"
         scope={scope}
         period={period}
         asOf={archiveAsOf}
         measures={measures}
         sections={[
+          { id: "overview", label: "Overview", onOpen: () => onNavigate(routes.intelligence.path) },
           ...[
             { id: "trends", label: "Participation trends" },
             { id: "programs", label: "Program comparison" },
@@ -363,6 +364,7 @@ export function HistoricalIntelligence({
                 onValueChange={(ids) => {
                   setRecordsOpen(false);
                   setPrograms(ids);
+                  setMonth(null);
                   setEvidenceProgram(null);
                   setCohortCell(null);
                   setRecordPage(0);

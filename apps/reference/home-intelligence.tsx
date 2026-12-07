@@ -499,7 +499,7 @@ export function ScopedReporting({
         }))
       : [];
   const shcuSections = [
-    { id: "overview", label: "Overview", ids: ["reach", "registrations", "classes", "available", "started"] },
+    { id: "overview", label: "Overview", ids: ["reach", "registrations", "classes", "started"] },
     {
       id: "participation",
       label: "Participation",
@@ -524,8 +524,9 @@ export function ScopedReporting({
       "Nested placement stages; activity completion is not official completion.",
       "SHCU reference placements and learning activity",
     );
-    visuals.push({
+    visuals.unshift({
       id: "participation-funnel",
+      span: "full",
       context: measureContext,
       spec: {
         kind: "funnel",
@@ -592,6 +593,14 @@ export function ScopedReporting({
           context: context(item.id, item.definition, "Shared fictional ecosystem state"),
         }))}
         visuals={isShcu && reportSection !== "overview" && reportSection !== "participation" ? [] : visuals}
+        highlights={isShcu && reportSection === "overview" ? (() => {
+          const { registrations, started, finished, capacity } = shcuParticipation(state);
+          return [
+            { id: "engagement", label: "Learning activity", detail: started.length + " of " + registrations.length + " registrations have started; " + finished.length + " have completed all activities." },
+            { id: "capacity", label: "Available learning places", detail: Math.max(0, capacity - registrations.length) + " published seats remain available in this snapshot." },
+            { id: "evidence", label: "Outcome evidence", detail: "Reviewed completion, attendance and credentials are not yet available in this demonstration." },
+          ];
+        })() : undefined}
         detail={
           (detail ?? focused) && breakdown
             ? {

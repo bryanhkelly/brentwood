@@ -1,0 +1,3 @@
+# Intelligence showcase: shared workspace and executive reporting
+
+Moved report navigation into the main report canvas and restricted the shared explorer to filters and contextual evidence. Replaced the separate national executive dashboard with the canonical ReportWorkspace, archive-backed period/program filters, coordinated month/program selection, comparisons, sparklines, observations and matrix totals. Kept current activity separate and withheld incomplete aggregate outcomes. Refined SHCU overview hierarchy without fabricating evidence. Updated browser expectations for visible navigation and executive filtering. No Ask changes, design overrides, backend changes or new dependencies. Source revision; CI and rendered acceptance must be verified.

@@ -48,7 +48,6 @@ export async function verifyIntelligence(page, origin, verifySurface) {
   await table("SHCU class participation").waitFor();
   assert.equal(await report.getByText("National Leadership Initiative", { exact: true }).count(), 0);
   await verifySurface("intelligence-shcu-overview");
-  await page.getByRole("button", { name: "Reports", exact: true }).click();
   await page.getByRole("button", { name: "Outcomes", exact: true }).click();
   await report.getByRole("button", { name: /Reviewed completions.*Unavailable/ }).waitFor();
   await verifySurface("intelligence-shcu-outcomes");
@@ -66,7 +65,12 @@ export async function verifyIntelligence(page, origin, verifySurface) {
   await heading("National executive overview").waitFor();
   await heading("Participation and reviewed outcomes").waitFor();
   await heading("Current participation").waitFor();
-  assert.equal(await report.getByRole("navigation", { name: "Intelligence reports" }).count(), 0);
+  const nationalNav = report.getByRole("navigation", { name: "Intelligence reports" });
+  await nationalNav.getByRole("button", { name: "Overview", exact: true }).waitFor();
+  assert.equal(await nationalNav.getByRole("button", { name: "Overview", exact: true }).getAttribute("aria-current"), "page");
+  await page.getByRole("combobox", { name: "Reporting period" }).selectOption("3");
+  await report.getByText("2026-09 to 2026-11", { exact: false }).first().waitFor();
+  await page.getByRole("combobox", { name: "Reporting period" }).selectOption("6");
   await verifySurface("intelligence-national-overview");
   // National archive: view mode and expansion are local; filters survive.
   await go("/reports/participation");
@@ -100,7 +104,6 @@ export async function verifyIntelligence(page, origin, verifySurface) {
     await exact.getByRole("button", { name: "Focus 2026-11", exact: true }).getAttribute("aria-pressed"),
     "true",
   );
-  await explorer.getByRole("button", { name: "Reports", exact: true }).click();
   await page.getByRole("button", { name: "Program comparison", exact: true }).click();
   const decomposition = table("Program and month decomposition");
   await decomposition.getByRole("button", { name: "Expand Digital skills initiative", exact: true }).click();
@@ -114,7 +117,6 @@ export async function verifyIntelligence(page, origin, verifySurface) {
   await verifySurface("intelligence-history-source-records");
   await drawer.getByRole("button", { name: "Close 2026-11", exact: true }).click();
   await verifySurface("intelligence-history-programs");
-  await explorer.getByRole("button", { name: "Reports", exact: true }).click();
   await page.getByRole("button", { name: "Repeat participation", exact: true }).click();
   await table("Repeat registration by first observed cohort exact values").waitFor();
   await verifySurface("intelligence-history-cohorts");

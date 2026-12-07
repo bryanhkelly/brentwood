@@ -2,12 +2,6 @@ import { useState } from "react";
 import {
   Button,
   Field,
-  Grid,
-  MetricCard,
-  DashboardPanel,
-  PageFrame,
-  PageHeader,
-  ReportChart,
   Notice,
   ReportMatrix,
   ReportWorkspace,
@@ -22,7 +16,7 @@ import { ecosystemOfferings } from "./ecosystem-state";
 import { enrolledPeople, leadershipConfirmed, offeringCompletion, type PilotState } from "./state";
 import { routes } from "./routes";
 import { HistoricalIntelligence } from "./historical-intelligence";
-import { historicalReport } from "./intelligence-history";
+import { ExecutiveIntelligenceOverview } from "./executive-intelligence-overview";
 
 const titles: Record<IntelligenceKind, string> = {
   intelligence: "National executive intelligence",
@@ -194,139 +188,12 @@ export function CurrentIntelligence({
     }
   }
   if (kind === "intelligence") {
-    const archive = historicalReport(6, []);
-    const rate = archive.current.rate;
-    const prior = archive.prior;
-    const periodLabel = "Jun–Nov 2026 · fictional historical cohorts";
-    return (
-      <PageFrame width="dashboard">
-        <PageHeader
-          title="National executive overview"
-          subtitle={periodLabel}
-          actions={
-            <Button
-              onClick={() => {
-                setPilotAnalysis(false);
-                go(routes.analysis.path);
-              }}
-            >
-              Open Intelligence
-            </Button>
-          }
-        />
-        <Stack gap="standard">
-          <Grid columns={4} gap="compact">
-            <MetricCard
-              emphasis="hero"
-              label="Registrations"
-              value={archive.current.registrations}
-              comparison={{
-                current: archive.current.registrations,
-                prior: prior?.registrations ?? null,
-                basis: "Dec–May",
-                format: "count",
-              }}
-            />
-            <MetricCard
-              emphasis="hero"
-              label="Distinct learners"
-              value={archive.current.participants}
-              comparison={{
-                current: archive.current.participants,
-                prior: prior?.participants ?? null,
-                basis: "Dec–May",
-                format: "count",
-              }}
-            />
-            <MetricCard
-              emphasis="hero"
-              label="Reviewed completions"
-              value={archive.current.reviewed}
-              comparison={{
-                current: archive.current.reviewed,
-                prior: prior?.reviewed ?? null,
-                basis: "Dec–May",
-                format: "count",
-              }}
-            />
-            <MetricCard
-              emphasis="hero"
-              label="Completion rate"
-              value={rate === null ? "Unavailable" : rate.toFixed(1) + "%"}
-              comparison={{ current: rate, prior: prior?.rate ?? null, basis: "Dec–May", format: "percent" }}
-            />
-          </Grid>
-          <Grid columns={2} gap="compact">
-            <ReportChart
-              compact
-              headingLevel="h2"
-              exactValues="disclosure"
-              spec={{
-                kind: "trend",
-                title: "Participation and reviewed outcomes",
-                description: "Monthly registrations and reviewed completions",
-                valueLabel: "Registrations",
-                points: archive.monthly.map((row) => ({ id: row.id, label: row.label, value: row.registrations })),
-                comparisonSeries: [
-                  {
-                    id: "reviewed",
-                    label: "Reviewed completions",
-                    points: archive.monthly.map((row) => ({ id: row.id, label: row.label, value: row.reviewed })),
-                  },
-                ],
-              }}
-            />
-            <ReportChart
-              compact
-              headingLevel="h2"
-              exactValues="disclosure"
-              spec={{
-                kind: "comparison",
-                title: "Registrations by program",
-                description: "Selected six-month archive",
-                valueLabel: "Registrations",
-                points: archive.programs.map((row) => ({
-                  id: row.id,
-                  label: row.label,
-                  value: row.current.registrations,
-                })),
-              }}
-            />
-          </Grid>
-          <ReportMatrix
-            title="Program outcomes"
-            columns={[
-              { id: "registrations", label: "Registrations", format: "count" },
-              { id: "reviewed", label: "Reviewed completions", format: "count" },
-              { id: "rate", label: "Completion rate", format: "percent", barMaximum: 100 },
-            ]}
-            rows={archive.programs.map((row) => ({
-              id: row.id,
-              label: row.label,
-              values: {
-                registrations: row.current.registrations,
-                reviewed: row.current.reviewed,
-                rate: row.current.rate,
-              },
-            }))}
-          />
-          <DashboardPanel
-            title="Current participation"
-            description="Separate browser-local operational snapshot; not included in historical results."
-          >
-            <Grid columns={3} gap="compact">
-              <Typography as="p">
-                National initiative registrations: {cohorts.reduce((sum, row) => sum + row.registrations, 0)}
-              </Typography>
-              <Typography as="p">
-                National initiative completions: {cohorts.reduce((sum, row) => sum + (row.completions ?? 0), 0)}
-              </Typography>
-              <Typography as="p">National initiatives: {cohorts.length}</Typography>
-            </Grid>
-          </DashboardPanel>
-        </Stack>
-      </PageFrame>
-    );
+    return <ExecutiveIntelligenceOverview
+      navigate={(path) => { setPilotAnalysis(false); go(path); }}
+      currentRegistrations={cohorts.reduce((sum, row) => sum + row.registrations, 0)}
+      currentReviewed={cohorts.every(row => row.completions !== null) ? cohorts.reduce((sum, row) => sum + (row.completions ?? 0), 0) : null}
+      currentOfferings={cohorts.length}
+    />;
   }
   if (kind === "analysis" && !pilotAnalysis) {
     return (

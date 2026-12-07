@@ -164,7 +164,7 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
   const focusReturn = useRef<HTMLButtonElement>(null);
   const [evidence, setEvidence] = useState<string | null>(null);
   const [visualEvidence, setVisualEvidence] = useState<string | null>(null);
-  const [mode, setMode] = useState<"filters"|"reports"|"details">(filters ? "filters" : sections.length ? "reports" : "details");
+  const [mode, setMode] = useState<"filters"|"details">(filters ? "filters" : "details");
   const dock = useContext(SupplementalPanelContext);
   const [panePreference, setPanePreference] = useState<boolean | null>(null);
   const [desktop, setDesktop] = useState(false);
@@ -172,7 +172,7 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
   const paneId = useId();
   const priorDetail = useRef<string | undefined>(undefined);
   const paneOpen = !dock?.occupied && (panePreference ?? desktop);
-  const showPane = (next: "filters"|"reports"|"details") => { dock?.request(); setMode(next); setPanePreference(true); };
+  const showPane = (next: "filters"|"details") => { dock?.request(); setMode(next); setPanePreference(true); };
   useEffect(() => {
     const media = window.matchMedia("(min-width: 1280px)");
     const update = () => setDesktop(media.matches);
@@ -241,7 +241,7 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
             <Button size="icon" variant="ghost" aria-label="Collapse analytical explorer" onClick={()=>{setPanePreference(false);paneToggle.current?.focus();}}><X aria-hidden="true"/></Button>
           </div>
           <nav aria-label="Explorer modes" className="flex shrink-0 flex-wrap gap-1 border-b border-border px-3">
-            {(["filters","reports","details"] as const).map(item=><Button key={item} size="tab" variant={mode===item?"local-tab-selected":"local-tab"} aria-pressed={mode===item} onClick={()=>setMode(item)}>{item==="filters"?"Filters":item==="reports"?"Reports":"Details"}</Button>)}
+            {(["filters","details"] as const).map(item=><Button key={item} size="tab" variant={mode===item?"local-tab-selected":"local-tab"} aria-pressed={mode===item} onClick={()=>setMode(item)}>{item==="filters"?"Filters":"Details"}</Button>)}
           </nav>
           <div className="min-h-0 min-w-0 flex-1 overflow-y-auto p-4">
             {mode==="filters"&&<Stack gap="standard">
@@ -250,7 +250,6 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
               {onReset&&<Button size="sm" variant="ghost" onClick={()=>{clearDetails();onReset();}}>Reset filters</Button>}
               <div className="border-t border-border pt-3"><p className="text-sm font-semibold">Active selection</p><p className="mt-1 break-words text-xs text-muted-foreground">{filterSummary??"No additional selection"}</p></div>
             </Stack>}
-            {mode==="reports"&&<nav aria-label="Intelligence reports"><Stack gap="compact">
               {sections.length?sections.map(section=><Button key={section.id} variant={activeSection===section.id?"secondary":"ghost"} aria-current={activeSection===section.id?"page":undefined} className="w-full justify-start whitespace-normal text-start" onClick={()=>openSection(section)}>{section.label}</Button>):<p className="text-sm text-muted-foreground">This workspace has one report.</p>}
             </Stack></nav>}
             {mode==="details"&&<Stack gap="standard">
@@ -266,10 +265,12 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
   return <PageFrame width="dashboard" aria-labelledby={titleId}>
     <PageHeader titleId={titleId} eyebrow={eyebrow} title={title} subtitle={scope + " · " + period} actions={<Inline>{actions}{!visual&&<Button ref={paneToggle} variant="outline" size="sm" aria-expanded={paneOpen} aria-controls={paneOpen?paneId:undefined} onClick={()=>{if(paneOpen)setPanePreference(false);else{dock?.request();setPanePreference(true);}}}><PanelRight aria-hidden="true"/>Explore</Button>}</Inline>}/>
     <div className="min-w-0">
+      {!visual && sections.length > 0 && <nav aria-label="Intelligence reports" className="mb-3 flex min-w-0 flex-wrap gap-x-2 gap-y-1 border-b border-border">
+        {sections.map(section => <Button key={section.id} size="tab" variant={activeSection===section.id?"local-tab-selected":"local-tab"} aria-current={activeSection===section.id?"page":undefined} onClick={()=>openSection(section)}>{section.label}</Button>)}
+      </nav>}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
         <div className="min-w-0">
-          <p className="text-sm font-medium">{sections.find(section => section.id === activeSection)?.label ?? "Report"}</p>
-          <p className="text-xs text-muted-foreground">As of {dateLabel}</p>
+          <p className="text-xs text-muted-foreground">{dataLabel ? dataLabel + " · " : ""}As of {dateLabel}</p>
           {filterSummary && <p role="status" className="mt-1 text-xs text-muted-foreground">{filterSummary}</p>}
         </div>
 
@@ -279,13 +280,12 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
 
         <div className="min-w-0">
           <Stack gap="standard">
-            {!visual&&notice&&<div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground"><span>{dataLabel??"Report evidence"}</span></div>}
             {!visual&&<Grid columns={4} gap="compact">
               {measures.map(row=><MetricCard key={row.id} emphasis={row.suppressed||row.value===null?"compact":"hero"} asChild label={row.label} value={value(row)} comparison={row.suppressed?undefined:row.comparison} trend={row.suppressed?undefined:row.trend}><button type="button" onClick={()=>inspectMeasure(row.id)}/></MetricCard>)}
             </Grid>}
-            {!visual&&highlights.length>0&&<div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-3 border-y border-border py-3">
+            {!visual&&highlights.length>0&&<DashboardPanel title="Key observations" headingLevel="h2"><div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-4">
               {highlights.map(item=><div key={item.id} className="min-w-0 border-s-2 border-primary ps-3"><p className="text-sm font-semibold">{item.label}</p><p className="mt-1 text-xs text-muted-foreground">{item.detail}</p></div>)}
-            </div>}
+            </div></DashboardPanel>}
             {visual?<Stack gap="compact">
               <Inline justify="between"><span className="text-sm font-medium">Visual focus</span><Button ref={focusReturn} variant="outline" size="sm" onClick={()=>setFocused(null)}>Return to report</Button></Inline>
               <ReportChart headingLevel="h2" spec={visual.spec} measureContext={visual.context} interaction={interactionFor(visual)} visualization={tableViews.includes(visual.id)?"table":"chart"} exactValues="visible" headerAction={visualMenu(visual,true)}/>
