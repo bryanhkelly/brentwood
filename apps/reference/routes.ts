@@ -348,7 +348,7 @@ export const routes = {
     label: "Professional services",
     icon: "people",
   },
-  assistant: { path: "/assistant", catalogId: "shared.assistant", label: "Assistant", icon: "home" },
+  assistant: { path: "/assistant", catalogId: "shared.assistant", label: "Ask", icon: "ai" },
   curriculum: {
     path: "/curriculum",
     catalogId: "administration.curriculum",
