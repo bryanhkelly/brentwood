@@ -701,49 +701,49 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               : activeRole === "shcuExecutive"
                 ? [routes.shcuExecutive]
                 : activeRole === "intelligence"
-                ? [
-                    routes.intelligence,
-                    routes.geography,
-                    routes.funding,
-                    routes.networkOpportunities,
-                    routes.impact,
-                    routes.reports,
-                    routes.analysis,
-                    routes.calendar,
-                  ]
-                : activeRole === "teaching"
                   ? [
-                      routes.teaching,
-                      routes.myTeaching,
-                      routes.teachingQueue,
-                      routes.teacherAssignments,
-                      routes.staffAttendance,
-                      routes.scoring,
+                      routes.intelligence,
+                      routes.geography,
+                      routes.funding,
+                      routes.networkOpportunities,
+                      routes.impact,
+                      routes.reports,
+                      routes.analysis,
                       routes.calendar,
-                      routes.messages,
-                      routes.conferences,
-                      routes.communityEvents,
                     ]
-                  : activeRole === "practice"
+                  : activeRole === "teaching"
                     ? [
-                        routes.practice,
-                        routes.practiceTeaching,
-                        routes.practiceQueue,
-                        routes.educatorCurriculum,
-                        routes.publisherLicensing,
-                        routes.offerings,
-
-                        routes.educatorAgreements,
-                        routes.educatorOpportunities,
-                        routes.educatorServices,
-                        routes.communityEvents,
-                        routes.educatorEarnings,
+                        routes.teaching,
+                        routes.myTeaching,
+                        routes.teachingQueue,
+                        routes.teacherAssignments,
+                        routes.staffAttendance,
+                        routes.scoring,
                         routes.calendar,
                         routes.messages,
+                        routes.conferences,
+                        routes.communityEvents,
                       ]
-                    : activeRole === "facilitation"
-                      ? [routes.facilitation, routes.liveRoom, routes.calendar, routes.messages]
-                      : [routes[activeRole], routes.calendar];
+                    : activeRole === "practice"
+                      ? [
+                          routes.practice,
+                          routes.practiceTeaching,
+                          routes.practiceQueue,
+                          routes.educatorCurriculum,
+                          routes.publisherLicensing,
+                          routes.offerings,
+
+                          routes.educatorAgreements,
+                          routes.educatorOpportunities,
+                          routes.educatorServices,
+                          routes.communityEvents,
+                          routes.educatorEarnings,
+                          routes.calendar,
+                          routes.messages,
+                        ]
+                      : activeRole === "facilitation"
+                        ? [routes.facilitation, routes.liveRoom, routes.calendar, routes.messages]
+                        : [routes[activeRole], routes.calendar];
   const destinations = [
     navEntries[0]!,
     routes.scopedReporting,
@@ -1129,9 +1129,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         max: pinned.items.length,
         description: completed.length + " of " + pinned.items.length + " activities completed",
       },
-      status: next
-        ? { label: "In progress", tone: "info" as const }
-        : { label: "Completed", tone: "success" as const },
+      status: next ? { label: "In progress", tone: "info" as const } : { label: "Completed", tone: "success" as const },
     };
   });
   const open = (id: string) => navigate(classPath(id));
@@ -1216,8 +1214,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         classes={[item, ...ecosystemClasses, ...practiceClasses]}
         resume={item.next ? item : undefined}
         overallProgress={{
-          value: result.value + [...ecosystemClasses, ...practiceClasses].reduce((sum, entry) => sum + entry.progress.value, 0),
-          max: result.max + [...ecosystemClasses, ...practiceClasses].reduce((sum, entry) => sum + entry.progress.max, 0),
+          value:
+            result.value +
+            [...ecosystemClasses, ...practiceClasses].reduce((sum, entry) => sum + entry.progress.value, 0),
+          max:
+            result.max + [...ecosystemClasses, ...practiceClasses].reduce((sum, entry) => sum + entry.progress.max, 0),
         }}
         welcome={{
           title: "Welcome, " + identity.name.split(" ")[0] + ".",
@@ -1432,11 +1433,32 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           </Panel>
         }
         sections={[
-          ...(["adult", "olderAdult", "teaching"].includes(activeRole) ? [{
-            id: "goals",
-            label: "Goals & feedback",
-            content: <ParticipantLearningProfile key={activeRole} profile={state.participantIntelligence[activeRole]} placements={personalPlacements} onSave={(profile) => update({ ...state, participantIntelligence: saveParticipantProfile(state.participantIntelligence, state.personalLearning, activeRole, profile) })} />,
-          }] : []),
+          ...(["adult", "olderAdult", "teaching"].includes(activeRole)
+            ? [
+                {
+                  id: "goals",
+                  label: "Goals & feedback",
+                  content: (
+                    <ParticipantLearningProfile
+                      key={activeRole}
+                      profile={state.participantIntelligence[activeRole]}
+                      placements={personalPlacements}
+                      onSave={(profile) =>
+                        update({
+                          ...state,
+                          participantIntelligence: saveParticipantProfile(
+                            state.participantIntelligence,
+                            state.personalLearning,
+                            activeRole,
+                            profile,
+                          ),
+                        })
+                      }
+                    />
+                  ),
+                },
+              ]
+            : []),
           {
             id: "programs",
             label: "Programs",
