@@ -542,6 +542,7 @@ export function AccountExperience({
   const save = () => {
     if (photoPending) return;
     onSave(draft);
+    onDirtyChange(false);
     setSaved(true);
   };
 

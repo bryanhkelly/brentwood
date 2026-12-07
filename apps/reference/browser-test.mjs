@@ -123,6 +123,8 @@ try {
   await page.getByRole("textbox", { name: "Saved personal preference" }).fill("Use concise explanations.");
   await page.getByRole("button", { name: "Save preferences", exact: true }).click();
   await page.getByText("Preferences saved.", { exact: true }).waitFor();
+  await page.getByRole("button", { name: "Discard changes", exact: true }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Discard changes", exact: true }).isDisabled(), true);
   await page.goto(origin + "/#/registrar");
   await page.getByRole("button", { name: "Ask", exact: true }).click();
   await page.getByRole("textbox", { name: "Message Ask" }).fill("What is my saved preference?");
