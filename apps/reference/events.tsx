@@ -34,6 +34,7 @@ import { calendarPath, communityEventPath, routes, type CalendarScope } from "./
 import type { Persona } from "./persona";
 import type { PilotState } from "./state";
 import { downloadCalendar } from "./calendar";
+import { siteAttribution } from "./profile-brand";
 
 const names: Record<Persona, string> = {
   dashboard: "Alex Morgan",
@@ -311,6 +312,7 @@ export function CommunityEventsExperience({
       />
     );
   const counts = eventCounts(event);
+  const hostSite = siteAttribution(event.publicSiteId, state.website);
   const own = event.registrations.find((row) => row.person === persona);
   const active = own && own.status !== "cancelled";
   const back = calendarPath(event.date, event.id, scope);
@@ -331,7 +333,7 @@ export function CommunityEventsExperience({
             status: status(event),
             headerMetadata: [
               { label: "Organizer", value: names[event.owner] },
-              ...(event.publicSiteId ? [{ label: "Hosting site", value: <RecordAttribution name="Community Learning Center" href="#/community/sites/community-learning-center" /> }] : []),
+              ...(hostSite ? [{ label: "Hosting site", value: <RecordAttribution {...hostSite} /> }] : []),
               { label: "Location", value: event.location },
             ],
             summary: owner

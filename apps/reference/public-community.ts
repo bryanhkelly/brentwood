@@ -98,9 +98,9 @@ export function publicInstitutionAnnouncements(id: string) {
 export function followedAnnouncements(follows: readonly InstitutionFollow[]) {
   return announcements.filter((item) => follows.some((row) => row.id === item.institutionId && row.announcements));
 }
-export function publicCommunitySearch() {
+export function publicCommunitySearch(events: readonly CommunityEvent[] = []) {
   return publicInstitutions().flatMap((institution) => {
-    const profile = publicCommunityProfile(institution.id, undefined, []);
+    const profile = publicCommunityProfile(institution.id, undefined, events);
     const sites = [...new Set(institution.offerings.map((item) => item.site))];
     return [
       { path: "/community/institutions/" + institution.id, label: institution.name, detail: "Institution · " + institution.kind, keywords: institution.id + " " + sites.join(" ") },
@@ -108,6 +108,7 @@ export function publicCommunitySearch() {
       ...institution.offerings.map((item) => ({ path: "/community/classes/" + item.id, label: item.title, detail: "Class · " + institution.name, keywords: item.description + " " + item.site })),
       ...(profile?.faculty ?? []).map((item) => ({ path: "/community/faculty/" + item.id, label: item.name, detail: "Faculty · " + institution.name, keywords: item.role })),
       ...(profile?.programs ?? []).map((item) => ({ path: "/community/programs/" + item.id, label: item.name, detail: "Program · " + institution.name, keywords: item.description })),
+      ...(profile?.events ?? []).map((item) => ({ path: "/community/events/" + item.id, label: item.title, detail: "Event · " + institution.name, keywords: item.description + " " + item.location })),
     ];
   });
 }

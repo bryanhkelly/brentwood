@@ -58,8 +58,9 @@ import { serviceSlots } from "./professional-state";
 import { roomAssignments, roomName } from "./room-supervision";
 import { liveRoomPath } from "./routes";
 import { conferenceSlots } from "./conference-state";
-import { personalLearningOfferings, learningRecommendationReason, publicLearningPath, publicInstitutionHref, publicLearningSiteHref, toggleSavedLearning, sendLearningShare } from "./ecosystem-state";
+import { personalLearningOfferings, learningRecommendationReason, publicLearningPath, toggleSavedLearning, sendLearningShare } from "./ecosystem-state";
 import { LearningActions } from "./learning-discovery";
+import { offeringAttribution, siteAttribution } from "./profile-brand";
 
 const demoToday = "2026-12-06";
 const scopeLabels: Record<CalendarScope, string> = {
@@ -95,7 +96,10 @@ type Entry = ScheduleEntry & {
   location?: string;
   organizer?: string;
   organizerHref?: string;
+  organizerImageSrc?: string;
+  organizerLabel?: string;
   locationHref?: string;
+  locationImageSrc?: string;
   blocksTime?: boolean;
   learningOfferingId?: string;
 };
@@ -177,7 +181,8 @@ export function projectCalendar(state: PilotState, persona: Persona, includeDisc
       if (!offering.schedule) continue;
       const registered = Object.hasOwn(placements, offering.id);
       if (!registered && !includeDiscovery) continue;
-      const reason = learningRecommendationReason(offering, placements, state.participantIntelligence[persona]?.goals, state.participantIntelligence[persona]);
+      const reason = learningRecommendationReason(offering, placements, state.participantIntelligence[persona]?.goals, { ...state.participantIntelligence[persona], followedInstitutionIds: (state.institutionFollows?.[persona] ?? []).map((item) => item.id) });
+      const attribution = offeringAttribution(offering, state.website);
       const { date, start, end } = offering.schedule;
       rows.push({
         id: "learning-" + offering.id,
@@ -191,9 +196,12 @@ export function projectCalendar(state: PilotState, persona: Persona, includeDisc
         color: registered ? "learning" : "study",
         destination: publicLearningPath(offering.id),
         location: offering.site,
-        organizer: offering.organization,
-        organizerHref: publicInstitutionHref(offering.organization),
-        locationHref: publicLearningSiteHref(offering),
+        organizer: attribution.provider.name,
+        organizerHref: attribution.provider.href,
+        organizerImageSrc: attribution.provider.imageSrc,
+        organizerLabel: "Provided by",
+        locationHref: attribution.site.href,
+        locationImageSrc: attribution.site.imageSrc,
         blocksTime: registered,
         learningOfferingId: offering.id,
       });
@@ -290,8 +298,10 @@ export function projectCalendar(state: PilotState, persona: Persona, includeDisc
         blocksTime:
           event.owner === persona || event.registrations.some((r) => r.person === persona && r.status === "confirmed"),
         location: event.location,
-        organizer: event.publicSiteId ? "Community Learning Center" : personaNames[event.owner],
-        organizerHref: event.publicSiteId ? "#/community/sites/" + event.publicSiteId : undefined,
+        organizer: siteAttribution(event.publicSiteId, state.website)?.name ?? personaNames[event.owner],
+        organizerHref: siteAttribution(event.publicSiteId, state.website)?.href,
+        organizerImageSrc: siteAttribution(event.publicSiteId, state.website)?.imageSrc,
+        organizerLabel: event.publicSiteId ? "Hosting site" : "Organizer",
         timeLabel: event.start + "–" + event.end,
         startMinute: minute(event.start),
         endMinute: minute(event.end),
@@ -655,10 +665,10 @@ export function ReferenceCalendar({
                 {entry.sourceLabel} · {label(entry.date)}
               </Typography>
               <Typography>{entry.timeLabel}</Typography>
-              {entry.location && <Typography><RecordAttribution name={entry.location} href={entry.locationHref} /></Typography>}
+              {entry.location && <Typography><RecordAttribution name={entry.location} href={entry.locationHref} imageSrc={entry.locationImageSrc} /></Typography>}
               {entry.organizer && (
                 <Typography variant="caption" tone="muted">
-                  <RecordAttribution name={entry.organizer} href={entry.organizerHref} />
+                  <RecordAttribution name={entry.organizer} href={entry.organizerHref} imageSrc={entry.organizerImageSrc} />
                 </Typography>
               )}
               {entry.description && <Typography as="p">{entry.description}</Typography>}
@@ -888,8 +898,8 @@ export function ReferenceCalendar({
                   { label: "Time", value: selected.timeLabel },
                   { label: "Calendar", value: selected.sourceLabel },
                   { label: "Details", value: selected.description || "No additional details" },
-                  ...(selected.location ? [{ label: "Location", value: <RecordAttribution name={selected.location} href={selected.locationHref} /> }] : []),
-                  ...(selected.organizer ? [{ label: "Organizer", value: <RecordAttribution name={selected.organizer} href={selected.organizerHref} /> }] : []),
+                  ...(selected.location ? [{ label: "Location", value: <RecordAttribution name={selected.location} href={selected.locationHref} imageSrc={selected.locationImageSrc} /> }] : []),
+                  ...(selected.organizer ? [{ label: selected.organizerLabel ?? "Organizer", value: <RecordAttribution name={selected.organizer} href={selected.organizerHref} imageSrc={selected.organizerImageSrc} /> }] : []),
                   ...(related
                     ? [
                         { label: "Organizer", value: personaNames[related.owner] },
@@ -1233,8 +1243,8 @@ export function CalendarRecordExperience({
                   { label: "Date", value: label(entry.date) },
                   { label: "Time", value: entry.timeLabel + " · Pacific time" },
                   { label: "Calendar", value: entry.sourceLabel },
-                  ...(entry.organizer ? [{ label: "Organizer", value: <RecordAttribution name={entry.organizer} href={entry.organizerHref} /> }] : []),
-                  ...(entry.location ? [{ label: "Location", value: <RecordAttribution name={entry.location} href={entry.locationHref} /> }] : []),
+                  ...(entry.organizer ? [{ label: entry.organizerLabel ?? "Organizer", value: <RecordAttribution name={entry.organizer} href={entry.organizerHref} imageSrc={entry.organizerImageSrc} /> }] : []),
+                  ...(entry.location ? [{ label: "Location", value: <RecordAttribution name={entry.location} href={entry.locationHref} imageSrc={entry.locationImageSrc} /> }] : []),
                   ...(personal
                     ? [
                         { label: "Organizer", value: personaNames[personal.owner] },
@@ -1254,7 +1264,7 @@ export function CalendarRecordExperience({
                 },
                 ...(entry.description ? { agenda: <Typography as="p">{entry.description}</Typography> } : {}),
                 ...(entry.organizer
-                  ? { hosts: { rows: [{ id: "organizer", name: entry.organizer, role: "Organizer", href: entry.organizerHref, openAllowed: Boolean(entry.organizerHref) }] } }
+                  ? { hosts: { rows: [{ id: "organizer", name: entry.organizer, role: entry.organizerLabel ?? "Organizer", photoSrc: entry.organizerImageSrc, href: entry.organizerHref, openAllowed: Boolean(entry.organizerHref) }] } }
                   : {}),
               },
             }

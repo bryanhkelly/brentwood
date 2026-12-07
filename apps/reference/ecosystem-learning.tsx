@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { offeringProfileBrand } from "./profile-brand";
+import { institutionAttribution, offeringProfileBrand } from "./profile-brand";
 import {
   Button,
   ClassRegistrationPage,
@@ -18,7 +18,6 @@ import {
   consentAfterSchool,
   demoLessonId,
   ecosystemOfferings,
-  publicInstitutionHref,
   publicLearningSiteHref,
   demoRegistrationPath,
   enrollDemo,
@@ -207,7 +206,7 @@ export function DemoOfferingClass({
           headerMetadata: [
             {
               label: "Provided by",
-              value: <RecordAttribution name={offering.organization} href={publicInstitutionHref(offering.organization)} imageSrc={brand.institutionImageSrc} />,
+              value: <RecordAttribution {...institutionAttribution(offering.organization)} />,
             },
             { label: "Learning experience", value: "Community workshop" },
             { label: "Delivery", value: offering.delivery },
@@ -279,7 +278,7 @@ export function DemoOfferingClass({
         headerMetadata: [
           {
             label: "Provided by",
-            value: <RecordAttribution name={offering.organization} href={publicInstitutionHref(offering.organization)} imageSrc={brand.institutionImageSrc} />,
+            value: <RecordAttribution {...institutionAttribution(offering.organization)} />,
           },
           { label: "Delivery", value: offering.delivery },
           { label: "Location", value: <RecordAttribution name={offering.site} href={publicLearningSiteHref(offering)} /> },

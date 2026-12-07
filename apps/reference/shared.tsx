@@ -63,6 +63,7 @@ import {
   type ReferenceThread,
 } from "./message-state";
 import { personalCredentialProjection } from "./ecosystem-state";
+import { institutionAttribution } from "./profile-brand";
 
 export type SharedKind =
   | "assignments"
@@ -387,7 +388,7 @@ export function SharedExperience({
         family={kind === "familyRecords" || persona === "family"}
         state={
           kind === "credentials" && persona !== "dashboard" && persona !== "family"
-            ? { kind: "ready", rows: personalCredentialProjection(persona, state.personalLearning[persona] ?? {}) }
+            ? { kind: "ready", rows: personalCredentialProjection(persona, state.personalLearning[persona] ?? {}).map((row) => ({ ...row, issuerImageSrc: institutionAttribution(row.issuer).imageSrc })) }
             : persona === "dashboard" || persona === "family"
               ? {
                   kind: "ready",

@@ -1,4 +1,4 @@
-import { offeringProfileBrand } from "./profile-brand";
+import { institutionAttribution, offeringProfileBrand } from "./profile-brand";
 import { publicCommunitySearch } from "./public-community";
 import { ParticipantLearningProfile } from "./participant-learning-profile";
 import { saveParticipantProfile, type ParticipantProfile } from "./participant-intelligence";
@@ -161,7 +161,7 @@ import {
   enrollDemo,
 } from "./ecosystem-state";
 import { SiteOperations } from "./site-operations";
-import { homeFor, personas, readPersona, routePersona, type Persona } from "./persona";
+import { homeFor, personas, readPersona, routePersona, nextProfileTrail, type Persona } from "./persona";
 import { LaunchAudienceReview, LaunchOnboarding } from "./launch-onboarding";
 import { LaunchQualification } from "./launch-qualification";
 import { EnrollmentPolicy } from "./enrollment-policy";
@@ -472,6 +472,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       return "dashboard";
     }
   });
+  const profileTrail = useRef<string[]>([]);
   const [state, setState] = useState(readState);
   const [accountPreferences, setAccountPreferences] = useState(readAccountPreferences);
   const [accountStorageFailed, setAccountStorageFailed] = useState(false);
@@ -516,6 +517,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       }
       const nextRoute = resolveRoute(nextPath);
       const nextPersona = routePersona(nextRoute);
+      profileTrail.current = nextProfileTrail(profileTrail.current, path, nextPath);
       if (nextRoute.kind !== "missing" && nextRoute.kind !== "assistant" && !nextPath.startsWith("/account")) {
         setReturnPaths((previous) => ({ ...previous, [nextPersona ?? persona]: nextPath }));
       }
@@ -867,7 +869,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       : activeRole === "teaching" || activeRole === "practice"
         ? teachingSearch(state, activeRole)
         : [];
-  const recordGroups = [...roleRecordGroups, ...additionalWorkspaceRecords(state, activeRole), { id: "public-community-records", label: "Community profiles", items: publicCommunitySearch() }];
+  const recordGroups = [...roleRecordGroups, ...additionalWorkspaceRecords(state, activeRole), { id: "public-community-records", label: "Community profiles", items: publicCommunitySearch(state.communityEvents) }];
   const recordDestinations = recordGroups.flatMap((group) => group.items);
   const searchable = [
     ...destinations.map((entry) => ({ path: entry.path, label: entry.label, detail: "Workspace page" })),
@@ -1511,9 +1513,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       />
     );
   } else if (route.kind === "publicInstitution" || route.kind === "publicLearningSite") {
-    page = <PublicInstitutionProfile key={route.kind + route.id} id={route.id} events={state.communityEvents} website={state.website} follows={institutionFollows} onFollowChange={changeFollow} kind={route.kind === "publicLearningSite" ? "site" : "institution"} onReturn={() => navigate(homeFor(activeRole))} />;
+    page = <PublicInstitutionProfile key={route.kind + route.id} id={route.id} events={state.communityEvents} website={state.website} follows={institutionFollows} onFollowChange={changeFollow} kind={route.kind === "publicLearningSite" ? "site" : "institution"} onReturn={() => navigate(profileTrail.current.at(-1) ?? homeFor(activeRole))} />;
   } else if (route.kind === "publicFaculty" || route.kind === "publicProgram") {
-    page = <PublicCommunityRelatedProfile key={route.kind + route.id} id={route.id} kind={route.kind === "publicFaculty" ? "faculty" : "program"} onReturn={() => navigate(homeFor(activeRole))} />;
+    page = <PublicCommunityRelatedProfile key={route.kind + route.id} id={route.id} kind={route.kind === "publicFaculty" ? "faculty" : "program"} onReturn={() => navigate(profileTrail.current.at(-1) ?? homeFor(activeRole))} />;
   } else if (route.kind === "publicLearning") {
     const offering = publicLearningOffering(route.offeringId);
     const personal = ["adult", "olderAdult", "teaching"].includes(activeRole);
@@ -1539,6 +1541,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       <PublicLearningDetails
         offering={offering}
         website={state.website}
+        onReturn={() => navigate(profileTrail.current.at(-1) ?? homeFor(activeRole))}
         actionLabel={registered ? "Open my class" : personal ? "Confirm free registration" : "View registration"}
         onContinue={() => {
           if (personal) registerPersonal();
@@ -1722,7 +1725,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   {personalCredentials.map((credential) => (
                     <Typography key={credential.id} as="p">
                       {credential.title} · {credential.detail} · Issued by{" "}
-                      <RecordAttribution name={credential.issuer} href={credential.issuerHref} />
+                      <RecordAttribution {...institutionAttribution(credential.issuer)} />
                     </Typography>
                   ))}
                 </Stack>
@@ -1791,7 +1794,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                     <Stack key={entry.id}>
                       <Link href={"#" + personalLearningPath(entry.id)}>{entry.title}</Link>
                       <Typography as="p">
-                        {entry.organization} · {entry.status.label} · {entry.progress.value} of {entry.progress.max}{" "}
+                        <RecordAttribution {...institutionAttribution(entry.organization)} /> · {entry.status.label} · {entry.progress.value} of {entry.progress.max}{" "}
                         activities
                       </Typography>
                     </Stack>
@@ -3079,15 +3082,18 @@ function ReferenceGate() {
     }
   });
   const [publicPath, setPublicPath] = useState(currentPath);
+  const publicTrail = useRef<string[]>([]);
   const [showSignIn, setShowSignIn] = useState(false);
   useEffect(() => {
     function onHashChange() {
-      setPublicPath(currentPath());
+      const next = currentPath();
+      publicTrail.current = nextProfileTrail(publicTrail.current, publicPath, next);
+      setPublicPath(next);
       setShowSignIn(false);
     }
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
-  }, []);
+  }, [publicPath]);
   const [email, setEmail] = useState(demoEmail("dashboard"));
   const [code, setCode] = useState("");
   const [invalid, setInvalid] = useState(false);
@@ -3130,13 +3136,13 @@ function ReferenceGate() {
   if (signedIn) return <ReferenceApp onSignOut={signOut} />;
   const publicRoute = resolveRoute(publicPath);
   if ((publicRoute.kind === "publicInstitution" || publicRoute.kind === "publicLearningSite") && !showSignIn) {
-    return <PublicInstitutionProfile key={publicRoute.kind + publicRoute.id} id={publicRoute.id} events={readState().communityEvents} website={readState().website} kind={publicRoute.kind === "publicLearningSite" ? "site" : "institution"} onReturn={() => navigate("/")} />;
+    return <PublicInstitutionProfile key={publicRoute.kind + publicRoute.id} id={publicRoute.id} events={readState().communityEvents} website={readState().website} kind={publicRoute.kind === "publicLearningSite" ? "site" : "institution"} onReturn={() => navigate(publicTrail.current.at(-1) ?? "/")} />;
   }
   if ((publicRoute.kind === "publicFaculty" || publicRoute.kind === "publicProgram") && !showSignIn) {
-    return <PublicCommunityRelatedProfile key={publicRoute.kind + publicRoute.id} id={publicRoute.id} kind={publicRoute.kind === "publicFaculty" ? "faculty" : "program"} onReturn={() => navigate("/")} />;
+    return <PublicCommunityRelatedProfile key={publicRoute.kind + publicRoute.id} id={publicRoute.id} kind={publicRoute.kind === "publicFaculty" ? "faculty" : "program"} onReturn={() => navigate(publicTrail.current.at(-1) ?? "/")} />;
   }
   if (publicRoute.kind === "publicEvent" && !showSignIn) {
-    return <PublicEventDetails id={publicRoute.id} events={readState().communityEvents} onReturn={() => navigate("/")} onContinue={() => { updateEmail(demoEmail("adult")); setShowSignIn(true); }} />;
+    return <PublicEventDetails id={publicRoute.id} events={readState().communityEvents} onReturn={() => navigate(publicTrail.current.at(-1) ?? "/")} onContinue={() => { updateEmail(demoEmail("adult")); setShowSignIn(true); }} />;
   }
   if (publicRoute.kind === "publicLearning" && !showSignIn) {
     const offering = publicLearningOffering(publicRoute.offeringId);
@@ -3144,6 +3150,7 @@ function ReferenceGate() {
       <PublicLearningDetails
         offering={offering}
         website={readState().website}
+        onReturn={() => navigate(publicTrail.current.at(-1) ?? "/")}
         actionLabel="Sign in to register"
         onContinue={() => {
           updateEmail(demoEmail("adult"));
@@ -3151,7 +3158,7 @@ function ReferenceGate() {
         }}
       />
     ) : (
-      <NotFoundPage message="Public offering unavailable." onReturn={() => navigate("/")} />
+      <NotFoundPage message="Public offering unavailable." onReturn={() => navigate(publicTrail.current.at(-1) ?? "/")} />
     );
   }
   return (

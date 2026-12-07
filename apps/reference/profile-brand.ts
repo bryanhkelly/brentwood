@@ -6,7 +6,7 @@ import {
   exampleShcuMark,
 } from "../../src/reference/fixtures/example-record-images.ts";
 import type { WebsiteSnapshot } from "../../src/reference/fixtures/site-launch-state.ts";
-import { publicInstitutionHref, publicLearningSiteHref, type DemoOffering } from "./ecosystem-state.ts";
+import { publicInstitutionHref, publicLearningSite, publicLearningSiteHref, type DemoOffering } from "./ecosystem-state.ts";
 
 export type ProfileBrand = {
   imageSrc?: string;
@@ -53,5 +53,25 @@ export function offeringProfileBrand(offering: Pick<DemoOffering, "organization"
     imageSrc: exampleClassArtwork,
     coverImageSrc: institution.coverImageSrc ?? site.coverImageSrc,
     coverImageFit: institution.coverImageSrc ? "cover" as const : site.coverImageFit,
+  };
+}
+
+/** Canonical presentation projection for all institution references. Unresolved names stay plain text. */
+export function institutionAttribution(name: string) {
+  const href = publicInstitutionHref(name);
+  return { name, href, imageSrc: institutionProfileBrand(href?.split("/").at(-1) ?? "").imageSrc };
+}
+
+export function siteAttribution(id: string | undefined, website?: WebsiteSnapshot) {
+  const site = id ? publicLearningSite(id) : undefined;
+  if (!site) return undefined;
+  return { name: site.name, href: "#/community/sites/" + site.id, imageSrc: siteProfileBrand(site.id, website).imageSrc };
+}
+
+export function offeringAttribution(offering: Pick<DemoOffering, "organization" | "site">, website?: WebsiteSnapshot) {
+  const siteHref = publicLearningSiteHref(offering);
+  return {
+    provider: institutionAttribution(offering.organization),
+    site: siteAttribution(siteHref?.split("/").at(-1), website) ?? { name: offering.site, href: undefined, imageSrc: undefined },
   };
 }

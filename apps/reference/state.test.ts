@@ -2599,3 +2599,23 @@ test("institution follows survive restoration and announcements respect owner an
   const read = changeNotificationStatus(next, "adult", row!.id, "read");
   assert.equal(notificationItems("adult", read).find((item) => item.id === row!.id)?.status, "read");
 });
+
+test("public attribution and shared-class notifications use the same institutional identity", async () => {
+  const { institutionAttribution, offeringAttribution, siteAttribution } = await import("./profile-brand.ts");
+  const { publicLearningOffering, sendLearningShare } = await import("./ecosystem-state.ts");
+  const { notificationItems } = await import("./notification-state.ts");
+  const { publicCommunitySearch } = await import("./public-community.ts");
+  const seed = initialState();
+  const provider = institutionAttribution("South Hayward Community University");
+  assert.ok(provider.imageSrc);
+  assert.deepEqual(offeringAttribution(publicLearningOffering("demo-shcu-digital")!).provider, provider);
+  assert.equal(siteAttribution("unknown"), undefined);
+  assert.equal(institutionAttribution("Unknown").href, undefined);
+  const shares = sendLearningShare([], "adult", "olderAdult", "demo-shcu-digital", "learning-share-consistency", "2026-12-07T18:00:00Z");
+  const row = notificationItems("olderAdult", { ...seed, learningShares: shares }).find((item) => item.id === "learning-share-consistency");
+  assert.equal(row?.context, provider.name);
+  assert.equal(row?.contextHref, provider.href);
+  assert.equal(row?.topic, "community:learning-shares");
+  assert.ok(publicCommunitySearch(seed.communityEvents).some((item) => item.path === "/community/events/site-1"));
+  assert.ok(!publicCommunitySearch(seed.communityEvents.map((event) => ({ ...event, audience: "community" as const }))).some((item) => item.path === "/community/events/site-1"));
+});

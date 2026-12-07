@@ -6,6 +6,7 @@ import { canViewEvent } from "./event-state.ts";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning.ts";
 import { homeEditorial } from "./home-editorial.ts";
 import { followedAnnouncements } from "./public-community.ts";
+import { institutionAttribution, siteAttribution } from "./profile-brand.ts";
 import { learningSharePeople, publicInstitution, publicLearningOffering, publicLearningPath, receivedLearningShares } from "./ecosystem-state.ts";
 
 const item = (
@@ -94,7 +95,10 @@ export function notificationItems(
   if (values["Announcements:In-app"] !== "off") {
     for (const announcement of followedAnnouncements(state.institutionFollows?.[persona] ?? [])) {
       const institution = publicInstitution(announcement.institutionId);
-      if (institution) rows.push({ ...item("institution-announcement:" + announcement.id, announcement.title, announcement.body, announcement.path, announcement.publishedAt), sender: { name: institution.name, href: "#" + announcement.path }, context: institution.name });
+      if (institution) {
+        const source = institutionAttribution(institution.name);
+        rows.push({ ...item("institution-announcement:" + announcement.id, announcement.title, announcement.body, announcement.path, announcement.publishedAt), sender: { name: source.name, href: source.href, photoSrc: source.imageSrc }, context: source.name, contextHref: source.href });
+      }
     }
   }
   // In-app invitation projection; no external delivery is implied.
@@ -103,6 +107,8 @@ export function notificationItems(
       if (!canViewEvent(event, persona)) continue;
       const registration = event.registrations.find((r) => r.person === persona);
       if (!registration || registration.status === "cancelled") continue;
+      const site = siteAttribution(event.publicSiteId, state.website);
+      const eventContext = { context: site?.name ?? event.title, contextHref: site?.href ?? "#" + communityEventPath(event.id) };
       const status = event.status === "cancelled" ? "cancelled" : registration.status;
       const title =
         status === "cancelled"
@@ -110,30 +116,30 @@ export function notificationItems(
           : status === "confirmed"
             ? "Event registration confirmed"
             : "Event waitlist";
-      rows.push(item("community-event:" + event.id + ":" + status, title, event.title, communityEventPath(event.id)));
+      rows.push({ ...item("community-event:" + event.id + ":" + status, title, event.title, communityEventPath(event.id)), ...eventContext });
       if (event.status === "published" && event.scheduleRevision > 0)
         rows.push(
-          item(
+          { ...item(
             "community-event:" + event.id + ":schedule:" + event.scheduleRevision,
             "Event rescheduled",
             event.title + " · " + event.date + " " + event.start + " Pacific",
             communityEventPath(event.id),
-          ),
+          ), ...eventContext },
         );
       if (event.status === "completed" && registration.attendance === "present" && event.followup)
         rows.push(
-          item(
+          { ...item(
             "community-event:" + event.id + ":followup",
             "Event follow-up available",
             event.title,
             communityEventPath(event.id),
-          ),
+          ), ...eventContext },
         );
     }
     for (const event of state.calendarEvents ?? []) {
       if (!event.invitees.includes(persona) || event.cancelled || event.responses?.[persona]) continue;
       rows.push(
-        item("calendar-invite:" + event.id, "Calendar invitation", event.title, calendarPath(event.date, event.id)),
+        { ...item("calendar-invite:" + event.id, "Calendar invitation", event.title, calendarPath(event.date, event.id)), context: "Personal calendar", contextHref: "#" + routes.calendar.path },
       );
     }
   }
@@ -142,7 +148,8 @@ export function notificationItems(
       const offering = publicLearningOffering(share.offeringId);
       const sender = learningSharePeople.find((person) => person.id === share.sender);
       if (offering && sender) {
-        rows.push(item(share.id, "Class recommended to you", sender.label + " · " + offering.title + " · " + offering.organization, publicLearningPath(offering.id), share.occurredAt));
+        const provider = institutionAttribution(offering.organization);
+        rows.push({ ...item(share.id, "Class recommended to you", sender.label + " · " + offering.title, publicLearningPath(offering.id), share.occurredAt), context: provider.name, contextHref: provider.href });
       }
     }
   }
@@ -351,14 +358,17 @@ function notificationMetadata(
   const institutionAnnouncement = kind.startsWith("institution-announcement:");
   const learningShare = kind.startsWith("learning-share-");
   const message = kind.includes("message") || kind.startsWith("event:reply:");
-  const category = institutionAnnouncement ? "Communications" : learningShare ? "Learning" : message
+  const communityEvent = kind.startsWith("community-event:");
+  const calendarInvite = kind.startsWith("calendar-invite:");
+  const editorial = kind.startsWith("editorial:");
+  const category = institutionAnnouncement || editorial ? "Community" : communityEvent || calendarInvite ? "Schedule" : learningShare ? "Learning" : message
     ? "Communications"
     : kind.includes("attendance") || kind.includes("enrollment")
       ? "Operations"
       : kind.includes("grade") || kind.startsWith("event:award:")
         ? "Learning"
         : "Schedule";
-  const topic = institutionAnnouncement ? "institution:" + row.href : message
+  const topic = institutionAnnouncement ? "institution:" + row.href : communityEvent ? "community:events" : calendarInvite ? "personal:calendar" : editorial ? "community:editorial" : learningShare ? "community:learning-shares" : message
     ? "digital:messages"
     : category === "Operations"
       ? "digital:operations"
@@ -369,7 +379,8 @@ function notificationMetadata(
   const topicState = values["notification:topic:" + topic];
   return {
     category,
-    context: institutionAnnouncement ? row.context : learningShare ? "Community learning · Shared class" : "Community Learning Center · " + pilotClass.title,
+    context: row.context ?? (editorial ? "Community updates" : "Community Learning Center · " + pilotClass.title),
+    contextHref: row.contextHref,
     topic,
     topicState: topicState === "muted" || topicState === "followed" ? topicState : undefined,
     snoozedUntil: until && Date.parse(until) > Date.parse(now) ? until : undefined,

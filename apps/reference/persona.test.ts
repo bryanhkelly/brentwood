@@ -246,3 +246,17 @@ test("public community profiles retain persona unless explicit administrative pr
   assert.equal(routePersona(resolveRoute("/community/events/site-1")), undefined);
   assert.equal(routePersona(resolveRoute("/community/events/site-1?preview=learner")), "dashboard");
 });
+
+test("public profile drill-through returns to the actual origin without switching identity", async () => {
+  const { nextProfileTrail } = await import("./persona.ts");
+  const classPath = "/community/classes/demo-shcu-digital";
+  const institution = "/community/institutions/shcu";
+  const faculty = "/community/faculty/shcu-maya-thompson";
+  let trail = nextProfileTrail([], "/calendar", classPath);
+  trail = nextProfileTrail(trail, classPath, institution);
+  trail = nextProfileTrail(trail, institution, faculty);
+  assert.deepEqual(trail, ["/calendar", classPath, institution]);
+  trail = nextProfileTrail(trail, faculty, institution);
+  assert.deepEqual(trail, ["/calendar", classPath]);
+  assert.deepEqual(nextProfileTrail(trail, institution, "/messages"), []);
+});

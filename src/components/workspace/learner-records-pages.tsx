@@ -39,6 +39,7 @@ type RecordRow = {
   detail?: string;
   issuer?: string;
   issuerHref?: string;
+  issuerImageSrc?: string;
   status?: Status;
   result?: string;
   openAllowed?: boolean;
@@ -314,7 +315,7 @@ export function LearnerRecordsPage({
                     )}
                     {row.issuer && (
                       <Typography variant="caption" tone="muted">
-                        Issued by <RecordAttribution name={row.issuer} href={row.issuerHref} />
+                        Issued by <RecordAttribution name={row.issuer} href={row.issuerHref} imageSrc={row.issuerImageSrc} />
                       </Typography>
                     )}
                   </Stack>

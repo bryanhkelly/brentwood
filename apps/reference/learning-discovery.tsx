@@ -46,7 +46,7 @@ import { collectionOfferings, collectionSuggestions, collectionProgress, discove
 import { communityEventPath, publicEventPath } from "./routes";
 import { publicInstitutionAnnouncements, publicCommunityProfile, publicFaculty, publicFacultyHref, publicProgram, publicProgramHref, publicOfferingRelationships } from "./public-community";
 import { publicEvents } from "./event-state";
-import { institutionProfileBrand, offeringProfileBrand, siteProfileBrand } from "./profile-brand";
+import { institutionProfileBrand, institutionAttribution, offeringAttribution, offeringProfileBrand, siteProfileBrand } from "./profile-brand";
 import type { WebsiteSnapshot } from "../../src/reference/fixtures/site-launch-state";
 import type { ParticipantProfile } from "./participant-intelligence";
 import type { CommunityEvent } from "./event-state";
@@ -269,7 +269,7 @@ export function LearningDiscovery({
                 <Link href={"#" + publicLearningPath(offering.id)}>{offering.title}</Link>
               </Typography>
               <Typography as="p" tone="muted">
-                <RecordAttribution name={offering.organization} href={publicInstitutionHref(offering.organization)} imageSrc={offeringProfileBrand(offering).institutionImageSrc} /> · {offering.delivery} · {learningScheduleLabel(offering)}
+                <RecordAttribution {...institutionAttribution(offering.organization)} /> · {offering.delivery} · {learningScheduleLabel(offering)}
               </Typography>
               <Typography as="p">{offering.description}</Typography>
               <Typography as="p" tone="muted">
@@ -295,6 +295,7 @@ export function PublicLearningDetails({
   actionLabel,
   actions,
   registrationAction,
+  onReturn,
   website,
 }: {
   offering: DemoOffering;
@@ -303,6 +304,7 @@ export function PublicLearningDetails({
   actionLabel: string;
   actions?: ReactNode;
   registrationAction?: ReactNode;
+  onReturn?: () => void;
 }) {
   const brand = offeringProfileBrand(offering, website);
   const relationships = publicOfferingRelationships(offering.id);
@@ -314,13 +316,14 @@ export function PublicLearningDetails({
         eyebrow="Community learning / Class"
         identity={{ kind: "class", imageSrc: brand.imageSrc }}
         presentation="profile"
+        actions={onReturn && <Button variant="outline" onClick={onReturn}>Return</Button>}
         coverImageSrc={brand.coverImageSrc}
         coverImageFit={brand.coverImageFit}
-        subtitle={<>By <RecordAttribution name={offering.organization} href={publicInstitutionHref(offering.organization)} imageSrc={brand.institutionImageSrc} /></>}
+        subtitle={<>By <RecordAttribution {...institutionAttribution(offering.organization)} /></>}
         metadata={[
           {
           label: "Location",
-          value: <RecordAttribution name={offering.site} href={publicLearningSiteHref(offering)} imageSrc={brand.siteImageSrc} />,
+          value: <RecordAttribution {...offeringAttribution(offering, website).site} />,
         },
           { label: "Delivery", value: offering.delivery },
         ]}
@@ -551,7 +554,7 @@ export function PublicCommunityRelatedProfile({ id, kind, onReturn }: { id: stri
     return <PersonProfilePage eyebrow="Community learning / Faculty"
       state={{ kind: "ready", profile: {
         name: person.name, subtitle: person.role, biography: person.biography, expertise: person.expertise,
-        headerMetadata: [{ label: "Institution", value: <RecordAttribution name={person.institution.name} href={publicInstitutionHref(person.institution.name)} /> }],
+        headerMetadata: [{ label: "Institution", value: <RecordAttribution {...institutionAttribution(person.institution.name)} /> }],
         facts: [{ label: "Profile", value: "Fictional reference educator" }, { label: "Learning site", value: <RecordAttribution name={person.site.name} href={"#/community/sites/" + person.site.id} /> }],
         portfolio: person.offerings.map((offering) => ({ id: offering.id, title: offering.title, detail: offering.delivery, href: "#" + publicLearningPath(offering.id), openAllowed: true })),
       } }} actions={<Button variant="outline" onClick={onReturn}>Return</Button>} />;
