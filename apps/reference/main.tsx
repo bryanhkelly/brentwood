@@ -1095,6 +1095,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   } else if (route.kind === "learning") {
     page = (
       <MyLearningPage
+        relatedNavigation={
+          <Inline>
+            <Link href={"#" + routes.credentials.path}>Certificates and badges</Link>
+            <Link href={"#" + routes.records.path}>Transcripts</Link>
+            <Link href={"#" + routes.reportCards.path}>Report cards</Link>
+            <Link href={"#" + routes.activity.path}>Learning activity</Link>
+            <Link href={"#" + routes.discovery.path}>Discover learning</Link>
+          </Inline>
+        }
         classes={[
           {
             ...item,
