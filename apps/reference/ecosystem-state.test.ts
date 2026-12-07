@@ -4,6 +4,7 @@ import {
   approveAcademicAdmission,
   distributeCurriculum,
   initialNetworkDistribution,
+  ecosystemOfferings,
   restoreNetworkDistribution,
   approveAfterSchool,
   completeDemoLesson,
@@ -80,4 +81,19 @@ test("regional distribution preserves the local class curriculum pin after a lat
   assert.deepEqual(adopted, { regionalVersion: 2, localVersion: 2, classVersion: 1 });
   assert.equal(distributeCurriculum(adopted, "pin", 2, [1, 2]), adopted);
   assert.deepEqual(restoreNetworkDistribution(adopted, [1, 2]), adopted);
+});
+
+test("local class uses only its pinned version and restores its own enrollment and progress", () => {
+  const versions = [
+    { id: 1, items: [{ id: "a", title: "First lesson", body: "Original content" }] },
+    { id: 2, items: [{ id: "a", title: "Revised lesson", body: "Updated content" }] },
+  ];
+  const pinned = { regionalVersion: 2, localVersion: 2, classVersion: 1 };
+  const offerings = ecosystemOfferings(pinned, versions);
+  const enrolled = enrollDemo({}, "network-local", offerings);
+  const completed = completeDemoLesson(enrolled, "network-local", "First lesson", offerings);
+  assert.deepEqual(completed, { "network-local": ["First lesson"] });
+  assert.deepEqual(restoreEcosystem(completed, false, {}, offerings), completed);
+  assert.deepEqual(restoreEcosystem(completed), {});
+  assert.equal(completeDemoLesson(completed, "network-local", "Revised lesson", offerings), completed);
 });

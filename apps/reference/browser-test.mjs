@@ -1022,8 +1022,22 @@ try {
   await page.reload();
   assert.equal(await page.getByRole("button", { name: "Pin local version to class" }).isDisabled(), true);
   await page.goto(origin + "/#/classes/network-local");
-  await page.getByRole("heading", { name: "AI & Digital Skills · Local Congregation", exact: true, level: 1 }).waitFor();
+  await page
+    .getByRole("heading", { name: "AI & Digital Skills · Local Congregation", exact: true, level: 1 })
+    .waitFor();
   await page.getByText("Version 2", { exact: true }).first().waitFor();
+  await page.getByRole("button", { name: "Open registration" }).click();
+  await page.getByRole("button", { name: "Confirm registration", exact: true }).click();
+  await page.getByRole("button", { name: "Open my class" }).click();
+  await page.getByRole("heading", { name: "Revised introduction", exact: true, level: 2 }).waitFor();
+  await page.getByRole("button", { name: "Mark activity complete", exact: true }).click();
+  await page.reload();
+  assert.equal(await page.getByRole("progressbar", { name: "Class progress" }).getAttribute("aria-valuenow"), "1");
+  await page.goto(origin + "/#/learning");
+  await page.getByRole("button", { name: "Open class AI & Digital Skills · Local Congregation" }).waitFor();
+  await page.goto(origin + "/#/classes/network-local");
+  await page.getByRole("tab", { name: "Roster" }).click();
+  await page.getByText("Alex Morgan", { exact: true }).first().waitFor();
   // Ask uses the same fictional state in the panel, full workspace, and registrar.
   await page.getByRole("button", { name: "Demo controls", exact: true }).click();
   await page.getByRole("menuitem", { name: "Reset scenario" }).click();
