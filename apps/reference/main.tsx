@@ -844,7 +844,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     page = (
       <PublishedWebsiteExample
         state={state.website}
-        enrollmentOpen={state.launch.enrollment}
         programs={websiteProgramProjection(state)}
         onReturn={() => navigate(routes.websiteBrand.path)}
         onRegistration={(id) =>
