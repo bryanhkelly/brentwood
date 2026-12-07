@@ -1667,6 +1667,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               saved={savedLearning.includes(offering.id)}
               onToggle={toggleSaved}
               internal={internalShare}
+              showDetails={false}
             />
           ) : undefined
         }

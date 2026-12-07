@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { cn } from "../../lib/utils";
 import { useBrentwood } from "../ui/provider";
+import { Button } from "../ui/button";
+import { ProductIcon } from "../ui/product-icon";
 
 export function PreviousNextNavigation({
   label,
@@ -45,3 +47,13 @@ export function PreviousNextNavigation({
 
 /** @deprecated Use PreviousNextNavigation. Same canonical implementation; retained for V1 migration. */
 export const PageNavigation = PreviousNextNavigation;
+
+/** Contextual back navigation belongs at the leading edge, not in the record command group. */
+export function BackNavigation({ onBack, label = "Back" }: { onBack: () => void; label?: string }) {
+  return (
+    <Button type="button" variant="ghost" onClick={onBack}>
+      <ProductIcon name="back" />
+      {label}
+    </Button>
+  );
+}

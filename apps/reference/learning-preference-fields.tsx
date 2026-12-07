@@ -5,7 +5,9 @@ import {
   Grid,
   Inline,
   Input,
-  Panel,
+  Modal,
+  Surface,
+  BackNavigation,
   SelectionCard,
   Stack,
   Typography,
@@ -122,10 +124,16 @@ export function LearningPreferenceRegistration({
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(() => learningPreferenceDraft(profile, legacy));
   if (profile?.preferenceSetup) return <Button onClick={() => onRegister()}>Confirm free registration</Button>;
-  if (!editing) return <Button onClick={() => setEditing(true)}>Continue to registration</Button>;
   return (
-    <Panel title="Make learning personal">
-      <Stack gap="relaxed">
+    <>
+      <Button aria-haspopup="dialog" onClick={() => setEditing(true)}>Continue to registration</Button>
+      <Modal open={editing} onClose={() => setEditing(false)} label="Make learning personal" dismissOnBackdrop={false}>
+        <Surface padding="relaxed">
+          <Stack gap="relaxed">
+            <Inline>
+              <BackNavigation onBack={() => setEditing(false)} />
+            </Inline>
+            <Typography as="h2" variant="section">Make learning personal</Typography>
         <GuidedSetupProgress
           steps={[
             { id: "class", title: "Class details", status: "complete" },
@@ -134,9 +142,6 @@ export function LearningPreferenceRegistration({
         />
         <LearningPreferenceFields value={draft} onChange={setDraft} />
         <Inline>
-          <Button variant="outline" onClick={() => setEditing(false)}>
-            Back
-          </Button>
           <Button
             variant="outline"
             onClick={() => onRegister({ ...learningPreferenceDraft(profile, legacy), preferenceSetup: "skipped" })}
@@ -147,7 +152,9 @@ export function LearningPreferenceRegistration({
             Save preferences and register
           </Button>
         </Inline>
-      </Stack>
-    </Panel>
+          </Stack>
+        </Surface>
+      </Modal>
+    </>
   );
 }

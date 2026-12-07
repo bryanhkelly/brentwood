@@ -13,6 +13,11 @@ import {
   PageFrame,
   RecordHeader,
   RecordLayout,
+  RecordFacts,
+  BackNavigation,
+  ProductIcon,
+  Modal,
+  Surface,
   ContentTabs,
   Grid,
   Avatar,
@@ -126,13 +131,19 @@ export function ShareLearning({ id, internal }: { id: string; internal?: Interna
     }
   }
   return (
-    <Stack gap="compact">
-      <Button variant="outline" size="sm" aria-expanded={open} onClick={() => setOpen(!open)}>
+    <>
+      <Button variant="outline" size="sm" aria-haspopup="dialog" onClick={() => setOpen(true)}>
         Share class
       </Button>
-      {open && (
-        <Panel title="Share class">
-          <Stack gap="compact">
+      <Modal open={open} onClose={() => setOpen(false)} label="Share class">
+        <Surface padding="relaxed">
+          <Stack gap="standard">
+            <Inline justify="between">
+              <Typography as="h2" variant="section">Share class</Typography>
+              <Button variant="ghost" size="icon" aria-label="Close share dialog" onClick={() => setOpen(false)}>
+                <ProductIcon name="close" />
+              </Button>
+            </Inline>
             <Typography as="p" tone="muted">
               Anyone with the link can view this fictional public offering. Your learning record is not shared.
             </Typography>
@@ -209,9 +220,9 @@ export function ShareLearning({ id, internal }: { id: string; internal?: Interna
               {status}
             </Typography>
           </Stack>
-        </Panel>
-      )}
-    </Stack>
+        </Surface>
+      </Modal>
+    </>
   );
 }
 
@@ -220,23 +231,24 @@ export function LearningActions({
   saved,
   onToggle,
   internal,
+  showDetails = true,
 }: {
   id: string;
   saved: boolean;
+  showDetails?: boolean;
   onToggle: (id: string) => void;
   internal?: InternalLearningShare;
 }) {
   if (!publicLearningOffering(id)) return null;
   return (
-    <Stack gap="compact">
-      <Inline>
-        <Button variant="outline" size="sm" aria-pressed={saved} onClick={() => onToggle(id)}>
-          {saved ? "Saved" : "Save for later"}
-        </Button>
-        <Link href={"#" + publicLearningPath(id)}>View class details</Link>
-      </Inline>
+    <Inline>
+      <Button variant="outline" size="sm" aria-pressed={saved} onClick={() => onToggle(id)}>
+        <ProductIcon name={saved ? "favorited" : "favorite"} />
+        {saved ? "Saved" : "Save for later"}
+      </Button>
       <ShareLearning id={id} internal={internal} />
-    </Stack>
+      {showDetails && <Link href={"#" + publicLearningPath(id)}>View class details</Link>}
+    </Inline>
   );
 }
 
@@ -370,90 +382,140 @@ export function PublicLearningDetails({
 }) {
   const brand = offeringProfileBrand(offering, website);
   const relationships = publicOfferingRelationships(offering.id);
+  const attribution = offeringAttribution(offering, website);
+  const related = personalLearningOfferings.filter(
+    (item) =>
+      item.id !== offering.id &&
+      (item.relatedTo?.includes(offering.id) || offering.relatedTo?.includes(item.id)),
+  );
+  const date = offering.schedule
+    ? new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(
+        new Date(offering.schedule.date + "T12:00:00Z"),
+      )
+    : undefined;
+  const time = (value: string) => {
+    const [hour, minute] = value.split(":").map(Number);
+    return (hour! % 12 || 12) + ":" + String(minute).padStart(2, "0") + (hour! < 12 ? " AM" : " PM");
+  };
+  const timeLabel = offering.schedule
+    ? time(offering.schedule.start) + " – " + time(offering.schedule.end) + " Pacific"
+    : undefined;
+  const isWorkshop = offering.experienceProfile === "community-workshop";
   return (
     <PageFrame width="wide" id="main-content">
-      <Stack gap="relaxed">
-        <RecordHeader
-          title={offering.title}
-          eyebrow="Community learning / Class"
-          identity={{ kind: "class", imageSrc: brand.imageSrc }}
-          presentation="profile"
-          actions={
-            onReturn && (
-              <Button variant="outline" onClick={onReturn}>
-                Return
-              </Button>
-            )
-          }
-          coverImageSrc={brand.coverImageSrc}
-          coverImageFit={brand.coverImageFit}
-          subtitle={
-            <>
-              By <RecordAttribution {...institutionAttribution(offering.organization)} />
-            </>
-          }
-          metadata={[
-            {
-              label: "Location",
-              value: <RecordAttribution {...offeringAttribution(offering, website).site} />,
-            },
-            { label: "Delivery", value: offering.delivery },
-          ]}
-        />
-        <Panel title="Class details">
-          <Stack>
-            <Notice>Fictional reference offering. This is not an actual announced class.</Notice>
-            <Typography as="p" variant="reading">
-              {offering.description}
-            </Typography>
-            <Typography as="p">
-              {learningScheduleLabel(offering)} · {offering.delivery} · Free
-            </Typography>
-            {registrationAction ?? (
-              <Inline>
-                <Button onClick={onContinue}>{actionLabel}</Button>
-              </Inline>
+      <RecordLayout
+        header={
+          <RecordHeader
+            title={offering.title}
+            eyebrow="Community learning / Class"
+            identity={{ kind: "class", imageSrc: brand.imageSrc }}
+            presentation="profile"
+            breadcrumbs={onReturn && <BackNavigation onBack={onReturn} />}
+            coverImageSrc={brand.coverImageSrc}
+            coverImageFit={brand.coverImageFit}
+            subtitle={<>By <RecordAttribution {...attribution.provider} /></>}
+            metadata={[
+              { label: "Location", value: <RecordAttribution {...attribution.site} /> },
+              { label: "Delivery", value: offering.delivery },
+            ]}
+          />
+        }
+        main={
+          <Stack gap="relaxed">
+            <Panel title="About this class">
+              <Stack gap="relaxed">
+                <Typography as="p" variant="reading">{offering.description}</Typography>
+                <Stack gap="compact">
+                  <Typography as="h3" variant="subheading">What you'll learn</Typography>
+                  <Stack gap="compact" role="list">
+                    {offering.lessons.map((lesson) => (
+                      <Inline key={lesson} align="start" role="listitem">
+                        <ProductIcon name="class" size="compact" />
+                        <Typography as="span">{lesson}</Typography>
+                      </Inline>
+                    ))}
+                  </Stack>
+                </Stack>
+                <Typography as="p" tone="muted" variant="caption">
+                  {isWorkshop ? "Community workshop" : "Community learning class"} · {offering.lessons.length} {offering.lessons.length === 1 ? "topic" : "topics"}
+                </Typography>
+              </Stack>
+            </Panel>
+            {relationships.faculty.length > 0 && (
+              <Panel title="Meet your instructor">
+                <Stack>
+                  {relationships.faculty.map((person) => (
+                    <Inline key={person.id} align="start">
+                      <Avatar name={person.name} />
+                      <Stack gap="none">
+                        <Typography as="p" variant="subheading"><RecordAttribution name={person.name} href={publicFacultyHref(person.id)} /></Typography>
+                        <Typography as="p" tone="muted">{person.role}</Typography>
+                        <Typography as="p">{person.biography}</Typography>
+                      </Stack>
+                    </Inline>
+                  ))}
+                </Stack>
+              </Panel>
             )}
-            <Inline>{actions ?? <ShareLearning id={offering.id} />}</Inline>
+            {relationships.programs.length > 0 && (
+              <Panel title="Part of a program">
+                <Stack>
+                  {relationships.programs.map((program) => (
+                    <Stack key={program.id} gap="compact">
+                      <Typography as="h3" variant="subheading"><RecordAttribution name={program.name} href={publicProgramHref(program.id)} /></Typography>
+                      <Typography as="p">{program.description}</Typography>
+                    </Stack>
+                  ))}
+                </Stack>
+              </Panel>
+            )}
+            {related.length > 0 && (
+              <Panel title="You might also like">
+                <Grid columns={2}>
+                  {related.map((item) => (
+                    <EntityCard
+                      key={item.id}
+                      title={item.title}
+                      subtitle={item.organization}
+                      meta={item.delivery + " · Free"}
+                      href={"#" + publicLearningPath(item.id)}
+                      leading={<Avatar name={item.title} shape="square" fallbackIcon="class" />}
+                      openLabel="Explore class"
+                    >
+                      {item.description}
+                    </EntityCard>
+                  ))}
+                </Grid>
+              </Panel>
+            )}
           </Stack>
-        </Panel>
-        {(relationships.faculty.length > 0 || relationships.programs.length > 0) && (
-          <Panel title="Meet the people and explore the program">
-            <Stack>
-              {relationships.faculty.map((person) => (
-                <Typography key={person.id} as="p">
-                  <RecordAttribution name={person.name} href={publicFacultyHref(person.id)} /> · {person.role}
-                </Typography>
-              ))}
-              {relationships.programs.map((program) => (
-                <Typography key={program.id} as="p">
-                  <RecordAttribution name={program.name} href={publicProgramHref(program.id)} /> · Program
-                </Typography>
-              ))}
+        }
+        rail={
+          <Panel title="Class registration">
+            <Stack gap="relaxed">
+              <Stack gap="compact">
+                <Typography as="p" variant="metric">Free</Typography>
+                <Typography as="p" variant="caption" tone="muted">No registration fee</Typography>
+              </Stack>
+              <RecordFacts
+                columns={1}
+                items={[
+                  { label: "When", value: date ?? "Schedule not published" },
+                  ...(timeLabel ? [{ label: "Time", value: timeLabel }] : []),
+                  { label: "Where", value: <RecordAttribution {...attribution.site} /> },
+                  { label: "Format", value: offering.delivery },
+                ]}
+              />
+              <Inline>{registrationAction ?? <Button onClick={onContinue}>{actionLabel}</Button>}</Inline>
+              <Inline>{actions ?? <ShareLearning id={offering.id} />}</Inline>
+              <Typography as="p" variant="caption" tone="muted">
+                Demo offering only. This class is not an actual announced event.
+              </Typography>
             </Stack>
           </Panel>
-        )}
-        {personalLearningOfferings.filter(
-          (item) =>
-            item.id !== offering.id && (item.relatedTo?.includes(offering.id) || offering.relatedTo?.includes(item.id)),
-        ).length > 0 && (
-          <Panel title="Related classes">
-            <Stack>
-              {personalLearningOfferings
-                .filter(
-                  (item) =>
-                    item.id !== offering.id &&
-                    (item.relatedTo?.includes(offering.id) || offering.relatedTo?.includes(item.id)),
-                )
-                .map((item) => (
-                  <Link key={item.id} href={"#" + publicLearningPath(item.id)}>
-                    {item.title}
-                  </Link>
-                ))}
-            </Stack>
-          </Panel>
-        )}
-      </Stack>
+        }
+        railLabel="Registration and schedule"
+      />
     </PageFrame>
   );
 }
@@ -786,32 +848,28 @@ export function PublicInstitutionProfile({
             coverImageSrc={brand.coverImageSrc}
             coverImageFit={brand.coverImageFit}
             presentation="profile"
+            breadcrumbs={<BackNavigation onBack={onReturn} />}
             metadata={[
               { label: "Public classes", value: String(offerings.length) },
               { label: "Public programs", value: String(profile.programs.length) },
             ]}
             actions={
-              <Inline>
-                {!site && onFollowChange && (
-                  <Button
-                    variant={follow ? "outline" : undefined}
-                    onClick={() => onFollowChange(institution.id, follow ? "unfollow" : "follow")}
-                  >
-                    {follow ? "Unfollow institution" : "Follow institution"}
-                  </Button>
-                )}
-                <Button variant="outline" onClick={onReturn}>
-                  Return
+              !site && onFollowChange && (
+                <Button
+                  variant={follow ? "outline" : undefined}
+                  onClick={() => onFollowChange(institution.id, follow ? "unfollow" : "follow")}
+                >
+                  {follow ? "Unfollow institution" : "Follow institution"}
                 </Button>
-              </Inline>
+              )
             }
           />
         }
         main={
           <Stack gap="relaxed">
-            <Notice>
-              Fictional reference profile and offerings. Following does not imply affiliation, enrollment or access.
-            </Notice>
+            <Typography as="p" variant="caption" tone="muted">
+              Demo profile. Following does not imply affiliation, enrollment or access.
+            </Typography>
             <ContentTabs
               label="Community profile sections"
               selected={tab}
@@ -901,11 +959,7 @@ export function PublicCommunityRelatedProfile({
             })),
           },
         }}
-        actions={
-          <Button variant="outline" onClick={onReturn}>
-            Return
-          </Button>
-        }
+        breadcrumbs={<BackNavigation onBack={onReturn} />}
       />
     );
   }
@@ -963,11 +1017,7 @@ export function PublicCommunityRelatedProfile({
           },
         },
       }}
-      actions={
-        <Button variant="outline" onClick={onReturn}>
-          Return
-        </Button>
-      }
+      breadcrumbs={<BackNavigation onBack={onReturn} />}
     />
   );
 }
@@ -1013,14 +1063,8 @@ export function PublicEventDetails({
           ],
         },
       }}
-      actions={
-        <Inline>
-          <Button onClick={onContinue}>Sign in to register</Button>
-          <Button variant="outline" onClick={onReturn}>
-            Return
-          </Button>
-        </Inline>
-      }
+      breadcrumbs={<BackNavigation onBack={onReturn} />}
+      actions={<Button onClick={onContinue}>Sign in to register</Button>}
     />
   );
 }

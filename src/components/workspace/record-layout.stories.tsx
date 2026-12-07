@@ -4,6 +4,7 @@ import { EntityCard, RecordAttribution, RecordHeader, RecordLayout, RecordFacts 
 import { DashboardPanel } from "./dashboard-layout";
 import { StatusBadge } from "./workspace-panel";
 import { Button } from "../ui/button";
+import { BackNavigation } from "./page-navigation";
 import {
   examplePortrait,
   exampleClassArtwork,
@@ -299,6 +300,7 @@ export const BrandedClassProfile: Story = {
       <RecordHeader
         eyebrow="Community learning / Class"
         title="Wellness 101"
+        breadcrumbs={<BackNavigation onBack={() => {}} />}
         presentation="profile"
         coverImageSrc={exampleSiteArtwork}
         identity={{ kind: "class", imageSrc: exampleClassArtwork }}
@@ -323,5 +325,9 @@ export const BrandedClassProfile: Story = {
     await institution.focus();
     await expect(institution).toHaveFocus();
     await expect(canvas.getByRole("button", { name: "Register" })).toBeVisible();
+    const back = canvas.getByRole("button", { name: "Back", exact: true });
+    await expect(back).toBeVisible();
+    await expect(back.closest("nav")).toBeInTheDocument();
+    await expect(back.closest('[role="group"]')).toBeNull();
   },
 };

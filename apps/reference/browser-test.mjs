@@ -71,6 +71,16 @@ try {
   await page.goto(origin + "/#/community/classes/demo-shcu-digital");
   await page.getByRole("heading", { name: "Digital Skills & AI Foundations", exact: true }).waitFor();
   await verifySurface("public-shcu-class", false);
+  await page.getByRole("button", { name: "Back", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "About this class", exact: true }).waitFor();
+  await page.getByRole("complementary", { name: "Registration and schedule", exact: true }).getByText("Free", { exact: true }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Return", exact: true }).count(), 0);
+  await page.getByRole("button", { name: "Share class", exact: true }).click();
+  await page.getByRole("dialog", { name: "Share class", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Close share dialog", exact: true }).click();
+  await page.setViewportSize({ width: 320, height: 900 });
+  await verifySurface("public-shcu-class-mobile", false);
+  await page.setViewportSize({ width: 1440, height: 900 });
   assert.equal(await page.locator("[data-record-presentation=profile] img").count(), 3);
   await page.getByRole("link", { name: "South Hayward Community University", exact: true }).click();
   await page.getByRole("heading", { name: "South Hayward Community University", exact: true }).waitFor();
