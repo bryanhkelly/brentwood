@@ -3,7 +3,7 @@ import { ActionDialog } from "./action-dialog";
 import { ArtifactPreview } from "./artifact-preview";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
-import { Grid, Stack } from "../ui/layout";
+import { Grid, Inline, Stack } from "../ui/layout";
 import { Input } from "../ui/input";
 import { PageFrame, PageHeader } from "./page-frame";
 import { Panel, StatusBadge } from "./workspace-panel";
@@ -16,6 +16,7 @@ import { PaletteChoiceField, type PaletteChoice } from "./visual-choice-fields";
 
 export type WebsiteBrandDraft = {
   identity: string;
+  pageOrder?: readonly string[];
   heroHeadline?: string;
   welcomeMessage?: string;
   vision?: string;
@@ -45,6 +46,9 @@ export type WebsiteBrandPageProps = {
   typographyOptions: readonly string[];
   fontChoices?: readonly { id: string; label: string }[];
   mediaChoices?: readonly { id: string; label: string }[];
+  pageChoices?: readonly { id: string; label: string }[];
+  siteStorySuggestion?: string;
+  onApplySiteStory?: () => void;
   faculty: string;
   revisions: readonly { id: number }[];
   selected?: { id: number };
@@ -73,6 +77,9 @@ export function WebsiteBrandPage({
   typographyOptions,
   fontChoices,
   mediaChoices,
+  pageChoices,
+  siteStorySuggestion,
+  onApplySiteStory,
   faculty,
   revisions,
   selected,
@@ -91,6 +98,15 @@ export function WebsiteBrandPage({
 }: WebsiteBrandPageProps) {
   const titleId = useId();
   const [editorPage, setEditorPage] = useState("home");
+  const pageOrder = draft.pageOrder ?? pageChoices?.map((page) => page.id) ?? [];
+  function movePage(id: string, direction: -1 | 1) {
+    const order = [...pageOrder];
+    const from = order.indexOf(id);
+    const to = from + direction;
+    if (from < 1 || to < 1 || to >= order.length) return;
+    [order[from], order[to]] = [order[to]!, order[from]!];
+    onDraftChange({ ...draft, pageOrder: order });
+  }
   const [confirm, setConfirm] = useState<"approve" | "publish" | "withdraw" | null>(null);
   return (
     <PageFrame width="wide" aria-labelledby={titleId}>
@@ -272,6 +288,63 @@ export function WebsiteBrandPage({
                   </Stack>
                 </Panel>
               )}
+              {pageChoices && (
+                <Panel
+                  title="Website navigation"
+                  description="Choose and order public pages. Home stays first and Contact remains available."
+                >
+                  <Stack>
+                    {pageOrder.map((id, index) => {
+                      const label = pageChoices.find((page) => page.id === id)?.label ?? id;
+                      return (
+                        <Inline key={id} justify="between">
+                          <Typography as="span">{label}</Typography>
+                          <Inline>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              aria-label={"Move " + label + " earlier"}
+                              disabled={index < 2}
+                              onClick={() => movePage(id, -1)}
+                            >
+                              Earlier
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              aria-label={"Move " + label + " later"}
+                              disabled={index === 0 || index === pageOrder.length - 1}
+                              onClick={() => movePage(id, 1)}
+                            >
+                              Later
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              disabled={id === "home" || id === "contact"}
+                              aria-label={"Hide " + label + " page"}
+                              onClick={() => {
+                                onDraftChange({ ...draft, pageOrder: pageOrder.filter((page) => page !== id) });
+                              }}
+                            >
+                              Hide
+                            </Button>
+                          </Inline>
+                        </Inline>
+                      );
+                    })}
+                    {pageChoices.filter((page) => !pageOrder.includes(page.id)).map((page) => (
+                      <Button
+                        key={page.id}
+                        variant="outline"
+                        onClick={() => onDraftChange({ ...draft, pageOrder: [...pageOrder, page.id] })}
+                      >
+                        Show {page.label} page
+                      </Button>
+                    ))}
+                  </Stack>
+                </Panel>
+              )}
               <Field label="Website content page">
                 <Select value={editorPage} onChange={(event) => setEditorPage(event.target.value)}>
                   <option value="home">Home</option>
@@ -311,6 +384,21 @@ export function WebsiteBrandPage({
                       onChange={(event) => onDraftChange({ ...draft, vision: event.target.value })}
                     />
                   </Field>
+                  {siteStorySuggestion && onApplySiteStory && (
+                    <Stack gap="compact">
+                      <Typography as="p" tone="muted">
+                        Suggested from saved Site Story with consent. Applying does not publish the website.
+                      </Typography>
+                      <Typography as="p">{siteStorySuggestion}</Typography>
+                      <Button
+                        variant="outline"
+                        disabled={!!draft.communityStory?.trim()}
+                        onClick={onApplySiteStory}
+                      >
+                        Use Site Story suggestion
+                      </Button>
+                    </Stack>
+                  )}
                   <Field label="Community story">
                     <Textarea
                       rows={4}
