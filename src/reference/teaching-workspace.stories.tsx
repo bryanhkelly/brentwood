@@ -5,11 +5,8 @@ import {
   ActionDialog,
   ActionFooter,
   Button,
+  TeachingDashboardPage,
   Drawer,
-  DashboardLayout,
-  DashboardPanel,
-  DashboardProgress,
-  DashboardTimeline,
   Grid,
   Inline,
   InstructionalMedia,
@@ -23,7 +20,6 @@ import {
   Stack,
   MetricCard,
   StatusBadge,
-  Surface,
   Typography,
   Notice,
   Panel,
@@ -32,7 +28,8 @@ import {
 import { exampleRecording } from "./fixtures/example-media";
 
 const meta = {
-  title: "07 Reference experiences/Teaching and facilitation",
+  title: "07 Product pages/Instruction/Teaching and facilitation",
+  id: "07-reference-experiences-teaching-and-facilitation",
   parameters: { layout: "fullscreen" },
 } satisfies Meta;
 export default meta;
@@ -74,7 +71,6 @@ function DeliveryWorkspace({
   const recorded = Object.values(saved).filter(Boolean).length;
   const dirty = roster.some((person) => (attendance[person.id] ?? "") !== (saved[person.id] ?? ""));
   const title = facilitator ? "Room facilitator workspace" : "Teaching workspace";
-  const homeTitle = facilitator ? "Facilitator command center" : "Teaching command center";
   const sessionLabel = session === "scheduled" ? "Scheduled" : session === "open" ? "Session open" : "Session closed";
   const reviewTray = (
     <Drawer title="Submitted work" open={review} onClose={() => setReview(false)}>
@@ -143,143 +139,74 @@ function DeliveryWorkspace({
   }
   if (commandCenter && view === "home")
     return shell(
-      <PageFrame ref={frame} id="staff-home" width="wide" aria-labelledby="staff-home-title">
-        <PageHeader
-          titleId="staff-home-title"
-          title={homeTitle}
-          subtitle="Monday, December 7 · Pacific time · Example assignments"
-        />
-        <DashboardLayout
-          wallpaper={
-            <Surface tone="panel" padding="relaxed">
-              <Stack gap="standard">
-                <Inline justify="between">
-                  <Typography as="p" variant="caption" tone="muted">
-                    {session === "closed" ? "TODAY'S SESSION" : "YOUR NEXT SESSION"}
-                  </Typography>
-                  <StatusBadge tone={session === "open" ? "info" : session === "closed" ? "success" : "neutral"}>
-                    {sessionLabel}
-                  </StatusBadge>
-                </Inline>
-                <Typography as="h2" variant="section">
-                  Digital information skills
-                </Typography>
-                <Typography as="p" variant="reading">
-                  9:00–10:00 AM · Room A · {facilitator ? "Facilitated learning" : "Instructor-led learning"}
-                </Typography>
-                <Typography as="p" variant="body" tone="muted">
-                  Evaluate information sources
-                </Typography>
-                <Inline>
-                  <Button size="lg" onClick={() => navigate("delivery")}>
-                    {session === "closed"
-                      ? "View session record"
-                      : session === "open"
-                        ? "Return to session"
-                        : "Prepare session"}
-                    <ProductIcon name="session" />
-                  </Button>
-                </Inline>
-              </Stack>
-            </Surface>
-          }
-          primary={
-            <Stack gap="relaxed">
-              {notice && (
-                <Notice tone="success" onDismiss={() => setNotice("")}>
-                  {notice}
-                </Notice>
-              )}
-              <Grid columns={3}>
-                <MetricCard surface="plain" label="Assigned participants" value={roster.length} />
-                <MetricCard surface="plain" label="Attendance recorded" value={recorded + " of " + roster.length} />
-                <MetricCard
-                  surface="plain"
-                  label={facilitator ? "Remaining sessions" : "Work awaiting review"}
-                  value={facilitator ? (session === "closed" ? 0 : 1) : reviewed ? 0 : 1}
-                />
-              </Grid>
-              <DashboardPanel title={facilitator ? "Room responsibilities" : "Work requiring attention"}>
-                <Stack gap="standard">
-                  <Inline justify="between">
-                    <div className="min-w-0">
-                      <Typography as="h3" variant="subheading">
-                        Session attendance
-                      </Typography>
-                      <Typography as="p" variant="body" tone="muted">
-                        Record individual attendance separately from playback.
-                      </Typography>
-                    </div>
-                    <StatusBadge tone={recorded === roster.length ? "success" : "neutral"}>
-                      {recorded} of {roster.length} recorded
-                    </StatusBadge>
-                  </Inline>
-                  <DashboardProgress label="Attendance recording progress" value={recorded} max={roster.length} />
-                  <Inline>
-                    <Button variant="outline" onClick={() => navigate("delivery")}>
-                      View attendance
-                    </Button>
-                  </Inline>
-                  {!facilitator && (
-                    <div className="border-t border-border pt-4">
-                      <Inline justify="between">
-                        <div className="min-w-0">
-                          <Typography as="h3" variant="subheading">
-                            Evaluate a claim
-                          </Typography>
-                          <Typography as="p" variant="body" tone="muted">
-                            Alex Morgan · Submitted reflection
-                          </Typography>
-                        </div>
-                        <StatusBadge tone={reviewed ? "success" : "neutral"}>
-                          {reviewed ? "Reviewed" : "Awaiting review"}
-                        </StatusBadge>
-                        <Button variant="outline" onClick={() => setReview(true)}>
-                          Review submitted work
-                        </Button>
-                      </Inline>
-                    </div>
-                  )}
-                  {facilitator && (
-                    <div className="border-t border-border pt-4">
-                      <Typography as="h3" variant="subheading">
-                        Shared-screen instruction
-                      </Typography>
-                      <Typography as="p" variant="body" tone="muted">
-                        Open the assigned session to access instructional media and the room roster.
-                      </Typography>
-                    </div>
-                  )}
-                </Stack>
-              </DashboardPanel>
-            </Stack>
-          }
-          rail={
-            <DashboardPanel title="Today's schedule">
-              <DashboardTimeline
-                entries={[
-                  {
-                    id: "session1",
-                    time: "9:00 AM",
-                    title: "Digital information skills",
-                    description: "Room A · 60 minutes",
-                    status: (
-                      <StatusBadge tone={session === "open" ? "info" : session === "closed" ? "success" : "neutral"}>
-                        {sessionLabel}
-                      </StatusBadge>
-                    ),
-                  },
-                ]}
-              />
-            </DashboardPanel>
-          }
-        />
-        {reviewTray}
-        <Typography as="p" variant="caption" tone="muted" className="mt-6">
-          Fictional local reference. The application owns assignments, permissions and persistence.
-        </Typography>
-      </PageFrame>,
+      <TeachingDashboardPage
+        frameRef={frame}
+        mode={facilitator ? "facilitator" : "instructor"}
+        subtitle="Monday, December 7 · Pacific time · Example assignments"
+        session={{
+          title: "Digital information skills",
+          detail: "9:00–10:00 AM · Room A · " + (facilitator ? "Facilitated learning" : "Instructor-led learning"),
+          objective: "Evaluate information sources",
+          heading: session === "closed" ? "TODAY'S SESSION" : "YOUR NEXT SESSION",
+          status: {
+            label: sessionLabel,
+            tone: session === "open" ? "info" : session === "closed" ? "success" : "neutral",
+          },
+          actionLabel:
+            session === "closed" ? "View session record" : session === "open" ? "Return to session" : "Prepare session",
+        }}
+        metrics={[
+          { label: "Assigned participants", value: roster.length },
+          { label: "Attendance recorded", value: recorded + " of " + roster.length },
+          {
+            label: facilitator ? "Remaining sessions" : "Work awaiting review",
+            value: facilitator ? (session === "closed" ? 0 : 1) : reviewed ? 0 : 1,
+          },
+        ]}
+        attendance={{
+          value: recorded,
+          max: roster.length,
+          status: {
+            label: recorded + " of " + roster.length + " recorded",
+            tone: recorded === roster.length ? "success" : "neutral",
+          },
+        }}
+        review={
+          facilitator
+            ? undefined
+            : {
+                title: "Evaluate a claim",
+                detail: "Alex Morgan · Submitted reflection",
+                status: { label: reviewed ? "Reviewed" : "Awaiting review", tone: reviewed ? "success" : "neutral" },
+              }
+        }
+        schedule={[
+          {
+            id: "session1",
+            time: "9:00 AM",
+            title: "Digital information skills",
+            description: "Room A · 60 minutes",
+            status: (
+              <StatusBadge tone={session === "open" ? "info" : session === "closed" ? "success" : "neutral"}>
+                {sessionLabel}
+              </StatusBadge>
+            ),
+          },
+        ]}
+        onOpenSession={() => navigate("delivery")}
+        onOpenAttendance={() => navigate("delivery")}
+        onReview={facilitator ? undefined : () => setReview(true)}
+        notice={
+          notice && (
+            <Notice tone="success" onDismiss={() => setNotice("")}>
+              {notice}
+            </Notice>
+          )
+        }
+        overlays={reviewTray}
+      />,
     );
+
   return shell(
     <PageFrame
       ref={frame}

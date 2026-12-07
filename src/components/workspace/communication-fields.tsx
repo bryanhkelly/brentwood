@@ -1,15 +1,15 @@
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
 import { Checkbox } from "../ui/choice";
-import { Stack, Surface } from "../ui/layout";
+import { Inline, Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { ActionFooter } from "./action-footer";
 import { AttachmentCollection, type AttachmentItem, type AttachmentActions } from "./file-uploader";
 import { Notice } from "./notice";
-import { StatusBadge, Avatar, type StatusTone } from "./workspace-panel";
+import { Panel, StatusBadge, Avatar, type StatusTone } from "./workspace-panel";
 import { EmptyState } from "./empty-state";
 import { useBrentwood } from "../ui/provider";
 
@@ -55,6 +55,7 @@ export function MessageComposer({
   bodyError,
   subjectError,
   sendLabel: sendLabelProp,
+  compact = false,
 }: {
   label?: string;
   value: MessageDraft;
@@ -69,6 +70,7 @@ export function MessageComposer({
   bodyError?: string;
   subjectError?: string;
   sendLabel?: string;
+  compact?: boolean;
 }) {
   const { strings } = useBrentwood();
   const sendLabel = sendLabelProp ?? strings.communication.send;
@@ -110,7 +112,7 @@ export function MessageComposer({
           )}
           <Field label={strings.communication.message} error={bodyError} required>
             <Textarea
-              rows={5}
+              rows={compact ? 3 : 5}
               value={value.body}
               onChange={(event) => onChange({ ...value, body: event.target.value })}
             />
@@ -150,12 +152,14 @@ export function ConversationThread({
   onRetry,
   attachmentActions,
   disabled = false,
+  presentation = "cards",
 }: {
   label?: string;
   messages: readonly ConversationMessage[];
   onRetry?: (id: string) => void;
   attachmentActions?: AttachmentActions;
   disabled?: boolean;
+  presentation?: "cards" | "reading";
 }) {
   const { strings } = useBrentwood();
   const label = labelProp ?? strings.communication.history;
@@ -164,10 +168,16 @@ export function ConversationThread({
       {!messages.length ? (
         <EmptyState title={strings.communication.noMessages} description={strings.communication.noMessagesHint} />
       ) : (
-        <ol aria-label={label} className="min-w-0 space-y-3">
+        <ol
+          aria-label={label}
+          className={presentation === "reading" ? "min-w-0 divide-y divide-border" : "min-w-0 space-y-3"}
+        >
           {messages.map((message) => (
             <li key={message.id} className="min-w-0">
-              <Surface tone={message.own ? "subtle" : "panel"} padding="standard">
+              <Surface
+                tone={presentation === "reading" ? "plain" : message.own ? "subtle" : "panel"}
+                padding="standard"
+              >
                 <Stack gap="compact">
                   <div className="flex min-w-0 items-start gap-3">
                     <Avatar name={message.author} />
@@ -341,5 +351,144 @@ export function AnnouncementFields({
         />
       </Field>
     </fieldset>
+  );
+}
+
+export type DiscussionTopic = {
+  id: string;
+  title: string;
+  prompt: string;
+  author: string;
+  timeLabel: string;
+  context?: string;
+  replyCount?: number;
+  unreadLabel?: string;
+  locked: boolean;
+};
+export type DiscussionPanelProps = {
+  topics: readonly DiscussionTopic[];
+  selectedId?: string;
+  onSelect: (id: string) => void;
+  onBack: () => void;
+  detail?: {
+    topicId: string;
+    messages: readonly ConversationMessage[];
+    composer?: ComponentProps<typeof MessageComposer>;
+    actions?: ReactNode;
+    partial?: string;
+    messageControls?: ReactNode;
+  };
+  actions?: ReactNode;
+  partial?: string;
+  pagination?: ReactNode;
+  error?: string;
+  loading?: boolean;
+  restricted?: string;
+  onRetry?: () => void;
+};
+/** Embedded academic/group discussion surface. The parent owns Class/group identity,
+ * authorized topics, thread lifecycle, reply permission, moderation and persistence.
+ * Never renders its own page, app shell or unauthorized detail. */
+export function DiscussionPanel(props: DiscussionPanelProps) {
+  const selected = props.topics.find((topic) => topic.id === props.selectedId);
+  const detail = selected && props.detail?.topicId === selected.id ? props.detail : undefined;
+  if (props.restricted) return <Notice tone="attention">{props.restricted}</Notice>;
+  if (props.loading) return <p role="status">Loading discussions…</p>;
+  if (props.error)
+    return (
+      <Notice tone="danger">
+        {props.error}
+        {props.onRetry && (
+          <Button variant="outline" onClick={props.onRetry}>
+            Retry
+          </Button>
+        )}
+      </Notice>
+    );
+  return (
+    <Stack gap="relaxed">
+      <Inline justify="between">
+        <Typography as="h2" variant="section">
+          Discussions
+        </Typography>
+        {props.actions}
+      </Inline>
+      {props.partial && <Notice tone="attention">{props.partial}</Notice>}
+      {selected ? (
+        <Stack gap="relaxed">
+          <Button className="self-start" variant="ghost" onClick={props.onBack}>
+            Back to topics
+          </Button>
+          <Panel
+            title={selected.title}
+            description={[selected.context, selected.author, selected.timeLabel].filter(Boolean).join(" · ")}
+          >
+            <Stack>
+              {detail?.actions}
+              <StatusBadge tone={selected.locked ? "attention" : "success"}>
+                {selected.locked ? "Locked" : "Open"}
+              </StatusBadge>
+              <Typography as="p">{selected.prompt}</Typography>
+              {detail ? (
+                <>
+                  {detail.partial && <Notice tone="attention">{detail.partial}</Notice>}
+                  <ConversationThread label="Discussion responses" presentation="reading" messages={detail.messages} />
+                  {detail.messageControls}
+                  {!selected.locked && detail.composer && <MessageComposer compact {...detail.composer} />}
+                </>
+              ) : (
+                <p role="status">Discussion responses are not available.</p>
+              )}
+            </Stack>
+          </Panel>
+        </Stack>
+      ) : (
+        <>
+          {props.topics.length ? (
+            <ul className="space-y-3">
+              {props.topics.map((topic) => (
+                <li key={topic.id}>
+                  <Surface tone="panel" padding="standard">
+                    <Stack gap="compact">
+                      <Inline justify="between" align="start">
+                        <Inline wrap={false}>
+                          <Avatar name={topic.author} />
+                          <Stack gap="none">
+                            <Button
+                              variant="ghost"
+                              className="self-start text-start"
+                              onClick={() => props.onSelect(topic.id)}
+                            >
+                              {topic.title}
+                            </Button>
+                            <Typography variant="caption" tone="muted">
+                              {[topic.context, topic.author, topic.timeLabel].filter(Boolean).join(" · ")}
+                            </Typography>
+                          </Stack>
+                        </Inline>
+                        {topic.locked ? (
+                          <StatusBadge tone="attention">Locked</StatusBadge>
+                        ) : (
+                          topic.unreadLabel && <StatusBadge tone="info">{topic.unreadLabel}</StatusBadge>
+                        )}
+                      </Inline>
+                      <Typography as="p">{topic.prompt}</Typography>
+                      {topic.replyCount !== undefined && (
+                        <Typography variant="caption" tone="muted">
+                          {topic.replyCount} {topic.replyCount === 1 ? "reply" : "replies"}
+                        </Typography>
+                      )}
+                    </Stack>
+                  </Surface>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <EmptyState title="No discussion topics" />
+          )}
+          {props.pagination}
+        </>
+      )}
+    </Stack>
   );
 }

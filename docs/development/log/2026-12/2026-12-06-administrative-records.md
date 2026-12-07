@@ -1,0 +1,5 @@
+# Administrative record family
+
+Baseline: `4579a5fdcbf75e4f07b9f222c42a4736565e6d1f`. Reviewed Becomuna organization, deployment and Class detail routes and retained CAN OS school profile, site and program operations. Added OrganizationRecordPage, DeploymentRecordPage and ClassAdministrationPage using the shared RecordHeader, RecordLayout, ContentTabs and DirectoryTable. Domain sections have typed, optional authorized projections; missing data is not represented as zero or empty. Class roster and staff use avatars; row navigation and overflow commands remain caller-owned. Stories cover record navigation, focus restoration, loading, error and restricted states. Added actual Storybook capture cases and canonical catalog entries.
+
+The records are presentation candidates. Organization operation/site/space creation, deployment and Class credential administration, registration changes, roster placement, staffing and scheduling commands still require dedicated compositions and canonical integration. No Becomuna change. Full CI and whole-library performance/visual acceptance remain outstanding.

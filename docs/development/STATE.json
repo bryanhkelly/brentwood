@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "initiative": "page-consolidation",
+  "integrationBranch": "main",
+  "coordination": "Integration owner serializes shared state, catalog decisions and release gates. Refresh refs and work ownership before changes.",
+  "work": [
+    {
+      "id": "PAGE-INVENTORY",
+      "status": "in-progress",
+      "owner": "lead page architecture",
+      "title": "Reconcile page inventory and Storybook organization",
+      "dependsOn": [],
+      "spec": "work/PAGE-INVENTORY.md"
+    },
+    {
+      "id": "PAGE-TEMPLATES",
+      "status": "in-progress",
+      "title": "Prove page templates and flagship learner Class",
+      "dependsOn": ["PAGE-INVENTORY"],
+      "spec": "work/PAGE-TEMPLATES.md",
+      "owner": "lead page architecture"
+    }
+  ],
+  "deferred": [
+    {
+      "id": "PAGE-GENERATION",
+      "reason": "Requires verified templates and inventory acceptance."
+    },
+    {
+      "id": "BECOMUNA-CUTOVER",
+      "reason": "Requires published and verified page exports."
+    }
+  ]
+}

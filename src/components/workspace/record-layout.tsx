@@ -1,15 +1,21 @@
 import * as React from "react";
 import { cn } from "../../lib/utils";
 import { PageEyebrow, PageTitle } from "./page-frame";
-import { DetailNavigation } from "./workspace-panel";
+import { Avatar, DetailNavigation } from "./workspace-panel";
+import { Grid, Stack, Surface } from "../ui/layout";
+import { Typography } from "../ui/typography";
 import { useBrentwood } from "../ui/provider";
 
 /** Route-stable, entity-first record view. The route owns the data and permissions. */
 export function RecordHeader({
   eyebrow,
   title,
+  titleId,
   subtitle,
   leading,
+  identity,
+  metadata,
+  summary,
   status,
   actions,
   breadcrumbs,
@@ -18,8 +24,15 @@ export function RecordHeader({
 }: {
   eyebrow?: string;
   title: string;
+  titleId?: string;
   subtitle?: React.ReactNode;
   leading?: React.ReactNode;
+  identity?: {
+    kind: "person" | "organization" | "site" | "program" | "class" | "deployment" | "event" | "study-group" | "course";
+    imageSrc?: string;
+  };
+  metadata?: readonly RecordFact[];
+  summary?: readonly { id: string; label: string; value: string; detail?: string }[];
   status?: React.ReactNode;
   actions?: React.ReactNode;
   breadcrumbs?: React.ReactNode;
@@ -38,37 +51,90 @@ export function RecordHeader({
           {breadcrumbs}
         </nav>
       )}
-      {eyebrow && <PageEyebrow className="mb-2">{eyebrow}</PageEyebrow>}
-      <div className="grid min-w-0 items-start gap-4 sm:grid-cols-[minmax(0,1fr)_auto]">
-        <div className="flex min-w-0 items-start justify-between gap-4">
-          <div className="min-w-0 wrap-break-word">
-            <PageTitle
-              ref={titleRef}
-              data-variant="record"
-              data-arrival-focus={focusOnMount ? "" : undefined}
-              tabIndex={focusOnMount ? -1 : undefined}
-            >
-              {title}
-            </PageTitle>
-            {subtitle && <div className="mt-2 text-sm leading-6 text-muted-foreground">{subtitle}</div>}
-          </div>
-          {leading && <div className="shrink-0">{leading}</div>}
-        </div>
-        {(status || actions) && (
-          <div className="flex min-w-0 flex-wrap items-center gap-2">
-            {status}
-            {actions && (
-              <div
-                role="group"
-                aria-label={strings.records.actions}
-                className="flex min-w-0 flex-wrap items-center gap-2"
-              >
-                {actions}
-              </div>
+      <div className="flex min-w-0 flex-wrap items-start gap-4 sm:flex-nowrap sm:gap-6">
+        {(identity || leading) && (
+          <div className="shrink-0" data-record-identity="">
+            {identity ? (
+              <Avatar
+                name={title}
+                photoSrc={identity.imageSrc}
+                size="record"
+                shape={identity.kind === "person" ? "circle" : "square"}
+                fallbackIcon={
+                  identity.kind === "person"
+                    ? undefined
+                    : identity.kind === "deployment"
+                      ? "program"
+                      : identity.kind === "event"
+                        ? "calendar"
+                        : identity.kind === "study-group"
+                          ? "people"
+                          : identity.kind === "course"
+                            ? "class"
+                            : identity.kind
+                }
+                photoFit={identity.kind === "organization" ? "contain" : "cover"}
+              />
+            ) : (
+              leading
             )}
           </div>
         )}
+        <div className="min-w-0 flex-1 basis-40 wrap-break-word">
+          {eyebrow && <PageEyebrow className="mb-2">{eyebrow}</PageEyebrow>}
+          <PageTitle
+            ref={titleRef}
+            id={titleId}
+            data-variant="record"
+            data-arrival-focus={focusOnMount ? "" : undefined}
+            tabIndex={focusOnMount ? -1 : undefined}
+          >
+            {title}
+          </PageTitle>
+          {subtitle && <div className="mt-2 text-sm leading-6 text-muted-foreground">{subtitle}</div>}
+          {status && <div className="mt-2 flex flex-wrap items-center gap-2">{status}</div>}
+          {!!metadata?.length && (
+            <dl className="mt-3 flex min-w-0 flex-wrap gap-x-5 gap-y-2 text-sm">
+              {metadata.map((fact, index) => (
+                <div key={fact.id ?? index} className="min-w-0">
+                  <dt className="text-xs text-muted-foreground">{fact.label}</dt>
+                  <dd className="mt-0.5 wrap-break-word">{fact.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </div>
+        {actions && (
+          <div
+            role="group"
+            aria-label={strings.records.actions}
+            className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto sm:max-w-[40%] sm:justify-end"
+          >
+            {actions}
+          </div>
+        )}
       </div>
+      {!!summary?.length && (
+        <Grid columns={4} aria-label="Profile summary" className="mt-5">
+          {summary.map((metric) => (
+            <Surface key={metric.id} tone="panel" padding="standard">
+              <Stack gap="compact">
+                <Typography as="p" variant="caption" tone="muted">
+                  {metric.label}
+                </Typography>
+                <Typography as="p" variant="metric">
+                  {metric.value}
+                </Typography>
+                {metric.detail && (
+                  <Typography as="p" variant="caption" tone="muted">
+                    {metric.detail}
+                  </Typography>
+                )}
+              </Stack>
+            </Surface>
+          ))}
+        </Grid>
+      )}
     </header>
   );
 }

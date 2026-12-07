@@ -1,0 +1,75 @@
+import { useState } from "react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, within } from "storybook/test";
+import { Button, Drawer, MyLearningPage, type MyLearningClass } from "../index";
+
+const meta = { title: "07 Product pages/Learner/My learning", parameters: { layout: "fullscreen" } } satisfies Meta;
+export default meta;
+type Story = StoryObj<typeof meta>;
+const classes: MyLearningClass[] = [
+  {
+    id: "digital",
+    title: "AI & Digital Skills",
+    delivery: "Facilitated",
+    dates: "Dec 7–21",
+    status: { label: "In progress", tone: "info" },
+    progress: { value: 1, max: 4, description: "1 of 4 sessions completed" },
+    openAllowed: true,
+  },
+  {
+    id: "workshop",
+    title: "Introduction to AI",
+    delivery: "Online live",
+    dates: "Dec 9",
+    status: { label: "Upcoming", tone: "neutral" },
+    openAllowed: true,
+  },
+  {
+    id: "career",
+    title: "Career exploration",
+    delivery: "On-site",
+    dates: "Nov 20",
+    status: { label: "Completed", tone: "success" },
+    openAllowed: true,
+  },
+];
+function Example() {
+  const [open, setOpen] = useState<string>();
+  const selected = classes.find((item) => item.id === open);
+  return (
+    <>
+      <MyLearningPage
+        classes={classes}
+        onOpen={setOpen}
+        relatedNavigation={
+          <Button variant="outline" asChild>
+            <a href="#records">Learning records</a>
+          </Button>
+        }
+      />
+      <Drawer title={selected?.title ?? "Class"} open={!!selected} onClose={() => setOpen(undefined)}>
+        {selected && <p>{selected.delivery}</p>}
+      </Drawer>
+    </>
+  );
+}
+export const Interactive: Story = {
+  render: () => <Example />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("main")).toHaveAccessibleName("My learning");
+    await expect(canvas.getByRole("progressbar", { name: "AI & Digital Skills progress" })).toHaveAttribute(
+      "aria-valuenow",
+      "1",
+    );
+    await expect(canvas.queryByRole("progressbar", { name: "Introduction to AI progress" })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Open class AI & Digital Skills" }));
+    await expect(canvas.getByRole("dialog", { name: "AI & Digital Skills" })).toBeVisible();
+  },
+};
+export const VisualReview: Story = { render: () => <Example /> };
+export const Empty: Story = { render: () => <MyLearningPage classes={[]} onOpen={() => undefined} /> };
+export const Loading: Story = { render: () => <MyLearningPage classes={[]} loading onOpen={() => undefined} /> };
+export const Error: Story = {
+  render: () => <MyLearningPage classes={[]} error="Could not load classes." onOpen={() => undefined} />,
+};

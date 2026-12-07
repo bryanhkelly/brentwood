@@ -1,10 +1,10 @@
-# V7 implementation rules
+# Brentwood agent instructions
 
-Product design system only. No websites, partner branding, application routes, authentication, API clients, databases or business services. Use can-os as read-only reference. Preserve V6.1 visual language until changes are reviewed. One canonical component per capability; native HTML is encouraged where appropriate. Stories use fictional data and local state.
+This is the sole repository-wide standing instruction source. Start with [documentation index](docs/README.md), [development state](docs/development/STATE.json) and the assigned work specification. Review current main, the designated integration branch, open/draft PRs and existing work before changes. Product design system and authorized presentation page compositions only. No websites, partner branding, production application routes, authentication, API clients, databases or business services in the published library. Owner-authorized exception: apps/reference is a private, separately deployed static experience assembly using public exports, fictional data and browser-local state only. It must not implement competing pages, production business rules or live services. Use can-os as read-only reference. Preserve V6.1 visual language until changes are reviewed. One canonical component per capability; native HTML is encouraged where appropriate. Stories use fictional data and local state. Follow [product page standard](docs/engineering/PRODUCT-PAGE-STANDARD.md). The reference app is excluded from published package exports. Canonical page exports remain presentation-only; Becomuna owns application routing, authorization, business actions and persistence.
 
 ## Level 0 product parity
 
-The owner has established [Level 0](docs/LEVEL-0-PARITY.md) as retained CAN OS experience parity at the pinned pre-rebuild revision. Close retained experience gaps before discretionary enrichment. Canonical controlled product-page exports and their synthetic reference consumers are authorized; keep application routing, simulated state and credentials outside the library. Update the named export freeze intentionally with an owning story and preserve all existing release gates. Reconcile the active page and reference-application work rather than creating a competing implementation.
+The owner established [Level 0](docs/LEVEL-0-PARITY.md) as the minimum retained CAN OS experience. Integrate on main, reuse canonical pages and defer discretionary enrichment until parity. The owner-approved whole-library initial gzip budget is 150 kB; smaller consumer budgets and other acceptance gates are unchanged.
 
 ## Foundation-first milestone
 
@@ -32,6 +32,8 @@ Shared files (`scripts/smoke-package.mjs`, `scripts/capture-foundation-review.mj
 
 ## Non-reporting freeze
 
+The owner-authorized page-consolidation initiative may add the named page exports and owning stories on main, with explicit freeze-list updates and full verification. This is not a general removal of the freeze.
+
 Until non-reporting visual acceptance is recorded in [docs/OPEN-GAPS.md](docs/OPEN-GAPS.md) / [docs/VISUAL-REVIEW-CHECKLIST.md](docs/VISUAL-REVIEW-CHECKLIST.md):
 
 - Do not add persona/reference screens, non-analytics public exports, non-reporting capture cases, or dependencies.
@@ -48,7 +50,9 @@ Frozen **named** non-reporting exports and maturity contracts live in `scripts/p
 
 - Prefer a branch and pull request for multi-file work. Do not push one-file commits that leave main red between steps.
 - Batch related changes: implementation + stories + docs + capture updates in one coherent revision.
+- Run `npm run docs:check` and `npm run docs:test` for documentation and catalog changes. Use `npm run docs:status`, `npm run docs:log` and `npm run docs:inventory` to read the current local projections.
 - Run `npm run check` (lint, format, tokens, unit, typecheck, build, package smoke) and `npm run test:storybook` before pushing. Analytics-owned and shared capture/smoke scripts are excluded from Prettier.
+- For initiative work, update the existing product catalog and permanent guidance; record a unique dated development log entry with actual verification, limitations and exact revision. Remove accepted work specifications and state records through the coordinator. No archive directory or competing inventory.
 - Keep status docs short (`FOUNDATION-READINESS`, `RELEASE-READINESS`, `OPEN-GAPS`). Do not append long agent pass journals there. `docs/OPEN-GAPS.md` is the single status page; record decisions in `docs/DECISIONS.md`.
 
 ## Interface contracts

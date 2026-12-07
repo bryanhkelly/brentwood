@@ -1,0 +1,457 @@
+export const routes = {
+  fieldTrips: {
+    path: "/operations/field-trips",
+    catalogId: "administration.field-trips",
+    label: "Field trips",
+    icon: "program",
+  },
+  schoolYears: {
+    path: "/operations/school-years",
+    catalogId: "administration.school-years",
+    label: "School years",
+    icon: "program",
+  },
+  goLinks: {
+    path: "/organizations/community/sites/center/go-links",
+    catalogId: "administration.go-links",
+    label: "Managed Go Links",
+    icon: "program",
+  },
+  enrichment: {
+    path: "/operations/enrichment",
+    catalogId: "administration.enrichment",
+    label: "Enrichment review",
+    icon: "program",
+  },
+  workflows: {
+    path: "/operations/workflows",
+    catalogId: "administration.workflow",
+    label: "Connected workflows",
+    icon: "program",
+  },
+
+  catalog: {
+    path: "/catalog",
+    catalogId: "administration.catalog",
+    label: "Catalog",
+    icon: "program",
+  },
+  completion: {
+    path: "/completion",
+    catalogId: "administration.completion",
+    label: "Completion review",
+    icon: "program",
+  },
+  activity: {
+    path: "/me/activity",
+    catalogId: "shared.activity",
+    label: "My activity",
+    icon: "program",
+  },
+  discovery: {
+    path: "/discover",
+    catalogId: "shared.discovery",
+    label: "Discover",
+    icon: "program",
+  },
+
+  studentServices: {
+    path: "/student-services",
+    catalogId: "administration.student-services",
+    label: "Student services",
+    icon: "people",
+  },
+  safeguarding: {
+    path: "/safeguarding",
+    catalogId: "administration.safeguarding",
+    label: "Safeguarding",
+    icon: "people",
+  },
+  studentCare: {
+    path: "/learning/student-care",
+    catalogId: "shared.student-care",
+    label: "Student care",
+    icon: "people",
+  },
+
+  guardianGroups: {
+    path: "/family/study-groups",
+    catalogId: "guardian.study-groups",
+    label: "Study group permissions",
+    icon: "people",
+  },
+  surveys: {
+    path: "/surveys",
+    catalogId: "administration.surveys",
+    label: "Surveys",
+    icon: "people",
+  },
+  surveyResponse: {
+    path: "/surveys/pilot/respond",
+    catalogId: "shared.survey-response",
+    label: "Workshop feedback",
+    icon: "people",
+  },
+
+  settings: {
+    path: "/organizations/community/settings",
+    catalogId: "administration.settings",
+    label: "Organization settings",
+    icon: "settings",
+  },
+  relationships: {
+    path: "/organizations/community/relationships",
+    catalogId: "administration.relationships",
+    label: "Relationships",
+    icon: "people",
+  },
+  classification: {
+    path: "/organizations/community/classification",
+    catalogId: "administration.classification",
+    label: "Classification",
+    icon: "settings",
+  },
+  session: {
+    path: "/facilitation/session",
+    catalogId: "instruction.session",
+    label: "Facilitator session",
+    icon: "class",
+  },
+  display: {
+    path: "/facilitation/display",
+    catalogId: "instruction.display",
+    label: "Classroom display",
+    icon: "class",
+  },
+  purchase: {
+    path: "/marketplace/purchase",
+    catalogId: "commerce.purchasing",
+    label: "Purchase learning",
+    icon: "program",
+  },
+  procurement: {
+    path: "/marketplace/procurement",
+    catalogId: "commerce.purchasing",
+    label: "Curriculum licensing",
+    icon: "program",
+  },
+  billing: { path: "/billing", catalogId: "commerce.billing", label: "Billing", icon: "evidence" },
+  staffAttendance: {
+    path: "/teaching/attendance",
+    catalogId: "instruction.attendance",
+    label: "Attendance",
+    icon: "calendar",
+  },
+  account: { path: "/account", catalogId: "shared.account", label: "Account access", icon: "settings" },
+  websiteBrand: {
+    path: "/organizations/community/sites/center/website",
+    catalogId: "administration.website-editor",
+    label: "Website & Brand",
+    icon: "settings",
+  },
+  websitePreview: {
+    path: "/website-preview/center",
+    catalogId: "administration.website-editor",
+    label: "Published website preview",
+    icon: "site",
+  },
+  intelligence: {
+    path: "/intelligence",
+    catalogId: "intelligence.intelligence",
+    label: "Executive intelligence",
+    icon: "reporting",
+  },
+  geography: {
+    path: "/intelligence/geography",
+    catalogId: "intelligence.intelligence",
+    label: "Geographic intelligence",
+    icon: "reporting",
+  },
+  funding: {
+    path: "/intelligence/funding",
+    catalogId: "commerce.funding",
+    label: "Partnerships & funding",
+    icon: "reporting",
+  },
+  impact: {
+    path: "/intelligence/impact",
+    catalogId: "intelligence.intelligence",
+    label: "Community impact",
+    icon: "reporting",
+  },
+  reports: { path: "/reports", catalogId: "intelligence.reports", label: "Operational reports", icon: "reporting" },
+  analysis: {
+    path: "/reports/participation",
+    catalogId: "intelligence.reports",
+    label: "Participation analysis",
+    icon: "reporting",
+  },
+  platform: {
+    path: "/platform/accounts",
+    catalogId: "administration.accounts",
+    label: "Platform administration",
+    icon: "settings",
+  },
+  campaigns: {
+    path: "/organizations/community/campaigns",
+    catalogId: "administration.campaigns",
+    label: "Campaigns",
+    icon: "people",
+  },
+  services: {
+    path: "/organizations/community/professional-services",
+    catalogId: "commerce.services",
+    label: "Professional services",
+    icon: "people",
+  },
+  assistant: { path: "/assistant", catalogId: "shared.assistant", label: "Assistant", icon: "home" },
+  curriculum: {
+    path: "/curriculum",
+    catalogId: "administration.curriculum",
+    label: "Curriculum studio",
+    icon: "class",
+  },
+  connect: {
+    path: "/learning/classroom-connect",
+    catalogId: "learner.classroom-connect",
+    label: "Classroom Connect",
+    icon: "class",
+  },
+  scoring: {
+    path: "/assessment-scoring/pilot",
+    catalogId: "instruction.scoring",
+    label: "Assessment scoring",
+    icon: "assessment",
+  },
+  course: {
+    path: "/courses/digital",
+    catalogId: "administration.course-profile",
+    label: "Course profile",
+    icon: "class",
+  },
+  studyGroup: {
+    path: "/learning/study-groups/digital",
+    catalogId: "shared.study-groups",
+    label: "Study group",
+    icon: "people",
+  },
+  professional: {
+    path: "/me/professional-profile",
+    catalogId: "shared.profile",
+    label: "Professional profile",
+    icon: "people",
+  },
+  conferences: { path: "/conferences", catalogId: "shared.conferences", label: "Conferences", icon: "calendar" },
+  groups: { path: "/study-groups", catalogId: "shared.study-groups", label: "Study groups", icon: "people" },
+  events: { path: "/events", catalogId: "administration.interest-events", label: "Interest events", icon: "calendar" },
+  registrar: { path: "/registrar", catalogId: "administration.registrar", label: "Registrar", icon: "home" },
+  siteHome: {
+    path: "/site-overview",
+    catalogId: "administration.site-dashboard",
+    label: "Site overview",
+    icon: "home",
+  },
+  organizations: {
+    path: "/organizations",
+    catalogId: "administration.organizations",
+    label: "Organizations",
+    icon: "organization",
+  },
+  organization: {
+    path: "/organizations/community",
+    catalogId: "administration.organization",
+    label: "Organization",
+    icon: "organization",
+  },
+  people: {
+    path: "/organizations/community/people",
+    catalogId: "administration.people",
+    label: "People",
+    icon: "people",
+  },
+  site: {
+    path: "/organizations/community/sites/center",
+    catalogId: "administration.site-profile",
+    label: "Site profile",
+    icon: "site",
+  },
+  programs: { path: "/programs", catalogId: "administration.programs", label: "Programs", icon: "program" },
+  program: {
+    path: "/programs/digital",
+    catalogId: "administration.program-profile",
+    label: "Program profile",
+    icon: "program",
+  },
+  deployments: { path: "/deployments", catalogId: "administration.deployments", label: "Deployments", icon: "program" },
+  deployment: {
+    path: "/deployments/pilot",
+    catalogId: "administration.deployment-detail",
+    label: "Deployment",
+    icon: "program",
+  },
+  classes: { path: "/classes", catalogId: "administration.classes", label: "Classes", icon: "class" },
+  classRecord: {
+    path: "/classes/digital",
+    catalogId: "administration.class-record",
+    label: "Class record",
+    icon: "class",
+  },
+  enrollment: { path: "/enrollments", catalogId: "administration.enrollments", label: "Enrollment", icon: "people" },
+  registration: { path: "/register/digital", catalogId: "shared.registration", label: "Registration", icon: "class" },
+  assignments: { path: "/learning/assignments", catalogId: "learner.work", label: "Assignments", icon: "assessment" },
+  grades: { path: "/learning/grades", catalogId: "learner.work", label: "Grades", icon: "assessment" },
+  attendance: { path: "/learning/attendance", catalogId: "learner.records", label: "Attendance", icon: "calendar" },
+  records: { path: "/learning/records", catalogId: "learner.records", label: "Transcripts", icon: "evidence" },
+  reportCards: {
+    path: "/learning/report-cards",
+    catalogId: "learner.records",
+    label: "Report cards",
+    icon: "evidence",
+  },
+  credentials: { path: "/learning/credentials", catalogId: "learner.records", label: "Credentials", icon: "evidence" },
+  familyRecords: { path: "/family/attendance", catalogId: "learner.records", label: "Attendance", icon: "calendar" },
+  messages: { path: "/messages", catalogId: "shared.messages", label: "Messages", icon: "people" },
+  notifications: {
+    path: "/notifications",
+    catalogId: "shared.notifications",
+    label: "Notifications",
+    icon: "notifications",
+  },
+  calendar: { path: "/calendar", catalogId: "shared.calendar", label: "Calendar", icon: "calendar" },
+  event: {
+    path: "/calendar/session/m3",
+    catalogId: "administration.interest-events",
+    label: "Session event",
+    icon: "calendar",
+  },
+  launch: {
+    path: "/organizations/community/sites/center/launch",
+    catalogId: "administration.launch",
+    label: "Launch Studio",
+    icon: "settings",
+  },
+  dashboard: { path: "/", catalogId: "learner.dashboard", label: "Home", icon: "home" },
+  learning: { path: "/learning", catalogId: "learner.my-learning", label: "My classes", icon: "class" },
+  family: { path: "/family", catalogId: "guardian.dashboard", label: "Family overview", icon: "people" },
+  teaching: { path: "/teaching", catalogId: "instruction.dashboard", label: "Teaching", icon: "home" },
+  facilitation: { path: "/facilitation", catalogId: "instruction.dashboard", label: "Facilitation", icon: "home" },
+  staffClass: { path: "/teaching/classes/:classId", catalogId: "instruction.class", label: "Class", icon: "class" },
+  teacher: { path: "/people/:personId", catalogId: "shared.person-profile", label: "Instructor", icon: "people" },
+  class: { path: "/learning/classes/:classId", catalogId: "learner.class", label: "Class", icon: "class" },
+} as const;
+
+export function classPath(id: string) {
+  return routes.class.path.replace(":classId", encodeURIComponent(id));
+}
+
+export function resolveRoute(path: string) {
+  if (path === routes.dashboard.path) return { kind: "dashboard" } as const;
+  if (path === routes.learning.path) return { kind: "learning" } as const;
+  if (path === routes.family.path) return { kind: "family" } as const;
+  if (path === routes.teaching.path) return { kind: "teaching" } as const;
+  if (path === routes.facilitation.path) return { kind: "facilitation" } as const;
+  if (path === "/people/teacher") return { kind: "teacher" } as const;
+  if (path === routes.registrar.path) return { kind: "registrar" } as const;
+  if (path === routes.siteHome.path) return { kind: "siteHome" } as const;
+  if (path === routes.organizations.path) return { kind: "organizations" } as const;
+  if (path === routes.organization.path) return { kind: "organization" } as const;
+  if (path === routes.people.path) return { kind: "people" } as const;
+  if (path === routes.site.path) return { kind: "site" } as const;
+  if (path === routes.programs.path) return { kind: "programs" } as const;
+  if (path === routes.program.path) return { kind: "program" } as const;
+  if (path === routes.deployments.path) return { kind: "deployments" } as const;
+  if (path === routes.deployment.path) return { kind: "deployment" } as const;
+  if (path === routes.classes.path) return { kind: "classes" } as const;
+  if (path === routes.classRecord.path) return { kind: "classRecord" } as const;
+  if (path === routes.enrollment.path) return { kind: "enrollment" } as const;
+  if (path === routes.registration.path) return { kind: "registration" } as const;
+  if (path === routes.assignments.path) return { kind: "assignments" } as const;
+  if (path === routes.grades.path) return { kind: "grades" } as const;
+  if (path === routes.attendance.path) return { kind: "attendance" } as const;
+  if (path === routes.records.path) return { kind: "records" } as const;
+  if (path === routes.reportCards.path) return { kind: "reportCards" } as const;
+  if (path === routes.credentials.path) return { kind: "credentials" } as const;
+  if (path === routes.familyRecords.path) return { kind: "familyRecords" } as const;
+  if (path === routes.messages.path) return { kind: "messages" } as const;
+  if (path === routes.notifications.path) return { kind: "notifications" } as const;
+  if (path === routes.calendar.path) return { kind: "calendar" } as const;
+  if (path === routes.event.path) return { kind: "event" } as const;
+  if (path === routes.launch.path) return { kind: "launch" } as const;
+  if (path === routes.intelligence.path) return { kind: "intelligence" } as const;
+  if (path === routes.geography.path) return { kind: "geography" } as const;
+  if (path === routes.funding.path) return { kind: "funding" } as const;
+  if (path === routes.impact.path) return { kind: "impact" } as const;
+  if (path === routes.reports.path) return { kind: "reports" } as const;
+  if (path === routes.analysis.path) return { kind: "analysis" } as const;
+  if (path === routes.platform.path) return { kind: "platform" } as const;
+  if (path === routes.campaigns.path) return { kind: "campaigns" } as const;
+  if (path === routes.services.path) return { kind: "services" } as const;
+  if (path === routes.assistant.path) return { kind: "assistant" } as const;
+  if (path === routes.curriculum.path) return { kind: "curriculum" } as const;
+  if (path === routes.connect.path) return { kind: "connect" } as const;
+  if (path === routes.scoring.path) return { kind: "scoring" } as const;
+  if (path === routes.course.path) return { kind: "course" } as const;
+  if (path === routes.studyGroup.path) return { kind: "studyGroup" } as const;
+  if (path === routes.professional.path) return { kind: "professional" } as const;
+  if (path === routes.conferences.path) return { kind: "conferences" } as const;
+  if (path === routes.groups.path) return { kind: "groups" } as const;
+  if (path === routes.events.path) return { kind: "events" } as const;
+  if (path === routes.websiteBrand.path) return { kind: "websiteBrand" } as const;
+  if (path === routes.websitePreview.path) return { kind: "websitePreview" } as const;
+  if (path === routes.staffAttendance.path) return { kind: "staffAttendance" } as const;
+  if (path === routes.account.path) return { kind: "account" } as const;
+  if (path === routes.purchase.path) return { kind: "purchase" } as const;
+  if (path === routes.procurement.path) return { kind: "procurement" } as const;
+  if (path === routes.billing.path) return { kind: "billing" } as const;
+  if (path === routes.session.path) return { kind: "session" } as const;
+  if (path === routes.display.path) return { kind: "display" } as const;
+  if (path === routes.relationships.path) return { kind: "relationships" } as const;
+  if (path === routes.classification.path) return { kind: "classification" } as const;
+  if (path === routes.settings.path) return { kind: "settings" } as const;
+  if (path === routes.guardianGroups.path) return { kind: "guardianGroups" } as const;
+  if (path === routes.surveys.path) return { kind: "surveys" } as const;
+  if (path === routes.surveyResponse.path) return { kind: "surveyResponse" } as const;
+  if (path === routes.studentServices.path) return { kind: "studentServices" } as const;
+  if (path === routes.safeguarding.path) return { kind: "safeguarding" } as const;
+  if (path === routes.studentCare.path) return { kind: "studentCare" } as const;
+  if (path === routes.catalog.path) return { kind: "catalog" } as const;
+  if (path === routes.completion.path) return { kind: "completion" } as const;
+  if (path === routes.activity.path) return { kind: "activity" } as const;
+  if (path === routes.discovery.path) return { kind: "discovery" } as const;
+  if (path === routes.fieldTrips.path) return { kind: "fieldTrips" } as const;
+  if (path === routes.schoolYears.path) return { kind: "schoolYears" } as const;
+  if (path === routes.goLinks.path) return { kind: "goLinks" } as const;
+  if (path === routes.enrichment.path) return { kind: "enrichment" } as const;
+  if (path === routes.workflows.path) return { kind: "workflows" } as const;
+  const staff = /^\/teaching\/classes\/([^/?]+)(?:\?mode=(instructor|facilitator))?$/.exec(path);
+  if (staff) {
+    try {
+      return {
+        kind: "staffClass",
+        classId: decodeURIComponent(staff[1]!),
+        mode: staff[2] === "facilitator" ? "facilitator" : "instructor",
+      } as const;
+    } catch {
+      return { kind: "missing" } as const;
+    }
+  }
+  const match = /^\/learning\/classes\/([^/]+)$/.exec(path);
+  if (match) {
+    try {
+      return { kind: "class", classId: decodeURIComponent(match[1]!) } as const;
+    } catch {
+      // Malformed fragments are not valid destinations.
+    }
+  }
+  return { kind: "missing" } as const;
+}
+
+export function staffClassPath(id: string, mode: "instructor" | "facilitator") {
+  return routes.staffClass.path.replace(":classId", encodeURIComponent(id)) + "?mode=" + mode;
+}
+
+// Contextual catalog entries reuse existing route behavior; no duplicate page or route.
+export const contextualCatalog = {
+  "shared.dashboard": "persona-selected workspace home",
+  "shared.not-found": "missing-route recovery",
+} as const;

@@ -4,7 +4,7 @@ import { expect, userEvent, within } from "storybook/test";
 import { AccountAccessPage, Button, Notice, PageFrame, PageHeader } from "../index";
 
 const meta = {
-  title: "07 Reference experiences/Account access",
+  title: "07 Product pages/Shared/Account access",
   parameters: { layout: "fullscreen" },
 } satisfies Meta;
 export default meta;

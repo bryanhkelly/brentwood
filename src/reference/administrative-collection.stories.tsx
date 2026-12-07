@@ -4,64 +4,74 @@ import { expect, userEvent, within } from "storybook/test";
 import {
   Button,
   Drawer,
-  PageFrame,
-  PageHeader,
-  FilterBar,
-  DirectoryTable,
+  PeopleDirectoryPage,
+  type PeopleDirectoryRow,
   EmptyState,
   Field,
   Input,
   Select,
-  StatusBadge,
   Notice,
   type DirectorySort,
 } from "../index";
 
 type Person = { id: string; name: string; team: string; status: "Active" | "Inactive" };
 const sample: Person[] = [
-  { id: "P-101", name: "Alex Morgan", team: "Instruction", status: "Active" },
-  { id: "P-102", name: "Jordan Lee", team: "Operations", status: "Active" },
-  { id: "P-103", name: "Sam Rivera", team: "Instruction", status: "Inactive" },
-  { id: "P-104", name: "Taylor Brooks", team: "Support", status: "Active" },
+  { id: "P-101", name: "Alex Morgan", team: "Instructor", status: "Active" },
+  { id: "P-102", name: "Jordan Lee", team: "Site administrator", status: "Active" },
+  { id: "P-103", name: "Sam Rivera", team: "Instructor", status: "Inactive" },
+  { id: "P-104", name: "Taylor Brooks", team: "Registrar", status: "Active" },
 ];
 
 function CollectionWorkspace() {
   const [records, setRecords] = useState(sample);
   const [query, setQuery] = useState("");
   const [team, setTeam] = useState("");
+  const [status, setStatus] = useState("");
+  const [profile, setProfile] = useState<PeopleDirectoryRow | null>(null);
   const [sort, setSort] = useState<DirectorySort>({ column: "name", direction: "ascending" });
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [draft, setDraft] = useState<Person | null>(null);
   const [message, setMessage] = useState("");
-  const rows = records
-    .filter((r) => (!team || r.team === team) && r.name.toLowerCase().includes(query.toLowerCase()))
+  const rows: PeopleDirectoryRow[] = records
+    .filter(
+      (r) =>
+        (!team || r.team === team) &&
+        (!status || r.status === status) &&
+        (r.name + " " + r.name.toLowerCase().replaceAll(" ", ".") + "@example.org")
+          .toLowerCase()
+          .includes(query.trim().toLowerCase()),
+    )
     .sort((a, b) => {
-      const key = sort.column === "team" ? "team" : "name";
+      const key = sort.column === "role" ? "team" : "name";
       return a[key].localeCompare(b[key]) * (sort.direction === "ascending" ? 1 : -1);
-    });
+    })
+    .map<PeopleDirectoryRow>((person) => ({
+      id: person.id,
+      name: person.name,
+      secondary: person.name.toLowerCase().replaceAll(" ", ".") + "@example.org",
+      role: person.team,
+      scope: "Central Learning Center",
+      status: { label: person.status, tone: person.status === "Active" ? "success" : "neutral" },
+    }));
   return (
-    <PageFrame width="wide" aria-labelledby="people-title">
-      <PageHeader
-        titleId="people-title"
-        title="People directory"
-        eyebrow="Administration"
-        subtitle="Manage people across your organization."
-        actions={
-          <Button onClick={() => setDraft({ id: "", name: "", team: "Instruction", status: "Active" })}>
-            Add person
-          </Button>
-        }
-      />
-      <FilterBar
-        label="People directory"
-        query={query}
-        onQueryChange={(q) => {
-          setQuery(q);
-          setSelected(new Set());
-        }}
-        searchLabel="Search people"
-        filters={
-          <Field label="Team">
+    <PeopleDirectoryPage
+      width="wide"
+      title="People directory"
+      eyebrow="Administration"
+      subtitle="Manage people across your organization."
+      actions={
+        <Button onClick={() => setDraft({ id: "", name: "", team: "Instructor", status: "Active" })}>Add person</Button>
+      }
+      query={query}
+      onQueryChange={(q) => {
+        setQuery(q);
+        setSelected(new Set());
+      }}
+      searchLabel="Search people"
+      searchPlaceholder="Name or email"
+      filters={
+        <>
+          <Field label="Role">
             <Select
               value={team}
               onChange={(e) => {
@@ -69,41 +79,48 @@ function CollectionWorkspace() {
                 setSelected(new Set());
               }}
             >
-              <option value="">All teams</option>
-              <option>Instruction</option>
-              <option>Operations</option>
-              <option>Support</option>
+              <option value="">All roles</option>
+              <option>Instructor</option>
+              <option>Site administrator</option>
+              <option>Registrar</option>
             </Select>
           </Field>
-        }
-      />
-      {message && (
-        <Notice tone="success" onDismiss={() => setMessage("")}>
-          {message}
-        </Notice>
-      )}
-      <DirectoryTable
-        label="People"
-        caption={rows.length + " matching people"}
-        rows={rows}
-        rowKey={(r) => r.id}
-        sort={sort}
-        onSort={setSort}
-        selectedKeys={selected}
-        onSelectionChange={setSelected}
-        columns={[
-          { id: "name", title: "Name", sortable: true, render: (r) => r.name },
-          { id: "team", title: "Team", sortable: true, render: (r) => r.team },
+          <Field label="Status">
+            <Select
+              value={status}
+              onChange={(e) => {
+                setStatus(e.target.value);
+                setSelected(new Set());
+              }}
+            >
+              <option value="">All statuses</option>
+              <option>Active</option>
+              <option>Inactive</option>
+            </Select>
+          </Field>
+        </>
+      }
+      table={{
+        label: "People",
+        caption: rows.length + " matching people",
+        rows,
+        sort,
+        onSort: setSort,
+        selectedKeys: selected,
+        onSelectionChange: setSelected,
+        rowActions: [
+          { id: "view", label: "View profile", allowed: () => true, onClick: setProfile },
           {
-            id: "status",
-            title: "Status",
-            render: (r) => <StatusBadge tone={r.status === "Active" ? "success" : "neutral"}>{r.status}</StatusBadge>,
+            id: "edit",
+            label: "Edit details",
+            allowed: () => true,
+            onClick: (row) => {
+              const person = records.find((item) => item.id === row.id);
+              if (person) setDraft({ ...person });
+            },
           },
-        ]}
-        rowActions={[
-          { id: "edit", label: (r) => "Edit " + r.name, allowed: () => true, onClick: (r) => setDraft({ ...r }) },
-        ]}
-        bulkActions={[
+        ],
+        bulkActions: [
           {
             id: "activate",
             label: "Mark active",
@@ -113,8 +130,8 @@ function CollectionWorkspace() {
               setMessage("Selected people marked active.");
             },
           },
-        ]}
-        empty={
+        ],
+        empty: (
           <EmptyState
             kind="matches"
             title="No matching people"
@@ -124,64 +141,85 @@ function CollectionWorkspace() {
                 onClick={() => {
                   setQuery("");
                   setTeam("");
+                  setStatus("");
                 }}
               >
                 Clear filters
               </Button>
             }
           />
-        }
-      />
-      <Drawer title={draft?.id ? "Edit person" : "Add person"} open={draft !== null} onClose={() => setDraft(null)}>
-        {draft && (
-          <form
-            className="space-y-5"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const name = draft.name.trim();
-              if (!name) return;
-              const item = { ...draft, name, id: draft.id || "P-" + crypto.randomUUID() };
-              setRecords((prev) => (draft.id ? prev.map((r) => (r.id === draft.id ? item : r)) : [...prev, item]));
-              setDraft(null);
-              setMessage("Person saved.");
-            }}
-          >
-            <Field label="Full name" required>
-              <Input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
-            </Field>
-            <Field label="Team">
-              <Select value={draft.team} onChange={(e) => setDraft({ ...draft, team: e.target.value })}>
-                <option>Instruction</option>
-                <option>Operations</option>
-                <option>Support</option>
-              </Select>
-            </Field>
-            <Field label="Status">
-              <Select
-                value={draft.status}
-                onChange={(e) => setDraft({ ...draft, status: e.target.value as Person["status"] })}
+        ),
+      }}
+      overlays={
+        <>
+          {message && (
+            <Notice tone="success" onDismiss={() => setMessage("")}>
+              {message}
+            </Notice>
+          )}
+          <Drawer title="Person profile" open={profile !== null} onClose={() => setProfile(null)}>
+            {profile && (
+              <div className="space-y-3">
+                <p className="font-semibold">{profile.name}</p>
+                <p>{profile.secondary}</p>
+                <p>{profile.role}</p>
+                <p>{profile.scope}</p>
+                <p>{profile.status?.label}</p>
+              </div>
+            )}
+          </Drawer>
+          <Drawer title={draft?.id ? "Edit person" : "Add person"} open={draft !== null} onClose={() => setDraft(null)}>
+            {draft && (
+              <form
+                className="space-y-5"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const name = draft.name.trim();
+                  if (!name) return;
+                  const item = { ...draft, name, id: draft.id || "P-" + crypto.randomUUID() };
+                  setRecords((prev) => (draft.id ? prev.map((r) => (r.id === draft.id ? item : r)) : [...prev, item]));
+                  setDraft(null);
+                  setMessage("Person saved.");
+                }}
               >
-                <option>Active</option>
-                <option>Inactive</option>
-              </Select>
-            </Field>
-            <div className="flex flex-wrap justify-end gap-2">
-              <Button variant="outline" onClick={() => setDraft(null)}>
-                Cancel
-              </Button>
-              <Button type="submit" disabled={!draft.name.trim()}>
-                Save changes
-              </Button>
-            </div>
-          </form>
-        )}
-      </Drawer>
-    </PageFrame>
+                <Field label="Full name" required>
+                  <Input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+                </Field>
+                <Field label="Role">
+                  <Select value={draft.team} onChange={(e) => setDraft({ ...draft, team: e.target.value })}>
+                    <option>Instructor</option>
+                    <option>Site administrator</option>
+                    <option>Registrar</option>
+                  </Select>
+                </Field>
+                <Field label="Status">
+                  <Select
+                    value={draft.status}
+                    onChange={(e) => setDraft({ ...draft, status: e.target.value as Person["status"] })}
+                  >
+                    <option>Active</option>
+                    <option>Inactive</option>
+                  </Select>
+                </Field>
+                <div className="flex flex-wrap justify-end gap-2">
+                  <Button variant="outline" onClick={() => setDraft(null)}>
+                    Cancel
+                  </Button>
+                  <Button type="submit" disabled={!draft.name.trim()}>
+                    Save changes
+                  </Button>
+                </div>
+              </form>
+            )}
+          </Drawer>
+        </>
+      }
+    />
   );
 }
 const meta = {
   id: "09-reference-experiences-administrative-collection",
-  title: "07 Reference experiences/Administrative collection",
+  title: "07 Product pages/Administration/People",
   parameters: { layout: "fullscreen" },
 } satisfies Meta;
 export default meta;
@@ -194,16 +232,21 @@ export const Interactive: Story = {
     await expect(canvas.getByRole("main")).toHaveAccessibleName("People directory");
     await expect(canvas.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     await userEvent.type(canvas.getByRole("searchbox", { name: "Search people" }), "Jordan");
-    await expect(canvas.getByRole("cell", { name: "Jordan Lee" })).toBeVisible();
-    await expect(canvas.queryByRole("cell", { name: "Alex Morgan" })).not.toBeInTheDocument();
+    await expect(canvas.getByText("Jordan Lee", { exact: true })).toBeVisible();
+    await expect(canvas.queryByText("Alex Morgan", { exact: true })).not.toBeInTheDocument();
     await userEvent.clear(canvas.getByRole("searchbox", { name: "Search people" }));
-    await userEvent.click(canvas.getByRole("button", { name: "Edit Jordan Lee" }));
+    const menu = canvas.getByRole("button", { name: "Actions for Jordan Lee" });
+    await userEvent.click(menu);
+    await userEvent.keyboard("{Escape}");
+    await expect(menu).toHaveFocus();
+    await userEvent.click(menu);
+    await userEvent.click(canvas.getByRole("menuitem", { name: "Edit details" }));
     const dialog = within(canvas.getByRole("dialog", { name: "Edit person" }));
     const name = dialog.getByRole("textbox", { name: /Full name/ });
     await userEvent.clear(name);
     await userEvent.type(name, "Jordan Morgan");
     await userEvent.click(dialog.getByRole("button", { name: "Save changes" }));
-    await expect(canvas.getByRole("cell", { name: "Jordan Morgan" })).toBeVisible();
+    await expect(canvas.getByText("Jordan Morgan", { exact: true })).toBeVisible();
   },
 };
 

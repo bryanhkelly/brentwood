@@ -1,0 +1,5 @@
+# Teaching, registrar and program page promotion
+
+Baseline: `9cee481f3a562b1559cdd1b1836e0f59cbd14949`. Reviewed Becomuna teaching dashboard, overview and registrar operations, CAN OS admissions and teacher work routes, and the existing Brentwood reference experiences. Promoted teaching/facilitator command center, registrar command center and program administration into exported typed pages. Existing story identities and their interaction scenarios are retained; sample session, attendance, review, program and offer state stays in story fixtures, not production presentation. Administrative commands remain caller-owned. The registrar's academic records and issuance flows, instructor gradebook and supervision, program publication and the existing canonical API adapters still need complete coverage. Do not mark integration-ready.
+
+Previous revision passed all five browser configurations; corrected exact formatter diff. Whole-library size budget remains red and no visual baseline has been approved. New revision requires canonical CI. No changes to Becomuna or CAN OS.

@@ -1,0 +1,53 @@
+# Brentwood reference application
+
+This private app is a thin, static consumer of the same exported React pages that Storybook and Becomuna use. The Vite alias resolves the public root export to its source for hot reload; it is not an alternate component entrypoint. The library's package-consumption tests remain independent. No runtime server, database, live API, credentials or real users. The demo only changes browser-local fictional data.
+
+## Run
+
+From the repository root with the pinned Node version and installed dependencies:
+
+- npm run reference:dev
+- npm run reference:test
+- npm run reference:build
+- npm run reference:preview
+- npm run reference:browser (after build; launches its own preview)
+- npm run reference:deploy (requires configured Cloudflare deployment authorization)
+
+The static output is apps/reference/dist. Hash destinations preserve refresh and back/forward on a static host. The separate Wrangler target is not the Storybook worker. No deployed URL is claimed until verified.
+
+## Initial reconciliation
+
+- Brentwood: page-consolidation revision e80b2ec8ccec2754382f78909cfef932814f6858; reuse ProductShell, LearnerDashboardPage, MyLearningPage and LearnerClassPage. Extract the existing pilot lesson fixture from learner-class-page.stories.tsx; do not create competing page implementations.
+- CAN OS: src/routes/learn.my-courses.tsx retains noncredit activity and registration management; src/routes/class_.$classId.tsx and src/routes/home.tsx are retained catalog sources. This slice uses native Class; no separate credit/noncredit application.
+- Becomuna: apps/web/src/app.tsx consumes the canonical Brentwood shell, uses production React Router and authentication; do not import its runtime. The route map is limited to three existing catalog entries.
+- Launch Studio: CAN OS src/routes/launch.index.tsx uses authorized Site selection; Becomuna apps/web/src/app.tsx lazy-loads launch and website brand/template routes. Recover these in the next slice, not a new wizard.
+- CAN OS Demo: recovered the exact deployed source via Netlify, [academy-union-core at 61ae3ab](https://github.com/bryanhkelly/academy-union-core/tree/61ae3ab632ccf44b69470f560a971f1c7dcbcab9). Use src/lib/portals.ts (19 portal definitions and navigation), src/lib/portal-context.tsx and portal-session.ts (operator versus simulated persona and session state), src/lib/learning-data.ts (course/teacher/student relations), src/lib/prototype-workflow-store.ts (cross-module workflow events), and src/routes/_shell (connected route family including teacher detail, student detail, learning, teacher studio, reports, communications, launch center). Recover navigation and scenario behavior, not the legacy Sidebar or competing UI. Its server-rendered TanStack harness is not suitable for verbatim static reuse; adapt the route and data definitions to the existing Brentwood shell. Reconcile old course/section semantics to native Class and do not treat fictional mastery or permission labels as production facts.
+- Newer CAN OS Demo deployment: [can-os at 04a9361](https://github.com/bryanhkelly/can-os/commit/04a93612ef9ae2013695798194641882e9a33446), the deployed Launch Studio with saved drafts and workspace updates. Inspect this exact revision alongside current CAN OS and Becomuna before wiring Launch Studio.
+
+## Status
+
+Initial learner journey: dashboard -> My classes -> Class, activity selection, local completion and notes, shared progress, reload and reset. This is a limited implementation candidate, not the complete product. Existing discussion, profile, enrollment, teacher, reporting and Launch Studio experiences require reconciliation and routing. No actual API coverage, persistence integrity or authorization is verified by this simulation. Production contracts must be reconciled with the generated SDK before declaring integration readiness.
+
+## Acceptance
+
+Run existing Brentwood checks without relaxing gates, then reference build and tests. The browser journey test checks single shell/main, navigation, completion, dashboard progress, persisted notes, reload, reset and external-network isolation; it captures full application PNGs. A passing test run is required before claiming acceptance. Compare each new route with actual source and the canonical catalog before adding it. Preserve Storybook sections and product-page ownership. Changes to tokens, components and page exports must appear in both consumers without copies.
+
+## Connected role expansion
+
+Reuse the existing staff Class story fixtures (`pilot-teaching.ts`) and canonical staff Class, teaching and family dashboards. The reference switcher follows the recovered demo portal model with explicit learner, instructor, facilitator and guardian views. Class attendance and draft scoring use the same local state across routes; guardian summary shows session attendance, not official daily attendance. Instructor profiles reuse PersonProfilePage. These are limited synthetic role projections, not a permission system. Other legacy personas remain to be reconciled against the canonical catalog.
+
+## Product assembly expansion
+
+The route catalog now connects administrative and shared experience families using their existing exports; registration and registrar capacity share state, as do class records and rosters. Launch Studio uses the extracted existing Storybook composition, not a newly designed wizard. Its fixture-local lifecycle is not yet linked to site state. Empty official learner records are intentional in the initial noncredit pilot. Scope remains a synthetic pilot; additional ecosystems, remaining catalog routes, mature Launch Studio and intelligence integration are outstanding. No live API or database connections.
+
+## Extended existing experiences
+
+Promoted existing Storybook compositions into shared reference fixtures (not production library exports), preserving their test stories. Executive, geographic, funding, community impact, analytical and operational reports; platform administration, professional services, campaigns, assistant, curriculum, instructional media, scoring, profile editing and collaboration are routed from the same shell. Report fixtures retain illustrative aggregate datasets separate from the pilot; the promoted interactions are not yet synchronized with the pilot ecosystem. Classroom Connect uses the existing instructional media archetype and is not proof of live meeting integration. Dedicated web/brand workflow and remaining catalog capabilities still require recovery. No runtime network dependencies or production credentials.
+
+## Website and Launch Studio reconciliation
+
+Recovered source: CAN OS deployed revision `04a9361`, `src/routes/site-website.tsx`, `src/domain/site-local-content.ts`, `src/domain/site-theme.ts`; Becomuna `apps/web/src/pages/website-brand-page.tsx` and `apps/web/src/components/website-content.tsx`. Adapted the existing draft/preview/approval/publication sequence using Brentwood controls; legacy theme identifiers are retained as selections, not styling overrides. The local public preview displays pinned faculty content, and website publication is separate from enrollment. Launch milestones and site name use shared browser state. This is not full template rendering, media consent, domains or preview grants, nor real publishing. Existing Storybook launch fixture continues to work independently.
+
+The same WebsiteBrandExample is now a Storybook story, preserving the single implementation and making the editor independently inspectable. The browser journey exercises Launch Studio readiness, saved website approval, publication, reload, separate enrollment activation and registration navigation.
+
+The template picker recovers the seven structural layouts from CAN OS `src/domain/public-site-templates.ts` and `src/components/launch-studio/WebsiteTemplateGallery.tsx`. The separate seven site-type template contracts are from Becomuna `packages/database/schema/forward/0015-ws06-launch.sql`. Both selections are pinned in each local revision; the existing Brentwood SelectionCard renders the recovered geometry. This is a structural selection and saved content preview, not yet the production themed renderer.

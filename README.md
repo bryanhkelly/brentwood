@@ -15,6 +15,8 @@ Source baseline: [can-os e8a513c](https://github.com/bryanhkelly/can-os/tree/e8a
 
 V7 owns the fixed Becomuna product visual language: foundations, components, composites, interaction contracts, page archetypes and reference experiences. Public websites and branding are separate. Flagship administrative, executive, instructional, teacher and guided configuration compositions drive reusable capabilities. Every capability needs a typed public API, an entry in the machine-readable catalog, accessibility, responsive layout and independent package consumption.
 
+Start with the [documentation index](docs/README.md) and [active development state](docs/development/STATE.json) for agent assignments. The product page consolidation initiative uses one Storybook and one presentation-only component library.
+
 ## Development
 
 Use Node 24 (.nvmrc) and `npm ci`.

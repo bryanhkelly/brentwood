@@ -29,7 +29,7 @@ const groups = [
     "Use named destinations and expose current state; preserve native link behavior and keyboard navigation.",
   ],
   [
-    "ui/layout ui/typography workspace/account-access-page workspace/page-frame workspace/workspace-panel workspace/dashboard-layout workspace/record-layout workspace/studio-layout workspace/master-detail-workspace",
+    "ui/layout ui/typography workspace/account-access-page workspace/page-frame workspace/workspace-panel workspace/dashboard-layout workspace/record-layout workspace/administrative-record-pages workspace/profile-pages workspace/studio-layout workspace/master-detail-workspace",
     "Composition",
     "Compose semantic content regions with Brentwood geometry and typography.",
     "Applying local visual overrides or embedding routing and business logic.",
@@ -43,7 +43,7 @@ const groups = [
     "Communicate status in text, announce meaningful changes without repeated alerts, and provide labeled recovery when applicable.",
   ],
   [
-    "ui/table workspace/directory-table workspace/directory-bulk-actions workspace/filter-bar workspace/record-matrix workspace/record-workflow workspace/collection-operations workspace/import-review workspace/operational-records workspace/entity-picker workspace/entity-relationships workspace/selection-chip workspace/selection-card",
+    "ui/table workspace/directory-table workspace/people-directory-page workspace/product-directories workspace/directory-bulk-actions workspace/filter-bar workspace/record-matrix workspace/record-workflow workspace/collection-operations workspace/import-review workspace/operational-records workspace/entity-picker workspace/entity-relationships workspace/selection-chip workspace/selection-card",
     "Records",
     "Display, filter, select or edit caller-owned structured records.",
     "Fetching unauthorized data, implementing an alternate record lifecycle, or hiding significant state.",
@@ -64,7 +64,7 @@ const groups = [
     "Name actions and regions; represent empty and unavailable states; respect reduced motion.",
   ],
   [
-    "workspace/schedule-week workspace/calendar-views workspace/scheduling-fields workflow/recorded-time",
+    "workspace/schedule-week workspace/calendar-views workspace/collaboration-pages workspace/scheduling-fields workflow/recorded-time",
     "Scheduling",
     "Present dates, time zones, calendar entries and controlled scheduling selections.",
     "Inferring timezone conversion or writing schedules without caller authority.",
@@ -78,14 +78,14 @@ const groups = [
     "Supply meaningful alternative text, readable failure states, keyboard editing and text equivalents for media.",
   ],
   [
-    "workspace/education-records workspace/facilitated-learning workspace/rubric-score-fields workspace/instructional-media workspace/visual-choice-fields",
+    "workspace/education-records workspace/enrollment-pages workspace/facilitated-learning workspace/rubric-score-fields workspace/instructional-media workspace/learner-class-page workspace/my-learning-page workspace/learner-records-pages workspace/staff-instruction-pages workspace/learner-dashboard-page workspace/guardian-dashboard-page workspace/site-leader-dashboard-page workspace/teaching-dashboard-page workspace/registrar-dashboard-page workspace/program-administration-page workspace/visual-choice-fields",
     "Education",
     "Compose controlled learning, instruction or assessment presentation.",
     "Computing grades, attendance, credentials or enrollment authority in the component.",
     "Expose readable learning state, row/control labels, keyboard access and alternatives to visual-only evidence.",
   ],
   [
-    "workspace/communication-fields workspace/recipient-selection workspace/notification-feed workspace/assistant-message workspace/link-sharing workspace/external-integration",
+    "workspace/communication-fields workspace/communications-pages workspace/recipient-selection workspace/notification-feed workspace/notifications-page workspace/assistant-message workspace/link-sharing workspace/external-integration",
     "Communication",
     "Compose caller-authorized messaging, recipient and integration experiences.",
     "Sending messages, inferring consent, or granting integration access within the view.",

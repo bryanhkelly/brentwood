@@ -1,0 +1,62 @@
+import { useState } from "react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, within } from "storybook/test";
+import { NotificationsPage, type NotificationItem } from "../index";
+
+const meta = { title: "07 Product pages/Shared/Notifications", parameters: { layout: "fullscreen" } } satisfies Meta;
+export default meta;
+type Story = StoryObj<typeof meta>;
+const initial: NotificationItem[] = [
+  {
+    id: "class",
+    title: "Class materials available",
+    body: "Your AI and Digital Skills session guide is ready.",
+    occurredAt: "2026-12-01T17:00:00Z",
+    status: "unread",
+  },
+  {
+    id: "event",
+    title: "Community workshop reminder",
+    body: "Your next session is scheduled for December 7.",
+    occurredAt: "2026-12-01T19:00:00Z",
+    status: "read",
+  },
+];
+function Example({ empty = false, loading = false, error }: { empty?: boolean; loading?: boolean; error?: string }) {
+  const [items, setItems] = useState(empty ? [] : initial);
+  const [filter, setFilter] = useState<"all" | "unread">("all");
+  return (
+    <NotificationsPage
+      loading={loading}
+      error={error}
+      feed={{
+        items,
+        filter,
+        onFilterChange: setFilter,
+        canChangeStatus: (item, next) => item.status === "unread" && next === "read",
+        onStatusChange: (id, status) => {
+          if (status === "read") {
+            setItems((previous) => previous.map((item) => (item.id === id ? { ...item, status } : item)));
+          }
+        },
+      }}
+    />
+  );
+}
+export const Interactive: Story = {
+  render: () => <Example />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("main")).toHaveAccessibleName("Notifications");
+    await expect(canvas.queryByRole("button", { name: "Mark all as read" })).not.toBeInTheDocument();
+    await expect(canvas.queryByRole("button", { name: "Dismiss Class materials available" })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Mark as read: Class materials available" }));
+    await expect(canvas.getByText("0 unread updates")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Unread" }));
+    await expect(canvas.queryByRole("heading", { name: "Class materials available" })).not.toBeInTheDocument();
+  },
+};
+export const VisualReview: Story = { render: () => <Example /> };
+export const Empty: Story = { render: () => <Example empty /> };
+export const Loading: Story = { render: () => <Example loading /> };
+export const Error: Story = { render: () => <Example error="Notifications could not be loaded." /> };

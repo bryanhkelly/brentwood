@@ -16,10 +16,7 @@ const sections = [
   ["04 Composites", "Combined interface elements for more complex tasks."],
   ["05 Interaction patterns", "Saving, confirmation, validation, recovery and other coordinated interactions."],
   ["06 Page archetypes", "Canonical collection, record, dashboard, schedule and editor layouts."],
-  [
-    "07 Reference experiences",
-    "Role-specific Becomuna workflows, commerce, enrollment and institutional intelligence.",
-  ],
+  ["07 Product pages", "Role-specific Becomuna workflows, commerce, enrollment and institutional intelligence."],
   ["08 Quality lab", "Responsive and accessibility review examples."],
   ["09 Developer resources", "Implementation guidance and consumption conventions."],
 ] as const;

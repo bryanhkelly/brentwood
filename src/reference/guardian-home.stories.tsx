@@ -3,25 +3,20 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
   Button,
-  DashboardLayout,
-  DashboardPanel,
-  DashboardProgress,
-  DashboardTimeline,
-  Grid,
+  GuardianDashboardPage,
   Inline,
-  PageFrame,
-  PageHeader,
   ProductIcon,
   ProductShell,
   ProductContextSwitcher,
   Stack,
-  StatusBadge,
-  MetricCard,
-  Surface,
   Typography,
   Drawer,
 } from "../index";
-const meta = { title: "07 Reference experiences/Guardian home", parameters: { layout: "fullscreen" } } satisfies Meta;
+const meta = {
+  title: "07 Product pages/Guardian/Dashboard",
+  id: "07-reference-experiences-guardian-home",
+  parameters: { layout: "fullscreen" },
+} satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 const learners = [
@@ -80,104 +75,52 @@ function GuardianHome() {
         <ProductContextSwitcher label="Switch learner" options={learners} value={learnerId} onChange={setLearnerId} />
       }
     >
-      <PageFrame width="wide" aria-labelledby="guardian-title" id="overview">
-        <PageHeader
-          titleId="guardian-title"
-          title="Family overview"
-          subtitle="See learning progress, upcoming activities and updates for your selected learner."
-        />
-        <DashboardLayout
-          wallpaper={
-            <Surface tone="editorial" padding="relaxed">
-              <Stack gap="standard">
-                <Typography as="h2" variant="section">
-                  {learner.label}
-                </Typography>
-                <Typography as="p" variant="reading">
-                  {learner.note}
-                </Typography>
-                <Inline>
-                  <StatusBadge tone={learner.status === "Complete" ? "success" : "info"}>{learner.status}</StatusBadge>
-                  <Button variant="outline" size="lg" onClick={() => setDetail(true)}>
-                    View learning details
-                  </Button>
-                </Inline>
-              </Stack>
-            </Surface>
-          }
-          primary={
-            <Stack gap="relaxed">
-              <Grid columns={3}>
-                <MetricCard surface="plain" label="Active classes" value={learner.classes} />
-                <MetricCard
-                  surface="plain"
-                  label="Lessons completed"
-                  value={learner.completed + " of " + learner.total}
-                />
-                <MetricCard
-                  surface="plain"
-                  label="Attendance recorded"
-                  value={learner.attendance}
-                  hint="Scheduled sessions attended"
-                />
-              </Grid>
-              <DashboardPanel id="learning" title="Learning progress">
-                <Stack gap="standard">
-                  <Typography as="p" variant="body">
-                    {learner.next}
-                  </Typography>
-                  <DashboardProgress
-                    label="Learner lesson progress"
-                    value={learner.completed}
-                    max={learner.total}
-                    description="Assigned lessons completed"
-                  />
-                </Stack>
-              </DashboardPanel>
-              <DashboardPanel id="updates" title="Latest learning update">
-                <Typography as="p" variant="reading">
-                  {learner.note}
-                </Typography>
-              </DashboardPanel>
+      <GuardianDashboardPage
+        state={{
+          kind: "ready",
+          learner: {
+            name: learner.label,
+            update: learner.note,
+            classes: learner.classes,
+            progress: { value: learner.completed, max: learner.total, description: "Assigned lessons completed" },
+            attendance: learner.attendance,
+            currentLearning: learner.next,
+            status: { label: learner.status, tone: learner.status === "Complete" ? "success" : "info" },
+            upcoming: [
+              {
+                id: "next",
+                time: learner.meeting.split(" · ")[0]!,
+                title: learner.next,
+                description: learner.meeting.split(" · ")[1],
+              },
+            ],
+          },
+        }}
+        onViewDetails={() => setDetail(true)}
+        overlays={
+          <Drawer open={detail} title="Learning details" onClose={() => setDetail(false)}>
+            <Stack>
+              <Typography as="p" variant="reading">
+                {learner.label}
+              </Typography>
+              <Typography as="p" variant="body">
+                {learner.completed} of {learner.total} assigned lessons completed.
+              </Typography>
+              <Typography as="p" variant="body">
+                {learner.attendance} scheduled sessions attended.
+              </Typography>
+              <Typography as="p" variant="caption" tone="muted">
+                Illustrative authorized learner summary. Scores and attendance are not inferred from playback.
+              </Typography>
+              <Inline>
+                <Button variant="outline" onClick={() => setDetail(false)}>
+                  Close details
+                </Button>
+              </Inline>
             </Stack>
-          }
-          rail={
-            <DashboardPanel id="schedule" title="Upcoming session">
-              <DashboardTimeline
-                entries={[
-                  {
-                    id: "next",
-                    time: learner.meeting.split(" · ")[0]!,
-                    title: learner.next,
-                    description: learner.meeting.split(" · ")[1],
-                  },
-                ]}
-              />
-            </DashboardPanel>
-          }
-        />
-        <Drawer open={detail} title="Learning details" onClose={() => setDetail(false)}>
-          <Stack>
-            <Typography as="p" variant="reading">
-              {learner.label}
-            </Typography>
-            <Typography as="p" variant="body">
-              {learner.completed} of {learner.total} assigned lessons completed.
-            </Typography>
-            <Typography as="p" variant="body">
-              {learner.attendance} scheduled sessions attended.
-            </Typography>
-            <Typography as="p" variant="caption" tone="muted">
-              Illustrative authorized learner summary. Scores and attendance are not inferred from playback.
-            </Typography>
-            <Inline>
-              <Button variant="outline" onClick={() => setDetail(false)}>
-                Close details
-              </Button>
-            </Inline>
-          </Stack>
-        </Drawer>
-      </PageFrame>
+          </Drawer>
+        }
+      />
     </ProductShell>
   );
 }
@@ -212,3 +155,8 @@ export const Interactive: Story = {
   },
 };
 export const VisualReview: Story = { render: () => <GuardianHome /> };
+
+export const Restricted: Story = {
+  render: () => <GuardianDashboardPage state={{ kind: "restricted", message: "No authorized learner context." }} />,
+};
+export const Loading: Story = { render: () => <GuardianDashboardPage state={{ kind: "loading" }} /> };

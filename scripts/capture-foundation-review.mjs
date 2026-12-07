@@ -13,6 +13,47 @@ const index=JSON.parse(await readFile(resolve(root,"index.json"),"utf8"));
 // Flagship capture set: one distinct state per case. Interactive Storybook stories remain the
 // regression surface for facilitator/week/prepare/niche chart variants removed from this matrix.
 const cases=[
+ {id:"enrollment-applications",productPage:true,file:"enrollment-operations-page.stories.tsx",story:"applications-visual-review",ready:{role:"main",name:"Admissions and enrollment"}},
+ {id:"enrollment-application-review",productPage:true,file:"enrollment-operations-page.stories.tsx",story:"application-review",ready:{role:"dialog",name:"Maya Bennett"}},
+ {id:"enrollment-placements",productPage:true,file:"enrollment-operations-page.stories.tsx",story:"placements-visual-review",ready:{role:"main",name:"Admissions and enrollment"}},
+ {id:"enrollment-waitlist",productPage:true,file:"enrollment-operations-page.stories.tsx",story:"waitlist-visual-review",ready:{role:"main",name:"Admissions and enrollment"}},
+ {id:"enrollment-capacity",productPage:true,file:"enrollment-operations-page.stories.tsx",story:"capacity-visual-review",ready:{role:"main",name:"Admissions and enrollment"}},
+ {id:"enrollment-history",productPage:true,file:"enrollment-operations-page.stories.tsx",story:"history-visual-review",ready:{role:"main",name:"Admissions and enrollment"}},
+ {id:"registration-adult",productPage:true,file:"class-registration-page.stories.tsx",story:"adult-registration",ready:{role:"main",name:"AI & Digital Skills"}},
+ {id:"registration-family",productPage:true,file:"class-registration-page.stories.tsx",story:"family-registration",ready:{role:"main",name:"Algebra I"}},
+ {id:"registration-waitlist",productPage:true,file:"class-registration-page.stories.tsx",story:"waitlist-registration",ready:{role:"main",name:"AI & Digital Skills"}},
+ {id:"registration-held-seat",productPage:true,file:"class-registration-page.stories.tsx",story:"held-seat-registration",ready:{role:"main",name:"AI & Digital Skills"}},
+ {id:"registration-confirmed",productPage:true,file:"class-registration-page.stories.tsx",story:"confirmed-registration",ready:{role:"main",name:"AI & Digital Skills"}},
+ {id:"site-profile-page",productPage:true,file:"site-profile-page.stories.tsx",story:"visual-review",ready:{role:"main",name:"North Learning Center"}},
+ {id:"program-profile-page",productPage:true,file:"program-profile-page.stories.tsx",story:"visual-review",ready:{role:"main",name:"Community Digital Skills"}},
+ {id:"course-profile-page",productPage:true,file:"course-profile-page.stories.tsx",story:"visual-review",ready:{role:"main",name:"Practical Digital Skills"}},
+ {id:"staff-class-overview",productPage:true,file:"staff-class-workspace-page.stories.tsx",story:"visual-review",ready:{role:"main",name:"Digital information skills"}},
+ {id:"staff-class-roster",productPage:true,file:"staff-class-workspace-page.stories.tsx",story:"roster-visual-review",ready:{role:"main",name:"Digital information skills"}},
+ {id:"staff-class-attendance",productPage:true,file:"staff-class-workspace-page.stories.tsx",story:"attendance-visual-review",ready:{role:"main",name:"Digital information skills"}},
+ {id:"staff-class-gradebook",productPage:true,file:"staff-class-workspace-page.stories.tsx",story:"gradebook-visual-review",ready:{role:"main",name:"Digital information skills"}},
+ {id:"staff-class-submissions",productPage:true,file:"staff-class-workspace-page.stories.tsx",story:"submissions-visual-review",ready:{role:"main",name:"Digital information skills"}},
+ {id:"staff-daily-attendance",productPage:true,file:"attendance-page.stories.tsx",story:"visual-review",ready:{role:"main",name:"Official daily attendance"}},
+ {id:"staff-assessment-scoring",productPage:true,file:"assessment-scoring-page.stories.tsx",story:"visual-review",ready:{role:"main",name:"Assessment scoring"}},
+ {id:"learner-assignments",productPage:true,file:"learner-work-page.stories.tsx",story:"visual-review",ready:{role:"main",name:"Assignments"}},
+ {id:"learner-released-grades",productPage:true,file:"learner-work-page.stories.tsx",story:"grades-visual-review",ready:{role:"main",name:"Released grades"}},
+ {id:"learner-attendance",productPage:true,file:"learner-records-page.stories.tsx",story:"attendance-visual-review",ready:{role:"main",name:"Alex Morgan"}},
+ {id:"learner-transcripts",productPage:true,file:"learner-records-page.stories.tsx",story:"transcript-visual-review",ready:{role:"main",name:"Alex Morgan"}},
+ {id:"learner-report-cards",productPage:true,file:"learner-records-page.stories.tsx",story:"report-card-visual-review",ready:{role:"main",name:"Alex Morgan"}},
+ {id:"learner-credentials",productPage:true,file:"learner-records-page.stories.tsx",story:"credential-visual-review",ready:{role:"main",name:"Alex Morgan"}},
+ {id:"event-profile",productPage:true,file:"event-profile-page.stories.tsx",story:"visual-review",ready:{role:"main",name:"Community learning open house"}},
+ {id:"study-group-profile",productPage:true,file:"study-group-profile-page.stories.tsx",story:"visual-review",ready:{role:"main",name:"Digital skills study circle"}},
+ {id:"instructor-portfolio",productPage:true,file:"person-profile-page.stories.tsx",story:"instructor-portfolio-visual-review",ready:{role:"main",name:"Jordan Williams"}},
+ {id:"organization-record-page",productPage:true,file:"organization-record-page.stories.tsx",story:"visual-review",ready:{role:"main",name:"Central Community Learning"}},
+ {id:"deployment-record-page",productPage:true,file:"deployment-record-page.stories.tsx",story:"visual-review",ready:{role:"main",name:"Winter digital skills"}},
+ {id:"class-administration-page",productPage:true,file:"class-administration-page.stories.tsx",story:"visual-review",ready:{role:"main",name:"AI & Digital Skills"}},
+ {id:"person-profile",productPage:true,file:"person-profile-page.stories.tsx",story:"visual-review",ready:{role:"main",name:"Jordan Williams"}},
+ {id:"professional-profile",productPage:true,file:"professional-profile-page.stories.tsx",story:"visual-review",ready:{role:"main",name:"Jordan Williams"}},
+ {id:"class-directory",productPage:true,file:"classes-directory.stories.tsx",story:"visual-review",ready:{role:"main",name:"Classes"}},
+ {id:"organization-directory",productPage:true,file:"organizations-directory.stories.tsx",story:"visual-review",ready:{role:"main",name:"Organizations"}},
+ {id:"deployment-directory",productPage:true,file:"deployments-directory.stories.tsx",story:"visual-review",ready:{role:"main",name:"Deployments"}},
+ {id:"my-learning",productPage:true,file:"my-learning-page.stories.tsx",story:"visual-review",ready:{role:"main",name:"My learning"}},
+ {id:"learner-class-pilot",productPage:true,file:"learner-class-page.stories.tsx",story:"recorded-visual-review",ready:{role:"main",name:"AI & Digital Skills"}},
+ {id:"notifications-page",productPage:true,file:"notifications-page.stories.tsx",story:"visual-review",ready:{role:"main",name:"Notifications"}},
  {id:"brentwood-welcome",file:"welcome.stories.tsx",story:"welcome",ready:{role:"heading",name:"Brentwood Design System V1",level:1}},
  // Foundation controls
  {id:"typography",file:"typography.stories.tsx",story:"type-roles",ready:{role:"heading",name:"Page title"}},
@@ -49,7 +90,7 @@ const cases=[
  {id:"artifact-workflow-preview",file:"artifact-preview.stories.tsx",story:"visual-review",ready:{role:"heading",name:"Marketing artifact preview"}},
  // Page archetypes
  // Exact name: the row action "Edit Jordan Lee" is also a cell whose name contains that string.
- {id:"collection",file:"administrative-collection.stories.tsx",story:"visual-review",ready:{role:"cell",name:/\bJordan Lee\b/}},
+ {id:"collection",file:"administrative-collection.stories.tsx",story:"visual-review",ready:{role:"main",name:"People directory"}},
  {id:"record",file:"record-layout.stories.tsx",story:"applicant-record",ready:{role:"heading",level:1}},
  {id:"record-form",file:"record-form.stories.tsx",story:"visual-review",ready:{role:"main",name:"Edit program information"}},
  {id:"dashboard",file:"executive-dashboard.stories.tsx",story:"visual-review",ready:{role:"main",name:"Community learning overview"}},
@@ -65,6 +106,15 @@ const cases=[
  {id:"analytical-report",file:"analytical-report.stories.tsx",story:"visual-review",ready:{role:"table",name:"Participation by region exact values"}},
  {id:"resource-library",file:"resource-workspace.stories.tsx",story:"visual-review",ready:{role:"table",name:"Learning resources"}},
  {id:"resource-preview",file:"resource-workspace.stories.tsx",story:"visual-review",ready:{role:"table",name:"Learning resources"}},
+ {id:"messages-inbox",productPage:true,file:"communications-pages.stories.tsx",story:"inbox-visual-review",ready:{role:"main",name:"Messages"}},
+ {id:"messages-conversation",productPage:true,file:"communications-pages.stories.tsx",story:"conversation-visual-review",ready:{role:"main",name:"Messages"}},
+ {id:"class-discussions",productPage:true,file:"staff-class-workspace-page.stories.tsx",story:"discussions-visual-review",ready:{role:"main",name:"Digital information skills"}},
+ {id:"learner-class-discussions",productPage:true,file:"learner-class-page.stories.tsx",story:"discussions-visual-review",ready:{role:"main",name:"AI & Digital Skills"}},
+ {id:"study-group-discussion",productPage:true,file:"study-group-profile-page.stories.tsx",story:"discussion-visual-review",ready:{role:"main",name:"Digital skills study circle"}},
+ {id:"message-compose",productPage:true,file:"communications-pages.stories.tsx",story:"compose-visual-review",ready:{role:"dialog",name:"New message"}},
+ {id:"announcements",productPage:true,file:"site-profile-page.stories.tsx",story:"announcements-visual-review",ready:{role:"main",name:"North Learning Center"}},
+ {id:"announcement-compose",productPage:true,file:"site-profile-page.stories.tsx",story:"announcement-compose",ready:{role:"dialog",name:"New announcement"}},
+ {id:"discussion-moderation",productPage:true,file:"staff-class-workspace-page.stories.tsx",story:"discussion-detail-visual-review",ready:{role:"main",name:"Digital information skills"}},
  {id:"conversation",file:"conversation.stories.tsx",story:"visual-review",ready:{role:"region",name:"Records in queue"}},
  {id:"editor-studio",file:"editor-studio.stories.tsx",story:"visual-review",ready:{role:"main",name:"Learning content editor"}},
  {id:"assessment-authoring",file:"editor-studio.stories.tsx",story:"assessment-visual-review",ready:{role:"heading",name:"Practice activity"}},
@@ -79,6 +129,12 @@ const cases=[
  {id:"program-administrator",file:"program-administrator.stories.tsx",story:"visual-review",ready:{role:"main",name:"Program administration"}},
  {id:"recorded-learning",file:"instructional-workspace.stories.tsx",story:"recorded-visual-review",ready:{role:"main",name:"Digital information skills"}},
  {id:"submission-review",file:"submission-review.stories.tsx",story:"visual-review",ready:{role:"main",name:"Review submitted work"}},
+ {id:"calendar-product-month",productPage:true,file:"collaboration-pages.stories.tsx",story:"calendar-month",ready:{role:"main",name:"Calendar"}},
+ {id:"calendar-product-week",productPage:true,file:"collaboration-pages.stories.tsx",story:"calendar-week",ready:{role:"main",name:"Calendar"}},
+ {id:"calendar-product-agenda",productPage:true,file:"collaboration-pages.stories.tsx",story:"calendar-agenda",ready:{role:"main",name:"Calendar"}},
+ {id:"event-directory",productPage:true,file:"collaboration-pages.stories.tsx",story:"events",ready:{role:"main",name:"Interest events"}},
+ {id:"study-group-directory",productPage:true,file:"collaboration-pages.stories.tsx",story:"study-groups",ready:{role:"main",name:"Study groups"}},
+ {id:"conferences-page",productPage:true,file:"collaboration-pages.stories.tsx",story:"conferences",ready:{role:"main",name:"Parent-teacher conferences"}},
  {id:"calendar-month",file:"calendar-views.stories.tsx",story:"month-visual-review",ready:{role:"table",name:"Month calendar"}},
  {id:"appointment-selection",file:"appointment-selection.stories.tsx",story:"visual-review",ready:{role:"main",name:"Choose a conference time"}},
  {id:"launch-overview",file:"launch-studio.stories.tsx",story:"overview",ready:{role:"main",name:"Launch Studio"}},
@@ -116,6 +172,10 @@ const cases=[
  {id:"impact-document",file:"institutional-reporting.stories.tsx",story:"impact-document",ready:{role:"main",name:"Community impact report"}},
 ];
 const widths=[[320,640],[390,844],[768,1024],[1280,800],[1440,900]];
+const requestedCases = process.env.BRENTWOOD_REVIEW_CASES?.split(",");
+const requestedWidths = process.env.BRENTWOOD_REVIEW_WIDTHS?.split(",").map(Number);
+if(requestedCases?.some(id=>!cases.some(item=>item.id===id)))throw Error("Unknown review capture case");
+if(requestedWidths?.some(width=>!widths.some(([w])=>w===width)))throw Error("Unknown review capture width");
 const mime={".html":"text/html; charset=utf-8",".js":"text/javascript",".mjs":"text/javascript",".css":"text/css",".json":"application/json",".svg":"image/svg+xml",".woff2":"font/woff2",".woff":"font/woff",".png":"image/png",".jpg":"image/jpeg",".webp":"image/webp",".ico":"image/x-icon"};
 const server=createServer(async(req,res)=>{
  try{
@@ -134,10 +194,10 @@ const results=[];
 try{
  browser=await chromium.launch(chromiumLaunchOptions());
  const origin="http://127.0.0.1:"+server.address().port;
- for(const item of cases){
+ for(const item of cases.filter(item=>!requestedCases||requestedCases.includes(item.id))){
   const entry=Object.values(index.entries).find(e=>e.type==="story"&&e.importPath?.endsWith("/"+item.file)&&e.id.endsWith("--"+item.story));
   if(!entry)throw Error("Missing existing Storybook story: "+item.file+" / "+item.story);
-  for(const [width,height] of widths){
+  for(const [width,height] of widths.filter(([width])=>!requestedWidths||requestedWidths.includes(width))){
    const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,reducedMotion:"reduce"});
    const errors=[];
    const filename=item.id+"-"+width+".png";
@@ -149,6 +209,10 @@ try{
     let target=page.getByRole(role,options);
     if(text)target=target.filter({hasText:text});
     await target.waitFor({state:"visible",timeout:30000});
+    if(item.productPage){
+      const shell=page.locator("[data-product-shell]");
+      if(await shell.count()!==1||await shell.locator("main").count()!==1||await page.locator("main").count()!==1)throw Error("Product page review requires exactly one ProductShell and one main landmark");
+    }
     await page.evaluate(()=>document.fonts.ready.then(()=>true));
     if(item.id==="image-assets")await page.getByRole("combobox",{name:"Aspect ratio"}).waitFor({state:"visible"});
     if(item.id==="contextual-tooltip"||item.id==="contextual-help"){
@@ -262,7 +326,7 @@ try{
       await page.getByRole("combobox",{name:"Alex Morgan attendance",exact:true}).waitFor({state:"visible"});
       if(!await page.getByRole("combobox",{name:"Alex Morgan attendance",exact:true}).isEnabled())throw Error("Attendance remains disabled after opening session");
     }
-    if(item.id==="recorded-learning"){
+    if(item.id==="recorded-learning"||item.id==="learner-class-pilot"){
       await page.getByRole("button",{name:"Open recording",exact:true}).click();
       await page.waitForFunction(()=>{const video=document.querySelector("video");return !!video&&video.readyState>=1;},undefined,{timeout:30000});
     }

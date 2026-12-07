@@ -6,14 +6,14 @@ Owner decision, December 6, 2026: the pre-rebuild CAN OS product is the minimum 
 
 - [CAN OS source](https://github.com/bryanhkelly/can-os/tree/e8a513cded5e3140551f92e2ef464444b49f3324), pinned to e8a513cded5e3140551f92e2ef464444b49f3324.
 - [Route file inventory](level-0/can-os-routes.json): 196 source route paths and blob SHAs, enumerated from the non-truncated Git tree. This is immutable evidence, not another product-page catalog.
-- Use the [canonical product-page catalog](product/page-catalog.json), recovered from PR #27 and PR #28. Unmerged implementation evidence retains the pinned draft revision. Reconcile existing work before developing competing pages. Neither draft is accepted on its current failed verification.
+- Use the [canonical product-page catalog](product/page-catalog.json), recovered from PR #27 and PR #28. The pinned page and reference candidates are integrated into main; integration does not constitute acceptance. Reconcile existing work before developing competing pages.
 - The earlier CAN OS demo may inform connected journeys but cannot replace the pinned functional source.
 
 ## Acceptance
 
 Every source route must have an explicit disposition: retained experience with canonical page identity, intentionally consolidated, layout/transport, superseded or out of scope with reason. Review actual component behavior and navigation, not just names. A retained capability is complete only when its canonical exported page (or embedded pattern) has a reachable demo path, realistic shared synthetic records, functional controls and meaningful states, executed browser journeys, responsive and accessible visual evidence, and passing existing engineering gates. Distinguish simulated operations from production integration. A mapped route or Storybook fixture is not acceptance.
 
-Reuse existing controls and pages, maintain zero styling overrides, preserve native Classes and common credit/noncredit contracts. Public partner-site rendering, identity providers, authorization, persistence and API clients remain outside the library; demonstrate the appropriate presentation and adapter boundaries. No new runtime dependencies or relaxed release gates.
+Reuse existing controls and pages, maintain zero styling overrides, preserve native Classes and common credit/noncredit contracts. Public partner-site rendering, identity providers, authorization, persistence and API clients remain outside the library; demonstrate the appropriate presentation and adapter boundaries. No new runtime dependencies. Owner approved a 150 kB whole-library gzip budget; smaller consumer and other release gates remain unchanged.
 
 ## First slice: account access
 

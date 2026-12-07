@@ -42,6 +42,11 @@ export * from "./components/workspace/query-state";
 export * from "./components/workspace/directory-bulk-actions";
 export * from "./components/workspace/filter-bar";
 export * from "./components/workspace/directory-table";
+export * from "./components/workspace/people-directory-page";
+export * from "./components/workspace/product-directories";
+export * from "./components/workspace/my-learning-page";
+export * from "./components/workspace/learner-dashboard-page";
+export * from "./components/workspace/notifications-page";
 export { CreateAction } from "./components/workspace/create-action";
 export * from "./components/workspace/page-navigation";
 export * from "./components/workspace/dashboard-layout";
@@ -84,6 +89,7 @@ export * from "./components/workspace/rubric-score-fields";
 export * from "./components/workspace/file-selection-field";
 export * from "./components/workspace/studio-layout";
 export * from "./components/workspace/instructional-media";
+export * from "./components/workspace/learner-class-page";
 export * from "./components/workspace/calendar-views";
 export * from "./components/workspace/entity-picker";
 export * from "./components/workspace/report-geography-filter";
@@ -121,3 +127,16 @@ export {
   type ReportDocument,
   type ReportDocumentBlock,
 } from "./components/workspace/report-document";
+
+export * from "./components/workspace/profile-pages";
+export * from "./components/workspace/guardian-dashboard-page";
+export * from "./components/workspace/site-leader-dashboard-page";
+export * from "./components/workspace/teaching-dashboard-page";
+export * from "./components/workspace/registrar-dashboard-page";
+export * from "./components/workspace/program-administration-page";
+export * from "./components/workspace/administrative-record-pages";
+export * from "./components/workspace/learner-records-pages";
+export * from "./components/workspace/staff-instruction-pages";
+export * from "./components/workspace/collaboration-pages";
+export * from "./components/workspace/communications-pages";
+export * from "./components/workspace/enrollment-pages";

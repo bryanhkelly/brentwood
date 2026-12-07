@@ -1,0 +1,3 @@
+# Gmail and Outlook benchmark correction
+
+Replace generic queue presentation with a navigable three-pane workspace, dense identity/subject/snippet rows, independent selection and reading state, contextual commands, flatter reading history, and searchable single-recipient compose. Extend the canonical master/detail and message components; no new visual system. Fixtures show all/unread and explicit mark-read, not fabricated mail folders. API integration and persistent drafts, flags, archive, bulk commands, rich formatting and attachment capabilities remain to be assessed. Benchmark links and criteria retained in PRODUCT-PAGE-STANDARD.md.

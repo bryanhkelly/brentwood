@@ -1,0 +1,148 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { classPath, resolveRoute, staffClassPath } from "./routes.ts";
+import {
+  attendanceFor,
+  completeActivity,
+  enrolledPeople,
+  initialState,
+  progress,
+  restoreState,
+  saveNote,
+  instructorFor,
+  publishProfile,
+  saveProfile,
+} from "./state.ts";
+
+test("one state drives learner home, learning collection and Class progress", () => {
+  const seed = initialState();
+  const next = completeActivity(seed, "practice");
+  assert.deepEqual(progress(seed), { value: 1, max: 4 });
+  assert.deepEqual(progress(next), { value: 2, max: 4 });
+  assert.equal(completeActivity(next, "practice"), next);
+  assert.equal(completeActivity(next, "unknown"), next);
+  assert.deepEqual(restoreState(JSON.stringify(next)), next);
+});
+
+test("notes survive reload, invalid data resets or is discarded", () => {
+  const saved = saveNote(initialState(), "practice", "Check evidence.");
+  assert.deepEqual(restoreState(JSON.stringify(saved)), saved);
+  assert.deepEqual(restoreState("broken"), initialState());
+  assert.deepEqual(restoreState('{"completed":["intro","intro","unknown"],"notes":{"intro":"ok","unknown":"no"}}'), {
+    ...initialState(),
+    completed: ["intro"],
+    notes: { intro: "ok" },
+  });
+});
+
+test("catalog destinations resolve; malformed and unknown routes do not", () => {
+  assert.deepEqual(resolveRoute("/"), { kind: "dashboard" });
+  assert.deepEqual(resolveRoute("/learning"), { kind: "learning" });
+  assert.deepEqual(resolveRoute(classPath("digital")), { kind: "class", classId: "digital" });
+  assert.deepEqual(resolveRoute("/learning/classes/%"), { kind: "missing" });
+  assert.deepEqual(resolveRoute("/unknown"), { kind: "missing" });
+});
+
+test("instructor and facilitator routes retain their reference persona", () => {
+  assert.deepEqual(resolveRoute(staffClassPath("digital", "facilitator")), {
+    kind: "staffClass",
+    classId: "digital",
+    mode: "facilitator",
+  });
+  assert.deepEqual(resolveRoute("/family"), { kind: "family" });
+});
+
+test("shared session attendance survives refresh and updates guardian projection", () => {
+  const state = initialState();
+  const next = { ...state, attendance: { ...state.attendance, "alex:m3": "present" } };
+  assert.deepEqual(attendanceFor(state, "alex"), { attended: 2, recorded: 2 });
+  assert.deepEqual(attendanceFor(restoreState(JSON.stringify(next)), "alex"), { attended: 3, recorded: 3 });
+});
+
+test("registration updates the shared roster and preserves attendance across reload", () => {
+  const next = { ...initialState(), applicantEnrolled: true };
+  assert.equal(enrolledPeople(next).length, 5);
+  next.attendance = { ...next.attendance, "applicant:m3": "present" };
+  const restored = restoreState(JSON.stringify(next));
+  assert.equal(enrolledPeople(restored).length, 5);
+  assert.equal(restored.attendance["applicant:m3"], "present");
+});
+
+test("private profile saves do not publish; published projection survives reload", () => {
+  const seed = initialState();
+  const draft = saveProfile(seed, { ...seed.privateProfile, displayName: "Jordan M. Williams" });
+  assert.equal(instructorFor(draft).name, "Jordan Williams");
+  const published = publishProfile(draft);
+  assert.equal(instructorFor(restoreState(JSON.stringify(published))).name, "Jordan M. Williams");
+  assert.equal(instructorFor(initialState()).name, "Jordan Williams");
+});
+
+test("saved website revisions are immutable and publication does not enable enrollment", async () => {
+  const { initialWebsiteDraft, saveWebsiteRevision, approveWebsiteRevision, publishWebsiteRevision } =
+    await import("../../src/reference/fixtures/site-launch-state.ts");
+  const seed = initialState();
+  const first = saveWebsiteRevision(seed.website, initialWebsiteDraft());
+  assert.equal(publishWebsiteRevision(first, 1), first);
+  const published = publishWebsiteRevision(approveWebsiteRevision(first, 1), 1);
+  const second = saveWebsiteRevision(published, { ...first.revisions[0]!.content, identity: "New name" });
+  assert.equal(second.published, 1);
+  assert.equal(second.revisions[0]!.content.identity, "Community Learning Center");
+  const restored = restoreState(JSON.stringify({ ...seed, website: second }));
+  assert.equal(restored.website.published, 1);
+  assert.equal(restored.launch.enrollment, false);
+  assert.equal(restored.website.revisions.length, 2);
+});
+
+test("website design and site-type contracts are separately pinned in immutable revisions", async () => {
+  const { initialWebsiteDraft, saveWebsiteRevision } =
+    await import("../../src/reference/fixtures/site-launch-state.ts");
+  const seed = initialState();
+  const first = saveWebsiteRevision(seed.website, initialWebsiteDraft());
+  const second = saveWebsiteRevision(first, {
+    ...first.revisions[0]!.content,
+    templateCode: "licensed-school",
+    designId: "classic",
+  });
+  assert.equal(second.revisions[0]!.content.designId, "community");
+  assert.equal(second.revisions[1]!.content.templateCode, "licensed-school");
+  assert.equal(saveWebsiteRevision(second, { ...second.revisions[1]!.content, designId: "unknown" }), second);
+  const restored = restoreState(JSON.stringify({ ...seed, website: second }));
+  assert.equal(restored.website.revisions[1]!.content.designId, "classic");
+});
+
+test("survey and guardian decisions persist in the shared reference state", () => {
+  const next = { ...initialState(), groupPermission: true, surveyOpen: true, surveyResponse: "Useful practice." };
+  assert.deepEqual(restoreState(JSON.stringify(next)), next);
+  assert.equal(initialState().groupPermission, false);
+  assert.equal(initialState().surveyOpen, false);
+});
+
+test("student support and safeguarding review persist independently", () => {
+  const next = { ...initialState(), careStatus: "reviewed" as const, safeguardingReviewed: true };
+  assert.deepEqual(restoreState(JSON.stringify(next)), next);
+  assert.equal(initialState().careStatus, "none");
+});
+
+test("completion award cannot be restored without complete activity evidence", () => {
+  const seed = initialState();
+  assert.equal(restoreState(JSON.stringify({ ...seed, completionAwarded: true })).completionAwarded, false);
+  const complete = ["practice", "apply", "review"].reduce(completeActivity, seed);
+  assert.equal(restoreState(JSON.stringify({ ...complete, completionAwarded: true })).completionAwarded, true);
+});
+
+test("site operations persist and unpublished links cannot be active", () => {
+  const seed = initialState();
+  const next = { ...seed, tripApproved: true, schoolYearConfirmed: true, enrichmentReviewed: true };
+  assert.deepEqual(restoreState(JSON.stringify(next)), next);
+  assert.equal(restoreState(JSON.stringify({ ...next, goLinkActive: true })).goLinkActive, false);
+});
+
+test("site capacity and completion records derive from shared evidence", async () => {
+  const { siteProjection, credentialProjection } = await import("./state.ts");
+  const seed = initialState();
+  assert.equal(siteProjection({ ...seed, applicantEnrolled: true }).available, siteProjection(seed).available - 1);
+  assert.equal(siteProjection(seed).registrationOpen, seed.launch.enrollment);
+  assert.deepEqual(credentialProjection({ ...seed, completionAwarded: true }), []);
+  const complete = ["practice", "apply", "review"].reduce(completeActivity, seed);
+  assert.equal(credentialProjection({ ...complete, completionAwarded: true }).length, 1);
+});

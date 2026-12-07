@@ -6,6 +6,7 @@ import { useBrentwood } from "../ui/provider";
 export interface WorkspaceShellProps {
   embedded?: boolean;
   title: React.ReactNode;
+  titleId?: string;
   eyebrow?: React.ReactNode;
   subtitle?: React.ReactNode;
   actions?: React.ReactNode;
@@ -19,6 +20,7 @@ export interface WorkspaceShellProps {
 function WorkspaceShell({
   embedded = false,
   title,
+  titleId,
   eyebrow,
   subtitle,
   actions,
@@ -31,7 +33,14 @@ function WorkspaceShell({
   const { strings } = useBrentwood();
   const content = (
     <>
-      <PageHeader eyebrow={eyebrow} title={title} subtitle={subtitle} actions={actions} breadcrumbs={breadcrumbs} />
+      <PageHeader
+        eyebrow={eyebrow}
+        title={title}
+        titleId={titleId}
+        subtitle={subtitle}
+        actions={actions}
+        breadcrumbs={breadcrumbs}
+      />
       {rail ? (
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
           <div className="min-w-0">{children}</div>
@@ -47,7 +56,7 @@ function WorkspaceShell({
   return embedded ? (
     <section className={className}>{content}</section>
   ) : (
-    <PageFrame width={width} className={className}>
+    <PageFrame width={width} className={className} aria-labelledby={titleId}>
       {content}
     </PageFrame>
   );

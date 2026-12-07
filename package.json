@@ -14,7 +14,7 @@
     "test:level-zero": "node --test tests/level-zero-parity.test.mjs",
     "level-zero:report": "node scripts/level-zero-parity.mjs",
     "test:storybook": "vitest run --config vitest.storybook.config.ts",
-    "check": "npm run lint && npm run format:check && npm run naming:check && npm run test:foundations && npm run test:unit && npm run typecheck && npm run build && npm run test:publish && npm run test:size && npm run test:package && npm run build-storybook && npm run test:storybook",
+    "check": "npm run docs:check && npm run docs:test && npm run lint && npm run format:check && npm run naming:check && npm run test:foundations && npm run test:unit && npm run typecheck && npm run build && npm run test:publish && npm run test:size && npm run test:package && npm run build-storybook && npm run test:storybook",
     "build": "vite build --config vite.library.config.ts && tsc -p tsconfig.build.json && node scripts/fix-declaration-extensions.mjs && node scripts/build-fonts.mjs && node scripts/copy-font-licenses.mjs && node scripts/build-tokens.mjs && npm run build:catalog",
     "test:size": "node scripts/check-bundle-size.mjs",
     "test:publish": "publint --strict && attw --pack . --profile esm-only --exclude-entrypoints styles.css fonts.css",
@@ -29,7 +29,18 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "review:adaptation": "node scripts/capture-adaptation-review.mjs",
-    "review:compare": "node scripts/compare-visual-baseline.mjs"
+    "review:compare": "node scripts/compare-visual-baseline.mjs",
+    "docs:check": "node scripts/check-page-docs.mjs",
+    "docs:test": "node --test tests/page-docs.test.mjs",
+    "docs:status": "node scripts/check-page-docs.mjs status",
+    "docs:log": "node scripts/check-page-docs.mjs log",
+    "docs:inventory": "node scripts/check-page-docs.mjs inventory",
+    "reference:dev": "vite --config apps/reference/vite.config.ts",
+    "reference:build": "tsc -p apps/reference/tsconfig.json && vite build --config apps/reference/vite.config.ts",
+    "reference:test": "node --experimental-strip-types --test apps/reference/state.test.ts apps/reference/persona.test.ts",
+    "reference:preview": "vite preview --config apps/reference/vite.config.ts --host 127.0.0.1 --port 4174",
+    "reference:deploy": "npm run reference:build && npx --yes wrangler@4.170.0 deploy --config apps/reference/wrangler.jsonc",
+    "reference:browser": "node apps/reference/browser-test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "5.3.0",

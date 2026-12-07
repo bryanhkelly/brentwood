@@ -23,6 +23,7 @@ export function NotificationFeed({
   busy = false,
   onStatusChange,
   onReadAll,
+  canChangeStatus,
   timeZone = "UTC",
 }: {
   items: readonly NotificationItem[];
@@ -30,7 +31,8 @@ export function NotificationFeed({
   onFilterChange: (filter: "all" | "unread") => void;
   busy?: boolean;
   onStatusChange: (id: string, status: NotificationItem["status"]) => void;
-  onReadAll: () => void;
+  onReadAll?: () => void;
+  canChangeStatus?: (item: NotificationItem, next: NotificationItem["status"]) => boolean;
   timeZone?: string;
 }) {
   const { strings } = useBrentwood();
@@ -41,9 +43,11 @@ export function NotificationFeed({
       title={strings.feed.feed}
       description={strings.feed.unreadCount(unread)}
       actions={
-        <Button variant="outline" size="sm" disabled={busy || unread === 0} onClick={onReadAll}>
-          {strings.feed.markAllRead}
-        </Button>
+        onReadAll && (
+          <Button variant="outline" size="sm" disabled={busy || unread === 0} onClick={onReadAll}>
+            {strings.feed.markAllRead}
+          </Button>
+        )
       }
     >
       <Stack>
@@ -81,26 +85,32 @@ export function NotificationFeed({
                   </Typography>
                   <Timestamp value={item.occurredAt} timeZone={timeZone} className="text-xs text-muted-foreground" />
                   <Inline>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={busy}
-                      onClick={() => onStatusChange(item.id, item.status === "unread" ? "read" : "unread")}
-                      aria-label={
-                        (item.status === "unread" ? strings.feed.markRead : strings.feed.markUnread) + ": " + item.title
-                      }
-                    >
-                      {item.status === "unread" ? strings.feed.markRead : strings.feed.markUnread}
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      disabled={busy}
-                      onClick={() => onStatusChange(item.id, "dismissed")}
-                      aria-label={strings.dismiss(item.title)}
-                    >
-                      {strings.common.dismiss}
-                    </Button>
+                    {(!canChangeStatus || canChangeStatus(item, item.status === "unread" ? "read" : "unread")) && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={busy}
+                        onClick={() => onStatusChange(item.id, item.status === "unread" ? "read" : "unread")}
+                        aria-label={
+                          (item.status === "unread" ? strings.feed.markRead : strings.feed.markUnread) +
+                          ": " +
+                          item.title
+                        }
+                      >
+                        {item.status === "unread" ? strings.feed.markRead : strings.feed.markUnread}
+                      </Button>
+                    )}
+                    {(!canChangeStatus || canChangeStatus(item, "dismissed")) && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled={busy}
+                        onClick={() => onStatusChange(item.id, "dismissed")}
+                        aria-label={strings.dismiss(item.title)}
+                      >
+                        {strings.common.dismiss}
+                      </Button>
+                    )}
                   </Inline>
                 </Stack>
               </li>

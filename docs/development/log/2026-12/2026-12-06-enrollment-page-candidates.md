@@ -1,0 +1,5 @@
+# Enrollment page candidates
+
+Reviewed CAN OS admissions intake, capacity, noncredit publication and guardian offers; current Becomuna enrollments.tsx, registration-page.tsx and admission-application-panel.tsx. Google Classroom [class invitation](https://support.google.com/edu/classroom/answer/6020282) and Canvas [enrollment state comparison](https://community.instructure.com/en/kb/articles/387055-unknown) inform identity, search, context and explicit participation status. Do not recreate Canvas Sections.
+
+Retain RegistrarDashboardPage. One EnrollmentOperationsPage, application-review drawer, placements, waitlist/capacity and history states; separate ClassRegistrationPage with authorized person, eligibility and consent, independent readback and commands. No API or SDK calls in Brentwood. Staff application/queue and capacity projections, actions, actual transfers/withdrawals and guardian grant/entitlement flows require adapter reconciliation. Fixture scenarios are illustrative, not evidence of persistence, payment, or authority. All catalog legacy mappings are retained.

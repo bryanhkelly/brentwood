@@ -1,0 +1,199 @@
+import { useState } from "react";
+import {
+  Button,
+  Notice,
+  Panel,
+  StaffClassWorkspacePage,
+  TeachingDashboardPage,
+  type AttendanceRecord,
+  type ScoreRecord,
+} from "@becomuna/brentwood";
+import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
+import { activities, meetings } from "../../src/reference/fixtures/pilot-teaching";
+import { exampleClassArtwork } from "../../src/reference/fixtures/example-record-images";
+import { enrolledPeople, instructorFor, type PilotState } from "./state";
+
+export type StaffMode = "instructor" | "facilitator";
+
+export function StaffHome({ state, mode, open }: { state: PilotState; mode: StaffMode; open: () => void }) {
+  const learners = enrolledPeople(state);
+  const recorded = learners.filter((row) => state.attendance[row.id + ":m3"]).length;
+  return (
+    <TeachingDashboardPage
+      mode={mode}
+      subtitle="Community learning · AI & Digital Skills"
+      session={{
+        title: pilotClass.title,
+        detail: "Dec 7 · Community learning center",
+        heading: "NEXT SESSION",
+        status: { label: "Scheduled", tone: "neutral" },
+        actionLabel: "Open class",
+      }}
+      metrics={[
+        { label: "Enrolled learners", value: learners.length },
+        { label: "Sessions", value: pilotLessons.length },
+        { label: "Attendance recorded", value: recorded },
+      ]}
+      attendance={{
+        value: recorded,
+        max: learners.length,
+        status: { label: recorded === learners.length ? "Recorded" : "Pending", tone: "info" },
+      }}
+      schedule={[{ id: "m3", time: "Dec 7", title: pilotClass.title, description: "Community learning center" }]}
+      onOpenSession={open}
+      onOpenAttendance={open}
+    />
+  );
+}
+
+export function StaffClass({
+  mode,
+  state,
+  update,
+}: {
+  mode: StaffMode;
+  state: PilotState;
+  update: (state: PilotState) => void;
+}) {
+  const learners = enrolledPeople(state);
+  const [tab, setTab] = useState("overview");
+  const [attendance, setAttendance] = useState(state.attendance);
+  const [scores, setScores] = useState(state.scores);
+  const [notice, setNotice] = useState("");
+  const records: Record<string, Record<string, AttendanceRecord>> = Object.fromEntries(
+    learners.map((row) => [
+      row.id,
+      Object.fromEntries(
+        meetings.map((meeting) => [
+          meeting.id,
+          { value: attendance[row.id + ":" + meeting.id] ?? "", editable: meeting.id === "m3" },
+        ]),
+      ),
+    ]),
+  );
+  const scoreRecords: Record<string, Record<string, ScoreRecord>> = Object.fromEntries(
+    learners.map((row) => [
+      row.id,
+      Object.fromEntries(
+        activities.map((activity) => [
+          activity.id,
+          {
+            value: scores[row.id + ":" + activity.id] ?? "",
+            state: activity.id === "a1" ? "released" : activity.id === "a2" ? "recorded" : "draft",
+            editable: activity.id === "a3",
+          },
+        ]),
+      ),
+    ]),
+  );
+  const facilitator = mode === "facilitator";
+  return (
+    <StaffClassWorkspacePage
+      state={{
+        kind: "ready",
+        record: {
+          name: pilotClass.title,
+          imageSrc: exampleClassArtwork,
+          subtitle: (facilitator ? "Room facilitator" : "Instructor") + " · Community learning",
+          status: { label: "In progress", tone: "info" },
+          facts: [
+            { label: "Instructor", value: instructorFor(state).name },
+            { label: "Delivery", value: pilotClass.delivery },
+            { label: "Schedule", value: pilotClass.dates },
+          ],
+          summary: [
+            { id: "enrolled", label: "Enrolled", value: String(learners.length) },
+            { id: "sessions", label: "Sessions", value: String(pilotLessons.length) },
+          ],
+          roster: {
+            rows: learners.map((row) => ({
+              id: row.id,
+              name: row.label,
+              detail: row.detail,
+              mode: "Noncredit",
+              status: { label: "Enrolled", tone: "success" as const },
+            })),
+          },
+          schedule: {
+            rows: meetings.map((meeting) => ({
+              id: meeting.id,
+              name: meeting.detail,
+              planned: meeting.label,
+              actual: meeting.id === "m3" ? "Not recorded" : meeting.label,
+            })),
+          },
+        },
+      }}
+      selectedTab={tab}
+      onTabChange={(id) => {
+        setTab(id);
+        setNotice("");
+      }}
+      overviewContent={
+        <Panel title="Next session" description="Digital evidence">
+          <Button variant="outline" onClick={() => setTab("attendance")}>
+            Open attendance
+          </Button>
+        </Panel>
+      }
+      attendance={{
+        matrix: {
+          learners,
+          meetings,
+          records,
+          options: [
+            { id: "present", label: "Present" },
+            { id: "late", label: "Late" },
+            { id: "absent", label: "Absent" },
+          ],
+          onChange: (learner, meeting, value) => {
+            setAttendance((previous) => ({ ...previous, [learner + ":" + meeting]: value }));
+            setNotice("");
+          },
+        },
+        actions: (
+          <Button
+            onClick={() => {
+              update({ ...state, attendance });
+              setNotice("Attendance saved.");
+            }}
+          >
+            Save attendance
+          </Button>
+        ),
+        notice: notice === "Attendance saved." && <Notice tone="success">{notice}</Notice>,
+      }}
+      gradebook={
+        facilitator
+          ? undefined
+          : {
+              matrix: {
+                learners,
+                activities,
+                records: scoreRecords,
+                keyboardNavigation: true,
+                onChange: (learner, activity, value) => {
+                  setScores((previous) => ({ ...previous, [learner + ":" + activity]: value }));
+                  setNotice("");
+                },
+              },
+              actions: (
+                <Button
+                  disabled={learners.some((row) => {
+                    const value = scores[row.id + ":a3"] ?? "";
+                    return value !== "" && (!/^\d+(\.\d+)?$/.test(value) || Number(value) > 15);
+                  })}
+                  onClick={() => {
+                    update({ ...state, scores });
+                    setNotice("Grading draft saved.");
+                  }}
+                >
+                  Save grading draft
+                </Button>
+              ),
+              notice: notice === "Grading draft saved." && <Notice tone="success">{notice}</Notice>,
+            }
+      }
+    />
+  );
+}

@@ -1,6 +1,6 @@
 import {useReportFormatting} from "./report-format-context";
 import * as React from "react";
-import { Slot } from "@radix-ui/react-slot";
+import { MetricCardLayout, MetricComparisonLabel } from "./metric-card-layout";
 
 import { cn } from "../../lib/utils";
 import { Typography } from "../ui/typography";
@@ -39,8 +39,7 @@ export type MetricCardProps = StatCardContent & (
 function MetricComparisonDetails({comparison,measureContext}:{comparison:MetricComparison;measureContext?:ReportMeasureContext}){
   const formatting=useReportFormatting(measureContext?.currency);
   const toneClasses={neutral:"text-muted-foreground",success:"text-success",attention:"text-warning",danger:"text-danger"} as const;
-  const className=cn("mt-2 block text-xs font-medium",toneClasses[comparison.tone??"neutral"]);
-  if("label" in comparison)return <span className={className}>{comparison.label}</span>;
+  if("label" in comparison)return <MetricComparisonLabel label={comparison.label} tone={comparison.tone}/>;
   const {current,prior,basis,format=measureContext?.unit??"count"}=comparison;
   const change=reportValueComparison(current,prior,format);
   if(!change||!basis.trim())return <Typography variant="caption" tone="muted" className="mt-2 block">Comparison unavailable</Typography>;
@@ -120,26 +119,11 @@ function MetricTarget({target,measureContext}:{target:NonNullable<StatCardConten
 /** Headline metric, with optional contextual comparison, trend and target. No business aggregation. */
 function MetricCard({ label, value, hint, measureContext, comparison, surface = "panel", emphasis = "standard", trend, target, asChild = false, children, className }: MetricCardProps) {
   const formatting=useReportFormatting(measureContext?.currency);
-  const Comp = asChild ? Slot : "div";
-  const content = <>
-    <Typography variant="body" className="block font-medium">{label}</Typography>
-    <Typography variant="metric" className="mt-2 block">{measureContext&&(typeof value==="number"||value===null)?formatReportValue(value,measureContext.unit,formatting):value}</Typography>
+  return <MetricCardLayout label={label} value={measureContext&&(typeof value==="number"||value===null)?formatReportValue(value,measureContext.unit,formatting):value} hint={hint} surface={surface} emphasis={emphasis} asChild={asChild} className={className} context={measureContext&&measureContextSummary(measureContext)} details={<>
     {comparison&&<MetricComparisonDetails comparison={comparison} measureContext={measureContext}/>}
     {trend&&<MetricTrend trend={trend} measureContext={measureContext}/>}
     {target&&<MetricTarget target={target} measureContext={measureContext}/>}
-    {hint && <Typography variant="caption" tone="muted" className="mt-2 block">{hint}</Typography>}
-    {measureContext&&<Typography variant="caption" tone="muted" className="mt-2 block">{measureContextSummary(measureContext)}</Typography>}
-  </>;
-  return (
-    <Comp data-metric-emphasis={emphasis} className={cn(
-      "block min-w-0 [overflow-wrap:anywhere]",
-      surface === "panel" ? cn("border border-border bg-card",emphasis==="compact"?"p-3":"p-5") : "border-t border-border py-3",
-      asChild && "transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-      className,
-    )}>
-      {asChild && children ? React.cloneElement(children, {}, content) : content}
-    </Comp>
-  );
+  </>}>{children}</MetricCardLayout>;
 }
 
 export { MetricCard };

@@ -1,0 +1,288 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { mkdir } from "node:fs/promises";
+import { chromium } from "playwright";
+
+const origin = "http://127.0.0.1:4174";
+const server = spawn(
+  process.execPath,
+  [
+    "node_modules/vite/bin/vite.js",
+    "preview",
+    "--config",
+    "apps/reference/vite.config.ts",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "4174",
+    "--strictPort",
+  ],
+  { stdio: "inherit" },
+);
+let browser;
+try {
+  let ready = false;
+  for (let attempt = 0; attempt < 60; attempt++) {
+    try {
+      if ((await fetch(origin)).ok) {
+        ready = true;
+        break;
+      }
+    } catch {
+      // Preview has not started yet.
+    }
+    if (server.exitCode !== null) break;
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  assert.ok(ready, "Static preview did not start");
+  browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const external = [];
+  const errors = [];
+  await page.route("**/*", async (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin !== origin) {
+      external.push(url.href);
+      await route.abort();
+    } else {
+      await route.continue();
+    }
+  });
+  page.on("pageerror", (error) => errors.push(error.message));
+  await mkdir("artifacts/reference-application", { recursive: true });
+  async function verifySurface(name) {
+    await page.getByRole("main").waitFor();
+    assert.equal(await page.locator("[data-product-shell]").count(), 1);
+    assert.equal(await page.getByRole("main").count(), 1);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    await page.screenshot({ path: "artifacts/reference-application/" + name + ".png", fullPage: true });
+  }
+  await page.goto(origin);
+  await page.getByRole("heading", { name: "Your learning", exact: true }).waitFor();
+  await verifySurface("dashboard");
+  await page.getByRole("link", { name: "My classes", exact: true }).click();
+  await page.getByRole("heading", { name: "My learning", exact: true }).waitFor();
+  await verifySurface("my-learning");
+  await page.getByRole("button", { name: "Open class AI & Digital Skills" }).click();
+  await page.getByRole("heading", { name: "AI & Digital Skills", exact: true }).waitFor();
+  await verifySurface("class");
+  await page.getByRole("button", { name: "Mark activity complete" }).click();
+  assert.equal(await page.getByRole("progressbar", { name: "Class progress" }).getAttribute("aria-valuenow"), "2");
+  await page.getByRole("tab", { name: "My notes" }).click();
+  await page.getByRole("textbox", { name: "Session notes" }).fill("Check the original source.");
+  await page.getByRole("button", { name: "Save notes" }).click();
+  await page.getByText("Notes saved.").waitFor();
+  await page.reload();
+  await page.getByRole("button", { name: "Open Working with AI" }).click();
+  await page.getByRole("tab", { name: "My notes" }).click();
+  assert.equal(await page.getByRole("textbox", { name: "Session notes" }).inputValue(), "Check the original source.");
+  await verifySurface("class-notes");
+  await page.getByRole("link", { name: "Home", exact: true }).click();
+  await page.getByRole("heading", { name: "Your learning", exact: true }).waitFor();
+  assert.equal(
+    await page.getByRole("progressbar", { name: "Overall lesson progress" }).getAttribute("aria-valuenow"),
+    "2",
+  );
+  await page.getByRole("button", { name: "Reset scenario" }).click();
+  assert.equal(
+    await page.getByRole("progressbar", { name: "Overall lesson progress" }).getAttribute("aria-valuenow"),
+    "1",
+  );
+  await page.goto(origin + "/#/teaching");
+  await page.getByRole("heading", { name: "Teaching command center" }).waitFor();
+  await verifySurface("instructor-dashboard");
+  await page.getByRole("button", { name: "Open class" }).click();
+  await page.getByRole("tab", { name: "Attendance" }).click();
+  await page.getByRole("combobox", { name: "Alex Morgan — Dec 7" }).selectOption("present");
+  await page.getByRole("button", { name: "Save attendance" }).click();
+  await page.getByRole("tabpanel", { name: "Attendance" }).getByText("Attendance saved.").waitFor();
+  await verifySurface("instructor-attendance");
+  await page.getByRole("tab", { name: "Gradebook" }).click();
+  await verifySurface("instructor-gradebook");
+  await page.goto(origin + "/#/family");
+  await page.getByRole("heading", { name: "Family overview" }).waitFor();
+  await page.getByText("3 of 3", { exact: true }).waitFor();
+  await verifySurface("guardian-dashboard");
+  await page.goto(origin + "/#/facilitation");
+  await page.getByRole("heading", { name: "Facilitator command center" }).waitFor();
+  await page.getByRole("button", { name: "Open class" }).click();
+  assert.equal(await page.getByRole("tab", { name: "Gradebook" }).count(), 0);
+  await verifySurface("facilitator-class");
+  await page.getByRole("button", { name: "Reset scenario" }).click();
+  for (const [path, name] of [
+    ["/registrar", "registrar"],
+    ["/site-overview", "site-overview"],
+    ["/organizations", "organizations"],
+    ["/organizations/community", "organization"],
+    ["/organizations/community/people", "people"],
+    ["/organizations/community/sites/center", "site"],
+    ["/programs", "programs"],
+    ["/programs/digital", "program"],
+    ["/deployments", "deployments"],
+    ["/deployments/pilot", "deployment"],
+    ["/classes", "classes"],
+    ["/classes/digital", "class-record"],
+    ["/enrollments", "enrollment"],
+    ["/register/digital", "registration"],
+    ["/learning/assignments", "assignments"],
+    ["/learning/grades", "grades"],
+    ["/learning/attendance", "attendance"],
+    ["/learning/records", "transcripts"],
+    ["/learning/report-cards", "report-cards"],
+    ["/learning/credentials", "credentials"],
+    ["/messages", "messages"],
+    ["/notifications", "notifications"],
+    ["/calendar", "calendar"],
+    ["/calendar/session/m3", "event"],
+    ["/organizations/community/sites/center/launch", "launch"],
+  ]) {
+    await page.goto(origin + "/#" + path);
+    await page.getByRole("main").waitFor();
+    assert.equal(await page.getByRole("heading", { name: "Experience unavailable" }).count(), 0, path);
+    await verifySurface(name);
+  }
+  await page.goto(origin + "/#/register/digital");
+  await page.getByRole("button", { name: "Confirm registration" }).click();
+  await page.goto(origin + "/#/registrar");
+  await page.getByText("Available places", { exact: true }).waitFor();
+  await verifySurface("registrar-after-registration");
+  await page.goto(origin + "/#/teaching/classes/digital?mode=instructor");
+  await page.getByRole("tab", { name: "Roster" }).click();
+  await page.getByRole("table", { name: "Roster" }).getByText("Morgan Chen", { exact: true }).waitFor();
+  await verifySurface("instructor-after-registration");
+  for (const [path, name] of [
+    ["/intelligence", "intelligence"],
+    ["/intelligence/geography", "geography"],
+    ["/intelligence/funding", "funding"],
+    ["/intelligence/impact", "impact"],
+    ["/reports", "reports"],
+    ["/reports/participation", "analysis"],
+    ["/platform/accounts", "platform"],
+    ["/organizations/community/campaigns", "campaigns"],
+    ["/organizations/community/professional-services", "services"],
+    ["/assistant", "assistant"],
+    ["/curriculum", "curriculum"],
+    ["/learning/classroom-connect", "connect"],
+    ["/assessment-scoring/pilot", "scoring"],
+    ["/courses/digital", "course"],
+    ["/learning/study-groups/digital", "studyGroup"],
+    ["/me/professional-profile", "professional"],
+    ["/conferences", "conferences"],
+    ["/study-groups", "groups"],
+    ["/events", "events"],
+  ]) {
+    await page.goto(origin + "/#" + path);
+    await page.getByRole("main").waitFor();
+    assert.equal(await page.getByRole("heading", { name: "Experience unavailable" }).count(), 0, path);
+    await verifySurface("extended-" + name);
+  }
+  await page.goto(origin + "/#/me/professional-profile");
+  await page.getByRole("button", { name: "Edit profile" }).click();
+  await page.getByRole("textbox", { name: /Professional name/ }).fill("Jordan M. Williams");
+  await page.getByRole("button", { name: "Save profile version" }).click();
+  await page.getByText("Profile version saved.").waitFor();
+  await page.getByRole("tab", { name: "Publication" }).click();
+  await page.getByRole("button", { name: "Publish saved profile" }).click();
+  await page.getByRole("button", { name: "View published profile" }).click();
+  await page.getByRole("heading", { name: "Jordan M. Williams" }).waitFor();
+  await page.reload();
+  await page.getByRole("heading", { name: "Jordan M. Williams" }).waitFor();
+  await verifySurface("published-profile");
+  await page.goto(origin + "/#/learning/classes/digital");
+  await page.getByRole("button", { name: /Jordan M. Williams/ }).waitFor();
+  await verifySurface("class-after-profile-publication");
+  await page.goto(origin + "/#/organizations/community/sites/center/launch");
+  const stages = page.getByRole("navigation", { name: "Launch stages" });
+  await stages.getByRole("button", { name: "Establish", exact: true }).click();
+  await page.getByRole("button", { name: "Save site profile" }).click();
+  await stages.getByRole("button", { name: "Introduce", exact: true }).click();
+  await page.getByRole("button", { name: "Record outreach preparation" }).click();
+  await stages.getByRole("button", { name: "Prepare", exact: true }).click();
+  await page.getByRole("button", { name: "Request content preparation" }).click();
+  await page.getByRole("button", { name: "Observe example processing" }).click();
+  await page.getByRole("button", { name: "Observe example result" }).click();
+  await page.getByRole("button", { name: "Refresh operation status" }).click();
+  await page.getByRole("button", { name: "Record example review" }).click();
+  await stages.getByRole("button", { name: "Open", exact: true }).click();
+  await page.getByRole("button", { name: "Open Website & Brand" }).click();
+  await page.getByRole("radio", { name: "Modern Learning", exact: true }).check();
+  await page.getByRole("combobox", { name: "Website template" }).selectOption("learning-program");
+  await page.getByRole("button", { name: "Save website revision" }).click();
+  await page.getByRole("region", { name: "Private preview" }).getByText("Modern Learning", { exact: true }).waitFor();
+  await page.getByRole("button", { name: "Approve revision" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Confirm", exact: true }).click();
+  await page.getByRole("button", { name: "Publish approved revision" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Confirm", exact: true }).click();
+  await verifySurface("website-brand");
+  await page.getByRole("button", { name: "View published website" }).click();
+  await page.getByRole("heading", { name: "Community Learning Center", exact: true, level: 1 }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Register for AI & Digital Skills" }).isDisabled(), true);
+  await page.reload();
+  await page.getByRole("heading", { name: "Community Learning Center", exact: true, level: 1 }).waitFor();
+  await verifySurface("published-website");
+  await page.goto(origin + "/#/organizations/community/sites/center/launch");
+  await stages.getByRole("button", { name: "Open", exact: true }).click();
+  await page.getByRole("button", { name: "Enable enrollment" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Confirm enrollment activation" }).click();
+  await page.goto(origin + "/#/website-preview/center");
+  await page.getByRole("button", { name: "Register for AI & Digital Skills" }).click();
+  await verifySurface("website-registration");
+  await page.goto(origin + "/#/teaching/attendance");
+  await page.getByRole("combobox", { name: "Attendance state" }).selectOption("Late");
+  await page.getByRole("button", { name: "Actions for Jordan Lee on Dec 4, 2026" }).click();
+  await page.getByRole("menuitem", { name: "Correct attendance" }).click();
+  await page.getByRole("dialog", { name: "Correct daily attendance" }).waitFor();
+  await verifySurface("daily-attendance-correction");
+  await page.goto(origin + "/#/account");
+  await page.getByRole("button", { name: "Forgot password" }).click();
+  await page.getByRole("textbox", { name: "Account email" }).fill("alex@example.com");
+  await page.getByRole("button", { name: "Send recovery link" }).click();
+  await page.getByText("Recovery instructions requested.", { exact: true }).waitFor();
+  await verifySurface("account-recovery");
+  await page.goto(origin + "/#/facilitation/session");
+  await page.getByRole("heading", { name: "Facilitator session", exact: true }).waitFor();
+  await page.getByRole("textbox", { name: "Facilitator pairing code" }).fill("DEMO-ABCDE");
+  await page.getByRole("button", { name: "Pair device" }).click();
+  await page.getByRole("button", { name: "Recheck connection" }).click();
+  await verifySurface("facilitator-session");
+  await page.goto(origin + "/#/facilitation/display");
+  await page.getByRole("button", { name: "Activate display" }).click();
+  await page.getByText("Public lesson prompt", { exact: true }).waitFor();
+  await verifySurface("classroom-display");
+  await page.goto(origin + "/#/teaching");
+  await page.getByRole("heading", { name: "Teaching command center" }).waitFor();
+  await page.getByRole("link", { name: "Messages", exact: true }).click();
+  await page.getByRole("link", { name: "Attendance", exact: true }).waitFor();
+  await page.reload();
+  await page.getByRole("link", { name: "Attendance", exact: true }).waitFor();
+  await page.goto(origin + "/#/unknown-reference-route");
+  await page.getByRole("button", { name: "Return to workspace home" }).click();
+  await page.getByRole("heading", { name: "Teaching command center" }).waitFor();
+  await page.goto(origin + "/#/learning/student-care");
+  await page.getByRole("button", { name: "Request learning support" }).click();
+  await page.goto(origin + "/#/student-services");
+  await page.getByRole("button", { name: "Mark support request reviewed" }).click();
+  await page.goto(origin + "/#/learning/student-care");
+  await page.getByText("Reviewed by staff", { exact: true }).waitFor();
+  await verifySurface("student-care-reviewed");
+  await page.goto(origin + "/#/operations/workflows");
+  await page.getByRole("button", { name: "Review support workflow" }).click();
+  await page.getByRole("heading", { name: "Student services", exact: true }).waitFor();
+  await page.goto(origin + "/#/learning/classes/digital");
+  for (const name of ["Open Working with AI", "Open Digital productivity", "Open Putting it into practice"]) {
+    await page.getByRole("button", { name, exact: true }).click();
+    const complete = page.getByRole("button", { name: "Mark activity complete", exact: true });
+    if (await complete.count()) await complete.click();
+  }
+  await page.goto(origin + "/#/completion");
+  await page.getByRole("button", { name: "Confirm noncredit completion" }).click();
+  await page.goto(origin + "/#/learning/credentials");
+  await page.getByText("Noncredit workshop completion", { exact: true }).waitFor();
+  await verifySurface("confirmed-completion");
+  assert.deepEqual(external, [], "Reference app attempted external network access");
+  assert.deepEqual(errors, [], "Reference app raised browser errors");
+  console.log("Reference learner journey passed");
+} finally {
+  await browser?.close();
+  server.kill();
+}

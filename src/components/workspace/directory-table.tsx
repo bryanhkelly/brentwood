@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown, CheckSquare, MinusSquare, Square } from "lucide-react";
 import { Button } from "../ui/button";
+import { OverflowMenu } from "../ui/menu";
 import {
   Table,
   TableBody,
@@ -72,6 +73,7 @@ export type DirectoryRowAction<T> = {
   label: string | ((row: T) => string);
   allowed: (row: T) => boolean;
   disabled?: (row: T) => boolean;
+  destructive?: boolean;
   onClick: (row: T) => void;
 };
 
@@ -91,6 +93,8 @@ export function DirectoryTable<T>({
   selectedKeys,
   onSelectionChange,
   rowActions,
+  rowActionsPresentation = "inline",
+  rowActionLabel,
   bulkActions,
   bulkPending,
   density = "standard",
@@ -110,6 +114,8 @@ export function DirectoryTable<T>({
   selectedKeys?: ReadonlySet<string>;
   onSelectionChange?: (keys: ReadonlySet<string>) => void;
   rowActions?: readonly DirectoryRowAction<T>[];
+  rowActionsPresentation?: "inline" | "menu";
+  rowActionLabel?: (row: T) => string;
   bulkActions?: readonly DirectoryBulkAction[];
   bulkPending?: boolean;
   density?: TableDensity;
@@ -212,6 +218,7 @@ export function DirectoryTable<T>({
               {rows.map((row) => {
                 const key = rowKey(row);
                 const selected = selectedKeys?.has(key) ?? false;
+                const permittedActions = rowActions?.filter((action) => action.allowed(row)) ?? [];
                 return (
                   <TableRow key={key} data-state={selected ? "selected" : undefined}>
                     {selectable && (
@@ -240,10 +247,26 @@ export function DirectoryTable<T>({
                     ))}
                     {!!rowActions?.length && (
                       <TableCell className="px-4">
-                        <div className="flex flex-wrap gap-2">
-                          {rowActions
-                            .filter((action) => action.allowed(row))
-                            .map((action) => (
+                        {rowActionsPresentation === "menu" ? (
+                          permittedActions.length > 0 && (
+                            <OverflowMenu
+                              label={rowActionLabel?.(row) ?? `${strings.collection.actions}: ${key}`}
+                              appearance="ghost"
+                              items={permittedActions.map((action) => ({
+                                id: action.id,
+                                label: typeof action.label === "function" ? action.label(row) : action.label,
+                                disabled: action.disabled?.(row),
+                                destructive: action.destructive,
+                              }))}
+                              onSelect={(id) => {
+                                const action = permittedActions.find((item) => item.id === id);
+                                if (action?.allowed(row) && !action.disabled?.(row)) action.onClick(row);
+                              }}
+                            />
+                          )
+                        ) : (
+                          <div className="flex flex-wrap gap-2">
+                            {permittedActions.map((action) => (
                               <Button
                                 key={action.id}
                                 type="button"
@@ -255,7 +278,8 @@ export function DirectoryTable<T>({
                                 {typeof action.label === "function" ? action.label(row) : action.label}
                               </Button>
                             ))}
-                        </div>
+                          </div>
+                        )}
                       </TableCell>
                     )}
                   </TableRow>
