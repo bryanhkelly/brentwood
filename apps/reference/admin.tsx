@@ -37,6 +37,7 @@ import {
   exampleSiteArtwork,
 } from "../../src/reference/fixtures/example-record-images";
 import { educatorClassPath, routes } from "./routes";
+import { demoOfferings, demoRegistrationPath } from "./ecosystem-state";
 import { ContextCalendar } from "./calendar";
 import { guideFor } from "./guidance";
 import { choosePeopleView, restorePeoplePreferences, savePeopleView, type PeoplePreferences } from "./people-view";
@@ -292,6 +293,9 @@ export function AdminExperience({
     status: active,
     openAllowed: true,
   };
+  const centerOfferings = demoOfferings.filter(
+    (offering) => offering.site === "Community Learning Center" && offering.id !== "demo-ai",
+  );
   const queue: EnrollmentQueueRow = {
     id: applicant.id,
     name: applicant.label,
@@ -314,7 +318,7 @@ export function AdminExperience({
           snapshot={{
             name: site,
             learners: roster.length,
-            programs: 1,
+            programs: 1 + centerOfferings.length,
             sessions: pilotLessons.length,
             enrollment: projection.registrationOpen
               ? { label: "Enrollment open", tone: "success" }
@@ -331,6 +335,7 @@ export function AdminExperience({
                 />
               )}
               <Button onClick={to("site")}>Open site profile</Button>
+              <Button variant="outline" onClick={to("discovery")}>Explore community programs</Button>
             </Stack>
           }
         />
@@ -341,6 +346,10 @@ export function AdminExperience({
           metrics={[
             { label: "Applications awaiting review", value: state.applicantEnrolled ? 0 : 1 },
             { label: "Enrolled learners", value: roster.length },
+            {
+              label: "Additional program registrations",
+              value: centerOfferings.filter((offering) => Object.hasOwn(state.ecosystem, offering.id)).length,
+            },
             { label: "Available places", value: projection.available },
           ]}
           query={query}
@@ -685,6 +694,15 @@ export function AdminExperience({
             caption: "Native Classes",
             rows: directoryRows([
               classRow,
+              ...centerOfferings.map((offering) => ({
+                ...classRow,
+                id: offering.id,
+                name: offering.title,
+                delivery: offering.delivery,
+                sessions: String(offering.lessons.length),
+                capacity: Number(Object.hasOwn(state.ecosystem, offering.id)) + " / " + offering.capacity,
+                deployment: offering.site,
+              })),
               ...state.practice.offerings
                 .filter((item) => item.status === "published")
                 .map((item) => ({
@@ -698,7 +716,9 @@ export function AdminExperience({
                 })),
             ]),
           }}
-          onOpen={(id) => go(id === pilotClass.id ? routes.classRecord.path : educatorClassPath(id, "record"))}
+          onOpen={(id) =>
+            go(id === pilotClass.id ? routes.classRecord.path : id.startsWith("demo-") ? demoRegistrationPath(id) : educatorClassPath(id, "record"))
+          }
         />
       );
     case "classRecord":
@@ -795,9 +815,22 @@ export function AdminExperience({
           label: "Placements",
           state: {
             kind: "ready",
-            data: roster
-              .filter((row) => matches(row.label))
-              .map((row) => ({ ...queue, id: row.id, name: row.label, status: enrolled, reviewAllowed: false })),
+            data: [
+              ...roster
+                .filter((row) => matches(row.label))
+                .map((row) => ({ ...queue, id: row.id, name: row.label, status: enrolled, reviewAllowed: false })),
+              ...centerOfferings
+                .filter((offering) => Object.hasOwn(state.ecosystem, offering.id) && matches("Alex Morgan"))
+                .map((offering) => ({
+                  ...queue,
+                  id: offering.id + "-alex",
+                  name: "Alex Morgan",
+                  program: offering.title,
+                  className: offering.title,
+                  status: enrolled,
+                  reviewAllowed: false,
+                })),
+            ],
           },
           query,
           onQueryChange: setQuery,
@@ -819,6 +852,18 @@ export function AdminExperience({
                 waiting: "0",
                 reviewAllowed: false,
               },
+              ...centerOfferings.map((offering) => ({
+                ...queue,
+                id: offering.id,
+                name: offering.title,
+                program: offering.title,
+                className: offering.title,
+                occupied: String(Number(Object.hasOwn(state.ecosystem, offering.id))),
+                held: "0",
+                availability: String(offering.capacity - Number(Object.hasOwn(state.ecosystem, offering.id))),
+                waiting: "0",
+                reviewAllowed: false,
+              })),
             ],
           },
           query,

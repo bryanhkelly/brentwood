@@ -33,6 +33,7 @@ export function routePersona(route: ReturnType<typeof resolveRoute>): Persona | 
   if (
     route.kind === "dashboard" ||
     route.kind === "publicEvent" ||
+    route.kind === "demoRegistration" ||
     route.kind === "learning" ||
     route.kind === "class" ||
     route.kind === "activity" ||

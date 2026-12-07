@@ -15,6 +15,7 @@ import { activities } from "../../src/reference/fixtures/pilot-teaching";
 import { attendanceFor, enrolledPeople, progress, siteProjection, type PilotState } from "./state";
 import { routes } from "./routes";
 import type { Persona } from "./persona";
+import { demoOfferings, demoEnrollmentCount, demoCompletionCount } from "./ecosystem-state";
 
 type Measure = { id: string; label: string; value: number | null; definition: string; path?: string };
 type Scope = { title: string; scope: string; measures: Measure[] };
@@ -189,27 +190,27 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
     case "intelligence":
       return {
         title: "Network intelligence",
-        scope: "Reference network · shared pilot evidence only",
+        scope: "National Denomination · fictional initiative evidence",
         measures: [
           m(
             "enrolled",
-            "Pilot learners",
-            site.enrolled,
-            "Confirmed learners at the one connected fictional pilot site.",
+            "National initiative registrations",
+            demoEnrollmentCount(state.ecosystem, demoOfferings.filter((offering) => offering.national)),
+            "Confirmed fictional registrations in national offerings; not unique people.",
             routes.intelligence.path,
           ),
           m(
             "available",
-            "Pilot places available",
-            site.available,
-            "Remaining capacity in the connected pilot.",
+            "National initiative completions",
+            demoCompletionCount(state.ecosystem, demoOfferings.filter((offering) => offering.national)),
+            "National registrations with all demonstration activities completed.",
             routes.geography.path,
           ),
           m(
             "attendance",
-            "Pilot attendance records",
-            recorded,
-            "Attendance records submitted for the connected pilot session m3.",
+            "National initiatives",
+            demoOfferings.filter((offering) => offering.national).length,
+            "Published fictional national offerings; no independent university data included.",
             routes.impact.path,
           ),
         ],

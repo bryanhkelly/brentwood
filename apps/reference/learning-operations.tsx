@@ -1,6 +1,7 @@
 import { CompletionPage, DiscoveryPage, PersonalActivityPage } from "@becomuna/brentwood";
 import { pilotLessons } from "../../src/reference/fixtures/pilot-learning";
-import { routes } from "./routes";
+import { classPath, routes } from "./routes";
+import { demoOfferings, demoRegistrationPath } from "./ecosystem-state";
 import { updateCompletion, type PilotState } from "./state";
 import {
   applyCompletionCorrection,
@@ -68,6 +69,24 @@ export function LearningOperations({ state, update, go, kind }: Props) {
       registrationOpen={state.launch.enrollment}
       onOpen={() => go(kind === "catalog" ? routes.course.path : routes.program.path)}
       onRegister={() => go(routes.registration.path)}
+      additionalOfferings={demoOfferings.map((offering) => {
+        const registered = Object.hasOwn(state.ecosystem, offering.id);
+        return {
+          id: offering.id,
+          offering: offering.title,
+          description: offering.organization + " · " + offering.site + " · " + offering.description,
+          registrationOpen: offering.admission === "direct" && !registered,
+          registrationLabel: registered
+            ? "Enrolled"
+            : offering.admission === "guardian"
+              ? "Guardian consent required"
+              : offering.admission === "application"
+                ? "Admission review required"
+                : "Open",
+          onOpen: () => go(registered ? classPath(offering.id) : demoRegistrationPath(offering.id)),
+          onRegister: () => go(demoRegistrationPath(offering.id)),
+        };
+      })}
     />
   );
 }

@@ -1,0 +1,145 @@
+// Permanent fictional offerings. No real partner, credentials or service calls.
+export type DemoOffering = {
+  id: string;
+  title: string;
+  organization: string;
+  site: string;
+  delivery: string;
+  capacity: number;
+  admission: "direct" | "guardian" | "application";
+  description: string;
+  lessons: readonly string[];
+  national?: boolean;
+};
+
+export const demoOfferings: readonly DemoOffering[] = [
+  {
+    id: "demo-leadership",
+    title: "National Leadership Initiative",
+    organization: "National Denomination",
+    site: "Online national program",
+    delivery: "Self-paced",
+    capacity: 100,
+    admission: "direct",
+    description: "One-hour leadership development; no physical learning center required.",
+    lessons: ["Leadership foundations", "Community engagement", "Knowledge review"],
+    national: true,
+  },
+  {
+    id: "demo-ai",
+    title: "Community AI & Digital Skills",
+    organization: "National Denomination",
+    site: "Community Learning Center",
+    delivery: "In person",
+    capacity: 24,
+    admission: "direct",
+    description: "Four-session national curriculum delivered locally.",
+    lessons: ["Introduction to AI", "Working with AI", "Responsible AI", "Practical application"],
+    national: true,
+  },
+  {
+    id: "demo-finance",
+    title: "Financial Wellness",
+    organization: "Community Learning Network",
+    site: "Community Learning Center",
+    delivery: "In person",
+    capacity: 20,
+    admission: "direct",
+    description: "Free community workshop series.",
+    lessons: ["Budgeting", "Saving", "Credit", "Financial goals"],
+  },
+  {
+    id: "demo-technology",
+    title: "Technology for Older Adults",
+    organization: "Community Learning Network",
+    site: "Community Learning Center",
+    delivery: "In person",
+    capacity: 16,
+    admission: "direct",
+    description: "Six sessions for everyday digital confidence.",
+    lessons: ["Devices", "Internet", "Email", "Online safety", "Video calls", "Practice"],
+  },
+  {
+    id: "demo-after-school",
+    title: "After-School Learning",
+    organization: "Community Learning Network",
+    site: "Community Learning Center",
+    delivery: "In person",
+    capacity: 24,
+    admission: "guardian",
+    description: "Grades 6–12; guardian registration and consent required.",
+    lessons: ["Orientation", "Academic enrichment"],
+  },
+  {
+    id: "demo-community",
+    title: "Community Health Education",
+    organization: "Community University",
+    site: "Community University",
+    delivery: "Hybrid",
+    capacity: 30,
+    admission: "direct",
+    description: "General community health education; no medical records.",
+    lessons: ["Healthy habits", "Community resources", "Personal action plan"],
+  },
+  {
+    id: "demo-ministry",
+    title: "Ministry & Theology Certificate",
+    organization: "Theological Institute",
+    site: "Theological Institute",
+    delivery: "Hybrid",
+    capacity: 25,
+    admission: "application",
+    description: "Illustrative six-course certificate; admission review required.",
+    lessons: ["Church history", "Biblical interpretation", "Theology", "Leadership", "Community development", "Capstone"],
+  },
+  {
+    id: "demo-secondary",
+    title: "Secondary Academy",
+    organization: "Grades 6–12 Academy",
+    site: "Grades 6–12 Academy",
+    delivery: "Hybrid",
+    capacity: 30,
+    admission: "application",
+    description: "Formal grades 6–12 education; academic admission required.",
+    lessons: ["Orientation", "Academic planning"],
+  },
+];
+
+export type EcosystemState = Record<string, string[]>;
+
+export function restoreEcosystem(raw: unknown): EcosystemState {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  return Object.fromEntries(
+    demoOfferings.flatMap((offering) => {
+      const value = (raw as Record<string, unknown>)[offering.id];
+      return offering.admission === "direct" && Array.isArray(value)
+        ? [[offering.id, offering.lessons.filter((lesson) => value.includes(lesson))]]
+        : [];
+    }),
+  );
+}
+
+export function enrollDemo(state: EcosystemState, id: string): EcosystemState {
+  const offering = demoOfferings.find((item) => item.id === id);
+  if (!offering || offering.admission !== "direct" || Object.hasOwn(state, id)) return state;
+  return { ...state, [id]: [] };
+}
+
+export function completeDemoLesson(state: EcosystemState, id: string, lesson: string): EcosystemState {
+  const offering = demoOfferings.find((item) => item.id === id);
+  const completed = state[id];
+  if (!offering?.lessons.includes(lesson) || !completed || completed.includes(lesson)) return state;
+  return { ...state, [id]: [...completed, lesson] };
+}
+
+export function demoRegistrationPath(id: string) {
+  return "/register/" + encodeURIComponent(id);
+}
+
+export function demoEnrollmentCount(state: EcosystemState, offerings: readonly DemoOffering[]) {
+  return offerings.filter((offering) => Object.hasOwn(state, offering.id)).length;
+}
+
+export function demoCompletionCount(state: EcosystemState, offerings: readonly DemoOffering[]) {
+  return offerings.filter((offering) => state[offering.id]?.length === offering.lessons.length).length;
+}

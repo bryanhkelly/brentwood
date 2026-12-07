@@ -101,6 +101,8 @@ import { ReferenceGuidance, resetReferenceGuidance } from "./guidance";
 import { Participation } from "./participation";
 import { StudentCare } from "./student-care";
 import { LearningOperations } from "./learning-operations";
+import { DemoOfferingClass, DemoOfferingRegistration } from "./ecosystem-learning";
+import { demoOfferings, demoRegistrationPath } from "./ecosystem-state";
 import { SiteOperations } from "./site-operations";
 import { homeFor, personas, readPersona, routePersona, type Persona } from "./persona";
 import { LaunchAudienceReview, LaunchOnboarding } from "./launch-onboarding";
@@ -730,6 +732,24 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     openAllowed: true,
     progress: { ...result, description: result.value + " of " + result.max + " sessions completed" },
   };
+  const ecosystemClasses = demoOfferings
+    .filter((offering) => Object.hasOwn(state.ecosystem, offering.id))
+    .map((offering) => {
+      const completed = state.ecosystem[offering.id] ?? [];
+      return {
+        id: offering.id,
+        title: offering.title,
+        description: offering.description,
+        next: offering.lessons.find((lesson) => !completed.includes(lesson)),
+        openAllowed: true,
+        progress: { value: completed.length, max: offering.lessons.length, description: completed.length + " of " + offering.lessons.length + " activities completed" },
+        dates: "Demonstration schedule",
+        delivery: offering.delivery,
+        status: completed.length === offering.lessons.length
+          ? { label: "Completed", tone: "success" as const }
+          : { label: "In progress", tone: "info" as const },
+      };
+    });
   const open = (id: string) => navigate(classPath(id));
   let page: ReactNode;
   if (route.kind === "scopedReporting") {
@@ -752,7 +772,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   } else if (route.kind === "dashboard") {
     page = (
       <LearnerDashboardPage
-        classes={[item]}
+        classes={[item, ...ecosystemClasses]}
         resume={item.next ? item : undefined}
         overallProgress={item.progress}
         welcome={{
@@ -882,12 +902,17 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 ? { label: "Completed", tone: "success" }
                 : { label: "In progress", tone: "info" },
           },
+          ...ecosystemClasses,
         ]}
         onOpen={open}
       />
     );
   } else if (route.kind === "class" && route.classId === pilotClass.id) {
     page = <ClassExperience key={epoch} state={state} update={update} />;
+  } else if (route.kind === "class" && demoOfferings.some((offering) => offering.id === route.classId)) {
+    page = <DemoOfferingClass key={route.classId + epoch} id={route.classId} state={state} update={update} go={navigate} />;
+  } else if (route.kind === "demoRegistration") {
+    page = <DemoOfferingRegistration id={route.offeringId} state={state} update={update} go={navigate} />;
   } else if (route.kind === "family") {
     page = (
       <GuardianDashboardPage
@@ -1436,7 +1461,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         events={publicEvents(state.communityEvents).map((event) => ({ id: event.id, title: event.title, detail: event.description, schedule: event.date + " · " + event.start + "–" + event.end + " Pacific", location: event.location, registrationLabel: eventCounts(event).available ? "Preview registration as learner" : "Preview waitlist as learner", href: "#" + publicEventPath(event.id) }))}
         onReturn={() => navigate(routes.websiteBrand.path)}
         onRegistration={(id) =>
-          navigate(id === "digital" ? routes.registration.path : educatorClassPath(id, "registration"))
+          navigate(id === "digital" ? routes.registration.path : id.startsWith("demo-") ? demoRegistrationPath(id) : educatorClassPath(id, "registration"))
         }
       />
     );

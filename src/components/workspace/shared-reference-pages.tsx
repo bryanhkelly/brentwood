@@ -49,34 +49,43 @@ export function PersonalActivityPage({ offering, items, completionConfirmed, onR
   );
 }
 
-export type DiscoveryPageProps = {
+type DiscoveryOffering = {
   offering: string;
   description: string;
   registrationOpen: boolean;
+  registrationLabel?: string;
   onOpen: () => void;
   onRegister: () => void;
 };
 
-export function DiscoveryPage({ offering, description, registrationOpen, onOpen, onRegister }: DiscoveryPageProps) {
+export type DiscoveryPageProps = DiscoveryOffering & {
+  additionalOfferings?: readonly (DiscoveryOffering & { id: string })[];
+};
+
+export function DiscoveryPage({ additionalOfferings = [], ...primary }: DiscoveryPageProps) {
   return (
     <PageFrame>
       <PageHeader title="Discover" subtitle="Explore available learning opportunities." />
-      <Surface tone="panel" padding="standard">
-        <Stack gap="relaxed">
-          <RecordFacts
-            label="Learning offering"
-            items={[
-              { label: "Program", value: offering },
-              { label: "Format", value: description },
-              { label: "Registration", value: registrationOpen ? "Open" : "Closed" },
-            ]}
-          />
-          <Button onClick={onOpen}>View offering</Button>
-          <Button disabled={!registrationOpen} onClick={onRegister}>
-            Register
-          </Button>
-        </Stack>
-      </Surface>
+      <Stack gap="relaxed">
+        {[{ ...primary, id: "primary" }, ...additionalOfferings].map((item) => (
+          <Surface key={item.id} tone="panel" padding="standard">
+            <Stack gap="relaxed">
+              <RecordFacts
+                label="Learning offering"
+                items={[
+                  { label: "Program", value: item.offering },
+                  { label: "Format", value: item.description },
+                  { label: "Registration", value: item.registrationLabel ?? (item.registrationOpen ? "Open" : "Closed") },
+                ]}
+              />
+              <Button onClick={item.onOpen}>View offering</Button>
+              <Button disabled={!item.registrationOpen} onClick={item.onRegister}>
+                Register
+              </Button>
+            </Stack>
+          </Surface>
+        ))}
+      </Stack>
     </PageFrame>
   );
 }

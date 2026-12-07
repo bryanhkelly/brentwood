@@ -15,6 +15,10 @@ From the repository root with the pinned Node version and installed dependencies
 
 The static output is apps/reference/dist. Hash destinations preserve refresh and back/forward on a static host. The separate Wrangler target is not the Storybook worker. No deployed URL is claimed until verified.
 
+## Permanent fictional ecosystem
+
+The existing Discover, registration, My Learning, Class, site class directory, registrar placements/capacity, website program projection and national home intelligence now consume shared fictional offering records. National Denomination is intentionally generic. Use grades 6–12, not K–12. Direct free noncredit enrollment is interactive; guardian consent, formal admission and certificate program admission remain explicit unavailable actions until their canonical journeys are wired. This initial extension does not replace the existing launch-controlled pilot, independent educator workflows or formal school experience. Do not infer institutional partnership, actual attendance, credential issuance or production authorization from local state.
+
 ## Initial reconciliation
 
 - Brentwood: page-consolidation revision e80b2ec8ccec2754382f78909cfef932814f6858; reuse ProductShell, LearnerDashboardPage, MyLearningPage and LearnerClassPage. Extract the existing pilot lesson fixture from learner-class-page.stories.tsx; do not create competing page implementations.

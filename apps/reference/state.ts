@@ -1,3 +1,4 @@
+import { demoOfferings, restoreEcosystem, type EcosystemState } from "./ecosystem-state.ts";
 import { restoreCalendarEvents, type PersonalCalendarEvent } from "./calendar-state.ts";
 import { initialEvents, restoreEvents, type CommunityEvent } from "./event-state.ts";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning.ts";
@@ -132,6 +133,7 @@ export function restoreLocalDeploymentPlan(raw: unknown, enrolled: number): Loca
 }
 
 export type PilotState = {
+  ecosystem: EcosystemState;
   calendarEvents?: PersonalCalendarEvent[];
   communityEvents: CommunityEvent[];
   commerce: CommerceSnapshot;
@@ -186,6 +188,7 @@ export type PilotState = {
 
 export function initialState(): PilotState {
   return {
+    ecosystem: {},
     calendarEvents: [],
     communityEvents: initialEvents(),
     commerce: initialCommerce(),
@@ -295,6 +298,7 @@ export function restoreState(raw: string | null): PilotState {
     const educatorAuthoredCourses = restoreAuthoredCourses(value.educatorAuthoredCourses);
     const practice = restorePractice(value.practice, educatorCurriculum, educatorAuthoredCourses);
     return reconcileLaunchReadiness({
+      ecosystem: restoreEcosystem(value.ecosystem),
       calendarEvents: restoreCalendarEvents(value.calendarEvents),
       communityEvents: restoreEvents(value.communityEvents),
       commerce: restoreCommerce(value.commerce),
@@ -488,7 +492,17 @@ export function websiteProgramProjection(state: PilotState) {
         !offering.registered && (offering.tuition === 0 || canSimulatePayment(state.practice, offering)),
       registered: offering.registered,
     }));
-  return [pilot, ...independent];
+  const center = demoOfferings
+    .filter((offering) => offering.site === "Community Learning Center" && offering.id !== "demo-ai")
+    .map((offering) => ({
+      id: offering.id,
+      title: offering.title,
+      faculty: "Community faculty",
+      detail: offering.description,
+      registrationOpen: offering.admission === "direct" && !Object.hasOwn(state.ecosystem, offering.id),
+      registered: Object.hasOwn(state.ecosystem, offering.id),
+    }));
+  return [pilot, ...center, ...independent];
 }
 
 export function launchTeamProjection(state: PilotState) {

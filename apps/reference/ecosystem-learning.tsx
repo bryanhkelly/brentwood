@@ -1,0 +1,105 @@
+import { useState } from "react";
+import { Button, ClassRegistrationPage, LearnerClassPage, NotFoundPage, Typography } from "@becomuna/brentwood";
+import { completeDemoLesson, demoOfferings, demoRegistrationPath, enrollDemo } from "./ecosystem-state";
+import { classPath, routes } from "./routes";
+import type { PilotState } from "./state";
+
+type Props = {
+  id: string;
+  state: PilotState;
+  update: (state: PilotState) => void;
+  go: (path: string) => void;
+};
+
+export function DemoOfferingRegistration({ id, state, update, go }: Props) {
+  const offering = demoOfferings.find((item) => item.id === id);
+  if (!offering) return <NotFoundPage message="Offering not found." onReturn={() => go(routes.discovery.path)} />;
+  const registered = Object.hasOwn(state.ecosystem, id);
+  const admission = offering.admission === "guardian"
+    ? "Guardian registration and consent required"
+    : offering.admission === "application"
+      ? "Admission review required"
+      : registered
+        ? "Enrolled"
+        : "Open";
+  return (
+    <ClassRegistrationPage
+      state={{
+        kind: "ready",
+        data: {
+          title: offering.title,
+          subtitle: offering.organization + " · " + offering.site,
+          status: registered ? { label: "Enrolled", tone: "success" } : { label: admission, tone: "info" },
+          availability: [
+            { label: "Delivery", value: offering.delivery },
+            { label: "Available places", value: String(offering.capacity - Number(registered)) },
+            { label: "Admission", value: admission },
+          ],
+          participant: "Alex Morgan",
+          registrationStatus: admission,
+          participation: offering.admission === "direct" ? "Free noncredit learning" : "Admission required",
+          commands: registered ? (
+            <Button onClick={() => go(classPath(id))}>Open my class</Button>
+          ) : (
+            <Button
+              disabled={offering.admission !== "direct"}
+              onClick={() => update({ ...state, ecosystem: enrollDemo(state.ecosystem, id) })}
+            >
+              Confirm registration
+            </Button>
+          ),
+        },
+      }}
+      actions={<Button variant="outline" onClick={() => go(routes.discovery.path)}>Discover programs</Button>}
+    />
+  );
+}
+
+export function DemoOfferingClass({ id, state, update, go }: Props) {
+  const offering = demoOfferings.find((item) => item.id === id);
+  const completed = state.ecosystem[id];
+  const [selected, setSelected] = useState(() => offering?.lessons.find((lesson) => !completed?.includes(lesson)) ?? offering?.lessons[0] ?? "");
+  const [tab, setTab] = useState("overview");
+  if (!offering || !completed) {
+    return <NotFoundPage message="Enroll in this offering before opening its learning activities." onReturn={() => go(demoRegistrationPath(id))} />;
+  }
+  return (
+    <LearnerClassPage
+      state={{
+        kind: "ready",
+        title: offering.title,
+        description: offering.description,
+        instructors: [],
+        headerMetadata: [{ label: "Delivery", value: offering.delivery }],
+        session: { title: selected, detail: offering.organization },
+        delivery: {
+          kind: "independent",
+          title: "Demonstration learning activity",
+          detail: "Record fictional participation. This is not actual instruction or attendance.",
+          actions: (
+            <Button
+              disabled={completed.includes(selected)}
+              onClick={() => update({ ...state, ecosystem: completeDemoLesson(state.ecosystem, id, selected) })}
+            >
+              {completed.includes(selected) ? "Activity completed" : "Mark activity complete"}
+            </Button>
+          ),
+        },
+        activities: offering.lessons.map((lesson) => ({
+          id: lesson,
+          title: lesson,
+          detail: "Demonstration activity",
+          state: completed.includes(lesson) ? "complete" : "available",
+          openAllowed: true,
+        })),
+        selectedActivityId: selected,
+        progress: { label: "Class progress", value: completed.length, max: offering.lessons.length },
+        sessionTabId: "overview",
+        selectedTab: tab,
+        tabs: [{ id: "overview", label: "Overview", content: <Typography as="p">{offering.description}</Typography> }],
+      }}
+      onSelectActivity={setSelected}
+      onTabChange={setTab}
+    />
+  );
+}

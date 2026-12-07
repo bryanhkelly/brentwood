@@ -637,6 +637,8 @@ export function resolveRoute(path: string) {
   if (path === routes.educatorEarnings.path) return { kind: "educatorEarnings" } as const;
   const educatorDelivery = /^\/teaching\/practice\/classes\/(ai-business|offering-[1-9]\d*)$/.exec(path);
   if (educatorDelivery) return { kind: "educatorDelivery", offeringId: educatorDelivery[1]! } as const;
+  const demoRegistration = /^\/register\/(demo-[a-z-]+)$/.exec(path);
+  if (demoRegistration) return { kind: "demoRegistration", offeringId: demoRegistration[1]! } as const;
   const educatorRegistration = /^\/register\/(ai-business|offering-[1-9]\d*)$/.exec(path);
   if (educatorRegistration) return { kind: "educatorRegistration", offeringId: educatorRegistration[1]! } as const;
   if (path === routes.dashboard.path) return { kind: "dashboard" } as const;
