@@ -58,13 +58,13 @@ export function currentPrimaryPath(role: Persona, path: string): string | undefi
   else if (owns("messages")) target = routes.messages.path;
   else if (role === "dashboard" || role === "adult" || role === "olderAdult") {
     if (role === "dashboard" && owns("assignments", "assessmentAttempt")) target = routes.assignments.path;
-    else if (owns("launchOnboarding", "class", "personalLearningClass", "publicLearning", "grades", "records", "reportCards", "credentials", "attendance", "teacher", "assignments", "assessmentAttempt")) target = routes.learning.path;
+    else if (owns("virtualMeeting", "launchOnboarding", "class", "personalLearningClass", "publicLearning", "grades", "records", "reportCards", "credentials", "attendance", "teacher", "assignments", "assessmentAttempt")) target = routes.learning.path;
     else if (owns("registration", "demoRegistration", "educatorRegistration", "serviceDiscovery")) target = routes.discovery.path;
   } else if (role === "family" && owns("launchOnboarding", "familyRecords", "records", "reportCards", "guardianGroups", "demoRegistration")) {
     target = routes.familyRecords.path;
   } else if (role === "teaching") {
     if (owns("assignments", "scoring", "academicScoring", "staffAttendance")) target = routes.teachingQueue.path;
-    else if (owns("launchOnboarding", "staffClass", "session", "liveRoom", "curriculumDetail")) target = routes.myTeaching.path;
+    else if (owns("virtualMeeting", "launchOnboarding", "staffClass", "session", "liveRoom", "curriculumDetail")) target = routes.myTeaching.path;
   } else if (role === "practice") {
     if (owns("educatorDelivery", "teachingWorkspace")) target = routes.practiceTeaching.path;
     else if (owns("educatorCurriculum", "educatorCurriculumDetail", "publisherLicensing", "educatorAgreements", "educatorEarnings")) target = routes.offerings.path;
