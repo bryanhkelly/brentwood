@@ -24,7 +24,12 @@ export async function verifyIntelligence(page, origin, verifySurface) {
     ["/platform/accounts", "Reference role-grant registry", "Role grants by state"],
   ]) {
     await go(path);
-    await report.getByRole("link", { name: "View reporting", exact: true }).click();
+    if (["/", "/adult", "/older-adult"].includes(path)) {
+      assert.equal(await report.getByRole("link", { name: "View reporting", exact: true }).count(), 0);
+      await go("/workspace/reporting");
+    } else {
+      await report.getByRole("link", { name: "View reporting", exact: true }).click();
+    }
     await heading("Reporting & Intelligence").waitFor();
     await report.getByText(scope, { exact: false }).first().waitFor();
     await table(matrix).waitFor();
