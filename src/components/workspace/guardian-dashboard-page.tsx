@@ -119,7 +119,6 @@ export function GuardianDashboardPage({
                   {learner.progress && (
                     <DashboardPanel id="learning" title="Learning progress">
                       <Stack gap="standard">
-                        {learner.currentLearning && <Typography as="p">{learner.currentLearning}</Typography>}
                         <DashboardProgress label="Learner lesson progress" {...learner.progress} />
                       </Stack>
                     </DashboardPanel>

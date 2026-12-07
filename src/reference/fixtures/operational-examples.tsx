@@ -207,6 +207,14 @@ export function PlatformAdministration({
       onRevoke={revoke}
       onInspect={() => setInspect(true)}
       onDismissToast={(id) => setToasts((items) => items.filter((toast) => toast.id !== id))}
+      homeTasks={registry ? (
+        <Panel title="Access review">
+          <RecordFacts columns={1} items={[
+            { label: "Pending invitations", value: String(directory.filter((grant) => grant.state === "Pending").length) },
+            { label: "Active grants", value: String(directory.filter((grant) => grant.state === "Active").length) },
+          ]} />
+        </Panel>
+      ) : undefined}
       authorityControls={
         <Panel title="Identity and scoped authority">
           <Stack>

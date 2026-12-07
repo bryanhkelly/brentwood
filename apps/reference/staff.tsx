@@ -5,13 +5,17 @@ import { teachingPortfolio, teachingWork } from "./teaching-state";
 import { InstructionalIntelligencePanel } from "./instructional-intelligence-panel";
 import { useState } from "react";
 import {
+  Avatar,
   Button,
+  EntityCard,
+  Grid,
   Inline,
   Link,
   Notice,
   Panel,
   StaffClassWorkspacePage,
   Stack,
+  StatusBadge,
   TeachingDashboardPage,
   type AttendanceRecord,
   type ScoreRecord,
@@ -94,13 +98,32 @@ export function StaffHome({
           time: nextSession.label + " · " + nextSession.timeLabel,
           title: pilotClass.title,
           description: nextSession.room ?? "Community learning center",
+          href: "#" + calendarRecordPath(nextSession.id, "class"),
         },
       ]}
       onOpenSession={open}
       onOpenAttendance={() => go(staffClassPath(pilotClass.id, mode, "attendance"))}
       tasks={<TeachingQueuePreview state={state} teachingRole="teaching" />}
       related={
-        <Stack>
+        <Stack gap="relaxed">
+          <Panel title="My classes" actions={<Link href={"#" + routes.myTeaching.path}>View teaching portfolio</Link>}>
+            <Grid columns={2}>
+              {portfolio.map((entry) => (
+                <EntityCard
+                  key={entry.id}
+                  presentation="rich"
+                  navigation="card"
+                  title={entry.title}
+                  href={"#" + entry.path}
+                  leading={<Avatar name={entry.title} shape="square" fallbackIcon="class" />}
+                  status={<StatusBadge tone="neutral">{entry.status}</StatusBadge>}
+                  meta={entry.learners + (entry.learners === 1 ? " learner" : " learners")}
+                >
+                  {entry.description}
+                </EntityCard>
+              ))}
+            </Grid>
+          </Panel>
           <InstructionalIntelligencePanel state={state} teachingRole="teaching" />
           <Panel title="Staff onboarding">
             <Link href={"#" + onboardingPaths.staff}>Review orientation and qualifications</Link>

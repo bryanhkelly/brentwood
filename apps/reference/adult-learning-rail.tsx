@@ -69,7 +69,6 @@ export function AdultLearningRail({ state, persona, onToggle, internal }: { stat
       description: shortDate(event.date) + " · " + time(event.start) + " Pacific",
       meta: reason,
       href: "#" + communityEventPath(event.id),
-      primaryAction: <Button asChild size="sm" variant="outline"><a href={"#" + communityEventPath(event.id)}>View event</a></Button>,
     }));
   return (
     <>

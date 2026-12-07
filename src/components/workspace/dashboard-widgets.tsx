@@ -152,6 +152,7 @@ export function DashboardPreviewList({
           <EntityCard
             presentation="rich"
             density="compact"
+            navigation={item.primaryAction || item.actions ? undefined : "card"}
             title={item.title}
             href={item.href}
             leading={item.leading}

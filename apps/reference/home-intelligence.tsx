@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  DashboardLayout,
   DashboardPanel,
   DashboardPreviewList,
   MetricCard,
@@ -767,7 +768,16 @@ export function ShcuExecutiveHome({ state }: { state: PilotState }) {
         title="South Hayward Community University"
         subtitle="Executive sponsor · fictional reference experience"
       />
-      <Stack gap="standard">
+      <DashboardLayout
+        tasks={
+          <DashboardPanel title="Leadership priorities">
+            <DashboardPreviewList items={[
+              { id: "participation", title: "Review participation evidence", description: "Current registrations and learning activity", href: "#" + routes.scopedReporting.path },
+            ]} />
+          </DashboardPanel>
+        }
+        primary={
+          <Stack gap="standard">
         <Notice>
           Fictional SHCU reference experience. These are simulated placements, not actual institutional results.
         </Notice>
@@ -829,7 +839,9 @@ export function ShcuExecutiveHome({ state }: { state: PilotState }) {
         </Grid>
         {breakdown && <ReportMatrix title={breakdown.title} columns={breakdown.columns} rows={breakdown.rows} />}
         <ShcuEvidenceReadiness />
-      </Stack>
+          </Stack>
+        }
+      />
     </PageFrame>
   );
 }

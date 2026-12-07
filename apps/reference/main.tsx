@@ -3026,7 +3026,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       <ProductShell
         systemAnnouncements={systemAnnouncements.channel}
         homePresentation={
-          isHome && activeRole !== "intelligence"
+          isHome
             ? {
                 ...greeting,
                 wallpaper: accountValues.homeWallpaper !== "Hide",
@@ -3039,7 +3039,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   />
                 ) : undefined,
                 calendar: <HomeCalendar key={activeRole} state={state} persona={activeRole} />,
-                intelligence: ["dashboard", "adult", "olderAdult", "teaching"].includes(activeRole)
+                intelligence: ["dashboard", "adult", "olderAdult", "teaching", "intelligence"].includes(activeRole)
                   ? undefined
                   : <WorkspaceIntelligenceSummary scope={measures} />,
               }

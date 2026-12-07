@@ -9,6 +9,7 @@ import { ToastRegion, type ToastMessage } from "../ui/toast";
 import { Typography } from "../ui/typography";
 import { ActionDialog } from "./action-dialog";
 import { DirectoryTable } from "./directory-table";
+import { DashboardLayout } from "./dashboard-layout";
 import { OverflowMenu } from "../ui/menu";
 import { PageFrame, PageHeader } from "./page-frame";
 import { RecordFacts } from "./record-layout";
@@ -430,6 +431,7 @@ export type PlatformAccountsPageProps = {
   onInspect: () => void;
   onDismissToast: (id: string) => void;
   authorityControls?: ReactNode;
+  homeTasks?: ReactNode;
   invitationAllowed?: boolean;
   revokeAllowed?: boolean;
 };
@@ -457,19 +459,21 @@ export function PlatformAccountsPage({
   onInspect,
   onDismissToast,
   authorityControls,
+  homeTasks,
   invitationAllowed,
   revokeAllowed,
 }: PlatformAccountsPageProps) {
   const titleId = useId();
   return (
-    <PageFrame width="wide" aria-labelledby={titleId}>
+    <PageFrame width="dashboard" aria-labelledby={titleId}>
       <PageHeader
         titleId={titleId}
         title="Organization administration"
         eyebrow="Platform governance"
         subtitle={subtitle}
       />
-      <Stack gap="relaxed">
+      <DashboardLayout tasks={homeTasks} primary={
+        <Stack gap="relaxed">
         <Panel title="User directory" description="Review the scoped directory and effective grant state.">
           <DirectoryTable
             label="Organization users"
@@ -518,10 +522,7 @@ export function PlatformAccountsPage({
                   ))}
                 </Select>
               </Field>
-              <Inline>
-                <Button disabled={invitationAllowed === undefined ? !selected : !invitationAllowed} onClick={onSave}>
-                  {invitationAllowed === undefined ? "Save role grant" : "Create role invitation"}
-                </Button>
+              <Inline justify="end">
                 <OverflowMenu
                   label="Grant actions"
                   items={[
@@ -538,6 +539,9 @@ export function PlatformAccountsPage({
                     if (id === "inspect") onInspect();
                   }}
                 />
+                <Button disabled={invitationAllowed === undefined ? !selected : !invitationAllowed} onClick={onSave}>
+                  {invitationAllowed === undefined ? "Save role grant" : "Create role invitation"}
+                </Button>
               </Inline>
               {inspect && selected && (
                 <RecordFacts
@@ -562,7 +566,8 @@ export function PlatformAccountsPage({
           </Panel>
         </Grid>
         {authorityControls}
-      </Stack>
+        </Stack>
+      } />
       <ToastRegion toasts={toasts} onDismiss={onDismissToast} />
     </PageFrame>
   );

@@ -1,7 +1,10 @@
 import { useState } from "react";
 import {
   ActionDialog,
+  Avatar,
   Button,
+  EntityCard,
+  EmptyState,
   ClassAdministrationPage,
   DirectoryTable,
   Select,
@@ -176,7 +179,7 @@ export function EducatorExperience({
   }
   if (kind === "practice") {
     return (
-      <PageFrame width="wide">
+      <PageFrame width="dashboard">
         <PageHeader
           eyebrow="Independent educator"
           title="My practice"
@@ -225,21 +228,27 @@ export function EducatorExperience({
                 title="My class portfolio"
                 action={<Link href={"#" + routes.offerings.path}>Manage offerings</Link>}
               >
-                <DashboardPreviewList
-                  items={practice.offerings.slice(0, 5).map((item) => ({
-                    id: item.id,
-                    title: item.title,
-                    description:
-                      siteLabel(item.site) + " · " + tuitionLabel(item.tuition) + " · Version " + item.version,
-                    href:
-                      "#" +
-                      (item.status === "published" ? educatorClassPath(item.id, "delivery") : routes.offerings.path),
-                    status: (
-                      <StatusBadge tone={item.status === "published" ? "success" : "info"}>{item.status}</StatusBadge>
-                    ),
-                  }))}
-                  emptyMessage="No classes yet. Publish curriculum and submit your first class proposal."
-                />
+                {practice.offerings.length ? (
+                  <Grid columns={2}>
+                    {practice.offerings.slice(0, 6).map((item) => (
+                      <EntityCard
+                        key={item.id}
+                        presentation="rich"
+                        navigation="card"
+                        title={item.title}
+                        href={"#" + (item.status === "published" ? educatorClassPath(item.id, "delivery") : routes.offerings.path)}
+                        leading={<Avatar name={item.title} shape="square" fallbackIcon="class" />}
+                        subtitle={siteLabel(item.site)}
+                        status={<StatusBadge tone={item.status === "published" ? "success" : "info"}>{item.status}</StatusBadge>}
+                        meta={"Curriculum version " + item.version}
+                      >
+                        {tuitionLabel(item.tuition)}
+                      </EntityCard>
+                    ))}
+                  </Grid>
+                ) : (
+                  <EmptyState title="No classes yet" description="Publish curriculum and submit your first class proposal." />
+                )}
               </DashboardPanel>
               <DashboardPanel
                 title="Professional engagements"

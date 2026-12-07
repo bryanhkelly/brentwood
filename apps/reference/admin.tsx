@@ -468,12 +468,12 @@ export function AdminExperience({
               <Stack gap="compact">
                 {!opened ? (
                   <>
-                    <Button onClick={to("launch")}>Continue launch</Button>
+                    <Link href={"#" + routes.launch.path}>Continue launch</Link>
                     <Link href={"#" + routes.site.path}>Site profile</Link>
                   </>
                 ) : (
                   <>
-                    <Button onClick={() => go(siteTabPath())}>Open site operations</Button>
+                    <Link href={"#" + siteTabPath()}>Open site operations</Link>
                     {!projection.registrationOpen && <Link href={"#" + routes.launch.path}>Review operating readiness</Link>}
                   </>
                 )}
