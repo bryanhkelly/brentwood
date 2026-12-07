@@ -546,6 +546,8 @@ export function launchPreparationEvidence(state: PilotState) {
   const delivery = plan.site.delivery || "Not selected";
   const localDelivery = state.deploymentPlan?.delivery ?? delivery;
   const operations = state.launch.operationsPlan;
+  const qualification = state.launch.qualification;
+  const qualificationReviewed = qualification?.delivery === localDelivery && qualification.review?.decision === "ready";
   const physicalRooms = meetings.map((meeting) => launchSessionRoom(state.launch, meeting.id));
   const spacesFit =
     localDelivery === "digital" || physicalRooms.every((room) => !!room && Number(room.occupancy) >= site.capacity);
@@ -656,9 +658,12 @@ export function launchPreparationEvidence(state: PilotState) {
     {
       id: "safety",
       title: "Safety & Readiness",
-      evidence: state.safeguardingReviewed ? "Safeguarding checklist reviewed." : "Safeguarding review required.",
-      fingerprint: "safeguarding-reviewed",
-      available: state.safeguardingReviewed,
+      evidence: !state.safeguardingReviewed
+        ? "Safeguarding review required."
+        : qualificationReviewed ? "Safeguarding checklist and simulated qualification assessment reviewed."
+          : "Complete the applicable qualification questionnaire and record its readiness recommendation.",
+      fingerprint: JSON.stringify([state.safeguardingReviewed, qualification]),
+      available: state.safeguardingReviewed && qualificationReviewed,
     },
   ];
   return rows.map((row) => ({
