@@ -64,7 +64,7 @@ export function StaffHome({
           <DashboardShortcut title="Class workspace" icon={<ProductIcon name="class" />}>
             <Link href={"#" + staffClassPath(pilotClass.id, mode)} />
           </DashboardShortcut>
-          <DashboardShortcut title="Attendance" icon={<ProductIcon name="calendar" />}>
+          <DashboardShortcut title="Session attendance" icon={<ProductIcon name="calendar" />}>
             <Link href={"#" + staffClassPath(pilotClass.id, mode, "attendance")} />
           </DashboardShortcut>
           {mode === "instructor" && (
