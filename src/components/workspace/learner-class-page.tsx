@@ -176,7 +176,11 @@ export function LearnerClassPage({
                   <Inline key={instructor.id} justify="between">
                     <Inline wrap={false}>
                       {instructor.profileAllowed && instructor.profileHref ? (
-                        <Link variant="entity" href={instructor.profileHref} aria-label={"View profile for " + instructor.name}>
+                        <Link
+                          variant="entity"
+                          href={instructor.profileHref}
+                          aria-label={"View profile for " + instructor.name}
+                        >
                           <Avatar name={instructor.name} photoSrc={instructor.photoSrc} />
                         </Link>
                       ) : (
