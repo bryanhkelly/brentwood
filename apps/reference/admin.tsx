@@ -1,6 +1,12 @@
 import { useState } from "react";
 import {
   Button,
+  ColumnConfiguration,
+  SavedViewPicker,
+  Drawer,
+  Field,
+  Select,
+  type DirectorySort,
   Inline,
   ClassAdministrationPage,
   ClassDirectoryPage,
@@ -81,6 +87,17 @@ export function AdminExperience({
   const [tab, setTab] = useState("overview");
   const [view, setView] = useState<EnrollmentQueueView["id"]>("applications");
   const [review, setReview] = useState(false);
+  const [peopleConfigOpen, setPeopleConfigOpen] = useState(false);
+  const [peopleColumns, setPeopleColumns] = useState<readonly string[]>(["name", "role", "scope", "status"]);
+  const [peopleView, setPeopleView] = useState("");
+  const [peopleSort, setPeopleSort] = useState<readonly DirectorySort[]>([{ column: "name", direction: "ascending" }]);
+  const [peopleWidths, setPeopleWidths] = useState<Readonly<Record<string, "compact" | "standard" | "wide">>>({});
+  const peopleFields = [
+    { id: "name", label: "Person", required: true },
+    { id: "role", label: "Role" },
+    { id: "scope", label: "Scope" },
+    { id: "status", label: "Status" },
+  ];
   const projection = siteProjection(state);
   const sessions = launchSchedule(state.launch);
   const nextSession = sessions.find((meeting) => meeting.id === "m3")!;
@@ -262,6 +279,26 @@ export function AdminExperience({
           table={{
             label: "People",
             caption: "People in the reference organization",
+            visibleColumns: peopleColumns,
+            columnWidths: peopleWidths,
+            sortOrder: peopleSort,
+            onSortOrderChange: setPeopleSort,
+            configuration: (
+              <Inline align="end">
+                <SavedViewPicker
+                  views={[
+                    { id: "all", label: "All people" },
+                    { id: "learners", label: "Learners" },
+                    { id: "staff", label: "Staff" },
+                  ]}
+                  value={peopleView}
+                  onChange={setPeopleView}
+                />
+                <Button variant="outline" onClick={() => setPeopleConfigOpen(true)}>
+                  Configure columns
+                </Button>
+              </Inline>
+            ),
             rows: [
               { id: "teacher", name: instructorFor(state).name, role: "Instructor", scope: site, status: active },
               ...launchTeamProjection(state).map((person) => ({ ...person, scope: site, status: active })),
@@ -283,7 +320,17 @@ export function AdminExperience({
                 scope: site,
                 status: enrolled,
               })),
-            ].filter((person) => matches(person.name)),
+            ]
+              .filter((person) => matches(person.name) && (peopleView === "learners"
+                ? person.role === "Learner"
+                : peopleView === "staff" ? person.role !== "Learner" : true))
+              .sort((a, b) => {
+                for (const criterion of peopleSort) {
+                  const order = criterion.column === "role" ? a.role.localeCompare(b.role) : a.name.localeCompare(b.name);
+                  if (order) return criterion.direction === "ascending" ? order : -order;
+                }
+                return 0;
+              }),
             rowActions: [
               {
                 id: "profile",
@@ -294,6 +341,33 @@ export function AdminExperience({
               },
             ],
           }}
+          overlays={
+            <Drawer title="Configure people columns" open={peopleConfigOpen} onClose={() => setPeopleConfigOpen(false)}>
+              <Stack>
+                <ColumnConfiguration columns={peopleFields} visible={peopleColumns} onChange={setPeopleColumns} />
+                {peopleFields.filter((column) => peopleColumns.includes(column.id)).map((column) => (
+                  <Field key={column.id} label={column.label + " column width"}>
+                    <Select
+                      value={peopleWidths[column.id] ?? "standard"}
+                      onChange={(event) => {
+                        const width = event.target.value;
+                        if (width === "compact" || width === "standard" || width === "wide")
+                          setPeopleWidths((previous) => ({ ...previous, [column.id]: width }));
+                      }}
+                    >
+                      <option value="compact">Compact</option>
+                      <option value="standard">Standard</option>
+                      <option value="wide">Wide</option>
+                    </Select>
+                  </Field>
+                ))}
+                <Button variant="outline" onClick={() => {
+                  setPeopleColumns(["name", "role", "scope", "status"]);
+                  setPeopleWidths({});
+                }}>Restore columns</Button>
+              </Stack>
+            </Drawer>
+          }
         />
       );
     case "site":

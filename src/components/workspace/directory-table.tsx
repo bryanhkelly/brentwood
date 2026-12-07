@@ -85,6 +85,11 @@ export function DirectoryTable<T>({
   rowKey,
   sort,
   onSort,
+  sortOrder,
+  onSortOrderChange,
+  visibleColumns,
+  columnWidths,
+  configuration,
   loading,
   error,
   onRetry,
@@ -106,6 +111,13 @@ export function DirectoryTable<T>({
   rowKey: (row: T) => string;
   sort?: DirectorySort;
   onSort?: (sort: DirectorySort) => void;
+  /** Ordered sort criteria; caller applies them before pagination. */
+  sortOrder?: readonly DirectorySort[];
+  onSortOrderChange?: (sort: readonly DirectorySort[]) => void;
+  /** Caller-selected column order and visibility. */
+  visibleColumns?: readonly string[];
+  columnWidths?: Readonly<Record<string, "compact" | "standard" | "wide">>;
+  configuration?: ReactNode;
   loading?: string | false;
   error?: string;
   onRetry?: () => void;
@@ -121,7 +133,24 @@ export function DirectoryTable<T>({
   density?: TableDensity;
 }) {
   const { strings } = useBrentwood();
+  const displayed = visibleColumns
+    ? Array.from(new Set(visibleColumns)).flatMap((id) => columns.filter((column) => column.id === id))
+    : columns;
+  const criteria = sortOrder ?? (sort ? [sort] : []);
   const selectable = !!selectedKeys && !!onSelectionChange;
+  function sortBy(column: string, additive: boolean) {
+    const previous = criteria.find((item) => item.column === column);
+    const next: DirectorySort = { column, direction: previous?.direction === "ascending" ? "descending" : "ascending" };
+    if (onSortOrderChange) {
+      onSortOrderChange(
+        additive
+          ? previous
+            ? criteria.map((item) => item.column === column ? next : item)
+            : [...criteria, next]
+          : [next],
+      );
+    } else onSort?.(next);
+  }
   const keysOnPage = rows.map(rowKey);
   const allSelected = keysOnPage.length > 0 && keysOnPage.every((key) => selectedKeys?.has(key));
   const someSelected = !allSelected && keysOnPage.some((key) => selectedKeys?.has(key));
@@ -143,6 +172,7 @@ export function DirectoryTable<T>({
       empty={empty}
     >
       <div className="mt-6 min-w-0 border border-border bg-card">
+        {configuration && <div className="border-b border-border p-4">{configuration}</div>}
         {selectable && bulkActions && bulkActions.length > 0 && (
           <DirectoryBulkActions
             label={label}
@@ -180,26 +210,30 @@ export function DirectoryTable<T>({
                     </Button>
                   </TableHead>
                 )}
-                {columns.map((column) => {
-                  const sortable = column.sortable && onSort;
-                  const direction = sort?.column === column.id ? sort.direction : undefined;
+                {displayed.map((column) => {
+                  const sortable = column.sortable && (onSort || onSortOrderChange);
+                  const rank = criteria.findIndex((item) => item.column === column.id);
+                  const direction = criteria[rank]?.direction;
                   const Icon =
                     direction === "ascending" ? ArrowUp : direction === "descending" ? ArrowDown : ArrowUpDown;
                   return (
-                    <TableHead key={column.id} scope="col" aria-sort={direction} className="px-4">
+                    <TableHead
+                      key={column.id}
+                      scope="col"
+                      aria-sort={rank === 0 ? direction : undefined}
+                      data-directory-width={columnWidths?.[column.id]}
+                      className="px-4"
+                    >
                       {sortable ? (
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() =>
-                            onSort({
-                              column: column.id,
-                              direction: direction === "ascending" ? "descending" : "ascending",
-                            })
-                          }
+                          onClick={(event) => sortBy(column.id, event.shiftKey)}
+                          title={onSortOrderChange ? "Hold Shift to add this sort criterion" : undefined}
                         >
                           {column.title}
                           <Icon aria-hidden="true" />
+                          {criteria.length > 1 && rank >= 0 && <span>({rank + 1})</span>}
                         </Button>
                       ) : (
                         column.title
@@ -240,8 +274,12 @@ export function DirectoryTable<T>({
                         </Button>
                       </TableCell>
                     )}
-                    {columns.map((column) => (
-                      <TableCell key={column.id} className="px-4 align-top">
+                    {displayed.map((column) => (
+                      <TableCell
+                        key={column.id}
+                        data-directory-width={columnWidths?.[column.id]}
+                        className="px-4 align-top"
+                      >
                         {column.render(row)}
                       </TableCell>
                     ))}

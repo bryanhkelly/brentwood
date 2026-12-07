@@ -1151,6 +1151,10 @@ dialog[data-v7-modal-active] {
 .v7-table {
   --table-cell-y: var(--table-cell-standard);
 }
+/* Controlled directory column widths. Content may grow; do not clip record identity. */
+.v7-table [data-directory-width="compact"] { min-width: 8rem; }
+.v7-table [data-directory-width="standard"] { min-width: 12rem; }
+.v7-table [data-directory-width="wide"] { min-width: 20rem; }
 .v7-table[data-density="compact"] {
   --table-cell-y: var(--table-cell-compact);
 }

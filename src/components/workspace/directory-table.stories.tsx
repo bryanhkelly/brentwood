@@ -342,3 +342,37 @@ export const PermissionGatedRowMenu: Story = {
     await expect(trigger).toHaveFocus();
   },
 };
+
+function AdvancedDirectory() {
+  const [sortOrder, setSortOrder] = useState<readonly DirectorySort[]>([]);
+  return (
+    <DirectoryTable
+      label="Configured directory"
+      caption="Ordered sort and controlled column presentation"
+      rows={fixtures}
+      rowKey={(row) => row.id}
+      columns={[
+        { id: "name", title: "Teacher", sortable: true, render: (row) => row.name },
+        { id: "students", title: "Students", sortable: true, render: (row) => row.students },
+      ]}
+      visibleColumns={["students", "name"]}
+      columnWidths={{ name: "wide" }}
+      sortOrder={sortOrder}
+      onSortOrderChange={setSortOrder}
+    />
+  );
+}
+export const AdvancedConfiguration: Story = {
+  render: () => <AdvancedDirectory />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Students" }));
+    await userEvent.keyboard("{Shift>}");
+    await userEvent.click(canvas.getByRole("button", { name: "Teacher" }));
+    await userEvent.keyboard("{/Shift}");
+    await expect(canvas.getByRole("button", { name: "Students (1)" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Teacher (2)" })).toBeVisible();
+    await expect(canvas.getByRole("columnheader", { name: "Students (1)" })).toHaveAttribute("aria-sort", "ascending");
+    await expect(canvas.getByRole("columnheader", { name: "Teacher (2)" })).not.toHaveAttribute("aria-sort");
+  },
+};
