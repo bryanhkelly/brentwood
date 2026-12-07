@@ -6,11 +6,11 @@
  * or invalid states. Keep every utility as a static string for Tailwind's scanner.
  */
 export const focusRingClasses =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+  "v7-focus-boundary";
 
 export const disabledControlClasses = "disabled:cursor-not-allowed disabled:opacity-50";
 
-export const invalidFieldClasses = "aria-invalid:border-destructive aria-invalid:ring-destructive";
+export const invalidFieldClasses = "aria-invalid:border-destructive";
 
 export const standardControlHeight = "min-h-[var(--control-height-standard)]";
 export const compactControlHeight = "min-h-[var(--control-height-compact)]";

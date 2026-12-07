@@ -18,13 +18,13 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary-hover",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/75",
+        default: "v7-focus-unbordered bg-primary text-primary-foreground hover:bg-primary-hover",
+        secondary: "v7-focus-unbordered bg-secondary text-secondary-foreground hover:bg-secondary/75",
         outline:
           "border border-action-outline bg-action-outline-surface text-action-outline hover:border-action-outline-hover hover:bg-action-outline-hover hover:text-action-outline-hover-foreground active:border-action-outline-pressed active:bg-action-outline-pressed active:text-action-outline-hover-foreground",
         "outline-selected": "border border-selection bg-selection-surface text-selection hover:bg-selection-surface",
-        ghost: "text-foreground hover:bg-muted",
-        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive-hover",
+        ghost: "v7-focus-unbordered text-foreground hover:bg-muted",
+        destructive: "v7-focus-unbordered bg-destructive text-destructive-foreground hover:bg-destructive-hover",
         "selection-chip": "border border-input bg-card text-foreground hover:bg-muted",
         "selection-chip-selected":
           "border border-selection bg-selection-surface text-selection hover:bg-selection-surface",

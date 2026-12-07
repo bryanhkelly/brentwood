@@ -60,6 +60,13 @@ export const KeyboardFocus: Story = {
     await expect(canvas.getByRole("button", { name: "First action" })).toHaveFocus();
     await userEvent.tab();
     await expect(canvas.getByRole("button", { name: "Second action" })).toHaveFocus();
+    const focused = canvas.getByRole("button", { name: "Second action" });
+    const style = canvasElement.ownerDocument.defaultView!.getComputedStyle(focused);
+    await expect(style.outlineStyle).toBe("solid");
+    await expect(style.outlineWidth).toBe("2px");
+    await expect(style.outlineOffset).toBe("-2px");
+    await expect(style.outlineColor).toBe(tokenColor(canvasElement, "--ring"));
+    await expect(style.boxShadow).toBe("none");
   },
 };
 

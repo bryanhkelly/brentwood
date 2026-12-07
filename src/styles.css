@@ -708,16 +708,47 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
 }
-/* Box shadows disappear in forced-colors mode; preserve an actual focus outline. */
+/* One visual boundary: inset outlines replace the existing border without
+   changing layout. Borderless and native controls use a contiguous outline.
+   Never combine a focus outline with an offset ring or a second shadow. */
+.v7-focus-boundary:focus-visible,
+.peer:focus-visible + [data-switch-track],
+.peer:focus-visible + .v7-segment-focus {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.v7-focus-unbordered:focus-visible,
+.v7-focus-native:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 0;
+}
+.v7-focus-native[aria-invalid="true"]:not(:focus-visible) {
+  outline: 2px solid var(--destructive);
+  outline-offset: 0;
+}
+.peer:checked:focus-visible + [data-switch-track] {
+  outline-color: var(--selection-foreground);
+}
+.peer:focus-visible + .v7-segment-focus {
+  box-shadow: none;
+}
 @media (forced-colors: active) {
   :where(button, a[href], input, select, textarea, [tabindex]):focus-visible {
     outline: 2px solid Highlight !important;
-    outline-offset: 2px;
+    outline-offset: 0;
   }
-  /* The switch input is opacity 0, so its own outline is invisible. Draw one on the track. */
-  .peer:focus-visible + [data-switch-track] {
+  .v7-focus-boundary:focus-visible,
+  .peer:focus-visible + [data-switch-track],
+  .peer:focus-visible + .v7-segment-focus {
     outline: 2px solid Highlight !important;
-    outline-offset: 2px;
+    outline-offset: -2px;
+  }
+  .v7-focus-unbordered:focus-visible,
+  .v7-focus-native:focus-visible {
+    outline-offset: 0;
+  }
+  .peer:checked:focus-visible + .v7-segment-focus {
+    outline-color: HighlightText !important;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -936,10 +967,6 @@ body {
 .can-entity-card:hover {
   border-color: var(--primary);
   background: var(--card);
-}
-.can-entity-card:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 3px;
 }
 
 /* Layout primitives: semantic gaps and surfaces, not page-specific decoration. */
@@ -1399,15 +1426,12 @@ dialog[data-v7-modal-active] {
 }
 
 /* Temporary guidance emphasis never changes geometry or captures interaction. */
-[data-guidance-highlight] {
+[data-guidance-highlight]:not(:focus-visible) {
   outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-[data-guidance-highlight]:focus-visible {
-  outline-color: var(--ring);
+  outline-offset: -2px;
 }
 @media (forced-colors: active) {
-  [data-guidance-highlight] {
+  [data-guidance-highlight]:not(:focus-visible) {
     outline-color: Highlight;
   }
 }

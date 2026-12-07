@@ -43,8 +43,7 @@ export function SelectionCard({
   return (
     <Label
       className={cn(
-        "min-w-0 cursor-pointer border bg-card text-sm focus-within:ring-2 focus-within:ring-ring",
-        "focus-within:ring-offset-1",
+        "min-w-0 cursor-pointer border bg-card text-sm",
         compact ? "flex min-h-11 items-start gap-3 p-3" : "flex min-h-20 items-start gap-3 p-4",
         disabled
           ? "cursor-not-allowed border-border bg-muted text-muted-foreground"
