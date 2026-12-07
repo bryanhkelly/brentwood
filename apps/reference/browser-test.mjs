@@ -844,11 +844,14 @@ try {
   await page.getByRole("button", { name: "Review support workflow" }).click();
   await page.getByRole("heading", { name: "Student services", exact: true }).waitFor();
   await page.goto(origin + "/#/learning/classes/digital");
-  for (const name of ["Open Working with AI", "Open Digital productivity", "Open Putting it into practice"]) {
-    await page.getByRole("button", { name, exact: true }).click();
+  for (const lesson of ["Introduction to AI", "Working with AI", "Digital productivity", "Putting it into practice"]) {
+    await page.getByRole("button", { name: "Open " + lesson, exact: true }).click();
+    await page.getByRole("heading", { name: lesson, exact: true, level: 2 }).waitFor();
     const complete = page.getByRole("button", { name: "Mark activity complete", exact: true });
     if (await complete.count()) await complete.click();
+    await page.getByRole("button", { name: "Activity completed", exact: true }).waitFor();
   }
+  assert.equal(await page.getByRole("progressbar", { name: "Class progress" }).getAttribute("aria-valuenow"), "4");
   await page.goto(origin + "/#/completion");
   await page.getByRole("button", { name: "Confirm noncredit completion" }).click();
   await page.getByRole("button", { name: "Issue completion achievement" }).click();
@@ -926,6 +929,24 @@ try {
     await page.getByRole("heading", { name: "Reporting & Intelligence", exact: true }).waitFor();
     await page.getByText(scope, { exact: true }).waitFor();
   }
+  // National initiative: registration, learning, persistence and executive reconciliation.
+  await page.goto(origin + "/#/register/demo-leadership");
+  await page.getByRole("heading", { name: "National Leadership Initiative", exact: true, level: 1 }).waitFor();
+  await page.getByRole("button", { name: "Confirm registration", exact: true }).click();
+  await page.getByRole("button", { name: "Open my class", exact: true }).click();
+  for (const lesson of ["Leadership foundations", "Community engagement", "Knowledge review"]) {
+    await page.getByRole("button", { name: "Open " + lesson, exact: true }).click();
+    await page.getByRole("heading", { name: lesson, exact: true, level: 2 }).waitFor();
+    await page.getByRole("button", { name: "Mark activity complete", exact: true }).click();
+    await page.getByRole("button", { name: "Activity completed", exact: true }).waitFor();
+  }
+  await page.reload();
+  await page.getByRole("heading", { name: "National Leadership Initiative", exact: true, level: 1 }).waitFor();
+  assert.equal(await page.getByRole("progressbar", { name: "Class progress" }).getAttribute("aria-valuenow"), "3");
+  await page.goto(origin + "/#/learning");
+  await page.getByRole("button", { name: "Open class National Leadership Initiative" }).waitFor();
+  await page.goto(origin + "/#/intelligence");
+  await page.getByText("National initiative completions: 2", { exact: true }).waitFor();
   assert.deepEqual(external, [], "Reference app attempted external network access");
   assert.deepEqual(errors, [], "Reference app raised browser errors");
   console.log("Reference learner journey passed");
