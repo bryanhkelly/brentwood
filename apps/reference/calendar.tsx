@@ -68,6 +68,7 @@ import {
   sendLearningShare,
 } from "./ecosystem-state";
 import { LearningActions } from "./learning-discovery";
+import { LearningOfferingCard, CommunityEventCard } from "./community-cards";
 import { offeringAttribution, siteAttribution } from "./profile-brand";
 
 const demoToday = "2026-12-06";
@@ -515,6 +516,8 @@ export function ReferenceCalendar({
   });
   const selected = scopedEvents.find((event) => event.id === opened);
   const primaryLink = selected ? calendarDestination(selected, scope) : undefined;
+  const previewOffering = selected?.learningOfferingId ? personalLearningOfferings.find((offering) => offering.id === selected.learningOfferingId) : undefined;
+  const previewEvent = selected?.sourceLabel === "Site events" ? state.communityEvents.find((event) => event.id === selected.id && canViewEvent(event, persona)) : undefined;
   const relatedLinks = selected ? calendarRelatedLinks(selected) : [];
   const visibleDraft = draft?.owner === persona ? draft : undefined;
   const related = visiblePersonalEvents(state.calendarEvents ?? [], persona).find(
@@ -905,7 +908,7 @@ export function ReferenceCalendar({
                   { label: "Date", value: label(selected.date) },
                   { label: "Time", value: selected.timeLabel },
                   { label: "Calendar", value: selected.sourceLabel },
-                  { label: "Details", value: selected.description || "No additional details" },
+                  ...(!previewOffering && !previewEvent ? [{ label: "Details", value: selected.description || "No additional details" }] : []),
                   ...(selected.location
                     ? [
                         {
@@ -960,9 +963,12 @@ export function ReferenceCalendar({
                     : []),
                 ]}
               >
+                {previewOffering && <LearningOfferingCard offering={previewOffering} href={primaryLink?.href} />}
+                {previewEvent && primaryLink && <CommunityEventCard event={previewEvent} href={primaryLink.href} />}
                 {selected.learningOfferingId && (
                   <LearningActions
                     id={selected.learningOfferingId}
+                    showDetails={false}
                     saved={(state.savedLearning?.[persona] ?? []).includes(selected.learningOfferingId)}
                     onToggle={(id) =>
                       update({ ...state, savedLearning: toggleSavedLearning(state.savedLearning ?? {}, persona, id) })

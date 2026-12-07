@@ -47,6 +47,7 @@ import {
   Tooltip,
   UnsavedChangesDialog,
   WorkspaceSearchDialog,
+  type WorkspaceSearchResult,
 } from "@becomuna/brentwood";
 import "../../src/library.css";
 import "../../src/fonts.css";
@@ -1064,7 +1065,24 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       .split(/\s+/)
       .every((term) => haystack.includes(term));
   };
-  const searchGroups = [
+  const searchResult = (entry: { path: string; label: string; detail?: string }): WorkspaceSearchResult => {
+    const route = resolveRoute(entry.path);
+    const base = { id: entry.path, label: entry.label, detail: entry.detail };
+    if (route.kind === "publicLearning") {
+      const offering = publicLearningOffering(route.id);
+      if (offering) return { ...base, detail: offering.organization + " · " + offering.delivery, identity: { kind: "class", imageSrc: offeringProfileBrand(offering).imageSrc } };
+    }
+    if (route.kind === "publicInstitution" || route.kind === "publicLearningSite") {
+      return { ...base, identity: { kind: route.kind === "publicInstitution" ? "organization" : "site", imageSrc: institutionAttribution(entry.label).imageSrc } };
+    }
+    if (route.kind === "publicFaculty") return { ...base, identity: { kind: "user", shape: "circle" } };
+    if (route.kind === "publicProgram") return { ...base, identity: { kind: "program" } };
+    if (route.kind === "publicEvent" || entry.path.startsWith("/community/events/")) return { ...base, identity: { kind: "calendar" } };
+    if (entry.path.startsWith("/learning/credentials/")) return { ...base, identity: { kind: "evidence" } };
+    if (entry.path.startsWith("/people/")) return { ...base, identity: { kind: "user", shape: "circle" } };
+    return base;
+  };
+  const searchGroups: { id: string; label: string; items: WorkspaceSearchResult[] }[] = [
     {
       id: "recent",
       label: "Recent destinations",
@@ -1074,7 +1092,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   ].map((group) => ({
     id: group.id,
     label: group.label,
-    items: group.items.map((entry) => ({ id: entry.path, label: entry.label, detail: group.label })),
+    items: group.items.map((entry) => searchResult({ ...entry, detail: group.id === "recent" && "detail" in entry ? String(entry.detail) : group.label })),
   }));
   searchGroups.push(
     ...recordGroups.map((group) => ({
@@ -1083,7 +1101,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       items: searchQuery.trim()
         ? group.items
             .filter(matchesSearch)
-            .map((entry) => ({ id: entry.path, label: entry.label, detail: entry.detail }))
+            .map(searchResult)
         : [],
     })),
   );

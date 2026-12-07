@@ -129,7 +129,16 @@ function Example({
 export const AttendanceVisualReview: Story = { render: () => <Example /> };
 export const TranscriptVisualReview: Story = { render: () => <Example view="transcripts" /> };
 export const ReportCardVisualReview: Story = { render: () => <Example view="report-cards" family /> };
-export const CredentialVisualReview: Story = { render: () => <Example view="credentials" /> };
+export const CredentialVisualReview: Story = {
+  render: () => <Example view="credentials" />,
+  play: async ({ canvas }) => {
+    const card = canvas.getByRole("article");
+    await expect(within(card).getByRole("heading", { name: "Digital skills certificate" })).toBeVisible();
+    await expect(within(card).getByText("Issued", { exact: true })).toBeVisible();
+    await userEvent.click(within(card).getByRole("button", { name: "View credential" }));
+    await expect(canvas.getByRole("dialog", { name: "Digital skills certificate" })).toBeVisible();
+  },
+};
 export const Interactive: Story = {
   render: () => <Example view="transcripts" />,
   play: async ({ canvasElement }) => {

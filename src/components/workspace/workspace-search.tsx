@@ -8,8 +8,16 @@ import { Modal } from "../ui/modal";
 import { Inline, Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { Notice } from "./notice";
+import { Avatar } from "./workspace-panel";
+import type { ProductIconName } from "../ui/product-icon";
 import { useBrentwood } from "../ui/provider";
-export type WorkspaceSearchResult = { id: string; label: string; detail?: string; disabled?: boolean };
+export type WorkspaceSearchResult = {
+  id: string;
+  label: string;
+  detail?: string;
+  disabled?: boolean;
+  identity?: { kind: ProductIconName; imageSrc?: string; shape?: "circle" | "square" };
+};
 export type WorkspaceSearchGroup = { id: string; label: string; items: readonly WorkspaceSearchResult[] };
 /** The caller supplies only authorized results for the current query and context.
  * No navigation, network access, global key binding, or stale-result retention is inferred. */
@@ -169,8 +177,15 @@ export function WorkspaceSearchDialog({
                           }
                         }}
                       >
-                        <span className="block font-semibold">{item.label}</span>
-                        {item.detail && <span className="block text-xs">{item.detail}</span>}
+                        <div className="flex min-w-0 items-center gap-3">
+                          {item.identity && (
+                            <Avatar name={item.label} photoSrc={item.identity.imageSrc} shape={item.identity.shape ?? "square"} fallbackIcon={item.identity.kind} />
+                          )}
+                          <div className="min-w-0 flex-1">
+                            <span className="block font-semibold">{item.label}</span>
+                            {item.detail && <span className="block text-xs">{item.detail}</span>}
+                          </div>
+                        </div>
                       </div>
                     );
                   })}

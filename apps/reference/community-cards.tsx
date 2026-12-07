@@ -16,8 +16,9 @@ export function learningScheduleLabel(offering: DemoOffering) {
 }
 
 
-export function LearningOfferingCard({ offering, status, actions, reason }: {
+export function LearningOfferingCard({ offering, status, actions, reason, href }: {
   offering: DemoOffering;
+  href?: string;
   status?: ReactNode;
   actions?: ReactNode;
   reason?: string;
@@ -30,7 +31,7 @@ export function LearningOfferingCard({ offering, status, actions, reason }: {
       presentation="rich"
       eyebrow={offering.experienceProfile === "community-workshop" ? "Workshop" : "Class"}
       title={offering.title}
-      href={"#" + publicLearningPath(offering.id)}
+      href={href ?? "#" + publicLearningPath(offering.id)}
       subtitle={<RecordAttribution {...institutionAttribution(offering.organization)} />}
       leading={<Avatar name={offering.title} photoSrc={brand.imageSrc} shape="square" fallbackIcon="class" />}
       status={status}
@@ -127,7 +128,7 @@ export function CommunitySiteCard({ id, website }: { id: string; website?: Websi
 }
 
 export function CommunityEventCard({ event, href, reason }: {
-  event: { title: string; type: string; description: string; date: string; start: string; end: string; location: string; siteId?: string; publicSiteId?: string };
+  event: { title: string; type: string; description: string; date: string; start: string; end: string; location: string; siteId?: string; publicSiteId?: string; status?: string };
   href: string;
   reason?: string;
 }) {
@@ -140,7 +141,7 @@ export function CommunityEventCard({ event, href, reason }: {
       href={href}
       leading={<Avatar name={event.title} shape="square" fallbackIcon="calendar" />}
       subtitle={site && <RecordAttribution {...site} />}
-      status={<StatusBadge tone="info">Published</StatusBadge>}
+      status={<StatusBadge tone={event.status === "cancelled" ? "danger" : event.status === "completed" ? "success" : "info"}>{event.status ? event.status.charAt(0).toUpperCase() + event.status.slice(1) : "Published"}</StatusBadge>}
       facts={[
         { label: "When", value: event.date + " · " + event.start + "–" + event.end + " Pacific" },
         { label: "Where", value: event.location },

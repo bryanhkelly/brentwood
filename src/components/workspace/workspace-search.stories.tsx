@@ -36,7 +36,7 @@ function Example({ initialOpen = false }: { initialOpen?: boolean }) {
             label: "Records",
             items: failed
               ? []
-              : [{ id: "record", label: "Jordan Lee" }].filter((item) =>
+              : [{ id: "record", label: "Jordan Lee", identity: { kind: "user" as const, shape: "circle" as const } }].filter((item) =>
                   item.label.toLowerCase().includes(query.toLowerCase()),
                 ),
           },

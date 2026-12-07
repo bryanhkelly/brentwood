@@ -1367,7 +1367,7 @@ try {
   // Explicitly return to the learner before opening their personal wallet.
   await page.goto(origin + "/#/");
   await page.goto(origin + "/#/learning/credentials");
-  await page.getByRole("row").filter({ hasText: "Digital skills badge" }).getByText("Revoked").waitFor();
+  await page.getByRole("article").filter({ hasText: "Digital skills badge" }).getByText("Revoked").waitFor();
 
   await page.getByRole("button", { name: "Account menu" }).click();
   await page.getByRole("menuitem", { name: "Sign out", exact: true }).click();

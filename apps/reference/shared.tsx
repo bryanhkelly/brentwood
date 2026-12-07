@@ -22,6 +22,7 @@ import {
   RecordFacts,
   RecordAttribution,
   RecordHeader,
+  Avatar,
   type ConversationMessage,
   type NotificationItem,
 } from "@becomuna/brentwood";
@@ -170,7 +171,13 @@ export function SharedExperience({
     return (
       <PageFrame width="wide" id="main-content">
         {record && kind === "credentials" ? (
-          <RecordHeader title={record.title} eyebrow="My learning / Credential" presentation="profile" />
+          <RecordHeader
+            title={record.title}
+            eyebrow="My learning / Credential"
+            presentation="profile"
+            leading={<Avatar name={record.title} shape="square" size="record" fallbackIcon="evidence" />}
+            subtitle={"issuer" in record && typeof record.issuer === "string" ? <RecordAttribution {...institutionAttribution(record.issuer)} /> : undefined}
+          />
         ) : (
           <PageHeader title={record?.title ?? "Record unavailable"} eyebrow={family ? "Family" : "My learning"} />
         )}
