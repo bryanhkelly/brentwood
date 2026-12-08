@@ -157,11 +157,7 @@ export function LearnerClassPage({
           <Inline key={instructor.id}>
             <Inline wrap={false}>
               {instructor.profileAllowed && instructor.profileHref ? (
-                <Link
-                  variant="entity"
-                  href={instructor.profileHref}
-                  aria-label={"View profile for " + instructor.name}
-                >
+                <Link variant="entity" href={instructor.profileHref} aria-label={"View profile for " + instructor.name}>
                   <Avatar name={instructor.name} photoSrc={instructor.photoSrc} />
                 </Link>
               ) : (
@@ -316,12 +312,7 @@ export function LearnerClassPage({
         focused ? (
           <PageHeader titleId={titleId} title={state.title} actions={headerActions} />
         ) : !participation ? (
-          <PageHeader
-            titleId={titleId}
-            title={state.title}
-            subtitle={state.description}
-            actions={headerActions}
-          >
+          <PageHeader titleId={titleId} title={state.title} subtitle={state.description} actions={headerActions}>
             {state.headerMetadata && <RecordFacts items={state.headerMetadata} variant="inline" />}
           </PageHeader>
         ) : (

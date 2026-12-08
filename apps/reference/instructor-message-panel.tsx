@@ -4,6 +4,7 @@ import {
   Button,
   Inline,
   Stack,
+  Surface,
   Typography,
   Notice,
   type ConversationMessage,
@@ -31,7 +32,11 @@ export function pilotWelcomeMessages(state: PilotState, sender: "learner" | "ins
       id: "reply-" + i,
       author: reply.sender === "learner" ? "Alex Morgan" : teacher,
       authorHref:
-        reply.sender === "instructor" ? "#/people/teacher" : sender === "instructor" ? "#" + personRecordPath("alex") : undefined,
+        reply.sender === "instructor"
+          ? "#/people/teacher"
+          : sender === "instructor"
+            ? "#" + personRecordPath("alex")
+            : undefined,
       body: reply.body,
       timeLabel: "Demo session",
       own: reply.sender === sender,
@@ -50,51 +55,53 @@ export function InstructorMessagePanel({
   onClose: () => void;
   storageFailed: boolean;
 }) {
-  const heading = useRef<HTMLHeadingElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
   const key = "dashboard:message-reply:welcome";
   const body = state.workDrafts[key]?.body ?? "";
   const messages = pilotWelcomeMessages(state, "learner");
   useEffect(() => {
-    heading.current?.focus({ preventScroll: true });
+    closeButton.current?.focus({ preventScroll: true });
   }, []);
   return (
-    <section aria-label="Instructor messages" className="min-w-0 p-4">
-      <Stack gap="standard">
-        <Inline justify="between" align="start">
-          <Stack gap="none">
-            <h2 ref={heading} tabIndex={-1} data-type="subheading" className="v7-type">
-              Message {instructorFor(state).name}
-            </h2>
-            <Typography variant="caption" tone="muted">
-              Private conversation
-            </Typography>
-          </Stack>
-          <Button variant="ghost" size="icon" aria-label="Close instructor messages" onClick={onClose}>
-            <X aria-hidden="true" />
-          </Button>
-        </Inline>
-        <ConversationThread messages={messages} presentation="reading" />
-        {storageFailed && <Notice tone="attention">Your message cannot be saved. Retry storage before sending.</Notice>}
-        <MessageComposer
-          compact
-          label="Reply"
-          value={{ subject: "", body }}
-          state={{ kind: "editing" }}
-          canSend={!storageFailed}
-          onChange={(value) =>
-            update({ ...state, workDrafts: writeWorkDraft(state.workDrafts, key, { body: value.body }) })
-          }
-          onSend={() => {
-            if (storageFailed || !body.trim()) return;
-            const next = sendPilotMessage(state, "learner", body);
-            update({
-              ...next,
-              messageWorkspace: markThreadRead(next.messageWorkspace, "learner", "welcome", next.replies.length + 1),
-              workDrafts: clearWorkDraft(next.workDrafts, key),
-            });
-          }}
-        />
-      </Stack>
+    <section aria-label="Instructor messages">
+      <Surface padding="standard">
+        <Stack gap="standard">
+          <Inline justify="between" align="start">
+            <Stack gap="none">
+              <Typography as="h2" variant="subheading">
+                Message {instructorFor(state).name}
+              </Typography>
+              <Typography variant="caption" tone="muted">
+                Private conversation
+              </Typography>
+            </Stack>
+            <Button ref={closeButton} variant="ghost" size="icon" aria-label="Close instructor messages" onClick={onClose}>
+              <X aria-hidden="true" />
+            </Button>
+          </Inline>
+          <ConversationThread messages={messages} presentation="reading" />
+          {storageFailed && <Notice tone="attention">Your message cannot be saved. Retry storage before sending.</Notice>}
+          <MessageComposer
+            compact
+            label="Reply"
+            value={{ subject: "", body }}
+            state={{ kind: "editing" }}
+            canSend={!storageFailed}
+            onChange={(value) =>
+              update({ ...state, workDrafts: writeWorkDraft(state.workDrafts, key, { body: value.body }) })
+            }
+            onSend={() => {
+              if (storageFailed || !body.trim()) return;
+              const next = sendPilotMessage(state, "learner", body);
+              update({
+                ...next,
+                messageWorkspace: markThreadRead(next.messageWorkspace, "learner", "welcome", next.replies.length + 1),
+                workDrafts: clearWorkDraft(next.workDrafts, key),
+              });
+            }}
+          />
+        </Stack>
+      </Surface>
     </section>
   );
 }
