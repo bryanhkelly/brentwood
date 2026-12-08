@@ -3135,7 +3135,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     page = (
       <LaunchConversation
         key={epoch}
-        section={"section" in route ? route.section : "overview"}
+        section={("section" in route ? route.section : undefined) ?? "overview"}
         state={state}
         update={update}
       />
