@@ -566,7 +566,7 @@ export function ReferenceCalendar({
   const suggestions = commonAvailability(participants, duration).slice(0, 8);
   function navigate(delta: number) {
     if (view === "month") {
-      const next = day(first);
+      const next = day(date.slice(0, 7) + "-01");
       next.setUTCMonth(next.getUTCMonth() + delta);
       setDate(key(next));
     } else {

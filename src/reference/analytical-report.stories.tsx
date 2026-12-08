@@ -99,8 +99,9 @@ export const ConnectedWorkspace:Story={render:()=> <ProductShell groups={[]} nav
  await expect(canvas.getByRole("button",{name:"Actions for Registrations by program"})).toHaveFocus();
  await expect(canvas.getByRole("table",{name:"Registrations by program exact values"})).toBeVisible();
  await userEvent.click(canvas.getByRole("button",{name:"Filters & details"}));
- await userEvent.click(explorer.getByRole("button",{name:"Filters",exact:true}));
- await userEvent.click(explorer.getByRole("button",{name:"Reset filters"}));
+ const reopenedExplorer=within(await canvas.findByRole("complementary",{name:"Analytical explorer"}));
+ await userEvent.click(reopenedExplorer.getByRole("button",{name:"Filters",exact:true}));
+ await userEvent.click(await reopenedExplorer.findByRole("button",{name:"Reset filters"}));
  await expect(canvas.getByRole("button",{name:"Digital skills",exact:true})).toHaveAttribute("aria-pressed","false");
 }};
 

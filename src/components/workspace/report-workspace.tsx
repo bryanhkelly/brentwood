@@ -167,6 +167,12 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
   const [mode, setMode] = useState<"filters"|"details">(filters ? "filters" : "details");
   const dock = useContext(SupplementalPanelContext);
   const [panePreference, setPanePreference] = useState<boolean | null>(null);
+  const occupied = dock?.occupied ?? false;
+  const [previousOccupied, setPreviousOccupied] = useState(occupied);
+  if (previousOccupied !== occupied) {
+    setPreviousOccupied(occupied);
+    if (occupied) setPanePreference(false);
+  }
   const [desktop, setDesktop] = useState(false);
   const paneToggle = useRef<HTMLButtonElement>(null);
   const paneId = useId();
@@ -180,9 +186,6 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
-  useEffect(() => {
-    if (dock?.occupied) setPanePreference(false);
-  }, [dock?.occupied]);
   useEffect(() => {
     if (detail && detail.activate !== false && detail.id !== priorDetail.current) {
       dock?.request(); setMode("details"); setPanePreference(true); setEvidence(null); setVisualEvidence(null);

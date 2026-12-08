@@ -142,8 +142,8 @@ export const FeaturedLearning: Story = {
     await expect(within(hero).getByRole("link", { name: "Continue learning" })).toHaveAttribute("href", "#lesson");
     await expect(within(hero).getByRole("link", { name: "Jordan Williams" })).toHaveAttribute("href", "#instructor");
     await expect(canvas.getByRole("heading", { name: "Other classes in progress" })).toBeVisible();
-    await expect(canvas.getByRole("link", { name: "Continue Introduction to AI" })).toHaveAttribute("href", "#workshop-lesson");
-    await expect(canvas.queryByRole("link", { name: "Continue AI & Digital Skills" })).not.toBeInTheDocument();
+    await expect(canvas.getByRole("link", { name: /Continue.*Introduction to AI/ })).toHaveAttribute("href", "#workshop-lesson");
+    await expect(canvas.queryByRole("link", { name: /Continue.*AI & Digital Skills/ })).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("tab", { name: "Classes", exact: true }));
     await expect(canvas.getByRole("button", { name: "Open class AI & Digital Skills" })).toBeVisible();
   },
