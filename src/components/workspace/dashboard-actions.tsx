@@ -109,7 +109,7 @@ export function DashboardTaskQueue({
                   <Button
                     variant="outline"
                     size="sm"
-                    className="self-start"
+                    className="self-end"
                     disabled={item.actionDisabled}
                     aria-label={(item.actionLabel ?? strings.dashboard.openTask) + ": " + item.title}
                     onClick={() => onOpen(item.id)}
