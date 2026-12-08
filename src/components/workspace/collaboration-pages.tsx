@@ -1,4 +1,6 @@
 import { useId, type ComponentProps, type ReactNode } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Tooltip } from "../ui/tooltip";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
@@ -322,8 +324,6 @@ export function CalendarPage(props: CalendarPageProps) {
       <PageHeader
         title="Calendar"
         titleId={id}
-        eyebrow="Workspace"
-        subtitle={props.context}
         actions={ready ? props.actions : undefined}
       />
       <Stack gap="relaxed" className="mt-6">
@@ -338,30 +338,46 @@ export function CalendarPage(props: CalendarPageProps) {
             {props.state.kind === "ready" && (
               <>
                 {props.state.partial && <Notice tone="attention">{props.state.partial}</Notice>}
-                <Inline justify="between" align="end">
-                  <Stack gap="compact">
-                    <Typography as="h2" variant="section">
-                      {props.period}
-                    </Typography>
-                    <Typography variant="caption" tone="muted">
-                      {props.timezone}
-                    </Typography>
-                  </Stack>
-                  <Inline>
-                    {props.onToday && (
-                      <Button variant="outline" onClick={props.onToday}>
-                        Today
-                      </Button>
-                    )}
-                    <Button variant="outline" disabled={!props.onPrevious} onClick={props.onPrevious}>
-                      Previous
-                    </Button>
-                    <Button variant="outline" disabled={!props.onNext} onClick={props.onNext}>
-                      Next
-                    </Button>
+                <Stack gap="compact">
+                  <Inline justify="between" align="center">
+                    <Inline align="center" gap="compact">
+                      {props.onToday && (
+                        <Button variant="outline" onClick={props.onToday}>
+                          Today
+                        </Button>
+                      )}
+                      <Tooltip content="Previous period" describe={false}>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label="Previous"
+                          disabled={!props.onPrevious}
+                          onClick={props.onPrevious}
+                        >
+                          <ChevronLeft aria-hidden="true" className="rtl:-scale-x-100" />
+                        </Button>
+                      </Tooltip>
+                      <Tooltip content="Next period" describe={false}>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label="Next"
+                          disabled={!props.onNext}
+                          onClick={props.onNext}
+                        >
+                          <ChevronRight aria-hidden="true" className="rtl:-scale-x-100" />
+                        </Button>
+                      </Tooltip>
+                      <Typography as="h2" variant="section">
+                        {props.period}
+                      </Typography>
+                    </Inline>
                     {props.filters}
                   </Inline>
-                </Inline>
+                  <Typography variant="caption" tone="muted">
+                    {props.timezone} · {props.context}
+                  </Typography>
+                </Stack>
                 <div className={props.sidebar ? "grid min-w-0 gap-4 lg:grid-cols-[15rem_minmax(0,1fr)]" : "min-w-0"}>
                   {props.sidebar && <aside aria-label="Calendar sources">{props.sidebar}</aside>}
                   <div className="min-w-0">
