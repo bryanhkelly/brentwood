@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { CredentialControls } from "./credential-controls";
-import { CompletionPage, DiscoveryPage, NotFoundPage, PersonalActivityPage } from "@becomuna/brentwood";
-import { pilotLessons } from "../../src/reference/fixtures/pilot-learning";
+import { Button, CompletionPage, Field, Grid, Input, NotFoundPage, PageFrame, PageHeader, PersonalActivityPage, Stack, StatusBadge, Typography } from "@becomuna/brentwood";
+import { LearningOfferingCard } from "./community-cards";
+import { LearningActions } from "./learning-discovery";
+import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
 import { classPath, routes } from "./routes";
-import { ecosystemOfferings, demoRegistrationPath } from "./ecosystem-state";
+import { ecosystemOfferings, demoRegistrationPath, toggleSavedLearning, type DemoOffering } from "./ecosystem-state";
 import {
   leadershipEvidence,
   leadershipRequirements,
@@ -32,6 +34,7 @@ export function LearningOperations({ state, update, go, kind, leadership = false
   const [versionId, selectVersion] = useState("completion-1");
   const [prior, selectPrior] = useState<number | undefined>();
   const [actor, setActor] = useState("reference-issuer");
+  const [query, setQuery] = useState("");
   if (kind === "completion") {
     const scoped = offeringId ? offeringCompletion(state, offeringId) : undefined;
     if (scoped && !scoped.offering)
@@ -119,33 +122,80 @@ export function LearningOperations({ state, update, go, kind, leadership = false
       />
     );
   }
+  const pilot: DemoOffering = {
+    id: pilotClass.id,
+    title: pilotClass.title,
+    description: pilotClass.description,
+    organization: "Community Learning Network",
+    site: "Community Learning Center",
+    delivery: pilotClass.delivery,
+    capacity: 0,
+    admission: "direct",
+    lessons: pilotLessons.map((lesson) => lesson.title),
+  };
+  const offerings = [pilot, ...ecosystemOfferings(state.networkDistribution, state.curriculum.versions)];
+  const visible = offerings.filter((offering) =>
+    [offering.title, offering.description, offering.organization, offering.site, offering.delivery]
+      .join(" ")
+      .toLowerCase()
+      .includes(query.trim().toLowerCase()),
+  );
+  const saved = state.savedLearning?.dashboard ?? [];
   return (
-    <DiscoveryPage
-      offering="AI & Digital Skills"
-      description="Four-session noncredit workshop"
-      registrationOpen={state.launch.enrollment}
-      onOpen={() => go(kind === "catalog" ? routes.course.path : routes.program.path)}
-      onRegister={() => go(routes.registration.path)}
-      additionalOfferings={ecosystemOfferings(state.networkDistribution, state.curriculum.versions).map((offering) => {
-        const registered = Object.hasOwn(state.ecosystem, offering.id);
-        return {
-          id: offering.id,
-          offering: offering.title,
-          description: offering.organization + " · " + offering.site + " · " + offering.description,
-          registrationOpen: offering.admission === "direct" && !registered,
-          registrationLabel: registered
-            ? "Enrolled"
-            : offering.admission === "guardian"
-              ? "Guardian consent required"
-              : offering.admission === "application"
-                ? state.academicAdmissions[offering.id] === "submitted"
-                  ? "Awaiting institutional review"
-                  : "Admission review required"
-                : "Open",
-          onOpen: () => go(registered ? classPath(offering.id) : demoRegistrationPath(offering.id)),
-          onRegister: () => go(demoRegistrationPath(offering.id)),
-        };
-      })}
-    />
+    <PageFrame width="wide">
+      <PageHeader title="Discover" description="Explore available learning opportunities." />
+      <Stack gap="relaxed">
+        <Field label="Find a class">
+          <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Class, topic or institution" />
+        </Field>
+        {visible.length === 0 && <Typography tone="muted">No matching learning opportunities.</Typography>}
+        <Grid columns={3}>
+          {visible.map((offering) => {
+            const isPilot = offering.id === pilot.id;
+            const registered = !isPilot && Object.hasOwn(state.ecosystem, offering.id);
+            const registrationOpen = isPilot ? state.launch.enrollment : offering.admission === "direct" && !registered;
+            const label = registered
+              ? "Enrolled"
+              : isPilot
+                ? registrationOpen ? "Open" : "Closed"
+                : offering.admission === "guardian"
+                  ? "Guardian consent required"
+                  : offering.admission === "application"
+                    ? state.academicAdmissions[offering.id] === "submitted"
+                      ? "Awaiting institutional review"
+                      : "Admission review required"
+                    : "Open";
+            const destination = isPilot
+              ? kind === "catalog" ? routes.course.path : routes.program.path
+              : registered ? classPath(offering.id) : demoRegistrationPath(offering.id);
+            return (
+              <LearningOfferingCard
+                key={offering.id}
+                offering={offering}
+                href={"#" + destination}
+                status={<StatusBadge tone={registered ? "success" : "info"}>{label}</StatusBadge>}
+                headerActions={
+                  <LearningActions
+                    id={offering.id}
+                    saved={saved.includes(offering.id)}
+                    onToggle={(id) => update({ ...state, savedLearning: toggleSavedLearning(state.savedLearning ?? {}, "dashboard", id) })}
+                    iconOnly
+                    showDetails={false}
+                  />
+                }
+                actions={
+                  <Button
+                    disabled={!registered && !registrationOpen}
+                    onClick={() => go(registered ? destination : isPilot ? routes.registration.path : demoRegistrationPath(offering.id))}
+                  >
+                    {registered ? "Open class" : "Register"}
+                  </Button>
+                }
+              />
+            );
+          })}
+        </Grid>
+      </Stack>
+    </PageFrame>
   );
 }
