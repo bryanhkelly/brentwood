@@ -1794,6 +1794,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             href: "#" + routes.discovery.path,
           },
         ]}
+        discovery={
+          <AdultLearningRail
+            section="discovery"
+            state={state}
+            persona={activeRole}
+            onToggle={toggleSaved}
+            internal={internalShare}
+          />
+        }
         contextRail={
           <>
             <DashboardPanel
