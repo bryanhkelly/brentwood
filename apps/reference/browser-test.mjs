@@ -1668,9 +1668,9 @@ try {
   await page.getByRole("button", { name: "Issue completion achievement" }).click();
   await page.reload();
   await page.getByRole("table", { name: "Achievement issuance history" }).waitFor();
-  // Explicitly return to the learner before opening their personal wallet.
-  await page.goto(origin + "/#/");
-  await page.goto(origin + "/#/learning/credentials");
+  // The completion workspace has an explicit transition to the learner's wallet.
+  await page.getByRole("button", { name: "Learner credentials", exact: true }).click();
+  await page.waitForURL("**/#/learning/credentials?workspace=dashboard");
   await page.getByText("Noncredit workshop completion", { exact: true }).waitFor();
   await verifySurface("confirmed-completion");
   await page.goto(origin + "/#/completion");
@@ -1684,17 +1684,17 @@ try {
   await page.getByLabel("Credential version to issue").selectOption("definition-1-1");
   await page.getByLabel("Simulated credential responsibility").selectOption("reference-issuer");
   await page.getByRole("button", { name: "Issue completion achievement" }).click();
-  // Explicitly return to the learner before opening their personal wallet.
-  await page.goto(origin + "/#/");
-  await page.goto(origin + "/#/learning/credentials");
+  // The completion workspace has an explicit transition to the learner's wallet.
+  await page.getByRole("button", { name: "Learner credentials", exact: true }).click();
+  await page.waitForURL("**/#/learning/credentials?workspace=dashboard");
   await page.getByText("Digital skills badge", { exact: true }).waitFor();
   await page.goto(origin + "/#/completion");
   await page.getByLabel("Simulated credential responsibility").selectOption("reference-revoker");
   await page.getByLabel("Revocation reason").fill("Issuer correction");
   await page.getByRole("button", { name: "Revoke award 2" }).click();
-  // Explicitly return to the learner before opening their personal wallet.
-  await page.goto(origin + "/#/");
-  await page.goto(origin + "/#/learning/credentials");
+  // The completion workspace has an explicit transition to the learner's wallet.
+  await page.getByRole("button", { name: "Learner credentials", exact: true }).click();
+  await page.waitForURL("**/#/learning/credentials?workspace=dashboard");
   await page.getByRole("article").filter({ hasText: "Digital skills badge" }).getByText("Revoked").waitFor();
 
   await page.getByRole("button", { name: "Account menu" }).click();
@@ -1894,7 +1894,8 @@ try {
   await page.goto(origin + "/#/completion/demo-leadership");
   await page.getByRole("button", { name: "Confirm noncredit completion" }).click();
   await page.getByRole("button", { name: "Issue completion achievement" }).click();
-  await page.goto(origin + "/#/learning/credentials");
+  await page.getByRole("button", { name: "Learner credentials", exact: true }).click();
+  await page.waitForURL("**/#/learning/credentials?workspace=dashboard");
   await page.getByText("National leadership training completion", { exact: true }).waitFor();
   await page.reload();
   await page.getByText("National leadership training completion", { exact: true }).waitFor();
@@ -2025,7 +2026,8 @@ try {
   await page.goto(origin + "/#/completion/demo-ministry");
   await page.getByRole("button", { name: "Confirm noncredit completion" }).click();
   await page.getByRole("button", { name: "Issue completion achievement" }).click();
-  await page.goto(origin + "/#/learning/credentials");
+  await page.getByRole("button", { name: "Learner credentials", exact: true }).click();
+  await page.waitForURL("**/#/learning/credentials?workspace=dashboard");
   await page.getByText("Fictional noncredit ministry certificate", { exact: true }).waitFor();
   await page.reload();
   await page.getByText("Fictional noncredit ministry certificate", { exact: true }).waitFor();
@@ -2039,7 +2041,8 @@ try {
   await page.goto(origin + "/#/completion/network-local");
   await page.getByRole("button", { name: "Confirm noncredit completion" }).click();
   await page.getByRole("button", { name: "Issue completion achievement" }).click();
-  await page.goto(origin + "/#/learning/credentials");
+  await page.getByRole("button", { name: "Learner credentials", exact: true }).click();
+  await page.waitForURL("**/#/learning/credentials?workspace=dashboard");
   await page.getByText("Local digital-skills achievement", { exact: true }).waitFor();
   await page.goto(origin + "/#/intelligence");
   await page.getByText("National initiative completions: 3", { exact: true }).waitFor();

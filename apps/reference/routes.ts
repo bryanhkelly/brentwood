@@ -735,6 +735,13 @@ export function resolveRoute(path: string) {
     return { kind: "messages", threadId: messageThread, ...classContext } as const;
   if (recordPath === routes.assessmentAttempt.path) return { kind: "assessmentAttempt", ...classContext } as const;
   const selectedRecord = new URLSearchParams(recordQuery).get("record");
+  if (recordPath === routes.credentials.path && new URLSearchParams(recordQuery).get("workspace") === "dashboard") {
+    return {
+      kind: "credentials",
+      workspace: "dashboard",
+      ...(selectedRecord && /^[a-zA-Z0-9_-]{1,180}$/.test(selectedRecord) ? { learnerRecordId: selectedRecord } : {}),
+    } as const;
+  }
   if (selectedRecord && /^[a-zA-Z0-9_-]{1,180}$/.test(selectedRecord)) {
     if (recordPath === routes.grades.path) return { kind: "grades", learnerRecordId: selectedRecord } as const;
     if (recordPath === routes.records.path) return { kind: "records", learnerRecordId: selectedRecord } as const;
@@ -974,7 +981,7 @@ export function resolveRoute(path: string) {
   if (path === "/family/report-cards") return { kind: "reportCards", family: true } as const;
   if (path === routes.records.path) return { kind: "records" } as const;
   if (path === routes.reportCards.path) return { kind: "reportCards" } as const;
-  if (path === routes.credentials.path) return { kind: "credentials" } as const;
+  if (recordPath === routes.credentials.path) return { kind: "credentials" } as const;
   if (path === routes.familyRecords.path) return { kind: "familyRecords" } as const;
   if (path === routes.messages.path) return { kind: "messages" } as const;
   if (path === routes.notifications.path) return { kind: "notifications" } as const;

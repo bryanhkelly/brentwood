@@ -101,7 +101,7 @@ export function LearningOperations({ state, update, go, kind, leadership = false
         onRequestCorrection={(reason) => save(requestCompletionCorrection(current, reason))}
         onApproveCorrection={() => save(approveCompletionCorrection(current))}
         onApplyCorrection={() => save(applyCompletionCorrection(current, completed))}
-        onOpenWallet={() => go(routes.credentials.path)}
+        onOpenWallet={() => go(routes.credentials.path + "?workspace=dashboard")}
       />
     );
   }
