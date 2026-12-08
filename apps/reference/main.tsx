@@ -3484,7 +3484,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             {activeRole === "platform" && <SystemAnnouncementManager model={systemAnnouncements} />}
             <Tooltip content="Ask, find or get help (Ctrl/Cmd+K to find)" describe={false}>
               <Button
-                variant="secondary"
+                variant={askOpen || route.kind === "assistant" ? "secondary" : "ghost"}
                 size="icon"
                 ref={askLauncher}
                 aria-label="Ask"
