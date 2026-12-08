@@ -143,7 +143,7 @@ export function LearningOperations({ state, update, go, kind, leadership = false
   const saved = state.savedLearning?.dashboard ?? [];
   return (
     <PageFrame width="wide">
-      <PageHeader title="Discover" description="Explore available learning opportunities." />
+      <PageHeader title="Discover" subtitle="Explore available learning opportunities." />
       <Stack gap="relaxed">
         <Field label="Find a class">
           <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Class, topic or institution" />
