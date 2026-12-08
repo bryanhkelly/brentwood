@@ -577,6 +577,26 @@ export function personRecordPath(id: string) {
   return "/people/record/" + encodeURIComponent(id);
 }
 
+const myLearningSections = [
+  "overview",
+  "classes",
+  "achievements",
+  "goals",
+  "programs",
+  "skills",
+  "portfolio",
+  "history",
+  "discover",
+  "shared-with-me",
+  "saved",
+] as const;
+
+export function myLearningSectionPath(section: string) {
+  return section !== "overview" && myLearningSections.some((item) => item === section)
+    ? routes.learning.path + "?section=" + encodeURIComponent(section)
+    : routes.learning.path;
+}
+
 export type LearnerRecordKind = "grades" | "records" | "reportCards" | "credentials";
 
 export function learnerRecordPath(kind: LearnerRecordKind, id?: string, family = false) {
@@ -851,7 +871,10 @@ export function resolveRoute(path: string) {
       classId: personalClass[1]!,
       lesson: new URLSearchParams(personalClass[2]).get("lesson") ?? undefined,
     } as const;
-  if (path === routes.learning.path) return { kind: "learning" } as const;
+  if (recordPath === routes.learning.path) {
+    const section = myLearningSections.find((item) => item === new URLSearchParams(recordQuery).get("section"));
+    return section ? ({ kind: "learning", section } as const) : ({ kind: "learning" } as const);
+  }
   if (path === routes.family.path) return { kind: "family" } as const;
   if (recordPath === routes.familyMembers.path)
     return { kind: "familyMembers", learnerId: new URLSearchParams(recordQuery).get("learner") ?? undefined } as const;

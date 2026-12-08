@@ -5,7 +5,7 @@ import { discoverCommunityEvents } from "./community-discovery";
 import { learningRecommendationReason, personalLearningRecommendations, publicLearningPath } from "./ecosystem-state";
 import type { Persona } from "./persona";
 import { offeringProfileBrand } from "./profile-brand";
-import { accountSectionPath, calendarPath, communityEventPath, routes } from "./routes";
+import { accountSectionPath, calendarPath, communityEventPath, myLearningSectionPath, routes } from "./routes";
 import type { PilotState } from "./state";
 
 const referenceDate = "2026-12-06";
@@ -110,7 +110,7 @@ export function AdultLearningRail({
       <DashboardPreviewList items={scheduled} emptyMessage="No upcoming commitments." />
     </DashboardPanel>
   ) : (
-    <DashboardPanel title="Discover learning" action={<Link href={"#" + routes.learning.path}>Explore</Link>}>
+    <DashboardPanel title="Discover learning" action={<Link href={"#" + myLearningSectionPath("discover")}>Explore</Link>}>
       <Stack gap="compact">
         <DashboardPreviewList
           presentation="cards"

@@ -41,6 +41,9 @@ export type MyLearningPageProps = {
   overview?: ReactNode;
   achievements?: ReactNode;
   sections?: readonly ContentTab[];
+  /** Optional owner-controlled section for shareable navigation and history. */
+  section?: string;
+  onSectionChange?: (section: string) => void;
   learnerName?: string;
   onRetry?: () => void;
   onOpen: (id: string) => void;
@@ -58,12 +61,18 @@ export function MyLearningPage({
   overview,
   achievements,
   sections,
+  section,
+  onSectionChange,
   learnerName,
   onRetry,
   onOpen,
 }: MyLearningPageProps) {
   const titleId = useId();
-  const [selected, setSelected] = useState("overview");
+  const [localSection, setLocalSection] = useState("overview");
+  const requestedSection = section ?? localSection;
+  const selected = ["overview", "classes", ...(sections ?? []).map((tab) => tab.id)].includes(requestedSection)
+    ? requestedSection
+    : "overview";
   const [filter, setFilter] = useState<"all" | "active" | "completed">("all");
   const completed = classes.filter((item) => item.status.label === "Completed");
   const active = classes.filter((item) => item.status.label === "In progress");
@@ -163,7 +172,7 @@ export function MyLearningPage({
           <ContentTabs
             label="My Learning sections"
             selected={selected}
-            onChange={setSelected}
+            onChange={onSectionChange ?? setLocalSection}
             tabs={[
               { id: "overview", label: "Overview", content: summary },
               { id: "classes", label: "Classes", content: collection },

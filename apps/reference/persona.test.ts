@@ -327,3 +327,16 @@ test("community schedule presentation preserves Pacific calendar dates and twelv
     "Wed, Dec 9, 2026 · 10:00 AM – 11:00 AM Pacific",
   );
 });
+
+
+test("My Learning section URLs preserve role context and reject unknown sections", async () => {
+  const { myLearningSectionPath } = await import("./routes.ts");
+  assert.equal(myLearningSectionPath("overview"), routes.learning.path);
+  assert.equal(myLearningSectionPath("unknown"), routes.learning.path);
+  const path = myLearningSectionPath("achievements");
+  assert.deepEqual(resolveRoute(path), { kind: "learning", section: "achievements" });
+  assert.equal(routePersona(resolveRoute(path)), undefined);
+  assert.equal(currentPrimaryPath("adult", path), routes.learning.path);
+  assert.deepEqual(resolveRoute("/learning?section=unknown"), { kind: "learning" });
+  assert.equal(pageArrivalKey(path), pageArrivalKey(routes.learning.path));
+});

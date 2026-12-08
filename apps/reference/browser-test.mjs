@@ -378,6 +378,11 @@ try {
     await page.setViewportSize({ width: 1440, height: 900 });
     await discover.getByRole("link", { name: "Explore", exact: true }).click();
     await page.getByRole("heading", { name: "My Learning", exact: true }).waitFor();
+    await page.waitForURL("**/#/learning?section=discover");
+    await page.getByRole("tab", { name: "Explore", exact: true, selected: true }).waitFor();
+    await page.reload();
+    await page.getByRole("tab", { name: "Explore", exact: true, selected: true }).waitFor();
+    await page.getByRole("tab", { name: "Overview", exact: true }).click();
     if (route === "/adult") {
       const recommendations = page.getByRole("region", { name: "Recommended for you", exact: true });
       const workshop = recommendations

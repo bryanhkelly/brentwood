@@ -81,6 +81,7 @@ import {
   educatorClassPath,
   enrollmentPath,
   learnerRecordPath,
+  myLearningSectionPath,
   onboardingPaths,
   resolveRoute,
   routes,
@@ -196,7 +197,6 @@ import { WebsiteBrandExample, PublishedWebsiteExample } from "../../src/referenc
 import { LaunchExample } from "../../src/reference/fixtures/launch-example";
 import { exampleClassArtwork, examplePortrait } from "../../src/reference/fixtures/example-record-images";
 import {
-  attendanceFor,
   completeActivity,
   initialState,
   instructorFor,
@@ -258,7 +258,7 @@ function learnerMomentum({
     completedActivities: classes.reduce((sum, entry) => sum + entry.progress.value, 0),
     completedClasses: classes.filter(({ progress }) => progress.max > 0 && progress.value === progress.max).length,
     earnedBadges: credentials
-      .filter((record) => record.kind === "digital_badge" && record.status.label === "Confirmed")
+      .filter((record) => record.kind === "digital_badge" && ["Confirmed", "Issued"].includes(record.status.label))
       .map((record) => ({ ...record, href: credentialHref(record.id) })),
     upcoming: [
       ...pendingBadges.map((badge) => ({
@@ -1219,7 +1219,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     accountValues,
     notificationClock,
   );
-  const attendance = attendanceFor(state, "alex");
   const item = {
     id: pilotClass.id,
     href: "#" + classPath(pilotClass.id),
@@ -1905,6 +1904,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       <MyLearningPage
         key={activeRole}
         learnerName={identity.name}
+        section={"section" in route ? route.section : "overview"}
+        onSectionChange={(section) => navigate(myLearningSectionPath(section))}
         classes={personalClasses}
         resume={personalResume}
         achievements={achievementCollection}
@@ -1923,6 +1924,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           </Stack>
         }
         sections={[
+          { id: "achievements", label: "Achievements", content: achievementCollection },
           ...(["adult", "olderAdult", "teaching"].includes(activeRole)
             ? [
                 {
