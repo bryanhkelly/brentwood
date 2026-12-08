@@ -1,7 +1,8 @@
 import {
   ActionFooter,
+  AssistantMessage,
   Button,
-  GuidedSetupShell,
+  DashboardLayout,
   Link,
   Notice,
   PageFrame,
@@ -22,7 +23,6 @@ import { clearWorkDraft, writeWorkDraft } from "./work-drafts";
 import type { PilotState } from "./state";
 
 const key = "registrar:enrollment-policy:community";
-const labels = ["Participation", "Requirements", "Review"] as const;
 
 export function EnrollmentPolicy({
   state,
@@ -48,17 +48,14 @@ export function EnrollmentPolicy({
     sponsor: working?.sponsor ?? saved.sponsor,
     registrationRequirements: working?.requirements ?? saved.registrationRequirements,
   };
-  const step = setup && working?.step === "2" ? 2 : setup && working?.step === "1" ? 1 : 0;
-  const fundingReady = plan.funding === "free" || (plan.funding === "sponsored" && !!plan.sponsor.trim());
   const ready = validLaunchFunding(restoreOperationsPlan(plan));
-  function draft(next: LaunchOperationsPlan, nextStep = step) {
+  function draft(next: LaunchOperationsPlan) {
     update({
       ...state,
       workDrafts: writeWorkDraft(state.workDrafts, key, {
         funding: next.funding,
         sponsor: next.sponsor,
         requirements: next.registrationRequirements,
-        step: String(nextStep),
       }),
     });
   }
@@ -71,90 +68,67 @@ export function EnrollmentPolicy({
     });
     go(returnPath);
   }
-  const fields = (
-    <EnrollmentPolicyFields
-      plan={plan}
-      onChange={draft}
-      section={setup ? (step === 0 ? "funding" : "requirements") : "all"}
-    />
-  );
-  const review = (
-    <RecordFacts
-      items={[
-        {
-          label: "Funding",
-          value: plan.funding === "sponsored" ? "Sponsor-funded · " + plan.sponsor : "Free community program",
-        },
-        { label: "Requirements", value: plan.registrationRequirements },
-      ]}
-    />
-  );
   return (
-    <PageFrame width="reading">
-      <PageHeader
-        title={setup ? "Set up enrollment" : "Enrollment settings"}
-        subtitle="Community learning · Participation and registration policy"
-      />
-      <Stack gap="relaxed">
-        {state.launch.enrollment && (
-          <Notice tone="attention">
-            Changing an approved policy can invalidate current readiness and close registration until reviewed again.
-          </Notice>
-        )}
-        {setup ? (
-          <GuidedSetupShell
-            title="Enrollment setup"
-            showHeader={false}
-            steps={labels.map((title, index) => ({
-              id: String(index),
-              title,
-              status: index === step ? "current" : index < step ? "complete" : "upcoming",
-            }))}
-          >
-            <Stack gap="relaxed">
-              <Typography as="h2" variant="section">
-                {labels[step]}
+    <PageFrame width="wide">
+      <DashboardLayout
+        composition="contextual"
+        primary={
+          <Stack gap="relaxed">
+            <PageHeader
+              eyebrow="Enrollment"
+              title={setup ? "Let’s make joining easy." : "Enrollment settings"}
+              subtitle="Tell us how participation will work, who will fund it and what learners need to know before registering."
+            />
+            {state.launch.enrollment && (
+              <Notice tone="attention">
+                Changing an approved policy can invalidate current readiness and close registration until reviewed again.
+              </Notice>
+            )}
+            {setup && (
+              <AssistantMessage
+                author="assistant"
+                body="Will your programs be free to participants or funded by a sponsor? Tell me about any additional registration requirements, eligibility or support."
+              />
+            )}
+            <EnrollmentPolicyFields plan={plan} onChange={draft} />
+            <ActionFooter>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  update({ ...state, workDrafts: clearWorkDraft(state.workDrafts, key) });
+                  go(returnPath);
+                }}
+              >
+                Discard changes
+              </Button>
+              <Button disabled={!ready} onClick={save}>
+                Save enrollment policy
+              </Button>
+            </ActionFooter>
+            <Link href={"#" + returnPath}>Return to operations</Link>
+          </Stack>
+        }
+        rail={
+          <Panel title="Your enrollment plan" description="A live view of the policy you are preparing.">
+            <Stack>
+              <RecordFacts
+                items={[
+                  {
+                    label: "Funding",
+                    value: plan.funding === "sponsored"
+                      ? "Sponsor-funded · " + (plan.sponsor || "Sponsor not yet identified")
+                      : plan.funding === "free" ? "Free community program" : "Not yet selected",
+                  },
+                  { label: "Requirements", value: plan.registrationRequirements || "Not yet provided" },
+                ]}
+              />
+              <Typography as="p" variant="caption" tone="muted">
+                Private browser-local draft. Saving policy does not independently authorize or open registration.
               </Typography>
-              {step === 2 ? review : fields}
-              <ActionFooter layout="step">
-                <Button variant="outline" onClick={() => (step > 0 ? draft(plan, step - 1) : go(returnPath))}>
-                  {step > 0 ? "Back" : "Save and exit"}
-                </Button>
-                <Button
-                  disabled={step === 0 ? !fundingReady : !ready}
-                  onClick={() => (step === 2 ? save() : draft(plan, step + 1))}
-                >
-                  {step === 2 ? "Save enrollment policy" : "Continue"}
-                </Button>
-              </ActionFooter>
-            </Stack>
-          </GuidedSetupShell>
-        ) : (
-          <Panel title="Participation and requirements">
-            <Stack gap="relaxed">
-              {fields}
-              <ActionFooter>
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    update({ ...state, workDrafts: clearWorkDraft(state.workDrafts, key) });
-                    go(returnPath);
-                  }}
-                >
-                  Discard changes
-                </Button>
-                <Button disabled={!ready} onClick={save}>
-                  Save enrollment policy
-                </Button>
-              </ActionFooter>
             </Stack>
           </Panel>
-        )}
-        <Typography as="p" tone="muted" variant="caption">
-          The draft is stored in this browser. Saving policy does not independently authorize or open registration.
-        </Typography>
-        <Link href={"#" + returnPath}>Return to operations</Link>
-      </Stack>
+        }
+      />
     </PageFrame>
   );
 }

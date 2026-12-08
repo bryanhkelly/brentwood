@@ -2,21 +2,16 @@ import { useState } from "react";
 import {
   ActionDialog,
   Button,
-  Field,
-  GuidedSetupProgress,
+  ConversationQuestion,
   RecordFacts,
-  SelectionCard,
   Stack,
-  Textarea,
   Typography,
 } from "@becomuna/brentwood";
 import type { PilotState } from "./state";
 import { clearWorkDraft, writeWorkDraft } from "./work-drafts";
 import { intakeRecord, intakeSpec, type IntakeKey } from "./intake-records";
 
-/** Contextual decisions share progress, persisted drafts and one final domain mutation.
- * Structured intake adds a requirements step; simple decisions remain two steps.
- */
+/** Conversational intake and explicit review share the existing domain mutation and evidence rules. */
 export function GuidedDecision({
   state,
   update,
@@ -46,18 +41,15 @@ export function GuidedDecision({
   const note = draft?.reason ?? "";
   const checks = (draft?.evidence ?? "").split("\n");
   const evidence = intakeRecord(draftKey, note, checks);
-  const lastStep = spec ? 2 : 1;
-  // A previous two-step draft must not skip newly required intake evidence.
-  const step = draft?.step === "2" && spec && evidence ? 2 : draft?.step === "1" || draft?.step === "2" ? 1 : 0;
-  const reviewing = step === lastStep;
-  const valid = !spec || step === 0 || !!evidence;
+  const reviewing = spec ? draft?.step === "2" && !!evidence : draft?.step === "1";
+  const valid = !spec || !!evidence;
   function save(fields: Record<string, string>) {
     update({ ...state, workDrafts: writeWorkDraft(state.workDrafts, draftKey, fields) });
   }
   function confirm() {
     if (disabled || !valid) return;
     if (!reviewing) {
-      save({ step: String(step + 1) });
+      save({ step: spec ? "2" : "1" });
       return;
     }
     const next = apply(state);
@@ -68,7 +60,6 @@ export function GuidedDecision({
     });
     setOpen(false);
   }
-  const labels = spec ? ["Details", "Requirements", "Review and confirm"] : ["Details", "Review and confirm"];
   return (
     <>
       <Button disabled={disabled} onClick={() => setOpen(true)}>
@@ -78,49 +69,36 @@ export function GuidedDecision({
         open={open && !disabled}
         title={title}
         description={
-          reviewing ? consequence : "Review the details and complete any required preparation before continuing."
+          reviewing ? consequence : "Tell me what we should know about this decision. Share your notes and review the relevant requirements."
         }
-        confirmLabel={reviewing ? confirmLabel : "Continue"}
+        confirmLabel={reviewing ? confirmLabel : spec ? "Review details" : "Continue"}
         confirmDisabled={!valid}
         onConfirm={confirm}
         onClose={() => setOpen(false)}
       >
         <Stack>
-          <GuidedSetupProgress
-            steps={labels.map((label, index) => ({
-              id: String(index),
-              title: label,
-              status: index === step ? "current" : index < step ? "complete" : "upcoming",
-            }))}
-          />
-          {(!spec || step === 0 || reviewing) && <RecordFacts items={facts} />}
-          {spec && step === 1 && (
-            <Stack>
-              <Field label={spec.noteLabel} required>
-                <Textarea
-                  rows={3}
-                  maxLength={1000}
-                  value={note}
-                  onChange={(event) => save({ reason: event.target.value })}
-                />
-              </Field>
-              {spec.checks.map((check) => (
-                <SelectionCard
-                  key={check}
-                  kind="checkbox"
-                  title={check}
-                  checked={checks.includes(check)}
-                  onChange={(checked) =>
-                    save({
-                      evidence: (checked
-                        ? [...checks.filter(Boolean), check]
-                        : checks.filter((item) => item !== check)
-                      ).join("\n"),
-                    })
-                  }
-                />
-              ))}
-            </Stack>
+          <RecordFacts items={facts} />
+          {spec && !reviewing && (
+            <ConversationQuestion
+              question="What should we know before making this decision?"
+              detailLabel={spec.noteLabel}
+              detailRequired
+              detailLimit={1000}
+              detailFirst
+              detail={note}
+              onDetailChange={(reason) => save({ reason, step: "0" })}
+              choices={spec.checks.map((check) => ({ id: check, title: check }))}
+              selected={checks}
+              onSelection={(id, checked) =>
+                save({
+                  step: "0",
+                  evidence: (checked
+                    ? [...checks.filter(Boolean), id]
+                    : checks.filter((item) => item !== id)
+                  ).join("\n"),
+                })
+              }
+            />
           )}
           {spec && reviewing && evidence && (
             <RecordFacts
@@ -130,13 +108,13 @@ export function GuidedDecision({
               ]}
             />
           )}
-          {step > 0 && (
-            <Button type="button" variant="outline" onClick={() => save({ step: String(step - 1) })}>
-              {step === 1 ? "Back to details" : "Back to requirements"}
+          {reviewing && (
+            <Button type="button" variant="outline" onClick={() => save({ step: "0" })}>
+              Edit details
             </Button>
           )}
           <Typography as="p" variant="caption" tone="muted">
-            Demonstration only. Use fictional preparation notes. Closing saves your progress; no decision is recorded
+            Demonstration only. Use fictional preparation notes. Closing saves your draft; no decision is recorded
             until confirmation.
           </Typography>
         </Stack>
