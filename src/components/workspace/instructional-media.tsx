@@ -23,6 +23,7 @@ export function InstructionalMedia({
   onActivate,
   videoRef,
   presentation = "standard",
+  showTitle = true,
   controls = true,
   muted,
   onPlay,
@@ -38,6 +39,8 @@ export function InstructionalMedia({
   videoRef?: Ref<HTMLVideoElement>;
   /** Learning presentation only; delivery and media state remain caller-owned. */
   presentation?: "standard" | "learning";
+  /** Suppress a redundant visible title when the classroom already presents it. */
+  showTitle?: boolean;
   /** Facilitator-controlled playback can disable independent seeking. */
   controls?: boolean;
   muted?: boolean;
@@ -49,9 +52,11 @@ export function InstructionalMedia({
   return (
     <section aria-label={title} className="min-w-0">
       <Stack gap="standard">
-        <Typography as="h3" variant="subheading">
-          {title}
-        </Typography>
+        {showTitle && (
+          <Typography as="h3" variant="subheading">
+            {title}
+          </Typography>
+        )}
         {/* Caption tracks come from state.captions; the rule cannot see a mapped list. */}
         {state.kind === "ready" ? (
           // eslint-disable-next-line jsx-a11y/media-has-caption
@@ -86,26 +91,29 @@ export function InstructionalMedia({
             {strings.media.videoUnsupported}
           </video>
         ) : (
-          <Surface tone="subtle" padding="relaxed">
+          <Surface
+            tone={presentation === "learning" && state.kind === "idle" ? "plain" : "subtle"}
+            padding={presentation === "learning" && state.kind === "idle" ? "none" : "relaxed"}
+          >
             {state.kind === "idle" ? (
               <Stack
                 align="center"
                 gap="standard"
                 className={
                   presentation === "learning"
-                    ? "aspect-video min-h-40 justify-center text-center"
+                    ? "aspect-video min-h-40 justify-center bg-black p-4 text-center text-white"
                     : "min-h-40 justify-center text-center"
                 }
               >
                 {presentation === "learning" && (
                   <span
                     aria-hidden="true"
-                    className="flex size-12 items-center justify-center border border-ink text-ink"
+                    className="flex size-12 items-center justify-center border border-white text-white"
                   >
                     <Play size={24} strokeWidth={1.5} />
                   </span>
                 )}
-                <Typography as="p" variant={presentation === "learning" ? "reading" : "body"}>
+                <Typography as="p" tone="inherit" variant={presentation === "learning" ? "reading" : "body"}>
                   {state.description ?? strings.media.recordingDescription}
                 </Typography>
                 <Button size={presentation === "learning" ? "lg" : "default"} onClick={onActivate}>

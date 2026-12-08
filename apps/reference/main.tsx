@@ -63,6 +63,7 @@ import { pilotClass, pilotLessonContent, pilotLessons } from "../../src/referenc
 import { exampleRecording } from "../../src/reference/fixtures/example-media";
 import { pilotKnowledgeChecks } from "./pilot-class-content";
 import { InstructorMessagePanel } from "./instructor-message-panel";
+import { ClassDiscussionThreads } from "./class-discussion-threads";
 import { markThreadRead } from "./message-state";
 import { meetings } from "../../src/reference/fixtures/pilot-teaching";
 import { credentialVersions } from "../../src/reference/fixtures/completion-state";
@@ -81,7 +82,6 @@ import {
   calendarPath,
   classPath,
   classWorkPath,
-  messageThreadPath,
   educatorClassPath,
   enrollmentPath,
   learnerRecordPath,
@@ -366,7 +366,7 @@ function ClassExperience({
         delivery: {
           kind: "recorded",
           media: {
-            title: "Lesson recording preview",
+            title: lesson.title + " recording preview",
             state:
               recordingLesson === lesson.id
                 ? exampleRecording
@@ -410,11 +410,6 @@ function ClassExperience({
         sessionTabId: "overview",
         selectedTab: tab,
         tabs: [
-          {
-            id: "calendar",
-            label: "Calendar",
-            content: <ContextCalendar state={state} persona="dashboard" scope="class" />,
-          },
           {
             id: "overview",
             label: "Overview",
@@ -547,35 +542,7 @@ function ClassExperience({
           {
             id: "discussions",
             label: "Discussions",
-            content: (
-              <Panel title="Class discussions">
-                <Stack>
-                  {state.messageWorkspace.threads
-                    .filter((thread) => thread.kind === "class_discussion")
-                    .map((thread) => (
-                      <EntityCard
-                        key={thread.id}
-                        presentation="rich"
-                        title={thread.subject}
-                        href={"#" + classWorkPath(messageThreadPath(thread.id), lesson.id)}
-                        meta={
-                          thread.posts.filter((post) => !post.hiddenReason).length +
-                          " visible posts" +
-                          (thread.locked ? " · Closed for replies" : "")
-                        }
-                      >
-                        {thread.posts.find((post) => !post.hiddenReason)?.body}
-                      </EntityCard>
-                    ))}
-                  {!state.messageWorkspace.threads.some((thread) => thread.kind === "class_discussion") && (
-                    <Notice>No Class discussions have been published yet.</Notice>
-                  )}
-                  <Button variant="ghost" onClick={onMessageInstructor}>
-                    Message your instructor
-                  </Button>
-                </Stack>
-              </Panel>
-            ),
+            content: <ClassDiscussionThreads state={state} update={update} storageFailed={storageFailed} />,
           },
           {
             id: "resources",
@@ -586,6 +553,11 @@ function ClassExperience({
                 <InstitutionalCurriculum state={state} />
               </Stack>
             ),
+          },
+          {
+            id: "calendar",
+            label: "Calendar",
+            content: <ContextCalendar state={state} persona="dashboard" scope="class" />,
           },
           {
             id: "notes",

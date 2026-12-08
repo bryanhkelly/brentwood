@@ -199,6 +199,8 @@ export const Recorded: Story = {
     await expect(video).toHaveAttribute("controls");
     await userEvent.click(canvas.getByRole("tab", { name: "My notes" }));
     await expect(canvasElement.querySelector("video")).toBe(video);
+    await expect(video).toBeVisible();
+    await expect(canvas.getAllByRole("tablist")).toHaveLength(1);
     await expect(canvas.getByRole("progressbar", { name: "Class progress" })).toHaveAttribute("aria-valuenow", "1");
     await userEvent.click(canvas.getByRole("button", { name: "Open Digital productivity" }));
     await expect(canvasElement.querySelector("video")).toBeNull();

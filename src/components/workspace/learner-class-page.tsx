@@ -16,7 +16,7 @@ import { Avatar } from "./workspace-panel";
 import { Button } from "../ui/button";
 import { QueryState } from "./query-state";
 
-type MediaProps = Omit<ComponentProps<typeof InstructionalMedia>, "presentation" | "controls">;
+type MediaProps = Omit<ComponentProps<typeof InstructionalMedia>, "presentation" | "controls" | "showTitle">;
 
 export type LearnerClassDelivery =
   | { kind: "recorded"; media: MediaProps }
@@ -65,7 +65,7 @@ export type LearnerClassPageProps = {
         progress?: { label: string; value: number; max: number; description?: string };
         tabs: readonly ContentTab[];
         selectedTab: string;
-        /** Class tab that contains session delivery. Omit only for legacy callers until reconciled. */
+        /** Retained for caller compatibility. Session delivery now remains above the single tab bar. */
         sessionTabId?: string;
         actions?: ReactNode;
       };
@@ -82,12 +82,12 @@ export type LearnerClassPageProps = {
 function Delivery({ delivery }: { delivery: LearnerClassDelivery }) {
   switch (delivery.kind) {
     case "recorded":
-      return <InstructionalMedia {...delivery.media} presentation="learning" />;
+      return <InstructionalMedia {...delivery.media} presentation="learning" showTitle={false} />;
     case "synchronized":
       return (
         <Stack>
           <Notice tone="info">{delivery.detail}</Notice>
-          <InstructionalMedia {...delivery.media} presentation="learning" controls={false} />
+          <InstructionalMedia {...delivery.media} presentation="learning" controls={false} showTitle={false} />
           {delivery.actions}
         </Stack>
       );
@@ -142,14 +142,6 @@ export function LearnerClassPage({
   const participation = state.kind === "ready" && state.experiencePresentation === "participation";
   const activityOutline = !participation || (state.kind === "ready" && state.activities.length > 0);
   const activities = state.kind === "ready" ? state.activities : [];
-  const splitTabs = state.kind === "ready" && !participation && !!state.sessionTabId;
-  const lessonTabs =
-    state.kind === "ready" && splitTabs
-      ? state.tabs.filter(
-          (tab) => tab.id === state.sessionTabId || ["transcript", "notes", "resources"].includes(tab.id),
-        )
-      : [];
-  const classroomSelected = state.kind === "ready" && lessonTabs.some((tab) => tab.id === state.selectedTab);
   const toolsVisible = focused ? outlineOpen : !toolsHidden;
   const selectedIndex = activities.findIndex((item) => item.id === selectedActivityId);
   const previousActivity = selectedIndex > 0 ? activities[selectedIndex - 1] : undefined;
@@ -238,45 +230,84 @@ export function LearnerClassPage({
   const sessionContent =
     state.kind === "ready" ? (
       <>
-        <Surface tone="editorial" padding="relaxed">
-          <Stack gap="compact">
-            <Inline justify="between" align="center">
-              <h2
-                ref={sessionHeading}
-                tabIndex={-1}
-                data-type="section"
-                className="v7-type text-balance v7-focus-unbordered"
-              >
-                {state.session.title}
-              </h2>
-              {state.session.detail && (
-                <Typography as="p" variant="caption" tone="muted">
-                  {state.session.detail}
-                </Typography>
-              )}
-            </Inline>
-            {state.session.description && (
-              <Typography as="p" variant="reading">
-                {state.session.description}
+        <Inline justify="between" align="center">
+          <Inline gap="standard" align="center">
+            <h2
+              ref={sessionHeading}
+              tabIndex={-1}
+              data-type="section"
+              className="v7-type text-balance v7-focus-unbordered"
+            >
+              {state.session.title}
+            </h2>
+            {state.session.detail && (
+              <Typography as="p" variant="caption" tone="muted">
+                {state.session.detail}
               </Typography>
             )}
-          </Stack>
-        </Surface>
-        {!participation && state.liveClassroom && (
-          <Inline>
-            <Button variant={live ? "outline" : "secondary"} aria-pressed={!live} onClick={() => setLive(false)}>
-              Recorded lesson
-            </Button>
-            <Button variant={live ? "secondary" : "outline"} aria-pressed={live} onClick={() => setLive(true)}>
-              Live classroom
-            </Button>
           </Inline>
-        )}
+          {!participation && state.liveClassroom && (
+            <Inline>
+              <Button
+                variant={live ? "ghost" : "outline-selected"}
+                size="sm"
+                aria-pressed={!live}
+                onClick={() => setLive(false)}
+              >
+                Recorded lesson
+              </Button>
+              <Button
+                variant={live ? "outline-selected" : "ghost"}
+                size="sm"
+                aria-pressed={live}
+                onClick={() => setLive(true)}
+              >
+                Live classroom
+              </Button>
+            </Inline>
+          )}
+        </Inline>
         <div hidden={!!state.liveClassroom && live}>
           <Delivery delivery={state.delivery} />
         </div>
         {state.liveClassroom && <div hidden={!live}>{state.liveClassroom}</div>}
-        {state.sessionActions}
+        {state.session.description && (
+          <Typography as="p" variant="reading">
+            {state.session.description}
+          </Typography>
+        )}
+        <Inline justify="between">
+          {state.sessionActions}
+          {activityOutline && (
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-expanded={toolsVisible}
+              aria-controls={outlineId}
+              onClick={() => (focused ? setOutlineOpen(!outlineOpen) : setToolsHidden(!toolsHidden))}
+            >
+              {toolsVisible ? "Hide class outline" : "Show class outline"}
+            </Button>
+          )}
+        </Inline>
+        {activityOutline && onSelectActivity && (
+          <Inline justify="between">
+            <Button
+              variant="outline"
+              disabled={!previousActivity?.openAllowed || previousActivity.state === "locked"}
+              onClick={() => previousActivity && openActivity(previousActivity.id)}
+            >
+              Previous activity
+            </Button>
+            <Button
+              variant="outline"
+              disabled={!nextActivity?.openAllowed || nextActivity.state === "locked"}
+              onClick={() => nextActivity && openActivity(nextActivity.id)}
+            >
+              Next activity
+            </Button>
+          </Inline>
+        )}
       </>
     ) : null;
   return (
@@ -314,43 +345,6 @@ export function LearnerClassPage({
         <Notice tone="attention">{state.message}</Notice>
       ) : (
         <Stack gap="relaxed" className="mt-6">
-          {activityOutline && (
-            <Stack gap="compact">
-              {focused && state.progress && <DashboardProgress {...state.progress} />}
-              <Inline justify="between">
-                <Typography as="p" variant="caption" tone="muted">
-                  {selectedIndex >= 0 ? "Activity " + (selectedIndex + 1) + " of " + activities.length : "Activities"}
-                </Typography>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  aria-expanded={toolsVisible}
-                  aria-controls={outlineId}
-                  onClick={() => (focused ? setOutlineOpen(!outlineOpen) : setToolsHidden(!toolsHidden))}
-                >
-                  {toolsVisible ? "Hide class outline" : "Show class outline"}
-                </Button>
-              </Inline>
-              {onSelectActivity && (
-                <Inline justify="between">
-                  <Button
-                    variant="outline"
-                    disabled={!previousActivity?.openAllowed || previousActivity.state === "locked"}
-                    onClick={() => previousActivity && openActivity(previousActivity.id)}
-                  >
-                    Previous activity
-                  </Button>
-                  <Button
-                    variant="outline"
-                    disabled={!nextActivity?.openAllowed || nextActivity.state === "locked"}
-                    onClick={() => nextActivity && openActivity(nextActivity.id)}
-                  >
-                    Next activity
-                  </Button>
-                </Inline>
-              )}
-            </Stack>
-          )}
           <div
             className={
               focused || !activityOutline || toolsHidden
@@ -359,60 +353,20 @@ export function LearnerClassPage({
             }
           >
             <Stack gap="relaxed">
-              {splitTabs && lessonTabs.length > 0 ? (
+              {sessionContent}
+              {state.tabs.length > 0 && (
                 <ContentTabs
-                  label="Class workspace"
-                  selected={classroomSelected ? "classroom" : state.selectedTab}
-                  onChange={(id) => onTabChange(id === "classroom" ? state.sessionTabId! : id)}
-                  tabs={[
-                    {
-                      id: "classroom",
-                      label: "Classroom",
-                      content: (
-                        <Stack gap="relaxed">
-                          {sessionContent}
-                          <ContentTabs
-                            label="Lesson tools"
-                            tabs={lessonTabs}
-                            selected={classroomSelected ? state.selectedTab : state.sessionTabId!}
-                            onChange={onTabChange}
-                          />
-                        </Stack>
-                      ),
-                    },
-                    ...state.tabs.filter((tab) => !lessonTabs.some((item) => item.id === tab.id)),
-                  ]}
+                  label="Class content"
+                  tabs={state.tabs}
+                  selected={state.selectedTab}
+                  onChange={onTabChange}
                 />
-              ) : (
-                <>
-                  {(!state.sessionTabId || !state.tabs.some((tab) => tab.id === state.sessionTabId)) && sessionContent}
-                  {state.tabs.length > 0 && (
-                    <ContentTabs
-                      label="Class content"
-                      tabs={state.tabs.map((tab) =>
-                        tab.id === state.sessionTabId
-                          ? {
-                              ...tab,
-                              content: (
-                                <Stack gap="relaxed">
-                                  {sessionContent}
-                                  {tab.content}
-                                </Stack>
-                              ),
-                            }
-                          : tab,
-                      )}
-                      selected={state.selectedTab}
-                      onChange={onTabChange}
-                    />
-                  )}
-                </>
               )}
             </Stack>
             {activityOutline && (
               <aside id={outlineId} aria-label="Classroom tools" hidden={!toolsVisible}>
                 <Stack gap="relaxed">
-                  {!focused && state.progress && <DashboardProgress {...state.progress} />}
+                  {state.progress && <DashboardProgress {...state.progress} />}
                   <LearningActivityList
                     label="Class activities"
                     items={state.activities}

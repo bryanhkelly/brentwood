@@ -385,6 +385,8 @@ export type DiscussionTopic = {
   locked: boolean;
 };
 export type DiscussionPanelProps = {
+  /** Inline expands a thread beneath its topic while keeping the surrounding list visible. */
+  presentation?: "inline" | "detail";
   topics: readonly DiscussionTopic[];
   selectedId?: string;
   onSelect: (id: string) => void;
@@ -433,7 +435,7 @@ export function DiscussionPanel(props: DiscussionPanelProps) {
         {props.actions}
       </Inline>
       {props.partial && <Notice tone="attention">{props.partial}</Notice>}
-      {selected ? (
+      {selected && props.presentation !== "inline" ? (
         <Stack gap="relaxed">
           <Button className="self-start" variant="ghost" onClick={props.onBack}>
             Back to topics
@@ -483,7 +485,12 @@ export function DiscussionPanel(props: DiscussionPanelProps) {
                             <Button
                               variant="ghost"
                               className="self-start text-start"
-                              onClick={() => props.onSelect(topic.id)}
+                              aria-expanded={props.presentation === "inline" ? selected?.id === topic.id : undefined}
+                              onClick={() =>
+                                props.presentation === "inline" && selected?.id === topic.id
+                                  ? props.onBack()
+                                  : props.onSelect(topic.id)
+                              }
                             >
                               {topic.title}
                             </Button>
@@ -511,6 +518,19 @@ export function DiscussionPanel(props: DiscussionPanelProps) {
                         <Typography variant="caption" tone="muted">
                           {topic.replyCount} {topic.replyCount === 1 ? "reply" : "replies"}
                         </Typography>
+                      )}
+                      {props.presentation === "inline" && selected?.id === topic.id && detail && (
+                        <Stack gap="standard" className="border-s-2 border-border ps-3">
+                          {detail.partial && <Notice tone="attention">{detail.partial}</Notice>}
+                          {detail.actions}
+                          <ConversationThread
+                            label="Discussion responses"
+                            presentation="reading"
+                            messages={detail.messages}
+                          />
+                          {detail.messageControls}
+                          {!topic.locked && detail.composer && <MessageComposer compact {...detail.composer} />}
+                        </Stack>
                       )}
                     </Stack>
                   </Surface>
