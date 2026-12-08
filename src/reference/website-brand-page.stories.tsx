@@ -36,7 +36,7 @@ export const WebsiteAndBrand: Story = {
     await userEvent.click(preview.getByRole("button", { name: /^Mobile$/ }));
     await expect(preview.getByRole("img", { name: "modern about mobile structural wireframe" })).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: /^Review & Finish/ }));
-    await userEvent.click(canvas.getByRole("button", { name: "Save website revision" }));
+    await userEvent.click(await canvas.findByRole("button", { name: "Save website revision" }));
     await expect(canvas.getByRole("button", { name: "Publish approved revision" })).toBeDisabled();
     await userEvent.click(canvas.getByRole("button", { name: "Approve revision" }));
     await userEvent.click(within(canvas.getByRole("dialog")).getByRole("button", { name: "Confirm" }));

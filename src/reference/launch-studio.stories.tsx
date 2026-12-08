@@ -31,6 +31,7 @@ export const Interactive: Story = {
     await userEvent.click(navigation.getByRole("button", { name: "Introduce" }));
     await userEvent.click(canvas.getByRole("button", { name: "Record outreach preparation" }));
     await userEvent.click(navigation.getByRole("button", { name: "Prepare" }));
+    await canvas.findByRole("button", { name: "Save facility plan" });
     await userEvent.click(canvas.getByRole("button", { name: "Request content preparation" }));
     await expect(canvas.getByRole("status")).toHaveTextContent("Queued");
     await userEvent.click(canvas.getByRole("button", { name: "Observe example processing" }));
@@ -60,7 +61,7 @@ export const Establish: Story = {
   render: () => <LaunchExample initialStage="Establish" />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.selectOptions(canvas.getByLabelText(/Site type/), "community_nonprofit");
+    await userEvent.selectOptions(await canvas.findByLabelText(/Site type/), "community_nonprofit");
     await userEvent.type(canvas.getByLabelText(/Hosting organization/), "Community Network");
     await userEvent.selectOptions(canvas.getByLabelText(/Delivery preference/), "physical");
     await userEvent.click(canvas.getByRole("button", { name: "Save site information" }));

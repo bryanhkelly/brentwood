@@ -326,7 +326,7 @@ export const BrandedClassProfile: Story = {
     await institution.focus();
     await expect(institution).toHaveFocus();
     await expect(canvas.getByRole("button", { name: "Register" })).toBeVisible();
-    const back = canvas.getByRole("button", { name: "Back", exact: true });
+    const back = canvas.getByRole("button", { name: /^Back$/ });
     await expect(back).toBeVisible();
     await expect(back.closest("nav")).toBeInTheDocument();
     await expect(back.closest('[role="group"]')).toBeNull();
@@ -398,8 +398,8 @@ export const RichEntityCards: Story = {
     </div>
   ),
   play: async ({ canvas, canvasElement }) => {
-    await expect(canvas.getByRole("link", { name: "Wellness 101", exact: true })).toBeVisible();
-    await expect(canvas.getByRole("link", { name: "South Hayward Community University", exact: true })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: /^Wellness 101$/ })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: /^South Hayward Community University$/ })).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Save class" })).toBeVisible();
     const footer = canvasElement.querySelector("[data-entity-card-actions]");
     await expect(footer).not.toBeNull();

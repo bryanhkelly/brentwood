@@ -102,7 +102,7 @@ export const Interactive: Story = {
     await expect(canvas.queryByRole("progressbar", { name: "Introduction to AI progress" })).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "In progress" }));
     await expect(canvas.queryByRole("button", { name: "Open class Introduction to AI" })).not.toBeInTheDocument();
-    await expect(canvas.getByRole("link", { name: "Budgeting and saving", exact: true })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: /^Budgeting and saving$/ })).toBeVisible();
     const credentialCards = canvasElement.querySelectorAll('[data-credential-card="compact"]');
     await expect(credentialCards).toHaveLength(3);
     const cardBounds = Array.from(credentialCards, (card) => card.getBoundingClientRect());
@@ -193,7 +193,7 @@ export const FeaturedLearning: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const hero = canvas.getByRole("region", { name: "AI & Digital Skills", exact: true });
+    const hero = canvas.getByRole("region", { name: /^AI & Digital Skills$/ });
     await expect(hero).toBeVisible();
     await expect(within(hero).getByRole("link", { name: "Continue learning" })).toHaveAttribute("href", "#lesson");
     await expect(within(hero).getByRole("link", { name: "Jordan Williams" })).toHaveAttribute("href", "#instructor");
@@ -203,7 +203,7 @@ export const FeaturedLearning: Story = {
       "#workshop-lesson",
     );
     await expect(canvas.queryByRole("link", { name: /Continue.*AI & Digital Skills/ })).not.toBeInTheDocument();
-    await userEvent.click(canvas.getByRole("tab", { name: "Classes", exact: true }));
+    await userEvent.click(canvas.getByRole("tab", { name: /^Classes$/ }));
     await expect(canvas.getByRole("button", { name: "Open class AI & Digital Skills" })).toBeVisible();
   },
 };

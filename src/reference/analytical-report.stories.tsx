@@ -76,12 +76,12 @@ function ConnectedWorkspaceExample(){
 export const ConnectedWorkspace:Story={render:()=> <ProductShell groups={[]} navigationMode="none"><ConnectedWorkspaceExample/></ProductShell>,play:async({canvasElement})=>{
  const canvas=within(canvasElement);
  const matrix=within(canvas.getByRole("table",{name:"Program performance"}));
- await userEvent.click(matrix.getByRole("button",{name:"Registrations",exact:true}));
+ await userEvent.click(matrix.getByRole("button",{name: /^Registrations$/}));
  await expect(matrix.getAllByRole("rowheader").map(cell=>cell.textContent)).toEqual(["Financial wellness","Digital skills"]);
- await userEvent.click(matrix.getByRole("button",{name:"Registrations",exact:true}));
+ await userEvent.click(matrix.getByRole("button",{name: /^Registrations$/}));
  await expect(matrix.getAllByRole("rowheader").map(cell=>cell.textContent)).toEqual(["Digital skills","Financial wellness"]);
- await userEvent.click(canvas.getByRole("button",{name:"Digital skills",exact:true}));
- await expect(canvas.getByRole("button",{name:"Digital skills",exact:true})).toHaveAttribute("aria-pressed","true");
+ await userEvent.click(canvas.getByRole("button",{name: /^Digital skills$/}));
+ await expect(canvas.getByRole("button",{name: /^Digital skills$/})).toHaveAttribute("aria-pressed","true");
  await userEvent.click(canvas.getByRole("button",{name:/Registrations 24/}));
  const explorer=within(canvas.getByRole("complementary",{name:"Analytical explorer"}));
  await expect(explorer.getByText("Fictional registration records.",{exact:true})).toBeVisible();
@@ -100,9 +100,9 @@ export const ConnectedWorkspace:Story={render:()=> <ProductShell groups={[]} nav
  await expect(canvas.getByRole("table",{name:"Registrations by program exact values"})).toBeVisible();
  await userEvent.click(canvas.getByRole("button",{name:"Filters & details"}));
  const reopenedExplorer=within(await canvas.findByRole("complementary",{name:"Analytical explorer"}));
- await userEvent.click(reopenedExplorer.getByRole("button",{name:"Filters",exact:true}));
+ await userEvent.click(reopenedExplorer.getByRole("button",{name: /^Filters$/}));
  await userEvent.click(await reopenedExplorer.findByRole("button",{name:"Reset filters"}));
- await expect(canvas.getByRole("button",{name:"Digital skills",exact:true})).toHaveAttribute("aria-pressed","false");
+ await expect(canvas.getByRole("button",{name: /^Digital skills$/})).toHaveAttribute("aria-pressed","false");
 }};
 
 export const HierarchicalEvidence:Story={render:()=> <ReportMatrix title="Program decomposition"

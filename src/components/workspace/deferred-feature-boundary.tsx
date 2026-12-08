@@ -1,4 +1,6 @@
-import { Component, lazy, useState, type ComponentType, type ReactNode } from "react";
+import { Component, lazy, Suspense, useState, type ComponentType, type ReactNode } from "react";
+import { useBrentwood } from "../ui/provider";
+import { QueryState } from "./query-state";
 
 /** Network or deployment failures while fetching a lazily loaded module (Vite, webpack, Safari, Firefox). */
 export function isChunkLoadError(error: unknown) {
@@ -45,4 +47,26 @@ export class DeferredFeatureBoundary extends Component<
 export function useRetryableLazy<Props extends object>(load: () => Promise<{ default: ComponentType<Props> }>) {
   const [Deferred, setDeferred] = useState(() => lazy(load));
   return [Deferred, () => setDeferred(() => lazy(load))] as const;
+}
+
+/** Internal boundary for optional workflow panels. The owning page retains controlled draft state. */
+export function DeferredContent<Props extends object>({
+  load,
+  props,
+}: {
+  load: () => Promise<{ default: ComponentType<Props> }>;
+  props: Props;
+}) {
+  const { strings } = useBrentwood();
+  const [Content, retry] = useRetryableLazy(load);
+  return (
+    <DeferredFeatureBoundary
+      onRetry={retry}
+      fallback={(reload) => <QueryState error={strings.common.loadFailed} onRetry={reload} />}
+    >
+      <Suspense fallback={<QueryState loading={strings.loading} />}>
+        <Content {...props} />
+      </Suspense>
+    </DeferredFeatureBoundary>
+  );
 }

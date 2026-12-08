@@ -200,7 +200,7 @@ export const Interactive: Story = {
       "3",
     );
     await expect(canvas.getByText("Badge · not issued")).toBeVisible();
-    const hero = within(canvas.getByRole("region", { name: "Digital information skills", exact: true }));
+    const hero = within(canvas.getByRole("region", { name: /^Digital information skills$/ }));
     await expect(hero.getByRole("heading", { name: "Digital information skills", level: 2 })).toBeVisible();
     await expect(hero.getByText("Community Learning Network · Independent learning")).toBeVisible();
     await expect(hero.getByRole("link", { name: "Jordan Williams" })).toHaveAttribute("href", "#instructor");
