@@ -102,7 +102,9 @@ export const Interactive: Story = {
     await expect(canvas.queryByRole("progressbar", { name: "Introduction to AI progress" })).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "In progress" }));
     await expect(canvas.queryByRole("button", { name: "Open class Introduction to AI" })).not.toBeInTheDocument();
-    await expect(canvas.getByRole("link", { name: /^Budgeting and saving$/ })).toBeVisible();
+    const badge = canvas.getByRole("link", { name: /^Budgeting and saving$/ });
+    await expect(badge).toBeVisible();
+    await expect(badge.closest("article")).toHaveAttribute("data-credential-navigation", "card");
     const credentialCards = canvasElement.querySelectorAll('[data-credential-card="compact"]');
     await expect(credentialCards).toHaveLength(3);
     const cardBounds = Array.from(credentialCards, (card) => card.getBoundingClientRect());

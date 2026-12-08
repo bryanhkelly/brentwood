@@ -280,6 +280,18 @@ try {
       await first.getByRole("button", { name: "Share class", exact: true }).click();
       await page.getByRole("dialog", { name: "Share class", exact: true }).waitFor();
       await page.getByRole("button", { name: "Close share dialog", exact: true }).click();
+      const earned = page.getByRole("region", { name: "Learning momentum" }).locator("[data-credential-navigation=card]");
+      const badgeDestination = "#/learning/credentials?record=danielle-budgeting-badge";
+      assert.equal(await earned.getByRole("link", { name: "Budgeting and saving", exact: true }).getAttribute("href"), badgeDestination);
+      await earned.locator("[data-credential-artwork]").click();
+      await page.waitForURL("**/" + badgeDestination);
+      await page.getByRole("heading", { name: "Budgeting and saving", exact: true, level: 1 }).waitFor();
+      await page.reload();
+      await page.getByRole("heading", { name: "Budgeting and saving", exact: true, level: 1 }).waitFor();
+      await page.getByRole("region", { name: "About this achievement" }).waitFor();
+      await page.goBack();
+      await page.waitForURL("**/#/adult");
+      await discover.waitFor();
     }
     await discover.getByRole("link", { name: "Personalize recommendations", exact: true }).waitFor();
     await verifySurface(route.slice(1) + "-home-rail");
@@ -317,6 +329,7 @@ try {
       await badge.waitFor();
       await verifySurface("my-learning-achievements");
       await badge.click();
+      await page.waitForURL("**/#/learning/credentials?record=danielle-budgeting-badge");
       await page.getByRole("heading", { name: "Budgeting and saving", exact: true, level: 1 }).waitFor();
       await page
         .getByRole("region", { name: "About this achievement" })
@@ -332,6 +345,12 @@ try {
       await verifySurface("digital-badge-profile");
       await page.getByRole("button", { name: "Back to My Learning", exact: true }).click();
       await badge.waitFor();
+      await page.goto(origin + "/#/learning/credentials");
+      const walletCard = page.locator("[data-credential-navigation=card]").filter({ has: badge });
+      await walletCard.locator("[data-credential-artwork]").click();
+      await page.getByRole("heading", { name: "Budgeting and saving", exact: true, level: 1 }).waitFor();
+      await page.getByRole("region", { name: "Related achievements" }).getByRole("link", { name: "Financial Wellness", exact: true }).click();
+      await page.getByRole("heading", { name: "Financial Wellness", exact: true, level: 1 }).waitFor();
     }
   }
   await resetFixture();

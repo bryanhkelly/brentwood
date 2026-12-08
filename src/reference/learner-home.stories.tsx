@@ -186,6 +186,7 @@ export const Interactive: Story = {
     await expect(canvas.getByRole("link", { name: "Digital Fluency" })).toHaveAttribute("href", "#classes");
     const earned = canvasElement.querySelector('[data-credential-card="featured"]');
     await expect(earned).not.toBeNull();
+    await expect(earned).toHaveAttribute("data-credential-navigation", "card");
     await expect(within(earned as HTMLElement).queryByText("Confirmed", { exact: true })).not.toBeInTheDocument();
     const others = within(canvas.getByRole("region", { name: "Other classes" }));
     await expect(others.getByText("Develop a solution")).toBeVisible();

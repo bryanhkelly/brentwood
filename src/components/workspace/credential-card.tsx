@@ -145,12 +145,17 @@ export function CredentialCard({
   return (
     <article
       data-credential-card={presentation}
+      data-credential-navigation={credentialHref ? "card" : undefined}
       className={cn(
         "flex h-full w-full min-w-0 border border-border/70 bg-card transition-colors hover:border-border",
         presentation === "featured" ? "flex-col gap-4 p-5" : "items-start gap-3 p-3",
+        credentialHref && "relative isolate hover:border-primary focus-within:border-primary",
       )}
     >
-      <div className={presentation === "featured" ? "flex justify-center bg-muted/30 py-4" : "shrink-0"}>
+      <div
+        data-credential-artwork=""
+        className={presentation === "featured" ? "flex justify-center bg-muted/30 py-4" : "shrink-0"}
+      >
         <CredentialArtwork
           kind={kind}
           motif={record.motif}
@@ -161,9 +166,17 @@ export function CredentialCard({
       <div className="min-w-0 flex-1">
         <Stack gap="compact">
           <div className="min-w-0">
-            <Typography as={headingLevel} variant={presentation === "featured" ? "subheading" : "body"} className="font-semibold">
+            <Typography
+              as={headingLevel}
+              variant={presentation === "featured" ? "subheading" : "body"}
+              className="font-semibold"
+            >
               {credentialHref ? (
-                <Link variant="entity" href={credentialHref}>
+                <Link
+                  variant="entity"
+                  href={credentialHref}
+                  className="after:absolute after:inset-0 after:z-10 after:content-['']"
+                >
                   {record.title}
                 </Link>
               ) : (
@@ -171,7 +184,12 @@ export function CredentialCard({
               )}
             </Typography>
             {record.issuer && (
-              <Typography as="p" variant="caption" tone="muted">
+              <Typography
+                as="p"
+                variant="caption"
+                tone="muted"
+                className={credentialHref && record.issuerHref ? "relative z-20 w-fit" : undefined}
+              >
                 <RecordAttribution name={record.issuer} href={record.issuerHref} imageSrc={record.issuerImageSrc} />
               </Typography>
             )}

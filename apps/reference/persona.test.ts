@@ -68,6 +68,9 @@ test("academic records and scoring destinations preserve the intended reference 
   assert.equal(routePersona(resolveRoute("/family/transcripts")), "family");
   assert.equal(routePersona(resolveRoute("/learning/records")), "dashboard");
   assert.equal(routePersona(resolveRoute("/learning/credentials")), undefined);
+  const detail = resolveRoute("/learning/credentials?record=danielle-budgeting-badge");
+  assert.deepEqual(detail, { kind: "credentials", learnerRecordId: "danielle-budgeting-badge" });
+  assert.equal(routePersona(detail), undefined);
   assert.equal(routePersona(resolveRoute("/assessment-scoring/demo-secondary")), "teaching");
   assert.equal(routePersona(resolveRoute("/academic-records/demo-secondary")), "registrar");
 });
