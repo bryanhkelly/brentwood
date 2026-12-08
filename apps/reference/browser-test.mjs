@@ -1796,7 +1796,7 @@ try {
   await page.goto(origin + "/#/organizations/community/people");
   await page
     .getByRole("main")
-    .getByRole("textbox", { name: /search/i })
+    .getByRole("searchbox", { name: /search/i })
     .fill("Alex");
   const learnerLink = page.getByRole("main").getByRole("link", { name: "Alex Morgan", exact: true });
   assert.equal(await learnerLink.getAttribute("href"), "#/people/record/alex");
@@ -1820,13 +1820,13 @@ try {
   assert.equal(
     await page
       .getByRole("main")
-      .getByRole("textbox", { name: /search/i })
+      .getByRole("searchbox", { name: /search/i })
       .inputValue(),
     "Alex",
   );
   await page
     .getByRole("main")
-    .getByRole("textbox", { name: /search/i })
+    .getByRole("searchbox", { name: /search/i })
     .fill("");
   await page.goto(origin + "/#/classes/digital?tab=roster");
   await page.getByRole("tab", { name: "Roster", exact: true }).waitFor();

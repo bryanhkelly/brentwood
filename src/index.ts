@@ -79,7 +79,7 @@ export type {
   ReportStackedChartSpec,
   ReportChartSpec,
 } from "./components/workspace/report-chart-data";
-export { formatReportValue, type ReportValueFormat } from "./components/workspace/report-value-format";
+export type { ReportValueFormat } from "./components/workspace/report-value-format";
 export type { ReportMeasureContext } from "./components/workspace/report-measure-context";
 export { ReportSeriesMark, ReportSeriesLegend } from "./components/workspace/report-chart-marks";
 export * from "./components/ui/layout";
