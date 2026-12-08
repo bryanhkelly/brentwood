@@ -36,3 +36,19 @@ describe("launch conversation history", () => {
     expect(restoreLaunchTurns({ instructions: "Vision", notes: "Details" })).toEqual([{ text: "Vision\n\nDetails" }]);
   });
 });
+
+describe("draft restoration boundary", () => {
+  it("rejects non-string fields and preserves a valid conversation beyond the ordinary field limit", () => {
+    const key = "siteHome:conversation:community";
+    const conversation = JSON.stringify([{ text: "a".repeat(7000) }, { text: "b".repeat(7000) }]);
+    expect(
+      restoreWorkDrafts({
+        [key]: { conversation, body: "draft", notes: 42, profile: null },
+        "siteHome:program-create:community": { conversation, title: "Program" },
+      }),
+    ).toEqual({
+      [key]: { conversation, body: "draft" },
+      "siteHome:program-create:community": { title: "Program" },
+    });
+  });
+});

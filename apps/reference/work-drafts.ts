@@ -48,24 +48,21 @@ const fieldsAllowed = new Set([
 
 export function restoreWorkDrafts(raw: unknown): WorkDrafts {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
-  return Object.fromEntries(
-    Object.entries(raw)
-      .filter(([key]) => keyPattern.test(key))
-      .flatMap(([key, value]) => {
-        if (!value || typeof value !== "object" || Array.isArray(value)) return [];
-        const fields = Object.fromEntries(
-          Object.entries(value)
-            .filter(
-              ([field, text]) =>
-                fieldsAllowed.has(field) &&
-                typeof text === "string" &&
-                (field !== "conversation" || (key.startsWith("siteHome:conversation:") && text.length <= 120000)),
-            )
-            .map(([field, text]) => [field, field === "conversation" ? text : (text as string).slice(0, 12000)]),
-        );
-        return Object.keys(fields).length ? [[key, fields]] : [];
-      }),
-  );
+  const drafts: WorkDrafts = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (!keyPattern.test(key) || !value || typeof value !== "object" || Array.isArray(value)) continue;
+    const fields: WorkDraft = {};
+    for (const [field, text] of Object.entries(value)) {
+      if (!fieldsAllowed.has(field) || typeof text !== "string") continue;
+      if (field === "conversation") {
+        if (key.startsWith("siteHome:conversation:") && text.length <= 120000) fields[field] = text;
+      } else {
+        fields[field] = text.slice(0, 12000);
+      }
+    }
+    if (Object.keys(fields).length) drafts[key] = fields;
+  }
+  return drafts;
 }
 
 export function writeWorkDraft(drafts: WorkDrafts, key: string, fields: WorkDraft): WorkDrafts {
