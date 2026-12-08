@@ -69,3 +69,5 @@ Use the same EntityCard family for home, discovery, records and other contextual
 Major home blocks use a consistent 12px (0.75rem) dashboard gutter: hero-to-workspace, primary/rail separation, and vertical spacing between primary and rail panels, including direct top-level Stack groups. Hidden elements must not create phantom gaps. Card content padding, typography, controls and internal content spacing remain independent of dashboard gutters.
 
 Dashboard page edges use 16px top and inline padding on tablet/desktop, 12px on mobile. Major unframed card grids and section groups inside the main column also use the shared 12px gutter. This is a PageFrame/DashboardLayout rule; standard record, reading and form pages retain their existing geometry, as do card and panel interiors.
+
+The universal editorial hero has a content-driven height with a 176px minimum on tablet/desktop, 20px vertical padding (16px mobile), and a responsive 32–48px serif greeting. It may grow for longer localized copy, campaign actions or text scaling; never clamp or hide editorial information. The functional resume/next-session hero is independent of the editorial banner.

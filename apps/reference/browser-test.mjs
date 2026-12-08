@@ -237,6 +237,19 @@ try {
       [390, 844, "mobile"],
     ]) {
       await page.setViewportSize({ width, height });
+      const heroSpacing = await page.locator(".can-home-hero").evaluate((hero) => {
+        const style = getComputedStyle(hero);
+        return {
+          minimum: Number.parseFloat(style.minHeight),
+          top: Number.parseFloat(style.paddingTop),
+          bottom: Number.parseFloat(style.paddingBottom),
+          fits: hero.scrollHeight <= hero.clientHeight + 1,
+        };
+      });
+      assert.equal(heroSpacing.minimum, width < 640 ? 0 : 176);
+      assert.equal(heroSpacing.top, width < 640 ? 16 : 20);
+      assert.equal(heroSpacing.bottom, heroSpacing.top);
+      assert.ok(heroSpacing.fits, persona + " " + label + " hero content fits");
       const edge = width < 640 ? 12 : 16;
       const pagePadding = await page.getByRole("main").evaluate((main) => {
         const style = getComputedStyle(main);
