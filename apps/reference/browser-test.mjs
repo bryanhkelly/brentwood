@@ -913,9 +913,11 @@ try {
   await verifySurface("instructor-submissions");
   await page.goto(origin + "/#/family");
   await page.getByRole("heading", { name: /^Welcome,/, level: 1 }).waitFor();
-  await page.getByText("3 of 3", { exact: true }).waitFor();
   await page.getByRole("heading", { name: "Supporting your learner" }).waitFor();
-  const familyCard = page.getByRole("region", { name: "Your students" }).getByRole("link", { name: /Alex Morgan/ });
+  const familyRegion = page.getByRole("region", { name: "Your students" });
+  const familyCard = familyRegion.getByRole("link", { name: /Alex Morgan/ });
+  await familyCard.getByText("Sessions attended: 3 of 3", { exact: true }).waitFor();
+  await familyRegion.getByRole("link", { name: /Jordan Lee/ }).waitFor();
   await familyCard.click();
   await page.getByRole("heading", { name: "Learning overview", exact: true, level: 1 }).waitFor();
   await page
@@ -925,6 +927,12 @@ try {
   await page.getByRole("button", { name: "Back to My Family" }).click();
   await page.getByRole("heading", { name: "My Family", exact: true, level: 1 }).waitFor();
   await familyCard.waitFor();
+  await familyRegion.getByRole("link", { name: /Jordan Lee/ }).click();
+  await page.getByRole("heading", { name: "Jordan Lee", exact: true }).waitFor();
+  await page.getByRole("region", { name: "Attendance records" }).waitFor();
+  assert.equal(await page.getByRole("region", { name: "Student records" }).count(), 0);
+  await page.reload();
+  await page.getByRole("heading", { name: "Jordan Lee", exact: true }).waitFor();
   await page.goto(origin + "/#/family/learners?learner=unauthorized");
   await page.getByText("This student is not available in your family workspace.").waitFor();
   await page.goto(origin + "/#/family");

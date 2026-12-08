@@ -170,8 +170,15 @@ export function GuardianDashboardPage({
                   <Stack gap="relaxed">
                     <DashboardPanel title="Family intelligence" action={metricsAction}>
                       <Grid columns={3}>
+                        {learners && (
+                          <OperationalMetricCard surface="plain" label="Students" value={learners.length} />
+                        )}
                         {learner.classes !== undefined && (
-                          <OperationalMetricCard surface="plain" label="Active classes" value={learner.classes} />
+                          <OperationalMetricCard
+                            surface="plain"
+                            label={learners ? "Active enrollments" : "Active classes"}
+                            value={learner.classes}
+                          />
                         )}
                         {learner.progress && (
                           <OperationalMetricCard

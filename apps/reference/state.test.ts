@@ -2855,3 +2855,17 @@ test("instructional evidence reconciles attendance and stays in the assigned por
   assert.equal(instructionalEvidence(state, "practice", pilotClass.id), undefined);
   assert.equal(instructionalEvidence(state, "teaching", "not-assigned"), undefined);
 });
+
+
+test("family evidence is authorized by relationship and never copies another student's progress", async () => {
+  const { familyStudentEvidence } = await import("./family-state.ts");
+  const seed = initialState();
+  const rows = familyStudentEvidence(seed);
+  assert.deepEqual(rows.map((row) => row.id), ["alex", "jordan"]);
+  assert.deepEqual(rows[0]?.progress, progress(seed));
+  assert.equal(rows[1]?.progress, undefined);
+  assert.ok(rows[1]?.daily.every((record) => record.person === "jordan"));
+  const changed = familyStudentEvidence({ ...seed, attendance: { ...seed.attendance, "jordan:m1": "absent" } });
+  assert.deepEqual(changed[0]?.attendance, rows[0]?.attendance);
+  assert.equal(changed[1]?.attendance.attended, (rows[1]?.attendance.attended ?? 0) - 1);
+});
