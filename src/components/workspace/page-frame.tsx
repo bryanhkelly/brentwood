@@ -22,8 +22,14 @@ export function PageFrame({
   tabIndex = -1,
   ...props
 }: React.ComponentProps<"main"> & { width?: PageWidth; alignment?: "start" | "center"; frameClassName?: string }) {
+  const home = React.useContext(HomePresentationContext);
   return (
-    <main {...props} tabIndex={tabIndex} className={cn("can-page", className)}>
+    <main
+      {...props}
+      data-dashboard-page={home || width === "dashboard" ? "" : undefined}
+      tabIndex={tabIndex}
+      className={cn("can-page", className)}
+    >
       <div data-width={width} data-alignment={alignment} className={cn("can-page-frame", frameClassName)}>
         {children}
       </div>

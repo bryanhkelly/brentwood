@@ -144,6 +144,7 @@
   --space-relaxed: 1.5rem;
   --space-section: 2rem;
   --space-dashboard-block: 0.75rem;
+  --space-dashboard-edge: 1rem;
   --grid-min-column: 16rem;
   --type-page-size: clamp(2rem, 2.8vw, 2.5rem);
   --type-page-line: 1.15;
@@ -788,6 +789,15 @@ body {
   color: var(--foreground);
   padding: var(--page-pad-top) var(--page-gutter) var(--page-pad-bottom);
 }
+/* Dashboard edges are separate from the spacious reading and record page gutters. */
+.can-page[data-dashboard-page] {
+  padding: var(--space-dashboard-edge) var(--space-dashboard-edge) var(--page-pad-bottom);
+}
+@media (max-width: 639px) {
+  .can-page[data-dashboard-page] {
+    --space-dashboard-edge: var(--space-dashboard-block);
+  }
+}
 .can-page-frame {
   width: 100%;
   max-width: var(--can-page-width, var(--content-standard));
@@ -910,8 +920,12 @@ body {
   align-content: start;
   gap: var(--space-dashboard-block);
 }
-/* Role pages compose top-level groups with Stack; their internal cards keep their own padding and gaps. */
-.can-dashboard-grid > :is([data-dashboard-primary], [data-dashboard-rail]) > .v7-stack {
+/* Outer role composition and unframed section/card grids share the same dashboard gutter.
+   Stop at panel/card boundaries so internal content retains its own rhythm. */
+.can-dashboard-grid > :is([data-dashboard-primary], [data-dashboard-rail]) > :is(.v7-stack, .v7-grid),
+.can-dashboard-grid > [data-dashboard-primary] > .v7-stack > .v7-grid,
+.can-dashboard-grid > [data-dashboard-primary] > .v7-stack > section > .v7-stack,
+.can-dashboard-grid > [data-dashboard-primary] > .v7-stack > section > .v7-stack > .v7-grid {
   --layout-gap: var(--space-dashboard-block);
 }
 .can-dashboard-shortcuts {

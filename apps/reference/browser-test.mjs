@@ -237,13 +237,28 @@ try {
       [390, 844, "mobile"],
     ]) {
       await page.setViewportSize({ width, height });
+      const edge = width < 640 ? 12 : 16;
+      const pagePadding = await page.getByRole("main").evaluate((main) => {
+        const style = getComputedStyle(main);
+        return [style.paddingTop, style.paddingLeft, style.paddingRight].map(Number.parseFloat);
+      });
+      assert.ok(pagePadding.every((padding) => Math.abs(padding - edge) < 0.5), persona + " " + label + " page edges");
       if (persona !== "national-executive") {
         const blockGaps = await page.locator(".can-dashboard-grid").first().evaluate((grid) => {
           const regions = [
             grid,
-            ...grid.querySelectorAll(":scope > [data-dashboard-primary], :scope > [data-dashboard-rail]"),
+            ...grid.querySelectorAll(
+              ":scope > [data-dashboard-primary], :scope > [data-dashboard-rail], " +
+                ":scope > [data-dashboard-primary] > .v7-stack, :scope > [data-dashboard-rail] > .v7-stack, " +
+                ":scope > [data-dashboard-primary] > .v7-stack > .v7-grid, " +
+                ":scope > [data-dashboard-primary] > .v7-stack > section > .v7-stack, " +
+                ":scope > [data-dashboard-primary] > .v7-stack > section > .v7-stack > .v7-grid",
+            ),
           ];
-          return regions.map((region) => Number.parseFloat(getComputedStyle(region).rowGap));
+          return regions.flatMap((region) => {
+            const style = getComputedStyle(region);
+            return [style.rowGap, style.columnGap].map(Number.parseFloat);
+          });
         });
         assert.ok(blockGaps.every((gap) => Math.abs(gap - 12) < 0.5), persona + " " + label + " dashboard gap");
         if (persona === "student") {
