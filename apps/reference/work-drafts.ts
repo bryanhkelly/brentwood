@@ -7,6 +7,7 @@ const keyPattern =
 const fieldsAllowed = new Set([
   "title",
   "instructions",
+  "conversation",
   "dueDate",
   "max",
   "response",
@@ -54,8 +55,13 @@ export function restoreWorkDrafts(raw: unknown): WorkDrafts {
         if (!value || typeof value !== "object" || Array.isArray(value)) return [];
         const fields = Object.fromEntries(
           Object.entries(value)
-            .filter(([field, text]) => fieldsAllowed.has(field) && typeof text === "string")
-            .map(([field, text]) => [field, (text as string).slice(0, 12000)]),
+            .filter(
+              ([field, text]) =>
+                fieldsAllowed.has(field) &&
+                typeof text === "string" &&
+                (field !== "conversation" || (key.startsWith("siteHome:conversation:") && text.length <= 120000)),
+            )
+            .map(([field, text]) => [field, field === "conversation" ? text : (text as string).slice(0, 12000)]),
         );
         return Object.keys(fields).length ? [[key, fields]] : [];
       }),

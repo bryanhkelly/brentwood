@@ -1261,22 +1261,23 @@ try {
   await verifySurface("class-after-profile-publication");
   await page.goto(origin + "/#/organizations/community/sites/center/launch");
   await page.getByRole("heading", { name: "Let’s bring your vision to life." }).waitFor();
-  await page
-    .getByRole("textbox", { name: "Share your ideas, notes or links" })
-    .fill("Community learning and practical skills");
-  await page.getByRole("button", { name: "Send", exact: true }).click();
-  await page.getByText("I’ve added your notes to the working brief.", { exact: false }).waitFor();
+  await page.getByRole("textbox", { name: "Share your ideas, notes or links" }).fill("Community learning and practical skills");
+  await page.getByRole("button", { name: "Send message", exact: true }).click();
+  await page.getByText("What would make this launch a success for your community?", { exact: true }).waitFor();
   await page.getByRole("link", { name: "Our community", exact: true }).click();
-  await page.getByRole("checkbox", { name: "Older adults (55+)" }).check();
-  await page
-    .getByRole("textbox", { name: "Tell me more in your own words" })
-    .fill("Flexible classes and patient support");
+  await page.getByRole("button", { name: "Older adults (55+)", exact: true }).click();
+  await page.getByRole("textbox", { name: "Share your ideas, notes or links" }).fill("Flexible classes and patient support");
   await page.reload();
-  assert.equal(await page.getByRole("checkbox", { name: "Older adults (55+)" }).isChecked(), true);
-  assert.equal(
-    await page.getByRole("textbox", { name: "Tell me more in your own words" }).inputValue(),
-    "Flexible classes and patient support",
-  );
+  assert.equal(await page.getByRole("button", { name: "Older adults (55+)", exact: true }).getAttribute("aria-pressed"), "true");
+  assert.equal(await page.getByRole("textbox", { name: "Share your ideas, notes or links" }).inputValue(), "Flexible classes and patient support");
+  await page.getByRole("button", { name: "Send message", exact: true }).click();
+  await page.getByText("Where do the people you want to serve live?", { exact: false }).waitFor();
+  await page.getByRole("textbox", { name: "Share your ideas, notes or links" }).fill("South Hayward");
+  await page.getByRole("button", { name: "Send message", exact: true }).click();
+  await page.reload();
+  assert.equal(await page.locator('[data-conversation-message="user"]').count(), 2);
+  assert.equal(await page.getByRole("textbox", { name: "Share your ideas, notes or links" }).count(), 1);
+  await verifySurface("conversational-launch-community");
   await page.getByRole("link", { name: "People & hiring", exact: true }).click();
   await page.getByRole("heading", { name: "Let’s find the people who will bring this to life." }).waitFor();
   await page.getByRole("link", { name: "Enrollment", exact: true }).click();

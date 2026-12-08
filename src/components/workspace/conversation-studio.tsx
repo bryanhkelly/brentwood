@@ -1,13 +1,17 @@
-import { useId, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { ArrowUp } from "lucide-react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Grid, Inline, Stack } from "../ui/layout";
 import { Textarea } from "../ui/textarea";
 import { Typography } from "../ui/typography";
+import { ProductIcon } from "../ui/product-icon";
+import { Tooltip } from "../ui/tooltip";
 import { AssistantMessage } from "./assistant-message";
 import { DashboardLayout } from "./dashboard-layout";
 import { PageFrame, PageHeader } from "./page-frame";
 import { SelectionCard } from "./selection-card";
+import { SelectionChip, SelectionChipGroup } from "./selection-chip";
 
 export type ConversationChoice = { id: string; title: string; detail?: string; media?: ReactNode };
 export type ConversationQuestionProps = {
@@ -72,7 +76,10 @@ export function ConversationQuestion({
   );
 }
 
-export type ConversationStudioProps = ConversationQuestionProps & {
+export type ConversationStudioProps = Pick<
+  ConversationQuestionProps,
+  "question" | "choices" | "selected" | "onSelection"
+> & {
   section: string;
   title: string;
   introduction: string;
@@ -81,46 +88,57 @@ export type ConversationStudioProps = ConversationQuestionProps & {
   draft: string;
   onDraftChange: (value: string) => void;
   onSubmit: () => void;
+  selectionDirty?: boolean;
   attachments?: ReactNode;
+  attachmentCount?: number;
   artifacts: ReactNode;
   composerLabel?: string;
 };
 
-/** Reusable conversation with structured choice and live artifact slots. The owner
- * supplies persistence, questions, authorized assets and all domain decisions. */
+/** A chat stream with inline quick choices and an independent artifact rail.
+ * The owner supplies the conversation, persistence and authorized domain actions. */
 export function ConversationStudio({
   section,
   title,
   introduction,
   context,
   messages,
+  question,
+  choices = [],
+  selected,
+  onSelection,
   draft,
   onDraftChange,
   onSubmit,
+  selectionDirty = false,
   attachments,
+  attachmentCount = 0,
   artifacts,
   composerLabel = "Share your ideas, notes or links",
-  ...question
 }: ConversationStudioProps) {
   const id = useId();
-  const composer = (
-    <Stack>
-      <Field label={composerLabel}>
-        <Textarea
-          rows={6}
-          maxLength={12000}
-          value={draft}
-          placeholder="Paste a brief, describe your vision, or share anything else that will help."
-          onChange={(event) => onDraftChange(event.target.value)}
-        />
-      </Field>
-      {attachments}
-      <Inline justify="end">
-        <Button disabled={!draft.trim()} onClick={onSubmit}>
-          Send
-        </Button>
-      </Inline>
-    </Stack>
+  const stream = useRef<HTMLDivElement>(null);
+  const composer = useRef<HTMLTextAreaElement>(null);
+  const [showAttachments, setShowAttachments] = useState(false);
+  const [showChoices, setShowChoices] = useState(false);
+  const canSend = !!draft.trim() || selectionDirty;
+  const lastId = messages.at(-1)?.id;
+  useEffect(() => {
+    if (stream.current) stream.current.scrollTop = stream.current.scrollHeight;
+  }, [lastId]);
+  const quickChoices = (
+    <SelectionChipGroup density="standard">
+      {choices.map((choice) => (
+        <SelectionChip
+          key={choice.id}
+          density="standard"
+          selected={selected.includes(choice.id)}
+          onChange={(checked) => onSelection(choice.id, checked)}
+        >
+          {choice.title}
+        </SelectionChip>
+      ))}
+    </SelectionChipGroup>
   );
   return (
     <PageFrame width="wide" aria-labelledby={id}>
@@ -128,16 +146,106 @@ export function ConversationStudio({
         composition="contextual"
         rail={artifacts}
         primary={
-          <Stack gap="relaxed">
-            <PageHeader eyebrow={section} title={title} titleId={id} subtitle={introduction} />
-            {context}
-            {messages.length === 0 && composer}
-            {messages.map((message) => (
-              <AssistantMessage key={message.id} {...message} />
-            ))}
-            <ConversationQuestion {...question} />
-            {messages.length > 0 && composer}
-          </Stack>
+          <div className="flex min-h-[30rem] min-w-0 flex-col xl:h-[max(30rem,calc(100dvh-var(--product-header-height)-5rem))]">
+            <PageHeader eyebrow={section} title={title} titleId={id} />
+            <div ref={stream} className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-4">
+              <section aria-label="Conversation" role="log" aria-live="polite">
+                <Stack gap="relaxed">
+                  {context}
+                  <AssistantMessage
+                    author="assistant"
+                    presentation="conversation"
+                    body={introduction + "\n\n" + question}
+                  >
+                    {messages.length === 0 && choices.length > 0 && quickChoices}
+                  </AssistantMessage>
+                  {messages.map((message) => (
+                    <AssistantMessage key={message.id} {...message} presentation="conversation" />
+                  ))}
+                  {messages.length > 0 && showChoices && choices.length > 0 && (
+                    <AssistantMessage author="assistant" presentation="conversation" body={question}>
+                      {quickChoices}
+                    </AssistantMessage>
+                  )}
+                </Stack>
+              </section>
+            </div>
+            <form
+              className="shrink-0 border border-input bg-card"
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (!canSend) return;
+                onSubmit();
+                setShowAttachments(false);
+                setShowChoices(false);
+                composer.current?.focus();
+              }}
+            >
+              {showAttachments && attachments && (
+                <div className="max-h-44 overflow-y-auto border-b border-border p-3">{attachments}</div>
+              )}
+              <Textarea
+                ref={composer}
+                aria-label={composerLabel}
+                placeholder="Tell me more, share a link, or ask a question..."
+                rows={3}
+                maxLength={12000}
+                value={draft}
+                className="min-h-20 resize-y border-0"
+                onChange={(event) => onDraftChange(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                    event.preventDefault();
+                    if (canSend) event.currentTarget.form?.requestSubmit();
+                  }
+                }}
+              />
+              <div className="flex flex-wrap items-center justify-between gap-2 p-2">
+                <Inline>
+                  {attachments && (
+                    <Tooltip content="Add attachments" describe={false}>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Add attachments"
+                        aria-expanded={showAttachments}
+                        onClick={() => setShowAttachments(!showAttachments)}
+                      >
+                        <ProductIcon name="add" />
+                      </Button>
+                    </Tooltip>
+                  )}
+                  {attachmentCount > 0 && (
+                    <Typography as="span" variant="caption" tone="muted">
+                      {attachmentCount} references
+                    </Typography>
+                  )}
+                  {messages.length > 0 && choices.length > 0 && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      aria-expanded={showChoices}
+                      onClick={() => setShowChoices(!showChoices)}
+                    >
+                      Quick choices
+                    </Button>
+                  )}
+                  {selectionDirty && (
+                    <Typography as="span" variant="caption" tone="muted">
+                      Choices ready to send
+                    </Typography>
+                  )}
+                </Inline>
+                <Tooltip content="Send message" describe={false}>
+                  <Button type="submit" size="icon" aria-label="Send message" disabled={!canSend}>
+                    <ArrowUp aria-hidden="true" />
+                  </Button>
+                </Tooltip>
+              </div>
+            </form>
+          </div>
         }
       />
     </PageFrame>

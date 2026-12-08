@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { launchSection, launchSections } from "../../apps/reference/launch-conversation-config";
+import { choicesChanged, restoreLaunchTurns, sentChoices, turnText } from "../../apps/reference/launch-conversation-state";
 import { restoreWorkDrafts, writeWorkDraft } from "../../apps/reference/work-drafts";
 
 describe("conversational launch drafts", () => {
@@ -16,5 +17,22 @@ describe("conversational launch drafts", () => {
     expect(restoreWorkDrafts(next)).toEqual(next);
     expect(next[people]?.notes).toBe("Availability");
     expect(next[enrollment]?.body).toBe("Open community registration");
+  });
+});
+
+describe("launch conversation history", () => {
+  it("preserves individual answers and chip selections across reload", () => {
+    const key = "siteHome:conversation:community";
+    const turns = [{ text: "Initial vision", choices: ["Adults"] }, { text: "South Hayward" }];
+    const saved = writeWorkDraft({}, key, { conversation: JSON.stringify(turns) });
+    const restored = restoreLaunchTurns(restoreWorkDrafts(saved)[key]!);
+    expect(restored).toEqual(turns);
+    expect(sentChoices(restored)).toEqual(["Adults"]);
+    expect(choicesChanged(["Adults"], sentChoices(restored))).toBe(false);
+    expect(choicesChanged([], sentChoices(restored))).toBe(true);
+    expect(turnText({ text: "", choices: [] })).toBe("I cleared my previous choices.");
+  });
+  it("preserves pre-stream notes", () => {
+    expect(restoreLaunchTurns({ instructions: "Vision", notes: "Details" })).toEqual([{ text: "Vision\n\nDetails" }]);
   });
 });

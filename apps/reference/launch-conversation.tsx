@@ -1,9 +1,10 @@
+import { useState } from "react";
 import {
-  Avatar,
   ConversationStudio,
   DisclosureSection,
   FileUploader,
   Link,
+  Notice,
   Panel,
   Stack,
   Typography,
@@ -12,15 +13,8 @@ import {
 import { launchSections, type LaunchSection } from "./launch-conversation-config";
 import { onboardingPaths, routes } from "./routes";
 import { writeWorkDraft } from "./work-drafts";
+import { choicesChanged, conversationLimit, nextLaunchPrompt, restoreLaunchTurns, sentChoices, turnText } from "./launch-conversation-state";
 import type { PilotState } from "./state";
-
-const audienceDescriptions: Record<string, string> = {
-  "Adults (18+)": "Career, faith, practical skills and personal growth",
-  "Older adults (55+)": "Lifelong learning, technology and well-being",
-  "High school learners": "Academic support and future pathways",
-  Families: "Learning and enrichment together",
-  "Ministry leaders": "Leadership, ministry and community service",
-};
 
 export function LaunchConversation({
   section,
@@ -35,12 +29,18 @@ export function LaunchConversation({
   const key = "siteHome:conversation:" + section;
   const saved = state.workDrafts[key] ?? {};
   const selected = (saved.profile ?? "").split("\n").filter(Boolean);
-  const notes = saved.notes ?? "";
-  const submitted = saved.instructions ?? "";
+  const [limitReached, setLimitReached] = useState(false);
+  const turns = restoreLaunchTurns(saved);
+  const committed = sentChoices(turns);
+  const selectionDirty = choicesChanged(selected, committed);
+  const submitted = turns.map(turnText).join("\n\n");
   const files = (saved.evidence ?? "").split("\n").filter(Boolean);
   const overview = state.workDrafts["siteHome:conversation:overview"];
   const community = state.workDrafts["siteHome:conversation:community"];
-  const context = [section !== "overview" && overview?.instructions, section !== "community" && community?.profile]
+  const context = [
+    section !== "overview" && overview && restoreLaunchTurns(overview).map(turnText).join(" ").slice(0, 280),
+    section !== "community" && community && sentChoices(restoreLaunchTurns(community)).join(", "),
+  ]
     .filter(Boolean)
     .join(" · ");
   function save(fields: Record<string, string>) {
@@ -73,16 +73,10 @@ export function LaunchConversation({
     scheduling: [{ title: "Manage classes and schedules", path: routes.classes.path }],
     opening: [{ title: "Review operational authorization", path: routes.launch.path + "?legacy=1" }],
   };
-  const messages = submitted
-    ? [
-        { id: "brief", author: "user" as const, body: submitted },
-        {
-          id: "ack",
-          author: "assistant" as const,
-          body: "I’ve added your notes to the working brief. You can keep sharing details or refine the choices below. Review the draft on the right.",
-        },
-      ]
-    : [];
+  const messages = turns.flatMap((turn, index) => [
+    { id: "user-" + index, author: "user" as const, body: turnText(turn) },
+    { id: "assistant-" + index, author: "assistant" as const, body: nextLaunchPrompt(section, index) },
+  ]);
   return (
     <ConversationStudio
       section={"Launch Studio / " + config.label}
@@ -97,26 +91,26 @@ export function LaunchConversation({
       }
       messages={messages}
       question={config.question}
-      choices={config.choices.map((title) => ({
-        id: title,
-        title,
-        detail: audienceDescriptions[title],
-        media:
-          section === "community" ? (
-            <Avatar name={title} shape="square" size="profile" fallbackIcon="people" />
-          ) : undefined,
-      }))}
+      choices={config.choices.map((title) => ({ id: title, title }))}
       selected={selected}
       onSelection={(id, checked) =>
         save({ profile: (checked ? [...selected, id] : selected.filter((item) => item !== id)).join("\n") })
       }
-      detail={notes}
-      onDetailChange={(value) => save({ notes: value })}
+      selectionDirty={selectionDirty}
+      attachmentCount={files.length}
       draft={saved.body ?? ""}
       onDraftChange={(value) => save({ body: value })}
       onSubmit={() => {
-        const next = [submitted, saved.body?.trim()].filter(Boolean).join("\n\n");
-        save({ instructions: next.slice(0, 12000), body: "" });
+        const text = saved.body?.trim() ?? "";
+        if (!text && !selectionDirty) return;
+        const next = [...turns, { text, ...(selectionDirty ? { choices: selected } : {}) }];
+        const conversation = JSON.stringify(next);
+        if (conversation.length > conversationLimit) {
+          setLimitReached(true);
+          return;
+        }
+        setLimitReached(false);
+        save({ conversation, body: "", notes: "" });
       }}
       attachments={
         <FileUploader
@@ -141,24 +135,21 @@ export function LaunchConversation({
       artifacts={
         <Panel title={config.artifacts[0]} description="A working draft that evolves as you share information.">
           <Stack gap="relaxed">
+            {limitReached && <Notice tone="attention">This local demo thread is full. Your unsent message has been retained.</Notice>}
             <Typography as="p" variant="body">
               {state.launch.savedName || "Community learning initiative"}
             </Typography>
             <DisclosureSection title={config.artifacts[0]} defaultOpen>
               <Stack>
                 <Typography as="p" variant="reading">
-                  {submitted || "Share your ideas to begin the brief."}
+                  {submitted ? (submitted.length > 500 ? submitted.slice(0, 500) + "…" : submitted) : "Share your ideas to begin the brief."}
                 </Typography>
-                {notes && (
-                  <Typography as="p" variant="body">
-                    {notes}
-                  </Typography>
-                )}
               </Stack>
             </DisclosureSection>
             <DisclosureSection title={config.artifacts[1]} defaultOpen>
               <Typography as="p" variant="body">
                 {selected.join(" · ") || "No choices recorded yet."}
+                {selectionDirty && " (unsent choices)"}
               </Typography>
             </DisclosureSection>
             <DisclosureSection title={config.artifacts[2]}>
@@ -177,8 +168,7 @@ export function LaunchConversation({
               </Link>
             ))}
             <Typography as="p" variant="caption" tone="muted">
-              Private browser-local draft · Reference experience. No AI generation, upload, publishing, hiring or
-              enrollment occurs here.
+              Reference demo · Saved locally. Follow-up questions are scripted; no live AI or operational actions.
             </Typography>
           </Stack>
         </Panel>

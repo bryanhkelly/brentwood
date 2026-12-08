@@ -11,33 +11,37 @@ type Story = StoryObj<typeof meta>;
 
 function Example({ hiring = false }: { hiring?: boolean }) {
   const [selected, setSelected] = useState<string[]>([]);
-  const [detail, setDetail] = useState("");
   const [draft, setDraft] = useState("");
-  const [sent, setSent] = useState("");
+  const [sent, setSent] = useState<string[]>([]);
+  const [committed, setCommitted] = useState<string[]>([]);
+  const dirty = selected.length !== committed.length || selected.some((item) => !committed.includes(item));
   return (
     <ConversationStudio
       section={hiring ? "People & hiring" : "Enrollment"}
       title={hiring ? "Let’s build your team." : "Let’s make joining easy."}
       introduction="Share your ideas, requirements, examples or notes. We’ll organize the information and ask questions."
-      messages={sent ? [{ id: "user", author: "user", body: sent }] : []}
+      messages={sent.flatMap((body, index) => [
+        { id: "user-" + index, author: "user" as const, body },
+        { id: "assistant-" + index, author: "assistant" as const, body: "What else should we know?" },
+      ])}
       question={hiring ? "Which roles do you need?" : "Who are you welcoming?"}
       choices={(hiring ? ["Instructors", "Facilitators", "Volunteers"] : ["Adults", "Older adults", "Families"]).map(
         (title) => ({ id: title, title }),
       )}
       selected={selected}
       onSelection={(id, checked) => setSelected(checked ? [...selected, id] : selected.filter((item) => item !== id))}
-      detail={detail}
-      onDetailChange={setDetail}
+      selectionDirty={dirty}
       draft={draft}
       onDraftChange={setDraft}
       onSubmit={() => {
-        setSent(draft);
+        setSent((current) => [...current, [dirty ? selected.join(", ") || "Choices cleared" : "", draft].filter(Boolean).join("\n")]);
+        setCommitted(selected);
         setDraft("");
       }}
       artifacts={
         <Panel title="Working brief">
           <Typography as="p">
-            {[...selected, detail, sent].filter(Boolean).join(" · ") || "Share your ideas to start."}
+            {[...selected, ...sent].filter(Boolean).join(" · ") || "Share your ideas to start."}
           </Typography>
         </Panel>
       }

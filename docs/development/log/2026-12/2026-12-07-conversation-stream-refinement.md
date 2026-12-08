@@ -1,0 +1,3 @@
+# Conversation stream refinement
+
+The reference studio now uses assistant and learner avatars, individual persisted conversation turns, compact SelectionChip answers, one bottom composer with optional attachment disclosure, and a separate working artifact rail. Choices can be sent without text or combined with a written response. Follow-ups are explicitly scripted in the reference demo, not represented as live AI. Existing structured approval requirements remain separate from conversational preferences. Added browser and state coverage; production AI, asset generation and exact-head verification remain outstanding.

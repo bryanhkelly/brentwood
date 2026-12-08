@@ -1,7 +1,8 @@
+import type { ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Inline, Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
-import { StatusBadge } from "./workspace-panel";
+import { Avatar, StatusBadge } from "./workspace-panel";
 import { Link } from "../ui/link";
 import { useBrentwood } from "../ui/provider";
 
@@ -21,6 +22,8 @@ export function AssistantMessage({
   busy = false,
   onReview,
   onDecline,
+  presentation = "standard",
+  children,
 }: {
   author: "user" | "assistant" | "system";
   body: string;
@@ -29,6 +32,8 @@ export function AssistantMessage({
   busy?: boolean;
   onReview?: (id: string) => void;
   onDecline?: (id: string) => void;
+  presentation?: "standard" | "conversation";
+  children?: ReactNode;
 }) {
   const { strings } = useBrentwood();
   const label =
@@ -37,8 +42,7 @@ export function AssistantMessage({
       : author === "assistant"
         ? strings.assistant.authorAssistant
         : strings.assistant.authorSystem;
-  return (
-    <article aria-label={label} className={author === "user" ? "ms-auto min-w-0 max-w-[90%]" : "min-w-0"}>
+  const content = (
       <Surface
         tone={author === "user" ? "subtle" : "plain"}
         padding={author === "user" ? "standard" : "compact"}
@@ -51,6 +55,7 @@ export function AssistantMessage({
           <Typography as="p" variant="reading" className="whitespace-pre-wrap [overflow-wrap:anywhere]">
             {body}
           </Typography>
+          {children}
           {evidence.length > 0 && (
             <section aria-label={strings.assistant.evidence}>
               <Stack gap="compact">
@@ -111,6 +116,21 @@ export function AssistantMessage({
           )}
         </Stack>
       </Surface>
+  );
+  if (presentation === "conversation") {
+    return (
+      <article aria-label={label} data-conversation-message={author} className="min-w-0">
+        <div className={author === "user" ? "flex min-w-0 items-start justify-end gap-3" : "flex min-w-0 items-start gap-3"}>
+          {author !== "user" && <Avatar name={label} fallbackIcon={author === "assistant" ? "ai" : "settings"} shape="square" />}
+          <div className={author === "user" ? "min-w-0 max-w-[82%]" : "min-w-0 flex-1"}>{content}</div>
+          {author === "user" && <Avatar name={label} fallbackIcon="user" />}
+        </div>
+      </article>
+    );
+  }
+  return (
+    <article aria-label={label} className={author === "user" ? "ms-auto min-w-0 max-w-[90%]" : "min-w-0"}>
+      {content}
     </article>
   );
 }
