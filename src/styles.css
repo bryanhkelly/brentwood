@@ -264,8 +264,8 @@
   /* Information is teal, distinct from the blue used for primary actions and focus. */
   --info: #0f766e;
   /* Selection is violet, distinct from action fill, information, and status. */
-  --selection: #5b21b6;
-  --selection-surface: #f5f3ff;
+  --selection: #135fdb;
+  --selection-surface: #eaf1ff;
   --selection-foreground: #ffffff;
 
   /* Explicit semantic surfaces. Border is decorative; text and icon carry meaning. */
@@ -387,8 +387,8 @@
     --warning: #f5b453;
     --danger: #f38a8a;
     --info: #4fd1c5;
-    --selection: #b9a0ff;
-    --selection-surface: #251c45;
+    --selection: #6ea3ff;
+    --selection-surface: #15284a;
     --selection-foreground: #0b1220;
 
     --status-neutral-foreground: #cbd5e1;
@@ -504,8 +504,8 @@
     --warning: #f5b453;
     --danger: #f38a8a;
     --info: #4fd1c5;
-    --selection: #b9a0ff;
-    --selection-surface: #251c45;
+    --selection: #6ea3ff;
+    --selection-surface: #15284a;
     --selection-foreground: #0b1220;
 
     --status-neutral-foreground: #cbd5e1;
@@ -614,8 +614,8 @@
   --warning: #92400e;
   --danger: #c93232;
   --info: #0f766e;
-  --selection: #5b21b6;
-  --selection-surface: #f5f3ff;
+  --selection: #135fdb;
+  --selection-surface: #eaf1ff;
   --selection-foreground: #ffffff;
   --status-neutral-foreground: #475569;
   --status-neutral-accent: #64748b;
