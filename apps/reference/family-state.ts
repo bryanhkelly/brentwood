@@ -14,6 +14,7 @@ export function familyStudentEvidence(state: PilotState) {
       {
         id,
         name: learner.label,
+        detail: learner.detail,
         attendance: attendanceFor(state, id),
         progress: id === "alex" ? progress(state) : undefined,
         daily: currentDailyRecords(state.dailyAttendance).filter((record) => record.person === id),

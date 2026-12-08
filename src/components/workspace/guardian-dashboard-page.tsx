@@ -14,6 +14,8 @@ import { Avatar, StatusBadge, type StatusTone } from "./workspace-panel";
 
 export type GuardianDashboardSnapshot = {
   name: string;
+  /** Authorized person context, such as grade level; not inferred from attendance. */
+  detail?: string;
   photoSrc?: string;
   update?: string;
   status?: { label: string; tone: StatusTone };
@@ -79,7 +81,12 @@ export function GuardianDashboardPage({
           title={profileLearner.name}
           eyebrow="Student"
           identity={{ kind: "person", imageSrc: profileLearner.photoSrc }}
-          subtitle={profileLearner.currentLearning}
+          subtitle={profileLearner.detail ?? profileLearner.currentLearning}
+          metadata={
+            profileLearner.detail && profileLearner.currentLearning
+              ? [{ label: "Current class", value: profileLearner.currentLearning }]
+              : undefined
+          }
           breadcrumbs={navigation}
           status={
             profileLearner.status && (
@@ -132,7 +139,7 @@ export function GuardianDashboardPage({
                             href={student.href}
                             openLabel="View learning overview"
                             title={student.name}
-                            subtitle="Student"
+                            subtitle={student.detail ?? "Student"}
                             leading={<Avatar name={student.name} photoSrc={student.photoSrc} size="profile" />}
                             status={
                               student.status && (
@@ -219,9 +226,9 @@ export function GuardianDashboardPage({
                         {learner.attendance !== undefined && (
                           <OperationalMetricCard
                             surface="plain"
-                            label="Attendance recorded"
+                            label="Sessions attended"
                             value={learner.attendance}
-                            hint="Scheduled sessions attended"
+                            hint="Of recorded sessions"
                           />
                         )}
                       </Grid>

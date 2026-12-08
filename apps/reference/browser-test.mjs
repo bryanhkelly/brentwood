@@ -389,6 +389,15 @@ try {
         .getByRole("article")
         .filter({ has: page.getByRole("heading", { name: "Understanding IRA Rollovers", exact: true }) });
       await workshop.waitFor();
+      const titleLink = workshop.getByRole("link", { name: "Understanding IRA Rollovers", exact: true });
+      const organizationLink = workshop.getByRole("link", { name: "Community Learning Network", exact: true });
+      await page.mouse.move(0, 0);
+      for (const entityLink of [titleLink, organizationLink]) {
+        assert.equal(await entityLink.evaluate((node) => getComputedStyle(node).textDecorationLine), "none");
+        await entityLink.hover();
+        assert.equal(await entityLink.evaluate((node) => getComputedStyle(node).textDecorationLine), "underline");
+        await page.mouse.move(0, 0);
+      }
       const save = workshop.getByRole("button", { name: "Save for later", exact: true });
       const share = workshop.getByRole("button", { name: "Share class", exact: true });
       await save.waitFor();
@@ -940,6 +949,12 @@ try {
   const jordanResults = page.getByRole("region", { name: "Released assignment results" });
   await jordanResults.getByText("Source evaluation", { exact: true }).waitFor();
   await jordanResults.getByText("17 / 20 points", { exact: true }).waitFor();
+  assert.equal(await jordanResults.getByRole("link").count(), 0);
+  await page.getByRole("region", { name: "Student intelligence" }).waitFor();
+  await verifySurface("guardian-student-profile");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await verifySurface("guardian-student-profile-mobile");
+  await page.setViewportSize({ width: 1440, height: 900 });
   assert.equal(await page.getByRole("region", { name: "Student records" }).count(), 0);
   await page.reload();
   await page.getByRole("heading", { name: "Jordan Lee", exact: true, level: 1 }).waitFor();

@@ -2225,6 +2225,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     const familyLearners = evidence.map((student) => ({
       id: student.id,
       name: student.name,
+      detail: student.detail,
       classes: 1,
       progress: student.progress,
       currentLearning: pilotClass.title,
@@ -2281,15 +2282,20 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           selectedEvidence ? (
             <Stack gap="relaxed">
               <DashboardPanel title="Released assignment results">
-                <DashboardPreviewList
-                  items={selectedEvidence.results.map((record) => ({
-                    id: record.id,
-                    title: record.title,
-                    meta: record.points + " / " + record.max + " points",
-                    description: record.feedback || "No written feedback released.",
-                  }))}
-                  emptyMessage="No assignment results have been released."
-                />
+                <Stack gap="compact">
+                  {selectedEvidence.results.map((record) => (
+                    <EntityCard
+                      key={record.id}
+                      presentation="rich"
+                      density="compact"
+                      title={record.title}
+                      subtitle={record.points + " / " + record.max + " points"}
+                    >
+                      {record.feedback || "No written feedback released."}
+                    </EntityCard>
+                  ))}
+                  {selectedEvidence.results.length === 0 && <Notice>No assignment results have been released.</Notice>}
+                </Stack>
               </DashboardPanel>
               {selected === "alex" ? (
                 <DashboardPanel title="Student records">
