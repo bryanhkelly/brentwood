@@ -1,0 +1,23 @@
+/** Published community schedules are Pacific wall-clock times, not UTC instants. */
+export function communityDateLabel(date: string, detail: "short" | "long" = "short") {
+  return new Intl.DateTimeFormat("en-US", {
+    weekday: detail,
+    month: detail,
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(date + "T12:00:00Z"));
+}
+
+export function communityTimeLabel(value: string) {
+  const [hour, minute] = value.split(":").map(Number);
+  return (hour! % 12 || 12) + ":" + String(minute).padStart(2, "0") + (hour! < 12 ? " AM" : " PM");
+}
+
+export function communityTimeRange(start: string, end: string) {
+  return communityTimeLabel(start) + " – " + communityTimeLabel(end) + " Pacific";
+}
+
+export function communityScheduleLabel(schedule: { date: string; start: string; end: string }) {
+  return communityDateLabel(schedule.date) + " · " + communityTimeRange(schedule.start, schedule.end);
+}

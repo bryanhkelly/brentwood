@@ -54,7 +54,8 @@ export function currentPrimaryPath(role: Persona, path: string): string | undefi
   if (direct) return direct.path;
   const owns = (...kinds: string[]) => kinds.includes(kind);
   let target: string | undefined;
-  if (owns("calendar", "event", "communityEvent", "publicEvent")) target = routes.calendar.path;
+  if (owns("calendar", "event", "communityEvent", "publicEvent", "communityEvents", "events", "conferences"))
+    target = routes.calendar.path;
   else if (owns("messages")) target = routes.messages.path;
   else if (role === "dashboard" || role === "adult" || role === "olderAdult") {
     if (role === "dashboard" && owns("assignments", "assessmentAttempt")) target = routes.assignments.path;
@@ -75,13 +76,15 @@ export function currentPrimaryPath(role: Persona, path: string): string | undefi
         "credentials",
         "attendance",
         "teacher",
+        "studyGroup",
+        "groups",
         "assignments",
         "assessmentAttempt",
       )
     )
       target = routes.learning.path;
-    else if (owns("registration", "demoRegistration", "educatorRegistration", "serviceDiscovery"))
-      target = routes.discovery.path;
+    else if (owns("discovery", "registration", "demoRegistration", "educatorRegistration", "serviceDiscovery"))
+      target = role === "dashboard" ? routes.discovery.path : routes.learning.path;
   } else if (
     role === "family" &&
     owns(

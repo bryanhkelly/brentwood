@@ -155,6 +155,11 @@ test("primary navigation resolves to one owning destination for contextual route
   );
   assert.equal(currentPrimaryPath("teaching", "/teaching/assignments/a2"), routes.teachingQueue.path);
   assert.equal(currentPrimaryPath("family", "/family/report-cards"), routes.familyMembers.path);
+  assert.equal(currentPrimaryPath("adult", routes.discovery.path), routes.learning.path);
+  assert.equal(currentPrimaryPath("olderAdult", routes.serviceDiscovery.path), routes.learning.path);
+  assert.equal(currentPrimaryPath("dashboard", routes.studyGroup.path), routes.learning.path);
+  assert.equal(currentPrimaryPath("adult", routes.communityEvents.path), routes.calendar.path);
+  assert.equal(currentPrimaryPath("family", routes.conferences.path), routes.calendar.path);
   assert.equal(currentPrimaryPath("siteHome", routes.site.path), siteTabPath());
   assert.equal(currentPrimaryPath("siteHome", routes.faculty.path), routes.people.path);
   assert.equal(currentPrimaryPath("siteHome", routes.program.path), routes.programs.path);
@@ -310,4 +315,15 @@ test("family collection and individual student destinations keep the guardian pe
   });
   assert.equal(currentPrimaryPath("family", routes.familyRecords.path), routes.familyMembers.path);
   assert.equal(currentPrimaryPath("family", routes.familyMembers.path + "?learner=alex"), routes.familyMembers.path);
+});
+
+test("community schedule presentation preserves Pacific calendar dates and twelve-hour time", async () => {
+  const { communityDateLabel, communityTimeRange, communityScheduleLabel } = await import("./community-schedule.ts");
+  assert.equal(communityDateLabel("2026-12-09", "long"), "Wednesday, December 9, 2026");
+  assert.equal(communityTimeRange("00:00", "12:05"), "12:00 AM – 12:05 PM Pacific");
+  assert.equal(communityTimeRange("10:00", "13:30"), "10:00 AM – 1:30 PM Pacific");
+  assert.equal(
+    communityScheduleLabel({ date: "2026-12-09", start: "10:00", end: "11:00" }),
+    "Wed, Dec 9, 2026 · 10:00 AM – 11:00 AM Pacific",
+  );
 });

@@ -35,14 +35,10 @@ import {
 } from "./profile-brand";
 import type { WebsiteSnapshot } from "../../src/reference/fixtures/site-launch-state";
 
+import { communityDateLabel, communityScheduleLabel, communityTimeRange } from "./community-schedule";
+
 export function learningScheduleLabel(offering: DemoOffering) {
-  const schedule = offering.schedule;
-  if (!schedule) return "Schedule not published";
-  const date = new Intl.DateTimeFormat("en-US", {
-    dateStyle: "medium",
-    timeZone: "UTC",
-  }).format(new Date(schedule.date + "T12:00:00Z"));
-  return date + " · " + schedule.start + "–" + schedule.end + " Pacific";
+  return offering.schedule ? communityScheduleLabel(offering.schedule) : "Schedule not published";
 }
 
 export function LearningOfferingCard({
@@ -64,19 +60,7 @@ export function LearningOfferingCard({
   const attribution = offeringAttribution(offering);
   const brand = offeringProfileBrand(offering);
   const schedule = offering.schedule;
-  const date =
-    schedule &&
-    new Intl.DateTimeFormat("en-US", {
-      weekday: "short",
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-      timeZone: "UTC",
-    }).format(new Date(schedule.date + "T12:00:00Z"));
-  const time = (value: string) => {
-    const [hour, minute] = value.split(":").map(Number);
-    return (hour! % 12 || 12) + ":" + String(minute).padStart(2, "0") + (hour! < 12 ? " AM" : " PM");
-  };
+  const date = schedule && communityDateLabel(schedule.date);
   return (
     <EntityCard
       presentation="rich"
@@ -101,7 +85,7 @@ export function LearningOfferingCard({
               </Typography>
               {schedule && (
                 <Typography as="p" variant="caption" tone="muted">
-                  {time(schedule.start)} – {time(schedule.end)} Pacific
+                  {communityTimeRange(schedule.start, schedule.end)}
                 </Typography>
               )}
             </Stack>
@@ -259,7 +243,7 @@ export function CommunityEventCard({
         </StatusBadge>
       }
       facts={[
-        { label: "When", value: event.date + " · " + event.start + "–" + event.end + " Pacific" },
+        { label: "When", value: communityScheduleLabel(event) },
         { label: "Where", value: event.location },
       ]}
       meta={reason}

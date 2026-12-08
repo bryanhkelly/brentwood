@@ -76,6 +76,8 @@ import type { ParticipantProfile } from "./participant-intelligence";
 import type { CommunityEvent } from "./event-state";
 import type { Persona } from "./persona";
 
+import { communityDateLabel, communityTimeRange } from "./community-schedule";
+
 export { learningScheduleLabel } from "./community-cards";
 import {
   LearningOfferingCard,
@@ -463,22 +465,8 @@ export function PublicLearningDetails({
   const relationships = publicOfferingRelationships(offering.id);
   const attribution = offeringAttribution(offering, website);
   const related = relatedPublicOfferings(offering.id);
-  const date = offering.schedule
-    ? new Intl.DateTimeFormat("en-US", {
-        weekday: "long",
-        month: "long",
-        day: "numeric",
-        year: "numeric",
-        timeZone: "UTC",
-      }).format(new Date(offering.schedule.date + "T12:00:00Z"))
-    : undefined;
-  const time = (value: string) => {
-    const [hour, minute] = value.split(":").map(Number);
-    return (hour! % 12 || 12) + ":" + String(minute).padStart(2, "0") + (hour! < 12 ? " AM" : " PM");
-  };
-  const timeLabel = offering.schedule
-    ? time(offering.schedule.start) + " – " + time(offering.schedule.end) + " Pacific"
-    : undefined;
+  const date = offering.schedule ? communityDateLabel(offering.schedule.date, "long") : undefined;
+  const timeLabel = offering.schedule ? communityTimeRange(offering.schedule.start, offering.schedule.end) : undefined;
   const isWorkshop = offering.experienceProfile === "community-workshop";
   return (
     <PageFrame width="wide" id="main-content">
@@ -1124,8 +1112,8 @@ export function PublicEventDetails({
                 <RecordFacts
                   columns={1}
                   items={[
-                    { label: "Date", value: event.date },
-                    { label: "Time", value: event.start + "–" + event.end + " Pacific" },
+                    { label: "Date", value: communityDateLabel(event.date, "long") },
+                    { label: "Time", value: communityTimeRange(event.start, event.end) },
                     { label: "Location", value: event.location },
                   ]}
                 />

@@ -35,6 +35,7 @@ import type { Persona } from "./persona";
 import type { PilotState } from "./state";
 import { downloadCalendar } from "./calendar";
 import { siteAttribution } from "./profile-brand";
+import { communityScheduleLabel } from "./community-schedule";
 
 const names: Record<Persona, string> = {
   dashboard: "Alex Morgan",
@@ -69,7 +70,7 @@ function status(event: CommunityEvent) {
   };
 }
 function schedule(event: CommunityEvent) {
-  return event.date + " · " + event.start + "–" + event.end + " Pacific";
+  return communityScheduleLabel(event);
 }
 
 export function CommunityEventsExperience({
