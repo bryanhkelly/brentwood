@@ -13,7 +13,14 @@ import {
 import { launchSections, type LaunchSection } from "./launch-conversation-config";
 import { onboardingPaths, routes } from "./routes";
 import { writeWorkDraft } from "./work-drafts";
-import { choicesChanged, conversationLimit, nextLaunchPrompt, restoreLaunchTurns, sentChoices, turnText } from "./launch-conversation-state";
+import {
+  choicesChanged,
+  conversationLimit,
+  nextLaunchPrompt,
+  restoreLaunchTurns,
+  sentChoices,
+  turnText,
+} from "./launch-conversation-state";
 import type { PilotState } from "./state";
 
 export function LaunchConversation({
@@ -135,17 +142,19 @@ export function LaunchConversation({
       artifacts={
         <Panel title={config.artifacts[0]} description="A working draft that evolves as you share information.">
           <Stack gap="relaxed">
-            {limitReached && <Notice tone="attention">This local demo thread is full. Your unsent message has been retained.</Notice>}
+            {limitReached && (
+              <Notice tone="attention">This local demo thread is full. Your unsent message has been retained.</Notice>
+            )}
             <Typography as="p" variant="body">
               {state.launch.savedName || "Community learning initiative"}
             </Typography>
-            <DisclosureSection title={config.artifacts[0]} defaultOpen>
-              <Stack>
-                <Typography as="p" variant="reading">
-                  {submitted ? (submitted.length > 500 ? submitted.slice(0, 500) + "…" : submitted) : "Share your ideas to begin the brief."}
-                </Typography>
-              </Stack>
-            </DisclosureSection>
+            <Typography as="p" variant="reading">
+              {submitted
+                ? submitted.length > 500
+                  ? submitted.slice(0, 500) + "…"
+                  : submitted
+                : "Share your ideas to begin the brief."}
+            </Typography>
             <DisclosureSection title={config.artifacts[1]} defaultOpen>
               <Typography as="p" variant="body">
                 {selected.join(" · ") || "No choices recorded yet."}

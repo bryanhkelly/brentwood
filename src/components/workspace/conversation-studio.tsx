@@ -125,7 +125,7 @@ export function ConversationStudio({
   const lastId = messages.at(-1)?.id;
   useEffect(() => {
     if (stream.current) stream.current.scrollTop = stream.current.scrollHeight;
-  }, [lastId]);
+  }, [lastId, showChoices]);
   const quickChoices = (
     <SelectionChipGroup density="standard">
       {choices.map((choice) => (
@@ -151,12 +151,12 @@ export function ConversationStudio({
             <div ref={stream} className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-4">
               <section aria-label="Conversation" role="log" aria-live="polite">
                 <Stack gap="relaxed">
-                  {context}
                   <AssistantMessage
                     author="assistant"
                     presentation="conversation"
                     body={introduction + "\n\n" + question}
                   >
+                    {context}
                     {messages.length === 0 && choices.length > 0 && quickChoices}
                   </AssistantMessage>
                   {messages.map((message) => (

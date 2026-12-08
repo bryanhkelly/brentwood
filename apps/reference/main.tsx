@@ -3174,7 +3174,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   } else if (route.kind === "launch" && (!("legacy" in route) || !route.legacy)) {
     page = (
       <LaunchConversation
-        key={epoch}
+        key={epoch + ":" + (("section" in route ? route.section : undefined) ?? "overview")}
         section={("section" in route ? route.section : undefined) ?? "overview"}
         state={state}
         update={update}
