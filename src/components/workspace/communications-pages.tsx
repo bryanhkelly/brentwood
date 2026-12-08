@@ -131,6 +131,7 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                 title="Conversations"
                 mobileMode={props.mobileMode}
                 queueSize={props.queueSize}
+                presentation="conversation"
                 list={
                   <div ref={queue} className="min-w-0">
                     <Stack gap="compact" className="border-b border-border p-3">
