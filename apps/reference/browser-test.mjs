@@ -687,7 +687,10 @@ try {
   await page.getByRole("heading", { name: "Alex", exact: true }).waitFor();
   await verifySurface("account-profile");
   await page.getByRole("link", { name: "Return to workspace", exact: true }).click();
-  await page.getByRole("link", { name: "My Learning", exact: true }).click();
+  await page
+    .getByRole("navigation", { name: "Primary navigation" })
+    .getByRole("link", { name: "My Learning", exact: true })
+    .click();
   await page.getByRole("heading", { name: "My Learning", exact: true }).waitFor();
   await verifySurface("my-learning");
   await page.getByRole("button", { name: "Open class AI & Digital Skills" }).click();
