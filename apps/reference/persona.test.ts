@@ -328,7 +328,6 @@ test("community schedule presentation preserves Pacific calendar dates and twelv
   );
 });
 
-
 test("My Learning section URLs preserve role context and reject unknown sections", async () => {
   const { myLearningSectionPath } = await import("./routes.ts");
   assert.equal(myLearningSectionPath("overview"), routes.learning.path);

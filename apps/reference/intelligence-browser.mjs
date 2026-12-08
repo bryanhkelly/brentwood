@@ -111,8 +111,20 @@ export async function verifyIntelligence(page, origin, verifySurface) {
     if (path === "/adult") {
       assert.equal(await table(matrix).getByText("Technology for Older Adults", { exact: true }).count(), 0);
     }
+    if (path === "/registrar" || path === "/site-overview") {
+      const priorities = report.getByRole("region", { name: "Operational priorities", exact: true });
+      const application = priorities.getByRole("link", { name: /Review pilot application/ });
+      await application.waitFor();
+      assert.equal(
+        await application.getAttribute("href"),
+        path === "/registrar"
+          ? "#/enrollments?review=applicant"
+          : "#/enrollments?workspace=siteHome&review=applicant",
+      );
+    }
     if (path === "/family") {
-      assert.equal(await table(matrix).getByRole("rowheader").count(), 1);
+      assert.equal(await table(matrix).getByRole("rowheader").count(), 2);
+      await table(matrix).getByRole("rowheader").filter({ hasText: "Jordan Lee" }).waitFor();
     }
     await verifySurface("intelligence-role-" + (path === "/" ? "student" : path.slice(1).replaceAll("/", "-")));
   }

@@ -41,6 +41,7 @@ import {
 import { organizationReport, organizationReportLinks, shcuParticipation } from "./organization-reporting";
 import { scopedBreakdown } from "./scoped-analytics";
 import { familyStudentEvidence } from "./family-state";
+import { operationalPriorities } from "./operational-priorities";
 import { InstructionalIntelligencePanel } from "./instructional-intelligence-panel";
 import { instructionalEvidence } from "./instructional-intelligence";
 import { releasedGrade } from "./assignment-state";
@@ -516,6 +517,7 @@ export function ScopedReporting({
   const drilldowns = organizationReportLinks(effectiveOrganization, persona === "intelligence");
   const period = "Current reference snapshot";
   const breakdown = scopedBreakdown(persona, state, effectiveOrganization);
+  const priorities = effectiveOrganization ? [] : operationalPriorities(state, persona);
   const [reportSection, setReportSection] = useState("overview");
   const [selection, setSelection] = useState<string | null>(null);
   const [investigation, setInvestigation] = useState<string | null>(null);
@@ -884,6 +886,16 @@ export function ScopedReporting({
         }
         footer={
           <Stack gap="standard">
+            {priorities.length > 0 && (
+              <DashboardPanel title="Operational priorities" description="Current work supported by recorded evidence.">
+                <DashboardPreviewList items={priorities.slice(0, 5)} />
+                {priorities.length > 5 && (persona === "teaching" || persona === "practice") && (
+                  <Link href={"#" + (persona === "teaching" ? routes.teachingQueue.path : routes.offerings.path)}>
+                    View remaining work
+                  </Link>
+                )}
+              </DashboardPanel>
+            )}
             {!effectiveOrganization && (persona === "teaching" || persona === "practice") && (
               <InstructionalIntelligencePanel state={state} teachingRole={persona} expanded />
             )}

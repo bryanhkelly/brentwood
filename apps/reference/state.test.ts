@@ -2424,7 +2424,10 @@ test("scoped intelligence breakdowns preserve learner and institutional boundari
   assert.ok(older.rows.some((row) => row.id === "demo-technology"));
   assert.ok(!adult.rows.some((row) => row.id === "demo-technology"));
   const family = scopedBreakdown("family", state)!;
-  assert.deepEqual(family.rows.map((row) => row.id), ["alex", "jordan"]);
+  assert.deepEqual(
+    family.rows.map((row) => row.id),
+    ["alex", "jordan"],
+  );
   assert.equal(family.rows[0]?.values.done, progress(state).value);
   assert.equal(family.rows[1]?.values.done, null);
   assert.ok(family.rows.every((row) => row.path?.includes("?learner=" + row.id)));
@@ -2857,16 +2860,35 @@ test("instructional evidence reconciles attendance and stays in the assigned por
   assert.equal(instructionalEvidence(state, "teaching", "not-assigned"), undefined);
 });
 
-
 test("family evidence is authorized by relationship and never copies another student's progress", async () => {
   const { familyStudentEvidence } = await import("./family-state.ts");
   const seed = initialState();
   const rows = familyStudentEvidence(seed);
-  assert.deepEqual(rows.map((row) => row.id), ["alex", "jordan"]);
+  assert.deepEqual(
+    rows.map((row) => row.id),
+    ["alex", "jordan"],
+  );
   assert.deepEqual(rows[0]?.progress, progress(seed));
   assert.equal(rows[1]?.progress, undefined);
   assert.ok(rows[1]?.daily.every((record) => record.person === "jordan"));
   const changed = familyStudentEvidence({ ...seed, attendance: { ...seed.attendance, "jordan:m1": "absent" } });
   assert.deepEqual(changed[0]?.attendance, rows[0]?.attendance);
   assert.equal(changed[1]?.attendance.attended, (rows[1]?.attendance.attended ?? 0) - 1);
+});
+
+test("operational intelligence routes unresolved work to the owning workspace", async () => {
+  const { operationalPriorities } = await import("./operational-priorities.ts");
+  const state = initialState();
+  const registrar = operationalPriorities(state, "registrar");
+  const site = operationalPriorities(state, "siteHome");
+  assert.ok(registrar.some((item) => item.href === "#/enrollments?review=applicant"));
+  assert.ok(site.some((item) => item.href === "#/enrollments?workspace=siteHome&review=applicant"));
+  assert.ok(
+    !operationalPriorities({ ...state, applicantEnrolled: true }, "registrar").some(
+      (item) => item.id === "pilot-application",
+    ),
+  );
+  assert.ok(operationalPriorities(state, "teaching").some((item) => item.id === "pilot-attendance"));
+  assert.deepEqual(operationalPriorities(state, "family"), []);
+  assert.deepEqual(operationalPriorities(state, "shcuExecutive"), []);
 });

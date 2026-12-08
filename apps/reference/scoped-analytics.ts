@@ -69,7 +69,8 @@ export function scopedBreakdown(
         },
         path: routes.familyMembers.path + "?learner=" + student.id,
       })),
-      definition: "Authorized student participation. Missing individual activity evidence remains unavailable, not zero.",
+      definition:
+        "Authorized student participation. Missing individual activity evidence remains unavailable, not zero.",
       source: "Explicit guardian relationships and recorded student-session outcomes",
     };
   }

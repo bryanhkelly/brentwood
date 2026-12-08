@@ -110,7 +110,10 @@ export function AdultLearningRail({
       <DashboardPreviewList items={scheduled} emptyMessage="No upcoming commitments." />
     </DashboardPanel>
   ) : (
-    <DashboardPanel title="Discover learning" action={<Link href={"#" + myLearningSectionPath("discover")}>Explore</Link>}>
+    <DashboardPanel
+      title="Discover learning"
+      action={<Link href={"#" + myLearningSectionPath("discover")}>Explore</Link>}
+    >
       <Stack gap="compact">
         <DashboardPreviewList
           presentation="cards"
