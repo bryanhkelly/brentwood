@@ -356,8 +356,6 @@ jobs:
       - run: npm run reference:test
       - run: npx playwright install --with-deps chromium
       - run: npm run reference:build
-        env:
-          REFERENCE_PUBLIC_ORIGIN: ${{ vars.REFERENCE_PUBLIC_ORIGIN || 'https://brentwood-reference.netlify.app' }}
       - run: npm run reference:browser
       - uses: actions/upload-artifact@v4
         if: success()
@@ -370,40 +368,3 @@ jobs:
         with:
           name: reference-application-png
           path: artifacts/reference-application/
-
-  # Publish only the exact, browser-verified static artifact. No browser on the deployment host.
-  reference-deployment:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.REFERENCE_DEPLOY_ENABLED == 'true'
-    needs: reference-application
-    runs-on: ubuntu-latest
-    concurrency:
-      group: reference-production-deployment
-      cancel-in-progress: false
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-      - uses: actions/download-artifact@v4
-        with:
-          name: reference-application-static
-          path: apps/reference/dist/
-      - name: Publish verified reference artifact
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          REFERENCE_PUBLIC_ORIGIN: ${{ vars.REFERENCE_PUBLIC_ORIGIN }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          test -n "$CLOUDFLARE_API_TOKEN"
-          test -n "$CLOUDFLARE_ACCOUNT_ID"
-          test -n "$REFERENCE_PUBLIC_ORIGIN"
-          test -f apps/reference/dist/social/application.png
-          test -f apps/reference/dist/index.html
-          # Do not deploy an older run after main advances.
-          current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
-          if [ "$current" != "$GITHUB_SHA" ]; then
-            echo "Superseded revision; skipping deployment."
-            exit 0
-          fi
-          npx --yes wrangler@4.170.0 deploy --config apps/reference/wrangler.jsonc

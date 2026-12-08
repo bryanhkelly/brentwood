@@ -1,4 +1,3 @@
-/// <reference types="vite/client" />
 import { useState, type ReactNode } from "react";
 import {
   Button,
@@ -115,10 +114,7 @@ export function ShareLearning({
   if (!offering) return null;
   const title = offering.title;
   const organization = offering.organization;
-  const url = new URL(
-    import.meta.env.DEV ? "/#" + publicLearningPath(id) : "/share/classes/" + encodeURIComponent(id) + "/",
-    window.location.origin,
-  ).href;
+  const url = new URL("/#" + publicLearningPath(id), window.location.origin).href;
   const message = offering.title + " · " + offering.organization + "\n" + url;
   async function copy() {
     try {
@@ -175,14 +171,6 @@ export function ShareLearning({
             <Typography as="p" tone="muted">
               Anyone with the link can view this fictional public offering. Your learning record is not shared.
             </Typography>
-            {!import.meta.env.DEV && (
-              <ImagePreview
-                title="Link preview"
-                alt={title + " — " + organization}
-                state={{ kind: "ready", src: "/social/" + encodeURIComponent(id) + ".png" }}
-                caption="Preview image for supported social and messaging apps."
-              />
-            )}
             <Field label="Public class link">
               <Input value={url} readOnly onFocus={(event) => event.currentTarget.select()} />
             </Field>
