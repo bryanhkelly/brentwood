@@ -40,7 +40,7 @@ export function DashboardLayout({
   const taskId = React.useId();
   const hasRail = !!(tasks || rail || home?.calendar);
   return (
-    <div className={cn("can-dashboard space-y-5", className)}>
+    <div className={cn("can-dashboard", className)}>
       {wallpaper}
       {quickActions && (
         <nav aria-label={strings.dashboard.shortcuts} className="can-dashboard-shortcuts gap-3">
@@ -48,11 +48,11 @@ export function DashboardLayout({
         </nav>
       )}
       <div
-        className="can-dashboard-grid grid min-w-0 items-start gap-5"
+        className="can-dashboard-grid grid min-w-0 items-start"
         data-rail={hasRail}
         data-composition={composition}
       >
-        <div className="min-w-0 space-y-5" data-dashboard-primary="">
+        <div className="min-w-0" data-dashboard-primary="">
           {featured}
           {tasks && (
             <div className="can-dashboard-task-jump">
@@ -73,7 +73,7 @@ export function DashboardLayout({
           {primary}
         </div>
         {hasRail && (
-          <aside aria-label={strings.dashboard.calendarAndUpdates} className="min-w-0 space-y-4" data-dashboard-rail="">
+          <aside aria-label={strings.dashboard.calendarAndUpdates} className="min-w-0" data-dashboard-rail="">
             {tasks && (
               <div ref={taskRef} id={taskId} tabIndex={-1} data-dashboard-tasks="">
                 {tasks}

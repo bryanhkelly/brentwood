@@ -237,6 +237,22 @@ try {
       [390, 844, "mobile"],
     ]) {
       await page.setViewportSize({ width, height });
+      if (persona !== "national-executive") {
+        const blockGaps = await page.locator(".can-dashboard-grid").first().evaluate((grid) => {
+          const regions = [
+            grid,
+            ...grid.querySelectorAll(":scope > [data-dashboard-primary], :scope > [data-dashboard-rail]"),
+          ];
+          return regions.map((region) => Number.parseFloat(getComputedStyle(region).rowGap));
+        });
+        assert.ok(blockGaps.every((gap) => Math.abs(gap - 12) < 0.5), persona + " " + label + " dashboard gap");
+        if (persona === "student") {
+          const hero = await page.locator(".can-home-hero").boundingBox();
+          const dashboard = await page.locator(".can-dashboard").first().boundingBox();
+          assert.ok(hero && dashboard);
+          assert.ok(Math.abs(dashboard.y - (hero.y + hero.height) - 12) < 1, "hero to dashboard gap");
+        }
+      }
       await verifySurface("home-consistency-" + persona + "-" + label);
     }
   }

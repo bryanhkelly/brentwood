@@ -143,6 +143,7 @@
   --space-standard: 1rem;
   --space-relaxed: 1.5rem;
   --space-section: 2rem;
+  --space-dashboard-block: 0.75rem;
   --grid-min-column: 16rem;
   --type-page-size: clamp(2rem, 2.8vw, 2.5rem);
   --type-page-line: 1.15;
@@ -841,7 +842,7 @@ body {
   position: relative;
   isolation: isolate;
   min-height: 15rem;
-  margin-bottom: 1.25rem;
+  margin-bottom: var(--space-dashboard-block);
   padding: clamp(1.25rem, 3vw, 2.5rem);
   background-color: var(--card);
   color: var(--foreground);
@@ -899,6 +900,19 @@ body {
 .can-dashboard {
   font-family: var(--font-sans);
   container: workspace-dashboard / inline-size;
+}
+/* One compact gutter for major dashboard blocks, independent of card interior spacing. */
+.can-dashboard,
+.can-dashboard-grid,
+.can-dashboard-grid > [data-dashboard-primary],
+.can-dashboard-grid > [data-dashboard-rail] {
+  display: grid;
+  align-content: start;
+  gap: var(--space-dashboard-block);
+}
+/* Role pages compose top-level groups with Stack; their internal cards keep their own padding and gaps. */
+.can-dashboard-grid > :is([data-dashboard-primary], [data-dashboard-rail]) > .v7-stack {
+  --layout-gap: var(--space-dashboard-block);
 }
 .can-dashboard-shortcuts {
   display: grid;
