@@ -3062,7 +3062,14 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       />
     );
   } else if (route.kind === "launch" && (!("legacy" in route) || !route.legacy)) {
-    page = <LaunchConversation key={epoch} section={"section" in route ? route.section : "overview"} state={state} update={update} />;
+    page = (
+      <LaunchConversation
+        key={epoch}
+        section={"section" in route ? route.section : "overview"}
+        state={state}
+        update={update}
+      />
+    );
   } else if (route.kind === "launch") {
     page = (
       <LaunchExample
@@ -3299,22 +3306,39 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           inAccount || focusMode
             ? []
             : route.kind === "launch" && (!("legacy" in route) || !route.legacy)
-              ? [{ id: "launch", label: "Launch Studio", items: [
-                { id: "back", label: "Site operations", icon: <ProductIcon name="home" />, href: "#" + routes.siteHome.path },
-                ...launchSections.map((section) => ({ id: section.id, label: section.label, icon: <ProductIcon name="settings" />, href: "#" + routes.launch.path + "?section=" + section.id, current: section.id === ("section" in route ? route.section : "overview") })),
-              ] }]
-            : navigationGroups.map((group) => ({
-                id: group.id,
-                label: group.label,
-                items: group.items.map((entry) => ({
-                  id: entry.path,
-                  label: entry.label,
-                  icon: <ProductIcon name={entry.icon} />,
-                  href: "#" + entry.path,
-                  guidanceId: "navigation:" + entry.path,
-                  current: entry.path === selectedPrimary,
-                })),
-              }))
+              ? [
+                  {
+                    id: "launch",
+                    label: "Launch Studio",
+                    items: [
+                      {
+                        id: "back",
+                        label: "Site operations",
+                        icon: <ProductIcon name="home" />,
+                        href: "#" + routes.siteHome.path,
+                      },
+                      ...launchSections.map((section) => ({
+                        id: section.id,
+                        label: section.label,
+                        icon: <ProductIcon name="settings" />,
+                        href: "#" + routes.launch.path + "?section=" + section.id,
+                        current: section.id === ("section" in route ? route.section : "overview"),
+                      })),
+                    ],
+                  },
+                ]
+              : navigationGroups.map((group) => ({
+                  id: group.id,
+                  label: group.label,
+                  items: group.items.map((entry) => ({
+                    id: entry.path,
+                    label: entry.label,
+                    icon: <ProductIcon name={entry.icon} />,
+                    href: "#" + entry.path,
+                    guidanceId: "navigation:" + entry.path,
+                    current: entry.path === selectedPrimary,
+                  })),
+                }))
         }
         context={
           <ProductContextSwitcher

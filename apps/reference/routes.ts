@@ -1000,7 +1000,11 @@ export function resolveRoute(path: string) {
   if (path === "/launch/hub/school") return { kind: "launch" } as const;
   if (recordPath === routes.launch.path) {
     const query = new URLSearchParams(path.split("?")[1]);
-    return { kind: "launch", section: launchSection(query.get("section")), legacy: query.get("legacy") === "1" } as const;
+    return {
+      kind: "launch",
+      section: launchSection(query.get("section")),
+      legacy: query.get("legacy") === "1",
+    } as const;
   }
   if (path === routes.shcuExecutive.path) return { kind: "shcuExecutive" } as const;
   if (path === routes.intelligence.path) return { kind: "intelligence" } as const;

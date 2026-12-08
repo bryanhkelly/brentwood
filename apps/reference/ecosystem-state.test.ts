@@ -364,10 +364,11 @@ test("public program discovery reconciles faculty, class and institution relatio
   const { publicProgram, publicOfferingRelationships, publicCommunitySearch, relatedPublicOfferings } =
     await import("./public-community.ts");
   const finance = publicProgram("cln-financial-wellness")!;
-  assert.deepEqual(
-    finance.offerings.map((item) => item.id).sort(),
-    ["demo-finance", "demo-ira-rollovers", "demo-social-security"],
-  );
+  assert.deepEqual(finance.offerings.map((item) => item.id).sort(), [
+    "demo-finance",
+    "demo-ira-rollovers",
+    "demo-social-security",
+  ]);
   assert.deepEqual(
     finance.faculty.map((item) => item.id),
     ["cln-jordan-reed"],

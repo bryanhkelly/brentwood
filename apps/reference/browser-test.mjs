@@ -1715,7 +1715,11 @@ try {
   // The completion workspace has an explicit transition to the learner's wallet.
   await page.getByRole("button", { name: "Learner credentials", exact: true }).click();
   await page.waitForURL("**/#/learning/credentials?workspace=dashboard");
-  await page.locator("[data-credential-card]").filter({ hasText: "Digital skills badge" }).getByText("Revoked").waitFor();
+  await page
+    .locator("[data-credential-card]")
+    .filter({ hasText: "Digital skills badge" })
+    .getByText("Revoked")
+    .waitFor();
 
   await page.getByRole("button", { name: "Account menu" }).click();
   await page.getByRole("menuitem", { name: "Sign out", exact: true }).click();
