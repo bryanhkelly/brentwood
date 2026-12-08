@@ -529,6 +529,7 @@ export function AdminExperience({
     case "registrar":
       return (
         <RegistrarDashboardPage
+          metricsAction={<Link href={"#" + routes.scopedReporting.path}>View reporting</Link>}
           metrics={[
             { label: "Applications awaiting review", value: awaitingApplications.length },
             { label: "Enrolled learners", value: roster.length },

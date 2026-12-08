@@ -73,6 +73,7 @@ export function FacilitatorHome({ state, go }: { state: PilotState; go: (path: s
         actionLabel: p?.phase === "open" ? "Return to live room" : p?.phase === "closed" ? "Review room" : "Open room",
       }}
       onOpenSession={() => go(liveRoomPath(a.id))}
+      metricsAction={<Link href={"#" + routes.scopedReporting.path}>View reporting</Link>}
       metrics={[
         { label: "Expected learners", value: people.length },
         { label: "Learners here", value: people.filter((x) => p?.presence[x.id]?.status === "here").length },

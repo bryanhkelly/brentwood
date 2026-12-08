@@ -35,6 +35,7 @@ export type TeachingDashboardPageProps = {
     actionLabel: string;
   };
   metrics: readonly { label: string; value: number | string }[];
+  metricsAction?: ReactNode;
   attendance?: { value: number; max: number; status: LabelStatus };
   review?: { title: string; detail: string; status: LabelStatus };
   schedule: readonly TimelineEntry[];
@@ -63,6 +64,7 @@ export function TeachingDashboardPage({
   subtitle,
   session,
   metrics,
+  metricsAction,
   attendance,
   review,
   schedule,
@@ -192,11 +194,13 @@ export function TeachingDashboardPage({
             <Stack gap="relaxed">
               {notice}
               {!!metrics.length && (
-                <Grid columns={3}>
-                  {metrics.map((metric) => (
-                    <OperationalMetricCard key={metric.label} surface="plain" {...metric} />
-                  ))}
-                </Grid>
+                <DashboardPanel title={facilitator ? "Room intelligence" : "Teaching overview"} action={metricsAction}>
+                  <Grid columns={3}>
+                    {metrics.map((metric) => (
+                      <OperationalMetricCard key={metric.label} surface="plain" {...metric} />
+                    ))}
+                  </Grid>
+                </DashboardPanel>
               )}
               <DashboardPanel title={facilitator ? "Room responsibilities" : "Work requiring attention"}>
                 <Stack gap="standard">

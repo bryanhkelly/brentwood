@@ -27,6 +27,7 @@ export type GuardianDashboardPageProps = {
   quickActions?: ReactNode;
   contextRail?: ReactNode;
   tasks?: ReactNode;
+  metricsAction?: ReactNode;
   state:
     | { kind: "loading" }
     | { kind: "restricted" | "error"; message: string }
@@ -43,6 +44,7 @@ export function GuardianDashboardPage({
   quickActions,
   contextRail,
   tasks,
+  metricsAction,
   state,
   onViewDetails,
   onRetry,
@@ -98,26 +100,28 @@ export function GuardianDashboardPage({
               }
               primary={
                 <Stack gap="relaxed">
-                  <Grid columns={3}>
-                    {learner.classes !== undefined && (
-                      <OperationalMetricCard surface="plain" label="Active classes" value={learner.classes} />
-                    )}
-                    {learner.progress && (
-                      <OperationalMetricCard
-                        surface="plain"
-                        label="Lessons completed"
-                        value={learner.progress.value + " of " + learner.progress.max}
-                      />
-                    )}
-                    {learner.attendance !== undefined && (
-                      <OperationalMetricCard
-                        surface="plain"
-                        label="Attendance recorded"
-                        value={learner.attendance}
-                        hint="Scheduled sessions attended"
-                      />
-                    )}
-                  </Grid>
+                  <DashboardPanel title="Family intelligence" action={metricsAction}>
+                    <Grid columns={3}>
+                      {learner.classes !== undefined && (
+                        <OperationalMetricCard surface="plain" label="Active classes" value={learner.classes} />
+                      )}
+                      {learner.progress && (
+                        <OperationalMetricCard
+                          surface="plain"
+                          label="Lessons completed"
+                          value={learner.progress.value + " of " + learner.progress.max}
+                        />
+                      )}
+                      {learner.attendance !== undefined && (
+                        <OperationalMetricCard
+                          surface="plain"
+                          label="Attendance recorded"
+                          value={learner.attendance}
+                          hint="Scheduled sessions attended"
+                        />
+                      )}
+                    </Grid>
+                  </DashboardPanel>
                   {learner.progress && (
                     <DashboardPanel id="learning" title="Learning progress">
                       <Stack gap="standard">

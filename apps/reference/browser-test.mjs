@@ -84,6 +84,7 @@ try {
     assert.equal(await page.locator("[data-product-shell]").count(), shell ? 1 : 0);
     assert.equal(await page.getByRole("main").count(), 1);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path: "artifacts/reference-application/" + name + ".png", fullPage: true });
   }
   async function resetFixture() {
@@ -242,6 +243,7 @@ try {
     await page.goto(origin + "/#" + route);
     const discover = page.getByRole("region", { name: "Discover learning", exact: true });
     await discover.waitFor();
+    assert.equal(await page.locator("[data-dashboard-primary]").getByRole("region", { name: "Discover learning", exact: true }).count(), 1);
     await page.getByRole("region", { name: "Your schedule", exact: true }).waitFor();
     const discoveryCards = discover.locator('[data-dashboard-preview="card"]');
     assert.ok((await discoveryCards.count()) > 0 && (await discoveryCards.count()) <= 4);
@@ -255,9 +257,10 @@ try {
       assert.equal(await card.getByRole("link", { name: /^(Register|Enroll|Apply)$/ }).count(), 1);
       assert.equal(await card.locator("a a, a button").count(), 0);
       assert.equal(await card.locator('[data-entity-card="rich"]').count(), 1);
-      assert.equal(
-        await card.locator("[data-entity-card-actions]").evaluate((node) => getComputedStyle(node).justifyContent),
-        "flex-end",
+      assert.ok(
+        ["flex-end", "flow-end", "end"].includes(
+          await card.locator("[data-entity-card-actions]").evaluate((node) => getComputedStyle(node).justifyContent),
+        ),
       );
     }
     if (route === "/adult") {

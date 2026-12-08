@@ -164,6 +164,8 @@ export type LearnerDashboardPageProps = {
   community?: readonly DashboardPreviewItem[];
   contextRail?: ReactNode;
   highlights?: ReactNode;
+  /** Recommended learning follows enrolled classes, not the task/calendar rail. */
+  discovery?: ReactNode;
   momentum?: LearnerMomentumProps;
   classes: readonly LearnerDashboardClass[];
   resume?: LearnerDashboardClass;
@@ -188,6 +190,7 @@ export function LearnerDashboardPage({
   community,
   contextRail,
   highlights,
+  discovery,
   momentum,
   classes,
   resume,
@@ -270,6 +273,7 @@ export function LearnerDashboardPage({
                   </Stack>
                 </section>
               )}
+              {discovery}
               {overallProgress && (
                 <DashboardPanel title="Your progress" id="progress">
                   <Stack>

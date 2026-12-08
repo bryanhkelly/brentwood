@@ -24,6 +24,7 @@ export type RegistrarApplication = {
 
 export type RegistrarDashboardPageProps = {
   metrics: readonly { label: string; value: number | string }[];
+  metricsAction?: ReactNode;
   rows: readonly RegistrarApplication[];
   query: string;
   onQueryChange: (query: string) => void;
@@ -45,6 +46,7 @@ export type RegistrarDashboardPageProps = {
 /** Application review, enrollment, academic placement and issuance are distinct owner facts. */
 export function RegistrarDashboardPage({
   metrics,
+  metricsAction,
   rows,
   query,
   onQueryChange,
@@ -84,11 +86,13 @@ export function RegistrarDashboardPage({
             <Stack gap="relaxed">
               {notice}
               {!!metrics.length && (
-                <Grid columns={3}>
-                  {metrics.map((metric) => (
-                    <OperationalMetricCard key={metric.label} surface="plain" {...metric} />
-                  ))}
-                </Grid>
+                <DashboardPanel title="Enrollment intelligence" action={metricsAction}>
+                  <Grid columns={4}>
+                    {metrics.map((metric) => (
+                      <OperationalMetricCard key={metric.label} surface="plain" {...metric} />
+                    ))}
+                  </Grid>
+                </DashboardPanel>
               )}
               <section id="application-queue" aria-labelledby={queueId}>
                 <Stack>

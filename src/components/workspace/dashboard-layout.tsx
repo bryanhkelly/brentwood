@@ -1,5 +1,6 @@
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
+import { Button } from "../ui/button";
 import { cn } from "../../lib/utils";
 import { PanelFrame, type PanelFrameProps } from "./panel-frame";
 import { useBrentwood } from "../ui/provider";
@@ -35,6 +36,8 @@ export function DashboardLayout({
 }) {
   const { strings } = useBrentwood();
   const home = React.useContext(HomePresentationContext);
+  const taskRef = React.useRef<HTMLDivElement>(null);
+  const taskId = React.useId();
   const hasRail = !!(tasks || rail || home?.calendar);
   return (
     <div className={cn("can-dashboard space-y-5", className)}>
@@ -51,11 +54,31 @@ export function DashboardLayout({
       >
         <div className="min-w-0 space-y-5" data-dashboard-primary="">
           {featured}
+          {tasks && (
+            <div className="can-dashboard-task-jump">
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-controls={taskId}
+                onClick={() => {
+                  taskRef.current?.focus({ preventScroll: true });
+                  taskRef.current?.scrollIntoView({ block: "start" });
+                }}
+              >
+                {strings.dashboard.tasks} <span aria-hidden="true">↓</span>
+              </Button>
+            </div>
+          )}
+          {home?.intelligence}
           {primary}
         </div>
         {hasRail && (
           <aside aria-label={strings.dashboard.calendarAndUpdates} className="min-w-0 space-y-4" data-dashboard-rail="">
-            {tasks && <div data-dashboard-tasks="">{tasks}</div>}
+            {tasks && (
+              <div ref={taskRef} id={taskId} tabIndex={-1} data-dashboard-tasks="">
+                {tasks}
+              </div>
+            )}
             {home?.calendar}
             {rail}
           </aside>

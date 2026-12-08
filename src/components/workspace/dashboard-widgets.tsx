@@ -144,11 +144,14 @@ export function DashboardPreviewList({
   emptyMessage: emptyMessageProp,
   className,
   presentation = "list",
+  columns = 1,
 }: {
   items: readonly DashboardPreviewItem[];
   emptyMessage?: string;
   className?: string;
   presentation?: "list" | "cards";
+  /** Maximum columns; the shared layout adapts to available content width. */
+  columns?: 1 | 2 | 3;
 }) {
   const { strings } = useBrentwood();
   const emptyMessage = emptyMessageProp ?? strings.dashboard.noItems;
@@ -160,12 +163,13 @@ export function DashboardPreviewList({
     );
   if (presentation === "cards")
     return (
-      <ul className={cn("grid min-w-0 gap-3", className)}>
+      <ul className={cn("v7-layout v7-grid min-w-0", className)} data-columns={columns} data-gap="standard" data-align="stretch">
         {items.map((item) => (
           <li key={item.id} className="min-w-0" data-dashboard-preview="card">
             <EntityCard
               presentation="rich"
-              density="compact"
+              className="h-full"
+              density={columns === 1 ? "compact" : "standard"}
               navigation={item.primaryAction || item.actions ? undefined : "card"}
               title={item.title}
               href={item.href}

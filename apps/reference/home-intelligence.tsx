@@ -48,7 +48,7 @@ import { pilotClass } from "../../src/reference/fixtures/pilot-learning";
 type Measure = { id: string; label: string; value: number | null; definition: string; path?: string };
 type Scope = { title: string; scope: string; measures: Measure[] };
 
-export function homeGreeting(name: string, values: Record<string, string>, now: string) {
+export function homeGreeting(name: string | undefined, values: Record<string, string>, now: string) {
   const zone = ["America/Los_Angeles", "America/Chicago", "America/New_York", "UTC"].includes(values.timezone ?? "")
     ? values.timezone
     : "America/Los_Angeles";
@@ -57,7 +57,7 @@ export function homeGreeting(name: string, values: Record<string, string>, now: 
     new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: zone }).format(date),
   );
   return {
-    greeting: "Good " + (hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening") + ", " + name.split(" ")[0] + ".",
+    greeting: "Good " + (hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening") + (name ? ", " + name : "") + ".",
     date: new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: zone }).format(
       date,
     ),
@@ -947,20 +947,22 @@ export function ShcuExecutiveHome({ state }: { state: PilotState }) {
             <Notice>
               Fictional SHCU reference experience. These are simulated placements, not actual institutional results.
             </Notice>
-            <Grid columns={4} gap="compact">
-              <MetricCard label="Distinct learners" value={participants.length} hint="Represented SHCU learners" />
-              <MetricCard
-                label="Class registrations"
-                value={registrations.length}
-                hint="Confirmed fictional placements"
-              />
-              <MetricCard label="Started learning" value={started.length} hint="At least one completed activity" />
-              <MetricCard
-                label="Available places"
-                value={Math.max(0, capacity - registrations.length)}
-                hint={"Of " + capacity + " published places"}
-              />
-            </Grid>
+            <DashboardPanel title="SHCU executive intelligence" action={<Link href={"#" + routes.scopedReporting.path}>View reporting</Link>}>
+              <Grid columns={4} gap="compact">
+                <MetricCard label="Distinct learners" value={participants.length} hint="Represented SHCU learners" />
+                <MetricCard
+                  label="Class registrations"
+                  value={registrations.length}
+                  hint="Confirmed fictional placements"
+                />
+                <MetricCard label="Started learning" value={started.length} hint="At least one completed activity" />
+                <MetricCard
+                  label="Available places"
+                  value={Math.max(0, capacity - registrations.length)}
+                  hint={"Of " + capacity + " published places"}
+                />
+              </Grid>
+            </DashboardPanel>
             <Grid columns={2} gap="compact">
               <ReportChart
                 headingLevel="h2"

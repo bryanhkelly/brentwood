@@ -87,7 +87,6 @@ export function PageHeader({
             {children}
           </div>
         </header>
-        {home.intelligence}
       </>
     );
   }

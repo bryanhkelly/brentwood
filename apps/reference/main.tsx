@@ -1203,7 +1203,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const isHome = path === homeFor(activeRole);
   const measures = scopeMeasures(activeRole, state);
   const editorial = homeEditorial(activeRole, state, accountValues, notificationClock);
-  const greeting = homeGreeting(identity.name, accountValues, notificationClock);
+  const greeting = homeGreeting(
+    ["facilitation", "registrar", "siteHome", "intelligence", "platform"].includes(activeRole)
+      ? undefined
+      : activeRole === "shcuExecutive"
+        ? "Bishop Macklin"
+        : identity.name.split(" ")[0],
+    accountValues,
+    notificationClock,
+  );
   const attendance = attendanceFor(state, "alex");
   const item = {
     id: pilotClass.id,
@@ -1872,8 +1880,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           max: personalClasses.reduce((sum, entry) => sum + entry.progress.max, 0),
         }}
         momentum={learnerMomentum({ credentials: personalCredentials, credentialHref, classes: personalClasses })}
+        discovery={
+          <AdultLearningRail section="discovery" state={state} persona={activeRole} onToggle={toggleSaved} internal={internalShare} />
+        }
         contextRail={
-          <AdultLearningRail state={state} persona={activeRole} onToggle={toggleSaved} internal={internalShare} />
+          <AdultLearningRail section="schedule" state={state} persona={activeRole} onToggle={toggleSaved} />
         }
         onOpen={(id) => navigate(personalLearningPath(id))}
       />
@@ -2194,6 +2205,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           context: "Family workspace · December 2026",
         }}
         onViewDetails={() => navigate(routes.familyRecords.path)}
+        metricsAction={<Link href={"#" + routes.scopedReporting.path}>View reporting</Link>}
         tasks={
           <DashboardPanel title="Supporting your learner">
             <DashboardPreviewList
@@ -3100,11 +3112,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   />
                 ) : undefined,
                 calendar: <HomeCalendar key={activeRole} state={state} persona={activeRole} />,
-                intelligence: ["dashboard", "adult", "olderAdult", "teaching", "intelligence"].includes(
-                  activeRole,
-                ) ? undefined : (
+                intelligence: ["practice", "siteHome", "platform"].includes(activeRole) ? (
                   <WorkspaceIntelligenceSummary scope={measures} />
-                ),
+                ) : undefined,
               }
             : undefined
         }

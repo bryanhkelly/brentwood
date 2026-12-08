@@ -913,6 +913,9 @@ body {
 /* A rail is a companion to the primary content, not a viewport breakpoint.
    It follows primary content in reading order until both panes have room. */
 @container workspace-dashboard (min-width: 56rem) {
+  .can-dashboard-task-jump {
+    display: none;
+  }
   .can-dashboard-grid[data-rail="true"] {
     grid-template-columns: minmax(0, 3fr) minmax(var(--workspace-rail-min), 1fr);
   }
@@ -929,6 +932,12 @@ body {
   .can-record-grid[data-rail="true"] {
     grid-template-columns: minmax(0, 1fr) minmax(var(--workspace-rail-min), var(--workspace-rail-max));
   }
+}
+[data-dashboard-tasks] {
+  scroll-margin-top: calc(var(--product-header-height, 0px) + 1rem);
+}
+[data-workspace-rail="stacked"] .can-dashboard-task-jump {
+  display: block;
 }
 /* A preference may move supporting content below, but never hide required content. */
 [data-workspace-rail="stacked"] :is(.can-dashboard-grid, .can-record-grid)[data-rail="true"] {

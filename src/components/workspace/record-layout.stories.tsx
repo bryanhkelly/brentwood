@@ -403,7 +403,7 @@ export const RichEntityCards: Story = {
     await expect(canvas.getByRole("button", { name: "Save class" })).toBeVisible();
     const footer = canvasElement.querySelector("[data-entity-card-actions]");
     await expect(footer).not.toBeNull();
-    await expect(getComputedStyle(footer!).justifyContent).toBe("flex-end");
+    await expect(["flex-end", "flow-end", "end"]).toContain(getComputedStyle(footer!).justifyContent);
     await expect(canvasElement.querySelector("a a, a button")).toBeNull();
   },
 };

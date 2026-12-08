@@ -23,11 +23,13 @@ export function AdultLearningRail({
   persona,
   onToggle,
   internal,
+  section,
 }: {
   state: PilotState;
   persona: Persona;
   onToggle: (id: string) => void;
   internal?: InternalLearningShare;
+  section: "schedule" | "discovery";
 }) {
   const placements = state.personalLearning[persona] ?? {};
   const profile = state.participantIntelligence[persona];
@@ -103,23 +105,23 @@ export function AdultLearningRail({
       meta: reason,
       href: "#" + communityEventPath(event.id),
     }));
-  return (
-    <>
-      <DashboardPanel title="Your schedule" action={<Link href={"#" + routes.calendar.path}>Calendar</Link>}>
-        <DashboardPreviewList items={scheduled} emptyMessage="No upcoming commitments." />
-      </DashboardPanel>
-      <DashboardPanel title="Discover learning" action={<Link href={"#" + routes.learning.path}>Explore</Link>}>
-        <Stack gap="compact">
-          <DashboardPreviewList
-            presentation="cards"
-            items={[...classes, ...events]}
-            emptyMessage="No upcoming opportunities to explore."
-          />
-          <Link href={"#" + accountSectionPath("learning")}>
-            {profile?.preferenceSetup ? "Edit learning interests" : "Personalize recommendations"}
-          </Link>
-        </Stack>
-      </DashboardPanel>
-    </>
+  return section === "schedule" ? (
+    <DashboardPanel title="Your schedule" action={<Link href={"#" + routes.calendar.path}>Calendar</Link>}>
+      <DashboardPreviewList items={scheduled} emptyMessage="No upcoming commitments." />
+    </DashboardPanel>
+  ) : (
+    <DashboardPanel title="Discover learning" action={<Link href={"#" + routes.learning.path}>Explore</Link>}>
+      <Stack gap="compact">
+        <DashboardPreviewList
+          presentation="cards"
+          columns={2}
+          items={[...classes, ...events]}
+          emptyMessage="No upcoming opportunities to explore."
+        />
+        <Link href={"#" + accountSectionPath("learning")}>
+          {profile?.preferenceSetup ? "Edit learning interests" : "Personalize recommendations"}
+        </Link>
+      </Stack>
+    </DashboardPanel>
   );
 }
