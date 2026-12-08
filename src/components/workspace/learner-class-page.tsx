@@ -1,7 +1,7 @@
 import { Link } from "../ui/link";
 import { MessageCircle } from "lucide-react";
 import { Tooltip } from "../ui/tooltip";
-import { useId, useRef, useLayoutEffect, useState, type ComponentProps, type ReactNode } from "react";
+import { useId, useRef, useEffect, useLayoutEffect, useState, type ComponentProps, type ReactNode } from "react";
 import { Inline, Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { PageFrame, PageHeader } from "./page-frame";
@@ -128,6 +128,11 @@ export function LearnerClassPage({
   const titleId = useId();
   const outlineId = useId();
   const [outlineOpen, setOutlineOpen] = useState(false);
+  const [chaptersHidden, setChaptersHidden] = useState(false);
+  const [mini, setMini] = useState(false);
+  const [miniDismissed, setMiniDismissed] = useState(false);
+  const mediaAnchor = useRef<HTMLDivElement>(null);
+  const mediaContainer = useRef<HTMLDivElement>(null);
   const [toolsHidden, setToolsHidden] = useState(false);
   const [live, setLive] = useState(false);
   const sessionHeading = useRef<HTMLHeadingElement>(null);
@@ -142,7 +147,26 @@ export function LearnerClassPage({
   const participation = state.kind === "ready" && state.experiencePresentation === "participation";
   const activityOutline = !participation || (state.kind === "ready" && state.activities.length > 0);
   const activities = state.kind === "ready" ? state.activities : [];
-  const toolsVisible = focused ? outlineOpen : !toolsHidden;
+  const videoFocus = focused && state.kind === "ready" && state.delivery.kind === "recorded" && !participation;
+  const readyRecording = state.kind === "ready" && state.delivery.kind === "recorded" && state.delivery.media.state.kind === "ready";
+  const toolsVisible = videoFocus ? !chaptersHidden : focused ? outlineOpen : !toolsHidden;
+  useEffect(() => {
+    setMiniDismissed(false);
+    setMini(false);
+  }, [selectedActivityId, videoFocus, live]);
+  useEffect(() => {
+    const anchor = mediaAnchor.current;
+    if (!videoFocus || live || !readyRecording || !anchor) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry) return;
+      const above = !entry.isIntersecting && entry.boundingClientRect.bottom <= (entry.rootBounds?.top ?? 0);
+      setMini(above);
+      if (entry.isIntersecting) setMiniDismissed(false);
+    });
+    observer.observe(anchor);
+    return () => observer.disconnect();
+  }, [videoFocus, live, readyRecording, selectedActivityId]);
+  const pinned = videoFocus && !live && readyRecording && mini && !miniDismissed;
   const selectedIndex = activities.findIndex((item) => item.id === selectedActivityId);
   const previousActivity = selectedIndex > 0 ? activities[selectedIndex - 1] : undefined;
   const nextActivity = selectedIndex >= 0 ? activities[selectedIndex + 1] : undefined;
@@ -263,8 +287,27 @@ export function LearnerClassPage({
             </Inline>
           )}
         </Inline>
-        <div hidden={!!state.liveClassroom && live}>
-          <Delivery delivery={state.delivery} />
+        <div ref={mediaAnchor} hidden={!!state.liveClassroom && live} className={pinned ? "aspect-video" : undefined}>
+          <div
+            ref={mediaContainer}
+            data-mini-player={pinned ? "true" : undefined}
+            className={pinned ? "fixed bottom-4 end-4 z-40 w-[min(22rem,calc(100vw-2rem))] border border-border bg-card shadow-lg" : undefined}
+          >
+            {pinned && (
+              <Inline justify="between" align="center">
+                <Button variant="ghost" size="sm" onClick={() => mediaAnchor.current?.scrollIntoView({ block: "center" })}>
+                  Expand player
+                </Button>
+                <Button variant="ghost" size="sm" onClick={() => {
+                  mediaContainer.current?.querySelector("video")?.pause();
+                  setMiniDismissed(true);
+                }}>
+                  Dismiss player
+                </Button>
+              </Inline>
+            )}
+            <Delivery delivery={state.delivery} />
+          </div>
         </div>
         {state.liveClassroom && <div hidden={!live}>{state.liveClassroom}</div>}
         {state.session.description && (
@@ -280,7 +323,7 @@ export function LearnerClassPage({
               size="sm"
               aria-expanded={toolsVisible}
               aria-controls={outlineId}
-              onClick={() => (focused ? setOutlineOpen(!outlineOpen) : setToolsHidden(!toolsHidden))}
+              onClick={() => (videoFocus ? setChaptersHidden(!chaptersHidden) : focused ? setOutlineOpen(!outlineOpen) : setToolsHidden(!toolsHidden))}
             >
               {toolsVisible ? "Hide class outline" : "Show class outline"}
             </Button>
@@ -307,7 +350,7 @@ export function LearnerClassPage({
       </>
     ) : null;
   return (
-    <PageFrame id="main-content" width={focused ? "reading" : "wide"} aria-labelledby={titleId}>
+    <PageFrame id="main-content" width={videoFocus ? "dashboard" : focused ? "reading" : "wide"} aria-labelledby={titleId}>
       {state.kind === "ready" ? (
         focused ? (
           <PageHeader titleId={titleId} title={state.title} actions={headerActions} />
@@ -338,8 +381,10 @@ export function LearnerClassPage({
         <Stack gap="relaxed" className="mt-6">
           <div
             className={
-              focused || !activityOutline || toolsHidden
-                ? "grid min-w-0 gap-6"
+              videoFocus && toolsVisible
+                ? "grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,25%)]"
+                : focused || !activityOutline || toolsHidden
+                  ? "grid min-w-0 gap-6"
                 : "grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(14rem,18rem)]"
             }
           >
@@ -357,6 +402,7 @@ export function LearnerClassPage({
             {activityOutline && (
               <aside id={outlineId} aria-label="Classroom tools" hidden={!toolsVisible}>
                 <Stack gap="relaxed">
+                  {videoFocus && <Typography as="h3" variant="subheading">Class outline</Typography>}
                   {state.progress && <DashboardProgress {...state.progress} />}
                   <LearningActivityList
                     label="Class activities"
