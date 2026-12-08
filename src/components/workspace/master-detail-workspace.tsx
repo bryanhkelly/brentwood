@@ -21,8 +21,10 @@ export function MasterDetailWorkspace({
   queueSize = "standard",
   onQueueSizeChange,
   className,
+  presentation = "standard",
 }: {
   title: string;
+  presentation?: "standard" | "conversation";
   description?: string;
   toolbar?: ReactNode;
   navigation?: ReactNode;
@@ -38,26 +40,29 @@ export function MasterDetailWorkspace({
   const { strings } = useBrentwood();
   return (
     <section aria-label={title} className={cn("min-w-0 border border-border bg-card", className)}>
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-5 py-4">
-        <div className="min-w-0">
-          <Typography as="h2" variant="section">
-            {title}
-          </Typography>
-          {description && <p className="mt-1 text-xs text-muted-foreground">{description}</p>}
-        </div>
-        {toolbar}
-        {onQueueSizeChange && (
-          <div className="hidden xl:block">
-            <PaneWidthControl label="Queue width" value={queueSize} onChange={onQueueSizeChange} />
+      {presentation !== "conversation" && (
+        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-5 py-4">
+          <div className="min-w-0">
+            <Typography as="h2" variant="section">
+              {title}
+            </Typography>
+            {description && <p className="mt-1 text-xs text-muted-foreground">{description}</p>}
           </div>
-        )}
-      </header>
+          {toolbar}
+          {onQueueSizeChange && (
+            <div className="hidden xl:block">
+              <PaneWidthControl label="Queue width" value={queueSize} onChange={onQueueSizeChange} />
+            </div>
+          )}
+        </header>
+      )}
       <div
         data-master-queue={queueSize}
         data-master-navigation={!!navigation}
         className={cn(
           "grid min-w-0 md:grid-cols-[minmax(14rem,18rem)_minmax(0,1fr)]",
           navigation && "lg:grid-cols-[minmax(10rem,13rem)_minmax(17rem,22rem)_minmax(0,1fr)]",
+          presentation === "conversation" && "min-h-[65dvh] md:grid-cols-[minmax(18rem,24rem)_minmax(0,1fr)]",
         )}
       >
         {navigation && (
@@ -76,13 +81,14 @@ export function MasterDetailWorkspace({
           className={cn(
             "min-w-0 border-b border-border md:block md:border-b-0 md:border-e",
             mobileMode === "detail" && "hidden",
+            presentation === "conversation" && "md:max-h-[75dvh] md:overflow-y-auto",
           )}
         >
           {list}
         </section>
         <section
           aria-label={strings.records.selectedDetails}
-          className={cn("min-w-0 md:block", mobileMode === "list" && "hidden")}
+          className={cn("min-w-0 md:block", mobileMode === "list" && "hidden", presentation === "conversation" && "md:max-h-[75dvh] md:overflow-y-auto")}
         >
           {detail}
         </section>
