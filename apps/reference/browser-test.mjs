@@ -87,6 +87,9 @@ try {
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path: "artifacts/reference-application/" + name + ".png", fullPage: true });
   }
+  async function assertPageArrival() {
+    await page.waitForFunction(() => window.scrollY <= 1 && window.scrollX <= 1);
+  }
   async function resetFixture() {
     await page.evaluate(() => {
       localStorage.clear();
@@ -140,6 +143,7 @@ try {
   await page.getByRole("tab", { name: "Faculty", exact: true }).click();
   await page.getByRole("link", { name: /Maya Thompson/ }).click();
   await page.getByRole("heading", { name: "Maya Thompson", exact: true }).waitFor();
+  await assertPageArrival();
   await verifySurface("public-shcu-faculty", false);
   await page
     .locator("[data-record-presentation=profile]")
@@ -299,9 +303,12 @@ try {
         await earned.getByRole("link", { name: "Budgeting and saving", exact: true }).getAttribute("href"),
         badgeDestination,
       );
+      await earned.scrollIntoViewIfNeeded();
+      assert.ok(await page.evaluate(() => window.scrollY > 0), "credential journey must start below the fold");
       await clickCredentialArtwork(earned);
       await page.waitForURL("**/" + badgeDestination);
       await page.getByRole("heading", { name: "Budgeting and saving", exact: true, level: 1 }).waitFor();
+      await assertPageArrival();
       await page.reload();
       await page.getByRole("heading", { name: "Budgeting and saving", exact: true, level: 1 }).waitFor();
       await page.getByRole("region", { name: "About this achievement" }).waitFor();
@@ -370,6 +377,7 @@ try {
         .getByRole("link", { name: "Financial Wellness", exact: true })
         .click();
       await page.getByRole("heading", { name: "Financial Wellness", exact: true, level: 1 }).waitFor();
+      await assertPageArrival();
     }
   }
   await resetFixture();

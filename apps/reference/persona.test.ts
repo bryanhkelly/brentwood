@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { currentPrimaryPath, primaryNavigation } from "./primary-navigation.ts";
 import { homeFor, personas, readPersona, routePersona } from "./persona.ts";
+import { pageArrivalKey } from "./page-arrival-key.ts";
 import {
   enrollmentPath,
   onboardingPaths,
@@ -279,4 +280,24 @@ test("public profile drill-through returns to the actual origin without switchin
   trail = nextProfileTrail(trail, faculty, institution);
   assert.deepEqual(trail, ["/calendar", classPath]);
   assert.deepEqual(nextProfileTrail(trail, institution, "/messages"), []);
+});
+
+test("page arrival distinguishes destinations from local views", () => {
+  assert.notEqual(pageArrivalKey("/adult"), pageArrivalKey("/learning"));
+  assert.notEqual(pageArrivalKey("/learning/credentials"), pageArrivalKey("/learning/credentials?record=badge-1"));
+  assert.notEqual(
+    pageArrivalKey("/learning/credentials?record=badge-1"),
+    pageArrivalKey("/learning/credentials?record=badge-2"),
+  );
+  assert.notEqual(
+    pageArrivalKey("/learning/classes/digital?lesson=intro"),
+    pageArrivalKey("/learning/classes/digital?lesson=practice"),
+  );
+  assert.equal(
+    pageArrivalKey("/learning/classes/digital?lesson=intro&tab=overview"),
+    pageArrivalKey("/learning/classes/digital?tab=assignments&lesson=intro"),
+  );
+  assert.equal(pageArrivalKey("/calendar?date=2026-12-07"), pageArrivalKey("/calendar?date=2026-12-08&scope=personal"));
+  assert.equal(pageArrivalKey("/messages?thread=welcome"), pageArrivalKey("/messages?thread=thread-1"));
+  assert.equal(pageArrivalKey("/people?filter=active"), pageArrivalKey("/people?filter=all"));
 });

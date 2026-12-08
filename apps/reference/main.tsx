@@ -10,6 +10,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { ReferenceAsk } from "./ask";
+import { useManualRouteScrollRestoration, usePageArrival } from "./page-arrival";
 import { VirtualMeeting } from "./virtual-meeting";
 import { currentPrimaryPath, primaryNavigation } from "./primary-navigation";
 import { recordTabPath, siteTabPath } from "./routes";
@@ -649,6 +650,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const isShared = sharedKinds.some((kind) => kind === route.kind);
   const isExtended = Object.hasOwn(extendedPages, route.kind);
   const activeRole = routePersona(route) ?? persona;
+  usePageArrival(path, true, activeRole);
   const systemAnnouncements = useDemoSystemAnnouncements(activeRole);
   const accountValues = accountPreferences[activeRole] ?? {};
   const paneSize = (value: string | undefined) => (value === "compact" || value === "wide" ? value : "standard");
@@ -3388,6 +3390,8 @@ function ReferenceGate() {
   const [publicPath, setPublicPath] = useState(currentPath);
   const publicTrail = useRef<string[]>([]);
   const [showSignIn, setShowSignIn] = useState(false);
+  useManualRouteScrollRestoration();
+  usePageArrival(publicPath, !signedIn, showSignIn ? "sign-in" : "public");
   useEffect(() => {
     function onHashChange() {
       const next = currentPath();
