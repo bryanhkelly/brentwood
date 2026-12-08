@@ -204,7 +204,10 @@ export const Interactive: Story = {
     const momentum = within(canvas.getByRole("region", { name: "Learning momentum" }));
     await expect(momentum.getByRole("heading", { name: "Next milestones" })).toBeVisible();
     await expect(momentum.queryByText("Applied AI progress")).not.toBeInTheDocument();
-    await expect(momentum.getByRole("link", { name: /View Applied AI|View Badge.*Applied AI/ })).toHaveAttribute("href", "#classes");
+    await expect(momentum.getByRole("link", { name: /View Applied AI|View Badge.*Applied AI/ })).toHaveAttribute(
+      "href",
+      "#classes",
+    );
     const hero = within(canvas.getByRole("region", { name: /^Digital information skills$/ }));
     await expect(hero.getByRole("heading", { name: "Digital information skills", level: 2 })).toBeVisible();
     await expect(hero.getByText("Community Learning Network · Independent learning")).toBeVisible();

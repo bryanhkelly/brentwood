@@ -69,7 +69,12 @@ function LearningMomentum({ momentum }: { momentum: LearnerMomentumProps }) {
   const metrics: { label: string; value: number; detail?: string; icon: ProductIconName }[] = [
     { label: "Activities completed", value: momentum.completedActivities, icon: "assessment" },
     { label: "Badges earned", value: badges.length, icon: "evidence" },
-    { label: "Classes completed", value: momentum.completedClasses, icon: "program", detail: "Required activities finished" },
+    {
+      label: "Classes completed",
+      value: momentum.completedClasses,
+      icon: "program",
+      detail: "Required activities finished",
+    },
     ...(momentum.streak
       ? [
           {
@@ -119,7 +124,12 @@ function LearningMomentum({ momentum }: { momentum: LearnerMomentumProps }) {
             </Typography>
             {recognition ? (
               <>
-                <CredentialCard record={recognition} href={recognition.href} presentation="featured" headingLevel="h4" />
+                <CredentialCard
+                  record={recognition}
+                  href={recognition.href}
+                  presentation="featured"
+                  headingLevel="h4"
+                />
                 {badges.length > 1 && (
                   <Typography as="p" variant="caption" tone="muted">
                     {badges.length - 1} more {badges.length === 2 ? "badge" : "badges"} in your achievements.

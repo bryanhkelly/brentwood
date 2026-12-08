@@ -29,8 +29,10 @@ const planningControls = {
   StatusBadge,
 };
 
-const loadEstablishment = () => import("./launch-planning-content").then((module) => ({ default: module.Establishment }));
-const loadFacilities = () => import("./launch-planning-content").then((module) => ({ default: module.FacilityPlanning }));
+const loadEstablishment = () =>
+  import("./launch-planning-content").then((module) => ({ default: module.Establishment }));
+const loadFacilities = () =>
+  import("./launch-planning-content").then((module) => ({ default: module.FacilityPlanning }));
 
 const stages = ["Overview", "Establish", "Introduce", "Prepare", "Open"] as const;
 export type LaunchStage = (typeof stages)[number];

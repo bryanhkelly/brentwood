@@ -84,7 +84,16 @@ export function currentPrimaryPath(role: Persona, path: string): string | undefi
       target = routes.discovery.path;
   } else if (
     role === "family" &&
-    owns("launchOnboarding", "familyMembers", "familyRecords", "records", "reportCards", "credentials", "guardianGroups", "demoRegistration")
+    owns(
+      "launchOnboarding",
+      "familyMembers",
+      "familyRecords",
+      "records",
+      "reportCards",
+      "credentials",
+      "guardianGroups",
+      "demoRegistration",
+    )
   ) {
     target = routes.familyMembers.path;
   } else if (role === "teaching") {

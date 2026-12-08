@@ -255,25 +255,34 @@ try {
         const style = getComputedStyle(main);
         return [style.paddingTop, style.paddingLeft, style.paddingRight].map(Number.parseFloat);
       });
-      assert.ok(pagePadding.every((padding) => Math.abs(padding - edge) < 0.5), persona + " " + label + " page edges");
+      assert.ok(
+        pagePadding.every((padding) => Math.abs(padding - edge) < 0.5),
+        persona + " " + label + " page edges",
+      );
       if (persona !== "national-executive") {
-        const blockGaps = await page.locator(".can-dashboard-grid").first().evaluate((grid) => {
-          const regions = [
-            grid,
-            ...grid.querySelectorAll(
-              ":scope > [data-dashboard-primary], :scope > [data-dashboard-rail], " +
-                ":scope > [data-dashboard-primary] > .v7-stack, :scope > [data-dashboard-rail] > .v7-stack, " +
-                ":scope > [data-dashboard-primary] > .v7-stack > .v7-grid, " +
-                ":scope > [data-dashboard-primary] > .v7-stack > section > .v7-stack, " +
-                ":scope > [data-dashboard-primary] > .v7-stack > section > .v7-stack > .v7-grid",
-            ),
-          ];
-          return regions.flatMap((region) => {
-            const style = getComputedStyle(region);
-            return [style.rowGap, style.columnGap].map(Number.parseFloat);
+        const blockGaps = await page
+          .locator(".can-dashboard-grid")
+          .first()
+          .evaluate((grid) => {
+            const regions = [
+              grid,
+              ...grid.querySelectorAll(
+                ":scope > [data-dashboard-primary], :scope > [data-dashboard-rail], " +
+                  ":scope > [data-dashboard-primary] > .v7-stack, :scope > [data-dashboard-rail] > .v7-stack, " +
+                  ":scope > [data-dashboard-primary] > .v7-stack > .v7-grid, " +
+                  ":scope > [data-dashboard-primary] > .v7-stack > section > .v7-stack, " +
+                  ":scope > [data-dashboard-primary] > .v7-stack > section > .v7-stack > .v7-grid",
+              ),
+            ];
+            return regions.flatMap((region) => {
+              const style = getComputedStyle(region);
+              return [style.rowGap, style.columnGap].map(Number.parseFloat);
+            });
           });
-        });
-        assert.ok(blockGaps.every((gap) => Math.abs(gap - 12) < 0.5), persona + " " + label + " dashboard gap");
+        assert.ok(
+          blockGaps.every((gap) => Math.abs(gap - 12) < 0.5),
+          persona + " " + label + " dashboard gap",
+        );
         if (persona === "student") {
           const hero = await page.locator(".can-home-hero").boundingBox();
           const dashboard = await page.locator(".can-dashboard").first().boundingBox();
@@ -341,7 +350,9 @@ try {
       await first.getByRole("button", { name: "Share class", exact: true }).click();
       await page.getByRole("dialog", { name: "Share class", exact: true }).waitFor();
       await page.getByRole("button", { name: "Close share dialog", exact: true }).click();
-      const earned = page.getByRole("region", { name: "Learning momentum" }).locator("[data-credential-navigation=card]");
+      const earned = page
+        .getByRole("region", { name: "Learning momentum" })
+        .locator("[data-credential-navigation=card]");
       const badgeDestination = "#/learning/credentials?record=danielle-budgeting-badge";
       assert.equal(
         await earned.getByRole("link", { name: "Budgeting and saving", exact: true }).getAttribute("href"),
@@ -907,7 +918,10 @@ try {
   const familyCard = page.getByRole("region", { name: "Your students" }).getByRole("link", { name: /Alex Morgan/ });
   await familyCard.click();
   await page.getByRole("heading", { name: "Learning overview", exact: true, level: 1 }).waitFor();
-  await page.getByRole("region", { name: "Student records" }).getByRole("link", { name: /Attendance/ }).waitFor();
+  await page
+    .getByRole("region", { name: "Student records" })
+    .getByRole("link", { name: /Attendance/ })
+    .waitFor();
   await page.getByRole("button", { name: "Back to My Family" }).click();
   await page.getByRole("heading", { name: "My Family", exact: true, level: 1 }).waitFor();
   await familyCard.waitFor();
@@ -1705,11 +1719,11 @@ try {
   await verifySurface("independent-educator-curriculum");
   await page.goto(origin + "/#/teaching/offerings");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await page.getByRole("spinbutton", { name: "Capacity", exact: true }).fill("0");
+  await page.getByRole("spinbutton", { name: /^Capacity\\b/ }).fill("0");
   assert.equal(await page.getByRole("button", { name: "Continue", exact: true }).isDisabled(), true);
-  await page.getByRole("spinbutton", { name: "Capacity", exact: true }).fill("20");
+  await page.getByRole("spinbutton", { name: /^Capacity\\b/ }).fill("20");
   await page.reload();
-  assert.equal(await page.getByRole("spinbutton", { name: "Capacity", exact: true }).inputValue(), "20");
+  assert.equal(await page.getByRole("spinbutton", { name: /^Capacity\\b/ }).inputValue(), "20");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.getByRole("button", { name: "Submit class proposal" }).click();
   await page.getByRole("button", { name: "Open site review" }).click();

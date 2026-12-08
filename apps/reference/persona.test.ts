@@ -304,7 +304,10 @@ test("page arrival distinguishes destinations from local views", () => {
 
 test("family collection and individual student destinations keep the guardian persona", () => {
   assert.equal(routePersona(resolveRoute(routes.familyMembers.path)), "family");
-  assert.deepEqual(resolveRoute(routes.familyMembers.path + "?learner=alex"), { kind: "familyMembers", learnerId: "alex" });
+  assert.deepEqual(resolveRoute(routes.familyMembers.path + "?learner=alex"), {
+    kind: "familyMembers",
+    learnerId: "alex",
+  });
   assert.equal(currentPrimaryPath("family", routes.familyRecords.path), routes.familyMembers.path);
   assert.equal(currentPrimaryPath("family", routes.familyMembers.path + "?learner=alex"), routes.familyMembers.path);
 });

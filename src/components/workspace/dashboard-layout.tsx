@@ -47,11 +47,7 @@ export function DashboardLayout({
           {quickActions}
         </nav>
       )}
-      <div
-        className="can-dashboard-grid grid min-w-0 items-start"
-        data-rail={hasRail}
-        data-composition={composition}
-      >
+      <div className="can-dashboard-grid grid min-w-0 items-start" data-rail={hasRail} data-composition={composition}>
         <div className="min-w-0" data-dashboard-primary="">
           {featured}
           {tasks && (

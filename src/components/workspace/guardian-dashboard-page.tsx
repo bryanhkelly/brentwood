@@ -74,7 +74,11 @@ export function GuardianDashboardPage({
         eyebrow={welcome?.context}
         title={heading ?? welcome?.title ?? "Family overview"}
         breadcrumbs={navigation}
-        subtitle={learners ? "See learning progress and upcoming activities for the students in your family." : "See learning progress, upcoming activities and updates for your selected learner."}
+        subtitle={
+          learners
+            ? "See learning progress and upcoming activities for the students in your family."
+            : "See learning progress, upcoming activities and updates for your selected learner."
+        }
       />
       {state.kind === "restricted" ? (
         <Notice tone="attention">{state.message}</Notice>
@@ -102,15 +106,25 @@ export function GuardianDashboardPage({
                             title={student.name}
                             subtitle="Student"
                             leading={<Avatar name={student.name} photoSrc={student.photoSrc} size="profile" />}
-                            status={student.status && <StatusBadge tone={student.status.tone}>{student.status.label}</StatusBadge>}
+                            status={
+                              student.status && (
+                                <StatusBadge tone={student.status.tone}>{student.status.label}</StatusBadge>
+                              )
+                            }
                           >
                             <Stack gap="compact">
-                              {student.currentLearning && <Typography as="p" variant="body">{student.currentLearning}</Typography>}
+                              {student.currentLearning && (
+                                <Typography as="p" variant="body">
+                                  {student.currentLearning}
+                                </Typography>
+                              )}
                               {student.progress && (
                                 <DashboardProgress label={student.name + " learning progress"} {...student.progress} />
                               )}
                               {student.attendance !== undefined && (
-                                <Typography as="p" variant="caption" tone="muted">Sessions attended: {student.attendance}</Typography>
+                                <Typography as="p" variant="caption" tone="muted">
+                                  Sessions attended: {student.attendance}
+                                </Typography>
                               )}
                               {student.upcoming[0] && (
                                 <Typography as="p" variant="caption" tone="muted">
@@ -126,79 +140,83 @@ export function GuardianDashboardPage({
                     )}
                   </DashboardPanel>
                 ) : (
-                <Surface tone="editorial" padding="relaxed">
-                  <Stack gap="standard">
-                    <Inline wrap={false}>
-                      <Avatar name={learner.name} photoSrc={learner.photoSrc} size="profile" />
-                      <Typography as="h2" variant="section">
-                        {learner.name}
-                      </Typography>
-                    </Inline>
-                    {learner.currentLearning && (
-                      <Typography as="p" variant="reading">
-                        {learner.currentLearning}
-                      </Typography>
-                    )}
-                    <Inline justify="between">
-                      {learner.status && <StatusBadge tone={learner.status.tone}>{learner.status.label}</StatusBadge>}
-                      {onViewDetails && (
-                        <Button variant="outline" size="lg" onClick={onViewDetails}>
-                          View learning details
-                        </Button>
+                  <Surface tone="editorial" padding="relaxed">
+                    <Stack gap="standard">
+                      <Inline wrap={false}>
+                        <Avatar name={learner.name} photoSrc={learner.photoSrc} size="profile" />
+                        <Typography as="h2" variant="section">
+                          {learner.name}
+                        </Typography>
+                      </Inline>
+                      {learner.currentLearning && (
+                        <Typography as="p" variant="reading">
+                          {learner.currentLearning}
+                        </Typography>
                       )}
-                    </Inline>
-                  </Stack>
-                </Surface>
+                      <Inline justify="between">
+                        {learner.status && <StatusBadge tone={learner.status.tone}>{learner.status.label}</StatusBadge>}
+                        {onViewDetails && (
+                          <Button variant="outline" size="lg" onClick={onViewDetails}>
+                            View learning details
+                          </Button>
+                        )}
+                      </Inline>
+                    </Stack>
+                  </Surface>
                 )
               }
-              primary={directory ? null : (
-                <Stack gap="relaxed">
-                  <DashboardPanel title="Family intelligence" action={metricsAction}>
-                    <Grid columns={3}>
-                      {learner.classes !== undefined && (
-                        <OperationalMetricCard surface="plain" label="Active classes" value={learner.classes} />
-                      )}
-                      {learner.progress && (
-                        <OperationalMetricCard
-                          surface="plain"
-                          label="Lessons completed"
-                          value={learner.progress.value + " of " + learner.progress.max}
-                        />
-                      )}
-                      {learner.attendance !== undefined && (
-                        <OperationalMetricCard
-                          surface="plain"
-                          label="Attendance recorded"
-                          value={learner.attendance}
-                          hint="Scheduled sessions attended"
-                        />
-                      )}
-                    </Grid>
-                  </DashboardPanel>
-                  {!learners && learner.progress && (
-                    <DashboardPanel id="learning" title="Learning progress">
-                      <Stack gap="standard">
-                        <DashboardProgress label="Learner lesson progress" {...learner.progress} />
-                      </Stack>
+              primary={
+                directory ? null : (
+                  <Stack gap="relaxed">
+                    <DashboardPanel title="Family intelligence" action={metricsAction}>
+                      <Grid columns={3}>
+                        {learner.classes !== undefined && (
+                          <OperationalMetricCard surface="plain" label="Active classes" value={learner.classes} />
+                        )}
+                        {learner.progress && (
+                          <OperationalMetricCard
+                            surface="plain"
+                            label="Lessons completed"
+                            value={learner.progress.value + " of " + learner.progress.max}
+                          />
+                        )}
+                        {learner.attendance !== undefined && (
+                          <OperationalMetricCard
+                            surface="plain"
+                            label="Attendance recorded"
+                            value={learner.attendance}
+                            hint="Scheduled sessions attended"
+                          />
+                        )}
+                      </Grid>
                     </DashboardPanel>
-                  )}
-                  {!learners && learner.update && (
-                    <DashboardPanel id="updates" title="Latest learning update">
-                      <Typography as="p" variant="reading">
-                        {learner.update}
-                      </Typography>
-                    </DashboardPanel>
-                  )}
-                  {related}
-                </Stack>
-              )}
+                    {!learners && learner.progress && (
+                      <DashboardPanel id="learning" title="Learning progress">
+                        <Stack gap="standard">
+                          <DashboardProgress label="Learner lesson progress" {...learner.progress} />
+                        </Stack>
+                      </DashboardPanel>
+                    )}
+                    {!learners && learner.update && (
+                      <DashboardPanel id="updates" title="Latest learning update">
+                        <Typography as="p" variant="reading">
+                          {learner.update}
+                        </Typography>
+                      </DashboardPanel>
+                    )}
+                    {related}
+                  </Stack>
+                )
+              }
               tasks={tasks}
               rail={
                 <>
                   {contextRail}
-                  {!directory && <DashboardPanel id="schedule" title="Upcoming session">
-                    <DashboardTimeline entries={learner.upcoming} />
-                  </DashboardPanel>}
+                  {!directory && (
+                    <DashboardPanel id="schedule" title="Upcoming session">
+                      <DashboardTimeline entries={learner.upcoming} />
+                    </DashboardPanel>
+                  )}
                 </>
               }
             />

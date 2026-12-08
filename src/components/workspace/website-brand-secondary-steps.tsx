@@ -69,10 +69,7 @@ export function VisualIdentityStep({
             />
           ) : (
             <Field label="Color palette">
-              <Select
-                value={draft.palette}
-                onChange={(e) => onDraftChange({ ...draft, palette: e.target.value })}
-              >
+              <Select value={draft.palette} onChange={(e) => onDraftChange({ ...draft, palette: e.target.value })}>
                 {palettes.map((item) => (
                   <option key={item} value={item}>
                     {item}
@@ -82,10 +79,7 @@ export function VisualIdentityStep({
             </Field>
           )}
           <Field label="Typography">
-            <Select
-              value={draft.typography}
-              onChange={(e) => onDraftChange({ ...draft, typography: e.target.value })}
-            >
+            <Select value={draft.typography} onChange={(e) => onDraftChange({ ...draft, typography: e.target.value })}>
               {typographyOptions.map((item) => (
                 <option key={item} value={item}>
                   {item}
@@ -181,13 +175,7 @@ export function VisualIdentityStep({
 
 type WebsiteContentStepProps = Pick<
   WebsiteBrandPageProps,
-  | "draft"
-  | "onDraftChange"
-  | "renderWireframe"
-  | "pageChoices"
-  | "siteStorySuggestion"
-  | "onApplySiteStory"
-  | "faculty"
+  "draft" | "onDraftChange" | "renderWireframe" | "pageChoices" | "siteStorySuggestion" | "onApplySiteStory" | "faculty"
 > & {
   titleId: string;
   contentPages: readonly { id: string; label: string }[];
@@ -213,7 +201,8 @@ export function WebsiteContentStep({
   movePage,
   controls,
 }: WebsiteContentStepProps & { controls: WebsiteStepControls }) {
-  const { Button, Field, Inline, Stack, Input, Panel, RecordFacts, SelectionCard, StudioLayout, Textarea, Typography } = controls;
+  const { Button, Field, Inline, Stack, Input, Panel, RecordFacts, SelectionCard, StudioLayout, Textarea, Typography } =
+    controls;
   return (
     <Stack gap="relaxed">
       <StudioLayout
@@ -289,11 +278,7 @@ export function WebsiteContentStep({
                       Suggested from saved Site Story with consent. Applying does not publish the website.
                     </Typography>
                     <Typography as="p">{siteStorySuggestion}</Typography>
-                    <Button
-                      variant="outline"
-                      disabled={!!draft.communityStory?.trim()}
-                      onClick={onApplySiteStory}
-                    >
+                    <Button variant="outline" disabled={!!draft.communityStory?.trim()} onClick={onApplySiteStory}>
                       Use Site Story suggestion
                     </Button>
                   </Stack>
@@ -472,10 +457,7 @@ export function WebsiteReviewStep({
           <Stack>
             {revisions.length > 0 && (
               <Field label="Revision">
-                <Select
-                  value={String(selected?.id ?? 0)}
-                  onChange={(e) => onSelectedIdChange(Number(e.target.value))}
-                >
+                <Select value={String(selected?.id ?? 0)} onChange={(e) => onSelectedIdChange(Number(e.target.value))}>
                   {revisions.map((revision) => (
                     <option key={revision.id} value={revision.id}>
                       Revision {revision.id}
