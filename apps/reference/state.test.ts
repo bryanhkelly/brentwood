@@ -2892,3 +2892,21 @@ test("operational intelligence routes unresolved work to the owning workspace", 
   assert.deepEqual(operationalPriorities(state, "family"), []);
   assert.deepEqual(operationalPriorities(state, "shcuExecutive"), []);
 });
+
+test("teacher grade release reconciles family evidence and intelligence without leaking other learners", async () => {
+  const { familyStudentEvidence } = await import("./family-state.ts");
+  const { releaseAssignmentGrade } = await import("./assignment-state.ts");
+  const seed = initialState();
+  const roster = enrolledPeople(seed).map((person) => person.id);
+  const before = familyStudentEvidence(seed);
+  assert.ok(!before.find((student) => student.id === "jordan")?.results.some((row) => row.id === "a2"));
+  const assignments = releaseAssignmentGrade(seed.assignments, "a2", 1, "jordan", roster);
+  const next = restoreState(JSON.stringify({ ...seed, assignments }));
+  const after = familyStudentEvidence(next);
+  assert.deepEqual(after[0]?.results, before[0]?.results);
+  assert.equal(after[1]?.results.find((row) => row.id === "a2")?.points, "8");
+  const row = scopedBreakdown("family", next)?.rows.find((item) => item.id === "jordan");
+  assert.equal(row?.values.feedback, after[1]?.results.filter((item) => item.feedback.trim()).length);
+  const unrelated = releaseAssignmentGrade(assignments, "a2", 1, "sam", roster);
+  assert.deepEqual(familyStudentEvidence({ ...next, assignments: unrelated }), after);
+});

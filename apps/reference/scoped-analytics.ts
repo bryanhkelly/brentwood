@@ -57,6 +57,7 @@ export function scopedBreakdown(
         count("recorded", "Sessions recorded"),
         count("done", "Activities completed"),
         count("required", "Activities available"),
+        count("feedback", "Released feedback"),
       ],
       rows: familyStudentEvidence(state).map((student) => ({
         id: student.id,
@@ -66,6 +67,7 @@ export function scopedBreakdown(
           recorded: student.attendance.recorded,
           done: student.progress?.value ?? null,
           required: student.progress?.max ?? null,
+          feedback: student.results.filter((row) => row.feedback.trim()).length,
         },
         path: routes.familyMembers.path + "?learner=" + student.id,
       })),

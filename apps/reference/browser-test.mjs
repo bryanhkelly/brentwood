@@ -935,6 +935,9 @@ try {
   await familyRegion.getByRole("link", { name: /Jordan Lee/ }).click();
   await page.getByRole("heading", { name: "Jordan Lee", exact: true }).waitFor();
   await page.getByRole("region", { name: "Attendance records" }).waitFor();
+  const jordanResults = page.getByRole("region", { name: "Released assignment results" });
+  await jordanResults.getByText("Source evaluation", { exact: true }).waitFor();
+  await jordanResults.getByText("17 / 20 points", { exact: true }).waitFor();
   assert.equal(await page.getByRole("region", { name: "Student records" }).count(), 0);
   await page.reload();
   await page.getByRole("heading", { name: "Jordan Lee", exact: true }).waitFor();

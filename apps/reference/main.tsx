@@ -2277,28 +2277,43 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         }
         onViewDetails={undefined}
         related={
-          selected === "alex" ? (
-            <DashboardPanel title="Student records">
-              <DashboardPreviewList
-                items={[
-                  { id: "attendance", title: "Attendance", href: "#" + routes.familyRecords.path },
-                  { id: "report-cards", title: "Report cards", href: "#/family/report-cards" },
-                  { id: "transcripts", title: "Transcripts", href: "#/family/transcripts" },
-                  { id: "credentials", title: "Credentials", href: "#" + routes.credentials.path },
-                ]}
-              />
-            </DashboardPanel>
-          ) : selectedEvidence ? (
-            <DashboardPanel title="Attendance records">
-              <Stack gap="compact">
-                {selectedEvidence.daily.map((record) => (
-                  <Typography as="p" key={record.id}>
-                    {dailyDate(record.date)} · {dailyLabel(record.state)}
-                  </Typography>
-                ))}
-                {selectedEvidence.daily.length === 0 && <Notice>No official daily attendance recorded.</Notice>}
-              </Stack>
-            </DashboardPanel>
+          selectedEvidence ? (
+            <Stack gap="relaxed">
+              <DashboardPanel title="Released assignment results">
+                <DashboardPreviewList
+                  items={selectedEvidence.results.map((record) => ({
+                    id: record.id,
+                    title: record.title,
+                    meta: record.points + " / " + record.max + " points",
+                    description: record.feedback || "No written feedback released.",
+                  }))}
+                  emptyMessage="No assignment results have been released."
+                />
+              </DashboardPanel>
+              {selected === "alex" ? (
+                <DashboardPanel title="Student records">
+                  <DashboardPreviewList
+                    items={[
+                      { id: "attendance", title: "Attendance", href: "#" + routes.familyRecords.path },
+                      { id: "report-cards", title: "Report cards", href: "#/family/report-cards" },
+                      { id: "transcripts", title: "Transcripts", href: "#/family/transcripts" },
+                      { id: "credentials", title: "Credentials", href: "#" + routes.credentials.path },
+                    ]}
+                  />
+                </DashboardPanel>
+              ) : (
+                <DashboardPanel title="Attendance records">
+                  <Stack gap="compact">
+                    {selectedEvidence.daily.map((record) => (
+                      <Typography as="p" key={record.id}>
+                        {dailyDate(record.date)} · {dailyLabel(record.state)}
+                      </Typography>
+                    ))}
+                    {selectedEvidence.daily.length === 0 && <Notice>No official daily attendance recorded.</Notice>}
+                  </Stack>
+                </DashboardPanel>
+              )}
+            </Stack>
           ) : undefined
         }
         metricsAction={!selected && <Link href={"#" + routes.scopedReporting.path}>View reporting</Link>}

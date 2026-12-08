@@ -44,7 +44,6 @@ import { familyStudentEvidence } from "./family-state";
 import { operationalPriorities } from "./operational-priorities";
 import { InstructionalIntelligencePanel } from "./instructional-intelligence-panel";
 import { instructionalEvidence } from "./instructional-intelligence";
-import { releasedGrade } from "./assignment-state";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning";
 
 type Measure = { id: string; label: string; value: number | null; definition: string; path?: string };
@@ -218,12 +217,10 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
           ),
           m(
             "teacher-feedback",
-            "Alex · assignments with released feedback",
-            state.assignments.filter(
-              (item) => item.state === "published" && releasedGrade(item, "alex")?.feedback.trim(),
-            ).length,
-            "Feedback released to Alex only; excludes draft teacher feedback.",
-            routes.familyMembers.path + "?learner=alex",
+            "Assignments with released feedback",
+            students.reduce((sum, student) => sum + student.results.filter((row) => row.feedback.trim()).length, 0),
+            "Released learner-assignment feedback across authorized students; excludes draft teacher feedback.",
+            routes.familyMembers.path,
           ),
         ],
       };
