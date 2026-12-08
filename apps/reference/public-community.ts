@@ -4,6 +4,8 @@ import {
   publicLearningSite,
   publicLearningSiteHref,
   publicLearningOffering,
+  personalLearningOfferings,
+  type DemoOffering,
   type InstitutionFollow,
 } from "./ecosystem-state.ts";
 import { type CommunityEvent } from "./event-state.ts";
@@ -121,6 +123,41 @@ export function publicOfferingRelationships(id: string) {
     faculty: faculty.filter((item) => publicFaculty(item.id)?.offerings.some((entry) => entry.id === id)),
     programs: programs.filter((item) => publicProgram(item.id)?.offerings.some((entry) => entry.id === id)),
   };
+}
+
+/** Search only offering metadata and explicitly public educator and program relationships. */
+export function publicOfferingSearchText(offering: DemoOffering) {
+  const relationships = publicOfferingRelationships(offering.id);
+  return [
+    offering.title,
+    offering.description,
+    offering.organization,
+    offering.site,
+    ...offering.lessons,
+    ...relationships.faculty.flatMap((person) => [person.name, person.role, ...person.expertise]),
+    ...relationships.programs.flatMap((program) => [program.name, program.description]),
+  ]
+    .join(" ")
+    .toLowerCase();
+}
+
+/** Explicit related classes first, followed by classes sharing a public program or educator. */
+export function relatedPublicOfferings(id: string) {
+  const offering = publicLearningOffering(id);
+  if (!offering) return [];
+  const relationships = publicOfferingRelationships(id);
+  return personalLearningOfferings
+    .filter((item) => item.id !== id && !!publicLearningOffering(item.id))
+    .flatMap((item) => {
+      const explicit = item.relatedTo?.includes(id) || offering.relatedTo?.includes(item.id);
+      const other = publicOfferingRelationships(item.id);
+      const sameProgram = relationships.programs.some((program) => other.programs.some((row) => row.id === program.id));
+      const sameFaculty = relationships.faculty.some((person) => other.faculty.some((row) => row.id === person.id));
+      const score = explicit ? 3 : sameProgram ? 2 : sameFaculty ? 1 : 0;
+      return score ? [{ item, score }] : [];
+    })
+    .sort((a, b) => b.score - a.score)
+    .map(({ item }) => item);
 }
 
 /** Only published, public events explicitly attributed to the selected public site. */

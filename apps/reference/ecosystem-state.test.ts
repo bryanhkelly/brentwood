@@ -296,6 +296,19 @@ test("public institution relationships expose only explicitly published and scop
   );
 });
 
+test("public class discovery includes educator and program relationships without private records", async () => {
+  const { publicOfferingSearchText, relatedPublicOfferings } = await import("./public-community.ts");
+  const shcu = demoOfferings.find((item) => item.id === "demo-shcu-digital")!;
+  assert.ok(publicOfferingSearchText(shcu).includes("maya thompson"));
+  assert.ok(publicOfferingSearchText(shcu).includes("digital confidence"));
+  assert.ok(publicOfferingSearchText(shcu).includes("practical application"));
+  const related = relatedPublicOfferings("demo-finance").map((item) => item.id);
+  assert.deepEqual(related, ["demo-ira-rollovers", "demo-social-security"]);
+  assert.deepEqual(relatedPublicOfferings("demo-secondary"), []);
+  assert.deepEqual(relatedPublicOfferings("unknown"), []);
+  assert.ok(!relatedPublicOfferings("demo-shcu-digital").some((item) => item.id === shcu.id));
+});
+
 test("institution follows are independent, owner-scoped and a nonexclusive recommendation signal", async () => {
   const {
     updateInstitutionFollow,

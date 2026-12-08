@@ -33,7 +33,6 @@ import {
 import {
   learningRecommendationReason,
   learningSharePeople,
-  personalLearningOfferings,
   publicLearningOffering,
   publicLearningPath,
   publicInstitution,
@@ -61,6 +60,8 @@ import {
   publicFacultyHref,
   publicProgram,
   publicOfferingRelationships,
+  publicOfferingSearchText,
+  relatedPublicOfferings,
 } from "./public-community";
 import { publicEvents } from "./event-state";
 import {
@@ -341,10 +342,7 @@ export function LearningDiscovery({
       (!site || offering.site === site) &&
       (!institution ||
         publicInstitutions().some((item) => item.id === institution && item.name === offering.organization)) &&
-      [offering.title, offering.description, offering.organization, offering.site]
-        .join(" ")
-        .toLowerCase()
-        .includes(query.trim().toLowerCase()),
+      publicOfferingSearchText(offering).includes(query.trim().toLowerCase()),
   );
   return (
     <Panel title={title}>
@@ -352,7 +350,11 @@ export function LearningDiscovery({
         {searchable && (
           <Inline align="end">
             <Field label="Find a class">
-              <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search classes" />
+              <Input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Class, topic or instructor"
+              />
             </Field>
             <Field label="Providing institution">
               <Select value={institution} onChange={(event) => setInstitution(event.target.value)}>
@@ -460,10 +462,7 @@ export function PublicLearningDetails({
   const brand = offeringProfileBrand(offering, website);
   const relationships = publicOfferingRelationships(offering.id);
   const attribution = offeringAttribution(offering, website);
-  const related = personalLearningOfferings.filter(
-    (item) =>
-      item.id !== offering.id && (item.relatedTo?.includes(offering.id) || offering.relatedTo?.includes(item.id)),
-  );
+  const related = relatedPublicOfferings(offering.id);
   const date = offering.schedule
     ? new Intl.DateTimeFormat("en-US", {
         weekday: "long",
