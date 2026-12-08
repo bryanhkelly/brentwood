@@ -54,6 +54,10 @@ const css=readFileSync(stylesheetPath,"utf8");
 assert.ok(css.includes("--primary"));
 assert.ok(/data-theme=("?)dark\\1\\]/.test(css),"Published stylesheet lacks the dark theme");
 const loadPackaged=url=>{try{return readFileSync(new URL(url,"file://"+stylesheetPath));}catch{return undefined;}};
+const imageUrls=[...css.matchAll(/url\\(["']?(\\.\\/assets\\/[^)"']+\\.(?:jpg|png|webp|avif|gif))["']?\\)/g)].map(match=>match[1]);
+assert.ok(imageUrls.length,"Published dashboard wallpaper must be a separate packaged asset");
+for(const url of imageUrls)assert.ok(loadPackaged(url)?.length,"Missing stylesheet asset: "+url);
+assert.ok(!/data:image\\/(?:jpeg|png|webp|avif|gif);base64,[A-Za-z0-9+/=]{5464}/i.test(css),"Large raster asset remains in stylesheet");
 const fontMetrics=verifyPublishedFonts(css,{load:loadPackaged});
 // Fonts ship as separate files; the render-blocking stylesheet must stay small.
 assert.ok(fontMetrics.gzipBytes<40000,"Published stylesheet exceeds its 40 kB gzip budget: "+fontMetrics.gzipBytes);

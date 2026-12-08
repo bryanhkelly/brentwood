@@ -15,7 +15,7 @@
     "level-zero:report": "node scripts/level-zero-parity.mjs",
     "test:storybook": "vitest run --config vitest.storybook.config.ts",
     "check": "npm run docs:check && npm run docs:test && npm run lint && npm run format:check && npm run naming:check && npm run test:foundations && npm run test:unit && npm run typecheck && npm run build && npm run test:publish && npm run test:size && npm run test:package && npm run build-storybook && npm run test:storybook",
-    "build": "vite build --config vite.library.config.ts && tsc -p tsconfig.build.json && node scripts/fix-declaration-extensions.mjs && node scripts/build-fonts.mjs && node scripts/copy-font-licenses.mjs && node scripts/build-tokens.mjs && npm run build:catalog",
+    "build": "vite build --config vite.library.config.ts && tsc -p tsconfig.build.json && node scripts/fix-declaration-extensions.mjs && node scripts/build-fonts.mjs && node scripts/externalize-css-images.mjs && node scripts/copy-font-licenses.mjs && node scripts/build-tokens.mjs && npm run build:catalog",
     "test:size": "node scripts/check-bundle-size.mjs",
     "test:publish": "publint --strict && attw --pack . --profile esm-only --exclude-entrypoints styles.css fonts.css",
     "test:package": "node scripts/smoke-package.mjs",
