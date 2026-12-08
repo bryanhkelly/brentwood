@@ -1,4 +1,5 @@
 import { shcuParticipation } from "./organization-reporting.ts";
+import { familyStudentEvidence } from "./family-state.ts";
 import { demoOfferings, ecosystemOfferings, personalLearningOfferings } from "./ecosystem-state.ts";
 import type { Persona } from "./persona.ts";
 import { nextRoom, presenceChoices, roomLearners } from "./room-supervision.ts";
@@ -48,7 +49,31 @@ export function scopedBreakdown(
     };
   }
   if (organizationId) return undefined;
-  if (persona === "adult" || persona === "olderAdult" || persona === "dashboard" || persona === "family") {
+  if (persona === "family") {
+    return {
+      title: "Learning and attendance by student",
+      columns: [
+        count("attended", "Sessions attended"),
+        count("recorded", "Sessions recorded"),
+        count("done", "Activities completed"),
+        count("required", "Activities available"),
+      ],
+      rows: familyStudentEvidence(state).map((student) => ({
+        id: student.id,
+        label: student.name,
+        values: {
+          attended: student.attendance.attended,
+          recorded: student.attendance.recorded,
+          done: student.progress?.value ?? null,
+          required: student.progress?.max ?? null,
+        },
+        path: routes.familyMembers.path + "?learner=" + student.id,
+      })),
+      definition: "Authorized student participation. Missing individual activity evidence remains unavailable, not zero.",
+      source: "Explicit guardian relationships and recorded student-session outcomes",
+    };
+  }
+  if (persona === "adult" || persona === "olderAdult" || persona === "dashboard") {
     const personal = persona === "adult" || persona === "olderAdult";
     const placements = personal ? (state.personalLearning[persona] ?? {}) : state.ecosystem;
     const offerings = personal
@@ -62,23 +87,21 @@ export function scopedBreakdown(
             id: "pilot",
             label: "AI & Digital Skills",
             values: { done: pilot.value, required: pilot.max },
-            path: persona === "family" ? routes.familyRecords.path : routes.learning.path,
+            path: routes.learning.path,
           },
         ];
-    if (persona !== "family") {
-      for (const offering of offerings) {
-        if (!Object.hasOwn(placements, offering.id)) continue;
-        const activities = placements[offering.id] ?? [];
-        rows.push({
-          id: offering.id,
-          label: offering.title,
-          values: {
-            done: offering.lessons.filter((lesson) => activities.includes(lesson)).length,
-            required: offering.lessons.length,
-          },
-          path: routes.learning.path,
-        });
-      }
+    for (const offering of offerings) {
+      if (!Object.hasOwn(placements, offering.id)) continue;
+      const activities = placements[offering.id] ?? [];
+      rows.push({
+        id: offering.id,
+        label: offering.title,
+        values: {
+          done: offering.lessons.filter((lesson) => activities.includes(lesson)).length,
+          required: offering.lessons.length,
+        },
+        path: routes.learning.path,
+      });
     }
     return {
       title: "Learning activity by class",

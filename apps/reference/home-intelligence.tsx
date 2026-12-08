@@ -40,6 +40,7 @@ import {
 } from "./ecosystem-state";
 import { organizationReport, organizationReportLinks, shcuParticipation } from "./organization-reporting";
 import { scopedBreakdown } from "./scoped-analytics";
+import { familyStudentEvidence } from "./family-state";
 import { InstructionalIntelligencePanel } from "./instructional-intelligence-panel";
 import { instructionalEvidence } from "./instructional-intelligence";
 import { releasedGrade } from "./assignment-state";
@@ -186,30 +187,46 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
           ),
         ],
       };
-    case "family":
+    case "family": {
+      const students = familyStudentEvidence(state);
       return {
         title: "Family intelligence",
-        scope: "Alex Morgan · represented learner",
+        scope: "Morgan family · authorized students",
         measures: [
-          ...personal,
+          m("students", "Students", students.length, "Explicit guardian relationships.", routes.familyMembers.path),
+          m(
+            "attended",
+            "Sessions attended",
+            students.reduce((sum, student) => sum + student.attendance.attended, 0),
+            "Present or late session records across authorized students.",
+            routes.familyMembers.path,
+          ),
+          m(
+            "recorded",
+            "Sessions with attendance recorded",
+            students.reduce((sum, student) => sum + student.attendance.recorded, 0),
+            "Recorded student-session outcomes across authorized students.",
+            routes.familyMembers.path,
+          ),
+          m(
+            "completed",
+            "Alex · activities completed",
+            students.find((student) => student.id === "alex")?.progress?.value ?? null,
+            "Available individual activity completion evidence for Alex only.",
+            routes.familyMembers.path + "?learner=alex",
+          ),
           m(
             "teacher-feedback",
-            "Assignments with released feedback",
+            "Alex · assignments with released feedback",
             state.assignments.filter(
               (item) => item.state === "published" && releasedGrade(item, "alex")?.feedback.trim(),
             ).length,
-            "Feedback released to the represented learner; excludes draft teacher feedback.",
-            routes.familyRecords.path,
-          ),
-          m(
-            "reviewed",
-            "Reviewed pilot completion",
-            Number(state.completionAwarded),
-            "Confirmed completion decision, not activity progress.",
-            routes.familyRecords.path,
+            "Feedback released to Alex only; excludes draft teacher feedback.",
+            routes.familyMembers.path + "?learner=alex",
           ),
         ],
       };
+    }
     case "teaching": {
       const instruction = instructionalEvidence(state, "teaching", pilotClass.id);
       return {

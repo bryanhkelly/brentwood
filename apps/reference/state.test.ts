@@ -2423,10 +2423,11 @@ test("scoped intelligence breakdowns preserve learner and institutional boundari
   assert.ok(adult.rows.some((row) => row.id === "demo-finance"));
   assert.ok(older.rows.some((row) => row.id === "demo-technology"));
   assert.ok(!adult.rows.some((row) => row.id === "demo-technology"));
-  assert.deepEqual(
-    scopedBreakdown("family", state)?.rows.map((row) => row.id),
-    ["pilot"],
-  );
+  const family = scopedBreakdown("family", state)!;
+  assert.deepEqual(family.rows.map((row) => row.id), ["alex", "jordan"]);
+  assert.equal(family.rows[0]?.values.done, progress(state).value);
+  assert.equal(family.rows[1]?.values.done, null);
+  assert.ok(family.rows.every((row) => row.path?.includes("?learner=" + row.id)));
   assert.equal(scopedBreakdown("siteHome", state, "secondary-academy"), undefined);
   const site = scopedBreakdown("siteHome", state)!;
   assert.ok(!site.rows.some((row) => row.id === "demo-secondary" || row.id === "demo-ministry"));

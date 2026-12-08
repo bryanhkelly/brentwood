@@ -15,7 +15,7 @@ export async function verifyIntelligence(page, origin, verifySurface) {
     ["/", "Alex Morgan · own learning", "Learning activity by class"],
     ["/adult", "Danielle Mitchell · own learning", "Learning activity by class"],
     ["/older-adult", "Evelyn Brooks · own learning", "Learning activity by class"],
-    ["/family", "Alex Morgan · represented learner", "Learning activity by class"],
+    ["/family", "Morgan family · authorized students", "Learning and attendance by student"],
     ["/teaching", "Assigned teaching portfolio", "Teaching portfolio by class"],
     ["/teaching/practice", "Independent educator · own offerings", "Teaching portfolio by class"],
     ["/facilitation", "Assigned physical room", "Current room presence"],

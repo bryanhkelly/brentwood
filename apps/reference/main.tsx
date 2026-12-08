@@ -2301,7 +2301,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             </DashboardPanel>
           ) : undefined
         }
-        metricsAction={undefined}
+        metricsAction={!selected && <Link href={"#" + routes.scopedReporting.path}>View reporting</Link>}
         tasks={
           selected && selected !== "alex" ? undefined : (
             <DashboardPanel title="Supporting your learner">
