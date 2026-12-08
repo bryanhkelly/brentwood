@@ -62,6 +62,8 @@ import { restoreClassroomLearner } from "../../src/reference/fixtures/classroom-
 import { pilotClass, pilotLessonContent, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
 import { exampleRecording } from "../../src/reference/fixtures/example-media";
 import { pilotKnowledgeChecks } from "./pilot-class-content";
+import { InstructorMessagePanel } from "./instructor-message-panel";
+import { markThreadRead } from "./message-state";
 import { meetings } from "../../src/reference/fixtures/pilot-teaching";
 import { credentialVersions } from "../../src/reference/fixtures/completion-state";
 import { assignmentStatus, releasedGrade } from "./assignment-state";
@@ -318,6 +320,8 @@ function ClassExperience({
   tab = "overview",
   storageFailed,
   focused,
+  onMessageInstructor,
+  onGetHelp,
 }: {
   state: PilotState;
   update: (next: PilotState) => void;
@@ -325,6 +329,8 @@ function ClassExperience({
   tab?: string;
   storageFailed: boolean;
   focused: boolean;
+  onMessageInstructor: () => void;
+  onGetHelp: () => void;
 }) {
   const [initialLesson] = useState(
     () => pilotLessons.find((item) => !state.completed.includes(item.id))?.id ?? "intro",
@@ -352,7 +358,7 @@ function ClassExperience({
             photoSrc: examplePortrait,
             profileAllowed: true,
             profileHref: "#/people/teacher",
-            messageHref: "#" + classWorkPath(messageThreadPath(), lesson.id),
+            messageAllowed: true,
           },
         ],
         headerMetadata: [{ label: "Sessions", value: String(pilotLessons.length) }],
@@ -384,7 +390,9 @@ function ClassExperience({
         lessonTools: (
           <Panel title="Class support">
             <Stack gap="compact">
-              <Link href={"#" + classWorkPath(messageThreadPath(), lesson.id)}>Contact your instructor</Link>
+              <Button variant="ghost" onClick={onMessageInstructor}>
+                Contact your instructor
+              </Button>
               <Link href={"#" + classPath(pilotClass.id, { lesson: lesson.id, tab: "calendar" })}>
                 View class calendar
               </Link>
@@ -562,7 +570,9 @@ function ClassExperience({
                   {!state.messageWorkspace.threads.some((thread) => thread.kind === "class_discussion") && (
                     <Notice>No Class discussions have been published yet.</Notice>
                   )}
-                  <Link href={"#" + classWorkPath(messageThreadPath(), lesson.id)}>Message your instructor</Link>
+                  <Button variant="ghost" onClick={onMessageInstructor}>
+                    Message your instructor
+                  </Button>
                 </Stack>
               </Panel>
             ),
@@ -613,6 +623,8 @@ function ClassExperience({
       onSelectActivity={(id) => navigate(classPath(pilotClass.id, { lesson: id, tab: "overview" }))}
       onTabChange={(id) => navigate(classPath(pilotClass.id, { lesson: lesson.id, tab: id }))}
       onOpenInstructor={() => navigate("/people/teacher")}
+      onMessageInstructor={onMessageInstructor}
+      onGetHelp={onGetHelp}
     />
   );
 }
@@ -649,6 +661,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [focusMode, setFocusMode] = useState(false);
   const [askOpen, setAskOpen] = useState(false);
+  const [instructorMessageOpen, setInstructorMessageOpen] = useState(false);
+  const messageLauncher = useRef<HTMLElement | null>(null);
   const [askExpanded, setAskExpanded] = useState(false);
   const askLauncher = useRef<HTMLButtonElement>(null);
   const askScroll = useRef<number | null>(null);
@@ -690,7 +704,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           (nextRoute.kind === "class" || nextRoute.kind === "personalLearningClass") &&
           previousRoute.kind === nextRoute.kind &&
           previousRoute.classId === nextRoute.classId;
-        if (!sameLearningClass) setFocusMode(false);
+        if (!sameLearningClass) {
+          setFocusMode(false);
+          setInstructorMessageOpen(false);
+        }
+        if (nextPersona && nextPersona !== persona) setInstructorMessageOpen(false);
       }
       setPath(nextPath);
     };
@@ -1426,6 +1444,25 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     restoreAskScroll();
     requestAnimationFrame(() => askLauncher.current?.focus({ preventScroll: true }));
   }
+  function closeInstructorMessage() {
+    setInstructorMessageOpen(false);
+    requestAnimationFrame(() => messageLauncher.current?.focus({ preventScroll: true }));
+  }
+  function openInstructorMessage() {
+    messageLauncher.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setAskOpen(false);
+    setAskExpanded(false);
+    setInstructorMessageOpen(true);
+    update({
+      ...state,
+      messageWorkspace: markThreadRead(state.messageWorkspace, "learner", "welcome", state.replies.length + 1),
+    });
+  }
+  function openClassHelp() {
+    setInstructorMessageOpen(false);
+    setAskExpanded(false);
+    setAskOpen(true);
+  }
   function expandAsk() {
     askScroll.current = window.scrollY;
     setAskExpanded(true);
@@ -1436,7 +1473,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     restoreAskScroll();
   }
   useEffect(() => {
-    if (!askOpen && route.kind !== "assistant") return;
+    if (!askOpen && !instructorMessageOpen && route.kind !== "assistant") return;
     function dismiss(event: KeyboardEvent) {
       if (
         event.key !== "Escape" ||
@@ -1450,7 +1487,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       )
         return;
       event.preventDefault();
-      closeAsk();
+      if (instructorMessageOpen) closeInstructorMessage();
+      else closeAsk();
     }
     window.addEventListener("keydown", dismiss);
     return () => window.removeEventListener("keydown", dismiss);
@@ -2283,6 +2321,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         tab={route.tab}
         storageFailed={storageFailed}
         focused={focusMode}
+        onMessageInstructor={openInstructorMessage}
+        onGetHelp={openClassHelp}
       />
     );
   } else if (route.kind === "class" && demoOfferings.some((offering) => offering.id === route.classId)) {
@@ -3348,10 +3388,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             : undefined
         }
         navigationMode={inAccount || focusMode ? "none" : "workspace"}
-        supportPanelRef={focusMode && !askOpen ? undefined : setGuidancePanelTarget}
+        supportPanelRef={focusMode && !askOpen && !instructorMessageOpen ? undefined : setGuidancePanelTarget}
         supportPanelExpanded={askOpen && askExpanded && route.kind !== "assistant"}
-        supportPanelOccupied={askOpen && route.kind !== "assistant"}
-        onSupportPanelRequest={() => closeAsk(false)}
+        supportPanelOccupied={(askOpen && route.kind !== "assistant") || instructorMessageOpen}
+        onSupportPanelRequest={() => (instructorMessageOpen ? closeInstructorMessage() : closeAsk(false))}
         supportPanelSize={
           accountValues.supportPanelSize === "Wide"
             ? "wide"
@@ -3457,6 +3497,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               ) {
                 guardAccountAction(() => {
                   setAskOpen(false);
+                  setInstructorMessageOpen(false);
                   setAskExpanded(false);
                   askScroll.current = null;
                   setPersona(id);
@@ -3478,7 +3519,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 aria-pressed={askOpen || route.kind === "assistant"}
                 onClick={() => {
                   if (askOpen || route.kind === "assistant") closeAsk();
-                  else setAskOpen(true);
+                  else openClassHelp();
                 }}
               >
                 <ProductIcon name="ai" size="emphasis" />
@@ -3554,6 +3595,20 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         )}
         <ActiveRoomContext state={state} persona={activeRole} />
         {page}
+        {instructorMessageOpen &&
+          activeRole === "dashboard" &&
+          route.kind === "class" &&
+          route.classId === pilotClass.id &&
+          guidancePanelTarget &&
+          createPortal(
+            <InstructorMessagePanel
+              state={state}
+              update={update}
+              onClose={closeInstructorMessage}
+              storageFailed={storageFailed}
+            />,
+            guidancePanelTarget,
+          )}
         {askOpen &&
           route.kind !== "assistant" &&
           guidancePanelTarget &&

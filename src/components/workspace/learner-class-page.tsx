@@ -48,6 +48,8 @@ export type LearnerClassPageProps = {
           profileHref?: string;
           /** Owner supplies an authorized private conversation destination, when available. */
           messageHref?: string;
+          /** Contextual communication is preferred when the owner provides a panel action. */
+          messageAllowed?: boolean;
         }[];
         session: { title: string; detail?: string; description?: string };
         delivery: LearnerClassDelivery;
@@ -72,6 +74,8 @@ export type LearnerClassPageProps = {
   onRetry?: () => void;
   onSelectActivity?: (id: string) => void;
   onOpenInstructor?: (id: string) => void;
+  onMessageInstructor?: (id: string) => void;
+  onGetHelp?: () => void;
   onTabChange: (id: string) => void;
 };
 
@@ -118,6 +122,8 @@ export function LearnerClassPage({
   onSelectActivity,
   onTabChange,
   onOpenInstructor,
+  onMessageInstructor,
+  onGetHelp,
 }: LearnerClassPageProps) {
   const titleId = useId();
   const outlineId = useId();
@@ -152,24 +158,103 @@ export function LearnerClassPage({
     if (id !== selectedActivityId) requestedActivity.current = id;
     onSelectActivity?.(id);
   }
+  const instructorIdentity =
+    state.kind === "ready" && !focused && state.instructors.length > 0 ? (
+      <Inline gap="standard">
+        {state.instructors.map((instructor) => (
+          <Inline key={instructor.id}>
+            <Inline wrap={false}>
+              {instructor.profileAllowed && instructor.profileHref ? (
+                <Link
+                  variant="entity"
+                  href={instructor.profileHref}
+                  aria-label={"View profile for " + instructor.name}
+                >
+                  <Avatar name={instructor.name} photoSrc={instructor.photoSrc} />
+                </Link>
+              ) : (
+                <Avatar name={instructor.name} photoSrc={instructor.photoSrc} />
+              )}
+              <Stack gap="none">
+                {instructor.profileAllowed && instructor.profileHref ? (
+                  <Link variant="entity" href={instructor.profileHref}>
+                    {instructor.name}
+                  </Link>
+                ) : (
+                  <Typography as="p" variant="body" className="font-semibold">
+                    {instructor.name}
+                  </Typography>
+                )}
+                {instructor.detail && (
+                  <Typography as="p" variant="caption" tone="muted">
+                    {instructor.detail}
+                  </Typography>
+                )}
+              </Stack>
+            </Inline>
+            {instructor.messageAllowed && onMessageInstructor ? (
+              <Tooltip content={"Message " + instructor.name} describe={false}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={"Message " + instructor.name}
+                  onClick={() => onMessageInstructor(instructor.id)}
+                >
+                  <MessageCircle aria-hidden="true" />
+                </Button>
+              </Tooltip>
+            ) : instructor.messageHref ? (
+              <Tooltip content={"Message " + instructor.name} describe={false}>
+                <Button variant="ghost" size="icon" asChild>
+                  <a href={instructor.messageHref} aria-label={"Message " + instructor.name}>
+                    <MessageCircle aria-hidden="true" />
+                  </a>
+                </Button>
+              </Tooltip>
+            ) : null}
+            {instructor.profileAllowed && !instructor.profileHref && onOpenInstructor && (
+              <Button variant="ghost" size="sm" onClick={() => onOpenInstructor(instructor.id)}>
+                View profile<span className="sr-only"> {instructor.name}</span>
+              </Button>
+            )}
+          </Inline>
+        ))}
+      </Inline>
+    ) : null;
+  const headerActions =
+    state.kind === "ready" && (instructorIdentity || state.actions || onGetHelp) ? (
+      <Stack gap="compact" align="end">
+        {instructorIdentity}
+        <Inline justify="end">
+          {state.actions}
+          {onGetHelp && (
+            <Button size="lg" onClick={onGetHelp}>
+              Get help
+            </Button>
+          )}
+        </Inline>
+      </Stack>
+    ) : undefined;
   const sessionContent =
     state.kind === "ready" ? (
       <>
         <Surface tone="editorial" padding="relaxed">
           <Stack gap="compact">
-            <h2
-              ref={sessionHeading}
-              tabIndex={-1}
-              data-type="section"
-              className="v7-type text-balance v7-focus-unbordered"
-            >
-              {state.session.title}
-            </h2>
-            {state.session.detail && (
-              <Typography as="p" variant="caption" tone="muted">
-                {state.session.detail}
-              </Typography>
-            )}
+            <Inline justify="between" align="center">
+              <h2
+                ref={sessionHeading}
+                tabIndex={-1}
+                data-type="section"
+                className="v7-type text-balance v7-focus-unbordered"
+              >
+                {state.session.title}
+              </h2>
+              {state.session.detail && (
+                <Typography as="p" variant="caption" tone="muted">
+                  {state.session.detail}
+                </Typography>
+              )}
+            </Inline>
             {state.session.description && (
               <Typography as="p" variant="reading">
                 {state.session.description}
@@ -198,26 +283,24 @@ export function LearnerClassPage({
     <PageFrame id="main-content" width={focused ? "reading" : "wide"} aria-labelledby={titleId}>
       {state.kind === "ready" ? (
         focused ? (
-          <PageHeader titleId={titleId} eyebrow="Learning focus" title={state.title} actions={state.actions} />
+          <PageHeader titleId={titleId} title={state.title} actions={headerActions} />
         ) : !participation ? (
           <PageHeader
             titleId={titleId}
-            eyebrow="My learning / Classroom"
             title={state.title}
             subtitle={state.description}
-            actions={state.actions}
+            actions={headerActions}
           >
-            {state.headerMetadata && <RecordFacts items={state.headerMetadata} />}
+            {state.headerMetadata && <RecordFacts items={state.headerMetadata} variant="inline" />}
           </PageHeader>
         ) : (
           <RecordHeader
             titleId={titleId}
-            eyebrow="My learning / Class"
             title={state.title}
             subtitle={state.description}
             identity={{ kind: "class", imageSrc: state.imageSrc }}
             metadata={state.headerMetadata}
-            actions={state.actions}
+            actions={headerActions}
           />
         )
       ) : (
@@ -231,57 +314,6 @@ export function LearnerClassPage({
         <Notice tone="attention">{state.message}</Notice>
       ) : (
         <Stack gap="relaxed" className="mt-6">
-          {!focused && state.instructors.length > 0 && (
-            <Inline gap="standard">
-              {state.instructors.map((instructor) => (
-                <Inline key={instructor.id}>
-                  <Inline wrap={false}>
-                    {instructor.profileAllowed && instructor.profileHref ? (
-                      <Link
-                        variant="entity"
-                        href={instructor.profileHref}
-                        aria-label={"View profile for " + instructor.name}
-                      >
-                        <Avatar name={instructor.name} photoSrc={instructor.photoSrc} />
-                      </Link>
-                    ) : (
-                      <Avatar name={instructor.name} photoSrc={instructor.photoSrc} />
-                    )}
-                    <Stack gap="none">
-                      {instructor.profileAllowed && instructor.profileHref ? (
-                        <Link variant="entity" href={instructor.profileHref}>
-                          {instructor.name}
-                        </Link>
-                      ) : (
-                        <Typography as="p" variant="body" className="font-semibold">
-                          {instructor.name}
-                        </Typography>
-                      )}
-                      {instructor.detail && (
-                        <Typography as="p" variant="caption" tone="muted">
-                          {instructor.detail}
-                        </Typography>
-                      )}
-                    </Stack>
-                  </Inline>
-                  {instructor.messageHref && (
-                    <Tooltip content={"Message " + instructor.name} describe={false}>
-                      <Button variant="ghost" size="icon" asChild>
-                        <a href={instructor.messageHref} aria-label={"Message " + instructor.name}>
-                          <MessageCircle aria-hidden="true" />
-                        </a>
-                      </Button>
-                    </Tooltip>
-                  )}
-                  {instructor.profileAllowed && !instructor.profileHref && onOpenInstructor && (
-                    <Button variant="ghost" size="sm" onClick={() => onOpenInstructor(instructor.id)}>
-                      View profile<span className="sr-only"> {instructor.name}</span>
-                    </Button>
-                  )}
-                </Inline>
-              ))}
-            </Inline>
-          )}
           {activityOutline && (
             <Stack gap="compact">
               {focused && state.progress && <DashboardProgress {...state.progress} />}

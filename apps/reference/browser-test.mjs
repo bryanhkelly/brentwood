@@ -871,11 +871,22 @@ try {
   await page.getByRole("tab", { name: "Discussions", exact: true }).click();
   await page.getByRole("link", { name: "Evaluating AI-generated information", exact: true }).waitFor();
   await page.getByText("Share a strategy for checking an AI-generated claim.", { exact: false }).waitFor();
-  await page.getByRole("link", { name: /^Message Jordan Williams$/ }).click();
-  await page.waitForURL("**/#/messages?thread=welcome&fromLesson=practice");
-  await page.reload();
-  await page.getByRole("link", { name: "Back to Class discussions", exact: true }).click();
-  await page.waitForURL("**/#/learning/classes/digital?lesson=practice&tab=discussions");
+  const classroomUrl = page.url();
+  const messageTeacher = page.getByRole("button", { name: "Message Jordan Williams", exact: true });
+  await messageTeacher.click();
+  const teacherPanel = page.getByRole("region", { name: "Instructor messages" });
+  await teacherPanel.waitFor();
+  assert.equal(page.url(), classroomUrl);
+  await teacherPanel.getByRole("textbox", { name: "Message" }).fill("Question about the practice activity.");
+  await teacherPanel.getByRole("button", { name: "Close instructor messages" }).click();
+  await messageTeacher.click();
+  assert.equal(
+    await teacherPanel.getByRole("textbox", { name: "Message" }).inputValue(),
+    "Question about the practice activity.",
+  );
+  await teacherPanel.getByRole("textbox", { name: "Message" }).fill("");
+  await teacherPanel.getByRole("button", { name: "Close instructor messages" }).click();
+  assert.equal(page.url(), classroomUrl);
   await page.getByRole("tab", { name: "Assessments", exact: true }).click();
   await page.getByRole("region", { name: "Practice knowledge check" }).waitFor();
   await page.getByLabel("Your answer").selectOption("2");

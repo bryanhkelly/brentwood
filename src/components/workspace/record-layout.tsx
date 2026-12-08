@@ -258,7 +258,7 @@ export function RecordFacts({
   items: readonly RecordFact[];
   columns?: 1 | 2 | 3;
   /** Tile presentation for concise record evidence states, not dashboard metrics. */
-  variant?: "plain" | "tiles";
+  variant?: "plain" | "tiles" | "inline";
   density?: "standard" | "compact";
   label?: string;
   className?: string;
@@ -268,20 +268,31 @@ export function RecordFacts({
     <dl
       aria-label={label}
       className={cn(
-        "grid min-w-0 text-sm",
+        "min-w-0 text-sm",
+        variant === "inline" ? "flex flex-wrap items-center" : "grid",
         density === "compact" ? "gap-2" : "gap-4",
-        columns === 2 && "sm:grid-cols-2",
-        columns === 3 && "sm:grid-cols-3",
+        variant !== "inline" && columns === 2 && "sm:grid-cols-2",
+        variant !== "inline" && columns === 3 && "sm:grid-cols-3",
         className,
       )}
     >
       {items.map((item, index) => (
         <div
           key={item.id ?? `${item.label}:${index}`}
-          className={cn("min-w-0", variant === "tiles" && "border border-border bg-card p-3")}
+          className={cn(
+            "min-w-0",
+            variant === "tiles" && "border border-border bg-card p-3",
+            variant === "inline" && "flex flex-wrap items-baseline gap-2",
+          )}
         >
           <dt className="text-xs text-muted-foreground">{item.label}</dt>
-          <dd className={cn("mt-1 min-w-0 wrap-break-word text-foreground", variant === "tiles" && "font-semibold")}>
+          <dd
+            className={cn(
+              "min-w-0 wrap-break-word text-foreground",
+              variant !== "inline" && "mt-1",
+              variant === "tiles" && "font-semibold",
+            )}
+          >
             {item.value}
           </dd>
         </div>

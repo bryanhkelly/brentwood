@@ -56,6 +56,7 @@ import {
 import type { Persona } from "./persona";
 import { CalendarRecordExperience, ReferenceCalendar } from "./calendar";
 import { enrolledPeople, instructorFor, sendPilotMessage, type PilotState } from "./state";
+import { pilotWelcomeMessages } from "./instructor-message-panel";
 import { academicRecordRows, academicGradeRows, academicAssessments } from "./academic-state";
 import { demoLessonId } from "./ecosystem-state";
 import {
@@ -425,29 +426,7 @@ export function SharedExperience({
     const name = (actor: "learner" | "instructor") => (actor === "learner" ? "Alex Morgan" : instructorFor(state).name);
     const workspace = state.messageWorkspace;
     const learningSite = siteAttribution("community-learning-center", state.website);
-    const welcome: ConversationMessage[] = [
-      {
-        id: "welcome",
-        author: instructorFor(state).name,
-        authorHref: "#/people/teacher",
-        body: "Welcome, Alex. Bring your questions to our next session.",
-        timeLabel: "Dec 6",
-        own: sender === "instructor",
-      },
-      ...state.replies.map((reply, i) => ({
-        id: "reply-" + i,
-        author: name(reply.sender),
-        authorHref:
-          reply.sender === "learner"
-            ? persona === "teaching"
-              ? "#" + personRecordPath("alex")
-              : undefined
-            : "#/people/teacher",
-        body: reply.body,
-        timeLabel: "Demo session",
-        own: reply.sender === sender,
-      })),
-    ];
+    const welcome = pilotWelcomeMessages(state, sender);
     const thread = workspace.threads.find((row) => row.id === selected);
     const active = selected === "welcome" || !!thread;
     const messages: ConversationMessage[] =
