@@ -193,9 +193,15 @@ export const Recorded: Story = {
     const video = canvasElement.querySelector("video");
     await expect(video).toBeInTheDocument();
     await expect(video).toHaveAttribute("controls");
+    await userEvent.click(canvas.getByRole("tab", { name: "My notes" }));
+    await expect(canvasElement.querySelector("video")).toBe(video);
     await expect(canvas.getByRole("progressbar", { name: "Class progress" })).toHaveAttribute("aria-valuenow", "1");
     await userEvent.click(canvas.getByRole("button", { name: "Open Digital productivity" }));
     await expect(canvasElement.querySelector("video")).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: "Hide class outline" }));
+    await expect(canvas.queryByRole("region", { name: "Class activities" })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Show class outline" }));
+    await expect(canvas.getByRole("region", { name: "Class activities" })).toBeVisible();
   },
 };
 export const Synchronized: Story = {

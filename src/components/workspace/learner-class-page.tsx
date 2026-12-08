@@ -3,7 +3,7 @@ import { useId, useRef, useLayoutEffect, useState, type ComponentProps, type Rea
 import { Inline, Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { PageFrame, PageHeader } from "./page-frame";
-import { RecordHeader, type RecordFact } from "./record-layout";
+import { RecordFacts, RecordHeader, type RecordFact } from "./record-layout";
 import { ContentTabs, type ContentTab } from "./content-tabs";
 import { DashboardProgress } from "./dashboard-widgets";
 import { LearningActivityList, type LearningActivityItem } from "./education-records";
@@ -47,6 +47,11 @@ export type LearnerClassPageProps = {
         }[];
         session: { title: string; detail?: string; description?: string };
         delivery: LearnerClassDelivery;
+        /** Optional authorized live classroom alongside the recorded lesson. */
+        liveClassroom?: ReactNode;
+        sessionActions?: ReactNode;
+        /** Additional contextual tools supplied by the application, not inferred by the page. */
+        lessonTools?: ReactNode;
         activities: readonly LearningActivityItem[];
         /** Owner-resolved presentation only; never grants or revokes business permissions. */
         experiencePresentation?: "participation" | "instructional";
@@ -113,6 +118,8 @@ export function LearnerClassPage({
   const titleId = useId();
   const outlineId = useId();
   const [outlineOpen, setOutlineOpen] = useState(false);
+  const [toolsHidden, setToolsHidden] = useState(false);
+  const [live, setLive] = useState(false);
   const sessionHeading = useRef<HTMLHeadingElement>(null);
   const requestedActivity = useRef<string | undefined>(undefined);
   const selectedActivityId = state.kind === "ready" ? state.selectedActivityId : undefined;
@@ -125,6 +132,13 @@ export function LearnerClassPage({
   const participation = state.kind === "ready" && state.experiencePresentation === "participation";
   const activityOutline = !participation || (state.kind === "ready" && state.activities.length > 0);
   const activities = state.kind === "ready" ? state.activities : [];
+  const splitTabs = state.kind === "ready" && !participation && !!state.sessionTabId;
+  const lessonTabs =
+    state.kind === "ready" && splitTabs
+      ? state.tabs.filter((tab) => tab.id === state.sessionTabId || ["transcript", "notes", "resources"].includes(tab.id))
+      : [];
+  const classroomSelected = state.kind === "ready" && lessonTabs.some((tab) => tab.id === state.selectedTab);
+  const toolsVisible = focused ? outlineOpen : !toolsHidden;
   const selectedIndex = activities.findIndex((item) => item.id === selectedActivityId);
   const previousActivity = selectedIndex > 0 ? activities[selectedIndex - 1] : undefined;
   const nextActivity = selectedIndex >= 0 ? activities[selectedIndex + 1] : undefined;
@@ -157,7 +171,21 @@ export function LearnerClassPage({
             )}
           </Stack>
         </Surface>
-        <Delivery delivery={state.delivery} />
+        {!participation && state.liveClassroom && (
+          <Inline>
+            <Button variant={live ? "outline" : "secondary"} aria-pressed={!live} onClick={() => setLive(false)}>
+              Recorded lesson
+            </Button>
+            <Button variant={live ? "secondary" : "outline"} aria-pressed={live} onClick={() => setLive(true)}>
+              Live classroom
+            </Button>
+          </Inline>
+        )}
+        <div hidden={!!state.liveClassroom && live}>
+          <Delivery delivery={state.delivery} />
+        </div>
+        {state.liveClassroom && <div hidden={!live}>{state.liveClassroom}</div>}
+        {state.sessionActions}
       </>
     ) : null;
   return (
@@ -165,6 +193,16 @@ export function LearnerClassPage({
       {state.kind === "ready" ? (
         focused ? (
           <PageHeader titleId={titleId} eyebrow="Learning focus" title={state.title} actions={state.actions} />
+        ) : !participation ? (
+          <PageHeader
+            titleId={titleId}
+            eyebrow="My learning / Classroom"
+            title={state.title}
+            subtitle={state.description}
+            actions={state.actions}
+          >
+            {state.headerMetadata && <RecordFacts items={state.headerMetadata} />}
+          </PageHeader>
         ) : (
           <RecordHeader
             titleId={titleId}
@@ -188,55 +226,50 @@ export function LearnerClassPage({
       ) : (
         <Stack gap="relaxed" className="mt-6">
           {!focused && state.instructors.length > 0 && (
-            <Surface tone="panel" padding="standard">
-              <Stack gap="compact">
-                <Typography as="h2" variant="subheading">
-                  Instructors
-                </Typography>
-                {state.instructors.map((instructor) => (
-                  <Inline key={instructor.id} justify="between">
-                    <Inline wrap={false}>
+            <Inline gap="standard">
+              {state.instructors.map((instructor) => (
+                <Inline key={instructor.id}>
+                  <Inline wrap={false}>
+                    {instructor.profileAllowed && instructor.profileHref ? (
+                      <Link
+                        variant="entity"
+                        href={instructor.profileHref}
+                        aria-label={"View profile for " + instructor.name}
+                      >
+                        <Avatar name={instructor.name} photoSrc={instructor.photoSrc} />
+                      </Link>
+                    ) : (
+                      <Avatar name={instructor.name} photoSrc={instructor.photoSrc} />
+                    )}
+                    <Stack gap="none">
                       {instructor.profileAllowed && instructor.profileHref ? (
-                        <Link
-                          variant="entity"
-                          href={instructor.profileHref}
-                          aria-label={"View profile for " + instructor.name}
-                        >
-                          <Avatar name={instructor.name} photoSrc={instructor.photoSrc} />
+                        <Link variant="entity" href={instructor.profileHref}>
+                          {instructor.name}
                         </Link>
                       ) : (
-                        <Avatar name={instructor.name} photoSrc={instructor.photoSrc} />
+                        <Typography as="p" variant="body" className="font-semibold">
+                          {instructor.name}
+                        </Typography>
                       )}
-                      <Stack gap="none">
-                        {instructor.profileAllowed && instructor.profileHref ? (
-                          <Link variant="entity" href={instructor.profileHref}>
-                            {instructor.name}
-                          </Link>
-                        ) : (
-                          <Typography as="p" variant="body" className="font-semibold">
-                            {instructor.name}
-                          </Typography>
-                        )}
-                        {instructor.detail && (
-                          <Typography as="p" variant="caption" tone="muted">
-                            {instructor.detail}
-                          </Typography>
-                        )}
-                      </Stack>
-                    </Inline>
-                    {instructor.profileAllowed && !instructor.profileHref && onOpenInstructor && (
-                      <Button variant="ghost" size="sm" onClick={() => onOpenInstructor(instructor.id)}>
-                        View profile<span className="sr-only"> {instructor.name}</span>
-                      </Button>
-                    )}
+                      {instructor.detail && (
+                        <Typography as="p" variant="caption" tone="muted">
+                          {instructor.detail}
+                        </Typography>
+                      )}
+                    </Stack>
                   </Inline>
-                ))}
-              </Stack>
-            </Surface>
+                  {instructor.profileAllowed && !instructor.profileHref && onOpenInstructor && (
+                    <Button variant="ghost" size="sm" onClick={() => onOpenInstructor(instructor.id)}>
+                      View profile<span className="sr-only"> {instructor.name}</span>
+                    </Button>
+                  )}
+                </Inline>
+              ))}
+            </Inline>
           )}
-          {focused && activityOutline && (
+          {activityOutline && (
             <Stack gap="compact">
-              {state.progress && <DashboardProgress {...state.progress} />}
+              {focused && state.progress && <DashboardProgress {...state.progress} />}
               <Inline justify="between">
                 <Typography as="p" variant="caption" tone="muted">
                   {selectedIndex >= 0 ? "Activity " + (selectedIndex + 1) + " of " + activities.length : "Activities"}
@@ -244,11 +277,11 @@ export function LearnerClassPage({
                 <Button
                   variant="outline"
                   size="sm"
-                  aria-expanded={outlineOpen}
+                  aria-expanded={toolsVisible}
                   aria-controls={outlineId}
-                  onClick={() => setOutlineOpen(!outlineOpen)}
+                  onClick={() => (focused ? setOutlineOpen(!outlineOpen) : setToolsHidden(!toolsHidden))}
                 >
-                  {outlineOpen ? "Hide class outline" : "Show class outline"}
+                  {toolsVisible ? "Hide class outline" : "Show class outline"}
                 </Button>
               </Inline>
               {onSelectActivity && (
@@ -273,36 +306,64 @@ export function LearnerClassPage({
           )}
           <div
             className={
-              focused || !activityOutline
+              focused || !activityOutline || toolsHidden
                 ? "grid min-w-0 gap-6"
                 : "grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(14rem,18rem)]"
             }
           >
             <Stack gap="relaxed">
-              {(!state.sessionTabId || !state.tabs.some((tab) => tab.id === state.sessionTabId)) && sessionContent}
-              {state.tabs.length > 0 && (
+              {splitTabs && lessonTabs.length > 0 ? (
                 <ContentTabs
-                  label="Class content"
-                  tabs={state.tabs.map((tab) =>
-                    tab.id === state.sessionTabId
-                      ? {
-                          ...tab,
-                          content: (
-                            <Stack gap="relaxed">
-                              {sessionContent}
-                              {tab.content}
-                            </Stack>
-                          ),
-                        }
-                      : tab,
-                  )}
-                  selected={state.selectedTab}
-                  onChange={onTabChange}
+                  label="Class workspace"
+                  selected={classroomSelected ? "classroom" : state.selectedTab}
+                  onChange={(id) => onTabChange(id === "classroom" ? state.sessionTabId! : id)}
+                  tabs={[
+                    {
+                      id: "classroom",
+                      label: "Classroom",
+                      content: (
+                        <Stack gap="relaxed">
+                          {sessionContent}
+                          <ContentTabs
+                            label="Lesson tools"
+                            tabs={lessonTabs}
+                            selected={classroomSelected ? state.selectedTab : state.sessionTabId!}
+                            onChange={onTabChange}
+                          />
+                        </Stack>
+                      ),
+                    },
+                    ...state.tabs.filter((tab) => !lessonTabs.some((item) => item.id === tab.id)),
+                  ]}
                 />
+              ) : (
+                <>
+                  {(!state.sessionTabId || !state.tabs.some((tab) => tab.id === state.sessionTabId)) && sessionContent}
+                  {state.tabs.length > 0 && (
+                    <ContentTabs
+                      label="Class content"
+                      tabs={state.tabs.map((tab) =>
+                        tab.id === state.sessionTabId
+                          ? {
+                              ...tab,
+                              content: (
+                                <Stack gap="relaxed">
+                                  {sessionContent}
+                                  {tab.content}
+                                </Stack>
+                              ),
+                            }
+                          : tab,
+                      )}
+                      selected={state.selectedTab}
+                      onChange={onTabChange}
+                    />
+                  )}
+                </>
               )}
             </Stack>
             {activityOutline && (
-              <div id={outlineId} hidden={focused && !outlineOpen}>
+              <aside id={outlineId} aria-label="Classroom tools" hidden={!toolsVisible}>
                 <Stack gap="relaxed">
                   {!focused && state.progress && <DashboardProgress {...state.progress} />}
                   <LearningActivityList
@@ -311,8 +372,9 @@ export function LearnerClassPage({
                     selectedId={state.selectedActivityId}
                     onOpen={onSelectActivity ? openActivity : undefined}
                   />
+                  {state.lessonTools}
                 </Stack>
-              </div>
+              </aside>
             )}
           </div>
         </Stack>

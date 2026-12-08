@@ -59,7 +59,8 @@ import {
 import "../../src/library.css";
 import "../../src/fonts.css";
 import { restoreClassroomLearner } from "../../src/reference/fixtures/classroom-state";
-import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
+import { pilotClass, pilotLessonContent, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
+import { exampleRecording } from "../../src/reference/fixtures/example-media";
 import { meetings } from "../../src/reference/fixtures/pilot-teaching";
 import { credentialVersions } from "../../src/reference/fixtures/completion-state";
 import { assignmentStatus, releasedGrade } from "./assignment-state";
@@ -331,6 +332,8 @@ function ClassExperience({
   const lesson = pilotLessons.find((item) => item.id === selected) ?? pilotLessons[0]!;
   const draft = state.notes[lesson.id] ?? "";
   const done = state.completed.includes(lesson.id);
+  const [recordingLesson, setRecordingLesson] = useState<string>();
+  const content = pilotLessonContent[lesson.id]!;
   return (
     <LearnerClassPage
       focused={focused}
@@ -343,17 +346,36 @@ function ClassExperience({
           { ...instructorFor(state), photoSrc: examplePortrait, profileAllowed: true, profileHref: "#/people/teacher" },
         ],
         headerMetadata: [{ label: "Sessions", value: String(pilotLessons.length) }],
-        session: { title: lesson.title, detail: lesson.detail },
+        session: { title: lesson.title, detail: lesson.detail, description: content.introduction },
         delivery: {
-          kind: "independent",
-          title: "Independent practice",
-          detail: "Review the session materials and record your demonstration progress.",
-          actions: (
-            <Button disabled={done} onClick={() => update(completeActivity(state, lesson.id))}>
-              {done ? "Activity completed" : "Mark activity complete"}
-            </Button>
-          ),
+          kind: "recorded",
+          media: {
+            title: "Lesson recording preview",
+            state:
+              recordingLesson === lesson.id
+                ? exampleRecording
+                : { kind: "idle", description: "Sample media player. The original lesson recording is not available." },
+            onActivate: () => setRecordingLesson(lesson.id),
+          },
         },
+        liveClassroom: (
+          <Panel title="Virtual class session" description="Interactive meeting demonstration; not a live scheduled class.">
+            <Link href={"#" + routes.virtualMeeting.path}>Join virtual meeting</Link>
+          </Panel>
+        ),
+        sessionActions: (
+          <Button disabled={done} onClick={() => update(completeActivity(state, lesson.id))}>
+            {done ? "Activity completed" : "Mark activity complete"}
+          </Button>
+        ),
+        lessonTools: (
+          <Panel title="Class support">
+            <Stack gap="compact">
+              <Link href={"#" + classWorkPath(messageThreadPath(), lesson.id)}>Contact your instructor</Link>
+              <Link href={"#" + classPath(pilotClass.id, { lesson: lesson.id, tab: "calendar" })}>View class calendar</Link>
+            </Stack>
+          </Panel>
+        ),
         activities: pilotLessons.map((item) => ({
           ...item,
           href: "#" + classPath(pilotClass.id, { lesson: item.id, tab: "overview" }),
@@ -375,11 +397,26 @@ function ClassExperience({
             label: "Overview",
             content: (
               <Stack>
-                <Typography as="p">Explore practical ways to use AI responsibly.</Typography>
-                <Panel title="Virtual class session" description="Try the interactive meeting demonstration.">
-                  <Link href={"#" + routes.virtualMeeting.path}>Join virtual meeting</Link>
+                <Panel title="Learning objectives">
+                  <Stack gap="compact">
+                    {content.objectives.map((objective) => (
+                      <Typography as="p" key={objective}>
+                        {objective}
+                      </Typography>
+                    ))}
+                  </Stack>
+                </Panel>
+                <Panel title="Guided practice">
+                  <Typography as="p">{content.practice}</Typography>
                 </Panel>
               </Stack>
+            ),
+          },
+          {
+            id: "transcript",
+            label: "Transcript",
+            content: (
+              <Notice>No lesson transcript is available. The sample recording is a playback demonstration only.</Notice>
             ),
           },
           {
