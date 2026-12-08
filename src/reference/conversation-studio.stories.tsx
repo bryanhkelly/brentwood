@@ -53,7 +53,10 @@ function QuestionExample() {
   return (
     <ConversationQuestion
       question="What matters to your community?"
-      choices={[{ id: "skills", title: "Practical skills" }, { id: "faith", title: "Faith and leadership" }]}
+      choices={[
+        { id: "skills", title: "Practical skills" },
+        { id: "faith", title: "Faith and leadership" },
+      ]}
       selected={selected}
       onSelection={(id, checked) => setSelected(checked ? [...selected, id] : selected.filter((item) => item !== id))}
       detail={detail}

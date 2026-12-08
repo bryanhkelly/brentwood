@@ -13,7 +13,8 @@ import {
 const discussions = [
   {
     title: "Where do you encounter AI?",
-    prompt: "Think of an everyday tool that uses AI. What does it help you do, and what would you still verify yourself?",
+    prompt:
+      "Think of an everyday tool that uses AI. What does it help you do, and what would you still verify yourself?",
     example: "I use a writing assistant to organize ideas, but I check names and dates before sharing anything.",
   },
   {
@@ -23,7 +24,8 @@ const discussions = [
   },
   {
     title: "Digital productivity and privacy",
-    prompt: "Which routine task could you simplify with a digital tool? What personal information should stay out of it?",
+    prompt:
+      "Which routine task could you simplify with a digital tool? What personal information should stay out of it?",
   },
 ];
 
@@ -97,7 +99,8 @@ export const pilotKnowledgeChecks: Record<
     question: "What information should you avoid entering into a public AI tool?",
     options: ["Private account credentials", "A fictional example", "A general question"],
     correct: 0,
-    explanation: "Keep sensitive account and personal information private unless an appropriate approved process exists.",
+    explanation:
+      "Keep sensitive account and personal information private unless an appropriate approved process exists.",
   },
   review: {
     question: "What is the best final step before using an AI-assisted document?",

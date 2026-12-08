@@ -135,7 +135,9 @@ export function LearnerClassPage({
   const splitTabs = state.kind === "ready" && !participation && !!state.sessionTabId;
   const lessonTabs =
     state.kind === "ready" && splitTabs
-      ? state.tabs.filter((tab) => tab.id === state.sessionTabId || ["transcript", "notes", "resources"].includes(tab.id))
+      ? state.tabs.filter(
+          (tab) => tab.id === state.sessionTabId || ["transcript", "notes", "resources"].includes(tab.id),
+        )
       : [];
   const classroomSelected = state.kind === "ready" && lessonTabs.some((tab) => tab.id === state.selectedTab);
   const toolsVisible = focused ? outlineOpen : !toolsHidden;

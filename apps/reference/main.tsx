@@ -363,7 +363,10 @@ function ClassExperience({
           },
         },
         liveClassroom: (
-          <Panel title="Virtual class session" description="Interactive meeting demonstration; not a live scheduled class.">
+          <Panel
+            title="Virtual class session"
+            description="Interactive meeting demonstration; not a live scheduled class."
+          >
             <Link href={"#" + routes.virtualMeeting.path}>Join virtual meeting</Link>
           </Panel>
         ),
@@ -376,7 +379,9 @@ function ClassExperience({
           <Panel title="Class support">
             <Stack gap="compact">
               <Link href={"#" + classWorkPath(messageThreadPath(), lesson.id)}>Contact your instructor</Link>
-              <Link href={"#" + classPath(pilotClass.id, { lesson: lesson.id, tab: "calendar" })}>View class calendar</Link>
+              <Link href={"#" + classPath(pilotClass.id, { lesson: lesson.id, tab: "calendar" })}>
+                View class calendar
+              </Link>
             </Stack>
           </Panel>
         ),
@@ -2002,7 +2007,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       <MyLearningPage
         key={activeRole}
         learnerName={identity.name}
-        section={"section" in route ? route.section : "overview"}
+        section={route.section ?? "overview"}
         onSectionChange={(section) => navigate(myLearningSectionPath(section))}
         classes={personalClasses}
         resume={personalResume}

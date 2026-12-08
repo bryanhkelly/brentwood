@@ -1096,7 +1096,8 @@ export function resolveRoute(path: string) {
       const tab = params.get("tab");
       if (lesson !== null && !/^[a-z0-9-]{1,80}$/.test(lesson)) return { kind: "missing" } as const;
       const tabs = ["overview", "calendar", "resources", "notes"];
-      if (decodeURIComponent(match[1]!) === "digital") tabs.push("assignments", "assessments", "discussions", "transcript");
+      if (decodeURIComponent(match[1]!) === "digital")
+        tabs.push("assignments", "assessments", "discussions", "transcript");
       if (tab !== null && !tabs.includes(tab)) return { kind: "missing" } as const;
       return {
         kind: "class",

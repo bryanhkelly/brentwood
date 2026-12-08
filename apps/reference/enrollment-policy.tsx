@@ -81,7 +81,8 @@ export function EnrollmentPolicy({
             />
             {state.launch.enrollment && (
               <Notice tone="attention">
-                Changing an approved policy can invalidate current readiness and close registration until reviewed again.
+                Changing an approved policy can invalidate current readiness and close registration until reviewed
+                again.
               </Notice>
             )}
             {setup && (
@@ -115,9 +116,12 @@ export function EnrollmentPolicy({
                 items={[
                   {
                     label: "Funding",
-                    value: plan.funding === "sponsored"
-                      ? "Sponsor-funded · " + (plan.sponsor || "Sponsor not yet identified")
-                      : plan.funding === "free" ? "Free community program" : "Not yet selected",
+                    value:
+                      plan.funding === "sponsored"
+                        ? "Sponsor-funded · " + (plan.sponsor || "Sponsor not yet identified")
+                        : plan.funding === "free"
+                          ? "Free community program"
+                          : "Not yet selected",
                   },
                   { label: "Requirements", value: plan.registrationRequirements || "Not yet provided" },
                 ]}

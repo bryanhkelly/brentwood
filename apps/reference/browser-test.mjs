@@ -1250,15 +1250,22 @@ try {
   await verifySurface("class-after-profile-publication");
   await page.goto(origin + "/#/organizations/community/sites/center/launch");
   await page.getByRole("heading", { name: "Let’s bring your vision to life." }).waitFor();
-  await page.getByRole("textbox", { name: "Share your ideas, notes or links" }).fill("Community learning and practical skills");
+  await page
+    .getByRole("textbox", { name: "Share your ideas, notes or links" })
+    .fill("Community learning and practical skills");
   await page.getByRole("button", { name: "Send", exact: true }).click();
   await page.getByText("I’ve added your notes to the working brief.", { exact: false }).waitFor();
   await page.getByRole("link", { name: "Our community", exact: true }).click();
   await page.getByRole("checkbox", { name: "Older adults (55+)" }).check();
-  await page.getByRole("textbox", { name: "Tell me more in your own words" }).fill("Flexible classes and patient support");
+  await page
+    .getByRole("textbox", { name: "Tell me more in your own words" })
+    .fill("Flexible classes and patient support");
   await page.reload();
   assert.equal(await page.getByRole("checkbox", { name: "Older adults (55+)" }).isChecked(), true);
-  assert.equal(await page.getByRole("textbox", { name: "Tell me more in your own words" }).inputValue(), "Flexible classes and patient support");
+  assert.equal(
+    await page.getByRole("textbox", { name: "Tell me more in your own words" }).inputValue(),
+    "Flexible classes and patient support",
+  );
   await page.getByRole("link", { name: "People & hiring", exact: true }).click();
   await page.getByRole("heading", { name: "Let’s find the people who will bring this to life." }).waitFor();
   await page.getByRole("link", { name: "Enrollment", exact: true }).click();

@@ -23,12 +23,14 @@ export const pilotLessonContent: Record<string, { introduction: string; objectiv
     practice: "Ask an AI tool to explain a familiar topic. Compare the answer with a trusted source.",
   },
   practice: {
-    introduction: "Give an AI tool a clear goal, useful context and a specific request. Review its answer before relying on it.",
+    introduction:
+      "Give an AI tool a clear goal, useful context and a specific request. Review its answer before relying on it.",
     objectives: ["Write a clear prompt", "Evaluate the response against an independent source"],
     practice: "Draft two prompts for the same task. Compare specificity, accuracy and usefulness of the responses.",
   },
   apply: {
-    introduction: "Use digital tools to organize information and reduce routine work while keeping sensitive data private.",
+    introduction:
+      "Use digital tools to organize information and reduce routine work while keeping sensitive data private.",
     objectives: ["Choose an appropriate digital tool", "Identify information that should not be shared"],
     practice: "Create a simple checklist for a recurring task. Review it for accuracy and privacy.",
   },

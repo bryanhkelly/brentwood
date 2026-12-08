@@ -1,12 +1,5 @@
 import { useState } from "react";
-import {
-  ActionDialog,
-  Button,
-  ConversationQuestion,
-  RecordFacts,
-  Stack,
-  Typography,
-} from "@becomuna/brentwood";
+import { ActionDialog, Button, ConversationQuestion, RecordFacts, Stack, Typography } from "@becomuna/brentwood";
 import type { PilotState } from "./state";
 import { clearWorkDraft, writeWorkDraft } from "./work-drafts";
 import { intakeRecord, intakeSpec, type IntakeKey } from "./intake-records";
@@ -69,7 +62,9 @@ export function GuidedDecision({
         open={open && !disabled}
         title={title}
         description={
-          reviewing ? consequence : "Tell me what we should know about this decision. Share your notes and review the relevant requirements."
+          reviewing
+            ? consequence
+            : "Tell me what we should know about this decision. Share your notes and review the relevant requirements."
         }
         confirmLabel={reviewing ? confirmLabel : spec ? "Review details" : "Continue"}
         confirmDisabled={!valid}
@@ -92,10 +87,9 @@ export function GuidedDecision({
               onSelection={(id, checked) =>
                 save({
                   step: "0",
-                  evidence: (checked
-                    ? [...checks.filter(Boolean), id]
-                    : checks.filter((item) => item !== id)
-                  ).join("\n"),
+                  evidence: (checked ? [...checks.filter(Boolean), id] : checks.filter((item) => item !== id)).join(
+                    "\n",
+                  ),
                 })
               }
             />
@@ -114,8 +108,8 @@ export function GuidedDecision({
             </Button>
           )}
           <Typography as="p" variant="caption" tone="muted">
-            Demonstration only. Use fictional preparation notes. Closing saves your draft; no decision is recorded
-            until confirmation.
+            Demonstration only. Use fictional preparation notes. Closing saves your draft; no decision is recorded until
+            confirmation.
           </Typography>
         </Stack>
       </ActionDialog>
