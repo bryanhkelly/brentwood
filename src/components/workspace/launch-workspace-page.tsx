@@ -1,4 +1,7 @@
 import { useId, useState, type ReactNode } from "react";
+import { SelectionCard } from "./selection-card";
+import { Textarea } from "../ui/textarea";
+import { Select } from "../ui/select";
 import { ActionDialog } from "./action-dialog";
 import { DeferredContent } from "./deferred-feature-boundary";
 import { SaveStatus, AsyncOperationStatus, type OperationState } from "./action-state";
@@ -11,6 +14,20 @@ import { PageFrame, PageHeader } from "./page-frame";
 import { RecordFacts } from "./record-layout";
 import { StatusBadge, Panel } from "./workspace-panel";
 import { Typography } from "../ui/typography";
+
+// Keep shared controls in the initial consumer graph; deferred chunks contain only feature composition.
+const planningControls = {
+  Button,
+  Field,
+  Grid,
+  Stack,
+  Input,
+  Select,
+  Textarea,
+  SelectionCard,
+  Panel,
+  StatusBadge,
+};
 
 const loadEstablishment = () => import("./launch-planning-content").then((module) => ({ default: module.Establishment }));
 const loadFacilities = () => import("./launch-planning-content").then((module) => ({ default: module.FacilityPlanning }));
@@ -414,8 +431,12 @@ export function LaunchWorkspacePage({
             </Panel>
           </Stack>
         )}
-        {stage === "Establish" && establishment && <DeferredContent load={loadEstablishment} props={establishment} />}
-        {facilities && stage === "Prepare" && <DeferredContent load={loadFacilities} props={facilities} />}
+        {stage === "Establish" && establishment && (
+          <DeferredContent load={loadEstablishment} props={{ ...establishment, controls: planningControls }} />
+        )}
+        {facilities && stage === "Prepare" && (
+          <DeferredContent load={loadFacilities} props={{ ...facilities, controls: planningControls }} />
+        )}
         {stage === "Prepare" && stageContent?.Prepare}
         {readiness && stage === "Prepare" && <LaunchReadiness items={readiness} opening={false} />}
         {readiness && stage === "Open" && <LaunchReadiness items={readiness} opening />}

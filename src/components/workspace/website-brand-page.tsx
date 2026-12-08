@@ -1,4 +1,7 @@
 import { useId, useState, type ReactNode } from "react";
+import { Textarea } from "../ui/textarea";
+import { RecordFacts } from "./record-layout";
+import { ArtifactPreview } from "./artifact-preview";
 import { ActionDialog } from "./action-dialog";
 import { DeferredContent } from "./deferred-feature-boundary";
 import { ActionFooter } from "./action-footer";
@@ -13,7 +16,7 @@ import { Panel, StatusBadge } from "./workspace-panel";
 import { Select } from "../ui/select";
 import { SelectionCard } from "./selection-card";
 import { Typography } from "../ui/typography";
-import type { PaletteChoice } from "./visual-choice-fields";
+import { type PaletteChoice, PaletteChoiceField } from "./visual-choice-fields";
 
 export type WebsiteBrandDraft = {
   identity: string;
@@ -70,6 +73,26 @@ export type WebsiteBrandPageProps = {
   onPublicPreview?: () => void;
   footnote?: string;
   publicationControls?: ReactNode;
+};
+
+// Keep shared controls in the initial consumer graph; deferred chunks contain only feature composition.
+const websiteStepControls = {
+  ArtifactPreview,
+  Button,
+  Field,
+  Grid,
+  Inline,
+  Stack,
+  Input,
+  Panel,
+  StatusBadge,
+  RecordFacts,
+  Select,
+  SelectionCard,
+  StudioLayout,
+  Textarea,
+  Typography,
+  PaletteChoiceField,
 };
 
 const loadVisualIdentity = () =>
@@ -280,6 +303,7 @@ export function WebsiteBrandPage({
           <DeferredContent
             load={loadVisualIdentity}
             props={{
+              controls: websiteStepControls,
               draft,
               onDraftChange,
               paletteChoices,
@@ -324,6 +348,7 @@ export function WebsiteBrandPage({
           <DeferredContent
             load={loadWebsiteContent}
             props={{
+              controls: websiteStepControls,
               draft,
               onDraftChange,
               renderWireframe,
@@ -344,6 +369,7 @@ export function WebsiteBrandPage({
           <DeferredContent
             load={loadWebsiteReview}
             props={{
+              controls: websiteStepControls,
               canSave,
               onSave,
               revisions,

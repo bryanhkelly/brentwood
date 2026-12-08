@@ -1,12 +1,25 @@
-import { Button } from "../ui/button";
-import { Field } from "../ui/field";
-import { Grid, Stack } from "../ui/layout";
-import { Input } from "../ui/input";
-import { Select } from "../ui/select";
-import { Textarea } from "../ui/textarea";
-import { SelectionCard } from "./selection-card";
-import { Panel, StatusBadge } from "./workspace-panel";
+import type { Button } from "../ui/button";
+import type { Field } from "../ui/field";
+import type { Grid, Stack } from "../ui/layout";
+import type { Input } from "../ui/input";
+import type { Select } from "../ui/select";
+import type { Textarea } from "../ui/textarea";
+import type { SelectionCard } from "./selection-card";
+import type { Panel, StatusBadge } from "./workspace-panel";
 import type { LaunchWorkspacePageProps } from "./launch-workspace-page";
+
+type LaunchPlanningControls = {
+  Button: typeof Button;
+  Field: typeof Field;
+  Grid: typeof Grid;
+  Stack: typeof Stack;
+  Input: typeof Input;
+  Select: typeof Select;
+  Textarea: typeof Textarea;
+  SelectionCard: typeof SelectionCard;
+  Panel: typeof Panel;
+  StatusBadge: typeof StatusBadge;
+};
 
 export function Establishment({
   draft,
@@ -22,7 +35,9 @@ export function Establishment({
   programSaved,
   onSaveSite,
   onSaveProgram,
-}: NonNullable<LaunchWorkspacePageProps["establishment"]>) {
+  controls,
+}: NonNullable<LaunchWorkspacePageProps["establishment"]> & { controls: LaunchPlanningControls }) {
+  const { Button, Field, Grid, Stack, Input, Select, SelectionCard, Panel, StatusBadge, Textarea } = controls;
   const { site, program } = draft;
   function toggle(values: readonly string[], value: string, checked: boolean) {
     return checked ? [...new Set([...values, value])] : values.filter((item) => item !== value);
@@ -183,7 +198,16 @@ export function Establishment({
   );
 }
 
-export function FacilityPlanning({ roomSelection, draft, onChange, onSave, saved, canSave }: NonNullable<LaunchWorkspacePageProps["facilities"]>) {
+export function FacilityPlanning({
+  roomSelection,
+  draft,
+  onChange,
+  onSave,
+  saved,
+  canSave,
+  controls,
+}: NonNullable<LaunchWorkspacePageProps["facilities"]> & { controls: LaunchPlanningControls }) {
+  const { Button, Field, Grid, Stack, Input, Select, Textarea, Panel, StatusBadge } = controls;
   const choice = (key: "internet" | "wifi" | "stepFree" | "accessibleRestroom", label: string) => (
     <Field label={label} required>
       <Select value={draft[key]} onChange={(event) => onChange({ ...draft, [key]: event.target.value })}>

@@ -1,17 +1,36 @@
-import { ArtifactPreview } from "./artifact-preview";
-import { Button } from "../ui/button";
-import { Field } from "../ui/field";
-import { Grid, Inline, Stack } from "../ui/layout";
-import { Input } from "../ui/input";
-import { Panel, StatusBadge } from "./workspace-panel";
-import { RecordFacts } from "./record-layout";
-import { Select } from "../ui/select";
-import { SelectionCard } from "./selection-card";
-import { StudioLayout } from "./studio-layout";
-import { Textarea } from "../ui/textarea";
-import { Typography } from "../ui/typography";
-import { PaletteChoiceField } from "./visual-choice-fields";
+import type { ArtifactPreview } from "./artifact-preview";
+import type { Button } from "../ui/button";
+import type { Field } from "../ui/field";
+import type { Grid, Inline, Stack } from "../ui/layout";
+import type { Input } from "../ui/input";
+import type { Panel, StatusBadge } from "./workspace-panel";
+import type { RecordFacts } from "./record-layout";
+import type { Select } from "../ui/select";
+import type { SelectionCard } from "./selection-card";
+import type { StudioLayout } from "./studio-layout";
+import type { Textarea } from "../ui/textarea";
+import type { Typography } from "../ui/typography";
+import type { PaletteChoiceField } from "./visual-choice-fields";
 import type { WebsiteBrandPageProps } from "./website-brand-page";
+
+type WebsiteStepControls = {
+  ArtifactPreview: typeof ArtifactPreview;
+  Button: typeof Button;
+  Field: typeof Field;
+  Grid: typeof Grid;
+  Inline: typeof Inline;
+  Stack: typeof Stack;
+  Input: typeof Input;
+  Panel: typeof Panel;
+  StatusBadge: typeof StatusBadge;
+  RecordFacts: typeof RecordFacts;
+  Select: typeof Select;
+  SelectionCard: typeof SelectionCard;
+  StudioLayout: typeof StudioLayout;
+  Textarea: typeof Textarea;
+  Typography: typeof Typography;
+  PaletteChoiceField: typeof PaletteChoiceField;
+};
 
 type VisualIdentityStepProps = Pick<
   WebsiteBrandPageProps,
@@ -34,7 +53,9 @@ export function VisualIdentityStep({
   fontChoices,
   mediaChoices,
   draftPreview,
-}: VisualIdentityStepProps) {
+  controls,
+}: VisualIdentityStepProps & { controls: WebsiteStepControls }) {
+  const { Field, Grid, Stack, Input, Panel, Select, Typography, PaletteChoiceField } = controls;
   return (
     <Grid columns={2} gap="relaxed">
       <Panel title="Visual Identity" description="Choose the website palette, typefaces and fictional media.">
@@ -190,7 +211,9 @@ export function WebsiteContentStep({
   setEditorPage,
   pageOrder,
   movePage,
-}: WebsiteContentStepProps) {
+  controls,
+}: WebsiteContentStepProps & { controls: WebsiteStepControls }) {
+  const { Button, Field, Inline, Stack, Input, Panel, RecordFacts, SelectionCard, StudioLayout, Textarea, Typography } = controls;
   return (
     <Stack gap="relaxed">
       <StudioLayout
@@ -419,7 +442,9 @@ export function WebsiteReviewStep({
   preview,
   draftChanged,
   setConfirm,
-}: WebsiteReviewStepProps) {
+  controls,
+}: WebsiteReviewStepProps & { controls: WebsiteStepControls }) {
+  const { ArtifactPreview, Button, Field, Stack, Panel, StatusBadge, Select, StudioLayout, Typography } = controls;
   return (
     <Stack gap="relaxed">
       <Panel
