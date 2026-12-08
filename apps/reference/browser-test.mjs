@@ -237,6 +237,19 @@ try {
     }
   }
   await page.setViewportSize({ width: 1440, height: 900 });
+  async function clickCredentialArtwork(card) {
+    const artwork = card.locator("[data-credential-artwork]");
+    await artwork.scrollIntoViewIfNeeded();
+    const bounds = await artwork.boundingBox();
+    assert.ok(bounds);
+    const point = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
+    const hitHref = await page.evaluate(
+      ({ x, y }) => document.elementFromPoint(x, y)?.closest("a")?.getAttribute("href"),
+      point,
+    );
+    assert.match(hitHref ?? "", /^#\/learning\/credentials\?record=/);
+    await page.mouse.click(point.x, point.y);
+  }
   await resetFixture();
   // Adult home is a concise schedule and discovery preview, not the full class catalog.
   for (const route of ["/adult", "/older-adult"]) {
@@ -282,8 +295,11 @@ try {
       await page.getByRole("button", { name: "Close share dialog", exact: true }).click();
       const earned = page.getByRole("region", { name: "Learning momentum" }).locator("[data-credential-navigation=card]");
       const badgeDestination = "#/learning/credentials?record=danielle-budgeting-badge";
-      assert.equal(await earned.getByRole("link", { name: "Budgeting and saving", exact: true }).getAttribute("href"), badgeDestination);
-      await earned.locator("[data-credential-artwork]").click();
+      assert.equal(
+        await earned.getByRole("link", { name: "Budgeting and saving", exact: true }).getAttribute("href"),
+        badgeDestination,
+      );
+      await clickCredentialArtwork(earned);
       await page.waitForURL("**/" + badgeDestination);
       await page.getByRole("heading", { name: "Budgeting and saving", exact: true, level: 1 }).waitFor();
       await page.reload();
@@ -347,9 +363,12 @@ try {
       await badge.waitFor();
       await page.goto(origin + "/#/learning/credentials");
       const walletCard = page.locator("[data-credential-navigation=card]").filter({ has: badge });
-      await walletCard.locator("[data-credential-artwork]").click();
+      await clickCredentialArtwork(walletCard);
       await page.getByRole("heading", { name: "Budgeting and saving", exact: true, level: 1 }).waitFor();
-      await page.getByRole("region", { name: "Related achievements" }).getByRole("link", { name: "Financial Wellness", exact: true }).click();
+      await page
+        .getByRole("region", { name: "Related achievements" })
+        .getByRole("link", { name: "Financial Wellness", exact: true })
+        .click();
       await page.getByRole("heading", { name: "Financial Wellness", exact: true, level: 1 }).waitFor();
     }
   }
