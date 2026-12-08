@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import {
   Button,
   CalendarPage,
+  DropdownMenu,
+  ProductIcon,
+  Tooltip,
   DashboardPanel,
   CalendarEventDetails,
   UpcomingEvents,
@@ -512,6 +515,7 @@ export function ReferenceCalendar({
   });
   const [view, setView] = useState<CalendarPageProps["view"]>(preferences.view);
   const [query, setQuery] = useState(preferences.query);
+  const [searchExpanded, setSearchExpanded] = useState(Boolean(preferences.query));
   const [activeSources, setActiveSources] = useState<Source[]>(preferences.active);
   useEffect(() => {
     try {
@@ -815,17 +819,24 @@ export function ReferenceCalendar({
       }
       actions={
         <Inline>
-          <Button variant="outline" onClick={exportVisible}>
-            Export calendar
-          </Button>
-          <Button variant="outline" onClick={() => edit(newDraft(persona, date))}>
+          <Button onClick={() => edit(newDraft(persona, date))}>
+            <ProductIcon name="add" />
             Create event
           </Button>
+          <DropdownMenu
+            label="Calendar options"
+            appearance="ghost"
+            iconOnly
+            items={[{ id: "export", label: "Export calendar" }]}
+            onSelect={(id) => {
+              if (id === "export") exportVisible();
+            }}
+          />
         </Inline>
       }
       filters={
-        <Inline align="end">
-          <Field label="Calendar scope">
+        <Inline align="center">
+          <Field label="Calendar scope" visuallyHiddenLabel>
             <Select
               value={scope ?? ""}
               onChange={(event) =>
@@ -847,7 +858,7 @@ export function ReferenceCalendar({
             </Select>
           </Field>
           {adult && !scope && (
-            <Field label="Learning opportunities">
+            <Field label="Learning opportunities" visuallyHiddenLabel>
               <Select
                 value={discoveryMode}
                 onChange={(event) => {
@@ -861,9 +872,29 @@ export function ReferenceCalendar({
               </Select>
             </Field>
           )}
-          <Field label="Search events">
-            <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search calendar" />
-          </Field>
+          <Tooltip content="Search events" describe={false}>
+            <Button
+              variant={searchExpanded ? "secondary" : "ghost"}
+              size="icon"
+              aria-label="Search events"
+              aria-expanded={searchExpanded}
+              onClick={() => {
+                if (searchExpanded) setQuery("");
+                setSearchExpanded(!searchExpanded);
+              }}
+            >
+              <ProductIcon name="search" />
+            </Button>
+          </Tooltip>
+          {searchExpanded && (
+            <Field label="Search events" visuallyHiddenLabel>
+              <Input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search calendar"
+              />
+            </Field>
+          )}
         </Inline>
       }
       sidebar={
