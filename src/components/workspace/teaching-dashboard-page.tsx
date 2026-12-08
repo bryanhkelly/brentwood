@@ -202,70 +202,72 @@ export function TeachingDashboardPage({
                   </Grid>
                 </DashboardPanel>
               )}
-              <DashboardPanel title={facilitator ? "Room responsibilities" : "Work requiring attention"}>
-                <Stack gap="standard">
-                  {attendance && (
-                    <>
-                      <Inline justify="between">
-                        <Stack gap="compact">
-                          <Typography as="h3" variant="subheading">
-                            Session attendance
-                          </Typography>
-                          <Typography as="p" tone="muted">
-                            Record individual attendance separately from playback.
-                          </Typography>
-                        </Stack>
-                        <StatusBadge tone={attendance.status.tone}>{attendance.status.label}</StatusBadge>
-                      </Inline>
-                      <DashboardProgress
-                        label="Attendance recording progress"
-                        value={attendance.value}
-                        max={attendance.max}
-                        showLabel={false}
-                        description={attendance.value + " of " + attendance.max + " attendance outcomes recorded"}
-                      />
-                      {onOpenAttendance && (
-                        <Inline>
-                          <Button variant="outline" onClick={onOpenAttendance}>
-                            View attendance
-                          </Button>
+              {(attendance || review || (facilitator && session && !roomSupervision) || related) && (
+                <DashboardPanel title={facilitator ? "Room responsibilities" : "Work requiring attention"}>
+                  <Stack gap="standard">
+                    {attendance && (
+                      <>
+                        <Inline justify="between">
+                          <Stack gap="compact">
+                            <Typography as="h3" variant="subheading">
+                              Session attendance
+                            </Typography>
+                            <Typography as="p" tone="muted">
+                              Record individual attendance separately from playback.
+                            </Typography>
+                          </Stack>
+                          <StatusBadge tone={attendance.status.tone}>{attendance.status.label}</StatusBadge>
                         </Inline>
-                      )}
-                    </>
-                  )}
-                  {review && (
-                    <Surface tone="subtle" padding="standard">
-                      <Inline justify="between">
-                        <Stack gap="compact">
-                          <Typography as="h3" variant="subheading">
-                            {review.title}
-                          </Typography>
-                          <Typography as="p" tone="muted">
-                            {review.detail}
-                          </Typography>
-                        </Stack>
-                        <StatusBadge tone={review.status.tone}>{review.status.label}</StatusBadge>
-                        {onReview && (
-                          <Button variant="outline" onClick={onReview}>
-                            Review submitted work
-                          </Button>
+                        <DashboardProgress
+                          label="Attendance recording progress"
+                          value={attendance.value}
+                          max={attendance.max}
+                          showLabel={false}
+                          description={attendance.value + " of " + attendance.max + " attendance outcomes recorded"}
+                        />
+                        {onOpenAttendance && (
+                          <Inline>
+                            <Button variant="outline" onClick={onOpenAttendance}>
+                              View attendance
+                            </Button>
+                          </Inline>
                         )}
-                      </Inline>
-                    </Surface>
-                  )}
-                  {facilitator && session && !roomSupervision && (
-                    <Stack gap="compact">
-                      <Typography as="h3" variant="subheading">
-                        Shared-screen instruction
-                      </Typography>
-                      <Typography as="p" tone="muted">
-                        Open the assigned session to access instructional media and the room roster.
-                      </Typography>
-                    </Stack>
-                  )}
-                  {related}
-                </Stack>
-              </DashboardPanel>
+                      </>
+                    )}
+                    {review && (
+                      <Surface tone="subtle" padding="standard">
+                        <Inline justify="between">
+                          <Stack gap="compact">
+                            <Typography as="h3" variant="subheading">
+                              {review.title}
+                            </Typography>
+                            <Typography as="p" tone="muted">
+                              {review.detail}
+                            </Typography>
+                          </Stack>
+                          <StatusBadge tone={review.status.tone}>{review.status.label}</StatusBadge>
+                          {onReview && (
+                            <Button variant="outline" onClick={onReview}>
+                              Review submitted work
+                            </Button>
+                          )}
+                        </Inline>
+                      </Surface>
+                    )}
+                    {facilitator && session && !roomSupervision && (
+                      <Stack gap="compact">
+                        <Typography as="h3" variant="subheading">
+                          Shared-screen instruction
+                        </Typography>
+                        <Typography as="p" tone="muted">
+                          Open the assigned session to access instructional media and the room roster.
+                        </Typography>
+                      </Stack>
+                    )}
+                    {related}
+                  </Stack>
+                </DashboardPanel>
+              )}
             </Stack>
           }
           tasks={tasks}

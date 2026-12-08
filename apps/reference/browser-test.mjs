@@ -694,7 +694,8 @@ try {
   await page.getByRole("heading", { name: "My Learning", exact: true }).waitFor();
   await verifySurface("my-learning");
   await page.getByRole("button", { name: "Open class AI & Digital Skills" }).click();
-  await page.getByRole("heading", { name: "AI & Digital Skills", exact: true }).waitFor();
+  await page.waitForURL("**/#/learning/classes/digital**");
+  await page.getByRole("heading", { name: "AI & Digital Skills", exact: true, level: 1 }).waitFor();
   await verifySurface("class");
   await page.getByRole("link", { name: "Join virtual meeting" }).click();
   await page.getByRole("button", { name: "Microphone off", exact: true }).click();

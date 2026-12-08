@@ -24,7 +24,6 @@ const CORE_WORKSPACE_MODULES = new Set([
 const PATTERN_UI_MODULES = new Set(["ui/structured-fields", "ui/unsaved-changes", "ui/form-error-summary"]);
 const DOMAIN_MODULES = new Set([
   "workspace/education-records",
-  "workspace/credential-card",
   "workspace/facilitated-learning",
   "workspace/rubric-score-fields",
   "workspace/instructional-media",
