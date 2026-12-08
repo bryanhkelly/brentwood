@@ -68,7 +68,10 @@ export function MyLearningPage({
   const completed = classes.filter((item) => item.status.label === "Completed");
   const active = classes.filter((item) => item.status.label === "In progress");
   const visible = filter === "all" ? classes : filter === "active" ? active : completed;
-  const featured = resume?.openAllowed && resume.next && active.some((item) => item.id === resume.id && item.openAllowed) ? resume : undefined;
+  const featured =
+    resume?.openAllowed && resume.next && active.some((item) => item.id === resume.id && item.openAllowed)
+      ? resume
+      : undefined;
   const otherActive = active.filter((item) => item.id !== featured?.id && item.openAllowed && item.next);
   const collection = (
     <Stack gap="relaxed">
@@ -107,7 +110,9 @@ export function MyLearningPage({
       {!loading && !error && featured && <LearnerResumeHero item={featured} onOpen={onOpen} />}
       {!loading && !error && sections && otherActive.length > 0 && (
         <Stack gap="standard">
-          <Typography as="h2" variant="section">Other classes in progress</Typography>
+          <Typography as="h2" variant="section">
+            Other classes in progress
+          </Typography>
           <Grid columns={3}>
             {otherActive.map((item) => (
               <EnrolledClassCard key={item.id} item={item} onOpen={onOpen} />

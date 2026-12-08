@@ -36,9 +36,9 @@ function Example({ initialOpen = false }: { initialOpen?: boolean }) {
             label: "Records",
             items: failed
               ? []
-              : [{ id: "record", label: "Jordan Lee", identity: { kind: "user" as const, shape: "circle" as const } }].filter((item) =>
-                  item.label.toLowerCase().includes(query.toLowerCase()),
-                ),
+              : [
+                  { id: "record", label: "Jordan Lee", identity: { kind: "user" as const, shape: "circle" as const } },
+                ].filter((item) => item.label.toLowerCase().includes(query.toLowerCase())),
           },
         ]}
         error={failed ? "Record search unavailable; page navigation remains available." : undefined}

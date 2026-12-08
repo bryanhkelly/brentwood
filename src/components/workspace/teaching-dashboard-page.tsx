@@ -103,48 +103,88 @@ export function TeachingDashboardPage({
                   <>
                     <Stack gap="standard">
                       <Inline justify="between" align="start">
-                        <Typography as="p" variant="caption" className="font-semibold uppercase tracking-widest text-primary">
+                        <Typography
+                          as="p"
+                          variant="caption"
+                          className="font-semibold uppercase tracking-widest text-primary"
+                        >
                           {session.heading}
                         </Typography>
-                        {session.status.label !== "Scheduled" && <StatusBadge tone={session.status.tone}>{session.status.label}</StatusBadge>}
+                        {session.status.label !== "Scheduled" && (
+                          <StatusBadge tone={session.status.tone}>{session.status.label}</StatusBadge>
+                        )}
                       </Inline>
                       <Inline align="center">
-                        {session.imageSrc && <Avatar name={session.title} photoSrc={session.imageSrc} shape="square" size="profile" photoFit="contain" />}
+                        {session.imageSrc && (
+                          <Avatar
+                            name={session.title}
+                            photoSrc={session.imageSrc}
+                            shape="square"
+                            size="profile"
+                            photoFit="contain"
+                          />
+                        )}
                         <Stack gap="compact">
-                          <Typography id={sessionTitleId} as="h2" variant="page">{session.title}</Typography>
-                          {session.organization && <Typography as="p" tone="muted">{session.organization}</Typography>}
+                          <Typography id={sessionTitleId} as="h2" variant="page">
+                            {session.title}
+                          </Typography>
+                          {session.organization && (
+                            <Typography as="p" tone="muted">
+                              {session.organization}
+                            </Typography>
+                          )}
                         </Stack>
                       </Inline>
                     </Stack>
                     {session.objective && (
                       <div className="border-l-2 border-primary pl-4">
-                        <Typography as="p" variant="caption" tone="muted">Session focus</Typography>
-                        <Typography as="p" variant="subheading">{session.objective}</Typography>
+                        <Typography as="p" variant="caption" tone="muted">
+                          Session focus
+                        </Typography>
+                        <Typography as="p" variant="subheading">
+                          {session.objective}
+                        </Typography>
                       </div>
                     )}
                     <Inline align="start" wrap={false}>
                       <ProductIcon name="calendar" />
-                      <Typography as="p" variant="body">{session.detail}</Typography>
+                      <Typography as="p" variant="body">
+                        {session.detail}
+                      </Typography>
                     </Inline>
                     <Inline gap="standard" justify="end">
-                      {session.detailsHref && <Link href={session.detailsHref} variant="standalone">View session details</Link>}
+                      {session.detailsHref && (
+                        <Link href={session.detailsHref} variant="standalone">
+                          View session details
+                        </Link>
+                      )}
                       {onOpenSession && (
-                        <Button size="lg" onClick={onOpenSession}>{session.actionLabel} <span aria-hidden="true">→</span></Button>
+                        <Button size="lg" onClick={onOpenSession}>
+                          {session.actionLabel} <span aria-hidden="true">→</span>
+                        </Button>
                       )}
                     </Inline>
                   </>
                 }
-                context={session.metrics?.length ? (
-                  <Stack gap="standard">
-                    <Typography as="h3" variant="caption" tone="muted">{facilitator ? "Room at a glance" : "Class at a glance"}</Typography>
-                    {session.metrics.map((metric, index) => (
-                      <div key={metric.label} className={index ? "border-t border-border pt-3" : undefined}>
-                        <Typography as="p" variant={index ? "subheading" : "metric"}>{metric.value}</Typography>
-                        <Typography as="p" variant="caption" tone="muted">{metric.label}</Typography>
-                      </div>
-                    ))}
-                  </Stack>
-                ) : undefined}
+                context={
+                  session.metrics?.length ? (
+                    <Stack gap="standard">
+                      <Typography as="h3" variant="caption" tone="muted">
+                        {facilitator ? "Room at a glance" : "Class at a glance"}
+                      </Typography>
+                      {session.metrics.map((metric, index) => (
+                        <div key={metric.label} className={index ? "border-t border-border pt-3" : undefined}>
+                          <Typography as="p" variant={index ? "subheading" : "metric"}>
+                            {metric.value}
+                          </Typography>
+                          <Typography as="p" variant="caption" tone="muted">
+                            {metric.label}
+                          </Typography>
+                        </div>
+                      ))}
+                    </Stack>
+                  ) : undefined
+                }
               />
             )
           }

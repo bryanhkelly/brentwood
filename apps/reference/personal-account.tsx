@@ -475,7 +475,9 @@ export function AccountExperience({
                 },
               ]
             : []),
-          ...(["dashboard", "adult", "olderAdult", "teaching"].includes(persona) && achievements ? [{ id: "credentials", label: "Achievements", content: achievements }] : []),
+          ...(["dashboard", "adult", "olderAdult", "teaching"].includes(persona) && achievements
+            ? [{ id: "credentials", label: "Achievements", content: achievements }]
+            : []),
           {
             id: "organizations",
             label: "Organizations",

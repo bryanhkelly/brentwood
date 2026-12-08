@@ -58,56 +58,74 @@ type LearnerMomentumProps = {
 
 function LearningMomentum({ momentum }: { momentum: LearnerMomentumProps }) {
   const badges = momentum.earnedBadges.filter(
-    (badge) => badge.openAllowed && badge.kind === "digital_badge" &&
+    (badge) =>
+      badge.openAllowed &&
+      badge.kind === "digital_badge" &&
       (badge.status?.label === "Confirmed" || badge.status?.label === "Issued"),
   );
   const metrics = [
     ...(momentum.streak
-      ? [{
-          label: "Participation streak",
-          value: momentum.streak.current + (momentum.streak.current === 1 ? " session" : " sessions"),
-          detail: "Best recorded: " + momentum.streak.best + " · " + momentum.streak.context,
-        }]
-      : [{
-          label: "Learning activities",
-          value: momentum.completedActivities,
-          detail: "Completed activities",
-        }]),
+      ? [
+          {
+            label: "Participation streak",
+            value: momentum.streak.current + (momentum.streak.current === 1 ? " session" : " sessions"),
+            detail: "Best recorded: " + momentum.streak.best + " · " + momentum.streak.context,
+          },
+        ]
+      : [
+          {
+            label: "Learning activities",
+            value: momentum.completedActivities,
+            detail: "Completed activities",
+          },
+        ]),
     { label: "Badges earned", value: badges.length, detail: "Issued digital badges" },
     { label: "Classes completed", value: momentum.completedClasses, detail: "All required activities finished" },
   ];
   return (
-    <DashboardPanel
-      title="Learning momentum"
-      action={<Link href={momentum.learningHref}>My Learning</Link>}
-    >
+    <DashboardPanel title="Learning momentum" action={<Link href={momentum.learningHref}>My Learning</Link>}>
       <Stack gap="relaxed">
         <Grid columns={3}>
           {metrics.map((metric) => (
             <Stack key={metric.label} gap="compact">
-              <Typography as="p" variant="caption" tone="muted">{metric.label}</Typography>
-              <Typography as="p" variant="metric">{metric.value}</Typography>
-              <Typography as="p" variant="caption" tone="muted">{metric.detail}</Typography>
+              <Typography as="p" variant="caption" tone="muted">
+                {metric.label}
+              </Typography>
+              <Typography as="p" variant="metric">
+                {metric.value}
+              </Typography>
+              <Typography as="p" variant="caption" tone="muted">
+                {metric.detail}
+              </Typography>
             </Stack>
           ))}
         </Grid>
         {badges.length > 0 && (
           <Stack>
             <Inline justify="between">
-              <Typography as="h3" variant="subheading">Earned badges</Typography>
+              <Typography as="h3" variant="subheading">
+                Earned badges
+              </Typography>
               <Link href={momentum.learningHref}>View all achievements</Link>
             </Inline>
-            <CredentialCollection records={badges.slice(0, 3)} recordHref={(id) => badges.find((badge) => badge.id === id)?.href} />
+            <CredentialCollection
+              records={badges.slice(0, 3)}
+              recordHref={(id) => badges.find((badge) => badge.id === id)?.href}
+            />
           </Stack>
         )}
         <Stack>
-          <Typography as="h3" variant="subheading">Upcoming achievements</Typography>
+          <Typography as="h3" variant="subheading">
+            Upcoming achievements
+          </Typography>
           {momentum.upcoming.length ? (
             <SettingsList>
               {momentum.upcoming.slice(0, 4).map((entry) => (
                 <Stack key={entry.id} gap="compact">
                   <Inline justify="between">
-                    <Link variant="entity" href={entry.href}>{entry.title}</Link>
+                    <Link variant="entity" href={entry.href}>
+                      {entry.title}
+                    </Link>
                     <Typography as="span" variant="caption" tone="muted">
                       {entry.kind === "badge" ? "Badge · not issued" : "Learning milestone"}
                     </Typography>
@@ -201,7 +219,16 @@ export function LearnerDashboardPage({
         <DashboardLayout
           quickActions={quickActions}
           featured={featured && <LearnerResumeHero item={featured} onOpen={onOpen} />}
-          tasks={tasks && <DashboardTaskQueue title="Your next steps" items={tasksHref ? tasks.slice(0, 5) : tasks} onOpen={onTaskOpen} action={tasksHref && <Link href={tasksHref}>View all</Link>} />}
+          tasks={
+            tasks && (
+              <DashboardTaskQueue
+                title="Your next steps"
+                items={tasksHref ? tasks.slice(0, 5) : tasks}
+                onOpen={onTaskOpen}
+                action={tasksHref && <Link href={tasksHref}>View all</Link>}
+              />
+            )
+          }
           primary={
             <Stack gap="relaxed">
               {momentum && <LearningMomentum momentum={momentum} />}
@@ -220,22 +247,29 @@ export function LearnerDashboardPage({
                 </Grid>
               )}
               {highlights}
-              {(!featured || otherClasses.length > 0) && <section id="classes" aria-labelledby={classesId}>
-                <Stack>
-                  <Typography id={classesId} as="h2" variant="section">
-                    {featured ? "Other classes" : "My classes"}
-                  </Typography>
-                  {otherClasses.length ? (
-                    <Grid columns={2}>
-                      {otherClasses.map((item) => (
-                        <EnrolledClassCard key={item.id} item={item} onOpen={onOpen} openLabel={item.next && item.resumeHref ? undefined : "View class"} />
-                      ))}
-                    </Grid>
-                  ) : (
-                    <EmptyState title="No classes yet" description="Confirmed enrollments will appear here." />
-                  )}
-                </Stack>
-              </section>}
+              {(!featured || otherClasses.length > 0) && (
+                <section id="classes" aria-labelledby={classesId}>
+                  <Stack>
+                    <Typography id={classesId} as="h2" variant="section">
+                      {featured ? "Other classes" : "My classes"}
+                    </Typography>
+                    {otherClasses.length ? (
+                      <Grid columns={2}>
+                        {otherClasses.map((item) => (
+                          <EnrolledClassCard
+                            key={item.id}
+                            item={item}
+                            onOpen={onOpen}
+                            openLabel={item.next && item.resumeHref ? undefined : "View class"}
+                          />
+                        ))}
+                      </Grid>
+                    ) : (
+                      <EmptyState title="No classes yet" description="Confirmed enrollments will appear here." />
+                    )}
+                  </Stack>
+                </section>
+              )}
               {overallProgress && (
                 <DashboardPanel title="Your progress" id="progress">
                   <Stack>
@@ -257,16 +291,18 @@ export function LearnerDashboardPage({
               )}
             </Stack>
           }
-          rail={(contextRail || upcoming) ? (
-            <>
-              {contextRail}
-              {upcoming && (
-                <DashboardPanel id="schedule" title="Coming up">
-                  <DashboardTimeline entries={upcoming} />
-                </DashboardPanel>
-              )}
-            </>
-          ) : undefined}
+          rail={
+            contextRail || upcoming ? (
+              <>
+                {contextRail}
+                {upcoming && (
+                  <DashboardPanel id="schedule" title="Coming up">
+                    <DashboardTimeline entries={upcoming} />
+                  </DashboardPanel>
+                )}
+              </>
+            ) : undefined
+          }
         />
       </QueryState>
       {overlays}

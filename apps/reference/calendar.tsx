@@ -184,7 +184,11 @@ export function HomeCalendar({ state, persona }: { state: PilotState; persona: P
     .filter((entry) => !entry.cancelled)
     .map((entry) => ({ ...entry, recordHref: calendarDestination(entry).href }));
   return (
-    <DashboardPanel id="home-calendar" title="Calendar" action={<Link href={"#" + calendarPath(date)}>View calendar</Link>}>
+    <DashboardPanel
+      id="home-calendar"
+      title="Calendar"
+      action={<Link href={"#" + calendarPath(date)}>View calendar</Link>}
+    >
       <MonthCalendar
         density="compact"
         label={monthName(date)}
@@ -193,7 +197,9 @@ export function HomeCalendar({ state, persona }: { state: PilotState; persona: P
         entries={entries}
         selectedDate={date}
         onDateChange={setDate}
-        onEntryOpen={(entry) => { window.location.hash = calendarPath(entry.date, entry.id); }}
+        onEntryOpen={(entry) => {
+          window.location.hash = calendarPath(entry.date, entry.id);
+        }}
       />
     </DashboardPanel>
   );
@@ -543,8 +549,13 @@ export function ReferenceCalendar({
   });
   const selected = scopedEvents.find((event) => event.id === opened);
   const primaryLink = selected ? calendarDestination(selected, scope) : undefined;
-  const previewOffering = selected?.learningOfferingId ? personalLearningOfferings.find((offering) => offering.id === selected.learningOfferingId) : undefined;
-  const previewEvent = selected?.sourceLabel === "Site events" ? state.communityEvents.find((event) => event.id === selected.id && canViewEvent(event, persona)) : undefined;
+  const previewOffering = selected?.learningOfferingId
+    ? personalLearningOfferings.find((offering) => offering.id === selected.learningOfferingId)
+    : undefined;
+  const previewEvent =
+    selected?.sourceLabel === "Site events"
+      ? state.communityEvents.find((event) => event.id === selected.id && canViewEvent(event, persona))
+      : undefined;
   const relatedLinks = selected ? calendarRelatedLinks(selected) : [];
   const visibleDraft = draft?.owner === persona ? draft : undefined;
   const related = visiblePersonalEvents(state.calendarEvents ?? [], persona).find(
@@ -807,7 +818,9 @@ export function ReferenceCalendar({
           <Button variant="outline" onClick={exportVisible}>
             Export calendar
           </Button>
-          <Button variant="outline" onClick={() => edit(newDraft(persona, date))}>Create event</Button>
+          <Button variant="outline" onClick={() => edit(newDraft(persona, date))}>
+            Create event
+          </Button>
         </Inline>
       }
       filters={
@@ -935,7 +948,9 @@ export function ReferenceCalendar({
                   { label: "Date", value: label(selected.date) },
                   { label: "Time", value: selected.timeLabel },
                   { label: "Calendar", value: selected.sourceLabel },
-                  ...(!previewOffering && !previewEvent ? [{ label: "Details", value: selected.description || "No additional details" }] : []),
+                  ...(!previewOffering && !previewEvent
+                    ? [{ label: "Details", value: selected.description || "No additional details" }]
+                    : []),
                   ...(selected.location
                     ? [
                         {
@@ -995,40 +1010,49 @@ export function ReferenceCalendar({
                     offering={previewOffering}
                     href={primaryLink.href}
                     headerActions={
-                  <LearningActions
-                    id={previewOffering.id}
-                    iconOnly
-                    showDetails={false}
-                    saved={(state.savedLearning?.[persona] ?? []).includes(previewOffering.id)}
-                    onToggle={(id) =>
-                      update({ ...state, savedLearning: toggleSavedLearning(state.savedLearning ?? {}, persona, id) })
+                      <LearningActions
+                        id={previewOffering.id}
+                        iconOnly
+                        showDetails={false}
+                        saved={(state.savedLearning?.[persona] ?? []).includes(previewOffering.id)}
+                        onToggle={(id) =>
+                          update({
+                            ...state,
+                            savedLearning: toggleSavedLearning(state.savedLearning ?? {}, persona, id),
+                          })
+                        }
+                        internal={{
+                          sender: persona,
+                          onSend: (id, recipient) => {
+                            const previous = state.learningShares ?? [];
+                            const next = sendLearningShare(
+                              previous,
+                              persona,
+                              recipient,
+                              id,
+                              "learning-share-" + crypto.randomUUID(),
+                              new Date().toISOString(),
+                            );
+                            if (next.length === previous.length) return false;
+                            update({ ...state, learningShares: next });
+                            return true;
+                          },
+                        }}
+                      />
                     }
-                    internal={{
-                      sender: persona,
-                      onSend: (id, recipient) => {
-                        const previous = state.learningShares ?? [];
-                        const next = sendLearningShare(
-                          previous,
-                          persona,
-                          recipient,
-                          id,
-                          "learning-share-" + crypto.randomUUID(),
-                          new Date().toISOString(),
-                        );
-                        if (next.length === previous.length) return false;
-                        update({ ...state, learningShares: next });
-                        return true;
-                      },
-                    }}
-                  />
+                    actions={
+                      <Button asChild>
+                        <Link variant="standalone" href={primaryLink.href}>
+                          {Object.hasOwn(state.personalLearning[persona] ?? {}, previewOffering.id)
+                            ? "Open class"
+                            : ["dashboard", "adult", "olderAdult", "teaching"].includes(persona)
+                              ? previewOffering.experienceProfile === "community-workshop"
+                                ? "Register"
+                                : "Enroll"
+                              : "View class details"}
+                        </Link>
+                      </Button>
                     }
-                    actions={<Button asChild><Link variant="standalone" href={primaryLink.href}>{
-                      Object.hasOwn(state.personalLearning[persona] ?? {}, previewOffering.id)
-                        ? "Open class"
-                        : ["dashboard", "adult", "olderAdult", "teaching"].includes(persona)
-                          ? previewOffering.experienceProfile === "community-workshop" ? "Register" : "Enroll"
-                          : "View class details"
-                    }</Link></Button>}
                   />
                 )}
                 {previewEvent && primaryLink && <CommunityEventCard event={previewEvent} href={primaryLink.href} />}

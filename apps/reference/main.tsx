@@ -242,7 +242,7 @@ function learnerMomentum({
     .map((entry) => ({
       id: entry.id,
       title: entry.title,
-      context: (entry.progress.max - entry.progress.value) + " activities remaining",
+      context: entry.progress.max - entry.progress.value + " activities remaining",
       ...entry.progress,
       href: entry.href,
       kind: "milestone" as const,
@@ -259,9 +259,10 @@ function learnerMomentum({
       ...pendingBadges.map((badge) => ({
         ...badge,
         kind: "badge" as const,
-        context: badge.value === badge.max
-          ? "Activities complete. Review and issuance required."
-          : (badge.max - badge.value) + " required activities remaining. Review and issuance required.",
+        context:
+          badge.value === badge.max
+            ? "Activities complete. Review and issuance required."
+            : badge.max - badge.value + " required activities remaining. Review and issuance required.",
       })),
       ...milestones,
     ],
@@ -1099,14 +1100,29 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     const base = { id: entry.path, label: entry.label, detail: entry.detail };
     if (route.kind === "publicLearning") {
       const offering = publicLearningOffering(route.offeringId);
-      if (offering) return { ...base, detail: offering.organization + " · " + offering.delivery, identity: { kind: "class", imageSrc: offeringProfileBrand(offering).imageSrc } };
+      if (offering)
+        return {
+          ...base,
+          detail: offering.organization + " · " + offering.delivery,
+          identity: { kind: "class", imageSrc: offeringProfileBrand(offering).imageSrc },
+        };
     }
     if (route.kind === "publicInstitution" || route.kind === "publicLearningSite") {
-      return { ...base, identity: { kind: route.kind === "publicInstitution" ? "organization" : "site", imageSrc: route.kind === "publicInstitution" ? institutionAttribution(entry.label).imageSrc : siteAttribution(route.id, state.website)?.imageSrc } };
+      return {
+        ...base,
+        identity: {
+          kind: route.kind === "publicInstitution" ? "organization" : "site",
+          imageSrc:
+            route.kind === "publicInstitution"
+              ? institutionAttribution(entry.label).imageSrc
+              : siteAttribution(route.id, state.website)?.imageSrc,
+        },
+      };
     }
     if (route.kind === "publicFaculty") return { ...base, identity: { kind: "user", shape: "circle" } };
     if (route.kind === "publicProgram") return { ...base, identity: { kind: "program" } };
-    if (route.kind === "publicEvent" || entry.path.startsWith("/community/events/")) return { ...base, identity: { kind: "calendar" } };
+    if (route.kind === "publicEvent" || entry.path.startsWith("/community/events/"))
+      return { ...base, identity: { kind: "calendar" } };
     if (entry.path.startsWith("/learning/credentials/")) return { ...base, identity: { kind: "evidence" } };
     if (entry.path.startsWith("/people/")) return { ...base, identity: { kind: "user", shape: "circle" } };
     return base;
@@ -1121,17 +1137,18 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   ].map((group) => ({
     id: group.id,
     label: group.label,
-    items: group.items.map((entry) => searchResult({ ...entry, detail: group.id === "recent" && "detail" in entry ? String(entry.detail) : group.label })),
+    items: group.items.map((entry) =>
+      searchResult({
+        ...entry,
+        detail: group.id === "recent" && "detail" in entry ? String(entry.detail) : group.label,
+      }),
+    ),
   }));
   searchGroups.push(
     ...recordGroups.map((group) => ({
       id: group.id,
       label: group.label,
-      items: searchQuery.trim()
-        ? group.items
-            .filter(matchesSearch)
-            .map(searchResult)
-        : [],
+      items: searchQuery.trim() ? group.items.filter(matchesSearch).map(searchResult) : [],
     })),
   );
   const workspaceCommands = [
@@ -1194,7 +1211,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     title: pilotClass.title,
     description: pilotClass.description,
     next: pilotLessons.find((lesson) => !state.completed.includes(lesson.id))?.title,
-    resumeHref: "#" + classPath(pilotClass.id, { lesson: pilotLessons.find((lesson) => !state.completed.includes(lesson.id))?.id }),
+    resumeHref:
+      "#" +
+      classPath(pilotClass.id, { lesson: pilotLessons.find((lesson) => !state.completed.includes(lesson.id))?.id }),
     instructors: [instructorFor(state).name],
     instructorProfiles: [{ name: instructorFor(state).name, photoSrc: examplePortrait, href: "#/people/teacher" }],
     delivery: pilotClass.delivery,
@@ -1219,7 +1238,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         next,
         resumeHref: next ? "#" + classPath(offering.id, { lesson: demoLessonId(next) }) : undefined,
         instructors: publicOfferingRelationships(offering.id).faculty.map((person) => person.name),
-        instructorProfiles: publicOfferingRelationships(offering.id).faculty.map((person) => ({ name: person.name, href: publicFacultyHref(person.id) })),
+        instructorProfiles: publicOfferingRelationships(offering.id).faculty.map((person) => ({
+          name: person.name,
+          href: publicFacultyHref(person.id),
+        })),
         scheduledDate: offering.schedule ? learningScheduleLabel(offering) : undefined,
         openAllowed: true,
         progress: {
@@ -1423,13 +1445,22 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         participation: "Noncredit learning",
         description: offering.description,
         next,
-        resumeHref: next ? "#" + personalLearningPath(offering.id) + "?" + new URLSearchParams({ lesson: demoLessonId(next) }) : undefined,
+        resumeHref: next
+          ? "#" + personalLearningPath(offering.id) + "?" + new URLSearchParams({ lesson: demoLessonId(next) })
+          : undefined,
         dates: offering.schedule ? learningScheduleLabel(offering) : "December 2026",
         delivery: offering.delivery,
         scheduledDate: offering.schedule ? learningScheduleLabel(offering) : undefined,
         instructors: publicOfferingRelationships(offering.id).faculty.map((person) => person.name),
-        instructorProfiles: publicOfferingRelationships(offering.id).faculty.map((person) => ({ name: person.name, href: publicFacultyHref(person.id) })),
-        progress: { value: completed.length, max: offering.lessons.length, description: completed.length + " of " + offering.lessons.length + " activities completed" },
+        instructorProfiles: publicOfferingRelationships(offering.id).faculty.map((person) => ({
+          name: person.name,
+          href: publicFacultyHref(person.id),
+        })),
+        progress: {
+          value: completed.length,
+          max: offering.lessons.length,
+          description: completed.length + " of " + offering.lessons.length + " activities completed",
+        },
         status:
           completed.length === offering.lessons.length
             ? { label: "Completed", tone: "success" as const }
@@ -1448,7 +1479,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       };
     });
   const personalResume = personalClasses.find((entry) => entry.openAllowed && entry.next);
-  const studentResume = [item, ...ecosystemClasses, ...practiceClasses].find((entry) => entry.openAllowed && entry.next);
+  const studentResume = [item, ...ecosystemClasses, ...practiceClasses].find(
+    (entry) => entry.openAllowed && entry.next,
+  );
   function updateClassroomProjection(classroom: PilotState["classroom"]) {
     const classroomLearner = restoreClassroomLearner(state.classroomLearner, classroom);
     update({
@@ -1655,11 +1688,25 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           classes: [item, ...ecosystemClasses, ...practiceClasses],
           attendance: meetings.map((meeting) => state.attendance["alex:" + meeting.id]),
           pendingBadges: credentialVersions(state.completion)
-            .filter((version, _, versions) => version.kind === "digital_badge" &&
-              version.state === "published" &&
-              !versions.some((other) => other.definitionId === version.definitionId && other.state === "published" && other.revision > version.revision) &&
-              !state.completion.awards.some((award) => award.definitionId === version.definitionId))
-            .map((version) => ({ id: version.id, title: version.title, value: result.value, max: result.max, href: "#" + classPath(pilotClass.id) })),
+            .filter(
+              (version, _, versions) =>
+                version.kind === "digital_badge" &&
+                version.state === "published" &&
+                !versions.some(
+                  (other) =>
+                    other.definitionId === version.definitionId &&
+                    other.state === "published" &&
+                    other.revision > version.revision,
+                ) &&
+                !state.completion.awards.some((award) => award.definitionId === version.definitionId),
+            )
+            .map((version) => ({
+              id: version.id,
+              title: version.title,
+              value: result.value,
+              max: result.max,
+              href: "#" + classPath(pilotClass.id),
+            })),
         })}
         highlights={
           state.assignments.some((record) => ["Submitted", "Resubmitted"].includes(assignmentStatus(record))) ? (
@@ -1756,8 +1803,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               saved={savedLearning.includes(offering.id)}
               onToggle={toggleSaved}
               internal={internalShare}
-            iconOnly
-            showDetails={false}
+              iconOnly
+              showDetails={false}
             />
           ) : undefined
         }
@@ -1780,8 +1827,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               saved={savedLearning.includes(offering.id)}
               onToggle={toggleSaved}
               internal={internalShare}
-            iconOnly
-            showDetails={false}
+              iconOnly
+              showDetails={false}
             />
           }
           nextLearning={
@@ -1825,7 +1872,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           max: personalClasses.reduce((sum, entry) => sum + entry.progress.max, 0),
         }}
         momentum={learnerMomentum({ credentials: personalCredentials, credentialHref, classes: personalClasses })}
-        contextRail={<AdultLearningRail state={state} persona={activeRole} onToggle={toggleSaved} internal={internalShare} />}
+        contextRail={
+          <AdultLearningRail state={state} persona={activeRole} onToggle={toggleSaved} internal={internalShare} />
+        }
         onOpen={(id) => navigate(personalLearningPath(id))}
       />
     );
@@ -1900,9 +1949,21 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                         meta={program.completed + " of " + program.classes.length + " required classes completed"}
                       >
                         <Stack>
-                          <DashboardProgress label={program.title + " progress"} value={program.completed} max={program.classes.length} />
+                          <DashboardProgress
+                            label={program.title + " progress"}
+                            value={program.completed}
+                            max={program.classes.length}
+                          />
                           {program.classes.map((offering) => (
-                            <Link key={offering.id} href={"#" + (Object.hasOwn(personalPlacements, offering.id) ? personalLearningPath(offering.id) : publicLearningPath(offering.id))}>
+                            <Link
+                              key={offering.id}
+                              href={
+                                "#" +
+                                (Object.hasOwn(personalPlacements, offering.id)
+                                  ? personalLearningPath(offering.id)
+                                  : publicLearningPath(offering.id))
+                              }
+                            >
                               {offering.title}
                             </Link>
                           ))}
@@ -3039,9 +3100,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   />
                 ) : undefined,
                 calendar: <HomeCalendar key={activeRole} state={state} persona={activeRole} />,
-                intelligence: ["dashboard", "adult", "olderAdult", "teaching", "intelligence"].includes(activeRole)
-                  ? undefined
-                  : <WorkspaceIntelligenceSummary scope={measures} />,
+                intelligence: ["dashboard", "adult", "olderAdult", "teaching", "intelligence"].includes(
+                  activeRole,
+                ) ? undefined : (
+                  <WorkspaceIntelligenceSummary scope={measures} />
+                ),
               }
             : undefined
         }

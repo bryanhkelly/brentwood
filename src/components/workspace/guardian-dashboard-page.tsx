@@ -81,7 +81,9 @@ export function GuardianDashboardPage({
                       </Typography>
                     </Inline>
                     {learner.currentLearning && (
-                      <Typography as="p" variant="reading">{learner.currentLearning}</Typography>
+                      <Typography as="p" variant="reading">
+                        {learner.currentLearning}
+                      </Typography>
                     )}
                     <Inline justify="between">
                       {learner.status && <StatusBadge tone={learner.status.tone}>{learner.status.label}</StatusBadge>}

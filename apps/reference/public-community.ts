@@ -27,7 +27,8 @@ const faculty = [
     siteId: "community-learning-center",
     name: "Jordan Reed",
     role: "Financial wellness educator",
-    biography: "Fictional reference educator who introduces adults to everyday financial concepts and questions to consider when planning retirement.",
+    biography:
+      "Fictional reference educator who introduces adults to everyday financial concepts and questions to consider when planning retirement.",
     expertise: ["Financial literacy", "Retirement education"],
     offeringIds: ["demo-finance", "demo-ira-rollovers", "demo-social-security"],
   },
@@ -47,7 +48,8 @@ const faculty = [
     siteId: "community-university",
     name: "Riley James",
     role: "Community health educator",
-    biography: "Fictional reference educator who helps adults explore general health education and community resources.",
+    biography:
+      "Fictional reference educator who helps adults explore general health education and community resources.",
     expertise: ["Community health education", "Community resources"],
     offeringIds: ["demo-community"],
   },

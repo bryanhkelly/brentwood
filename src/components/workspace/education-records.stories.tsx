@@ -162,7 +162,19 @@ function Learning() {
   );
 }
 export const IssuedDigitalBadge: Story = {
-  render: () => <LearningCredentialCard credential={{ title: "Digital confidence", recipient: "Alex Morgan", issuer: "Example learning center", kind: "digital_badge", motif: "technology", state: "issued", issuedLabel: "December 2026" }} />,
+  render: () => (
+    <LearningCredentialCard
+      credential={{
+        title: "Digital confidence",
+        recipient: "Alex Morgan",
+        issuer: "Example learning center",
+        kind: "digital_badge",
+        motif: "technology",
+        state: "issued",
+        issuedLabel: "December 2026",
+      }}
+    />
+  ),
 };
 
 export const LearningAndCredential: Story = {

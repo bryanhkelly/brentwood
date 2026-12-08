@@ -89,13 +89,22 @@ export function FacilitatorHome({ state, go }: { state: PilotState; go: (path: s
         <Panel title="Room tasks">
           <Stack gap="compact">
             {p?.phase === "closed" ? (
-              <Typography as="p" tone="muted">This room period is closed. Review its record for historical outcomes.</Typography>
+              <Typography as="p" tone="muted">
+                This room period is closed. Review its record for historical outcomes.
+              </Typography>
             ) : people.some((person) => !p?.presence[person.id]) ? (
               <>
-                <Typography as="p">{people.filter((person) => !p?.presence[person.id]).length} expected learners still need a presence record.</Typography>
+                <Typography as="p">
+                  {people.filter((person) => !p?.presence[person.id]).length} expected learners still need a presence
+                  record.
+                </Typography>
                 <Link href={"#" + liveRoomPath(a.id)}>Open room roster</Link>
               </>
-            ) : <Typography as="p" tone="muted">No outstanding presence records for this room period.</Typography>}
+            ) : (
+              <Typography as="p" tone="muted">
+                No outstanding presence records for this room period.
+              </Typography>
+            )}
             <Link href={"#" + routes.calendar.path}>View room calendar</Link>
           </Stack>
         </Panel>

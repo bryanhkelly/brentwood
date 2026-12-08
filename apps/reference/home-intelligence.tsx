@@ -192,8 +192,22 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
         scope: "Alex Morgan · represented learner",
         measures: [
           ...personal,
-          m("teacher-feedback", "Assignments with released feedback", state.assignments.filter(item => item.state === "published" && releasedGrade(item, "alex")?.feedback.trim()).length, "Feedback released to the represented learner; excludes draft teacher feedback.", routes.familyRecords.path),
-          m("reviewed", "Reviewed pilot completion", Number(state.completionAwarded), "Confirmed completion decision, not activity progress.", routes.familyRecords.path),
+          m(
+            "teacher-feedback",
+            "Assignments with released feedback",
+            state.assignments.filter(
+              (item) => item.state === "published" && releasedGrade(item, "alex")?.feedback.trim(),
+            ).length,
+            "Feedback released to the represented learner; excludes draft teacher feedback.",
+            routes.familyRecords.path,
+          ),
+          m(
+            "reviewed",
+            "Reviewed pilot completion",
+            Number(state.completionAwarded),
+            "Confirmed completion decision, not activity progress.",
+            routes.familyRecords.path,
+          ),
         ],
       };
     case "teaching": {
@@ -223,7 +237,9 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
             "Learners with attendance recorded for session m3.",
             staffClassPath("digital", "instructor", "attendance"),
           ),
-          ...(instruction?.measures.filter(item => ["released", "teacher-feedback", "reviewed", "learner-feedback"].includes(item.id)).map(item => ({ ...item, label: "Pilot · " + item.label })) ?? []),
+          ...(instruction?.measures
+            .filter((item) => ["released", "teacher-feedback", "reviewed", "learner-feedback"].includes(item.id))
+            .map((item) => ({ ...item, label: "Pilot · " + item.label })) ?? []),
         ],
       };
     }
@@ -324,7 +340,13 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
             "Distinct pilot learners with at least one recorded attendance outcome.",
           ),
           m("capacity", "Available places", site.available, "Unoccupied pilot seats.", routes.enrollment.path),
-          m("held", "Held places", site.held, "Reserved pilot seats; not included in available capacity.", routes.enrollment.path),
+          m(
+            "held",
+            "Held places",
+            site.held,
+            "Reserved pilot seats; not included in available capacity.",
+            routes.enrollment.path,
+          ),
         ],
       };
     case "siteHome":
@@ -354,8 +376,20 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
             "Recorded attendance outcomes for the local pilot session m3.",
             routes.classes.path,
           ),
-          m("reviewed", "Reviewed pilot completions", Number(state.completionAwarded), "Confirmed pilot completion decisions only, not all local classes.", routes.classes.path),
-          m("attendance-coverage", "Pilot learners with attendance records", roster.filter(row => attendanceFor(state, row.id).recorded > 0).length, "Distinct local pilot learners with at least one recorded session outcome.", routes.classes.path),
+          m(
+            "reviewed",
+            "Reviewed pilot completions",
+            Number(state.completionAwarded),
+            "Confirmed pilot completion decisions only, not all local classes.",
+            routes.classes.path,
+          ),
+          m(
+            "attendance-coverage",
+            "Pilot learners with attendance records",
+            roster.filter((row) => attendanceFor(state, row.id).recorded > 0).length,
+            "Distinct local pilot learners with at least one recorded session outcome.",
+            routes.classes.path,
+          ),
         ],
       };
     case "shcuExecutive":
@@ -434,7 +468,13 @@ export function WorkspaceIntelligenceSummary({ scope }: { scope: Scope }) {
     <DashboardPanel title={scope.title} action={<Link href={"#" + routes.scopedReporting.path}>View reporting</Link>}>
       <Grid columns={3}>
         {scope.measures.slice(0, 3).map((item) => (
-          <MetricCard key={item.id} surface="plain" emphasis="compact" label={item.label} value={item.value ?? "Unavailable"} />
+          <MetricCard
+            key={item.id}
+            surface="plain"
+            emphasis="compact"
+            label={item.label}
+            value={item.value ?? "Unavailable"}
+          />
         ))}
       </Grid>
     </DashboardPanel>
@@ -508,27 +548,88 @@ export function ScopedReporting({
           },
         }))
       : [];
-  const roleHighlights = !effectiveOrganization ? (() => {
-    const get = (id: string) => scope.measures.find(row => row.id === id)?.value ?? 0;
-    switch (persona) {
-      case "dashboard":
-      case "family":
-        return [{ id: "attendance", label: "Recorded participation", detail: get("attended") + " of " + get("recorded") + " recorded sessions were attended. Unrecorded sessions are not assumed absent." }];
-      case "adult":
-      case "olderAdult":
-        return [{ id: "achievement", label: "Learning achievement", detail: get("completed") + " classes with all activities completed and " + get("credentials") + " issued credentials. These are distinct measures." }];
-      case "facilitation":
-        return [{ id: "support", label: "Room support", detail: get("missing") + " expected learners have no presence record; " + get("support") + " assistance requests are open." }];
-      case "registrar":
-        return [{ id: "capacity", label: "Enrollment priorities", detail: get("pending") + " applications awaiting review; " + get("capacity") + " available pilot places and " + get("held") + " held places." }];
-      case "siteHome":
-        return [{ id: "outcomes", label: "Local evidence", detail: get("attendance-coverage") + " pilot learners have recorded attendance; " + get("reviewed") + " reviewed pilot completions. No outcome is inferred for other classes." }];
-      case "teaching":
-        return [{ id: "work", label: "Instructional priorities", detail: get("work") + " outstanding work items across the assigned portfolio. See class evidence below." }];
-      default:
-        return [];
-    }
-  })() : [];
+  const roleHighlights = !effectiveOrganization
+    ? (() => {
+        const get = (id: string) => scope.measures.find((row) => row.id === id)?.value ?? 0;
+        switch (persona) {
+          case "dashboard":
+          case "family":
+            return [
+              {
+                id: "attendance",
+                label: "Recorded participation",
+                detail:
+                  get("attended") +
+                  " of " +
+                  get("recorded") +
+                  " recorded sessions were attended. Unrecorded sessions are not assumed absent.",
+              },
+            ];
+          case "adult":
+          case "olderAdult":
+            return [
+              {
+                id: "achievement",
+                label: "Learning achievement",
+                detail:
+                  get("completed") +
+                  " classes with all activities completed and " +
+                  get("credentials") +
+                  " issued credentials. These are distinct measures.",
+              },
+            ];
+          case "facilitation":
+            return [
+              {
+                id: "support",
+                label: "Room support",
+                detail:
+                  get("missing") +
+                  " expected learners have no presence record; " +
+                  get("support") +
+                  " assistance requests are open.",
+              },
+            ];
+          case "registrar":
+            return [
+              {
+                id: "capacity",
+                label: "Enrollment priorities",
+                detail:
+                  get("pending") +
+                  " applications awaiting review; " +
+                  get("capacity") +
+                  " available pilot places and " +
+                  get("held") +
+                  " held places.",
+              },
+            ];
+          case "siteHome":
+            return [
+              {
+                id: "outcomes",
+                label: "Local evidence",
+                detail:
+                  get("attendance-coverage") +
+                  " pilot learners have recorded attendance; " +
+                  get("reviewed") +
+                  " reviewed pilot completions. No outcome is inferred for other classes.",
+              },
+            ];
+          case "teaching":
+            return [
+              {
+                id: "work",
+                label: "Instructional priorities",
+                detail:
+                  get("work") + " outstanding work items across the assigned portfolio. See class evidence below.",
+              },
+            ];
+          default:
+            return [];
+        }
+      })()
+    : [];
   const shcuSections = [
     { id: "overview", label: "Overview", ids: ["reach", "registrations", "classes", "started"] },
     {
@@ -546,7 +647,9 @@ export function ScopedReporting({
   ];
   const visibleMeasures = isShcu
     ? scope.measures.filter((item) =>
-        reportSection === "demand" ? item.id.startsWith("demand:") : shcuSections.find((section) => section.id === reportSection)?.ids.includes(item.id),
+        reportSection === "demand"
+          ? item.id.startsWith("demand:")
+          : shcuSections.find((section) => section.id === reportSection)?.ids.includes(item.id),
       )
     : scope.measures;
   if (isShcu && (reportSection === "overview" || reportSection === "participation")) {
@@ -624,23 +727,68 @@ export function ScopedReporting({
           ...item,
           context: context(item.id, item.definition, "Shared fictional ecosystem state"),
         }))}
-        visuals={isShcu && reportSection === "demand" && visibleMeasures.some(item => item.value !== null) ? [{
-          id: "learning-demand",
-          context: context("learning-demand", "Consenting SHCU learners selecting each interest; categories may overlap and small groups are withheld.", "Optional learner interest profiles"),
-          spec: {
-            kind: "comparison", title: "Reported learning interests", description: "Interest selections by consenting enrolled learners; not a forecast or a partition of learners.", valueLabel: "Participants",
-            points: visibleMeasures.map(item => ({ id: item.id, label: item.label.replace("Learning demand · ", ""), value: item.value })),
-          },
-          span: "full",
-        }] : isShcu && reportSection !== "overview" && reportSection !== "participation" ? [] : visuals}
-        highlights={isShcu && reportSection === "overview" ? (() => {
-          const { registrations, started, finished, capacity } = shcuParticipation(state);
-          return [
-            { id: "engagement", label: "Learning activity", detail: started.length + " of " + registrations.length + " registrations have started; " + finished.length + " have completed all activities." },
-            { id: "capacity", label: "Available learning places", detail: Math.max(0, capacity - registrations.length) + " published seats remain available in this snapshot." },
-            { id: "evidence", label: "Outcome evidence", detail: "Reviewed completion, attendance and credentials are not yet available in this demonstration." },
-          ];
-        })() : roleHighlights}
+        visuals={
+          isShcu && reportSection === "demand" && visibleMeasures.some((item) => item.value !== null)
+            ? [
+                {
+                  id: "learning-demand",
+                  context: context(
+                    "learning-demand",
+                    "Consenting SHCU learners selecting each interest; categories may overlap and small groups are withheld.",
+                    "Optional learner interest profiles",
+                  ),
+                  spec: {
+                    kind: "comparison",
+                    title: "Reported learning interests",
+                    description:
+                      "Interest selections by consenting enrolled learners; not a forecast or a partition of learners.",
+                    valueLabel: "Participants",
+                    points: visibleMeasures.map((item) => ({
+                      id: item.id,
+                      label: item.label.replace("Learning demand · ", ""),
+                      value: item.value,
+                    })),
+                  },
+                  span: "full",
+                },
+              ]
+            : isShcu && reportSection !== "overview" && reportSection !== "participation"
+              ? []
+              : visuals
+        }
+        highlights={
+          isShcu && reportSection === "overview"
+            ? (() => {
+                const { registrations, started, finished, capacity } = shcuParticipation(state);
+                return [
+                  {
+                    id: "engagement",
+                    label: "Learning activity",
+                    detail:
+                      started.length +
+                      " of " +
+                      registrations.length +
+                      " registrations have started; " +
+                      finished.length +
+                      " have completed all activities.",
+                  },
+                  {
+                    id: "capacity",
+                    label: "Available learning places",
+                    detail:
+                      Math.max(0, capacity - registrations.length) +
+                      " published seats remain available in this snapshot.",
+                  },
+                  {
+                    id: "evidence",
+                    label: "Outcome evidence",
+                    detail:
+                      "Reviewed completion, attendance and credentials are not yet available in this demonstration.",
+                  },
+                ];
+              })()
+            : roleHighlights
+        }
         detail={
           (detail ?? focused) && breakdown
             ? {
@@ -684,20 +832,29 @@ export function ScopedReporting({
           isShcu && reportSection === "demand" ? (
             <DashboardPanel title="Learning demand evidence">
               <Stack gap="compact">
-                <Typography as="p">Interests are volunteered by learners and aggregated only within the authorized institution.</Typography>
-                <Typography as="p" tone="muted">Interest categories with fewer than five consenting contributors are withheld. Reported interests indicate potential demand, not confirmed registrations or forecast enrollment.</Typography>
-                {!visibleMeasures.some(item => item.value !== null) && <Notice>There are not yet enough reportable interest selections to show a breakdown.</Notice>}
+                <Typography as="p">
+                  Interests are volunteered by learners and aggregated only within the authorized institution.
+                </Typography>
+                <Typography as="p" tone="muted">
+                  Interest categories with fewer than five consenting contributors are withheld. Reported interests
+                  indicate potential demand, not confirmed registrations or forecast enrollment.
+                </Typography>
+                {!visibleMeasures.some((item) => item.value !== null) && (
+                  <Notice>There are not yet enough reportable interest selections to show a breakdown.</Notice>
+                )}
               </Stack>
             </DashboardPanel>
-          ) : breakdown &&
-          (!isShcu || reportSection === "overview" || reportSection === "participation") && (
-            <ReportMatrix
-              title={breakdown.title}
-              columns={breakdown.columns}
-              rows={breakdown.rows.map((row) => ({ ...row, onOpen: () => setInvestigation(row.id) }))}
-              selectedId={focused?.id ?? null}
-              onSelectionChange={focusGroup}
-            />
+          ) : (
+            breakdown &&
+            (!isShcu || reportSection === "overview" || reportSection === "participation") && (
+              <ReportMatrix
+                title={breakdown.title}
+                columns={breakdown.columns}
+                rows={breakdown.rows.map((row) => ({ ...row, onOpen: () => setInvestigation(row.id) }))}
+                selectedId={focused?.id ?? null}
+                onSelectionChange={focusGroup}
+              />
+            )
           )
         }
         dataLabel="Fictional current snapshot"
@@ -710,7 +867,9 @@ export function ScopedReporting({
         }
         footer={
           <Stack gap="standard">
-            {!effectiveOrganization && (persona === "teaching" || persona === "practice") && <InstructionalIntelligencePanel state={state} teachingRole={persona} expanded />}
+            {!effectiveOrganization && (persona === "teaching" || persona === "practice") && (
+              <InstructionalIntelligencePanel state={state} teachingRole={persona} expanded />
+            )}
             {drilldowns.length > 0 && (
               <DashboardPanel title="Organization drill-down">
                 <DashboardPreviewList items={drilldowns} />
@@ -771,74 +930,85 @@ export function ShcuExecutiveHome({ state }: { state: PilotState }) {
       <DashboardLayout
         tasks={
           <DashboardPanel title="Leadership priorities">
-            <DashboardPreviewList items={[
-              { id: "participation", title: "Review participation evidence", description: "Current registrations and learning activity", href: "#" + routes.scopedReporting.path },
-            ]} />
+            <DashboardPreviewList
+              items={[
+                {
+                  id: "participation",
+                  title: "Review participation evidence",
+                  description: "Current registrations and learning activity",
+                  href: "#" + routes.scopedReporting.path,
+                },
+              ]}
+            />
           </DashboardPanel>
         }
         primary={
           <Stack gap="standard">
-        <Notice>
-          Fictional SHCU reference experience. These are simulated placements, not actual institutional results.
-        </Notice>
-        <Grid columns={4} gap="compact">
-          <MetricCard label="Distinct learners" value={participants.length} hint="Represented SHCU learners" />
-          <MetricCard label="Class registrations" value={registrations.length} hint="Confirmed fictional placements" />
-          <MetricCard label="Started learning" value={started.length} hint="At least one completed activity" />
-          <MetricCard
-            label="Available places"
-            value={Math.max(0, capacity - registrations.length)}
-            hint={"Of " + capacity + " published places"}
-          />
-        </Grid>
-        <Grid columns={2} gap="compact">
-          <ReportChart
-            headingLevel="h2"
-            exactValues="disclosure"
-            spec={{
-              kind: "funnel",
-              title: "Learning participation",
-              description: "Nested stages in the current SHCU placement population.",
-              valueLabel: "Registrations",
-              population: "SHCU fictional class placements",
-              nestedCohort: true,
-              points: [
-                { id: "registered", label: "Registered", value: registrations.length },
-                { id: "started", label: "Started", value: started.length },
-                { id: "finished", label: "All activities completed", value: finished.length },
-              ],
-            }}
-          />
-          <DashboardPanel
-            title="Evidence available for decisions"
-            action={<Link href={"#" + routes.scopedReporting.path}>Explore intelligence</Link>}
-          >
-            <Stack gap="compact">
-              <Typography as="p">
-                System activity is available from current registrations and recorded learning activities.
-              </Typography>
-              {readiness
-                .filter((item) =>
-                  [
-                    "attendance",
-                    "official-completion",
-                    "credentials",
-                    "retention",
-                    "feedback",
-                    "goals",
-                    "confidence",
-                  ].includes(item.id),
-                )
-                .map((item) => (
-                  <Typography key={item.id} as="p" tone="muted">
-                    {item.label}: {item.value === null ? "Not yet reportable" : String(item.value)}
+            <Notice>
+              Fictional SHCU reference experience. These are simulated placements, not actual institutional results.
+            </Notice>
+            <Grid columns={4} gap="compact">
+              <MetricCard label="Distinct learners" value={participants.length} hint="Represented SHCU learners" />
+              <MetricCard
+                label="Class registrations"
+                value={registrations.length}
+                hint="Confirmed fictional placements"
+              />
+              <MetricCard label="Started learning" value={started.length} hint="At least one completed activity" />
+              <MetricCard
+                label="Available places"
+                value={Math.max(0, capacity - registrations.length)}
+                hint={"Of " + capacity + " published places"}
+              />
+            </Grid>
+            <Grid columns={2} gap="compact">
+              <ReportChart
+                headingLevel="h2"
+                exactValues="disclosure"
+                spec={{
+                  kind: "funnel",
+                  title: "Learning participation",
+                  description: "Nested stages in the current SHCU placement population.",
+                  valueLabel: "Registrations",
+                  population: "SHCU fictional class placements",
+                  nestedCohort: true,
+                  points: [
+                    { id: "registered", label: "Registered", value: registrations.length },
+                    { id: "started", label: "Started", value: started.length },
+                    { id: "finished", label: "All activities completed", value: finished.length },
+                  ],
+                }}
+              />
+              <DashboardPanel
+                title="Evidence available for decisions"
+                action={<Link href={"#" + routes.scopedReporting.path}>Explore intelligence</Link>}
+              >
+                <Stack gap="compact">
+                  <Typography as="p">
+                    System activity is available from current registrations and recorded learning activities.
                   </Typography>
-                ))}
-            </Stack>
-          </DashboardPanel>
-        </Grid>
-        {breakdown && <ReportMatrix title={breakdown.title} columns={breakdown.columns} rows={breakdown.rows} />}
-        <ShcuEvidenceReadiness />
+                  {readiness
+                    .filter((item) =>
+                      [
+                        "attendance",
+                        "official-completion",
+                        "credentials",
+                        "retention",
+                        "feedback",
+                        "goals",
+                        "confidence",
+                      ].includes(item.id),
+                    )
+                    .map((item) => (
+                      <Typography key={item.id} as="p" tone="muted">
+                        {item.label}: {item.value === null ? "Not yet reportable" : String(item.value)}
+                      </Typography>
+                    ))}
+                </Stack>
+              </DashboardPanel>
+            </Grid>
+            {breakdown && <ReportMatrix title={breakdown.title} columns={breakdown.columns} rows={breakdown.rows} />}
+            <ShcuEvidenceReadiness />
           </Stack>
         }
       />

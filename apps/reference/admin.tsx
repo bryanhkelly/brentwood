@@ -474,17 +474,21 @@ export function AdminExperience({
                 ) : (
                   <>
                     <Link href={"#" + siteTabPath()}>Open site operations</Link>
-                    {!projection.registrationOpen && <Link href={"#" + routes.launch.path}>Review operating readiness</Link>}
+                    {!projection.registrationOpen && (
+                      <Link href={"#" + routes.launch.path}>Review operating readiness</Link>
+                    )}
                   </>
                 )}
               </Stack>
             </Panel>
           }
-          notice={opened && !projection.registrationOpen ? (
-            <Notice tone="attention">
-              The site has opened previously. Registration is currently closed; review operational readiness.
-            </Notice>
-          ) : undefined}
+          notice={
+            opened && !projection.registrationOpen ? (
+              <Notice tone="attention">
+                The site has opened previously. Registration is currently closed; review operational readiness.
+              </Notice>
+            ) : undefined
+          }
           related={
             <Stack gap="relaxed">
               <Panel

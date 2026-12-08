@@ -73,94 +73,100 @@ export function RegistrarDashboardPage({
       />
       <QueryState loading={loading && "Loading registrar workspace…"} error={error} onRetry={onRetry}>
         <DashboardLayout
-          tasks={queueActions && <DashboardPanel title="Enrollment tasks"><Stack gap="standard">{queueActions}</Stack></DashboardPanel>}
+          tasks={
+            queueActions && (
+              <DashboardPanel title="Enrollment tasks">
+                <Stack gap="standard">{queueActions}</Stack>
+              </DashboardPanel>
+            )
+          }
           primary={
             <Stack gap="relaxed">
-          {notice}
-          {!!metrics.length && (
-            <Grid columns={3}>
-              {metrics.map((metric) => (
-                <OperationalMetricCard key={metric.label} surface="plain" {...metric} />
-              ))}
-            </Grid>
-          )}
-          <section id="application-queue" aria-labelledby={queueId}>
-            <Stack>
-              <Inline justify="between">
-                <Typography as="h2" id={queueId} variant="section">
-                  Enrollment work queue
-                </Typography>
-              </Inline>
-              <FilterBar
-                label="Applications"
-                searchLabel="Search applications"
-                query={query}
-                onQueryChange={onQueryChange}
-                filters={filters}
-              />
-              <DirectoryTable
-                density="compact"
-                label="Enrollment applications"
-                caption={rows.length + " matching applications"}
-                rows={rows}
-                rowKey={(row) => row.id}
-                sort={sort}
-                onSort={onSort}
-                columns={[
-                  {
-                    id: "name",
-                    title: "Applicant",
-                    sortable: true,
-                    render: (row) => (
-                      <Inline wrap={false}>
-                        <Avatar name={row.name} photoSrc={row.photoSrc} />
-                        <Stack gap="none">
-                          <Typography className="font-semibold">{row.name}</Typography>
-                          <Typography variant="caption" tone="muted">
-                            {row.id}
-                          </Typography>
-                        </Stack>
-                      </Inline>
-                    ),
-                  },
-                  { id: "program", title: "Program", sortable: true, render: (row) => row.program },
-                  { id: "received", title: "Received", render: (row) => row.received },
-                  {
-                    id: "status",
-                    title: "Review status",
-                    render: (row) => <StatusBadge tone={row.tone}>{row.status}</StatusBadge>,
-                  },
-                ]}
-                rowActions={
-                  onOpen
-                    ? [
-                        {
-                          id: "open",
-                          label: (row) => "Open " + row.name,
-                          allowed: (row) => row.openAllowed,
-                          onClick: (row) => onOpen(row.id),
-                        },
-                      ]
-                    : undefined
-                }
-                empty={
-                  <EmptyState
-                    kind="matches"
-                    title="No matching applications"
-                    actions={
-                      onClear && (
-                        <Button variant="outline" onClick={onClear}>
-                          Clear filters
-                        </Button>
-                      )
+              {notice}
+              {!!metrics.length && (
+                <Grid columns={3}>
+                  {metrics.map((metric) => (
+                    <OperationalMetricCard key={metric.label} surface="plain" {...metric} />
+                  ))}
+                </Grid>
+              )}
+              <section id="application-queue" aria-labelledby={queueId}>
+                <Stack>
+                  <Inline justify="between">
+                    <Typography as="h2" id={queueId} variant="section">
+                      Enrollment work queue
+                    </Typography>
+                  </Inline>
+                  <FilterBar
+                    label="Applications"
+                    searchLabel="Search applications"
+                    query={query}
+                    onQueryChange={onQueryChange}
+                    filters={filters}
+                  />
+                  <DirectoryTable
+                    density="compact"
+                    label="Enrollment applications"
+                    caption={rows.length + " matching applications"}
+                    rows={rows}
+                    rowKey={(row) => row.id}
+                    sort={sort}
+                    onSort={onSort}
+                    columns={[
+                      {
+                        id: "name",
+                        title: "Applicant",
+                        sortable: true,
+                        render: (row) => (
+                          <Inline wrap={false}>
+                            <Avatar name={row.name} photoSrc={row.photoSrc} />
+                            <Stack gap="none">
+                              <Typography className="font-semibold">{row.name}</Typography>
+                              <Typography variant="caption" tone="muted">
+                                {row.id}
+                              </Typography>
+                            </Stack>
+                          </Inline>
+                        ),
+                      },
+                      { id: "program", title: "Program", sortable: true, render: (row) => row.program },
+                      { id: "received", title: "Received", render: (row) => row.received },
+                      {
+                        id: "status",
+                        title: "Review status",
+                        render: (row) => <StatusBadge tone={row.tone}>{row.status}</StatusBadge>,
+                      },
+                    ]}
+                    rowActions={
+                      onOpen
+                        ? [
+                            {
+                              id: "open",
+                              label: (row) => "Open " + row.name,
+                              allowed: (row) => row.openAllowed,
+                              onClick: (row) => onOpen(row.id),
+                            },
+                          ]
+                        : undefined
+                    }
+                    empty={
+                      <EmptyState
+                        kind="matches"
+                        title="No matching applications"
+                        actions={
+                          onClear && (
+                            <Button variant="outline" onClick={onClear}>
+                              Clear filters
+                            </Button>
+                          )
+                        }
+                      />
                     }
                   />
-                }
-              />
-              {pagination}
-            </Stack>
-          </section>
-          {related}
+                  {pagination}
+                </Stack>
+              </section>
+              {related}
             </Stack>
           }
         />

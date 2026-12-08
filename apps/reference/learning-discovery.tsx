@@ -91,7 +91,15 @@ export type InternalLearningShare = {
   onSend: (id: string, recipient: string) => boolean;
 };
 
-export function ShareLearning({ id, internal, iconOnly = false }: { id: string; internal?: InternalLearningShare; iconOnly?: boolean }) {
+export function ShareLearning({
+  id,
+  internal,
+  iconOnly = false,
+}: {
+  id: string;
+  internal?: InternalLearningShare;
+  iconOnly?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState("");
   const [recipient, setRecipient] = useState("");
@@ -104,7 +112,10 @@ export function ShareLearning({ id, internal, iconOnly = false }: { id: string; 
   if (!offering) return null;
   const title = offering.title;
   const organization = offering.organization;
-  const url = new URL(import.meta.env.DEV ? "/#" + publicLearningPath(id) : "/share/classes/" + encodeURIComponent(id) + "/", window.location.origin).href;
+  const url = new URL(
+    import.meta.env.DEV ? "/#" + publicLearningPath(id) : "/share/classes/" + encodeURIComponent(id) + "/",
+    window.location.origin,
+  ).href;
   const message = offering.title + " · " + offering.organization + "\n" + url;
   async function copy() {
     try {
@@ -132,7 +143,13 @@ export function ShareLearning({ id, internal, iconOnly = false }: { id: string; 
     <>
       {iconOnly ? (
         <Tooltip content="Share class" describe={false}>
-          <Button variant="ghost" size="icon" aria-label="Share class" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Share class"
+            aria-haspopup="dialog"
+            onClick={() => setOpen(true)}
+          >
             <ProductIcon name="share" />
           </Button>
         </Tooltip>
@@ -145,7 +162,9 @@ export function ShareLearning({ id, internal, iconOnly = false }: { id: string; 
         <Surface padding="relaxed">
           <Stack gap="standard">
             <Inline justify="between">
-              <Typography as="h2" variant="section">Share class</Typography>
+              <Typography as="h2" variant="section">
+                Share class
+              </Typography>
               <Button variant="ghost" size="icon" aria-label="Close share dialog" onClick={() => setOpen(false)}>
                 <ProductIcon name="close" />
               </Button>
@@ -256,16 +275,23 @@ export function LearningActions({
   internal?: InternalLearningShare;
 }) {
   if (!publicLearningOffering(id)) return null;
-  if (iconOnly) return (
-    <Inline gap="none" wrap={false}>
-      <Tooltip content={saved ? "Remove saved class" : "Save for later"} describe={false}>
-        <Button variant="ghost" size="icon" aria-label={saved ? "Remove saved class" : "Save for later"} aria-pressed={saved} onClick={() => onToggle(id)}>
-          <ProductIcon name={saved ? "favorited" : "favorite"} />
-        </Button>
-      </Tooltip>
-      <ShareLearning id={id} internal={internal} iconOnly />
-    </Inline>
-  );
+  if (iconOnly)
+    return (
+      <Inline gap="none" wrap={false}>
+        <Tooltip content={saved ? "Remove saved class" : "Save for later"} describe={false}>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={saved ? "Remove saved class" : "Save for later"}
+            aria-pressed={saved}
+            onClick={() => onToggle(id)}
+          >
+            <ProductIcon name={saved ? "favorited" : "favorite"} />
+          </Button>
+        </Tooltip>
+        <ShareLearning id={id} internal={internal} iconOnly />
+      </Inline>
+    );
   return (
     <Inline>
       <Button variant="outline" size="sm" aria-pressed={saved} onClick={() => onToggle(id)}>
@@ -365,17 +391,42 @@ export function LearningDiscovery({
                 offering={offering}
                 status={
                   registered ? (
-                    <StatusBadge tone={offering.lessons.every((lesson) => placements[offering.id]?.includes(lesson)) ? "success" : "info"}>
-                      {offering.lessons.every((lesson) => placements[offering.id]?.includes(lesson)) ? "Completed" : "Registered"}
+                    <StatusBadge
+                      tone={
+                        offering.lessons.every((lesson) => placements[offering.id]?.includes(lesson))
+                          ? "success"
+                          : "info"
+                      }
+                    >
+                      {offering.lessons.every((lesson) => placements[offering.id]?.includes(lesson))
+                        ? "Completed"
+                        : "Registered"}
                     </StatusBadge>
                   ) : undefined
                 }
-                reason={registered ? undefined : reason ?? "Available to explore"}
-                headerActions={<LearningActions id={offering.id} saved={saved.includes(offering.id)} onToggle={onToggle} internal={internal} iconOnly showDetails={false} />}
+                reason={registered ? undefined : (reason ?? "Available to explore")}
+                headerActions={
+                  <LearningActions
+                    id={offering.id}
+                    saved={saved.includes(offering.id)}
+                    onToggle={onToggle}
+                    internal={internal}
+                    iconOnly
+                    showDetails={false}
+                  />
+                }
                 actions={
                   <Button asChild>
                     <Link variant="standalone" href={"#" + publicLearningPath(offering.id)}>
-                      {registered && registrationAllowed ? "Open class" : !registrationAllowed ? "View class" : offering.admission === "application" ? "Apply" : offering.experienceProfile === "community-workshop" || offering.admission === "guardian" ? "Register" : "Enroll"}
+                      {registered && registrationAllowed
+                        ? "Open class"
+                        : !registrationAllowed
+                          ? "View class"
+                          : offering.admission === "application"
+                            ? "Apply"
+                            : offering.experienceProfile === "community-workshop" || offering.admission === "guardian"
+                              ? "Register"
+                              : "Enroll"}
                     </Link>
                   </Button>
                 }
@@ -411,13 +462,16 @@ export function PublicLearningDetails({
   const attribution = offeringAttribution(offering, website);
   const related = personalLearningOfferings.filter(
     (item) =>
-      item.id !== offering.id &&
-      (item.relatedTo?.includes(offering.id) || offering.relatedTo?.includes(item.id)),
+      item.id !== offering.id && (item.relatedTo?.includes(offering.id) || offering.relatedTo?.includes(item.id)),
   );
   const date = offering.schedule
-    ? new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(
-        new Date(offering.schedule.date + "T12:00:00Z"),
-      )
+    ? new Intl.DateTimeFormat("en-US", {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+        timeZone: "UTC",
+      }).format(new Date(offering.schedule.date + "T12:00:00Z"))
     : undefined;
   const time = (value: string) => {
     const [hour, minute] = value.split(":").map(Number);
@@ -440,7 +494,11 @@ export function PublicLearningDetails({
               breadcrumbs={onReturn && <BackNavigation onBack={onReturn} />}
               coverImageSrc={brand.coverImageSrc}
               coverImageFit={brand.coverImageFit}
-              subtitle={<>By <RecordAttribution {...attribution.provider} /></>}
+              subtitle={
+                <>
+                  By <RecordAttribution {...attribution.provider} />
+                </>
+              }
               metadata={[
                 { label: "Location", value: <RecordAttribution {...attribution.site} /> },
                 { label: "Delivery", value: offering.delivery },
@@ -451,9 +509,13 @@ export function PublicLearningDetails({
             <Stack gap="relaxed">
               <Panel title="About this class">
                 <Stack gap="relaxed">
-                  <Typography as="p" variant="reading">{offering.description}</Typography>
+                  <Typography as="p" variant="reading">
+                    {offering.description}
+                  </Typography>
                   <Stack gap="compact">
-                    <Typography as="h3" variant="subheading">What you'll learn</Typography>
+                    <Typography as="h3" variant="subheading">
+                      What you'll learn
+                    </Typography>
                     <Stack gap="compact" role="list">
                       {offering.lessons.map((lesson) => (
                         <Inline key={lesson} align="start" role="listitem">
@@ -464,7 +526,8 @@ export function PublicLearningDetails({
                     </Stack>
                   </Stack>
                   <Typography as="p" tone="muted" variant="caption">
-                    {isWorkshop ? "Community workshop" : "Community learning class"} · {offering.lessons.length} {offering.lessons.length === 1 ? "topic" : "topics"}
+                    {isWorkshop ? "Community workshop" : "Community learning class"} · {offering.lessons.length}{" "}
+                    {offering.lessons.length === 1 ? "topic" : "topics"}
                   </Typography>
                 </Stack>
               </Panel>
@@ -474,8 +537,12 @@ export function PublicLearningDetails({
             <Panel title="Class registration">
               <Stack gap="relaxed">
                 <Stack gap="compact">
-                  <Typography as="p" variant="metric">Free</Typography>
-                  <Typography as="p" variant="caption" tone="muted">No registration fee</Typography>
+                  <Typography as="p" variant="metric">
+                    Free
+                  </Typography>
+                  <Typography as="p" variant="caption" tone="muted">
+                    No registration fee
+                  </Typography>
                 </Stack>
                 <RecordFacts
                   columns={1}
@@ -499,27 +566,41 @@ export function PublicLearningDetails({
         <Panel title="Your instructor">
           {relationships.faculty.length ? (
             <Grid columns={relationships.faculty.length > 1 ? 2 : 1}>
-              {relationships.faculty.map((person) => <CommunityFacultyCard key={person.id} id={person.id} />)}
+              {relationships.faculty.map((person) => (
+                <CommunityFacultyCard key={person.id} id={person.id} />
+              ))}
             </Grid>
-          ) : <Typography as="p" tone="muted">Instructor details have not been published.</Typography>}
+          ) : (
+            <Typography as="p" tone="muted">
+              Instructor details have not been published.
+            </Typography>
+          )}
         </Panel>
         <Panel title="About the provider">
           <Grid columns={2}>
-            {attribution.provider.href && <CommunityInstitutionCard id={attribution.provider.href.split("/").at(-1)!} />}
-            {attribution.site.href && <CommunitySiteCard id={attribution.site.href.split("/").at(-1)!} website={website} />}
+            {attribution.provider.href && (
+              <CommunityInstitutionCard id={attribution.provider.href.split("/").at(-1)!} />
+            )}
+            {attribution.site.href && (
+              <CommunitySiteCard id={attribution.site.href.split("/").at(-1)!} website={website} />
+            )}
           </Grid>
         </Panel>
         {relationships.programs.length > 0 && (
           <Panel title="Part of a program">
             <Grid columns={2}>
-              {relationships.programs.map((program) => <CommunityProgramCard key={program.id} id={program.id} />)}
+              {relationships.programs.map((program) => (
+                <CommunityProgramCard key={program.id} id={program.id} />
+              ))}
             </Grid>
           </Panel>
         )}
         {related.length > 0 && (
           <Panel title="You might also like">
             <Grid columns={2}>
-              {related.map((item) => <LearningOfferingCard key={item.id} offering={item} />)}
+              {related.map((item) => (
+                <LearningOfferingCard key={item.id} offering={item} />
+              ))}
             </Grid>
           </Panel>
         )}
@@ -620,7 +701,12 @@ export function CommunityDiscovery({
         )}
         <Grid columns={3}>
           {suggestions.map(({ event, reason }) => (
-            <CommunityEventCard key={event.id} event={event} href={"#" + communityEventPath(event.id)} reason={reason} />
+            <CommunityEventCard
+              key={event.id}
+              event={event}
+              href={"#" + communityEventPath(event.id)}
+              reason={reason}
+            />
           ))}
         </Grid>
       </Stack>
@@ -671,7 +757,9 @@ export function PublicInstitutionProfile({
   const learning = (
     <Panel title="Explore classes">
       <Grid columns={3}>
-        {offerings.map((offering) => <LearningOfferingCard key={offering.id} offering={offering} />)}
+        {offerings.map((offering) => (
+          <LearningOfferingCard key={offering.id} offering={offering} />
+        ))}
       </Grid>
     </Panel>
   );
@@ -679,7 +767,9 @@ export function PublicInstitutionProfile({
     <Panel title="Faculty and educators">
       {profile.faculty.length ? (
         <Grid columns={profile.faculty.length > 1 ? 2 : 1}>
-          {profile.faculty.map((person) => <CommunityFacultyCard key={person.id} id={person.id} />)}
+          {profile.faculty.map((person) => (
+            <CommunityFacultyCard key={person.id} id={person.id} />
+          ))}
         </Grid>
       ) : (
         <EmptyState
@@ -693,7 +783,9 @@ export function PublicInstitutionProfile({
     <Panel title="Programs">
       {profile.programs.length ? (
         <Grid columns={profile.programs.length > 1 ? 2 : 1}>
-          {profile.programs.map((program) => <CommunityProgramCard key={program.id} id={program.id} />)}
+          {profile.programs.map((program) => (
+            <CommunityProgramCard key={program.id} id={program.id} />
+          ))}
         </Grid>
       ) : (
         <EmptyState title="No published programs" description="Individual classes may still be available." />
@@ -704,7 +796,9 @@ export function PublicInstitutionProfile({
     !site && sites.length > 0 ? (
       <Panel title="Learning sites">
         <Grid columns={2}>
-          {sites.map(([href]) => <CommunitySiteCard key={href} id={href.split("/").at(-1)!} website={website} />)}
+          {sites.map(([href]) => (
+            <CommunitySiteCard key={href} id={href.split("/").at(-1)!} website={website} />
+          ))}
         </Grid>
       </Panel>
     ) : undefined;
@@ -712,10 +806,15 @@ export function PublicInstitutionProfile({
     <Panel title="Public events">
       {profile.events.length ? (
         <Grid columns={3}>
-          {profile.events.map((event) => <CommunityEventCard key={event.id} event={event} href={"#" + publicEventPath(event.id)} />)}
+          {profile.events.map((event) => (
+            <CommunityEventCard key={event.id} event={event} href={"#" + publicEventPath(event.id)} />
+          ))}
         </Grid>
       ) : (
-        <EmptyState title="No public events listed" description="Explore classes or return when new events are published." />
+        <EmptyState
+          title="No public events listed"
+          description="Explore classes or return when new events are published."
+        />
       )}
     </Panel>
   );
@@ -805,7 +904,8 @@ export function PublicInstitutionProfile({
               { label: "Public programs", value: String(profile.programs.length) },
             ]}
             actions={
-              !site && onFollowChange && (
+              !site &&
+              onFollowChange && (
                 <Button
                   variant={follow ? "outline" : undefined}
                   onClick={() => onFollowChange(institution.id, follow ? "unfollow" : "follow")}
@@ -1000,25 +1100,42 @@ export function PublicEventDetails({
               presentation="profile"
               identity={{ kind: "event" }}
               breadcrumbs={<BackNavigation onBack={onReturn} />}
-              subtitle={host ? <>Hosted by <RecordAttribution {...host} /></> : event.type}
+              subtitle={
+                host ? (
+                  <>
+                    Hosted by <RecordAttribution {...host} />
+                  </>
+                ) : (
+                  event.type
+                )
+              }
               metadata={[{ label: "Event type", value: event.type }]}
             />
           }
           main={
             <Panel title="About this event">
-              <Typography as="p" variant="reading">{event.description || "Event details have not been published."}</Typography>
+              <Typography as="p" variant="reading">
+                {event.description || "Event details have not been published."}
+              </Typography>
             </Panel>
           }
           rail={
             <Panel title="Event registration">
               <Stack>
-                <RecordFacts columns={1} items={[
-                  { label: "Date", value: event.date },
-                  { label: "Time", value: event.start + "–" + event.end + " Pacific" },
-                  { label: "Location", value: event.location },
-                ]} />
-                <Inline><Button onClick={onContinue}>Sign in to register</Button></Inline>
-                <Typography as="p" variant="caption" tone="muted">Reference event. Sign in to see registration availability.</Typography>
+                <RecordFacts
+                  columns={1}
+                  items={[
+                    { label: "Date", value: event.date },
+                    { label: "Time", value: event.start + "–" + event.end + " Pacific" },
+                    { label: "Location", value: event.location },
+                  ]}
+                />
+                <Inline>
+                  <Button onClick={onContinue}>Sign in to register</Button>
+                </Inline>
+                <Typography as="p" variant="caption" tone="muted">
+                  Reference event. Sign in to see registration availability.
+                </Typography>
               </Stack>
             </Panel>
           }

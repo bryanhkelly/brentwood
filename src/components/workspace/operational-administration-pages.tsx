@@ -472,102 +472,108 @@ export function PlatformAccountsPage({
         eyebrow="Platform governance"
         subtitle={subtitle}
       />
-      <DashboardLayout tasks={homeTasks} primary={
-        <Stack gap="relaxed">
-        <Panel title="User directory" description="Review the scoped directory and effective grant state.">
-          <DirectoryTable
-            label="Organization users"
-            caption="Scoped organization directory"
-            rows={visible}
-            rowKey={(row) => row.id}
-            columns={[
-              { id: "name", title: "Person", render: (row) => row.name },
-              { id: "email", title: "Email", render: (row) => row.email },
-              { id: "role", title: "Role", render: (row) => row.role },
-              { id: "scope", title: "Scope", render: (row) => row.scope },
-              {
-                id: "state",
-                title: "State",
-                render: (row) => (
-                  <StatusBadge
-                    tone={row.state === "Active" ? "success" : row.state === "Revoked" ? "danger" : "attention"}
-                  >
-                    {row.state}
-                  </StatusBadge>
-                ),
-              },
-            ]}
-            pagination={
-              <Pagination page={page} pageCount={pageCount} onPageChange={onPageChange} label="Directory pages" />
-            }
-          />
-        </Panel>
-        <Grid columns={2}>
-          <Panel title="Role grant">
-            <Stack>
-              <Field label="Person">
-                <Combobox options={people} value={personId} onValueChange={onPersonChange} />
-              </Field>
-              <Field label="Role">
-                <Select value={role} onChange={(event) => onRoleChange(event.target.value)}>
-                  {roles.map((value) => (
-                    <option key={value}>{value}</option>
+      <DashboardLayout
+        tasks={homeTasks}
+        primary={
+          <Stack gap="relaxed">
+            <Panel title="User directory" description="Review the scoped directory and effective grant state.">
+              <DirectoryTable
+                label="Organization users"
+                caption="Scoped organization directory"
+                rows={visible}
+                rowKey={(row) => row.id}
+                columns={[
+                  { id: "name", title: "Person", render: (row) => row.name },
+                  { id: "email", title: "Email", render: (row) => row.email },
+                  { id: "role", title: "Role", render: (row) => row.role },
+                  { id: "scope", title: "Scope", render: (row) => row.scope },
+                  {
+                    id: "state",
+                    title: "State",
+                    render: (row) => (
+                      <StatusBadge
+                        tone={row.state === "Active" ? "success" : row.state === "Revoked" ? "danger" : "attention"}
+                      >
+                        {row.state}
+                      </StatusBadge>
+                    ),
+                  },
+                ]}
+                pagination={
+                  <Pagination page={page} pageCount={pageCount} onPageChange={onPageChange} label="Directory pages" />
+                }
+              />
+            </Panel>
+            <Grid columns={2}>
+              <Panel title="Role grant">
+                <Stack>
+                  <Field label="Person">
+                    <Combobox options={people} value={personId} onValueChange={onPersonChange} />
+                  </Field>
+                  <Field label="Role">
+                    <Select value={role} onChange={(event) => onRoleChange(event.target.value)}>
+                      {roles.map((value) => (
+                        <option key={value}>{value}</option>
+                      ))}
+                    </Select>
+                  </Field>
+                  <Field label="Scoped organization or site">
+                    <Select value={scope} onChange={(event) => onScopeChange(event.target.value)}>
+                      {scopes.map((value) => (
+                        <option key={value}>{value}</option>
+                      ))}
+                    </Select>
+                  </Field>
+                  <Inline justify="end">
+                    <OverflowMenu
+                      label="Grant actions"
+                      items={[
+                        { id: "inspect", label: "Inspect existing access" },
+                        {
+                          id: "revoke",
+                          label: "Revoke access",
+                          destructive: true,
+                          disabled: revokeAllowed === false || !selected || selected.state === "Revoked",
+                        },
+                      ]}
+                      onSelect={(id) => {
+                        if (id === "revoke") onRevoke();
+                        if (id === "inspect") onInspect();
+                      }}
+                    />
+                    <Button
+                      disabled={invitationAllowed === undefined ? !selected : !invitationAllowed}
+                      onClick={onSave}
+                    >
+                      {invitationAllowed === undefined ? "Save role grant" : "Create role invitation"}
+                    </Button>
+                  </Inline>
+                  {inspect && selected && (
+                    <RecordFacts
+                      items={[
+                        { label: "Selected person", value: selected.name },
+                        { label: "Current role", value: selected.role },
+                        { label: "Current scope", value: selected.scope },
+                        { label: "Effective status", value: selected.state },
+                      ]}
+                    />
+                  )}
+                </Stack>
+              </Panel>
+              <Panel title="Grant history">
+                <Stack>
+                  {history.map((entry) => (
+                    <Typography key={entry} as="p" variant="body">
+                      {entry}
+                    </Typography>
                   ))}
-                </Select>
-              </Field>
-              <Field label="Scoped organization or site">
-                <Select value={scope} onChange={(event) => onScopeChange(event.target.value)}>
-                  {scopes.map((value) => (
-                    <option key={value}>{value}</option>
-                  ))}
-                </Select>
-              </Field>
-              <Inline justify="end">
-                <OverflowMenu
-                  label="Grant actions"
-                  items={[
-                    { id: "inspect", label: "Inspect existing access" },
-                    {
-                      id: "revoke",
-                      label: "Revoke access",
-                      destructive: true,
-                      disabled: revokeAllowed === false || !selected || selected.state === "Revoked",
-                    },
-                  ]}
-                  onSelect={(id) => {
-                    if (id === "revoke") onRevoke();
-                    if (id === "inspect") onInspect();
-                  }}
-                />
-                <Button disabled={invitationAllowed === undefined ? !selected : !invitationAllowed} onClick={onSave}>
-                  {invitationAllowed === undefined ? "Save role grant" : "Create role invitation"}
-                </Button>
-              </Inline>
-              {inspect && selected && (
-                <RecordFacts
-                  items={[
-                    { label: "Selected person", value: selected.name },
-                    { label: "Current role", value: selected.role },
-                    { label: "Current scope", value: selected.scope },
-                    { label: "Effective status", value: selected.state },
-                  ]}
-                />
-              )}
-            </Stack>
-          </Panel>
-          <Panel title="Grant history">
-            <Stack>
-              {history.map((entry) => (
-                <Typography key={entry} as="p" variant="body">
-                  {entry}
-                </Typography>
-              ))}
-            </Stack>
-          </Panel>
-        </Grid>
-        {authorityControls}
-        </Stack>
-      } />
+                </Stack>
+              </Panel>
+            </Grid>
+            {authorityControls}
+          </Stack>
+        }
+      />
       <ToastRegion toasts={toasts} onDismiss={onDismissToast} />
     </PageFrame>
   );

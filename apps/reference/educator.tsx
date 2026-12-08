@@ -191,37 +191,39 @@ export function EducatorExperience({
           }
         />
         <DashboardLayout
-          tasks={<DashboardPanel title="Next steps">
-                <DashboardPreviewList
-                  items={[
-                    ...practiceSites
-                      .filter((key) => practice.affiliations[key] === "invited")
-                      .map((key) => ({
-                        id: "invite-" + key,
-                        title: "Review faculty invitation",
-                        description: siteLabel(key),
-                        href: "#" + routes.affiliations.path,
-                      })),
-                    ...courses
-                      .filter((course) => course.curriculum.published === null)
-                      .map((course) => ({
-                        id: "curriculum-" + course.id,
-                        title: "Prepare " + course.title,
-                        description: "Curriculum not yet published",
-                        href: "#" + educatorCoursePath(course.id),
-                      })),
-                    ...practice.offerings
-                      .filter((item) => item.status === "approved")
-                      .map((item) => ({
-                        id: "publish-" + item.id,
-                        title: "Publish " + item.title,
-                        description: "Host site approved the class proposal",
-                        href: "#" + routes.offerings.path,
-                      })),
-                  ]}
-                  emptyMessage="No outstanding preparation tasks. Manage your offerings or explore new opportunities."
-                />
-              </DashboardPanel>}
+          tasks={
+            <DashboardPanel title="Next steps">
+              <DashboardPreviewList
+                items={[
+                  ...practiceSites
+                    .filter((key) => practice.affiliations[key] === "invited")
+                    .map((key) => ({
+                      id: "invite-" + key,
+                      title: "Review faculty invitation",
+                      description: siteLabel(key),
+                      href: "#" + routes.affiliations.path,
+                    })),
+                  ...courses
+                    .filter((course) => course.curriculum.published === null)
+                    .map((course) => ({
+                      id: "curriculum-" + course.id,
+                      title: "Prepare " + course.title,
+                      description: "Curriculum not yet published",
+                      href: "#" + educatorCoursePath(course.id),
+                    })),
+                  ...practice.offerings
+                    .filter((item) => item.status === "approved")
+                    .map((item) => ({
+                      id: "publish-" + item.id,
+                      title: "Publish " + item.title,
+                      description: "Host site approved the class proposal",
+                      href: "#" + routes.offerings.path,
+                    })),
+                ]}
+                emptyMessage="No outstanding preparation tasks. Manage your offerings or explore new opportunities."
+              />
+            </DashboardPanel>
+          }
           primary={
             <Stack gap="relaxed">
               <DashboardPanel
@@ -236,10 +238,17 @@ export function EducatorExperience({
                         presentation="rich"
                         navigation="card"
                         title={item.title}
-                        href={"#" + (item.status === "published" ? educatorClassPath(item.id, "delivery") : routes.offerings.path)}
+                        href={
+                          "#" +
+                          (item.status === "published" ? educatorClassPath(item.id, "delivery") : routes.offerings.path)
+                        }
                         leading={<Avatar name={item.title} shape="square" fallbackIcon="class" />}
                         subtitle={siteLabel(item.site)}
-                        status={<StatusBadge tone={item.status === "published" ? "success" : "info"}>{item.status}</StatusBadge>}
+                        status={
+                          <StatusBadge tone={item.status === "published" ? "success" : "info"}>
+                            {item.status}
+                          </StatusBadge>
+                        }
                         meta={"Curriculum version " + item.version}
                       >
                         {tuitionLabel(item.tuition)}
@@ -247,7 +256,10 @@ export function EducatorExperience({
                     ))}
                   </Grid>
                 ) : (
-                  <EmptyState title="No classes yet" description="Publish curriculum and submit your first class proposal." />
+                  <EmptyState
+                    title="No classes yet"
+                    description="Publish curriculum and submit your first class proposal."
+                  />
                 )}
               </DashboardPanel>
               <DashboardPanel

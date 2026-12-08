@@ -190,12 +190,21 @@ export function CurrentIntelligence({
     }
   }
   if (kind === "intelligence") {
-    return <ExecutiveIntelligenceOverview
-      navigate={(path) => { setPilotAnalysis(false); go(path); }}
-      currentRegistrations={cohorts.reduce((sum, row) => sum + row.registrations, 0)}
-      currentReviewed={cohorts.every(row => row.completions !== null) ? cohorts.reduce((sum, row) => sum + (row.completions ?? 0), 0) : null}
-      currentOfferings={cohorts.length}
-    />;
+    return (
+      <ExecutiveIntelligenceOverview
+        navigate={(path) => {
+          setPilotAnalysis(false);
+          go(path);
+        }}
+        currentRegistrations={cohorts.reduce((sum, row) => sum + row.registrations, 0)}
+        currentReviewed={
+          cohorts.every((row) => row.completions !== null)
+            ? cohorts.reduce((sum, row) => sum + (row.completions ?? 0), 0)
+            : null
+        }
+        currentOfferings={cohorts.length}
+      />
+    );
   }
   if (kind === "analysis" && !pilotAnalysis) {
     return (
@@ -225,18 +234,59 @@ export function CurrentIntelligence({
           },
         }))}
         activeSection={kind}
-        measures={(kind === "impact" ? [...measures].sort((a, b) => Number(b.id === "completion_decisions") - Number(a.id === "completion_decisions")) : measures).map((row) => ({ ...row, context: context(row) }))}
+        measures={(kind === "impact"
+          ? [...measures].sort(
+              (a, b) => Number(b.id === "completion_decisions") - Number(a.id === "completion_decisions"),
+            )
+          : measures
+        ).map((row) => ({ ...row, context: context(row) }))}
         visuals={visuals}
-        highlights={kind === "geography" ? [
-          { id: "distribution", label: "Delivery footprint", detail: "Local distributed classes and national online offerings are recorded separately." },
-          { id: "coverage", label: "Geographic evidence", detail: "Verified location assignments are not available. No coverage map or geographic reach total is inferred." },
-        ] : kind === "funding" ? [
-          { id: "commitments", label: "Award commitments", detail: "Committed funding, submitted claims and reconciled receipts represent distinct financial stages." },
-          { id: "curriculum", label: "Curriculum procurement", detail: "Order commitments, allocated payments and fulfilled licenses are tracked separately." },
-        ] : [
-          { id: "participation", label: kind === "impact" ? "Reviewed outcomes" : "Current participation", detail: kind === "impact" ? "Reviewed decisions require recorded completion evidence; activity alone is not an outcome." : "The offering table shows current registration and reviewed completion records, not historical trends." },
-          { id: "evidence", label: "Evidence coverage", detail: "Attendance and survey results remain restricted when the recorded population is too small." },
-        ]}
+        highlights={
+          kind === "geography"
+            ? [
+                {
+                  id: "distribution",
+                  label: "Delivery footprint",
+                  detail: "Local distributed classes and national online offerings are recorded separately.",
+                },
+                {
+                  id: "coverage",
+                  label: "Geographic evidence",
+                  detail:
+                    "Verified location assignments are not available. No coverage map or geographic reach total is inferred.",
+                },
+              ]
+            : kind === "funding"
+              ? [
+                  {
+                    id: "commitments",
+                    label: "Award commitments",
+                    detail:
+                      "Committed funding, submitted claims and reconciled receipts represent distinct financial stages.",
+                  },
+                  {
+                    id: "curriculum",
+                    label: "Curriculum procurement",
+                    detail: "Order commitments, allocated payments and fulfilled licenses are tracked separately.",
+                  },
+                ]
+              : [
+                  {
+                    id: "participation",
+                    label: kind === "impact" ? "Reviewed outcomes" : "Current participation",
+                    detail:
+                      kind === "impact"
+                        ? "Reviewed decisions require recorded completion evidence; activity alone is not an outcome."
+                        : "The offering table shows current registration and reviewed completion records, not historical trends.",
+                  },
+                  {
+                    id: "evidence",
+                    label: "Evidence coverage",
+                    detail:
+                      "Attendance and survey results remain restricted when the recorded population is too small.",
+                  },
+                ]
+        }
         detail={
           detail || active || fundingDetail
             ? {
@@ -353,13 +403,16 @@ export function CurrentIntelligence({
                 { id: "funding_reconciled_receipts", label: "Reconciled receipts", format: "usd" },
                 { id: "curriculum_allocated_payments", label: "Curriculum payments", format: "usd" },
               ]}
-              rows={sites.map(item => ({
-                id: item.id, label: item.label,
-                values: Object.fromEntries(currentIntelligence(state, "funding", item.id).map(row => [row.id, row.value])),
+              rows={sites.map((item) => ({
+                id: item.id,
+                label: item.label,
+                values: Object.fromEntries(
+                  currentIntelligence(state, "funding", item.id).map((row) => [row.id, row.value]),
+                ),
                 onOpen: () => inspect(item.id),
               }))}
               selectedId={site === "all" ? null : site}
-              onSelectionChange={id => {
+              onSelectionChange={(id) => {
                 setInvestigation(null);
                 setSite(id === "center" || id === "east-bay" ? id : "all");
               }}
@@ -367,7 +420,11 @@ export function CurrentIntelligence({
           ) : (
             <DashboardPanel title="Delivery and geographic attribution">
               <Stack gap="compact">
-                {measures.map(row => <Typography key={row.id} as="p">{row.label}: {row.value === null ? "Unavailable" : row.value} · {row.definition}</Typography>)}
+                {measures.map((row) => (
+                  <Typography key={row.id} as="p">
+                    {row.label}: {row.value === null ? "Unavailable" : row.value} · {row.definition}
+                  </Typography>
+                ))}
               </Stack>
             </DashboardPanel>
           )

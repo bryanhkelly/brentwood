@@ -2818,7 +2818,10 @@ test("credential list, direct detail and search share the owner-scoped projectio
   assert.equal(badge.sourceTitle, "Financial Wellness");
   assert.deepEqual(badge.evidence, finance.lessons);
   assert.deepEqual(badge.skills, ["Budget planning"]);
-  assert.deepEqual(badge.related.map((row) => row.id), ["danielle-finance-certificate"]);
+  assert.deepEqual(
+    badge.related.map((row) => row.id),
+    ["danielle-finance-certificate"],
+  );
   assert.ok(badge.criteria[0]?.includes("all 4 activities"));
   assert.equal(visibleCredentialDetail(state, "olderAdult", "danielle-budgeting-badge"), undefined);
   assert.equal(visibleCredentialDetail(state, "family", "danielle-budgeting-badge"), undefined);
@@ -2833,16 +2836,22 @@ test("credential list, direct detail and search share the owner-scoped projectio
   assert.equal(pilotMessageActor("teaching"), "instructor");
 });
 
- test("instructional evidence reconciles attendance and stays in the assigned portfolio", () => {
+test("instructional evidence reconciles attendance and stays in the assigned portfolio", () => {
   const state = initialState();
   const evidence = instructionalEvidence(state, "teaching", pilotClass.id)!;
   assert.ok(evidence);
-  const value = (id: string) => evidence.measures.find(row => row.id === id)?.value;
-  const total = evidence.sessions.reduce((sum, row) => sum + row.present + row.absent + row.excused + row.unrecorded, 0);
+  const value = (id: string) => evidence.measures.find((row) => row.id === id)?.value;
+  const total = evidence.sessions.reduce(
+    (sum, row) => sum + row.present + row.absent + row.excused + row.unrecorded,
+    0,
+  );
   assert.equal(total, enrolledPeople(state).length * evidence.sessions.length);
-  assert.equal(value("recorded"), evidence.sessions.reduce((sum, row) => sum + row.present + row.absent + row.excused, 0));
+  assert.equal(
+    value("recorded"),
+    evidence.sessions.reduce((sum, row) => sum + row.present + row.absent + row.excused, 0),
+  );
   assert.equal(value("learner-feedback"), null);
   assert.ok(Number(value("teacher-feedback")) <= Number(value("released")));
   assert.equal(instructionalEvidence(state, "practice", pilotClass.id), undefined);
   assert.equal(instructionalEvidence(state, "teaching", "not-assigned"), undefined);
- });
+});

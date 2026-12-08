@@ -302,62 +302,66 @@ export function LearnerRecordsPage({
               {pagination}
             </Stack>
           ) : (
-          <DirectoryTable
-            label={title}
-            caption="Authorized records in the current view"
-            rows={rows}
-            rowKey={(row) => row.id}
-            pagination={pagination}
-            columns={[
-              {
-                id: "record",
-                title: "Record",
-                render: (row) => (
-                  <Stack gap="none">
-                    {recordHref?.(row.id) ? (
-                      <Link variant="entity" href={recordHref(row.id)}>
-                        {row.title}
-                      </Link>
-                    ) : (
-                      <Typography>{row.title}</Typography>
-                    )}
-                    {row.detail && (
-                      <Typography variant="caption" tone="muted">
-                        {row.detail}
-                      </Typography>
-                    )}
-                    {row.issuer && (
-                      <Typography variant="caption" tone="muted">
-                        Issued by{" "}
-                        <RecordAttribution name={row.issuer} href={row.issuerHref} imageSrc={row.issuerImageSrc} />
-                      </Typography>
-                    )}
-                  </Stack>
-                ),
-              },
-              { id: "period", title: view === "attendance" ? "Date" : "Period / issued", render: (row) => row.period },
-              { id: "result", title: "Result / detail", render: (row) => row.result ?? "—" },
-              {
-                id: "status",
-                title: "Status",
-                render: (row) => row.status && <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>,
-              },
-            ]}
-            rowActions={
-              onOpen
-                ? [
-                    {
-                      id: "open",
-                      label: "View record",
-                      allowed: (row) => !!row.openAllowed,
-                      onClick: (row) => onOpen(row.id),
-                    },
-                  ]
-                : undefined
-            }
-            rowActionsPresentation="menu"
-            rowActionLabel={(row) => "Actions for " + row.title}
-          />
+            <DirectoryTable
+              label={title}
+              caption="Authorized records in the current view"
+              rows={rows}
+              rowKey={(row) => row.id}
+              pagination={pagination}
+              columns={[
+                {
+                  id: "record",
+                  title: "Record",
+                  render: (row) => (
+                    <Stack gap="none">
+                      {recordHref?.(row.id) ? (
+                        <Link variant="entity" href={recordHref(row.id)}>
+                          {row.title}
+                        </Link>
+                      ) : (
+                        <Typography>{row.title}</Typography>
+                      )}
+                      {row.detail && (
+                        <Typography variant="caption" tone="muted">
+                          {row.detail}
+                        </Typography>
+                      )}
+                      {row.issuer && (
+                        <Typography variant="caption" tone="muted">
+                          Issued by{" "}
+                          <RecordAttribution name={row.issuer} href={row.issuerHref} imageSrc={row.issuerImageSrc} />
+                        </Typography>
+                      )}
+                    </Stack>
+                  ),
+                },
+                {
+                  id: "period",
+                  title: view === "attendance" ? "Date" : "Period / issued",
+                  render: (row) => row.period,
+                },
+                { id: "result", title: "Result / detail", render: (row) => row.result ?? "—" },
+                {
+                  id: "status",
+                  title: "Status",
+                  render: (row) => row.status && <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>,
+                },
+              ]}
+              rowActions={
+                onOpen
+                  ? [
+                      {
+                        id: "open",
+                        label: "View record",
+                        allowed: (row) => !!row.openAllowed,
+                        onClick: (row) => onOpen(row.id),
+                      },
+                    ]
+                  : undefined
+              }
+              rowActionsPresentation="menu"
+              rowActionLabel={(row) => "Actions for " + row.title}
+            />
           )}
         </RecordWindow>
       </Stack>

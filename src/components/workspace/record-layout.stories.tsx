@@ -342,19 +342,57 @@ export const RichEntityCards: Story = {
         eyebrow="Class"
         href="#wellness"
         leading={<Avatar name="Wellness 101" shape="square" fallbackIcon="class" />}
-        subtitle={<RecordAttribution name="South Hayward Community University" href="#institution" imageSrc={exampleOrganizationMark} />}
-        facts={[{ label: "When", value: "December 16 · 10 AM" }, { label: "Format", value: "In person · Free" }]}
-        actions={<Button variant="outline" size="sm">Save class</Button>}
+        subtitle={
+          <RecordAttribution
+            name="South Hayward Community University"
+            href="#institution"
+            imageSrc={exampleOrganizationMark}
+          />
+        }
+        facts={[
+          { label: "When", value: "December 16 · 10 AM" },
+          { label: "Format", value: "In person · Free" },
+        ]}
+        actions={
+          <Button variant="outline" size="sm">
+            Save class
+          </Button>
+        }
       >
         Explore practical approaches to everyday wellness.
       </EntityCard>
-      <EntityCard presentation="rich" title="Jordan Williams" eyebrow="Instructor" href="#teacher" leading={<Avatar name="Jordan Williams" photoSrc={examplePortrait} />} subtitle="Community educator" meta="3 public classes">
+      <EntityCard
+        presentation="rich"
+        title="Jordan Williams"
+        eyebrow="Instructor"
+        href="#teacher"
+        leading={<Avatar name="Jordan Williams" photoSrc={examplePortrait} />}
+        subtitle="Community educator"
+        meta="3 public classes"
+      >
         Explore this educator's teaching portfolio and areas of expertise.
       </EntityCard>
-      <EntityCard presentation="rich" title="Community open house" eyebrow="Event" href="#event" leading={<Avatar name="Community open house" shape="square" fallbackIcon="calendar" />} facts={[{ label: "When", value: "December 12 · 10 AM" }, { label: "Where", value: "Main hall" }]}>
+      <EntityCard
+        presentation="rich"
+        title="Community open house"
+        eyebrow="Event"
+        href="#event"
+        leading={<Avatar name="Community open house" shape="square" fallbackIcon="calendar" />}
+        facts={[
+          { label: "When", value: "December 12 · 10 AM" },
+          { label: "Where", value: "Main hall" },
+        ]}
+      >
         Meet instructors and explore upcoming programs.
       </EntityCard>
-      <EntityCard presentation="rich" title="Community Learning Center" eyebrow="Learning site" href="#site" leading={<Avatar name="Community Learning Center" shape="square" photoSrc={exampleSiteArtwork} />} meta="5 public classes">
+      <EntityCard
+        presentation="rich"
+        title="Community Learning Center"
+        eyebrow="Learning site"
+        href="#site"
+        leading={<Avatar name="Community Learning Center" shape="square" photoSrc={exampleSiteArtwork} />}
+        meta="5 public classes"
+      >
         A local community learning destination.
       </EntityCard>
     </div>
@@ -388,7 +426,10 @@ export const CompactResumeCard: Story = {
     await expect(canvas.getByRole("link", { name: /Continue.*Community Health Education/ })).toBeVisible();
     await expect(canvas.getByRole("heading", { name: "Community Health Education" })).toBeVisible();
     await expect(canvas.queryByText("Community Health Education progress")).not.toBeInTheDocument();
-    await expect(canvas.getByRole("progressbar", { name: "Community Health Education progress" })).toHaveAttribute("aria-valuenow", "1");
+    await expect(canvas.getByRole("progressbar", { name: "Community Health Education progress" })).toHaveAttribute(
+      "aria-valuenow",
+      "1",
+    );
     await expect(canvas.getByText("33%")).toBeVisible();
     await expect(canvasElement.querySelector("a a, a button")).toBeNull();
     await expect(canvas.queryByRole("button")).not.toBeInTheDocument();
@@ -429,7 +470,10 @@ export const EnrolledClassCard: Story = {
     await expect(canvas.getByText("33%")).toBeVisible();
     await expect(canvas.getByText("Hybrid")).toBeVisible();
     await expect(canvas.queryByText("Community Health Education progress")).not.toBeInTheDocument();
-    await expect(canvas.getByRole("progressbar", { name: "Community Health Education progress" })).toHaveAttribute("aria-valuenow", "1");
+    await expect(canvas.getByRole("progressbar", { name: "Community Health Education progress" })).toHaveAttribute(
+      "aria-valuenow",
+      "1",
+    );
     await expect(canvas.queryByRole("button")).not.toBeInTheDocument();
     await expect(canvasElement.querySelector("a a, a button")).toBeNull();
   },

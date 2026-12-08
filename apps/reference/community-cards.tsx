@@ -1,8 +1,38 @@
 import type { ReactNode } from "react";
-import { Avatar, EntityCard, RecordAttribution, Inline, Stack, Surface, Typography, ProductIcon, StatusBadge } from "@becomuna/brentwood";
-import { publicInstitution, publicInstitutionHref, publicLearningSite, publicLearningPath, type DemoOffering } from "./ecosystem-state";
-import { publicFaculty, publicFacultyHref, publicProgram, publicProgramHref, publicOfferingRelationships, publicInstitutionEditorial } from "./public-community";
-import { institutionAttribution, institutionProfileBrand, offeringAttribution, offeringProfileBrand, siteAttribution, siteProfileBrand } from "./profile-brand";
+import {
+  Avatar,
+  EntityCard,
+  RecordAttribution,
+  Inline,
+  Stack,
+  Surface,
+  Typography,
+  ProductIcon,
+  StatusBadge,
+} from "@becomuna/brentwood";
+import {
+  publicInstitution,
+  publicInstitutionHref,
+  publicLearningSite,
+  publicLearningPath,
+  type DemoOffering,
+} from "./ecosystem-state";
+import {
+  publicFaculty,
+  publicFacultyHref,
+  publicProgram,
+  publicProgramHref,
+  publicOfferingRelationships,
+  publicInstitutionEditorial,
+} from "./public-community";
+import {
+  institutionAttribution,
+  institutionProfileBrand,
+  offeringAttribution,
+  offeringProfileBrand,
+  siteAttribution,
+  siteProfileBrand,
+} from "./profile-brand";
 import type { WebsiteSnapshot } from "../../src/reference/fixtures/site-launch-state";
 
 export function learningScheduleLabel(offering: DemoOffering) {
@@ -15,8 +45,14 @@ export function learningScheduleLabel(offering: DemoOffering) {
   return date + " · " + schedule.start + "–" + schedule.end + " Pacific";
 }
 
-
-export function LearningOfferingCard({ offering, status, actions, headerActions, reason, href }: {
+export function LearningOfferingCard({
+  offering,
+  status,
+  actions,
+  headerActions,
+  reason,
+  href,
+}: {
   offering: DemoOffering;
   href?: string;
   status?: ReactNode;
@@ -28,9 +64,15 @@ export function LearningOfferingCard({ offering, status, actions, headerActions,
   const attribution = offeringAttribution(offering);
   const brand = offeringProfileBrand(offering);
   const schedule = offering.schedule;
-  const date = schedule && new Intl.DateTimeFormat("en-US", {
-    weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
-  }).format(new Date(schedule.date + "T12:00:00Z"));
+  const date =
+    schedule &&
+    new Intl.DateTimeFormat("en-US", {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(new Date(schedule.date + "T12:00:00Z"));
   const time = (value: string) => {
     const [hour, minute] = value.split(":").map(Number);
     return (hour! % 12 || 12) + ":" + String(minute).padStart(2, "0") + (hour! < 12 ? " AM" : " PM");
@@ -54,7 +96,9 @@ export function LearningOfferingCard({ offering, status, actions, headerActions,
           <Inline align="start" wrap={false}>
             <ProductIcon name="calendar" size="emphasis" />
             <Stack gap="none">
-              <Typography as="p" variant="subheading">{date ?? "Schedule not published"}</Typography>
+              <Typography as="p" variant="subheading">
+                {date ?? "Schedule not published"}
+              </Typography>
               {schedule && (
                 <Typography as="p" variant="caption" tone="muted">
                   {time(schedule.start)} – {time(schedule.end)} Pacific
@@ -66,11 +110,15 @@ export function LearningOfferingCard({ offering, status, actions, headerActions,
         <Stack gap="compact">
           <Inline align="start" wrap={false}>
             <ProductIcon name="class" />
-            <Typography as="p" variant="body">{offering.delivery} · <strong>Free</strong></Typography>
+            <Typography as="p" variant="body">
+              {offering.delivery} · <strong>Free</strong>
+            </Typography>
           </Inline>
           <Inline align="start" wrap={false}>
             <ProductIcon name="site" />
-            <Typography as="p" variant="body"><RecordAttribution {...attribution.site} /></Typography>
+            <Typography as="p" variant="body">
+              <RecordAttribution {...attribution.site} />
+            </Typography>
           </Inline>
           {faculty.length > 0 && (
             <Inline align="start" wrap={false}>
@@ -141,7 +189,15 @@ export function CommunityInstitutionCard({ id }: { id: string }) {
       title={institution.name}
       href={publicInstitutionHref(institution.name)}
       subtitle={institution.kind}
-      leading={<Avatar name={institution.name} photoSrc={brand.imageSrc} shape="square" photoFit="contain" fallbackIcon="organization" />}
+      leading={
+        <Avatar
+          name={institution.name}
+          photoSrc={brand.imageSrc}
+          shape="square"
+          photoFit="contain"
+          fallbackIcon="organization"
+        />
+      }
       meta={institution.offerings.length + " public classes"}
     >
       {publicInstitutionEditorial(id)?.about ?? institution.kind}
@@ -168,8 +224,23 @@ export function CommunitySiteCard({ id, website }: { id: string; website?: Websi
   );
 }
 
-export function CommunityEventCard({ event, href, reason }: {
-  event: { title: string; type: string; description: string; date: string; start: string; end: string; location: string; siteId?: string; publicSiteId?: string; status?: string };
+export function CommunityEventCard({
+  event,
+  href,
+  reason,
+}: {
+  event: {
+    title: string;
+    type: string;
+    description: string;
+    date: string;
+    start: string;
+    end: string;
+    location: string;
+    siteId?: string;
+    publicSiteId?: string;
+    status?: string;
+  };
   href: string;
   reason?: string;
 }) {
@@ -182,7 +253,11 @@ export function CommunityEventCard({ event, href, reason }: {
       href={href}
       leading={<Avatar name={event.title} shape="square" fallbackIcon="calendar" />}
       subtitle={site && <RecordAttribution {...site} />}
-      status={<StatusBadge tone={event.status === "cancelled" ? "danger" : event.status === "completed" ? "success" : "info"}>{event.status ? event.status.charAt(0).toUpperCase() + event.status.slice(1) : "Published"}</StatusBadge>}
+      status={
+        <StatusBadge tone={event.status === "cancelled" ? "danger" : event.status === "completed" ? "success" : "info"}>
+          {event.status ? event.status.charAt(0).toUpperCase() + event.status.slice(1) : "Published"}
+        </StatusBadge>
+      }
       facts={[
         { label: "When", value: event.date + " · " + event.start + "–" + event.end + " Pacific" },
         { label: "Where", value: event.location },

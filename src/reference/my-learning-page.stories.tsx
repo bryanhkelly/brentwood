@@ -40,11 +40,43 @@ function Example() {
     <>
       <MyLearningPage
         classes={classes}
-        achievements={<CredentialCollection records={[
-          { id: "budget", title: "Budgeting and saving", kind: "digital_badge", motif: "finance", issuer: "Community Learning Network", period: "December 2026", status: { label: "Confirmed", tone: "success" }, openAllowed: true },
-          { id: "digital", title: "Digital confidence", kind: "digital_badge", motif: "technology", issuer: "Community Learning Network", period: "December 2026", status: { label: "Confirmed", tone: "success" }, openAllowed: true },
-          { id: "wellness", title: "Community wellness", kind: "completion_certificate", motif: "community", issuer: "Community University", period: "December 2026", status: { label: "Confirmed", tone: "success" }, openAllowed: true },
-        ]} recordHref={(id) => "#" + id} />}
+        achievements={
+          <CredentialCollection
+            records={[
+              {
+                id: "budget",
+                title: "Budgeting and saving",
+                kind: "digital_badge",
+                motif: "finance",
+                issuer: "Community Learning Network",
+                period: "December 2026",
+                status: { label: "Confirmed", tone: "success" },
+                openAllowed: true,
+              },
+              {
+                id: "digital",
+                title: "Digital confidence",
+                kind: "digital_badge",
+                motif: "technology",
+                issuer: "Community Learning Network",
+                period: "December 2026",
+                status: { label: "Confirmed", tone: "success" },
+                openAllowed: true,
+              },
+              {
+                id: "wellness",
+                title: "Community wellness",
+                kind: "completion_certificate",
+                motif: "community",
+                issuer: "Community University",
+                period: "December 2026",
+                status: { label: "Confirmed", tone: "success" },
+                openAllowed: true,
+              },
+            ]}
+            recordHref={(id) => "#" + id}
+          />
+        }
         onOpen={setOpen}
         relatedNavigation={
           <Button variant="outline" asChild>
@@ -75,7 +107,9 @@ export const Interactive: Story = {
     await expect(credentialCards).toHaveLength(3);
     const cardBounds = Array.from(credentialCards, (card) => card.getBoundingClientRect());
     for (const bounds of cardBounds) {
-      await expect(bounds.width).toBeLessThanOrEqual(18 * Number.parseFloat(getComputedStyle(document.documentElement).fontSize) + 1);
+      await expect(bounds.width).toBeLessThanOrEqual(
+        18 * Number.parseFloat(getComputedStyle(document.documentElement).fontSize) + 1,
+      );
       await expect(Math.abs(bounds.height - cardBounds[0]!.height)).toBeLessThanOrEqual(1);
     }
     for (const card of credentialCards) {
@@ -100,9 +134,24 @@ export const CredentialExceptions: Story = {
     <CredentialCollection
       records={[
         { id: "earned", title: "Earned badge", period: "December 2026", status: { label: "Issued", tone: "success" } },
-        { id: "revoked", title: "Revoked badge", period: "December 2026", status: { label: "Revoked", tone: "danger" } },
-        { id: "expired", title: "Expired certificate", period: "December 2026", status: { label: "Expired", tone: "neutral" } },
-        { id: "superseded", title: "Superseded certificate", period: "December 2026", status: { label: "Superseded", tone: "neutral" } },
+        {
+          id: "revoked",
+          title: "Revoked badge",
+          period: "December 2026",
+          status: { label: "Revoked", tone: "danger" },
+        },
+        {
+          id: "expired",
+          title: "Expired certificate",
+          period: "December 2026",
+          status: { label: "Expired", tone: "neutral" },
+        },
+        {
+          id: "superseded",
+          title: "Superseded certificate",
+          period: "December 2026",
+          status: { label: "Superseded", tone: "neutral" },
+        },
       ]}
     />
   ),
@@ -133,7 +182,14 @@ export const FeaturedLearning: Story = {
       href: "#workshop",
       resumeHref: "#workshop-lesson",
     };
-    return <MyLearningPage classes={[featured, secondary, classes[2]!]} resume={featured} sections={[]} onOpen={() => undefined} />;
+    return (
+      <MyLearningPage
+        classes={[featured, secondary, classes[2]!]}
+        resume={featured}
+        sections={[]}
+        onOpen={() => undefined}
+      />
+    );
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -142,7 +198,10 @@ export const FeaturedLearning: Story = {
     await expect(within(hero).getByRole("link", { name: "Continue learning" })).toHaveAttribute("href", "#lesson");
     await expect(within(hero).getByRole("link", { name: "Jordan Williams" })).toHaveAttribute("href", "#instructor");
     await expect(canvas.getByRole("heading", { name: "Other classes in progress" })).toBeVisible();
-    await expect(canvas.getByRole("link", { name: /Continue.*Introduction to AI/ })).toHaveAttribute("href", "#workshop-lesson");
+    await expect(canvas.getByRole("link", { name: /Continue.*Introduction to AI/ })).toHaveAttribute(
+      "href",
+      "#workshop-lesson",
+    );
     await expect(canvas.queryByRole("link", { name: /Continue.*AI & Digital Skills/ })).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("tab", { name: "Classes", exact: true }));
     await expect(canvas.getByRole("button", { name: "Open class AI & Digital Skills" })).toBeVisible();

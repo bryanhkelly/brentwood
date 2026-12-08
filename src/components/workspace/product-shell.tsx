@@ -410,10 +410,13 @@ export function ProductShell({
     mobileId = useId(),
     contentId = useId();
   const [dockTarget, setDockTarget] = useState<HTMLDivElement | null>(null);
-  const dockRef = useCallback((node: HTMLDivElement | null) => {
-    setDockTarget(node);
-    assignSupportPanelRef(supportPanelRef, node);
-  }, [supportPanelRef]);
+  const dockRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      setDockTarget(node);
+      assignSupportPanelRef(supportPanelRef, node);
+    },
+    [supportPanelRef],
+  );
   const contentRef = useRef<HTMLDivElement>(null);
   const shellRef = useRef<HTMLDivElement>(null);
   const topbarRef = useRef<HTMLElement>(null);
@@ -558,15 +561,15 @@ export function ProductShell({
         {systemAnnouncements && <SystemAnnouncementChannel {...systemAnnouncements} />}
         <div className="flex min-w-0 flex-col xl:flex-row">
           <div
-              ref={dockRef}
-              data-support-panel-size={supportPanelSize}
-              className={cn(
-                "empty:hidden min-w-0",
-                supportPanelExpanded
-                  ? "w-full flex-1"
-                  : "border-b border-border bg-card xl:order-2 xl:sticky xl:top-[var(--product-header-height)] xl:max-h-[calc(100dvh-var(--product-header-height))] xl:w-80 xl:shrink-0 xl:self-start xl:overflow-y-auto xl:border-b-0 xl:border-s",
-              )}
-            />
+            ref={dockRef}
+            data-support-panel-size={supportPanelSize}
+            className={cn(
+              "empty:hidden min-w-0",
+              supportPanelExpanded
+                ? "w-full flex-1"
+                : "border-b border-border bg-card xl:order-2 xl:sticky xl:top-[var(--product-header-height)] xl:max-h-[calc(100dvh-var(--product-header-height))] xl:w-80 xl:shrink-0 xl:self-start xl:overflow-y-auto xl:border-b-0 xl:border-s",
+            )}
+          />
           <div
             ref={contentRef}
             id={contentId}
@@ -575,7 +578,13 @@ export function ProductShell({
             hidden={supportPanelExpanded}
             className="min-w-0 flex-1 focus:outline-none"
           >
-            <SupplementalPanelContext.Provider value={{target:dockTarget,occupied:supportPanelOccupied||supportPanelExpanded,request:()=>onSupportPanelRequest?.()}}>
+            <SupplementalPanelContext.Provider
+              value={{
+                target: dockTarget,
+                occupied: supportPanelOccupied || supportPanelExpanded,
+                request: () => onSupportPanelRequest?.(),
+              }}
+            >
               <HomePresentationContext.Provider value={homePresentation}>{children}</HomePresentationContext.Provider>
             </SupplementalPanelContext.Provider>
           </div>

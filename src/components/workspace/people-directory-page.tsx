@@ -41,12 +41,22 @@ export function PeopleDirectoryPage({ table, overlays, enableCardView = false, .
     <DirectoryPage {...page} titleId={titleId}>
       {canBrowseCards && (
         <Inline>
-          <Button size="sm" variant="outline" aria-pressed={!showCards} onClick={() => setView("list")}>List view</Button>
-          <Button size="sm" variant="outline" aria-pressed={showCards} onClick={() => setView("cards")}>Card view</Button>
+          <Button size="sm" variant="outline" aria-pressed={!showCards} onClick={() => setView("list")}>
+            List view
+          </Button>
+          <Button size="sm" variant="outline" aria-pressed={showCards} onClick={() => setView("cards")}>
+            Card view
+          </Button>
         </Inline>
       )}
       {showCards ? (
-        <QueryState loading={table.loading} error={table.error} onRetry={table.onRetry} isEmpty={!table.rows.length} empty={table.empty}>
+        <QueryState
+          loading={table.loading}
+          error={table.error}
+          onRetry={table.onRetry}
+          isEmpty={!table.rows.length}
+          empty={table.empty}
+        >
           <Stack>
             <Grid columns={3} aria-label="People profiles">
               {table.rows.map((row) => (
@@ -69,66 +79,66 @@ export function PeopleDirectoryPage({ table, overlays, enableCardView = false, .
           </Stack>
         </QueryState>
       ) : (
-      <DirectoryTable
-        {...table}
-        rowKey={(row) => row.id}
-        rowActionsPresentation="menu"
-        rowActionLabel={(row) => "Actions for " + row.name}
-        columns={[
-          {
-            id: "name",
-            title: "Person",
-            sortable: true,
-            render: (row) => (
-              <Inline wrap={false} gap="standard">
-                {row.profileHref ? (
-                  <Link variant="entity" href={row.profileHref} aria-label={"View profile for " + row.name}>
-                    <Avatar name={row.name} photoSrc={row.photoSrc} />
-                  </Link>
-                ) : (
-                  <Avatar name={row.name} photoSrc={row.photoSrc} />
-                )}
-                <Stack gap="none" className="min-w-0">
+        <DirectoryTable
+          {...table}
+          rowKey={(row) => row.id}
+          rowActionsPresentation="menu"
+          rowActionLabel={(row) => "Actions for " + row.name}
+          columns={[
+            {
+              id: "name",
+              title: "Person",
+              sortable: true,
+              render: (row) => (
+                <Inline wrap={false} gap="standard">
                   {row.profileHref ? (
-                    <Link variant="entity" href={row.profileHref}>
-                      {row.name}
+                    <Link variant="entity" href={row.profileHref} aria-label={"View profile for " + row.name}>
+                      <Avatar name={row.name} photoSrc={row.photoSrc} />
                     </Link>
                   ) : (
-                    <Typography as="span" className="font-semibold">
-                      {row.name}
-                    </Typography>
+                    <Avatar name={row.name} photoSrc={row.photoSrc} />
                   )}
-                  {row.secondary && (
-                    <Typography as="span" variant="caption" tone="muted">
-                      {row.secondary}
-                    </Typography>
-                  )}
-                </Stack>
-              </Inline>
-            ),
-          },
-          { id: "role", title: "Role", sortable: true, render: (row) => row.role },
-          {
-            id: "scope",
-            title: "Scope",
-            sortable: true,
-            render: (row) =>
-              row.scopeHref ? (
-                <Link variant="entity" href={row.scopeHref}>
-                  {row.scope}
-                </Link>
-              ) : (
-                row.scope
+                  <Stack gap="none" className="min-w-0">
+                    {row.profileHref ? (
+                      <Link variant="entity" href={row.profileHref}>
+                        {row.name}
+                      </Link>
+                    ) : (
+                      <Typography as="span" className="font-semibold">
+                        {row.name}
+                      </Typography>
+                    )}
+                    {row.secondary && (
+                      <Typography as="span" variant="caption" tone="muted">
+                        {row.secondary}
+                      </Typography>
+                    )}
+                  </Stack>
+                </Inline>
               ),
-          },
-          {
-            id: "status",
-            title: "Status",
-            sortable: true,
-            render: (row) => row.status && <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>,
-          },
-        ]}
-      />
+            },
+            { id: "role", title: "Role", sortable: true, render: (row) => row.role },
+            {
+              id: "scope",
+              title: "Scope",
+              sortable: true,
+              render: (row) =>
+                row.scopeHref ? (
+                  <Link variant="entity" href={row.scopeHref}>
+                    {row.scope}
+                  </Link>
+                ) : (
+                  row.scope
+                ),
+            },
+            {
+              id: "status",
+              title: "Status",
+              sortable: true,
+              render: (row) => row.status && <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>,
+            },
+          ]}
+        />
       )}
       {overlays}
     </DirectoryPage>

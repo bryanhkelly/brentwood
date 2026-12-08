@@ -77,7 +77,10 @@ export function StaffHome({
         metrics: [
           { label: "Enrolled learners", value: learners.length },
           { label: "Attendance outcomes recorded", value: recorded + " of " + learners.length },
-          { label: "Open class work", value: teachingWork(state, "teaching").filter((work) => work.classId === pilotClass.id).length },
+          {
+            label: "Open class work",
+            value: teachingWork(state, "teaching").filter((work) => work.classId === pilotClass.id).length,
+          },
         ],
         status: { label: "Scheduled", tone: "neutral" },
         actionLabel: "Open class",
@@ -300,7 +303,9 @@ export function StaffClass({
       }}
       overviewContent={
         <Stack>
-          {!facilitator && <InstructionalIntelligencePanel state={state} teachingRole="teaching" classId={pilotClass.id} expanded />}
+          {!facilitator && (
+            <InstructionalIntelligencePanel state={state} teachingRole="teaching" classId={pilotClass.id} expanded />
+          )}
           <Panel title="Next session" description="Digital evidence">
             <Button variant="outline" onClick={() => setTab("attendance")}>
               Open attendance

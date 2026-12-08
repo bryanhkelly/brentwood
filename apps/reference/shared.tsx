@@ -169,18 +169,33 @@ export function SharedExperience({
           <Link href={"#" + back}>Back to records</Link>
           {record ? (
             <Panel title="Record details">
-              <RecordFacts items={[
-                { label: "Period", value: record.period },
-                { label: "Description", value: record.detail ?? "Fictional reference record" },
-                { label: "Status", value: record.status.label },
-                ...(record.result ? [{ label: "Result", value: record.result }] : []),
-                ...(assessment && persona === "dashboard" ? [{
-                  label: "Learning activity",
-                  value: <Link variant="entity" href={"#" + classPath("demo-secondary", { lesson: demoLessonId(assessment.lesson) })}>{assessment.lesson}</Link>,
-                }] : []),
-              ]} />
+              <RecordFacts
+                items={[
+                  { label: "Period", value: record.period },
+                  { label: "Description", value: record.detail ?? "Fictional reference record" },
+                  { label: "Status", value: record.status.label },
+                  ...(record.result ? [{ label: "Result", value: record.result }] : []),
+                  ...(assessment && persona === "dashboard"
+                    ? [
+                        {
+                          label: "Learning activity",
+                          value: (
+                            <Link
+                              variant="entity"
+                              href={"#" + classPath("demo-secondary", { lesson: demoLessonId(assessment.lesson) })}
+                            >
+                              {assessment.lesson}
+                            </Link>
+                          ),
+                        },
+                      ]
+                    : []),
+                ]}
+              />
             </Panel>
-          ) : <Notice tone="attention">This record is not available in your workspace.</Notice>}
+          ) : (
+            <Notice tone="attention">This record is not available in your workspace.</Notice>
+          )}
         </Stack>
       </PageFrame>
     );

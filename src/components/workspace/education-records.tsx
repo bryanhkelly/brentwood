@@ -447,7 +447,12 @@ export function LearningCredentialCard({
       <Stack>
         {credential.state !== "pending" && (
           <Inline justify="center">
-            <CredentialArtwork kind={credential.kind} motif={credential.motif} imageSrc={credential.artworkSrc} size="hero" />
+            <CredentialArtwork
+              kind={credential.kind}
+              motif={credential.motif}
+              imageSrc={credential.artworkSrc}
+              size="hero"
+            />
           </Inline>
         )}
         <Inline justify="between" align="start">

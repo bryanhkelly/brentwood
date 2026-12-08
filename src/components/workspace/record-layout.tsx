@@ -338,13 +338,22 @@ export function EntityCard(props: EntityCardProps) {
         {leading && <div className="shrink-0 self-start">{leading}</div>}
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <div className="min-w-0">
-            <Typography as={Heading} variant="subheading">{title}</Typography>
+            <Typography as={Heading} variant="subheading">
+              {title}
+            </Typography>
             {subtitle && <div className="mt-0.5 text-xs text-muted-foreground">{subtitle}</div>}
           </div>
           {children}
-          {meta && <Typography as="p" variant="caption" tone="muted">{meta}</Typography>}
+          {meta && (
+            <Typography as="p" variant="caption" tone="muted">
+              {meta}
+            </Typography>
+          )}
         </div>
-        <ChevronRight aria-hidden="true" className="size-5 shrink-0 self-center text-muted-foreground group-hover:text-primary" />
+        <ChevronRight
+          aria-hidden="true"
+          className="size-5 shrink-0 self-center text-muted-foreground group-hover:text-primary"
+        />
       </>
     );
     const cardClassName = cn(
@@ -352,12 +361,13 @@ export function EntityCard(props: EntityCardProps) {
       className,
     );
     if (props.renderLink) return props.renderLink({ className: cardClassName, children: body });
-    if (props.href) return (
-      <a href={props.href} className={cardClassName} data-entity-card="compact">
-        <span className="sr-only">{openLabel} </span>
-        {body}
-      </a>
-    );
+    if (props.href)
+      return (
+        <a href={props.href} className={cardClassName} data-entity-card="compact">
+          <span className="sr-only">{openLabel} </span>
+          {body}
+        </a>
+      );
     throw new Error("Compact EntityCard requires either href or renderLink.");
   }
   if (props.presentation === "rich" && !props.renderLink) {
@@ -373,20 +383,38 @@ export function EntityCard(props: EntityCardProps) {
         {props.coverImageSrc && (
           <img src={props.coverImageSrc} alt="" className="aspect-[3/1] w-full border-b border-border object-cover" />
         )}
-        {props.visual && <div className="flex justify-center border-b border-border/70 bg-muted/30 px-4 py-5">{props.visual}</div>}
+        {props.visual && (
+          <div className="flex justify-center border-b border-border/70 bg-muted/30 px-4 py-5">{props.visual}</div>
+        )}
         <div className={cn("flex min-w-0 flex-1 flex-col gap-3", props.density === "compact" ? "p-3" : "p-4 sm:p-5")}>
           {!cardNavigation && props.headerActions && (
             <div className="flex min-w-0 flex-wrap items-center justify-between gap-1">
-              {props.eyebrow ? <Typography as="p" variant="caption" tone="muted">{props.eyebrow}</Typography> : <span />}
+              {props.eyebrow ? (
+                <Typography as="p" variant="caption" tone="muted">
+                  {props.eyebrow}
+                </Typography>
+              ) : (
+                <span />
+              )}
               <div className="ml-auto flex items-center gap-1">{props.headerActions}</div>
             </div>
           )}
           <div className="flex min-w-0 items-start gap-3">
             {leading && <div className="shrink-0">{leading}</div>}
             <div className="min-w-0 flex-1 wrap-break-word">
-              {props.eyebrow && (cardNavigation || !props.headerActions) && <Typography as="p" variant="caption" tone="muted">{props.eyebrow}</Typography>}
+              {props.eyebrow && (cardNavigation || !props.headerActions) && (
+                <Typography as="p" variant="caption" tone="muted">
+                  {props.eyebrow}
+                </Typography>
+              )}
               <Typography as={Heading} variant="subheading">
-                {props.href && !cardNavigation ? <Link variant="entity" href={props.href}>{title}</Link> : title}
+                {props.href && !cardNavigation ? (
+                  <Link variant="entity" href={props.href}>
+                    {title}
+                  </Link>
+                ) : (
+                  title
+                )}
               </Typography>
               {subtitle && <div className="mt-1 text-sm leading-5 text-muted-foreground">{subtitle}</div>}
             </div>
@@ -400,7 +428,14 @@ export function EntityCard(props: EntityCardProps) {
               <ChevronRight aria-hidden="true" className="size-5 text-muted-foreground group-hover:text-primary" />
             </div>
           )}
-          {!cardNavigation && props.actions && <div data-entity-card-actions="" className="mt-auto flex min-w-0 flex-wrap items-center justify-end gap-2 border-t border-border/70 pt-3">{props.actions}</div>}
+          {!cardNavigation && props.actions && (
+            <div
+              data-entity-card-actions=""
+              className="mt-auto flex min-w-0 flex-wrap items-center justify-end gap-2 border-t border-border/70 pt-3"
+            >
+              {props.actions}
+            </div>
+          )}
         </div>
       </>
     );
@@ -410,7 +445,9 @@ export function EntityCard(props: EntityCardProps) {
         {body}
       </a>
     ) : (
-      <article data-entity-card="rich" className={cardClassName}>{body}</article>
+      <article data-entity-card="rich" className={cardClassName}>
+        {body}
+      </article>
     );
   }
   const body = (

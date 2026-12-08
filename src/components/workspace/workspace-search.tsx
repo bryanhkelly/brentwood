@@ -179,7 +179,12 @@ export function WorkspaceSearchDialog({
                       >
                         <div className="flex min-w-0 items-center gap-3">
                           {item.identity && (
-                            <Avatar name={item.label} photoSrc={item.identity.imageSrc} shape={item.identity.shape ?? "square"} fallbackIcon={item.identity.kind} />
+                            <Avatar
+                              name={item.label}
+                              photoSrc={item.identity.imageSrc}
+                              shape={item.identity.shape ?? "square"}
+                              fallbackIcon={item.identity.kind}
+                            />
                           )}
                           <div className="min-w-0 flex-1">
                             <span className="block font-semibold">{item.label}</span>

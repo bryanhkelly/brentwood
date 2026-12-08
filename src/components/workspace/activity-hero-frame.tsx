@@ -22,7 +22,10 @@ export function ActivityHeroFrame({
     >
       <div className="flex min-w-0 flex-wrap items-stretch">
         <div className="relative isolate flex min-w-0 flex-[2_1_26rem] flex-col justify-between gap-6 bg-editorial-surface p-5 sm:p-8">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-br from-primary/5 to-transparent" />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-br from-primary/5 to-transparent"
+          />
           {primary}
         </div>
         {context && (

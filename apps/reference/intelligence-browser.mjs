@@ -24,7 +24,19 @@ export async function verifyIntelligence(page, origin, verifySurface) {
     ["/platform/accounts", "Reference role-grant registry", "Role grants by state"],
   ]) {
     await go(path);
-    if (["/", "/adult", "/older-adult", "/family", "/teaching", "/teaching/practice", "/facilitation", "/registrar", "/site-overview"].includes(path)) {
+    if (
+      [
+        "/",
+        "/adult",
+        "/older-adult",
+        "/family",
+        "/teaching",
+        "/teaching/practice",
+        "/facilitation",
+        "/registrar",
+        "/site-overview",
+      ].includes(path)
+    ) {
       const grid = report.locator(".can-dashboard-grid[data-composition=primary]").first();
       await grid.waitFor();
       const primary = grid.locator("[data-dashboard-primary]");
@@ -35,13 +47,28 @@ export async function verifyIntelligence(page, origin, verifySurface) {
       const desktop = await grid.evaluate((element) => {
         const main = element.querySelector("[data-dashboard-primary]").getBoundingClientRect();
         const side = element.querySelector("[data-dashboard-rail]").getBoundingClientRect();
-        return { main: main.width, side: side.width, aligned: Math.abs(main.top - side.top) < 2, separate: side.left >= main.right };
+        return {
+          main: main.width,
+          side: side.width,
+          aligned: Math.abs(main.top - side.top) < 2,
+          separate: side.left >= main.right,
+        };
       });
       assert.ok(desktop.aligned && desktop.separate, path + " desktop columns");
-      assert.ok(desktop.main / (desktop.main + desktop.side) >= 0.65 && desktop.main / (desktop.main + desktop.side) <= 0.76, path + " primary width");
-      if (["/", "/family", "/teaching", "/teaching/practice", "/facilitation", "/registrar", "/site-overview"].includes(path)) {
+      assert.ok(
+        desktop.main / (desktop.main + desktop.side) >= 0.65 && desktop.main / (desktop.main + desktop.side) <= 0.76,
+        path + " primary width",
+      );
+      if (
+        ["/", "/family", "/teaching", "/teaching/practice", "/facilitation", "/registrar", "/site-overview"].includes(
+          path,
+        )
+      ) {
         await rail.locator("[data-dashboard-tasks]").waitFor();
-        assert.ok(await rail.evaluate((element) => element.firstElementChild.hasAttribute("data-dashboard-tasks")), path + " tasks first");
+        assert.ok(
+          await rail.evaluate((element) => element.firstElementChild.hasAttribute("data-dashboard-tasks")),
+          path + " tasks first",
+        );
       }
       if (path === "/teaching") await primary.locator("[data-teaching-session-hero]").waitFor();
       if (["/", "/adult", "/older-adult"].includes(path)) await primary.locator("[data-learner-resume-hero]").waitFor();
@@ -116,12 +143,22 @@ export async function verifyIntelligence(page, origin, verifySurface) {
 
   await go("/intelligence");
   await heading("National executive overview").waitFor();
-  assert.equal(await report.locator("header").filter({ has: heading("National executive overview") }).getByRole("button").count(), 0);
+  assert.equal(
+    await report
+      .locator("header")
+      .filter({ has: heading("National executive overview") })
+      .getByRole("button")
+      .count(),
+    0,
+  );
   await heading("Participation and reviewed outcomes").waitFor();
   await heading("Current participation").waitFor();
   const nationalNav = report.getByRole("navigation", { name: "Intelligence reports" });
   await nationalNav.getByRole("button", { name: "Overview", exact: true }).waitFor();
-  assert.equal(await nationalNav.getByRole("button", { name: "Overview", exact: true }).getAttribute("aria-current"), "page");
+  assert.equal(
+    await nationalNav.getByRole("button", { name: "Overview", exact: true }).getAttribute("aria-current"),
+    "page",
+  );
   await page.getByRole("combobox", { name: "Reporting period" }).selectOption("3");
   await report.getByText("2026-09 to 2026-11", { exact: false }).first().waitFor();
   await page.getByRole("combobox", { name: "Reporting period" }).selectOption("6");

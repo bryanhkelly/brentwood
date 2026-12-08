@@ -127,7 +127,9 @@ export function LearningPreferenceRegistration({
   if (profile?.preferenceSetup) return <Button onClick={() => onRegister()}>Confirm free registration</Button>;
   return (
     <>
-      <Button aria-haspopup="dialog" onClick={() => setEditing(true)}>Continue to registration</Button>
+      <Button aria-haspopup="dialog" onClick={() => setEditing(true)}>
+        Continue to registration
+      </Button>
       <Modal open={editing} onClose={() => setEditing(false)} label="Make learning personal" dismissOnBackdrop={false}>
         <Surface padding="relaxed">
           <Stack gap="relaxed">

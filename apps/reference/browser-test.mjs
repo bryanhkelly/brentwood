@@ -40,7 +40,15 @@ try {
   const homeHtml = await (await fetch(origin)).text();
   assert.match(homeHtml, /property="og:image" content="https?:\/\/[^"]+\/social\/application\.png"/);
   assert.match(homeHtml, /name="twitter:card" content="summary_large_image"/);
-  for (const id of ["demo-finance", "demo-technology", "demo-community", "demo-shcu-digital", "demo-ira-rollovers", "demo-social-security", "demo-online-safety"]) {
+  for (const id of [
+    "demo-finance",
+    "demo-technology",
+    "demo-community",
+    "demo-shcu-digital",
+    "demo-ira-rollovers",
+    "demo-social-security",
+    "demo-online-safety",
+  ]) {
     const response = await fetch(origin + "/share/classes/" + id + "/");
     assert.ok(response.ok);
     const html = await response.text();
@@ -92,40 +100,66 @@ try {
   await page.waitForURL(origin + "/#/community/classes/demo-shcu-digital");
   await page.getByRole("heading", { name: "Digital Skills & AI Foundations", exact: true }).waitFor();
   await verifySurface("public-shcu-class", false);
-  await page.getByRole("region", { name: "Your instructor" }).getByRole("link", { name: "Maya Thompson", exact: true }).waitFor();
-  await page.getByRole("region", { name: "About the provider" }).getByRole("heading", { name: "South Hayward Community University", exact: true }).waitFor();
+  await page
+    .getByRole("region", { name: "Your instructor" })
+    .getByRole("link", { name: "Maya Thompson", exact: true })
+    .waitFor();
+  await page
+    .getByRole("region", { name: "About the provider" })
+    .getByRole("heading", { name: "South Hayward Community University", exact: true })
+    .waitFor();
   assert.equal(await page.locator('[data-entity-card="rich"] a a').count(), 0);
   await page.getByRole("button", { name: "Back", exact: true }).waitFor();
   await page.getByRole("heading", { name: "About this class", exact: true }).waitFor();
-  await page.getByRole("complementary", { name: "Registration and schedule", exact: true }).getByText("Free", { exact: true }).waitFor();
+  await page
+    .getByRole("complementary", { name: "Registration and schedule", exact: true })
+    .getByText("Free", { exact: true })
+    .waitFor();
   assert.equal(await page.getByRole("button", { name: "Return", exact: true }).count(), 0);
   await page.getByRole("button", { name: "Share class", exact: true }).click();
   await page.getByRole("dialog", { name: "Share class", exact: true }).waitFor();
-  assert.equal(await page.getByRole("textbox", { name: "Public class link" }).inputValue(), origin + "/share/classes/demo-shcu-digital/");
-  await page.getByRole("img", { name: "Digital Skills & AI Foundations — South Hayward Community University" }).waitFor();
+  assert.equal(
+    await page.getByRole("textbox", { name: "Public class link" }).inputValue(),
+    origin + "/share/classes/demo-shcu-digital/",
+  );
+  await page
+    .getByRole("img", { name: "Digital Skills & AI Foundations — South Hayward Community University" })
+    .waitFor();
   await page.getByRole("button", { name: "Close share dialog", exact: true }).click();
   await page.setViewportSize({ width: 320, height: 900 });
   await verifySurface("public-shcu-class-mobile", false);
   await page.setViewportSize({ width: 1440, height: 900 });
   assert.equal(await page.locator("[data-record-presentation=profile] img").count(), 3);
-  await page.locator("[data-record-presentation=profile]").getByRole("link", { name: "South Hayward Community University", exact: true }).click();
+  await page
+    .locator("[data-record-presentation=profile]")
+    .getByRole("link", { name: "South Hayward Community University", exact: true })
+    .click();
   await page.getByRole("heading", { name: "South Hayward Community University", exact: true }).waitFor();
   await verifySurface("public-shcu-institution", false);
   await page.getByRole("tab", { name: "Faculty", exact: true }).click();
   await page.getByRole("link", { name: /Maya Thompson/ }).click();
   await page.getByRole("heading", { name: "Maya Thompson", exact: true }).waitFor();
   await verifySurface("public-shcu-faculty", false);
-  await page.locator("[data-record-presentation=profile]").getByRole("link", { name: "South Hayward Community University", exact: true }).click();
+  await page
+    .locator("[data-record-presentation=profile]")
+    .getByRole("link", { name: "South Hayward Community University", exact: true })
+    .click();
   await page.getByRole("tab", { name: "Learning", exact: true }).click();
   await page.getByRole("link", { name: /Digital Confidence/ }).click();
   await page.getByRole("heading", { name: "Digital Confidence", exact: true }).waitFor();
   await verifySurface("public-shcu-program", false);
-  await page.locator("[data-record-presentation=profile]").getByRole("link", { name: "South Hayward Community University", exact: true }).click();
+  await page
+    .locator("[data-record-presentation=profile]")
+    .getByRole("link", { name: "South Hayward Community University", exact: true })
+    .click();
   await page.getByRole("tab", { name: "Overview", exact: true }).waitFor();
   await page.getByRole("link", { name: "SHCU reference site", exact: true }).first().click();
   await page.getByRole("heading", { name: "SHCU reference site", exact: true }).waitFor();
   await verifySurface("public-shcu-site", false);
-  await page.locator("[data-record-presentation=profile]").getByRole("link", { name: "South Hayward Community University", exact: true }).click();
+  await page
+    .locator("[data-record-presentation=profile]")
+    .getByRole("link", { name: "South Hayward Community University", exact: true })
+    .click();
   await page.getByRole("heading", { name: "South Hayward Community University", exact: true }).waitFor();
   await page.setViewportSize({ width: 320, height: 900 });
   await verifySurface("public-shcu-institution-mobile", false);
@@ -192,7 +226,11 @@ try {
       assert.equal(await day.getAttribute("aria-pressed"), "true");
       assert.match(await calendar.getByRole("link", { name: "View calendar" }).getAttribute("href"), /2026-12-08/);
     }
-    for (const [width, height, label] of [[1440, 900, "desktop"], [768, 1024, "tablet"], [390, 844, "mobile"]]) {
+    for (const [width, height, label] of [
+      [1440, 900, "desktop"],
+      [768, 1024, "tablet"],
+      [390, 844, "mobile"],
+    ]) {
       await page.setViewportSize({ width, height });
       await verifySurface("home-consistency-" + persona + "-" + label);
     }
@@ -217,7 +255,10 @@ try {
       assert.equal(await card.getByRole("link", { name: /^(Register|Enroll|Apply)$/ }).count(), 1);
       assert.equal(await card.locator("a a, a button").count(), 0);
       assert.equal(await card.locator('[data-entity-card="rich"]').count(), 1);
-      assert.equal(await card.locator("[data-entity-card-actions]").evaluate((node) => getComputedStyle(node).justifyContent), "flex-end");
+      assert.equal(
+        await card.locator("[data-entity-card-actions]").evaluate((node) => getComputedStyle(node).justifyContent),
+        "flex-end",
+      );
     }
     if (route === "/adult") {
       const first = classCards.first();
@@ -240,7 +281,9 @@ try {
     await page.getByRole("heading", { name: "My Learning", exact: true }).waitFor();
     if (route === "/adult") {
       const recommendations = page.getByRole("region", { name: "Recommended for you", exact: true });
-      const workshop = recommendations.getByRole("article").filter({ has: page.getByRole("heading", { name: "Understanding IRA Rollovers", exact: true }) });
+      const workshop = recommendations
+        .getByRole("article")
+        .filter({ has: page.getByRole("heading", { name: "Understanding IRA Rollovers", exact: true }) });
       await workshop.waitFor();
       const save = workshop.getByRole("button", { name: "Save for later", exact: true });
       const share = workshop.getByRole("button", { name: "Share class", exact: true });
@@ -248,7 +291,10 @@ try {
       await share.waitFor();
       assert.equal((await save.textContent()).trim(), "");
       assert.equal((await share.textContent()).trim(), "");
-      assert.equal(await workshop.getByRole("link", { name: "Register", exact: true }).getAttribute("href"), await workshop.getByRole("link", { name: "Understanding IRA Rollovers", exact: true }).getAttribute("href"));
+      assert.equal(
+        await workshop.getByRole("link", { name: "Register", exact: true }).getAttribute("href"),
+        await workshop.getByRole("link", { name: "Understanding IRA Rollovers", exact: true }).getAttribute("href"),
+      );
       await save.click();
       const unsave = workshop.getByRole("button", { name: "Remove saved class", exact: true });
       await unsave.waitFor();
@@ -263,10 +309,16 @@ try {
       await verifySurface("my-learning-achievements");
       await badge.click();
       await page.getByRole("heading", { name: "Budgeting and saving", exact: true, level: 1 }).waitFor();
-      await page.getByRole("region", { name: "About this achievement" }).getByText("Budget planning", { exact: true }).waitFor();
+      await page
+        .getByRole("region", { name: "About this achievement" })
+        .getByText("Budget planning", { exact: true })
+        .waitFor();
       await page.getByRole("region", { name: "How this was earned" }).getByText("Budgeting", { exact: true }).waitFor();
       await page.getByRole("region", { name: "How this was earned" }).getByText("Saving", { exact: true }).waitFor();
-      await page.getByRole("region", { name: "Related achievements" }).getByRole("link", { name: "Financial Wellness", exact: true }).waitFor();
+      await page
+        .getByRole("region", { name: "Related achievements" })
+        .getByRole("link", { name: "Financial Wellness", exact: true })
+        .waitFor();
       await page.getByText("Not available for this reference credential", { exact: true }).waitFor();
       await verifySurface("digital-badge-profile");
       await page.getByRole("button", { name: "Back to My Learning", exact: true }).click();

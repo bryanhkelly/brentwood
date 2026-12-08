@@ -18,7 +18,17 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
 const shortDate = (date: string) => dateFormat.format(new Date(date + "T12:00:00Z"));
 
 /** Home is a bounded, actionable preview of learning opportunities. Registration remains on the linked record. */
-export function AdultLearningRail({ state, persona, onToggle, internal }: { state: PilotState; persona: Persona; onToggle: (id: string) => void; internal?: InternalLearningShare }) {
+export function AdultLearningRail({
+  state,
+  persona,
+  onToggle,
+  internal,
+}: {
+  state: PilotState;
+  persona: Persona;
+  onToggle: (id: string) => void;
+  internal?: InternalLearningShare;
+}) {
   const placements = state.personalLearning[persona] ?? {};
   const profile = state.participantIntelligence[persona];
   const saved = state.savedLearning?.[persona] ?? [];
@@ -47,17 +57,40 @@ export function AdultLearningRail({ state, persona, onToggle, internal }: { stat
     .map((offering) => ({
       id: offering.id,
       title: offering.title,
-      leading: <Avatar name={offering.title} photoSrc={offeringProfileBrand(offering).imageSrc} shape="square" fallbackIcon="class" />,
+      leading: (
+        <Avatar
+          name={offering.title}
+          photoSrc={offeringProfileBrand(offering).imageSrc}
+          shape="square"
+          fallbackIcon="class"
+        />
+      ),
       subtitle: offering.organization,
-      description: shortDate(offering.schedule!.date) + " · " + time(offering.schedule!.start) + " Pacific · " + offering.delivery,
+      description:
+        shortDate(offering.schedule!.date) + " · " + time(offering.schedule!.start) + " Pacific · " + offering.delivery,
       meta: learningRecommendationReason(offering, placements, profile?.goals, profile),
       href: "#" + publicLearningPath(offering.id),
       primaryAction: (
         <Button asChild size="sm">
-          <Link variant="standalone" href={"#" + publicLearningPath(offering.id)}>{offering.admission === "application" ? "Apply" : offering.experienceProfile === "community-workshop" || offering.admission === "guardian" ? "Register" : "Enroll"}</Link>
+          <Link variant="standalone" href={"#" + publicLearningPath(offering.id)}>
+            {offering.admission === "application"
+              ? "Apply"
+              : offering.experienceProfile === "community-workshop" || offering.admission === "guardian"
+                ? "Register"
+                : "Enroll"}
+          </Link>
         </Button>
       ),
-      actions: <LearningActions id={offering.id} saved={saved.includes(offering.id)} onToggle={onToggle} internal={internal} iconOnly showDetails={false} />,
+      actions: (
+        <LearningActions
+          id={offering.id}
+          saved={saved.includes(offering.id)}
+          onToggle={onToggle}
+          internal={internal}
+          iconOnly
+          showDetails={false}
+        />
+      ),
     }));
   const events = discoverCommunityEvents(state.communityEvents, persona, referenceDate, profile)
     .slice(0, 1)
@@ -77,7 +110,11 @@ export function AdultLearningRail({ state, persona, onToggle, internal }: { stat
       </DashboardPanel>
       <DashboardPanel title="Discover learning" action={<Link href={"#" + routes.learning.path}>Explore</Link>}>
         <Stack gap="compact">
-          <DashboardPreviewList presentation="cards" items={[...classes, ...events]} emptyMessage="No upcoming opportunities to explore." />
+          <DashboardPreviewList
+            presentation="cards"
+            items={[...classes, ...events]}
+            emptyMessage="No upcoming opportunities to explore."
+          />
           <Link href={"#" + accountSectionPath("learning")}>
             {profile?.preferenceSetup ? "Edit learning interests" : "Personalize recommendations"}
           </Link>

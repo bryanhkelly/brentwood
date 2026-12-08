@@ -31,9 +31,22 @@ export function DashboardProgress({
   const progress = valid ? Math.min(100, Math.max(0, (value / max) * 100)) : 0;
   return (
     <div className={cn("min-w-0 space-y-2", className)}>
-      <div className={cn("flex items-center gap-3 text-xs", showLabel ? "justify-between" : size === "featured" ? "justify-start" : "justify-end")}>
+      <div
+        className={cn(
+          "flex items-center gap-3 text-xs",
+          showLabel ? "justify-between" : size === "featured" ? "justify-start" : "justify-end",
+        )}
+      >
         {showLabel && <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">{label}</span>}
-        <span data-progress-value="" className={cn("shrink-0 whitespace-nowrap tabular-nums", size === "featured" ? "text-3xl font-semibold leading-none tracking-tight text-foreground" : "text-muted-foreground")}>
+        <span
+          data-progress-value=""
+          className={cn(
+            "shrink-0 whitespace-nowrap tabular-nums",
+            size === "featured"
+              ? "text-3xl font-semibold leading-none tracking-tight text-foreground"
+              : "text-muted-foreground",
+          )}
+        >
           {valid ? `${Math.round(progress)}%` : strings.common.unavailable}
         </span>
       </div>
@@ -145,29 +158,32 @@ export function DashboardPreviewList({
         {emptyMessage}
       </p>
     );
-  if (presentation === "cards") return (
-    <ul className={cn("grid min-w-0 gap-3", className)}>
-      {items.map((item) => (
-        <li key={item.id} className="min-w-0" data-dashboard-preview="card">
-          <EntityCard
-            presentation="rich"
-            density="compact"
-            navigation={item.primaryAction || item.actions ? undefined : "card"}
-            title={item.title}
-            href={item.href}
-            leading={item.leading}
-            subtitle={item.subtitle}
-            status={item.status}
-            meta={item.meta}
-            headerActions={item.actions}
-            actions={item.primaryAction}
-          >
-            {item.description && <p className="bg-muted/50 px-2 py-1.5 text-xs font-medium text-foreground">{item.description}</p>}
-          </EntityCard>
-        </li>
-      ))}
-    </ul>
-  );
+  if (presentation === "cards")
+    return (
+      <ul className={cn("grid min-w-0 gap-3", className)}>
+        {items.map((item) => (
+          <li key={item.id} className="min-w-0" data-dashboard-preview="card">
+            <EntityCard
+              presentation="rich"
+              density="compact"
+              navigation={item.primaryAction || item.actions ? undefined : "card"}
+              title={item.title}
+              href={item.href}
+              leading={item.leading}
+              subtitle={item.subtitle}
+              status={item.status}
+              meta={item.meta}
+              headerActions={item.actions}
+              actions={item.primaryAction}
+            >
+              {item.description && (
+                <p className="bg-muted/50 px-2 py-1.5 text-xs font-medium text-foreground">{item.description}</p>
+              )}
+            </EntityCard>
+          </li>
+        ))}
+      </ul>
+    );
   return (
     <ul className={cn("min-w-0 divide-y divide-border", className)}>
       {items.map((item) => (
@@ -178,7 +194,9 @@ export function DashboardPreviewList({
           >
             {item.leading && <span className="shrink-0">{item.leading}</span>}
             <span className="min-w-0 flex-1">
-              <span className="block text-xs font-semibold group-hover:underline group-focus-visible:underline">{item.title}</span>
+              <span className="block text-xs font-semibold group-hover:underline group-focus-visible:underline">
+                {item.title}
+              </span>
               {item.description && <span className="mt-1 block text-xs text-muted-foreground">{item.description}</span>}
               {item.meta && <span className="mt-1 block text-2xs text-muted-foreground">{item.meta}</span>}
             </span>

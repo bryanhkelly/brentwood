@@ -144,33 +144,35 @@ export function SiteLeaderDashboardPage({
                 {related}
               </Stack>
             }
-            tasks={(tasks || snapshot.review) ? (
-              <Stack gap="standard">
-                {tasks}
-                {snapshot.review && (
-                  <DashboardPanel id="readiness" title="Attention and readiness">
-                    <Inline justify="between">
-                      <Stack gap="compact">
-                        <Typography as="h3" variant="subheading">
-                          {snapshot.review.title}
-                        </Typography>
-                        {snapshot.review.description && (
-                          <Typography as="p" tone="muted">
-                            {snapshot.review.description}
+            tasks={
+              tasks || snapshot.review ? (
+                <Stack gap="standard">
+                  {tasks}
+                  {snapshot.review && (
+                    <DashboardPanel id="readiness" title="Attention and readiness">
+                      <Inline justify="between">
+                        <Stack gap="compact">
+                          <Typography as="h3" variant="subheading">
+                            {snapshot.review.title}
                           </Typography>
+                          {snapshot.review.description && (
+                            <Typography as="p" tone="muted">
+                              {snapshot.review.description}
+                            </Typography>
+                          )}
+                        </Stack>
+                        <StatusBadge tone={snapshot.review.status.tone}>{snapshot.review.status.label}</StatusBadge>
+                        {onReview && (
+                          <Button variant="outline" onClick={onReview}>
+                            View readiness details
+                          </Button>
                         )}
-                      </Stack>
-                      <StatusBadge tone={snapshot.review.status.tone}>{snapshot.review.status.label}</StatusBadge>
-                      {onReview && (
-                        <Button variant="outline" onClick={onReview}>
-                          View readiness details
-                        </Button>
-                      )}
-                    </Inline>
-                  </DashboardPanel>
-                )}
-              </Stack>
-            ) : undefined}
+                      </Inline>
+                    </DashboardPanel>
+                  )}
+                </Stack>
+              ) : undefined
+            }
             rail={
               <DashboardPanel title="Today's schedule">
                 <DashboardTimeline entries={snapshot.schedule} />

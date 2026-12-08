@@ -248,7 +248,13 @@ export function HistoricalIntelligence({
   return (
     <>
       <ReportWorkspace
-        title={section === "programs" ? "Program comparison" : section === "cohorts" ? "Repeat participation" : "Participation trends"}
+        title={
+          section === "programs"
+            ? "Program comparison"
+            : section === "cohorts"
+              ? "Repeat participation"
+              : "Participation trends"
+        }
         eyebrow="Intelligence · fictional archive"
         scope={scope}
         period={period}
