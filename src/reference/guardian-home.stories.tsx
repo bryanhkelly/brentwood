@@ -186,3 +186,28 @@ export const StudentCards: Story = {
     await expect(students.getByRole("link", { name: /Maya Morgan/ })).toHaveAttribute("href", "#student-maya");
   },
 };
+
+export const StudentProfile: Story = {
+  render: () => (
+    <GuardianDashboardPage
+      profile
+      state={{
+        kind: "ready",
+        learner: {
+          name: "Alex Morgan",
+          currentLearning: "Digital information skills",
+          classes: 2,
+          attendance: "5 of 6",
+          upcoming: [],
+        },
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("main")).toHaveAccessibleName("Alex Morgan");
+    await expect(canvas.getByRole("heading", { name: "Alex Morgan", level: 1 })).toBeVisible();
+    await expect(canvas.queryByRole("heading", { name: "Family overview" })).not.toBeInTheDocument();
+    await expect(canvas.getByRole("region", { name: "Student intelligence" })).toBeVisible();
+  },
+};

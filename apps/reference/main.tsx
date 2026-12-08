@@ -2267,7 +2267,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               }
             : undefined
         }
-        heading={route.kind === "familyMembers" ? (selected ? "Learning overview" : "My Family") : undefined}
+        heading={route.kind === "familyMembers" && !selected ? "My Family" : undefined}
+        profile={!!selected}
         learners={selected ? undefined : familyLearners}
         directory={route.kind === "familyMembers" && !selected}
         navigation={

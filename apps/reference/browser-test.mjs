@@ -924,7 +924,9 @@ try {
   await familyCard.getByText("Sessions attended: 3 of 3", { exact: true }).waitFor();
   await familyRegion.getByRole("link", { name: /Jordan Lee/ }).waitFor();
   await familyCard.click();
-  await page.getByRole("heading", { name: "Learning overview", exact: true, level: 1 }).waitFor();
+  await page.getByRole("heading", { name: "Alex Morgan", exact: true, level: 1 }).waitFor();
+  await page.locator('[data-record-presentation="profile"]').waitFor();
+  assert.equal(await page.getByRole("heading", { name: "Learning overview", exact: true }).count(), 0);
   await page
     .getByRole("region", { name: "Student records" })
     .getByRole("link", { name: /Attendance/ })
@@ -933,14 +935,14 @@ try {
   await page.getByRole("heading", { name: "My Family", exact: true, level: 1 }).waitFor();
   await familyCard.waitFor();
   await familyRegion.getByRole("link", { name: /Jordan Lee/ }).click();
-  await page.getByRole("heading", { name: "Jordan Lee", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Jordan Lee", exact: true, level: 1 }).waitFor();
   await page.getByRole("region", { name: "Attendance records" }).waitFor();
   const jordanResults = page.getByRole("region", { name: "Released assignment results" });
   await jordanResults.getByText("Source evaluation", { exact: true }).waitFor();
   await jordanResults.getByText("17 / 20 points", { exact: true }).waitFor();
   assert.equal(await page.getByRole("region", { name: "Student records" }).count(), 0);
   await page.reload();
-  await page.getByRole("heading", { name: "Jordan Lee", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Jordan Lee", exact: true, level: 1 }).waitFor();
   await page.goto(origin + "/#/family/learners?learner=unauthorized");
   await page.getByText("This student is not available in your family workspace.").waitFor();
   await page.goto(origin + "/#/family");
@@ -1775,7 +1777,7 @@ try {
   await page.goto(origin + "/#/people/teacher");
   await page.getByRole("heading", { name: "Jordan M. Williams", exact: true }).waitFor();
   assert.equal(await page.getByText("AI for Small Business", { exact: true }).count(), 0);
-  // Entity names are native, underlined links; their canonical records survive refresh.
+  // Entity names remain native links; hover and keyboard focus disclose the underline.
   await page.goto(origin + "/#/organizations/community/people");
   await page
     .getByRole("main")
@@ -1787,6 +1789,13 @@ try {
     await page.getByRole("main").getByRole("link", { name: "View profile for Alex Morgan" }).getAttribute("href"),
     "#/people/record/alex",
   );
+  await page.mouse.move(0, 0);
+  assert.equal(await learnerLink.evaluate((element) => getComputedStyle(element).textDecorationLine), "none");
+  await learnerLink.hover();
+  assert.equal(await learnerLink.evaluate((element) => getComputedStyle(element).textDecorationLine), "underline");
+  await page.mouse.move(0, 0);
+  await page.keyboard.press("Tab");
+  await learnerLink.focus();
   assert.equal(await learnerLink.evaluate((element) => getComputedStyle(element).textDecorationLine), "underline");
   await learnerLink.click();
   await page.getByRole("heading", { name: "Alex Morgan", exact: true, level: 1 }).waitFor();

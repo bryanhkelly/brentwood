@@ -6,7 +6,7 @@ import { DashboardLayout, DashboardPanel } from "./dashboard-layout";
 import { DashboardProgress, DashboardTimeline, type TimelineEntry } from "./dashboard-widgets";
 import { OperationalMetricCard } from "./metric-card-layout";
 import { Notice } from "./notice";
-import { EntityCard } from "./record-layout";
+import { EntityCard, RecordHeader } from "./record-layout";
 import { EmptyState } from "./empty-state";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
@@ -35,6 +35,8 @@ export type GuardianDashboardPageProps = {
   /** Only learners already authorized by the owning application. */
   learners?: readonly GuardianLearnerCardRecord[];
   directory?: boolean;
+  /** Use the canonical entity-first profile header for an individual learner record. */
+  profile?: boolean;
   heading?: string;
   navigation?: ReactNode;
   state:
@@ -56,6 +58,7 @@ export function GuardianDashboardPage({
   metricsAction,
   learners,
   directory = false,
+  profile = false,
   heading,
   navigation,
   state,
@@ -66,20 +69,45 @@ export function GuardianDashboardPage({
 }: GuardianDashboardPageProps) {
   const titleId = useId();
   const learner = state.kind === "ready" ? state.learner : undefined;
+  const profileLearner = profile && !learners && !directory ? learner : undefined;
   return (
     <PageFrame width="dashboard" aria-labelledby={titleId} id="overview">
-      <PageHeader
-        titleId={titleId}
-        appearance={welcome ? "dashboard" : "standard"}
-        eyebrow={welcome?.context}
-        title={heading ?? welcome?.title ?? "Family overview"}
-        breadcrumbs={navigation}
-        subtitle={
-          learners
-            ? "See learning progress and upcoming activities for the students in your family."
-            : "See learning progress, upcoming activities and updates for your selected learner."
-        }
-      />
+      {profileLearner ? (
+        <RecordHeader
+          presentation="profile"
+          titleId={titleId}
+          title={profileLearner.name}
+          eyebrow="Student"
+          identity={{ kind: "person", imageSrc: profileLearner.photoSrc }}
+          subtitle={profileLearner.currentLearning}
+          breadcrumbs={navigation}
+          status={
+            profileLearner.status && (
+              <StatusBadge tone={profileLearner.status.tone}>{profileLearner.status.label}</StatusBadge>
+            )
+          }
+          actions={
+            onViewDetails && (
+              <Button variant="outline" onClick={onViewDetails}>
+                View learning details
+              </Button>
+            )
+          }
+        />
+      ) : (
+        <PageHeader
+          titleId={titleId}
+          appearance={welcome ? "dashboard" : "standard"}
+          eyebrow={welcome?.context}
+          title={heading ?? welcome?.title ?? "Family overview"}
+          breadcrumbs={navigation}
+          subtitle={
+            learners
+              ? "See learning progress and upcoming activities for the students in your family."
+              : "See learning progress, upcoming activities and updates for your selected learner."
+          }
+        />
+      )}
       {state.kind === "restricted" ? (
         <Notice tone="attention">{state.message}</Notice>
       ) : (
@@ -92,7 +120,7 @@ export function GuardianDashboardPage({
             <DashboardLayout
               quickActions={quickActions}
               featured={
-                learners ? (
+                profileLearner ? undefined : learners ? (
                   <DashboardPanel title="Your students">
                     {learners.length ? (
                       <Grid columns={2}>
@@ -168,7 +196,10 @@ export function GuardianDashboardPage({
               primary={
                 directory ? null : (
                   <Stack gap="relaxed">
-                    <DashboardPanel title="Family intelligence" action={metricsAction}>
+                    <DashboardPanel
+                      title={profileLearner ? "Student intelligence" : "Family intelligence"}
+                      action={metricsAction}
+                    >
                       <Grid columns={3}>
                         {learners && <OperationalMetricCard surface="plain" label="Students" value={learners.length} />}
                         {learner.classes !== undefined && (

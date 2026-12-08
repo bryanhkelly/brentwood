@@ -9,8 +9,8 @@ const variants = {
   inline: "font-medium text-primary underline underline-offset-4 hover:text-primary-hover",
   /** Stands alone (lists, cards, record titles): underline appears on hover and focus. */
   standalone: "font-semibold text-foreground underline-offset-4 hover:underline focus-visible:underline",
-  /** Named record references use an always-visible underline, not a color change. */
-  entity: "text-foreground underline underline-offset-4 hover:decoration-2",
+  /** Structured record references: quiet at rest, with visible hover and keyboard focus. */
+  entity: "text-foreground no-underline underline-offset-4 hover:underline focus-visible:underline",
 } as const;
 
 export type LinkProps = React.ComponentProps<"a"> & {

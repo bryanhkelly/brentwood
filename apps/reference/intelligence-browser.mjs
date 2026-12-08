@@ -117,9 +117,7 @@ export async function verifyIntelligence(page, origin, verifySurface) {
       await application.waitFor();
       assert.equal(
         await application.getAttribute("href"),
-        path === "/registrar"
-          ? "#/enrollments?review=applicant"
-          : "#/enrollments?workspace=siteHome&review=applicant",
+        path === "/registrar" ? "#/enrollments?review=applicant" : "#/enrollments?workspace=siteHome&review=applicant",
       );
     }
     if (path === "/family") {
