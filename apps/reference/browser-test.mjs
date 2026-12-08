@@ -871,7 +871,7 @@ try {
   await page.getByRole("tab", { name: "Discussions", exact: true }).click();
   await page.getByRole("link", { name: "Evaluating AI-generated information", exact: true }).waitFor();
   await page.getByText("Share a strategy for checking an AI-generated claim.", { exact: false }).waitFor();
-  await page.getByRole("link", { name: "Message your instructor", exact: true }).click();
+  await page.getByRole("link", { name: /^Message Jordan Williams$/ }).click();
   await page.waitForURL("**/#/messages?thread=welcome&fromLesson=practice");
   await page.reload();
   await page.getByRole("link", { name: "Back to Class discussions", exact: true }).click();

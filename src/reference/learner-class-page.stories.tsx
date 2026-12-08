@@ -94,7 +94,7 @@ function PilotClass({
     headerMetadata: [{ label: "Sessions", value: workshop ? "1" : "4" }],
     title: workshop ? "Introduction to AI" : pilotClass.title,
     description: workshop ? "One-hour introductory workshop" : pilotClass.description,
-    instructors: [{ ...pilotClass.instructor, photoSrc: examplePortrait }],
+    instructors: [{ ...pilotClass.instructor, photoSrc: examplePortrait, messageHref: "#/messages?thread=welcome" }],
     session: {
       title: lesson.title,
       detail: lesson.detail,
@@ -175,6 +175,10 @@ export const PhaseTwoProgram: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("main")).toHaveAccessibleName("AI & Digital Skills");
     await expect(canvas.getByText("Jordan Williams")).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Message Jordan Williams" })).toHaveAttribute(
+      "href",
+      "#/messages?thread=welcome",
+    );
     await userEvent.click(canvas.getByRole("tab", { name: "Resources" }));
     await expect(canvas.getByText("Session worksheet and practice guide.")).toBeVisible();
     await userEvent.click(canvas.getByRole("tab", { name: "My notes" }));

@@ -1,4 +1,6 @@
 import { Link } from "../ui/link";
+import { MessageCircle } from "lucide-react";
+import { Tooltip } from "../ui/tooltip";
 import { useId, useRef, useLayoutEffect, useState, type ComponentProps, type ReactNode } from "react";
 import { Inline, Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
@@ -44,6 +46,8 @@ export type LearnerClassPageProps = {
           photoSrc?: string;
           profileAllowed?: boolean;
           profileHref?: string;
+          /** Owner supplies an authorized private conversation destination, when available. */
+          messageHref?: string;
         }[];
         session: { title: string; detail?: string; description?: string };
         delivery: LearnerClassDelivery;
@@ -260,6 +264,15 @@ export function LearnerClassPage({
                       )}
                     </Stack>
                   </Inline>
+                  {instructor.messageHref && (
+                    <Tooltip content={"Message " + instructor.name} describe={false}>
+                      <Button variant="ghost" size="icon" asChild>
+                        <a href={instructor.messageHref} aria-label={"Message " + instructor.name}>
+                          <MessageCircle aria-hidden="true" />
+                        </a>
+                      </Button>
+                    </Tooltip>
+                  )}
                   {instructor.profileAllowed && !instructor.profileHref && onOpenInstructor && (
                     <Button variant="ghost" size="sm" onClick={() => onOpenInstructor(instructor.id)}>
                       View profile<span className="sr-only"> {instructor.name}</span>

@@ -347,7 +347,13 @@ function ClassExperience({
         description: pilotClass.description,
         imageSrc: exampleClassArtwork,
         instructors: [
-          { ...instructorFor(state), photoSrc: examplePortrait, profileAllowed: true, profileHref: "#/people/teacher" },
+          {
+            ...instructorFor(state),
+            photoSrc: examplePortrait,
+            profileAllowed: true,
+            profileHref: "#/people/teacher",
+            messageHref: "#" + classWorkPath(messageThreadPath(), lesson.id),
+          },
         ],
         headerMetadata: [{ label: "Sessions", value: String(pilotLessons.length) }],
         session: { title: lesson.title, detail: lesson.detail, description: content.introduction },
