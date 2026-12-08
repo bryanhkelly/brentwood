@@ -1719,11 +1719,11 @@ try {
   await verifySurface("independent-educator-curriculum");
   await page.goto(origin + "/#/teaching/offerings");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await page.getByRole("spinbutton", { name: /^Capacity\\b/ }).fill("0");
+  await page.getByRole("spinbutton", { name: /^Capacity/ }).fill("0");
   assert.equal(await page.getByRole("button", { name: "Continue", exact: true }).isDisabled(), true);
-  await page.getByRole("spinbutton", { name: /^Capacity\\b/ }).fill("20");
+  await page.getByRole("spinbutton", { name: /^Capacity/ }).fill("20");
   await page.reload();
-  assert.equal(await page.getByRole("spinbutton", { name: /^Capacity\\b/ }).inputValue(), "20");
+  assert.equal(await page.getByRole("spinbutton", { name: /^Capacity/ }).inputValue(), "20");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.getByRole("button", { name: "Submit class proposal" }).click();
   await page.getByRole("button", { name: "Open site review" }).click();
