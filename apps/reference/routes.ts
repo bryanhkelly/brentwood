@@ -1,3 +1,5 @@
+import { launchSection } from "./launch-conversation-config.ts";
+
 export const routes = {
   practice: {
     path: "/teaching/practice",
@@ -996,7 +998,10 @@ export function resolveRoute(path: string) {
   if (path === onboardingPaths.enrollmentReview || path === onboardingPaths.staffReview)
     return { kind: "onboardingReview", staff: path === onboardingPaths.staffReview } as const;
   if (path === "/launch/hub/school") return { kind: "launch" } as const;
-  if (path === routes.launch.path) return { kind: "launch" } as const;
+  if (recordPath === routes.launch.path) {
+    const query = new URLSearchParams(path.split("?")[1]);
+    return { kind: "launch", section: launchSection(query.get("section")), legacy: query.get("legacy") === "1" } as const;
+  }
   if (path === routes.shcuExecutive.path) return { kind: "shcuExecutive" } as const;
   if (path === routes.intelligence.path) return { kind: "intelligence" } as const;
   if (path === routes.geography.path) return { kind: "geography" } as const;

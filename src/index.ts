@@ -166,3 +166,5 @@ export * from "./components/workspace/report-center-page";
 export * from "./components/workspace/account-settings";
 
 export * from "./components/workspace/report-workspace";
+
+export * from "./components/workspace/conversation-studio";

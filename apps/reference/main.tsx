@@ -194,6 +194,8 @@ import { ProfessionalExample } from "../../src/reference/fixtures/professional-p
 import { AdminExperience, type AdminKind } from "./admin";
 import { SharedExperience, type SharedKind } from "./shared";
 import { WebsiteBrandExample, PublishedWebsiteExample } from "../../src/reference/fixtures/website-brand-example";
+import { LaunchConversation } from "./launch-conversation";
+import { launchSections } from "./launch-conversation-config";
 import { LaunchExample } from "../../src/reference/fixtures/launch-example";
 import { exampleClassArtwork, examplePortrait } from "../../src/reference/fixtures/example-record-images";
 import {
@@ -3022,6 +3024,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         update={(audienceDrafts) => update({ ...state, launch: { ...state.launch, audienceDrafts } })}
       />
     );
+  } else if (route.kind === "launch" && (!("legacy" in route) || !route.legacy)) {
+    page = <LaunchConversation key={epoch} section={"section" in route ? route.section : "overview"} state={state} update={update} />;
   } else if (route.kind === "launch") {
     page = (
       <LaunchExample
@@ -3257,6 +3261,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         groups={
           inAccount || focusMode
             ? []
+            : route.kind === "launch" && (!("legacy" in route) || !route.legacy)
+              ? [{ id: "launch", label: "Launch Studio", items: [
+                { id: "back", label: "Site operations", icon: <ProductIcon name="home" />, href: "#" + routes.siteHome.path },
+                ...launchSections.map((section) => ({ id: section.id, label: section.label, icon: <ProductIcon name="settings" />, href: "#" + routes.launch.path + "?section=" + section.id, current: section.id === ("section" in route ? route.section : "overview") })),
+              ] }]
             : navigationGroups.map((group) => ({
                 id: group.id,
                 label: group.label,

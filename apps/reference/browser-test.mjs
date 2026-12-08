@@ -1239,7 +1239,7 @@ try {
   await page.goto(origin + "/#/learning/classes/digital");
   await page.getByRole("link", { name: "Jordan M. Williams", exact: true }).waitFor();
   await verifySurface("class-after-profile-publication");
-  await page.goto(origin + "/#/organizations/community/sites/center/launch");
+  await page.goto(origin + "/#/organizations/community/sites/center/launch?legacy=1");
   const stages = page.getByRole("navigation", { name: "Launch stages" });
   await stages.getByRole("button", { name: "Establish", exact: true }).click();
   await page.getByRole("button", { name: "Save site profile" }).click();
@@ -1287,7 +1287,7 @@ try {
   await page.getByRole("heading", { name: "Site administration", exact: true }).waitFor();
   await page.getByRole("tab", { name: "Overview", exact: true }).click();
   await page.waitForURL("**/#/organizations/community/sites/center");
-  await page.goto(origin + "/#/organizations/community/sites/center/launch");
+  await page.goto(origin + "/#/organizations/community/sites/center/launch?legacy=1");
   await page.getByRole("heading", { name: "Launch Studio", exact: true }).waitFor();
   await stages.getByRole("button", { name: "Establish", exact: true }).click();
   assert.equal(await page.getByRole("button", { name: "Save site profile" }).isDisabled(), true);
@@ -1350,7 +1350,7 @@ try {
   await page.reload();
   await page.getByRole("table", { name: "Delivery reconciliation" }).waitFor();
   assert.equal(await page.getByRole("button", { name: "Retry failed deliveries" }).count(), 0);
-  await page.goto(origin + "/#/organizations/community/sites/center/launch");
+  await page.goto(origin + "/#/organizations/community/sites/center/launch?legacy=1");
   await stages.getByRole("button", { name: "Introduce", exact: true }).click();
   await page.getByText("Materials reviewed", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Record outreach preparation" }).click();
@@ -1517,7 +1517,7 @@ try {
   await page.goto(origin + "/#/launch/staff");
   await page.getByText("Changes requested", { exact: true }).waitFor();
   await page.getByText("Please clarify teaching experience.", { exact: true }).waitFor();
-  await page.goto(origin + "/#/organizations/community/sites/center/launch");
+  await page.goto(origin + "/#/organizations/community/sites/center/launch?legacy=1");
   await stages.getByRole("button", { name: "Open", exact: true }).click();
   await page.getByRole("button", { name: "Open Website & Brand" }).click();
   const websiteSteps = page.getByRole("list", { name: "Website & Brand steps" });
@@ -1589,7 +1589,7 @@ try {
   await page.reload();
   await page.getByRole("heading", { name: "Community Learning Center", exact: true, level: 1 }).waitFor();
   await verifySurface("published-website");
-  await page.goto(origin + "/#/organizations/community/sites/center/launch");
+  await page.goto(origin + "/#/organizations/community/sites/center/launch?legacy=1");
   await stages.getByRole("button", { name: "Open", exact: true }).click();
   assert.equal(await page.getByRole("button", { name: "Enable enrollment" }).isDisabled(), true);
   await page.getByLabel("Authorization reason").fill("Independent fictional operating review");
