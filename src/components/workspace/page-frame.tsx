@@ -49,7 +49,6 @@ export function PageTitle({ className, ...props }: React.ComponentProps<"h1">) {
 }
 
 export function PageHeader({
-  eyebrow,
   title,
   titleId,
   subtitle,
@@ -62,6 +61,7 @@ export function PageHeader({
 }: {
   appearance?: "standard" | "dashboard";
   guidanceId?: string;
+  /** Retained for compatibility; primary workspace headings omit redundant eyebrows. */
   eyebrow?: React.ReactNode;
   title: React.ReactNode;
   titleId?: string;
@@ -117,7 +117,6 @@ export function PageHeader({
       >
         <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 [overflow-wrap:anywhere]">
-            {eyebrow && <PageEyebrow>{eyebrow}</PageEyebrow>}
             <PageTitle id={titleId} className="mt-2">
               {title}
             </PageTitle>
