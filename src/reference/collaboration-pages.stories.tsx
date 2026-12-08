@@ -146,6 +146,11 @@ export const CalendarInteractive: Story = {
   render: () => <CalendarExample />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Previous", exact: true }));
+    await expect(canvas.getByRole("heading", { name: "November 2026" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Next", exact: true }));
+    await expect(canvas.getByRole("heading", { name: "December 2026" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Today", exact: true }));
     await userEvent.click(canvas.getByRole("button", { name: "Family conference" }));
     await expect(canvas.getByRole("dialog", { name: "Family conference" })).toBeVisible();
     await userEvent.keyboard("{Escape}");
