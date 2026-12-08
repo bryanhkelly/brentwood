@@ -6,6 +6,8 @@ import { DashboardLayout, DashboardPanel } from "./dashboard-layout";
 import { DashboardProgress, DashboardTimeline, type TimelineEntry } from "./dashboard-widgets";
 import { OperationalMetricCard } from "./metric-card-layout";
 import { Notice } from "./notice";
+import { EntityCard } from "./record-layout";
+import { EmptyState } from "./empty-state";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
 import { Avatar, StatusBadge, type StatusTone } from "./workspace-panel";
@@ -22,12 +24,19 @@ export type GuardianDashboardSnapshot = {
   upcoming: readonly TimelineEntry[];
 };
 
+type GuardianLearnerCardRecord = GuardianDashboardSnapshot & { id: string; href: string };
+
 export type GuardianDashboardPageProps = {
   welcome?: { title: string; context: string };
   quickActions?: ReactNode;
   contextRail?: ReactNode;
   tasks?: ReactNode;
   metricsAction?: ReactNode;
+  /** Only learners already authorized by the owning application. */
+  learners?: readonly GuardianLearnerCardRecord[];
+  directory?: boolean;
+  heading?: string;
+  navigation?: ReactNode;
   state:
     | { kind: "loading" }
     | { kind: "restricted" | "error"; message: string }
@@ -45,6 +54,10 @@ export function GuardianDashboardPage({
   contextRail,
   tasks,
   metricsAction,
+  learners,
+  directory = false,
+  heading,
+  navigation,
   state,
   onViewDetails,
   onRetry,
@@ -59,8 +72,9 @@ export function GuardianDashboardPage({
         titleId={titleId}
         appearance={welcome ? "dashboard" : "standard"}
         eyebrow={welcome?.context}
-        title={welcome?.title ?? "Family overview"}
-        subtitle="See learning progress, upcoming activities and updates for your selected learner."
+        title={heading ?? welcome?.title ?? "Family overview"}
+        breadcrumbs={navigation}
+        subtitle={learners ? "See learning progress and upcoming activities for the students in your family." : "See learning progress, upcoming activities and updates for your selected learner."}
       />
       {state.kind === "restricted" ? (
         <Notice tone="attention">{state.message}</Notice>
@@ -74,6 +88,44 @@ export function GuardianDashboardPage({
             <DashboardLayout
               quickActions={quickActions}
               featured={
+                learners ? (
+                  <DashboardPanel title="Your students">
+                    {learners.length ? (
+                      <Grid columns={2}>
+                        {learners.map((student) => (
+                          <EntityCard
+                            key={student.id}
+                            presentation="rich"
+                            navigation="card"
+                            href={student.href}
+                            openLabel="View learning overview"
+                            title={student.name}
+                            subtitle="Student"
+                            leading={<Avatar name={student.name} photoSrc={student.photoSrc} size="profile" />}
+                            status={student.status && <StatusBadge tone={student.status.tone}>{student.status.label}</StatusBadge>}
+                          >
+                            <Stack gap="compact">
+                              {student.currentLearning && <Typography as="p" variant="body">{student.currentLearning}</Typography>}
+                              {student.progress && (
+                                <DashboardProgress label={student.name + " learning progress"} {...student.progress} />
+                              )}
+                              {student.attendance !== undefined && (
+                                <Typography as="p" variant="caption" tone="muted">Sessions attended: {student.attendance}</Typography>
+                              )}
+                              {student.upcoming[0] && (
+                                <Typography as="p" variant="caption" tone="muted">
+                                  Next: {student.upcoming[0].title} · {student.upcoming[0].time}
+                                </Typography>
+                              )}
+                            </Stack>
+                          </EntityCard>
+                        ))}
+                      </Grid>
+                    ) : (
+                      <EmptyState title="No students to display" description="Authorized students will appear here." />
+                    )}
+                  </DashboardPanel>
+                ) : (
                 <Surface tone="editorial" padding="relaxed">
                   <Stack gap="standard">
                     <Inline wrap={false}>
@@ -97,8 +149,9 @@ export function GuardianDashboardPage({
                     </Inline>
                   </Stack>
                 </Surface>
+                )
               }
-              primary={
+              primary={directory ? null : (
                 <Stack gap="relaxed">
                   <DashboardPanel title="Family intelligence" action={metricsAction}>
                     <Grid columns={3}>
@@ -122,14 +175,14 @@ export function GuardianDashboardPage({
                       )}
                     </Grid>
                   </DashboardPanel>
-                  {learner.progress && (
+                  {!learners && learner.progress && (
                     <DashboardPanel id="learning" title="Learning progress">
                       <Stack gap="standard">
                         <DashboardProgress label="Learner lesson progress" {...learner.progress} />
                       </Stack>
                     </DashboardPanel>
                   )}
-                  {learner.update && (
+                  {!learners && learner.update && (
                     <DashboardPanel id="updates" title="Latest learning update">
                       <Typography as="p" variant="reading">
                         {learner.update}
@@ -138,14 +191,14 @@ export function GuardianDashboardPage({
                   )}
                   {related}
                 </Stack>
-              }
+              )}
               tasks={tasks}
               rail={
                 <>
                   {contextRail}
-                  <DashboardPanel id="schedule" title="Upcoming session">
+                  {!directory && <DashboardPanel id="schedule" title="Upcoming session">
                     <DashboardTimeline entries={learner.upcoming} />
-                  </DashboardPanel>
+                  </DashboardPanel>}
                 </>
               }
             />

@@ -135,7 +135,7 @@ export function routePersona(route: ReturnType<typeof resolveRoute>): Persona | 
               "events",
             ].includes(route.kind)
           ? "siteHome"
-          : route.kind === "family" || route.kind === "familyRecords" || route.kind === "guardianGroups"
+          : ["family", "familyMembers", "familyRecords", "guardianGroups"].includes(route.kind)
             ? "family"
             : route.kind === "teaching" ||
                 route.kind === "professional" ||

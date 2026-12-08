@@ -15,7 +15,7 @@ export function primaryNavigation(role: Persona): readonly NavigationEntry[] {
     case "olderAdult":
       return [home, routes.learning, routes.calendar, routes.messages];
     case "family":
-      return [home, named(routes.familyRecords, "My Family"), routes.calendar, routes.messages];
+      return [home, routes.familyMembers, routes.calendar, routes.messages];
     case "teaching":
       return [home, routes.myTeaching, routes.teachingQueue, routes.calendar, routes.messages];
     case "practice":
@@ -84,9 +84,9 @@ export function currentPrimaryPath(role: Persona, path: string): string | undefi
       target = routes.discovery.path;
   } else if (
     role === "family" &&
-    owns("launchOnboarding", "familyRecords", "records", "reportCards", "guardianGroups", "demoRegistration")
+    owns("launchOnboarding", "familyMembers", "familyRecords", "records", "reportCards", "credentials", "guardianGroups", "demoRegistration")
   ) {
-    target = routes.familyRecords.path;
+    target = routes.familyMembers.path;
   } else if (role === "teaching") {
     if (owns("assignments", "scoring", "academicScoring", "staffAttendance")) target = routes.teachingQueue.path;
     else if (owns("virtualMeeting", "launchOnboarding", "staffClass", "session", "liveRoom", "curriculumDetail"))

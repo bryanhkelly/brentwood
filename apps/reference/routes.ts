@@ -505,6 +505,7 @@ export const routes = {
   olderAdult: { path: "/older-adult", catalogId: "learner.dashboard", label: "Home", icon: "home" },
   learning: { path: "/learning", catalogId: "learner.my-learning", label: "My Learning", icon: "class" },
   family: { path: "/family", catalogId: "guardian.dashboard", label: "Family overview", icon: "people" },
+  familyMembers: { path: "/family/learners", catalogId: "guardian.dashboard", label: "My Family", icon: "people" },
   teaching: { path: "/teaching", catalogId: "instruction.dashboard", label: "Teaching", icon: "home" },
   myTeaching: { path: "/teaching/portfolio", catalogId: "instruction.dashboard", label: "My Teaching", icon: "class" },
   teachingQueue: { path: "/teaching/work", catalogId: "instruction.dashboard", label: "Work queue", icon: "evidence" },
@@ -852,6 +853,8 @@ export function resolveRoute(path: string) {
     } as const;
   if (path === routes.learning.path) return { kind: "learning" } as const;
   if (path === routes.family.path) return { kind: "family" } as const;
+  if (recordPath === routes.familyMembers.path)
+    return { kind: "familyMembers", learnerId: new URLSearchParams(recordQuery).get("learner") ?? undefined } as const;
   if (path === routes.teaching.path) return { kind: "teaching" } as const;
   if (path === routes.facilitation.path) return { kind: "facilitation" } as const;
   if (path === "/people/teacher") return { kind: "teacher" } as const;

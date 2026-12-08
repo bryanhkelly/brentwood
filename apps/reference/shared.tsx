@@ -4,6 +4,8 @@ import { useState } from "react";
 import { CredentialProfile } from "./credential-profile";
 import {
   Button,
+  BackNavigation,
+  Inline,
   Field,
   Input,
   Select,
@@ -355,12 +357,12 @@ export function SharedExperience({
         state={state.dailyAttendance}
         update={(dailyAttendance) => update({ ...state, dailyAttendance })}
         navigation={
-          <Button
-            variant="outline"
-            onClick={() => go(persona === "family" ? routes.family.path : routes.learning.path)}
-          >
-            Back to overview
-          </Button>
+          <Inline>
+            <BackNavigation
+              label={persona === "family" ? "Back to My Family" : "Back to My Learning"}
+              onBack={() => go(persona === "family" ? routes.familyMembers.path : routes.learning.path)}
+            />
+          </Inline>
         }
       />
     );

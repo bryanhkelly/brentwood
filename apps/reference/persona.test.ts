@@ -57,7 +57,7 @@ test("launch onboarding entry routes select their respective personas", () => {
   assert.equal(routePersona(resolveRoute(onboardingPaths.staff)), "teaching");
   assert.equal(routePersona(resolveRoute(onboardingPaths.enrollmentReview)), "registrar");
   assert.equal(routePersona(resolveRoute(onboardingPaths.staffReview)), "siteHome");
-  assert.equal(currentPrimaryPath("family", onboardingPaths.family), routes.familyRecords.path);
+  assert.equal(currentPrimaryPath("family", onboardingPaths.family), routes.familyMembers.path);
   assert.equal(currentPrimaryPath("dashboard", onboardingPaths.student), routes.learning.path);
   assert.equal(currentPrimaryPath("teaching", onboardingPaths.staff), routes.myTeaching.path);
   assert.equal(currentPrimaryPath("registrar", onboardingPaths.enrollmentReview), routes.enrollment.path);
@@ -154,7 +154,7 @@ test("primary navigation resolves to one owning destination for contextual route
     routes.learning.path,
   );
   assert.equal(currentPrimaryPath("teaching", "/teaching/assignments/a2"), routes.teachingQueue.path);
-  assert.equal(currentPrimaryPath("family", "/family/report-cards"), routes.familyRecords.path);
+  assert.equal(currentPrimaryPath("family", "/family/report-cards"), routes.familyMembers.path);
   assert.equal(currentPrimaryPath("siteHome", routes.site.path), siteTabPath());
   assert.equal(currentPrimaryPath("siteHome", routes.faculty.path), routes.people.path);
   assert.equal(currentPrimaryPath("siteHome", routes.program.path), routes.programs.path);
@@ -300,4 +300,11 @@ test("page arrival distinguishes destinations from local views", () => {
   assert.equal(pageArrivalKey("/calendar?date=2026-12-07"), pageArrivalKey("/calendar?date=2026-12-08&scope=personal"));
   assert.equal(pageArrivalKey("/messages?thread=welcome"), pageArrivalKey("/messages?thread=thread-1"));
   assert.equal(pageArrivalKey("/people?filter=active"), pageArrivalKey("/people?filter=all"));
+});
+
+test("family collection and individual student destinations keep the guardian persona", () => {
+  assert.equal(routePersona(resolveRoute(routes.familyMembers.path)), "family");
+  assert.deepEqual(resolveRoute(routes.familyMembers.path + "?learner=alex"), { kind: "familyMembers", learnerId: "alex" });
+  assert.equal(currentPrimaryPath("family", routes.familyRecords.path), routes.familyMembers.path);
+  assert.equal(currentPrimaryPath("family", routes.familyMembers.path + "?learner=alex"), routes.familyMembers.path);
 });

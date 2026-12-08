@@ -24,6 +24,7 @@ import {
   Button,
   Field,
   GuardianDashboardPage,
+  BackNavigation,
   DashboardPanel,
   DashboardPreviewList,
   RotatingDashboardBanner,
@@ -744,6 +745,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           : activeRole === "family"
             ? [
                 routes.family,
+                routes.familyMembers,
                 routes.familyRecords,
                 { ...routes.reportCards, path: "/family/report-cards" },
                 { ...routes.records, path: "/family/transcripts" },
@@ -2204,19 +2206,60 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         go={navigate}
       />
     );
-  } else if (route.kind === "family") {
-    page = (
+  } else if (route.kind === "family" || route.kind === "familyMembers") {
+    const familyLearner = {
+            name: "Alex Morgan",
+            classes: 1,
+            progress: item.progress,
+            currentLearning: pilotClass.title,
+            attendance: attendance.attended + " of " + attendance.recorded,
+            upcoming: projectCalendar(state, "family")
+              .filter((entry) => entry.date >= "2026-12-06" && entry.scopes?.includes("family") && !entry.cancelled)
+              .slice(0, 4)
+              .map((entry) => ({
+                id: entry.id,
+                time: entry.date + " · " + entry.timeLabel,
+                title: entry.title,
+                href: entry.recordHref,
+              })),
+          };
+    const familyLearners = [{ ...familyLearner, id: "alex", href: "#" + routes.familyMembers.path + "?learner=alex" }];
+    const selected = route.kind === "familyMembers" ? route.learnerId : undefined;
+    const authorized = selected === undefined || familyLearners.some((student) => student.id === selected);
+    page = !authorized ? (
+      <NotFoundPage message="This student is not available in your family workspace." onReturn={() => navigate(routes.familyMembers.path)} />
+    ) : (
       <GuardianDashboardPage
-        welcome={{
+        welcome={route.kind === "family" ? {
           title: "Welcome, " + identity.name.split(" ")[0] + ".",
           context: "Family workspace · December 2026",
-        }}
-        onViewDetails={() => navigate(routes.familyRecords.path)}
+        } : undefined}
+        heading={route.kind === "familyMembers" ? (selected ? "Learning overview" : "My Family") : undefined}
+        learners={selected ? undefined : familyLearners}
+        directory={route.kind === "familyMembers" && !selected}
+        navigation={selected ? <BackNavigation label="Back to My Family" onBack={() => navigate(routes.familyMembers.path)} /> : undefined}
+        onViewDetails={undefined}
+        related={selected ? (
+          <DashboardPanel title="Student records">
+            <DashboardPreviewList items={[
+              { id: "attendance", title: "Attendance", href: "#" + routes.familyRecords.path },
+              { id: "report-cards", title: "Report cards", href: "#/family/report-cards" },
+              { id: "transcripts", title: "Transcripts", href: "#/family/transcripts" },
+              { id: "credentials", title: "Credentials", href: "#" + routes.credentials.path },
+            ]} />
+          </DashboardPanel>
+        ) : undefined}
         metricsAction={<Link href={"#" + routes.scopedReporting.path}>View reporting</Link>}
         tasks={
           <DashboardPanel title="Supporting your learner">
             <DashboardPreviewList
               items={[
+                {
+                  id: "attendance",
+                  title: "Attendance",
+                  description: "Review attendance or report an absence",
+                  href: "#" + routes.familyRecords.path,
+                },
                 {
                   id: "onboarding",
                   title: "Family onboarding",
@@ -2253,22 +2296,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         }
         state={{
           kind: "ready",
-          learner: {
-            name: "Alex Morgan",
-            classes: 1,
-            progress: item.progress,
-            currentLearning: pilotClass.title,
-            attendance: attendance.attended + " of " + attendance.recorded,
-            upcoming: projectCalendar(state, "family")
-              .filter((entry) => entry.date >= "2026-12-06" && entry.scopes?.includes("family") && !entry.cancelled)
-              .slice(0, 4)
-              .map((entry) => ({
-                id: entry.id,
-                time: entry.date + " · " + entry.timeLabel,
-                title: entry.title,
-                href: entry.recordHref,
-              })),
-          },
+          learner: familyLearner,
         }}
       />
     );

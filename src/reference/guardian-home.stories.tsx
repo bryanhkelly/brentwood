@@ -160,3 +160,29 @@ export const Restricted: Story = {
   render: () => <GuardianDashboardPage state={{ kind: "restricted", message: "No authorized learner context." }} />,
 };
 export const Loading: Story = { render: () => <GuardianDashboardPage state={{ kind: "loading" }} /> };
+
+export const StudentCards: Story = {
+  render: () => (
+    <GuardianDashboardPage
+      directory
+      heading="My Family"
+      state={{ kind: "ready", learner: { name: "Alex Morgan", upcoming: [] } }}
+      learners={learners.map((student) => ({
+        id: student.id,
+        href: "#student-" + student.id,
+        name: student.label,
+        currentLearning: student.next,
+        classes: student.classes,
+        progress: { value: student.completed, max: student.total },
+        attendance: student.attendance,
+        upcoming: [{ id: student.id + "-next", time: student.meeting, title: student.next }],
+      }))}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const students = within(canvas.getByRole("region", { name: "Your students" }));
+    await expect(students.getByRole("link", { name: /Alex Morgan/ })).toHaveAttribute("href", "#student-alex");
+    await expect(students.getByRole("link", { name: /Maya Morgan/ })).toHaveAttribute("href", "#student-maya");
+  },
+};

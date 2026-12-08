@@ -904,7 +904,17 @@ try {
   await page.getByRole("heading", { name: /^Welcome,/, level: 1 }).waitFor();
   await page.getByText("3 of 3", { exact: true }).waitFor();
   await page.getByRole("heading", { name: "Supporting your learner" }).waitFor();
-  await page.getByRole("button", { name: "View learning details" }).waitFor();
+  const familyCard = page.getByRole("region", { name: "Your students" }).getByRole("link", { name: /Alex Morgan/ });
+  await familyCard.click();
+  await page.getByRole("heading", { name: "Learning overview", exact: true, level: 1 }).waitFor();
+  await page.getByRole("region", { name: "Student records" }).getByRole("link", { name: /Attendance/ }).waitFor();
+  await page.getByRole("button", { name: "Back to My Family" }).click();
+  await page.getByRole("heading", { name: "My Family", exact: true, level: 1 }).waitFor();
+  await familyCard.waitFor();
+  await page.goto(origin + "/#/family/learners?learner=unauthorized");
+  await page.getByText("This student is not available in your family workspace.").waitFor();
+  await page.goto(origin + "/#/family");
+  await familyCard.waitFor();
   assert.equal(await page.locator(".can-dashboard-shortcuts").count(), 0);
   await verifySurface("guardian-dashboard");
   await page.goto(origin + "/#/facilitation");
