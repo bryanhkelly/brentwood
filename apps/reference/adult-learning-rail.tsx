@@ -31,7 +31,7 @@ export function AdultLearningRail({
   internal?: InternalLearningShare;
   section: "schedule" | "discovery";
 }) {
-  const placements = state.personalLearning[persona] ?? {};
+  const placements = persona === "dashboard" ? state.ecosystem : (state.personalLearning[persona] ?? {});
   const profile = state.participantIntelligence[persona];
   const saved = state.savedLearning?.[persona] ?? [];
   const scheduled = projectCalendar(state, persona)
@@ -112,7 +112,7 @@ export function AdultLearningRail({
   ) : (
     <DashboardPanel
       title="Discover learning"
-      action={<Link href={"#" + myLearningSectionPath("discover")}>Explore</Link>}
+      action={<Link href={"#" + (persona === "dashboard" ? routes.discovery.path : myLearningSectionPath("discover"))}>Explore</Link>}
     >
       <Stack gap="compact">
         <DashboardPreviewList
