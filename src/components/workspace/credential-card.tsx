@@ -126,10 +126,14 @@ export function CredentialCard({
   record,
   href,
   onOpen,
+  presentation = "compact",
+  headingLevel = "h3",
 }: {
   record: CredentialCardRecord;
   href?: string;
   onOpen?: () => void;
+  presentation?: "compact" | "featured";
+  headingLevel?: "h3" | "h4";
 }) {
   const kind = record.kind ?? "completion_certificate";
   const kindLabel = kind === "digital_badge" ? "Digital badge" : "Certificate";
@@ -140,16 +144,24 @@ export function CredentialCard({
     record.status && !["Confirmed", "Issued"].includes(record.status.label) ? record.status : undefined;
   return (
     <article
-      data-credential-card="compact"
-      className="flex h-full w-full min-w-0 items-start gap-3 border border-border/70 bg-card p-3 transition-colors hover:border-border"
+      data-credential-card={presentation}
+      className={cn(
+        "flex h-full w-full min-w-0 border border-border/70 bg-card transition-colors hover:border-border",
+        presentation === "featured" ? "flex-col gap-4 p-5" : "items-start gap-3 p-3",
+      )}
     >
-      <div className="shrink-0">
-        <CredentialArtwork kind={kind} motif={record.motif} imageSrc={record.artworkSrc} size="compact" />
+      <div className={presentation === "featured" ? "flex justify-center bg-muted/30 py-4" : "shrink-0"}>
+        <CredentialArtwork
+          kind={kind}
+          motif={record.motif}
+          imageSrc={record.artworkSrc}
+          size={presentation === "featured" ? "card" : "compact"}
+        />
       </div>
       <div className="min-w-0 flex-1">
         <Stack gap="compact">
           <div className="min-w-0">
-            <Typography as="h3" variant="body" className="font-semibold">
+            <Typography as={headingLevel} variant={presentation === "featured" ? "subheading" : "body"} className="font-semibold">
               {credentialHref ? (
                 <Link variant="entity" href={credentialHref}>
                   {record.title}

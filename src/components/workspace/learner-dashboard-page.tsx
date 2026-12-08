@@ -1,6 +1,7 @@
 import { Link } from "../ui/link";
 import { useId, type ReactNode } from "react";
-import { Grid, Inline, SettingsList, Stack } from "../ui/layout";
+import { Grid, Inline, Stack, Surface } from "../ui/layout";
+import { ProductIcon, type ProductIconName } from "../ui/product-icon";
 import { Typography } from "../ui/typography";
 import { DashboardLayout, DashboardPanel } from "./dashboard-layout";
 import {
@@ -12,7 +13,8 @@ import {
 } from "./dashboard-widgets";
 import { DashboardTaskQueue, type DashboardTask } from "./dashboard-actions";
 import { EmptyState } from "./empty-state";
-import { CredentialCollection, type CredentialCardRecord } from "./credential-card";
+import { CredentialCard, type CredentialCardRecord } from "./credential-card";
+import { EntityCard } from "./record-layout";
 import { EnrolledClassCard } from "./enrolled-class-card";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
@@ -41,6 +43,7 @@ export type LearnerDashboardClass = {
 
 type LearnerMomentumProps = {
   learningHref: string;
+  achievementsHref?: string;
   streak?: { current: number; best: number; context: string };
   completedActivities: number;
   completedClasses: number;
@@ -63,93 +66,127 @@ function LearningMomentum({ momentum }: { momentum: LearnerMomentumProps }) {
       badge.kind === "digital_badge" &&
       (badge.status?.label === "Confirmed" || badge.status?.label === "Issued"),
   );
-  const metrics = [
+  const metrics: { label: string; value: number; detail?: string; icon: ProductIconName }[] = [
+    { label: "Activities completed", value: momentum.completedActivities, icon: "assessment" },
+    { label: "Badges earned", value: badges.length, icon: "evidence" },
+    { label: "Classes completed", value: momentum.completedClasses, icon: "program", detail: "Required activities finished" },
     ...(momentum.streak
       ? [
           {
-            label: "Participation streak",
-            value: momentum.streak.current + (momentum.streak.current === 1 ? " session" : " sessions"),
-            detail: "Best recorded: " + momentum.streak.best + " · " + momentum.streak.context,
+            label: "Session streak",
+            value: momentum.streak.current,
+            icon: "calendar" as const,
+            detail: "Best: " + momentum.streak.best + " · " + momentum.streak.context,
           },
         ]
-      : [
-          {
-            label: "Learning activities",
-            value: momentum.completedActivities,
-            detail: "Completed activities",
-          },
-        ]),
-    { label: "Badges earned", value: badges.length, detail: "Issued digital badges" },
-    { label: "Classes completed", value: momentum.completedClasses, detail: "All required activities finished" },
+      : []),
   ];
+  const upcoming = momentum.upcoming.slice(0, 2);
+  const recognition = badges[0];
   return (
-    <DashboardPanel title="Learning momentum" action={<Link href={momentum.learningHref}>My Learning</Link>}>
+    <DashboardPanel
+      title="Learning momentum"
+      description="Your accomplishments and the milestones ahead."
+      action={<Link href={momentum.achievementsHref ?? momentum.learningHref}>View all achievements</Link>}
+    >
       <Stack gap="relaxed">
-        <Grid columns={3}>
-          {metrics.map((metric) => (
-            <Stack key={metric.label} gap="compact">
-              <Typography as="p" variant="caption" tone="muted">
-                {metric.label}
-              </Typography>
-              <Typography as="p" variant="metric">
-                {metric.value}
-              </Typography>
-              <Typography as="p" variant="caption" tone="muted">
-                {metric.detail}
-              </Typography>
-            </Stack>
-          ))}
-        </Grid>
-        {badges.length > 0 && (
+        <Surface tone="subtle" padding="standard">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))]">
+            {metrics.map((metric) => (
+              <Stack key={metric.label} gap="compact">
+                <Inline>
+                  <ProductIcon name={metric.icon} size="emphasis" className="text-primary" />
+                  <Typography as="p" variant="metric">
+                    {metric.value}
+                  </Typography>
+                </Inline>
+                <Typography as="p" variant="caption" className="font-semibold">
+                  {metric.label}
+                </Typography>
+                {metric.detail && (
+                  <Typography as="p" variant="caption" tone="muted">
+                    {metric.detail}
+                  </Typography>
+                )}
+              </Stack>
+            ))}
+          </div>
+        </Surface>
+        <Grid columns={2} gap="relaxed">
           <Stack>
-            <Inline justify="between">
-              <Typography as="h3" variant="subheading">
-                Earned badges
-              </Typography>
-              <Link href={momentum.learningHref}>View all achievements</Link>
-            </Inline>
-            <CredentialCollection
-              records={badges.slice(0, 3)}
-              recordHref={(id) => badges.find((badge) => badge.id === id)?.href}
-            />
-          </Stack>
-        )}
-        <Stack>
-          <Typography as="h3" variant="subheading">
-            Upcoming achievements
-          </Typography>
-          {momentum.upcoming.length ? (
-            <SettingsList>
-              {momentum.upcoming.slice(0, 4).map((entry) => (
-                <Stack key={entry.id} gap="compact">
-                  <Inline justify="between">
-                    <Link variant="entity" href={entry.href}>
-                      {entry.title}
-                    </Link>
-                    <Typography as="span" variant="caption" tone="muted">
-                      {entry.kind === "badge" ? "Badge · not issued" : "Learning milestone"}
-                    </Typography>
-                  </Inline>
-                  <DashboardProgress
-                    label={entry.title + " progress"}
-                    value={entry.value}
-                    max={entry.max}
-                    description={entry.context}
-                  />
+            <Typography as="h3" variant="subheading">
+              Earned badges
+            </Typography>
+            {recognition ? (
+              <>
+                <CredentialCard record={recognition} href={recognition.href} presentation="featured" headingLevel="h4" />
+                {badges.length > 1 && (
+                  <Typography as="p" variant="caption" tone="muted">
+                    {badges.length - 1} more {badges.length === 2 ? "badge" : "badges"} in your achievements.
+                  </Typography>
+                )}
+              </>
+            ) : (
+              <Surface tone="subtle" padding="standard">
+                <Stack gap="compact">
+                  <ProductIcon name="evidence" size="prominent" className="text-muted-foreground" />
+                  <Typography as="h4" variant="subheading">
+                    Build your collection
+                  </Typography>
+                  <Typography as="p" variant="body" tone="muted">
+                    Your issued badges will appear here as you earn them.
+                  </Typography>
                 </Stack>
-              ))}
-            </SettingsList>
-          ) : (
-            <Typography as="p" variant="body" tone="muted">
-              Your next milestones will appear as you progress through your learning.
+              </Surface>
+            )}
+          </Stack>
+          <Stack>
+            <Typography as="h3" variant="subheading">
+              Next milestones
             </Typography>
-          )}
-          {!badges.length && (
-            <Typography as="p" variant="caption" tone="muted">
-              Issued badges will appear here and in your learning portfolio.
-            </Typography>
-          )}
-        </Stack>
+            {upcoming.length ? (
+              <Stack gap="compact">
+                {upcoming.map((entry) => (
+                  <EntityCard
+                    key={entry.id}
+                    presentation="rich"
+                    density="compact"
+                    headingLevel="h4"
+                    navigation="card"
+                    openLabel="View"
+                    href={entry.href}
+                    eyebrow={entry.kind === "badge" ? "Badge · not issued" : "Learning milestone"}
+                    title={entry.title}
+                    leading={
+                      <ProductIcon
+                        name={entry.kind === "badge" ? "evidence" : "class"}
+                        size="emphasis"
+                        className="text-primary"
+                      />
+                    }
+                  >
+                    <DashboardProgress
+                      label={entry.title + " progress"}
+                      value={entry.value}
+                      max={entry.max}
+                      description={entry.context}
+                      showLabel={false}
+                    />
+                  </EntityCard>
+                ))}
+                {momentum.upcoming.length > upcoming.length && (
+                  <Link href={momentum.learningHref}>View learning progress</Link>
+                )}
+              </Stack>
+            ) : (
+              <Surface tone="subtle" padding="standard">
+                <Typography as="p" variant="body" tone="muted">
+                  Your next milestones will appear as you progress through your learning.
+                </Typography>
+              </Surface>
+            )}
+          </Stack>
+        </Grid>
       </Stack>
     </DashboardPanel>
   );

@@ -184,7 +184,7 @@ export const Interactive: Story = {
     await expect(canvas.getByRole("heading", { name: "Your next steps" })).toBeVisible();
     await expect(canvas.getByRole("heading", { name: "Learning momentum" })).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Digital Fluency" })).toHaveAttribute("href", "#classes");
-    const earned = canvasElement.querySelector('[data-credential-card="compact"]');
+    const earned = canvasElement.querySelector('[data-credential-card="featured"]');
     await expect(earned).not.toBeNull();
     await expect(within(earned as HTMLElement).queryByText("Confirmed", { exact: true })).not.toBeInTheDocument();
     const others = within(canvas.getByRole("region", { name: "Other classes" }));
@@ -200,6 +200,10 @@ export const Interactive: Story = {
       "3",
     );
     await expect(canvas.getByText("Badge · not issued")).toBeVisible();
+    const momentum = within(canvas.getByRole("region", { name: "Learning momentum" }));
+    await expect(momentum.getByRole("heading", { name: "Next milestones" })).toBeVisible();
+    await expect(momentum.queryByText("Applied AI progress")).not.toBeInTheDocument();
+    await expect(momentum.getByRole("link", { name: /View Applied AI|View Badge.*Applied AI/ })).toHaveAttribute("href", "#classes");
     const hero = within(canvas.getByRole("region", { name: /^Digital information skills$/ }));
     await expect(hero.getByRole("heading", { name: "Digital information skills", level: 2 })).toBeVisible();
     await expect(hero.getByText("Community Learning Network · Independent learning")).toBeVisible();

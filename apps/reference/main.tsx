@@ -249,6 +249,7 @@ function learnerMomentum({
     }));
   return {
     learningHref: "#" + routes.learning.path,
+    achievementsHref: "#" + routes.credentials.path,
     streak: current !== null && best !== null ? { current, best, context: "Recorded pilot attendance" } : undefined,
     completedActivities: classes.reduce((sum, entry) => sum + entry.progress.value, 0),
     completedClasses: classes.filter(({ progress }) => progress.max > 0 && progress.value === progress.max).length,
