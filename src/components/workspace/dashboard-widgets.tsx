@@ -163,7 +163,12 @@ export function DashboardPreviewList({
     );
   if (presentation === "cards")
     return (
-      <ul className={cn("v7-layout v7-grid min-w-0", className)} data-columns={columns} data-gap="standard" data-align="stretch">
+      <ul
+        className={cn("v7-layout v7-grid min-w-0", className)}
+        data-columns={columns}
+        data-gap="standard"
+        data-align="stretch"
+      >
         {items.map((item) => (
           <li key={item.id} className="min-w-0" data-dashboard-preview="card">
             <EntityCard

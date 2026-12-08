@@ -135,14 +135,12 @@ export function InstructionalIntelligencePanel({
               )}
               {row.work.length > 0 && (
                 <DashboardPreviewList
-                  items={row.work
-                    .slice(0, 3)
-                    .map((item) => ({
-                      id: item.id,
-                      title: item.title,
-                      description: item.detail,
-                      href: "#" + item.path,
-                    }))}
+                  items={row.work.slice(0, 3).map((item) => ({
+                    id: item.id,
+                    title: item.title,
+                    description: item.detail,
+                    href: "#" + item.path,
+                  }))}
                 />
               )}
             </Stack>

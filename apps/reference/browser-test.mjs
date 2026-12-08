@@ -243,7 +243,13 @@ try {
     await page.goto(origin + "/#" + route);
     const discover = page.getByRole("region", { name: "Discover learning", exact: true });
     await discover.waitFor();
-    assert.equal(await page.locator("[data-dashboard-primary]").getByRole("region", { name: "Discover learning", exact: true }).count(), 1);
+    assert.equal(
+      await page
+        .locator("[data-dashboard-primary]")
+        .getByRole("region", { name: "Discover learning", exact: true })
+        .count(),
+      1,
+    );
     await page.getByRole("region", { name: "Your schedule", exact: true }).waitFor();
     const discoveryCards = discover.locator('[data-dashboard-preview="card"]');
     assert.ok((await discoveryCards.count()) > 0 && (await discoveryCards.count()) <= 4);

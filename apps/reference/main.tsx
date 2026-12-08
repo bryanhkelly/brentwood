@@ -1881,11 +1881,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         }}
         momentum={learnerMomentum({ credentials: personalCredentials, credentialHref, classes: personalClasses })}
         discovery={
-          <AdultLearningRail section="discovery" state={state} persona={activeRole} onToggle={toggleSaved} internal={internalShare} />
+          <AdultLearningRail
+            section="discovery"
+            state={state}
+            persona={activeRole}
+            onToggle={toggleSaved}
+            internal={internalShare}
+          />
         }
-        contextRail={
-          <AdultLearningRail section="schedule" state={state} persona={activeRole} onToggle={toggleSaved} />
-        }
+        contextRail={<AdultLearningRail section="schedule" state={state} persona={activeRole} onToggle={toggleSaved} />}
         onOpen={(id) => navigate(personalLearningPath(id))}
       />
     );

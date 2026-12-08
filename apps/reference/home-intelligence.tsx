@@ -947,7 +947,10 @@ export function ShcuExecutiveHome({ state }: { state: PilotState }) {
             <Notice>
               Fictional SHCU reference experience. These are simulated placements, not actual institutional results.
             </Notice>
-            <DashboardPanel title="SHCU executive intelligence" action={<Link href={"#" + routes.scopedReporting.path}>View reporting</Link>}>
+            <DashboardPanel
+              title="SHCU executive intelligence"
+              action={<Link href={"#" + routes.scopedReporting.path}>View reporting</Link>}
+            >
               <Grid columns={4} gap="compact">
                 <MetricCard label="Distinct learners" value={participants.length} hint="Represented SHCU learners" />
                 <MetricCard
