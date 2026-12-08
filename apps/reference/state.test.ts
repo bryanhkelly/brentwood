@@ -2910,3 +2910,43 @@ test("teacher grade release reconciles family evidence and intelligence without 
   const unrelated = releaseAssignmentGrade(assignments, "a2", 1, "sam", roster);
   assert.deepEqual(familyStudentEvidence({ ...next, assignments: unrelated }), after);
 });
+
+test("enrollment and attendance reconcile across authorized operational workspaces", async () => {
+  const { pilotSessionCoverage, registerPilotApplicant, holdPilotSeat, siteProjection } = await import("./state.ts");
+  const { teachingPortfolio, teachingWork } = await import("./teaching-state.ts");
+  const { operationalPriorities } = await import("./operational-priorities.ts");
+  const { familyStudentEvidence } = await import("./family-state.ts");
+  const seed = initialState();
+  const original = siteProjection(seed);
+  const held = holdPilotSeat(seed, "registrar");
+  assert.equal(siteProjection(held).enrolled, original.enrolled);
+  assert.equal(siteProjection(held).available, original.available - 1);
+  const enrolled = registerPilotApplicant(held, "registrar");
+  assert.equal(siteProjection(enrolled).enrolled, original.enrolled + 1);
+  assert.equal(siteProjection(enrolled).available, original.available - 1);
+  assert.equal(siteProjection(enrolled).held, 0);
+  assert.equal(teachingPortfolio(enrolled, "teaching")[0]?.learners, original.enrolled + 1);
+  assert.equal(pilotSessionCoverage(enrolled, "m3")?.unrecorded, original.enrolled + 1);
+  assert.equal(pilotSessionCoverage(enrolled, "unknown"), undefined);
+  const attendance = Object.fromEntries(
+    enrolledPeople(enrolled).map((person) => [person.id + ":m3", person.id === "jordan" ? "absent" : "present"]),
+  );
+  const next = restoreState(JSON.stringify({ ...enrolled, attendance: { ...enrolled.attendance, ...attendance } }));
+  assert.deepEqual(pilotSessionCoverage(next, "m3"), {
+    expected: original.enrolled + 1,
+    recorded: original.enrolled + 1,
+    attended: original.enrolled,
+    unrecorded: 0,
+  });
+  for (const persona of ["registrar", "siteHome"] as const) {
+    const row = scopedBreakdown(persona, next)?.rows[0];
+    assert.equal(row?.values.enrolled, original.enrolled + 1);
+    assert.equal(row?.values.recorded, original.enrolled + 1);
+    assert.equal(row?.values.unrecorded, 0);
+  }
+  assert.ok(!teachingWork(next, "teaching").some((item) => item.id === "pilot-attendance"));
+  assert.ok(!operationalPriorities(next, "siteHome").some((item) => item.id === "attendance-coverage"));
+  assert.equal(familyStudentEvidence(next)[0]?.attendance.attended, 3);
+  assert.equal(familyStudentEvidence(next)[1]?.attendance.attended, 2);
+  assert.ok(scopedBreakdown("siteHome", next)?.rows.slice(1).every((row) => row.values.recorded === null));
+});

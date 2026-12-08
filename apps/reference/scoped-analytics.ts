@@ -4,7 +4,7 @@ import { demoOfferings, ecosystemOfferings, personalLearningOfferings } from "./
 import type { Persona } from "./persona.ts";
 import { nextRoom, presenceChoices, roomLearners } from "./room-supervision.ts";
 import { routes } from "./routes.ts";
-import { progress, siteProjection, type PilotState } from "./state.ts";
+import { pilotSessionCoverage, progress, siteProjection, type PilotState } from "./state.ts";
 import { teachingPortfolio, teachingWork } from "./teaching-state.ts";
 
 export type ScopedBreakdown = {
@@ -159,11 +159,18 @@ export function scopedBreakdown(
   }
   if (persona === "registrar" || persona === "siteHome") {
     const site = siteProjection(state);
-    const rows = [
+    const coverage = pilotSessionCoverage(state, "m3");
+    const rows: ScopedBreakdown["rows"][number][] = [
       {
         id: "pilot",
         label: "AI & Digital Skills",
-        values: { enrolled: site.enrolled, available: site.available, held: site.held },
+        values: {
+          enrolled: site.enrolled,
+          available: site.available,
+          held: site.held,
+          recorded: coverage?.recorded ?? null,
+          unrecorded: coverage?.unrecorded ?? null,
+        },
         path: persona === "registrar" ? routes.enrollment.path : routes.classes.path,
       },
     ];
@@ -173,18 +180,30 @@ export function scopedBreakdown(
         rows.push({
           id: offering.id,
           label: offering.title,
-          values: { enrolled: registered, available: Math.max(0, offering.capacity - registered), held: 0 },
+          values: {
+            enrolled: registered,
+            available: Math.max(0, offering.capacity - registered),
+            held: 0,
+            recorded: null,
+            unrecorded: null,
+          },
           path: routes.classes.path,
         });
       }
     }
     return {
       title: "Class placement and capacity",
-      columns: [count("enrolled", "Registrations"), count("available", "Available seats"), count("held", "Held seats")],
+      columns: [
+        count("enrolled", "Registrations"),
+        count("available", "Available seats"),
+        count("held", "Held seats"),
+        count("recorded", "Session records"),
+        count("unrecorded", "Unrecorded"),
+      ],
       rows,
       definition:
-        "Current placement and capacity for the authorized pilot or local site; held pilot seats are not available.",
-      source: "Pilot placement projection and local offering records",
+        "Current placements and capacity; attendance coverage is for the current pilot roster in session m3 only.",
+      source: "Pilot placement, session attendance and local offering records",
     };
   }
   if (persona === "platform") {

@@ -639,6 +639,20 @@ export function attendanceFor(state: PilotState, learnerId: string) {
   };
 }
 
+/** Coverage of the current roster for a known session, not historical enrollment or an absence inference. */
+export function pilotSessionCoverage(state: PilotState, sessionId: string) {
+  if (!meetings.some((meeting) => meeting.id === sessionId)) return undefined;
+  const expected = enrolledPeople(state).length;
+  const outcomes = enrolledPeople(state).map((person) => state.attendance[person.id + ":" + sessionId]);
+  const recorded = outcomes.filter(Boolean).length;
+  return {
+    expected,
+    recorded,
+    attended: outcomes.filter((value) => value === "present" || value === "late").length,
+    unrecorded: expected - recorded,
+  };
+}
+
 export const applicant = { id: "applicant", label: "Morgan Chen", detail: "Adult learner" };
 
 export function enrolledPeople(state: Pick<PilotState, "applicantEnrolled">) {

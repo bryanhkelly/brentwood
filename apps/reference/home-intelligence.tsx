@@ -23,6 +23,7 @@ import {
   enrolledPeople,
   leadershipConfirmed,
   offeringCompletion,
+  pilotSessionCoverage,
   progress,
   siteProjection,
   type PilotState,
@@ -75,7 +76,7 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
   const site = siteProjection(state);
   const availableOfferings = ecosystemOfferings(state.networkDistribution, state.curriculum.versions);
   const centerOfferings = demoOfferings.filter((offering) => offering.site === "Community Learning Center");
-  const recorded = roster.filter((row) => Boolean(state.attendance[row.id + ":m3"])).length;
+  const recorded = pilotSessionCoverage(state, "m3")?.recorded ?? 0;
   const m = (id: string, label: string, value: number | null, definition: string, path?: string): Measure => ({
     id,
     label,

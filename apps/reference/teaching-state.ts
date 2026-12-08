@@ -12,7 +12,7 @@ import {
   teacherAssignmentPath,
 } from "./routes.ts";
 import { conversationRecords } from "./workspace-record-index.ts";
-import { enrolledPeople, siteProjection, type PilotState } from "./state.ts";
+import { enrolledPeople, pilotSessionCoverage, siteProjection, type PilotState } from "./state.ts";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning.ts";
 
 export type TeachingRole = "teaching" | "practice";
@@ -153,7 +153,7 @@ export function teachingWork(state: PilotState, role: TeachingRole): TeachingWor
       path: "/assessment-scoring/demo-secondary",
     });
   }
-  const unrecorded = enrolledPeople(state).filter((person) => !state.attendance[person.id + ":m3"]).length;
+  const unrecorded = pilotSessionCoverage(state, "m3")?.unrecorded ?? 0;
   if (unrecorded) {
     work.push({
       id: "pilot-attendance",

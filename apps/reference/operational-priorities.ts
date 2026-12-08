@@ -1,5 +1,5 @@
 import { enrollmentPath, routes } from "./routes.ts";
-import { enrolledPeople, siteProjection, type PilotState } from "./state.ts";
+import { pilotSessionCoverage, siteProjection, type PilotState } from "./state.ts";
 import { teachingWork } from "./teaching-state.ts";
 import type { Persona } from "./persona.ts";
 
@@ -49,7 +49,7 @@ export function operationalPriorities(state: PilotState, persona: Persona): Oper
     });
   }
   if (persona === "siteHome") {
-    const missing = enrolledPeople(state).filter((person) => !state.attendance[person.id + ":m3"]).length;
+    const missing = pilotSessionCoverage(state, "m3")?.unrecorded ?? 0;
     if (missing > 0) {
       items.push({
         id: "attendance-coverage",
