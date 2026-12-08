@@ -49,7 +49,7 @@ export function AssistantMessage({
       className="min-w-0"
     >
       <Stack>
-        <Typography as="h3" variant="caption" tone="muted">
+        <Typography as="p" variant="caption" tone="muted">
           {label}
         </Typography>
         <Typography as="p" variant="reading" className="whitespace-pre-wrap [overflow-wrap:anywhere]">
@@ -59,7 +59,7 @@ export function AssistantMessage({
         {evidence.length > 0 && (
           <section aria-label={strings.assistant.evidence}>
             <Stack gap="compact">
-              <Typography as="h4" variant="caption" className="font-semibold">
+              <Typography as="p" variant="caption" className="font-semibold">
                 {strings.assistant.evidence}
               </Typography>
               <ul className="space-y-1 text-sm">
@@ -82,7 +82,7 @@ export function AssistantMessage({
           <Surface tone="subtle" padding="standard">
             <Stack>
               <Inline justify="between">
-                <Typography as="h4" variant="subheading">
+                <Typography as="p" variant="subheading">
                   {strings.assistant.proposedAction}
                 </Typography>
                 <StatusBadge tone={proposal.state === "proposed" ? "attention" : "neutral"}>

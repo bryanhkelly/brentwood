@@ -89,5 +89,7 @@ export function turnText(turn: LaunchTurn): string {
 }
 
 export function nextLaunchPrompt(section: LaunchSection, turnIndex: number): string {
-  return followUpQuestions[section][turnIndex] ?? "What else would you like me to include or refine in the working brief?";
+  return (
+    followUpQuestions[section][turnIndex] ?? "What else would you like me to include or refine in the working brief?"
+  );
 }

@@ -826,7 +826,7 @@ try {
   await page.getByRole("button", { name: "Raise hand", exact: true }).click();
   await page.getByText("Hand raised", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Chat", exact: true }).click();
-  await page.getByRole("textbox", { name: "Message", exact: true }).fill("Meeting practice question");
+  await page.getByRole("textbox", { name: /^Message(?:\s|$)/ }).fill("Meeting practice question");
   await page.getByRole("button", { name: "Send message", exact: true }).click();
   await page.getByText("Meeting practice question", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Share screen", exact: true }).click();
@@ -880,7 +880,9 @@ try {
   const topic = page.getByRole("button", { name: "Evaluating AI-generated information", exact: true });
   await topic.click();
   await page.getByRole("region", { name: "Discussion responses" }).waitFor();
-  await page.getByRole("textbox", { name: "Message", exact: true }).fill("Compare the original evidence with another source.");
+  await page
+    .getByRole("textbox", { name: "Message", exact: true })
+    .fill("Compare the original evidence with another source.");
   await page.getByRole("button", { name: "Post reply", exact: true }).click();
   await page.getByText("Compare the original evidence with another source.", { exact: true }).waitFor();
   assert.equal(await topic.getAttribute("aria-expanded"), "true");
@@ -1278,15 +1280,25 @@ try {
   await verifySurface("class-after-profile-publication");
   await page.goto(origin + "/#/organizations/community/sites/center/launch");
   await page.getByRole("heading", { name: "Let’s bring your vision to life." }).waitFor();
-  await page.getByRole("textbox", { name: "Share your ideas, notes or links" }).fill("Community learning and practical skills");
+  await page
+    .getByRole("textbox", { name: "Share your ideas, notes or links" })
+    .fill("Community learning and practical skills");
   await page.getByRole("button", { name: "Send message", exact: true }).click();
   await page.getByText("What would make this launch a success for your community?", { exact: true }).waitFor();
   await page.getByRole("link", { name: "Our community", exact: true }).click();
   await page.getByRole("button", { name: "Older adults (55+)", exact: true }).click();
-  await page.getByRole("textbox", { name: "Share your ideas, notes or links" }).fill("Flexible classes and patient support");
+  await page
+    .getByRole("textbox", { name: "Share your ideas, notes or links" })
+    .fill("Flexible classes and patient support");
   await page.reload();
-  assert.equal(await page.getByRole("button", { name: "Older adults (55+)", exact: true }).getAttribute("aria-pressed"), "true");
-  assert.equal(await page.getByRole("textbox", { name: "Share your ideas, notes or links" }).inputValue(), "Flexible classes and patient support");
+  assert.equal(
+    await page.getByRole("button", { name: "Older adults (55+)", exact: true }).getAttribute("aria-pressed"),
+    "true",
+  );
+  assert.equal(
+    await page.getByRole("textbox", { name: "Share your ideas, notes or links" }).inputValue(),
+    "Flexible classes and patient support",
+  );
   await page.getByRole("button", { name: "Send message", exact: true }).click();
   await page.getByText("Where do the people you want to serve live?", { exact: false }).waitFor();
   await page.getByRole("textbox", { name: "Share your ideas, notes or links" }).fill("South Hayward");

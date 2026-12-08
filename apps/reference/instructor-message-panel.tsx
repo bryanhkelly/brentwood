@@ -75,12 +75,20 @@ export function InstructorMessagePanel({
                 Private conversation
               </Typography>
             </Stack>
-            <Button ref={closeButton} variant="ghost" size="icon" aria-label="Close instructor messages" onClick={onClose}>
+            <Button
+              ref={closeButton}
+              variant="ghost"
+              size="icon"
+              aria-label="Close instructor messages"
+              onClick={onClose}
+            >
               <X aria-hidden="true" />
             </Button>
           </Inline>
           <ConversationThread messages={messages} presentation="reading" />
-          {storageFailed && <Notice tone="attention">Your message cannot be saved. Retry storage before sending.</Notice>}
+          {storageFailed && (
+            <Notice tone="attention">Your message cannot be saved. Retry storage before sending.</Notice>
+          )}
           <MessageComposer
             compact
             label="Reply"

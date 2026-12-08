@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { launchSection, launchSections } from "../../apps/reference/launch-conversation-config";
-import { choicesChanged, restoreLaunchTurns, sentChoices, turnText } from "../../apps/reference/launch-conversation-state";
+import {
+  choicesChanged,
+  restoreLaunchTurns,
+  sentChoices,
+  turnText,
+} from "../../apps/reference/launch-conversation-state";
 import { restoreWorkDrafts, writeWorkDraft } from "../../apps/reference/work-drafts";
 
 describe("conversational launch drafts", () => {

@@ -34,7 +34,10 @@ function Example({ hiring = false }: { hiring?: boolean }) {
       draft={draft}
       onDraftChange={setDraft}
       onSubmit={() => {
-        setSent((current) => [...current, [dirty ? selected.join(", ") || "Choices cleared" : "", draft].filter(Boolean).join("\n")]);
+        setSent((current) => [
+          ...current,
+          [dirty ? selected.join(", ") || "Choices cleared" : "", draft].filter(Boolean).join("\n"),
+        ]);
         setCommitted(selected);
         setDraft("");
       }}

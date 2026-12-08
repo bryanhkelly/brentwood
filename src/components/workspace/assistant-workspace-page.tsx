@@ -432,7 +432,12 @@ function AssistantConversation({
                   <Stack gap="relaxed">
                     {messages.map(({ id, content, ...message }) => (
                       <Stack key={id} gap="compact">
-                        <AssistantMessage {...message} presentation="conversation" onReview={setConfirm} onDecline={onDecline} />
+                        <AssistantMessage
+                          {...message}
+                          presentation="conversation"
+                          onReview={setConfirm}
+                          onDecline={onDecline}
+                        />
                         {content}
                       </Stack>
                     ))}
