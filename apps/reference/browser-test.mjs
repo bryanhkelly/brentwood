@@ -869,14 +869,22 @@ try {
   await page.getByRole("link", { name: "Back to Class assignments", exact: true }).click();
   await page.waitForURL("**/#/learning/classes/digital?lesson=practice&tab=assignments");
   await page.getByRole("tab", { name: "Discussions", exact: true }).click();
-  await page.getByText("No Class discussions have been published yet.").waitFor();
+  await page.getByRole("link", { name: "Evaluating AI-generated information", exact: true }).waitFor();
+  await page.getByText("Share a strategy for checking an AI-generated claim.", { exact: false }).waitFor();
   await page.getByRole("link", { name: "Message your instructor", exact: true }).click();
   await page.waitForURL("**/#/messages?thread=welcome&fromLesson=practice");
   await page.reload();
   await page.getByRole("link", { name: "Back to Class discussions", exact: true }).click();
   await page.waitForURL("**/#/learning/classes/digital?lesson=practice&tab=discussions");
   await page.getByRole("tab", { name: "Assessments", exact: true }).click();
-  await page.getByText("No assessments are available to you yet.").waitFor();
+  await page.getByRole("region", { name: "Practice knowledge check" }).waitFor();
+  await page.getByLabel("Your answer").selectOption("2");
+  await page.getByRole("button", { name: "Check answer" }).click();
+  await page.getByText("Correct.", { exact: false }).waitFor();
+  await page.getByText("No graded assessments are available to you yet.").waitFor();
+  await page.getByRole("tab", { name: "Classroom", exact: true }).click();
+  await page.getByRole("tab", { name: "Resources", exact: true }).click();
+  await page.getByRole("heading", { name: "Prompt writing worksheet", exact: true }).waitFor();
   await page.getByRole("link", { name: "Home", exact: true }).click();
   await page.getByRole("heading", { name: /^Welcome,/, level: 1 }).waitFor();
   assert.equal(

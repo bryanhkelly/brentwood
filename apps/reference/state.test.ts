@@ -2954,3 +2954,23 @@ test("enrollment and attendance reconcile across authorized operational workspac
       .every((row) => row.values.recorded === null),
   );
 });
+
+test("pilot learning content is published, lesson-scoped and survives restore without duplicating records", async () => {
+  const { seedPilotDiscussions, seedPilotResources, pilotKnowledgeChecks } = await import("./pilot-class-content.ts");
+  const { initialMessages, postThread } = await import("./message-state.ts");
+  const { initialResources, lessonResources } = await import("./resource-state.ts");
+  const messages = seedPilotDiscussions(initialMessages);
+  assert.equal(messages.threads.length, 3);
+  const replied = postThread(messages, "learner", messages.threads[0]!.id, "My own example");
+  assert.deepEqual(seedPilotDiscussions(replied), replied);
+  const resources = seedPilotResources(initialResources());
+  assert.deepEqual(seedPilotResources(resources), resources);
+  for (const lesson of ["intro", "practice", "apply", "review"]) {
+    assert.ok(lessonResources(resources, lesson).length > 0);
+    assert.ok(pilotKnowledgeChecks[lesson]?.options[pilotKnowledgeChecks[lesson]!.correct]);
+  }
+  const seed = initialState();
+  const restored = restoreState(JSON.stringify({ ...seed, messageWorkspace: replied, resources }));
+  assert.deepEqual(restored.messageWorkspace, replied);
+  assert.deepEqual(restored.resources, resources);
+});

@@ -61,6 +61,7 @@ import "../../src/fonts.css";
 import { restoreClassroomLearner } from "../../src/reference/fixtures/classroom-state";
 import { pilotClass, pilotLessonContent, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
 import { exampleRecording } from "../../src/reference/fixtures/example-media";
+import { pilotKnowledgeChecks } from "./pilot-class-content";
 import { meetings } from "../../src/reference/fixtures/pilot-teaching";
 import { credentialVersions } from "../../src/reference/fixtures/completion-state";
 import { assignmentStatus, releasedGrade } from "./assignment-state";
@@ -334,6 +335,9 @@ function ClassExperience({
   const done = state.completed.includes(lesson.id);
   const [recordingLesson, setRecordingLesson] = useState<string>();
   const content = pilotLessonContent[lesson.id]!;
+  const check = pilotKnowledgeChecks[lesson.id]!;
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [checked, setChecked] = useState<Record<string, string>>({});
   return (
     <LearnerClassPage
       focused={focused}
@@ -416,7 +420,20 @@ function ClassExperience({
             id: "transcript",
             label: "Transcript",
             content: (
-              <Notice>No lesson transcript is available. The sample recording is a playback demonstration only.</Notice>
+              <Stack>
+                <Panel title="Instructor reading">
+                  <Stack>
+                    <Typography as="p">{content.introduction}</Typography>
+                    {content.objectives.map((objective) => (
+                      <Typography key={objective} as="p">
+                        {objective}.
+                      </Typography>
+                    ))}
+                    <Typography as="p">{content.practice}</Typography>
+                  </Stack>
+                </Panel>
+                <Notice>This original lesson reading is not a transcript of the sample video.</Notice>
+              </Stack>
             ),
           },
           {
@@ -451,26 +468,61 @@ function ClassExperience({
             id: "assessments",
             label: "Assessments",
             content: (
-              <Panel title="Class assessments">
-                {state.assessment.stage === "open" && state.assessment.access ? (
-                  <Stack gap="compact">
-                    <Link href={"#" + classWorkPath(routes.assessmentAttempt.path, lesson.id)} variant="entity">
-                      {assessmentTitle}
-                    </Link>
-                    <Typography as="p" tone="muted">
-                      {state.assessment.released
-                        ? "Released result: " + state.assessment.score + " / 5"
-                        : state.assessment.attempt === "submitted"
-                          ? "Submitted"
-                          : state.assessment.attempt === "in_progress"
-                            ? "In progress"
-                            : "Available"}
-                    </Typography>
+              <Stack gap="relaxed">
+                <Panel title="Practice knowledge check" description="Self-check only. No grade or credit is awarded.">
+                  <Stack>
+                    <Typography as="p">{check.question}</Typography>
+                    <Field label="Your answer">
+                      <Select
+                        value={answers[lesson.id] ?? ""}
+                        onChange={(event) => {
+                          setAnswers((prior) => ({ ...prior, [lesson.id]: event.target.value }));
+                          setChecked((prior) => ({ ...prior, [lesson.id]: "" }));
+                        }}
+                      >
+                        <option value="">Choose an answer</option>
+                        {check.options.map((option, index) => (
+                          <option key={option} value={String(index)}>
+                            {option}
+                          </option>
+                        ))}
+                      </Select>
+                    </Field>
+                    <Button
+                      disabled={!answers[lesson.id]}
+                      onClick={() => setChecked((prior) => ({ ...prior, [lesson.id]: answers[lesson.id]! }))}
+                    >
+                      Check answer
+                    </Button>
+                    {checked[lesson.id] && (
+                      <Notice tone={Number(checked[lesson.id]) === check.correct ? "success" : "info"}>
+                        {Number(checked[lesson.id]) === check.correct ? "Correct. " : "Try again. "}
+                        {check.explanation}
+                      </Notice>
+                    )}
                   </Stack>
-                ) : (
-                  <Notice>No assessments are available to you yet.</Notice>
-                )}
-              </Panel>
+                </Panel>
+                <Panel title="Class assessments">
+                  {state.assessment.stage === "open" && state.assessment.access ? (
+                    <Stack gap="compact">
+                      <Link href={"#" + classWorkPath(routes.assessmentAttempt.path, lesson.id)} variant="entity">
+                        {assessmentTitle}
+                      </Link>
+                      <Typography as="p" tone="muted">
+                        {state.assessment.released
+                          ? "Released result: " + state.assessment.score + " / 5"
+                          : state.assessment.attempt === "submitted"
+                            ? "Submitted"
+                            : state.assessment.attempt === "in_progress"
+                              ? "In progress"
+                              : "Available"}
+                      </Typography>
+                    </Stack>
+                  ) : (
+                    <Notice>No graded assessments are available to you yet.</Notice>
+                  )}
+                </Panel>
+              </Stack>
             ),
           },
           {
@@ -482,15 +534,19 @@ function ClassExperience({
                   {state.messageWorkspace.threads
                     .filter((thread) => thread.kind === "class_discussion")
                     .map((thread) => (
-                      <Stack key={thread.id} gap="compact">
-                        <Link href={"#" + classWorkPath(messageThreadPath(thread.id), lesson.id)} variant="entity">
-                          {thread.subject}
-                        </Link>
-                        <Typography as="p" tone="muted" variant="caption">
-                          {thread.posts.filter((post) => !post.hiddenReason).length} visible posts
-                          {thread.locked ? " · Closed for replies" : ""}
-                        </Typography>
-                      </Stack>
+                      <EntityCard
+                        key={thread.id}
+                        presentation="rich"
+                        title={thread.subject}
+                        href={"#" + classWorkPath(messageThreadPath(thread.id), lesson.id)}
+                        meta={
+                          thread.posts.filter((post) => !post.hiddenReason).length +
+                          " visible posts" +
+                          (thread.locked ? " · Closed for replies" : "")
+                        }
+                      >
+                        {thread.posts.find((post) => !post.hiddenReason)?.body}
+                      </EntityCard>
                     ))}
                   {!state.messageWorkspace.threads.some((thread) => thread.kind === "class_discussion") && (
                     <Notice>No Class discussions have been published yet.</Notice>
@@ -515,6 +571,9 @@ function ClassExperience({
             label: "My notes",
             content: (
               <Stack>
+                <Panel title="Reflection prompt">
+                  <Typography as="p">{content.practice}</Typography>
+                </Panel>
                 <Field label="Session notes">
                   <Textarea
                     value={draft}

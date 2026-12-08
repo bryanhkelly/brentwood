@@ -4,6 +4,7 @@ import { restoreProgramPlans, type ProgramPlan } from "./program-plan-state.ts";
 import { restoreSchoolYear, type SchoolYearPlan } from "./school-year-state.ts";
 import { restoreIntakeRecords, type IntakeRecords } from "./intake-records.ts";
 import { initialResources, restoreResources, type ResourceState } from "./resource-state.ts";
+import { seedPilotDiscussions, seedPilotResources } from "./pilot-class-content.ts";
 import { initialMessages, restoreMessageWorkspace, type MessageWorkspace } from "./message-state.ts";
 import {
   demoOfferings,
@@ -334,7 +335,7 @@ export function initialState(): PilotState {
     professional: initialProfessional(),
     opportunities: initialOpportunities(),
     licensing: initialLicensing(),
-    resources: initialResources(),
+    resources: seedPilotResources(initialResources()),
     educatorCurriculum: structuredClone(independentCurriculumSeed),
     educatorAuthoredCourses: [],
     educatorPrivateProfile: { ...independentProfile },
@@ -374,7 +375,7 @@ export function initialState(): PilotState {
     intakeRecords: {},
     applicantEnrolled: false,
     replies: [],
-    messageWorkspace: initialMessages,
+    messageWorkspace: seedPilotDiscussions(initialMessages),
     noticeRead: false,
     notificationStatuses: {},
     notificationEvents: [],
@@ -501,7 +502,7 @@ export function restoreState(raw: string | null): PilotState {
       professional: restoreProfessional(value.professional),
       opportunities: restoreOpportunities(value.opportunities, practice),
       licensing: restoreLicensing(value.licensing, licensingCourses(educatorCurriculum, educatorAuthoredCourses)),
-      resources: restoreResources(value.resources),
+      resources: seedPilotResources(restoreResources(value.resources)),
       educatorCurriculum,
       educatorAuthoredCourses,
       educatorPrivateProfile: restoreProfile(value.educatorPrivateProfile, independentProfile),
@@ -583,7 +584,9 @@ export function restoreState(raw: string | null): PilotState {
         ? { applicantSeat: value.applicantSeat as NonNullable<PilotState["applicantSeat"]> }
         : {}),
       replies: restorePilotMessages(value.replies),
-      messageWorkspace: restoreMessageWorkspace(value.messageWorkspace, restorePilotMessages(value.replies).length + 1),
+      messageWorkspace: seedPilotDiscussions(
+        restoreMessageWorkspace(value.messageWorkspace, restorePilotMessages(value.replies).length + 1),
+      ),
       noticeRead: value.noticeRead === true,
       notificationStatuses: Object.fromEntries(
         Object.entries(value.notificationStatuses ?? {}).filter(
