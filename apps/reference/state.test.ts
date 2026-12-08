@@ -2948,5 +2948,9 @@ test("enrollment and attendance reconcile across authorized operational workspac
   assert.ok(!operationalPriorities(next, "siteHome").some((item) => item.id === "attendance-coverage"));
   assert.equal(familyStudentEvidence(next)[0]?.attendance.attended, 3);
   assert.equal(familyStudentEvidence(next)[1]?.attendance.attended, 2);
-  assert.ok(scopedBreakdown("siteHome", next)?.rows.slice(1).every((row) => row.values.recorded === null));
+  assert.ok(
+    scopedBreakdown("siteHome", next)
+      ?.rows.slice(1)
+      .every((row) => row.values.recorded === null),
+  );
 });

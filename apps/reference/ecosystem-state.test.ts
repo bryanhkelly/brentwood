@@ -359,3 +359,28 @@ test("personal best remains distinct from current participation streak", () => {
   assert.equal(bestParticipationStreak(["absent"]), 0);
   assert.equal(bestParticipationStreak(undefined), null);
 });
+
+test("public program discovery reconciles faculty, class and institution relationships", async () => {
+  const { publicProgram, publicOfferingRelationships, publicCommunitySearch, relatedPublicOfferings } =
+    await import("./public-community.ts");
+  const finance = publicProgram("cln-financial-wellness")!;
+  assert.deepEqual(
+    finance.offerings.map((item) => item.id).sort(),
+    ["demo-finance", "demo-ira-rollovers", "demo-social-security"],
+  );
+  assert.deepEqual(
+    finance.faculty.map((item) => item.id),
+    ["cln-jordan-reed"],
+  );
+  for (const item of finance.offerings) {
+    assert.ok(publicOfferingRelationships(item.id).programs.some((program) => program.id === finance.id));
+  }
+  assert.ok(relatedPublicOfferings("demo-ira-rollovers").some((item) => item.id === "demo-social-security"));
+  const search = publicCommunitySearch();
+  const program = search.find((item) => item.path === "/community/programs/cln-financial-wellness");
+  assert.ok(program?.keywords.includes("Jordan Reed"));
+  assert.ok(
+    search.find((item) => item.path === "/community/classes/demo-ira-rollovers")?.keywords.includes("jordan reed"),
+  );
+  assert.equal(publicOfferingRelationships("demo-secondary").programs.length, 0);
+});

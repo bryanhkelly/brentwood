@@ -66,6 +66,24 @@ const programs = [
     offeringIds: ["demo-shcu-digital"],
     facultyIds: ["shcu-maya-thompson"],
   },
+  {
+    id: "cln-financial-wellness",
+    institutionId: "community-learning-network",
+    siteId: "community-learning-center",
+    name: "Financial Wellness and Retirement",
+    description: "Fictional learning pathway covering everyday financial literacy and retirement questions.",
+    offeringIds: ["demo-finance", "demo-ira-rollovers", "demo-social-security"],
+    facultyIds: ["cln-jordan-reed"],
+  },
+  {
+    id: "cln-digital-literacy",
+    institutionId: "community-learning-network",
+    siteId: "community-learning-center",
+    name: "Everyday Digital Literacy",
+    description: "Fictional learning pathway for everyday technology confidence and online safety.",
+    offeringIds: ["demo-technology", "demo-online-safety"],
+    facultyIds: ["cln-casey-morgan"],
+  },
 ] as const;
 const editorial = {
   shcu: {
@@ -272,19 +290,27 @@ export function publicCommunitySearch(events: readonly CommunityEvent[] = []) {
         path: "/community/classes/" + item.id,
         label: item.title,
         detail: "Class · " + institution.name,
-        keywords: item.description + " " + item.site,
+        keywords: publicOfferingSearchText(item),
       })),
       ...(profile?.faculty ?? []).map((item) => ({
         path: "/community/faculty/" + item.id,
         label: item.name,
         detail: "Faculty · " + institution.name,
-        keywords: item.role,
+        keywords: [
+          item.role,
+          ...item.expertise,
+          ...(publicFaculty(item.id)?.offerings.map((row) => row.title) ?? []),
+        ].join(" "),
       })),
       ...(profile?.programs ?? []).map((item) => ({
         path: "/community/programs/" + item.id,
         label: item.name,
         detail: "Program · " + institution.name,
-        keywords: item.description,
+        keywords: [
+          item.description,
+          ...(publicProgram(item.id)?.offerings.map((row) => row.title) ?? []),
+          ...(publicProgram(item.id)?.faculty.map((row) => row.name) ?? []),
+        ].join(" "),
       })),
       ...(profile?.events ?? []).map((item) => ({
         path: "/community/events/" + item.id,
