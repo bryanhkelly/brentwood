@@ -85,7 +85,7 @@ const groups = [
     "Expose readable learning state, row/control labels, keyboard access and alternatives to visual-only evidence.",
   ],
   [
-    "workspace/communication-fields workspace/communications-pages workspace/campaign-detail-page workspace/commerce-pages workspace/operational-administration-pages workspace/recipient-selection workspace/notification-feed workspace/notifications-page workspace/assistant-message workspace/assistant-workspace-page workspace/link-sharing workspace/external-integration",
+    "workspace/communication-fields workspace/communications-pages workspace/campaign-detail-page workspace/commerce-pages workspace/operational-administration-pages workspace/recipient-selection workspace/notification-feed workspace/notifications-page workspace/assistant-message workspace/assistant-workspace-page workspace/conversation-studio workspace/link-sharing workspace/external-integration",
     "Communication",
     "Compose caller-authorized messaging, recipient and integration experiences.",
     "Sending messages, inferring consent, or granting integration access within the view.",
@@ -135,6 +135,14 @@ const groups = [
   ],
 ];
 const specific = {
+  ConversationStudio: [
+    "Compose a conversational planning workspace with caller-owned drafts and artifacts.",
+    "ConversationQuestion, AssistantMessage, DashboardLayout",
+  ],
+  ConversationQuestion: [
+    "Collect structured choices alongside free-form detail without a required wizard sequence.",
+    "SelectionCard, Field, Textarea",
+  ],
   Drawer: ["Open a contextual side panel for record inspection or editing.", "Modal, ActionDialog"],
   Avatar: ["Display a decorative identity mark beside a person's visible name.", "ProductIcon"],
   Panel: ["Compose a general titled content section.", "DashboardPanel, Surface"],
