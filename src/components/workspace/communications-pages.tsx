@@ -99,13 +99,23 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
   }, [props.selected, props.mobileMode, detail]);
   const ready = props.threads.kind === "ready";
   return (
-    <PageFrame width="wide" id="main-content" aria-labelledby={titleId}>
+    <PageFrame width="dashboard" id="main-content" aria-labelledby={titleId}>
       <PageHeader
         title={title}
         titleId={titleId}
-        eyebrow="Communications"
-        subtitle={props.context}
-        actions={ready ? props.actions : undefined}
+        actions={
+          ready && (
+            <Inline>
+              {props.actions}
+              {props.onCompose && (
+                <Button onClick={props.onCompose}>
+                  <ProductIcon name="add" />
+                  New message
+                </Button>
+              )}
+            </Inline>
+          )
+        }
       />
       <Stack gap="relaxed" className="mt-6">
         <QueryState
@@ -117,67 +127,50 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
           {props.threads.kind === "ready" && (
             <>
               {props.threads.partial && <Notice tone="attention">{props.threads.partial}</Notice>}
-              <Inline align="end" justify="between">
-                <div className="min-w-0 flex-1">
-                  <Field label="Search conversations">
-                    <Input
-                      type="search"
-                      value={props.query}
-                      onChange={(event) => props.onQueryChange(event.target.value)}
-                    />
-                  </Field>
-                </div>
-                {props.filters}
-              </Inline>
               <MasterDetailWorkspace
                 title="Conversations"
                 mobileMode={props.mobileMode}
                 queueSize={props.queueSize}
-                onQueueSizeChange={props.onQueueSizeChange}
-                toolbar={
-                  <Toolbar label="Conversation commands">
-                    {props.onRefresh && (
-                      <Button variant="ghost" size="sm" onClick={props.onRefresh}>
-                        Refresh
-                      </Button>
-                    )}
-                    {props.listToolbar}
-                  </Toolbar>
-                }
-                navigation={
-                  props.navigation?.length || props.onCompose ? (
-                    <Stack gap="compact" className="p-3">
-                      {props.onCompose && (
-                        <Button onClick={props.onCompose}>
-                          <ProductIcon name="add" />
-                          New message
-                        </Button>
-                      )}
-                      <Typography variant="caption" tone="muted" className="px-2">
-                        VIEWS
-                      </Typography>
+                list={
+                  <div ref={queue} className="min-w-0">
+                    <Stack gap="compact" className="border-b border-border p-3">
+                      <Field label="Search conversations" visuallyHiddenLabel>
+                        <Input
+                          type="search"
+                          placeholder="Search conversations"
+                          value={props.query}
+                          onChange={(event) => props.onQueryChange(event.target.value)}
+                        />
+                      </Field>
+                      {props.filters}
                       <nav aria-label="Conversation views">
-                        <Stack gap="none">
+                        <Inline gap="compact">
                           {props.navigation?.map((item) => (
                             <Button
                               key={item.id}
                               variant={props.activeView === item.id ? "outline-selected" : "ghost"}
-                              className="justify-between text-start"
+                              size="sm"
                               aria-pressed={props.activeView === item.id}
                               disabled={!props.onViewChange}
                               onClick={() => props.onViewChange?.(item.id)}
                             >
-                              <span>{item.label}</span>
+                              {item.label}
                               {item.count && <Typography variant="caption">{item.count}</Typography>}
                             </Button>
                           ))}
-                        </Stack>
+                        </Inline>
                       </nav>
+                      {(props.onRefresh || props.listToolbar) && (
+                        <Toolbar label="Conversation commands">
+                          {props.onRefresh && (
+                            <Button variant="ghost" size="sm" onClick={props.onRefresh}>
+                              Refresh
+                            </Button>
+                          )}
+                          {props.listToolbar}
+                        </Toolbar>
+                      )}
                     </Stack>
-                  ) : undefined
-                }
-                list={
-                  <div ref={queue} className="min-w-0">
                     <Inline justify="between" className="border-b border-border px-4 py-3">
                       <Typography variant="subheading">
                         {props.navigation?.find((item) => item.id === props.activeView)?.label ?? "All conversations"}
@@ -200,7 +193,10 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                               selected={row.id === props.selected}
                               status={
                                 row.unread ? (
-                                  <StatusBadge tone="info">{row.unread}</StatusBadge>
+                                  <span className="inline-flex items-center gap-2">
+                                    <span aria-hidden="true" className="size-2 rounded-full bg-primary" />
+                                    <span className="sr-only">{row.unread}</span>
+                                  </span>
                                 ) : (
                                   row.status && <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>
                                 )
