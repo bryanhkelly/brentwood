@@ -35,10 +35,8 @@ export function usePageArrival(path: string, enabled = true, context = "") {
     const id = marker?.key === key ? marker.id : key + ":" + ++serial.current;
     const requested = returnPath === currentPath.current;
     returnPath = undefined;
-    const position =
-      (marker?.key === key && positions.current.get(id)) ||
-      (requested && recent.current.get(key)) ||
-      { top: 0, left: 0 };
+    const position = (marker?.key === key && positions.current.get(id)) ||
+      (requested && recent.current.get(key)) || { top: 0, left: 0 };
     window.history.replaceState({ ...window.history.state, [historyField]: { key, id } }, "");
     if (prior !== null && prior !== key) {
       document.querySelector<HTMLElement>("main")?.focus({ preventScroll: true });
