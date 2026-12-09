@@ -1,7 +1,6 @@
 import { Plus } from "lucide-react";
 import { cloneElement, type ReactElement, type ReactNode } from "react";
-import { Button, buttonVariants } from "../ui/button";
-import { cn } from "../../lib/utils";
+import { Button } from "../ui/button";
 
 /**
  * The module's principal creation entry point: one large blue button with a
@@ -25,6 +24,3 @@ export function CreateAction({ children }: { children: ReactElement }) {
     </Button>
   );
 }
-
-/** Secondary header navigation next to a CreateAction; never styled as primary. */
-export const secondaryActionClassName = cn(buttonVariants({ variant: "outline", size: "lg" }));

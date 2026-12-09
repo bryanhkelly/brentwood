@@ -72,14 +72,26 @@ export const KeyboardFocus: Story = {
 
 export const UnavailableSaveActions: Story = {
   render: () => (
-    <div className="flex flex-wrap gap-3 bg-background p-6">
+    <div
+      className="flex flex-wrap gap-3 bg-background p-6"
+      onClick={(event) => {
+        event.currentTarget.dataset.clicked = "yes";
+      }}
+    >
       <Button>Save &amp; Finish</Button>
       <Button disabled>Save &amp; Continue</Button>
       <Button variant="ghost" disabled>
         Save &amp; Exit
       </Button>
       <Button asChild disabled>
-        <a href="#unavailable">Unavailable link</a>
+        <a
+          href="#unavailable"
+          onClick={(event) => {
+            event.currentTarget.dataset.activated = "yes";
+          }}
+        >
+          Unavailable link
+        </a>
       </Button>
     </div>
   ),
@@ -97,6 +109,10 @@ export const UnavailableSaveActions: Story = {
     await expect(link).toHaveAttribute("aria-disabled", "true");
     await expect(link).toHaveAttribute("tabindex", "-1");
     await expect(link).toHaveClass("bg-muted");
+    await expect(link).not.toHaveAttribute("href");
+    await userEvent.click(link);
+    await expect(link).not.toHaveAttribute("data-activated");
+    await expect(link.parentElement).not.toHaveAttribute("data-clicked");
   },
 };
 

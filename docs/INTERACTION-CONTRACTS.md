@@ -98,7 +98,7 @@ NotificationFeed is controlled; filtering affects visibility only, read/unread/d
 
 ## Action hierarchy
 
-Use Button default for one primary action; outline for an important alternative (navy boundary and inverse hover); secondary for supporting actions with a subtle neutral fill; ghost for low-emphasis actions; destructive for confirmed destructive commands. Keep existing variant names. A strong action outline is not a field border or selected-state treatment. Keep outline buttons disabled or pending with a subdued boundary and no active inverse treatment. Prefer specific labels over visual emphasis alone.
+Use Button default for one primary action; outline for an important alternative (navy boundary and inverse hover); secondary for supporting actions with a subtle neutral fill; ghost for low-emphasis actions; destructive for confirmed destructive commands. Keep existing variant names. A strong action outline is not a field border or selected-state treatment. Keep outline buttons disabled or pending with a subdued boundary and no active inverse treatment. Prefer specific labels over visual emphasis alone. Disabled or pending native anchor actions retain their accessible link name but expose no navigable href. They are omitted from toolbar traversal; activation cannot propagate to surrounding row or card commands. Slotted custom links must respect the inactive command contract and must not provide alternate navigation paths.
 
 ## Product context
 
