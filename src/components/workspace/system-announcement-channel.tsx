@@ -65,7 +65,7 @@ export function SystemAnnouncementChannel({
               appearance.surface,
             )}
           >
-            <div className="flex min-w-0 flex-[1_1_16rem] items-start gap-2 py-1">
+            <div className="flex min-w-0 flex-[1_1_12rem] items-start gap-2 py-1">
               <Icon aria-hidden="true" className={cn("mt-0.5", standardIconClass, appearance.ink)} />
               <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                 <span className="sr-only">{toneLabel[item.tone]}: </span>
